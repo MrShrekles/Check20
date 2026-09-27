@@ -129,6 +129,7 @@ Dependencies run one way, top to bottom. Nothing imports a module below it.
 | `mappanel.js` | the Map window: the open scene's map, grid, scale, lighting and wash |
 | `sync.js` | live sync: the narrator publishes the board, players follow it |
 | `chatsync.js` | the chat, shared with the room — and so with the companion app |
+| `roommaps.js` | a battlemap sliced across Firestore documents, and cached by every player |
 | `storage.js` | Cloud Storage: uploading a map, the limits, and why a failure is never fatal |
 | `backdrop.js` | the battlemap under the grid: the decode cache, and placing one |
 | `ruler.js` | the ruler tool: measuring, waypoints, pins and what the label says |
@@ -475,6 +476,46 @@ are written in feet in the glossary, so on a world map measured in miles the
 ruler says how far and stops there rather than claiming "Short range". The same
 goes for the movement comparison, which would otherwise be measuring a
 character's 35 feet against a hundred miles.
+
+## Sharing a map
+
+Cloud Storage would be the obvious home for a battlemap and it needs a billing
+plan. Firestore does not, and a document holds 1MB — less than a map, more than
+a slice of one. So a map goes up in slices:
+
+    rooms/{CODE}/maps/{mapId}            size, type, part count
+    rooms/{CODE}/maps/{mapId}/parts/{i}  500KB of the file, base64
+
+500KB of bytes becomes 667KB of base64, inside the 1MB cap with room for the
+fields around it. A 3MB map is seven documents.
+
+**No downscaling.** Slicing carries the picture as it was dropped. The
+alternative was re-encoding it smaller to afford a cheaper transport, which is
+not what a battlemap is for.
+
+**Parts go up before the metadata.** A player who can see the metadata can rely
+on every part existing; the other order would let them start fetching a map
+that is still going up.
+
+**Read once, ever.** A player keeps each map in their own IndexedDB under the
+narrator's `mapId`. The second time that scene opens — and every session after
+— there is nothing to fetch: no reads, no wait, and the map is there with the
+narrator offline. That is what makes seven documents a one-off cost rather than
+a per-session one, and it is why `putMapAt()` exists: both sides file the same
+map under the same id, so "have I got this?" is a lookup.
+
+**Encoding uses `FileReader`**, not a loop over the bytes. Base64-ing three
+megabytes by hand in JavaScript freezes the tab; the browser has a native path.
+
+**What it costs.** Seven writes to publish, seven reads per player once. Spark
+allows 20K writes and 50K reads a day and 1GiB stored — about three hundred
+maps at 3MB. Past that the answer is what it always was: Cloud Storage, or a
+link.
+
+**Two ways in.** *Choose and share with the room* for a map you are about to
+drop, and *Share with the room* on a map already placed — which keeps its
+position exactly, because a narrator who has lined a map up with the grid
+should not have to do it twice.
 
 ## The chat is the companion's, not this app's
 
@@ -1523,11 +1564,9 @@ app that knows "something is different". Wiring it there rather than into every
 handler means nothing has to remember to announce itself. It debounces again at
 450ms and skips a board that has not actually changed.
 
-**A local map does not reach a player, and never will.** `image.src === 'local'`
-is a key into the *narrator's* IndexedDB; the player's browser has no such key,
-so `getMap()` returns null and the backdrop simply does not appear. The player
-sees the tokens and no map. This is not a sync bug — it is the whole reason
-**Next: a shared room, without a bill** exists.
+**A map reaches the players by being sliced into Firestore.** See **Sharing a
+map** below. A map left `local` still reaches nobody — that is what `local`
+means — but there is now a button that changes it.
 
 **Not built yet:**
 

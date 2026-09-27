@@ -29,7 +29,8 @@ import {
 } from './storage.js';
 import { centreOnView, forgetImage, releaseLocal } from './backdrop.js';
 import { fitToCells } from './geometry.js';
-import { putMap, deleteMap, mapUsage } from './mapstore.js';
+import { putMap, getMap, deleteMap, mapUsage } from './mapstore.js';
+import { shareMap, unshareMap } from './roommaps.js';
 
 /* Set by main.js: the panels that have to be redrawn when the map underneath
    them changes. Scenes cannot import them — layers.js and initiative.js both
@@ -727,6 +728,12 @@ export async function clearMap(sc) {
   if (im.src === 'local') {
     releaseLocal(im.key);
     deleteMap(im.key);
+  } else if (im.src === 'room') {
+    releaseLocal(im.mapId);
+    /* The local copy goes; the room's goes too, since the narrator is the one
+       who put it there. A player's cached copy is theirs and is left alone. */
+    deleteMap(im.mapId);
+    unshareMap(im.mapId);
   } else if (im.src === 'cloud') {
     forgetImage(im.url);
     /* The object goes too when it was ours to delete. When it was not, the
@@ -767,18 +774,63 @@ export async function putMapOnScene(sc, file, where = 'local') {
     const { w, h } = await imageSize(file);
 
     if (where === 'cloud') {
-      toast('Uploading the map…');
+      toast('Uploading the map\u2026');
       const info = await uploadSceneImage(file, sc.id, pct => {
         if (fill) fill.style.width = pct + '%';
       });
       setSceneImage(sc, place({ src: 'cloud', ...info, bytes: file.size }));
-      toast('Map uploaded. Size and nudge are in the scene cog.');
+      toast('Map uploaded. Size and nudge are in the Map window.');
+      return;
+    }
+
+    if (where === 'room') {
+      toast('Sharing the map with the room\u2026');
+      const { mapId } = await shareMap(file, { w, h, name: file.name }, pct => {
+        if (fill) fill.style.width = pct + '%';
+      });
+      setSceneImage(sc, place({ src: 'room', mapId, w, h, bytes: file.size }));
+      toast('Map shared. Everyone at the table gets it once and keeps it.');
       return;
     }
 
     const key = await putMap(file, { name: file.name, w, h });
     setSceneImage(sc, place({ src: 'local', key, w, h, bytes: file.size }));
-    toast('Map placed. Size and nudge are in the scene cog.');
+    toast('Map placed. It is in this browser only \u2014 share it to let the table see it.');
+  } catch (err) {
+    reportUploadError(err);
+  } finally {
+    if (bar) bar.hidden = true;
+  }
+}
+
+/**
+ * Take the map this scene already has and give it to the room.
+ *
+ * The usual path: a narrator drops a map while preparing, alone, and shares it
+ * when people arrive. The bytes are already in this browser, so there is
+ * nothing to re-read from disk.
+ */
+export async function shareSceneMap(sc) {
+  const im = sc?.image;
+  if (!im) return;
+  if (im.src === 'room') return toast('That map is already shared.');
+  if (im.src !== 'local') return toast('Only a map kept in this browser can be shared this way.');
+
+  const rec = await getMap(im.key);
+  if (!rec?.blob) return toast('That map is not in this browser any more.');
+
+  const bar = $('sceneBar')?.querySelector('.scprog');
+  const fill = bar?.querySelector('span');
+  if (bar) bar.hidden = false;
+  toast('Sharing the map with the room\u2026');
+  try {
+    const { mapId } = await shareMap(rec.blob, { w: im.w, h: im.h, name: rec.name }, pct => {
+      if (fill) fill.style.width = pct + '%';
+    });
+    /* Placement is kept exactly: a narrator who has lined a map up with the
+       grid should not have to do it twice. */
+    setSceneImage(sc, { ...im, src: 'room', mapId, key: undefined });
+    toast('Map shared. Everyone at the table gets it once and keeps it.');
   } catch (err) {
     reportUploadError(err);
   } finally {

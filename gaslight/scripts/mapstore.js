@@ -59,7 +59,17 @@ const newKey = () => `m${Date.now().toString(36)}${Math.random().toString(36).sl
  * @returns {Promise<string>} the key the scene stores
  */
 export async function putMap(blob, meta = {}) {
-  const key = newKey();
+  return putMapAt(newKey(), blob, meta);
+}
+
+/**
+ * The same, under a key the caller picks.
+ *
+ * A map shared with the room is filed under the room's `mapId` on every
+ * machine that has it, narrator and players alike — so "have I already got
+ * this one?" is a lookup rather than a comparison.
+ */
+export async function putMapAt(key, blob, meta = {}) {
   try {
     await tx('readwrite', store => store.put({
       key, blob,

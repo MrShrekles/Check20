@@ -3,10 +3,11 @@
    A scene's `image` says where its bytes live, how big they are, and where on
    the map the picture sits. Three places the bytes can be:
 
-     local   kept in this browser's IndexedDB, by key. Free, offline, no
-             account, and the only one that works without billing enabled.
-     cloud   uploaded to Cloud Storage, by URL and path. Needs Blaze, and
-             needs scenes to sync before anyone else can see it.
+     local   kept in this browser's IndexedDB, by key. Free and offline, but
+             it is THIS browser's copy and reaches nobody else.
+     room    sliced into Firestore documents under the room, full quality,
+             free. Every player fetches it once and keeps it. See roommaps.js.
+     cloud   uploaded to Cloud Storage, by URL and path. Needs Blaze billing.
      url     someone else's, pasted in. Costs nothing and belongs to nobody.
 
    What never goes in `image` is the bytes, or an object URL. An object URL
@@ -22,6 +23,7 @@
 import { state, ui } from './state.js';
 import { view, requestDraw } from './view.js';
 import { getMap } from './mapstore.js';
+import { fetchRoomMap } from './roommaps.js';
 import { backdropRect } from './geometry.js';
 
 /* url -> HTMLImageElement. An entry exists as soon as the load starts, so a
@@ -53,17 +55,28 @@ export const imageTaints = im => !!im && im.src === 'url' && tainting.has(im.url
  */
 export function urlForImage(im) {
   if (!im) return null;
-  if (im.src === 'local') {
-    const have = localUrls.get(im.key);
+
+  /* Both of these end up as a Blob in IndexedDB and an object URL here; they
+     differ only in where the Blob came from the first time. A room map is
+     fetched from Firestore once and cached, so after that it behaves exactly
+     like a local one — instant, offline, and free. */
+  if (im.src === 'local' || im.src === 'room') {
+    const key = im.src === 'room' ? im.mapId : im.key;
+    if (!key) return null;
+
+    const have = localUrls.get(key);
     if (have) return have;
-    if (!localPending.has(im.key)) {
-      localPending.add(im.key);
-      getMap(im.key).then(rec => {
-        localPending.delete(im.key);
-        if (!rec?.blob) return;   // cleared site data, or another machine
-        localUrls.set(im.key, URL.createObjectURL(rec.blob));
+
+    if (!localPending.has(key)) {
+      localPending.add(key);
+      const get = im.src === 'room' ? fetchRoomMap(key) : getMap(key).then(r => r?.blob || null);
+      get.then(blob => {
+        localPending.delete(key);
+        // Cleared site data, another machine, or a map the room never had.
+        if (!blob) return;
+        localUrls.set(key, URL.createObjectURL(blob));
         requestDraw();
-      }).catch(() => localPending.delete(im.key));
+      }).catch(() => localPending.delete(key));
     }
     return null;
   }

@@ -159,6 +159,25 @@ service cloud.firestore {
         allow write: if isSignedIn() && roomNarrator(roomCode) == request.auth.uid;
       }
 
+      // ── SHARED MAPS ────────────────────────────────────────────────────
+      // A battlemap, sliced across documents because one holds 1MB and a map
+      // does not. Cloud Storage would be the obvious home and needs billing;
+      // this does not. See gaslight/scripts/roommaps.js.
+      //
+      // Players read. Only the narrator writes, for the same reason they are
+      // the only one who writes the board: a shared map is the table's
+      // scenery, not a place for anyone to put a picture.
+
+      match /maps/{mapId} {
+        allow read: if isSignedIn();
+        allow write: if isSignedIn() && roomNarrator(roomCode) == request.auth.uid;
+
+        match /parts/{part} {
+          allow read: if isSignedIn();
+          allow write: if isSignedIn() && roomNarrator(roomCode) == request.auth.uid;
+        }
+      }
+
       match /moves/{uid} {
         allow read: if isSignedIn();
         // Your own square, and nobody else's.

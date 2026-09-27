@@ -18,11 +18,13 @@ import { state } from './state.js';
 import { esc, safeColor } from './dom.js';
 import { DEFAULT_TINT, DEFAULT_SCALE } from './state.js';
 import { MAX_MAP_MB, uploadBlocker } from './storage.js';
+import { MAX_ROOM_MAP_MB } from './roommaps.js';
+import { session } from './session.js';
 import { imageTaints, backdropLayer } from './backdrop.js';
 import { prettyBytes } from './mapstore.js';
 import {
   activeScene, setSceneLight, setSceneGrid, setSceneScale,
-  setSceneTint, editMap, clearMap, pickMap, linkMap, localUsage,
+  setSceneTint, editMap, clearMap, pickMap, linkMap, shareSceneMap, localUsage,
 } from './scenes.js';
 import { fitToCells, nudgeBackdrop, zoomBackdrop } from './geometry.js';
 import { requestDraw } from './view.js';
@@ -72,6 +74,9 @@ function mapBlock(sc) {
         <button class="tbbtn small" data-mp="pick">Choose an image…</button>
         <button class="tbbtn small" data-mp="link">Paste a link…</button>
       </div>
+      ${session.room ? `<div class="mprow">
+        <button class="tbbtn small" data-mp="pickroom">Choose and share with the room</button>
+      </div>` : ''}
       ${cloud ? '' : '<div class="mprow"><button class="tbbtn small" data-mp="cloud">Upload to the room</button></div>'}
       <div class="mphint">Or drop one on the table. PNG, JPEG, WebP or GIF, up to
         ${MAX_MAP_MB}MB. It is kept in this browser — free, offline, no account.${localUsage.count
@@ -81,7 +86,9 @@ function mapBlock(sc) {
   }
 
   const cells = Math.round(Math.max(im.w, im.h) * (im.scale || 1) / state.grid.size);
-  const where = im.src === 'local' ? 'In this browser' : im.src === 'cloud' ? 'In the room' : 'Linked';
+  const where = im.src === 'local' ? 'This browser only'
+    : im.src === 'room' ? 'Shared with the room'
+      : im.src === 'cloud' ? 'Cloud storage' : 'Linked';
 
   return block(`Map <small>${im.w}×${im.h} · ${cells} cells</small>`, `
     <div class="mprow">
@@ -103,6 +110,13 @@ function mapBlock(sc) {
       <button class="scstep" data-mp="nudge:0,1">&#9660;</button>
       <button class="scstep" data-mp="centre">Centre</button>
     </div>
+    ${im.src === 'local' && session.room ? `<div class="mprow">
+      <button class="tbbtn small" data-mp="share">Share with the room</button>
+    </div>
+    <div class="mphint">This map is in your browser only — the table sees the
+      tokens and no map. Sharing slices it into the room at full quality; each
+      player fetches it once and keeps it. Up to ${MAX_ROOM_MAP_MB}MB.</div>` : ''}
+    ${im.src === 'room' ? '<div class="mphint">Shared with the room. Everyone gets it once and keeps it, so it is there next session with nothing to fetch.</div>' : ''}
     <div class="mprow">
       <button class="tbbtn small${locked ? ' on' : ''}" data-mp="lock">${locked ? 'Locked' : 'Lock it'}</button>
       <button class="tbbtn small del" data-mp="remove">Take it off</button>
@@ -236,6 +250,8 @@ export function renderMapPanel(body) {
     const [kind, arg] = a.split(':');
 
     if (kind === 'pick') return pickMap(scene, 'local');
+    if (kind === 'pickroom') return pickMap(scene, 'room');
+    if (kind === 'share') return void shareSceneMap(scene);
     if (kind === 'cloud') return pickMap(scene, 'cloud');
     if (kind === 'link') return linkMap(scene);
     if (kind === 'remove') return clearMap(scene);
