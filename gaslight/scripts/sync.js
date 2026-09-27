@@ -74,6 +74,11 @@ function boardOf() {
     tint: state.tint,
     image: state.image,
     scale: state.scale,
+    /* The party. Table-wide rather than per-scene, so strictly it does not
+       belong in a board document — but it changes when the board changes, it
+       is small beside the items, and one document means one listener and no
+       chance of a player seeing tokens without the characters behind them. */
+    chars: state.chars,
     name: activeSceneName(),
     at: Date.now(),
   };
@@ -246,6 +251,14 @@ function applyBoard(board) {
     state.image = sc.image;
     state.scale = sc.scale;
 
+    /* The party as the narrator has it, minus this player's own character —
+       theirs is read from their own sheet and is the one they may edit. */
+    if (Array.isArray(board.chars)) {
+      const mine = state.chars.find(c => c.id === PLAYER_CHAR_ID);
+      state.chars = board.chars.filter(c => c.id !== PLAYER_CHAR_ID);
+      if (mine) state.chars.unshift(mine);
+    }
+
     if (isPlayerMode() && uid) {
       const mine = state.items.find(i => i.playerUid === uid);
       if (mine) {
@@ -340,6 +353,44 @@ function applyMove(uid, move) {
   publishBoard();
 }
 
+/* ---- who is in the room ----
+
+   `rooms/{CODE}/players/{uid}` is the companion app's, written when someone
+   joins from their phone and updated as they play. Gaslight has never read it,
+   which is why a narrator could not see who had arrived and a player could not
+   see anyone else.
+
+   It is presence and a summary, not a character: a name, wounds, mana and how
+   recently they were seen. The full character lives on their own device. */
+
+const present = new Map();   // uid -> { name, woundsCur, woundsMax, ... }
+
+/** Everyone the room has heard from, most recently seen first. */
+export const inTheRoom = () => [...present.entries()]
+  .map(([uid, p]) => ({ uid, ...p }))
+  .sort((a, b) => (b.seen || 0) - (a.seen || 0));
+
+function watchPlayers(a) {
+  return a.onSnapshot(a.collection(a.db, 'rooms', session.room, 'players'), snap => {
+    for (const ch of snap.docChanges()) {
+      if (ch.type === 'removed') { present.delete(ch.doc.id); continue; }
+      const d = ch.doc.data() || {};
+      present.set(ch.doc.id, {
+        name: d.name || 'Player',
+        woundsCur: d.woundsCur, woundsMax: d.woundsMax,
+        mnCur: d.mnCur, mnMax: d.mnMax,
+        /* serverTimestamp() is null in the local echo of a write, so fall
+           back rather than sorting everyone to the bottom. */
+        seen: d.updatedAt?.toMillis?.() || Date.now(),
+      });
+    }
+    onPresence?.();
+  }, err => console.warn('[gaslight] players listener:', err));
+}
+
+let onPresence = null;
+export const setPresenceHook = fn => { onPresence = fn; };
+
 /* ---- the badge ---- */
 
 /* The room badge already carries the code and the room's name. This is the
@@ -374,7 +425,7 @@ function mark(stateName) {
 }
 
 /* Set by main.js: the panels that read the board have to hear about a change
-   they did not cause. */
+   they did not cause — the roster, the sheet rail and the map window. */
 let onBoard = null;
 export const setBoardHook = fn => { onBoard = fn; };
 
@@ -426,6 +477,8 @@ export function startSync() {
       mark('offline');
     }));
 
+    // A player sees who else is here too.
+    unsubs.push(watchPlayers(a));
     mark('live');
     return true;
   }
@@ -439,6 +492,7 @@ export function startSync() {
     }
   }, err => console.warn('[gaslight] moves listener:', err)));
 
+  unsubs.push(watchPlayers(a));
   publishBoard({ now: true });
   mark('live');
   return true;

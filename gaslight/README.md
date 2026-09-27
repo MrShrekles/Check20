@@ -477,6 +477,35 @@ ruler says how far and stops there rather than claiming "Short range". The same
 goes for the movement comparison, which would otherwise be measuring a
 character's 35 feet against a hundred miles.
 
+## The party, and who is in the room
+
+Two different things that both belong in the Party tab.
+
+**The narrator's party travels with the board.** `chars` rides in the board
+document — table-wide data in a per-scene document, which is strictly the
+wrong shape, but it changes when the board changes, it is small beside the
+items, and one document means one listener and no chance of a player seeing
+tokens with no characters behind them. A player's own character is never
+overwritten: theirs is read from their own sheet and is the one they may edit.
+
+**Who is connected comes from `rooms/{CODE}/players/{uid}`** — the companion
+app's collection, written when somebody joins from their phone. Gaslight had
+never read it, which is why a narrator could not see who had arrived. It is
+presence and a summary, not a character; the character itself lives on their
+device. A name there with no matching row above it is somebody who has joined
+and whose token has not been placed yet, and it says so.
+
+**A player does not see another character's numbers.** The hover plate already
+refuses another token's wounds, on the grounds that how hurt the Brute is is
+the narrator's to tell them — and a roster printing the same numbers in a list
+would have made that refusal decorative. So a player sees who is at the table,
+their colour and their conditions, and their own numbers only. The narrator
+sees everything, and `state.playerView` counts as a player so the preview stays
+honest.
+
+If a table wants numbers shared, it is one predicate: `numbersVisible()` in
+`roster.js`.
+
 ## Sharing a map
 
 Cloud Storage would be the obvious home for a battlemap and it needs a billing
@@ -512,10 +541,14 @@ allows 20K writes and 50K reads a day and 1GiB stored — about three hundred
 maps at 3MB. Past that the answer is what it always was: Cloud Storage, or a
 link.
 
-**Two ways in.** *Choose and share with the room* for a map you are about to
-drop, and *Share with the room* on a map already placed — which keeps its
-position exactly, because a narrator who has lined a map up with the grid
-should not have to do it twice.
+**A map dropped while in a room is shared.** Making that a second button was
+wrong: a narrator who drops a battlemap on the table has already said what they
+want, and *why can't they see it* is not a question the tool should make them
+ask. Alone, it stays in this browser, which is the only place it can go.
+
+*Share with the room* remains for a map placed before anyone arrived — it keeps
+the position exactly, because a narrator who has lined a map up with the grid
+should not do it twice.
 
 ## The chat is the companion's, not this app's
 
@@ -1570,9 +1603,9 @@ means — but there is now a button that changes it.
 
 **Not built yet:**
 
-- **The journal and the party do not sync.** The journal cannot until entries
-  carry a visibility flag, or the narrator's private notes go out with them.
-  See **Known weak points**.
+- **The journal does not sync**, and cannot until entries carry a visibility
+  flag, or the narrator's private notes go out with them. See **Known weak
+  points**.
 - Syncing the party has a decision inside it: `roster.js` gates on nothing, so
   sending it as-is would show every player every other character's wounds —
   which contradicts the deliberate rule that the hover plate hides exactly

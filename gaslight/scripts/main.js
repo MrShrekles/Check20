@@ -29,7 +29,7 @@ import {
   backdropChanged, removeBackdrop,
 } from './scenes.js';
 import { renderMapPanel } from './mappanel.js';
-import { setZoomHook } from './sync.js';
+import { setZoomHook, setPresenceHook, setBoardHook } from './sync.js';
 import { setBackdropHooks } from './tools.js';
 import { showMonsterCard, hideMonsterCard } from './monstercard.js';
 import { showTokenCard, characterFor, hideTokenCard } from './tokencard.js';
@@ -122,6 +122,11 @@ async function boot() {
   setLayerJumpHook(() => renderLayers());
   // Arriving on a scene moves the camera, and the zoom label has to follow.
   setZoomHook(() => updateZoomLbl());
+  // Someone joining or leaving the room shows up in the Party tab.
+  setPresenceHook(() => renderRoster());
+  /* A board that arrived carries the narrator's party with it, so the roster
+     and the speaker list both have to hear about it. */
+  setBoardHook(() => { renderRoster(); renderSpeakers(); });
   /* Every panel that reads the map has to be told the map changed underneath
      it. scenes.js cannot reach these itself without importing half the app. */
   setSceneSwitchHook(() => {

@@ -896,3 +896,48 @@ body.resizing-side canvas {
   outline: none;
   border-color: var(--gold-2, #af8000)
 }
+
+/* ── who is in the room ───────────────────────────────────────────────────
+   From the room's own `players` collection — the one the companion app writes
+   when someone joins from their phone. Presence and a summary, not a
+   character: the character itself lives on their device. */
+
+.rosterhead {
+  margin: 10px 0 4px;
+  padding: 0 9px;
+  font-size: calc(9px * var(--fs));
+  letter-spacing: 1.6px;
+  text-transform: uppercase;
+  color: var(--cream);
+  opacity: .7
+}
+
+.rosterhead b {
+  font-family: var(--mono);
+  color: var(--gold-3)
+}
+
+.rosterrow.present {
+  cursor: default;
+  opacity: .9
+}
+
+/* Connected, as opposed to a character somebody wrote down. */
+.rdot.live {
+  background: #7fd17f;
+  box-shadow: 0 0 0 2px rgba(127, 209, 127, .18)
+}
+
+.rjoined {
+  font-size: calc(9px * var(--fs));
+  letter-spacing: .6px;
+  color: var(--rust);
+  opacity: .9
+}
+
+/* A number a player is not entitled to. Held open rather than removed, so the
+   row does not reflow between narrator and player view. */
+.rhp.hidden {
+  color: var(--cream);
+  opacity: .4
+}

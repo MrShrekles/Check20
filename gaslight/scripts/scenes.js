@@ -21,7 +21,7 @@ import {
 import { $, esc, toast, safeColor } from './dom.js';
 import { view, requestDraw } from './view.js';
 import { computeLight, invalidateRooms } from './lighting.js';
-import { isPlayerMode } from './session.js';
+import { isPlayerMode, session } from './session.js';
 import { revealWin, renderIfOpen } from './dock.js';
 import {
   uploadSceneImage, removeSceneImage, uploadBlocker, fileBlocker,
@@ -760,7 +760,13 @@ const place = info => centreOnView(fitToCells({ ...info, x: 0, y: 0, scale: 1 },
  * uploads it to the room, which needs Blaze and needs scenes to sync before
  * anyone else can see it.
  */
-export async function putMapOnScene(sc, file, where = 'local') {
+export async function putMapOnScene(sc, file, where = null) {
+  /* In a room, a dropped map is shared. Making that a second button was
+     wrong: a narrator who drops a battlemap on the table has already said
+     what they want, and "why can't they see it" is not a question the tool
+     should make them ask. Alone, it stays in this browser, which is the only
+     place it can go. */
+  where ||= session.room && !isPlayerMode() ? 'room' : 'local';
   const why = where === 'cloud'
     ? (uploadBlocker() || fileBlocker(file))
     : fileBlocker(file);
@@ -916,6 +922,6 @@ export function initMapDrop(stage) {
     if (!file) return;
     e.preventDefault();
     const sc = activeScene();
-    if (sc) putMapOnScene(sc, file, 'local');
+    if (sc) putMapOnScene(sc, file);
   });
 }
