@@ -184,8 +184,37 @@ async function boot() {
   // Player mode is decided after the table is restored, and it hides windows.
   applyDockMode();
 
-  // A handle for poking at the table from the devtools console.
-  window.gaslight = { state, ui, computed, draw, computeLight, requestDraw, clearLocal, session };
+  /* A handle for poking at the table from the devtools console.
+
+     `mapInfo()` is there because two rounds of screenshots went by asking why
+     a map was not reaching the players, when the answer was one property. A
+     question that costs a round trip to answer is a question the tool should
+     answer itself. */
+  window.gaslight = {
+    state, ui, computed, draw, computeLight, requestDraw, clearLocal, session,
+    async mapInfo() {
+      const im = state.image;
+      if (!im) return console.log('This scene has no map.');
+      const where = {
+        local: 'in THIS BROWSER only — nobody else can see it',
+        room: 'shared with the room',
+        cloud: 'in cloud storage',
+        url: 'a link to someone else\'s host',
+      }[im.src] || 'of an unknown kind';
+      console.log(`Map: ${im.w}×${im.h}, ${where}.`, im);
+      if (im.src === 'local') {
+        console.log('-> Open the Map window and press "Share with the room".');
+      }
+      if (im.src === 'room') {
+        const { fetchRoomMap } = await import('./roommaps.js');
+        const blob = await fetchRoomMap(im.mapId);
+        console.log(blob
+          ? `-> The bytes are reachable here: ${(blob.size / 1024).toFixed(0)}KB.`
+          : '-> The bytes are NOT reachable. Check the console above for why.');
+      }
+      return im;
+    },
+  };
 
   // The restored table brings its own chat log; do not greet twice.
   if (restored) toast('Restored your last table');

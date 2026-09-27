@@ -73,6 +73,9 @@ let publishTimer = null;
 let lastSent = '';             // what was last published, to skip no-op writes
 let unsubs = [];
 let warned = false;
+/* Scenes already nagged about an unshared map. Once each: a narrator who has
+   decided to keep a map to themselves should not be told off every 450ms. */
+const nagged = new Set();
 
 export const syncing = () => unsubs.length > 0;
 
@@ -126,6 +129,15 @@ async function write() {
   lastSent = fingerprint;
 
   mark('sending');
+
+  /* A map kept in this browser reaches nobody, and the only sign of that was
+     the table looking broken to everyone else. Two rounds of "why can't they
+     see it" went by before anyone thought to check which kind of map it was,
+     which is a failure of the tool rather than of the narrator. */
+  if (state.image?.src === 'local' && !nagged.has(state.sceneId)) {
+    nagged.add(state.sceneId);
+    toast('This map is in your browser only — the table cannot see it. Share it in the Map window.');
+  }
 
   if (json.length > BOARD_WARN_KB * 1024 && !warned) {
     warned = true;

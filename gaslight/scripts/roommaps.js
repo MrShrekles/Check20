@@ -157,9 +157,16 @@ export function fetchRoomMap(mapId) {
     const a = arc();
     const base = ['rooms', session.room, 'maps', mapId];
     const head = await a.getDoc(a.doc(a.db, ...base));
-    if (!head.exists()) return null;
+    if (!head.exists()) {
+      console.warn(`[gaslight] the room has no map ${mapId}. The narrator may not have shared it.`);
+      return null;
+    }
     const { parts = 0, type = 'image/png', w = 0, h = 0, name = '' } = head.data();
-    if (!parts) return null;
+    if (!parts) {
+      console.warn(`[gaslight] map ${mapId} is in the room with no parts.`);
+      return null;
+    }
+    console.info(`[gaslight] fetching map ${mapId}: ${parts} part(s). This happens once; it is cached after.`);
 
     /* All at once rather than one after another: they are independent reads
        and a map should arrive in one round trip's worth of waiting. */
