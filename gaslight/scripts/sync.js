@@ -65,7 +65,13 @@ function clean(v) {
 const BOARD_WARN_KB = 700;
 
 /* A board is published after things stop moving rather than while they move.
-   A drag fires a state change per frame; this turns sixty writes into one. */
+   A drag fires a state change per frame; this turns sixty writes into one.
+
+   450ms is the whole delay a table should ever feel. It was 16 seconds, not
+   because of this number but because publishing hung off the autosave, which
+   doubles its interval while nothing changes — exactly the right thing for
+   writing to localStorage and exactly the wrong thing for telling five people
+   where a token went. */
 const PUBLISH_MS = 450;
 
 let applying = false;          // a snapshot is being written into state
@@ -107,6 +113,15 @@ const activeSceneName = () =>
   state.scenes.find(s => s.id === state.sceneId)?.name || 'Scene';
 
 /* ---- narrator: publishing ---- */
+
+/**
+ * Something on the table probably changed; find out in 450ms.
+ *
+ * Cheap to call and safe to call often: the fingerprint check drops a board
+ * that has not actually moved, so a pointer-up that did nothing costs one
+ * comparison and no write.
+ */
+export const publishSoon = () => publishBoard();
 
 export function publishBoard({ now = false } = {}) {
   if (applying || isPlayerMode() || !ready()) return;

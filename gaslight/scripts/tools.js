@@ -26,7 +26,7 @@ import {
 } from './ruler.js';
 import { backdropAt, backdropHandleAt, scaleFromCorner } from './backdrop.js';
 import { revealWin } from './dock.js';
-import { publishMyToken } from './sync.js';
+import { publishMyToken, publishSoon } from './sync.js';
 
 const TOOL_KEYS = {
   v: 'select', h: 'pan', m: 'ruler',
@@ -486,6 +486,13 @@ export function initTools() {
     const t = TOOL_KEYS[e.key.toLowerCase()];
     if (t && !e.metaKey && !e.ctrlKey) setTool(t);
   });
+
+  /* Letting go of the pointer is the moment a change is finished, whatever the
+     change was — a token dragged, a line drawn, a room cut, a door opened. One
+     listener after the main one catches all of them without every branch
+     having to remember to say so, and a pointer-up that changed nothing costs
+     a fingerprint comparison and no write. */
+  cv.addEventListener('pointerup', () => publishSoon());
 
   initTextEntry();
 }

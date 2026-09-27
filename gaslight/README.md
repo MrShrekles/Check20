@@ -1608,10 +1608,34 @@ unusable.
   copy would drag the token back under their hand every time a snapshot landed
   mid-move.
 
-**Publishing hangs off the autosave**, which is already the one place in the
-app that knows "something is different". Wiring it there rather than into every
-handler means nothing has to remember to announce itself. It debounces again at
-450ms and skips a board that has not actually changed.
+**How fast the table sees a change, and how that went wrong.**
+
+Publishing originally hung off the autosave alone, on the reasoning that it is
+the one place already knowing "something is different" — so no handler has to
+remember to announce itself. That reasoning was right and the result was
+unusable: the autosave **doubles its interval while nothing changes**, up to
+sixteen seconds. That is exactly right for saving to localStorage and exactly
+wrong for telling five people where a token went. Moving a token just after a
+quiet stretch took **16.45 seconds** to reach the table.
+
+Two things fix it, and the split matters:
+
+- **A `pointerup` listener on the canvas calls `publishSoon()`.** Letting go of
+  the pointer is the moment a change is finished, whatever the change was — a
+  token dragged, a line drawn, a room cut, a door opened. One listener
+  registered after the main handler catches every branch without any of them
+  having to say so, and a pointer-up that changed nothing costs one fingerprint
+  comparison and no write. **~450ms.**
+- **The autosave stops backing off while a room is live.** It stays at two
+  seconds, which caps how stale anything the pointer misses — a keyboard
+  delete, a card edit — can get. **≤2.45s.**
+
+| | before | after |
+|---|---|---|
+| drag a token | up to 16.5s | ~0.45s |
+| delete with the keyboard | up to 16.5s | ≤2.45s |
+| edit a card | up to 16.5s | ≤2.45s |
+| switch scene | immediate | immediate |
 
 **A map reaches the players by being sliced into Firestore.** See **Sharing a
 map** below. A map left `local` still reaches nobody — that is what `local`

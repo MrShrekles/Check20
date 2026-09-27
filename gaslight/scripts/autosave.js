@@ -11,7 +11,7 @@
 
 import { snapshot, applyTable } from './persistence.js';
 import { autosaveKey } from './session.js';
-import { publishBoard } from './sync.js';
+import { publishBoard, syncing } from './sync.js';
 
 const KEY = autosaveKey();
 const PERIOD_MS = 2000;      // how often a busy table is written
@@ -41,7 +41,12 @@ function write() {
     return;
   }
   if (data === last) {
-    reschedule(Math.min(IDLE_MAX_MS, period * 2));
+    /* Backing off is right for a table nobody is touching and wrong for one
+       being watched: the same doubling that saves a pointless localStorage
+       write also delays telling the room a token moved. In a room the check
+       stays at two seconds, which is the ceiling on how stale anything the
+       pointer-up hook misses — a keyboard delete, a card edit — can get. */
+    reschedule(syncing() ? PERIOD_MS : Math.min(IDLE_MAX_MS, period * 2));
     return;
   }
   reschedule(PERIOD_MS);
