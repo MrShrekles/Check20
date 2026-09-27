@@ -44,6 +44,22 @@ import { session, isPlayerMode, PLAYER_CHAR_ID } from './session.js';
 
 const arc = () => window.__arc;
 
+/* Firestore refuses a field whose value is `undefined`, and the throw lands in
+   the catch that marks the table offline \u2014 so one stray key stops the board
+   publishing and the failure reads as a network problem. Spreading an object
+   to remove a key (`{ ...im, key: undefined }`) is how one gets in, and that
+   is a normal enough thing to write that guarding here beats remembering not
+   to. Arrays keep their length: a hole would shift every index after it. */
+function clean(v) {
+  if (Array.isArray(v)) return v.map(clean);
+  if (v && typeof v === 'object') {
+    const out = {};
+    for (const [k, x] of Object.entries(v)) if (x !== undefined) out[k] = clean(x);
+    return out;
+  }
+  return v;
+}
+
 /* Firestore's hard limit is 1MB per document. This is the point at which the
    narrator is told, with room left for the fields around the board. */
 const BOARD_WARN_KB = 700;
@@ -117,7 +133,7 @@ async function write() {
   }
 
   try {
-    await a.setDoc(a.doc(a.db, 'rooms', session.room, 'board', state.sceneId), board);
+    await a.setDoc(a.doc(a.db, 'rooms', session.room, 'board', state.sceneId), clean(board));
     await a.updateDoc(a.doc(a.db, 'rooms', session.room), {
       sceneId: state.sceneId,
       sceneName: activeSceneName(),
@@ -302,14 +318,14 @@ export function publishMyToken() {
   const it = state.items.find(i => i.charId === PLAYER_CHAR_ID);
   if (!it) return;
   const a = arc();
-  a.setDoc(a.doc(a.db, 'rooms', session.room, 'moves', a.uid), {
+  a.setDoc(a.doc(a.db, 'rooms', session.room, 'moves', a.uid), clean({
     sceneId: state.sceneId,
     x: it.x, y: it.y,
     name: it.name || '',
     color: it.color || '',
     size: it.size || 1,
     at: Date.now(),
-  }).catch(err => console.warn('[gaslight] could not send your token:', err));
+  })).catch(err => console.warn('[gaslight] could not send your token:', err));
 }
 
 /**

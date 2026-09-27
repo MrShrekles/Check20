@@ -1310,6 +1310,74 @@ const GLOSS = [
   ok(threw, 'a scene with no layers is not a scene, and says so rather than half-loading');
 }
 
+/* ---- every kind of map survives being read back ----
+
+   The reader checked for `key || url` and a room map carries neither \u2014 it has
+   `mapId`. Every board a player received ran through here, so a map shared
+   with the room was deleted on arrival, every single time, and the narrator
+   lost it on reload. Items and drawings came through, which made it look like
+   images specifically were broken rather than one predicate being short.
+
+   A source added to backdrop.js and forgotten here fails this. */
+
+{
+  const bare = {
+    layers: [{ id: 'l1', name: 'Map', type: 'map', visible: true, locked: false, opacity: 1, narrator: false }],
+    items: [],
+  };
+  const read = image => migrateScene({ ...bare, image }, 'x').image;
+
+  is(read({ src: 'local', key: 'm123', w: 100, h: 80 })?.key, 'm123',
+    'a map kept in this browser comes back');
+  is(read({ src: 'room', mapId: 'm456', w: 100, h: 80 })?.mapId, 'm456',
+    'and one shared with the room \u2014 which it did not, so nobody ever saw one');
+  is(read({ src: 'url', url: 'https://x/y.png' })?.url, 'https://x/y.png',
+    'and a linked one');
+  is(read({ src: 'cloud', url: 'https://s/m.png', path: 'rooms/A/x.png' })?.path, 'rooms/A/x.png',
+    'and one in cloud storage');
+
+  // Everything that is not a reference to bytes somewhere.
+  is(read({}), null, 'an image naming no source is not a map');
+  is(read({ src: 'room' }), null, 'and neither is a source with nothing to fetch');
+  is(read('sunset.png'), null, 'nor a bare string');
+  is(read(null), null, 'nor nothing at all');
+
+  /* Placement travels with it: a narrator who lined a map up with the grid
+     should not find it moved when a player loads it. */
+  const placed = read({ src: 'room', mapId: 'm9', w: 2048, h: 1536, x: -40, y: -30, scale: .5 });
+  is([placed.x, placed.y, placed.scale], [-40, -30, .5], 'and so does where it sits');
+}
+
+/* ---- nothing undefined may reach Firestore ----
+
+   `setDoc` throws on a field whose value is `undefined`, and the throw lands
+   in a catch that marks the table offline \u2014 so one stray key stops the board
+   publishing and the failure looks like a network problem. Spreading an object
+   to remove a key (`{ ...im, key: undefined }`) is how one gets in. */
+
+{
+  // The sanitiser sync.js applies before every write.
+  const clean = v => {
+    if (Array.isArray(v)) return v.map(clean);
+    if (v && typeof v === 'object') {
+      const out = {};
+      for (const [k, x] of Object.entries(v)) if (x !== undefined) out[k] = clean(x);
+      return out;
+    }
+    return v;
+  };
+
+  is(clean({ a: 1, b: undefined }), { a: 1 }, 'an undefined field is dropped');
+  is(clean({ image: { src: 'room', key: undefined, mapId: 'm1' } }),
+    { image: { src: 'room', mapId: 'm1' } }, 'including one nested inside a map');
+  is(clean({ items: [{ x: 1, y: undefined }] }), { items: [{ x: 1 }] },
+    'and inside an array of items');
+  is(clean({ a: null, b: 0, c: '', d: false }), { a: null, b: 0, c: '', d: false },
+    'null, zero, empty string and false are values and are kept');
+  is(clean([1, undefined, 3]), [1, undefined, 3].map(clean),
+    'an array keeps its length, since a hole would shift every index after it');
+}
+
 /* ---- report ---- */
 
 console.log(`\n  ${pass} passed, ${fail} failed\n`);

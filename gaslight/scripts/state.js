@@ -233,10 +233,15 @@ export function migrateScene(d, fallbackName, normalise = x => x, fixLayers = ()
   sc.tint = { ...DEFAULT_TINT(), ...(d.tint || {}) };
   sc.scale = { ...DEFAULT_SCALE(), ...(d.scale || {}) };
 
-  // A map is a reference, never bytes; anything else in there is not one.
-  sc.image = d.image && typeof d.image === 'object' && (d.image.key || d.image.url)
-    ? d.image
-    : null;
+  /* A map is a reference, never bytes; anything else in there is not one.
+
+     Each source names where the bytes are, and the list has to include every
+     one of them — this originally checked `key || url` and so silently threw
+     away a room map, which carries `mapId`. Every board a player received went
+     through here, so a shared map was deleted on arrival, every time, and the
+     narrator lost it on reload. A reference with no source is not a map. */
+  const im = d.image;
+  sc.image = im && typeof im === 'object' && (im.key || im.url || im.mapId) ? im : null;
 
   return sc;
 }

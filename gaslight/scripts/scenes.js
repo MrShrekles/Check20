@@ -835,7 +835,11 @@ export async function shareSceneMap(sc) {
     });
     /* Placement is kept exactly: a narrator who has lined a map up with the
        grid should not have to do it twice. */
-    setSceneImage(sc, { ...im, src: 'room', mapId, key: undefined });
+    /* Built rather than spread-with-undefined: Firestore refuses a field whose
+       value is `undefined`, so `key: undefined` would have made the very next
+       board publish throw and stopped sync dead. */
+    const { key, ...rest } = im;
+    setSceneImage(sc, { ...rest, src: 'room', mapId });
     toast('Map shared. Everyone at the table gets it once and keeps it.');
   } catch (err) {
     reportUploadError(err);

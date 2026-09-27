@@ -59,12 +59,18 @@ export function postToRoom(m) {
   /* Only what the card needs. `postedAt` is the server's clock, which is the
      only one every device agrees on — `time` is a local string for display. */
   const { local, ...rest } = m;
-  a.setDoc(a.doc(a.db, 'rooms', session.room, 'chat', rid), {
+  /* A message is whatever the card that made it put in, so it can carry an
+     undefined field as easily as the board can — and Firestore refuses one. */
+  const clean = v => (Array.isArray(v) ? v.map(clean)
+    : v && typeof v === 'object'
+      ? Object.fromEntries(Object.entries(v).filter(([, x]) => x !== undefined).map(([k, x]) => [k, clean(x)]))
+      : v);
+  a.setDoc(a.doc(a.db, 'rooms', session.room, 'chat', rid), clean({
     ...rest,
     author: m.charName || (session.mode === 'narrator' ? 'Narrator' : 'Player'),
     uid: a.uid,
     postedAt: a.serverTimestamp(),
-  }).catch(err => console.warn('[gaslight] chat send:', err));
+  })).catch(err => console.warn('[gaslight] chat send:', err));
 }
 
 /* ---- incoming ---- */

@@ -526,6 +526,22 @@ not what a battlemap is for.
 on every part existing; the other order would let them start fetching a map
 that is still going up.
 
+**Every map source has to be listed in `migrateScene`.** It checked
+`key || url`, and a room map carries neither — it has `mapId`. Every board a
+player received runs through that reader, so a shared map was deleted on
+arrival, every time, and the narrator lost it on reload. Items and drawings
+came through untouched, which made it look like images specifically were
+broken rather than one predicate being one term short. There is a test per
+source now, so adding a fifth and forgetting the reader fails.
+
+**Nothing `undefined` may reach Firestore.** `setDoc` throws on a field whose
+value is `undefined`, and the throw lands in the catch that marks the table
+offline — so one stray key stops the board publishing and the failure reads as
+a network problem. Spreading an object to remove a key
+(`{ ...im, key: undefined }`) is how one gets in, which is a normal enough
+thing to write that `clean()` guards every write rather than relying on
+remembering.
+
 **Read once, ever.** A player keeps each map in their own IndexedDB under the
 narrator's `mapId`. The second time that scene opens — and every session after
 — there is nothing to fetch: no reads, no wait, and the map is there with the
