@@ -1456,14 +1456,23 @@ load is offline; being signed out gets a **Sign in to join** button in the room
 badge that signs in where you stand and reconnects on `arc:auth-changed`,
 without a reload that would lose what is already on the map.
 
-**Arriving puts you where the narrator is looking.** The board carries the
-narrator's camera, and a player is placed there **once**, the first time they
-reach a scene — then the view is theirs, because one that snapped back every
-time the narrator panned would be unusable. Without this a player landed at
-world origin on an infinite canvas while the map sat thousands of pixels away,
-and saw nothing: a board that had arrived and applied perfectly looked exactly
-like sync being broken. If the narrator's camera is missing, everything on the
-board is framed instead, which still beats empty canvas.
+**Arriving frames what is on the board** — by its contents, never by copying
+the narrator's camera.
+
+This took two goes and the second reason is the interesting one. First the
+board carried no camera at all, so a player reset to world origin on an
+infinite canvas while the map sat thousands of pixels away: a board that had
+arrived and applied perfectly looked exactly like sync being broken. Then the
+board carried the narrator's camera — and that was still wrong, because **a
+camera is a screen offset**. The same one shows a different part of the world
+in a different-sized window, and a player's window is rarely the narrator's.
+Copied into a window a third as wide it showed the leftmost third of the
+narrator's view, which was the empty canvas beside the map.
+
+Framing the content is viewport-independent: whatever the board holds ends up
+on screen, at whatever size it takes. Once per scene, then the view is the
+player's — one that snapped back every time the narrator panned would be
+unusable.
 
 **Two guards worth knowing about:**
 
@@ -1479,9 +1488,24 @@ app that knows "something is different". Wiring it there rather than into every
 handler means nothing has to remember to announce itself. It debounces again at
 450ms and skips a board that has not actually changed.
 
+**A local map does not reach a player, and never will.** `image.src === 'local'`
+is a key into the *narrator's* IndexedDB; the player's browser has no such key,
+so `getMap()` returns null and the backdrop simply does not appear. The player
+sees the tokens and no map. This is not a sync bug — it is the whole reason
+**Next: a shared room, without a bill** exists.
+
 **Not built yet:**
 
-- Chat, the journal and the roster do not sync. Only the board does.
+- **Chat, the journal and the party do not sync. Only the board does.** A
+  player's Party and Journal panels are empty, which is a gap rather than a
+  decision — except for the journal, which cannot sync until entries carry a
+  visibility flag, or the narrator's private notes go out with them. See
+  **Known weak points**.
+- Syncing the party has a decision inside it: `roster.js` gates on nothing, so
+  sending it as-is would show every player every other character's wounds —
+  which contradicts the deliberate rule that the hover plate hides exactly
+  that. The roster needs the same `isPlayerMode() || state.playerView` gate
+  before it travels.
 - A player switching scenes follows the narrator; they cannot wander.
 - No presence: nothing shows who is connected, or when someone drops.
 - Changes a player makes on the table (wounds, conditions) do not write back to

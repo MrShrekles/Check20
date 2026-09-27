@@ -74,12 +74,6 @@ function boardOf() {
     tint: state.tint,
     image: state.image,
     scale: state.scale,
-    /* Where the narrator is looking. A player is put here ONCE, when they
-       first arrive on a scene, and is free to go wherever they like after
-       that — a view that snapped back every time the narrator panned would be
-       unusable. Without it a player landed at world origin on an infinite
-       canvas and saw nothing at all, which looks exactly like sync failing. */
-    cam: state.cam,
     name: activeSceneName(),
     at: Date.now(),
   };
@@ -153,24 +147,26 @@ const framed = new Set();
 /**
  * Put the view where the board is.
  *
- * The narrator's own camera is the first choice — it is where they have
- * decided the table should be looking. Failing that, everything on the board
- * is framed, which still beats staring at empty canvas.
+ * By framing what is ON the board, never by copying the narrator's camera.
+ *
+ * A camera is a SCREEN offset, so the same one shows a different part of the
+ * world in a different-sized window — and a player's window is rarely the
+ * narrator's. Copied verbatim into a window a third as wide, it showed the
+ * leftmost third of the narrator's view, which was the empty canvas beside
+ * the map. That looked exactly like nothing having arrived.
+ *
+ * Framing the content is viewport-independent: whatever the board holds ends
+ * up on screen at whatever size it takes.
  */
-function frameBoard(board) {
+function frameBoard() {
   if (framed.has(state.sceneId)) return;
-  framed.add(state.sceneId);
-
-  if (board.cam && Number.isFinite(board.cam.x) && Number.isFinite(board.cam.z)) {
-    state.cam = { ...board.cam };
-    updateZoom?.();
-    return;
-  }
 
   // Everything on the map, plus the map under it.
-  const boxes = state.items.map(itemBounds).filter(Boolean);
+  const boxes = state.items.map(itemBounds).filter(b => b && Number.isFinite(b.x));
   if (state.image) boxes.push(backdropRect(state.image));
-  if (!boxes.length) return;
+  if (!boxes.length || !view.W) return;   // nothing to frame, or no canvas yet
+
+  framed.add(state.sceneId);
 
   const x0 = Math.min(...boxes.map(b => b.x));
   const y0 = Math.min(...boxes.map(b => b.y));
@@ -178,10 +174,13 @@ function frameBoard(board) {
   const y1 = Math.max(...boxes.map(b => b.y + b.h));
   const w = Math.max(1, x1 - x0), h = Math.max(1, y1 - y0);
 
-  const pad = 60;
-  const z = Math.min(2, Math.max(.1, Math.min(
+  /* A lone token would otherwise be framed at 2x and fill the screen, so the
+     zoom is capped at 1 as well as floored. */
+  const pad = 70;
+  const z = Math.min(1, Math.max(.05, Math.min(
     (view.W - pad * 2) / w,
     (view.H - pad * 2) / h)));
+
   state.cam = {
     z,
     x: view.W / 2 - (x0 + w / 2) * z,
@@ -272,7 +271,7 @@ function applyBoard(board) {
 
     /* Arriving on a scene puts you where the narrator is looking. After that
        the view is yours. */
-    if (isPlayerMode()) frameBoard(board);
+    if (isPlayerMode()) frameBoard();
 
     invalidateRooms();
     computeLight();
