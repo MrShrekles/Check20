@@ -9,7 +9,7 @@
 
 import { $, toast } from './dom.js';
 import { get, load } from './data.js';
-import { addMsg, now, setPostHook } from './chat.js';
+import { addMsg, now, addPostHook } from './chat.js';
 import { state } from './state.js';
 import { successCount } from './dice.js';
 import { conditionInfo } from './conditions.js';
@@ -55,7 +55,7 @@ function autoRoll(m) {
 
 /** Attack cards carry a button for the table they earned; one listener serves them all. */
 export function initTables() {
-  setPostHook(autoRoll);
+  addPostHook(autoRoll);
 
   $('chatlog').addEventListener('click', e => {
     const b = e.target.closest('[data-dmgtable]');

@@ -19,8 +19,15 @@ import { isPlayerMode } from './session.js';
 
 /* Something that wants a look at every posted message without chat having to
    know about it — the damage tables' auto-roll, for one. */
-let postHook = () => { };
-export const setPostHook = fn => { postHook = fn; };
+/* Everything that wants to hear about a posted message.
+
+   This was a single callback with a first-come winner, which the README
+   flagged as fine until there was a second caller. The damage tables' auto-roll
+   was the first; the room's chat is the second, and a silent replacement would
+   have turned off auto-rolling the moment sync arrived. */
+const postHooks = [];
+export const addPostHook = fn => { postHooks.push(fn); };
+const postHook = m => { for (const fn of postHooks) fn(m); };
 
 export const now = () => new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 

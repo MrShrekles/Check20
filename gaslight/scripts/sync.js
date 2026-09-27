@@ -382,6 +382,9 @@ const ready = () => !!(arc()?.db && arc()?.uid && session.room);
 
 /* ---- starting and stopping ---- */
 
+/* The chat is its own collection with its own listener, and it is shared with
+   the companion app rather than owned by this one — so it starts and stops
+   here but lives in its own module. */
 export function stopSync() {
   for (const u of unsubs) { try { u(); } catch { /* already gone */ } }
   unsubs = [];

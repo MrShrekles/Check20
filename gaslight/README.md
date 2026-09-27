@@ -128,6 +128,7 @@ Dependencies run one way, top to bottom. Nothing imports a module below it.
 | `mapstore.js` | battlemaps in this browser's IndexedDB — the default, and the free one |
 | `mappanel.js` | the Map window: the open scene's map, grid, scale, lighting and wash |
 | `sync.js` | live sync: the narrator publishes the board, players follow it |
+| `chatsync.js` | the chat, shared with the room — and so with the companion app |
 | `storage.js` | Cloud Storage: uploading a map, the limits, and why a failure is never fatal |
 | `backdrop.js` | the battlemap under the grid: the decode cache, and placing one |
 | `ruler.js` | the ruler tool: measuring, waypoints, pins and what the label says |
@@ -474,6 +475,43 @@ are written in feet in the glossary, so on a world map measured in miles the
 ruler says how far and stops there rather than claiming "Short range". The same
 goes for the movement comparison, which would otherwise be measuring a
 character's 35 feet against a hundred miles.
+
+## The chat is the companion's, not this app's
+
+`rooms/{CODE}/chat` has had a synced chat since before Gaslight existed, read
+and written by `scripts/active-sheet.js`. Gaslight has been writing one line
+into it on join — the arrival notice — and never reading it back, so a player
+on their phone and a narrator at the table were talking into two different
+logs.
+
+**Nothing had to be designed for this.** Gaslight's message objects were built
+with the companion's field names from the start — `type`, `charName`, `text`,
+`time` and the roll-card fields — exactly so the two could be bridged.
+`chatsync.js` adds `author`, `uid` and `postedAt` on the way out, which is what
+`broadcastChatEntry()` already does on the companion side.
+
+**Every synced message carries `rid`, its Firestore document id.** A snapshot
+appends anything whose rid is not already in the log, which makes the whole
+thing idempotent: the initial backlog, a re-delivered document and a reconnect
+all land exactly once. It also removes the echo problem without a flag — your
+own send goes up with a rid you generated, so when it comes back down it is
+already there.
+
+**The chat does not debounce.** The board waits 450ms because a drag is sixty
+changes; a message the table cannot see for half a second is a message somebody
+repeats.
+
+**Unknown types fall back to a plain message.** The companion posts types
+Gaslight has never heard of and the reverse is true too. A line of text
+everyone can read beats a message silently dropped.
+
+**The welcome line is marked `local`** and never leaves. It is written on every
+load, so broadcasting it would give the room one copy per person per refresh.
+
+**`setPostHook` is gone.** It held one callback, first come, which the README
+flagged as fine until there was a second caller — the damage tables' auto-roll
+was the first and the room's chat is the second. `addPostHook` appends, so a
+silent replacement can no longer turn off auto-rolling.
 
 ## Windows, and the river
 
@@ -1062,9 +1100,6 @@ decision rather than a patch.
   backs off to one check every 16 seconds while nothing changes. What is left
   is the size of the saved file itself, which needs a policy — archive, cap or
   leave it — rather than a patch.
-- **One post hook, first come.** `setPostHook` in `chat.js` holds a single
-  callback, used by the damage tables' auto-roll. A second module wanting one
-  would silently replace it. Make it a list when there is a second caller.
 - **`hitTest` ignores layer visibility.** A token on a hidden layer is invisible
   but still clickable. Layer *type* is now enforced at creation (see **Layers**),
   but the hit test still does not care what it picks.
@@ -1496,11 +1531,9 @@ sees the tokens and no map. This is not a sync bug — it is the whole reason
 
 **Not built yet:**
 
-- **Chat, the journal and the party do not sync. Only the board does.** A
-  player's Party and Journal panels are empty, which is a gap rather than a
-  decision — except for the journal, which cannot sync until entries carry a
-  visibility flag, or the narrator's private notes go out with them. See
-  **Known weak points**.
+- **The journal and the party do not sync.** The journal cannot until entries
+  carry a visibility flag, or the narrator's private notes go out with them.
+  See **Known weak points**.
 - Syncing the party has a decision inside it: `roster.js` gates on nothing, so
   sending it as-is would show every player every other character's wounds —
   which contradicts the deliberate rule that the hover plate hides exactly

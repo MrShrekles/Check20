@@ -15,6 +15,8 @@ import { initJournal, renderJournal } from './journal.js';
 import { initRoster, renderRoster } from './roster.js';
 import { initSheet, renderRail } from './sheet.js';
 import { initTables } from './tables.js';
+import { chatPostHook } from './chatsync.js';
+import { addPostHook } from './chat.js';
 import { initTheme } from './theme.js';
 import { initSettings } from './settings.js';
 import { initNotify } from './notify.js';
@@ -135,6 +137,8 @@ async function boot() {
     if (characterFor(it)) showTokenCard(it);
     else if (it.monster) showMonsterCard(it);
   });
+  // Anything posted to the log goes to the room as well.
+  addPostHook(chatPostHook);
   initSidebarResize();
   initPersistence();
 
@@ -180,7 +184,9 @@ async function boot() {
 
   // The restored table brings its own chat log; do not greet twice.
   if (restored) toast('Restored your last table');
-  else addMsg({ type: 'sys', text: session.room && session.mode === 'player' ? PLAYER_WELCOME : WELCOME, time: now() });
+  /* `local` keeps it out of the room: it is written on every load, so
+     broadcasting it would give the table one copy per person per refresh. */
+  else addMsg({ type: 'sys', local: true, text: session.room && session.mode === 'player' ? PLAYER_WELCOME : WELCOME, time: now() });
   setTool('select');
   updateZoomLbl();
   computeLight();

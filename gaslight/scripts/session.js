@@ -212,6 +212,13 @@ export async function connectRoom() {
        signed-in account are known to exist. */
     const { startSync } = await import('./sync.js');
     startSync();
+
+    /* The chat is the companion app's collection, not this app's. Gaslight has
+       been writing a line into it on join since the lobby existed and never
+       reading it back, so a player on their phone and a narrator at the table
+       were talking into two different logs. */
+    const { startChatSync } = await import('./chatsync.js');
+    startChatSync();
   } catch (err) {
     console.warn('[gaslight] could not reach the room:', err);
     document.getElementById('rbName').textContent = 'offline';
