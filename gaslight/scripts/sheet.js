@@ -34,6 +34,10 @@ import { renderProgressionPanel, initProgression } from './progression.js';
 import { renderBioPanel, initBio } from './bio.js';
 import { renderCreator, initCreator, ensureCreatorData, isDraft } from './creator.js';
 import { revealWin } from './dock.js';
+import {
+  isPlayerMode, PLAYER_CHAR_ID, startPlayerCharacter, ensurePlayerToken,
+} from './session.js';
+import { publishMyToken } from './sync.js';
 
 let activeId = null;
 let openSection = null;
@@ -504,12 +508,28 @@ export function initSheet() {
       openSection = 'checks';
       reconcile(ch);
       renderRail(); renderRoster(); renderSpeakers();
+      /* A player has no Token tool, so finishing a character is the moment
+         they get one — waiting for the narrator to notice and place it by
+         hand is not a welcome. */
+      if (isPlayerMode() && ch.id === PLAYER_CHAR_ID) {
+        ensurePlayerToken();
+        publishMyToken();
+        toast(`${ch.name || 'You'} are at the table.`);
+        return;
+      }
       toast(blank ? 'Blank character added' : `${ch.name} is ready`);
     },
     cancelled: ch => {
       state.chars = state.chars.filter(c => c !== ch);
       clearActiveCharacter();
       renderSpeakers();
+      /* A player who abandons the wizard has no character at all, which is
+         where they came in. Offer it again rather than leaving them with an
+         empty rail and no way back. */
+      if (isPlayerMode() && ch.id === PLAYER_CHAR_ID) {
+        const fresh = startPlayerCharacter();
+        if (fresh) { setActiveCharacter(fresh); renderRail(); renderRoster(); }
+      }
     },
   });
 

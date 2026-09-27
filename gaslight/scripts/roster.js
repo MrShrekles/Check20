@@ -4,9 +4,9 @@
    where. Clicking a row sets that character in the map-side rail. */
 
 import { state } from './state.js';
-import { isPlayerMode, PLAYER_CHAR_ID } from './session.js';
+import { isPlayerMode, PLAYER_CHAR_ID, startPlayerCharacter } from './session.js';
 import { inTheRoom } from './sync.js';
-import { $, esc, safeColor } from './dom.js';
+import { $, esc, safeColor, toast } from './dom.js';
 import { woundsMax, reconcile } from './character.js';
 import { newDraft, isDraft } from './creator.js';
 import { MAJOR } from './conditions.js';
@@ -27,6 +27,7 @@ const numbersVisible = ch =>
   !(isPlayerMode() || state.playerView) || ch.id === PLAYER_CHAR_ID;
 
 export function renderRoster() {
+  syncAddButton();
   const list = $('charList');
   list.innerHTML = '';
 
@@ -96,6 +97,16 @@ export function renderRoster() {
 
 export function initRoster() {
   $('charAdd').onclick = () => {
+    /* A player builds themselves and nobody else, so theirs goes through the
+       session's own path — which gives it PLAYER_CHAR_ID, the id that binds a
+       character to its token and keeps the narrator's board from replacing
+       it. A narrator builds anyone. */
+    if (isPlayerMode()) {
+      const ch = startPlayerCharacter();
+      if (!ch) return toast('You already have a character at this table.');
+      renderRoster(); renderSpeakers(); setActiveCharacter(ch);
+      return;
+    }
     // Opens the guided build; its first step offers a blank character instead.
     const ch = newDraft(state.chars.length);
     state.chars.unshift(ch);
@@ -103,4 +114,17 @@ export function initRoster() {
     renderSpeakers();
     setActiveCharacter(ch);
   };
+
+  syncAddButton();
+}
+
+/* A player may add exactly one character: their own. The button says so by
+   going away once they have it, rather than by refusing when pressed. */
+export function syncAddButton() {
+  const btn = $('charAdd');
+  if (!btn) return;
+  if (!isPlayerMode()) { btn.hidden = false; return; }
+  const has = state.chars.some(c => c.id === PLAYER_CHAR_ID);
+  btn.hidden = has;
+  btn.textContent = '+ Make your character';
 }

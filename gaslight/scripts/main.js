@@ -42,7 +42,9 @@ import { initSidebarResize } from './sidebar.js';
 import { load as loadData } from './data.js';
 import { initPersistence } from './persistence.js';
 import { initAutosave, restore, clearLocal } from './autosave.js';
-import { applySessionChrome, applySessionState, connectRoom, session } from './session.js';
+import {
+  applySessionChrome, applySessionState, connectRoom, session, setNewCharacterHook,
+} from './session.js';
 import { setActiveCharacter } from './sheet.js';
 
 const PLAYER_WELCOME = 'Welcome to the table. Your character is in the rail on the right; click a check to roll it. '
@@ -124,6 +126,14 @@ async function boot() {
   setZoomHook(() => updateZoomLbl());
   // Someone joining or leaving the room shows up in the Party tab.
   setPresenceHook(() => renderRoster());
+  /* A player arriving with no character is put straight into the creator, and
+     the rail has to open on it or the wizard is invisible. */
+  setNewCharacterHook(ch => {
+    setActiveCharacter(ch);
+    renderRoster();
+    renderSpeakers();
+    renderRail();
+  });
   /* A board that arrived carries the narrator's party with it, so the roster
      and the speaker list both have to hear about it. */
   setBoardHook(() => { renderRoster(); renderSpeakers(); renderInit(); });

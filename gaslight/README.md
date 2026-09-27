@@ -1526,6 +1526,24 @@ preview quietly shows more than a player would see. The hover plate and the
 initiative status pills both do; when you add the next thing a player should
 not see, add it to both.
 
+**A player makes their own character, here.** Following a link to a table used
+to end in a toast saying to go and use a different app — a dead end at the
+exact moment somebody is trying to join a game. Gaslight has had the whole
+six-step creator all along; it was simply never offered to a player.
+
+It takes `PLAYER_CHAR_ID` from the start, because that id is what binds a
+character to its token, keeps an incoming board from replacing it, and tells
+`publishMyToken()` which one is theirs. A player may make exactly one, and the
+button goes away once they have it rather than refusing when pressed.
+
+**Finishing it gives them a token.** A player has Select, Pan and Ruler and no
+Token tool, so they cannot place one — and waiting for the narrator to notice
+and do it by hand is not a welcome. One appears in the middle of what they are
+looking at and is announced to the room; the narrator's map grows its own copy
+from the move that follows, and from then on there is one token and one truth.
+Abandoning the wizard offers it again rather than leaving an empty rail with no
+way back.
+
 **Player mode on the table.** Select and Pan only; the layers panel, save and
 load, grid controls and the player-view toggle are hidden, and player view is
 forced on. A player can drag only their own token. Their character is read

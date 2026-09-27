@@ -244,12 +244,15 @@ body.mode-player #saveBtn,
 body.mode-player #loadBtn,
 body.mode-player .tb-ctl:has(#gridToggle),
 body.mode-player .tablename,
-body.mode-player #charAdd,
 body.mode-player .tb-ctl:has(#pvToggle),
 body.mode-player .scenebar,
 body.mode-player .subbar {
   display: none !important
 }
+
+/* `#charAdd` used to be hidden here. A player could not make a character at
+   all, which made a link to a table a dead end for anyone without the phone
+   app. They can now, and `syncAddButton()` hides it once they have one. */
 
 /* A player keeps the order — whose turn it is, is the table's, not the
    narrator's — so the rail is not empty and the rule above it would be a line

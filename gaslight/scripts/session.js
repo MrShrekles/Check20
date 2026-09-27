@@ -12,9 +12,10 @@
    whatever is on this browser's own player table, not the narrator's map. */
 
 import { $, esc, toast } from './dom.js';
-import { state } from './state.js';
-import { requestDraw } from './view.js';
+import { state, id as newItemId, layerForKind } from './state.js';
+import { view, requestDraw } from './view.js';
 import { fromActiveSheet } from './character.js';
+import { newDraft } from './creator.js';
 import { activeSheetState, normaliseCode, isValidCode } from './rooms.js';
 
 /* Read at import time, so it has to survive being imported without a browser:
@@ -105,9 +106,70 @@ export function applySessionState({ setActiveCharacter, renderRoster, renderSpea
     setActiveCharacter(imported);
     $('speaker').value = imported.name;
   } else {
-    toast('No character on this device yet. Make one in the sheet app, then come back.');
+    /* No character on this device. That used to be a toast telling them to go
+       and use a different app, which is a dead end at the exact moment
+       somebody has followed a link to join a game. Gaslight has had the whole
+       six-step creator all along; it was simply never offered to a player. */
+    startPlayerCharacter();
   }
   requestDraw();
+}
+
+/**
+ * Begin a character for the person sitting here.
+ *
+ * It takes `PLAYER_CHAR_ID` from the start, because that id is what binds a
+ * character to its token, keeps the narrator's board from overwriting it, and
+ * tells `publishMyToken()` which one is theirs.
+ */
+export function startPlayerCharacter() {
+  if (state.chars.some(c => c.id === PLAYER_CHAR_ID)) return null;
+  const ch = newDraft(0);
+  ch.id = PLAYER_CHAR_ID;
+  state.chars.unshift(ch);
+  onNewCharacter?.(ch);
+  toast('Make your character — six steps, and the table sees you when you finish.');
+  return ch;
+}
+
+/* Set by main.js: the rail and the roster have to open on the new character,
+   and session.js cannot reach either without importing half the app. */
+let onNewCharacter = null;
+export const setNewCharacterHook = fn => { onNewCharacter = fn; };
+
+/**
+ * Make sure this player has a token, and tell the room where it is.
+ *
+ * A player has Select, Pan and Ruler — no Token tool — so they cannot place
+ * one themselves, and waiting for the narrator to notice and do it by hand is
+ * not a welcome. One is put in the middle of what they are looking at, and the
+ * narrator's map grows it from the move that follows.
+ */
+export function ensurePlayerToken() {
+  if (!isPlayerMode()) return null;
+  const ch = state.chars.find(c => c.id === PLAYER_CHAR_ID);
+  if (!ch || ch.draft) return null;                  // not finished yet
+
+  let it = state.items.find(i => i.charId === PLAYER_CHAR_ID);
+  if (!it) {
+    const layer = layerForKind('token');
+    const z = state.cam.z || 1;
+    it = {
+      id: newItemId(), kind: 'token',
+      layerId: layer?.id || state.activeLayerId,
+      x: (view.W / 2 - state.cam.x) / z,
+      y: (view.H / 2 - state.cam.y) / z,
+      name: ch.name || 'Player',
+      color: ch.color || '#4c6e6e',
+      size: 1,
+      charId: PLAYER_CHAR_ID,
+    };
+    state.items.push(it);
+    requestDraw();
+  } else if (ch.name && it.name !== ch.name) {
+    it.name = ch.name;
+  }
+  return it;
 }
 
 function showOffline(why) {
