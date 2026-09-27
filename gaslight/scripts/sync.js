@@ -33,7 +33,9 @@
    publish. Without `applying`, a narrator's write would echo off a player and
    come back. Every apply sets it, and every publish checks it. */
 
-import { state, ui, id, setUid, peekUid, migrateScene, layerForKind } from './state.js';
+import {
+  state, ui, id, setUid, peekUid, migrateScene, makeScene, layerForKind, SCENE_FIELDS,
+} from './state.js';
 import { $, toast } from './dom.js';
 import { requestDraw } from './view.js';
 import { normaliseItem } from './geometry.js';
@@ -102,6 +104,8 @@ async function write() {
   if (fingerprint === lastSent) return;
   lastSent = fingerprint;
 
+  mark('sending');
+
   if (json.length > BOARD_WARN_KB * 1024 && !warned) {
     warned = true;
     toast(`This scene is ${Math.round(json.length / 1024)}KB and nears the limit for sharing. Erase some drawing, or split it across scenes.`);
@@ -109,7 +113,10 @@ async function write() {
 
   try {
     await a.setDoc(a.doc(a.db, 'rooms', session.room, 'board', state.sceneId), board);
-    await a.updateDoc(a.doc(a.db, 'rooms', session.room), { sceneId: state.sceneId });
+    await a.updateDoc(a.doc(a.db, 'rooms', session.room), {
+      sceneId: state.sceneId,
+      sceneName: activeSceneName(),
+    });
     mark('live');
   } catch (err) {
     console.warn('[gaslight] could not publish the board:', err);
@@ -134,6 +141,27 @@ async function write() {
 const myUid = () => arc()?.uid || '';
 
 /**
+ * Follow the narrator onto one of their scenes.
+ *
+ * The narrator's scene ids mean nothing in a player's own table, and setting
+ * `state.sceneId` to one of them left `activeScene()` falling through to
+ * `state.scenes[0]` — so the autosave then wrote the narrator's board into
+ * the player's own first scene and quietly overwrote it. A followed scene gets
+ * a real entry of its own, and the player's own pages are left alone.
+ */
+function followScene(sceneId, name = 'Scene') {
+  let sc = state.scenes.find(x => x.id === sceneId);
+  if (!sc) {
+    sc = makeScene(name);
+    sc.id = sceneId;
+    sc.folder = 'The narrator';
+    state.scenes.push(sc);
+  }
+  state.sceneId = sceneId;
+  for (const k of SCENE_FIELDS) state[k] = sc[k];
+}
+
+/**
  * Write the narrator's board over this browser's open scene.
  *
  * A player's own token is the one thing they are the authority on, so their
@@ -141,7 +169,13 @@ const myUid = () => arc()?.uid || '';
  * back under their hand every time a snapshot landed mid-move.
  */
 function applyBoard(board) {
-  if (!board) return;
+  /* A board with no layers or no items is not one the reader can make sense
+     of, and it throws rather than guessing. Better to keep showing the last
+     good board than to blank the table over a half-written document. */
+  if (!board?.layers?.length || !Array.isArray(board.items)) {
+    console.warn('[gaslight] ignoring a board that is not one:', board);
+    return;
+  }
   applying = true;
   try {
     const uid = myUid();
@@ -185,6 +219,7 @@ function applyBoard(board) {
     computeLight();
     requestDraw();
     onBoard?.();
+    mark('following');
   } finally {
     applying = false;
   }
@@ -249,11 +284,35 @@ function applyMove(uid, move) {
 
 /* ---- the badge ---- */
 
+/* The room badge already carries the code and the room's name. This is the
+   one thing it was missing: whether any of it is actually connected.
+
+   Without it a failed sync looks exactly like a quiet table, which is the
+   worst way for this to fail — you find out when a player says "I can't see
+   anything", twenty minutes in. */
+const SYNC_WORDS = {
+  live: ['Live', 'Connected to the room'],
+  sending: ['Sending…', 'Publishing the board'],
+  following: ['Following', "Showing the narrator's table"],
+  offline: ['Offline', 'Not connected — the table still works, but nobody else sees it'],
+};
+
 function mark(stateName) {
   const el = $('rbName');
   if (!el) return;
   el.classList.toggle('off', stateName === 'offline');
-  el.dataset.sync = stateName;
+
+  let dot = document.getElementById('rbSync');
+  if (!dot) {
+    dot = document.createElement('span');
+    dot.id = 'rbSync';
+    dot.className = 'rbsync';
+    el.after(dot);
+  }
+  const [word, why] = SYNC_WORDS[stateName] || SYNC_WORDS.offline;
+  dot.textContent = word;
+  dot.title = why;
+  dot.dataset.state = stateName;
 }
 
 /* Set by main.js: the panels that read the board have to hear about a change
@@ -294,7 +353,7 @@ export function startSync() {
       const id = snap.data()?.sceneId;
       if (!id || id === following) return;
       following = id;
-      state.sceneId = id;
+      followScene(id, snap.data()?.sceneName);
       boardUnsub?.();
       boardUnsub = a.onSnapshot(a.doc(a.db, 'rooms', session.room, 'board', id), s => {
         if (s.exists()) applyBoard(s.data());

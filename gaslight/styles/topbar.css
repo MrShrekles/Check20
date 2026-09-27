@@ -395,3 +395,42 @@ body.mode-player .winbuttons {
   color: var(--cream);
   opacity: .8
 }
+
+/* Whether any of this is actually connected.
+
+   The badge carried the room code and the room's name and said nothing about
+   sync. A sync that has failed then looks exactly like a quiet table, which is
+   the worst way for it to fail: you find out when a player says "I can't see
+   anything", twenty minutes in. */
+.rbsync {
+  font-family: var(--mono);
+  font-size: calc(9px * var(--fs));
+  letter-spacing: .8px;
+  text-transform: uppercase;
+  padding: 1px 6px;
+  border-radius: 8px;
+  color: var(--cream);
+  background: var(--theme-1);
+  border: 1px solid var(--theme-2);
+  white-space: nowrap
+}
+
+.rbsync[data-state="live"] {
+  color: #7fd17f;
+  border-color: #2f5f2f
+}
+
+.rbsync[data-state="following"] {
+  color: var(--gold-3);
+  border-color: var(--gold-1)
+}
+
+.rbsync[data-state="sending"] {
+  color: var(--gold-2);
+  border-color: var(--gold-1)
+}
+
+.rbsync[data-state="offline"] {
+  color: var(--red-2);
+  border-color: #5a1616
+}

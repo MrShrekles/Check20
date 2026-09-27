@@ -1436,6 +1436,19 @@ there is one object and one truth, and the player only moves it. A player the
 narrator has never seen gets a token rather than having their move dropped —
 someone who joins should appear.
 
+**A player gets a real scene to follow into.** The narrator's scene ids mean
+nothing in a player's own table, and the first version set `state.sceneId` to
+one of them directly — so `activeScene()` fell through to `state.scenes[0]` and
+the autosave then wrote the narrator's board into the player's own first scene
+and quietly overwrote it. `followScene()` makes an entry with that id, filed
+under a folder called *The narrator*, and the player's own pages are left
+alone.
+
+**The badge says whether any of it is connected**: Live, Sending, Following or
+Offline, beside the room code. Without it a failed sync looks exactly like a
+quiet table — which is the worst way for this to fail, because you find out
+when a player says "I can't see anything" twenty minutes in.
+
 **Two guards worth knowing about:**
 
 - `applying` — writing a snapshot into `state` is itself a change, and a
