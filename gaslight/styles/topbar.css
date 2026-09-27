@@ -434,3 +434,31 @@ body.mode-player .winbuttons {
   color: var(--red-2);
   border-color: #5a1616
 }
+
+/* Signed out, in a room.
+
+   This used to say "offline", which is a different problem: offline is
+   nothing you can do anything about, and signed out is one click from
+   working. A player following a room link had no reason to think signing in
+   was the answer. */
+.rbsignin {
+  font-size: calc(10px * var(--fs));
+  letter-spacing: .5px;
+  padding: 2px 9px;
+  border-radius: 9px;
+  color: var(--gold-3);
+  background: var(--theme-2);
+  border: 1px solid var(--gold-1);
+  cursor: pointer;
+  white-space: nowrap
+}
+
+.rbsignin:hover:not(:disabled) {
+  border-color: var(--gold-3);
+  background: var(--theme-3)
+}
+
+.rbsignin:disabled {
+  opacity: .6;
+  cursor: default
+}

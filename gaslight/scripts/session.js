@@ -97,6 +97,54 @@ export function applySessionState({ setActiveCharacter, renderRoster, renderSpea
   requestDraw();
 }
 
+function showOffline(why) {
+  const el = document.getElementById('rbName');
+  if (!el) return;
+  el.textContent = 'offline';
+  el.title = why;
+  el.classList.add('off');
+}
+
+/* Signed out, in a room. One button, and the table reconnects on its own the
+   moment it succeeds — no reload, because a reload would lose whatever is
+   already on the map. */
+function offerSignIn() {
+  const el = document.getElementById('rbName');
+  if (!el) return;
+  el.textContent = '';
+  el.classList.remove('off');
+
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'rbsignin';
+  btn.textContent = 'Sign in to join';
+  btn.title = 'Rooms need an account. Your table works signed out; the room does not.';
+  el.appendChild(btn);
+
+  btn.onclick = async () => {
+    const a = window.__arc;
+    if (!a?.auth) return;
+    btn.disabled = true;
+    btn.textContent = 'Signing in…';
+    try {
+      await a.signInWithPopup(a.auth, new a.GoogleAuthProvider());
+      // firebase.js fires arc:auth-changed, which brings us back through here.
+    } catch (err) {
+      console.warn('[gaslight] sign-in:', err);
+      btn.disabled = false;
+      btn.textContent = 'Sign in to join';
+      toast(err?.code === 'auth/popup-blocked'
+        ? 'The sign-in window was blocked. Allow pop-ups for this page.'
+        : 'Sign-in did not finish.');
+    }
+  };
+
+  /* Once, and only while we are actually waiting for it. */
+  document.addEventListener('arc:auth-changed', () => {
+    if (window.__arc?.uid) connectRoom();
+  }, { once: true });
+}
+
 /** Fetch the room's name for the badge. Best effort; the badge works without it. */
 export async function connectRoom() {
   if (!session.room) return;
@@ -107,9 +155,20 @@ export async function connectRoom() {
       document.addEventListener('arc:firebase-ready', () => { clearTimeout(t); resolve(true); }, { once: true });
     });
     await import('../../scripts/firebase.js');
-    if (!(await ready) || !window.__arc?.uid) {
-      document.getElementById('rbName').textContent = 'offline';
-      document.getElementById('rbName').classList.add('off');
+    /* Two different problems wearing the same word.
+
+       Firebase not loading is offline and there is nothing to do about it.
+       Being signed out is not offline at all — it is one click from working,
+       and the old code said "offline" to both and offered neither an
+       explanation nor a way forward. A player following a room link hit that
+       wall and had no reason to think signing in would help. */
+    const up = await ready;
+    if (!up) {
+      showOffline('Cannot reach the room. The table still works on its own.');
+      return;
+    }
+    if (!window.__arc?.uid) {
+      offerSignIn();
       return;
     }
     const { getRoom } = await import('./rooms.js');

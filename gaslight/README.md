@@ -1449,6 +1449,13 @@ Offline, beside the room code. Without it a failed sync looks exactly like a
 quiet table — which is the worst way for this to fail, because you find out
 when a player says "I can't see anything" twenty minutes in.
 
+**Signed out is not offline.** The table used to say `offline` to both, which
+told a player nothing and offered them nothing — and a player following a room
+link has no reason to guess that signing in is the answer. Firebase failing to
+load is offline; being signed out gets a **Sign in to join** button in the room
+badge that signs in where you stand and reconnects on `arc:auth-changed`,
+without a reload that would lose what is already on the map.
+
 **Two guards worth knowing about:**
 
 - `applying` — writing a snapshot into `state` is itself a change, and a
