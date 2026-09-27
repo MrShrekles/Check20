@@ -1456,6 +1456,15 @@ load is offline; being signed out gets a **Sign in to join** button in the room
 badge that signs in where you stand and reconnects on `arc:auth-changed`,
 without a reload that would lose what is already on the map.
 
+**Arriving puts you where the narrator is looking.** The board carries the
+narrator's camera, and a player is placed there **once**, the first time they
+reach a scene — then the view is theirs, because one that snapped back every
+time the narrator panned would be unusable. Without this a player landed at
+world origin on an infinite canvas while the map sat thousands of pixels away,
+and saw nothing: a board that had arrived and applied perfectly looked exactly
+like sync being broken. If the narrator's camera is missing, everything on the
+board is framed instead, which still beats empty canvas.
+
 **Two guards worth knowing about:**
 
 - `applying` — writing a snapshot into `state` is itself a change, and a

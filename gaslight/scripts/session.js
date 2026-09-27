@@ -28,6 +28,19 @@ export const session = {
   room: isValidCode(rawRoom) ? rawRoom : null,
   mode: params.get('mode') === 'player' ? 'player' : 'narrator',
   roomName: '',
+  /* `?guest=1` joins with an anonymous Firebase account instead of a real one.
+
+     For testing: a second browser can be in the room in one step rather than
+     signing into Google every time. It works because `firestore.rules` gates
+     on `request.auth != null`, which an anonymous account satisfies — nothing
+     had to be loosened for this.
+
+     It is a URL flag and not a button on purpose. Rooms were deliberately
+     gated on real accounts (see the README), and whether a stranger may walk
+     into a table as a guest is a decision about the product, not about
+     testing. A guest is labelled as one in the badge so a real session is
+     never mistaken for this. */
+  guest: params.get('guest') === '1',
 };
 
 export const isPlayerMode = () => !!session.room && session.mode === 'player';
@@ -167,6 +180,16 @@ export async function connectRoom() {
       showOffline('Cannot reach the room. The table still works on its own.');
       return;
     }
+    if (!window.__arc?.uid && session.guest) {
+      const a = window.__arc;
+      try {
+        await a.signInAnonymously(a.auth);
+      } catch (err) {
+        console.warn('[gaslight] guest sign-in:', err);
+        showOffline('Guest sign-in failed. Anonymous accounts may be off for this project.');
+        return;
+      }
+    }
     if (!window.__arc?.uid) {
       offerSignIn();
       return;
@@ -179,7 +202,8 @@ export async function connectRoom() {
       return;
     }
     session.roomName = room.name || '';
-    document.getElementById('rbName').textContent = room.name || '';
+    document.getElementById('rbName').textContent =
+      session.guest ? `${room.name || ''} (guest)`.trim() : (room.name || '');
     if (room.name) document.title = `${room.name} · Gaslight Table`;
 
     /* Everything above this line is a badge. This is the part that makes it a

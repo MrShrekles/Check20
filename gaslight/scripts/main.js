@@ -27,6 +27,7 @@ import {
   backdropChanged, removeBackdrop,
 } from './scenes.js';
 import { renderMapPanel } from './mappanel.js';
+import { setZoomHook } from './sync.js';
 import { setBackdropHooks } from './tools.js';
 import { showMonsterCard, hideMonsterCard } from './monstercard.js';
 import { showTokenCard, characterFor, hideTokenCard } from './tokencard.js';
@@ -117,6 +118,8 @@ async function boot() {
   setTokenPlacedHook(showPopFor);
   // A tool that changes the active layer repaints the layers panel.
   setLayerJumpHook(() => renderLayers());
+  // Arriving on a scene moves the camera, and the zoom label has to follow.
+  setZoomHook(() => updateZoomLbl());
   /* Every panel that reads the map has to be told the map changed underneath
      it. scenes.js cannot reach these itself without importing half the app. */
   setSceneSwitchHook(() => {

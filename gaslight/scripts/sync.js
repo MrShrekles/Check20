@@ -37,8 +37,8 @@ import {
   state, ui, id, setUid, peekUid, migrateScene, makeScene, layerForKind, SCENE_FIELDS,
 } from './state.js';
 import { $, toast } from './dom.js';
-import { requestDraw } from './view.js';
-import { normaliseItem } from './geometry.js';
+import { view, requestDraw } from './view.js';
+import { normaliseItem, itemBounds, backdropRect } from './geometry.js';
 import { computeLight, invalidateRooms } from './lighting.js';
 import { session, isPlayerMode, PLAYER_CHAR_ID } from './session.js';
 
@@ -74,6 +74,12 @@ function boardOf() {
     tint: state.tint,
     image: state.image,
     scale: state.scale,
+    /* Where the narrator is looking. A player is put here ONCE, when they
+       first arrive on a scene, and is free to go wherever they like after
+       that — a view that snapped back every time the narrator panned would be
+       unusable. Without it a player landed at world origin on an infinite
+       canvas and saw nothing at all, which looks exactly like sync failing. */
+    cam: state.cam,
     name: activeSceneName(),
     at: Date.now(),
   };
@@ -139,6 +145,55 @@ async function write() {
    and the player only ever moves it. */
 
 const myUid = () => arc()?.uid || '';
+
+/* Scenes this browser has already been framed on, so arriving puts you where
+   the action is and every board after that leaves your view alone. */
+const framed = new Set();
+
+/**
+ * Put the view where the board is.
+ *
+ * The narrator's own camera is the first choice — it is where they have
+ * decided the table should be looking. Failing that, everything on the board
+ * is framed, which still beats staring at empty canvas.
+ */
+function frameBoard(board) {
+  if (framed.has(state.sceneId)) return;
+  framed.add(state.sceneId);
+
+  if (board.cam && Number.isFinite(board.cam.x) && Number.isFinite(board.cam.z)) {
+    state.cam = { ...board.cam };
+    updateZoom?.();
+    return;
+  }
+
+  // Everything on the map, plus the map under it.
+  const boxes = state.items.map(itemBounds).filter(Boolean);
+  if (state.image) boxes.push(backdropRect(state.image));
+  if (!boxes.length) return;
+
+  const x0 = Math.min(...boxes.map(b => b.x));
+  const y0 = Math.min(...boxes.map(b => b.y));
+  const x1 = Math.max(...boxes.map(b => b.x + b.w));
+  const y1 = Math.max(...boxes.map(b => b.y + b.h));
+  const w = Math.max(1, x1 - x0), h = Math.max(1, y1 - y0);
+
+  const pad = 60;
+  const z = Math.min(2, Math.max(.1, Math.min(
+    (view.W - pad * 2) / w,
+    (view.H - pad * 2) / h)));
+  state.cam = {
+    z,
+    x: view.W / 2 - (x0 + w / 2) * z,
+    y: view.H / 2 - (y0 + h / 2) * z,
+  };
+  updateZoom?.();
+}
+
+/* Set by main.js: the zoom label lives in the toolbar, which sits downstream
+   of this module. */
+let updateZoom = null;
+export const setZoomHook = fn => { updateZoom = fn; };
 
 /**
  * Follow the narrator onto one of their scenes.
@@ -214,6 +269,10 @@ function applyBoard(board) {
 
     const used = state.items.concat(state.layers).map(x => +String(x.id).slice(1) || 0);
     setUid(Math.max(peekUid(), ...used, 0) + 1);
+
+    /* Arriving on a scene puts you where the narrator is looking. After that
+       the view is yours. */
+    if (isPlayerMode()) frameBoard(board);
 
     invalidateRooms();
     computeLight();
@@ -354,6 +413,7 @@ export function startSync() {
       if (!id || id === following) return;
       following = id;
       followScene(id, snap.data()?.sceneName);
+      framed.delete(id);   // a scene you are arriving at is one to be framed on
       boardUnsub?.();
       boardUnsub = a.onSnapshot(a.doc(a.db, 'rooms', session.room, 'board', id), s => {
         if (s.exists()) applyBoard(s.data());
