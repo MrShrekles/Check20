@@ -483,6 +483,8 @@ export function initTools() {
       showGroupCard();
       requestDraw();
     }
+    if (nudgeSelection(e)) return;
+
     const t = TOOL_KEYS[e.key.toLowerCase()];
     if (t && !e.metaKey && !e.ctrlKey) setTool(t);
   });
@@ -495,6 +497,59 @@ export function initTools() {
   cv.addEventListener('pointerup', () => publishSoon());
 
   initTextEntry();
+}
+
+/* ---- the arrow keys ----
+
+   A pointer is for picking something up; arrows are for putting it down
+   exactly. Dragging a token onto the right square is fiddly at low zoom and
+   impossible at the pixel level, and an arrow key is the standard answer in
+   every editor there has ever been.
+
+   **A cell at a time, whatever the grid is doing.** The step is the grid's
+   size because that is what a square means on a map, and it applies whether
+   or not the grid is shown and whether or not Snap is on — a token sitting
+   half a cell off keeps its offset and moves by whole squares, which is what
+   someone nudging a deliberately-offset token wants. Shift gives a tenth of a
+   cell for placing something between squares on purpose. */
+const ARROWS = {
+  ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1],
+};
+
+function nudgeSelection(e) {
+  const dir = ARROWS[e.key];
+  if (!dir || e.ctrlKey || e.metaKey || e.altKey) return false;
+
+  /* Whatever is selected: one item, or a whole group that moves together and
+     keeps its spacing. */
+  const picked = ui.sel.group.length
+    ? [...ui.sel.group]
+    : ui.sel.item ? [ui.sel.item] : [];
+  if (!picked.length) return false;
+
+  // The same rules a drag obeys: your own token only, and not on a locked layer.
+  const movable = picked.filter(it => {
+    const L = state.layers.find(l => l.id === it.layerId);
+    if (!L || L.locked) return false;
+    return !isPlayerMode() || it.charId === PLAYER_CHAR_ID;
+  });
+  if (!movable.length) return false;
+
+  e.preventDefault();          // or the page scrolls out from under the map
+  const step = state.grid.size * (e.shiftKey ? .1 : 1);
+
+  let moved = false;
+  for (const it of movable) {
+    normaliseItem(it);
+    if (moveItem(it, it.x + dir[0] * step, it.y + dir[1] * step)) moved = true;
+  }
+  if (!moved) return true;
+
+  if (movable.some(it => it.kind === 'token' || it.kind === 'lamp')) computeLight();
+  requestDraw();
+  publishSoon();
+  if (isPlayerMode()) publishMyToken();
+  return true;
 }
 
 /* ---- map text labels ---- */

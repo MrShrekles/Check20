@@ -126,7 +126,7 @@ async function boot() {
   setPresenceHook(() => renderRoster());
   /* A board that arrived carries the narrator's party with it, so the roster
      and the speaker list both have to hear about it. */
-  setBoardHook(() => { renderRoster(); renderSpeakers(); });
+  setBoardHook(() => { renderRoster(); renderSpeakers(); renderInit(); });
   /* Every panel that reads the map has to be told the map changed underneath
      it. scenes.js cannot reach these itself without importing half the app. */
   setSceneSwitchHook(() => {

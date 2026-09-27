@@ -104,6 +104,16 @@ function boardOf() {
        is small beside the items, and one document means one listener and no
        chance of a player seeing tokens without the characters behind them. */
     chars: state.chars,
+    /* Whose turn it is. A fight is the main event of a table and the order was
+       the narrator's private note — a player could see the tokens and had no
+       idea when to act.
+
+       `groupEnemyTurns` rides along because `init.turn` indexes the PLAYED
+       order, which is shorter than the list when the opposition acts as one.
+       Sending the index without the setting that decides its meaning would
+       point at a different creature on each screen. */
+    init: state.init,
+    groupEnemyTurns: state.settings?.groupEnemyTurns !== false,
     name: activeSceneName(),
     at: Date.now(),
   };
@@ -296,6 +306,11 @@ function applyBoard(board) {
 
     /* The party as the narrator has it, minus this player's own character —
        theirs is read from their own sheet and is the one they may edit. */
+    if (board.init && Array.isArray(board.init.list)) {
+      state.init = board.init;
+      state.settings = { ...state.settings, groupEnemyTurns: board.groupEnemyTurns !== false };
+    }
+
     if (Array.isArray(board.chars)) {
       const mine = state.chars.find(c => c.id === PLAYER_CHAR_ID);
       state.chars = board.chars.filter(c => c.id !== PLAYER_CHAR_ID);

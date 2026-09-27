@@ -1561,6 +1561,13 @@ there is one object and one truth, and the player only moves it. A player the
 narrator has never seen gets a token rather than having their move dropped —
 someone who joins should appear.
 
+**The turn order travels.** A fight is the main event of a table, and `init`
+was the narrator's private note — a player could see every token and had no
+idea when to act. `groupEnemyTurns` rides along with it, because `init.turn`
+indexes the *played* order, which is shorter than the list when the opposition
+acts as one: sending the index without the setting that decides its meaning
+would point at a different creature on each screen.
+
 **A player gets a real scene to follow into.** The narrator's scene ids mean
 nothing in a player's own table, and the first version set `state.sceneId` to
 one of them directly — so `activeScene()` fell through to `state.scenes[0]` and
@@ -1851,6 +1858,8 @@ held, leaving the browser's own shortcuts alone.
 | `Enter` | Close an open ruler path, leaving anything pinned |
 | `Escape` | Clear the ruler first; if there is nothing to clear, drop the selection and close the cards, panel and map text entry |
 | `Ctrl` + `A` | Select everything on the visible, unlocked layers |
+| Arrow keys | Nudge the selection one cell |
+| `Shift` + arrows | Nudge it a tenth of a cell |
 
 A box round several tokens opens the group card. **Roll initiative** there puts
 all of them in at once: characters on Agility, monsters on their Physical
@@ -1874,6 +1883,20 @@ Mouse, in Select:
 | Middle or right drag | Pan, whatever the tool |
 | Tools | Down the left edge, icon only — each carries its name and key in a tooltip |
 | Wheel | Zoom |
+
+**The arrow keys move the selection**, one grid cell at a time. A pointer is
+for picking something up; arrows are for putting it down exactly, and dragging
+onto the right square is fiddly at low zoom and impossible at the pixel level.
+
+The step is the grid's size **whatever the grid is doing** — shown or hidden,
+Snap on or off. A token sitting half a cell off keeps its offset and moves by
+whole squares, which is what someone who put it there deliberately wants.
+`Shift` gives a tenth of a cell for placing something between squares on
+purpose.
+
+They obey the same rules a drag does: a locked layer refuses, a player moves
+their own token and nothing else, and a group moves together keeping its
+spacing. The page is stopped from scrolling out from under the map.
 
 Dragging empty space used to pan. It now draws a selection box, so panning is
 middle-drag, right-drag or the Pan tool (`H`). A player still gets the old
