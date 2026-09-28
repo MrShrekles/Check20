@@ -1998,6 +1998,51 @@ text.
 The journal is the narrator's: a player files nothing and drags nothing. Their
 notes on an entry are still theirs.
 
+## Isometric cells
+
+Roll20 has an isometric grid, and it is **a grid type, not a camera
+projection** — which is the whole reason this was cheap. The map stays flat,
+tokens stay circles, nothing is skewed and nothing is depth-sorted. Only the
+lattice changes.
+
+That distinction is worth holding on to: **the isometric part of an isometric
+map is the art.** A projection would have meant rewriting `w2s`/`s2w`, turning
+every circle into an ellipse, keeping text screen-aligned and depth-sorting the
+scene. A lattice is arithmetic.
+
+A diamond is twice as wide as it is tall — the 2:1 every isometric tileset has
+used since Civilization — so with the grid size `g` as the width, the centre of
+cell `(col, row)` is:
+
+    x = (col - row) * g/2
+    y = (col + row) * g/4
+
+which inverts cleanly, so *which diamond is this point in* is arithmetic rather
+than a search. The grid draws as two families of parallel lines, `y - x/2 = k`
+and `y + x/2 = k`, rather than a mesh that has to be walked.
+
+**`snapCenter()` dispatches on the scene's grid type**, so tokens, lamps and the
+arrow keys all follow whichever grid the scene is drawn with and not one call
+site had to change.
+
+Set it per scene in the Map window, beside the grid colour and size. 64
+assertions cover it, including a round trip of all 49 cells around the origin
+and the 2:1 ratio — a lattice that drifts off 2:1 stops matching the art it is
+drawn over, which is the entire point of the mode.
+
+**Rooms and lighting still work in squares.** `cellOf()` is square and the
+darkness fills square cells, so building rooms on an isometric scene will look
+wrong. Roll20 sidesteps this by drawing dynamic lighting as lines rather than
+cells — which is the same work the lighting ticket already describes, so the
+two are one job.
+
+**Still missing, and Roll20's Page Settings shows the shape of both:** a grid
+**offset** in pixels with an *Align to Grid* button (two-point calibration —
+click two intersections on the map's own grid, say how many cells apart, solve
+for scale and offset), and a **diagonal measurement** rule for what a diagonal
+step costs. The second is a rules question before it is a code one: Check20
+does not say.
+
 ## Off the ground
 
 A top-down map has no room for height: a flying creature and the ground it is
