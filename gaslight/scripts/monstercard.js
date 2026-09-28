@@ -11,7 +11,7 @@
 import { state } from './state.js';
 import { $, esc, safeColor, toast } from './dom.js';
 import { requestDraw, anchorCardBeside } from './view.js';
-import { w2s } from './geometry.js';
+import { w2s, drawnY } from './geometry.js';
 import { rollCheck } from './chat.js';
 import { askRoll } from './rolltray.js';
 import {
@@ -100,6 +100,12 @@ export function showMonsterCard(it) {
         value="${it.hpMax || ''}" title="Wounds this one has. Leave it empty to keep a tally instead.">
     </div>
     <div class="tcrow">
+      <span class="tclbl">Height</span>
+      <button class="tcstep" data-mc="fly-" title="Down">&minus;</button>
+      <span class="tcval${it.elev ? ' aloft' : ''}">${it.elev ? `${it.elev > 0 ? '+' : ''}${it.elev}` : 'ground'}</span>
+      <button class="tcstep" data-mc="fly+" title="Up">+</button>
+    </div>
+    <div class="tcrow">
       <span class="tclbl">Damage</span>
       <input type="number" min="0" class="tcdmg" data-mc-dmg placeholder="0">
       <button class="tcstep" data-mc="dmg" title="Add to what it has taken">✓</button>
@@ -133,7 +139,7 @@ export function showMonsterCard(it) {
       <button class="tbbtn tb-style" data-mc="mark" title="Mark, colour and size">Style</button>
     </div>`;
 
-  anchorCardBeside(card, it, w2s(it.x, it.y), state.grid.size, state.cam.z);
+  anchorCardBeside(card, it, w2s(it.x, drawnY(it)), state.grid.size, state.cam.z);
   card.classList.add('on');
 
   // Conditions live on the token itself: two Brutes take their own.
@@ -220,6 +226,12 @@ export function showMonsterCard(it) {
        heals it; with no ceiling it reads what it has TAKEN, so they swap. */
     if (a === 'dmg-') it.taken = it.hpMax ? Math.min(it.hpMax, it.taken + 1) : Math.max(0, it.taken - 1);
     if (a === 'dmg+') it.taken = it.hpMax ? Math.max(0, it.taken - 1) : it.taken + 1;
+    if (a === 'fly+' || a === 'fly-') {
+      const per = Number(state.scale?.per) > 0 ? Number(state.scale.per) : 5;
+      it.elev = Math.round(((+it.elev || 0) + (a === 'fly+' ? per : -per)) * 10) / 10;
+      if (!it.elev) delete it.elev;
+      requestDraw();
+    }
     if (a === 'ar-') it.armor = Math.max(0, (it.armor || 0) - 1);
     if (a === 'ar+') it.armor = (it.armor || 0) + 1;
     if (a === 'dmg') {

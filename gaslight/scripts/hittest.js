@@ -1,7 +1,7 @@
 /* Picking: which item or door sits under a world point. */
 
 import { state } from './state.js';
-import { distToSeg, itemBounds } from './geometry.js';
+import { distToSeg, itemBounds, drawnY } from './geometry.js';
 
 /** Topmost item at the point, searched back to front. layerId narrows the
     search to one layer; null searches all of them. */
@@ -13,8 +13,12 @@ export function hitTest(wx, wy, layerId) {
     const it = items[i];
     if (layerId && it.layerId !== layerId) continue;
     if (it.kind === 'token') {
+      /* Tested where it is drawn, not where it stands: a flying token is
+         above its own square, and clicking the picture is what anyone does.
+         `drawnY` is the ground for everything at zero elevation, so this
+         costs nothing when nothing is flying. */
       const r = it.size * g / 2;
-      if ((wx - it.x) ** 2 + (wy - it.y) ** 2 <= r * r) return it;
+      if ((wx - it.x) ** 2 + (wy - drawnY(it)) ** 2 <= r * r) return it;
     } else if (it.kind === 'lamp') {
       const r = Math.max(12 / state.cam.z, 10);
       if ((wx - it.x) ** 2 + (wy - it.y) ** 2 <= r * r) return it;

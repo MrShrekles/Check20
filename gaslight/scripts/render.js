@@ -3,7 +3,7 @@
 
 import { state, ui, computed, indexLayers } from './state.js';
 import { view, requestDraw, animate, clock } from './view.js';
-import { w2s, itemBounds, lum } from './geometry.js';
+import { w2s, itemBounds, lum, drawnY, isAloft } from './geometry.js';
 import { regionAt, roomCells } from './lighting.js';
 import { mapPalette } from './theme.js';
 import { woundsMax } from './character.js';
@@ -453,7 +453,12 @@ function drawItem(it, layer) {
     }
   }
   else if (it.kind === 'token') {
-    const p = w2s(it.x, it.y);
+    /* A flying token is drawn above where it stands, with a line back down to
+       it. The tether goes first so the token covers its top end, and the ring
+       marks the square the creature is actually over — which is the square
+       everything else in the app is still reasoning about. */
+    if (isAloft(it)) drawTether(it);
+    const p = w2s(it.x, drawnY(it));
     // A little bigger under the pointer, which is what makes one token
     // findable among ten. Small enough not to shove its neighbours around.
     const r = (it.size * g / 2) * z * (ui.hover === it ? 1.12 : 1);
@@ -664,6 +669,57 @@ function drawItem(it, layer) {
   }
 }
 
+/* The line from a flying token to the ground beneath it.
+
+   Dashed rather than solid, because it is not a thing in the world; the ring
+   at the bottom is the square the creature is over, which is what a narrator
+   asking "can it reach me" needs to see. Below the ground plane it reads the
+   same way upside down, for something swimming or burrowing. */
+function drawTether(it) {
+  const { ctx } = view;
+  const P = mapPalette();
+  const g = state.grid.size, z = state.cam.z;
+  const ground = w2s(it.x, it.y);
+  const air = w2s(it.x, drawnY(it));
+  const r = Math.max(3, (it.size || 1) * g * z * .16);
+
+  ctx.save();
+  ctx.strokeStyle = P.accent;
+  ctx.globalAlpha = .55;
+  ctx.lineWidth = 1.4;
+  ctx.setLineDash([5, 4]);
+  ctx.beginPath();
+  ctx.moveTo(ground.x, ground.y);
+  ctx.lineTo(air.x, air.y);
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  // Where it really is: a flattened ring, read as a shadow on the floor.
+  ctx.globalAlpha = .75;
+  ctx.beginPath();
+  ctx.ellipse(ground.x, ground.y, r, r * .45, 0, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.restore();
+
+  /* How far up, next to the line rather than on the token — the token already
+     carries a name, a health ring and its pips. */
+  const feet = Number(it.elev) || 0;
+  const unit = state.scale?.unit || 'ft';
+  const label = `${feet > 0 ? '+' : ''}${feet} ${unit}`;
+  ctx.save();
+  ctx.font = '600 10px Candara, sans-serif';
+  const tw = ctx.measureText(label).width;
+  const mx = (ground.x + air.x) / 2 + r + 6;
+  const my = (ground.y + air.y) / 2;
+  ctx.fillStyle = P.label;
+  ctx.fillRect(mx - 3, my - 8, tw + 6, 16);
+  ctx.fillStyle = P.accent;
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(label, mx, my);
+  ctx.restore();
+}
+
 function drawSelection(it) {
   const { ctx } = view;
   const z = state.cam.z, g = state.grid.size;
@@ -671,7 +727,8 @@ function drawSelection(it) {
   ctx.strokeStyle = mapPalette().accent; ctx.setLineDash([4, 3]); ctx.lineWidth = 1.5;
   const box = itemBounds(it);
   if (it.kind === 'token' || it.kind === 'lamp') {
-    const p = w2s(it.x, it.y);
+    // A flying token is selected where it is drawn, not where its shadow is.
+    const p = w2s(it.x, drawnY(it));
     const r = it.kind === 'token' ? (it.size * g / 2) * z + 4 : 12 * z + 4;
     ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, 7); ctx.stroke();
   } else if (box) {

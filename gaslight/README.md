@@ -1973,6 +1973,39 @@ which one they landed on. Selecting a drawing under a token means changing
 which layer is live, and reaching for the Layers panel to do it breaks
 whatever you were in the middle of.
 
+## Off the ground
+
+A top-down map has no room for height: a flying creature and the ground it is
+over are the same pixel. The answer is the one Homeworld used — a drop line to
+the plane below. The token is drawn shifted up the screen, and a dashed tether
+runs back to a flattened ring on the square it is actually over.
+
+**`x` and `y` stay the creature's real position.** Only the drawing moves, so
+the ruler, the lighting, which room it is in, what a player is allowed to drag
+and everything that sync carries all keep working on the ground truth. Two
+things follow the picture instead, because they are the picture: the hit test,
+so you click the token you can see, and the selection ring.
+
+**The shift is measured in cells**, so it reads the same at any zoom, and it
+asks the scene how far a cell is. Ten feet up on a battlemap is two cells; on a
+world map at ten miles to the cell it is a fifth of one, rather than flinging
+the token off the screen.
+
+**Dragging a flying token works without knowing about any of this.** The grab
+offset is taken from where the pointer landed, which is the drawn position, so
+the height is preserved as the token moves and the ground position follows
+underneath.
+
+`+` and `−` on the token and monster cards move it a cell at a time, whatever
+a cell measures. Flying is a position rather than a condition, so it lives on
+the token and not on the sheet — it is not in `conditions.json`, it is not
+cleared by a rest, and inventing a condition for it would have put it in the
+condition picker and in Press On, both of which would be lying.
+
+**Not done:** the ruler measures on the floor. Two tokens twenty feet apart
+horizontally and thirty feet apart vertically read as twenty, and the true
+distance is thirty-six. Worth fixing when elevation is used in anger.
+
 ## The ruler
 
 Shift-drag has always drawn a dashed line with a number of feet on it. That

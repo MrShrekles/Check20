@@ -23,7 +23,9 @@ import {
   parseBands, bandFor, pathFeet, legFeet, measureLabel, toCells, FEET_PER_CELL,
   scaleOf, unitIsFeet,
 } from '../scripts/ranges.js';
-import { backdropRect, fitToCells, nudgeBackdrop, zoomBackdrop } from '../scripts/geometry.js';
+import {
+  backdropRect, fitToCells, nudgeBackdrop, zoomBackdrop, elevWorld, drawnY, isAloft,
+} from '../scripts/geometry.js';
 import { TOOL_KEYS, WINDOW_KEYS, HOTKEYS, toolFor, windowFor } from '../scripts/keymap.js';
 
 let pass = 0, fail = 0;
@@ -1440,6 +1442,63 @@ const GLOSS = [
   const named = new Set(listed);
   const hidden = Object.keys(TOOL_KEYS).filter(k => /^[a-z]$/.test(k) && !named.has(k));
   is(hidden, [], 'every tool key appears in the reference');
+}
+
+/* ---- off the ground ----
+
+   A top-down map has no room for height: a flying creature and the ground it
+   is over are the same pixel. So the token is drawn shifted up the screen with
+   a tether back down, and `x`/`y` stay the creature's real position — which
+   is what the ruler, the lighting, the room test and a player's permission to
+   drag all keep working on.
+
+   The shift is measured in cells, so it reads the same at any zoom and asks
+   the scene how far a cell is. A world map at ten miles to the cell must not
+   fling a token off the screen for being ten feet up. */
+
+{
+  // geometry.js reads the live state, so these set it the way the app does.
+  const { state } = await import('../scripts/state.js');
+  state.grid = { show: true, size: 50, ink: '', weight: 1 };
+
+  const battlemap = { per: 5, unit: 'ft' };
+  const world = { per: 10, unit: 'miles' };
+
+  state.scale = battlemap;
+  is(elevWorld({ elev: 0 }), 0, 'on the ground is no shift at all');
+  is(elevWorld({}), 0, 'and a token that has never flown is on the ground');
+  is(elevWorld({ elev: 5 }), 50, 'five feet up is one cell up on a battlemap');
+  is(elevWorld({ elev: 20 }), 200, 'twenty feet is four cells');
+  is(elevWorld({ elev: -10 }), -100, 'and below the ground goes the other way');
+
+  state.scale = world;
+  is(elevWorld({ elev: 10 }), 50, 'ten miles up is one cell up on a world map');
+  is(elevWorld({ elev: 5 }), 25, 'so ten feet up is half a cell, not two hundred');
+
+  state.scale = battlemap;
+
+  /* The thing that must not drift: the shift is a drawing, and the position
+     underneath it is untouched. Everything else in the app reads x/y. */
+  const t = { x: 300, y: 400, elev: 15, kind: 'token', size: 1 };
+  is(drawnY(t), 250, 'a token fifteen feet up is drawn three cells higher');
+  is(t.y, 400, 'and is still standing where it was');
+  is(drawnY({ x: 0, y: 400 }), 400, 'a grounded token is drawn where it stands');
+
+  ok(isAloft({ elev: 5 }), 'five feet up is aloft');
+  ok(isAloft({ elev: -5 }), 'and so is five feet down — a tether reads both ways');
+  ok(!isAloft({ elev: 0 }), 'zero is the ground and is not flying');
+  ok(!isAloft({}), 'and neither is a token that has no idea what elevation is');
+
+  // Rubbish in a saved file must not turn a position into NaN.
+  is(elevWorld({ elev: 'high' }), 0, 'a non-number is no elevation');
+  is(elevWorld(null), 0, 'and neither is nothing');
+  is(drawnY(null), 0, 'a missing token is drawn at the origin, not at NaN');
+
+  /* A scene with a broken scale falls back to Check20 feet rather than
+     dividing by zero and putting the token at infinity. */
+  state.scale = { per: 0, unit: 'ft' };
+  is(elevWorld({ elev: 5 }), 50, 'a scale of nought falls back to five feet a cell');
+  state.scale = battlemap;
 }
 
 /* ---- report ---- */

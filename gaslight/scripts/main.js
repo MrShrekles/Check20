@@ -7,6 +7,7 @@ import { draw } from './render.js';
 import { computeLight } from './lighting.js';
 import { initToolbar, setTool, updateZoomLbl, setLayerJumpHook } from './toolbar.js';
 import { initTools, setLayerStepHook } from './tools.js';
+import { toggleHotkeys } from './hotkeys.js';
 import { initLayers, renderLayers } from './layers.js';
 import { initProps } from './props.js';
 import { loadGlossary, initGlossary } from './glossary.js';
@@ -156,6 +157,7 @@ async function boot() {
   });
   // Anything posted to the log goes to the room as well.
   addPostHook(chatPostHook);
+  document.getElementById('keysBtn').onclick = () => toggleHotkeys();
   initSidebarResize();
   initPersistence();
 

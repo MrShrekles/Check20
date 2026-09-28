@@ -1001,3 +1001,54 @@ canvas.tool-erase {
   color: var(--cream);
   opacity: .65
 }
+
+/* The way in to the key reference. Bottom left, clear of the river and the
+   cards — a reference nobody can find is not a reference. */
+.keysbtn {
+  position: absolute;
+  left: 10px;
+  bottom: 10px;
+  z-index: 25;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 9px;
+  font-size: calc(10px * var(--fs));
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--cream);
+  background: var(--panel);
+  border: 1px solid var(--theme-2);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  backdrop-filter: blur(4px);
+  cursor: pointer;
+  opacity: .72;
+  transition: opacity .12s, color .12s, border-color .12s
+}
+
+.keysbtn:hover {
+  opacity: 1;
+  color: var(--gold-3);
+  border-color: var(--gold-2)
+}
+
+.keysbtn svg {
+  width: 15px;
+  height: 15px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.6;
+  stroke-linecap: round
+}
+
+/* The river ends above it rather than running underneath. */
+.river {
+  bottom: 44px
+}
+
+/* Off the ground. The number is the one thing on a token card that is not a
+   pool, so it should not look like one. */
+.tcval.aloft {
+  color: var(--gold-3)
+}

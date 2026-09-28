@@ -8,7 +8,7 @@
 import { state } from './state.js';
 import { $, esc, safeColor } from './dom.js';
 import { requestDraw, anchorCardBeside } from './view.js';
-import { w2s } from './geometry.js';
+import { w2s, drawnY } from './geometry.js';
 import { woundsMax, reconcile, applyDamage, checkTotal, checkLabel } from './character.js';
 import { disadvantageFor, conditionPickerHTML, wireConditionPicker } from './conditions.js';
 import { rollCheck } from './chat.js';
@@ -71,6 +71,12 @@ export function showTokenCard(it) {
       <button class="tcstep" data-tc="hp+" title="+1">+</button>
     </div>
     <div class="tcrow">
+      <span class="tclbl">Height</span>
+      <button class="tcstep" data-tc="fly-" title="Down">&minus;</button>
+      <span class="tcval${it.elev ? ' aloft' : ''}">${it.elev ? `${it.elev > 0 ? '+' : ''}${it.elev}` : 'ground'}</span>
+      <button class="tcstep" data-tc="fly+" title="Up">+</button>
+    </div>
+    <div class="tcrow">
       <span class="tclbl">Damage</span>
       <input type="number" min="0" id="tcDmg" class="tcdmg" placeholder="0">
       <button class="tcstep" data-tc="dmg" title="Apply damage">✓</button>
@@ -108,7 +114,7 @@ export function showTokenCard(it) {
 
   wireConditionPicker(card, ch, condUI, () => syncAfterEdit(ch));
 
-  anchorCardBeside(card, it, w2s(it.x, it.y), state.grid.size, state.cam.z);
+  anchorCardBeside(card, it, w2s(it.x, drawnY(it)), state.grid.size, state.cam.z);
   card.classList.add('on');
 
   card.onclick = e => {
@@ -150,6 +156,15 @@ export function showTokenCard(it) {
     if (a.startsWith('go:')) {
       hideTokenCard();
       return openSheet(ch, a.slice(3));
+    }
+    /* A step is one cell, whatever a cell measures — five feet on a
+       battlemap, ten miles on a world map. Flying is a position, not a
+       condition, so it lives on the token rather than the sheet. */
+    if (a === 'fly+' || a === 'fly-') {
+      const per = Number(state.scale?.per) > 0 ? Number(state.scale.per) : 5;
+      it.elev = Math.round(((+it.elev || 0) + (a === 'fly+' ? per : -per)) * 10) / 10;
+      if (!it.elev) delete it.elev;
+      requestDraw();
     }
     if (a === 'hp-') ch.res.hp.current = Math.max(0, ch.res.hp.current - 1);
     if (a === 'hp+') ch.res.hp.current = Math.min(wm, ch.res.hp.current + 1);

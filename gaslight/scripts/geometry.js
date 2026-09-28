@@ -206,3 +206,31 @@ export function zoomBackdrop(im, factor) {
   const r = backdropRect(after);
   return { ...after, x: before.x + (before.w - r.w) / 2, y: before.y + (before.h - r.h) / 2 };
 }
+
+/* ---- off the ground ----
+
+   A top-down map has no room for height: a flying creature and the ground it
+   is over occupy the same pixel. Homeworld's answer was a drop line to the
+   plane below, and it is the right one — the token is drawn shifted up the
+   screen, and a tether runs back to where it actually is.
+
+   `x`/`y` stay the creature's real position on the map. Everything that
+   matters — the ruler, the lighting, which room it is in, what a player may
+   drag — keeps working on the ground truth, and only the drawing moves.
+
+   The shift is measured in cells so it reads the same at any zoom, and it
+   asks the scene how far a cell is so a world map in miles does not fling a
+   flying token off the screen at ten feet up. */
+
+export function elevWorld(it) {
+  const feet = Number(it?.elev) || 0;
+  if (!feet) return 0;
+  const per = Number(state.scale?.per) > 0 ? Number(state.scale.per) : 5;
+  return (feet / per) * state.grid.size;
+}
+
+/** Where a token is drawn, as opposed to where it is. */
+export const drawnY = it => (it?.y || 0) - elevWorld(it);
+
+/** In the air, or under it. Zero is the ground and is not "flying". */
+export const isAloft = it => !!(Number(it?.elev) || 0);
