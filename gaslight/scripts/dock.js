@@ -44,6 +44,12 @@ const FIRST_RUN = {
   layers: { open: true, collapsed: false, docked: true },
 };
 
+/* Windows that are browsers rather than panels. The monster book and the
+   generators have tab rows, filters and result cards; at the river's width
+   their tabs run off the edge and a generated NPC becomes a column of
+   fragments. The river widens to fit one when it is holding one. */
+const WIDE = new Set(['monsters', 'gens']);
+
 const lay = key => (layout[key] ||= { ...DEFAULTS, ...(FIRST_RUN[key] || {}) });
 
 let saveTimer = null;
@@ -259,8 +265,12 @@ function applyAll() {
 function syncRiver() {
   const river = $('river');
   if (!river) return;
-  const held = order.some(k => lay(k).open && lay(k).docked && !wins.get(k).el.hidden);
-  river.classList.toggle('holding', held);
+  const docked = order.filter(k => lay(k).open && lay(k).docked && !wins.get(k).el.hidden);
+  river.classList.toggle('holding', docked.length > 0);
+  /* A river holding a browser is as wide as the browser needs. Narrowing the
+     book to fit a column of panels made the book unusable to save a strip of
+     map that the book was covering anyway. */
+  river.classList.toggle('wide', docked.some(k => WIDE.has(k)));
 }
 
 /** Player mode arrives after boot, so the rail and the windows re-evaluate. */

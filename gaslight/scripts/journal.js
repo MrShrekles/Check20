@@ -129,35 +129,88 @@ function focusName(oldHead) {
 function renameFolder(from, to) {
   const next = String(to || '').trim();
   if (!next || next === from || from === UNFILED) return renderJournal();
+  /* Renaming a level renames it for everything beneath it too: "Act One" to
+     "Act Two" has to carry "Act One/The Inn" with it, or the inn is orphaned
+     into a top-level folder with a slash in its name. */
+  const parent = from.split(SEP).slice(0, -1).join(SEP);
+  const full = parent ? parent + SEP + next : next;
+
   if (next === UNFILED) {
     // Typing "Unfiled" means taking them out, which is what that word means.
-    for (const j of state.journal) if (folderOf(j) === from) delete j.folder;
+    for (const j of state.journal) {
+      const f = folderOf(j);
+      if (f === from || f.startsWith(from + SEP)) delete j.folder;
+    }
   } else {
-    for (const j of state.journal) if (folderOf(j) === from) j.folder = next;
+    for (const j of state.journal) {
+      const f = folderOf(j);
+      if (f === from) j.folder = full;
+      else if (f.startsWith(from + SEP)) j.folder = full + f.slice(from.length);
+    }
   }
-  if (collapsed.delete(from)) collapsed.add(next);
+  if (collapsed.delete(from)) collapsed.add(full);
   renderJournal();
 }
 
 export const folderOf = j => String(j.folder || '').trim() || UNFILED;
 
+/* ---- folders inside folders ----
+
+   A folder is still one string on the entry. `/` separates the levels, so
+   "Act One/The Inn" is The Inn inside Act One — the same trick a file path
+   uses, and for the same reason: there is no tree to keep in step, no orphan
+   when the last entry leaves a level, and every table saved before nesting
+   existed is already a valid one-level path.
+
+   Dropping an entry on a folder files it at that folder's full path, so
+   dragging into a nested folder needs no special case either. */
+export const SEP = '/';
+
+export const folderDepth = name => (name === UNFILED ? 0 : name.split(SEP).length - 1);
+
+/** The last part: what the row shows, since the levels above it are above it. */
+export const folderLeaf = name => (name === UNFILED ? name : name.split(SEP).pop());
+
 /**
- * Every folder in use, in the order they first appear, with Unfiled last.
+ * Every folder to show, in order, including the levels in between.
  *
- * First-appearance rather than alphabetical, so a narrator can put Act One
- * above Act Two — which alphabetical happens to get right and "Prologue,
- * Chapter 1, Chapter 2" gets badly wrong. Dragging a folder reorders the
- * entries under it, which is what makes this order something you can set.
+ * "Act One/The Inn" with nothing filed directly in "Act One" still needs an
+ * "Act One" row, or The Inn appears at the top level with a name containing a
+ * slash. So each path contributes every prefix of itself.
  */
-export function folderNames() {
-  const seen = [];
-  for (const j of state.journal) {
+export function folderNamesFor(list) {
+  const out = [];
+  const add = n => { if (!out.includes(n)) out.push(n); };
+  for (const j of list) {
     const f = folderOf(j);
-    if (!seen.includes(f)) seen.push(f);
+    if (f === UNFILED) { add(UNFILED); continue; }
+    const parts = f.split(SEP);
+    for (let i = 1; i <= parts.length; i++) add(parts.slice(0, i).join(SEP));
   }
-  const real = seen.filter(n => n !== UNFILED);
-  return seen.includes(UNFILED) ? [...real, UNFILED] : real;
+  const real = out.filter(n => n !== UNFILED);
+  return out.includes(UNFILED) ? [...real, UNFILED] : real;
 }
+
+/* First appearance rather than alphabetical, so a narrator can put Act One
+   above Act Two — which alphabetical happens to get right and "Prologue,
+   Chapter 1, Chapter 2" gets badly wrong. Dragging a folder reorders the
+   entries under it, which is what makes this an order you can set. */
+export const folderNames = () => folderNamesFor(state.journal);
+
+/** Entries filed exactly here — not in a folder inside this one. */
+const entriesIn = (list, name) => list.filter(j => folderOf(j) === name);
+
+/** Everything at or under this folder, for the count on its row. */
+const entriesUnder = (list, name) => (name === UNFILED
+  ? entriesIn(list, name)
+  : list.filter(j => {
+    const f = folderOf(j);
+    return f === name || f.startsWith(name + SEP);
+  }));
+
+/** Shut a folder and everything inside it goes with it. */
+const hiddenBy = name => [...collapsed].some(c =>
+  c !== UNFILED && (name === c || name.startsWith(c + SEP)));
 
 /** Move a whole folder above another, by moving the entries under it. */
 function moveFolder(from, before) {
@@ -195,24 +248,26 @@ export function renderJournal() {
      list, so the header is not drawn at all. While searching every folder is
      opened: a hit hidden inside a shut drawer is a search that looks broken. */
   const searching = !!query;
-  const names = [...new Set(hits.map(folderOf))];
-  const real = names.filter(n => n !== UNFILED).sort((x, y) => x.localeCompare(y));
-  const ordered = names.includes(UNFILED) ? [...real, UNFILED] : real;
+  const ordered = folderNamesFor(hits);
   const onlyUnfiled = ordered.length === 1 && ordered[0] === UNFILED;
 
   for (const name of ordered) {
-    const inFolder = hits.filter(j => folderOf(j) === name);
+    // A folder shut higher up takes everything under it with it.
+    if (!searching && name !== UNFILED && hiddenBy(name.split(SEP).slice(0, -1).join(SEP))) continue;
+    const inFolder = entriesIn(hits, name);
     if (!onlyUnfiled) {
       const shut = !searching && collapsed.has(name);
       const head = document.createElement('div');
       head.className = 'jfolder' + (shut ? ' shut' : '');
       head.dataset.folder = name;
+      // One indent per level, so the nesting is visible rather than implied.
+      head.style.paddingLeft = (9 + folderDepth(name) * 13) + 'px';
       const canEdit = !readOnly && name !== UNFILED;
       const editing = renaming === name;
       head.innerHTML = `
         <span class="jfcaret">${shut ? '▸' : '▾'}</span>
-        <span class="jfname"${editing ? ' contenteditable="true" spellcheck="false"' : ''}>${esc(name)}</span>
-        <span class="jfcount">${inFolder.length}</span>
+        <span class="jfname"${editing ? ' contenteditable="true" spellcheck="false"' : ''}>${esc(folderLeaf(name))}</span>
+        <span class="jfcount">${entriesUnder(hits, name).length}</span>
         ${canEdit ? `<button class="jfedit" data-j="rename" title="${editing ? 'Done' : 'Rename this folder'}">${editing ? doneSvg : pencilSvg}</button>` : ''}`;
       head.addEventListener('click', e => {
         if (e.target.closest('[data-j=rename]')) {
@@ -273,6 +328,7 @@ export function renderJournal() {
       list.appendChild(head);
       if (shut) continue;
     }
+    if (!inFolder.length) continue;   // a level that only holds other levels
     renderEntries(inFolder, list, readOnly, folderNames());
   }
 
@@ -361,7 +417,7 @@ function renderEntries(entries, list, readOnly, names) {
         <div class="jfolderpick">
           <label>Folder</label>
           <input data-f="folder" list="jfolders" value="${esc(j.folder || '')}"
-            placeholder="${UNFILED}" maxlength="40" autocomplete="off">
+            placeholder="${UNFILED} — or Act One/The Inn" maxlength="80" autocomplete="off">
           <datalist id="jfolders">
             ${names.filter(n => n !== UNFILED).map(n => `<option value="${esc(n)}"></option>`).join('')}
           </datalist>

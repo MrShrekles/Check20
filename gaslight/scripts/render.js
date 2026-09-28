@@ -17,6 +17,28 @@ import { safeColor } from './dom.js';
 import { drawMeasures } from './ruler.js';
 import { drawBackdrop, drawBackdropSelection } from './backdrop.js';
 
+/* ---- a token's footprint ----
+
+   A token is drawn as a circle of diameter `size * g`, and on a square grid
+   that is exactly the cell it stands in. An isometric cell is `g` wide and
+   only `g/2` tall, so the same circle is twice as tall as its own tile and
+   sits over the two behind it.
+
+   So on an isometric scene a token is an ellipse: as wide as the diamond and
+   as tall, which is the diamond's bounding box. It reads as a base lying on
+   the ground plane rather than a ball floating over it, which is how every
+   isometric game has drawn a unit since they existed.
+
+   Everything that rings a token — the health arc, the hover, the turn glow,
+   the selection — goes through here, so none of them can drift out of step
+   with the token itself. */
+const footY = () => (isoGrid() ? .5 : 1);
+
+/** The token's outline, as a path. Angles are the circle's, squashed with it. */
+function tokenArc(ctx, x, y, r, a0 = 0, a1 = Math.PI * 2) {
+  ctx.ellipse(x, y, r, r * footY(), 0, a0, a1);
+}
+
 /* The health ring's colour: green at full, amber through the middle, red as it
    runs out. Hue alone carries it, so the ring reads the same in both themes.
    It darkens slightly as it empties, which keeps the last sliver visible. */
@@ -565,7 +587,7 @@ function drawItem(it, layer) {
     if (hovered) {
       ctx.save();
       ctx.beginPath();
-      ctx.arc(p.x, p.y, r + Math.max(7, 9 * z), 0, 7);
+      tokenArc(ctx, p.x, p.y, r + Math.max(7, 9 * z), 0, 7);
       ctx.strokeStyle = 'rgba(255,250,240,.85)';
       ctx.lineWidth = Math.max(1.5, 2 * z);
       ctx.setLineDash([3, 3]);
@@ -583,20 +605,20 @@ function drawItem(it, layer) {
       gr.addColorStop(0, `rgba(${hue},${(onTurn ? 0.36 : 0.30) * (0.45 + beat * 0.55)})`);
       gr.addColorStop(1, `rgba(${hue},0)`);
       ctx.beginPath();
-      ctx.arc(p.x, p.y, r + spread, 0, 7);
+      tokenArc(ctx, p.x, p.y, r + spread, 0, 7);
       ctx.fillStyle = gr;
       ctx.fill();
     }
 
-    ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, 7);
+    ctx.beginPath(); tokenArc(ctx, p.x, p.y, r, 0, 7);
     ctx.fillStyle = it.color; ctx.fill();
     ctx.lineWidth = Math.max(1.5, 2 * z);
     ctx.strokeStyle = P.tokenEdge; ctx.stroke();
-    ctx.beginPath(); ctx.arc(p.x, p.y, Math.max(1, r - Math.max(2, 3 * z)), 0, 7);
+    ctx.beginPath(); tokenArc(ctx, p.x, p.y, Math.max(1, r - Math.max(2, 3 * z)), 0, 7);
     ctx.strokeStyle = P.tokenInner; ctx.lineWidth = 1; ctx.stroke();
     if (narratorMark) {
       ctx.setLineDash([4, 3]); ctx.strokeStyle = P.narrator;
-      ctx.beginPath(); ctx.arc(p.x, p.y, r + 3, 0, 7); ctx.stroke(); ctx.setLineDash([]);
+      ctx.beginPath(); tokenArc(ctx, p.x, p.y, r + 3, 0, 7); ctx.stroke(); ctx.setLineDash([]);
     }
     // A token wears its mark if it has one: a shape, an emoji, or its initials.
     const initials = (it.name || '?').trim().split(/\s+/).map(w => w[0]).slice(0, 2).join('').toUpperCase();
@@ -632,14 +654,14 @@ function drawItem(it, layer) {
       const TOP = -Math.PI / 2;
 
       ctx.beginPath();
-      ctx.arc(p.x, p.y, rr, 0, Math.PI * 2);
+      tokenArc(ctx, p.x, p.y, rr, 0, Math.PI * 2);
       ctx.strokeStyle = 'rgba(8,10,12,.5)';
       ctx.lineWidth = lw;
       ctx.stroke();
 
       if (frac > 0) {
         ctx.beginPath();
-        ctx.arc(p.x, p.y, rr, TOP, TOP + Math.PI * 2 * frac);
+        tokenArc(ctx, p.x, p.y, rr, TOP, TOP + Math.PI * 2 * frac);
         ctx.strokeStyle = healthColor(frac);
         ctx.lineWidth = lw;
         ctx.lineCap = 'round';
@@ -656,7 +678,7 @@ function drawItem(it, layer) {
     if (it.cover) {
       ctx.save();
       ctx.beginPath();
-      ctx.arc(p.x, p.y, r + Math.max(2, 2.5 * z), Math.PI * 0.18, Math.PI * 0.82);
+      tokenArc(ctx, p.x, p.y, r + Math.max(2, 2.5 * z), Math.PI * 0.18, Math.PI * 0.82);
       ctx.strokeStyle = 'rgba(150,190,225,.92)';
       ctx.lineWidth = Math.max(2.5, 4 * z);
       ctx.lineCap = 'round';
@@ -669,7 +691,7 @@ function drawItem(it, layer) {
        twice. Armour is the thing the ring cannot show. */
     const armour = armourOf(it);
     if (armour > 0) {
-      const bx = p.x + r * .74, by = p.y - r * .74, br = Math.max(7, 9 * z);
+      const bx = p.x + r * .74, by = p.y - r * .74 * footY(), br = Math.max(7, 9 * z);
       shieldPath(ctx, bx, by, br);
       ctx.fillStyle = 'rgba(28,46,66,.95)';
       ctx.fill();
@@ -684,7 +706,7 @@ function drawItem(it, layer) {
 
     /* Something at zero wounds is worth seeing without reading the ring. */
     if (ringMax > 0 && ringLeft <= 0) {
-      const bx = p.x - r * .74, by = p.y - r * .74, br = Math.max(6, 8 * z);
+      const bx = p.x - r * .74, by = p.y - r * .74 * footY(), br = Math.max(6, 8 * z);
       ctx.beginPath(); ctx.arc(bx, by, br, 0, 7);
       ctx.fillStyle = 'rgba(20,20,20,.94)'; ctx.fill();
       ctx.strokeStyle = P.tokenEdge; ctx.lineWidth = 1; ctx.stroke();
@@ -703,7 +725,10 @@ function drawItem(it, layer) {
       const pr = Math.max(3, 4.2 * z);
       const gap = pr * 2.5;
       const total = (shown.length - 1) * gap;
-      const by = p.y + r + pr + Math.max(2, 2.5 * z);
+      /* Along the bottom EDGE, which on an isometric token is half as far
+         down as the radius. A pip is still a circle: squashed it is a smudge,
+         and it is a marker on the token rather than part of its shape. */
+      const by = p.y + r * footY() + pr + Math.max(2, 2.5 * z);
       shown.forEach((c, i) => {
         const bx = p.x - total / 2 + i * gap;
         const cs = conditionStyle(c);
@@ -726,7 +751,7 @@ function drawItem(it, layer) {
     if (z > .45 && it.name) {
       // Drop the plate below the condition pips when the token wears any.
       const pipRoom = (conds.length && z > .35) ? Math.max(3, 4.2 * z) * 2 + Math.max(2, 2.5 * z) : 0;
-      const top = p.y + r + 3 + pipRoom;
+      const top = p.y + r * footY() + 3 + pipRoom;
       ctx.font = `600 ${Math.max(9, 11.5 * z)}px Candara,sans-serif`;
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       const tw = ctx.measureText(it.name).width;
@@ -817,7 +842,10 @@ function drawSelection(it) {
     // A flying token is selected where it is drawn, not where its shadow is.
     const p = w2s(it.x, drawnY(it));
     const r = it.kind === 'token' ? (it.size * g / 2) * z + 4 : 12 * z + 4;
-    ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, 7); ctx.stroke();
+    ctx.beginPath();
+    if (it.kind === 'token') tokenArc(ctx, p.x, p.y, r);
+    else ctx.arc(p.x, p.y, r, 0, 7);
+    ctx.stroke();
   } else if (box) {
     const a = w2s(box.x, box.y);
     ctx.strokeRect(a.x - 4, a.y - 4, box.w * z + 8, box.h * z + 8);

@@ -2026,6 +2026,16 @@ it*. It reads titles, bodies, folder names and the notes underneath. While a
 search is running **every folder opens**, because a hit hidden inside a shut
 drawer is a search that looks broken. Escape clears it.
 
+**Folders nest, with `/` between the levels.** "Act One/The Inn" is The Inn
+inside Act One — the same trick a file path uses and for the same reason: a
+folder is still one string on the entry, so there is no tree to keep in step,
+no orphan when the last entry leaves a level, and every table saved before
+nesting existed is already a valid one-level path. A level with nothing filed
+directly in it still gets its own row, or its children would appear at the top
+with a slash in their names. Renaming a level carries everything beneath it;
+shutting one shuts everything under it; and the count on a row is everything
+at or below it.
+
 **Folders sit in the order you put them**, by first appearance rather than
 alphabetically — which alphabetical happens to get right for "Act One, Act Two"
 and badly wrong for "Prologue, Chapter 1, Chapter 2". Drag a folder by its
@@ -2068,6 +2078,24 @@ cell `(col, row)` is:
 which inverts cleanly, so *which diamond is this point in* is arithmetic rather
 than a search. The grid draws as two families of parallel lines, `y - x/2 = k`
 and `y + x/2 = k`, rather than a mesh that has to be walked.
+
+**A token is an ellipse on an isometric scene.** It is drawn as a circle of
+diameter `size × g`, which on a square grid is exactly the cell it stands in —
+and on a diamond, which is `g` wide and `g/2` tall, is twice as tall as its own
+tile and sits over the two behind it. So its footprint becomes the diamond's
+bounding box, which reads as a base lying on the ground plane rather than a
+ball floating over it.
+
+Everything that rings a token — the health arc, the hover, the turn glow, the
+selection — goes through one `tokenArc()`, so none of them can drift out of
+step with the token. Badges and condition pips stay circles, because a pip
+squashed is a smudge and they are markers *on* the token rather than part of
+its shape — but where they sit follows the footprint, or they float off it.
+
+**Changing the grid size looks like zooming, and that is correct.** A token is
+`size × g` across, so it grows with the grid; what the grid size actually
+decides is how much a cell covers *relative to a dropped map or a drawing*,
+which is why it lives beside the map controls and not beside the zoom.
 
 **`snapCenter()` dispatches on the scene's grid type**, so tokens, lamps and the
 arrow keys all follow whichever grid the scene is drawn with and not one call

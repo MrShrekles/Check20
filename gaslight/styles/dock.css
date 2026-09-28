@@ -327,3 +327,29 @@
   color: var(--gold-3);
   text-align: right
 }
+
+/* A river holding a browser is as wide as the browser needs.
+
+   The monster book and the generators have tab rows, filters and result cards.
+   At the column's 258px their tabs run off the edge and a generated NPC comes
+   out as a stack of fragments — so the river widens rather than the browser
+   being squeezed to save a strip of map it was covering anyway. */
+.river.wide {
+  width: 430px
+}
+
+.river.wide .gwin.docked {
+  max-height: 72%
+}
+
+@media (max-width: 1100px) {
+  .river.wide {
+    width: min(430px, 42vw)
+  }
+}
+
+/* The generators put their controls in rows that must not become one column
+   each at a narrow width. */
+.narbody .subtabs {
+  flex-wrap: wrap
+}

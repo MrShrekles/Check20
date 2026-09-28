@@ -1041,3 +1041,18 @@ body.resizing-side canvas {
 .jfolder.jdragging {
   opacity: .45
 }
+
+/* Folders inside folders. One string with `/` between the levels, so there is
+   no tree to keep in step and every table saved before nesting existed is
+   already a valid one-level path. The indent is the only thing that says so. */
+.jfolder {
+  transition: padding-left .12s
+}
+
+.jfolder .jfname {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap
+}
