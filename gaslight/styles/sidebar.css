@@ -974,3 +974,21 @@ body.resizing-side canvas {
   outline-offset: -3px;
   border-radius: var(--radius)
 }
+
+/* A folder's name is a field. Renaming renames it for everything inside,
+   which is free — a folder is a string on each entry, not an object. */
+.jfname[contenteditable] {
+  outline: none;
+  border-radius: 3px;
+  padding: 0 3px
+}
+
+.jfname[contenteditable]:hover {
+  background: var(--theme-1)
+}
+
+.jfname[contenteditable]:focus {
+  color: var(--text-plain);
+  background: var(--dark-2);
+  box-shadow: inset 0 0 0 1px var(--gold-2)
+}

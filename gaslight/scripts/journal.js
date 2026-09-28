@@ -101,6 +101,20 @@ function dropOn(dragId, target) {
 
 let dragId = null;
 
+/** Rename a folder, and everything filed under it. */
+function renameFolder(from, to) {
+  const next = String(to || '').trim();
+  if (!next || next === from || from === UNFILED) return renderJournal();
+  if (next === UNFILED) {
+    // Typing "Unfiled" means taking them out, which is what that word means.
+    for (const j of state.journal) if (folderOf(j) === from) delete j.folder;
+  } else {
+    for (const j of state.journal) if (folderOf(j) === from) j.folder = next;
+  }
+  if (collapsed.delete(from)) collapsed.add(next);
+  renderJournal();
+}
+
 export const folderOf = j => String(j.folder || '').trim() || UNFILED;
 
 /** Every folder in use, alphabetical, with Unfiled pushed to the end. */
@@ -144,12 +158,26 @@ export function renderJournal() {
       head.dataset.folder = name;
       head.innerHTML = `
         <span class="jfcaret">${shut ? '▸' : '▾'}</span>
-        <span class="jfname">${esc(name)}</span>
+        <span class="jfname"${readOnly || name === UNFILED ? '' : ' contenteditable="true" spellcheck="false" title="Click to rename"'}>${esc(name)}</span>
         <span class="jfcount">${inFolder.length}</span>`;
-      head.addEventListener('click', () => {
+      head.addEventListener('click', e => {
+        // The name is a field; clicking it is editing, not collapsing.
+        if (e.target.closest('.jfname[contenteditable]')) return;
         if (shut) collapsed.delete(name); else collapsed.add(name);
         renderJournal();
       });
+
+      /* Renaming a folder renames it for everything inside it — a folder is a
+         string on each entry rather than an object, so there is nothing else
+         to keep in step. Unfiled is not a folder and cannot be renamed. */
+      const nameEl = head.querySelector('.jfname[contenteditable]');
+      if (nameEl) {
+        nameEl.addEventListener('keydown', e => {
+          if (e.key === 'Enter') { e.preventDefault(); nameEl.blur(); }
+          if (e.key === 'Escape') { nameEl.textContent = name; nameEl.blur(); }
+        });
+        nameEl.addEventListener('blur', () => renameFolder(name, nameEl.textContent));
+      }
       if (!readOnly) dropTarget(head, () => ({ folder: name }));
       list.appendChild(head);
       if (shut) continue;

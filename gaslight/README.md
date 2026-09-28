@@ -2030,11 +2030,37 @@ assertions cover it, including a round trip of all 49 cells around the origin
 and the 2:1 ratio — a lattice that drifts off 2:1 stops matching the art it is
 drawn over, which is the entire point of the mode.
 
-**Rooms and lighting still work in squares.** `cellOf()` is square and the
-darkness fills square cells, so building rooms on an isometric scene will look
-wrong. Roll20 sidesteps this by drawing dynamic lighting as lines rather than
-cells — which is the same work the lighting ticket already describes, so the
-two are one job.
+### Rooms, walls, doors and darkness follow the cell
+
+They were `fillRect` and four axis-aligned edges, which is a square talking —
+so an isometric scene got square rooms over a diamond lattice.
+
+The fix rests on one invariant: **a cell's identity does not change with its
+shape.** `(cx, cy)` is still the cell, the flood fill still walks the same
+neighbours, a door is still on the same edge, and every table saved before any
+of this still means what it meant. Only the corners move.
+
+So there is one `cellCorners()` and one edge order, and both shapes answer it:
+**edge `i` is always the edge shared with `CELL_NEIGHBOURS[i]`.** That is what
+lets the wall loop stay four tests rather than growing a branch per grid type,
+and it is what the tests pin — the midpoint of my edge `i` must be the midpoint
+of my neighbour's edge `i+2`, the same line described from both sides. Reorder
+the diamond's corners and six assertions fail at once.
+
+Three details that only show up when you look:
+
+- **Rooms fill as one path, not cell by cell.** Two abutting shapes leave a
+  hairline where their antialiasing does not quite meet.
+- **The darkness grows each lit cell by 4% about its own centre**, for the same
+  reason in reverse: a seam of fog between two lit cells.
+- **A door lies along its own edge**, from the unit vector between that edge's
+  corners. On a square grid that is horizontal or vertical; on a diamond it is
+  neither, and an axis-aligned bar reads as a stray mark rather than a door.
+
+`nearestEdge()` measures from edge midpoints rather than from a cell's sides,
+because a diamond has no side that is "left" or "top" — and the distance to a
+midpoint answers the same question for both shapes without knowing which it is
+looking at.
 
 **Still missing, and Roll20's Page Settings shows the shape of both:** a grid
 **offset** in pixels with an *Align to Grid* button (two-point calibration —

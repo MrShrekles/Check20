@@ -4,7 +4,7 @@
    inside a region and crosses into another region only through an open door. */
 
 import { state, computed, indexLayers, layerById } from './state.js';
-import { cellOf, ckey } from './geometry.js';
+import { cellOf, ckey, cellEdgeMid } from './geometry.js';
 
 /** dir is 'e' (edge to cx+1) or 's' (edge to cy+1). */
 export const edgeKey = (cx, cy, dir) => cx + ',' + cy + ',' + dir;
@@ -71,17 +71,37 @@ export function cleanDoors() {
 }
 
 /** The cell edge nearest a world point, or null if the click was too central. */
+/**
+ * The edge nearest a world point, or null if none is near enough.
+ *
+ * Measured from the middles of the cell's four edges rather than from its
+ * sides, because a diamond has no sides that are "left" or "top" — and the
+ * distance to a midpoint answers the same question for both shapes without
+ * knowing which it is looking at.
+ *
+ * Each edge is named by whichever of its two cells owns the key, so a door
+ * placed from either side is the same door.
+ */
 export function nearestEdge(wx, wy) {
   const g = state.grid.size;
-  const cx = Math.floor(wx / g), cy = Math.floor(wy / g);
-  const lx = wx - cx * g, ly = wy - cy * g;
-  const cand = [
-    { d: ly, k: edgeKey(cx, cy - 1, 's') },  // north
-    { d: g - ly, k: edgeKey(cx, cy, 's') },  // south
-    { d: lx, k: edgeKey(cx - 1, cy, 'e') },  // west
-    { d: g - lx, k: edgeKey(cx, cy, 'e') },  // east
-  ].sort((a, b) => a.d - b.d);
-  return cand[0].d < g * .35 ? cand[0].k : null;
+  const { cx, cy } = cellOf(wx, wy);
+
+  /* Edge index -> the key that names it. 0 and 3 belong to the neighbour, as
+     'south' of the cell above and 'east' of the cell to the left. */
+  const keys = [
+    edgeKey(cx, cy - 1, 's'),
+    edgeKey(cx, cy, 'e'),
+    edgeKey(cx, cy, 's'),
+    edgeKey(cx - 1, cy, 'e'),
+  ];
+
+  let best = null;
+  for (let i = 0; i < 4; i++) {
+    const m = cellEdgeMid(cx, cy, i);
+    const d = Math.hypot(wx - m.x, wy - m.y);
+    if (!best || d < best.d) best = { d, k: keys[i] };
+  }
+  return best && best.d < g * .35 ? best.k : null;
 }
 
 export function edgeSides(k) {

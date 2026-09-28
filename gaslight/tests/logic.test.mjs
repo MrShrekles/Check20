@@ -25,7 +25,8 @@ import {
 } from '../scripts/ranges.js';
 import {
   backdropRect, fitToCells, nudgeBackdrop, zoomBackdrop, elevWorld, drawnY, isAloft,
-  isoCellOf, isoCenter, isoLineRange, snapCenter,
+  isoCellOf, isoCenter, isoLineRange, snapCenter, cellOf, cellCorners, cellEdgeMid,
+  CELL_NEIGHBOURS, DOOR_EDGE,
 } from '../scripts/geometry.js';
 import { TOOL_KEYS, WINDOW_KEYS, HOTKEYS, toolFor, windowFor } from '../scripts/keymap.js';
 
@@ -1563,6 +1564,73 @@ const GLOSS = [
   state.grid = { show: true, size: 100, ink: '', weight: 1, type: 'square' };
   is(snapCenter(55, 27), { x: 50, y: 50 }, 'a square scene still snaps to square centres');
   is(snapCenter(155, 127), { x: 150, y: 150 }, 'wherever it is');
+}
+
+/* ---- a cell's shape, and the rule that lets rooms not care ----
+
+   Rooms, walls, doors and the darkness were drawn as fillRect and four
+   axis-aligned edges, which is a square talking. On an isometric scene that
+   put square rooms over a diamond lattice.
+
+   The fix rests on one invariant, and this is where it is pinned: a cell's
+   IDENTITY does not change with its shape. (cx, cy) is still the cell, the
+   flood fill still walks the same neighbours, a door is still on the same
+   edge, and every table saved before any of this still means what it meant.
+   Only the corners move.
+
+   Which is only true if edge `i` is the edge shared with CELL_NEIGHBOURS[i],
+   for both shapes. If that slips, walls appear on the wrong sides of rooms and
+   doors open into nothing. */
+
+{
+  const { state } = await import('../scripts/state.js');
+  const g = 100;
+
+  for (const type of ['square', 'iso']) {
+    state.grid = { show: true, size: g, ink: '', weight: 1, type };
+
+    const corners = cellCorners(2, 3);
+    is(corners.length, 4, `${type}: a cell has four corners`);
+    ok(corners.every(c => c.every(Number.isFinite)), `${type}: all of them are real numbers`);
+
+    /* The invariant. For each edge, the midpoint of MY edge `i` must be the
+       midpoint of my neighbour's opposite edge — the same line, described from
+       both sides. */
+    for (let i = 0; i < 4; i++) {
+      const [dx, dy] = CELL_NEIGHBOURS[i];
+      const mine = cellEdgeMid(2, 3, i);
+      const theirs = cellEdgeMid(2 + dx, 3 + dy, (i + 2) % 4);
+      ok(Math.abs(mine.x - theirs.x) < 1e-9 && Math.abs(mine.y - theirs.y) < 1e-9,
+        `${type}: edge ${i} is the same line from both cells`);
+    }
+
+    // A cell's own centre is inside its own cell, by every route.
+    const mid = corners.reduce((a, c) => ({ x: a.x + c[0] / 4, y: a.y + c[1] / 4 }), { x: 0, y: 0 });
+    is(cellOf(mid.x, mid.y), { cx: 2, cy: 3 }, `${type}: the middle of a cell is in that cell`);
+
+    // The door keys name real edges.
+    is(typeof DOOR_EDGE.e, 'number', `${type}: an east door has an edge index`);
+    is(typeof DOOR_EDGE.s, 'number', `${type}: and so does a south one`);
+    const eMid = cellEdgeMid(2, 3, DOOR_EDGE.e);
+    const eNeighbour = cellEdgeMid(3, 3, (DOOR_EDGE.e + 2) % 4);
+    ok(Math.abs(eMid.x - eNeighbour.x) < 1e-9,
+      `${type}: an 'e' door sits between (cx,cy) and (cx+1,cy)`);
+    const sMid = cellEdgeMid(2, 3, DOOR_EDGE.s);
+    const sNeighbour = cellEdgeMid(2, 4, (DOOR_EDGE.s + 2) % 4);
+    ok(Math.abs(sMid.y - sNeighbour.y) < 1e-9,
+      `${type}: an 's' door sits between (cx,cy) and (cx,cy+1)`);
+  }
+
+  // A square cell is still exactly the square it always was.
+  state.grid = { show: true, size: g, ink: '', weight: 1, type: 'square' };
+  is(cellCorners(0, 0), [[0, 0], [100, 0], [100, 100], [0, 100]],
+    'a square cell is the same rectangle it has always been');
+  is(cellOf(150, 250), { cx: 1, cy: 2 }, 'and lands in the same cell it always did');
+
+  // A diamond is the 2:1 rhombus, centred on the lattice point.
+  state.grid = { show: true, size: g, ink: '', weight: 1, type: 'iso' };
+  is(cellCorners(0, 0), [[0, -25], [50, 0], [0, 25], [-50, 0]],
+    'a diamond is twice as wide as it is tall, around its centre');
 }
 
 /* ---- report ---- */

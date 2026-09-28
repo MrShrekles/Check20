@@ -5,7 +5,9 @@ import { state } from './state.js';
 export const w2s = (x, y) => ({ x: x * state.cam.z + state.cam.x, y: y * state.cam.z + state.cam.y });
 export const s2w = (x, y) => ({ x: (x - state.cam.x) / state.cam.z, y: (y - state.cam.y) / state.cam.z });
 
-export const cellOf = (wx, wy) => ({ cx: Math.floor(wx / state.grid.size), cy: Math.floor(wy / state.grid.size) });
+export const cellOf = (wx, wy) => (state.grid?.type === 'iso'
+  ? isoCellOf(wx, wy)
+  : { cx: Math.floor(wx / state.grid.size), cy: Math.floor(wy / state.grid.size) });
 export const ckey = (cx, cy) => cx + ',' + cy;
 
 export function snapCenter(x, y) {
@@ -299,3 +301,59 @@ export function isoLineRange(x0, y0, x1, y1) {
     upTo: Math.ceil(Math.max(...up) / step),
   };
 }
+
+/* ---- the shape of a cell ----
+
+   Rooms, walls, doors and the darkness were all drawn as `fillRect` and four
+   axis-aligned edges, which is a square talking. On an isometric scene that
+   put square rooms over a diamond lattice, and it looked exactly as wrong as
+   it sounds.
+
+   The fix is that a cell's IDENTITY does not change. `(cx, cy)` is still the
+   cell, the flood fill still walks the same neighbours, a door is still on the
+   same edge, and every saved table still means what it meant. Only the corners
+   move.
+
+   So there is one function for the corners and one order for the edges, and
+   both shapes answer it. Edge `i` is always the edge shared with
+   `CELL_NEIGHBOURS[i]`, which is what lets the wall drawing stay a single
+   loop rather than growing a branch per grid type. */
+
+/** Which neighbour each edge is shared with, in corner order. */
+export const CELL_NEIGHBOURS = [[0, -1], [1, 0], [0, 1], [-1, 0]];
+
+/**
+ * The corners of a cell, in world units, ordered so that the edge from corner
+ * `i` to corner `i+1` is the one shared with `CELL_NEIGHBOURS[i]`.
+ *
+ * Square: top-left, top-right, bottom-right, bottom-left.
+ * Isometric: top, right, bottom, left — and the same edge order falls out,
+ * because a diamond's neighbours sit diagonally where a square's sit square.
+ */
+export function cellCorners(cx, cy) {
+  const g = state.grid.size;
+  if (state.grid?.type === 'iso') {
+    const c = isoCenter(cx, cy);
+    const hw = g / 2, hh = g / 4;
+    return [
+      [c.x, c.y - hh],   // top
+      [c.x + hw, c.y],   // right
+      [c.x, c.y + hh],   // bottom
+      [c.x - hw, c.y],   // left
+    ];
+  }
+  const x = cx * g, y = cy * g;
+  return [[x, y], [x + g, y], [x + g, y + g], [x, y + g]];
+}
+
+/** The middle of one of a cell's edges, by the same index. */
+export function cellEdgeMid(cx, cy, i) {
+  const c = cellCorners(cx, cy);
+  const a = c[i], b = c[(i + 1) % 4];
+  return { x: (a[0] + b[0]) / 2, y: (a[1] + b[1]) / 2 };
+}
+
+/* The two edges a door can sit on, as the saved key spells them. 'e' is the
+   edge shared with the cell at (cx+1, cy) and 's' the one at (cx, cy+1),
+   whatever shape those cells are. */
+export const DOOR_EDGE = { e: 1, s: 2 };

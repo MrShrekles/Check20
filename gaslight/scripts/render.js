@@ -5,6 +5,7 @@ import { state, ui, computed, indexLayers } from './state.js';
 import { view, requestDraw, animate, clock } from './view.js';
 import {
   w2s, s2w, itemBounds, lum, drawnY, isAloft, isoGrid, isoLineRange,
+  cellCorners, CELL_NEIGHBOURS, DOOR_EDGE,
 } from './geometry.js';
 import { regionAt, roomCells } from './lighting.js';
 import { mapPalette } from './theme.js';
@@ -301,17 +302,38 @@ function drawIsoGrid() {
   }
 }
 
+/* A cell is filled as whatever shape it is — a square on a square grid, a
+   diamond on an isometric one. `cellCorners` answers both, so this is one
+   loop rather than a branch per grid type. */
+function cellPath(ctx, cx, cy) {
+  const c = cellCorners(cx, cy);
+  const p0 = w2s(c[0][0], c[0][1]);
+  ctx.moveTo(p0.x, p0.y);
+  for (let i = 1; i < 4; i++) {
+    const p = w2s(c[i][0], c[i][1]);
+    ctx.lineTo(p.x, p.y);
+  }
+  ctx.closePath();
+  return p0;
+}
+
 function drawRoomsBase() {
   const { ctx, W, H } = view;
   const g = state.grid.size, z = state.cam.z, s = g * z;
   const cells = roomCells();
   if (!cells.length) return;
   ctx.fillStyle = mapPalette().room;
+  ctx.beginPath();
   for (const [cx, cy] of cells) {
-    const p = w2s(cx * g, cy * g);
-    if (p.x > W || p.y > H || p.x + s < 0 || p.y + s < 0) continue;
-    ctx.fillRect(p.x, p.y, s + .5, s + .5);
+    const c = cellCorners(cx, cy);
+    const p = w2s(c[0][0], c[0][1]);
+    if (p.x > W + s || p.y > H + s || p.x + s < -s || p.y + s < -s) continue;
+    cellPath(ctx, cx, cy);
   }
+  /* One path for every cell, filled once. Drawn cell by cell the shared edges
+     show as hairlines where the antialiasing of two abutting shapes does not
+     quite meet. */
+  ctx.fill();
 }
 
 function drawWallsAndDoors() {
@@ -327,34 +349,57 @@ function drawWallsAndDoors() {
   ctx.lineCap = 'square';
   ctx.beginPath();
   for (const [cx, cy, r] of cells) {
-    const p = w2s(cx * g, cy * g);
+    const c = cellCorners(cx, cy);
+    const p = w2s(c[0][0], c[0][1]);
     if (p.x > W + s || p.y > H + s || p.x + s < -s || p.y + s < -s) continue;
-    if (regionAt(cx, cy - 1) !== r) { ctx.moveTo(p.x, p.y); ctx.lineTo(p.x + s, p.y); }
-    if (regionAt(cx, cy + 1) !== r) { ctx.moveTo(p.x, p.y + s); ctx.lineTo(p.x + s, p.y + s); }
-    if (regionAt(cx - 1, cy) !== r) { ctx.moveTo(p.x, p.y); ctx.lineTo(p.x, p.y + s); }
-    if (regionAt(cx + 1, cy) !== r) { ctx.moveTo(p.x + s, p.y); ctx.lineTo(p.x + s, p.y + s); }
+    /* A wall stands wherever the cell beyond an edge is not the same room.
+       Edge `i` is always the one shared with CELL_NEIGHBOURS[i], for a square
+       and a diamond alike, so this is the same four tests either way. */
+    for (let i = 0; i < 4; i++) {
+      const [dx, dy] = CELL_NEIGHBOURS[i];
+      if (regionAt(cx + dx, cy + dy) === r) continue;
+      const a = w2s(c[i][0], c[i][1]);
+      const b = w2s(c[(i + 1) % 4][0], c[(i + 1) % 4][1]);
+      ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y);
+    }
   }
   ctx.stroke();
 
   for (const k of doorKeys) {
     const d = L.doors[k];
     const [cx, cy, dir] = k.split(','); const x = +cx, y = +cy;
-    let mx, my, horiz;
-    if (dir === 'e') { const p = w2s((x + 1) * g, y * g); mx = p.x; my = p.y + s / 2; horiz = false; }
-    else { const p = w2s(x * g, (y + 1) * g); mx = p.x + s / 2; my = p.y; horiz = true; }
-    const half = s * .32;
+    const i = DOOR_EDGE[dir] ?? 1;
+    const c = cellCorners(x, y);
+    const ea = w2s(c[i][0], c[i][1]);
+    const eb = w2s(c[(i + 1) % 4][0], c[(i + 1) % 4][1]);
+    const mx = (ea.x + eb.x) / 2, my = (ea.y + eb.y) / 2;
+
+    /* Along the edge, not along an axis. A door is a gap in a wall, so it
+       lies the way that wall lies — which on a square grid is horizontal or
+       vertical and on a diamond grid is neither. The unit vector handles both
+       without asking which. */
+    const len = Math.hypot(eb.x - ea.x, eb.y - ea.y) || 1;
+    const ux = (eb.x - ea.x) / len, uy = (eb.y - ea.y) / len;   // along
+    const nx = -uy, ny = ux;                                     // across
+    const half = len * .32;
+
     ctx.lineWidth = Math.max(3, 7 * z);
     ctx.strokeStyle = d.open ? P.doorOpen : P.doorShut;
     ctx.beginPath();
-    if (horiz) { ctx.moveTo(mx - half, my); ctx.lineTo(mx + half, my); }
-    else { ctx.moveTo(mx, my - half); ctx.lineTo(mx, my + half); }
+    ctx.moveTo(mx - ux * half, my - uy * half);
+    ctx.lineTo(mx + ux * half, my + uy * half);
     ctx.stroke();
+
     if (d.open) {
+      // Two leaves swung back, one each way, so open reads at a glance.
+      const swing = len * .3;
       ctx.lineWidth = Math.max(1, 2 * z);
       ctx.strokeStyle = P.doorMark;
       ctx.beginPath();
-      if (horiz) { ctx.moveTo(mx - half, my); ctx.lineTo(mx - half, my - s * .3); ctx.moveTo(mx + half, my); ctx.lineTo(mx + half, my + s * .3); }
-      else { ctx.moveTo(mx, my - half); ctx.lineTo(mx + s * .3, my - half); ctx.moveTo(mx, my + half); ctx.lineTo(mx - s * .3, my + half); }
+      ctx.moveTo(mx - ux * half, my - uy * half);
+      ctx.lineTo(mx - ux * half - nx * swing, my - uy * half - ny * swing);
+      ctx.moveTo(mx + ux * half, my + uy * half);
+      ctx.lineTo(mx + ux * half + nx * swing, my + uy * half + ny * swing);
       ctx.stroke();
     } else {
       ctx.fillStyle = P.doorMark;
@@ -403,12 +448,26 @@ function drawDarkness() {
   o.globalAlpha = 1;
   o.globalCompositeOperation = 'destination-out';
   o.fillStyle = '#000';
+  o.beginPath();
   for (const k of computed.litCells) {
     const c = k.indexOf(',');
-    const p = w2s(+k.slice(0, c) * g, +k.slice(c + 1) * g);
-    if (p.x > W || p.y > H || p.x + s < 0 || p.y + s < 0) continue;
-    o.fillRect(p.x - 1, p.y - 1, s + 2, s + 2);
+    const cx = +k.slice(0, c), cy = +k.slice(c + 1);
+    const corners = cellCorners(cx, cy);
+    const first = w2s(corners[0][0], corners[0][1]);
+    if (first.x > W + s || first.y > H + s || first.x + s < -s || first.y + s < -s) continue;
+    /* Cut out the shape of the cell, not a square over it. The path is grown
+       very slightly about its own centre so two lit cells meet without a
+       hairline of fog along the seam between them. */
+    const mid = corners.reduce((a, p) => ({ x: a.x + p[0] / 4, y: a.y + p[1] / 4 }), { x: 0, y: 0 });
+    for (let i = 0; i < 4; i++) {
+      const gx = mid.x + (corners[i][0] - mid.x) * 1.04;
+      const gy = mid.y + (corners[i][1] - mid.y) * 1.04;
+      const p = w2s(gx, gy);
+      if (i === 0) o.moveTo(p.x, p.y); else o.lineTo(p.x, p.y);
+    }
+    o.closePath();
   }
+  o.fill();
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.drawImage(offCv, 0, 0);
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
