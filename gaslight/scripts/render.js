@@ -3,7 +3,9 @@
 
 import { state, ui, computed, indexLayers } from './state.js';
 import { view, requestDraw, animate, clock } from './view.js';
-import { w2s, itemBounds, lum, drawnY, isAloft } from './geometry.js';
+import {
+  w2s, s2w, itemBounds, lum, drawnY, isAloft, isoGrid, isoLineRange,
+} from './geometry.js';
 import { regionAt, roomCells } from './lighting.js';
 import { mapPalette } from './theme.js';
 import { woundsMax } from './character.js';
@@ -162,9 +164,12 @@ export function draw() {
     ctx.globalAlpha = Math.max(.05, Math.min(1, state.grid.weight ?? 1));
     ctx.lineWidth = 1;
     ctx.beginPath();
-    const ox = ((state.cam.x % gz) + gz) % gz, oy = ((state.cam.y % gz) + gz) % gz;
-    for (let x = ox; x < W; x += gz) { ctx.moveTo(x, 0); ctx.lineTo(x, H); }
-    for (let y = oy; y < H; y += gz) { ctx.moveTo(0, y); ctx.lineTo(W, y); }
+    if (isoGrid()) drawIsoGrid();
+    else {
+      const ox = ((state.cam.x % gz) + gz) % gz, oy = ((state.cam.y % gz) + gz) % gz;
+      for (let x = ox; x < W; x += gz) { ctx.moveTo(x, 0); ctx.lineTo(x, H); }
+      for (let y = oy; y < H; y += gz) { ctx.moveTo(0, y); ctx.lineTo(W, y); }
+    }
     ctx.stroke();
     ctx.restore();
   }
@@ -271,6 +276,29 @@ function onScreen(it) {
   const a = w2s(x, y);
   const m = 80;
   return !(a.x > W + m || a.y > H + m || a.x + w * z < -m || a.y + h * z < -m);
+}
+
+/* A diamond lattice is two families of parallel lines, `y - x/2 = k` and
+   `y + x/2 = k`, so it draws as two sets of straight strokes rather than a
+   mesh that has to be walked. Each line is evaluated at the left and right
+   edges of the visible world and left for the canvas to clip. */
+function drawIsoGrid() {
+  const { ctx, W, H } = view;
+  const a = s2w(0, 0), b = s2w(W, H);
+  const x0 = Math.min(a.x, b.x), x1 = Math.max(a.x, b.x);
+  const y0 = Math.min(a.y, b.y), y1 = Math.max(a.y, b.y);
+  const r = isoLineRange(x0, y0, x1, y1);
+
+  for (let i = r.downFrom; i <= r.downTo; i++) {
+    const k = i * r.step;                       // y = x/2 + k
+    const p = w2s(x0, x0 / 2 + k), q = w2s(x1, x1 / 2 + k);
+    ctx.moveTo(p.x, p.y); ctx.lineTo(q.x, q.y);
+  }
+  for (let i = r.upFrom; i <= r.upTo; i++) {
+    const k = i * r.step;                       // y = -x/2 + k
+    const p = w2s(x0, -x0 / 2 + k), q = w2s(x1, -x1 / 2 + k);
+    ctx.moveTo(p.x, p.y); ctx.lineTo(q.x, q.y);
+  }
 }
 
 function drawRoomsBase() {

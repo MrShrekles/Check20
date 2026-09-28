@@ -25,6 +25,7 @@ import {
 } from '../scripts/ranges.js';
 import {
   backdropRect, fitToCells, nudgeBackdrop, zoomBackdrop, elevWorld, drawnY, isAloft,
+  isoCellOf, isoCenter, isoLineRange, snapCenter,
 } from '../scripts/geometry.js';
 import { TOOL_KEYS, WINDOW_KEYS, HOTKEYS, toolFor, windowFor } from '../scripts/keymap.js';
 
@@ -1255,7 +1256,7 @@ const GLOSS = [
   is(back.id, 'sc7', 'a scene keeps its id, so the open one is still the open one');
   is(back.name, 'The Cellar', 'and its name');
   is(back.thumb, saved.thumb, 'and its preview');
-  is(back.grid, { show: false, size: 80, ink: '', weight: 1 },
+  is(back.grid, { show: false, size: 80, ink: '', weight: 1, type: 'square' },
     'the grid is per scene and comes back whole, with the fields it gained');
   is(back.cam, saved.cam, 'and the camera, so you are looking where you left off');
   is(back.tint, saved.tint, 'and the colour wash');
@@ -1283,13 +1284,13 @@ const GLOSS = [
   is(back.folder, '', 'and is loose');
   is(back.scale, { per: 5, unit: 'ft' }, 'and measures in Check20 feet');
   is(back.image, null, 'and has no map');
-  is(back.grid, { show: true, size: 50, ink: '', weight: 1 }, 'on a default grid');
+  is(back.grid, { show: true, size: 50, ink: '', weight: 1, type: 'square' }, 'on a default grid');
   is(back.activeLayerId, 'l1', 'with its topmost layer active');
   for (const k of SCENE_FIELDS) ok(back[k] !== undefined, `even bare, it has ${k}`);
 
   // A half-written grid gains the field it is missing rather than losing the one it has.
   is(migrateScene({ ...bare, grid: { size: 70 } }, 'x').grid,
-    { show: true, size: 70, ink: '', weight: 1 },
+    { show: true, size: 70, ink: '', weight: 1, type: 'square' },
     'a grid saved before it had `show`, `ink` or `weight` keeps its size and gains them');
   is(migrateScene({ ...bare, grid: { size: 70, ink: '#ff0000' } }, 'x').grid.ink, '#ff0000',
     'and a grid colour set on a scene comes back');
@@ -1499,6 +1500,69 @@ const GLOSS = [
   state.scale = { per: 0, unit: 'ft' };
   is(elevWorld({ elev: 5 }), 50, 'a scale of nought falls back to five feet a cell');
   state.scale = battlemap;
+}
+
+/* ---- the isometric lattice ----
+
+   Roll20 has an isometric grid and it is not a camera projection: the map
+   stays flat, tokens stay circles, nothing is skewed or depth-sorted. Only the
+   lattice changes — diamonds instead of squares, and things snap to their
+   centres.
+
+   A diamond is twice as wide as it is tall, the 2:1 every isometric tileset
+   has used since Civilization. With the grid size g as the width, the centre
+   of cell (col, row) is ((col - row) * g/2, (col + row) * g/4).
+
+   The risk is arithmetic that is subtly wrong in a way you only notice after
+   placing forty tokens, so it round-trips here. */
+
+{
+  const { state } = await import('../scripts/state.js');
+  state.grid = { show: true, size: 100, ink: '', weight: 1, type: 'iso' };
+
+  // Cell (0,0) is the origin, and the four around it are half a cell away.
+  is(isoCenter(0, 0), { x: 0, y: 0 }, 'the first diamond sits on the origin');
+  is(isoCenter(1, 0), { x: 50, y: 25 }, 'one column along is right and down');
+  is(isoCenter(0, 1), { x: -50, y: 25 }, 'one row along is left and down');
+  is(isoCenter(1, 1), { x: 0, y: 50 }, 'and one of each is straight down');
+  is(isoCenter(2, 0), { x: 100, y: 50 }, 'two columns is a full width across');
+
+  /* Twice as wide as tall. A lattice that drifts off 2:1 stops matching the
+     art it is drawn over, which is the entire reason for the mode. */
+  const w = isoCenter(2, 0).x - isoCenter(0, 0).x;
+  const h = isoCenter(1, 1).y - isoCenter(0, 0).y;
+  is(w / h, 2, 'a diamond is twice as wide as it is high');
+
+  // Every cell centre finds its way back to its own cell.
+  for (let col = -3; col <= 3; col++) {
+    for (let row = -3; row <= 3; row++) {
+      const c = isoCenter(col, row);
+      is(isoCellOf(c.x, c.y), { cx: col, cy: row }, `cell ${col},${row} round-trips`);
+    }
+  }
+
+  /* A point just inside a diamond belongs to it. The centre of (1,0) is
+     (50,25) and the cell is 100 wide and 50 high, so a nudge of ten in any
+     direction is still comfortably inside. */
+  is(isoCellOf(55, 27), { cx: 1, cy: 0 }, 'a point near a centre is in that diamond');
+  is(isoCellOf(45, 23), { cx: 1, cy: 0 }, 'from the other side too');
+
+  // Snapping goes to the middle of a diamond, not to where a square would be.
+  is(snapCenter(55, 27), { x: 50, y: 25 }, 'snapping lands on the diamond centre');
+  is(snapCenter(-52, 22), { x: -50, y: 25 }, 'including the ones with negative x');
+
+  /* The grid draws as two families of parallel lines rather than a walked
+     mesh. The range has to cover the corners of the visible world or lines
+     go missing at the edges as you pan. */
+  const r = isoLineRange(0, 0, 200, 100);
+  is(r.step, 50, 'lines are half a cell apart in their own axis');
+  ok(r.downFrom <= -2 && r.downTo >= 2, 'the down-sloping family covers the view');
+  ok(r.upFrom <= 0 && r.upTo >= 4, 'and so does the up-sloping one');
+
+  // A square scene is untouched by any of it.
+  state.grid = { show: true, size: 100, ink: '', weight: 1, type: 'square' };
+  is(snapCenter(55, 27), { x: 50, y: 50 }, 'a square scene still snaps to square centres');
+  is(snapCenter(155, 127), { x: 150, y: 150 }, 'wherever it is');
 }
 
 /* ---- report ---- */

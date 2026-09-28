@@ -146,6 +146,15 @@ function gridBlock(sc) {
       <span class="mplbl">px</span>
     </div>
     <div class="mprow">
+      <span class="mplbl">Cells</span>
+      <button class="scstep${(g.type || 'square') === 'square' ? ' on' : ''}" data-mp="gridtype:square">Square</button>
+      <button class="scstep${g.type === 'iso' ? ' on' : ''}" data-mp="gridtype:iso">Isometric</button>
+    </div>
+    ${g.type === 'iso' ? `<div class="mphint">Diamonds, twice as wide as they are
+      tall, for a map drawn in isometric. It is the grid and the snapping that
+      change — the map is not projected, so the isometric part has to come from
+      the art. Rooms and lighting still work in squares.</div>` : ''}
+    <div class="mprow">
       <span class="mplbl">Lines</span>
       <input type="color" class="mpcolor" data-mp-gridink
         value="${safeColor(g.ink || THEME_GRID)}" title="Grid colour">
@@ -270,6 +279,7 @@ export function renderMapPanel(body) {
     }
     if (kind === 'gridshow') return setSceneGrid(scene, { show: !(scene.grid?.show !== false) });
     if (kind === 'gridink') return setSceneGrid(scene, { ink: arg || '' });
+    if (kind === 'gridtype') return setSceneGrid(scene, { type: arg });
     if (kind === 'light') return setSceneLight(scene, !(scene.light?.enabled !== false));
     if (kind === 'tint') {
       const [color, amount] = arg.split('|');

@@ -61,7 +61,10 @@ export function makeScene(name = 'New scene') {
     /* `ink` empty means "whatever the theme says", which is what almost every
        scene wants; a colour here is for a map whose own lines fight the
        default. `weight` is how strongly it is drawn over the battlemap. */
-    grid: { show: true, size: 50, ink: '', weight: 1 },
+    /* `type` is the shape of a cell: 'square', or 'iso' for the diamond
+       lattice an isometric map is drawn on. It changes the grid and what
+       things snap to, and nothing else — see the note in geometry.js. */
+    grid: { show: true, size: 50, ink: '', weight: 1, type: 'square' },
     cam: { x: 0, y: 0, z: 1 },
     light: DEFAULT_LIGHT(),
     tint: DEFAULT_TINT(),
@@ -227,7 +230,7 @@ export function migrateScene(d, fallbackName, normalise = x => x, fixLayers = ()
   sc.activeLayerId = d.activeLayerId || d.layers[d.layers.length - 1].id;
 
   // Objects that gained fields: take the defaults, then what the file had.
-  sc.grid = { show: true, size: 50, ink: '', weight: 1, ...(d.grid || {}) };
+  sc.grid = { show: true, size: 50, ink: '', weight: 1, type: 'square', ...(d.grid || {}) };
   sc.cam = { x: 0, y: 0, z: 1, ...(d.cam || {}) };
   sc.light = { ...DEFAULT_LIGHT(), ...(d.light || {}) };
   sc.tint = { ...DEFAULT_TINT(), ...(d.tint || {}) };

@@ -9,6 +9,14 @@ export const cellOf = (wx, wy) => ({ cx: Math.floor(wx / state.grid.size), cy: M
 export const ckey = (cx, cy) => cx + ',' + cy;
 
 export function snapCenter(x, y) {
+  /* On an isometric scene the cells are diamonds, so the middle of one is not
+     where a square would put it. Dispatching here rather than at every call
+     site means tokens, lamps and the arrow keys all follow the grid the scene
+     is actually drawn with. */
+  if (state.grid?.type === 'iso') {
+    const c = isoCellOf(x, y);
+    return isoCenter(c.cx, c.cy);
+  }
   const g = state.grid.size;
   return { x: Math.floor(x / g) * g + g / 2, y: Math.floor(y / g) * g + g / 2 };
 }
@@ -234,3 +242,60 @@ export const drawnY = it => (it?.y || 0) - elevWorld(it);
 
 /** In the air, or under it. Zero is the ground and is not "flying". */
 export const isAloft = it => !!(Number(it?.elev) || 0);
+
+/* ---- isometric ----
+
+   Roll20 has this and it is not what it sounds like. It is not a camera
+   projection: the map stays flat, tokens stay circles, nothing is skewed and
+   nothing is depth-sorted. **Only the lattice changes** — the grid is drawn as
+   diamonds and things snap to their centres. That is a fraction of the work of
+   a real isometric view, and it is all anyone actually needs, because the
+   isometric part of an isometric map is the art.
+
+   A diamond is twice as wide as it is tall, which is the 2:1 that every
+   isometric tileset since Civilization has used. So with the grid size `g` as
+   the width, a cell is `g` across and `g/2` high, and the centre of cell
+   (col, row) is:
+
+       x = (col - row) * g/2
+       y = (col + row) * g/4
+
+   Which inverts cleanly, so "which diamond is this point in" is arithmetic
+   rather than a search. */
+
+export const isoGrid = () => state.grid?.type === 'iso';
+
+/** Which diamond a world point falls in. */
+export function isoCellOf(wx, wy) {
+  const g = state.grid.size;
+  const a = wx / (g / 2);          // col - row
+  const b = wy / (g / 4);          // col + row
+  return { cx: Math.round((a + b) / 2), cy: Math.round((b - a) / 2) };
+}
+
+/** The middle of a diamond, in world units. */
+export function isoCenter(col, row) {
+  const g = state.grid.size;
+  return { x: (col - row) * (g / 2), y: (col + row) * (g / 4) };
+}
+
+/**
+ * The two families of lines a diamond lattice is made of.
+ *
+ * Every edge satisfies `y - x/2 = k` or `y + x/2 = k`, with k a multiple of
+ * g/2 — so the grid is two sets of parallel lines rather than a mesh that has
+ * to be walked. Returns the k range covering a world rectangle.
+ */
+export function isoLineRange(x0, y0, x1, y1) {
+  const step = state.grid.size / 2;
+  const corners = [[x0, y0], [x1, y0], [x0, y1], [x1, y1]];
+  const down = corners.map(([x, y]) => y - x / 2);
+  const up = corners.map(([x, y]) => y + x / 2);
+  return {
+    step,
+    downFrom: Math.floor(Math.min(...down) / step),
+    downTo: Math.ceil(Math.max(...down) / step),
+    upFrom: Math.floor(Math.min(...up) / step),
+    upTo: Math.ceil(Math.max(...up) / step),
+  };
+}
