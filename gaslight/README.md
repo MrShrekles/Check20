@@ -1973,6 +1973,31 @@ which one they landed on. Selecting a drawing under a token means changing
 which layer is live, and reaching for the Layers panel to do it breaks
 whatever you were in the middle of.
 
+## The journal
+
+Entries group into folders, the same way scenes do: **drag one onto another and
+they become a folder**, drop one on a folder header to join it, drop one on the
+list to take it out. Filing works identically in both places on purpose — a
+narrator should not have to learn it twice — and a folder is a plain string on
+the entry, so it exists exactly as long as something is in it.
+
+Filing two entries together moves the dragged one beside the one it landed on.
+Leaving it where it started would put a folder's contents in two places in the
+list.
+
+**Search is the other half, and past a couple of dozen entries it is the bigger
+one.** Folders answer *where did I put it*; search answers *what did I call
+it*. It reads titles, bodies, folder names and the notes underneath. While a
+search is running **every folder opens**, because a hit hidden inside a shut
+drawer is a search that looks broken. Escape clears it.
+
+A drag never starts from inside a field. A card carries a title you can rename
+and a body you can type in, and a drag beginning there would stop you selecting
+text.
+
+The journal is the narrator's: a player files nothing and drags nothing. Their
+notes on an entry are still theirs.
+
 ## Off the ground
 
 A top-down map has no room for height: a flying creature and the ground it is

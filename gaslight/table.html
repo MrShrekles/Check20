@@ -342,6 +342,12 @@
 
         <!-- JOURNAL -->
         <section class="tabpane" id="pane-journal">
+          <!-- Folders answer "where did I put it"; search answers "what did I
+               call it", and with thirty entries the second is the common one. -->
+          <div class="jsearchrow">
+            <input id="journalSearch" type="search" placeholder="Search titles, text and notes"
+              autocomplete="off" spellcheck="false">
+          </div>
           <div class="listpane" id="journalList"></div>
           <div class="addrow"><button class="addbtn" id="journalAdd">+ New entry</button></div>
         </section>

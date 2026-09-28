@@ -941,3 +941,36 @@ body.resizing-side canvas {
   color: var(--cream);
   opacity: .4
 }
+
+/* ── the journal's search and its folders ─────────────────────────────────
+   Folders answer "where did I put it"; search answers "what did I call it",
+   and past a couple of dozen entries the second question is the common one. */
+
+.jsearchrow {
+  padding: 7px 8px 0
+}
+
+.jsearchrow input {
+  width: 100%;
+  font-size: calc(11.5px * var(--fs))
+}
+
+/* Dragging one entry onto another files them together, the same as the scene
+   strip \u2014 a narrator should not have to learn filing twice. */
+.card.jdragging {
+  opacity: .4
+}
+
+.card.jdrop,
+.jfolder.jdrop {
+  outline: 1px solid var(--gold-3);
+  outline-offset: -1px;
+  background: var(--theme-1)
+}
+
+/* The list itself takes a drop, which is how an entry comes back out. */
+.listpane.jdrop {
+  outline: 1px dashed var(--gold-2);
+  outline-offset: -3px;
+  border-radius: var(--radius)
+}

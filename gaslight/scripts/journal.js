@@ -46,6 +46,61 @@ function noteRow(j, n) {
 const UNFILED = 'Unfiled';
 const collapsed = new Set();
 
+/* What is being looked for. Not saved: a search is where you are, not what the
+   table is. Folders answer "where did I put it"; search answers "what did I
+   call it", and with thirty entries the second question is the common one. */
+let query = '';
+
+/** Does this entry match what is being looked for? Title, body and notes. */
+function matches(j) {
+  if (!query) return true;
+  const q = query.toLowerCase();
+  if (String(j.title || '').toLowerCase().includes(q)) return true;
+  if (String(j.body || '').toLowerCase().includes(q)) return true;
+  if (String(j.folder || '').toLowerCase().includes(q)) return true;
+  return (j.notes || []).some(n => String(n.text || '').toLowerCase().includes(q));
+}
+
+/* A name no folder is using, for a pair that has just been grouped. The same
+   rule the scene strip follows, so the two behave alike. */
+function freshFolderName() {
+  const taken = new Set(state.journal.map(folderOf));
+  if (!taken.has('New folder')) return 'New folder';
+  for (let n = 2; ; n++) if (!taken.has(`New folder ${n}`)) return `New folder ${n}`;
+}
+
+/**
+ * An entry was dropped on something.
+ *
+ * On a folder it joins it; on another loose entry the two become a new folder;
+ * on an entry already in one it joins that one rather than nesting. Dropped on
+ * the list itself, it comes out. The same rules as the scene strip, because a
+ * narrator should not have to learn filing twice.
+ */
+function dropOn(dragId, target) {
+  const j = state.journal.find(x => x.id === dragId);
+  if (!j) return;
+
+  if (target.folder !== undefined) {
+    if (target.folder === UNFILED) delete j.folder;
+    else j.folder = target.folder;
+  } else if (target.entryId && target.entryId !== dragId) {
+    const onto = state.journal.find(x => x.id === target.entryId);
+    if (!onto) return;
+    const name = onto.folder || freshFolderName();
+    onto.folder = name;
+    j.folder = name;
+    collapsed.delete(name);
+    /* Filed together means sitting together: leaving the dragged entry where
+       it started would put one folder's contents in two places in the list. */
+    state.journal.splice(state.journal.indexOf(j), 1);
+    state.journal.splice(state.journal.indexOf(onto) + 1, 0, j);
+  }
+  renderJournal();
+}
+
+let dragId = null;
+
 export const folderOf = j => String(j.folder || '').trim() || UNFILED;
 
 /** Every folder in use, alphabetical, with Unfiled pushed to the end. */
@@ -59,21 +114,34 @@ export function renderJournal() {
   const list = $('journalList');
   const readOnly = isPlayerMode();
   list.innerHTML = '';
+
+  const hits = state.journal.filter(matches);
+
   if (!state.journal.length) {
     list.innerHTML = '<div class="hint" style="text-align:center;padding:20px 0">The journal is empty. Session notes, handouts, and lore go here.</div>';
+    return;
+  }
+  if (!hits.length) {
+    list.innerHTML = `<div class="hint" style="text-align:center;padding:20px 0">Nothing matches “${esc(query)}”.</div>`;
+    return;
   }
 
-  /* One pass, grouped. A single Unfiled folder and nothing else is just a
-     flat list, so the header is not drawn at all. */
-  const names = folderNames();
-  const onlyUnfiled = names.length === 1 && names[0] === UNFILED;
+  /* One pass, grouped. A single Unfiled folder and nothing else is just a flat
+     list, so the header is not drawn at all. While searching every folder is
+     opened: a hit hidden inside a shut drawer is a search that looks broken. */
+  const searching = !!query;
+  const names = [...new Set(hits.map(folderOf))];
+  const real = names.filter(n => n !== UNFILED).sort((x, y) => x.localeCompare(y));
+  const ordered = names.includes(UNFILED) ? [...real, UNFILED] : real;
+  const onlyUnfiled = ordered.length === 1 && ordered[0] === UNFILED;
 
-  for (const name of names) {
-    const inFolder = state.journal.filter(j => folderOf(j) === name);
+  for (const name of ordered) {
+    const inFolder = hits.filter(j => folderOf(j) === name);
     if (!onlyUnfiled) {
-      const shut = collapsed.has(name);
+      const shut = !searching && collapsed.has(name);
       const head = document.createElement('div');
       head.className = 'jfolder' + (shut ? ' shut' : '');
+      head.dataset.folder = name;
       head.innerHTML = `
         <span class="jfcaret">${shut ? '▸' : '▾'}</span>
         <span class="jfname">${esc(name)}</span>
@@ -82,11 +150,70 @@ export function renderJournal() {
         if (shut) collapsed.delete(name); else collapsed.add(name);
         renderJournal();
       });
+      if (!readOnly) dropTarget(head, () => ({ folder: name }));
       list.appendChild(head);
       if (shut) continue;
     }
-    renderEntries(inFolder, list, readOnly, names);
+    renderEntries(inFolder, list, readOnly, folderNames());
   }
+
+  /* The list itself takes a drop, which is how an entry comes back out of a
+     folder. Last, so a folder header or a card wins where they overlap. */
+  if (!readOnly) dropTarget(list, () => ({ folder: UNFILED }));
+}
+
+/* ---- drag and drop ----
+
+   HTML5 drag, the same as the scene strip and the website's session board:
+   what is being asked is "put this with that", not "slide this along a list". */
+
+function dropTarget(el, what) {
+  el.addEventListener('dragover', e => {
+    if (!dragId) return;
+    e.preventDefault();
+    e.stopPropagation();
+    e.dataTransfer.dropEffect = 'move';
+    el.classList.add('jdrop');
+  });
+  el.addEventListener('dragleave', () => el.classList.remove('jdrop'));
+  el.addEventListener('drop', e => {
+    e.preventDefault();
+    e.stopPropagation();
+    el.classList.remove('jdrop');
+    const id = dragId || e.dataTransfer.getData('text/plain');
+    if (id) dropOn(id, what());
+  });
+}
+
+function dragSource(el, j) {
+  el.draggable = true;
+  el.addEventListener('dragstart', e => {
+    /* A card carries a title you can rename and a body you can type in.
+       Starting a drag from inside either would stop you selecting text. */
+    if (e.target.closest('input, textarea, [contenteditable]')) { e.preventDefault(); return; }
+    dragId = j.id;
+    e.dataTransfer.setData('text/plain', j.id);
+    e.dataTransfer.effectAllowed = 'move';
+    el.classList.add('jdragging');
+  });
+  el.addEventListener('dragend', () => {
+    dragId = null;
+    el.classList.remove('jdragging');
+    document.querySelectorAll('.jdrop').forEach(x => x.classList.remove('jdrop'));
+  });
+}
+
+/** The search box. Called once; it lives above the list and outside it. */
+export function initJournalSearch() {
+  const box = $('journalSearch');
+  if (!box) return;
+  box.addEventListener('input', () => {
+    query = box.value.trim();
+    renderJournal();
+  });
+  box.addEventListener('keydown', e => {
+    if (e.key === 'Escape') { box.value = ''; query = ''; renderJournal(); box.blur(); }
+  });
 }
 
 function renderEntries(entries, list, readOnly, names) {
@@ -94,6 +221,7 @@ function renderEntries(entries, list, readOnly, names) {
     const notes = notesOf(j);
     const c = document.createElement('div');
     c.className = 'card' + (j.open ? ' open' : '');
+    c.dataset.entry = j.id;
     c.innerHTML = `
       <div class="cardhead">
         ${noteSvg}
@@ -166,11 +294,19 @@ function renderEntries(entries, list, readOnly, names) {
       });
     }
 
+    /* Drag it onto another entry to file them together, onto a folder to join
+       it, or back onto the list to take it out. A player files nothing: the
+       journal is the narrator's. */
+    if (!readOnly) {
+      dragSource(c, j);
+      dropTarget(c, () => ({ entryId: j.id }));
+    }
     list.appendChild(c);
   });
 }
 
 export function initJournal() {
+  initJournalSearch();
   $('journalAdd').onclick = () => {
     state.journal.unshift({ id: id(), title: '', body: '', notes: [], open: true });
     renderJournal();
