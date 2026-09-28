@@ -992,3 +992,52 @@ body.resizing-side canvas {
   background: var(--dark-2);
   box-shadow: inset 0 0 0 1px var(--gold-2)
 }
+
+/* Renaming a folder is a mode you enter on purpose.
+
+   An always-editable name fought everything else the header does: a click to
+   collapse put a caret in it, and a drag selected the text instead of moving
+   the folder. The pencil opens it, the tick closes it. */
+.jfedit {
+  width: 18px;
+  height: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  margin-left: 4px;
+  color: var(--cream);
+  background: none;
+  border: 0;
+  border-radius: 4px;
+  opacity: .55;
+  cursor: pointer
+}
+
+.jfolder:hover .jfedit {
+  opacity: 1
+}
+
+.jfedit svg {
+  width: 11px;
+  height: 11px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round
+}
+
+.jfedit:hover {
+  color: var(--gold-3);
+  background: var(--theme-1)
+}
+
+/* A folder drags by its header, which moves every entry under it. */
+.jfolder[draggable="true"] {
+  cursor: grab
+}
+
+.jfolder.jdragging {
+  opacity: .45
+}

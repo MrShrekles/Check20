@@ -846,12 +846,27 @@ function drawTemp() {
     ctx.restore();
     return;
   }
-  if (temp.kind === 'shape' || temp.kind === 'roomAdd' || temp.kind === 'roomCut') {
+  if (temp.kind === 'roomAdd' || temp.kind === 'roomCut') {
+    /* Every cell the drag covers, drawn as the shape that cell actually is.
+       The preview is then the same thing the release will do, on either grid,
+       rather than a rectangle that happens to line up on one of them. */
+    ctx.beginPath();
+    for (let cx = temp.c0x; cx <= temp.c1x; cx++) {
+      for (let cy = temp.c0y; cy <= temp.c1y; cy++) cellPath(ctx, cx, cy);
+    }
+    ctx.fillStyle = temp.kind === 'roomCut' ? P.roomCut : P.roomAdd;
+    ctx.fill();
+    ctx.globalAlpha = 1;
+    ctx.strokeStyle = temp.kind === 'roomCut' ? P.roomCutLine : P.roomAddLine;
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+  }
+  else if (temp.kind === 'shape') {
     const p = w2s(temp.x, temp.y);
-    ctx.fillStyle = temp.kind === 'roomCut' ? P.roomCut : temp.kind === 'roomAdd' ? P.roomAdd : temp.color;
+    ctx.fillStyle = temp.color;
     ctx.fillRect(p.x, p.y, temp.w * z, temp.h * z);
     ctx.globalAlpha = 1;
-    ctx.strokeStyle = temp.kind === 'roomCut' ? P.roomCutLine : temp.kind === 'roomAdd' ? P.roomAddLine : temp.color;
+    ctx.strokeStyle = temp.color;
     ctx.lineWidth = 1.5;
     ctx.strokeRect(p.x, p.y, temp.w * z, temp.h * z);
   }

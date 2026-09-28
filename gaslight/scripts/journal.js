@@ -100,6 +100,30 @@ function dropOn(dragId, target) {
 }
 
 let dragId = null;
+let dragFolder = null;
+
+/* Which folder's name is open for editing. One at a time, and not saved. */
+let renaming = null;
+
+const pencilSvg = '<svg viewBox="0 0 24 24"><path d="M16 3l5 5L8 21H3v-5z"/></svg>';
+const doneSvg = '<svg viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5"/></svg>';
+
+/* The field only exists after the re-render that opens it, so the focus has to
+   wait for the element that is about to replace this one. */
+function focusName(oldHead) {
+  const name = oldHead.querySelector('.jfname')?.textContent;
+  requestAnimationFrame(() => {
+    const el = [...document.querySelectorAll('.jfname[contenteditable]')]
+      .find(x => x.textContent === name);
+    if (!el) return;
+    el.focus();
+    const r = document.createRange();
+    r.selectNodeContents(el);
+    const sel = window.getSelection();
+    sel.removeAllRanges();
+    sel.addRange(r);
+  });
+}
 
 /** Rename a folder, and everything filed under it. */
 function renameFolder(from, to) {
@@ -117,11 +141,38 @@ function renameFolder(from, to) {
 
 export const folderOf = j => String(j.folder || '').trim() || UNFILED;
 
-/** Every folder in use, alphabetical, with Unfiled pushed to the end. */
+/**
+ * Every folder in use, in the order they first appear, with Unfiled last.
+ *
+ * First-appearance rather than alphabetical, so a narrator can put Act One
+ * above Act Two — which alphabetical happens to get right and "Prologue,
+ * Chapter 1, Chapter 2" gets badly wrong. Dragging a folder reorders the
+ * entries under it, which is what makes this order something you can set.
+ */
 export function folderNames() {
-  const names = [...new Set(state.journal.map(folderOf))];
-  const real = names.filter(n => n !== UNFILED).sort((a, b) => a.localeCompare(b));
-  return names.includes(UNFILED) ? [...real, UNFILED] : real;
+  const seen = [];
+  for (const j of state.journal) {
+    const f = folderOf(j);
+    if (!seen.includes(f)) seen.push(f);
+  }
+  const real = seen.filter(n => n !== UNFILED);
+  return seen.includes(UNFILED) ? [...real, UNFILED] : real;
+}
+
+/** Move a whole folder above another, by moving the entries under it. */
+function moveFolder(from, before) {
+  if (from === before || from === UNFILED) return;
+  const block = state.journal.filter(j => folderOf(j) === from);
+  if (!block.length) return;
+  const rest = state.journal.filter(j => folderOf(j) !== from);
+  /* Dropped on Unfiled, a folder goes to the end: Unfiled is always last, so
+     "before Unfiled" and "last" are the same place. */
+  const at = before === UNFILED
+    ? rest.length
+    : rest.findIndex(j => folderOf(j) === before);
+  const i = at < 0 ? rest.length : at;
+  state.journal = [...rest.slice(0, i), ...block, ...rest.slice(i)];
+  renderJournal();
 }
 
 export function renderJournal() {
@@ -156,13 +207,29 @@ export function renderJournal() {
       const head = document.createElement('div');
       head.className = 'jfolder' + (shut ? ' shut' : '');
       head.dataset.folder = name;
+      const canEdit = !readOnly && name !== UNFILED;
+      const editing = renaming === name;
       head.innerHTML = `
         <span class="jfcaret">${shut ? '▸' : '▾'}</span>
-        <span class="jfname"${readOnly || name === UNFILED ? '' : ' contenteditable="true" spellcheck="false" title="Click to rename"'}>${esc(name)}</span>
-        <span class="jfcount">${inFolder.length}</span>`;
+        <span class="jfname"${editing ? ' contenteditable="true" spellcheck="false"' : ''}>${esc(name)}</span>
+        <span class="jfcount">${inFolder.length}</span>
+        ${canEdit ? `<button class="jfedit" data-j="rename" title="${editing ? 'Done' : 'Rename this folder'}">${editing ? doneSvg : pencilSvg}</button>` : ''}`;
       head.addEventListener('click', e => {
-        // The name is a field; clicking it is editing, not collapsing.
-        if (e.target.closest('.jfname[contenteditable]')) return;
+        if (e.target.closest('[data-j=rename]')) {
+          /* Renaming is a mode you enter on purpose. An always-editable name
+             fought every other thing the header does — a click to collapse
+             put a caret in it instead, and a drag selected the text. */
+          if (editing) {
+            renameFolder(name, head.querySelector('.jfname').textContent);
+            renaming = null;
+          } else {
+            renaming = name;
+          }
+          renderJournal();
+          if (renaming) focusName(head);
+          return;
+        }
+        if (editing) return;                 // the field is the field
         if (shut) collapsed.delete(name); else collapsed.add(name);
         renderJournal();
       });
@@ -174,9 +241,33 @@ export function renderJournal() {
       if (nameEl) {
         nameEl.addEventListener('keydown', e => {
           if (e.key === 'Enter') { e.preventDefault(); nameEl.blur(); }
-          if (e.key === 'Escape') { nameEl.textContent = name; nameEl.blur(); }
+          if (e.key === 'Escape') { nameEl.textContent = name; renaming = null; renderJournal(); }
         });
-        nameEl.addEventListener('blur', () => renameFolder(name, nameEl.textContent));
+        nameEl.addEventListener('blur', () => {
+          const next = nameEl.textContent;
+          renaming = null;
+          renameFolder(name, next);
+        });
+      }
+
+      /* A folder drags by its whole header, which moves every entry under it.
+         Not while its name is being edited: that would take the drag back off
+         the field the pencil just opened. */
+      if (canEdit && !editing) {
+        head.draggable = true;
+        head.addEventListener('dragstart', e => {
+          e.stopPropagation();
+          dragFolder = name;
+          dragId = null;
+          e.dataTransfer.setData('text/plain', 'folder:' + name);
+          e.dataTransfer.effectAllowed = 'move';
+          head.classList.add('jdragging');
+        });
+        head.addEventListener('dragend', () => {
+          dragFolder = null;
+          head.classList.remove('jdragging');
+          document.querySelectorAll('.jdrop').forEach(x => x.classList.remove('jdrop'));
+        });
       }
       if (!readOnly) dropTarget(head, () => ({ folder: name }));
       list.appendChild(head);
@@ -197,7 +288,7 @@ export function renderJournal() {
 
 function dropTarget(el, what) {
   el.addEventListener('dragover', e => {
-    if (!dragId) return;
+    if (!dragId && !dragFolder) return;
     e.preventDefault();
     e.stopPropagation();
     e.dataTransfer.dropEffect = 'move';
@@ -208,8 +299,15 @@ function dropTarget(el, what) {
     e.preventDefault();
     e.stopPropagation();
     el.classList.remove('jdrop');
+    const target = what();
+    /* A folder dropped on a folder reorders; an entry dropped on anything
+       files. The two share a drop target because they land on the same thing. */
+    if (dragFolder) {
+      if (target.folder !== undefined) moveFolder(dragFolder, target.folder);
+      return;
+    }
     const id = dragId || e.dataTransfer.getData('text/plain');
-    if (id) dropOn(id, what());
+    if (id && !String(id).startsWith('folder:')) dropOn(id, target);
   });
 }
 

@@ -166,9 +166,14 @@ export function initTools() {
       }
       const c = cellOf(w.x, w.y);
       ui.drag = { mode: 'room', c0: c };
+      /* The cells, not a rectangle where they would be on a square grid. The
+         old preview multiplied the cell by the grid size to get a world
+         position, which is only true for squares — on a diamond lattice it
+         drew the shape hundreds of pixels from the cells it was about to
+         change, while changing exactly the right ones. */
       ui.temp = {
         kind: state.roomMode === 'cut' ? 'roomCut' : 'roomAdd',
-        x: c.cx * state.grid.size, y: c.cy * state.grid.size, w: state.grid.size, h: state.grid.size,
+        c0x: c.cx, c0y: c.cy, c1x: c.cx, c1y: c.cy,
       };
       requestDraw(); return;
     }
@@ -299,10 +304,9 @@ export function initTools() {
       }
     }
     else if (drag.mode === 'room') {
-      const c = cellOf(w.x, w.y), g = state.grid.size;
-      const xs = Math.min(drag.c0.cx, c.cx), xe = Math.max(drag.c0.cx, c.cx);
-      const ys = Math.min(drag.c0.cy, c.cy), ye = Math.max(drag.c0.cy, c.cy);
-      ui.temp.x = xs * g; ui.temp.y = ys * g; ui.temp.w = (xe - xs + 1) * g; ui.temp.h = (ye - ys + 1) * g;
+      const c = cellOf(w.x, w.y);
+      ui.temp.c0x = Math.min(drag.c0.cx, c.cx); ui.temp.c1x = Math.max(drag.c0.cx, c.cx);
+      ui.temp.c0y = Math.min(drag.c0.cy, c.cy); ui.temp.c1y = Math.max(drag.c0.cy, c.cy);
       drag.c1 = c;
     }
     requestDraw();

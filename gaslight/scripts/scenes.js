@@ -492,6 +492,15 @@ let dragScene = null;
 function wireDrag(bar) {
   for (const card of bar.querySelectorAll('[data-scene]')) {
     card.addEventListener('dragstart', e => {
+      /* A card holds fields — the name, the grid size, the scale. Selecting
+         text in one is a drag, and the browser hands that drag to the nearest
+         draggable ancestor, which is the card. `draggable="false"` on the
+         panel was not enough: the ancestor still claims it. Refusing the drag
+         at its source is. */
+      if (e.target.closest('input, textarea, select, [contenteditable]')) {
+        e.preventDefault();
+        return;
+      }
       dragScene = card.dataset.scene;
       e.dataTransfer.setData('text/plain', dragScene);
       e.dataTransfer.effectAllowed = 'move';

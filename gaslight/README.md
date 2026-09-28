@@ -1991,9 +1991,22 @@ it*. It reads titles, bodies, folder names and the notes underneath. While a
 search is running **every folder opens**, because a hit hidden inside a shut
 drawer is a search that looks broken. Escape clears it.
 
-A drag never starts from inside a field. A card carries a title you can rename
-and a body you can type in, and a drag beginning there would stop you selecting
-text.
+**Folders sit in the order you put them**, by first appearance rather than
+alphabetically — which alphabetical happens to get right for "Act One, Act Two"
+and badly wrong for "Prologue, Chapter 1, Chapter 2". Drag a folder by its
+header to move the whole block; dropping it on Unfiled sends it to the end,
+since Unfiled is always last.
+
+**Renaming is a mode you enter on purpose**, behind the pencil on the header.
+An always-editable name fought everything else the header does: a click meant
+to collapse put a caret in it, and a drag selected the text instead of moving
+the folder.
+
+**A drag never starts from inside a field.** A card carries a title you can
+rename and a body you can type in, and the browser hands a drag begun there to
+the nearest draggable ancestor — so `draggable="false"` on the child is not
+enough, and the drag has to be refused at its source. The scene strip had the
+same bug for the same reason.
 
 The journal is the narrator's: a player files nothing and drags nothing. Their
 notes on an entry are still theirs.
@@ -2024,6 +2037,13 @@ and `y + x/2 = k`, rather than a mesh that has to be walked.
 **`snapCenter()` dispatches on the scene's grid type**, so tokens, lamps and the
 arrow keys all follow whichever grid the scene is drawn with and not one call
 site had to change.
+
+**The room preview draws the cells themselves**, not a rectangle where they
+would be on a square grid. It used to multiply the cell by the grid size to get
+a world position, which is true only for squares — on a diamond lattice cell
+(2,3) really sits at (-50, 125) and the preview drew it at (200, 300), three
+hundred pixels away, while changing exactly the right cells. The preview is now
+the same thing the release does, on either grid.
 
 Set it per scene in the Map window, beside the grid colour and size. 64
 assertions cover it, including a round trip of all 49 cells around the origin
