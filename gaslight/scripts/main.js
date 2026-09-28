@@ -6,7 +6,7 @@ import { initView, setRenderer, requestDraw } from './view.js';
 import { draw } from './render.js';
 import { computeLight } from './lighting.js';
 import { initToolbar, setTool, updateZoomLbl, setLayerJumpHook } from './toolbar.js';
-import { initTools } from './tools.js';
+import { initTools, setLayerStepHook } from './tools.js';
 import { initLayers, renderLayers } from './layers.js';
 import { initProps } from './props.js';
 import { loadGlossary, initGlossary } from './glossary.js';
@@ -122,6 +122,8 @@ async function boot() {
   setTokenPlacedHook(showPopFor);
   // A tool that changes the active layer repaints the layers panel.
   setLayerJumpHook(() => renderLayers());
+  // Stepping layers with [ and ] has to show in the panel that lists them.
+  setLayerStepHook(() => { renderLayers(); requestDraw(); });
   // Arriving on a scene moves the camera, and the zoom label has to follow.
   setZoomHook(() => updateZoomLbl());
   // Someone joining or leaving the room shows up in the Party tab.

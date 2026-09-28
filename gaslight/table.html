@@ -101,15 +101,15 @@
              do. So they are one control with two halves, not two buttons that
              happen to sit together. -->
         <div class="toolpair" id="tools" role="group" aria-label="Pointer">
-          <button class="tool on" data-tool="select" title="Select and move. Drag empty space to pan. Double-click empty space to ping. Shift-drag to measure. (V)">
+          <button class="tool on" data-tool="select" title="Select and move. Drag empty space to pan. Double-click empty space to ping. Shift-drag to measure. (S)">
             <svg viewBox="0 0 24 24">
               <path d="M4 3l7 18 2.5-7.5L21 11z" />
             </svg><span>Select</span></button>
-          <button class="tool" data-tool="pan" title="Pan the map (H)">
+          <button class="tool" data-tool="pan" title="Pan the map (P)">
             <svg viewBox="0 0 24 24">
               <path d="M12 2v20M2 12h20M12 2l-3 3M12 2l3 3M12 22l-3-3M12 22l3-3M2 12l3-3M2 12l3 3M22 12l-3-3M22 12l-3 3" />
             </svg><span>Pan</span></button>
-          <button class="tool" data-tool="ruler" title="Measure: drag for a straight line, click to lay a path round a corner, Alt-release to leave it on the map, Esc to clear (M)">
+          <button class="tool" data-tool="ruler" title="Measure: drag for a straight line, click to lay a path round a corner, Alt-release to leave it on the map, Esc to clear (R)">
             <svg viewBox="0 0 24 24">
               <path d="M3.6 14.9L14.9 3.6l5.5 5.5L9.1 20.4z" />
               <path d="M7 11.2l1.6 1.6M9.8 8.4l2.4 2.4M12.6 5.6l1.6 1.6M15.4 8.4l1.6 1.6" />
@@ -136,7 +136,7 @@
               <svg viewBox="0 0 24 24">
                 <path d="M17 3l4 4L8 20l-5 1 1-5z" />
               </svg><span>Draw</span></button>
-            <button class="tool" data-tool="rooms" title="Room and lighting builder: add, cut, doors (R)">
+            <button class="tool" data-tool="rooms" title="Room and lighting builder: add, cut, doors (B)">
               <svg viewBox="0 0 24 24">
                 <rect x="3" y="4" width="12" height="10" />
                 <rect x="10" y="10" width="11" height="10" />
@@ -271,6 +271,9 @@
         <div class="tokencard" id="groupCard"></div>
 
         <div class="textentry" id="textEntry"><input id="textEntryInput" placeholder="Label text, Enter to place"></div>
+        <!-- every key, built from the one table in scripts/hotkeys.js -->
+        <div class="hotkeycard" id="hotkeyCard" hidden></div>
+
         <div class="toast" id="toast"></div>
         <div class="notifytoast" id="notifyToast"></div>
       </div>

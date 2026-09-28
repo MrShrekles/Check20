@@ -911,3 +911,93 @@ canvas.tool-erase {
   opacity: .7;
   margin-left: 4px
 }
+
+/* ============ the key reference ============
+   Built from the one table in scripts/hotkeys.js, so a key with no
+   description cannot exist and the card cannot fall behind the handler. */
+
+.hotkeycard {
+  position: absolute;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 18px 22px;
+  overflow-y: auto;
+  background: rgba(10, 10, 10, .93);
+  backdrop-filter: blur(6px)
+}
+
+.hotkeycard[hidden] {
+  display: none
+}
+
+.hkhead {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: none
+}
+
+.hkhead h3 {
+  flex: 1;
+  font-family: var(--serif);
+  font-size: calc(15px * var(--fs));
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--gold-3)
+}
+
+/* Columns that fill the space rather than a fixed number: the card is over the
+   map, and the map is whatever width the window left it. */
+.hkgrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 14px 22px;
+  align-content: start
+}
+
+.hkgroup h4 {
+  margin-bottom: 5px;
+  padding-bottom: 3px;
+  font-size: calc(9.5px * var(--fs));
+  letter-spacing: 1.8px;
+  text-transform: uppercase;
+  color: var(--cream);
+  opacity: .8;
+  border-bottom: 1px solid var(--theme-2)
+}
+
+.hkrow {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 2px 0
+}
+
+.hkrow kbd {
+  flex: none;
+  min-width: 74px;
+  padding: 1px 6px;
+  font-family: var(--mono);
+  font-size: calc(10px * var(--fs));
+  text-align: center;
+  color: var(--gold-3);
+  background: var(--dark-1);
+  border: 1px solid var(--theme-3);
+  border-bottom-width: 2px;
+  border-radius: 5px
+}
+
+.hkrow span {
+  font-size: calc(11.5px * var(--fs));
+  color: var(--text-cream)
+}
+
+.hkfoot {
+  flex: none;
+  font-size: calc(10px * var(--fs));
+  color: var(--cream);
+  opacity: .65
+}

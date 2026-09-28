@@ -25,13 +25,10 @@ import {
   clearMeasures, measureOpen,
 } from './ruler.js';
 import { backdropAt, backdropHandleAt, scaleFromCorner } from './backdrop.js';
-import { revealWin } from './dock.js';
+import { revealWin, toggleWin } from './dock.js';
+import { toolFor, windowFor } from './keymap.js';
+import { toggleHotkeys, hideHotkeys, hotkeysOpen } from './hotkeys.js';
 import { publishMyToken, publishSoon } from './sync.js';
-
-const TOOL_KEYS = {
-  v: 'select', h: 'pan', m: 'ruler',
-  t: 'token', d: 'draw', r: 'rooms', l: 'lamp', e: 'erase',
-};
 
 /* Moving the map is this module's job; saving it, refreshing the scene's
    preview and taking it out of the store are the scene's. Hooks rather than an
@@ -462,9 +459,10 @@ export function initTools() {
       hidePop(); computeLight(); requestDraw();
     }
     if (e.key === 'Escape') {
-      /* One Escape at a time: it clears what the ruler is showing before it
-         clears the selection, so ending a measurement does not also drop the
-         token you were measuring from. */
+      /* One Escape at a time: the reference first, then what the ruler is
+         showing, then the selection — so closing a card does not also drop the
+         token you had picked. */
+      if (hotkeysOpen()) { hideHotkeys(); return; }
       if (clearMeasures()) return;
       if (ui.backdrop) { ui.backdrop = false; requestDraw(); return; }
       ui.sel.item = null; ui.sel.group = [];
@@ -485,8 +483,26 @@ export function initTools() {
     }
     if (nudgeSelection(e)) return;
 
-    const t = TOOL_KEYS[e.key.toLowerCase()];
-    if (t && !e.metaKey && !e.ctrlKey) setTool(t);
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+
+    // The reference, from the key every application uses for it.
+    if (e.key === '?' || (e.key === '/' && e.shiftKey)) {
+      e.preventDefault();
+      return toggleHotkeys();
+    }
+
+    /* Layer by layer, in the order they are drawn. `[` and `]` are what an
+       editor uses for "the thing behind" and "the thing in front". */
+    if (e.key === '[' || e.key === ']') {
+      e.preventDefault();
+      return stepLayer(e.key === ']' ? 1 : -1);
+    }
+
+    const w = windowFor(e.key);
+    if (w) { e.preventDefault(); return toggleWin(w); }
+
+    const t = toolFor(e.key);
+    if (t) setTool(t);
   });
 
   /* Letting go of the pointer is the moment a change is finished, whatever the
@@ -498,6 +514,24 @@ export function initTools() {
 
   initTextEntry();
 }
+
+/* Through the layers in the order they are drawn. A narrator who wants to
+   select a drawing under a token changes which layer is live, and reaching for
+   the Layers panel to do it breaks the thing they were in the middle of. */
+function stepLayer(dir) {
+  const i = state.layers.findIndex(l => l.id === state.activeLayerId);
+  const n = state.layers.length;
+  if (n < 2) return;
+  const L = state.layers[(i + dir + n) % n];
+  state.activeLayerId = L.id;
+  onLayerStep?.(L);
+  toast(`${L.name} · ${L.type}`);
+}
+
+/* layers.js owns its panel and calls back into this module, so it is handed in
+   rather than imported. */
+let onLayerStep = null;
+export const setLayerStepHook = fn => { onLayerStep = fn; };
 
 /* ---- the arrow keys ----
 

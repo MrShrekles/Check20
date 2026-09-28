@@ -123,6 +123,8 @@ Dependencies run one way, top to bottom. Nothing imports a module below it.
 | `hittest.js` | picking items and doors under a point |
 | `props.js` | the floating item property panel |
 | `layers.js` | layers panel, new-layer modal |
+| `keymap.js` | every key, in one table — no DOM, so the tests check it |
+| `hotkeys.js` | the `?` card, built from that table |
 | `scenes.js` | the table's pages: the model, the switch, and the bar across the top |
 | `ranges.js` | Check20's range bands, parsed out of the glossary, and path distance — no DOM |
 | `mapstore.js` | battlemaps in this browser's IndexedDB — the default, and the free one |
@@ -1858,70 +1860,118 @@ Two parsing details worth knowing, because both are easy to get subtly wrong:
 
 ## Hotkeys
 
+**One table, three readers.** `scripts/keymap.js` holds every key. The handler
+in `tools.js` reads it, the in-app card is built from it, and the list below is
+printed from it by `node tools/keys.mjs --write`. Keys used to live as a
+literal in `tools.js` and a hand-written list here, which is two places to
+change and one of them always lagged.
+
+Press **`?`** at the table for the same thing without leaving the page. A
+player is shown what a player has, rather than the narrator's keys listed and
+then refused.
+
 Keys are ignored while an input, textarea, select or editable field has focus,
-so typing in chat never switches tools. Tool keys are ignored with Ctrl or Cmd
-held, leaving the browser's own shortcuts alone.
+so typing in chat never switches tools. Tool keys are ignored with Ctrl or Cmd,
+leaving the browser's own shortcuts alone.
+
+### The scheme
+
+First letter of the thing, wherever the letter is free — **S**elect, **P**an,
+**R**uler, **T**oken, **D**raw, **L**amp, **E**rase, **M**ap. Two collisions
+and how they went:
+
+- **Ruler against Rooms**, both `R`. The ruler won it: measuring happens every
+  few minutes of a fight and rooms are built once. The room builder took `B`,
+  which is what the rail already calls that group — the building tools.
+- **`V` and `H` were kept.** They were the keys for a year, Photoshop and every
+  other editor use `V` for select, and a key that costs nothing to keep should
+  not be taken from fingers that already know it. They are aliases and stay out
+  of the card so it reads one key per row.
+
+<!-- keys:start -->
+
+**Pointer**
 
 | Key | Does |
 |---|---|
-| `V` | Select |
-| `H` | Pan |
-| `M` | Ruler |
+| `S` | Select and move |
+| `P` | Pan the map |
+| `R` | Ruler — measure |
+| `V, H` | Select, Pan — the old keys, still good |
+
+**Building**
+
+| Key | Does |
+|---|---|
 | `T` | Token |
 | `D` | Draw |
-| `R` | Rooms |
+| `B` | Build rooms and doors |
 | `L` | Lamp |
 | `E` | Erase |
-| `Delete` / `Backspace` | Delete the selection, one item or a whole group |
-| `Enter` | Close an open ruler path, leaving anything pinned |
-| `Escape` | Clear the ruler first; if there is nothing to clear, drop the selection and close the cards, panel and map text entry |
-| `Ctrl` + `A` | Select everything on the visible, unlocked layers |
-| Arrow keys | Nudge the selection one cell |
-| `Shift` + arrows | Nudge it a tenth of a cell |
+
+**Panels**
+
+| Key | Does |
+|---|---|
+| `M` | The Map window |
+| `I` | Initiative |
+| `Y` | Layers |
+| `1 … 5` | Initiative, Layers, Map, Monsters, Generators |
+
+**The selection**
+
+| Key | Does |
+|---|---|
+| `Arrows` | Nudge one cell |
+| `Shift + arrows` | Nudge a tenth of a cell |
+| `Delete` | Remove the selection |
+| `Ctrl + A` | Select everything you may move |
+| `[  ]` | Previous or next layer |
+
+**The map**
+
+| Key | Does |
+|---|---|
+| `Drag empty space` | Selection box |
+| `Ctrl + drag` | Add to the selection |
+| `Middle or right drag` | Pan, whatever the tool |
+| `Wheel` | Zoom |
+| `Double-click empty map` | Ping |
+| `Shift + drag` | Measure, from any tool |
+| `Alt + double-click a token` | Straight to the full sheet |
+
+**Everywhere**
+
+| Key | Does |
+|---|---|
+| `?` | This card |
+| `Enter` | Finish a ruler path |
+| `Escape` | Clear the ruler, then the selection, then close things |
+
+<!-- keys:end -->
 
 A box round several tokens opens the group card. **Roll initiative** there puts
 all of them in at once: characters on Agility, monsters on their Physical
 check, and anything already in the order is left where it is rather than added
 twice.
 
-Mouse, in Select:
-
-| Action | Does |
-|---|---|
-| Click a token | Its card — the sheet card, the monster card, or the property panel |
-| **Alt** + double-click a character token | Straight to the full sheet, past the card |
-| Double-click a token | Same as a click |
-| Double-click empty map | Ping |
-| **Drag empty map** | Selection box, RTS style. Everything whose centre falls inside is selected; dragging any one of them moves the whole group |
-| **Ctrl** + drag empty map | Add to the selection instead of replacing it |
-| Drag with a group selected | Moves them all, keeping their spacing |
-| **Shift** + drag | Measure, from any tool |
-| **Shift** + click with the Token tool | Force a second token on the same spot; without it, a click selects what is already there |
-| Click a door | Open or close it |
-| Middle or right drag | Pan, whatever the tool |
-| Tools | Down the left edge, icon only — each carries its name and key in a tooltip |
-| Wheel | Zoom |
+Dragging empty space used to pan. It now draws a selection box, so panning is
+middle-drag, right-drag or the Pan tool (`P`). A player still gets the old pan
+on an empty drag: there is nothing on the map they are allowed to marquee.
 
 **The arrow keys move the selection**, one grid cell at a time. A pointer is
 for picking something up; arrows are for putting it down exactly, and dragging
 onto the right square is fiddly at low zoom and impossible at the pixel level.
-
 The step is the grid's size **whatever the grid is doing** — shown or hidden,
-Snap on or off. A token sitting half a cell off keeps its offset and moves by
-whole squares, which is what someone who put it there deliberately wants.
-`Shift` gives a tenth of a cell for placing something between squares on
-purpose.
+Snap on or off — so a token sitting half a cell off keeps its offset and moves
+by whole squares. `Shift` gives a tenth of a cell. They obey the same rules a
+drag does: a locked layer refuses, a player moves their own token and nothing
+else, and a group moves together keeping its spacing.
 
-They obey the same rules a drag does: a locked layer refuses, a player moves
-their own token and nothing else, and a group moves together keeping its
-spacing. The page is stopped from scrolling out from under the map.
-
-Dragging empty space used to pan. It now draws a selection box, so panning is
-middle-drag, right-drag or the Pan tool (`H`). A player still gets the old
-pan on an empty drag: there is nothing on the map they are allowed to marquee.
-
-`TOOL_KEYS` in `tools.js` holds the tool letters; the rest live in the same
-`keydown` handler at the bottom of `initTools()`.
+**`[` and `]` step through the layers** in the order they are drawn, and say
+which one they landed on. Selecting a drawing under a token means changing
+which layer is live, and reaching for the Layers panel to do it breaks
+whatever you were in the middle of.
 
 ## The ruler
 

@@ -24,6 +24,7 @@ import {
   scaleOf, unitIsFeet,
 } from '../scripts/ranges.js';
 import { backdropRect, fitToCells, nudgeBackdrop, zoomBackdrop } from '../scripts/geometry.js';
+import { TOOL_KEYS, WINDOW_KEYS, HOTKEYS, toolFor, windowFor } from '../scripts/keymap.js';
 
 let pass = 0, fail = 0;
 const fails = [];
@@ -1376,6 +1377,69 @@ const GLOSS = [
     'null, zero, empty string and false are values and are kept');
   is(clean([1, undefined, 3]), [1, undefined, 3].map(clean),
     'an array keeps its length, since a hole would shift every index after it');
+}
+
+/* ---- the key table ----
+
+   Keys went wrong twice before this table existed: they lived as a literal in
+   tools.js and as a hand-written list in the README, so the README lagged, and
+   nothing stopped two things claiming the same letter. Both are checkable. */
+
+{
+  is(toolFor('s'), 'select', 'S selects');
+  is(toolFor('S'), 'select', 'and case does not matter');
+  is(toolFor('p'), 'pan', 'P pans');
+  is(toolFor('r'), 'ruler', 'R is the ruler');
+  is(toolFor('b'), 'rooms', 'B builds rooms — R was taken by the ruler');
+  is(toolFor('v'), 'select', 'V still selects, as it has for a year');
+  is(toolFor('h'), 'pan', 'and H still pans');
+  is(toolFor('q'), undefined, 'a key nothing claims means nothing');
+  is(windowFor('m'), 'map', 'M opens the Map window');
+  is(windowFor('3'), 'map', 'and so does 3');
+
+  /* The failure that matters: one key, two meanings. A tool key that is also
+     a window key would fire both, and which one won would depend on the order
+     of two ifs in a handler nobody is reading. */
+  const clash = Object.keys(TOOL_KEYS).filter(k => k in WINDOW_KEYS);
+  is(clash, [], 'no key is both a tool and a window');
+
+  const TOOLS = ['select', 'pan', 'ruler', 'token', 'draw', 'rooms', 'lamp', 'erase'];
+  for (const [k, t] of Object.entries(TOOL_KEYS)) {
+    ok(TOOLS.includes(t), `${k} is bound to a tool that exists (${t})`);
+  }
+  const WINDOWS = ['init', 'layers', 'map', 'monsters', 'gens'];
+  for (const [k, w] of Object.entries(WINDOW_KEYS)) {
+    ok(WINDOWS.includes(w), `${k} is bound to a window that exists (${w})`);
+  }
+}
+
+/* The reference is built from the same table, so it cannot describe a key
+   nothing does and cannot leave a key undescribed. */
+{
+  ok(HOTKEYS.length > 0, 'the reference has groups');
+  for (const [name, rows] of HOTKEYS) {
+    ok(typeof name === 'string' && name, 'every group is named');
+    for (const [key, what] of rows) {
+      ok(typeof key === 'string' && key.trim(), `${name}: every row shows a key`);
+      ok(typeof what === 'string' && what.trim(), `${name}: ${key} says what it does`);
+    }
+  }
+
+  /* Every single letter the reference lists is one the app binds. A row saying
+     "G - does something" with nothing listening is exactly the lie this table
+     exists to prevent. */
+  const listed = HOTKEYS.flatMap(([, rows]) => rows.map(r => r[0]))
+    .flatMap(k => k.split(','))
+    .map(k => k.trim())
+    .filter(k => /^[A-Za-z]$/.test(k))
+    .map(k => k.toLowerCase());
+  const unbound = listed.filter(k => !toolFor(k) && !windowFor(k));
+  is(unbound, [], 'every letter the reference lists is bound to something');
+
+  // And the reverse: a key bound but never mentioned is one nobody can find.
+  const named = new Set(listed);
+  const hidden = Object.keys(TOOL_KEYS).filter(k => /^[a-z]$/.test(k) && !named.has(k));
+  is(hidden, [], 'every tool key appears in the reference');
 }
 
 /* ---- report ---- */
