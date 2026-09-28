@@ -42,7 +42,7 @@ import { initTabs } from './tabs.js';
 import { initSidebarResize } from './sidebar.js';
 import { load as loadData } from './data.js';
 import { initPersistence } from './persistence.js';
-import { initAutosave, restore, clearLocal } from './autosave.js';
+import { initAutosave, restore, clearLocal, recover, storedTables } from './autosave.js';
 import {
   applySessionChrome, applySessionState, connectRoom, session, setNewCharacterHook,
 } from './session.js';
@@ -206,6 +206,13 @@ async function boot() {
      answer itself. */
   window.gaslight = {
     state, ui, computed, draw, computeLight, requestDraw, clearLocal, session,
+    /* After a table has failed to load. `stored()` says what survived;
+       `recover()` tries the unreadable copy again and prints the real error,
+       which is what says whether the file is salvageable or the reader has a
+       bug. Nothing is ever deleted on a failure, so there is always something
+       for these to look at. */
+    recover,
+    stored() { console.table(storedTables()); return storedTables(); },
     async mapInfo() {
       const im = state.image;
       if (!im) return console.log('This scene has no map.');

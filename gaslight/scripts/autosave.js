@@ -11,9 +11,22 @@
 
 import { snapshot, applyTable } from './persistence.js';
 import { autosaveKey } from './session.js';
+import { toast } from './dom.js';
 import { publishBoard, syncing } from './sync.js';
 
 const KEY = autosaveKey();
+
+/* The table as it was when this session opened, and a copy of anything that
+   could not be read. Two extra keys, one extra write per session.
+
+   `restore()` used to respond to an unreadable table by DELETING it, on the
+   reasoning that a stored table you cannot read is worse than none. That is
+   wrong and it cost a narrator nineteen scenes: a parse error, a half-written
+   value, a schema the reader had not caught up with — every one of those is
+   recoverable, and none of them survive being thrown away. Nothing here
+   deletes anything any more. */
+const PREV_KEY = KEY + '.prev';
+const BROKEN_KEY = KEY + '.broken';
 const PERIOD_MS = 2000;      // how often a busy table is written
 const IDLE_MAX_MS = 16000;   // how rarely a table nobody is touching is checked
 
@@ -61,10 +74,15 @@ function write() {
     localStorage.setItem(KEY, data);
     last = data;
   } catch (err) {
-    // Quota, private mode, blocked site data. Say so once, then stay quiet.
+    /* Quota, private mode, blocked site data. This used to warn once to the
+       console and then go quiet, which means a table that has stopped saving
+       looks exactly like one that is saving fine — until a reload. */
     if (!warned) {
       warned = true;
       console.warn('[gaslight] autosave is unavailable:', err?.name || err);
+      toast(err?.name === 'QuotaExceededError'
+        ? 'This browser is full: the table has stopped saving. Take a map off a scene, or save to a file.'
+        : 'The table has stopped saving in this browser. Save to a file to be safe.');
     }
   }
 }
@@ -75,21 +93,82 @@ export function clearLocal() {
 }
 
 /** Restore a stored table. Returns true if one was applied. */
+const read = k => { try { return localStorage.getItem(k); } catch { return null; } };
+const put = (k, v) => { try { localStorage.setItem(k, v); return true; } catch { return false; } };
+
 export function restore() {
   if (new URLSearchParams(location.search).has('fresh')) return false;
-  let raw = null;
-  try { raw = localStorage.getItem(KEY); } catch { return false; }
-  if (!raw) return false;
+
+  const raw = read(KEY);
+  if (raw) {
+    /* Before this session writes a single byte, keep the table as it arrived.
+       One write, and it means a session that goes wrong can always get back to
+       how it started — which is the failure the 2-second autosave otherwise
+       makes permanent within two seconds. */
+    put(PREV_KEY, raw);
+    if (load(raw, 'the stored table')) return true;
+
+    /* Unreadable. Kept, not deleted, so it can be looked at or salvaged. */
+    put(BROKEN_KEY, raw);
+    toast('Your table could not be read. Trying the previous one — nothing has been deleted.');
+  }
+
+  const prev = read(PREV_KEY);
+  if (prev && prev !== raw && load(prev, 'the previous table')) {
+    toast('Restored the table from when you last opened it.');
+    return true;
+  }
+
+  if (raw) {
+    console.warn(`[gaslight] the stored table is kept at "${BROKEN_KEY}". `
+      + 'window.gaslight.recover() will try it again and print the error.');
+  }
+  return false;
+}
+
+function load(raw, what) {
   try {
     applyTable(JSON.parse(raw));
     last = raw;
     return true;
   } catch (err) {
-    // A stored table we cannot read is worse than none: drop it.
-    console.warn('[gaslight] stored table could not be restored, discarding:', err);
-    clearLocal();
+    console.warn(`[gaslight] ${what} could not be restored:`, err);
     return false;
   }
+}
+
+/**
+ * Try the unreadable copy again, loudly.
+ *
+ * For the console, after a table has failed to load: it prints the real error
+ * rather than the warning, which is what says whether the file is salvageable
+ * or the reader has a bug.
+ */
+export function recover() {
+  const broken = read(BROKEN_KEY);
+  if (!broken) { console.log('[gaslight] nothing unreadable is stored.'); return false; }
+  console.log(`[gaslight] the unreadable table is ${(broken.length / 1024).toFixed(0)}KB.`);
+  try {
+    applyTable(JSON.parse(broken));
+    console.log('[gaslight] it loaded this time. It will be saved again from now on.');
+    return true;
+  } catch (err) {
+    console.error('[gaslight] and here is why it will not load:', err);
+    return false;
+  }
+}
+
+/** What is stored, for a narrator wondering whether anything survived. */
+export function storedTables() {
+  const one = (k, label) => {
+    const v = read(k);
+    if (!v) return null;
+    let scenes = '?';
+    try { scenes = (JSON.parse(v).scenes || []).length; } catch { /* unreadable */ }
+    return { key: label, kb: Math.round(v.length / 1024), scenes };
+  };
+  return [one(KEY, 'current'), one(PREV_KEY, 'previous'), one(BROKEN_KEY, 'unreadable')]
+    .filter(Boolean);
 }
 
 export function initAutosave() {

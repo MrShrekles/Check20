@@ -715,6 +715,37 @@ as drawing layers, so nothing saved before this stops working.
   step is baking finished drawings onto an offscreen canvas per layer and
   redrawing that one image, rather than replaying every point every frame.
 
+## Losing a table, and not
+
+**Nothing deletes a stored table on a failure to read it.** That sentence is
+here because the opposite used to be true: `restore()` responded to an
+unreadable table by dropping it, reasoning that a stored table you cannot read
+is worse than none. It is not. A parse error, a half-written value, a schema
+the reader has not caught up with — all recoverable, and none of them survive
+being thrown away. It cost a narrator nineteen scenes.
+
+Three keys now, and one extra write per session:
+
+| | |
+|---|---|
+| `gaslight.autosave` | the live table, written every two seconds |
+| `….prev` | how it was when this session opened |
+| `….broken` | anything that would not load, kept for inspection |
+
+`.prev` is written **once, at boot, before this session writes anything**. That
+is the failure the two-second autosave otherwise makes permanent within two
+seconds: a session that goes wrong can always get back to how it started.
+
+On a failure the table is moved to `.broken`, `.prev` is tried, and the
+narrator is told — including that nothing has been deleted. From the console:
+
+    gaslight.stored()     what survived, and how big
+    gaslight.recover()    try the unreadable copy again, printing the real error
+
+**A quota failure is visible.** It used to warn once to a console nobody was
+reading and go quiet, so a table that had stopped saving looked exactly like
+one that was saving fine, right up until a reload.
+
 ## Saving
 
 `Save` downloads the whole `state` as JSON, minus the current tool selection.
@@ -1186,7 +1217,11 @@ the entry, it costs nothing now, and Phase 7 then only has to honour it.
 Found in an audit on 2026-09-22, and left alone deliberately — each needs a
 decision rather than a patch.
 
-- **The chat log has no ceiling.** `state.chat` only grows. The two costs it
+- **The chat log has no ceiling in memory.** `state.chat` only grows, and
+  joining the room made that worse: every message anyone sends lands in it and
+  the backlog is re-imported on every load. The **save** is capped now — a
+  message with `rid` is on the server, so only this browser's own lines and a
+  tail of two hundred room lines are written to localStorage. What is left is The two costs it
   caused are handled: the log now builds only its last 150 messages into the
   page, with a button for the rest (`paintLog()` in `chat.js`), and autosave
   backs off to one check every 16 seconds while nothing changes. What is left

@@ -35,7 +35,33 @@ function fileName() {
     the page you are looking at. */
 export function snapshot() {
   syncActiveScene();
-  return { ...state, tool: undefined, drawMode: undefined, roomMode: undefined };
+  return {
+    ...state,
+    tool: undefined, drawMode: undefined, roomMode: undefined,
+    chat: savedChat(),
+  };
+}
+
+/* The chat log has no ceiling and never did \u2014 `state.chat` only grows. Joining
+   it to the room made that worse rather than better: every message anyone
+   sends now lands in it, and the eighty-message backlog is re-imported on
+   every load.
+
+   A message that came from the room carries `rid` and is on the server. There
+   is no reason to keep a second copy in a five-megabyte store that the whole
+   table shares with its battlemaps \u2014 it comes back on the next connection
+   anyway. So the save keeps what is this browser's own, and a tail of the rest
+   for a table opened offline. */
+const KEEP_ROOM_LINES = 200;
+
+function savedChat() {
+  const own = [];
+  const room = [];
+  for (const m of state.chat) (m.rid ? room : own).push(m);
+  /* Order is not preserved between the two, and does not need to be: a room
+     log is re-read from the server in `postedAt` order the moment it
+     reconnects, and this copy only matters when it cannot. */
+  return [...own, ...room.slice(-KEEP_ROOM_LINES)];
 }
 
 function save() {
