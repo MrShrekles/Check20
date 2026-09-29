@@ -123,6 +123,7 @@ Dependencies run one way, top to bottom. Nothing imports a module below it.
 | `hittest.js` | picking items and doors under a point |
 | `props.js` | the floating item property panel |
 | `layers.js` | layers panel, new-layer modal |
+| `folders.js` | folder paths: cleaning, nesting, renaming — no DOM, so the tests check it |
 | `keymap.js` | every key, in one table — no DOM, so the tests check it |
 | `hotkeys.js` | the `?` card, built from that table |
 | `scenes.js` | the table's pages: the model, the switch, and the bar across the top |
@@ -2025,6 +2026,33 @@ one.** Folders answer *where did I put it*; search answers *what did I call
 it*. It reads titles, bodies, folder names and the notes underneath. While a
 search is running **every folder opens**, because a hit hidden inside a shut
 drawer is a search that looks broken. Escape clears it.
+
+**Drag a folder onto a folder to nest it**, and onto the list to bring it back
+out — the same gesture that files an entry, because nesting should not need
+somebody to know that a slash means something. Everything under it comes along,
+and the block lands inside its new parent rather than wherever its entries
+happened to sit. A folder cannot go inside its own child, which would cut the
+branch off the tree it is joining.
+
+**Renaming names a level; it does not move one.** Only the first level of what
+you type is taken, so a slash typed into the field cannot silently re-file the
+folder somewhere else. Moving is dragging, which is a gesture you can see.
+
+**The path rules live in `folders.js`, with no DOM, and they are tested.** That
+is not tidiness — it is because they went wrong once, in a way worth
+remembering:
+
+> Typing `/` made a level whose name was the empty string. Collapsing that row
+> put `''` into the set of shut folders — and **every top-level folder's parent
+> is `''`**. One blank row, collapsed, hid every folder on the board and
+> everything in them. Nothing was deleted; a refresh brought it all back. It
+> looked exactly like data loss, which is worse than being deleted loudly.
+
+Two rules kill the whole class, and both are pinned by assertions: **a path is
+cleaned on the way in**, so a blank level cannot exist; and **an empty parent
+contains nothing**, so "top level" is not a folder and can never be shut.
+Paths already saved are cleaned when the table loads, so a journal that caught
+this heals itself.
 
 **Folders nest, with `/` between the levels.** "Act One/The Inn" is The Inn
 inside Act One — the same trick a file path uses and for the same reason: a

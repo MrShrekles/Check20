@@ -29,6 +29,10 @@ import {
   CELL_NEIGHBOURS, DOOR_EDGE,
 } from '../scripts/geometry.js';
 import { TOOL_KEYS, WINDOW_KEYS, HOTKEYS, toolFor, windowFor } from '../scripts/keymap.js';
+import {
+  SEP, UNFILED, MAX_DEPTH, cleanPath, folderOf, depthOf, leafOf, parentOf,
+  prefixesOf, isUnder, renamedPath, folderNamesFor, filedIn, filedUnder,
+} from '../scripts/folders.js';
 
 let pass = 0, fail = 0;
 const fails = [];
@@ -1631,6 +1635,111 @@ const GLOSS = [
   state.grid = { show: true, size: g, ink: '', weight: 1, type: 'iso' };
   is(cellCorners(0, 0), [[0, -25], [50, 0], [0, 25], [-50, 0]],
     'a diamond is twice as wide as it is tall, around its centre');
+}
+
+/* ---- folder paths ----
+
+   A folder is one string with `/` between the levels. The cost of a string is
+   that a person can type anything into it, and this is where that stops being
+   a problem. It went wrong exactly once, and the failure is the reason this
+   block exists:
+
+   Typing `/` made a level whose name was the empty string. Collapsing that row
+   put '' into the set of shut folders, and every top-level folder's PARENT is
+   '' — so one blank row, collapsed, hid every folder on the board and
+   everything in them. Nothing was deleted and a refresh brought it all back,
+   which is worse than being deleted loudly: it looked exactly like data loss.
+
+   Two rules kill the whole class, and both are pinned below: a path is
+   cleaned on the way in, so a blank level cannot exist; and an empty parent
+   contains nothing, so "top level" can never be collapsed. */
+
+{
+  // Cleaning. Anything that amounts to no folder comes back as no folder.
+  is(cleanPath('Act One'), 'Act One', 'an ordinary name survives');
+  is(cleanPath('Act One/The Inn'), 'Act One/The Inn', 'and so does a path');
+  is(cleanPath('/'), '', 'a lone slash is not a folder — this is the bug');
+  is(cleanPath('///'), '', 'and neither are several');
+  is(cleanPath(' / Lore / '), 'Lore', 'spaces around the levels go');
+  is(cleanPath('Act One//The Inn'), 'Act One/The Inn', 'an empty level in the middle is dropped');
+  is(cleanPath('/Act One'), 'Act One', 'a leading slash does not make a blank parent');
+  is(cleanPath('Act One/'), 'Act One', 'nor a trailing one a blank child');
+  is(cleanPath(''), '', 'nothing is nothing');
+  is(cleanPath(null), '', 'and so is null');
+  is(cleanPath(undefined), '', 'and undefined');
+
+  // Depth is capped, so a pasted path cannot make an unreadable row.
+  const deep = cleanPath('a/b/c/d/e/f/g');
+  is(deep.split(SEP).length, MAX_DEPTH, `a path is capped at ${MAX_DEPTH} levels`);
+  is(deep, 'a/b/c/d', 'keeping the outermost ones');
+
+  is(folderOf({ folder: 'Lore' }), 'Lore', 'an entry reports where it is filed');
+  is(folderOf({ folder: '/' }), UNFILED, 'a slash files it nowhere, not in a blank folder');
+  is(folderOf({}), UNFILED, 'and so does having no folder at all');
+}
+
+/* The fix for the bug, stated as the rule it is: the top level is not a
+   folder, so it cannot contain anything and cannot be shut. */
+{
+  is(parentOf('Act One'), '', 'a top-level folder has no parent');
+  is(parentOf('Act One/The Inn'), 'Act One', 'and a nested one has the level above it');
+  is(parentOf(UNFILED), '', 'Unfiled is not inside anything');
+
+  ok(!isUnder('Act One', ''), 'an empty parent contains nothing — THE bug');
+  ok(!isUnder('Act One', UNFILED), 'and neither does Unfiled');
+  ok(!isUnder('', 'Act One'), 'and nothing is not inside anything');
+
+  ok(isUnder('Act One', 'Act One'), 'a folder is itself');
+  ok(isUnder('Act One/The Inn', 'Act One'), 'and a child is under its parent');
+  ok(isUnder('Act One/The Inn/Cellar', 'Act One'), 'however deep');
+  ok(!isUnder('Act Two', 'Act One'), 'a sibling is not');
+  ok(!isUnder('Act', 'Act One'), 'and neither is a name that merely starts the same');
+  ok(!isUnder('Act OneX', 'Act One'), 'the separator has to be there');
+}
+
+/* Rows, and what each one counts. */
+{
+  const list = [
+    { id: 'a', folder: 'Act One' },
+    { id: 'b', folder: 'Act One/The Inn' },
+    { id: 'c', folder: 'Prologue' },
+    { id: 'd' },
+  ];
+
+  is(folderNamesFor(list), ['Act One', 'Act One/The Inn', 'Prologue', UNFILED],
+    'first appearance, with Unfiled last — not alphabetical, which would put '
+    + 'Chapter 2 before Prologue');
+
+  // A level with nothing filed directly in it still needs a row of its own.
+  is(folderNamesFor([{ folder: 'Act One/The Inn' }]), ['Act One', 'Act One/The Inn'],
+    'a middle level gets a row even when nothing sits in it');
+  is(prefixesOf('a/b/c'), ['a', 'a/b', 'a/b/c'], 'every level of a path');
+  is(prefixesOf(UNFILED), [UNFILED], 'and Unfiled is only itself');
+
+  is(filedIn(list, 'Act One').map(x => x.id), ['a'], 'filed IN is that level exactly');
+  is(filedUnder(list, 'Act One').map(x => x.id), ['a', 'b'],
+    'filed UNDER includes the folders inside it, which is what a count means');
+
+  is(depthOf('Act One'), 0, 'the top level is not indented');
+  is(depthOf('Act One/The Inn'), 1, 'one level in is indented once');
+  is(leafOf('Act One/The Inn'), 'The Inn', 'a row shows its own name');
+  is(leafOf(UNFILED), UNFILED, 'and Unfiled shows its own');
+}
+
+/* Renaming a level carries everything beneath it. */
+{
+  is(renamedPath('Act One', 'Act One', 'Act Two'), 'Act Two', 'the level itself');
+  is(renamedPath('Act One/The Inn', 'Act One', 'Act Two'), 'Act Two/The Inn',
+    'and its children come along, rather than being orphaned');
+  is(renamedPath('Act One/The Inn/Cellar', 'Act One', 'Act Two'), 'Act Two/The Inn/Cellar',
+    'however deep they are');
+  is(renamedPath('Prologue', 'Act One', 'Act Two'), 'Prologue', 'an unrelated folder is untouched');
+
+  // The new text is a leaf, not a path: a nested folder stays nested.
+  is(renamedPath('Act One/The Inn', 'Act One/The Inn', 'The Tavern'), 'Act One/The Tavern',
+    'renaming a nested folder keeps it where it is');
+  is(renamedPath('Act One/The Inn', 'Act One/The Inn', 'a/b/c'), 'Act One/a',
+    'and a slash typed into the name is cleaned away rather than moving it');
 }
 
 /* ---- report ---- */

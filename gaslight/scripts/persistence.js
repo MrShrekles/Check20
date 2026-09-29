@@ -21,6 +21,7 @@ import { hideGroupCard } from './groupcard.js';
 import { clearActiveCharacter } from './sheet.js';
 import { updateZoomLbl } from './toolbar.js';
 import { ensureScenes, syncActiveScene, renderSceneBar, syncSceneChrome } from './scenes.js';
+import { cleanPath } from './folders.js';
 
 function fileName() {
   return (state.tableName || 'table')
@@ -104,7 +105,17 @@ export function applyTable(d) {
   Object.assign(state, {
     scenes,
     sceneId: open.id,
-    chat: d.chat || [], journal: d.journal || [], chars: d.chars || [],
+    chat: d.chat || [],
+    /* Folder paths are cleaned on the way in, so a table saved while `/` could
+       make a blank level heals itself on the next load rather than keeping a
+       row nobody can name and everybody can collapse. */
+    journal: (d.journal || []).map(j => {
+      const f = cleanPath(j?.folder);
+      if (f) return { ...j, folder: f };
+      const { folder, ...rest } = j || {};
+      return rest;
+    }),
+    chars: d.chars || [],
     init: { round: 1, ...(d.init || { list: [], turn: 0 }) },
     narrator: { monsterBook: [], tweaks: {}, ...(d.narrator || {}) },
     settings: { ...SETTING_DEFAULTS, ...(d.settings || {}) },
