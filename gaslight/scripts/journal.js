@@ -252,7 +252,8 @@ export function renderJournal() {
       head.className = 'jfolder' + (shut ? ' shut' : '');
       head.dataset.folder = name;
       // One indent per level, so the nesting is visible rather than implied.
-      head.style.paddingLeft = (9 + depthOf(name) * 13) + 'px';
+      head.style.setProperty('--jdepth', depthOf(name));
+      head.dataset.depth = depthOf(name);
       const canEdit = !readOnly && name !== UNFILED;
       const editing = renaming === name;
       head.innerHTML = `
@@ -320,7 +321,12 @@ export function renderJournal() {
       if (shut) continue;
     }
     if (!inFolder.length) continue;   // a level that only holds other levels
-    renderEntries(inFolder, list, readOnly, folderNames());
+    /* The entries are indented with their folder, not left at the margin.
+       Indenting only the header meant a nested folder's contents sat exactly
+       where a top-level folder's did, so two levels of nesting read as one
+       flat list with slightly wobbly headers — the nesting worked and looked
+       like it had not. */
+    renderEntries(inFolder, list, readOnly, folderNames(), onlyUnfiled ? 0 : depthOf(name) + 1);
   }
 
   /* The list itself takes a drop, which is how an entry comes back out of a
@@ -389,12 +395,14 @@ export function initJournalSearch() {
   });
 }
 
-function renderEntries(entries, list, readOnly, names) {
+function renderEntries(entries, list, readOnly, names, depth = 0) {
   entries.forEach(j => {
     const notes = notesOf(j);
     const c = document.createElement('div');
     c.className = 'card' + (j.open ? ' open' : '');
     c.dataset.entry = j.id;
+    c.style.setProperty('--jdepth', depth);
+    c.dataset.depth = depth;
     c.innerHTML = `
       <div class="cardhead">
         ${noteSvg}

@@ -1056,3 +1056,48 @@ body.resizing-side canvas {
   text-overflow: ellipsis;
   white-space: nowrap
 }
+
+/* ── nesting you can see ──────────────────────────────────────────────────
+   Folders inside folders worked for a while and looked like they did not:
+   only the header was indented, by 13px, so a nested folder's entries sat
+   exactly where a top-level folder's did and two levels read as one flat
+   list with wobbly headers.
+
+   `--jdepth` is set on the header and on every entry under it, so a level
+   moves as one block, and the rule down the left is what makes the block
+   traceable back to the folder it belongs to. */
+
+.jfolder,
+.listpane .card {
+  --jdepth: 0;
+  margin-left: calc(var(--jdepth) * 16px);
+  position: relative
+}
+
+/* One rule per level of nesting, down the left of everything inside it. */
+.jfolder[data-depth]::before,
+.listpane .card[data-depth]::before {
+  content: '';
+  position: absolute;
+  left: -9px;
+  top: -1px;
+  bottom: -1px;
+  width: 1px;
+  background: var(--theme-2)
+}
+
+/* Depth 0 is the margin, not a level, so it gets no rule. */
+.jfolder[data-depth="0"]::before,
+.listpane .card[data-depth="0"]::before {
+  display: none
+}
+
+/* A nested folder's header sits on its parent's tint, so the hierarchy reads
+   without counting pixels. */
+.jfolder {
+  background: var(--dark-1)
+}
+
+.jfolder:not([data-depth="0"]) {
+  background: var(--theme-1)
+}
