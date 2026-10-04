@@ -33,6 +33,11 @@ import {
   SEP, UNFILED, MAX_DEPTH, cleanPath, folderOf, depthOf, leafOf, parentOf,
   prefixesOf, isUnder, renamedPath, folderNamesFor, filedIn, filedUnder,
 } from '../scripts/folders.js';
+import {
+  MAX_PL, makeStat, statOf, clearStat, hasStat, isSomebody, statPL, statCheck,
+  setStatPL, setStatCheck, makeAttack, makeFeature, makeAttr, removeAt, moveIn,
+  withPL, attackMod, attackDamage, statFromMonster,
+} from '../scripts/tokenstats.js';
 
 let pass = 0, fail = 0;
 const fails = [];
@@ -1740,6 +1745,197 @@ const GLOSS = [
     'renaming a nested folder keeps it where it is');
   is(renamedPath('Act One/The Inn', 'Act One/The Inn', 'a/b/c'), 'Act One/a',
     'and a slash typed into the name is cleaned away rather than moving it');
+}
+
+/* ---- a custom token's own stat block ----
+
+   A token on the map could be one of three things and only two of them
+   worked. A character token has the sheet behind it, a monster token has the
+   book, and a token that was neither had nowhere to put a number: it could not
+   be rolled, could not be hurt, and could not take a turn.
+
+   The rule that matters most here is the budget. **Physical and Mental are two
+   halves of one budget, and the budget is PL** - the monster book's own rule,
+   which 97 of its 99 entries follow. Only Physical is stored and Mental is
+   whatever is left, so there is no second number to drift out of step. These
+   assertions are what keeps that true. */
+
+{
+  const blank = makeStat();
+  is(blank.pl, 0, 'a new block has no power level');
+  is(blank.attacks, [], 'and no attacks');
+  is(blank.features, [], 'no features');
+  is(blank.attrs, [], 'and no attributes');
+
+  // Whatever is handed in is cleaned, so a saved table cannot poison the card.
+  is(statPL(makeStat({ pl: 999 })), MAX_PL, `PL is capped at ${MAX_PL}`);
+  is(statPL(makeStat({ pl: -4 })), 0, 'and cannot go below nothing');
+  is(statPL(makeStat({ pl: 'six' })), 0, 'nonsense reads as nothing');
+  is(statPL(makeStat({ pl: 4.6 })), 5, 'and a fraction rounds');
+  is(statPL(null), 0, 'no block at all is PL 0 rather than a crash');
+  is(statCheck(null, 'physical'), 0, 'and rolls nothing rather than NaN');
+}
+
+/* The budget. Both halves always add up to the power level. */
+{
+  const s = makeStat({ pl: 6 });
+  is(statCheck(s, 'physical'), 6, 'a new block puts the budget into Physical');
+  is(statCheck(s, 'mental'), 0, 'leaving Mental nothing');
+  is(statCheck(s, 'physical') + statCheck(s, 'mental'), statPL(s),
+    'the halves add up to PL - the rule the whole module exists for');
+
+  setStatCheck(s, 'mental', 2);
+  is(statCheck(s, 'mental'), 2, 'setting Mental sets it');
+  is(statCheck(s, 'physical'), 4, 'and spends it out of Physical, not out of thin air');
+  is(statCheck(s, 'physical') + statCheck(s, 'mental'), 6, 'so they still add up');
+
+  setStatCheck(s, 'physical', 99);
+  is(statCheck(s, 'physical'), 6, 'one half cannot exceed the budget');
+  is(statCheck(s, 'mental'), 0, 'and takes the whole of it when it tries');
+
+  setStatCheck(s, 'physical', -5);
+  is(statCheck(s, 'physical'), 0, 'nor go below nothing');
+  is(statCheck(s, 'mental'), 6, 'leaving the other half everything');
+}
+
+/* Moving the power level keeps the leaning, rather than redistributing it. */
+{
+  const brute = makeStat({ pl: 6, physical: 6 });
+  setStatPL(brute, 8);
+  is(statPL(brute), 8, 'the power level moves');
+  is(statCheck(brute, 'physical'), 8, 'and all of it stays Physical');
+  is(statCheck(brute, 'mental'), 0,
+    'raising what something is worth does not quietly make it clever');
+
+  const even = makeStat({ pl: 4, physical: 2 });
+  setStatPL(even, 8);
+  is(statCheck(even, 'physical'), 4, 'an even split stays even');
+  is(statCheck(even, 'mental'), 4, 'on both halves');
+
+  const zero = makeStat({ pl: 0 });
+  setStatPL(zero, 3);
+  is(statCheck(zero, 'physical'), 3, 'with no leaning yet, the budget goes to Physical');
+
+  setStatPL(brute, 0);
+  is(statCheck(brute, 'physical'), 0, 'dropping to nothing empties both halves');
+  is(statCheck(brute, 'mental'), 0, 'rather than leaving a half behind');
+
+  setStatPL(brute, 999);
+  is(statPL(brute), MAX_PL, 'and the ceiling holds here too');
+}
+
+/* The block arrives on the token, and only ever through statOf. */
+{
+  const it = { kind: 'token', name: 'Crate' };
+  ok(!hasStat(it), 'a token starts with no block, because most tokens are scenery');
+  ok(!isSomebody(it), 'and stands for nobody');
+
+  const s = statOf(it);
+  ok(hasStat(it), 'asking for one makes one');
+  ok(isSomebody(it), 'and now it stands for something');
+  ok(statOf(it) === s, 'asking again gives the same one back, not a fresh blank');
+
+  // A token saved by an earlier version with half a block must not throw.
+  const old = { kind: 'token', stat: { pl: 3, physical: 3 } };
+  const fixed = statOf(old);
+  is(fixed.attacks, [], 'a block saved without its lists gets them');
+  is(fixed.features, [], 'all three of them');
+  is(fixed.attrs, [], 'so the card can render it');
+
+  clearStat(it);
+  ok(!hasStat(it), 'and the block can come off again');
+  is(it.name, 'Crate', 'leaving the token itself alone');
+
+  ok(isSomebody({ kind: 'token', charId: 'c1' }), 'a character token stands for somebody');
+  ok(isSomebody({ kind: 'token', monster: 'Ironhide Brute' }), 'and so does a book monster');
+  ok(!isSomebody({ kind: 'shape', stat: {} }), 'but a drawing never does, whatever is on it');
+}
+
+/* The lists. Out of range is a no-op, so no button needs a guard. */
+{
+  const s = makeStat({ pl: 4 });
+  s.attacks.push(makeAttack({ name: 'Claw', damage: '1d6 + PL' }));
+  s.attacks.push(makeAttack({ name: 'Bite', check: 'mental' }));
+
+  is(s.attacks[0].check, 'physical', 'an attack rolls Physical unless it says otherwise');
+  is(s.attacks[1].check, 'mental', 'and Mental when it does');
+  is(makeAttack({ check: 'nonsense' }).check, 'physical', 'anything else is Physical');
+  is(makeAttack({}).name, 'Attack', 'a nameless attack is still called something');
+  is(makeFeature({}).name, 'Feature', 'and so is a feature');
+  is(makeAttr({}).name, 'Attribute', 'and an attribute');
+  is(makeAttr({ value: 30 }).value, '30', 'an attribute value is text - "30 ft" has to fit too');
+
+  moveIn(s.attacks, 1, 0);
+  is(s.attacks.map(a => a.name), ['Bite', 'Claw'], 'an attack moves up');
+  moveIn(s.attacks, 0, -1);
+  is(s.attacks.map(a => a.name), ['Bite', 'Claw'], 'and the top one has nowhere to go');
+  moveIn(s.attacks, 9, 0);
+  is(s.attacks.length, 2, 'a row that is not there is left alone');
+
+  removeAt(s.attacks, 0);
+  is(s.attacks.map(a => a.name), ['Claw'], 'and one can be dropped');
+  removeAt(s.attacks, 9);
+  is(s.attacks.length, 1, 'dropping one that is not there does nothing');
+}
+
+/* Rolling. The block is written against its own PL, the way the book is. */
+{
+  is(withPL('2d6 + PL', 4), '2d6 + 4', 'PL is filled in');
+  is(withPL('1d8+PL', 3), '1d8+3', 'wherever it sits');
+  is(withPL('2d6 + pl', 4), '2d6 + 4', 'in either case');
+  is(withPL('2d6 + 3', 4), '2d6 + 3', 'a written number is left alone');
+  is(withPL('', 4), '', 'and nothing stays nothing');
+  is(withPL('  2d6   +   PL  ', 2), '2d6 + 2', 'the spacing is tidied for the roller');
+  // "PLATE" must not become "4ATE": PL is a word, not two letters.
+  is(withPL('1d6 + PLATE', 4), '1d6 + PLATE', 'PL only matches as a whole word');
+
+  const s = makeStat({ pl: 5, physical: 3 });
+  const claw = makeAttack({ name: 'Claw', damage: '1d6 + PL' });
+  const hex = makeAttack({ name: 'Hex', check: 'mental', damage: 'PL' });
+  is(attackMod(s, claw), 3, 'a Physical attack rolls the Physical half');
+  is(attackMod(s, hex), 2, 'and a Mental one rolls what is left');
+  is(attackDamage(s, claw), '1d6 + 5', 'damage reads the power level, not the half');
+  is(attackDamage(s, hex), '5', 'however simple the formula');
+}
+
+/* Borrowing a block out of the book is a COPY. A linked token is a monster
+   token, which already exists; the reason to borrow a Brute is to then change
+   it, and changing it must not edit the book or every other Brute on the map. */
+{
+  const brute = {
+    name: 'Ironhide Brute', pl: 6, check_physical: 6, check_mental: 0,
+    size: 'Large', origin: 'Pure', environment: 'Prime',
+    walk: 40, fly: 0, swim: 0, climb: 0,
+    melee_attack: { name: 'Broadsword', damage: '1d6', damage_type: '⚔️ Slashing' },
+    ranged_attack: { name: 'Heavy Crossbow', damage: '4d6', damage_type: 'Piercing' },
+    feature_name: 'Ironhide Charge', feature_effect: 'Charge up to your full movement speed.',
+    features: [{ name: 'Ironhide', effect: 'Has additional [[5 * PL]] armor' }],
+  };
+
+  const s = statFromMonster(brute);
+  is(statPL(s), 6, 'the power level comes across');
+  is(statCheck(s, 'physical'), 6, 'and so does the leaning');
+  is(statCheck(s, 'mental'), 0, 'with the budget still adding up');
+
+  is(s.attacks.map(a => a.name), ['Broadsword', 'Heavy Crossbow'], 'both attack slots come across');
+  is(s.attacks[0].check, 'physical', 'a melee attack rolls Physical');
+  is(s.attacks[0].type, 'Slashing',
+    'and the emoji the book writes in front of a damage type is stripped');
+  is(s.attacks[0].damage, '1d6', 'the formula is kept as written');
+
+  is(s.features.map(f => f.name), ['Ironhide Charge', 'Ironhide'],
+    'the flat feature_* set and the features list both come across, headline first');
+  is(s.attrs.map(a => `${a.name} ${a.value}`),
+    ['Size Large', 'Origin Pure', 'Environment Prime', 'Walk 40 ft'],
+    'tags and the speeds it actually has become attributes - fly 0 is not a speed');
+
+  // The copy is a copy.
+  s.attacks[0].name = 'Rusty sword';
+  setStatPL(s, 9);
+  is(brute.melee_attack.name, 'Broadsword', 'editing the copy does not reach into the book');
+  is(brute.pl, 6, 'not even its power level');
+
+  is(statPL(statFromMonster(null)), 0, 'and nothing to copy is a blank block, not a crash');
 }
 
 /* ---- report ---- */

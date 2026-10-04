@@ -17,6 +17,7 @@ import { renderInit } from './initiative.js';
 import { hidePop } from './props.js';
 import { hideTokenCard } from './tokencard.js';
 import { hideMonsterCard } from './monstercard.js';
+import { hideStatCard } from './statcard.js';
 import { hideGroupCard } from './groupcard.js';
 import { clearActiveCharacter } from './sheet.js';
 import { updateZoomLbl } from './toolbar.js';
@@ -143,7 +144,7 @@ export function applyTable(d) {
   ui.sel.item = null; ui.sel.group = []; ui.hover = null;
   ui.temp = null; ui.drag = null; ui.measure = null; ui.pins = [];
   computed.litCells = new Set();
-  hidePop(); hideTokenCard(); hideMonsterCard(); hideGroupCard();
+  hidePop(); hideTokenCard(); hideMonsterCard(); hideStatCard(); hideGroupCard();
   clearActiveCharacter(); invalidateRooms();
   ensureScenes();
   renderLayers(); renderJournal(); renderRoster(); renderSpeakers(); renderInit();

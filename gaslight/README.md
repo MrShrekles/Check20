@@ -169,6 +169,8 @@ Dependencies run one way, top to bottom. Nothing imports a module below it.
 | `tokencard.js` | quick actions on a character's token: their weapons, any check, and the way into their sheet |
 | `groupcard.js` | quick actions on a handful of tokens at once |
 | `monstercard.js` | the same for a monster's token, reading from the book |
+| `statcard.js` | the same for a token that is neither, editing the block it carries itself |
+| `tokenstats.js` | a custom token's stat block: the PL budget, its lists, and copying one out of the book |
 | `data.js` | cached loader for the shared `data/*.json` |
 | `journal.js`, `initiative.js`, `tabs.js`, `sidebar.js` | sidebar panes and resize |
 | `persistence.js` | save/load JSON, v1 migration |
@@ -217,6 +219,118 @@ Three things now stand between that and a repeat:
 The lesson generalises: this survived because every *structural* check passed.
 Parsing, linking and rendering all say nothing about whether the numbers are
 numbers.
+
+## A token that is nobody's
+
+A token on the map is one of three things, and for a long time only two of them
+worked.
+
+A **character's token** has the sheet behind it: `charId` points at an entry in
+`state.chars`, and the card reads wounds, armour, gear and every check off it. A
+**book monster's token** has the book behind it: `monster` holds a name in
+`data/monsterbook.json`, and the card reads the power level and the attack slots
+out of the entry. A token that was **neither** had nothing behind it at all. It
+opened the property panel - colour, size, a mark - and that was the whole of
+what it could be. It could not be rolled, it could not be hurt, and it could not
+take a turn. It was a sticker.
+
+That is now a third card, and the block lives on the token.
+
+### Why on the token
+
+`state.narrator.tweaks` keys a monster's adjustments by its name, which is right
+for the book: nudging the Brute's power level mid-fight should move every Brute
+on the map, because they are all the same Brute. A custom token is the opposite
+case. Two of them with the same name are allowed to be different, and editing
+one must not reach into the other - so the block is `it.stat`, on the item,
+and it rides in `state.items` with everything else. It syncs to the room for
+free, it saves with the table for free, and a scene switch carries it because
+`items` is already a `SCENE_FIELD`.
+
+### The budget
+
+**Physical and Mental are two halves of one budget, and the budget is PL.** That
+is the monster book's rule - 97 of its 99 entries have
+`check_physical + check_mental === pl` - and a custom token is a monster the
+narrator wrote, so it follows the same one.
+
+Only Physical is stored. Mental is whatever is left of the budget. That makes
+the rule unbreakable rather than merely enforced: there is no second number that
+could drift out of step with the first, so no amount of clicking can produce a
+PL 6 creature with 6 Physical and 4 Mental.
+
+Raising PL keeps the leaning rather than redistributing it. A PL 6 brute at 6/0
+raised to 8 is 8/0, not 6/2, because raising what something is worth should not
+quietly make it clever. `tests/logic.test.mjs` pins all of this.
+
+### The three lists
+
+Attacks are rolled, features are read, attributes are looked up. Three lists
+rather than one, because they are wanted at three different moments and a card
+that mixed them would make the narrator read all of it to find the one they were
+after.
+
+An attack carries a name, which half of the budget it rolls, a damage formula, a
+type and a note. The formula is written against the token's own power level the
+way the book writes its text, so `2d6 + PL` on a PL 4 token rolls `2d6 + 4`.
+Typing the number instead is fine: `PL` is an option, not a requirement.
+
+An **attribute's value is free text, not a number**. "30 ft", "darkvision 60 ft"
+and "fire, cold" are all things a narrator writes on a creature, and a field
+that only took numbers would be telling them the other two do not count.
+
+Each row is a line you can read and a form you can open, one at a time, because
+the card is 246px wide and two sets of fields side by side would be unreadable.
+
+### Borrowing a block out of the book
+
+"From the book" **copies**, it does not link. A linked token is a monster token,
+which already exists and already works; the reason to borrow a Brute into a
+custom token is to then change it, and changing it must not edit the book or
+every other Brute on the map. The card says so when it copies.
+
+The copy takes the budget, both attack slots and the spell slot, the written
+features from both `features[]` and the flat `feature_*` set the book also
+uses, and the size, origin, environment and any speed above zero as attributes.
+
+### What it does not do on its own
+
+A token with no block says so, says what it can and cannot do without one, and
+offers to write one or copy one. **It does not make a block uninvited.** A token
+used as a door, a crate or a marker is a perfectly good token, and giving it a
+power level because it was clicked on would be deciding for the narrator.
+
+### Anything on the map can take a turn
+
+`selectedCombatants()` used to require `charId || monster`, so a narrator who
+had dropped three markers for a mob could not put them in the order at all.
+Whether a crate gets a turn is the narrator's ruling, not the app's.
+
+Every token can now be rolled in. A character rolls Agility, a book monster
+rolls its Physical check, a custom token rolls the Physical half of its own
+block, and one with no block rolls a flat d20 - which is exactly what a hand and
+a die would do. The card says which, before you press it.
+
+A custom token with a block also counts as the opposition for the grouped-enemy
+setting, alongside the book ones. Grouping only the book monsters would split a
+mob down the middle for no reason the narrator could see.
+
+### What was already there
+
+`hpMax`, `taken`, `armor` and `conditions` have always lived on the item, and
+the renderer has always drawn them: the health ring, the hover plate and the
+condition pips read any token carrying them. So most of this card is not new
+machinery, it is a way to reach what the renderer could already show. The
+initiative strip now reads the same fields the same way, so it no longer says
+"5/8 wounds" for the party and "-3" for the thing fighting them.
+
+### One dispatcher
+
+Four places opened a card on a click, each with its own copy of the same
+three-way `if`. When the third kind of token arrived, only two of them learnt
+about it. There is now one `openCardFor()` in `tools.js`, and Style's way back
+calls it too, so the card you return to cannot disagree with the card you came
+from.
 
 ## Scenes
 
@@ -844,10 +958,9 @@ then everything that makes it play, then the map itself, and going live last.
       - [ ] A token settings menu, for anything with more than a button's worth
             of options: view distance, vision type, what a token can interact
             with.
-      - [ ] A card for a plain token. A custom token gets Style and nothing
-            else: no wounds, armour, checks or attacks. `hpMax`, `taken`,
-            `armor` and `conditions` already work on any item, so what is
-            missing is the card and somewhere to put two checks and an attack.
+      - [x] **A card for a plain token.** A custom token used to get Style
+            and nothing else. It now carries its own stat block. See
+            **A token that is nobody's**.
       - [x] **Measurement.** A ruler tool with snapping, waypoints, pinned
             lines, Check20's range bands read out of the glossary, and a
             comparison against the selected character's movement. See

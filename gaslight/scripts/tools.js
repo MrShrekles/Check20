@@ -17,6 +17,7 @@ import { showPopFor, hidePop } from './props.js';
 import { showTokenCard, hideTokenCard, characterFor } from './tokencard.js';
 import { openSheet } from './sheet.js';
 import { showMonsterCard, hideMonsterCard } from './monstercard.js';
+import { showStatCard, hideStatCard } from './statcard.js';
 import { showGroupCard, hideGroupCard } from './groupcard.js';
 import { setTool, updateZoomLbl } from './toolbar.js';
 import { isPlayerMode, PLAYER_CHAR_ID } from './session.js';
@@ -33,6 +34,26 @@ import { publishMyToken, publishSoon } from './sync.js';
 /* Moving the map is this module's job; saving it, refreshing the scene's
    preview and taking it out of the store are the scene's. Hooks rather than an
    import, because scenes.js already reaches this way round. */
+/**
+ * Open whatever this item's card is.
+ *
+ * Three kinds of token and three cards: a character has the sheet behind it, a
+ * book monster has the book, and anything else carries its own stat block — or
+ * is told how to get one. Anything that is not a token has no card and opens
+ * the property panel instead.
+ *
+ * One function rather than the same three-way `if` in the four places that
+ * wanted it, because when the third kind of token arrived only two of those
+ * places were taught about it.
+ */
+export function openCardFor(it) {
+  if (!it) return;
+  if (it.kind !== 'token') return showPopFor(it);
+  if (characterFor(it)) return showTokenCard(it);
+  if (it.monster) return showMonsterCard(it);
+  return showStatCard(it);
+}
+
 let onBackdropMoved = null;
 let onBackdropRemove = null;
 export function setBackdropHooks({ moved, removed }) {
@@ -48,7 +69,7 @@ export function initTools() {
     const sx = e.offsetX, sy = e.offsetY;
     const w = s2w(sx, sy);
     const L = activeLayer();
-    hidePop(); hideTextEntry(); hideTokenCard(); hideMonsterCard(); hideGroupCard();
+    hidePop(); hideTextEntry(); hideTokenCard(); hideMonsterCard(); hideStatCard(); hideGroupCard();
 
     /* The ruler.
 
@@ -108,7 +129,6 @@ export function initTools() {
           ui.sel.item = it;
           ui.drag = {
             mode: 'move', it, dx: w.x - it.x, dy: w.y - it.y, moved: false,
-            card: !!characterFor(it) || !!it.monster,
             group: inGroup
               ? ui.sel.group.filter(g => g !== it).map(g => (normaliseItem(g), { it: g, dx: w.x - g.x, dy: w.y - g.y }))
               : null,
@@ -343,10 +363,7 @@ export function initTools() {
            opens the group card: the selection is the thing you just made, so
            it is the thing the card should be about. */
         if (ui.sel.group.length === 1) {
-          const only = ui.sel.group[0];
-          if (characterFor(only)) showTokenCard(only);
-          else if (only.monster) showMonsterCard(only);
-          else showPopFor(only);
+          openCardFor(ui.sel.group[0]);
         } else if (ui.sel.group.length > 1) {
           showGroupCard();
         }
@@ -377,13 +394,9 @@ export function initTools() {
          Said on release rather than per frame — the room needs the answer,
          not the journey. */
       if (drag.moved && isPlayerMode()) publishMyToken();
-      // A click, not a drag. A character or monster token opens its card;
-      // anything else opens the property panel, the way it does when placed.
-      if (!drag.moved) {
-        if (!drag.card) showPopFor(drag.it);
-        else if (drag.it.monster) showMonsterCard(drag.it);
-        else showTokenCard(drag.it);
-      }
+      // A click, not a drag. Every token opens a card of some kind; a shape
+      // or a lamp opens the property panel, the way it does when placed.
+      if (!drag.moved) openCardFor(drag.it);
     }
     else if (drag.mode === 'pencil') {
       /* A stroke is a bag of points, but dragging one needs a reference to
@@ -428,9 +441,7 @@ export function initTools() {
       // Alt goes straight past the card to the full sheet.
       const ch = characterFor(it);
       if (e.altKey && ch) { hidePop(); hideTokenCard(); return openSheet(ch); }
-      if (ch) showTokenCard(it);
-      else if (it.monster) showMonsterCard(it);
-      else showPopFor(it);
+      openCardFor(it);
       return;
     }
     addPing(w.x, w.y);
@@ -470,7 +481,7 @@ export function initTools() {
       if (clearMeasures()) return;
       if (ui.backdrop) { ui.backdrop = false; requestDraw(); return; }
       ui.sel.item = null; ui.sel.group = [];
-      hidePop(); hideTextEntry(); hideTokenCard(); hideMonsterCard(); hideGroupCard(); requestDraw();
+      hidePop(); hideTextEntry(); hideTokenCard(); hideMonsterCard(); hideStatCard(); hideGroupCard(); requestDraw();
     }
     // Enter closes an open path without clearing the pinned ones.
     if (e.key === 'Enter' && ui.measure) { endMeasure(); return; }

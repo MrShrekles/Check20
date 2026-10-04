@@ -36,9 +36,10 @@ export function showPopFor(it) {
   const hasColor = it.kind !== 'lamp';
 
   $('popTitle').textContent = TITLES[it.kind] || 'Item';
-  // Style is a detour from a card, so it needs a way back. Only tokens with a
-  // card behind them get the button; a plain shape has nowhere to return to.
-  $('popBack').hidden = !(backHook && (it.monster || it.charId));
+  /* Style is a detour from a card, so it needs a way back. Every token has a
+     card behind it now — a character's sheet, a monster's book entry, or its
+     own block — and a shape or a lamp still has nowhere to return to. */
+  $('popBack').hidden = !(backHook && isToken);
   show($('popNameRow'), isToken);
   show($('popMarkRow'), isToken);
   show($('popStatRow'), !!it.monster && !isPlayerMode());   // the book is the narrator's

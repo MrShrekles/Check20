@@ -1092,12 +1092,30 @@ body.resizing-side canvas {
   display: none
 }
 
-/* A nested folder's header sits on its parent's tint, so the hierarchy reads
-   without counting pixels. */
+/* A parent is the brighter thing, and each level inside it recedes.
+
+   The first cut had this the wrong way round: the outermost folder was the
+   darkest row on the board and its children lit up, so the eye read the
+   deepest level as the heading. Brightness is doing the same job as the
+   indent, so it has to point the same way. */
 .jfolder {
   background: var(--dark-1)
 }
 
-.jfolder:not([data-depth="0"]) {
+.jfolder[data-depth="0"] {
+  background: var(--theme-2);
+  border-color: var(--gold-2)
+}
+
+.jfolder[data-depth="0"] .jfname {
+  color: var(--text-plain)
+}
+
+.jfolder[data-depth="1"] {
   background: var(--theme-1)
+}
+
+.jfolder[data-depth="2"],
+.jfolder[data-depth="3"] {
+  background: var(--dark-2)
 }

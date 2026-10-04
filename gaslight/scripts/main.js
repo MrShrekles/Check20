@@ -31,9 +31,10 @@ import {
 } from './scenes.js';
 import { renderMapPanel } from './mappanel.js';
 import { setZoomHook, setPresenceHook, setBoardHook } from './sync.js';
-import { setBackdropHooks } from './tools.js';
-import { showMonsterCard, hideMonsterCard } from './monstercard.js';
-import { showTokenCard, characterFor, hideTokenCard } from './tokencard.js';
+import { setBackdropHooks, openCardFor } from './tools.js';
+import { hideMonsterCard } from './monstercard.js';
+import { hideStatCard } from './statcard.js';
+import { hideTokenCard } from './tokencard.js';
 import { setTokenPlacedHook } from './monsters.js';
 import { showPopFor, setCardBackHook, hidePop } from './props.js';
 import { initInitiative, renderInit } from './initiative.js';
@@ -147,14 +148,11 @@ async function boot() {
     renderInit();
     syncSceneChrome();
     updateZoomLbl();
-    hidePop(); hideTokenCard(); hideMonsterCard(); hideGroupCard();
+    hidePop(); hideTokenCard(); hideMonsterCard(); hideStatCard(); hideGroupCard();
     ui.backdrop = false;
   });
   // Style opens from a card, so it needs a way back to the one it came from.
-  setCardBackHook(it => {
-    if (characterFor(it)) showTokenCard(it);
-    else if (it.monster) showMonsterCard(it);
-  });
+  setCardBackHook(openCardFor);
   // Anything posted to the log goes to the room as well.
   addPostHook(chatPostHook);
   document.getElementById('keysBtn').onclick = () => toggleHotkeys();

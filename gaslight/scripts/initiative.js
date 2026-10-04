@@ -14,6 +14,7 @@ import { woundsMax, checkTotal } from './character.js';
 import { isPlayerMode, PLAYER_CHAR_ID } from './session.js';
 import { d20 } from './dice.js';
 import { monsterCheck, allMonsters } from './monsters.js';
+import { statCheck } from './tokenstats.js';
 import { revealWin } from './dock.js';
 
 /** The item on the map for a combatant, if it is still there. */
@@ -49,7 +50,16 @@ function statusPill(c) {
   }
   if (asPlayer) return '';
   const it = itemFor(c);
-  if (it && it.taken) return `<span class="ipill hurt" title="Damage taken">−${it.taken}</span>`;
+  if (!it) return '';
+  /* A token given a wound ceiling reads the same way a character does, so the
+     strip does not say "5/8 wounds" for the party and "−3" for the thing
+     fighting them. Without a ceiling there is no total to show, so what it has
+     taken is all there is to say. */
+  if (it.hpMax > 0) {
+    const left = Math.max(0, it.hpMax - (it.taken || 0));
+    return `<span class="ipill${left <= 0 ? ' out' : ''}" title="Wounds">${left}/${it.hpMax}</span>`;
+  }
+  if (it.taken) return `<span class="ipill hurt" title="Damage taken">−${it.taken}</span>`;
   return '';
 }
 
@@ -122,7 +132,16 @@ export function elapsedLabel(round) {
    built by the same function. Toggling the setting changes the length of the
    order, which is why `clampTurn()` exists. */
 
-const isEnemy = c => !c.charId && !!itemFor(c)?.monster;
+/* The opposition, for the setting that gives them one shared turn: anything
+   in the order that is not one of the party. A custom token with a block the
+   narrator wrote is as much an enemy as a Brute out of the book, and grouping
+   only the book ones would split a mob down the middle for no reason the
+   narrator could see. */
+const isEnemy = c => {
+  if (c.charId) return false;
+  const it = itemFor(c);
+  return !!it && (!!it.monster || !!it.stat);
+};
 
 /**
  * The order as it is played: a list of entries, each either one combatant or
@@ -280,11 +299,17 @@ export function addCombatant(name, val, ref = {}) {
 }
 
 /* Everything selected that can take a turn. A drawing cannot, and neither can
-   a lamp — only a token standing for somebody. Anything already in the order
-   is left alone rather than added twice.
+   a lamp — but every TOKEN can, including one with nothing written on it.
 
-   This is the payoff for the marquee: drag a box round the fight and roll for
-   all of it at once, instead of opening ten cards. */
+   That last part used to be a refusal: a token with no character and no book
+   entry was skipped, so a narrator who had dropped three markers for a mob
+   could not put them in the order at all. Whether a crate gets a turn is the
+   narrator's ruling, not the app's; a token with nothing to add just rolls a
+   flat d20, which is exactly what a hand and a die would do.
+
+   Anything already in the order is left alone rather than added twice. This is
+   the payoff for the marquee: drag a box round the fight and roll for all of
+   it at once, instead of opening ten cards. */
 function selectedCombatants() {
   const picked = new Set(ui.sel.group);
   if (ui.sel.item) picked.add(ui.sel.item);
@@ -292,13 +317,17 @@ function selectedCombatants() {
 
   return [...picked].filter(it =>
     it.kind === 'token'
-    && (it.charId || it.monster)
     && !inOrder.has(it.charId)
     && !inOrder.has(it.id));
 }
 
-/** What a token rolls to go into the order, and why.
-    A character rolls Agility; a monster rolls its Physical check. */
+/**
+ * What a token rolls to go into the order, and why.
+ *
+ * A character rolls Agility. A book monster rolls its Physical check. A custom
+ * token rolls the Physical half of its own block, and one with no block rolls
+ * flat — a d20 and nothing added, rather than being turned away.
+ */
 function initiativeFor(it) {
   if (it.charId) {
     const ch = state.chars.find(c => c.id === it.charId);
@@ -309,7 +338,12 @@ function initiativeFor(it) {
     const mod = m ? monsterCheck(m, 'check_physical') : (it.pl || 0);
     return { name: it.name || it.monster, mod, ref: { itemId: it.id } };
   }
-  return null;
+  if (it.kind !== 'token') return null;
+  return {
+    name: it.name || 'Token',
+    mod: it.stat ? statCheck(it.stat, 'physical') : 0,
+    ref: { itemId: it.id },
+  };
 }
 
 /** Roll every selected token into the order in one go. */
