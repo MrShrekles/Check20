@@ -44,6 +44,9 @@ import {
   minionWounds, makeMinion, minionPL, minionCheck, setMinionPL, setMinionCheck,
   minionToken, awardXP,
 } from '../scripts/party.js';
+import {
+  FILL_DEFAULT, fillAlpha, hasFill, arrowHead, pointInPoly, closesPoly,
+} from '../scripts/drawing.js';
 
 let pass = 0, fail = 0;
 const fails = [];
@@ -2104,6 +2107,94 @@ const GLOSS = [
   awardXP(chars, -40);
   is(vex.progression.xp, 0, 'a correction can take it back, but not below nothing');
   is(awardXP(null, 5).given, [], 'and no party at all is not a crash');
+}
+
+/* ---- the drawing tools' maths ----
+
+   Three rules that were about to be written inline in the renderer, where
+   nothing can check them. */
+
+/* Fill. Rectangles and ellipses were filled at a flat .35 with no way to say
+   otherwise, so an outline - a boundary, a zone edge, a circle round the thing
+   you are pointing at - could not be drawn at all.
+
+   Absent still means .35, and that is the assertion that matters: every shape
+   drawn before this has no field, and has to keep looking the way it looked. */
+{
+  is(fillAlpha({}), FILL_DEFAULT, 'a shape with no fill field keeps the old look');
+  is(fillAlpha({ fill: undefined }), FILL_DEFAULT, 'and so does an explicit undefined');
+  is(fillAlpha({ fill: null }), FILL_DEFAULT, 'and a null');
+  is(fillAlpha({ fill: 0 }), 0, 'zero is an outline, which is the point of the field');
+  is(fillAlpha({ fill: 0.6 }), 0.6, 'and anything between is a wash');
+  is(fillAlpha({ fill: 9 }), 1, 'clamped at solid');
+  is(fillAlpha({ fill: -3 }), 0, 'and at nothing');
+  is(fillAlpha({ fill: 'thick' }), 0, 'nonsense is no fill rather than NaN');
+  is(fillAlpha(null), FILL_DEFAULT, 'and no item at all does not throw');
+
+  ok(hasFill({}), 'an old shape has a fill to draw');
+  ok(!hasFill({ fill: 0 }), 'an outline has none, so the renderer skips the path');
+}
+
+/* Arrowheads. An arrow is a line with a flag rather than a kind of its own, so
+   this is the only new geometry it needed. */
+{
+  // Pointing right: the corners sit behind the tip, above and below it.
+  const [a, b] = arrowHead(0, 0, 100, 0, 10);
+  is(a.x, 90, 'both corners sit one head-length back from the tip');
+  is(b.x, 90, 'on the line itself');
+  is(Math.round(a.y * 100) / 100, 4.2, 'one to the side');
+  is(Math.round(b.y * 100) / 100, -4.2, 'and one to the other');
+  ok(a.y === -b.y, 'symmetrically, or the head is bent');
+
+  // Pointing down, to check the perpendicular is actually perpendicular.
+  const [c, d] = arrowHead(0, 0, 0, 100, 10);
+  is(c.y, 90, 'a vertical arrow backs off vertically');
+  is(d.y, 90, 'on both corners');
+  ok(Math.abs(c.x) > 0 && c.x === -d.x, 'and spreads across the line, not along it');
+
+  /* A head longer than its own line would point backwards out of its tail,
+     which is exactly what a 4px drag with a 20px head does. */
+  const [e, f] = arrowHead(0, 0, 4, 0, 20);
+  ok(e.x >= 0 && f.x >= 0, 'a head is never longer than the line it is on');
+
+  const [g, h] = arrowHead(7, 7, 7, 7, 10);
+  is([g.x, g.y, h.x, h.y], [7, 7, 7, 7],
+    'an arrow with no length has no direction, so it has no head rather than NaN');
+}
+
+/* Polygons. A polygon is a `stroke` with its ends joined, so the only new
+   question is whether a point is inside one. */
+{
+  const square = [[0, 0], [10, 0], [10, 10], [0, 10]];
+  ok(pointInPoly(5, 5, square), 'the middle is inside');
+  ok(!pointInPoly(-1, 5, square), 'and outside is outside');
+  ok(!pointInPoly(15, 5, square), 'on either side');
+  ok(!pointInPoly(5, 20, square), 'and below');
+
+  /* Concave shapes are the reason this is ray-casting rather than a bounding
+     box: the shape somebody draws round a courtyard is rarely convex, and a
+     box would call the courtyard part of the building. */
+  const L_SHAPE = [[0, 0], [10, 0], [10, 4], [4, 4], [4, 10], [0, 10]];
+  ok(pointInPoly(2, 8, L_SHAPE), 'the thin arm of an L is inside it');
+  ok(pointInPoly(8, 2, L_SHAPE), 'and so is the other arm');
+  ok(!pointInPoly(8, 8, L_SHAPE), 'but the notch between them is NOT - a box would say it was');
+
+  ok(!pointInPoly(5, 5, [[0, 0], [10, 10]]), 'two points are a line, and a line has no inside');
+  ok(!pointInPoly(5, 5, []), 'and nothing has none either');
+  ok(!pointInPoly(5, 5, null), 'nor does nothing at all');
+}
+
+/* Closing one. Near the first corner, with at least a triangle down. */
+{
+  const tri = [[0, 0], [10, 0], [5, 8]];
+  ok(closesPoly(tri, 1, 1, 3), 'clicking back on the first corner closes it');
+  ok(!closesPoly(tri, 6, 6, 3), 'clicking anywhere else adds a corner instead');
+  ok(!closesPoly([[0, 0], [10, 0]], 0, 0, 3),
+    'two corners are not a shape yet, so the first one is still just a corner');
+  // The tolerance is passed in, because the caller is the one that knows the
+  // zoom: the same forgiveness has to be the same number of PIXELS at any zoom.
+  ok(closesPoly(tri, 0, 9, 10), 'a generous tolerance closes from further out');
+  ok(!closesPoly(tri, 0, 9, 2), 'and a tight one does not');
 }
 
 /* ---- report ---- */

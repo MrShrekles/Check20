@@ -12,6 +12,7 @@ import { regionAt, roomCells } from './lighting.js';
 import { mapPalette } from './theme.js';
 import { woundsMax } from './character.js';
 import { conditionStyle } from './conditions.js';
+import { fillAlpha, hasFill, arrowHead } from './drawing.js';
 import { isPlayerMode, PLAYER_CHAR_ID } from './session.js';
 import { currentTurnRefs } from './initiative.js';
 import { safeColor } from './dom.js';
@@ -543,11 +544,18 @@ function drawItem(it, layer) {
 
   if (it.kind === 'shape') {
     const p = w2s(it.x, it.y);
-    ctx.save();
-    ctx.globalAlpha = ctx.globalAlpha * .35;
-    ctx.fillStyle = it.color;
-    ctx.fillRect(p.x, p.y, it.w * z, it.h * z);
-    ctx.restore();
+    /* The fill is a number on the item, not a constant. It used to be a flat
+       .35 with no way to say otherwise, so an outline - a boundary, a zone
+       edge, a circle round the thing you are pointing at - could not be drawn
+       at all. Absent still means .35, because every shape drawn before this
+       has no field and has to keep looking the way it looked. */
+    if (hasFill(it)) {
+      ctx.save();
+      ctx.globalAlpha = ctx.globalAlpha * fillAlpha(it);
+      ctx.fillStyle = it.color;
+      ctx.fillRect(p.x, p.y, it.w * z, it.h * z);
+      ctx.restore();
+    }
     ctx.strokeStyle = it.color; ctx.lineWidth = (it.width || 3) * z;
     if (narratorMark) ctx.setLineDash([5, 4]);
     ctx.strokeRect(p.x, p.y, it.w * z, it.h * z);
@@ -555,27 +563,47 @@ function drawItem(it, layer) {
   }
   else if (it.kind === 'ellipse') {
     const p = w2s(it.x + it.w / 2, it.y + it.h / 2);
-    ctx.save();
     ctx.beginPath();
     ctx.ellipse(p.x, p.y, Math.abs(it.w / 2) * z, Math.abs(it.h / 2) * z, 0, 0, 7);
-    ctx.globalAlpha = ctx.globalAlpha * .35;
-    ctx.fillStyle = it.color; ctx.fill();
-    ctx.restore();
+    if (hasFill(it)) {
+      ctx.save();
+      ctx.globalAlpha = ctx.globalAlpha * fillAlpha(it);
+      ctx.fillStyle = it.color; ctx.fill();
+      ctx.restore();
+    }
     if (narratorMark) ctx.setLineDash([5, 4]);
     ctx.strokeStyle = it.color; ctx.lineWidth = (it.width || 3) * z; ctx.stroke();
     ctx.setLineDash([]);
   }
   else if (it.kind === 'line') {
     const a = w2s(it.x, it.y), b = w2s(it.x2, it.y2);
+    const wdt = (it.width || 3) * z;
     if (narratorMark) ctx.setLineDash([5, 4]);
-    ctx.strokeStyle = it.color; ctx.lineWidth = (it.width || 3) * z;
+    ctx.strokeStyle = it.color; ctx.lineWidth = wdt;
     ctx.lineCap = 'round';
     ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
     ctx.setLineDash([]);
+    /* An arrow is a line with a flag, not a kind of its own: every line
+       already drags, picks, bounds and saves, and a second kind differing
+       only in its last three strokes would have had to learn all of it again.
+
+       The head is sized in SCREEN pixels, because its size is a size on the
+       screen - an arrow across a world map and one across a room should have
+       the same head, or the first is a dot and the second fills the view. */
+    if (it.arrow) {
+      const head = Math.max(9, wdt * 3.4);
+      const [c1, c2] = arrowHead(a.x, a.y, b.x, b.y, head);
+      ctx.beginPath();
+      ctx.moveTo(b.x, b.y);
+      ctx.lineTo(c1.x, c1.y);
+      ctx.lineTo(c2.x, c2.y);
+      ctx.closePath();
+      ctx.fillStyle = it.color;
+      ctx.fill();
+    }
   }
   else if (it.kind === 'stroke') {
     if (it.pts.length < 2) return;
-    if (narratorMark) ctx.setLineDash([5, 4]);
     ctx.strokeStyle = it.color; ctx.lineWidth = (it.width || 3) * z;
     ctx.lineCap = 'round'; ctx.lineJoin = 'round';
     ctx.beginPath();
@@ -585,6 +613,20 @@ function drawItem(it, layer) {
       const p = w2s(it.pts[i][0], it.pts[i][1]);
       ctx.lineTo(p.x, p.y);
     }
+    /* A polygon is a stroke with its ends joined. Same kind, so it already
+       drags, picks, bounds and saves - a zone round a courtyard needed no new
+       machinery, only `closed`. */
+    if (it.closed) {
+      ctx.closePath();
+      if (hasFill(it)) {
+        ctx.save();
+        ctx.globalAlpha = ctx.globalAlpha * fillAlpha(it);
+        ctx.fillStyle = it.color;
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+    if (narratorMark) ctx.setLineDash([5, 4]);
     ctx.stroke();
     ctx.setLineDash([]);
   }
@@ -947,8 +989,12 @@ function drawTemp() {
   }
   else if (temp.kind === 'shape') {
     const p = w2s(temp.x, temp.y);
-    ctx.fillStyle = temp.color;
-    ctx.fillRect(p.x, p.y, temp.w * z, temp.h * z);
+    // What you are dragging is what you will get, fill included. A preview
+    // that filled a shape the release will draw as an outline is lying.
+    if (hasFill(temp)) {
+      ctx.fillStyle = temp.color;
+      ctx.fillRect(p.x, p.y, temp.w * z, temp.h * z);
+    }
     ctx.globalAlpha = 1;
     ctx.strokeStyle = temp.color;
     ctx.lineWidth = 1.5;
@@ -956,13 +1002,27 @@ function drawTemp() {
   }
   else if (temp.kind === 'ellipse') {
     const p = w2s(temp.x + temp.w / 2, temp.y + temp.h / 2);
+    ctx.beginPath();
+    ctx.ellipse(p.x, p.y, Math.abs(temp.w / 2) * z, Math.abs(temp.h / 2) * z, 0, 0, 7);
+    if (hasFill(temp)) { ctx.fillStyle = temp.color; ctx.fill(); }
     ctx.strokeStyle = temp.color; ctx.lineWidth = 1.5; ctx.globalAlpha = .8;
-    ctx.beginPath(); ctx.ellipse(p.x, p.y, Math.abs(temp.w / 2) * z, Math.abs(temp.h / 2) * z, 0, 0, 7); ctx.stroke();
+    ctx.stroke();
   }
   else if (temp.kind === 'line') {
     const a = w2s(temp.x, temp.y), b = w2s(temp.x2, temp.y2);
-    ctx.strokeStyle = temp.color; ctx.lineWidth = (temp.width || 3) * z; ctx.globalAlpha = .8;
+    const wdt = (temp.width || 3) * z;
+    ctx.strokeStyle = temp.color; ctx.lineWidth = wdt; ctx.globalAlpha = .8;
     ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+    // An arrow being dragged has to point, or you cannot tell which end is
+    // which until you let go.
+    if (temp.arrow) {
+      const [c1, c2] = arrowHead(a.x, a.y, b.x, b.y, Math.max(9, wdt * 3.4));
+      ctx.beginPath();
+      ctx.moveTo(b.x, b.y); ctx.lineTo(c1.x, c1.y); ctx.lineTo(c2.x, c2.y);
+      ctx.closePath();
+      ctx.fillStyle = temp.color;
+      ctx.fill();
+    }
   }
   else if (temp.kind === 'stroke') {
     ctx.strokeStyle = temp.color; ctx.lineWidth = (temp.width || 3) * z; ctx.globalAlpha = .9;
@@ -971,7 +1031,38 @@ function drawTemp() {
     const p0 = w2s(temp.pts[0][0], temp.pts[0][1]);
     ctx.moveTo(p0.x, p0.y);
     for (let i = 1; i < temp.pts.length; i++) { const p = w2s(temp.pts[i][0], temp.pts[i][1]); ctx.lineTo(p.x, p.y); }
+    if (temp.closed) {
+      ctx.closePath();
+      if (hasFill(temp)) {
+        ctx.save();
+        ctx.globalAlpha = ctx.globalAlpha * fillAlpha(temp);
+        ctx.fillStyle = temp.color;
+        ctx.fill();
+        ctx.restore();
+      }
+    }
     ctx.stroke();
+
+    /* The corners that are already placed, so a polygon in progress says which
+       points are committed and which one is only following the pointer. The
+       first is ringed, because clicking it is how you close the shape and a
+       target you cannot see is not a target. */
+    if (temp.closed) {
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = temp.color;
+      for (let i = 0; i < temp.pts.length - 1; i++) {
+        const p = w2s(temp.pts[i][0], temp.pts[i][1]);
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, Math.max(2, 3 * z), 0, 7);
+        ctx.fill();
+      }
+      const first = w2s(temp.pts[0][0], temp.pts[0][1]);
+      ctx.beginPath();
+      ctx.arc(first.x, first.y, Math.max(5, 7 * z), 0, 7);
+      ctx.strokeStyle = mapPalette().accent;
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+    }
   }
   ctx.restore();
 }

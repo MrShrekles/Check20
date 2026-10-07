@@ -14,6 +14,7 @@ import {
 import { pick, doorHit } from './hittest.js';
 import { addPing } from './render.js';
 import { showPopFor, hidePop } from './props.js';
+import { closesPoly } from './drawing.js';
 import { showTokenCard, hideTokenCard, characterFor } from './tokencard.js';
 import { openSheet } from './sheet.js';
 import { showMonsterCard, hideMonsterCard } from './monstercard.js';
@@ -53,6 +54,60 @@ export function openCardFor(it) {
   if (it.monster) return showMonsterCard(it);
   return showStatCard(it);
 }
+
+/* ---- the polygon being drawn ----
+
+   Every other draw mode is a drag: press, move, release, done. A polygon is
+   not — it is a series of clicks, and it is finished by saying so. So it
+   cannot live in `ui.drag`, which is cleared on every pointerup, and it keeps
+   its own place here.
+
+   `pts` is what has been committed. The live edge to the pointer is drawn from
+   `ui.temp`, which is rebuilt on every move, so the shape you are about to get
+   is the shape on screen. */
+let poly = null;
+
+/* How strongly a new shape is filled: nothing when the Fill toggle is off,
+   otherwise the slider. Read off the bar for the same reason the colour and
+   the width are — the bar is where the answer lives, and reading it at the
+   moment of drawing is what lets you change your mind between two shapes. */
+const drawFill = () =>
+  ($('fillToggle').classList.contains('on') ? +$('fillStrength').value / 100 : 0);
+
+/** Throw away the polygon in progress, if there is one. */
+export function cancelPoly() {
+  if (!poly) return false;
+  poly = null;
+  ui.temp = null;
+  requestDraw();
+  return true;
+}
+
+/**
+ * Finish the polygon in progress and put it on the map.
+ *
+ * Fewer than three points is not a shape, so it is dropped rather than left as
+ * a line pretending to be one. Called by Enter, by a double-click, and by
+ * clicking back on the first point.
+ */
+export function endPoly() {
+  if (!poly) return false;
+  const { pts, color, width, fill, layerId } = poly;
+  poly = null;
+  ui.temp = null;
+  if (pts.length < 3) { requestDraw(); return false; }
+  const it = {
+    id: id(), layerId, kind: 'stroke', closed: true,
+    pts, color, width, fill,
+    x: pts[0][0], y: pts[0][1],
+  };
+  state.items.push(it);
+  ui.sel.item = it;
+  computeLight();
+  requestDraw();
+  return true;
+}
+
 
 let onBackdropMoved = null;
 let onBackdropRemove = null;
@@ -229,15 +284,42 @@ export function initTools() {
     if (state.tool === 'draw') {
       const color = $('drawColor').value;
       const width = +$('drawWidth').value;
+      const fill = drawFill();
       if (state.drawMode === 'text') { showTextEntry(sx, sy, w.x, w.y, color); return; }
+
+      /* A polygon is clicks, not a drag. Clicking back on the first point
+         closes it, which is the gesture every drawing program uses and means
+         the common case needs no keyboard at all. */
+      if (state.drawMode === 'poly') {
+        const p = snapPoint(w.x, w.y);
+        if (!poly) {
+          poly = { pts: [[p.x, p.y]], color, width, fill, layerId: (layerForKind('stroke') || L).id };
+        } else if (closesPoly(poly.pts, p.x, p.y, Math.max(10 / state.cam.z, 6))) {
+          return void endPoly();
+        } else {
+          poly.pts.push([p.x, p.y]);
+        }
+        requestDraw();
+        return;
+      }
+
       if (state.drawMode === 'pencil') {
         ui.drag = { mode: 'pencil' };
         ui.temp = { kind: 'stroke', pts: [[w.x, w.y]], color, width };
       } else {
         const p = snapPoint(w.x, w.y);
         ui.drag = { mode: 'drawshape', ox: p.x, oy: p.y };
-        if (state.drawMode === 'line') ui.temp = { kind: 'line', x: p.x, y: p.y, x2: p.x, y2: p.y, color, width };
-        else ui.temp = { kind: state.drawMode === 'ellipse' ? 'ellipse' : 'shape', x: p.x, y: p.y, w: 0, h: 0, color, width };
+        if (state.drawMode === 'line' || state.drawMode === 'arrow') {
+          ui.temp = {
+            kind: 'line', x: p.x, y: p.y, x2: p.x, y2: p.y, color, width,
+            arrow: state.drawMode === 'arrow' || undefined,
+          };
+        } else {
+          ui.temp = {
+            kind: state.drawMode === 'ellipse' ? 'ellipse' : 'shape',
+            x: p.x, y: p.y, w: 0, h: 0, color, width, fill,
+          };
+        }
       }
       requestDraw(); return;
     }
@@ -261,6 +343,22 @@ export function initTools() {
   cv.addEventListener('pointermove', e => {
     if (ui.drag) return;
     const w = s2w(e.offsetX, e.offsetY);
+
+    /* A polygon in progress follows the pointer: what is on screen is the
+       shape you are about to get, including the edge back to the start. A
+       drawing tool that only showed the edges already committed would make
+       you place the last point blind. */
+    if (poly) {
+      const p = snapPoint(w.x, w.y);
+      ui.temp = {
+        kind: 'stroke', closed: poly.pts.length > 1,
+        pts: [...poly.pts, [p.x, p.y]],
+        color: poly.color, width: poly.width, fill: poly.fill,
+      };
+      requestDraw();
+      return;
+    }
+
     const it = pick(w.x, w.y);
     const over = it && (it.kind === 'token' || it.kind === 'lamp') ? it : null;
     if (over === ui.hover) return;
@@ -431,6 +529,9 @@ export function initTools() {
   cv.addEventListener('contextmenu', e => e.preventDefault());
 
   cv.addEventListener('dblclick', e => {
+    // The other way to finish a polygon, and the one most drawing programs
+    // teach. The second click of the pair has already added its point.
+    if (poly) { endPoly(); return; }
     const w = s2w(e.offsetX, e.offsetY);
     const it = pick(w.x, w.y);
     // Same rule as a single click: a player reaches their own token and
@@ -474,16 +575,23 @@ export function initTools() {
       hidePop(); computeLight(); requestDraw();
     }
     if (e.key === 'Escape') {
-      /* One Escape at a time: the reference first, then what the ruler is
-         showing, then the selection — so closing a card does not also drop the
-         token you had picked. */
+      /* One Escape at a time: the reference first, then the thing being drawn
+         right now, then what the ruler is showing, then the selection — so
+         closing a card does not also drop the token you had picked.
+
+         The half-drawn polygon comes early because it is the only one of these
+         that is actively being made; everything below is something that has
+         already happened. */
       if (hotkeysOpen()) { hideHotkeys(); return; }
+      if (cancelPoly()) return;
       if (clearMeasures()) return;
       if (ui.backdrop) { ui.backdrop = false; requestDraw(); return; }
       ui.sel.item = null; ui.sel.group = [];
       hidePop(); hideTextEntry(); hideTokenCard(); hideMonsterCard(); hideStatCard(); hideGroupCard(); requestDraw();
     }
-    // Enter closes an open path without clearing the pinned ones.
+    // Enter finishes whatever is open: a polygon, or a ruler path. Neither
+    // clears what has already been pinned or drawn.
+    if (e.key === 'Enter' && poly) { endPoly(); return; }
     if (e.key === 'Enter' && ui.measure) { endMeasure(); return; }
     // Select every token on the visible, unlocked layers.
     if ((e.key === 'a' || e.key === 'A') && (e.ctrlKey || e.metaKey) && !isPlayerMode()) {

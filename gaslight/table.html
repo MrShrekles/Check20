@@ -69,15 +69,25 @@
       <div class="subgroup" id="drawModes">
         <button class="tool on" data-dm="pencil">Pencil</button>
         <button class="tool" data-dm="line">Line</button>
+        <button class="tool" data-dm="arrow">Arrow</button>
         <button class="tool" data-dm="rect">Rect</button>
         <button class="tool" data-dm="ellipse">Ellipse</button>
+        <button class="tool" data-dm="poly">Polygon</button>
         <button class="tool" data-dm="text">Text</button>
       </div>
       <input type="color" id="drawColor" value="#d9b382" title="Colour">
+      <!-- Ten colours a table reaches for, so the common case is one click
+           rather than a trip through the operating system's colour picker.
+           The picker is still there for everything else. -->
+      <div class="swatches" id="drawSwatches"></div>
       <span class="lbl">Width</span><input type="range" id="drawWidth" min="1" max="10" value="3">
+      <span class="lbl">Fill</span>
+      <div class="toggle on" id="fillToggle" title="Fill rectangles, ellipses and polygons. Off draws the outline only."></div>
+      <input type="range" id="fillStrength" min="5" max="100" value="35"
+        title="How strongly a shape is filled. Low enough to read the map through it.">
       <span class="lbl">Snap</span>
       <div class="toggle on" id="snapToggle" title="Snap lines and shapes to the grid. Pencil is always freeform."></div>
-      <span class="hintline">Pencil is always freeform. Line, rect and ellipse snap to grid points while Snap is on.</span>
+      <span class="hintline" id="drawHint">Pencil is always freeform. Everything else snaps to grid points while Snap is on.</span>
     </div>
 
     <div class="subbar" id="sub-rooms">

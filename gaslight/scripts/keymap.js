@@ -83,10 +83,15 @@ export const HOTKEYS = [
     ['Shift + drag', 'Measure, from any tool', true],
     ['Alt + double-click a token', 'Straight to the full sheet', true],
   ]],
+  ['Drawing', [
+    ['Click, click, click', 'Polygon corners'],
+    ['Click the first corner', 'Close the polygon'],
+    ['Double-click', 'Close the polygon'],
+  ]],
   ['Everywhere', [
     ['?', 'This card', true],
-    ['Enter', 'Finish a ruler path', true],
-    ['Escape', 'Clear the ruler, then the selection, then close things', true],
+    ['Enter', 'Finish a polygon, or a ruler path', true],
+    ['Escape', 'Drop a polygon, then the ruler, then the selection, then close things', true],
   ]],
 ];
 

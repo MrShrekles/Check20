@@ -53,3 +53,45 @@
   opacity: .8
 }
 
+
+/* ── the palette ──────────────────────────────────────────────────
+   Ten colours a table reaches for, so the common case is one click rather
+   than a trip through the operating system's colour dialog - which on some
+   of them is a modal window that stops the whole table. The picker beside
+   it is still there for everything else, which is why this row is short: a
+   long one is a colour picker with extra steps. */
+
+.swatches {
+  display: flex;
+  gap: 3px;
+  padding: 2px;
+  background: var(--dark-1);
+  border: 1px solid var(--theme-1);
+  border-radius: 6px
+}
+
+.swatch {
+  width: 17px;
+  height: 17px;
+  padding: 0;
+  border: 1px solid rgba(255, 250, 240, .22);
+  border-radius: 4px;
+  cursor: pointer
+}
+
+.swatch:hover {
+  transform: scale(1.14)
+}
+
+/* Ringed rather than outlined, so a swatch the same colour as the ring is
+   still obviously the chosen one. */
+.swatch.on {
+  box-shadow: 0 0 0 2px var(--gold-3);
+  border-color: var(--dark-1)
+}
+
+/* The fill strength sits beside its toggle and is narrower than the width
+   slider, because it is a finer thing to say. */
+#fillStrength {
+  width: 70px
+}

@@ -175,6 +175,7 @@ Dependencies run one way, top to bottom. Nothing imports a module below it.
 | `loot.js` | the party's pile and purse, on the room's own collection — the one the companion reads |
 | `giftcard.js` | somebody sent you something: the popup that asks before it lands |
 | `statlists.js` | a stat block's attacks, features and attributes, and the editor both the token card and the minion book use |
+| `drawing.js` | the draw tools' maths: how strongly a shape fills, where an arrowhead's corners are, what is inside a polygon |
 | `partypanel.js` | the group half of the Party tab |
 | `tokenstats.js` | a custom token's stat block: the PL budget, its lists, and copying one out of the book |
 | `data.js` | cached loader for the shared `data/*.json` |
@@ -654,6 +655,80 @@ disagreeing with the panel that claims to control it.
 
 It now runs with `drawRoomsBase()`, before the items. A wall is scenery.
 Something standing in front of it is in front of it.
+
+## The draw tools
+
+Pencil, line, rect, ellipse and text, and nothing else — which left three
+ordinary things impossible.
+
+### An outline
+
+Rectangles and ellipses were filled at a flat `.35` with no way to say
+otherwise, so a boundary, a zone edge or a circle round the thing you are
+pointing at could not be drawn at all. The fill is a number on the item now,
+with a toggle and a strength slider on the bar.
+
+**Absent means `.35`.** Every shape drawn before this has no field and has to
+keep looking the way it looked, so the default is the old behaviour rather than
+the new one. `0` is an outline and anything up to `1` is a wash you can still
+read the map through.
+
+### An arrow
+
+An arrow is a **line with `arrow: true`**, not a kind of its own. Every line
+already drags, picks, bounds and saves correctly, and a second kind that
+differed only in its last three strokes would have had to learn all of that
+again.
+
+The head is sized in *screen* pixels, because its size is a size on the screen:
+an arrow drawn across a world map and one drawn across a room should have the
+same head, or the first is a dot and the second fills the view. It is also never
+longer than the line it sits on — a 20px head on a 4px drag points backwards out
+of its own tail.
+
+### A polygon
+
+A polygon is a **`stroke` with `closed: true`**, for the same reason. A stroke is
+already a list of points with bounds, picking, dragging and a normaliser; a
+polygon as its own kind would have needed every one of those written again to be
+the same thing with its ends joined.
+
+It is the only tool in the app that is clicks rather than a drag, so it cannot
+live in `ui.drag` — that is cleared on every pointerup. It keeps its own
+`poly` in `tools.js`, and `ui.temp` carries the live edge so what is on screen
+is the shape you are about to get. The committed corners are drawn as dots and
+the first one is ringed, because clicking it is how you close the shape and a
+target you cannot see is not a target.
+
+Three ways to finish, because none of them is guessable and people reach for
+different ones: click the first corner, double-click, or press Enter. Escape
+throws it away, and so does leaving the Draw tool or changing mode — the clicks
+that were going to finish it now mean something else.
+
+**Picking is by the edges, and by the middle when it has a fill.** That is the
+difference you can see: a washed zone is a thing lying on the map and you grab
+it anywhere, while an outline is a line round *other* things and clicking inside
+it should reach them, not it. `pointInPoly` is ray-casting rather than a
+bounding box because the shape somebody draws round a courtyard is rarely
+convex, and a box would call the courtyard part of the building.
+
+The closing edge is hit-tested separately. The loop over a stroke's points stops
+one short of it, so without that the one edge the tool draws for you is the one
+you cannot grab.
+
+### Swatches
+
+Ten colours, so the common case is one click instead of a trip through the
+operating system's colour dialog — which on some of them is a modal window that
+stops the whole table. The row is deliberately short: a long one is a colour
+picker with extra steps, and the picker beside it is already that.
+
+### The preview renders itself
+
+`drawTemp()` has its own drawing code rather than calling `drawItem`, so every
+one of these had to be taught twice: the fill, the arrowhead and the closed
+polygon. A preview that filled a shape the release will draw as an outline is
+lying about what you are about to get.
 
 ## Scenes
 
@@ -2412,13 +2487,21 @@ and how they went:
 | `Shift + drag` | Measure, from any tool |
 | `Alt + double-click a token` | Straight to the full sheet |
 
+**Drawing**
+
+| Key | Does |
+|---|---|
+| `Click, click, click` | Polygon corners |
+| `Click the first corner` | Close the polygon |
+| `Double-click` | Close the polygon |
+
 **Everywhere**
 
 | Key | Does |
 |---|---|
 | `?` | This card |
-| `Enter` | Finish a ruler path |
-| `Escape` | Clear the ruler, then the selection, then close things |
+| `Enter` | Finish a polygon, or a ruler path |
+| `Escape` | Drop a polygon, then the ruler, then the selection, then close things |
 
 <!-- keys:end -->
 

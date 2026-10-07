@@ -2,6 +2,7 @@
 
 import { state } from './state.js';
 import { distToSeg, itemBounds, drawnY, discY, discR, standRadii, tokenLift } from './geometry.js';
+import { pointInPoly, hasFill } from './drawing.js';
 
 /** Topmost item at the point, searched back to front. layerId narrows the
     search to one layer; null searches all of them. */
@@ -42,6 +43,19 @@ export function hitTest(wx, wy, layerId) {
     } else if (it.kind === 'stroke') {
       for (let j = 0; j < it.pts.length - 1; j++) {
         if (distToSeg(wx, wy, it.pts[j][0], it.pts[j][1], it.pts[j + 1][0], it.pts[j + 1][1]) <= (it.width || 3) / 2 + tol) return it;
+      }
+      /* A closed polygon is picked by its edges, and by its middle when it has
+         a fill. That is the difference you can see: a washed zone is a thing
+         lying on the map and you grab it anywhere, while an outline is a line
+         round other things and clicking inside it should reach them, not it.
+
+         The closing edge is tested here because the loop above stops one short
+         of it - without this, the one edge the polygon tool draws for you is
+         the one you cannot grab. */
+      if (it.closed && it.pts.length > 2) {
+        const a = it.pts[it.pts.length - 1], b = it.pts[0];
+        if (distToSeg(wx, wy, a[0], a[1], b[0], b[1]) <= (it.width || 3) / 2 + tol) return it;
+        if (hasFill(it) && pointInPoly(wx, wy, it.pts)) return it;
       }
     } else if (it.kind === 'text') {
       const b = itemBounds(it);
