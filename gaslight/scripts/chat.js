@@ -16,6 +16,10 @@ import { checkCard, diceCard, tableCard, noteCard, turnCard, roundCard } from '.
 import { switchTab } from './tabs.js';
 import { notifyMessage } from './notify.js';
 import { isPlayerMode } from './session.js';
+import {
+  REACTION_EMOJI, ANIMS, isEmojiOnly, chipsOf, reacted, myUid,
+  sendReaction, broadcastAnim,
+} from './reactions.js';
 
 /* Something that wants a look at every posted message without chat having to
    know about it — the damage tables' auto-roll, for one. */
@@ -70,10 +74,55 @@ export function addMsg(m) {
   postHook(m);
 }
 
+/* ---- reactions ----
+
+   A row under every message somebody could react to. It is not under a system
+   line or a round marker: those are the log talking to itself, and a thumbs-up
+   on "Round 4" says nothing.
+
+   The chips are always there once somebody has pressed one; the ＋ appears on
+   hover, so a log nobody has reacted to is as clean as it ever was. That is
+   the whole trick to borrowing the companion's flavour without its clutter -
+   the flavour is opt-in and the quiet state is the default. */
+const REACTABLE = new Set(['msg', 'roll', 'dice', 'table', 'note']);
+
+function reactionBar(m) {
+  const uid = myUid();
+  const chips = chipsOf(m).map(c =>
+    `<button class="rchip${reacted(m, c.emoji, uid) ? ' mine' : ''}" type="button"
+      data-react="${esc(c.emoji)}" title="${c.count} ${c.count === 1 ? 'person' : 'people'}"
+      >${esc(c.emoji)}<b>${c.count}</b></button>`).join('');
+
+  return `
+    <div class="rbar">
+      <div class="rchips">${chips}</div>
+      <button class="radd" type="button" data-react-open title="React">+</button>
+      <div class="rpick" hidden>
+        ${REACTION_EMOJI.map(e =>
+      `<button class="rpickbtn" type="button" data-react="${esc(e)}">${esc(e)}</button>`).join('')}
+      </div>
+    </div>`;
+}
+
+/* The six animations, offered only on a message that is nothing but emoji.
+
+   That restraint is the companion's and it is right: an animation is a thing
+   the emoji does, so there has to be an emoji for it to happen to. Offering it
+   on a paragraph would mean animating the paragraph. */
+const animBar = () => `
+  <div class="ranim">
+    ${ANIMS.map(([a, e]) =>
+  `<button class="ranimbtn" type="button" data-anim="${a}" title="${a}">${e}</button>`).join('')}
+  </div>`;
+
 export function renderMsg(m, i = -1) {
   const d = document.createElement('div');
   const type = m.type || m.kind;
   d.className = 'msg' + (type === 'sys' ? ' sys' : '');
+  if (m.rid) d.dataset.rid = m.rid;
+  // Where this row sits in the log, for anything that has to find the message
+  // again from a click. The delete button already relied on it.
+  if (i >= 0) d.dataset.i = String(i);
 
   if (m.type === 'turn') d.innerHTML = turnCard(m);
   else if (m.type === 'round') d.innerHTML = roundCard(m);
@@ -84,10 +133,36 @@ export function renderMsg(m, i = -1) {
   else if (type === 'roll') d.innerHTML = legacyRoll(m);
   else if (type === 'sys') d.innerHTML = linkTerms(esc(m.text));
   else {
-    /* The box takes several lines now, so the log has to keep them: a
-       narrator's paragraph break is part of what they wrote. */
-    d.innerHTML = `<span class="who">${esc(m.charName ?? m.who)}</span><span class="t">${esc(m.time || '')}</span><span class="msgtext">${linkTerms(esc(m.text))}</span>`;
+    /* Who is speaking, marked rather than merely named.
+
+       The companion puts a diamond on the narrator and a mask on an NPC voice,
+       and it is the cheapest flavour in the whole app: a log where you can see
+       at a glance which lines are the world talking and which are the people
+       at the table reads completely differently from a column of names.
+
+       `speaking` is the Narrator option in the speaker list, which is the
+       narrator talking as themselves; any other name is a character. */
+    const who = String(m.charName ?? m.who ?? '');
+    const narrating = who === 'Narrator';
+    const mark = narrating ? '\u25c6 ' : '';
+
+    /* A message that is nothing but emoji is drawn big. Somebody answering a
+       roll with a skull has said something, and saying it at body-text size
+       buries it. */
+    const big = isEmojiOnly(m.text);
+    d.classList.toggle('narrating', narrating);
+    d.innerHTML = `<span class="who${narrating ? ' nar' : ''}">${mark}${esc(who)}</span>`
+      + `<span class="t">${esc(m.time || '')}</span>`
+      /* The box takes several lines now, so the log has to keep them: a
+         narrator's paragraph break is part of what they wrote. */
+      + (big
+        ? `<span class="msgtext bigemoji">${esc(m.text)}</span>${animBar()}`
+        : `<span class="msgtext">${linkTerms(esc(m.text))}</span>`);
   }
+
+  /* The reaction row goes on last, so every card above gets one without each
+     of them having to remember to ask. */
+  if (REACTABLE.has(type)) d.insertAdjacentHTML('beforeend', reactionBar(m));
 
   /* The narrator can take a message back out of the log — a misfired roll, a
      handout sent to the wrong table. Players cannot: the log is the record.
@@ -197,9 +272,77 @@ export function renderSpeakers() {
   if ([...sel.options].some(o => o.value === cur)) sel.value = cur;
 }
 
+/* Play an animation on one message's big emoji.
+
+   Exported, because the room's listener calls it when somebody else presses a
+   button on their phone. Refuses to start a second one on an emoji already
+   mid-animation: two transforms on one element is a stutter, not two
+   animations. */
+export function playAnim(rid, anim) {
+  const el = $('chatlog').querySelector(`[data-rid="${CSS.escape(rid)}"] .bigemoji`);
+  if (!el || [...el.classList].some(c => c.startsWith('anim-'))) return;
+  const cls = `anim-${anim}`;
+  el.classList.add(cls);
+  el.addEventListener('animationend', () => el.classList.remove(cls), { once: true });
+}
+
+/* The message a clicked control belongs to.
+
+   By the index the row was painted with, not by counting rows in the DOM: the
+   log is a window onto the tail of `state.chat` and "Show earlier" moves where
+   that window starts, so counting would be right only while the window happens
+   to be at its default size. The index is already on the element because the
+   narrator's delete button needed exactly the same answer. */
+function msgOf(el) {
+  const at = +el.closest('.msg')?.dataset.i;
+  return Number.isInteger(at) && at >= 0 ? state.chat[at] || null : null;
+}
+
 export function initChat() {
   // Formulas sent over with a note stay rollable in the log.
   $('chatlog').addEventListener('click', e => {
+    /* ---- reactions ---- */
+    const open = e.target.closest('[data-react-open]');
+    if (open) {
+      const pick = open.parentElement.querySelector('.rpick');
+      const wasShut = pick.hidden;
+      // One picker at a time, or the log fills with open palettes.
+      for (const p of $('chatlog').querySelectorAll('.rpick')) p.hidden = true;
+      pick.hidden = !wasShut;
+      return;
+    }
+    const react = e.target.closest('[data-react]');
+    if (react) {
+      const m = msgOf(react);
+      if (!m) return;
+      sendReaction(m, react.dataset.react);
+      for (const p of $('chatlog').querySelectorAll('.rpick')) p.hidden = true;
+      /* Repaint rather than patch the one chip: a reaction changes the row's
+         width and may remove a chip entirely, and the row is six elements. */
+      const keep = $('chatlog').scrollTop;
+      paintLog();
+      $('chatlog').scrollTop = keep;
+      return;
+    }
+    const anim = e.target.closest('[data-anim]');
+    if (anim) {
+      const m = msgOf(anim);
+      const rid = m?.rid;
+      // Locally first, so it plays whether or not there is a room to tell.
+      if (rid) {
+        playAnim(rid, anim.dataset.anim);
+        broadcastAnim(rid, anim.dataset.anim);
+      } else {
+        const el = anim.closest('.msg')?.querySelector('.bigemoji');
+        if (el && ![...el.classList].some(c => c.startsWith('anim-'))) {
+          const cls = `anim-${anim.dataset.anim}`;
+          el.classList.add(cls);
+          el.addEventListener('animationend', () => el.classList.remove(cls), { once: true });
+        }
+      }
+      return;
+    }
+
     const del = e.target.closest('[data-msgdel]');
     if (del) {
       const i = +del.dataset.msgdel;
@@ -212,6 +355,12 @@ export function initChat() {
     const b = e.target.closest('[data-noteroll]');
     if (!b) return;
     rollDice({ charName: b.dataset.who || '', label: b.dataset.lbl || 'Effect', formula: b.dataset.noteroll });
+  });
+
+  // Anywhere else shuts an open picker, which is what every palette does.
+  document.addEventListener('click', e => {
+    if (e.target.closest('.rbar')) return;
+    for (const p of $('chatlog').querySelectorAll('.rpick:not([hidden])')) p.hidden = true;
   });
 
   const speaker = () => $('speaker').value;

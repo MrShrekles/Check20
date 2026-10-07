@@ -176,6 +176,7 @@ Dependencies run one way, top to bottom. Nothing imports a module below it.
 | `giftcard.js` | somebody sent you something: the popup that asks before it lands |
 | `statlists.js` | a stat block's attacks, features and attributes, and the editor both the token card and the minion book use |
 | `drawing.js` | the draw tools' maths: how strongly a shape fills, where an arrowhead's corners are, what is inside a polygon |
+| `reactions.js` | chat reactions, the emoji-only rule, and the animation broadcast |
 | `partypanel.js` | the group half of the Party tab |
 | `tokenstats.js` | a custom token's stat block: the PL budget, its lists, and copying one out of the book |
 | `data.js` | cached loader for the shared `data/*.json` |
@@ -729,6 +730,85 @@ picker with extra steps, and the picker beside it is already that.
 one of these had to be taught twice: the fill, the arrowhead and the closed
 polygon. A preview that filled a shape the release will draw as an outline is
 lying about what you are about to get.
+
+## Reactions, and borrowing the companion's flavour
+
+The companion app has had reactions for a while and this app had none, so a
+thumbs-up added on somebody's phone was invisible at the table and the laptop
+could not answer. The wire format here is the companion's, field for field, for
+the same reason the loot pile is: the phones are already using it.
+
+| | |
+|---|---|
+| `rooms/{CODE}/chat/{id}.reactions` | `{ '👍': [uid, uid], '🔥': [uid] }` |
+| `rooms/{CODE}.lastReaction` | `{ chatMsgId, anim, by, at }` |
+
+**Those are two different things and they are kept apart on purpose.** The first
+is a *record*: it stays on the message, everyone sees the count, and it is there
+tomorrow. The second is a *broadcast*: one emoji, animated once on every screen,
+leaving nothing behind. A table wants both — a thumbs-up that persists, and a
+skull that spins across six screens and is gone.
+
+### The listener had been throwing half the traffic away
+
+`chatsync.apply()` walked `snap.docs` and added anything whose `rid` was new.
+Which meant a document that **changed** was dropped on the floor — and a
+reaction is exactly that, a modification of a message that already exists. It
+now reads `docChanges()` too and takes `reactions`, and only `reactions`: the
+rest of a message is what somebody said, and a log that quietly rewrote that
+would be a different and much worse feature.
+
+### Offline still reacts
+
+A table with no room gets reactions; they stay in this browser and save with the
+log, because they ride in `state.chat` and need nothing of their own. `LOCAL_UID`
+is who you are when nobody else is there. Refusing would have been worse: a solo
+narrator marking the roll that killed somebody is using the feature for what it
+is for.
+
+### What got borrowed, and what did not
+
+The companion's chat has more character than this one and this one is cleaner,
+so the question was which parts travel.
+
+**A message that is nothing but emoji is drawn big.** The cheapest flavour in
+either app: somebody answering a roll with 💀 has said something, and saying it
+at body-text size buries it.
+
+The hard part is "nothing but". The regex strips pictographs, skin-tone
+modifiers, the regional-indicator pairs that make a flag, the variation
+selectors and the zero-width joiner — everything a compound emoji is built out
+of. It deliberately does **not** use `\p{Emoji_Component}`, which looks like the
+one-property answer and includes the ASCII digits, because those are the bases
+of the keycap emoji. A log that drew "123" at 34px would be using it.
+
+**Six animations**, on emoji-only messages only. That restraint is the
+companion's and it is right: an animation is a thing the emoji *does*, so there
+has to be an emoji for it to happen to. The keyframes are copied so the same
+press looks the same on a phone and on the laptop — a table watching one screen
+react differently from another would read it as a bug. Anyone who has asked
+their system for less movement gets one quiet pulse instead, because the
+reaction still happened and they should still be able to tell.
+
+**A diamond on the narrator**, and their prose in italic. A log where you can
+see at a glance which lines are the world talking and which are the people at
+the table reads completely differently from a column of names.
+
+What did not travel: the report flag, which is moderation and belongs where the
+moderation tools are.
+
+### The restraint is the whole trick
+
+Everything above is invisible until it is wanted. The chips stay once somebody
+has pressed one — a record that hides when you look away is not a record — but
+the ＋, the animation row and the picker are all on hover.
+
+The companion shows its controls because a phone has no hover. A laptop does, so
+the quiet state can be the default and the flavour can be opt-in, and a log
+nobody has touched reads exactly as clean as it did before any of this.
+
+Reactions sit on messages people say, not on the log talking to itself: no chips
+on a system line, a round marker or a turn card.
 
 ## Scenes
 

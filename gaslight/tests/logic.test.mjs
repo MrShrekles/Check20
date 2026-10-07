@@ -47,6 +47,10 @@ import {
 import {
   FILL_DEFAULT, fillAlpha, hasFill, arrowHead, pointInPoly, closesPoly,
 } from '../scripts/drawing.js';
+import {
+  REACTION_EMOJI, ANIMS, LOCAL_UID, ANIM_FRESH_MS, isEmojiOnly,
+  toggleReaction, reacted, chipsOf, shouldPlay,
+} from '../scripts/reactions.js';
 
 let pass = 0, fail = 0;
 const fails = [];
@@ -2195,6 +2199,109 @@ const GLOSS = [
   // zoom: the same forgiveness has to be the same number of PIXELS at any zoom.
   ok(closesPoly(tri, 0, 9, 10), 'a generous tolerance closes from further out');
   ok(!closesPoly(tri, 0, 9, 2), 'and a tight one does not');
+}
+
+/* ---- reactions ----
+
+   The companion app has had these for a while and gaslight had none, so a
+   thumbs-up added on somebody's phone was invisible at the table. The wire
+   format is the companion's, field for field, which is why the emoji set below
+   is asserted rather than merely chosen: a set that drifted would put chips on
+   one screen that the other could not draw. */
+
+{
+  is(REACTION_EMOJI.length, 8, 'eight reactions, as the companion has');
+  is(REACTION_EMOJI[0], '\u{1F44D}', 'thumbs-up first, because it is the one people reach for');
+  ok(new Set(REACTION_EMOJI).size === REACTION_EMOJI.length, 'and no duplicates, or two chips would be one');
+
+  is(ANIMS.length, 6, 'six animations');
+  is(ANIMS.map(a => a[0]), ['dance', 'spin', 'shake', 'boing', 'pop', 'flip'],
+    'named exactly as the companion names them - the name travels on the wire, '
+    + 'so a seventh invented here would arrive on a phone as nothing at all');
+}
+
+/* A message that is nothing but emoji is drawn big. The hard part is "nothing
+   but": a compound emoji is several code points and a flag is two. */
+{
+  ok(isEmojiOnly('\u{1F480}'), 'one emoji is emoji-only');
+  ok(isEmojiOnly('\u{1F480}\u{1F525}'), 'and so are several');
+  ok(isEmojiOnly(' \u{1F480}  \u{1F525} '), 'spacing between them does not count');
+  // A thumbs-up with a skin tone, and a joined family: several code points, one emoji.
+  ok(isEmojiOnly('\u{1F44D}\u{1F3FD}'), 'a modifier is part of the emoji');
+  ok(isEmojiOnly('❤️'), 'and so is a variation selector');
+  ok(isEmojiOnly('\u{1F468}‍\u{1F469}‍\u{1F466}'), 'and a zero-width joiner');
+  ok(isEmojiOnly('\u{1F1EC}\u{1F1E7}'), 'a flag is two regional indicators and still one emoji');
+
+  /* `\p{Emoji_Component}` would be the obvious one-property answer and is
+     wrong: it includes the ASCII digits, because those are the bases of the
+     keycap emoji. A log that drew "123" at 34px would be using it. */
+  ok(!isEmojiOnly('123'), 'digits are not emoji, whatever the Unicode property says');
+  ok(!isEmojiOnly('#'), 'and neither is a hash');
+
+  ok(!isEmojiOnly('nice \u{1F480}'), 'a word in it makes it a message');
+  ok(!isEmojiOnly('\u{1F480}!'), 'and so does punctuation');
+  ok(!isEmojiOnly(''), 'nothing is not emoji');
+  ok(!isEmojiOnly('   '), 'and neither is whitespace');
+  ok(!isEmojiOnly(null), 'nor nothing at all');
+}
+
+/* Toggling. Pressing the same chip twice takes it back, which is what everyone
+   expects and the only reason this is a toggle rather than two calls. */
+{
+  const m = {};
+  ok(toggleReaction(m, '\u{1F525}', 'u1'), 'the first press adds it');
+  is(m.reactions['\u{1F525}'], ['u1'], 'with you on it');
+  ok(reacted(m, '\u{1F525}', 'u1'), 'and it knows you are');
+  ok(!reacted(m, '\u{1F525}', 'u2'), 'and that somebody else is not');
+
+  toggleReaction(m, '\u{1F525}', 'u2');
+  is(m.reactions['\u{1F525}'], ['u1', 'u2'], 'a second person joins the same chip');
+
+  ok(!toggleReaction(m, '\u{1F525}', 'u1'), 'pressing it again takes yours back');
+  is(m.reactions['\u{1F525}'], ['u2'], 'leaving everyone else');
+
+  /* An emoji nobody is left on is deleted rather than kept as an empty list. A
+     zero chip is a chip saying nothing, and a session fills the row with
+     them. */
+  toggleReaction(m, '\u{1F525}', 'u2');
+  ok(!m.reactions, 'the last one out takes the whole field with it');
+  is(chipsOf(m), [], 'so there is nothing left to draw');
+  is(chipsOf({}), [], 'and a message nobody touched has no chips');
+}
+
+/* The chips, in the order the emoji were first used - not by count, because a
+   row that reorders itself under the pointer is a row you misclick. */
+{
+  const m = {};
+  toggleReaction(m, '\u{1F525}', 'u1');
+  toggleReaction(m, '\u{1F44D}', 'u2');
+  toggleReaction(m, '\u{1F44D}', 'u3');
+  toggleReaction(m, '\u{1F44D}', 'u4');
+
+  const chips = chipsOf(m);
+  is(chips.map(c => c.emoji), ['\u{1F525}', '\u{1F44D}'],
+    'first used stays first, however many join the second');
+  is(chips.map(c => c.count), [1, 3], 'with the counts beside them');
+}
+
+/* The animation broadcast. It is a thing that happened once, not a property of
+   a message, so the only questions are "is it recent" and "was it mine". */
+{
+  const now = 1_000_000;
+  const fresh = { chatMsgId: 'r1', anim: 'pop', by: 'them', at: now };
+  ok(shouldPlay(fresh, 'me', now), 'a reaction that has just happened plays');
+  ok(shouldPlay(fresh, 'me', now + ANIM_FRESH_MS), 'and still does at the edge of the window');
+  ok(!shouldPlay(fresh, 'me', now + ANIM_FRESH_MS + 1),
+    'but not after it - arriving at a table does not replay the whole evening');
+
+  ok(!shouldPlay({ ...fresh, by: 'me' }, 'me', now),
+    'and not your own, which already played the moment you pressed it');
+
+  ok(!shouldPlay(null, 'me', now), 'nothing there is nothing to play');
+  ok(!shouldPlay({ anim: 'pop', at: now }, 'me', now), 'and neither is one with no message');
+  ok(!shouldPlay({ chatMsgId: 'r1', at: now }, 'me', now), 'or no animation');
+
+  is(LOCAL_UID, 'local', 'offline, you are still somebody, so a solo table can react');
 }
 
 /* ---- report ---- */

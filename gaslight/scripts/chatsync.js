@@ -22,8 +22,9 @@
    rid you generated; when it comes back down, it is already in the log. */
 
 import { state } from './state.js';
-import { paintLog } from './chat.js';
+import { paintLog, playAnim } from './chat.js';
 import { session } from './session.js';
+import { shouldPlay } from './reactions.js';
 
 const arc = () => window.__arc;
 const ready = () => !!(arc()?.db && arc()?.uid && session.room);
@@ -33,7 +34,13 @@ const ready = () => !!(arc()?.db && arc()?.uid && session.room);
 const BACKLOG = 80;
 
 let unsub = null;
+let roomUnsub = null;
 let primed = false;
+
+/* The last broadcast this browser has played, so a room document that changes
+   for any other reason — the gold, the open scene — does not replay the
+   animation sitting in it. */
+let lastAnim = 0;
 
 /** Room ids already in the log, so nothing arrives twice. */
 const seen = new Set();
@@ -95,6 +102,16 @@ function fromRoom(id, d) {
   };
 }
 
+/* Everything in the log that came from the room, by its document id. Built
+   once per snapshot rather than once per changed document: a reconnect brings
+   eighty changes and eighty linear searches of a campaign's log is the kind of
+   thing that makes a tab stutter. */
+const byRid = () => {
+  const m = new Map();
+  for (const x of state.chat) if (x.rid) m.set(x.rid, x);
+  return m;
+};
+
 function apply(snap) {
   /* Ordered newest-first by the query, because that is the index the
      companion already relies on. Reversed here so the log reads downwards. */
@@ -109,7 +126,31 @@ function apply(snap) {
     state.chat.push(fromRoom(doc.id, d));
     added++;
   }
-  if (!added) return;
+
+  /* A message that was already here can still have changed, and until this
+     existed every one of those was dropped on the floor. Reactions are the
+     reason: somebody on their phone adds a thumbs-up and the document is
+     modified rather than created, so the laptop saw nothing at all.
+
+     Only `reactions` is taken. The rest of a message is what was said, and a
+     log that quietly rewrote what somebody said would be a different and much
+     worse feature. */
+  let changed = false;
+  const mine = byRid();
+  for (const ch of snap.docChanges()) {
+    if (ch.type !== 'modified') continue;
+    const local = mine.get(ch.doc.id);
+    if (!local) continue;
+    const next = ch.doc.data()?.reactions;
+    if (JSON.stringify(local.reactions || null) === JSON.stringify(next || null)) continue;
+    if (next) local.reactions = next; else delete local.reactions;
+    changed = true;
+  }
+
+  if (!added) {
+    if (changed) paintLog();
+    return;
+  }
 
   /* The first snapshot is the backlog and can be eighty messages; repainting
      once beats eighty appends and eighty scrolls. After that they trickle. */
@@ -121,7 +162,9 @@ function apply(snap) {
 
 export function stopChatSync() {
   try { unsub?.(); } catch { /* already gone */ }
+  try { roomUnsub?.(); } catch { /* already gone */ }
   unsub = null;
+  roomUnsub = null;
   primed = false;
 }
 
@@ -143,6 +186,21 @@ export function startChatSync() {
     console.warn('[gaslight] chat listener:', err);
     stopChatSync();
   });
+
+  /* The animation channel. One field on the room document rather than
+     something on the message, because an animation is not a property of a
+     message — it is a thing that happened once, and the record of it would be
+     noise the next morning.
+
+     `shouldPlay` throws away anything stale or your own, so arriving at a
+     table does not replay the evening's reactions at you. */
+  roomUnsub = a.onSnapshot(a.doc(a.db, 'rooms', session.room), snapshot => {
+    const r = snapshot.data()?.lastReaction;
+    if (!r || r.at === lastAnim) return;
+    lastAnim = r.at;
+    if (shouldPlay(r)) playAnim(r.chatMsgId, r.anim);
+  }, err => console.warn('[gaslight] reaction listener:', err));
+
   return true;
 }
 
