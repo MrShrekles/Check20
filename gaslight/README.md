@@ -585,10 +585,34 @@ not read as a figure standing on a tile; it reads as a circle that has been
 stepped on, and the initials go with it.
 
 So the token is a circle on both grids, and what says where it *stands* is a
-shadow: an ellipse the shape of the cell, with the disc lifted clear of it. That
-is how isometric games have drawn units since they existed, and it is why two
-tokens on neighbouring tiles still read as two — their shadows are a cell apart
-even where the discs overlap.
+mark on the floor: an ellipse the shape of the cell, with the disc lifted clear
+of it. That is how isometric games have drawn units since they existed, and it
+is why two tokens on neighbouring tiles still read as two — their marks are a
+cell apart even where the discs overlap.
+
+**The disc is smaller than its footprint**, by `ISO_DISC`. On a square grid a
+token is its cell, which is right: the circle and the square say the same thing
+about how much floor it takes up. Lifted off a mark, the full size is too much —
+the disc is the creature and the mark is the floor it stands on, so the creature
+has to be smaller than its footprint or the two read as one object seen twice.
+
+### The mark is two things
+
+The **pool** is a soft black ellipse. Soft rather than hard-edged because a
+crisp one reads as a plinth the token is standing on, which is another object on
+the map, and the whole point is that it is not one. The gradient does the
+blurring; `ctx.filter` is slow enough to cost frames on a map with twenty
+tokens.
+
+The **ring** is in the token's own ink, and it is the part that earns its keep
+in a crowd. Four discs overlapping tell you nothing about which stands where;
+four rings a cell apart, each matching the disc above it, tell you everything.
+
+A flying token leaves **the same mark**, at the same size and in the same ink,
+rather than the smaller accent-coloured ring it used to. Flying is then not a
+second visual language to learn: the mark on the floor is where it *is*, and the
+picture above it is where to look. Standing and flying differ by a dashed line
+and a label, which is the only thing that actually differs.
 
 ### The lift is in world units
 
@@ -610,14 +634,26 @@ squash factor and no longer need to. The flight tether runs to the disc rather
 than to the point it is lifted off, or it stopped short of the token it was
 tethering.
 
-A flying token gets **no shadow**: the tether already draws a flattened ring on
-the real floor, and a second ellipse in the air beside it would be saying two
-different things about where the creature is.
+A flying token gets no *second* mark: `drawTether` already puts one on the real
+floor, and another in the air beside it would be saying two different things
+about where the creature is.
 
-The shadow is a radial gradient rather than a hard-edged ellipse. A crisp one
-reads as a plinth the token is standing on, which is another object on the map,
-and the whole point is that it is not one. The gradient does the blur because
-`ctx.filter` costs frames on a map with twenty tokens.
+**Picking accepts either shape.** The disc, because clicking the picture is what
+anyone does — and the mark, because it is drawn, it is the size of a cell, and
+it is the part that says where the creature is, so somebody aiming at it is
+aiming at that token. On a square grid there is no lift, the two shapes are the
+same circle, and the second test never fires.
+
+### Walls went over the top of everything
+
+`drawWallsAndDoors()` ran after the layer loop, so a room's outline painted over
+every token inside it: a creature standing against the far wall was drawn
+*behind* it, and one in a doorway was cut in half by the door. Layer order said
+the opposite — Tokens sits above Map and Drawings — so the picture was
+disagreeing with the panel that claims to control it.
+
+It now runs with `drawRoomsBase()`, before the items. A wall is scenery.
+Something standing in front of it is in front of it.
 
 ## Scenes
 

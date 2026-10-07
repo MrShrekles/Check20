@@ -1,7 +1,7 @@
 /* Picking: which item or door sits under a world point. */
 
 import { state } from './state.js';
-import { distToSeg, itemBounds, discY } from './geometry.js';
+import { distToSeg, itemBounds, drawnY, discY, discR, standRadii, tokenLift } from './geometry.js';
 
 /** Topmost item at the point, searched back to front. layerId narrows the
     search to one layer; null searches all of them. */
@@ -14,12 +14,21 @@ export function hitTest(wx, wy, layerId) {
     if (layerId && it.layerId !== layerId) continue;
     if (it.kind === 'token') {
       /* Tested where it is drawn, not where it stands: a flying token is above
-         its own square and an isometric one is lifted off its shadow, and
-         clicking the picture is what anyone does. `discY` is the ground point
-         for everything at zero elevation on a square grid, so this costs
-         nothing when neither applies. */
-      const r = it.size * g / 2;
+         its own square and an isometric one is lifted off its mark on the
+         floor, and clicking the picture is what anyone does.
+
+         The mark counts too. It is drawn, it is the size of a cell, and it is
+         the part that says where the creature is — so somebody aiming at it is
+         aiming at that token, not at whatever is behind it. On a square grid
+         there is no lift, the two shapes are the same circle, and the second
+         test never fires. */
+      const r = discR(it);
       if ((wx - it.x) ** 2 + (wy - discY(it)) ** 2 <= r * r) return it;
+      if (tokenLift(it) > 0) {
+        const { rx, ry } = standRadii(it);
+        const nx = (wx - it.x) / rx, ny = (wy - drawnY(it)) / ry;
+        if (nx * nx + ny * ny <= 1) return it;
+      }
     } else if (it.kind === 'lamp') {
       const r = Math.max(12 / state.cam.z, 10);
       if ((wx - it.x) ** 2 + (wy - it.y) ** 2 <= r * r) return it;

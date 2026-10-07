@@ -4,7 +4,8 @@
 import { state, ui, computed, indexLayers } from './state.js';
 import { view, requestDraw, animate, clock } from './view.js';
 import {
-  w2s, s2w, itemBounds, lum, drawnY, discY, tokenLift, isAloft, isoGrid, isoLineRange,
+  w2s, s2w, itemBounds, lum, drawnY, discY, discR, standRadii, tokenLift,
+  isAloft, isoGrid, isoLineRange,
   cellCorners, CELL_NEIGHBOURS, DOOR_EDGE,
 } from './geometry.js';
 import { regionAt, roomCells } from './lighting.js';
@@ -32,23 +33,40 @@ function tokenArc(ctx, x, y, r, a0 = 0, a1 = Math.PI * 2) {
   ctx.arc(x, y, r, a0, a1);
 }
 
-/* The ellipse a disc casts on the ground it is lifted off.
+/* Where a token is standing, on the floor it is lifted off.
 
-   Soft rather than hard-edged: a crisp ellipse reads as a plinth the token is
-   standing on, which is another object on the map, and the whole point of the
-   shadow is that it is not one. The gradient does the blur, because
-   `ctx.filter` is slow enough to cost frames on a map with twenty tokens. */
-function drawShadow(ctx, x, y, r) {
-  const rx = r * .95, ry = rx * .5;
-  const gr = ctx.createRadialGradient(x, y, 0, x, y, rx);
-  gr.addColorStop(0, 'rgba(0,0,0,.46)');
-  gr.addColorStop(.62, 'rgba(0,0,0,.30)');
-  gr.addColorStop(1, 'rgba(0,0,0,0)');
+   Two parts, and they do different jobs.
+
+   The **pool** is a soft black ellipse the shape of the cell. Soft rather than
+   hard-edged because a crisp one reads as a plinth the token is standing on,
+   which is another object on the map, and the whole point is that it is not
+   one. The gradient does the blurring: `ctx.filter` is slow enough to cost
+   frames on a map with twenty tokens.
+
+   The **ring** is in the token's own ink, and it is the part that earns its
+   keep in a crowd. Four discs overlapping tell you nothing about which stands
+   where; four rings a cell apart, each matching the disc above it, tell you
+   everything. It is drawn flattened, exactly like the ring a flying token's
+   tether leaves on the floor, so standing and flying are read the same way -
+   the mark on the ground is where it IS, and the picture above it is where to
+   look. */
+function drawStandMark(ctx, x, y, rx, ry, ink, z) {
   ctx.save();
+  const gr = ctx.createRadialGradient(x, y, 0, x, y, Math.max(1, rx));
+  gr.addColorStop(0, 'rgba(0,0,0,.72)');
+  gr.addColorStop(.58, 'rgba(0,0,0,.46)');
+  gr.addColorStop(1, 'rgba(0,0,0,0)');
   ctx.beginPath();
   ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
   ctx.fillStyle = gr;
   ctx.fill();
+
+  ctx.globalAlpha = .7;
+  ctx.beginPath();
+  ctx.ellipse(x, y, rx * .8, ry * .8, 0, 0, Math.PI * 2);
+  ctx.strokeStyle = ink;
+  ctx.lineWidth = Math.max(1, 1.3 * z);
+  ctx.stroke();
   ctx.restore();
 }
 
@@ -211,6 +229,16 @@ export function draw() {
   }
 
   drawRoomsBase();
+  /* Walls and doors before the items, not after.
+
+     They were painted last, which put a room's outline over every token
+     inside it: a creature standing against the far wall was drawn behind it,
+     and one in a doorway was cut in half by the door. Layer order said the
+     opposite - Tokens sits above Map and Drawings - so the picture was
+     disagreeing with the panel that claims to control it.
+
+     A wall is scenery. Something standing in front of it is in front of it. */
+  drawWallsAndDoors();
 
   // layers bottom to top
   for (const L of state.layers) {
@@ -225,7 +253,6 @@ export function draw() {
     ctx.globalAlpha = 1;
   }
 
-  drawWallsAndDoors();
   drawSceneWash();
   drawDarkness();
 
@@ -583,16 +610,20 @@ function drawItem(it, layer) {
     /* Two points: where it stands, and where its picture is. They are the same
        on a square grid and a lift apart on an isometric one. */
     const p = w2s(it.x, discY(it));
-    // A little bigger under the pointer, which is what makes one token
-    // findable among ten. Small enough not to shove its neighbours around.
-    const r = (it.size * g / 2) * z * (ui.hover === it ? 1.12 : 1);
+    /* Two sizes. The FOOTPRINT is the cell, which is what the mark on the
+       floor is drawn to; the DISC is the creature standing on it, which is
+       smaller on an isometric grid and the whole cell on a square one.
+       A little bigger under the pointer, which is what makes one token
+       findable among ten. Small enough not to shove its neighbours around. */
+    const r = discR(it) * z * (ui.hover === it ? 1.12 : 1);
 
-    /* The shadow goes first, under everything, and only when there is a lift
-       to cast one. A flying token already has the tether's ring on the real
-       floor; a second ellipse in the air beside it would be saying two
-       different things about where the creature is. */
+    /* Where it is standing, under everything, and only when there is a lift to
+       stand clear of. A flying token already has the tether's ring on the real
+       floor; a second mark in the air beside it would be saying two different
+       things about where the creature is. */
     if (tokenLift(it) > 0 && !isAloft(it)) {
-      drawShadow(ctx, p.x, w2s(it.x, drawnY(it)).y, r);
+      const sr = standRadii(it);
+      drawStandMark(ctx, p.x, w2s(it.x, drawnY(it)).y, sr.rx * z, sr.ry * z, it.color, z);
     }
 
     /* Two glows, painted under the token so they read as light coming off it
@@ -811,12 +842,12 @@ function drawItem(it, layer) {
 function drawTether(it) {
   const { ctx } = view;
   const P = mapPalette();
-  const g = state.grid.size, z = state.cam.z;
+  const z = state.cam.z;
   const ground = w2s(it.x, it.y);
   // Up to the disc, not to the point it is lifted off, or the line stops short
   // of the token it is tethering on an isometric scene.
   const air = w2s(it.x, discY(it));
-  const r = Math.max(3, (it.size || 1) * g * z * .16);
+  const sr = standRadii(it);
 
   ctx.save();
   ctx.strokeStyle = P.accent;
@@ -829,12 +860,13 @@ function drawTether(it) {
   ctx.stroke();
   ctx.setLineDash([]);
 
-  // Where it really is: a flattened ring, read as a shadow on the floor.
-  ctx.globalAlpha = .75;
-  ctx.beginPath();
-  ctx.ellipse(ground.x, ground.y, r, r * .45, 0, 0, Math.PI * 2);
-  ctx.stroke();
   ctx.restore();
+
+  /* Where it really is. The same mark a token standing on the ground leaves,
+     at the same size and in the same ink, so flying is not a second visual
+     language to learn: the mark on the floor is where it IS, and the picture
+     above it is where to look. */
+  drawStandMark(ctx, ground.x, ground.y, sr.rx * z, sr.ry * z, it.color, z);
 
   /* How far up, next to the line rather than on the token — the token already
      carries a name, a health ring and its pips. */
@@ -844,7 +876,7 @@ function drawTether(it) {
   ctx.save();
   ctx.font = '600 10px Candara, sans-serif';
   const tw = ctx.measureText(label).width;
-  const mx = (ground.x + air.x) / 2 + r + 6;
+  const mx = (ground.x + air.x) / 2 + sr.rx * z * .5 + 6;
   const my = (ground.y + air.y) / 2;
   ctx.fillStyle = P.label;
   ctx.fillRect(mx - 3, my - 8, tw + 6, 16);
@@ -857,7 +889,7 @@ function drawTether(it) {
 
 function drawSelection(it) {
   const { ctx } = view;
-  const z = state.cam.z, g = state.grid.size;
+  const z = state.cam.z;
   ctx.save();
   ctx.strokeStyle = mapPalette().accent; ctx.setLineDash([4, 3]); ctx.lineWidth = 1.5;
   const box = itemBounds(it);
@@ -865,7 +897,7 @@ function drawSelection(it) {
     // Selected where it is drawn, not where it stands: a flying token is above
     // its own square, and so is an isometric one lifted off its shadow.
     const p = w2s(it.x, it.kind === 'token' ? discY(it) : drawnY(it));
-    const r = it.kind === 'token' ? (it.size * g / 2) * z + 4 : 12 * z + 4;
+    const r = it.kind === 'token' ? discR(it) * z + 4 : 12 * z + 4;
     ctx.beginPath();
     if (it.kind === 'token') tokenArc(ctx, p.x, p.y, r);
     else ctx.arc(p.x, p.y, r, 0, 7);

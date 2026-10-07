@@ -287,14 +287,33 @@ export const isoGrid = () => state.grid?.type === 'iso';
    the picture: `hitTest` measures from the disc, because clicking what you can
    see is what anyone does. */
 
-/** How far clear of its shadow a disc sits, as a fraction of its radius. */
+/** How far clear of its shadow a disc sits, as a fraction of a cell's radius. */
 export const ISO_LIFT = 0.55;
 
-export const tokenLift = it =>
-  (isoGrid() ? ((it?.size || 1) * (state.grid?.size || 50) / 2) * ISO_LIFT : 0);
+/* And how big the disc itself is.
+
+   A token on a square grid is its cell, which is right: the circle and the
+   square say the same thing about how much floor it takes up. Lifted off a
+   shadow, the full size is too much — the disc is the creature and the shadow
+   is the floor it stands on, so the creature has to be smaller than its
+   footprint or the two read as one object seen twice. */
+export const ISO_DISC = 0.78;
+
+const cellRadius = it => ((it?.size || 1) * (state.grid?.size || 50) / 2);
+
+export const tokenLift = it => (isoGrid() ? cellRadius(it) * ISO_LIFT : 0);
 
 /** Where a token's disc is drawn: its ground point, raised on an iso grid. */
 export const discY = it => drawnY(it) - tokenLift(it);
+
+/** How big the disc is drawn, in world units. */
+export const discR = it => cellRadius(it) * (isoGrid() ? ISO_DISC : 1);
+
+/** The pool on the floor: the cell's bounding box, slightly inset. */
+export const standRadii = it => {
+  const rx = cellRadius(it) * 0.92;
+  return { rx, ry: rx * 0.5 };
+};
 
 /** Which diamond a world point falls in. */
 export function isoCellOf(wx, wy) {
