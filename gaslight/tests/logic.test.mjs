@@ -48,8 +48,8 @@ import {
   FILL_DEFAULT, fillAlpha, hasFill, arrowHead, pointInPoly, closesPoly,
 } from '../scripts/drawing.js';
 import {
-  REACTION_EMOJI, ANIMS, LOCAL_UID, ANIM_FRESH_MS, isEmojiOnly,
-  toggleReaction, reacted, chipsOf, shouldPlay,
+  DEFAULT_REACTION_EMOJI, ANIMS, LOCAL_UID, ANIM_FRESH_MS, isEmojiOnly,
+  toggleReaction, reacted, chipsOf, shouldPlay, parsePicker,
 } from '../scripts/reactions.js';
 import {
   limitFor, usedFraction, perHour, hoursLeft, perScreen, readsIn,
@@ -1437,7 +1437,7 @@ const GLOSS = [
   for (const [k, t] of Object.entries(TOOL_KEYS)) {
     ok(TOOLS.includes(t), `${k} is bound to a tool that exists (${t})`);
   }
-  const WINDOWS = ['init', 'layers', 'map', 'monsters', 'gens'];
+  const WINDOWS = ['init', 'layers', 'map', 'monsters', 'gens', 'minions'];
   for (const [k, w] of Object.entries(WINDOW_KEYS)) {
     ok(WINDOWS.includes(w), `${k} is bound to a window that exists (${w})`);
   }
@@ -2214,14 +2214,39 @@ const GLOSS = [
    one screen that the other could not draw. */
 
 {
-  is(REACTION_EMOJI.length, 8, 'eight reactions, as the companion has');
-  is(REACTION_EMOJI[0], '\u{1F44D}', 'thumbs-up first, because it is the one people reach for');
-  ok(new Set(REACTION_EMOJI).size === REACTION_EMOJI.length, 'and no duplicates, or two chips would be one');
+  is(DEFAULT_REACTION_EMOJI.length, 8, 'eight reactions, as the companion has');
+  is(DEFAULT_REACTION_EMOJI[0], '\u{1F44D}', 'thumbs-up first, because it is the one people reach for');
+  ok(new Set(DEFAULT_REACTION_EMOJI).size === DEFAULT_REACTION_EMOJI.length, 'and no duplicates, or two chips would be one');
 
   is(ANIMS.length, 6, 'six animations');
   is(ANIMS.map(a => a[0]), ['dance', 'spin', 'shake', 'boing', 'pop', 'flip'],
     'named exactly as the companion names them - the name travels on the wire, '
     + 'so a seventh invented here would arrive on a phone as nothing at all');
+}
+
+/* The picker is a local choice; the wire is not. A reaction is stored as
+   `reactions.{emoji}`, so any emoji works on a phone and here whether or not
+   it is in anybody's picker - which is what makes the set safe to change. */
+{
+  is(parsePicker('\u{1F44D}\u{1F525}'), ['\u{1F44D}', '\u{1F525}'],
+    'two emoji typed with no space between them are two emoji');
+  is(parsePicker('\u{1F44D} \u{1F525}'), ['\u{1F44D}', '\u{1F525}'], 'and with one, the same two');
+
+  // A compound emoji must not be torn into its code points.
+  is(parsePicker('\u{1F1EC}\u{1F1E7}'), ['\u{1F1EC}\u{1F1E7}'], 'a flag stays one emoji');
+  is(parsePicker('\u2764\uFE0F'), ['\u2764\uFE0F'], 'and so does one with a variation selector');
+
+  is(parsePicker('no \u{1F480} words'), ['\u{1F480}'], 'words are dropped and the emoji kept');
+  is(parsePicker('\u{1F44D}\u{1F44D}\u{1F525}'), ['\u{1F44D}', '\u{1F525}'],
+    'the same one twice is one chip, not two that do the same thing');
+  is(parsePicker(''), [], 'nothing typed is nothing chosen, which means the default');
+  is(parsePicker('   '), [], 'and so is whitespace');
+  is(parsePicker(null), [], 'and nothing at all');
+  is(parsePicker('abc'), [], 'a line with no emoji in it chooses nothing rather than letters');
+
+  // One row. A second row is a palette rather than a shortcut.
+  ok(parsePicker('\u{1F600}\u{1F601}\u{1F602}\u{1F603}\u{1F604}\u{1F605}\u{1F606}\u{1F607}\u{1F608}\u{1F609}\u{1F60A}\u{1F60B}\u{1F60C}\u{1F60D}').length === 12,
+    'capped at twelve');
 }
 
 /* A message that is nothing but emoji is drawn big. The hard part is "nothing

@@ -3567,3 +3567,23 @@
   line-height: 1.4;
   color: var(--theme-3)
 }
+
+
+/* The reaction picker's own set. One line, because the picker is one row -
+   a second row is a palette rather than a shortcut. */
+.setemoji {
+  flex: 1;
+  min-width: 0;
+  padding: 4px 7px;
+  font-size: calc(14px * var(--fs));
+  letter-spacing: 2px;
+  color: var(--text-plain);
+  background: var(--dark-1);
+  border: 1px solid var(--theme-2);
+  border-radius: 5px
+}
+
+.setemoji:focus {
+  outline: none;
+  border-color: var(--gold-2)
+}

@@ -38,11 +38,11 @@ const ALIASES = new Set(['v', 'h']);
 /* The narrator's windows. Letters where one is free, numbers always — a row
    of panels is a row of numbers in every application that has one. */
 export const WINDOW_KEYS = {
-  m: 'map', i: 'init', y: 'layers',
-  1: 'init', 2: 'layers', 3: 'map', 4: 'monsters', 5: 'gens',
+  m: 'map', i: 'init', y: 'layers', n: 'minions',
+  1: 'init', 2: 'layers', 3: 'map', 4: 'monsters', 5: 'gens', 6: 'minions',
 };
 
-const WINDOW_ALIASES = new Set(['1', '2', '3', '4', '5']);
+const WINDOW_ALIASES = new Set(['1', '2', '3', '4', '5', '6']);
 
 /* What the card says. Grouped the way a hand reaches for them, not
    alphabetically. `player` marks what a player keeps; everything else is the
@@ -65,7 +65,8 @@ export const HOTKEYS = [
     ['M', 'The Map window'],
     ['I', 'Initiative', true],
     ['Y', 'Layers'],
-    ['1 … 5', 'Initiative, Layers, Map, Monsters, Generators'],
+    ['N', 'Minions — the party\u2019s own creatures', true],
+    ['1 … 6', 'Initiative, Layers, Map, Monsters, Generators, Minions'],
   ]],
   ['The selection', [
     ['Arrows', 'Nudge one cell', true],

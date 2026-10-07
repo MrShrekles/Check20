@@ -17,7 +17,7 @@ import { switchTab } from './tabs.js';
 import { notifyMessage } from './notify.js';
 import { isPlayerMode } from './session.js';
 import {
-  REACTION_EMOJI, ANIMS, isEmojiOnly, chipsOf, reacted, myUid,
+  reactionEmoji, ANIMS, isEmojiOnly, chipsOf, reacted, myUid,
   sendReaction, broadcastAnim,
 } from './reactions.js';
 
@@ -98,7 +98,7 @@ function reactionBar(m) {
       <div class="rchips">${chips}</div>
       <button class="radd" type="button" data-react-open title="React">+</button>
       <div class="rpick" hidden>
-        ${REACTION_EMOJI.map(e =>
+        ${reactionEmoji().map(e =>
       `<button class="rpickbtn" type="button" data-react="${esc(e)}">${esc(e)}</button>`).join('')}
       </div>
     </div>`;

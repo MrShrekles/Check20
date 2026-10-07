@@ -1,6 +1,6 @@
 ﻿/* Active Sheet - mobile-first gameplay runner */
 
-const DATA_BASE = window.location.pathname.includes('/active-sheet/') ? '../data/' : 'data/';
+const DATA_BASE = window.location.pathname.includes('/companion/') ? '../data/' : 'data/';
 
 // ── PWA INSTALL ───────────────────────────────────────────────────────────────
 let _installPrompt = null;
@@ -2687,9 +2687,13 @@ document.addEventListener('arc:firebase-ready', () => {
         },
     );
 
-    // Presence heartbeat - keeps updatedAt fresh so analytics can show who's actually online
-    syncToRoom();
-    const _heartbeat = setInterval(syncToRoom, 60000);
+    /* Presence. Joining always writes, so the table sees you arrive at once;
+       after that the beat checks every 30s and writes only when a number has
+       moved or the five-minute liveness write is due. Checking more often than
+       it writes is free and makes a real change show up faster than it used
+       to, not slower. */
+    syncToRoom({ force: true });
+    const _heartbeat = setInterval(syncToRoom, 30000);
     window.addEventListener('beforeunload', () => clearInterval(_heartbeat));
 });
 
@@ -3229,7 +3233,21 @@ function debouncedRoomSync() {
     _syncTimer = setTimeout(syncToRoom, 2000);
 }
 
-async function syncToRoom() {
+// ── PRESENCE ─────────────────────────────────────────────────────────────────
+// What was last written, and when. The beat used to write unconditionally once
+// a minute, and because `updatedAt` is a server timestamp every beat was a real
+// document change - delivered to the narrator's screen and to every other
+// player's. Five phones idle for four hours came to roughly 1,200 writes and
+// 7,200 reads on a table where nobody had moved a token or said a word.
+//
+// So a beat only writes when something actually changed, plus a slow one to say
+// "still here". Presence is accurate to LIVENESS_MS instead of to the minute,
+// which is the whole cost of this.
+let _lastPresence = '';
+let _lastPresenceAt = 0;
+const LIVENESS_MS = 5 * 60 * 1000;
+
+async function syncToRoom({ force = false } = {}) {
     const arc  = window.__arc;
     const room = localStorage.getItem('arc-room');
     if (!arc?.db || !arc?.uid || !room) return;
@@ -3238,7 +3256,7 @@ async function syncToRoom() {
     const r = state.resources   || {};
     const p = state.progression || {};
     try {
-        await arc.setDoc(arc.doc(arc.db, 'rooms', room, 'players', arc.uid), {
+        const body = {
             name:       c.name            || 'Player',
             armor:      r.armor?.current  ?? 0,
             woundsCur:  r.hp?.current     ?? 0,
@@ -3251,7 +3269,21 @@ async function syncToRoom() {
             classKey:   c.classKey        || '',
             pathName:   c.pathName        || '',
             talentName: c.talentName      || '',
-            updatedAt:  arc.serverTimestamp(),
+        };
+
+        /* The fingerprint is of what was SAID, not of the timestamp - which is
+           the whole trick, since a server timestamp differs every time and
+           would make every beat look like news. */
+        const print = JSON.stringify(body);
+        const now   = Date.now();
+        const due   = now - _lastPresenceAt >= LIVENESS_MS;
+        if (!force && print === _lastPresence && !due) return;
+
+        _lastPresence   = print;
+        _lastPresenceAt = now;
+        await arc.setDoc(arc.doc(arc.db, 'rooms', room, 'players', arc.uid), {
+            ...body,
+            updatedAt: arc.serverTimestamp(),
         }, { merge: true });
     } catch(e) { console.error('[ARC] room sync failed:', e); }
 }

@@ -15,6 +15,8 @@ import { state, SETTING_DEFAULTS } from './state.js';
 import { session } from './session.js';
 import { inTheRoom } from './sync.js';
 import { inviteUrl } from './rooms.js';
+import { reactionEmoji, setReactionEmoji, DEFAULT_REACTION_EMOJI } from './reactions.js';
+import { paintLog } from './chat.js';
 import {
   meter, resetMeter, onMeter, limitFor, usedFraction, perHour, hoursLeft,
   perScreen, resetsAt,
@@ -53,7 +55,18 @@ function appearanceGroup() {
       <p class="sethint">Scales every word in the app — chat, the sheet, the
         monster book. Panels keep their width, so a larger size fits fewer
         words on a line. The map is not affected; use the zoom for that.</p>
-      <p class="sethint">Both are yours alone, kept in this browser.</p>
+      <div class="setrow">
+        <label>Reactions</label>
+        <input class="setemoji" data-emoji value="${esc(reactionEmoji().join(' '))}"
+          placeholder="${esc(DEFAULT_REACTION_EMOJI.join(' '))}"
+          title="The emoji the + offers on a chat message. Type any you like.">
+      </div>
+      <p class="sethint">The eight the <b>+</b> offers on a message. Type your own
+        &mdash; a table that reacts mostly with a rat should have the rat.
+        Anything that is not an emoji is ignored, and emptying it puts the
+        defaults back. Reacting is not limited to these: a reaction from a
+        phone counts here whatever it is.</p>
+      <p class="sethint">All three are yours alone, kept in this browser.</p>
     </div>`;
 }
 
@@ -203,6 +216,14 @@ function render() {
     setOpen(false);
     if (b.dataset.file === 'save') saveTable(); else loadTable();
   }));
+
+  /* On change, not on input: the field is a line of emoji being typed and
+     repainting the log on every keystroke would fight the caret. */
+  pop.querySelector('[data-emoji]')?.addEventListener('change', e => {
+    const took = setReactionEmoji(e.target.value);
+    e.target.value = took.join(' ');
+    paintLog();
+  });
 
   pop.querySelectorAll('[data-fs]').forEach(b => b.addEventListener('click', () => {
     applyTextSize(b.dataset.fs);

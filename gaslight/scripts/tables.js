@@ -57,6 +57,12 @@ function autoRoll(m) {
 export function initTables() {
   addPostHook(autoRoll);
 
+  /* The book, at boot. It is one small file and two things want it before
+     anybody asks: auto-roll, which fires on the first attack of the night, and
+     the damage-type list on an attack form, which is an empty dropdown until
+     this lands. Failing is fine — both fall back to asking for it. */
+  ensureTableData().catch(() => { });
+
   $('chatlog').addEventListener('click', e => {
     const b = e.target.closest('[data-dmgtable]');
     if (!b || b.disabled) return;

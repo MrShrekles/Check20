@@ -353,3 +353,272 @@
 .narbody .subtabs {
   flex-wrap: wrap
 }
+
+
+/* ── minions ──────────────────────────────────────────────────────
+   Creatures the party owns, in a window beside the order they act in.
+   They lived in a fold in the sidebar first, which cost five gestures to
+   reach an attack - on somebody else's turn, in a 250px column. The thing
+   to protect here is the top line: shut, a minion still shows its attacks
+   and you can press one. */
+
+.mncard {
+  margin-bottom: 6px;
+  background: var(--dark-1);
+  border: 1px solid var(--theme-1);
+  border-radius: 7px;
+  overflow: hidden
+}
+
+.mncard.open {
+  border-color: var(--gold-2)
+}
+
+.mnhead {
+  display: flex;
+  align-items: stretch;
+  gap: 4px;
+  padding: 5px 6px
+}
+
+.mnname {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1px;
+  padding: 2px 4px;
+  text-align: left;
+  background: none;
+  border: 0;
+  border-radius: 5px;
+  cursor: pointer
+}
+
+.mnname:hover {
+  background: var(--theme-1)
+}
+
+.mnname b {
+  font-size: calc(13px * var(--fs));
+  color: var(--text-plain)
+}
+
+.mnname small {
+  font-size: calc(10px * var(--fs));
+  color: var(--cream)
+}
+
+.mnbtn,
+.mnx {
+  flex: none;
+  padding: 0 8px;
+  font: inherit;
+  font-size: calc(11px * var(--fs));
+  color: var(--gold-3);
+  background: var(--theme-1);
+  border: 1px solid var(--theme-2);
+  border-radius: 5px;
+  cursor: pointer
+}
+
+.mnx {
+  width: 24px;
+  padding: 0;
+  color: var(--cream)
+}
+
+.mnbtn:hover {
+  background: var(--theme-2)
+}
+
+.mnx:hover {
+  color: var(--red-2);
+  background: var(--theme-2)
+}
+
+/* ── the attacks, on the shut row ──
+   This is the whole rewrite. Rolling a minion's attack is the thing a player
+   does every round, and it used to be behind an edit mode. Big enough to hit
+   without aiming, and wrapping rather than scrolling, because a Gutterkin at
+   step 5 is running four creatures at once. */
+
+.mnatks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 0 6px 6px
+}
+
+.mnatk {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1px;
+  padding: 4px 8px;
+  text-align: left;
+  color: var(--text-plain);
+  background: var(--theme-1);
+  border: 1px solid var(--theme-2);
+  border-left: 2px solid var(--gold-2);
+  border-radius: 5px;
+  cursor: pointer
+}
+
+.mnatk:hover {
+  background: var(--theme-2)
+}
+
+.mnatk b {
+  font-size: calc(11px * var(--fs))
+}
+
+.mnatk small {
+  font-family: var(--mono);
+  font-size: calc(9px * var(--fs));
+  color: var(--cream)
+}
+
+.mnnote {
+  margin: 0 8px 6px;
+  font-size: calc(10px * var(--fs));
+  line-height: 1.45;
+  color: var(--text-cream)
+}
+
+/* ── the block, once it is open ── */
+
+.mnblock {
+  padding: 7px 8px 9px;
+  border-top: 1px solid var(--theme-1)
+}
+
+.mnfields,
+.mnnotefield {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 7px
+}
+
+.mnfields label,
+.mnnotefield {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: calc(9px * var(--fs));
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--gold-2)
+}
+
+.mnblock input,
+.mnblock textarea {
+  width: 100%;
+  padding: 4px 6px;
+  font: inherit;
+  font-size: calc(11px * var(--fs));
+  color: var(--text-plain);
+  background: var(--dark-2);
+  border: 1px solid var(--theme-2);
+  border-radius: 5px
+}
+
+.mnblock textarea {
+  resize: vertical;
+  line-height: 1.4;
+  text-transform: none;
+  letter-spacing: normal
+}
+
+.mnblock input:focus,
+.mnblock textarea:focus {
+  outline: none;
+  border-color: var(--gold-2)
+}
+
+/* Physical and Mental are two halves of one budget and the budget is PL, so
+   the three sit on one line and are read together. */
+.mnbudget {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  margin-bottom: 7px;
+  font-size: calc(10px * var(--fs));
+  letter-spacing: .6px;
+  text-transform: uppercase;
+  color: var(--gold-2)
+}
+
+.mnbudget b {
+  margin: 0 2px;
+  font-size: calc(13px * var(--fs));
+  color: var(--text-plain)
+}
+
+.mnbudget small {
+  letter-spacing: normal;
+  text-transform: none;
+  color: var(--theme-3)
+}
+
+.mnstep {
+  display: flex;
+  align-items: center;
+  gap: 3px
+}
+
+.mnstep button {
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  font: inherit;
+  font-size: calc(11px * var(--fs));
+  line-height: 1;
+  color: var(--cream);
+  background: var(--dark-2);
+  border: 1px solid var(--theme-2);
+  border-radius: 4px;
+  cursor: pointer
+}
+
+.mnstep button:hover {
+  background: var(--theme-1)
+}
+
+/* ── adding one, and the empty state ── */
+
+.mnadd {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 8px
+}
+
+.mnwide {
+  flex: 1;
+  min-width: 0
+}
+
+.mnnum {
+  width: 54px;
+  flex: none
+}
+
+.mnadd input {
+  padding: 4px 6px;
+  font: inherit;
+  font-size: calc(11px * var(--fs));
+  color: var(--text-plain);
+  background: var(--dark-2);
+  border: 1px solid var(--theme-2);
+  border-radius: 5px
+}
+
+.mnhint {
+  margin: 0 0 8px;
+  font-size: calc(10px * var(--fs));
+  line-height: 1.5;
+  color: var(--theme-3)
+}

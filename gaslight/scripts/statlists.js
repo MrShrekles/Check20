@@ -15,12 +15,59 @@
    side would be unreadable. */
 
 import { esc } from './dom.js';
+import { damageTables, ensureTableData, TABLE_GROUPS } from './tables.js';
 import { rollCheck } from './chat.js';
 import { askRoll } from './rolltray.js';
 import {
   CHECK_LABEL, makeAttack, makeFeature, makeAttr, removeAt, moveIn,
   attackMod, attackDamage,
 } from './tokenstats.js';
+
+/* ---- damage type ----
+
+   A list, not a field. There are seventeen damage types in `damage.json` and
+   there will be seventeen for the foreseeable future, and a typed one that
+   misses - "slasing", "Fire " - silently costs the attack its damage table:
+   `tableKey()` finds nothing, the roll posts, and the effect nobody got is not
+   reported as missing because nothing knows it should have been there.
+
+   A select cannot be misspelled, which is the whole reason.
+
+   Two things it still allows. **Nothing** is a real answer — an attack that
+   deals no typed damage is ordinary, and "pick one" would be a lie. And a type
+   already stored that is NOT in the book keeps its place in the list rather
+   than being silently rewritten: a table that wrote something before this
+   existed, or a narrator with a homebrew type, should not have their data
+   quietly changed by a dropdown. It sits under "Not in the book", which is
+   both honest and a prompt to fix it. */
+function damageTypeField(a, i) {
+  const types = damageTables();
+  const names = Object.keys(types);
+  const cur = String(a.type || '');
+
+  /* The book loads lazily and the card can open before it has. Rather than
+     showing an empty list, this kicks the load off; whatever opened the form
+     redraws when its own data changes, and in the meantime the current value
+     is still shown and still kept. */
+  if (!names.length) ensureTableData().catch(() => { });
+
+  const grouped = TABLE_GROUPS
+    .map(g => [g, names.filter(n => (types[n].category || 'Other') === g)])
+    .filter(([, list]) => list.length);
+
+  const known = names.some(n => n.toLowerCase() === cur.toLowerCase());
+  return `
+    <select data-f="atk:${i}:type">
+      <option value=""${cur ? '' : ' selected'}>&mdash; none &mdash;</option>
+      ${grouped.map(([g, list]) => `<optgroup label="${esc(g)}">
+        ${list.map(n => `<option value="${esc(n)}"${n.toLowerCase() === cur.toLowerCase()
+      ? ' selected' : ''}>${esc(n)}</option>`).join('')}
+      </optgroup>`).join('')}
+      ${cur && !known ? `<optgroup label="Not in the book">
+        <option value="${esc(cur)}" selected>${esc(cur)}</option>
+      </optgroup>` : ''}
+    </select>`;
+}
 
 export const LISTS = {
   atk: {
@@ -40,7 +87,7 @@ export const LISTS = {
       </select></label>
       <label>Damage<input data-f="atk:${i}:damage" value="${esc(a.damage)}"
         placeholder="2d6 + PL" title="PL is filled in from the power level"></label>
-      <label>Type<input data-f="atk:${i}:type" value="${esc(a.type)}" placeholder="Slashing"></label>
+      <label>Type${damageTypeField(a, i)}</label>
       <label>Note<textarea data-f="atk:${i}:note" rows="2"
         placeholder="What it does beyond the damage">${esc(a.note)}</textarea></label>`,
   },

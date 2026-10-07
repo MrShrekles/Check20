@@ -20,13 +20,10 @@
    the top, and the numbers themselves are the point of sharing it. */
 
 import { state, id } from './state.js';
-import {
-  allListsHTML, wireListFields, listAct, rollAttack,
-} from './statlists.js';
+import { showMinions } from './minions.js';
 import { $, esc, toast } from './dom.js';
 import { isPlayerMode } from './session.js';
 import { publishSoon, inTheRoom } from './sync.js';
-import { dropToken } from './placement.js';
 import { requestDraw } from './view.js';
 import { XP_PER_STEP, xpAvailable } from './progression.js';
 import { refreshSheet, activeCharacterId } from './sheet.js';
@@ -35,27 +32,18 @@ import {
   setGold, addGold,
 } from './loot.js';
 import {
-  theParty, LOYALTY_MIN, LOYALTY_MAX, loyaltyVal, loyaltyLabel, loyaltyBand,
-  makeContact, shiftLoyalty, makeLootItem, lootCount, makeMinion, minionWounds,
-  minionPL, minionCheck, setMinionPL, setMinionCheck, minionToken, awardXP,
-  bankHaul,
+  theParty, LOYALTY_MIN, LOYALTY_MAX, loyaltyVal, loyaltyLabel, loyaltyBand, makeContact, shiftLoyalty, makeLootItem, lootCount, awardXP, bankHaul,
 } from './party.js';
 
-/* Which sections are open, and which minion is being edited. Transient: a
-   panel reopened tomorrow shows the sections shut, not whatever was expanded
-   when the laptop was closed. Loot is open because it is the one that changes
-   every fight. */
+/* Which sections are open. Transient: a panel reopened tomorrow shows the
+   sections shut, not whatever was expanded when the laptop was closed. Loot is
+   open because it is the one that changes every fight. */
 const open = { loot: true, prog: false, loyal: false, minions: false, notes: false };
-let editMinion = null;
 
 /* The pile row whose Give picker is open. One at a time, and shut again on
    every other change, because a list of names under a row you have stopped
    looking at is just clutter. */
 let givingId = null;
-
-/* Which row of a minion's own three lists is open for editing. Separate from
-   `editMinion`, which says WHICH minion is open: one minion, one row. */
-let minionRow = null;
 
 /* How much the Award button offers. Remembered within a session, because a
    table that gives 20 a fight gives 20 the next fight too. Null until asked
@@ -256,85 +244,33 @@ function loyaltySection(p, ro) {
   return section('loyal', 'Loyalty', p.loyalty.length ? String(p.loyalty.length) : '', scale + add + rows);
 }
 
-function minionsSection(p, ro) {
-  const rows = p.minions.length
-    ? p.minions.map((m, i) => {
-      const pl = minionPL(m);
-      const editing = editMinion === m.id;
-      const live = state.items.filter(it => it.kind === 'token' && it.minionOf === m.id).length;
-      return `
-        <div class="prow minion${editing ? ' open' : ''}">
-          <span class="pname">${esc(m.name)}
-            <small class="pdesc">PL ${pl} &middot; ${minionWounds(pl)} wounds${m.origin
-        ? ` &middot; ${esc(m.origin)}` : ''}${(m.stat.attacks || []).length
-        ? ` &middot; ${m.stat.attacks.length} attack${m.stat.attacks.length === 1 ? '' : 's'}` : ''
-      }${live ? ` &middot; ${live} on the map` : ''}</small></span>
-          ${ro ? '' : `
-            <button class="pbtn sm" data-p="mn-place" data-i="${i}"
-              title="Put one on the map. Its block is copied, so two of them are two creatures.">Place</button>
-            <button class="pstep" data-p="mn-edit" data-i="${i}"
-              title="${editing ? 'Done' : 'Change its numbers'}">&#9998;</button>
-            <button class="pdel" data-p="mn-del" data-i="${i}" title="Forget it">&#10005;</button>`}
-        </div>
-        ${editing && !ro ? minionForm(m, i, pl) : ''}`;
-    }).join('')
-    : '<p class="pnone">No minions.</p>';
+/* ---- minions ----
 
-  const add = ro ? '' : `
+   They used to live here as a fold, and that was wrong for what they are. A
+   minion is not a line of party record-keeping like the gold or the loyalty
+   tracks - it is a creature that acts, every round, on somebody's turn. The
+   Gutterkin's path makes that plain: a bonded rat from step 0, a swarm at step
+   2, and by step 5 either a PL 6 or two more PL 3s. That player is running four
+   creatures and taking an off-action with every one of them.
+
+   In a 250px column that meant scrolling past the loot, opening a fold, opening
+   a minion, pressing a pencil, and only then finding the attack - five gestures
+   on somebody else's turn. They are a window now, beside the monster book and
+   the initiative order they are used with. What stays here is the count and the
+   way in, because this is where somebody will look for them first. */
+function minionsSection(p) {
+  const total = p.minions.length;
+  const out = state.items.filter(it => it.kind === 'token' && it.minionOf).length;
+  return section('minions', 'Minions', total ? String(total) : '', `
+    <p class="phint">${total
+    ? `${total} creature${total === 1 ? '' : 's'} the party owns${out ? `, ${out} on the map` : ''}.`
+    : 'Creatures the party owns: a bonded rat, a summoned swarm, a hired blade.'}
+      They have their own window, where an attack rolls from its row.</p>
     <div class="padd">
-      <input class="pwide" data-p="mn-name" placeholder="Name" spellcheck="false">
-      <input type="number" min="0" class="pnum" data-p="mn-pl" value="3" title="Power level">
-      <button class="pbtn" data-p="mn-add">Add</button>
-    </div>`;
-
-  return section('minions', 'Minions', p.minions.length ? String(p.minions.length) : '', add + rows);
+      <button class="pbtn" data-p="open-minions">Open minions</button>
+    </div>`);
 }
 
-/* A minion is a stat block, so this is a stat block: the same budget the token
-   card shows and the same three lists, from statlists.js, so there is one
-   editor rather than two that drift apart on the first change.
-
-   That is what "like the narrator's monster book" means here. The book reads
-   99 written creatures; this writes the ones the party owns. Both end up with
-   a power level, two checks that add up to it, attacks you can roll straight
-   from the row, features, attributes - and a way onto the map.
-
-   Wounds are not a field. They are PL squared, the companion's rule, so a
-   minion raised to PL 4 cannot keep the 9 it had at PL 3 because somebody
-   forgot to retype it. */
-function minionForm(m, i, pl) {
-  return `
-    <div class="pform">
-      <label>Name<input data-p="mn-f" data-f="name" data-i="${i}" value="${esc(m.name)}"></label>
-      <label>Origin<input data-p="mn-f" data-f="origin" data-i="${i}" value="${esc(m.origin)}"
-        placeholder="Nature, Arcane, a patron&rsquo;s name"></label>
-      <div class="prow">
-        <span class="plbl">Power</span>
-        <button class="pstep" data-p="mn-pl-" data-i="${i}" title="&minus;1">&minus;</button>
-        <b class="pbig">PL ${pl}</b>
-        <button class="pstep" data-p="mn-pl+" data-i="${i}" title="+1">+</button>
-        <small class="pdesc">${minionWounds(pl)} wounds (PL&sup2;)</small>
-      </div>
-      <div class="mcchecks" title="Physical and Mental are two halves of one budget, and the budget is PL">
-        <span>Physical
-          <button class="pstep sm" data-p="mn-ph-" data-i="${i}">&minus;</button>
-          <b>${minionCheck(m, 'physical')}</b>
-          <button class="pstep sm" data-p="mn-ph+" data-i="${i}">+</button>
-        </span>
-        <span>Mental
-          <button class="pstep sm" data-p="mn-me-" data-i="${i}">&minus;</button>
-          <b>${minionCheck(m, 'mental')}</b>
-          <button class="pstep sm" data-p="mn-me+" data-i="${i}">+</button>
-        </span>
-      </div>
-      <label>Note<textarea rows="2" data-p="mn-f" data-f="note" data-i="${i}"
-        placeholder="What it does">${esc(m.note)}</textarea></label>
-      <div class="pstatlists">
-        ${allListsHTML(m.stat, { attr: 'p', openRow: minionRow })}
-      </div>
-      <p class="phint">An attack rolls from its row, here or on its token.</p>
-    </div>`;
-}
 
 /* ---- the whole group ---- */
 
@@ -349,7 +285,7 @@ export function renderPartyGroup() {
     ${lootSection(p, ro)}
     ${progSection(state.chars, ro)}
     ${loyaltySection(p, ro)}
-    ${minionsSection(p, ro)}
+    ${minionsSection(p)}
     ${section('notes', 'Notes', '', ro
     ? (p.notes ? `<p class="pnote">${esc(p.notes)}</p>` : '<p class="pnone">Nothing written down.</p>')
     : `<textarea class="pnotes" data-p="notes" rows="5" spellcheck="false"
@@ -389,19 +325,6 @@ function wire(host, p) {
     });
   }
 
-  for (const el of host.querySelectorAll('[data-p="mn-f"]')) {
-    el.addEventListener('change', () => {
-      const m = p.minions[+el.dataset.i];
-      if (!m) return;
-      m[el.dataset.f] = el.value.trim();
-      changed();
-    });
-  }
-
-  /* The open minion's three lists. Their fields carry `data-f` and no
-     `data-p`, so the loop above and this one cannot both claim one. */
-  const openMinion = p.minions.find(m => m.id === editMinion);
-  if (openMinion) wireListFields(host, openMinion.stat, changed);
 
   host.onclick = e => {
     const btn = e.target.closest('[data-p]');
@@ -534,68 +457,8 @@ function act(a, btn, host, p) {
   }
   if (a === 'loyx') { p.loyalty.splice(i, 1); return changed(); }
 
-  /* ---- minions ---- */
-  if (a === 'mn-add') {
-    const name = field('mn-name')?.value.trim();
-    if (!name) return toast('Give it a name');
-    const m = makeMinion({ name, pl: field('mn-pl')?.value });
-    p.minions.push(m);
-    editMinion = m.id;         // a new one opens, so its numbers can be set
-    minionRow = null;
-    return changed();
-  }
-  if (a === 'mn-edit') {
-    const m = p.minions[i];
-    if (!m) return;
-    editMinion = editMinion === m.id ? null : m.id;
-    minionRow = null;      // a row open inside the one you just shut is not open
-    return changed();
-  }
-  if (a === 'mn-del') {
-    const m = p.minions[i];
-    if (!m) return;
-    if (editMinion === m.id) editMinion = null;
-    p.minions.splice(i, 1);
-    return changed();
-  }
-  if (a === 'mn-place') {
-    const m = p.minions[i];
-    if (!m) return;
-    /* Always a new token, never "bring the one you have": two of the same
-       minion on the map are two creatures. `minionOf` is only a tally for the
-       row — the block itself is copied, so wounding one does not edit the
-       recipe the party keeps. */
-    const it = dropToken({ ...minionToken(m), minionOf: m.id });
-    toast(`${it.name} placed at centre of view`);
-    return changed(true);
-  }
+  if (a === 'open-minions') return void showMinions();
 
-  /* A minion's own three lists, shared with the token card. Only one minion
-     form is open at a time, so the action does not have to say which. */
-  const openMinion = p.minions.find(x => x.id === editMinion);
-  if (openMinion) {
-    if (listAct(a, openMinion.stat, { openRow: minionRow, setOpen: r => { minionRow = r; } })) {
-      return changed();
-    }
-    if (a.startsWith('roll:')) {
-      return rollAttack(openMinion.stat, openMinion.stat.attacks[+a.slice(5)], openMinion.name);
-    }
-  }
-
-  const m = p.minions[i];
-  if (!m) return;
-  if (a === 'mn-pl+' || a === 'mn-pl-') {
-    setMinionPL(m, minionPL(m) + (a === 'mn-pl+' ? 1 : -1));
-    return changed();
-  }
-  if (a === 'mn-ph+' || a === 'mn-ph-') {
-    setMinionCheck(m, 'physical', minionCheck(m, 'physical') + (a === 'mn-ph+' ? 1 : -1));
-    return changed();
-  }
-  if (a === 'mn-me+' || a === 'mn-me-') {
-    setMinionCheck(m, 'mental', minionCheck(m, 'mental') + (a === 'mn-me+' ? 1 : -1));
-    return changed();
-  }
 }
 
 /**

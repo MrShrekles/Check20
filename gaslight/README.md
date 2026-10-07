@@ -178,6 +178,7 @@ Dependencies run one way, top to bottom. Nothing imports a module below it.
 | `drawing.js` | the draw tools' maths: how strongly a shape fills, where an arrowhead's corners are, what is inside a polygon |
 | `reactions.js` | chat reactions, the emoji-only rule, and the animation broadcast |
 | `quota.js` | what the room is costing, counted rather than guessed |
+| `minions.js` | the party's own creatures, as a window beside the order they act in |
 | `partypanel.js` | the group half of the Party tab |
 | `tokenstats.js` | a custom token's stat block: the PL budget, its lists, and copying one out of the book |
 | `data.js` | cached loader for the shared `data/*.json` |
@@ -278,6 +279,19 @@ Attacks are rolled, features are read, attributes are looked up. Three lists
 rather than one, because they are wanted at three different moments and a card
 that mixed them would make the narrator read all of it to find the one they were
 after.
+
+**Damage type is a list, not a field.** There are seventeen types in
+`damage.json`, and a typed one that misses - "slasing", "Fire " - silently costs
+the attack its damage table: `tableKey()` finds nothing, the roll posts, and the
+effect nobody got is never reported as missing, because nothing knows it should
+have been there. A select cannot be misspelled, which is the whole reason.
+
+It still allows two things. *Nothing* is a real answer, since an attack that
+deals no typed damage is ordinary. And a type already stored that is not in the
+book keeps its place under "Not in the book" rather than being silently
+rewritten - a homebrew type, or one typed before this existed, should not be
+quietly changed by a dropdown.
+
 
 An attack carries a name, which half of the budget it rolls, a damage formula, a
 type and a note. The formula is written against the token's own power level the
@@ -501,23 +515,51 @@ same minion on the map are two creatures. The block is copied, so wounding one
 does not edit the recipe the party keeps, and the row counts how many are out
 there by `minionOf`.
 
-#### A minion book, not a minion list
+#### A window, not a fold
 
-A minion is a monster the party controls, so the party's section is the
-narrator's monster book pointed the other way: the book *reads* 99 written
-creatures, this one *writes* the ones the party owns. Both end up with a power
-level, two checks that add up to it, attacks you can roll straight from the row,
-features, attributes, and a way onto the map.
+They lived in this panel first, and that was wrong for what they are. A minion
+is not a line of party record-keeping like the gold or the loyalty tracks - it
+is a creature that **acts**, every round, on somebody's turn.
 
-That is one editor, not two. `statlists.js` holds the three lists and the form
-for them; the token card and the minion book both call it, and the only thing
-either supplies is which attribute carries its clicks (`data-sc` on the card,
-`data-p` in the panel). Copying it would have meant two editors drifting apart
-on the first change — which is the same reason `openCardFor()` exists.
+The Gutterkin's support path makes it obvious. Step 0 bonds a PL 3 rat that
+takes an off-action every round. Step 2 calls a swarm. Step 5 turns the minion
+into either a PL 6 or *two* more PL 3s, and steps 3 and 4 let you expend one to
+soak a hit. That player is running four creatures at once.
 
-The CSS for those rows is deliberately **not** scoped to `#statCard` any more. A
-rule naming one card would have left the other unstyled, which is how a shared
-component stops being shared.
+In a 250px sidebar that meant: scroll past the loot and the loyalty, open a
+fold, open a minion, press a pencil, and only then find the attack. Five
+gestures, on somebody else's turn.
+
+So they are a window - `minions.js`, in the same dock and the same river as the
+monster book and the initiative order they are used with, on **N**. What the
+Party tab keeps is the count and the door, because that is where somebody looks
+for them first.
+
+**The attacks are on the shut row.** That is the whole rewrite. Rolling a
+minion's attack is the thing a player does most and it should never have been
+behind an edit mode; the modifier and the damage are on the face of the button,
+so choosing between two attacks does not mean opening either.
+
+It is not narrator-only. The player running the creatures is the one who needs
+it open; a player sees the blocks read-only.
+
+#### One editor, two homes
+
+`statlists.js` holds the three lists and their form; the token card and the
+minion window both call it, and the only thing either supplies is which
+attribute carries its clicks. Copying it would have meant two editors drifting
+apart on the first change - the same reason `openCardFor()` exists. Its CSS is
+deliberately **not** scoped to `#statCard`: a rule naming one card would leave
+the other unstyled, which is how a shared component stops being shared.
+
+**Every action the minion window emits is prefixed `mn.`**, and anything without
+that prefix belongs to the list editor. Not decoration: `statlists.js` emits
+`add:`, `edit:`, `del:`, `up:` and `roll:`, and the obvious names for half the
+buttons in the window are the same five words - so `del:atk:0`, meaning "drop
+this attack", would have been read as "forget the minion called atk", found
+nothing, and silently done nothing. One namespace is cheaper than six near
+misses.
+
 
 ### Notes
 
@@ -783,6 +825,20 @@ of. It deliberately does **not** use `\p{Emoji_Component}`, which looks like the
 one-property answer and includes the ASCII digits, because those are the bases
 of the keycap emoji. A log that drew "123" at 34px would be using it.
 
+**The eight in the picker are a local choice.** Settings takes a line of your
+own. The *wire* is not a choice - a reaction is stored as `reactions.{emoji}`,
+so any emoji at all counts on a phone and here whether or not it is in anybody's
+picker, which is exactly what makes the set safe to change. A table that reacts
+mostly with a rat should have the rat.
+
+`parsePicker` walks by grapheme so a flag, a skin tone or a joined family stays
+one emoji, and asks `isEmojiOnly` whether to keep each piece rather than testing
+for a pictograph itself. Testing for one looked right and silently dropped every
+flag, a regional indicator not being `Extended_Pictographic` - which is the same
+gap `isEmojiOnly` exists to close, so it is asked once rather than answered
+twice and differently.
+
+
 **Six animations**, on emoji-only messages only. That restraint is the
 companion's and it is right: an animation is a thing the emoji *does*, so there
 has to be an emoji for it to happen to. The keyframes are copied so the same
@@ -924,18 +980,24 @@ Settings → Room. The prediction is that reads climb by about one per minute pe
 connected phone and nothing else moves. If they climb faster, the heartbeat is
 not the whole story and the rest of this section is wrong.
 
-The fix is in the companion rather than here: write only when a field has
-actually changed, and keep a much slower beat — five minutes rather than one —
-purely for liveness. That trades presence being accurate to the minute for
-presence being accurate to five, and turns 60 writes an hour per player into
-about 12 plus whatever genuinely changed. Not done yet, because how stale
-"online" may look is a decision about the product.
+**Fixed**, in `scripts/active-sheet.js`. The beat now fingerprints what it is
+about to say - the payload *without* the timestamp, which is the trick, since a
+server timestamp differs every time and would make every beat look like news -
+and writes only when a number has actually moved, or when the five-minute
+liveness write falls due. Joining still writes at once, so the table sees you
+arrive.
+
+It checks every 30 seconds rather than every 60, which is free and makes a real
+change show up *faster* than it used to. The cost is that presence is accurate
+to five minutes rather than one. An idle player goes from 60 writes an hour to
+about 12, and the reads that followed every one of those go with them.
+
 
 ### The limits that actually bite, in order
 
-0. **The presence heartbeat**, which costs the same whether the table is
-   playing or sitting idle, and is the one thing on this list that can be made
-   to go away by changing a number.
+0. **The presence heartbeat**, now that it writes only on a real change. It
+   cost the same whether the table was playing or idle, and was the one thing
+   on this list that went away by changing a rule rather than a budget.
 1. **Daily reads**, as above — and note the quota is one budget for the whole
    Firebase project, shared by every room, not an allowance per table. Two
    tables running at once draw from the same 50,000.
@@ -2692,7 +2754,8 @@ and how they went:
 | `M` | The Map window |
 | `I` | Initiative |
 | `Y` | Layers |
-| `1 … 5` | Initiative, Layers, Map, Monsters, Generators |
+| `N` | Minions — the party’s own creatures |
+| `1 … 6` | Initiative, Layers, Map, Monsters, Generators, Minions |
 
 **The selection**
 

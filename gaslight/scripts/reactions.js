@@ -29,8 +29,68 @@ import { session } from './session.js';
 const arc = () => window.__arc;
 const live = () => !!(arc()?.db && session.room);
 
-/** The emoji a message can carry. The companion's set, in its order. */
-export const REACTION_EMOJI = ['👍', '❤️', '😂', '😮', '💀', '🔥', '⚔️', '🎲'];
+/* The picker's eight, which are the companion's eight in its order.
+
+   The PICKER is a local choice; the WIRE is not. A reaction is stored as
+   `reactions.{emoji}`, so any emoji at all works on a phone and in this app
+   whether or not it is in anybody's picker - which is what makes the set below
+   safe to change. A table that reacts mostly with a rat should be able to put
+   one where the heart was without the counts on their phones breaking. */
+export const DEFAULT_REACTION_EMOJI = ['👍', '❤️', '😂', '😮', '💀', '🔥', '⚔️', '🎲'];
+
+const PICKER_KEY = 'gaslight.reactions';
+
+/**
+ * Split a line of typed emoji into the set to offer.
+ *
+ * Whitespace between them is optional, because nobody types it: the splitter
+ * walks by grapheme, which keeps a compound emoji - a flag, a skin tone, a
+ * joined family - in one piece instead of tearing it into code points.
+ *
+ * A piece is kept when it is an emoji and nothing else, which is exactly the
+ * question `isEmojiOnly` already answers - so it is asked rather than asked
+ * again differently. Testing for a pictograph here instead looked right and
+ * silently dropped every flag: a regional indicator is not Extended_
+ * Pictographic, which is the same gap `isEmojiOnly` was written to close.
+ *
+ * Words are therefore dropped and their emoji kept. Capped at twelve: the
+ * picker is one row, and a second row is a palette rather than a shortcut.
+ */
+export function parsePicker(text) {
+  const t = String(text ?? '');
+  if (!t.trim()) return [];
+  const pieces = typeof Intl?.Segmenter === 'function'
+    ? [...new Intl.Segmenter(undefined, { granularity: 'grapheme' }).segment(t)].map(x => x.segment)
+    : [...t];
+  const out = [];
+  for (const g of pieces) {
+    const e = g.trim();
+    if (!isEmojiOnly(e)) continue;
+    if (!out.includes(e)) out.push(e);
+    if (out.length >= 12) break;
+  }
+  return out;
+}
+
+/** The set this browser offers. Per browser, like the theme: which eight you
+    reach for is about you, not about the campaign. */
+export function reactionEmoji() {
+  try {
+    const saved = parsePicker(localStorage.getItem(PICKER_KEY) || '');
+    if (saved.length) return saved;
+  } catch { /* private mode */ }
+  return DEFAULT_REACTION_EMOJI;
+}
+
+/** Keep a typed set, or clear it back to the default. Returns what took. */
+export function setReactionEmoji(text) {
+  const next = parsePicker(text);
+  try {
+    if (next.length) localStorage.setItem(PICKER_KEY, next.join(''));
+    else localStorage.removeItem(PICKER_KEY);
+  } catch { /* private mode */ }
+  return next.length ? next : DEFAULT_REACTION_EMOJI;
+}
 
 /* The six animations, as the companion names them. The names matter: they are
    written into `lastReaction.anim` and read by every other screen, so a
