@@ -267,6 +267,35 @@ export const isAloft = it => !!(Number(it?.elev) || 0);
 
 export const isoGrid = () => state.grid?.type === 'iso';
 
+/* ---- a token's disc, and the ground under it ----
+
+   On a square grid a token is a circle of diameter `size * g`, and that is
+   exactly the cell it stands in. An isometric cell is `g` wide and only `g/2`
+   tall, so the first attempt squashed the circle to fit the diamond.
+
+   It fitted and it looked wrong. A squashed circle with two letters in it does
+   not read as a figure standing on a tile; it reads as a circle that has been
+   stepped on, and the letters go with it.
+
+   So the token is a circle on both grids, and what says where it STANDS is a
+   shadow: an ellipse the shape of the cell, with the disc lifted clear of it.
+   That is how isometric games have drawn units since they existed, and it is
+   why two tokens on neighbouring tiles still read as two — their shadows are a
+   cell apart even where the discs overlap.
+
+   The lift is in WORLD units rather than screen ones, so picking moves with
+   the picture: `hitTest` measures from the disc, because clicking what you can
+   see is what anyone does. */
+
+/** How far clear of its shadow a disc sits, as a fraction of its radius. */
+export const ISO_LIFT = 0.55;
+
+export const tokenLift = it =>
+  (isoGrid() ? ((it?.size || 1) * (state.grid?.size || 50) / 2) * ISO_LIFT : 0);
+
+/** Where a token's disc is drawn: its ground point, raised on an iso grid. */
+export const discY = it => drawnY(it) - tokenLift(it);
+
 /** Which diamond a world point falls in. */
 export function isoCellOf(wx, wy) {
   const g = state.grid.size;

@@ -1512,3 +1512,149 @@ input.pnote {
   color: var(--dark-1);
   background: var(--gold-2)
 }
+
+
+/* ── somebody sent you something ──────────────────────────────────
+   The companion applies a gift the moment it arrives. This side asks,
+   because an item landing on your sheet unannounced is a nice surprise
+   when it is a sword and a bad one when it is cursed or meant for
+   somebody else. Centred and over the map: it is a question, and the
+   answer is two words away. */
+
+.giftdlg {
+  position: fixed;
+  left: 50%;
+  top: 22%;
+  transform: translateX(-50%);
+  display: none;
+  width: min(340px, calc(100vw - 32px));
+  z-index: 60
+}
+
+.giftdlg.on {
+  display: block
+}
+
+.giftbox {
+  padding: 14px;
+  background: var(--panel-solid);
+  border: 1px solid var(--gold-2);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-lg)
+}
+
+.gifthead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 9px
+}
+
+.giftfrom {
+  font-size: calc(10px * var(--fs));
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: var(--gold-2)
+}
+
+/* Three arriving at once is three questions, one at a time. Saying how
+   many are behind this one stops the second popup looking like a bug. */
+.giftmore {
+  flex: none;
+  font-size: calc(9px * var(--fs));
+  color: var(--theme-3)
+}
+
+.giftitem {
+  padding: 9px 10px;
+  background: var(--dark-1);
+  border: 1px solid var(--theme-2);
+  border-radius: 7px
+}
+
+.giftitem b {
+  display: block;
+  font-size: calc(15px * var(--fs));
+  color: var(--text-plain)
+}
+
+.giftitem small {
+  display: block;
+  margin-top: 2px;
+  font-size: calc(11px * var(--fs));
+  color: var(--cream)
+}
+
+.giftitem p {
+  margin: 6px 0 0;
+  font-size: calc(11px * var(--fs));
+  line-height: 1.45;
+  color: var(--text-cream)
+}
+
+.giftcat {
+  display: inline-block;
+  margin-top: 7px;
+  padding: 1px 7px;
+  font-size: calc(9px * var(--fs));
+  letter-spacing: .8px;
+  text-transform: uppercase;
+  color: var(--gold-3);
+  border: 1px solid var(--gold-1);
+  border-radius: 9px
+}
+
+.giftacts {
+  display: flex;
+  gap: 7px;
+  margin-top: 11px
+}
+
+.giftacts .tbbtn {
+  flex: 1
+}
+
+/* Said before either button is pressed, because "No thanks" reads like a
+   bin and is not one. */
+.gifthint {
+  margin: 9px 0 0;
+  font-size: calc(10px * var(--fs));
+  line-height: 1.45;
+  color: var(--theme-3)
+}
+
+/* ── handing one item to one person ──
+   Presence, not the roster: a gift is addressed to a browser, and a
+   character written down in the party list may belong to nobody here. */
+
+.pgive {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  margin: 0 0 5px 8px;
+  padding: 5px 6px;
+  background: var(--dark-2);
+  border-left: 2px solid var(--gold-2);
+  border-radius: 0 5px 5px 0
+}
+
+
+/* The minion editor borrows the stat block's three lists from statlists.js,
+   so it borrows their styling too (unscoped, in sheet.css). All it adds is
+   the room they need inside a form that is already indented. */
+.pstatlists {
+  margin-top: 2px;
+  padding-top: 6px;
+  border-top: 1px solid var(--theme-1)
+}
+
+.pstatlists .scsec {
+  margin-top: 6px
+}
+
+/* The party panel is narrower than the card these were written for. */
+.pstatlists .scname {
+  font-size: calc(10px * var(--fs))
+}

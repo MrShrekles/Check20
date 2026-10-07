@@ -28,8 +28,6 @@ import { state } from './state.js';
 import { $, esc, safeColor, toast } from './dom.js';
 import { requestDraw, anchorCardBeside } from './view.js';
 import { w2s, drawnY } from './geometry.js';
-import { rollCheck } from './chat.js';
-import { askRoll } from './rolltray.js';
 import { conditionPickerHTML, wireConditionPicker } from './conditions.js';
 import { showPopFor } from './props.js';
 import { addCombatant, renderInit } from './initiative.js';
@@ -38,10 +36,12 @@ import { revealWin } from './dock.js';
 import { allMonsters, ensureMonsterData } from './monsters.js';
 import { isPlayerMode } from './session.js';
 import {
-  MAX_PL, CHECK_LABEL, statOf, clearStat, statPL, statCheck, setStatPL,
-  setStatCheck, makeAttack, makeFeature, makeAttr, removeAt, moveIn,
-  attackMod, attackDamage, statFromMonster,
+  MAX_PL, statOf, clearStat, statPL, statCheck, setStatPL, setStatCheck,
+  statFromMonster,
 } from './tokenstats.js';
+import {
+  allListsHTML, wireListFields, listAct, rollAttack,
+} from './statlists.js';
 
 let tokenItem = null;
 const condUI = { open: false, query: '' };
@@ -64,82 +64,10 @@ export function refreshStatCard() {
   if (tokenItem) showStatCard(tokenItem);
 }
 
-/* ---- the three lists ----
-
-   Each row is a line you can read and a form you can open, because the card is
-   246px wide and five fields side by side would be unreadable. The open row is
-   the one being edited; the rest stay as lines. */
-
-const LISTS = {
-  atk: {
-    label: 'Attacks',
-    get: s => s.attacks,
-    make: makeAttack,
-    line: (a, s) => {
-      const dmg = attackDamage(s, a);
-      const mod = attackMod(s, a);
-      return `${esc(a.name)}<small>${mod >= 0 ? '+' : ''}${mod}${dmg ? ` · ${esc(dmg)}` : ''}</small>`;
-    },
-    form: (a, i) => `
-      <label>Name<input data-f="atk:${i}:name" value="${esc(a.name)}"></label>
-      <label>Rolls<select data-f="atk:${i}:check">
-        ${Object.entries(CHECK_LABEL).map(([k, v]) =>
-    `<option value="${k}"${a.check === k ? ' selected' : ''}>${esc(v)}</option>`).join('')}
-      </select></label>
-      <label>Damage<input data-f="atk:${i}:damage" value="${esc(a.damage)}"
-        placeholder="2d6 + PL" title="PL is filled in from the power level"></label>
-      <label>Type<input data-f="atk:${i}:type" value="${esc(a.type)}" placeholder="Slashing"></label>
-      <label>Note<textarea data-f="atk:${i}:note" rows="2"
-        placeholder="What it does beyond the damage">${esc(a.note)}</textarea></label>`,
-  },
-  feat: {
-    label: 'Features',
-    get: s => s.features,
-    make: makeFeature,
-    line: f => `${esc(f.name)}${f.text ? `<small>${esc(f.text)}</small>` : ''}`,
-    form: (f, i) => `
-      <label>Name<input data-f="feat:${i}:name" value="${esc(f.name)}"></label>
-      <label>Effect<textarea data-f="feat:${i}:text" rows="3"
-        placeholder="What it does">${esc(f.text)}</textarea></label>`,
-  },
-  attr: {
-    label: 'Attributes',
-    get: s => s.attrs,
-    make: makeAttr,
-    line: a => `${esc(a.name)}<small>${esc(a.value)}</small>`,
-    form: (a, i) => `
-      <label>Name<input data-f="attr:${i}:name" value="${esc(a.name)}" placeholder="Speed"></label>
-      <label>Value<input data-f="attr:${i}:value" value="${esc(a.value)}" placeholder="30 ft"></label>`,
-  },
-};
-
-function sectionHTML(key, stat) {
-  const def = LISTS[key];
-  const list = def.get(stat);
-  const rows = list.map((entry, i) => {
-    const open = openRow === `${key}:${i}`;
-    return `
-      <div class="scrow${open ? ' open' : ''}">
-        <div class="scline">
-          <button class="scname" data-sc="edit:${key}:${i}"
-            title="${open ? 'Done' : 'Edit this one'}">${def.line(entry, stat)}</button>
-          ${key === 'atk' ? `<button class="scroll" data-sc="roll:${i}" title="Roll it">&#9654;</button>` : ''}
-          <button class="scmove" data-sc="up:${key}:${i}" title="Move up" ${i ? '' : 'disabled'}>&#8593;</button>
-          <button class="scdel" data-sc="del:${key}:${i}" title="Remove">&#10005;</button>
-        </div>
-        ${open ? `<div class="scform">${def.form(entry, i)}</div>` : ''}
-      </div>`;
-  }).join('');
-
-  return `
-    <div class="scsec">
-      <div class="schead">
-        <span>${def.label}${list.length ? ` <b>${list.length}</b>` : ''}</span>
-        <button class="scadd" data-sc="add:${key}" title="Add one">+</button>
-      </div>
-      ${rows || `<p class="scnone">None yet.</p>`}
-    </div>`;
-}
+/* The three lists live in statlists.js, because a minion needs exactly the
+   same editor and two copies would drift apart on the first change. All this
+   side supplies is the attribute its clicks come in on. */
+const LIST_OPTS = () => ({ attr: 'sc', openRow });
 
 /* ---- borrowing a block out of the book ---- */
 
@@ -235,9 +163,7 @@ export function showStatCard(it) {
       </span>
     </div>
     ${conditionPickerHTML(it, condUI.query, condUI.open)}
-    ${sectionHTML('atk', stat)}
-    ${sectionHTML('feat', stat)}
-    ${sectionHTML('attr', stat)}
+    ${allListsHTML(stat, LIST_OPTS())}
     <div class="tcbtns util">
       <button class="tbbtn tb-init" data-sc="init" title="Rolls its Physical check">Initiative</button>
       <button class="tbbtn tb-style" data-sc="mark" title="Mark, colour and size">Style</button>
@@ -295,19 +221,8 @@ function wireCard(card, it, stat) {
       refreshStatCard();
     });
 
-    /* One handler for every field in every open form. The name says which
-       list, which row and which key, so adding a field to a form above adds
-       nothing here. */
-    for (const el of card.querySelectorAll('[data-f]')) {
-      el.addEventListener('change', () => {
-        const [key, i, field] = el.dataset.f.split(':');
-        const entry = LISTS[key]?.get(stat)?.[+i];
-        if (!entry) return;
-        entry[field] = el.value;
-        requestDraw();
-        refreshStatCard();
-      });
-    }
+    // Every field in every open form, in one line.
+    wireListFields(card, stat, () => { requestDraw(); refreshStatCard(); });
   }
 
   const bookEl = card.querySelector('[data-sc-book]');
@@ -408,45 +323,12 @@ function act(a, it, stat, card) {
 
   if (!stat) return;
 
-  /* List rows. The name of the action carries which list and which row, so
-     the three sections share one set of buttons. */
-  if (a.startsWith('add:')) {
-    const key = a.slice(4);
-    const list = LISTS[key].get(stat);
-    list.push(LISTS[key].make());
-    openRow = `${key}:${list.length - 1}`;   // a new row opens for filling in
+  /* List rows. The action carries which list and which row, so the three
+     sections share one set of buttons - and so does the minion editor. */
+  if (listAct(a, stat, { openRow, setOpen: row => { openRow = row; } })) {
     return refreshStatCard();
   }
-  if (a.startsWith('edit:')) {
-    const row = a.slice(5);
-    openRow = openRow === row ? null : row;
-    return refreshStatCard();
-  }
-  if (a.startsWith('del:')) {
-    const [key, i] = a.slice(4).split(':');
-    removeAt(LISTS[key].get(stat), +i);
-    openRow = null;
-    return refreshStatCard();
-  }
-  if (a.startsWith('up:')) {
-    const [key, i] = a.slice(3).split(':');
-    moveIn(LISTS[key].get(stat), +i, +i - 1);
-    openRow = null;
-    return refreshStatCard();
-  }
-
-  if (a.startsWith('roll:')) {
-    const atk = stat.attacks[+a.slice(5)];
-    if (!atk) return;
-    return askRoll({
-      charName: it.name || 'Token',
-      label: `${atk.name} · ${CHECK_LABEL[atk.check]}`,
-      mod: attackMod(stat, atk),
-      attack: true,
-      damage: { formula: attackDamage(stat, atk), type: atk.type || '' },
-      note: atk.note || '',
-    }, { desc: atk.note || '' }, rollCheck);
-  }
+  if (a.startsWith('roll:')) return rollAttack(stat, stat.attacks[+a.slice(5)], it.name || 'Token');
 
   /* The power level and the two halves of it, the same budget rule the book
      follows. Moving PL moves both halves and keeps the leaning; setting one

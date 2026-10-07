@@ -4,7 +4,7 @@
 import { state, ui, computed, indexLayers } from './state.js';
 import { view, requestDraw, animate, clock } from './view.js';
 import {
-  w2s, s2w, itemBounds, lum, drawnY, isAloft, isoGrid, isoLineRange,
+  w2s, s2w, itemBounds, lum, drawnY, discY, tokenLift, isAloft, isoGrid, isoLineRange,
   cellCorners, CELL_NEIGHBOURS, DOOR_EDGE,
 } from './geometry.js';
 import { regionAt, roomCells } from './lighting.js';
@@ -17,26 +17,39 @@ import { safeColor } from './dom.js';
 import { drawMeasures } from './ruler.js';
 import { drawBackdrop, drawBackdropSelection } from './backdrop.js';
 
-/* ---- a token's footprint ----
+/* ---- a token's outline ----
 
-   A token is drawn as a circle of diameter `size * g`, and on a square grid
-   that is exactly the cell it stands in. An isometric cell is `g` wide and
-   only `g/2` tall, so the same circle is twice as tall as its own tile and
-   sits over the two behind it.
+   A circle on both grids. The isometric version used to be squashed to the
+   shape of the diamond, which fitted the tile and looked wrong: a flattened
+   circle with two letters in it reads as a circle that has been stepped on,
+   not as a figure standing on a tile.
 
-   So on an isometric scene a token is an ellipse: as wide as the diamond and
-   as tall, which is the diamond's bounding box. It reads as a base lying on
-   the ground plane rather than a ball floating over it, which is how every
-   isometric game has drawn a unit since they existed.
-
-   Everything that rings a token — the health arc, the hover, the turn glow,
-   the selection — goes through here, so none of them can drift out of step
-   with the token itself. */
-const footY = () => (isoGrid() ? .5 : 1);
-
-/** The token's outline, as a path. Angles are the circle's, squashed with it. */
+   What says where a token stands is now its shadow — see `drawShadow` below
+   and `discY` in geometry.js. Everything that rings a token (the health arc,
+   the hover, the turn glow, the selection) goes through here, so none of them
+   can drift out of step with the token itself. */
 function tokenArc(ctx, x, y, r, a0 = 0, a1 = Math.PI * 2) {
-  ctx.ellipse(x, y, r, r * footY(), 0, a0, a1);
+  ctx.arc(x, y, r, a0, a1);
+}
+
+/* The ellipse a disc casts on the ground it is lifted off.
+
+   Soft rather than hard-edged: a crisp ellipse reads as a plinth the token is
+   standing on, which is another object on the map, and the whole point of the
+   shadow is that it is not one. The gradient does the blur, because
+   `ctx.filter` is slow enough to cost frames on a map with twenty tokens. */
+function drawShadow(ctx, x, y, r) {
+  const rx = r * .95, ry = rx * .5;
+  const gr = ctx.createRadialGradient(x, y, 0, x, y, rx);
+  gr.addColorStop(0, 'rgba(0,0,0,.46)');
+  gr.addColorStop(.62, 'rgba(0,0,0,.30)');
+  gr.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.save();
+  ctx.beginPath();
+  ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
+  ctx.fillStyle = gr;
+  ctx.fill();
+  ctx.restore();
 }
 
 /* The health ring's colour: green at full, amber through the middle, red as it
@@ -567,10 +580,20 @@ function drawItem(it, layer) {
        marks the square the creature is actually over — which is the square
        everything else in the app is still reasoning about. */
     if (isAloft(it)) drawTether(it);
-    const p = w2s(it.x, drawnY(it));
+    /* Two points: where it stands, and where its picture is. They are the same
+       on a square grid and a lift apart on an isometric one. */
+    const p = w2s(it.x, discY(it));
     // A little bigger under the pointer, which is what makes one token
     // findable among ten. Small enough not to shove its neighbours around.
     const r = (it.size * g / 2) * z * (ui.hover === it ? 1.12 : 1);
+
+    /* The shadow goes first, under everything, and only when there is a lift
+       to cast one. A flying token already has the tether's ring on the real
+       floor; a second ellipse in the air beside it would be saying two
+       different things about where the creature is. */
+    if (tokenLift(it) > 0 && !isAloft(it)) {
+      drawShadow(ctx, p.x, w2s(it.x, drawnY(it)).y, r);
+    }
 
     /* Two glows, painted under the token so they read as light coming off it
        rather than a ring drawn on top. Both are worked out before the health
@@ -691,7 +714,7 @@ function drawItem(it, layer) {
        twice. Armour is the thing the ring cannot show. */
     const armour = armourOf(it);
     if (armour > 0) {
-      const bx = p.x + r * .74, by = p.y - r * .74 * footY(), br = Math.max(7, 9 * z);
+      const bx = p.x + r * .74, by = p.y - r * .74, br = Math.max(7, 9 * z);
       shieldPath(ctx, bx, by, br);
       ctx.fillStyle = 'rgba(28,46,66,.95)';
       ctx.fill();
@@ -706,7 +729,7 @@ function drawItem(it, layer) {
 
     /* Something at zero wounds is worth seeing without reading the ring. */
     if (ringMax > 0 && ringLeft <= 0) {
-      const bx = p.x - r * .74, by = p.y - r * .74 * footY(), br = Math.max(6, 8 * z);
+      const bx = p.x - r * .74, by = p.y - r * .74, br = Math.max(6, 8 * z);
       ctx.beginPath(); ctx.arc(bx, by, br, 0, 7);
       ctx.fillStyle = 'rgba(20,20,20,.94)'; ctx.fill();
       ctx.strokeStyle = P.tokenEdge; ctx.lineWidth = 1; ctx.stroke();
@@ -725,10 +748,8 @@ function drawItem(it, layer) {
       const pr = Math.max(3, 4.2 * z);
       const gap = pr * 2.5;
       const total = (shown.length - 1) * gap;
-      /* Along the bottom EDGE, which on an isometric token is half as far
-         down as the radius. A pip is still a circle: squashed it is a smudge,
-         and it is a marker on the token rather than part of its shape. */
-      const by = p.y + r * footY() + pr + Math.max(2, 2.5 * z);
+      // Along the bottom edge of the disc, which is now a circle on both grids.
+      const by = p.y + r + pr + Math.max(2, 2.5 * z);
       shown.forEach((c, i) => {
         const bx = p.x - total / 2 + i * gap;
         const cs = conditionStyle(c);
@@ -751,7 +772,7 @@ function drawItem(it, layer) {
     if (z > .45 && it.name) {
       // Drop the plate below the condition pips when the token wears any.
       const pipRoom = (conds.length && z > .35) ? Math.max(3, 4.2 * z) * 2 + Math.max(2, 2.5 * z) : 0;
-      const top = p.y + r * footY() + 3 + pipRoom;
+      const top = p.y + r + 3 + pipRoom;
       ctx.font = `600 ${Math.max(9, 11.5 * z)}px Candara,sans-serif`;
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       const tw = ctx.measureText(it.name).width;
@@ -792,7 +813,9 @@ function drawTether(it) {
   const P = mapPalette();
   const g = state.grid.size, z = state.cam.z;
   const ground = w2s(it.x, it.y);
-  const air = w2s(it.x, drawnY(it));
+  // Up to the disc, not to the point it is lifted off, or the line stops short
+  // of the token it is tethering on an isometric scene.
+  const air = w2s(it.x, discY(it));
   const r = Math.max(3, (it.size || 1) * g * z * .16);
 
   ctx.save();
@@ -839,8 +862,9 @@ function drawSelection(it) {
   ctx.strokeStyle = mapPalette().accent; ctx.setLineDash([4, 3]); ctx.lineWidth = 1.5;
   const box = itemBounds(it);
   if (it.kind === 'token' || it.kind === 'lamp') {
-    // A flying token is selected where it is drawn, not where its shadow is.
-    const p = w2s(it.x, drawnY(it));
+    // Selected where it is drawn, not where it stands: a flying token is above
+    // its own square, and so is an isometric one lifted off its shadow.
+    const p = w2s(it.x, it.kind === 'token' ? discY(it) : drawnY(it));
     const r = it.kind === 'token' ? (it.size * g / 2) * z + 4 : 12 * z + 4;
     ctx.beginPath();
     if (it.kind === 'token') tokenArc(ctx, p.x, p.y, r);

@@ -34,6 +34,9 @@ import { setZoomHook, setPresenceHook, setBoardHook } from './sync.js';
 import { setBackdropHooks, openCardFor } from './tools.js';
 import { hideMonsterCard } from './monstercard.js';
 import { hideStatCard } from './statcard.js';
+import { initLoot } from './loot.js';
+import { offerGift } from './giftcard.js';
+import { renderPartyGroup } from './partypanel.js';
 import { hideTokenCard } from './tokencard.js';
 import { setTokenPlacedHook } from './monsters.js';
 import { showPopFor, setCardBackHook, hidePop } from './props.js';
@@ -153,6 +156,10 @@ async function boot() {
   });
   // Style opens from a card, so it needs a way back to the one it came from.
   setCardBackHook(openCardFor);
+  /* The party's pile lives in the room, not on the board, so it arrives on
+     its own listener and redraws the one panel that shows it. A gift is asked
+     about rather than applied: see giftcard.js. */
+  initLoot({ changed: renderPartyGroup, gift: offerGift });
   // Anything posted to the log goes to the room as well.
   addPostHook(chatPostHook);
   document.getElementById('keysBtn').onclick = () => toggleHotkeys();

@@ -19,14 +19,21 @@
    control: the controls are simply the narrator's, the section says so once at
    the top, and the numbers themselves are the point of sharing it. */
 
-import { state } from './state.js';
+import { state, id } from './state.js';
+import {
+  allListsHTML, wireListFields, listAct, rollAttack,
+} from './statlists.js';
 import { $, esc, toast } from './dom.js';
 import { isPlayerMode } from './session.js';
-import { publishSoon } from './sync.js';
+import { publishSoon, inTheRoom } from './sync.js';
 import { dropToken } from './placement.js';
 import { requestDraw } from './view.js';
 import { XP_PER_STEP, xpAvailable } from './progression.js';
-import { refreshSheet } from './sheet.js';
+import { refreshSheet, activeCharacterId } from './sheet.js';
+import {
+  sharedLoot, partyGold, lootLive, addToPile, takeFromPile, giveTo, toGear,
+  setGold, addGold,
+} from './loot.js';
 import {
   theParty, LOYALTY_MIN, LOYALTY_MAX, loyaltyVal, loyaltyLabel, loyaltyBand,
   makeContact, shiftLoyalty, makeLootItem, lootCount, makeMinion, minionWounds,
@@ -40,6 +47,15 @@ import {
    every fight. */
 const open = { loot: true, prog: false, loyal: false, minions: false, notes: false };
 let editMinion = null;
+
+/* The pile row whose Give picker is open. One at a time, and shut again on
+   every other change, because a list of names under a row you have stopped
+   looking at is just clutter. */
+let givingId = null;
+
+/* Which row of a minion's own three lists is open for editing. Separate from
+   `editMinion`, which says WHICH minion is open: one minion, one row. */
+let minionRow = null;
 
 /* How much the Award button offers. Remembered within a session, because a
    table that gives 20 a fight gives 20 the next fight too. Null until asked
@@ -68,26 +84,74 @@ function section(key, label, summary, body) {
     </details>`;
 }
 
+/* ---- loot ----
+
+   The pile is `rooms/{CODE}/loot`, the collection the companion app already
+   reads, and the purse is `gold` on the room document. Not the board: a second
+   pile there would look shared and would not be, so a table could put
+   something down on the laptop and never see it on their phones.
+
+   Offline there is no room and no shared anything, so the table's own list in
+   `state.party` is the only pile there is. The header says which one you are
+   looking at, rather than letting an offline list pass for a shared one. */
+
+function lootRow(x, live, ro, i) {
+  const amount = Math.max(1, +x.amount || 1);
+  const line = [x.desc, x.damage, x.damageType].filter(Boolean).join(' · ');
+  return `
+    <div class="prow loot">
+      <span class="pname">${esc(x.name)}${amount > 1 ? `<small>&times;${amount}</small>` : ''}
+        ${line ? `<small class="pdesc">${esc(line)}</small>` : ''}</span>
+      ${live
+    ? `<button class="pbtn sm" data-p="take" data-id="${esc(x.id)}"
+          title="Take one onto the character set in the rail">Take</button>
+        ${ro ? '' : `<button class="pbtn sm" data-p="award" data-id="${esc(x.id)}"
+          title="Hand one to somebody in the room. They are asked before it lands.">Give</button>`}`
+    : ro ? '' : `
+        <button class="pstep" data-p="loot-" data-i="${i}" title="One fewer">&minus;</button>
+        <button class="pstep" data-p="loot+" data-i="${i}" title="One more">+</button>
+        <button class="pdel" data-p="lootx" data-i="${i}" title="Out of the pile">&#10005;</button>`}
+    </div>`;
+}
+
+/* Who is in the room, as buttons. Presence rather than the roster: a gift is
+   addressed to a browser (`toUid`), and a character written down in the party
+   list may belong to nobody who is here. */
+function givePicker(lid) {
+  const here = inTheRoom();
+  if (!here.length) {
+    return `<p class="pnone">Nobody else is in the room to give it to.</p>`;
+  }
+  return `
+    <div class="pgive">
+      ${here.map(x => `<button class="pbtn sm" data-p="give-to"
+        data-id="${esc(lid)}" data-uid="${esc(x.uid)}"
+        title="They are asked before it lands">${esc(x.name)}</button>`).join('')}
+      <button class="pstep" data-p="give-off" title="Never mind">&#10005;</button>
+    </div>`;
+}
+
 function lootSection(p, ro) {
-  const n = lootCount(p);
-  const rows = p.loot.length
-    ? p.loot.map((x, i) => `
-      <div class="prow loot">
-        <span class="pname">${esc(x.name)}${x.amount > 1 ? `<small>&times;${x.amount}</small>` : ''}
-          ${x.desc ? `<small class="pdesc">${esc(x.desc)}</small>` : ''}</span>
-        ${ro ? '' : `
-          <button class="pstep" data-p="loot-" data-i="${i}" title="One fewer">&minus;</button>
-          <button class="pstep" data-p="loot+" data-i="${i}" title="One more">+</button>
-          <button class="pdel" data-p="lootx" data-i="${i}" title="Out of the pile">&#10005;</button>`}
-      </div>`).join('')
+  const live = lootLive();
+  const items = live ? sharedLoot() : p.loot;
+  const gold = live ? partyGold() : p.gold;
+  const n = live
+    ? items.reduce((t, x) => t + Math.max(1, +x.amount || 1), 0)
+    : lootCount(p);
+
+  const rows = items.length
+    ? items.map((x, i) => lootRow(x, live, ro, i)
+      + (givingId && givingId === x.id ? givePicker(x.id) : '')).join('')
     : '<p class="pnone">Nothing in the pile.</p>';
 
+  // The purse is the narrator's on both, because gold is not an item anyone
+  // can pick one of.
   const purse = ro
-    ? `<div class="prow"><span class="plbl">Gold</span><b class="pbig">${p.gold} GP</b></div>`
+    ? `<div class="prow"><span class="plbl">Gold</span><b class="pbig">${gold} GP</b></div>`
     : `
       <div class="prow">
         <span class="plbl">Gold</span>
-        <input type="number" min="0" class="pnum" data-p="gold" value="${p.gold}"
+        <input type="number" min="0" class="pnum" data-p="gold" value="${gold}"
           title="The purse, as a number you can just type over">
         <input type="number" min="0" class="pby" data-p="goldby" placeholder="&plusmn;"
           title="How much changes hands">
@@ -95,7 +159,10 @@ function lootSection(p, ro) {
         <button class="pstep" data-p="spend" title="Out of the purse">&minus;</button>
       </div>`;
 
-  const add = ro ? '' : `
+  /* A player may ADD to a live pile, because the room's pile is everybody's -
+     that is what the companion's Claim button has always meant, and a player
+     who finds something has to be able to put it down. */
+  const add = (ro && !live) ? '' : `
     <div class="padd">
       <input class="pwide" data-p="it-name" placeholder="Item" spellcheck="false">
       <input class="pwide" data-p="it-desc" placeholder="What it is" spellcheck="false">
@@ -103,7 +170,23 @@ function lootSection(p, ro) {
       <button class="pbtn" data-p="it-add">Add</button>
     </div>`;
 
-  return section('loot', 'Loot', `${p.gold} GP${n ? ` · ${n}` : ''}`, purse + rows + add);
+  const where = live
+    ? '<p class="phint">Shared with the room. Phones see this pile too.</p>'
+    : '<p class="phint">This table only &mdash; there is no room to share it with.</p>';
+
+  /* A pile left on the board from before, while a room is live. It is not lost
+     and it is not shared, so the panel offers to move it rather than quietly
+     showing one list and saving another. */
+  const stranded = live && p.loot.length && !ro
+    ? `<div class="padd">
+        <span class="pdesc">${p.loot.length} item${p.loot.length === 1 ? '' : 's'}
+          still in this table&rsquo;s own pile.</span>
+        <button class="pbtn" data-p="push-local">Send to the room</button>
+      </div>`
+    : '';
+
+  return section('loot', 'Loot', `${gold} GP${n ? ` · ${n}` : ''}`,
+    where + purse + rows + add + stranded);
 }
 
 function progSection(chars, ro) {
@@ -183,7 +266,9 @@ function minionsSection(p, ro) {
         <div class="prow minion${editing ? ' open' : ''}">
           <span class="pname">${esc(m.name)}
             <small class="pdesc">PL ${pl} &middot; ${minionWounds(pl)} wounds${m.origin
-        ? ` &middot; ${esc(m.origin)}` : ''}${live ? ` &middot; ${live} on the map` : ''}</small></span>
+        ? ` &middot; ${esc(m.origin)}` : ''}${(m.stat.attacks || []).length
+        ? ` &middot; ${m.stat.attacks.length} attack${m.stat.attacks.length === 1 ? '' : 's'}` : ''
+      }${live ? ` &middot; ${live} on the map` : ''}</small></span>
           ${ro ? '' : `
             <button class="pbtn sm" data-p="mn-place" data-i="${i}"
               title="Put one on the map. Its block is copied, so two of them are two creatures.">Place</button>
@@ -205,10 +290,18 @@ function minionsSection(p, ro) {
   return section('minions', 'Minions', p.minions.length ? String(p.minions.length) : '', add + rows);
 }
 
-/* A minion is a stat block, so this is the stat card's budget in a narrower
-   space: PL, and the two halves that always add up to it. Wounds are not a
-   field - they are PL squared, the companion's rule, so a minion raised to PL
-   4 cannot keep the 9 it had at PL 3 because somebody forgot to retype it. */
+/* A minion is a stat block, so this is a stat block: the same budget the token
+   card shows and the same three lists, from statlists.js, so there is one
+   editor rather than two that drift apart on the first change.
+
+   That is what "like the narrator's monster book" means here. The book reads
+   99 written creatures; this writes the ones the party owns. Both end up with
+   a power level, two checks that add up to it, attacks you can roll straight
+   from the row, features, attributes - and a way onto the map.
+
+   Wounds are not a field. They are PL squared, the companion's rule, so a
+   minion raised to PL 4 cannot keep the 9 it had at PL 3 because somebody
+   forgot to retype it. */
 function minionForm(m, i, pl) {
   return `
     <div class="pform">
@@ -236,7 +329,10 @@ function minionForm(m, i, pl) {
       </div>
       <label>Note<textarea rows="2" data-p="mn-f" data-f="note" data-i="${i}"
         placeholder="What it does">${esc(m.note)}</textarea></label>
-      <p class="phint">Attacks and features go on its token once it is placed.</p>
+      <div class="pstatlists">
+        ${allListsHTML(m.stat, { attr: 'p', openRow: minionRow })}
+      </div>
+      <p class="phint">An attack rolls from its row, here or on its token.</p>
     </div>`;
 }
 
@@ -280,7 +376,9 @@ function wire(host, p) {
   }
 
   host.querySelector('[data-p="gold"]')?.addEventListener('change', e => {
-    p.gold = Math.max(0, Math.round(+e.target.value || 0));
+    const n = Math.max(0, Math.round(+e.target.value || 0));
+    if (lootLive()) return void setGold(n);
+    p.gold = n;
     changed();
   });
 
@@ -300,32 +398,104 @@ function wire(host, p) {
     });
   }
 
+  /* The open minion's three lists. Their fields carry `data-f` and no
+     `data-p`, so the loop above and this one cannot both claim one. */
+  const openMinion = p.minions.find(m => m.id === editMinion);
+  if (openMinion) wireListFields(host, openMinion.stat, changed);
+
   host.onclick = e => {
     const btn = e.target.closest('[data-p]');
     if (!btn || btn.tagName !== 'BUTTON') return;
-    act(btn.dataset.p, +btn.dataset.i, host, p);
+    act(btn.dataset.p, btn, host, p);
   };
 }
 
-function act(a, i, host, p) {
+function act(a, btn, host, p) {
+  const i = +btn.dataset.i;
+  const lid = btn.dataset.id || '';
   const field = sel => host.querySelector(`[data-p="${sel}"]`);
+  const live = lootLive();
 
-  /* ---- loot ---- */
+  /* ---- loot ----
+
+     With a room, every one of these is a write to `rooms/{CODE}` and the
+     snapshot brings it back; without one they are edits to the table's own
+     list. The same buttons either way, so there is nothing to learn twice. */
   if (a === 'earn' || a === 'spend') {
     const by = Math.max(0, Math.round(+field('goldby')?.value || 0));
     if (!by) return toast('Say how much first');
+    if (live) return void addGold(a === 'earn' ? by : -by);
     p.gold = Math.max(0, p.gold + (a === 'earn' ? by : -by));
     return changed();
   }
   if (a === 'it-add') {
     const name = field('it-name')?.value.trim();
     if (!name) return toast('Give it a name');
-    p.loot.push(makeLootItem({
+    const entry = {
       name,
       desc: field('it-desc')?.value,
       amount: field('it-amt')?.value,
-    }));
+    };
+    if (live) return void addToPile(entry);
+    p.loot.push(makeLootItem(entry));
     return changed();
+  }
+
+  /* Take one onto the character set in the rail. Out of the pile FIRST: if
+     that write fails nothing lands on a sheet, so an item can never end up in
+     two places. A pile that loses something to a dropped connection is
+     recoverable; a party with two of a thing is an argument. */
+  if (a === 'take') {
+    const ch = state.chars.find(c => c.id === activeCharacterId());
+    if (!ch) return toast('Set a character in the rail first — that is who takes it');
+    return void takeFromPile(lid).then(got => {
+      if (!got) return;
+      ch.equipment ||= [];
+      ch.equipment.push({ ...toGear(got), id: id() });
+      refreshSheet(ch);
+      toast(`${got.name} is in ${ch.name || 'their'} kit`);
+    });
+  }
+
+  if (a === 'award') {
+    givingId = givingId === lid ? null : lid;
+    return changed();
+  }
+  if (a === 'give-off') { givingId = null; return changed(); }
+  if (a === 'give-to') {
+    const uid = btn.dataset.uid;
+    const who = btn.textContent.trim();
+    givingId = null;
+    return void takeFromPile(lid).then(got => {
+      if (!got) return changed();
+      /* Out of the pile, then offered. If the gift write fails the item would
+         be nowhere, so it goes back in rather than evaporating. */
+      giveTo(uid, got, 'The narrator').then(sent => {
+        if (sent) toast(`${got.name} offered to ${who}`);
+        else addToPile(got);
+      });
+      changed();
+    });
+  }
+
+  if (a === 'push-local') {
+    const moving = [...p.loot];
+    if (!moving.length) return;
+    p.loot = [];
+    /* Emptied here first and put back only if a write fails, so a double
+       press cannot send the same pile twice. */
+    changed();
+    Promise.all(moving.map(x => addToPile(x))).then(oks => {
+      const failed = moving.filter((_, n) => !oks[n]);
+      if (failed.length) {
+        p.loot.push(...failed);
+        toast(`${failed.length} could not be sent and stayed here`);
+        changed();
+      } else {
+        toast(`${moving.length} item${moving.length === 1 ? '' : 's'} sent to the room`);
+      }
+    });
+    return;
   }
   if (a === 'loot+' || a === 'loot-') {
     const x = p.loot[i];
@@ -371,12 +541,14 @@ function act(a, i, host, p) {
     const m = makeMinion({ name, pl: field('mn-pl')?.value });
     p.minions.push(m);
     editMinion = m.id;         // a new one opens, so its numbers can be set
+    minionRow = null;
     return changed();
   }
   if (a === 'mn-edit') {
     const m = p.minions[i];
     if (!m) return;
     editMinion = editMinion === m.id ? null : m.id;
+    minionRow = null;      // a row open inside the one you just shut is not open
     return changed();
   }
   if (a === 'mn-del') {
@@ -396,6 +568,18 @@ function act(a, i, host, p) {
     const it = dropToken({ ...minionToken(m), minionOf: m.id });
     toast(`${it.name} placed at centre of view`);
     return changed(true);
+  }
+
+  /* A minion's own three lists, shared with the token card. Only one minion
+     form is open at a time, so the action does not have to say which. */
+  const openMinion = p.minions.find(x => x.id === editMinion);
+  if (openMinion) {
+    if (listAct(a, openMinion.stat, { openRow: minionRow, setOpen: r => { minionRow = r; } })) {
+      return changed();
+    }
+    if (a.startsWith('roll:')) {
+      return rollAttack(openMinion.stat, openMinion.stat.attacks[+a.slice(5)], openMinion.name);
+    }
   }
 
   const m = p.minions[i];

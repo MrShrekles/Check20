@@ -43,6 +43,7 @@ import { computeLight, invalidateRooms } from './lighting.js';
 import { session, isPlayerMode, PLAYER_CHAR_ID } from './session.js';
 import { dropToken, bringToCentre } from './placement.js';
 import { theParty } from './party.js';
+import { startLoot, stopLoot } from './loot.js';
 
 const arc = () => window.__arc;
 
@@ -538,6 +539,7 @@ export function stopSync() {
   for (const u of unsubs) { try { u(); } catch { /* already gone */ } }
   unsubs = [];
   clearTimeout(publishTimer);
+  stopLoot();
 }
 
 /**
@@ -577,6 +579,10 @@ export function startSync() {
 
     // A player sees who else is here too.
     unsubs.push(watchPlayers(a));
+    /* The pile is a collection of its own, not part of the board — it is the
+       one the companion app already reads, so a phone and a laptop are
+       looking at the same loot. */
+    startLoot();
     mark('live');
     return true;
   }
@@ -591,6 +597,7 @@ export function startSync() {
   }, err => console.warn('[gaslight] moves listener:', err)));
 
   unsubs.push(watchPlayers(a));
+  startLoot();
   publishBoard({ now: true });
   mark('live');
   return true;

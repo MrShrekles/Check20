@@ -298,8 +298,25 @@ for (const f of files) {
     if (flagged.has(name) || have.has(name) || AMBIENT.has(name)) continue;
     if (!owner.has(name)) continue;               // not a cross-module name at all
     if (owner.get(name).includes(f)) continue;    // it is this file's own export
-    // A property name in an object literal is not a reference.
-    if (new RegExp(`[{,]\\s*${name}\\s*:`).test(code)) continue;
+    /* A property name in an object literal is not a reference - but only THIS
+       occurrence of it is not.
+
+       This used to ask whether the name appeared as a key anywhere in the
+       file and skip it everywhere if it did. So `{ ...gear, id: id() }` hid
+       every use of `id` in that module: a missing `import { id }` passed the
+       check and threw on the first click instead. One key spelled like a
+       function was enough to switch the rule off for that whole name.
+
+       Now it reads around the match. A key has `{` or `,` before it, past any
+       whitespace - past, because a multi-line object literal puts a newline
+       and an indent between the comma and the next key - and a `:` after it.
+       A ternary's `a` in `x ? a : b` is not a key, since what precedes it is
+       `?`, and `{ name }` shorthand is not either, since nothing follows it -
+       and shorthand IS a real use. */
+    const upTo = code.slice(0, m.index + m[0].length - name.length);
+    const prev = upTo.replace(/\s+$/, '').slice(-1);
+    const after = code.slice(m.index + m[0].length);
+    if ((prev === '{' || prev === ',') && /^\s*:/.test(after)) continue;
     flagged.add(name);
     console.log(`  NOT IMPORTED    ${f} uses \`${name}\`, exported by ./${owner.get(name).join(', ./')}, without importing it`);
     problems++;

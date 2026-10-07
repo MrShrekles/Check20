@@ -3247,13 +3247,18 @@
 }
 
 
-/* ── a custom token's own stat block ──────────────────────────────
-   The monster card reads a book entry; this one edits what the narrator
-   wrote, so every row is a line you can read and a form you can open. One
-   form at a time: the card is 246px wide and two sets of fields side by
-   side would be unreadable. */
+/* ── a stat block's three lists ───────────────────────────────────
+   Attacks, features and attributes: every row a line you can read and a
+   form you can open, one at a time, because the narrowest place this
+   appears is 246px and two sets of fields side by side would be
+   unreadable.
 
-#statCard .scempty {
+   NOT scoped to #statCard. The party panel's minion editor renders the
+   same markup from the same module, and a rule that named one card would
+   have left the other unstyled - which is how a shared component stops
+   being shared. */
+
+.scempty {
   margin: 0 0 8px;
   padding: 7px 8px;
   font-size: calc(11px * var(--fs));
@@ -3265,11 +3270,11 @@
   border-radius: 6px
 }
 
-#statCard .scsec {
+.scsec {
   margin-top: 8px
 }
 
-#statCard .schead {
+.schead {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -3280,12 +3285,12 @@
   color: var(--gold-2)
 }
 
-#statCard .schead b {
+.schead b {
   color: var(--cream);
   font-size: calc(10px * var(--fs))
 }
 
-#statCard .scadd {
+.scadd {
   width: 18px;
   height: 18px;
   flex: none;
@@ -3302,28 +3307,28 @@
   cursor: pointer
 }
 
-#statCard .scadd:hover {
+.scadd:hover {
   background: var(--theme-1)
 }
 
-#statCard .scnone {
+.scnone {
   margin: 3px 0 0;
   font-size: calc(10px * var(--fs));
   font-style: italic;
   color: var(--theme-3)
 }
 
-#statCard .scrow {
+.scrow {
   margin-top: 3px;
   border-radius: 6px
 }
 
-#statCard .scrow.open {
+.scrow.open {
   background: var(--dark-1);
   box-shadow: inset 0 0 0 1px var(--theme-2)
 }
 
-#statCard .scline {
+.scline {
   display: flex;
   align-items: stretch;
   gap: 3px
@@ -3331,7 +3336,7 @@
 
 /* The name is the row: clicking anywhere along it opens the form, so the
    target is the whole line rather than a 10px pencil. */
-#statCard .scname {
+.scname {
   flex: 1;
   min-width: 0;
   display: flex;
@@ -3348,13 +3353,13 @@
   cursor: pointer
 }
 
-#statCard .scname:hover {
+.scname:hover {
   background: var(--theme-2)
 }
 
 /* Whatever the narrator typed, on one line. A feature's effect is a
    paragraph and the row is a row. */
-#statCard .scname small {
+.scname small {
   max-width: 100%;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -3363,9 +3368,9 @@
   color: var(--cream)
 }
 
-#statCard .scroll,
-#statCard .scmove,
-#statCard .scdel {
+.scroll,
+.scmove,
+.scdel {
   width: 20px;
   flex: none;
   padding: 0;
@@ -3378,31 +3383,31 @@
   cursor: pointer
 }
 
-#statCard .scroll {
+.scroll {
   color: var(--gold-3)
 }
 
-#statCard .scroll:hover,
-#statCard .scmove:hover,
-#statCard .scdel:hover {
+.scroll:hover,
+.scmove:hover,
+.scdel:hover {
   background: var(--theme-1)
 }
 
 /* A disabled control says why rather than going quiet: the top row has
    nowhere to move up to, and that is the whole reason. */
-#statCard .scmove:disabled {
+.scmove:disabled {
   opacity: .3;
   cursor: default
 }
 
-#statCard .scform {
+.scform {
   display: flex;
   flex-direction: column;
   gap: 5px;
   padding: 6px
 }
 
-#statCard .scform label {
+.scform label {
   display: flex;
   flex-direction: column;
   gap: 2px;
@@ -3412,9 +3417,9 @@
   color: var(--gold-2)
 }
 
-#statCard .scform input,
-#statCard .scform select,
-#statCard .scform textarea {
+.scform input,
+.scform select,
+.scform textarea {
   width: 100%;
   padding: 4px 6px;
   font: inherit;
@@ -3425,21 +3430,21 @@
   border-radius: 5px
 }
 
-#statCard .scform textarea {
+.scform textarea {
   resize: vertical;
   line-height: 1.4
 }
 
-#statCard .scform input:focus,
-#statCard .scform select:focus,
-#statCard .scform textarea:focus {
+.scform input:focus,
+.scform select:focus,
+.scform textarea:focus {
   outline: none;
   border-color: var(--gold-2)
 }
 
 /* Borrowing a block out of the book. The hits are a short list on purpose:
    this is a shortcut, and the book's own panel is where you browse it. */
-#statCard .scbook {
+.scbook {
   display: flex;
   flex-direction: column;
   gap: 3px;
@@ -3450,7 +3455,7 @@
   border-radius: 6px
 }
 
-#statCard .scbook input {
+.scbook input {
   width: 100%;
   padding: 4px 6px;
   font: inherit;
@@ -3461,12 +3466,12 @@
   border-radius: 5px
 }
 
-#statCard .scbook input:focus {
+.scbook input:focus {
   outline: none;
   border-color: var(--gold-2)
 }
 
-#statCard .scbookhit {
+.scbookhit {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -3481,11 +3486,11 @@
   cursor: pointer
 }
 
-#statCard .scbookhit:hover {
+.scbookhit:hover {
   background: var(--theme-2)
 }
 
-#statCard .scbookhit small {
+.scbookhit small {
   flex: none;
   font-size: calc(9px * var(--fs));
   color: var(--gold-3)

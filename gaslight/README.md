@@ -171,7 +171,10 @@ Dependencies run one way, top to bottom. Nothing imports a module below it.
 | `monstercard.js` | the same for a monster's token, reading from the book |
 | `statcard.js` | the same for a token that is neither, editing the block it carries itself |
 | `placement.js` | where a token lands when it is placed from a panel, and the one-body-each rule |
-| `party.js` | what the party owns between them: loot, loyalty, minions, and awarding XP |
+| `party.js` | what the party owns between them: loyalty, minions, and awarding XP |
+| `loot.js` | the party's pile and purse, on the room's own collection — the one the companion reads |
+| `giftcard.js` | somebody sent you something: the popup that asks before it lands |
+| `statlists.js` | a stat block's attacks, features and attributes, and the editor both the token card and the minion book use |
 | `partypanel.js` | the group half of the Party tab |
 | `tokenstats.js` | a custom token's stat block: the PL budget, its lists, and copying one out of the book |
 | `data.js` | cached loader for the shared `data/*.json` |
@@ -353,26 +356,89 @@ list — the two drifted apart and every reload dropped the battlemap.
 `theParty()` makes it on first use, which also covers a table saved before any
 of this existed and one saved halfway through.
 
-### Loot
+### Loot, and the pile that already existed
 
-Gold and a pile nobody has claimed yet. A haul comes out of the generator as a
-heap, and splitting it is a conversation that needs somewhere to happen.
+The first cut of this was a list on the board — `state.party.loot`, written by
+the narrator, read by everyone. It worked, and it was **the wrong pile.**
+
+The companion app already had one, and it is not a list. It is a collection,
+`rooms/{CODE}/loot`, that anyone may add to and anyone may claim from, with the
+purse on the room document as `gold`. A phone that joins the room is already
+reading it. So a second pile on the board meant a table could put something
+down in gaslight and never see it on their phones — which is worse than having
+no pile at all, because the loot would *look* shared and would not be.
+
+`loot.js` is that collection on this side. The wire format is the companion's,
+copied field for field, because it is already in use and the phones decide what
+it means. The one difference in the data is a name: the companion writes
+`armorRating` and this app's catalogue calls the same number `armor`, so
+`toPayload` and `toGear` translate at the boundary.
+
+| | |
+|---|---|
+| `rooms/{CODE}/loot/{id}` | an item in the pile, with an `amount` |
+| `rooms/{CODE}/gifts/{id}` | one item for one player, by `toUid` |
+| `rooms/{CODE}.gold` | the purse |
+
+**Claiming takes it out of the pile first.** If that write fails nothing lands
+on a sheet, so an item can never end up in two places. A pile that loses
+something to a dropped connection is recoverable; a party with two of a thing
+nobody can account for is an argument. The companion does it in that order for
+the same reason.
+
+**Take** puts one on the character set in the rail. **Give** hands one to
+somebody in the room — presence, not the roster, because a gift is addressed to
+a browser and a character written down in the party list may belong to nobody
+who is here. It leaves the pile first and goes back in if the gift write fails,
+so it is never nowhere.
+
+A player may add to a live pile and take from it. That is what the companion's
+Claim button has always meant, and a player who finds something has to be able
+to put it down. The purse stays the narrator's: gold is not an item you can
+pick one of.
+
+**Offline there is no room**, so there is no shared anything and the table's own
+list in `state.party` is the only pile there is. The section says which one you
+are looking at rather than letting an offline list pass for a shared one, and
+if a stranded local pile is sitting there while a room is live it offers to send
+it up rather than quietly showing one list and saving another.
 
 The generator's loot cards grew a **To loot** button. Before it, the only things
-a rolled haul could become were a chat message and a journal entry — both of
-them a *record* of loot rather than the loot, so the gold got retyped by hand
-into whatever the narrator was keeping it in. `rollLoot()` now returns `gold`
-and `loot` as values beside the sentence it already wrote, so banking is an
-addition rather than a parse of prose.
+a rolled haul could become were a chat message and a journal entry — both a
+*record* of loot rather than the loot, so the gold got retyped by hand.
+`rollLoot()` now returns `gold` and `loot` as values beside the sentence it
+already wrote, so banking is an addition rather than a parse of prose. Items
+stack by name and description, because a haul is rolled every fight and three
+Canned Foods out of three hauls are one line reading 3.
 
-**Items stack by name and description.** A haul is rolled every fight, and three
-Canned Foods out of three hauls are one line reading 3. A list that grew a
-duplicate row per roll would stop being readable by the second fight.
+### Being handed something
 
-The purse is a number you can type over, with a separate `±` box and two
-buttons for money changing hands, because "the party spends 40" is the common
-sentence at a table and doing it as arithmetic in your head is how a purse ends
-up wrong.
+The companion applies a gift the moment the document arrives: onto the sheet, a
+toast, and the gift doc deleted. That is fine most of the time and wrong exactly
+when it matters — an item appearing on your sheet unannounced is a nice surprise
+when somebody hands you a sword and a bad one when it is cursed, or when the
+narrator misread the room and sent it to the wrong person.
+
+**This side asks.** `giftcard.js` queues incoming gifts and puts one question on
+screen at a time, saying who sent it, what it is, and where it will go — the
+character set in the rail, or the party's loot if there is nobody set, so the
+question is never "accept into what".
+
+**Turning it down is not a bin.** A refused item goes into the shared pile,
+because somebody still owns it and the pile is where a thing with no owner
+lives. The dialog says so before either button is pressed.
+
+The companion still auto-accepts. Changing that is a change to `active-sheet.js`
+and is not done here.
+
+### What there is no crafting system to mirror
+
+Crafting in Check20 is a **check** — *"Transform raw materials into tools,
+weapons, or art. Covers repair and tinkering"* — and it appears in the rules as
+the roll that repairs armour on Press On. There are no recipes, no components
+and no crafting times anywhere in `data/`, and the companion has no crafting
+screen. Building one here would be inventing rules rather than implementing
+them, so it is not built.
 
 ### Loyalty
 
@@ -430,8 +496,25 @@ cannot keep the 9 wounds it had at PL 3 because somebody forgot to retype it.
 Placing one is always a new token, never "bring the one you have": two of the
 same minion on the map are two creatures. The block is copied, so wounding one
 does not edit the recipe the party keeps, and the row counts how many are out
-there by `minionOf`. Attacks and features go on the token's own card, which is
-where that editor already lives.
+there by `minionOf`.
+
+#### A minion book, not a minion list
+
+A minion is a monster the party controls, so the party's section is the
+narrator's monster book pointed the other way: the book *reads* 99 written
+creatures, this one *writes* the ones the party owns. Both end up with a power
+level, two checks that add up to it, attacks you can roll straight from the row,
+features, attributes, and a way onto the map.
+
+That is one editor, not two. `statlists.js` holds the three lists and the form
+for them; the token card and the minion book both call it, and the only thing
+either supplies is which attribute carries its clicks (`data-sc` on the card,
+`data-p` in the panel). Copying it would have meant two editors drifting apart
+on the first change — which is the same reason `openCardFor()` exists.
+
+The CSS for those rows is deliberately **not** scoped to `#statCard` any more. A
+rule naming one card would have left the other unstyled, which is how a shared
+component stops being shared.
 
 ### Notes
 
@@ -490,6 +573,51 @@ Toggling Player view did not re-render the sidebar, so the roster went on
 showing wounds that a player cannot see until something else happened to redraw
 it. It does now. Player view is a preview and it has to hide exactly what a
 player session hides, or it is not previewing anything.
+
+## An isometric token is a circle with a shadow
+
+A token is a circle of diameter `size * g`, and on a square grid that is exactly
+the cell it stands in. An isometric cell is `g` wide and only `g/2` tall, so the
+first attempt squashed the circle to fit the diamond.
+
+It fitted, and it looked wrong. A flattened circle with two letters in it does
+not read as a figure standing on a tile; it reads as a circle that has been
+stepped on, and the initials go with it.
+
+So the token is a circle on both grids, and what says where it *stands* is a
+shadow: an ellipse the shape of the cell, with the disc lifted clear of it. That
+is how isometric games have drawn units since they existed, and it is why two
+tokens on neighbouring tiles still read as two — their shadows are a cell apart
+even where the discs overlap.
+
+### The lift is in world units
+
+`tokenLift()` and `discY()` are in `geometry.js`, in world coordinates, not
+screen ones. That matters because **picking has to move with the picture**:
+`hitTest` measures from the disc, since clicking what you can see is what anyone
+does. Drawing the token somewhere its hit circle is not would have been a
+worse bug than the ellipse ever was.
+
+`drawnY()` is still where it stands; `discY()` is where its picture is. They are
+the same on a square grid.
+
+### What follows the disc
+
+Everything that rings a token goes through `tokenArc()`, which is now a plain
+`ctx.arc` — the health ring, the hover, the turn glow, the cover arc, the
+selection. The badges and condition pips used to multiply their offsets by the
+squash factor and no longer need to. The flight tether runs to the disc rather
+than to the point it is lifted off, or it stopped short of the token it was
+tethering.
+
+A flying token gets **no shadow**: the tether already draws a flattened ring on
+the real floor, and a second ellipse in the air beside it would be saying two
+different things about where the creature is.
+
+The shadow is a radial gradient rather than a hard-edged ellipse. A crisp one
+reads as a plinth the token is standing on, which is another object on the map,
+and the whole point is that it is not one. The gradient does the blur because
+`ctx.filter` costs frames on a map with twenty tokens.
 
 ## Scenes
 
