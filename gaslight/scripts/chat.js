@@ -8,7 +8,8 @@
      { type: 'sys',  text, time }
    Older saves used { kind, who, formula, detail }; those still render. */
 
-import { state } from './state.js';
+import { state, ui } from './state.js';
+import { requestDraw } from './view.js';
 import { $, esc } from './dom.js';
 import { linkTerms } from './glossary.js';
 import { checkRoll, rollFormula } from './dice.js';
@@ -286,6 +287,24 @@ export function playAnim(rid, anim) {
   el.addEventListener('animationend', () => el.classList.remove(cls), { once: true });
 }
 
+/* The token a message is about, if there is one.
+
+   Matched by NAME, because a name is all a message carries: a chat line is
+   written by a speaker rather than by a character id, and a line arriving from
+   a phone has a name and nothing else. So the loose match is the only one that
+   works for both, and its worst case - two characters called Vex - lights the
+   wrong Vex, which is visible and harmless.
+
+   A system line or a round marker names nobody and lights nothing, and neither
+   does the narrator talking as themselves. */
+function tokenFor(m) {
+  const who = String(m?.charName ?? m?.who ?? '').trim().toLowerCase();
+  if (!who || who === 'narrator') return null;
+  const ch = state.chars.find(c => String(c.name || '').trim().toLowerCase() === who);
+  return state.items.find(i => i.kind === 'token'
+    && (ch ? i.charId === ch.id : String(i.name || '').trim().toLowerCase() === who)) || null;
+}
+
 /* The message a clicked control belongs to.
 
    By the index the row was painted with, not by counting rows in the DOM: the
@@ -355,6 +374,31 @@ export function initChat() {
     const b = e.target.closest('[data-noteroll]');
     if (!b) return;
     rollDice({ charName: b.dataset.who || '', label: b.dataset.lbl || 'Effect', formula: b.dataset.noteroll });
+  });
+
+  /* ---- pointing at a line points at the creature ----
+
+     The log is a list of things people did, and almost every line names who
+     did it. Hovering one lights their token on the map, exactly as hovering a
+     chip in the initiative order does - same `ui.hover`, same ring, so there
+     is one way of saying "this one" and it works from both places.
+
+     It answers the question a log actually raises: somebody rolled a 19 four
+     lines ago and you have no idea which of the six circles that was. */
+  const log = $('chatlog');
+
+  log.addEventListener('mouseover', e => {
+    const wrap = e.target.closest('.msg');
+    const it = wrap ? tokenFor(msgOf(wrap)) : null;
+    if (it === ui.hover) return;
+    ui.hover = it;
+    requestDraw();
+  });
+
+  log.addEventListener('mouseleave', () => {
+    if (!ui.hover) return;
+    ui.hover = null;
+    requestDraw();
   });
 
   // Anywhere else shuts an open picker, which is what every palette does.

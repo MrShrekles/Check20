@@ -1,4 +1,4 @@
-/* Floating windows, and the river they lock into.
+/* Floating windows, and the two rivers they lock into.
 
    Initiative and Layers were two panels nailed to two corners. The monster
    book and the generators were a slide-out rail that covered half the map and
@@ -6,9 +6,15 @@
    of behaving, and no way to have the book open beside the order.
 
    So they are all one thing now. A window has a head and a body; the head
-   drags it, collapses it to a single line, and closes it. Drop it on the river
-   down the left edge and it locks into the column with the others; drag it off
-   and it floats wherever you left it.
+   drags it, collapses it to a single line, and closes it. Drop it on either
+   river - the columns down the left and right edges - and it locks in with the
+   others there; drag it off and it floats wherever you left it.
+
+   **Two rivers, because the table has two sides.** The left is the narrator's:
+   the order, the layers, the book. The right is the party's, and the minions
+   live there, because a minion is a creature a PLAYER runs and reaching across
+   the map for it every round is the wrong shape. Which river a window is in is
+   only ever a preference, so any window can be dragged to either.
 
    What this module does NOT do is know what is inside them. A window is
    registered with a body element and an optional render function, and it is
@@ -34,14 +40,18 @@ const LAYOUT_KEY = 'gaslight.windows';
 let layout = {};
 try { layout = JSON.parse(localStorage.getItem(LAYOUT_KEY) || '{}') || {}; } catch { layout = {}; }
 
-const DEFAULTS = { open: false, collapsed: false, docked: true, x: 300, y: 80 };
+/* `side` joined `docked` rather than replacing it: a layout saved before the
+   second river exists has `docked: true` and no side, and must keep coming
+   back on the left rather than jumping across the map on upgrade. */
+const DEFAULTS = { open: false, collapsed: false, docked: true, side: 'left', x: 300, y: 80 };
 
 /* What a narrator sees the first time, before they have arranged anything:
    the order and the layers in the river, the book and the generators shut.
    Those two are the ones you go looking for; the other two you want up. */
 const FIRST_RUN = {
-  init: { open: true, collapsed: false, docked: true },
-  layers: { open: true, collapsed: false, docked: true },
+  init: { open: true, collapsed: false, docked: true, side: 'left' },
+  layers: { open: true, collapsed: false, docked: true, side: 'left' },
+  minions: { open: false, collapsed: false, docked: true, side: 'right' },
 };
 
 /* Windows that are browsers rather than panels. The monster book and the
@@ -51,6 +61,13 @@ const FIRST_RUN = {
 const WIDE = new Set(['monsters', 'gens']);
 
 const lay = key => (layout[key] ||= { ...DEFAULTS, ...(FIRST_RUN[key] || {}) });
+
+/** The element for one side. */
+const riverEl = side => $(side === 'right' ? 'riverRight' : 'river');
+const SIDES = ['left', 'right'];
+
+/** Which side a window is on, defaulting old layouts to the left. */
+const sideOf = key => (lay(key).side === 'right' ? 'right' : 'left');
 
 let saveTimer = null;
 function saveLayout() {
@@ -231,7 +248,7 @@ function raise(key) {
 
 function apply(w) {
   const st = lay(w.key);
-  const river = $('river');
+  const river = riverEl(sideOf(w.key));
   w.el.hidden = !st.open || (w.narratorOnly && isPlayerMode());
   w.el.classList.toggle('collapsed', !!st.collapsed);
   w.el.classList.toggle('docked', !!st.docked);
@@ -263,14 +280,17 @@ function applyAll() {
 /* The river shows itself only when it is holding something, or while a window
    is being dragged over it. An empty gutter down the map is just lost map. */
 function syncRiver() {
-  const river = $('river');
-  if (!river) return;
-  const docked = order.filter(k => lay(k).open && lay(k).docked && !wins.get(k).el.hidden);
-  river.classList.toggle('holding', docked.length > 0);
-  /* A river holding a browser is as wide as the browser needs. Narrowing the
-     book to fit a column of panels made the book unusable to save a strip of
-     map that the book was covering anyway. */
-  river.classList.toggle('wide', docked.some(k => WIDE.has(k)));
+  for (const side of SIDES) {
+    const river = riverEl(side);
+    if (!river) continue;
+    const docked = order.filter(k => lay(k).open && lay(k).docked
+      && sideOf(k) === side && !wins.get(k).el.hidden);
+    river.classList.toggle('holding', docked.length > 0);
+    /* A river holding a browser is as wide as the browser needs. Narrowing the
+       book to fit a column of panels made the book unusable to save a strip of
+       map that the book was covering anyway. */
+    river.classList.toggle('wide', docked.some(k => WIDE.has(k)));
+  }
 }
 
 /** Player mode arrives after boot, so the rail and the windows re-evaluate. */
@@ -278,9 +298,9 @@ export function applyDockMode() { applyAll(); }
 
 /* ---- dragging ----
 
-   One pointer, captured on the head. Anywhere left of the river's right edge
-   docks; anywhere else floats. The window is moved to the stage for the
-   duration so it is never half in a flex column and half under the pointer. */
+   One pointer, captured on the head. Near either river docks into that one;
+   anywhere else floats. The window is moved to the stage for the duration so it
+   is never half in a flex column and half under the pointer. */
 
 let drag = null;
 let dragMoved = false;
@@ -326,17 +346,29 @@ function onDrag(ev) {
   w.el.style.left = drag.st.x + 'px';
   w.el.style.top = drag.st.y + 'px';
 
-  const over = overRiver(ev.clientX);
-  $('river')?.classList.toggle('target', over);
+  const over = riverAt(ev.clientX);
+  for (const side of SIDES) riverEl(side)?.classList.toggle('target', side === over);
 }
 
-const RIVER_CATCH = 26;   // px of slack past the river's edge that still docks
+const RIVER_CATCH = 26;   // px of slack past a river's inner edge that still docks
 
-function overRiver(clientX) {
-  const river = $('river');
-  if (!river) return false;
-  const r = river.getBoundingClientRect();
-  return clientX <= r.right + RIVER_CATCH;
+/**
+ * Which river the pointer is over, or null for the open map between them.
+ *
+ * Measured from each river's INNER edge - the one facing the map - plus a
+ * little slack, so the catch is the same on both sides without either needing
+ * to know where it sits on the screen.
+ */
+function riverAt(clientX) {
+  for (const side of SIDES) {
+    const el = riverEl(side);
+    if (!el) continue;
+    const r = el.getBoundingClientRect();
+    if (side === 'left' ? clientX <= r.right + RIVER_CATCH : clientX >= r.left - RIVER_CATCH) {
+      return side;
+    }
+  }
+  return null;
 }
 
 function endDrag(ev) {
@@ -345,11 +377,13 @@ function endDrag(ev) {
   w.head.removeEventListener('pointermove', onDrag);
   w.head.removeEventListener('pointerup', endDrag);
   w.head.removeEventListener('pointercancel', endDrag);
-  $('river')?.classList.remove('target');
+  for (const side of SIDES) riverEl(side)?.classList.remove('target');
 
   if (dragMoved) {
-    if (overRiver(ev.clientX)) {
+    const side = riverAt(ev.clientX);
+    if (side) {
       lay(w.key).docked = true;
+      lay(w.key).side = side;
       dockInOrder(w, ev.clientY);
     }
     apply(w);
@@ -364,7 +398,7 @@ function endDrag(ev) {
    so the column ends up in the order you arranged rather than the order you
    happened to open things. */
 function dockInOrder(w, clientY) {
-  const river = $('river');
+  const river = riverEl(sideOf(w.key));
   if (!river) return;
   const sibs = [...river.children].filter(c => c !== w.el && !c.hidden);
   const before = sibs.find(c => clientY < c.getBoundingClientRect().top + c.offsetHeight / 2);

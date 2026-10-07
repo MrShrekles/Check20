@@ -530,10 +530,12 @@ In a 250px sidebar that meant: scroll past the loot and the loyalty, open a
 fold, open a minion, press a pencil, and only then find the attack. Five
 gestures, on somebody else's turn.
 
-So they are a window - `minions.js`, in the same dock and the same river as the
-monster book and the initiative order they are used with, on **N**. What the
-Party tab keeps is the count and the door, because that is where somebody looks
-for them first.
+So they are a window - `minions.js` - on **N**. And it docks on the **right**,
+because that is the side the party's own things are on: a minion is a creature
+a player runs, and reaching across the map for it every round is the wrong
+shape. What the Party tab keeps is the count and the door, because that is
+where somebody looks for them first.
+
 
 **The attacks are on the shut row.** That is the whole rewrite. Rolling a
 minion's attack is the thing a player does most and it should never have been
@@ -866,6 +868,32 @@ nobody has touched reads exactly as clean as it did before any of this.
 
 Reactions sit on messages people say, not on the log talking to itself: no chips
 on a system line, a round marker or a turn card.
+
+### The log answers the pointer
+
+The controls on a message - the narrator's delete, the ＋, the animation row -
+all hide until hover, and hovering gave them nothing to appear **on**. A button
+fading in over bare text reads as a glitch; the same button fading in on a row
+that has lifted reads as the row offering it. So the row lifts first and
+everything else is a detail on top of that.
+
+The budget is one background and one left rule. A log is read in long stretches
+and a row that did more would be shouting at whatever the pointer happened to
+cross. The timestamp sharpens, because "when was this" is a real question and
+the answer was effectively unreadable; a card's edge warms, because a roll card
+is a thing rather than a line.
+
+**And hovering a line rings that speaker's token on the map.** Same `ui.hover`
+and the same ring the initiative order uses, so there is one way of saying "this
+one" and it works from both places. It answers the question a log actually
+raises: somebody rolled a 19 four lines ago and you have no idea which of the
+six circles that was.
+
+Matched by name, because a name is all a message carries - a chat line is
+written by a speaker rather than a character id, and a line from a phone has a
+name and nothing else. The worst case, two characters called Vex, lights the
+wrong Vex: visible, and harmless.
+
 
 ## Joining by link
 
@@ -1409,7 +1437,7 @@ flagged as fine until there was a second caller — the damage tables' auto-roll
 was the first and the room's chat is the second. `addPostHook` appends, so a
 silent replacement can no longer turn off auto-rolling.
 
-## Windows, and the river
+## Windows, and the two rivers
 
 Initiative and Layers were two panels nailed to two corners. The monster book
 and the generators were a slide-out rail that covered half the map and could
@@ -1440,6 +1468,28 @@ keeps living in `monsters.js` and the dock never grows an import of it.
   movement: a slow drag reports a run of sub-pixel moves and would never start.
   A window only leaves the river once it has actually moved 3px, so a click on
   the head folds it rather than undocking it.
+
+### Two rivers, because the table has two sides
+
+The left column is the narrator's: the order, the layers, the book, the
+generators. The right is the party's, and the minions start there.
+
+Any window can be dragged to either. Which side a thing belongs on is a
+preference, not a rule - and the two are the same code, with `side` sitting
+beside `docked` in the saved layout rather than replacing it, so a layout saved
+before the second river existed keeps coming back on the left instead of jumping
+across the map on upgrade.
+
+`riverAt()` measures from each river's **inner** edge - the one facing the map -
+plus the same slack, so the catch is identical on both sides without either
+needing to know where it sits on the screen.
+
+The right-hand one stops short of the character rail's tab column, and only when
+there is a rail showing. The river comes before the rail in the markup so CSS
+cannot look back at it; `renderRail` puts a class on the body instead. Without
+the "only when showing" half, a table with no character set left a 46px gap down
+the map for a column that was not there.
+
 
 ## The tool rail
 

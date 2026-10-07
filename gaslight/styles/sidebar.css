@@ -1937,3 +1937,100 @@ input.pnote {
   75% { transform: perspective(300px) rotateY(540deg) scale(1.1) }
   100% { transform: perspective(300px) rotateY(720deg) scale(1) }
 }
+
+
+/* ── the log answers the pointer ───────────────────────────────────
+   The controls on a message - the delete, the +, the animation row -
+   were all hiding until hover, and hovering gave them nothing to appear
+   ON. A button fading in over bare text reads as a glitch; the same
+   button fading in on a row that has lifted reads as the row offering
+   it.
+
+   So the row lifts first, and everything else is a detail on top of
+   that. The shared budget is one background and one left rule: a log is
+   read in long stretches and a row that did more would be shouting at
+   whatever the pointer happened to cross. */
+
+.msg {
+  padding: 2px 4px 2px 7px;
+  margin-left: -7px;
+  border-left: 2px solid transparent;
+  border-radius: 0 5px 5px 0;
+  transition: background .12s, border-color .12s
+}
+
+.msg:hover,
+.msg:focus-within {
+  background: var(--theme-1);
+  border-left-color: var(--theme-3)
+}
+
+/* The narrator's own lines keep their colour when lifted, so the thing
+   the diamond says is not undone by the pointer. */
+.msg.narrating:hover,
+.msg.narrating:focus-within {
+  border-left-color: var(--gold-2)
+}
+
+/* ── the time ──
+   Near-invisible while reading, which is right: nobody scans a log for
+   timestamps. But "when was this" is a real question and the answer was
+   effectively unreadable, so hovering sharpens it. */
+.msg .t {
+  transition: color .12s
+}
+
+.msg:hover .t {
+  color: var(--cream)
+}
+
+/* ── who said it ──
+   Brightens, and tells you it is live: hovering the row rings that
+   speaker's token on the map, the same ring the initiative order uses.
+   One way of saying "this one", working from both places. */
+.msg:hover .who {
+  color: var(--text-plain);
+  text-shadow: 0 0 10px rgba(255, 215, 0, .25)
+}
+
+/* ── cards ──
+   A roll card is a thing rather than a line, so it answers separately:
+   the edge warms and it lifts a little off the log. */
+.msg .rcard,
+.msg .rollcard {
+  transition: border-color .12s, box-shadow .12s
+}
+
+.msg:hover .rcard,
+.msg:hover .rollcard {
+  border-color: var(--gold-2);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, .35)
+}
+
+/* Anything in a card that can be pressed says so under the pointer. */
+.msg .rcbtn,
+.msg .tbbtn {
+  transition: background .12s, color .12s, border-color .12s
+}
+
+/* ── the way back through the log ──
+   It is one button at the top of a long scroll and it used to look like
+   a label. */
+.chatmore {
+  transition: background .12s, color .12s, border-color .12s
+}
+
+.chatmore:hover {
+  color: var(--gold-3);
+  background: var(--theme-1);
+  border-color: var(--gold-2)
+}
+
+/* ── terms ──
+   A glossary word in the log is already underlined; hovering says it is
+   a thing you can read rather than a thing that is merely marked. */
+.msg .gterm:hover {
+  color: var(--gold-3);
+  background: var(--theme-2);
+  border-radius: 3px
+}

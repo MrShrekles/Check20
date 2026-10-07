@@ -1,8 +1,12 @@
 /* ============ windows, and the river ============
 
    Four narrator panels that used to behave four different ways. A window has a
-   head that drags, folds and closes it; the river down the left edge is where
-   they lock into a column. Off the river they float.
+   head that drags, folds and closes it; the rivers down the left and right
+   edges are where they lock into a column. Off a river they float.
+
+   Two of them, because the table has two sides: the narrator's tools on the
+   left, the party's own on the right. Any window can be dragged to either -
+   which side a thing belongs on is a preference, not a rule.
 
    Everything here is inside .stage, which is the positioning context. */
 
@@ -26,6 +30,24 @@
 
 .river > * {
   pointer-events: auto
+}
+
+/* The right-hand one, mirrored. It sits inside the stage, so it stops short
+   of the character rail rather than under it - the rail is the player's own
+   sheet and a window over it would be covering the thing it belongs to. */
+.river.right {
+  left: auto;
+  right: 0;
+  padding: 0 4px 0 6px
+}
+
+/* Clear of the character rail's tab column when there is one. Keyed off the
+   body rather than a sibling selector, because the rail comes after the river
+   in the markup and CSS cannot look backwards - and keyed off whether it is
+   SHOWING, so a table with no character set does not leave a 46px gap down the
+   map for a column that is not there. */
+body.rail-on .river.right {
+  right: 46px
 }
 
 /* An empty river is lost map, so it shows nothing at all until a window is

@@ -142,6 +142,11 @@ export function renderRail() {
   const panel = $('edgePanel');
   const ch = activeCharacter();
   rail.hidden = !ch;
+  /* The right-hand river stops short of the rail's tab column, and only when
+     there is one — otherwise a table with no character set leaves a 46px gap
+     down the map for a column that is not there. The river comes before the
+     rail in the markup, so CSS cannot see it from there. */
+  document.body.classList.toggle('rail-on', !!ch);
   if (!ch) return;
   reconcile(ch);
   const creating = isDraft(ch);
