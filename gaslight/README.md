@@ -177,6 +177,7 @@ Dependencies run one way, top to bottom. Nothing imports a module below it.
 | `statlists.js` | a stat block's attacks, features and attributes, and the editor both the token card and the minion book use |
 | `drawing.js` | the draw tools' maths: how strongly a shape fills, where an arrowhead's corners are, what is inside a polygon |
 | `reactions.js` | chat reactions, the emoji-only rule, and the animation broadcast |
+| `quota.js` | what the room is costing, counted rather than guessed |
 | `partypanel.js` | the group half of the Party tab |
 | `tokenstats.js` | a custom token's stat block: the PL budget, its lists, and copying one out of the book |
 | `data.js` | cached loader for the shared `data/*.json` |
@@ -809,6 +810,114 @@ nobody has touched reads exactly as clean as it did before any of this.
 
 Reactions sit on messages people say, not on the log talking to itself: no chips
 on a system line, a round marker or a turn card.
+
+## Joining by link
+
+The join flow was: read six characters out over voice chat, and have everybody
+type them into a lobby. Every step of that is a chance to mishear a letter —
+which is why the code alphabet has no `O`, `I`, `0` or `1`, and that is a
+workaround rather than a fix.
+
+**Invite** in the room badge copies a link. Paste it in Discord and anyone who
+clicks it is in the room.
+
+The URL shape already worked (`table.html?room=ABC123&mode=player`); what was
+missing was any way to get one. `inviteUrl(code, href)` takes the page's own
+address rather than reading `location` itself, so it can be reasoned about and
+tested without a browser.
+
+Two things it is careful about:
+
+- **It always points at player mode.** A narrator sharing their own address
+  would hand out the build tools, the monster book and the lighting to everyone
+  who clicked, and that is not a mistake anybody notices until somebody has
+  moved the map.
+- **It drops the query string before swapping the filename**, or a narrator
+  sharing from inside their own table would send a link with two rooms in it.
+
+The clipboard can fail — it needs a secure context and permission — so a refusal
+falls back to putting the link on screen to be copied by hand, rather than
+losing it with a shrug.
+
+### What Discord shows
+
+`og:` tags on both pages. They cannot name the room: a preview is fetched by a
+crawler that never runs the page's script and sees only the static head. What
+they can do is stop a bare URL reading like a phishing link in a channel, which
+is what an unadorned address looks like to everyone who did not send it.
+
+A player following the link with no character on that device lands in the
+creator rather than at a dead end. That has been true since the creator was
+offered to players; the link is what finally makes it the common path.
+
+
+## How many people can be in a room
+
+There is no cap in the app, and Firestore's own limit — a million concurrent
+listeners on a database — is not a number this will ever meet. So the question
+is really "what does it cost", and that has no answer from the architecture
+diagram: it depends on how much the narrator moves things, how much the party
+talks, and how many screens are reading it.
+
+So the app **measures it**. Settings → Room shows reads and writes since the tab
+opened, the rate, how much of today's free allowance is left at that rate, and
+the share per screen. `quota.js` wraps `window.__arc` once at boot rather than
+calling a counter at each of the dozen places that read or write, because a
+counter sprinkled through call sites undercounts the moment somebody adds a
+thirteenth — and a meter that undercounts is worse than no meter.
+
+### What a change costs
+
+| | writes | reads |
+|---|---|---|
+| The narrator changes the board | 1 | 1 per player |
+| Somebody sends a chat message | 1 | 1 per screen |
+| A player moves their own token | 1 | 1 (the narrator) — then a board publish |
+| Somebody adds a reaction | 1 | 1 per screen |
+| Somebody joins | — | ~100 (the chat backlog, the board, the pile) |
+
+**Reads scale with people. Writes do not.** Every listener gets its own copy of
+every change, so one more screen is one more read per change, while the writes
+are the narrator's alone. That asymmetry is the whole answer, and the per-screen
+figure in the panel is what you multiply.
+
+### The arithmetic, for a sense of scale
+
+A four-hour session with five players, guessing generously at a busy fight:
+roughly 1,800 writes and 9,000–10,000 reads. Against the free tier's day —
+50,000 reads, 20,000 writes — that is about **five such sessions a day**, and
+reads run out first.
+
+Doubling the party roughly doubles the reads. Twenty people at one table is
+possible and would spend most of a day's reads in a single session.
+
+**Do not trust those numbers.** They are an estimate written by someone who has
+not run your table; the panel exists precisely so you can replace them with
+measurements. Press *Start again* at the top of a fight and look at the rate
+after ten minutes.
+
+### The limits that actually bite, in order
+
+1. **Daily reads**, as above, and only on a big table or a long day.
+2. **The board document's 1 MiB cap.** Items, layers, characters and the
+   initiative order all travel in one document, so this is a limit on how much
+   is *on a scene*, not on how many people are watching it. The publisher
+   already warns as it approaches.
+3. **About one sustained write per second to a single document.** The board is
+   one document and `publishSoon` debounces to 450ms, so a long continuous drag
+   can outrun it. It shows up as latency rather than as an error.
+
+None of those is the number of people, which is the thing worth knowing.
+
+### Stress testing it
+
+`?guest=1` on the link joins with an anonymous account instead of a real one,
+which is what makes a second, third and fourth browser one step each rather
+than a sign-in each. Open the invite link with `&guest=1` on the end in as many
+windows as you want to test, then read the panel.
+
+The thing to watch is the *rate*, not the total: a total says how long the tab
+has been open and a rate says what the table costs.
 
 ## Scenes
 

@@ -51,6 +51,10 @@ import {
   REACTION_EMOJI, ANIMS, LOCAL_UID, ANIM_FRESH_MS, isEmojiOnly,
   toggleReaction, reacted, chipsOf, shouldPlay,
 } from '../scripts/reactions.js';
+import {
+  limitFor, usedFraction, perHour, hoursLeft, perScreen,
+} from '../scripts/quota.js';
+import { inviteUrl, normaliseCode, isValidCode, genRoomCode } from '../scripts/rooms.js';
 
 let pass = 0, fail = 0;
 const fails = [];
@@ -2302,6 +2306,86 @@ const GLOSS = [
   ok(!shouldPlay({ chatMsgId: 'r1', at: now }, 'me', now), 'or no animation');
 
   is(LOCAL_UID, 'local', 'offline, you are still somebody, so a solo table can react');
+}
+
+/* ---- the invite link ----
+
+   The join flow was: read six characters out over voice chat, and have
+   everybody type them into a lobby. Every step of that is a chance to mishear
+   a letter, which is why the code alphabet has no O and no I. A link skips the
+   whole thing. */
+
+{
+  const here = 'https://example.com/gaslight/table.html?room=ABC123&mode=narrator';
+
+  is(inviteUrl('ABC123', here), 'https://example.com/gaslight/table.html?room=ABC123&mode=player',
+    'the link a narrator copies joins as a PLAYER');
+
+  /* That is the assertion that matters. A narrator sharing their own address
+     would hand out the build tools and the monster book, and nobody notices
+     until somebody has moved the map. */
+  ok(!inviteUrl('ABC123', here).includes('narrator'), 'never as a narrator, whoever copied it');
+
+  // The old query string has to go, or the room is named twice.
+  ok(inviteUrl('XYZ789', here).split('room=').length === 2,
+    'the room is named once, not appended to the address it was copied from');
+  is(inviteUrl('XYZ789', here), 'https://example.com/gaslight/table.html?room=XYZ789&mode=player',
+    'and it is the room asked for, not the one being left');
+
+  is(inviteUrl('abc123', here), 'https://example.com/gaslight/table.html?room=ABC123&mode=player',
+    'a code typed in lower case is normalised on the way out');
+  is(inviteUrl('ABC123', 'https://example.com/table.html'),
+    'https://example.com/table.html?room=ABC123&mode=player',
+    'an address with no folder still works');
+  is(inviteUrl('ABC123', here + '#somewhere'),
+    'https://example.com/gaslight/table.html?room=ABC123&mode=player',
+    'and a fragment is dropped with the query');
+
+  // The alphabet, since a mistyped code is the thing the link exists to avoid.
+  ok(!/[OI01]/.test(genRoomCode()), 'a generated code has no O, I, 0 or 1 to mishear');
+  ok(isValidCode(genRoomCode()), 'and is a valid one');
+  is(normaliseCode(' abc-123 '), 'ABC123', 'a code pasted with noise in it still reads');
+}
+
+/* ---- what a table costs ----
+
+   "How many people can be in a room" has no answer from the architecture, so
+   the app measures a real table. These are the rules it measures BY.
+
+   The free tier's day is 50,000 document reads and 20,000 writes. Reads are
+   the ones that grow with people: every listener gets its own copy of every
+   change, so one more screen is one more read per change, while writes are the
+   narrator's alone and do not move. */
+
+{
+  is(limitFor('reads'), 50_000, 'the free tier allows 50,000 reads a day');
+  is(limitFor('writes'), 20_000, 'and 20,000 writes');
+  is(limitFor('nonsense'), 0, 'and nothing for a bucket that does not exist');
+
+  is(usedFraction(25_000, 'reads'), 0.5, 'half the reads is half the bar');
+  is(usedFraction(0, 'reads'), 0, 'none of them is none of it');
+  is(usedFraction(999_999, 'reads'), 1, 'and over the limit is a full bar, not a broken one');
+
+  const HOUR = 3_600_000;
+  is(perHour(1_000, HOUR), 1_000, 'a thousand in an hour is a thousand an hour');
+  is(perHour(500, HOUR / 2), 1_000, 'and five hundred in half of one is the same rate');
+
+  /* Under a minute of data says nothing. A rate worked out from eight seconds
+     of a narrator dragging a token claims the table runs out before lunch,
+     which is nonsense people act on. */
+  is(perHour(400, 8_000), null, 'eight seconds is not a measurement');
+  is(perHour(400, 60_000), null, 'and neither is exactly a minute');
+  ok(perHour(400, 61_000) !== null, 'just over one is');
+
+  // The number a narrator wants before inviting eleven people.
+  is(hoursLeft(5_000, HOUR, 'reads'), 9, 'at 5,000 an hour, 45,000 reads left is nine hours');
+  is(hoursLeft(100, 8_000, 'reads'), null, 'and too little data gives no answer rather than a wrong one');
+
+  /* Reads divided by screens is what you multiply to answer "can we do
+     twenty" without inviting twenty people. */
+  is(perScreen(1_200, 6), 200, 'six screens sharing 1,200 reads is 200 each');
+  is(perScreen(1_200, 0), 1_200, 'and no screens at all does not divide by zero');
+  is(perScreen(0, 5), 0, 'nothing read is nothing each');
 }
 
 /* ---- report ---- */

@@ -465,3 +465,27 @@ body.mode-player .winbuttons {
   opacity: .6;
   cursor: default
 }
+
+
+/* ── the invite ───────────────────────────────────────────────────
+   Reading six characters out over voice chat and having somebody type
+   them into a lobby was the whole join flow, and every step of it was a
+   chance to mishear a letter. This is one click and a paste. */
+
+.rbinvite {
+  padding: 1px 8px;
+  font: inherit;
+  font-size: calc(10px * var(--fs));
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: var(--dark-1);
+  background: var(--gold-2);
+  border: 1px solid var(--gold-2);
+  border-radius: 4px;
+  cursor: pointer
+}
+
+.rbinvite:hover {
+  background: var(--gold-3);
+  border-color: var(--gold-3)
+}

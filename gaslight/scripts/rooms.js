@@ -158,6 +158,28 @@ export function rememberNarratorRoom(code) {
 
 export const tableUrl = (code, mode) => `table.html?room=${encodeURIComponent(code)}&mode=${mode}`;
 
+/**
+ * The link a narrator pastes into Discord.
+ *
+ * Absolute, because a relative one pasted anywhere outside the app is a dead
+ * string. `href` is passed in rather than read from `location` so this can be
+ * reasoned about and tested without a browser - the page supplies its own
+ * address, which is the one thing it is the authority on.
+ *
+ * It points at the player mode on purpose. A narrator who sends out their own
+ * link gives everyone who clicks it the build tools and the monster book, and
+ * that is not a mistake anybody notices until somebody has moved the map.
+ *
+ * The query string is dropped before the filename is swapped, or a narrator
+ * sharing from their own table would send `...?room=X&mode=narrator` with a
+ * second room on the end of it.
+ */
+export function inviteUrl(code, href) {
+  const base = String(href || '').split('?')[0].split('#')[0];
+  const dir = base.slice(0, base.lastIndexOf('/') + 1);
+  return `${dir}${tableUrl(normaliseCode(code), 'player')}`;
+}
+
 /** active-sheet if the player has a character, otherwise straight to creation. */
 export const sheetUrl = () =>
   activeSheetCharacterName() ? '../companion/active-sheet.html' : '../companion/create-char.html';

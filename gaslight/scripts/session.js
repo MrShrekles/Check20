@@ -16,7 +16,7 @@ import { state, id as newItemId, layerForKind } from './state.js';
 import { view, requestDraw } from './view.js';
 import { fromActiveSheet } from './character.js';
 import { newDraft } from './creator.js';
-import { activeSheetState, normaliseCode, isValidCode } from './rooms.js';
+import { activeSheetState, normaliseCode, isValidCode, inviteUrl } from './rooms.js';
 
 /* Read at import time, so it has to survive being imported without a browser:
    the rules tests reach this module through chat.js, and a bare `location`
@@ -72,6 +72,8 @@ export function applySessionChrome() {
   badge.innerHTML = `
     <span class="rbmode">${isPlayerMode() ? 'Player' : 'Narrator'}</span>
     <button class="rbcode" type="button" title="Copy the room code">${esc(session.room)}</button>
+    ${isPlayerMode() ? '' : `<button class="rbinvite" type="button"
+      title="Copy a link that joins this room. Paste it anywhere.">Invite</button>`}
     <span class="rbname" id="rbName"></span>
     <a class="rbleave" href="index.html" title="Back to the lobby">Leave</a>`;
   badge.querySelector('.rbcode').onclick = async e => {
@@ -79,6 +81,22 @@ export function applySessionChrome() {
     catch { toast(`Room ${session.room}`); }
     e.target.blur();
   };
+
+  /* The link, not the code. Reading out six characters over voice chat and
+     having somebody type them into a lobby was the whole join flow, and every
+     step of it was a chance to mishear a letter. The clipboard can fail - it
+     needs a secure context and permission - so the link is also put on screen
+     to be copied by hand rather than being lost with a shrug. */
+  badge.querySelector('.rbinvite')?.addEventListener('click', async e => {
+    const url = inviteUrl(session.room, location.href);
+    try {
+      await navigator.clipboard.writeText(url);
+      toast('Invite link copied — paste it in Discord');
+    } catch {
+      window.prompt('Copy this link:', url);
+    }
+    e.target.blur();
+  });
 }
 
 /** Called after the table state is restored. Player mode takes over here. */
@@ -242,6 +260,14 @@ export async function connectRoom() {
       showOffline('Cannot reach the room. The table still works on its own.');
       return;
     }
+
+    /* Count what the room costs, from here: the shim exists and nothing has
+       started listening yet, which are the two things the meter needs to be
+       true. Wrapped once rather than counted at each call site, because a
+       meter that misses a call is false confidence about the one number you
+       went looking for. */
+    const { installMeter } = await import('./quota.js');
+    installMeter(window.__arc);
     if (!window.__arc?.uid && session.guest) {
       const a = window.__arc;
       try {

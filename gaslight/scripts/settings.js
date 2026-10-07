@@ -10,8 +10,15 @@
    the toolbar. Players see the appearance half only; the rest is the
    narrator's call for the room. */
 
-import { $ } from './dom.js';
+import { $, esc, toast } from './dom.js';
 import { state, SETTING_DEFAULTS } from './state.js';
+import { session } from './session.js';
+import { inTheRoom } from './sync.js';
+import { inviteUrl } from './rooms.js';
+import {
+  meter, resetMeter, onMeter, limitFor, usedFraction, perHour, hoursLeft,
+  perScreen, resetsAt,
+} from './quota.js';
 import { renderInit } from './initiative.js';
 import {
   applyTheme, currentTheme, applyTextSize, currentTextSize, TEXT_SIZES,
@@ -105,9 +112,85 @@ function rollingGroup() {
     </div>`;
 }
 
+/* ---- the room, and what it costs ----
+
+   "How many people can be in a room" has no answer from the architecture: it
+   depends on how much the narrator moves things, how much the party talks, and
+   how many screens are reading it. So the panel measures a real table instead
+   of guessing, and says what the measurement means.
+
+   Reads are the number that scales with people. Every listener gets its own
+   copy of every document, so one more screen is one more read per change -
+   writes are the narrator's alone and do not move. That asymmetry is the whole
+   answer, and the per-screen figure below is what you multiply. */
+
+const n = v => (v || 0).toLocaleString();
+
+function meterRow(label, got, key, screens, elapsedMs) {
+  const limit = limitFor(key);
+  const pct = Math.round(usedFraction(got, key) * 100);
+  const rate = perHour(got, elapsedMs);
+  const hours = hoursLeft(got, elapsedMs, key);
+  const each = key === 'reads' ? perScreen(got, screens) : null;
+  return `
+    <div class="qrow">
+      <span class="qlbl">${label}</span>
+      <span class="qnum">${n(got)}<small>/ ${n(limit)}</small></span>
+      <span class="qbar"><i style="width:${Math.min(100, pct)}%"></i></span>
+    </div>
+    <p class="qhint">${rate === null
+    ? 'Measuring. A rate from under a minute of play says nothing useful.'
+    : `${n(rate)} an hour at this rate`
+      + (hours === null ? '' : ` · about ${hours >= 100 ? '100+' : hours.toFixed(1)} hours of today left`)
+      + (each === null ? '' : ` · ${n(each)} per screen`)}</p>`;
+}
+
+function roomGroup() {
+  const m = meter();
+  const screens = Math.max(1, inTheRoom().length + 1);   // the party, and you
+  const link = inviteUrl(session.room, location.href);
+
+  return `
+    <div class="setgroup">
+      <h4>Room</h4>
+      <div class="setrow">
+        <input class="qlink" value="${esc(link)}" readonly
+          title="The link that joins this room as a player" data-q="link">
+        <button class="tbbtn" data-q="copy">Copy</button>
+      </div>
+      <p class="sethint">Anyone with this link joins as a player. It never gives
+        out the build tools, whichever side you copy it from.</p>
+
+      <h4>What this table is costing</h4>
+      <p class="sethint">Measured since this tab opened, against the free tier's
+        day. ${screens === 1 ? 'Nobody else is in the room yet.' : `${screens} screens, counting yours.`}
+        Resets about ${esc(resetsAt())}.</p>
+      ${meterRow('Reads', m.reads, 'reads', screens, m.elapsedMs)}
+      ${meterRow('Writes', m.writes, 'writes', screens, m.elapsedMs)}
+      <p class="sethint">Reads are the ones that grow with people: every screen
+        gets its own copy of every change. Writes are yours alone and do not
+        move when somebody joins.</p>
+      <div class="setrow">
+        <button class="tbbtn" data-q="reset" title="Count from now, for a measured run">Start again</button>
+      </div>
+    </div>`;
+}
+
 function render() {
   const pop = $('settingsPop');
-  pop.innerHTML = appearanceGroup() + (isPlayerMode() ? '' : rollingGroup() + fileGroup());
+  pop.innerHTML = appearanceGroup()
+    + (session.room && !isPlayerMode() ? roomGroup() : '')
+    + (isPlayerMode() ? '' : rollingGroup() + fileGroup());
+
+  pop.querySelector('[data-q="copy"]')?.addEventListener('click', async () => {
+    const url = pop.querySelector('[data-q="link"]').value;
+    try { await navigator.clipboard.writeText(url); toast('Invite link copied'); }
+    catch { pop.querySelector('[data-q="link"]').select(); }
+  });
+  pop.querySelector('[data-q="reset"]')?.addEventListener('click', () => {
+    resetMeter();
+    render();
+  });
 
   pop.querySelectorAll('[data-theme]').forEach(b => b.addEventListener('click', () => {
     applyTheme(b.dataset.theme);
@@ -147,6 +230,9 @@ function setOpen(next) {
 
 export function initSettings() {
   settings();
+  /* The meter ticks at most once a second. Repainting the panel only while it
+     is open keeps a counter nobody is looking at from costing anything. */
+  onMeter(() => { if (open) render(); });
   $('settingsBtn').addEventListener('click', e => { e.stopPropagation(); setOpen(!open); });
   $('settingsPop').addEventListener('click', e => e.stopPropagation());
   document.addEventListener('click', () => { if (open) setOpen(false); });

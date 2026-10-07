@@ -3495,3 +3495,75 @@
   font-size: calc(9px * var(--fs));
   color: var(--gold-3)
 }
+
+
+/* ── what the table is costing ────────────────────────────────────
+   "How many people can be in a room" has no answer from the architecture,
+   so the panel measures a real table instead of guessing. Reads are the
+   number that grows with people; writes are the narrator's alone. The bar
+   is against the free tier's day, because the project pays nothing and is
+   meant to keep paying nothing. */
+
+.qlink {
+  flex: 1;
+  min-width: 0;
+  padding: 4px 6px;
+  font-family: var(--mono);
+  font-size: calc(10px * var(--fs));
+  color: var(--text-plain);
+  background: var(--dark-1);
+  border: 1px solid var(--theme-2);
+  border-radius: 5px
+}
+
+.qrow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 7px
+}
+
+.qlbl {
+  flex: none;
+  width: 44px;
+  font-size: calc(10px * var(--fs));
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--gold-2)
+}
+
+.qnum {
+  flex: none;
+  font-family: var(--mono);
+  font-size: calc(12px * var(--fs));
+  color: var(--text-plain)
+}
+
+.qnum small {
+  margin-left: 3px;
+  font-size: calc(9px * var(--fs));
+  color: var(--theme-3)
+}
+
+.qbar {
+  flex: 1;
+  height: 5px;
+  background: var(--dark-1);
+  border: 1px solid var(--theme-1);
+  border-radius: 3px;
+  overflow: hidden
+}
+
+.qbar i {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, var(--theme-3), var(--gold-2));
+  transition: width .3s
+}
+
+.qhint {
+  margin: 2px 0 0 52px;
+  font-size: calc(9px * var(--fs));
+  line-height: 1.4;
+  color: var(--theme-3)
+}
