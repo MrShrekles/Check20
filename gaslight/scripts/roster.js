@@ -5,13 +5,14 @@
 
 import { state } from './state.js';
 import { isPlayerMode, PLAYER_CHAR_ID, startPlayerCharacter } from './session.js';
-import { inTheRoom } from './sync.js';
 import { $, esc, safeColor, toast } from './dom.js';
 import { woundsMax, reconcile } from './character.js';
 import { newDraft, isDraft } from './creator.js';
 import { MAJOR } from './conditions.js';
 import { renderSpeakers } from './chat.js';
-import { setActiveCharacter, activeCharacterId } from './sheet.js';
+import { setActiveCharacter, activeCharacterId, placeToken } from './sheet.js';
+import { inTheRoom, placeTokenForPlayer } from './sync.js';
+import { renderPartyGroup } from './partypanel.js';
 
 /* What a player may read of somebody else.
 
@@ -26,10 +27,33 @@ import { setActiveCharacter, activeCharacterId } from './sheet.js';
 const numbersVisible = ch =>
   !(isPlayerMode() || state.playerView) || ch.id === PLAYER_CHAR_ID;
 
+/* ---- putting somebody on the map ----
+
+   Only the narrator places tokens, and before this they could only do it from
+   inside a character's sheet - three clicks away from the list that tells you
+   who has no token yet. Worse, somebody who joined from the companion app
+   could not be placed at all: they write their name into the room and never
+   touch `moves`, so the row said "no token" and there was nothing to press.
+
+   The button says which of the two things it will do. A character already on
+   the map cannot be placed twice - one body each - so for them it fetches the
+   token they have instead, which is the other thing a narrator wants from this
+   list and was previously only on the sheet. */
+const onMap = ch => state.items.some(i => i.kind === 'token' && i.charId === ch.id);
+const uidOnMap = uid => state.items.some(i => i.kind === 'token' && i.playerUid === uid);
+
+function placeBtn(here, title) {
+  return `<button class="rplace" data-place title="${esc(title)}">${here ? 'Bring' : 'Place'}</button>`;
+}
+
 export function renderRoster() {
   syncAddButton();
+  renderPartyGroup();
   const list = $('charList');
   list.innerHTML = '';
+  // Player view counts as a player, so the preview does not show a control a
+  // player will never have.
+  const narrating = !(isPlayerMode() || state.playerView);
 
   const here = inTheRoom();
   if (!state.chars.length && !here.length) {
@@ -61,8 +85,18 @@ export function renderRoster() {
         <span class="rconds">${(ch.conditions || []).slice(0, 4)
         .map(c => `<span class="cpip${MAJOR.has(c) ? ' major' : ''}" title="${esc(c)}">${esc(c)}</span>`).join('')}
         ${(ch.conditions || []).length > 4 ? `<span class="cpip">+${ch.conditions.length - 4}</span>` : ''}</span>
+        ${narrating && !draft ? placeBtn(onMap(ch),
+        onMap(ch) ? 'Bring their token to the centre of the view'
+          : 'Put their token at the centre of the view') : ''}
       </span>`;
     row.addEventListener('click', () => setActiveCharacter(ch));
+    /* The row sets the character in the rail, so the button has to say it
+       meant the button. */
+    row.querySelector('[data-place]')?.addEventListener('click', ev => {
+      ev.stopPropagation();
+      placeToken(ch);
+      renderRoster();
+    });
     list.appendChild(row);
   }
 
@@ -80,17 +114,28 @@ export function renderRoster() {
 
   for (const p of here) {
     const known = state.chars.some(c => (c.name || '').toLowerCase() === p.name.toLowerCase());
+    const mapped = uidOnMap(p.uid);
     const el = document.createElement('div');
     el.className = 'rosterrow present' + (known ? ' known' : '');
-    el.title = known ? 'At the table' : 'Joined, with no token on the map yet';
-    const show = !(isPlayerMode() || state.playerView);
+    el.title = mapped ? 'On the map' : 'Joined, with no token on the map yet';
     el.innerHTML = `
       <span class="rdot live"></span>
       <span class="rname">${esc(p.name)}</span>
-      ${show && Number.isFinite(p.woundsCur)
+      ${narrating && Number.isFinite(p.woundsCur)
       ? `<span class="rhp">${p.woundsCur}/${p.woundsMax ?? '?'}</span>`
       : '<span class="rhp hidden">&mdash;</span>'}
-      <span class="rmeta"><span class="rjoined">${known ? '' : 'no token'}</span></span>`;
+      <span class="rmeta">
+        <span class="rjoined">${mapped ? '' : 'no token'}</span>
+        <span class="rgap"></span>
+        ${narrating ? placeBtn(mapped,
+        mapped ? 'Bring their token to the centre of the view'
+          : 'Put a token on the map for them. They will see it arrive.') : ''}
+      </span>`;
+    el.querySelector('[data-place]')?.addEventListener('click', ev => {
+      ev.stopPropagation();
+      placeTokenForPlayer(p.uid, { name: p.name });
+      renderRoster();
+    });
     list.appendChild(el);
   }
 }

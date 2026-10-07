@@ -170,6 +170,9 @@ Dependencies run one way, top to bottom. Nothing imports a module below it.
 | `groupcard.js` | quick actions on a handful of tokens at once |
 | `monstercard.js` | the same for a monster's token, reading from the book |
 | `statcard.js` | the same for a token that is neither, editing the block it carries itself |
+| `placement.js` | where a token lands when it is placed from a panel, and the one-body-each rule |
+| `party.js` | what the party owns between them: loot, loyalty, minions, and awarding XP |
+| `partypanel.js` | the group half of the Party tab |
 | `tokenstats.js` | a custom token's stat block: the PL budget, its lists, and copying one out of the book |
 | `data.js` | cached loader for the shared `data/*.json` |
 | `journal.js`, `initiative.js`, `tabs.js`, `sidebar.js` | sidebar panes and resize |
@@ -331,6 +334,162 @@ three-way `if`. When the third kind of token arrived, only two of them learnt
 about it. There is now one `openCardFor()` in `tools.js`, and Style's way back
 calls it too, so the card you return to cannot disagree with the card you came
 from.
+
+## The party, as a group
+
+The Party tab was a roster and nothing else: a row per character, who is hurt,
+who is conditioned, whose token is where. Everything a party holds *jointly*
+had nowhere to live, so it lived in somebody's head or in a notebook beside the
+laptop — the loot they have not split, the gold, who owes them a favour, the
+thing following them around, and what the table agreed last week.
+
+The roster is still at the top. Under it are five collapsible sections, shut by
+default because a sidebar is narrow and only one of them matters at a time.
+
+`state.party` is table-wide, not per scene, and `party.js` owns its shape.
+`state.js` starts it as `null` rather than repeating the literal: the last time
+a shape was written out in two places — `makeScene()` and a hand-listed field
+list — the two drifted apart and every reload dropped the battlemap.
+`theParty()` makes it on first use, which also covers a table saved before any
+of this existed and one saved halfway through.
+
+### Loot
+
+Gold and a pile nobody has claimed yet. A haul comes out of the generator as a
+heap, and splitting it is a conversation that needs somewhere to happen.
+
+The generator's loot cards grew a **To loot** button. Before it, the only things
+a rolled haul could become were a chat message and a journal entry — both of
+them a *record* of loot rather than the loot, so the gold got retyped by hand
+into whatever the narrator was keeping it in. `rollLoot()` now returns `gold`
+and `loot` as values beside the sentence it already wrote, so banking is an
+addition rather than a parse of prose.
+
+**Items stack by name and description.** A haul is rolled every fight, and three
+Canned Foods out of three hauls are one line reading 3. A list that grew a
+duplicate row per roll would stop being readable by the second fight.
+
+The purse is a number you can type over, with a separate `±` box and two
+buttons for money changing hands, because "the party spends 40" is the common
+sentence at a table and doing it as arithmetic in your head is how a purse ends
+up wrong.
+
+### Loyalty
+
+Check20's glossary: *"A scale from −5 (Hostile) to +5 (Devoted) tracking trust
+with NPCs and factions. Starts at 0 (Neutral). Shifts through meaningful
+actions, gifts, and betrayals."*
+
+The glossary names three points. The four between them are **the companion
+app's bands, copied exactly** rather than reinvented:
+
+| | | |
+|---|---|---|
+| −5, −4 | Hostile | glossary |
+| −3, −2 | Suspicious | companion |
+| −1 | Wary | companion |
+| 0 | Neutral | glossary |
+| +1, +2 | Friendly | companion |
+| +3, +4 | Loyal | companion |
+| +5 | Devoted | glossary |
+
+A second opinion about where Wary ends would make a phone and a laptop disagree
+about the same creature, which is worse than either naming being wrong.
+`loyaltyVal()` also still reads the old stored *names* the companion used before
+it stored numbers, including `Ally`, which the current bands no longer print.
+
+A faction's opinion of the party is the party's. The companion also keeps a
+private list per character under `ch.npcs`; both can exist, and because the
+labels are identical a value moved between them means the same thing.
+
+### Progression
+
+**There is no party XP pool, on purpose.** XP is per character —
+`ch.progression.xp`, 20 to a step, and `progression.js` owns both of those
+numbers. A total on the party would be a second truth about the same thing, and
+the first question anyone asked of it — "has Vex spent hers?" — could only be
+answered by the sheets.
+
+So the section does the group *action* and then reports. One award goes to every
+finished character at once, and each row shows unspent XP and either how many
+steps that buys or how far off the next one is. A draft is skipped and says so:
+a character still being built has no sheet to put XP on, and handing it over
+quietly means it turns up as a surprise later.
+
+### Minions
+
+A minion is a stat block the party owns, so it **is** a stat block: the same
+`tokenstats` block a custom token carries. Physical and Mental are two halves of
+PL here for the same reason they are there, and placing one on the map is a copy
+rather than a conversion.
+
+**Wounds are PL squared** — the companion's rule, shown live as it builds one
+("HP: 9 (PL² = 3×3)"). It is derived, never stored, so a minion raised to PL 4
+cannot keep the 9 wounds it had at PL 3 because somebody forgot to retype it.
+
+Placing one is always a new token, never "bring the one you have": two of the
+same minion on the map are two creatures. The block is copied, so wounding one
+does not edit the recipe the party keeps, and the row counts how many are out
+there by `minionOf`. Attacks and features go on the token's own card, which is
+where that editor already lives.
+
+### Notes
+
+What the table agreed, where anyone can read it.
+
+### None of it is private
+
+Party data rides to the room on the board, so a player sees the loot, the
+loyalty tracks, the minions and the notes. That is the point of calling it
+Party. **The journal is where a narrator keeps what the table may not read** —
+writing a secret into a panel named after everyone would be putting it on
+everyone's screen.
+
+A player sees all of it and edits none of it. That is not a disabled control:
+the controls are simply the narrator's, the section says so once at the top, and
+the numbers themselves are the reason to share it.
+
+
+## Putting somebody on the map
+
+Only the narrator places tokens. Before this they could do it from exactly one
+place — inside an open character sheet — which is three clicks away from the
+list that tells you who has no token yet.
+
+**And somebody who joined from the companion app could not be placed at all.**
+A player in gaslight's own player view places their own token and the narrator's
+board materialises it from the move that follows. The phone does no such thing:
+it writes a name and a wound count into the room's `players` collection and
+never touches `moves`. So the roster showed a row marked "no token" and there
+was nothing to press. Not awkward — impossible.
+
+Every roster row now carries the button, including the ones that are only
+presence. `placeTokenForPlayer()` in `sync.js` sets `playerUid`, which is the
+whole link between the two sides: if that person ever does open the player view,
+the token waiting for them is this one rather than a second body beside it. It
+publishes immediately, because the point of placing it is that they can see it.
+
+### One body each, in one place
+
+The button says **Place** when there is nothing on the map and **Bring** when
+there is, because a character is in one place at a time and the second press
+cannot mean what the first one did. Fetching the token you already have is the
+other thing a narrator wants from this list, and it used to be on the sheet
+only.
+
+That rule was written once, in `sheet.js`, and every new way to place a token
+was a fresh chance to get it wrong. It now lives in `placement.js` —
+`centreWorld()`, `dropToken()`, `bringToCentre()`, `placeOrBring()` — which the
+sheet, the roster and the party's minions all go through. A token goes on a
+token layer whatever the layers panel has selected, and it lands snapped at the
+middle of what the narrator is looking at.
+
+### Player view actually previews this
+
+Toggling Player view did not re-render the sidebar, so the roster went on
+showing wounds that a player cannot see until something else happened to redraw
+it. It does now. Player view is a preview and it has to hide exactly what a
+player session hides, or it is not previewing anything.
 
 ## Scenes
 

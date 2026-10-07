@@ -10,6 +10,7 @@
    saved with the table. */
 
 import { esc, toast, sendButton } from './dom.js';
+import { bankToParty } from './partypanel.js';
 import { get, load, speciesList } from './data.js';
 import { postNote } from './chat.js';
 import { state, id } from './state.js';
@@ -110,6 +111,10 @@ function rollLoot(pl) {
     title: `${tier.label} haul`,
     sub: `PL ${pl}`,
     tags: [`${gold} GP`],
+    /* The numbers as numbers, so banking a haul into the party's loot is an
+       addition rather than a parse of the sentence below. */
+    gold,
+    loot: picks.map(p => ({ name: p.name, desc: [p.desc, p.meta].filter(Boolean).join(' · ') })),
     rows: picks.map(p => [p.name, [p.desc, p.meta].filter(Boolean).join(' · ')]),
     text: `${tier.label} haul at PL ${pl}: ${gold} GP`
       + (picks.length ? `, ${picks.map(p => p.name).join(', ')}` : ', and nothing else'),
@@ -371,6 +376,8 @@ function resultCard(r) {
     <div class="gearacts">
       ${sendButton('Send to chat', 'data-gen-send')}
       <button class="tbbtn" data-gen-keep title="File this in the journal">Keep</button>
+      ${r.gold !== undefined ? `<button class="tbbtn" data-gen-bank
+        title="Put the gold and the items into the party's loot">To loot</button>` : ''}
     </div>`;
 
   el.querySelector('[data-gen-send]').addEventListener('click', () => {
@@ -381,6 +388,12 @@ function resultCard(r) {
     state.journal.unshift({ id: id(), title, body, notes: [], open: false });
     renderJournal();
     toast(`${title} filed in the journal`);
+  });
+  /* Only a haul has gold, so only a haul gets this. A rolled NPC has nothing
+     to bank and a button that did nothing would be worse than no button. */
+  el.querySelector('[data-gen-bank]')?.addEventListener('click', () => {
+    bankToParty(r);
+    toast(`${r.gold} GP and ${r.loot.length} item${r.loot.length === 1 ? '' : 's'} into the party's loot`);
   });
   el.querySelector('[data-gen-del]').addEventListener('click', () => {
     results[showing] = results[showing].filter(x => x.id !== r.id);

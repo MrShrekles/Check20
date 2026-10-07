@@ -119,6 +119,9 @@ export function applyTable(d) {
     chars: d.chars || [],
     init: { round: 1, ...(d.init || { list: [], turn: 0 }) },
     narrator: { monsterBook: [], tweaks: {}, ...(d.narrator || {}) },
+    /* Set even when the file has none, or `Object.assign` would leave the
+       party from the table you just closed sitting in the one you opened. */
+    party: d.party || null,
     settings: { ...SETTING_DEFAULTS, ...(d.settings || {}) },
     tableName: d.tableName || 'Loaded table',
     playerView: false,

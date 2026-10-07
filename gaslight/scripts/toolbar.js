@@ -6,6 +6,7 @@ import { view, requestDraw } from './view.js';
 import { s2w } from './geometry.js';
 import { computeLight } from './lighting.js';
 import { toolAllowed } from './session.js';
+import { renderRoster } from './roster.js';
 
 /* The tools that put something on the map. They live in a fold, because a
    narrator running a fight is not reaching for the room builder. */
@@ -105,6 +106,10 @@ export function initToolbar() {
   $('pvToggle').addEventListener('click', function () {
     state.playerView = !state.playerView; this.classList.toggle('on', state.playerView);
     toast(state.playerView ? 'Player view: Narrator layers hidden' : 'Narrator view');
+    /* Player view is a preview, so everything that hides something from a
+       player has to redraw: the sidebar hides other characters' wounds and the
+       party's controls, and neither of those is on the canvas. */
+    renderRoster();
     requestDraw();
   });
 

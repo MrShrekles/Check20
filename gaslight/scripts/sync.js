@@ -41,6 +41,8 @@ import { view, requestDraw } from './view.js';
 import { normaliseItem, itemBounds, backdropRect } from './geometry.js';
 import { computeLight, invalidateRooms } from './lighting.js';
 import { session, isPlayerMode, PLAYER_CHAR_ID } from './session.js';
+import { dropToken, bringToCentre } from './placement.js';
+import { theParty } from './party.js';
 
 const arc = () => window.__arc;
 
@@ -104,6 +106,11 @@ function boardOf() {
        is small beside the items, and one document means one listener and no
        chance of a player seeing tokens without the characters behind them. */
     chars: state.chars,
+    /* What the party owns between them: loot, loyalty, minions and the notes
+       anyone may read. Shared on purpose — a player should be able to see the
+       pile they have not split yet, and what the faction thinks of them. The
+       journal is where a narrator keeps what the table may not read. */
+    party: theParty(),
     /* Whose turn it is. A fight is the main event of a table and the order was
        the narrator's private note — a player could see the tokens and had no
        idea when to act.
@@ -311,6 +318,8 @@ function applyBoard(board) {
       state.settings = { ...state.settings, groupEnemyTurns: board.groupEnemyTurns !== false };
     }
 
+    if (board.party) state.party = board.party;
+
     if (Array.isArray(board.chars)) {
       const mine = state.chars.find(c => c.id === PLAYER_CHAR_ID);
       state.chars = board.chars.filter(c => c.id !== PLAYER_CHAR_ID);
@@ -352,6 +361,37 @@ function applyBoard(board) {
   } finally {
     applying = false;
   }
+}
+
+/**
+ * The narrator puts a token on the map for somebody who has joined.
+ *
+ * A player in gaslight's own player view places their own token and the board
+ * materialises it from the move that follows. Somebody on the companion app
+ * does no such thing: they write their name and their wounds into the room's
+ * `players` collection and never touch `moves`, so the narrator saw a name in
+ * the roster marked "no token" and had no way at all to give them one.
+ *
+ * `playerUid` is the whole link. Setting it here means that if they ever do
+ * open the player view, the token they find waiting is this one rather than a
+ * second body beside it.
+ *
+ * @returns {{ it: object, placed: boolean }|null}
+ */
+export function placeTokenForPlayer(uid, { name = 'Player', color = '' } = {}) {
+  if (!uid || isPlayerMode()) return null;
+  const existing = state.items.find(i => i.kind === 'token' && i.playerUid === uid);
+  if (existing) {
+    bringToCentre(existing);
+    toast(`${existing.name || name} brought to centre of view`);
+    publishBoard();
+    return { it: existing, placed: false };
+  }
+  const it = dropToken({ name, color: color || '#4c6e6e', playerUid: uid });
+  toast(`${name} placed at centre of view`);
+  // The point of placing it is that they can see it.
+  publishBoard();
+  return { it, placed: true };
 }
 
 /** A player tells the room where their token is, and nothing else. */

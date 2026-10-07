@@ -38,6 +38,12 @@ import {
   setStatPL, setStatCheck, makeAttack, makeFeature, makeAttr, removeAt, moveIn,
   withPL, attackMod, attackDamage, statFromMonster,
 } from '../scripts/tokenstats.js';
+import {
+  makeParty, theParty, LOYALTY_MIN, LOYALTY_MAX, loyaltyVal, loyaltyLabel,
+  loyaltyBand, makeContact, shiftLoyalty, makeLootItem, bankHaul, lootCount,
+  minionWounds, makeMinion, minionPL, minionCheck, setMinionPL, setMinionCheck,
+  minionToken, awardXP,
+} from '../scripts/party.js';
 
 let pass = 0, fail = 0;
 const fails = [];
@@ -1936,6 +1942,168 @@ const GLOSS = [
   is(brute.pl, 6, 'not even its power level');
 
   is(statPL(statFromMonster(null)), 0, 'and nothing to copy is a blank block, not a crash');
+}
+
+/* ---- what the party owns between them ----
+
+   The Party tab was a roster and nothing else, so everything a party holds
+   jointly lived in somebody's head: the loot they have not split, who owes
+   them a favour, the thing following them around. Five of those are now state,
+   and these are the rules that keep them honest.
+
+   Two of them are borrowed rather than invented, and that is the point:
+   loyalty's bands are the companion app's, and a minion's wounds are PL
+   squared because the companion says so while you build one. A number carried
+   from a phone to the laptop has to mean the same thing on both screens. */
+
+{
+  const blank = makeParty();
+  is(blank.gold, 0, 'a new party has no gold');
+  is(blank.loot, [], 'and an empty pile');
+  is(blank.loyalty, [], 'nobody tracked');
+  is(blank.minions, [], 'nothing following them');
+  is(blank.notes, '', 'and nothing written down');
+
+  /* `state.js` starts party as null rather than repeating the literal, so
+     every field has to arrive from here. This is the assertion that catches
+     the two drifting apart - the way makeScene() and a hand-listed field list
+     once did, and every reload dropped the battlemap. */
+  const fresh = {};
+  const p = theParty(fresh);
+  is(Object.keys(p).sort(), Object.keys(makeParty()).sort(),
+    'a table with no party at all gets every field, not some of them');
+  ok(theParty(fresh) === p, 'and asking again gives the same one back');
+
+  // A table saved halfway through this feature is missing pieces, not all of it.
+  const half = { party: { gold: 12 } };
+  const fixed = theParty(half);
+  is(fixed.gold, 12, 'what it had is kept');
+  is(fixed.loot, [], 'and the lists it lacks are made');
+  is(fixed.notes, '', 'including the notes');
+  is(theParty({ party: { gold: -5 } }).gold, 0, 'gold cannot go negative');
+  is(theParty({ party: { gold: 'lots' } }).gold, 0, 'and nonsense reads as none');
+}
+
+/* Loyalty. Check20: "A scale from -5 (Hostile) to +5 (Devoted) tracking trust
+   with NPCs and factions. Starts at 0 (Neutral)." The bands between those
+   three anchors are the companion's, copied exactly. */
+{
+  is(loyaltyLabel(-5), 'Hostile', 'the bottom of the scale is named by the glossary');
+  is(loyaltyLabel(0), 'Neutral', 'and so is the middle');
+  is(loyaltyLabel(5), 'Devoted', 'and the top');
+  is(loyaltyLabel(-4), 'Hostile', 'the companion bands: -4 is still Hostile');
+  is(loyaltyLabel(-3), 'Suspicious', '-3 is Suspicious');
+  is(loyaltyLabel(-2), 'Suspicious', 'and so is -2');
+  is(loyaltyLabel(-1), 'Wary', '-1 is Wary on its own');
+  is(loyaltyLabel(1), 'Friendly', '+1 is Friendly');
+  is(loyaltyLabel(2), 'Friendly', 'and so is +2');
+  is(loyaltyLabel(3), 'Loyal', '+3 is Loyal');
+  is(loyaltyLabel(4), 'Loyal', 'and so is +4');
+  is(loyaltyBand(2), 'loy-friendly', 'the band is the label, for the colour');
+
+  is(loyaltyVal(3), 3, 'a number is a number');
+  is(loyaltyVal(99), LOYALTY_MAX, 'clamped at the top');
+  is(loyaltyVal(-99), LOYALTY_MIN, 'and at the bottom');
+  // The companion stored names before it stored numbers.
+  is(loyaltyVal('Devoted'), 5, 'an old stored name still reads');
+  is(loyaltyVal('Ally'), 3, 'including one the current bands no longer print');
+  is(loyaltyVal('whatever'), 0, 'and anything unrecognised starts Neutral');
+  is(loyaltyVal(undefined), 0, 'as does nothing at all');
+
+  const c = makeContact({ name: 'The Harvest Union' });
+  is(c.value, 0, 'a new contact starts Neutral, as the glossary says');
+  is(shiftLoyalty(c, 2), 2, 'a gift shifts it');
+  is(shiftLoyalty(c, 9), LOYALTY_MAX, 'and it stops at Devoted');
+  is(shiftLoyalty(c, -99), LOYALTY_MIN, 'and at Hostile');
+  // The companion keeps its own per-character list under `npcs`.
+  is(makeContact({ loyalty: -3, notes: 'robbed them' }).value, -3,
+    'a contact read from the companion shape comes across');
+  is(makeContact({ loyalty: -3, notes: 'robbed them' }).note, 'robbed them',
+    'its note included');
+}
+
+/* Loot. A haul is rolled every fight, so banking has to stack. */
+{
+  const p = makeParty();
+  bankHaul(p, { gold: 40, loot: [{ name: 'Canned Food', desc: 'Snack' }] });
+  is(p.gold, 40, 'the gold goes in');
+  is(p.loot.length, 1, 'and the item');
+  is(p.loot[0].amount, 1, 'as one of them');
+
+  bankHaul(p, { gold: 15, loot: [{ name: 'Canned Food', desc: 'Snack' }] });
+  is(p.gold, 55, 'a second haul adds to the purse');
+  is(p.loot.length, 1, 'and does not grow a duplicate row');
+  is(p.loot[0].amount, 2, 'it stacks');
+
+  bankHaul(p, { gold: 0, loot: [{ name: 'canned food', desc: 'Snack' }] });
+  is(p.loot[0].amount, 3, 'stacking ignores case, since the book is not consistent');
+
+  bankHaul(p, { gold: 0, loot: [{ name: 'Canned Food', desc: 'Enchanted' }] });
+  is(p.loot.length, 2, 'but the same name with a different description is a different thing');
+
+  is(lootCount(p), 4, 'the count is how many things, not how many rows');
+  bankHaul(p, null);
+  is(p.gold, 55, 'nothing to bank changes nothing');
+  is(makeLootItem({ amount: 0 }).amount, 1, 'an item is at least one of itself');
+  is(makeLootItem({ name: '  Rope  ' }).name, 'Rope', 'and its name is trimmed');
+}
+
+/* Minions. A minion IS a stat block, so the PL budget applies here too, and
+   wounds are PL squared - the companion's rule, shown live as it builds one. */
+{
+  is(minionWounds(3), 9, 'PL 3 has 9 wounds (PL squared)');
+  is(minionWounds(5), 25, 'PL 5 has 25');
+  is(minionWounds(0), 1, 'and nothing at all still has one, or it is already dead');
+
+  const m = makeMinion({ name: 'Hound', pl: 3, origin: 'Nature' });
+  is(minionPL(m), 3, 'the power level is set');
+  is(minionCheck(m, 'physical'), 3, 'with the budget in Physical');
+  is(minionCheck(m, 'mental'), 0, 'and nothing in Mental');
+  is(minionCheck(m, 'physical') + minionCheck(m, 'mental'), minionPL(m),
+    'the halves add up to PL, the same rule a token block follows');
+
+  setMinionCheck(m, 'mental', 1);
+  is(minionCheck(m, 'physical'), 2, 'spending into Mental takes from Physical');
+  setMinionPL(m, 4);
+  is(minionWounds(minionPL(m)), 16, 'raising PL raises the wounds with it');
+  is(minionCheck(m, 'physical') + minionCheck(m, 'mental'), 4, 'and the halves still add up');
+
+  is(makeMinion({}).name, 'Minion', 'a nameless one is still called something');
+
+  /* Placing one is a COPY, for the same reason borrowing from the monster book
+     is: two of the same minion on the map are two creatures, and wounding one
+     must not edit the recipe the party keeps. */
+  const tok = minionToken(m);
+  is(tok.kind, 'token', 'it places as a token');
+  is(tok.hpMax, 16, 'carrying the wounds its PL says');
+  is(tok.taken, 0, 'undamaged');
+  is(statPL(tok.stat), 4, 'and its own copy of the block');
+  setStatPL(tok.stat, 9);
+  is(minionPL(m), 4, 'editing the token does not reach back into the party list');
+}
+
+/* Progression. There is no party XP total, on purpose: XP is per character and
+   a second number would be a second truth about the same thing. The group
+   action is the award. */
+{
+  const vex = { name: 'Vex', progression: { xp: 10 } };
+  const mab = { name: 'Mab' };
+  const half = { name: 'Half-made', draft: true };
+  const chars = [vex, mab, half];
+
+  const out = awardXP(chars, 20);
+  is(out.amount, 20, 'the award says how much it was');
+  is(out.given.map(c => c.name), ['Vex', 'Mab'],
+    'everyone finished gets it, and a draft does not - it has no sheet to put it on');
+  is(vex.progression.xp, 30, 'it adds to what they had');
+  is(mab.progression.xp, 20, 'and starts the ones who had none');
+  ok(!half.progression, 'a draft is left completely alone');
+
+  is(awardXP(chars, 0).given, [], 'nothing awarded touches nobody');
+  is(vex.progression.xp, 30, 'and changes nothing');
+  awardXP(chars, -40);
+  is(vex.progression.xp, 0, 'a correction can take it back, but not below nothing');
+  is(awardXP(null, 5).given, [], 'and no party at all is not a crash');
 }
 
 /* ---- report ---- */

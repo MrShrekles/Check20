@@ -7,7 +7,7 @@
 
    One character is "set" at a time, chosen from the roster or from a token. */
 
-import { state, id, activeLayer } from './state.js';
+import { state } from './state.js';
 import { $, esc, toast, safeColor } from './dom.js';
 import {
   CHECKS, ALL_CHECKS, checkTotal, checkLabel, woundsMax, manaMax, castingCheck,
@@ -22,9 +22,8 @@ import { renderRoster } from './roster.js';
 import { setNotifyFocus } from './notify.js';
 import { refreshTokenCard } from './tokencard.js';
 import { recoveryBlock } from './recovery.js';
-import { view, requestDraw } from './view.js';
-import { s2w, snapCenter } from './geometry.js';
-import { computeLight } from './lighting.js';
+import { requestDraw } from './view.js';
+import { placeOrBring } from './placement.js';
 import { renderFeaturesPanel, initFeatures, ensureFeatureData, resetFeaturePicker } from './features.js';
 import { renderGearPanel, initGear, ensureGearData, resetGearBrowser } from './gear.js';
 import { renderSpellsPanel, initSpells, ensureSpellData, resetSpellBrowser, spellTabs } from './spells.js';
@@ -292,30 +291,17 @@ function recolourTokens(ch) {
   for (const it of state.items) if (it.charId === ch.id) it.color = ch.color;
 }
 
-/** Drop a token bound to this character at the centre of the view. */
-export function placeToken(ch) {
-  const layer = state.layers.find(l => l.type === 'token') || activeLayer();
-  const centre = s2w(view.W / 2, view.H / 2);
-  const p = snapCenter(centre.x, centre.y);
+/* Drop a token bound to this character at the centre of the view.
 
-  // One body each. A character is in one place at a time, so placing again
-  // brings the token you already have to the centre rather than leaving a twin
-  // on the map. Anything that really does copy a character is its own feature.
-  const existing = state.items.find(i => i.kind === 'token' && i.charId === ch.id);
-  if (existing) {
-    existing.x = p.x; existing.y = p.y;
-    computeLight(); requestDraw();
-    toast(`${ch.name || 'Token'} brought to centre of view`);
-    return;
-  }
-
-  state.items.push({
-    id: id(), layerId: layer.id, kind: 'token', charId: ch.id,
-    x: p.x, y: p.y, size: 1, color: ch.color, name: ch.name || 'Unnamed',
-  });
-  computeLight(); requestDraw();
-  toast(`${ch.name || 'Token'} placed at centre of view`);
-}
+   One body each: placing again brings the token you already have rather than
+   leaving a twin on the map. That rule now lives in placement.js, where the
+   roster and the party's minions can follow it too. Anything that really does
+   copy a character is its own feature. */
+export const placeToken = ch => placeOrBring(
+  i => i.charId === ch.id,
+  { charId: ch.id, color: ch.color, name: ch.name || 'Unnamed' },
+  ch.name || 'Token',
+);
 
 function rollInitiative(ch) {
   const agi = checkTotal(ch, 'agi');

@@ -111,6 +111,12 @@ export const state = {
   narrator: { monsterBook: [], tweaks: {} },   // pinned shortlist, and monsters tuned on the fly
   settings: { ...SETTING_DEFAULTS },
   init: { list: [], turn: 0, round: 1 },
+  /* What the party owns between them: loot, loyalty tracks, minions and the
+     notes anyone may read. Null rather than a literal, because party.js owns
+     the shape and writing it out twice is how `makeScene()` and a hand-listed
+     field list drifted apart and started dropping battlemaps. `theParty()`
+     makes it on first use, which also covers a table saved before it existed. */
+  party: null,
   tableName: 'Untitled Table',
 };
 state.activeLayerId = state.layers[state.layers.length - 1].id;   // tokens, the one you use most

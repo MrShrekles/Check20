@@ -1119,3 +1119,396 @@ body.resizing-side canvas {
 .jfolder[data-depth="3"] {
   background: var(--dark-2)
 }
+
+
+/* ── the party, as a group ────────────────────────────────────────
+   Above this the roster says who is here. This says what they own between
+   them: loot, loyalty, minions and the notes anyone may read. Five
+   sections, shut by default, because a sidebar is narrow and only one of
+   them matters at a time. */
+
+.partygroup {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 4px 0 10px
+}
+
+.psec {
+  background: var(--dark-1);
+  border: 1px solid var(--theme-1);
+  border-radius: 7px;
+  overflow: hidden
+}
+
+.psec > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 9px;
+  font-size: calc(10px * var(--fs));
+  letter-spacing: 1.3px;
+  text-transform: uppercase;
+  color: var(--gold-2);
+  background: var(--theme-1);
+  cursor: pointer;
+  list-style: none
+}
+
+.psec > summary::-webkit-details-marker {
+  display: none
+}
+
+/* The count beside a name, so a shut section still answers the question
+   you opened it to ask. */
+.psec > summary b {
+  flex: none;
+  font-size: calc(10px * var(--fs));
+  letter-spacing: .4px;
+  text-transform: none;
+  color: var(--cream)
+}
+
+.psec[open] > summary {
+  border-bottom: 1px solid var(--theme-1)
+}
+
+.psbody {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 7px 8px
+}
+
+.prow {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0
+}
+
+.prow .plbl {
+  flex: none;
+  width: 44px;
+  font-size: calc(10px * var(--fs));
+  letter-spacing: .8px;
+  text-transform: uppercase;
+  color: var(--gold-2)
+}
+
+.prow .pname {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  font-size: calc(11px * var(--fs));
+  color: var(--text-plain);
+  overflow-wrap: anywhere
+}
+
+.prow .pname small {
+  font-size: calc(9px * var(--fs));
+  color: var(--cream)
+}
+
+.pdesc {
+  font-size: calc(9px * var(--fs));
+  color: var(--theme-3)
+}
+
+.pbig {
+  font-size: calc(13px * var(--fs));
+  color: var(--text-plain)
+}
+
+.pnone {
+  margin: 2px 0;
+  font-size: calc(10px * var(--fs));
+  font-style: italic;
+  color: var(--theme-3)
+}
+
+/* The scale named at the top of Loyalty, and the line a player gets instead
+   of the controls. Minus 5 to plus 5 means nothing without its ends. */
+.phint {
+  margin: 0 0 4px;
+  font-size: calc(9px * var(--fs));
+  line-height: 1.4;
+  color: var(--theme-3)
+}
+
+.phint.top {
+  margin: 4px 2px 6px;
+  color: var(--cream)
+}
+
+/* ── controls ── */
+
+.psbody input,
+.psbody textarea,
+.psbody select {
+  min-width: 0;
+  padding: 3px 5px;
+  font: inherit;
+  font-size: calc(11px * var(--fs));
+  color: var(--text-plain);
+  background: var(--dark-2);
+  border: 1px solid var(--theme-2);
+  border-radius: 5px
+}
+
+.psbody input:focus,
+.psbody textarea:focus {
+  outline: none;
+  border-color: var(--gold-2)
+}
+
+.psbody .pnum {
+  width: 56px;
+  flex: none
+}
+
+.psbody .pby {
+  width: 44px;
+  flex: none
+}
+
+.psbody .pwide {
+  flex: 1
+}
+
+.pstep,
+.pdel,
+.pbtn {
+  flex: none;
+  padding: 0 6px;
+  height: 22px;
+  font: inherit;
+  font-size: calc(11px * var(--fs));
+  line-height: 1;
+  color: var(--cream);
+  background: var(--theme-1);
+  border: 1px solid var(--theme-2);
+  border-radius: 5px;
+  cursor: pointer
+}
+
+.pstep {
+  width: 22px;
+  padding: 0
+}
+
+.pstep.sm {
+  width: 18px;
+  height: 18px
+}
+
+.pbtn {
+  color: var(--gold-3)
+}
+
+.pstep:hover,
+.pdel:hover,
+.pbtn:hover {
+  background: var(--theme-2)
+}
+
+/* At either end of the scale there is nothing to press, and the tooltip on
+   the button already says which way it goes. */
+.pstep:disabled {
+  opacity: .3;
+  cursor: default
+}
+
+.pdel:hover {
+  color: var(--red-2)
+}
+
+.padd {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  margin-top: 5px;
+  padding-top: 6px;
+  border-top: 1px solid var(--theme-1)
+}
+
+/* ── loot ── */
+
+.prow.loot {
+  padding: 3px 0;
+  border-bottom: 1px solid var(--theme-1)
+}
+
+.prow.loot:last-of-type {
+  border-bottom: 0
+}
+
+/* ── progression ── */
+
+.pxp {
+  flex: none;
+  min-width: 30px;
+  padding: 1px 5px;
+  text-align: right;
+  font-size: calc(11px * var(--fs));
+  color: var(--cream);
+  background: var(--dark-2);
+  border-radius: 4px
+}
+
+/* Enough for a step, which is the only thing a narrator is looking for in
+   this list. */
+.pxp.ready {
+  color: var(--dark-1);
+  background: var(--gold-2)
+}
+
+/* ── loyalty ──
+   The bands and their colours are the companion's, so a number carried
+   from a phone to the laptop reads the same on both. */
+
+.ploy {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 6px;
+  font-size: calc(10px * var(--fs));
+  border-radius: 10px;
+  border: 1px solid currentColor
+}
+
+.ploy b {
+  font-size: calc(10px * var(--fs))
+}
+
+.loy-hostile {
+  color: #d16a6a
+}
+
+.loy-suspicious {
+  color: #cf8b5b
+}
+
+.loy-wary {
+  color: #c9a95e
+}
+
+.loy-neutral {
+  color: var(--theme-3)
+}
+
+.loy-friendly {
+  color: #85b06a
+}
+
+.loy-loyal {
+  color: #5fa98a
+}
+
+.loy-devoted {
+  color: #5fa3c4
+}
+
+.pnote {
+  width: 100%;
+  margin: 0 0 4px;
+  font-size: calc(10px * var(--fs));
+  color: var(--cream)
+}
+
+input.pnote {
+  margin-bottom: 5px
+}
+
+/* ── minions ── */
+
+.prow.minion {
+  padding: 3px 0
+}
+
+.prow.minion.open {
+  color: var(--text-plain)
+}
+
+.pform {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin: 2px 0 7px;
+  padding: 7px;
+  background: var(--dark-2);
+  border: 1px solid var(--theme-2);
+  border-radius: 6px
+}
+
+.pform label {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: calc(9px * var(--fs));
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--gold-2)
+}
+
+.pform input,
+.pform textarea {
+  width: 100%
+}
+
+.pform textarea {
+  resize: vertical;
+  line-height: 1.4
+}
+
+/* ── notes ── */
+
+.pnotes {
+  width: 100%;
+  resize: vertical;
+  line-height: 1.45
+}
+
+/* ── placing somebody from the roster ──
+   Only the narrator sees it. It says Place when there is nothing on the map
+   and Bring when there is, because one body each means the second press
+   cannot mean what the first one did.
+
+   It lives inside .rmeta rather than beside it: the row is a three-column
+   grid whose .rmeta already spans the whole second line, so a fifth child
+   would be auto-placed onto a third line in the 13px column the dot sits in. */
+
+/* Pushes the button to the end of a present player's line, which has no
+   progress bar to take up the slack. */
+.rgap {
+  flex: 1
+}
+
+.rplace {
+  flex: none;
+  padding: 1px 6px;
+  font: inherit;
+  font-size: calc(9px * var(--fs));
+  letter-spacing: .6px;
+  text-transform: uppercase;
+  color: var(--gold-3);
+  background: var(--theme-1);
+  border: 1px solid var(--theme-2);
+  border-radius: 4px;
+  opacity: .6;
+  cursor: pointer
+}
+
+.rosterrow:hover .rplace {
+  opacity: 1
+}
+
+.rplace:hover {
+  color: var(--dark-1);
+  background: var(--gold-2)
+}
