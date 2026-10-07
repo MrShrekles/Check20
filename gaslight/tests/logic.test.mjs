@@ -52,7 +52,7 @@ import {
   toggleReaction, reacted, chipsOf, shouldPlay,
 } from '../scripts/reactions.js';
 import {
-  limitFor, usedFraction, perHour, hoursLeft, perScreen,
+  limitFor, usedFraction, perHour, hoursLeft, perScreen, readsIn,
 } from '../scripts/quota.js';
 import { inviteUrl, normaliseCode, isValidCode, genRoomCode } from '../scripts/rooms.js';
 
@@ -2386,6 +2386,31 @@ const GLOSS = [
   is(perScreen(1_200, 6), 200, 'six screens sharing 1,200 reads is 200 each');
   is(perScreen(1_200, 0), 1_200, 'and no screens at all does not divide by zero');
   is(perScreen(0, 5), 0, 'nothing read is nothing each');
+}
+
+/* What one delivered snapshot costs.
+
+   This is the one the meter got wrong first time, and it got it wrong in the
+   direction that matters: the listener that fires most often is presence, and
+   counting the whole collection on every heartbeat reported five times the
+   real figure on a five-player table. A meter that overcounts the number it
+   exists to report is worse than no meter. */
+{
+  // A collection's first delivery: everything arrives as `added`, and
+  // Firestore charges for all of it.
+  const first = { docs: [1, 2, 3, 4, 5], docChanges: () => [1, 2, 3, 4, 5] };
+  is(readsIn(first), 5, 'the first delivery of five documents is five reads');
+
+  // One heartbeat later: five documents are still there, one of them changed.
+  const beat = { docs: [1, 2, 3, 4, 5], docChanges: () => [3] };
+  is(readsIn(beat), 1, 'one document changing in a collection of five is ONE read');
+
+  const quiet = { docs: [1, 2, 3, 4, 5], docChanges: () => [] };
+  is(readsIn(quiet), 0, 'a delivery that changed nothing costs nothing');
+
+  // A single-document listener has no docChanges at all.
+  is(readsIn({ exists: () => true, data: () => ({}) }), 1, 'one document is one read');
+  is(readsIn(null), 1, 'and something unrecognisable counts as one rather than crashing');
 }
 
 /* ---- report ---- */

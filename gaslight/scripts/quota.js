@@ -17,7 +17,8 @@
 
    A **read** is one document delivered. `onSnapshot` on a collection of
    eighty chat messages is eighty reads on the first delivery and one per
-   change after that, which is exactly how Firestore bills it.
+   change after that, which is exactly how Firestore bills it — and getting
+   that second half right is the whole difficulty. See `readsIn`.
 
    A **write** is one `setDoc`, `updateDoc` or `deleteDoc`. A batch counts as
    the number of operations in it.
@@ -82,6 +83,28 @@ function changed() {
  * Call once, after Firebase has resolved and before anything starts
  * listening. Wrapping twice would double every number, so it refuses.
  */
+/**
+ * How many reads one delivered snapshot is.
+ *
+ * **Not `snap.docs.length`.** That is the size of the whole result, and
+ * Firestore charges for the whole result exactly once — on the first delivery.
+ * Every delivery after that is billed per document that actually CHANGED, and
+ * `docChanges()` is that list. It also returns everything as `added` on the
+ * first delivery, so one expression is right for both.
+ *
+ * Counting `docs.length` instead reads a five-player presence collection as
+ * five reads every time one person's heartbeat lands, when Firestore charges
+ * one. On the listener that fires most often, that is a fivefold overcount of
+ * the number the meter exists to report.
+ *
+ * A metadata-only delivery changes no documents and costs nothing, which falls
+ * out of the same rule.
+ */
+export function readsIn(snap) {
+  if (typeof snap?.docChanges === 'function') return snap.docChanges().length;
+  return snap?.docs ? snap.docs.length : 1;
+}
+
 export function installMeter(a = window.__arc) {
   if (!a || state.installed) return false;
   state.installed = true;
@@ -93,9 +116,7 @@ export function installMeter(a = window.__arc) {
        counting is not worth changing how anything else behaves. */
     if (typeof next !== 'function') return onSnap(ref, next, ...rest);
     return onSnap(ref, snap => {
-      /* A single-document snapshot has no `.docs`; a query's does. Both are
-         one read per document delivered. */
-      state.reads += snap?.docs ? snap.docs.length : 1;
+      state.reads += readsIn(snap);
       state.snapshots += 1;
       changed();
       return next(snap);
@@ -113,6 +134,9 @@ export function installMeter(a = window.__arc) {
     if (typeof real !== 'function') continue;
     a[name] = async (...args) => {
       const out = await real(...args);
+      /* A one-off fetch IS charged for everything it returns, every time —
+         there is no previous delivery to compare against, so this one really
+         is `docs.length`. */
       state[bucket] += out?.docs ? out.docs.length : 1;
       changed();
       return out;

@@ -896,9 +896,49 @@ not run your table; the panel exists precisely so you can replace them with
 measurements. Press *Start again* at the top of a fight and look at the rate
 after ten minutes.
 
+### What actually spends the budget: nobody doing anything
+
+The estimate above is of *play*, and play is not the biggest line.
+
+`scripts/active-sheet.js` keeps a **presence heartbeat**: every 60 seconds it
+writes the whole player document — name, wounds, mana, gold, XP, class — with a
+fresh `serverTimestamp()`, whether or not a single field has changed. Because
+the timestamp always differs, every beat is a genuine document change, and
+every genuine change is delivered to every screen listening on
+`rooms/{CODE}/players`: the narrator, and each player's own app.
+
+Five phones, one narrator, four hours:
+
+| | |
+|---|---|
+| writes | 5 phones × 60/hour × 4 = **1,200** |
+| reads | 1,200 beats × 6 listeners = **7,200** |
+
+That is a table where nobody has moved a token, rolled a die or said a word. It
+is roughly the whole play estimate again, spent on saying "still here" sixty
+times an hour.
+
+**This is checkable, and worth checking before believing any of it.** Sit in a
+room with one phone connected, touch nothing for ten minutes, and watch
+Settings → Room. The prediction is that reads climb by about one per minute per
+connected phone and nothing else moves. If they climb faster, the heartbeat is
+not the whole story and the rest of this section is wrong.
+
+The fix is in the companion rather than here: write only when a field has
+actually changed, and keep a much slower beat — five minutes rather than one —
+purely for liveness. That trades presence being accurate to the minute for
+presence being accurate to five, and turns 60 writes an hour per player into
+about 12 plus whatever genuinely changed. Not done yet, because how stale
+"online" may look is a decision about the product.
+
 ### The limits that actually bite, in order
 
-1. **Daily reads**, as above, and only on a big table or a long day.
+0. **The presence heartbeat**, which costs the same whether the table is
+   playing or sitting idle, and is the one thing on this list that can be made
+   to go away by changing a number.
+1. **Daily reads**, as above — and note the quota is one budget for the whole
+   Firebase project, shared by every room, not an allowance per table. Two
+   tables running at once draw from the same 50,000.
 2. **The board document's 1 MiB cap.** Items, layers, characters and the
    initiative order all travel in one document, so this is a limit on how much
    is *on a scene*, not on how many people are watching it. The publisher
