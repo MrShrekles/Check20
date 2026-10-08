@@ -2085,40 +2085,57 @@ input.pnote {
   color: var(--theme-3)
 }
 
-/* The attacks, under the row they belong to and indented past the dot so
-   the column still reads as one creature per block. */
+/* The attacks, under the row they belong to and indented past the dot, so
+   the column still reads as one creature per block. One line each: the first
+   cut gave every attack a bordered box with two lines in it, which turned
+   four attacks into four cards in a 250px column. */
 .mnatks {
   display: flex;
-  flex-wrap: wrap;
-  gap: 3px;
-  margin: 0 0 6px 25px
+  flex-direction: column;
+  gap: 1px;
+  margin: 0 0 7px 25px
 }
 
 .mnatk {
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 1px;
-  padding: 3px 7px;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  padding: 3px 5px;
   text-align: left;
-  color: var(--text-plain);
-  background: var(--theme-1);
-  border: 1px solid var(--theme-2);
-  border-left: 2px solid var(--gold-2);
-  border-radius: 5px;
+  background: none;
+  border: 0;
+  border-radius: 4px;
   cursor: pointer
 }
 
 .mnatk:hover {
-  background: var(--theme-2)
+  background: var(--theme-1)
+}
+
+.mnatk em {
+  flex: none;
+  width: 30px;
+  font-style: normal;
+  font-size: calc(8px * var(--fs));
+  letter-spacing: .8px;
+  text-transform: uppercase;
+  color: var(--gold-2)
+}
+
+.mnatk span {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: calc(10px * var(--fs));
+  color: var(--text-plain)
 }
 
 .mnatk b {
-  font-size: calc(11px * var(--fs))
-}
-
-.mnatk small {
+  flex: none;
   font-family: var(--mono);
-  font-size: calc(9px * var(--fs));
+  font-size: calc(10px * var(--fs));
   color: var(--cream)
 }

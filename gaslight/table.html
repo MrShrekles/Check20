@@ -243,6 +243,12 @@
           <h4 id="popTitle">Item</h4>
           <div class="frow" id="popNameRow"><label>Name</label><input id="popName"></div>
           <div class="frow" id="popTextRow"><label>Text</label><input id="popText"></div>
+          <!-- A token's face: one line and a button into the shared editor. -->
+          <div class="frow" id="popFaceRow">
+            <label>Token</label>
+            <span class="popface" id="popFace"></span>
+            <button type="button" class="tbbtn" id="popFaceBtn">Edit token</button>
+          </div>
           <div class="frow" id="popMarkRow">
             <label>Mark</label>
             <input id="popGlyph" maxlength="4" placeholder="Initials"
@@ -300,6 +306,10 @@
         <!-- Stat blocks pulled off the party's minion list. Several at
              once, each dragged by its head. -->
         <div class="minioncards" id="minionCards"></div>
+
+        <!-- How a thing looks on the map. One editor, shared by the property
+             panel and anything else that grows a face. -->
+        <div class="tokenedit" id="tokenEdit"></div>
 
         <!-- Somebody sent you something, and is asking before it lands. -->
         <div class="giftdlg" id="giftDialog"></div>

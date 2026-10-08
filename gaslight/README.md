@@ -179,6 +179,7 @@ Dependencies run one way, top to bottom. Nothing imports a module below it.
 | `reactions.js` | chat reactions, the emoji-only rule, and the animation broadcast |
 | `quota.js` | what the room is costing, counted rather than guessed |
 | `minions.js` | the party's own creatures: the list in the Party tab, and the stat blocks that pull off it |
+| `tokenedit.js` | how a thing looks on the map, edited in one place |
 | `partypanel.js` | the group half of the Party tab |
 | `tokenstats.js` | a custom token's stat block: the PL budget, its lists, and copying one out of the book |
 | `data.js` | cached loader for the shared `data/*.json` |
@@ -542,16 +543,66 @@ stat block you pull out, the way a monster's token gives you a card.
 Several at once, dragged by the head, because four creatures in a fight means
 four blocks on screen.
 
-#### A minion has a face
+#### Reading is the default; editing is a button
+
+The companion's stat block is clean, and what makes it clean is not its
+colours. **It is a block you read, with an Edit button at the bottom.** Name,
+origin, three numbers, the attacks as one line each, the features in their own
+words.
+
+This card showed every field as an input, all the time, which is why it read as
+a settings panel with a creature's name on it. It now opens as something to
+read and flips to the form when asked. A brand new minion opens already in edit,
+because a blank creature has nothing to read and the next thing anybody does is
+type into it.
+
+An attack is one line everywhere it appears - in the card, in the Party tab list
+and in the shared list editor. A narrow label for the half of the budget it
+rolls, the attack, the modifier, a button. That label column is the companion's
+MELEE / RANGED, and it is why four attacks there read as a list while four of
+anything else read as four boxes. A block carries no melee/ranged slot, so the
+label is the half it rolls - which is the thing you are choosing between.
+
+#### What a minion does not have
+
+**Attributes.** Size, speed and senses are a *book monster's*, written down
+because the book has to say them in prose. A creature the party made has a
+power level, which is what all of those numbers would have been derived from,
+and an empty Attributes heading on every minion was a question with no answer.
+`allListsHTML` takes the keys it should render, so the token card still has all
+three.
+
+#### A minion has a face, and one editor edits it
 
 `color`, `glyph` and `size` live on the **minion**, not only on the token it
-becomes. A party running four creatures needs to tell them apart in the list as
+becomes: a party running four creatures has to tell them apart in the list as
 well as on the map, and setting the colour again after every summon is the sort
-of thing nobody does twice. The mark picker is the property panel's own list,
-exported rather than copied, so the two cannot drift.
+of thing nobody does twice.
 
-An empty mark is left *off* the token rather than set to an empty string, so it
-falls back to the initials the way every other token does.
+But three panels wanted those same three controls - the property panel has had
+them since tokens existed, a minion needs them, and the stat card used to send
+you to the property panel for them. Three copies of a colour input, a mark
+picker and a size list drift on the first change: a mark added to one list and
+not the others is exactly the kind of difference nobody notices until two tokens
+that should match do not.
+
+So `tokenedit.js` is one popup, taking anything with `color`, `glyph` and `size`
+on it. It does not know whether that is a token on the map or a minion on a
+list, and it tells the caller something changed rather than deciding what to
+repaint. The property panel now shows one line and a button into it; a shape or
+a line keeps its colour inline, because it has no mark and no size and sending
+it to a token editor would be sending it somewhere to be told two of the three
+things do not apply.
+
+An empty mark is left *off* the thing rather than stored as an empty string, so
+a token falls back to its initials the way every other token does.
+
+#### Origin is a list
+
+The twelve Check20 origins, from `origins.js`, which is the same list that
+colours paths, talents and species. Anything already stored that is not one of
+them keeps its place under "Not an origin" rather than being silently rewritten.
+
 
 #### Rebuilt whole, so it refuses while you are typing
 

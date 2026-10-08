@@ -32,9 +32,10 @@ import { isPlayerMode } from './session.js';
 import { publishSoon } from './sync.js';
 import { dropToken } from './placement.js';
 import { requestDraw } from './view.js';
-import { GLYPHS } from './props.js';
+import { showTokenEdit } from './tokenedit.js';
+import { ORIGINS } from './origins.js';
 import { allListsHTML, wireListFields, listAct, rollAttack } from './statlists.js';
-import { attackMod, attackDamage } from './tokenstats.js';
+import { attackMod, attackDamage, CHECK_LABEL } from './tokenstats.js';
 import {
   theParty, makeMinion, minionWounds, minionPL, minionCheck,
   setMinionPL, setMinionCheck, minionToken,
@@ -63,20 +64,27 @@ function changed(redraw = false) {
 
 /* ---- the list, in the Party tab ---- */
 
-/* An attack as a button that rolls it, with the modifier and the damage on its
-   face so choosing between two does not mean opening either. */
+/* An attack, as one line you can press.
+
+   The same shape the card and the companion use: a narrow label for the half
+   it rolls, the attack, the modifier, and the whole row is the button. The
+   first cut made each one a bordered box with two lines in it, which turned
+   four attacks into four cards in a 250px column. */
 function attackButtons(m) {
   const list = m.stat.attacks || [];
   if (!list.length) return '';
   return `<div class="mnatks">${list.map((a, i) => {
     const mod = attackMod(m.stat, a);
-    const dmg = attackDamage(m.stat, a);
+    const meta = [attackDamage(m.stat, a), a.type].filter(Boolean).join(' ');
     return `<button class="mnatk" data-p="mn.roll:${m.id}:${i}"
-      title="Roll ${esc(a.name)}${a.type ? ` · ${esc(a.type)}` : ''}">
-      <b>${esc(a.name)}</b><small>${mod >= 0 ? '+' : ''}${mod}${dmg ? ` · ${esc(dmg)}` : ''}</small>
+      title="Roll ${esc(a.name)}">
+      <em>${esc((CHECK_LABEL[a.check] || '').slice(0, 4))}</em>
+      <span>${esc(a.name)}${meta ? ` — ${esc(meta)}` : ''}</span>
+      <b>${mod >= 0 ? '+' : ''}${mod}</b>
     </button>`;
   }).join('')}</div>`;
 }
+
 
 /** The Minions section's body. The party panel wraps it in a fold. */
 export function minionsBody(p, ro = readOnly()) {
@@ -121,7 +129,7 @@ export function openMinionCard(id) {
     /* Stacked down and across from the last one, so pulling out four in a row
        gives four readable blocks rather than one block four times. */
     const n = cards.size;
-    cards.set(id, { x: 90 + (n % 4) * 26, y: 90 + (n % 4) * 30, listRow: null });
+    cards.set(id, { x: 90 + (n % 4) * 26, y: 90 + (n % 4) * 30, listRow: null, editing: false });
   }
   renderCards();
 }
@@ -131,80 +139,123 @@ export function closeMinionCard(id) {
   renderCards();
 }
 
-function tokenRow(m) {
+/* ---- reading one ----
+
+   The companion's stat block is the thing to copy here, and what makes it
+   clean is not its colours: **it is a block you read, with an Edit button at
+   the bottom.** Name, origin, the three numbers, the attacks as one line each,
+   the features as their own words. Nothing is an input until you ask.
+
+   This card used to show every field as a form, all the time, which is why it
+   read as a settings panel with a creature's name on it. */
+
+function readView(m, pl) {
+  const atks = m.stat.attacks || [];
+  const feats = (m.stat.features || []).filter(f => f.name || f.text);
+
+  return `
+    <div class="mcnums">
+      <span>PL <b>${pl}</b></span>
+      <span>Ph <b>${minionCheck(m, 'physical')}</b></span>
+      <span>Mt <b>${minionCheck(m, 'mental')}</b></span>
+      <span><b>${minionWounds(pl)}</b> wounds</span>
+    </div>
+
+    ${atks.length ? `<div class="mcatks">
+      ${atks.map((a, i) => `
+        <div class="mcatk">
+          <em>${esc((CHECK_LABEL[a.check] || '').slice(0, 4))}</em>
+          <span>${esc(a.name)}${[attackDamage(m.stat, a), a.type].filter(Boolean).length
+    ? ` — ${esc([attackDamage(m.stat, a), a.type].filter(Boolean).join(' '))}` : ''}</span>
+          <b>${attackMod(m.stat, a) >= 0 ? '+' : ''}${attackMod(m.stat, a)}</b>
+          <button class="mcroll" data-mc="roll:${i}" title="Roll it">&#9654;</button>
+        </div>`).join('')}
+    </div>` : ''}
+
+    ${feats.map(f => `
+      <div class="mcfeat">
+        <b>${esc(f.name)}</b>
+        ${f.text ? `<p>${esc(f.text)}</p>` : ''}
+      </div>`).join('')}
+
+    ${m.note ? `<p class="mcnote">${esc(m.note)}</p>` : ''}`;
+}
+
+/* ---- changing one ----
+
+   The same block with its fields showing. Token appearance is one line and a
+   button rather than a colour, a mark, a size and eighteen swatches inline:
+   that editor is its own popup now and three panels share it. */
+
+function editView(m, pos) {
+  const pl = minionPL(m);
+  const originSet = new Set(ORIGINS);
+  const cur = String(m.origin || '').trim();
+
   return `
     <div class="mcrow">
-      <span class="mclbl">Token</span>
-      <input type="color" class="mccolor" data-mc-color value="${safeColor(m.color)}"
-        title="Its colour on the map">
-      <input class="mcglyph" data-mc-glyph value="${esc(m.glyph || '')}" maxlength="3"
-        placeholder="AB" title="Its mark. Empty falls back to the initials.">
-      <select class="mcsize" data-mc-size title="How many cells across">
-        ${[1, 2, 3, 4].map(n => `<option value="${n}"${(m.size || 1) === n
-    ? ' selected' : ''}>${n === 1 ? '1 cell' : `${n} cells`}</option>`).join('')}
+      <span class="mclbl">Name</span>
+      <input class="mcwide" data-mc-f="name" value="${esc(m.name)}">
+    </div>
+    <div class="mcrow">
+      <span class="mclbl">Origin</span>
+      <select class="mcwide" data-mc-origin>
+        <option value=""${cur ? '' : ' selected'}>&mdash; none &mdash;</option>
+        ${ORIGINS.map(o => `<option value="${esc(o)}"${o === cur.toLowerCase()
+    ? ' selected' : ''}>${esc(o[0].toUpperCase() + o.slice(1))}</option>`).join('')}
+        ${cur && !originSet.has(cur.toLowerCase()) ? `<optgroup label="Not an origin">
+          <option value="${esc(cur)}" selected>${esc(cur)}</option>
+        </optgroup>` : ''}
       </select>
     </div>
-    <div class="mcglyphs">
-      ${['', ...GLYPHS].map(g => `<button type="button" class="mcg${g === (m.glyph || '')
-    ? ' on' : ''}${g ? '' : ' none'}" data-mc-pick="${esc(g)}"
-        title="${g ? 'Use this mark' : 'No mark — use the initials'}">${g || 'AB'}</button>`).join('')}
+    <div class="mcbudget" title="Physical and Mental are two halves of one budget, and the budget is PL">
+      <span class="mcstep">
+        <button data-mc="pl-">&minus;</button>PL <b>${pl}</b><button data-mc="pl+">+</button>
+      </span>
+      <span class="mcstep">
+        <button data-mc="ph-">&minus;</button>Ph <b>${minionCheck(m, 'physical')}</b><button data-mc="ph+">+</button>
+      </span>
+      <span class="mcstep">
+        <button data-mc="me-">&minus;</button>Mt <b>${minionCheck(m, 'mental')}</b><button data-mc="me+">+</button>
+      </span>
+      <small>${minionWounds(pl)} wounds (PL&sup2;)</small>
+    </div>
+    <div class="mcrow">
+      <span class="mclbl">Token</span>
+      <span class="mcface" style="background:${safeColor(m.color)}">${esc(m.glyph || '')}</span>
+      <button class="tbbtn" data-mc="face">Edit token</button>
+    </div>
+    ${allListsHTML(m.stat, { attr: 'mc', openRow: pos.listRow }, ['atk', 'feat'])}
+    <div class="mcrow top">
+      <span class="mclbl">Note</span>
+      <textarea class="mcwide" rows="2" data-mc-f="note"
+        placeholder="What it does">${esc(m.note)}</textarea>
     </div>`;
 }
 
 function cardHTML(m, pos, ro) {
   const pl = minionPL(m);
+  const editing = pos.editing && !ro;
   return `
     <div class="mchead" data-mc-drag>
-      <span class="mcdot" style="background:${safeColor(m.color)}"></span>
-      <b>${esc(m.name)}</b>
-      <span class="mcpl">PL ${pl}</span>
+      <span class="mcdot" style="background:${safeColor(m.color)}">${esc(m.glyph || '')}</span>
+      <span class="mctitle">
+        <b>${esc(m.name)}</b>
+        ${m.origin ? `<small>${esc(m.origin)}</small>` : ''}
+      </span>
       <button class="icobtn" data-mc-close title="Close">
         <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>
       </button>
     </div>
     <div class="mcbody">
-      ${ro ? `
-        <div class="mcbudget">
-          <span>Physical <b>${minionCheck(m, 'physical')}</b></span>
-          <span>Mental <b>${minionCheck(m, 'mental')}</b></span>
-          <span><b>${minionWounds(pl)}</b> wounds</span>
-        </div>
-        ${m.note ? `<p class="mcnote">${esc(m.note)}</p>` : ''}
-        ${allListsHTML(m.stat, { attr: 'mc', openRow: null, readOnly: true })}`
-    : `
-        <div class="mcrow">
-          <span class="mclbl">Name</span>
-          <input class="mcwide" data-mc-f="name" value="${esc(m.name)}">
-        </div>
-        <div class="mcrow">
-          <span class="mclbl">Origin</span>
-          <input class="mcwide" data-mc-f="origin" value="${esc(m.origin)}"
-            placeholder="Nature, Arcane, a patron&rsquo;s name">
-        </div>
-        <div class="mcbudget" title="Physical and Mental are two halves of one budget, and the budget is PL">
-          <span class="mcstep">
-            <button data-mc="pl-">&minus;</button>PL <b>${pl}</b><button data-mc="pl+">+</button>
-          </span>
-          <span class="mcstep">
-            <button data-mc="ph-">&minus;</button>Phys <b>${minionCheck(m, 'physical')}</b><button data-mc="ph+">+</button>
-          </span>
-          <span class="mcstep">
-            <button data-mc="me-">&minus;</button>Ment <b>${minionCheck(m, 'mental')}</b><button data-mc="me+">+</button>
-          </span>
-          <small>${minionWounds(pl)} wounds (PL&sup2;)</small>
-        </div>
-        ${tokenRow(m)}
-        <div class="mcrow top">
-          <span class="mclbl">Note</span>
-          <textarea class="mcwide" rows="2" data-mc-f="note"
-            placeholder="What it does">${esc(m.note)}</textarea>
-        </div>
-        ${allListsHTML(m.stat, { attr: 'mc', openRow: pos.listRow })}
-        <div class="mcacts">
-          <button class="tbbtn tb-init" data-mc="place">Place on the map</button>
-        </div>`}
+      ${editing ? editView(m, pos) : readView(m, pl)}
+      ${ro ? '' : `<div class="mcacts">
+        <button class="tbbtn tb-style" data-mc="edit">${editing ? 'Done' : '✎ Edit'}</button>
+        <button class="tbbtn tb-init" data-mc="place">Place</button>
+      </div>`}
     </div>`;
 }
+
 
 /**
  * Repaint every pulled-out block.
@@ -250,31 +301,33 @@ function wireCard(el, m, pos, ro) {
   for (const f of el.querySelectorAll('[data-mc-f]')) {
     f.addEventListener('change', () => { m[f.dataset.mcF] = f.value.trim(); changed(); });
   }
-  el.querySelector('[data-mc-color]')?.addEventListener('input', e => {
-    m.color = e.target.value;
-    changed(true);
-  });
-  el.querySelector('[data-mc-glyph]')?.addEventListener('change', e => {
-    m.glyph = e.target.value.trim();
-    changed(true);
-  });
-  el.querySelector('[data-mc-size]')?.addEventListener('change', e => {
-    m.size = Math.max(1, Math.round(+e.target.value || 1));
-    changed(true);
+  el.querySelector('[data-mc-origin]')?.addEventListener('change', e => {
+    m.origin = e.target.value;
+    changed();
   });
 
   wireListFields(el, m.stat, () => changed());
 
   el.addEventListener('click', e => {
-    const pick = e.target.closest('[data-mc-pick]');
-    if (pick) { m.glyph = pick.dataset.mcPick; return changed(true); }
     const a = e.target.closest('[data-mc]')?.dataset.mc;
     if (!a) return;
-    cardAct(a, m, pos);
+    cardAct(a, m, pos, el);
   });
 }
 
-function cardAct(a, m, pos) {
+function cardAct(a, m, pos, el) {
+  if (a === 'edit') { pos.editing = !pos.editing; return renderCards(); }
+  if (a === 'face') {
+    /* The shared editor, beside the card rather than over it, so you can see
+       what you are changing while you change it. */
+    const r = el.getBoundingClientRect();
+    const stage = $('stage').getBoundingClientRect();
+    return showTokenEdit(m, {
+      title: m.name || 'Minion',
+      changed: () => changed(true),
+      at: { x: r.right - stage.left + 8, y: r.top - stage.top },
+    });
+  }
   if (a === 'pl-' || a === 'pl+') { setMinionPL(m, minionPL(m) + (a === 'pl+' ? 1 : -1)); return changed(); }
   if (a === 'ph-' || a === 'ph+') {
     setMinionCheck(m, 'physical', minionCheck(m, 'physical') + (a === 'ph+' ? 1 : -1));
@@ -348,7 +401,11 @@ export function minionAct(a, host, p) {
     if (!name) { toast('Give it a name'); return true; }
     const made = makeMinion({ name, pl: host.querySelector('[data-p-mn-pl]')?.value });
     p.minions.push(made);
-    openMinionCard(made.id);   // a new one opens its block, so it can be filled in
+    /* A new one opens its block ALREADY in edit, because a blank creature has
+       nothing to read and the next thing anybody does is type into it. */
+    openMinionCard(made.id);
+    const pos = cards.get(made.id);
+    if (pos) pos.editing = true;
     changed();
     return true;
   }

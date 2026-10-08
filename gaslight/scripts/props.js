@@ -1,12 +1,13 @@
 /* The floating property panel for a selected item. */
 
 import { state, ui } from './state.js';
-import { $, esc } from './dom.js';
+import { $, esc, safeColor } from './dom.js';
 import { view, requestDraw } from './view.js';
 import { w2s, itemBounds } from './geometry.js';
 import { computeLight } from './lighting.js';
 import { showMonster } from './narrator.js';
 import { isPlayerMode } from './session.js';
+import { showTokenEdit } from './tokenedit.js';
 
 let popItem = null;
 
@@ -43,22 +44,30 @@ export function showPopFor(it) {
      own block — and a shape or a lamp still has nowhere to return to. */
   $('popBack').hidden = !(backHook && isToken);
   show($('popNameRow'), isToken);
-  show($('popMarkRow'), isToken);
+  /* A token's face - its colour, its mark, how many cells it takes - is edited
+     in one shared popup now, because three panels wanted those same three
+     controls and three copies of a mark list drift on the first addition. What
+     is left here is the button that opens it.
+
+     A shape or a line keeps its colour inline: it has no mark and no size, so
+     sending it to a token editor would be sending it somewhere to be told two
+     of the three things do not apply. */
+  show($('popMarkRow'), false);
+  show($('popFaceRow'), isToken);
   show($('popStatRow'), !!it.monster && !isPlayerMode());   // the book is the narrator's
   if (it.monster) $('popStat').textContent = `Stat block: ${it.monster}`;
-  show($('popGlyphs'), isToken);
+  show($('popGlyphs'), false);
   show($('popTextRow'), it.kind === 'text');
-  show($('popColor'), hasColor);
-  show($('popColorLbl'), hasColor);
-  show($('popSize'), isToken);
-  show($('popSizeLbl'), isToken);
+  show($('popColor'), hasColor && !isToken);
+  show($('popColorLbl'), hasColor && !isToken);
+  show($('popSize'), false);
+  show($('popSizeLbl'), false);
   show($('popWidthRow'), ['shape', 'ellipse', 'line', 'stroke'].includes(it.kind));
 
   if (isToken) {
     $('popName').value = it.name;
-    $('popSize').value = String(it.size);
-    $('popGlyph').value = it.glyph || '';
-    for (const b of $('popGlyphs').children) b.classList.toggle('on', b.dataset.glyph === (it.glyph || ''));
+    $('popFace').style.background = safeColor(it.color);
+    $('popFace').textContent = it.glyph || '';
   }
   if (it.kind === 'text') $('popText').value = it.text;
   if (hasColor) $('popColor').value = it.color;
@@ -120,6 +129,17 @@ export function initProps() {
 
   $('popStat').onclick = () => {
     if (popItem?.monster) showMonster(popItem.monster);
+  };
+
+  $('popFaceBtn').onclick = () => {
+    if (!popItem) return;
+    const r = $('pop').getBoundingClientRect();
+    const stage = $('stage').getBoundingClientRect();
+    showTokenEdit(popItem, {
+      title: popItem.name || 'Token',
+      changed: () => { showPopFor(popItem); requestDraw(); },
+      at: { x: r.left - stage.left, y: r.bottom - stage.top + 8 },
+    });
   };
 
   $('popDel').onclick = () => {

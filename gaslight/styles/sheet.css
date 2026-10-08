@@ -3336,13 +3336,16 @@
 
 /* The name is the row: clicking anywhere along it opens the form, so the
    target is the whole line rather than a 10px pencil. */
+/* One row, filling the width, with its controls at the right end - so four
+   of them read as a column rather than four different shapes. The companion's
+   stat block is the reference: a narrow label, the thing, and a button. */
 .scname {
   flex: 1;
   min-width: 0;
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 1px;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 6px;
   padding: 4px 6px;
   text-align: left;
   font-size: calc(11px * var(--fs));
@@ -3351,6 +3354,44 @@
   border: 0;
   border-radius: 5px;
   cursor: pointer
+}
+
+.scname.flat {
+  background: none;
+  cursor: default
+}
+
+/* Which half of the budget it rolls, in the column the companion puts MELEE
+   and RANGED in. Four characters, so the names below it still line up. */
+.slslot {
+  flex: none;
+  width: 30px;
+  font-style: normal;
+  font-size: calc(8px * var(--fs));
+  letter-spacing: .8px;
+  text-transform: uppercase;
+  color: var(--gold-2)
+}
+
+.slname {
+  font-weight: 600
+}
+
+/* A feature IS its text, so the row carries all of it rather than a label for
+   something you then have to open. */
+.sltext {
+  flex-basis: 100%;
+  margin: 2px 0 0;
+  font-size: calc(10px * var(--fs));
+  line-height: 1.45;
+  font-weight: 400;
+  color: var(--text-cream)
+}
+
+.scacts {
+  flex: none;
+  display: flex;
+  gap: 3px
 }
 
 .scname:hover {
@@ -3760,59 +3801,6 @@
    On the minion, not only on the token it becomes: setting the colour
    again after every summon is the sort of thing nobody does twice. */
 
-.mccolor {
-  width: 30px;
-  height: 24px;
-  flex: none;
-  padding: 1px
-}
-
-.mcglyph {
-  width: 48px;
-  flex: none;
-  text-align: center
-}
-
-.mcsize {
-  flex: 1;
-  min-width: 0
-}
-
-.mcglyphs {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 3px;
-  margin: 0 0 8px 50px
-}
-
-.mcg {
-  width: 23px;
-  height: 23px;
-  padding: 0;
-  font-size: calc(12px * var(--fs));
-  line-height: 1;
-  background: var(--dark-2);
-  border: 1px solid var(--theme-1);
-  border-radius: 5px;
-  cursor: pointer
-}
-
-.mcg.none {
-  font-size: calc(8px * var(--fs));
-  letter-spacing: .5px;
-  color: var(--theme-3)
-}
-
-.mcg:hover {
-  background: var(--theme-1);
-  transform: scale(1.1)
-}
-
-.mcg.on {
-  border-color: var(--gold-2);
-  background: var(--theme-1)
-}
-
 .mcnote {
   margin: 0 0 8px;
   font-size: calc(11px * var(--fs));
@@ -3826,4 +3814,328 @@
 
 .mcacts .tbbtn {
   width: 100%
+}
+
+
+/* ── a minion read, rather than edited ────────────────────────────
+   The companion's stat block is clean because it is a block you READ,
+   with an Edit button at the bottom. This card used to show every field
+   as an input all the time, which is why it looked like a settings panel
+   with a creature's name on it. */
+
+.mctitle {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px
+}
+
+.mctitle b {
+  font-size: calc(13px * var(--fs));
+  color: var(--text-plain);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap
+}
+
+.mctitle small {
+  font-size: calc(9px * var(--fs));
+  letter-spacing: .6px;
+  text-transform: capitalize;
+  color: var(--cream)
+}
+
+/* The head's dot carries the mark too, so the card says what you will see
+   on the map before anything is placed. */
+.mcdot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  font-size: calc(11px * var(--fs));
+  line-height: 1;
+  color: var(--dark-1)
+}
+
+/* PL, the two halves and the wounds, on one line and read together. */
+.mcnums {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px 12px;
+  padding-bottom: 7px;
+  margin-bottom: 8px;
+  border-bottom: 1px solid var(--theme-2);
+  font-size: calc(9px * var(--fs));
+  letter-spacing: .8px;
+  text-transform: uppercase;
+  color: var(--gold-2)
+}
+
+.mcnums b {
+  margin-left: 3px;
+  font-size: calc(13px * var(--fs));
+  color: var(--text-plain)
+}
+
+/* ── attacks ──
+   A narrow label, the attack, the modifier, a button. One line each, no
+   boxes: four of them should read as a list. */
+
+.mcatks {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-bottom: 9px
+}
+
+.mcatk {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 4px;
+  border-radius: 5px
+}
+
+.mcatk:hover {
+  background: var(--theme-1)
+}
+
+.mcatk em {
+  flex: none;
+  width: 32px;
+  font-style: normal;
+  font-size: calc(8px * var(--fs));
+  letter-spacing: .8px;
+  text-transform: uppercase;
+  color: var(--gold-2)
+}
+
+.mcatk span {
+  flex: 1;
+  min-width: 0;
+  font-size: calc(11px * var(--fs));
+  color: var(--text-plain)
+}
+
+.mcatk b {
+  flex: none;
+  font-family: var(--mono);
+  font-size: calc(11px * var(--fs));
+  color: var(--cream)
+}
+
+.mcroll {
+  flex: none;
+  width: 22px;
+  height: 20px;
+  padding: 0;
+  font-size: calc(9px * var(--fs));
+  color: var(--gold-3);
+  background: var(--theme-1);
+  border: 1px solid var(--theme-2);
+  border-radius: 5px;
+  cursor: pointer
+}
+
+.mcroll:hover {
+  background: var(--theme-2)
+}
+
+/* ── features ──
+   Their own words, in their own box, the way the companion prints them. */
+
+.mcfeat {
+  margin-bottom: 6px;
+  padding: 6px 8px;
+  background: var(--dark-1);
+  border: 1px solid var(--theme-1);
+  border-radius: 6px
+}
+
+.mcfeat b {
+  font-size: calc(11px * var(--fs));
+  color: var(--gold-3)
+}
+
+.mcfeat p {
+  margin: 3px 0 0;
+  font-size: calc(10px * var(--fs));
+  line-height: 1.45;
+  color: var(--text-cream)
+}
+
+/* ── the face, as one line and a button ── */
+
+.mcface,
+.popface {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  font-size: calc(12px * var(--fs));
+  line-height: 1;
+  color: var(--dark-1);
+  border: 1px solid rgba(0, 0, 0, .55);
+  border-radius: 50%
+}
+
+.mcacts {
+  display: flex;
+  gap: 6px;
+  margin-top: 10px
+}
+
+.mcacts .tbbtn {
+  flex: 1
+}
+
+/* ── the token editor ────────────────────────────────────────────
+   One popup, shared: the property panel, a minion, and whatever grows a
+   face next. Three copies of a colour input, a mark picker and a size
+   list would have drifted on the first change. */
+
+.tokenedit {
+  position: absolute;
+  display: none;
+  width: 232px;
+  z-index: 40;
+  background: var(--panel-solid);
+  border: 1px solid var(--gold-2);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-lg);
+  overflow: hidden
+}
+
+.tokenedit.on {
+  display: block
+}
+
+.tehead {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 8px;
+  background: var(--theme-1);
+  border-bottom: 1px solid var(--theme-2);
+  cursor: grab;
+  touch-action: none
+}
+
+.tehead:active {
+  cursor: grabbing
+}
+
+.tehead b {
+  flex: 1;
+  min-width: 0;
+  font-size: calc(12px * var(--fs));
+  color: var(--text-plain);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap
+}
+
+.tedot {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  font-size: calc(11px * var(--fs));
+  line-height: 1;
+  color: var(--dark-1);
+  border: 1px solid rgba(0, 0, 0, .5);
+  border-radius: 50%
+}
+
+.tebody {
+  padding: 8px
+}
+
+.terow {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 7px
+}
+
+.telbl {
+  flex: none;
+  font-size: calc(9px * var(--fs));
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--gold-2)
+}
+
+.tokenedit input[type=color] {
+  width: 30px;
+  height: 24px;
+  flex: none;
+  padding: 1px
+}
+
+.tokenedit input:not([type=color]),
+.tokenedit select {
+  flex: 1;
+  min-width: 0;
+  padding: 4px 6px;
+  font: inherit;
+  font-size: calc(11px * var(--fs));
+  color: var(--text-plain);
+  background: var(--dark-2);
+  border: 1px solid var(--theme-2);
+  border-radius: 5px
+}
+
+.tokenedit input:focus,
+.tokenedit select:focus {
+  outline: none;
+  border-color: var(--gold-2)
+}
+
+.teglyphs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  margin-bottom: 7px
+}
+
+.teg {
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  font-size: calc(12px * var(--fs));
+  line-height: 1;
+  background: var(--dark-2);
+  border: 1px solid var(--theme-1);
+  border-radius: 5px;
+  cursor: pointer
+}
+
+.teg.none {
+  font-size: calc(8px * var(--fs));
+  letter-spacing: .5px;
+  color: var(--theme-3)
+}
+
+.teg:hover {
+  background: var(--theme-1);
+  transform: scale(1.1)
+}
+
+.teg.on {
+  border-color: var(--gold-2);
+  background: var(--theme-1)
+}
+
+.tehint {
+  margin: 0;
+  font-size: calc(9px * var(--fs));
+  line-height: 1.45;
+  color: var(--theme-3)
 }

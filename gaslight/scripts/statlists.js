@@ -74,10 +74,19 @@ export const LISTS = {
     label: 'Attacks',
     get: s => s.attacks,
     make: makeAttack,
+    /* One line, with the half it rolls as a label down the left.
+
+       The companion's stat block does this - MELEE and RANGED in a narrow
+       column, then the attack, then a button - and it is why four attacks
+       there read as a list while four of anything else read as four boxes. A
+       block carries no melee/ranged slot, so the label is the half of the
+       budget it rolls, which is the thing you are choosing between. */
     line: (a, s) => {
-      const dmg = attackDamage(s, a);
       const mod = attackMod(s, a);
-      return `${esc(a.name)}<small>${mod >= 0 ? '+' : ''}${mod}${dmg ? ` · ${esc(dmg)}` : ''}</small>`;
+      const meta = [attackDamage(s, a), a.type].filter(Boolean).join(' ');
+      return `<em class="slslot">${esc((CHECK_LABEL[a.check] || '').slice(0, 4))}</em>`
+        + `<span class="slname">${esc(a.name)}</span>`
+        + `<small>${mod >= 0 ? '+' : ''}${mod}${meta ? ` · ${esc(meta)}` : ''}</small>`;
     },
     form: (a, i) => `
       <label>Name<input data-f="atk:${i}:name" value="${esc(a.name)}"></label>
@@ -95,7 +104,11 @@ export const LISTS = {
     label: 'Features',
     get: s => s.features,
     make: makeFeature,
-    line: f => `${esc(f.name)}${f.text ? `<small>${esc(f.text)}</small>` : ''}`,
+    /* Name and its full effect, because a feature IS its text - a row that
+       cut it to one line would be a label for something you then had to open,
+       which is how the companion's own feature cards avoid behaving. */
+    line: f => `<span class="slname">${esc(f.name)}</span>${f.text
+      ? `<p class="sltext">${esc(f.text)}</p>` : ''}`,
     form: (f, i) => `
       <label>Name<input data-f="feat:${i}:name" value="${esc(f.name)}"></label>
       <label>Effect<textarea data-f="feat:${i}:text" rows="3"
@@ -105,7 +118,7 @@ export const LISTS = {
     label: 'Attributes',
     get: s => s.attrs,
     make: makeAttr,
-    line: a => `${esc(a.name)}<small>${esc(a.value)}</small>`,
+    line: a => `<span class="slname">${esc(a.name)}</span><small>${esc(a.value)}</small>`,
     form: (a, i) => `
       <label>Name<input data-f="attr:${i}:name" value="${esc(a.name)}" placeholder="Speed"></label>
       <label>Value<input data-f="attr:${i}:value" value="${esc(a.value)}" placeholder="30 ft"></label>`,
@@ -128,17 +141,24 @@ export function listSectionHTML(key, stat, { attr, openRow, readOnly = false }) 
     return `
       <div class="scrow${isOpen ? ' open' : ''}">
         <div class="scline">
-          <button class="scname" data-${attr}="edit:${key}:${i}"
-            title="${readOnly ? '' : isOpen ? 'Done' : 'Edit this one'}">${def.line(entry, stat)}</button>
-          ${key === 'atk'
+          ${readOnly
+    ? `<span class="scname flat">${def.line(entry, stat)}</span>`
+    : `<button class="scname" data-${attr}="edit:${key}:${i}"
+            title="${isOpen ? 'Done' : 'Edit this one'}">${def.line(entry, stat)}</button>`}
+          <span class="scacts">
+            ${key === 'atk'
     ? `<button class="scroll" data-${attr}="roll:${i}" title="Roll it">&#9654;</button>` : ''}
-          ${readOnly ? '' : `
-            <button class="scmove" data-${attr}="up:${key}:${i}" title="Move up" ${i ? '' : 'disabled'}>&#8593;</button>
-            <button class="scdel" data-${attr}="del:${key}:${i}" title="Remove">&#10005;</button>`}
+            ${readOnly ? '' : `
+              <button class="scmove" data-${attr}="up:${key}:${i}" title="Move up" ${i ? '' : 'disabled'}>&#8593;</button>
+              <button class="scdel" data-${attr}="del:${key}:${i}" title="Remove">&#10005;</button>`}
+          </span>
         </div>
         ${isOpen && !readOnly ? `<div class="scform">${def.form(entry, i)}</div>` : ''}
       </div>`;
   }).join('');
+
+  // Nothing to say and no way to add anything is a heading over a blank.
+  if (readOnly && !list.length) return '';
 
   return `
     <div class="scsec">
@@ -146,13 +166,20 @@ export function listSectionHTML(key, stat, { attr, openRow, readOnly = false }) 
         <span>${def.label}${list.length ? ` <b>${list.length}</b>` : ''}</span>
         ${readOnly ? '' : `<button class="scadd" data-${attr}="add:${key}" title="Add one">+</button>`}
       </div>
-      ${rows || '<p class="scnone">None yet.</p>'}
+      ${rows || (readOnly ? '' : '<p class="scnone">None yet.</p>')}
     </div>`;
 }
 
-/** All three, in the order they are wanted at the table. */
-export const allListsHTML = (stat, opts) =>
-  ['atk', 'feat', 'attr'].map(k => listSectionHTML(k, stat, opts)).join('');
+/* All three, in the order they are wanted at the table - or the ones a caller
+   asks for.
+
+   A minion takes attacks and features and not attributes. Size, speed and
+   senses are a BOOK monster's, written down because the book has to say them
+   in prose; a creature the party made has a power level, which is what all of
+   those numbers would have been derived from. An empty Attributes heading on
+   every minion was a question with no answer. */
+export const allListsHTML = (stat, opts, keys = ['atk', 'feat', 'attr']) =>
+  keys.map(k => listSectionHTML(k, stat, opts)).join('');
 
 /**
  * Wire every field in every open form under `root`.

@@ -1,0 +1,165 @@
+/* How a thing looks on the map, edited in one place.
+
+   Three panels wanted this and each was growing its own: the property panel
+   has had a colour, a mark and a size since tokens existed; a minion needs the
+   same three so a party running four creatures can tell them apart; and the
+   stat card sends you to the property panel for them, which is a detour.
+
+   Three copies of a colour input, a mark picker and a size list would have
+   drifted on the first change — a mark added to one list and not the others is
+   exactly the kind of difference nobody notices until two tokens that should
+   match do not.
+
+   So it is one popup. It takes something with `color`, `glyph` and `size` on
+   it, whatever that something is: a token on the map, a minion on the party's
+   list, or anything else that grows a face later. It does not know or care
+   which, and it tells the caller when something changed rather than deciding
+   what to repaint. */
+
+import { $, esc, safeColor } from './dom.js';
+import { GLYPHS } from './props.js';
+
+let onDone = () => { };
+let target = null;
+
+/** Sizes a token can be, in cells across. */
+const SIZES = [[1, '1 cell'], [2, '2 cells'], [3, '3 cells'], [4, '4 cells']];
+
+export const editingToken = () => target;
+
+export function hideTokenEdit() {
+  target = null;
+  const el = $('tokenEdit');
+  if (el) el.classList.remove('on');
+}
+
+/**
+ * Open the editor on something with a face.
+ *
+ * @param {object} it        anything carrying color / glyph / size
+ * @param {object} [opts]
+ * @param {string} [opts.title]   what it is, for the heading
+ * @param {() => void} [opts.changed]  called after every edit
+ * @param {{x: number, y: number}} [opts.at]  where to put it, in stage pixels
+ */
+export function showTokenEdit(it, { title = 'Token', changed = () => { }, at } = {}) {
+  const el = $('tokenEdit');
+  if (!el || !it) return;
+  target = it;
+  onDone = changed;
+
+  el.innerHTML = `
+    <div class="tehead" data-te-drag>
+      <span class="tedot" style="background:${safeColor(it.color)}">${esc(it.glyph || '')}</span>
+      <b>${esc(title)}</b>
+      <button class="icobtn" data-te-close title="Close">
+        <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <div class="tebody">
+      <div class="terow">
+        <span class="telbl">Colour</span>
+        <input type="color" data-te="color" value="${safeColor(it.color)}">
+        <span class="telbl">Size</span>
+        <select data-te="size">
+          ${SIZES.map(([n, label]) => `<option value="${n}"${(+it.size || 1) === n
+    ? ' selected' : ''}>${label}</option>`).join('')}
+        </select>
+      </div>
+      <div class="terow">
+        <span class="telbl">Mark</span>
+        <input data-te="glyph" maxlength="3" value="${esc(it.glyph || '')}" placeholder="AB"
+          title="One emoji, or up to two letters. Empty falls back to the initials.">
+      </div>
+      <div class="teglyphs">
+        ${['', ...GLYPHS].map(g => `<button type="button" class="teg${g ? '' : ' none'}${g === (it.glyph || '')
+      ? ' on' : ''}" data-te-pick="${esc(g)}"
+          title="${g ? 'Use this mark' : 'No mark — fall back to the initials'}">${g || 'AB'}</button>`).join('')}
+      </div>
+      <p class="tehint">A token with no mark wears its initials, which is what
+        most of them should do. A mark is for telling six of the same thing
+        apart.</p>
+    </div>`;
+
+  /* Placed where the caller says, clamped inside the stage. A popup that
+     opened half off the edge because the thing it belongs to was near one
+     would be worse than not opening. */
+  const stage = $('stage');
+  const w = 232, h = 250;
+  const sx = stage?.clientWidth || 800, sy = stage?.clientHeight || 600;
+  el.style.left = Math.max(6, Math.min(sx - w - 6, at?.x ?? sx / 2 - w / 2)) + 'px';
+  el.style.top = Math.max(6, Math.min(sy - h - 6, at?.y ?? 90)) + 'px';
+  el.classList.add('on');
+
+  wire(el, it);
+}
+
+function wire(el, it) {
+  el.querySelector('[data-te-close]').onclick = hideTokenEdit;
+  drag(el.querySelector('[data-te-drag]'), el);
+
+  const dot = el.querySelector('.tedot');
+  const touched = () => {
+    dot.style.background = safeColor(it.color);
+    dot.textContent = it.glyph || '';
+    onDone();
+  };
+
+  /* Colour commits as it moves, because a colour picker is a thing you judge
+     by looking at the result. The others commit on change: they are typed or
+     chosen, and repainting under a caret is how a field eats a keystroke. */
+  el.querySelector('[data-te="color"]').addEventListener('input', e => {
+    it.color = e.target.value;
+    touched();
+  });
+  el.querySelector('[data-te="size"]').addEventListener('change', e => {
+    it.size = Math.max(1, Math.round(+e.target.value || 1));
+    touched();
+  });
+
+  const field = el.querySelector('[data-te="glyph"]');
+  field.addEventListener('change', () => { setGlyph(el, it, field.value); touched(); });
+
+  el.querySelector('.teglyphs').addEventListener('click', e => {
+    const b = e.target.closest('[data-te-pick]');
+    if (!b) return;
+    setGlyph(el, it, b.dataset.tePick);
+    field.value = it.glyph || '';
+    touched();
+  });
+}
+
+/* One mark at a time, kept in step between the field and the picker. An empty
+   mark is left OFF the thing entirely rather than stored as an empty string,
+   so a token falls back to its initials the way it always has. */
+function setGlyph(el, it, raw) {
+  const g = String(raw || '').trim();
+  if (g) it.glyph = g; else delete it.glyph;
+  for (const b of el.querySelectorAll('[data-te-pick]')) {
+    b.classList.toggle('on', b.dataset.tePick === g);
+  }
+}
+
+/* One pointer, captured on the head, positioned against the stage. */
+function drag(head, el) {
+  if (!head) return;
+  head.addEventListener('pointerdown', ev => {
+    if (ev.button !== 0 || ev.target.closest('button')) return;
+    const r = el.getBoundingClientRect();
+    const stage = $('stage').getBoundingClientRect();
+    const dx = ev.clientX - r.left, dy = ev.clientY - r.top;
+    head.setPointerCapture?.(ev.pointerId);
+    const move = e => {
+      el.style.left = Math.max(0, Math.min(stage.width - 80, e.clientX - stage.left - dx)) + 'px';
+      el.style.top = Math.max(0, Math.min(stage.height - 24, e.clientY - stage.top - dy)) + 'px';
+    };
+    const up = () => {
+      head.removeEventListener('pointermove', move);
+      head.removeEventListener('pointerup', up);
+      head.removeEventListener('pointercancel', up);
+    };
+    head.addEventListener('pointermove', move);
+    head.addEventListener('pointerup', up);
+    head.addEventListener('pointercancel', up);
+  });
+}
