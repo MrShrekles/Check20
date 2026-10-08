@@ -298,6 +298,13 @@ function gearRow(ch, it, index = 0) {
     it.checkPenalty || null,
   ].filter(Boolean);
 
+  /* The numbers and the flavour on ONE line, truncated, with the whole of it
+     on hover. They were two paragraphs and the second wrapped, so a crossbow
+     was four lines tall while a potion was two and a list of six was six
+     different heights. A row should be a band: a name line, a meta line, and
+     the same shape as the row above it. */
+  const meta = [tags.join('; '), it.description].filter(Boolean).join(' — ');
+
   row.dataset.dragIdx = index;
   const kind = gearKind(it);
   row.classList.add('kind-' + kind);
@@ -315,8 +322,7 @@ function gearRow(ch, it, index = 0) {
           ${canAttack ? `<button class="pinbtn${it.onCard ? ' on' : ''}" data-act="pin"
             title="${it.onCard ? 'Taken off the token card' : 'Put this on the token card'}">${it.onCard ? '★' : '☆'}</button>` : ''}
         </div>
-        ${tags.length ? `<p class="gearmeta" title="${esc(tags.join('; '))}">${esc(tags.join('; '))}</p>` : ''}
-        ${it.description ? `<p class="geardesc">${esc(it.description)}</p>` : ''}
+        ${meta ? `<p class="gearmeta" title="${esc(meta)}">${esc(meta)}</p>` : ''}
       </div>
       <div class="actside gearside">
         ${it.check ? actBtn('attack', `Attack with ${it.name}`, ' atk') : ''}

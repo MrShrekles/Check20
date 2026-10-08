@@ -935,11 +935,31 @@
    line, three round buttons at the right end. The whole point is that four of
    them read as a list of four rather than four different shapes. */
 
-.gearside {
+/* `.actside.gearside`, not `.gearside`.
+
+   Both are one class, so they have the same specificity and SOURCE ORDER
+   decides - and `.actside` is written two thousand lines further down. The
+   first version of this rule lost that race silently: the icons went on
+   stacking in a 72px column and the row stayed three lines tall, which looks
+   exactly like the rule never having been written. Two classes beats one
+   wherever either sits in the file. */
+.actside.gearside {
   width: auto;
   flex-direction: row;
   align-items: center;
   gap: 4px
+}
+
+/* The icons sit beside the two lines of text, centred against them, rather
+   than aligned to the top of the first one. */
+.gearrow .actcard {
+  align-items: center
+}
+
+/* One band per row: a name line and a meta line, so six rows are six of the
+   same shape rather than six heights. */
+.gearrow .gearmain {
+  min-height: 20px
 }
 
 .gact {
@@ -1002,14 +1022,6 @@
   flex: 1;
   font-size: calc(12.5px * var(--fs));
   color: var(--text-cream)
-}
-
-.geardesc {
-  margin-top: 4px;
-  font-size: calc(11px * var(--fs));
-  line-height: 1.35;
-  color: var(--text-cream);
-  opacity: .8
 }
 
 .gearacts {
