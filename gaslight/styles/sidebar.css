@@ -2139,3 +2139,63 @@ input.pnote {
   font-size: calc(10px * var(--fs));
   color: var(--cream)
 }
+
+
+/* ── borrowing a minion out of the book ───────────────────────────
+   A minion is a creature with a stat block and the book already holds 99
+   of them, so writing a bonded rat from nothing is work nobody needs to
+   do. Eight hits, by name: this is a shortcut, and the book's own window
+   is where you browse it. */
+
+.mnbook {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  margin-top: 5px;
+  padding: 6px;
+  background: var(--dark-1);
+  border: 1px solid var(--theme-2);
+  border-radius: 6px
+}
+
+.mnbook input {
+  width: 100%;
+  padding: 4px 6px;
+  font: inherit;
+  font-size: calc(11px * var(--fs));
+  color: var(--text-plain);
+  background: var(--dark-2);
+  border: 1px solid var(--theme-2);
+  border-radius: 5px
+}
+
+.mnbook input:focus {
+  outline: none;
+  border-color: var(--gold-2)
+}
+
+.mnbookhit {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 4px 7px;
+  text-align: left;
+  font-size: calc(11px * var(--fs));
+  color: var(--text-plain);
+  background: var(--theme-1);
+  border: 0;
+  border-radius: 5px;
+  cursor: pointer
+}
+
+.mnbookhit:hover {
+  background: var(--theme-2)
+}
+
+.mnbookhit small {
+  flex: none;
+  font-family: var(--mono);
+  font-size: calc(9px * var(--fs));
+  color: var(--gold-3)
+}

@@ -20,7 +20,9 @@
    the top, and the numbers themselves are the point of sharing it. */
 
 import { state, id } from './state.js';
-import { minionsBody, minionAct, setMinionHook, renderCards } from './minions.js';
+import {
+  minionsBody, minionAct, setMinionHook, renderCards, wireMinionSearch,
+} from './minions.js';
 import { $, esc, toast } from './dom.js';
 import { isPlayerMode } from './session.js';
 import { publishSoon, inTheRoom } from './sync.js';
@@ -284,6 +286,10 @@ export function renderPartyGroup() {
     : `<textarea class="pnotes" data-p="notes" rows="5" spellcheck="false"
         placeholder="What the table agreed. Everyone can read this &mdash; the journal is for what they cannot."
         >${esc(p.notes)}</textarea>`)}`;
+
+  // The minion search narrows as it is typed into, which the panel's own
+  // handlers cannot do for it.
+  wireMinionSearch(host, p);
 
   // A block pulled out stays in step with the list behind it.
   renderCards();

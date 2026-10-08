@@ -604,6 +604,42 @@ colours paths, talents and species. Anything already stored that is not one of
 them keeps its place under "Not an origin" rather than being silently rewritten.
 
 
+#### Taking one out of the book
+
+A minion is a creature with a stat block and `monsterbook.json` already holds
+99 of them, so writing a bonded rat from nothing is work nobody needs to do.
+**From the book** searches by name and copies.
+
+A copy, for the same reason borrowing a block onto a token is one: the point of
+taking a Brute is to then change it, and changing it must not edit the book or
+every other Brute anybody has made.
+
+Eight hits, deliberately. This is a shortcut; the book's own window is where you
+browse it. A list of minion-sized creatures to filter by is a change to the
+book rather than to this.
+
+#### The id bug that made Open open the wrong creature
+
+Worth writing down, because the symptom pointed nowhere near the cause.
+
+Ids come from `state.js`'s counter, and the counter is rebuilt on load from the
+ids already in use. That scan looked at layers, items and scenes. **It did not
+look at the party.** So a table reloaded with three minions restarted the
+counter *below* their ids, and the next minion added was handed an id one of
+them already had.
+
+Everything finds a minion with `find(x => x.id === id)`, which returns the first
+match. Pressing Open on the third opened the second. Nothing about "the wrong
+creature opened" suggests an id, which is why the fix is in two halves:
+
+- `partyIds()` puts the party's minions, loot and loyalty tracks into the scan,
+  in both `applyTable` and the board's apply, so it cannot happen again.
+- `freshenIds()` runs from `theParty()` on every load, so a table saved while
+  the counter did not know about the party **mends itself by being opened** —
+  rather than the narrator having to delete everything and start again, which is
+  what it took.
+
+
 #### Rebuilt whole, so an incidental repaint waits
 
 The blocks are repainted by the party list, which is repainted by the roster,

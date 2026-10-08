@@ -23,6 +23,7 @@ import { clearActiveCharacter } from './sheet.js';
 import { updateZoomLbl } from './toolbar.js';
 import { ensureScenes, syncActiveScene, renderSceneBar, syncSceneChrome } from './scenes.js';
 import { cleanPath } from './folders.js';
+import { partyIds } from './party.js';
 
 function fileName() {
   return (state.tableName || 'table')
@@ -136,6 +137,11 @@ export function applyTable(d) {
   const used = [];
   for (const sc of scenes) for (const x of sc.layers.concat(sc.items)) used.push(+String(x.id).slice(1) || 0);
   for (const sc of scenes) used.push(+String(sc.id).slice(1) || 0);
+  /* The party too. Its minions, its loot and its loyalty tracks all take ids
+     from the same counter, and leaving them out of this restarted it below
+     them — so the next minion added after a reload was handed an id one of
+     them already had, and every lookup found the older one. */
+  for (const x of partyIds(state.party)) used.push(+String(x).slice(1) || 0);
   setUid(Math.max(peekUid(), ...used) + 1);
 
   $('tableName').textContent = state.tableName;

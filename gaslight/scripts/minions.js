@@ -34,6 +34,8 @@ import { dropToken } from './placement.js';
 import { requestDraw } from './view.js';
 import { showTokenEdit } from './tokenedit.js';
 import { ORIGINS } from './origins.js';
+import { allMonsters, ensureMonsterData, monsterPL } from './monsters.js';
+import { statFromMonster } from './tokenstats.js';
 import { allListsHTML, wireListFields, listAct, rollAttack } from './statlists.js';
 import { attackMod, attackDamage, CHECK_LABEL } from './tokenstats.js';
 import {
@@ -47,6 +49,10 @@ import {
    it is keyed by minion. */
 const cards = new Map();        // id -> { x, y, listRow }
 let onChange = () => { };
+
+/* What is typed into "from the book", or null while it is shut. Transient: the
+   search is where you are, not what the party has. */
+let bookQuery = null;
 
 /** partypanel.js points this at its own render, so the list and the blocks
     cannot disagree about what a minion is called. */
@@ -101,7 +107,7 @@ export function minionsBody(p, ro = readOnly()) {
       ? ` &middot; ${esc(m.origin)}` : ''}${out ? ` &middot; ${out} out` : ''}</small>
         </span>
         <button class="pbtn sm" data-p="mn.card:${m.id}"
-          title="Pull its stat block out as a floating card">Block</button>
+          title="Open its stat block, beside this list">Open</button>
         ${ro ? '' : `<button class="pbtn sm" data-p="mn.place:${m.id}"
             title="Put one on the map. Its block is copied, so two of them are two creatures.">Place</button>
           <button class="pdel" data-p="mn.del:${m.id}" title="Forget it">&#10005;</button>`}
@@ -114,11 +120,45 @@ export function minionsBody(p, ro = readOnly()) {
       <input class="pwide" data-p-mn-name placeholder="Name" spellcheck="false">
       <input type="number" min="0" class="pnum" data-p-mn-pl value="3" title="Power level">
       <button class="pbtn" data-p="mn.add">Add</button>
-    </div>`;
+    </div>
+    <div class="padd">
+      <button class="pbtn" data-p="mn.book"
+        title="Copy a creature out of the monster book">From the book</button>
+    </div>
+    ${bookHTML()}`;
 
   return (rows || `<p class="pnone">Creatures the party owns: a bonded rat, a
     summoned swarm, a hired blade. Each gets a stat block you can pull out and
     a token you can put on the map.</p>`) + add;
+}
+
+/* ---- borrowing one out of the book ----
+
+   A minion is a creature with a stat block, and the book already holds 99 of
+   them. Writing a bonded rat from nothing when `monsterbook.json` has rats in
+   it is work nobody needs to do.
+
+   It is a **copy**, for the same reason borrowing a block onto a token is: the
+   point of taking a Brute is to then change it, and changing it must not edit
+   the book or every other Brute anybody has made.
+
+   The search is deliberately narrow — eight hits, by name. This is a shortcut,
+   and the book's own window is where you browse it. */
+function bookHTML() {
+  if (bookQuery === null) return '';
+  const q = bookQuery.trim().toLowerCase();
+  const all = allMonsters();
+  const hits = (q ? all.filter(m => String(m.name || '').toLowerCase().includes(q)) : all).slice(0, 8);
+  return `
+    <div class="mnbook">
+      <input class="pwide" data-p-mn-q value="${esc(bookQuery)}"
+        placeholder="Search the book" spellcheck="false"
+        title="Copies the creature onto a new minion. The book is not changed.">
+      ${hits.length
+    ? hits.map(m => `<button class="mnbookhit" data-p="mn.take:${esc(m.name)}">
+          <span>${esc(m.name)}</span><small>PL ${monsterPL(m)}</small></button>`).join('')
+    : `<p class="pnone">${all.length ? 'Nothing by that name.' : 'The book is still loading.'}</p>`}
+    </div>`;
 }
 
 /* ---- the floating block ---- */
@@ -423,6 +463,25 @@ function placeMinion(m) {
 }
 
 /**
+ * Wire the search field, which the party panel cannot know about.
+ *
+ * Typed into rather than submitted, so the list under it narrows as you go.
+ * The caret is put back where it was, because the panel is rebuilt whole.
+ */
+export function wireMinionSearch(host, p) {
+  const box = host.querySelector('[data-p-mn-q]');
+  if (!box) return;
+  box.addEventListener('input', () => {
+    const at = box.selectionStart;
+    bookQuery = box.value;
+    onChange();
+    const next = host.querySelector('[data-p-mn-q]');
+    if (next) { next.focus(); next.setSelectionRange(at, at); }
+  });
+  void p;
+}
+
+/**
  * Handle a `mn.*` action from the Party tab.
  *
  * **Everything here is prefixed `mn.`** and anything without it belongs to the
@@ -436,6 +495,30 @@ export function minionAct(a, host, p) {
   if (!a.startsWith('mn.')) return false;
   const [verb, id, extra] = a.slice(3).split(':');
   const m = id ? p.minions.find(x => x.id === id) : null;
+
+  if (verb === 'book') {
+    bookQuery = bookQuery === null ? '' : null;
+    /* The book is loaded lazily by the narrator's rail, so after a reload
+       there is nothing to search. Fetch it, then redraw the list already up. */
+    if (bookQuery !== null && !allMonsters().length) {
+      ensureMonsterData().then(() => onChange()).catch(() => toast('The monster book could not be loaded'));
+    }
+    onChange();
+    return true;
+  }
+
+  if (verb === 'take') {
+    const name = a.slice('mn.take:'.length);
+    const src = allMonsters().find(x => x.name === name);
+    if (!src) { toast('That one is not in the book any more'); return true; }
+    const made = makeMinion({ name: src.name, origin: src.origin, stat: statFromMonster(src) });
+    p.minions.push(made);
+    bookQuery = null;
+    openMinionCard(made.id);
+    toast(`${src.name} copied. Editing it will not change the book.`);
+    changed();
+    return true;
+  }
 
   if (verb === 'add') {
     const name = host.querySelector('[data-p-mn-name]')?.value.trim();

@@ -42,7 +42,7 @@ import {
   makeParty, theParty, LOYALTY_MIN, LOYALTY_MAX, loyaltyVal, loyaltyLabel,
   loyaltyBand, makeContact, shiftLoyalty, makeLootItem, bankHaul, lootCount,
   minionWounds, makeMinion, minionPL, minionCheck, setMinionPL, setMinionCheck,
-  minionToken, awardXP,
+  minionToken, awardXP, freshenIds, partyIds,
 } from '../scripts/party.js';
 import {
   FILL_DEFAULT, fillAlpha, hasFill, arrowHead, pointInPoly, closesPoly,
@@ -2436,6 +2436,65 @@ const GLOSS = [
   // A single-document listener has no docChanges at all.
   is(readsIn({ exists: () => true, data: () => ({}) }), 1, 'one document is one read');
   is(readsIn(null), 1, 'and something unrecognisable counts as one rather than crashing');
+}
+
+/* ---- ids, and the bug that made a button open the wrong creature ----
+
+   Ids come from `state.js`'s counter, and that counter is rebuilt on load from
+   the ids already in use. The scan looked at layers, items and scenes. It did
+   not look at the party.
+
+   So a table reloaded with three minions restarted the counter BELOW their
+   ids, and the next minion added was handed an id one of them already had.
+   Everything looks a minion up with `find(x => x.id === id)`, which returns
+   the first match - so pressing Open on the third minion opened the second.
+
+   The symptom was a button opening the wrong creature, which gives no hint at
+   all that the cause is an id. Two halves below: the counter knows about the
+   party now, and a table saved while it did not repairs itself on load. */
+
+{
+  // The half that stops it happening again.
+  const party = {
+    loot: [{ id: 'i7' }, { id: 'i8' }],
+    loyalty: [{ id: 'i9' }],
+    minions: [{ id: 'i20' }, { id: 'i21' }],
+  };
+  is(partyIds(party).sort(), ['i20', 'i21', 'i7', 'i8', 'i9'],
+    'every id the party holds is reported, so the counter can start above them');
+  is(partyIds({}), [], 'an empty party holds none');
+  is(partyIds(null), [], 'and neither does nothing at all');
+  is(partyIds({ minions: 'not a list' }), [], 'nor anything that is not a list');
+}
+
+{
+  // The half that repairs a table saved before the first half existed.
+  const a = { id: 'i5', name: 'James' };
+  const b = { id: 'i5', name: 'Alfred' };
+  const c = { id: 'i5', name: 'Skonce' };
+  freshenIds([a, b, c]);
+
+  is(a.id, 'i5', 'the first one keeps the id it had');
+  ok(b.id !== 'i5' && c.id !== 'i5', 'and the ones that collided with it are given new ones');
+  ok(b.id !== c.id, 'different from each other, too');
+  is(new Set([a.id, b.id, c.id]).size, 3, 'so three creatures have three ids');
+
+  const missing = [{ name: 'nameless' }];
+  freshenIds(missing);
+  ok(missing[0].id, 'something with no id at all gets one');
+
+  is(freshenIds(null), null, 'and nothing to repair is not a crash');
+  is(freshenIds('nope'), 'nope', 'nor is something that is not a list');
+}
+
+{
+  /* `theParty` repairs on the way out, so a table that was already broken is
+     fixed by opening it rather than by the narrator deleting everything and
+     starting again - which is what it took before this. */
+  const st = { party: { minions: [{ id: 'i3', name: 'A' }, { id: 'i3', name: 'B' }] } };
+  const p = theParty(st);
+  ok(p.minions[0].id !== p.minions[1].id, 'opening a broken table mends it');
+  is(p.minions.map(m => m.name), ['A', 'B'], 'without disturbing what is in it');
 }
 
 /* ---- report ---- */

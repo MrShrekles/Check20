@@ -42,7 +42,7 @@ import { normaliseItem, itemBounds, backdropRect } from './geometry.js';
 import { computeLight, invalidateRooms } from './lighting.js';
 import { session, isPlayerMode, PLAYER_CHAR_ID } from './session.js';
 import { dropToken, bringToCentre } from './placement.js';
-import { theParty } from './party.js';
+import { theParty, partyIds } from './party.js';
 import { startLoot, stopLoot } from './loot.js';
 
 const arc = () => window.__arc;
@@ -348,6 +348,8 @@ function applyBoard(board) {
     ui.backdrop = false;
 
     const used = state.items.concat(state.layers).map(x => +String(x.id).slice(1) || 0);
+    // The party arrives on the board too, and its ids come from this counter.
+    for (const x of partyIds(state.party)) used.push(+String(x).slice(1) || 0);
     setUid(Math.max(peekUid(), ...used, 0) + 1);
 
     /* Arriving on a scene puts you where the narrator is looking. After that

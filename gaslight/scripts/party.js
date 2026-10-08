@@ -64,7 +64,45 @@ export function theParty(st = state) {
   p.loyalty ||= [];
   p.minions ||= [];
   if (typeof p.notes !== 'string') p.notes = '';
+  for (const list of [p.loot, p.loyalty, p.minions]) freshenIds(list);
   return p;
+}
+
+/**
+ * Make sure nothing in a list shares an id with anything else in it.
+ *
+ * This repairs a real bug rather than guarding against a theoretical one. Ids
+ * come from `state.js`'s counter, and that counter is rebuilt on load from the
+ * ids already in use — but the scan only looked at layers, items and scenes.
+ * The party was not in it. So a table reloaded with three minions restarted the
+ * counter below their ids, and the next minion added was handed an id one of
+ * them already had.
+ *
+ * Everything then looks up a minion with `find(x => x.id === id)`, which
+ * returns the FIRST match. Pressing Open on the third minion opened the
+ * second. The symptom was a button that opened the wrong creature, which gives
+ * no hint at all that the cause is an id.
+ *
+ * `partyIds` below is the other half: the counter knows about the party now.
+ * This is for the tables that were saved while it did not.
+ */
+export function freshenIds(list) {
+  if (!Array.isArray(list)) return list;
+  const seen = new Set();
+  for (const entry of list) {
+    if (!entry) continue;
+    if (!entry.id || seen.has(entry.id)) entry.id = id();
+    seen.add(entry.id);
+  }
+  return list;
+}
+
+/** Every id the party is holding, so the counter can start above them. */
+export function partyIds(party) {
+  const p = party || {};
+  return [p.loot, p.loyalty, p.minions]
+    .filter(Array.isArray)
+    .flatMap(list => list.map(x => x?.id).filter(Boolean));
 }
 
 /* ---- loyalty ----
