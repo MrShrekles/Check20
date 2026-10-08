@@ -131,12 +131,12 @@ export function openMinionCard(id) {
     const n = cards.size;
     cards.set(id, { x: 90 + (n % 4) * 26, y: 90 + (n % 4) * 30, listRow: null, editing: false });
   }
-  renderCards();
+  renderCards({ force: true });
 }
 
 export function closeMinionCard(id) {
   cards.delete(id);
-  renderCards();
+  renderCards({ force: true });
 }
 
 /* ---- reading one ----
@@ -257,20 +257,37 @@ function cardHTML(m, pos, ro) {
 }
 
 
+/* Is somebody part-way through typing into one of these?
+
+   A FIELD, not merely the focus. The first version of this asked whether the
+   focus was anywhere inside the cards at all, which was too broad in the worst
+   way: pressing Edit makes the Edit button the focused element, so the repaint
+   that was meant to show the form refused to run and the button did nothing.
+   A button holding the focus is not somebody typing. */
+function typingIn(host) {
+  const el = document.activeElement;
+  return !!el && el !== document.body && host.contains(el)
+    && el.matches('input, textarea, [contenteditable]');
+}
+
 /**
  * Repaint every pulled-out block.
  *
- * **Refuses while one of them has the focus.** These are rebuilt whole, and
- * they are repainted by the party list, which is repainted by the roster,
- * which runs on anything that moves a token or brings a board in. Without this
- * guard a player typing a minion's name while somebody else dragged something
- * would lose the half-word they had typed. The next edit repaints it anyway,
- * so nothing is left stale for longer than the field is in use.
+ * `force` is the difference between a repaint somebody ASKED for and one that
+ * happened to them. These are rebuilt whole, and they are repainted by the
+ * party list, which is repainted by the roster, which runs on anything that
+ * moves a token or brings a board in — so an incidental repaint waits while a
+ * field is being typed into, or a player naming a minion would lose the
+ * half-word they had typed when somebody else dragged something.
+ *
+ * A deliberate one never waits. Pressing Edit, opening a block or closing one
+ * is a thing you did, and a control that declines to answer because of where
+ * the focus is reads as broken.
  */
-export function renderCards() {
+export function renderCards({ force = false } = {}) {
   const host = $('minionCards');
   if (!host) return;
-  if (host.contains(document.activeElement) && document.activeElement !== document.body) return;
+  if (!force && typingIn(host)) return;
   const p = theParty();
   const ro = readOnly();
 
@@ -316,7 +333,7 @@ function wireCard(el, m, pos, ro) {
 }
 
 function cardAct(a, m, pos, el) {
-  if (a === 'edit') { pos.editing = !pos.editing; return renderCards(); }
+  if (a === 'edit') { pos.editing = !pos.editing; return renderCards({ force: true }); }
   if (a === 'face') {
     /* The shared editor, beside the card rather than over it, so you can see
        what you are changing while you change it. */

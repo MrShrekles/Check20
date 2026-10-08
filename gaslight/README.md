@@ -604,13 +604,26 @@ colours paths, talents and species. Anything already stored that is not one of
 them keeps its place under "Not an origin" rather than being silently rewritten.
 
 
-#### Rebuilt whole, so it refuses while you are typing
+#### Rebuilt whole, so an incidental repaint waits
 
 The blocks are repainted by the party list, which is repainted by the roster,
-which runs on anything that moves a token or brings a board in. `renderCards()`
-therefore **refuses while one of them holds the focus**: without that, typing a
-minion's name while somebody else dragged something across the map would eat
-the half-word you had typed.
+which runs on anything that moves a token or brings a board in. So a repaint
+that merely *happened* to you waits while a field is being typed into -
+otherwise naming a minion while somebody else drags something across the map
+eats the half-word you had typed.
+
+A repaint you **asked for** never waits. That distinction cost a bug worth
+remembering: the first version of the guard asked whether the focus was
+anywhere inside the cards at all, and pressing **Edit** makes the Edit button
+the focused element - so the repaint that was meant to show the form refused to
+run, and the button did nothing at all. A new minion still opened in edit,
+because that render is triggered from the sidebar, where the focus is
+somewhere else entirely.
+
+Two halves to the fix. The guard asks for a *field* now, not merely the focus:
+a button holding it is not somebody typing. And deliberate repaints pass
+`force` - pressing Edit, opening a block, closing one - because a control that
+declines to answer because of where the focus is reads as broken.
 
 
 #### One editor, two homes
