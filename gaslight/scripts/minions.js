@@ -123,13 +123,37 @@ export function minionsBody(p, ro = readOnly()) {
 
 /* ---- the floating block ---- */
 
+/* Where a block lands when it is pulled out.
+
+   Against the RIGHT edge, because that is where it came from: the button is in
+   the Party tab down the right-hand side, and a block that appeared ninety
+   pixels from the left meant looking away from what you just pressed and then
+   dragging it back. Something that opens next to the thing that opened it
+   needs no explanation.
+
+   Stacked down and to the LEFT of the last one, so pulling out four in a row
+   gives four readable blocks rather than one block four times.
+
+   The gutter clears the character rail's tab column when there is a rail
+   showing, and does not leave a gap for it when there is not - the same `body`
+   class the right-hand river reads, for the same reason. */
+const CARD_W = 268;
+
+function spawnAt(n) {
+  const stage = $('stage');
+  const w = stage?.clientWidth || 900;
+  const gutter = document.body.classList.contains('rail-on') ? 54 : 16;
+  const step = (n % 4) * 26;
+  return {
+    x: Math.max(6, w - CARD_W - gutter - step),
+    y: 80 + (n % 4) * 30,
+  };
+}
+
 /** Pull one out, or bring it forward if it is already out. */
 export function openMinionCard(id) {
   if (!cards.has(id)) {
-    /* Stacked down and across from the last one, so pulling out four in a row
-       gives four readable blocks rather than one block four times. */
-    const n = cards.size;
-    cards.set(id, { x: 90 + (n % 4) * 26, y: 90 + (n % 4) * 30, listRow: null, editing: false });
+    cards.set(id, { ...spawnAt(cards.size), listRow: null, editing: false });
   }
   renderCards({ force: true });
 }
