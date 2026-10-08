@@ -1166,6 +1166,47 @@ windows as you want to test, then read the panel.
 The thing to watch is the *rate*, not the total: a total says how long the tab
 has been open and a rate says what the table costs.
 
+## One row, two apps
+
+The companion's equipment list and this app's were doing the same job and
+looking nothing alike, and the difference was not colour. It was the
+right-hand side.
+
+`.actside` was a **72px column of stacked words** - Attack, Damage, Edit, one
+above another. That fixed every row's right-hand side to whatever the longest
+label needed and then stacked three of them, so a one-line item became three
+lines tall with its name in a narrow strip beside a tower of buttons. Four of
+them read as four different shapes.
+
+Gear now wears the companion's row: name and badge on the first line, everything
+else on **one truncated second line**, and three round icon buttons at the right
+end. Four of them read as a list of four.
+
+### What kept its words, and why
+
+Features did not change. Their buttons carry *information* - the one that rolls
+says which check, and the one beside it says `2d6 + PL` - and an icon cannot say
+either. Gear's three are names for actions anybody at a table already knows, so
+the icon carries the meaning and the word is in the `title` for the first time
+somebody meets it.
+
+That is the rule for anything that follows: **a label that names a thing becomes
+an icon, a label that states a value stays a word.**
+
+### The vocabulary the two apps now share
+
+- a row is a name and a badge, then one meta line that truncates rather than
+  wrapping into chips
+- actions sit at the right end, horizontally, and are round when they are
+  icons
+- the whole left side is the target for opening the thing, not a 10px pencil
+
+The attack rows in `statlists.js` and the minion blocks already follow it. The
+spell list has not been touched yet: its buttons say `Cast` and carry formulas,
+so by the rule above most of them stay words, but the row around them could be
+this shape.
+
+
 ## Scenes
 
 A table has pages. The road, the inn, the cellar under it — each is a scene,
