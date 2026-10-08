@@ -2034,3 +2034,91 @@ input.pnote {
   background: var(--theme-2);
   border-radius: 3px
 }
+
+
+/* ── minions, in the Party tab ────────────────────────────────────
+   The list lives where somebody looks for it. One line per creature, its
+   attacks beside it as buttons, and everything else in a block you pull
+   out - because rolling an attack is the thing a player does every round
+   and it should never be behind an edit mode. */
+
+.mnrow {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 0;
+  min-width: 0
+}
+
+/* What it will look like on the map, shown before it is placed - a party
+   running four creatures needs to tell them apart in the list too. */
+.mndot {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: calc(11px * var(--fs));
+  line-height: 1;
+  color: var(--dark-1);
+  border: 1px solid rgba(0, 0, 0, .55);
+  border-radius: 50%
+}
+
+.mnwho {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px
+}
+
+.mnwho b {
+  font-size: calc(12px * var(--fs));
+  color: var(--text-plain);
+  overflow-wrap: anywhere
+}
+
+.mnwho small {
+  font-size: calc(9px * var(--fs));
+  color: var(--theme-3)
+}
+
+/* The attacks, under the row they belong to and indented past the dot so
+   the column still reads as one creature per block. */
+.mnatks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  margin: 0 0 6px 25px
+}
+
+.mnatk {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1px;
+  padding: 3px 7px;
+  text-align: left;
+  color: var(--text-plain);
+  background: var(--theme-1);
+  border: 1px solid var(--theme-2);
+  border-left: 2px solid var(--gold-2);
+  border-radius: 5px;
+  cursor: pointer
+}
+
+.mnatk:hover {
+  background: var(--theme-2)
+}
+
+.mnatk b {
+  font-size: calc(11px * var(--fs))
+}
+
+.mnatk small {
+  font-family: var(--mono);
+  font-size: calc(9px * var(--fs));
+  color: var(--cream)
+}

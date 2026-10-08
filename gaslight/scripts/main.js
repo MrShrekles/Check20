@@ -37,7 +37,6 @@ import { hideStatCard } from './statcard.js';
 import { initLoot } from './loot.js';
 import { offerGift } from './giftcard.js';
 import { renderPartyGroup } from './partypanel.js';
-import { renderMinions } from './minions.js';
 import { hideTokenCard } from './tokencard.js';
 import { setTokenPlacedHook } from './monsters.js';
 import { showPopFor, setCardBackHook, hidePop } from './props.js';
@@ -68,7 +67,6 @@ const ICONS = {
   monsters: '<svg viewBox="0 0 24 24"><path d="M5 10a7 7 0 0114 0v4.5c0 1-.8 1.8-1.8 1.8H16l-1 3H9l-1-3H6.8A1.8 1.8 0 015 14.5z"/><circle cx="9.3" cy="11" r="1.3"/><circle cx="14.7" cy="11" r="1.3"/><path d="M11 15h2"/></svg>',
   gens: '<svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="10" height="10" rx="2"/><rect x="10.5" y="10.5" width="10" height="10" rx="2"/><circle cx="8.5" cy="8.5" r="1.2"/><circle cx="15.5" cy="15.5" r="1.2"/></svg>',
   map: '<svg viewBox="0 0 24 24"><path d="M3 6.5 9 4l6 2.5L21 4v13.5L15 20l-6-2.5L3 20z"/><path d="M9 4v13.5M15 6.5V20"/></svg>',
-  minions: '<svg viewBox="0 0 24 24"><circle cx="8" cy="9" r="3"/><circle cx="16.5" cy="11" r="2.2"/><path d="M3 19c0-2.8 2.2-5 5-5s5 2.2 5 5"/><path d="M14 19c0-2 1.3-3.5 3-3.5s3 1.5 3 3.5"/></svg>',
 };
 
 function wireWindows() {
@@ -90,14 +88,6 @@ function wireWindows() {
       key: 'monsters', title: 'Monster book', icon: ICONS.monsters,
       elId: 'winMonsters', bodyId: 'winMonstersBody', narratorOnly: true,
       render: body => renderMonsters(body), ensure: ensureMonsters,
-    },
-    {
-      /* Not narratorOnly. A player with the Gutterkin's path is running four
-         creatures and taking an off-action with them every round; they are the
-         one who needs this open, and it shows them a read-only block. */
-      key: 'minions', title: 'Minions', icon: ICONS.minions,
-      elId: 'winMinions', bodyId: 'winMinionsBody',
-      render: body => renderMinions(body),
     },
     {
       key: 'gens', title: 'Generators', icon: ICONS.gens,

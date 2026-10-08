@@ -1437,7 +1437,7 @@ const GLOSS = [
   for (const [k, t] of Object.entries(TOOL_KEYS)) {
     ok(TOOLS.includes(t), `${k} is bound to a tool that exists (${t})`);
   }
-  const WINDOWS = ['init', 'layers', 'map', 'monsters', 'gens', 'minions'];
+  const WINDOWS = ['init', 'layers', 'map', 'monsters', 'gens'];
   for (const [k, w] of Object.entries(WINDOW_KEYS)) {
     ok(WINDOWS.includes(w), `${k} is bound to a window that exists (${w})`);
   }

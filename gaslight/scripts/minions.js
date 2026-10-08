@@ -1,37 +1,38 @@
-/* The party's minions, as a window rather than a fold in a sidebar.
+/* The party's minions: the list where they belong, and a stat block you can
+   pull off it.
 
-   They started life inside the Party tab, which was wrong for the thing they
-   actually are. A minion is not a line of party record-keeping like the gold or
-   the loyalty tracks — it is a creature that acts, every round, on somebody's
-   turn. The Gutterkin's support path makes that obvious: a bonded rat at PL 3
-   from step 0, a skittering swarm at step 2, and by step 5 either a PL 6 or two
-   more PL 3s, any of which can be expended to soak a hit. That player is
-   running four creatures and taking an off-action with them every round.
+   This has now been in three places and the first two were both wrong, in ways
+   worth writing down.
 
-   In the sidebar that meant scrolling past the loot and the loyalty, opening a
-   fold, opening a minion, pressing a pencil, and only then finding the attack.
-   Five gestures into a 250px column, on somebody else's turn.
+   **A fold in the Party tab** was wrong because a minion is not a line of party
+   record-keeping like the gold or the loyalty tracks — it is a creature that
+   acts, every round, on somebody's turn. Reaching an attack took five gestures
+   in a 250px column.
 
-   So it is a window, beside the monster book and the initiative order it is
-   used with. Same dock, same river, same behaviour. The narrator's book reads
-   99 written creatures; this writes the ones the party owns.
+   **A window of its own** was wrong because it put the whole list somewhere
+   else, left a "see the minions window" sign where the list used to be, and
+   made the party section a door to a room you could already see into. A sign
+   pointing at a thing is worse than the thing.
+
+   So: the list is in the Party tab, where somebody looks for it, and each
+   minion can be **pulled out as a floating stat block** — the way a monster's
+   token gives you a card. Several at once, because the Gutterkin at step 5 is
+   running four creatures and wants them all on screen during the fight.
 
    ── What a row costs you ─────────────────────────────────────────────────
 
-   Shut, a minion is one line: name, power level, wounds, and its attacks as
-   buttons you can press. **The attacks are on the shut row.** That is the
-   whole point of the rewrite — rolling a minion's attack is the thing you do
-   most and it should never have been behind an edit mode.
-
-   Open, it is the stat block: the PL budget, the three lists, and the note. */
+   In the list, a minion is one line with its attacks beside it as buttons.
+   Rolling one is the thing a player does every round and it is never behind an
+   edit mode. Everything else — the budget, the three lists, how it looks on the
+   map — is in the block you pull out. */
 
 import { state } from './state.js';
-import { $, esc, toast } from './dom.js';
+import { $, esc, toast, safeColor } from './dom.js';
 import { isPlayerMode } from './session.js';
 import { publishSoon } from './sync.js';
 import { dropToken } from './placement.js';
 import { requestDraw } from './view.js';
-import { revealWin, renderIfOpen } from './dock.js';
+import { GLYPHS } from './props.js';
 import { allListsHTML, wireListFields, listAct, rollAttack } from './statlists.js';
 import { attackMod, attackDamage } from './tokenstats.js';
 import {
@@ -39,246 +40,327 @@ import {
   setMinionPL, setMinionCheck, minionToken,
 } from './party.js';
 
-/* Which minion is open, and which row of its lists. One of each: the window is
-   a list of creatures and opening a second while the first is still open turns
-   it back into the thing being replaced. */
-let openId = null;
-let listRow = null;
+/* Which blocks are pulled out, and where each one sits. Transient: a block is
+   something you pull out for a fight, not a thing you arrange once and keep.
+   `listRow` is which row of a block's three lists is open — one per block, so
+   it is keyed by minion. */
+const cards = new Map();        // id -> { x, y, listRow }
+let onChange = () => { };
+
+/** partypanel.js points this at its own render, so the list and the blocks
+    cannot disagree about what a minion is called. */
+export const setMinionHook = fn => { onChange = fn; };
 
 const readOnly = () => isPlayerMode() || state.playerView;
 
-/** Bring the window up on whatever just needed it. */
-export const showMinions = () => revealWin('minions');
-
 function changed(redraw = false) {
-  renderIfOpen('minions');
+  // The list repaints the blocks on its way past, so this must not do it too:
+  // two rebuilds of the same cards per edit is one too many.
+  onChange();
   if (redraw) requestDraw();
   publishSoon();
 }
 
-/* ---- a row ---- */
+/* ---- the list, in the Party tab ---- */
 
-/* An attack, as a button that rolls it. On the shut row, because this is the
-   thing a player does every round and the old panel had it five gestures deep.
-   The modifier and the damage are on the face of it, so choosing between two
-   attacks does not mean opening either. */
+/* An attack as a button that rolls it, with the modifier and the damage on its
+   face so choosing between two does not mean opening either. */
 function attackButtons(m) {
   const list = m.stat.attacks || [];
   if (!list.length) return '';
-  return `
-    <div class="mnatks">
-      ${list.map((a, i) => {
+  return `<div class="mnatks">${list.map((a, i) => {
     const mod = attackMod(m.stat, a);
     const dmg = attackDamage(m.stat, a);
-    return `<button class="mnatk" data-mn="mn.roll:${m.id}:${i}"
-          title="Roll ${esc(a.name)}${a.type ? ` · ${esc(a.type)}` : ''}">
-          <b>${esc(a.name)}</b>
-          <small>${mod >= 0 ? '+' : ''}${mod}${dmg ? ` · ${esc(dmg)}` : ''}</small>
-        </button>`;
-  }).join('')}
-    </div>`;
+    return `<button class="mnatk" data-p="mn.roll:${m.id}:${i}"
+      title="Roll ${esc(a.name)}${a.type ? ` · ${esc(a.type)}` : ''}">
+      <b>${esc(a.name)}</b><small>${mod >= 0 ? '+' : ''}${mod}${dmg ? ` · ${esc(dmg)}` : ''}</small>
+    </button>`;
+  }).join('')}</div>`;
 }
 
-function row(m) {
-  const pl = minionPL(m);
-  const open = openId === m.id;
-  const out = state.items.filter(it => it.kind === 'token' && it.minionOf === m.id).length;
-
-  return `
-    <div class="mncard${open ? ' open' : ''}">
-      <div class="mnhead">
-        <button class="mnname" data-mn="mn.open:${m.id}"
-          title="${open ? 'Close the block' : 'Open the block'}">
+/** The Minions section's body. The party panel wraps it in a fold. */
+export function minionsBody(p, ro = readOnly()) {
+  const rows = p.minions.map(m => {
+    const pl = minionPL(m);
+    const out = state.items.filter(it => it.kind === 'token' && it.minionOf === m.id).length;
+    return `
+      <div class="mnrow">
+        <span class="mndot" style="background:${safeColor(m.color)}"
+          title="How it looks on the map">${esc(m.glyph || '')}</span>
+        <span class="mnwho">
           <b>${esc(m.name)}</b>
           <small>PL ${pl} &middot; ${minionWounds(pl)} wounds${m.origin
-    ? ` &middot; ${esc(m.origin)}` : ''}${out ? ` &middot; ${out} on the map` : ''}</small>
-        </button>
-        ${readOnly() ? '' : `
-          <button class="mnbtn" data-mn="mn.place:${m.id}"
+      ? ` &middot; ${esc(m.origin)}` : ''}${out ? ` &middot; ${out} out` : ''}</small>
+        </span>
+        <button class="pbtn sm" data-p="mn.card:${m.id}"
+          title="Pull its stat block out as a floating card">Block</button>
+        ${ro ? '' : `<button class="pbtn sm" data-p="mn.place:${m.id}"
             title="Put one on the map. Its block is copied, so two of them are two creatures.">Place</button>
-          <button class="mnx" data-mn="mn.del:${m.id}" title="Forget it">&#10005;</button>`}
+          <button class="pdel" data-p="mn.del:${m.id}" title="Forget it">&#10005;</button>`}
       </div>
-      ${attackButtons(m)}
-      ${m.note && !open ? `<p class="mnnote">${esc(m.note)}</p>` : ''}
-      ${open ? block(m) : ''}
+      ${attackButtons(m)}`;
+  }).join('');
+
+  const add = ro ? '' : `
+    <div class="padd">
+      <input class="pwide" data-p-mn-name placeholder="Name" spellcheck="false">
+      <input type="number" min="0" class="pnum" data-p-mn-pl value="3" title="Power level">
+      <button class="pbtn" data-p="mn.add">Add</button>
+    </div>`;
+
+  return (rows || `<p class="pnone">Creatures the party owns: a bonded rat, a
+    summoned swarm, a hired blade. Each gets a stat block you can pull out and
+    a token you can put on the map.</p>`) + add;
+}
+
+/* ---- the floating block ---- */
+
+/** Pull one out, or bring it forward if it is already out. */
+export function openMinionCard(id) {
+  if (!cards.has(id)) {
+    /* Stacked down and across from the last one, so pulling out four in a row
+       gives four readable blocks rather than one block four times. */
+    const n = cards.size;
+    cards.set(id, { x: 90 + (n % 4) * 26, y: 90 + (n % 4) * 30, listRow: null });
+  }
+  renderCards();
+}
+
+export function closeMinionCard(id) {
+  cards.delete(id);
+  renderCards();
+}
+
+function tokenRow(m) {
+  return `
+    <div class="mcrow">
+      <span class="mclbl">Token</span>
+      <input type="color" class="mccolor" data-mc-color value="${safeColor(m.color)}"
+        title="Its colour on the map">
+      <input class="mcglyph" data-mc-glyph value="${esc(m.glyph || '')}" maxlength="3"
+        placeholder="AB" title="Its mark. Empty falls back to the initials.">
+      <select class="mcsize" data-mc-size title="How many cells across">
+        ${[1, 2, 3, 4].map(n => `<option value="${n}"${(m.size || 1) === n
+    ? ' selected' : ''}>${n === 1 ? '1 cell' : `${n} cells`}</option>`).join('')}
+      </select>
+    </div>
+    <div class="mcglyphs">
+      ${['', ...GLYPHS].map(g => `<button type="button" class="mcg${g === (m.glyph || '')
+    ? ' on' : ''}${g ? '' : ' none'}" data-mc-pick="${esc(g)}"
+        title="${g ? 'Use this mark' : 'No mark — use the initials'}">${g || 'AB'}</button>`).join('')}
     </div>`;
 }
 
-/* The stat block, which is the token card's and the monster book's: a power
-   level, two checks that always add up to it, and the three lists. Wounds are
-   not a field — they are PL squared, so a minion raised to PL 4 cannot keep
-   the 9 it had at PL 3 because somebody forgot to retype it. */
-function block(m) {
+function cardHTML(m, pos, ro) {
   const pl = minionPL(m);
-  if (readOnly()) {
-    return `
-      <div class="mnblock">
-        <div class="mnbudget">
-          <span>PL <b>${pl}</b></span>
+  return `
+    <div class="mchead" data-mc-drag>
+      <span class="mcdot" style="background:${safeColor(m.color)}"></span>
+      <b>${esc(m.name)}</b>
+      <span class="mcpl">PL ${pl}</span>
+      <button class="icobtn" data-mc-close title="Close">
+        <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <div class="mcbody">
+      ${ro ? `
+        <div class="mcbudget">
           <span>Physical <b>${minionCheck(m, 'physical')}</b></span>
           <span>Mental <b>${minionCheck(m, 'mental')}</b></span>
+          <span><b>${minionWounds(pl)}</b> wounds</span>
         </div>
-        ${m.note ? `<p class="mnnote">${esc(m.note)}</p>` : ''}
-        ${allListsHTML(m.stat, { attr: 'mn', openRow: null, readOnly: true })}
-      </div>`;
-  }
-
-  return `
-    <div class="mnblock">
-      <div class="mnfields">
-        <label>Name<input data-mnf="name" data-id="${m.id}" value="${esc(m.name)}"></label>
-        <label>Origin<input data-mnf="origin" data-id="${m.id}" value="${esc(m.origin)}"
-          placeholder="Nature, Arcane, a patron&rsquo;s name"></label>
-      </div>
-      <div class="mnbudget" title="Physical and Mental are two halves of one budget, and the budget is PL">
-        <span class="mnstep">
-          <button data-mn="mn.pl-:${m.id}" title="&minus;1">&minus;</button>
-          PL <b>${pl}</b>
-          <button data-mn="mn.pl+:${m.id}" title="+1">+</button>
-        </span>
-        <span class="mnstep">
-          <button data-mn="mn.ph-:${m.id}">&minus;</button>
-          Physical <b>${minionCheck(m, 'physical')}</b>
-          <button data-mn="mn.ph+:${m.id}">+</button>
-        </span>
-        <span class="mnstep">
-          <button data-mn="mn.me-:${m.id}">&minus;</button>
-          Mental <b>${minionCheck(m, 'mental')}</b>
-          <button data-mn="mn.me+:${m.id}">+</button>
-        </span>
-        <small>${minionWounds(pl)} wounds (PL&sup2;)</small>
-      </div>
-      <label class="mnnotefield">Note<textarea rows="2" data-mnf="note" data-id="${m.id}"
-        placeholder="What it does">${esc(m.note)}</textarea></label>
-      ${allListsHTML(m.stat, { attr: 'mn', openRow: listRow })}
+        ${m.note ? `<p class="mcnote">${esc(m.note)}</p>` : ''}
+        ${allListsHTML(m.stat, { attr: 'mc', openRow: null, readOnly: true })}`
+    : `
+        <div class="mcrow">
+          <span class="mclbl">Name</span>
+          <input class="mcwide" data-mc-f="name" value="${esc(m.name)}">
+        </div>
+        <div class="mcrow">
+          <span class="mclbl">Origin</span>
+          <input class="mcwide" data-mc-f="origin" value="${esc(m.origin)}"
+            placeholder="Nature, Arcane, a patron&rsquo;s name">
+        </div>
+        <div class="mcbudget" title="Physical and Mental are two halves of one budget, and the budget is PL">
+          <span class="mcstep">
+            <button data-mc="pl-">&minus;</button>PL <b>${pl}</b><button data-mc="pl+">+</button>
+          </span>
+          <span class="mcstep">
+            <button data-mc="ph-">&minus;</button>Phys <b>${minionCheck(m, 'physical')}</b><button data-mc="ph+">+</button>
+          </span>
+          <span class="mcstep">
+            <button data-mc="me-">&minus;</button>Ment <b>${minionCheck(m, 'mental')}</b><button data-mc="me+">+</button>
+          </span>
+          <small>${minionWounds(pl)} wounds (PL&sup2;)</small>
+        </div>
+        ${tokenRow(m)}
+        <div class="mcrow top">
+          <span class="mclbl">Note</span>
+          <textarea class="mcwide" rows="2" data-mc-f="note"
+            placeholder="What it does">${esc(m.note)}</textarea>
+        </div>
+        ${allListsHTML(m.stat, { attr: 'mc', openRow: pos.listRow })}
+        <div class="mcacts">
+          <button class="tbbtn tb-init" data-mc="place">Place on the map</button>
+        </div>`}
     </div>`;
 }
 
-/* ---- the window ---- */
-
-export function renderMinions(body) {
+/**
+ * Repaint every pulled-out block.
+ *
+ * **Refuses while one of them has the focus.** These are rebuilt whole, and
+ * they are repainted by the party list, which is repainted by the roster,
+ * which runs on anything that moves a token or brings a board in. Without this
+ * guard a player typing a minion's name while somebody else dragged something
+ * would lose the half-word they had typed. The next edit repaints it anyway,
+ * so nothing is left stale for longer than the field is in use.
+ */
+export function renderCards() {
+  const host = $('minionCards');
+  if (!host) return;
+  if (host.contains(document.activeElement) && document.activeElement !== document.body) return;
   const p = theParty();
   const ro = readOnly();
 
-  body.innerHTML = `
-    ${ro ? '<p class="mnhint">The party&rsquo;s minions. The narrator keeps these.</p>' : `
-      <div class="mnadd">
-        <input class="mnwide" data-mn-name placeholder="Name" spellcheck="false">
-        <input type="number" min="0" class="mnnum" data-mn-pl value="3" title="Power level">
-        <button class="mnbtn" data-mn="mn.add">Add</button>
-      </div>`}
-    ${p.minions.length
-    ? p.minions.map(row).join('')
-    : `<p class="mnhint">Nothing follows the party yet. A minion is a stat block
-        they own &mdash; a bonded rat, a summoned swarm, a hired blade &mdash;
-        and it can be put on the map and rolled from here.</p>`}`;
-
-  if (ro) return;
-
-  for (const el of body.querySelectorAll('[data-mnf]')) {
-    el.addEventListener('change', () => {
-      const m = p.minions.find(x => x.id === el.dataset.id);
-      if (!m) return;
-      m[el.dataset.mnf] = el.value.trim();
-      changed();
-    });
+  // A minion that has been forgotten takes its block with it.
+  for (const id of [...cards.keys()]) {
+    if (!p.minions.some(m => m.id === id)) cards.delete(id);
   }
 
-  const open = p.minions.find(m => m.id === openId);
-  if (open) wireListFields(body, open.stat, changed);
-
-  body.onclick = e => {
-    const btn = e.target.closest('[data-mn]');
-    if (!btn) return;
-    act(btn.dataset.mn, body, p);
-  };
+  host.innerHTML = '';
+  for (const [id, pos] of cards) {
+    const m = p.minions.find(x => x.id === id);
+    if (!m) continue;
+    const el = document.createElement('div');
+    el.className = 'minioncard';
+    el.style.left = pos.x + 'px';
+    el.style.top = pos.y + 'px';
+    el.innerHTML = cardHTML(m, pos, ro);
+    host.appendChild(el);
+    wireCard(el, m, pos, ro);
+  }
 }
 
-function act(a, body, p) {
-  /* **Everything this module emits is prefixed `mn.`**, and anything without
-     that prefix belongs to the shared list editor.
+function wireCard(el, m, pos, ro) {
+  el.querySelector('[data-mc-close]').addEventListener('click', () => closeMinionCard(m.id));
+  dragBy(el.querySelector('[data-mc-drag]'), el, pos);
+  if (ro) return;
 
-     Not decoration. `statlists.js` emits `add:`, `edit:`, `del:`, `up:` and
-     `roll:`, and the obvious names for half the buttons here are the same five
-     words — so `del:atk:0`, meaning "drop this attack", would have been read as
-     "forget the minion called atk", found nothing, and silently done nothing.
-     One namespace is cheaper than six near misses.
+  for (const f of el.querySelectorAll('[data-mc-f]')) {
+    f.addEventListener('change', () => { m[f.dataset.mcF] = f.value.trim(); changed(); });
+  }
+  el.querySelector('[data-mc-color]')?.addEventListener('input', e => {
+    m.color = e.target.value;
+    changed(true);
+  });
+  el.querySelector('[data-mc-glyph]')?.addEventListener('change', e => {
+    m.glyph = e.target.value.trim();
+    changed(true);
+  });
+  el.querySelector('[data-mc-size]')?.addEventListener('change', e => {
+    m.size = Math.max(1, Math.round(+e.target.value || 1));
+    changed(true);
+  });
 
-     The minion's id travels in the action, so a row cannot act on the wrong
-     creature after the list is reordered. The list editor's own actions carry
-     no id, because only one block is open and there is only one answer. */
-  if (!a.startsWith('mn.')) return listActions(a, p);
+  wireListFields(el, m.stat, () => changed());
 
+  el.addEventListener('click', e => {
+    const pick = e.target.closest('[data-mc-pick]');
+    if (pick) { m.glyph = pick.dataset.mcPick; return changed(true); }
+    const a = e.target.closest('[data-mc]')?.dataset.mc;
+    if (!a) return;
+    cardAct(a, m, pos);
+  });
+}
+
+function cardAct(a, m, pos) {
+  if (a === 'pl-' || a === 'pl+') { setMinionPL(m, minionPL(m) + (a === 'pl+' ? 1 : -1)); return changed(); }
+  if (a === 'ph-' || a === 'ph+') {
+    setMinionCheck(m, 'physical', minionCheck(m, 'physical') + (a === 'ph+' ? 1 : -1));
+    return changed();
+  }
+  if (a === 'me-' || a === 'me+') {
+    setMinionCheck(m, 'mental', minionCheck(m, 'mental') + (a === 'me+' ? 1 : -1));
+    return changed();
+  }
+  if (a === 'place') return void placeMinion(m);
+  if (a.startsWith('roll:')) return rollAttack(m.stat, m.stat.attacks[+a.slice(5)], m.name);
+  if (listAct(a, m.stat, { openRow: pos.listRow, setOpen: r => { pos.listRow = r; } })) changed();
+}
+
+/* One pointer, captured on the head. The block is positioned against the
+   stage, so a drag is the pointer's offset inside it and nothing else. */
+function dragBy(head, el, pos) {
+  if (!head) return;
+  head.addEventListener('pointerdown', ev => {
+    if (ev.button !== 0 || ev.target.closest('button')) return;
+    const r = el.getBoundingClientRect();
+    const stage = $('stage').getBoundingClientRect();
+    const dx = ev.clientX - r.left, dy = ev.clientY - r.top;
+    head.setPointerCapture?.(ev.pointerId);
+
+    const move = e => {
+      pos.x = Math.max(0, Math.min(stage.width - 90, e.clientX - stage.left - dx));
+      pos.y = Math.max(0, Math.min(stage.height - 24, e.clientY - stage.top - dy));
+      el.style.left = pos.x + 'px';
+      el.style.top = pos.y + 'px';
+    };
+    const up = () => {
+      head.removeEventListener('pointermove', move);
+      head.removeEventListener('pointerup', up);
+      head.removeEventListener('pointercancel', up);
+    };
+    head.addEventListener('pointermove', move);
+    head.addEventListener('pointerup', up);
+    head.addEventListener('pointercancel', up);
+  });
+}
+
+/* ---- what the list's buttons do ---- */
+
+function placeMinion(m) {
+  /* Always a new token, never "bring the one you have": two of the same minion
+     on the map are two creatures. The block is copied, so wounding one does not
+     edit the recipe the party keeps; `minionOf` is only the tally on the row. */
+  const it = dropToken({ ...minionToken(m), minionOf: m.id });
+  toast(`${it.name} placed at centre of view`);
+  changed(true);
+}
+
+/**
+ * Handle a `mn.*` action from the Party tab.
+ *
+ * **Everything here is prefixed `mn.`** and anything without it belongs to the
+ * party panel. `statlists.js` emits `add:`, `del:` and `roll:` as well, and
+ * `del:atk:0` would otherwise read as "forget the minion called atk", find
+ * nothing, and silently do nothing.
+ *
+ * @returns true if it was a minion action.
+ */
+export function minionAct(a, host, p) {
+  if (!a.startsWith('mn.')) return false;
   const [verb, id, extra] = a.slice(3).split(':');
   const m = id ? p.minions.find(x => x.id === id) : null;
 
   if (verb === 'add') {
-    const name = body.querySelector('[data-mn-name]')?.value.trim();
-    if (!name) return toast('Give it a name');
-    const made = makeMinion({ name, pl: body.querySelector('[data-mn-pl]')?.value });
+    const name = host.querySelector('[data-p-mn-name]')?.value.trim();
+    if (!name) { toast('Give it a name'); return true; }
+    const made = makeMinion({ name, pl: host.querySelector('[data-p-mn-pl]')?.value });
     p.minions.push(made);
-    openId = made.id;        // a new one opens, so its numbers can be set
-    listRow = null;
-    return changed();
+    openMinionCard(made.id);   // a new one opens its block, so it can be filled in
+    changed();
+    return true;
   }
+  if (!m) return true;
 
-  if (verb === 'roll') {
-    if (!m) return;
-    return rollAttack(m.stat, m.stat.attacks[+extra], m.name);
-  }
-
-  if (verb === 'open') {
-    if (!m) return;
-    openId = openId === m.id ? null : m.id;
-    listRow = null;
-    return changed();
-  }
-
-  if (verb === 'place') {
-    if (!m) return;
-    /* Always a new token, never "bring the one you have": two of the same
-       minion on the map are two creatures. `minionOf` is only the tally on the
-       row — the block itself is copied, so wounding one does not edit the
-       recipe the party keeps. */
-    const it = dropToken({ ...minionToken(m), minionOf: m.id });
-    toast(`${it.name} placed at centre of view`);
-    return changed(true);
-  }
-
-  if (verb === 'del') {
-    if (!m) return;
-    if (openId === m.id) { openId = null; listRow = null; }
+  if (verb === 'roll') rollAttack(m.stat, m.stat.attacks[+extra], m.name);
+  else if (verb === 'card') openMinionCard(m.id);
+  else if (verb === 'place') placeMinion(m);
+  else if (verb === 'del') {
+    closeMinionCard(m.id);
     p.minions.splice(p.minions.indexOf(m), 1);
-    return changed();
-  }
-
-  if (verb === 'pl-' || verb === 'pl+') {
-    if (!m) return;
-    setMinionPL(m, minionPL(m) + (verb === 'pl+' ? 1 : -1));
-    return changed();
-  }
-  if (verb === 'ph-' || verb === 'ph+') {
-    if (!m) return;
-    setMinionCheck(m, 'physical', minionCheck(m, 'physical') + (verb === 'ph+' ? 1 : -1));
-    return changed();
-  }
-  if (verb === 'me-' || verb === 'me+') {
-    if (!m) return;
-    setMinionCheck(m, 'mental', minionCheck(m, 'mental') + (verb === 'me+' ? 1 : -1));
-    return changed();
-  }
-
-}
-
-/* The three lists, shared with the token card. They act on whichever block is
-   open, because only one is. */
-function listActions(a, p) {
-  const held = p.minions.find(x => x.id === openId);
-  if (!held) return;
-  if (a.startsWith('roll:')) {
-    return rollAttack(held.stat, held.stat.attacks[+a.slice(5)], held.name);
-  }
-  if (listAct(a, held.stat, { openRow: listRow, setOpen: r => { listRow = r; } })) {
     changed();
   }
+  return true;
 }

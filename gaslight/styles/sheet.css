@@ -3587,3 +3587,243 @@
   outline: none;
   border-color: var(--gold-2)
 }
+
+
+/* ── a minion's stat block, pulled off the list ───────────────────
+   A monster's token gives you a card; a minion gives you one of these.
+   Several at once, because the Gutterkin at step 5 is running four
+   creatures and wants them all on screen during the fight - which is why
+   they are free-floating and dragged by the head rather than anchored to
+   anything. */
+
+.minioncards {
+  position: absolute;
+  inset: 0;
+  z-index: 26;
+  /* The layer never takes the pointer; each block inside it does, so the
+     map stays live in the gaps between them. */
+  pointer-events: none
+}
+
+.minioncard {
+  position: absolute;
+  width: 268px;
+  max-height: 72vh;
+  display: flex;
+  flex-direction: column;
+  pointer-events: auto;
+  background: var(--panel-solid);
+  border: 1px solid var(--gold-2);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-lg);
+  overflow: hidden
+}
+
+.mchead {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 8px;
+  background: var(--theme-1);
+  border-bottom: 1px solid var(--theme-2);
+  cursor: grab;
+  touch-action: none
+}
+
+.mchead:active {
+  cursor: grabbing
+}
+
+.mchead b {
+  flex: 1;
+  min-width: 0;
+  font-size: calc(13px * var(--fs));
+  color: var(--text-plain);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap
+}
+
+.mcdot {
+  flex: none;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  border: 1px solid rgba(0, 0, 0, .5)
+}
+
+.mcbody {
+  padding: 8px;
+  overflow-y: auto
+}
+
+.mcrow {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 6px
+}
+
+.mcrow.top {
+  align-items: flex-start
+}
+
+.mclbl {
+  flex: none;
+  width: 44px;
+  font-size: calc(9px * var(--fs));
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--gold-2)
+}
+
+.mcwide {
+  flex: 1;
+  min-width: 0
+}
+
+.minioncard input,
+.minioncard textarea,
+.minioncard select {
+  padding: 4px 6px;
+  font: inherit;
+  font-size: calc(11px * var(--fs));
+  color: var(--text-plain);
+  background: var(--dark-2);
+  border: 1px solid var(--theme-2);
+  border-radius: 5px
+}
+
+.minioncard textarea {
+  resize: vertical;
+  line-height: 1.4
+}
+
+.minioncard input:focus,
+.minioncard textarea:focus,
+.minioncard select:focus {
+  outline: none;
+  border-color: var(--gold-2)
+}
+
+/* Physical and Mental are two halves of one budget and the budget is PL,
+   so the three sit on one line and are read together. */
+.mcbudget {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 9px;
+  margin-bottom: 7px;
+  font-size: calc(9px * var(--fs));
+  letter-spacing: .6px;
+  text-transform: uppercase;
+  color: var(--gold-2)
+}
+
+.mcbudget b {
+  margin: 0 2px;
+  font-size: calc(13px * var(--fs));
+  color: var(--text-plain)
+}
+
+.mcbudget small {
+  letter-spacing: normal;
+  text-transform: none;
+  color: var(--theme-3)
+}
+
+.mcstep {
+  display: flex;
+  align-items: center;
+  gap: 3px
+}
+
+.mcstep button {
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  font: inherit;
+  font-size: calc(11px * var(--fs));
+  line-height: 1;
+  color: var(--cream);
+  background: var(--dark-2);
+  border: 1px solid var(--theme-2);
+  border-radius: 4px;
+  cursor: pointer
+}
+
+.mcstep button:hover {
+  background: var(--theme-1)
+}
+
+/* ── how it looks on the map ──
+   On the minion, not only on the token it becomes: setting the colour
+   again after every summon is the sort of thing nobody does twice. */
+
+.mccolor {
+  width: 30px;
+  height: 24px;
+  flex: none;
+  padding: 1px
+}
+
+.mcglyph {
+  width: 48px;
+  flex: none;
+  text-align: center
+}
+
+.mcsize {
+  flex: 1;
+  min-width: 0
+}
+
+.mcglyphs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  margin: 0 0 8px 50px
+}
+
+.mcg {
+  width: 23px;
+  height: 23px;
+  padding: 0;
+  font-size: calc(12px * var(--fs));
+  line-height: 1;
+  background: var(--dark-2);
+  border: 1px solid var(--theme-1);
+  border-radius: 5px;
+  cursor: pointer
+}
+
+.mcg.none {
+  font-size: calc(8px * var(--fs));
+  letter-spacing: .5px;
+  color: var(--theme-3)
+}
+
+.mcg:hover {
+  background: var(--theme-1);
+  transform: scale(1.1)
+}
+
+.mcg.on {
+  border-color: var(--gold-2);
+  background: var(--theme-1)
+}
+
+.mcnote {
+  margin: 0 0 8px;
+  font-size: calc(11px * var(--fs));
+  line-height: 1.45;
+  color: var(--text-cream)
+}
+
+.mcacts {
+  margin-top: 9px
+}
+
+.mcacts .tbbtn {
+  width: 100%
+}

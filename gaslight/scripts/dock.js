@@ -10,11 +10,11 @@
    river - the columns down the left and right edges - and it locks in with the
    others there; drag it off and it floats wherever you left it.
 
-   **Two rivers, because the table has two sides.** The left is the narrator's:
-   the order, the layers, the book. The right is the party's, and the minions
-   live there, because a minion is a creature a PLAYER runs and reaching across
-   the map for it every round is the wrong shape. Which river a window is in is
-   only ever a preference, so any window can be dragged to either.
+   **Two rivers, because the table has two sides.** The left is where the
+   narrator's own tools start - the order, the layers, the book - and the right
+   is free for whatever anybody wants over there. Which river a window is in is
+   only ever a preference, so any window can be dragged to either; nothing is
+   nailed to a side.
 
    What this module does NOT do is know what is inside them. A window is
    registered with a body element and an optional render function, and it is
@@ -51,7 +51,6 @@ const DEFAULTS = { open: false, collapsed: false, docked: true, side: 'left', x:
 const FIRST_RUN = {
   init: { open: true, collapsed: false, docked: true, side: 'left' },
   layers: { open: true, collapsed: false, docked: true, side: 'left' },
-  minions: { open: false, collapsed: false, docked: true, side: 'right' },
 };
 
 /* Windows that are browsers rather than panels. The monster book and the

@@ -172,11 +172,24 @@ export const lootCount = party => (party?.loot || []).reduce((n, x) => n + Math.
 
 export const minionWounds = pl => Math.max(1, Math.round(num(pl)) ** 2);
 
+/* What a minion looks like once it is on the map.
+
+   On the minion rather than only on the token it becomes, because a party
+   running four creatures needs to tell them apart before they are placed and
+   again every time one is placed afresh. Setting the colour on the token after
+   every summon is the sort of thing nobody does twice. */
+const DEFAULT_MINION_COLOR = '#8a6f4a';
+
 export function makeMinion(seed = {}) {
   const stat = makeStat(seed.stat || { pl: seed.pl, physical: seed.physical });
   return {
     id: seed.id || id(),
     name: str(seed.name) || 'Minion',
+    color: str(seed.color) || DEFAULT_MINION_COLOR,
+    /* A mark, or nothing. Nothing means the token falls back to its initials,
+       which is what a token with no glyph has always done. */
+    glyph: str(seed.glyph),
+    size: Math.max(1, Math.min(6, Math.round(num(seed.size, 1)))),
     /* Where it came from — "Nature", "Arcane", a patron's name. Free text,
        the way the companion asks for it, because the list of things that can
        follow a party around is not a list. */
@@ -211,14 +224,19 @@ export function setMinionCheck(m, key, value) {
  */
 export function minionToken(m) {
   const pl = minionPL(m);
-  return {
+  const tok = {
     kind: 'token',
     name: m.name || 'Minion',
-    size: 1,
+    color: str(m.color) || DEFAULT_MINION_COLOR,
+    size: Math.max(1, Math.min(6, Math.round(num(m.size, 1)))),
     stat: makeStat(m.stat),
     hpMax: minionWounds(pl),
     taken: 0,
   };
+  // An empty mark is left OFF the token, so it falls back to the initials
+  // rather than drawing an empty string over itself.
+  if (str(m.glyph)) tok.glyph = str(m.glyph);
+  return tok;
 }
 
 /* ---- progression ----

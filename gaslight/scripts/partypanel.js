@@ -20,7 +20,7 @@
    the top, and the numbers themselves are the point of sharing it. */
 
 import { state, id } from './state.js';
-import { showMinions } from './minions.js';
+import { minionsBody, minionAct, setMinionHook, renderCards } from './minions.js';
 import { $, esc, toast } from './dom.js';
 import { isPlayerMode } from './session.js';
 import { publishSoon, inTheRoom } from './sync.js';
@@ -246,33 +246,26 @@ function loyaltySection(p, ro) {
 
 /* ---- minions ----
 
-   They used to live here as a fold, and that was wrong for what they are. A
-   minion is not a line of party record-keeping like the gold or the loyalty
-   tracks - it is a creature that acts, every round, on somebody's turn. The
-   Gutterkin's path makes that plain: a bonded rat from step 0, a swarm at step
-   2, and by step 5 either a PL 6 or two more PL 3s. That player is running four
-   creatures and taking an off-action with every one of them.
+   The list lives here, where somebody looks for it. It used to be a sign
+   saying "see the minions window", which is worse than the thing it pointed
+   at: a door to a room you can already see into.
 
-   In a 250px column that meant scrolling past the loot, opening a fold, opening
-   a minion, pressing a pencil, and only then finding the attack - five gestures
-   on somebody else's turn. They are a window now, beside the monster book and
-   the initiative order they are used with. What stays here is the count and the
-   way in, because this is where somebody will look for them first. */
-function minionsSection(p) {
-  const total = p.minions.length;
-  const out = state.items.filter(it => it.kind === 'token' && it.minionOf).length;
-  return section('minions', 'Minions', total ? String(total) : '', `
-    <p class="phint">${total
-    ? `${total} creature${total === 1 ? '' : 's'} the party owns${out ? `, ${out} on the map` : ''}.`
-    : 'Creatures the party owns: a bonded rat, a summoned swarm, a hired blade.'}
-      They have their own window, where an attack rolls from its row.</p>
-    <div class="padd">
-      <button class="pbtn" data-p="open-minions">Open minions</button>
-    </div>`);
+   What a row costs you is one line and its attacks as buttons. Everything
+   else - the budget, the three lists, how it looks on the map - is in the
+   block you pull out, which floats and which several can be at once, because
+   the Gutterkin at step 5 is running four creatures. See minions.js. */
+function minionsSection(p, ro) {
+  return section('minions', 'Minions', p.minions.length ? String(p.minions.length) : '',
+    minionsBody(p, ro));
 }
 
 
 /* ---- the whole group ---- */
+
+/* The floating blocks and this list show the same minions, so a rename in one
+   has to show in the other. Pointed at each other once, here, rather than each
+   calling the other and risking a loop. */
+setMinionHook(() => renderPartyGroup());
 
 export function renderPartyGroup() {
   const host = $('partyGroup');
@@ -285,12 +278,15 @@ export function renderPartyGroup() {
     ${lootSection(p, ro)}
     ${progSection(state.chars, ro)}
     ${loyaltySection(p, ro)}
-    ${minionsSection(p)}
+    ${minionsSection(p, ro)}
     ${section('notes', 'Notes', '', ro
     ? (p.notes ? `<p class="pnote">${esc(p.notes)}</p>` : '<p class="pnone">Nothing written down.</p>')
     : `<textarea class="pnotes" data-p="notes" rows="5" spellcheck="false"
         placeholder="What the table agreed. Everyone can read this &mdash; the journal is for what they cannot."
         >${esc(p.notes)}</textarea>`)}`;
+
+  // A block pulled out stays in step with the list behind it.
+  renderCards();
 
   for (const d of host.querySelectorAll('.psec')) {
     d.addEventListener('toggle', () => { open[d.dataset.sec] = d.open; });
@@ -457,7 +453,10 @@ function act(a, btn, host, p) {
   }
   if (a === 'loyx') { p.loyalty.splice(i, 1); return changed(); }
 
-  if (a === 'open-minions') return void showMinions();
+  /* Everything a minion row does, in minions.js - which owns them, and
+     which prefixes its own actions `mn.` so they cannot be mistaken for the
+     shared list editor's. */
+  if (minionAct(a, host, p)) return;
 
 }
 

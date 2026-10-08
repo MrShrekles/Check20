@@ -18,7 +18,9 @@ export const setCardBackHook = fn => { backHook = fn; };
 /* Quick marks for a token. Shapes first, drawn in the token's ink; the emoji
    bring their own colour. Anything else can be typed into the field — one
    emoji, or up to two letters. */
-const GLYPHS = [
+/* Exported, because a minion carries the same appearance a token does and the
+   two pickers must offer the same marks. A second list would drift. */
+export const GLYPHS = [
   '●', '◆', '▲', '■', '✦', '✖',
   '💀', '☠️', '👁️', '🕷️', '🐺', '🐉',
   '🗡️', '🛡️', '🔥', '⚡', '🧿', '❓',

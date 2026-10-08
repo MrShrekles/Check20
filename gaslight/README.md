@@ -178,7 +178,7 @@ Dependencies run one way, top to bottom. Nothing imports a module below it.
 | `drawing.js` | the draw tools' maths: how strongly a shape fills, where an arrowhead's corners are, what is inside a polygon |
 | `reactions.js` | chat reactions, the emoji-only rule, and the animation broadcast |
 | `quota.js` | what the room is costing, counted rather than guessed |
-| `minions.js` | the party's own creatures, as a window beside the order they act in |
+| `minions.js` | the party's own creatures: the list in the Party tab, and the stat blocks that pull off it |
 | `partypanel.js` | the group half of the Party tab |
 | `tokenstats.js` | a custom token's stat block: the PL budget, its lists, and copying one out of the book |
 | `data.js` | cached loader for the shared `data/*.json` |
@@ -515,35 +515,52 @@ same minion on the map are two creatures. The block is copied, so wounding one
 does not edit the recipe the party keeps, and the row counts how many are out
 there by `minionOf`.
 
-#### A window, not a fold
+#### Three homes, and why the first two were wrong
 
-They lived in this panel first, and that was wrong for what they are. A minion
-is not a line of party record-keeping like the gold or the loyalty tracks - it
-is a creature that **acts**, every round, on somebody's turn.
+**A fold in this panel** was wrong because a minion is not a line of party
+record-keeping like the gold or the loyalty tracks - it is a creature that
+**acts**, every round, on somebody's turn.
 
 The Gutterkin's support path makes it obvious. Step 0 bonds a PL 3 rat that
 takes an off-action every round. Step 2 calls a swarm. Step 5 turns the minion
 into either a PL 6 or *two* more PL 3s, and steps 3 and 4 let you expend one to
-soak a hit. That player is running four creatures at once.
+soak a hit. That player is running four creatures at once. Reaching an attack
+took five gestures in a 250px column.
 
-In a 250px sidebar that meant: scroll past the loot and the loyalty, open a
-fold, open a minion, press a pencil, and only then find the attack. Five
-gestures, on somebody else's turn.
+**A window of its own** was wrong for a different reason: it moved the whole
+list somewhere else and left a sign saying "see the minions window" where the
+list used to be. A sign pointing at a thing is worse than the thing - it is a
+door to a room you can already see into. It also opened on the narrator's side
+of the table, which is nobody's idea of where a player's own creatures live.
 
-So they are a window - `minions.js` - on **N**. And it docks on the **right**,
-because that is the side the party's own things are on: a minion is a creature
-a player runs, and reaching across the map for it every round is the wrong
-shape. What the Party tab keeps is the count and the door, because that is
-where somebody looks for them first.
+**So: the list is here, and a block pulls off it.** One line per creature with
+its attacks beside it as buttons, because rolling one is the thing a player does
+every round and it should never be behind an edit mode. Everything else - the
+budget, the three lists, the note, how it looks on the map - is in a floating
+stat block you pull out, the way a monster's token gives you a card.
 
+Several at once, dragged by the head, because four creatures in a fight means
+four blocks on screen.
 
-**The attacks are on the shut row.** That is the whole rewrite. Rolling a
-minion's attack is the thing a player does most and it should never have been
-behind an edit mode; the modifier and the damage are on the face of the button,
-so choosing between two attacks does not mean opening either.
+#### A minion has a face
 
-It is not narrator-only. The player running the creatures is the one who needs
-it open; a player sees the blocks read-only.
+`color`, `glyph` and `size` live on the **minion**, not only on the token it
+becomes. A party running four creatures needs to tell them apart in the list as
+well as on the map, and setting the colour again after every summon is the sort
+of thing nobody does twice. The mark picker is the property panel's own list,
+exported rather than copied, so the two cannot drift.
+
+An empty mark is left *off* the token rather than set to an empty string, so it
+falls back to the initials the way every other token does.
+
+#### Rebuilt whole, so it refuses while you are typing
+
+The blocks are repainted by the party list, which is repainted by the roster,
+which runs on anything that moves a token or brings a board in. `renderCards()`
+therefore **refuses while one of them holds the focus**: without that, typing a
+minion's name while somebody else dragged something across the map would eat
+the half-word you had typed.
+
 
 #### One editor, two homes
 
@@ -1471,8 +1488,10 @@ keeps living in `monsters.js` and the dock never grows an import of it.
 
 ### Two rivers, because the table has two sides
 
-The left column is the narrator's: the order, the layers, the book, the
-generators. The right is the party's, and the minions start there.
+The left column is where the narrator's own tools start - the order, the layers,
+the book, the generators. The right is free for whatever anybody wants over
+there.
+
 
 Any window can be dragged to either. Which side a thing belongs on is a
 preference, not a rule - and the two are the same code, with `side` sitting
@@ -2804,8 +2823,7 @@ and how they went:
 | `M` | The Map window |
 | `I` | Initiative |
 | `Y` | Layers |
-| `N` | Minions — the party’s own creatures |
-| `1 … 6` | Initiative, Layers, Map, Monsters, Generators, Minions |
+| `1 … 5` | Initiative, Layers, Map, Monsters, Generators |
 
 **The selection**
 
