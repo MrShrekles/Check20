@@ -2438,27 +2438,6 @@
   opacity: .62
 }
 
-/* Press On waiting on another fight. */
-.recwarn {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  margin: -2px 0 7px;
-  padding: 5px 8px;
-  font-size: calc(10.5px * var(--fs));
-  color: var(--cream);
-  background: var(--dark-1);
-  border: 1px solid var(--theme-2);
-  border-left: 2px solid var(--rust, #a45e3b);
-  border-radius: 5px
-}
-
-.recwarn .tbbtn {
-  flex: none;
-  font-size: calc(10px * var(--fs));
-  padding: 2px 7px
-}
-
 /* ── what a step grants ───────────────────────────────────────────
    A modal rather than an inline row: it is a decision with ten options and
    a cap to respect, and it only happens once per step. */

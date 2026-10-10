@@ -99,7 +99,7 @@ export function recoveryOf(ch) {
   for (const [k, v] of Object.entries(DEFAULTS)) if (r[k] === undefined) r[k] = v;
   r.pressOnUsed ||= 0;
   r.longRestUsed = !!r.longRestUsed;
-  r.needsFight = !!r.needsFight;
+
   return r;
 }
 
@@ -118,8 +118,6 @@ const normalise = f => (/^\d/.test(String(f).trim()) ? String(f).trim() : '1' + 
 export function pressOn(ch) {
   const r = recoveryOf(ch);
   if (pressOnLeft(ch) <= 0) return null;
-  // Not twice running: another fight has to happen in between.
-  if (r.needsFight) return null;
 
   const gains = [];
   const res = ch.res;
@@ -167,7 +165,7 @@ export function pressOn(ch) {
   if (gone.length) gains.push('Cleared ' + gone.join(', '));
 
   r.pressOnUsed += 1;
-  r.needsFight = true;
+
   reconcile(ch);
   return { gains };
 }
@@ -190,7 +188,7 @@ export function longRest(ch) {
   const left = (ch.conditions || []).length;
 
   r.longRestUsed = true;
-  r.needsFight = false;   // ten hours resets it, fight or no fight
+
   reconcile(ch);
 
   return {
@@ -205,18 +203,32 @@ export function longRest(ch) {
   };
 }
 
-/** A fight happened, so Press On is available again. Called when the
-    initiative order is cleared, and by hand from the Recovery block. */
-export function markCombatEnded(chars) {
-  for (const ch of chars || []) if (ch.recovery) ch.recovery.needsFight = false;
-}
+/* ---- what used to be here ----
+
+   Press On is written "usable twice per day, not consecutively", and this app
+   used to ENFORCE the second half: using it set a flag, the Use button went
+   dead, and a bar appeared asking the narrator to confirm a fight had happened
+   before it would come back.
+
+   That is the app deciding, which is the one thing it is not supposed to do.
+   "Another fight first" is a judgement about what happened at the table, and
+   the table is the only thing that knows — a scuffle in an alley counts if the
+   narrator says it does. Blocking the button until somebody filled in a form
+   about it made the rule the app's business instead of theirs.
+
+   The count stays, because two a day is a number and a number can be counted.
+   The rest of the rule lives on the button as a note. Nothing is stopped.
+
+   `markCombatEnded` is kept as a no-op rather than deleted: `initiative.js`
+   calls it when the order is cleared, and that is still the right place to
+   hang anything later that genuinely wants to know a fight ended. */
+export function markCombatEnded() { }
 
 /** A new day: Press On and the Long Rest are available again. */
 export function resetDay(ch) {
   const r = recoveryOf(ch);
   r.pressOnUsed = 0;
   r.longRestUsed = false;
-  r.needsFight = false;
 }
 
 /** Say what happened in the chat log, the way a roll does. */
@@ -256,7 +268,6 @@ export function recoveryBlock(ch, changed, block) {
     changed(ch);
   }));
 
-  const blocked = r.needsFight;
   const wrap = document.createElement('div');
   wrap.innerHTML = `
     <div class="recrow">
@@ -265,12 +276,9 @@ export function recoveryBlock(ch, changed, block) {
         `<i class="recpip${i < left ? ' on' : ''}"></i>`).join('')}</span>
       <span class="recleft">${left}/${r.poUses}</span>
       <button class="tbbtn tb-init" data-rec-act="press"
-        ${left && !blocked ? '' : 'disabled'}>Use</button>
+        title="Twice a day, and the rules say not back to back — another fight in between"
+        ${left ? '' : 'disabled'}>Use</button>
     </div>
-    ${blocked ? `<div class="recwarn">
-      Not twice running — another fight first.
-      <button class="tbbtn" data-rec-act="fought">We fought</button>
-    </div>` : ''}
     <div class="recrow">
       <span class="reclbl">Long Rest</span>
       <span class="recnote">${r.longRestUsed ? 'Taken today' : '10 hours, somewhere safe'}</span>
@@ -280,19 +288,9 @@ export function recoveryBlock(ch, changed, block) {
       <button class="tbbtn" data-rec-act="reset">Reset the day</button>
     </div>`;
 
-  wrap.querySelector('[data-rec-act=fought]')?.addEventListener('click', () => {
-    markCombatEnded([ch]);
-    toast('Press On is available again');
-    changed(ch);
-  });
-
   wrap.querySelector('[data-rec-act=press]').addEventListener('click', () => {
     const out = pressOn(ch);
-    if (!out) {
-      return toast(recoveryOf(ch).needsFight
-        ? 'Press On needs another fight first'
-        : 'No Press On left today');
-    }
+    if (!out) return toast('No Press On left today');
     postRecovery(ch, 'Press On', out.gains);
     changed(ch);
   });

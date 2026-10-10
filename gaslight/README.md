@@ -1013,6 +1013,33 @@ name and nothing else. The worst case, two characters called Vex, lights the
 wrong Vex: visible, and harmless.
 
 
+## Counting a rule, versus enforcing one
+
+Press On is written *"usable twice per day, not consecutively"*, and this app
+used to enforce both halves. Using it set a flag, the Use button went dead, and
+a bar appeared asking the narrator to confirm a fight had happened before it
+would come back.
+
+That was the app deciding, which is the one thing it is not supposed to do.
+**"Another fight first" is a judgement about what happened at the table**, and
+the table is the only thing that knows — a scuffle in an alley counts if the
+narrator says it does. Blocking the button until somebody filled in a form about
+it made the rule the app's business instead of theirs, and put a bar on the
+sheet that read like an error.
+
+The split worth keeping:
+
+> **A number can be counted. A judgement cannot.**
+
+So the twice-a-day count stays — it is a number, the pips show it, and running
+out is a fact rather than an opinion. The other half of the rule lives on the
+button as a note. Nothing is stopped.
+
+`markCombatEnded()` is kept as a no-op rather than deleted. `initiative.js`
+calls it when the order is cleared, and that is still the right place to hang
+anything that genuinely wants to know a fight ended.
+
+
 ## One name for a table
 
 There were two, side by side in the same bar, saying different things about the
