@@ -14,7 +14,8 @@ import { damageFormulas } from './formulas.js';
 import { get, load } from './data.js';
 import { checkTotal, castingCheck, checkLabel } from './character.js';
 import { askRoll } from './rolltray.js';
-import { rollCheck, rollDice } from './chat.js';
+import { rollCheck, postNote } from './chat.js';
+import { rowAct, rowActs } from './rowcard.js';
 import { disadvantageFor } from './conditions.js';
 import { originColor } from './origins.js';
 
@@ -181,12 +182,41 @@ function spellCard(ch, sp, { open = false, collapsible = false } = {}) {
         <span class="tiercost${afford ? '' : ' short'}">${cost ? `${cost} MN` : 'free'}${afford ? '' : ` · you have ${ch.res.mana.current}`}</span>
         <span class="tiermeta">${esc([eff.range, eff.target, eff.duration].filter(Boolean).join(' · '))}</span>
       </div>
-      <p>${esc(detemplate(eff.effect))}</p>
-      <div class="gearacts">
-        <button class="tbbtn${afford ? '' : ' short'}" data-cast="1"
-          title="${afford ? 'Cast this' : `Needs ${cost} Mana and you have ${ch.res.mana.current}`}">Cast</button>
-        ${formulas.map(f => `<button class="tbbtn" data-dmg="${esc(f)}">${esc(f)}</button>`).join('')}
+      <div class="actcard">
+        <div class="actbody">
+          <p>${esc(detemplate(eff.effect))}</p>
+        </div>
+        ${rowActs(
+    /* Cast, then read it out. The same two verbs a weapon has, drawn the
+       same way, because casting a spell and swinging a sword are the same
+       kind of thing to a list: something you have that does something. */
+    rowAct('roll', afford ? `Cast ${sp.name} · ${eff.intent}`
+      : `Needs ${cost} Mana and you have ${ch.res.mana.current}`,
+    { attr: 'data-cast', value: '1', cls: afford ? 'atk' : 'short' }),
+    rowAct('send', `Read ${eff.intent || sp.name} out to the table`,
+      { attr: 'data-sp-send', value: '1' }),
+  )}
       </div>`;
+
+    /* Everything about this tier, to the table. The formulas travel as roll
+       buttons on the card rather than as bare buttons on the sheet - a spell's
+       damage follows its cast, the same way a weapon's follows its attack, and
+       `askRoll` already carries the first one with the cast itself. Sending
+       puts ALL of them in front of the whole table, which is the only place
+       the second and third were ever reachable from. */
+    row.querySelector('[data-sp-send]').addEventListener('click', () => {
+      postNote({
+        charName: ch.name || 'Unnamed',
+        label: `${sp.name} · ${eff.intent || ''}`.trim(),
+        tags: [
+          cost ? `${cost} MN` : 'free',
+          eff.range, eff.target, eff.duration, sp.origin, eff.damageType,
+        ].filter(Boolean),
+        text: detemplate(eff.effect || ''),
+        rolls: formulas,
+      });
+      toast(`${sp.name} sent to the table`);
+    });
 
     row.querySelector('[data-cast]').addEventListener('click', () => {
       const cast = castingCheck(ch);
@@ -232,9 +262,6 @@ function spellCard(ch, sp, { open = false, collapsible = false } = {}) {
         onChanged(ch);
       });
     });
-    row.querySelectorAll('[data-dmg]').forEach(b => b.addEventListener('click', () => {
-      rollDice({ charName: ch.name || 'Unnamed', label: `${sp.name} damage`, formula: b.dataset.dmg });
-    }));
     card.appendChild(row);
   }
   return card;

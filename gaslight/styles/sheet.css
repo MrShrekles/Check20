@@ -1115,9 +1115,34 @@
   color: var(--gold-3)
 }
 
+/* A tier is a row like the others: what it does on the left, the two verbs on
+   the right, centred against it. Its head line above carries the cost and the
+   range, which is where that information belongs - on the tags, not on the
+   buttons. */
 .spelltier {
   border-top: 1px solid var(--theme-1);
   padding: 6px 0 2px
+}
+
+.spelltier .actcard {
+  align-items: center;
+  gap: 8px
+}
+
+.spelltier .actbody p {
+  margin: 2px 0 0
+}
+
+/* Not enough Mana to cast it. The button is still there and still works -
+   casting anyway is the narrator's call, and the tray says so - so this says
+   "you cannot afford this" rather than refusing. */
+.rowact.short {
+  opacity: .55;
+  border-style: dashed
+}
+
+.rowact.short:hover {
+  opacity: 1
 }
 
 .tierhead {

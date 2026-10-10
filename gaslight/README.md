@@ -1245,6 +1245,34 @@ die. A weapon's attack is not the same gesture as rolling a feature's check,
 even though both end in a d20.
 
 
+### Spells wear it too
+
+A spell tier was the last list with a shape of its own: a `Cast` button and then
+one button per damage formula.
+
+Those formula buttons rolled damage with **no cast in front of them**, which is
+the same thing the weapons' bare `Damage` button was doing and is not what
+Check20 asks for — damage follows the thing that earned it. `askRoll` already
+carries the first formula with the cast itself, so the button was offering a
+worse version of what casting already did.
+
+So a tier has the two verbs a weapon has: **cast**, and **send**. Sending puts
+the effect in front of the table with *every* formula as a roll button — which
+is the only place the second and third were ever reachable from anyway, since
+only the first rode along with the cast.
+
+Not enough Mana still shows the button, dashed and dimmed. Casting anyway is the
+narrator's call and the roll tray already says so, so the button says "you
+cannot afford this" rather than refusing.
+
+### What still has its own shape, and why that is fine
+
+`.gearacts` survives in the generators, the journal, the monster book and the
+chat cards. Those are **cards**, not a character's lists: a rolled NPC and a
+chat message are not "a thing you have that does something", and the row
+vocabulary is about the things you have.
+
+
 ### The vocabulary the two apps now share
 
 - a row is a name and a badge, then one meta line that truncates rather than
