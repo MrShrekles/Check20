@@ -1692,6 +1692,35 @@
   border-color: var(--theme-3)
 }
 
+/* A head that folds says so. The favourites list used to open every spell at
+   once and there was nothing to press, so the only hint that a card could be
+   anything other than a wall of prose was that it was not one in the other
+   tab. */
+.spellfold {
+  flex: none;
+  display: flex;
+  color: var(--theme-3);
+  transition: transform .14s, color .12s
+}
+
+.spellfold svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round
+}
+
+.spellcard.collapsible:hover .spellfold {
+  color: var(--gold-3)
+}
+
+.spellcard.collapsible.open .spellfold {
+  transform: rotate(180deg)
+}
+
 .spellsum {
   font-family: var(--mono);
   font-size: calc(9.5px * var(--fs));

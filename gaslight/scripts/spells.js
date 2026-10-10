@@ -28,12 +28,28 @@ export const INTENTS = ['Light Whisper', 'Whisper', 'Surge', 'Shout', 'Roar', 'S
 
 let search = '';
 let originFilter = '';
+/* Two lists, two kinds of fold, because they are used differently.
+
+   **All** is browsing ninety-eight spells, so it is an accordion: opening one
+   shuts the last. You are looking for something, and two walls of prose open
+   at once is further from finding it, not closer.
+
+   **Favourites** is your own handful, and you open one because you are about
+   to cast it. So they fold independently and several can be open at once -
+   shutting the one you had ready because you glanced at another would be the
+   list undoing your preparation. */
 let expanded = null;          // the one spell open in the All tab
+const openFavs = new Set();   // the ones open in Favourites, however many
 let onChanged = () => { };
 
 export function initSpells(changedCallback) { onChanged = changedCallback; }
 export const ensureSpellData = () => load('spells');
-export function resetSpellBrowser() { search = ''; originFilter = ''; expanded = null; }
+export function resetSpellBrowser() {
+  search = '';
+  originFilter = '';
+  expanded = null;
+  openFavs.clear();
+}
 
 const allSpells = () => get('spells') || [];
 const spellByName = name => allSpells().find(s => s.name === name) || null;
@@ -88,7 +104,16 @@ function favouritesBlock(ch) {
     el.textContent = 'No favourites yet. Star a spell in All to keep it here.';
     return el;
   }
-  favs.forEach(sp => el.appendChild(spellCard(ch, sp, { open: true })));
+  /* Shut by default. Four favourites open at once was a wall of prose with
+     the thing you wanted somewhere in it, and the head already says how many
+     tiers it has and what they cost - which is enough to pick by. */
+  favs.forEach(sp => el.appendChild(spellCard(ch, sp, {
+    open: openFavs.has(sp.name),
+    collapsible: true,
+    toggle: () => {
+      if (openFavs.has(sp.name)) openFavs.delete(sp.name); else openFavs.add(sp.name);
+    },
+  })));
   return el;
 }
 
@@ -132,7 +157,7 @@ function allBlock(ch) {
 
 /* ---- one spell ---- */
 
-function spellCard(ch, sp, { open = false, collapsible = false } = {}) {
+function spellCard(ch, sp, { open = false, collapsible = false, toggle = null } = {}) {
   const card = document.createElement('div');
   card.className = 'spellcard' + (open ? ' open' : '') + (collapsible ? ' collapsible' : '');
   const fav = isFav(ch, sp.name);
@@ -147,15 +172,23 @@ function spellCard(ch, sp, { open = false, collapsible = false } = {}) {
       ${collapsible && !open ? `<span class="spellsum">${tiers.length} tiers · ${Math.min(...costs) || 'free'}–${Math.max(...costs)} MN</span>` : ''}
       <button class="favstar${fav ? ' on' : ''}" data-sp="fav" title="${fav ? 'Remove from favourites' : 'Add to favourites'}"
         aria-pressed="${fav}">${fav ? '★' : '☆'}</button>
+      ${collapsible ? `<span class="spellfold" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M7 10l5 5 5-5"/></svg></span>` : ''}
     </div>`;
 
   card.querySelector('[data-sp=fav]').addEventListener('click', e => {
     e.stopPropagation();
+    // Unstarred, it leaves the list; a fold remembered for it would reopen
+    // itself the day it is starred again, which nobody asked for.
+    if (isFav(ch, sp.name)) openFavs.delete(sp.name);
     toggleFav(ch, sp.name);
   });
   if (collapsible) {
     card.querySelector('.spellhead').addEventListener('click', () => {
-      expanded = expanded === sp.name ? null : sp.name;
+      /* Favourites bring their own toggle; All falls back to the accordion,
+         which is one name rather than a set on purpose. */
+      if (toggle) toggle();
+      else expanded = expanded === sp.name ? null : sp.name;
       onChanged(ch);
     });
   }

@@ -1265,6 +1265,30 @@ Not enough Mana still shows the button, dashed and dimmed. Casting anyway is the
 narrator's call and the roll tray already says so, so the button says "you
 cannot afford this" rather than refusing.
 
+### Two lists, two kinds of fold
+
+Favourites rendered every spell open and gave you nothing to press. Four of
+them was a wall of prose with the one you wanted somewhere inside it.
+
+They fold now, and **not the same way the All tab folds**, because the two
+lists are used differently:
+
+- **All** is browsing ninety-eight spells, so it stays an accordion: opening
+  one shuts the last. You are looking for something, and two walls of prose
+  open at once is further from finding it.
+- **Favourites** is your own handful, and you open one because you are about to
+  cast it. Several can be open at once — shutting the one you had ready because
+  you glanced at another would be the list undoing your preparation.
+
+Shut is the default, because the head already says how many tiers a spell has
+and what they cost, which is enough to pick by. And the head carries a chevron
+now: the only hint that a favourite could be anything other than a wall of
+prose used to be that it was not one in the other tab.
+
+Unstarring a spell forgets its fold, so it does not reopen itself the day it is
+starred again.
+
+
 ### What still has its own shape, and why that is fine
 
 `.gearacts` survives in the generators, the journal, the monster book and the
