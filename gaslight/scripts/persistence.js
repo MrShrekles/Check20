@@ -24,6 +24,8 @@ import { updateZoomLbl } from './toolbar.js';
 import { ensureScenes, syncActiveScene, renderSceneBar, syncSceneChrome } from './scenes.js';
 import { cleanPath } from './folders.js';
 import { partyIds } from './party.js';
+import { session, isPlayerMode } from './session.js';
+import { updateRoom } from './rooms.js';
 
 function fileName() {
   return (state.tableName || 'table')
@@ -93,6 +95,20 @@ function migrateChars(chars) {
   return chars.map(migrateCharacter);
 }
 
+/**
+ * Put the right name in the header.
+ *
+ * In a room the room's name wins, whatever a loaded file called itself. Load a
+ * table named "Act Two" into the room "Bogun Nogus" and it is still Bogun
+ * Nogus to everybody else, so showing "Act Two" here would be this screen
+ * disagreeing with the five others.
+ */
+export function syncTableName() {
+  if (session.room && session.roomName) state.tableName = session.roomName;
+  const el = $('tableName');
+  if (el) el.textContent = state.tableName;
+}
+
 export function applyTable(d) {
   /* Two shapes. A table saved since scenes carries `scenes[]`; anything older
      is one map at the top level, and becomes a one-page table. Neither is a
@@ -144,7 +160,7 @@ export function applyTable(d) {
   for (const x of partyIds(state.party)) used.push(+String(x).slice(1) || 0);
   setUid(Math.max(peekUid(), ...used) + 1);
 
-  $('tableName').textContent = state.tableName;
+  syncTableName();
   $('pvToggle').classList.remove('on');
   syncSceneChrome();
 
@@ -169,7 +185,34 @@ export const saveTable = () => save();
 export const loadTable = () => $('loadFile').click();
 
 export function initPersistence() {
-  $('tableName').addEventListener('input', function () { state.tableName = this.textContent.trim(); });
+  /* One name, so renaming it renames the thing it names.
+
+     Offline that is just this table. In a room it is the ROOM - the name in
+     everybody else's badge and in the lobby - so the rename goes up as well.
+     On blur rather than per keystroke: a Firestore write per letter is a write
+     per letter.
+
+     A player cannot. The room is the narrator's, and a player typing in their
+     own header should not rename the table for five other people; the field is
+     read-only for them rather than silently ignoring what they typed. */
+  const nameEl = $('tableName');
+  nameEl.contentEditable = String(!(session.room && isPlayerMode()));
+  nameEl.title = session.room
+    ? (isPlayerMode() ? 'The narrator names the room' : 'Renames the room for everybody')
+    : 'What this table is called, and what it saves as';
+
+  nameEl.addEventListener('input', function () { state.tableName = this.textContent.trim(); });
+  nameEl.addEventListener('blur', function () {
+    const next = this.textContent.trim();
+    if (!session.room || isPlayerMode() || !next || next === session.roomName) return;
+    session.roomName = next;
+    updateRoom(session.room, { name: next })
+      .then(() => toast('Room renamed'))
+      .catch(err => {
+        console.warn('[gaslight] rename:', err);
+        toast('That name could not be saved to the room');
+      });
+  });
   $('loadFile').addEventListener('change', function () {
     const f = this.files[0]; if (!f) return;
     const r = new FileReader();

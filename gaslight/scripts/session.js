@@ -290,9 +290,26 @@ export async function connectRoom() {
       return;
     }
     session.roomName = room.name || '';
-    document.getElementById('rbName').textContent =
-      session.guest ? `${room.name || ''} (guest)`.trim() : (room.name || '');
-    if (room.name) document.title = `${room.name} · Gaslight Table`;
+
+    /* The room's name IS the table's name.
+
+       There were two of them, side by side in the same bar, saying different
+       things about the same table: a header reading "Untitled Table" because
+       nobody had ever edited it, and a badge reading the room's real name. The
+       header one was the leftover - offline it is the only name there is and
+       it names the save file, but in a room the name everybody sees is the
+       room's, and a second one beside it is just noise with a different answer.
+    */
+    if (room.name) {
+      const { syncTableName } = await import('./persistence.js');
+      syncTableName();
+      document.title = `${room.name} · Gaslight Table`;
+    }
+
+    /* The badge no longer repeats it. What is left there is the thing the
+       header cannot say: that this is a guest account rather than a real one.
+    */
+    $('rbName').textContent = session.guest ? 'guest' : '';
 
     /* Everything above this line is a badge. This is the part that makes it a
        table: the narrator starts publishing the board, and a player starts

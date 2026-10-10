@@ -1013,6 +1013,42 @@ name and nothing else. The worst case, two characters called Vex, lights the
 wrong Vex: visible, and harmless.
 
 
+## One name for a table
+
+There were two, side by side in the same bar, saying different things about the
+same table: a header reading **Untitled Table** because nobody had ever edited
+it, and a badge reading the room's real name.
+
+The header one was the leftover. Offline it is the only name there is and it
+names the save file, which is a real job. In a room the name everybody sees is
+the room's - it is in the lobby and in every other player's badge - so a second
+one beside it is noise with a different answer.
+
+**The room's name is the table's name.** `syncTableName()` decides it in one
+place, and the room wins whenever there is one: load a table called "Act Two"
+into the room "Bogun Nogus" and it is still Bogun Nogus to everyone else, so
+showing "Act Two" here would be this screen disagreeing with the five others.
+
+### Renaming it renames the room
+
+One name means editing it edits the thing it names. Offline that is this table;
+in a room it goes up to the room document, so the lobby and everybody's badge
+follow. On blur rather than per keystroke, because a write per letter is a write
+per letter.
+
+**A player cannot.** The room is the narrator's, and a player typing in their
+own header should not rename the table for five other people. The field is
+read-only for them and says why, rather than accepting what they typed and
+quietly dropping it.
+
+### What the badge says now
+
+Not the name - the header has that. What is left is the thing the header cannot
+say: whether this is a guest account, or offline, or a room code that does not
+exist. The header says what the table is called; the badge says what state the
+connection is in.
+
+
 ## Joining by link
 
 The join flow was: read six characters out over voice chat, and have everybody
