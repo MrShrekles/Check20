@@ -1182,6 +1182,34 @@ Gear now wears the companion's row: name and badge on the first line, everything
 else on **one truncated second line**, and three round icon buttons at the right
 end. Four of them read as a list of four.
 
+### What a gear row can do
+
+Three round buttons: **attack**, **send**, **edit**.
+
+The bare *damage* button is gone. It rolled damage into the log with no attack
+in front of it, which is not a thing Check20 asks for - damage follows a hit.
+The formula is not lost: sending the item puts it on the chat card as a roll
+button, in front of the whole table, which is where the narrator can reach it
+too.
+
+**Everything can be sent**, not only the things that roll. "What is a Shiv" and
+"show them the pouch I am holding" are ordinary questions and the answer used
+to be retyping the item into chat.
+
+### Bulk is the Strength check
+
+Not the Strength modifier. Those are two different numbers: the modifier is what
+the sheet was written with, and the check is what you actually roll - mod, plus
+any bonus, plus what armour does to it, plus what progression has added.
+Carrying is something you do with your Strength, so the number you would roll is
+the one that decides it.
+
+The consequence is worth stating rather than hiding: **armour with a Strength
+penalty on it lowers what you can carry**, because it lowered the check. That is
+the same rule read backwards, and it is pinned by a test so nobody later
+"fixes" it. There is no loop - nothing about bulk feeds back into a check.
+
+
 ### What kept its words, and why
 
 Features did not change. Their buttons carry *information* - the one that rolls

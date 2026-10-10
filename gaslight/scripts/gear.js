@@ -11,7 +11,8 @@ import { get, load } from './data.js';
 import { id } from './state.js';
 import { bindDragReorder } from './reorder.js';
 import { bulkStatus, isArmor, checkTotal, checkKey, checkLabel } from './character.js';
-import { rollCheck, rollDice } from './chat.js';
+import { rollCheck, postNote } from './chat.js';
+import { damageFormulas } from './formulas.js';
 import { askRoll } from './rolltray.js';
 import { disadvantageFor } from './conditions.js';
 
@@ -72,11 +73,47 @@ const ACT_ICON = {
   attack: '<svg viewBox="0 0 24 24"><path d="M20 4v4L10 18"/><path d="M16 4h4"/><path d="M7 12.5 11.5 17"/><path d="M8.6 15.4 5 19"/><path d="M5 19 3.5 20.5"/></svg>',
   damage: '<svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9" cy="9" r="1.3"/><circle cx="15" cy="15" r="1.3"/><circle cx="15" cy="9" r="1.3"/><circle cx="9" cy="15" r="1.3"/></svg>',
   edit: '<svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M14.5 5.5 18.5 9.5"/></svg>',
+  send: '<svg viewBox="0 0 24 24"><path d="M4 12l16-8-6 16-2.5-6z"/></svg>',
 };
 
 const actBtn = (act, title, extra = '') =>
   `<button class="gact${extra}" data-act="${act}" title="${esc(title)}"
     aria-label="${esc(title)}">${ACT_ICON[act]}</button>`;
+
+/* ---- reading one out ----
+
+   Everything a character carries can go to the table, not just the things that
+   roll. "What is a Shiv" and "show them the pouch I am holding" are ordinary
+   questions, and the answer was retyping it into chat.
+
+   The damage formula travels as a BUTTON on the card rather than as a number
+   in the sentence, which is where the weapons' bare "Damage" button went. That
+   button rolled damage into the log with no attack in front of it, which is
+   not a thing Check20 asks for - damage follows a hit. Sending the weapon puts
+   the formula in front of the whole table and leaves rolling it to whoever
+   needs it, which is the narrator as often as the player.
+*/
+function sendGear(ch, it) {
+  const bits = [
+    isArmor(it) && it.armor ? `${it.armor} armour` : null,
+    it.damage ? `${it.damage} ${it.damageType || ''}`.trim() : null,
+    it.range || null,
+    it.check ? checkLabel(checkKey(it.check)) : null,
+    it.properties || null,
+    it.bulk ? `bulk ${it.bulk}` : null,
+    it.checkBonus || null,
+    it.checkPenalty || null,
+  ].filter(Boolean);
+
+  postNote({
+    charName: ch.name || 'Unnamed',
+    label: it.name,
+    tags: [it.category, ...bits].filter(Boolean),
+    text: it.description || '',
+    rolls: damageFormulas(it.damage, it.description || ''),
+  });
+  toast(`${it.name} sent to the table`);
+}
 
 export function renderGearPanel(ch) {
   const frag = document.createDocumentFragment();
@@ -112,10 +149,10 @@ function carriedBlock(ch) {
   head.className = 'gearhead';
   head.innerHTML = `
     <span class="bulkread${bulk.exhausted ? ' bad' : bulk.over ? ' warn' : ''}">
-      Bulk <b>${bulk.carried}</b> / ${bulk.limit}
+      Bulk <b>${bulk.carried}</b> / <span title="Your Strength check">${bulk.limit}</span>
     </span>
-    ${bulk.exhausted ? '<span class="bulkwarn">Over twice Strength: Pinned and Exhaustion</span>'
-      : bulk.over ? '<span class="bulkwarn">Over Strength: Pinned</span>' : ''}
+    ${bulk.exhausted ? '<span class="bulkwarn">Over twice your Strength check: Pinned and Exhaustion</span>'
+      : bulk.over ? '<span class="bulkwarn">Over your Strength check: Pinned</span>' : ''}
     <button class="tbbtn" data-gear="add">+ Add gear</button>
     <button class="tbbtn" data-gear="custom" title="Something the catalogue does not have">+ Custom</button>`;
   el.appendChild(head);
@@ -326,7 +363,7 @@ function gearRow(ch, it, index = 0) {
       </div>
       <div class="actside gearside">
         ${it.check ? actBtn('attack', `Attack with ${it.name}`, ' atk') : ''}
-        ${it.damage ? actBtn('damage', `Roll ${it.damage} damage`) : ''}
+        ${actBtn('send', `Read ${it.name} out to the table`)}
         ${actBtn('edit', 'Change this item, or remove it')}
       </div>
     </div>
@@ -350,9 +387,7 @@ function gearRow(ch, it, index = 0) {
     onChanged(ch);
   });
   row.querySelector('[data-act=attack]')?.addEventListener('click', () => attackWith(ch, it));
-  row.querySelector('[data-act=damage]')?.addEventListener('click', () => {
-    rollDice({ charName: ch.name || 'Unnamed', label: `${it.name} damage`, formula: String(it.damage) });
-  });
+  row.querySelector('[data-act=send]')?.addEventListener('click', () => sendGear(ch, it));
   return row;
 }
 

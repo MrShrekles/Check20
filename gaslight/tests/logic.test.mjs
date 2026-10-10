@@ -14,7 +14,9 @@
  * so it is covered by `npm run check` in the README instead.
  */
 
-import { applyDamage, heal, woundsMax, manaMax, movement, checkTotal, reconcile } from '../scripts/character.js';
+import {
+  applyDamage, heal, woundsMax, manaMax, movement, checkTotal, reconcile, bulkStatus,
+} from '../scripts/character.js';
 import { checkRoll, rollFormula, successCount } from '../scripts/dice.js';
 import {
   makeScene, migrateScene, SCENE_FIELDS, DEFAULT_LIGHT, DEFAULT_TINT,
@@ -2495,6 +2497,50 @@ const GLOSS = [
   const p = theParty(st);
   ok(p.minions[0].id !== p.minions[1].id, 'opening a broken table mends it');
   is(p.minions.map(m => m.name), ['A', 'B'], 'without disturbing what is in it');
+}
+
+/* ---- bulk ----
+
+   **The limit is the Strength CHECK, not the Strength modifier.** They are two
+   different numbers: the modifier is what the sheet was written with, and the
+   check is what you actually roll - mod, plus any bonus, plus what armour does
+   to it, plus what progression has added. Carrying is something you do with
+   your Strength, so the number you would roll is the one that decides it.
+
+   It used to read the modifier, which meant a character whose Strength check
+   had been raised still carried what their unraised sheet said. */
+
+{
+  const carrying = (str, extra, bulks) => bulkStatus({
+    checks: { str: { mod: str, bonus: extra.bonus || 0, armorBonus: extra.armorBonus || 0 } },
+    equipment: bulks.map(b => ({ bulk: b })),
+  });
+
+  is(carrying(5, {}, [1, 2]).carried, 3, 'what is carried is the bulk of it added up');
+  is(carrying(5, {}, []).carried, 0, 'carrying nothing is nothing');
+  is(carrying(5, {}, [1, 2]).limit, 5, 'and the limit is the Strength check');
+
+  /* The assertion that matters. A bonus moves the check, so it moves what you
+     can carry - which reading the bare modifier did not do. */
+  is(carrying(5, { bonus: 3 }, []).limit, 8, 'a bonus to Strength raises what you can carry');
+  is(carrying(5, { armorBonus: 2 }, []).limit, 7, 'and so does armour that helps it');
+
+  /* And the consequence worth being honest about: armour with a Strength
+     penalty on it lowers what you can carry, because it lowered the check. */
+  is(carrying(5, { armorBonus: -2 }, []).limit, 3,
+    'armour that penalises Strength lowers it too, which is the same rule read backwards');
+
+  // Over, and twice over.
+  ok(!carrying(5, {}, [5]).over, 'carrying exactly your Strength is not over it');
+  ok(carrying(5, {}, [6]).over, 'one more is');
+  ok(!carrying(5, {}, [6]).exhausted, 'but not yet twice over');
+  ok(!carrying(5, {}, [10]).exhausted, 'and neither is exactly twice');
+  ok(carrying(5, {}, [11]).exhausted, 'eleven at Strength 5 is Pinned and Exhaustion');
+
+  // A sheet with nothing on it must not throw.
+  is(bulkStatus({}).carried, 0, 'a character with no equipment carries nothing');
+  is(bulkStatus({}).limit, 0, 'and one with no checks can carry nothing');
+  ok(!bulkStatus({}).over, 'carrying nothing with no Strength is not over anything');
 }
 
 /* ---- report ---- */

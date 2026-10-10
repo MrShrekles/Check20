@@ -216,10 +216,22 @@ export function parseCheckMods(text) {
 
 export const isArmor = it => it.category === 'armor' || it.category === 'shield';
 
-/** Total bulk carried, and what it costs at this Strength. */
+/**
+ * Total bulk carried, and what it costs.
+ *
+ * **The limit is the Strength CHECK, not the Strength modifier.** Those are
+ * two different numbers: the modifier is what the sheet was written with, and
+ * the check is what you actually roll - mod plus any bonus, plus what your
+ * armour does to it, plus what progression has added. Carrying is a thing you
+ * do with your Strength, so it is the number you would roll that decides it.
+ *
+ * That has a consequence worth knowing rather than hiding: heavy armour with a
+ * Strength penalty on it lowers what you can carry, because it lowered the
+ * check. There is no loop - nothing about bulk feeds back into a check.
+ */
 export function bulkStatus(ch) {
   const carried = (ch.equipment || []).reduce((n, e) => n + (+e.bulk || 0), 0);
-  const str = mod(ch, 'str');
+  const str = checkTotal(ch, 'str');
   return {
     carried,
     limit: str,
