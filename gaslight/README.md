@@ -176,6 +176,7 @@ Dependencies run one way, top to bottom. Nothing imports a module below it.
 | `giftcard.js` | somebody sent you something: the popup that asks before it lands |
 | `statlists.js` | a stat block's attacks, features and attributes, and the editor both the token card and the minion book use |
 | `drawing.js` | the draw tools' maths: how strongly a shape fills, where an arrowhead's corners are, what is inside a polygon |
+| `rowcard.js` | one row, wherever a character's things are listed: the buttons, the tags, the shape |
 | `reactions.js` | chat reactions, the emoji-only rule, and the animation broadcast |
 | `quota.js` | what the room is costing, counted rather than guessed |
 | `minions.js` | the party's own creatures: the list in the Party tab, and the stat blocks that pull off it |
@@ -1210,16 +1211,39 @@ the same rule read backwards, and it is pinned by a test so nobody later
 "fixes" it. There is no loop - nothing about bulk feeds back into a check.
 
 
-### What kept its words, and why
+### One row, both lists
 
-Features did not change. Their buttons carry *information* - the one that rolls
-says which check, and the one beside it says `2d6 + PL` - and an icon cannot say
-either. Gear's three are names for actions anybody at a table already knows, so
-the icon carries the meaning and the word is in the `title` for the first time
-somebody meets it.
+Gear and features were doing the same job in two shapes: round icons in a line
+here, a 72px column of words there. Swapping tabs changed what the panel *was*,
+which is how an app starts feeling like several sewn together.
 
-That is the rule for anything that follows: **a label that names a thing becomes
-an icon, a label that states a value stays a word.**
+**The companion has had one answer the whole time: the same three buttons for
+both.** A feature and a sword are both "a thing you have that does something",
+so they look like the same kind of thing. `rowcard.js` is that row now, and
+both lists build from it.
+
+#### The rule I had was wrong
+
+It said: *a label that names a thing becomes an icon, a label that states a
+value stays a word.* That is why a feature's buttons said `Influence` and
+`2d6 + PL` while gear's said nothing at all.
+
+It was solving the wrong problem. Those facts were **already in the tags**,
+printed a second time on the buttons — so the row paid for them twice and came
+out two shapes wide. The companion puts the check and the damage in the tags
+and a plain roll icon on the button, and that is right:
+
+> **The tags carry the nouns. The buttons carry the verbs.** A verb everybody
+> at a table already knows is an icon.
+
+So a feature now gets roll, damage, send, edit, in icons; gear gets attack,
+send, edit. The tooltip and the `aria-label` keep the words for the first time
+somebody meets one, and for anybody reading with their ears.
+
+`attack` and `roll` are drawn apart on purpose — one is a sword and the other a
+die. A weapon's attack is not the same gesture as rolling a feature's check,
+even though both end in a d20.
+
 
 ### The vocabulary the two apps now share
 

@@ -8,7 +8,8 @@
    class-new.json is a path when `path.steps` is populated and a talent when
    `talent.steps` is, and `draft` entries are unwritten scaffolds. */
 
-import { $, esc, detemplate, safeColor, sendButton } from './dom.js';
+import { $, esc, detemplate, safeColor } from './dom.js';
+import { rowAct, rowActs, rowTags } from './rowcard.js';
 import { get, load, speciesList } from './data.js';
 import { originColor } from './origins.js';
 import {
@@ -341,7 +342,7 @@ function featureCard(base, ch, family = null, isUpgrade = false) {
           ${f.tag ? `<span class="feattag">${esc(f.tag)}</span>` : ''}
           ${f.edited ? '<span class="feattag edited" title="Changed for this character">Edited</span>' : ''}
         </div>
-        ${tags.length ? `<div class="feattags">${tags.map(t => `<span>${esc(t)}</span>`).join('')}</div>` : ''}
+        ${rowTags(tags)}
         ${open
           ? `<p>${esc(detemplate(f.effect))}</p>`
           : `<p class="featsnip"><span class="snip">${esc(firstLine(detemplate(f.effect)))}</span><button
@@ -350,16 +351,19 @@ function featureCard(base, ch, family = null, isUpgrade = false) {
           ${carried.map(u => `<span>${esc(shortName(u.name))}</span>`).join('')}
         </div>` : ''}
       </div>
-      ${ch ? `<div class="actside">
-        ${canRoll ? `<button class="tbbtn tb-atk" data-feat="roll" title="Roll ${esc(f.check)}">${esc(f.check)}</button>` : ''}
-        ${canDamage ? `<button class="tbbtn tb-atk" data-feat="dmg" title="Roll the damage">${esc(formulas[0])}</button>` : ''}
-        ${isUpgrade ? '' : sendButton(
-          carried.length
-            ? `Read this out with its ${carried.length} upgrade${carried.length === 1 ? '' : 's'}`
-            : 'Read this out to the table',
-          'data-feat="send"', 'Send')}
-        ${base.key ? `<button class="tbbtn small" data-feat="edit" title="Change how this works for this character">Edit</button>` : ''}
-      </div>` : ''}
+      ${ch ? rowActs(
+    /* The same three a sword gets, because a feature and a sword are both
+       "a thing you have that does something". The buttons used to say
+       `Influence` and `2d6 + PL` - which the tags above already said, so the
+       words were printed twice and the row was two shapes wide. */
+    canRoll ? rowAct('roll', `Roll ${f.check}`, { attr: 'data-feat', value: 'roll', cls: 'atk' }) : '',
+    canDamage ? rowAct('attack', `Roll ${formulas[0]} damage`, { attr: 'data-feat', value: 'dmg' }) : '',
+    isUpgrade ? '' : rowAct('send', carried.length
+      ? `Read this out with its ${carried.length} upgrade${carried.length === 1 ? '' : 's'}`
+      : 'Read this out to the table', { attr: 'data-feat', value: 'send' }),
+    base.key ? rowAct('edit', 'Change how this works for this character',
+      { attr: 'data-feat', value: 'edit' }) : '',
+  ) : ''}
     </div>
     ${editingFeat === base.key ? featureEditor(base, f, ch) : ''}
     ${open && !isUpgrade && family?.length ? '<div class="featkids"></div>' : ''}`;

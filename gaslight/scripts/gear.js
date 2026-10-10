@@ -13,6 +13,7 @@ import { bindDragReorder } from './reorder.js';
 import { bulkStatus, isArmor, checkTotal, checkKey, checkLabel } from './character.js';
 import { rollCheck, postNote } from './chat.js';
 import { damageFormulas } from './formulas.js';
+import { rowAct, rowActs, rowTags } from './rowcard.js';
 import { askRoll } from './rolltray.js';
 import { disadvantageFor } from './conditions.js';
 
@@ -56,29 +57,6 @@ const KIND_ICON = {
   kit: '<svg viewBox="0 0 24 24"><rect x="4" y="7" width="16" height="13" rx="2"/><path d="M9 7V5a3 3 0 016 0v2"/></svg>',
 };
 
-/* ---- what a row can do ----
-
-   Three round buttons in a row, the way the companion's equipment list does
-   it, rather than a 72px column of stacked words.
-
-   The column was the clunky part and it was clunky for a reason: it fixed the
-   width of every row's right-hand side to whatever the longest label needed,
-   then stacked three of them, which made a one-line item three lines tall and
-   left the name a narrow strip beside a tower of buttons.
-
-   The labels are not lost - they are the titles. "Attack" and "Damage" name
-   actions anybody at a table already knows, so the icon carries the meaning
-   and the word is there on hover for the first time. */
-const ACT_ICON = {
-  attack: '<svg viewBox="0 0 24 24"><path d="M20 4v4L10 18"/><path d="M16 4h4"/><path d="M7 12.5 11.5 17"/><path d="M8.6 15.4 5 19"/><path d="M5 19 3.5 20.5"/></svg>',
-  damage: '<svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9" cy="9" r="1.3"/><circle cx="15" cy="15" r="1.3"/><circle cx="15" cy="9" r="1.3"/><circle cx="9" cy="15" r="1.3"/></svg>',
-  edit: '<svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M14.5 5.5 18.5 9.5"/></svg>',
-  send: '<svg viewBox="0 0 24 24"><path d="M4 12l16-8-6 16-2.5-6z"/></svg>',
-};
-
-const actBtn = (act, title, extra = '') =>
-  `<button class="gact${extra}" data-act="${act}" title="${esc(title)}"
-    aria-label="${esc(title)}">${ACT_ICON[act]}</button>`;
 
 /* ---- reading one out ----
 
@@ -359,13 +337,13 @@ function gearRow(ch, it, index = 0) {
           ${canAttack ? `<button class="pinbtn${it.onCard ? ' on' : ''}" data-act="pin"
             title="${it.onCard ? 'Taken off the token card' : 'Put this on the token card'}">${it.onCard ? '★' : '☆'}</button>` : ''}
         </div>
-        ${meta ? `<p class="gearmeta" title="${esc(meta)}">${esc(meta)}</p>` : ''}
+        ${rowTags([meta])}
       </div>
-      <div class="actside gearside">
-        ${it.check ? actBtn('attack', `Attack with ${it.name}`, ' atk') : ''}
-        ${actBtn('send', `Read ${it.name} out to the table`)}
-        ${actBtn('edit', 'Change this item, or remove it')}
-      </div>
+      ${rowActs(
+    it.check ? rowAct('attack', `Attack with ${it.name}`, { cls: 'atk' }) : '',
+    rowAct('send', `Read ${it.name} out to the table`),
+    rowAct('edit', 'Change this item, or remove it'),
+  )}
     </div>
     ${editing === it.id ? gearEditor(it) : ''}`;
 

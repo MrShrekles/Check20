@@ -741,13 +741,31 @@
   opacity: .7
 }
 
-.featcard {
+/* ── one row, two lists ───────────────────────────────────────────
+   Gear and features were doing the same job in two shapes: round icons in
+   a line here, a 72px column of words there. Swapping tabs changed what
+   the panel WAS, which is how an app starts feeling like several sewn
+   together. The companion has had one answer the whole time - the same
+   three buttons for both - so both of these are now one thing with one
+   difference: a feature keeps the coloured edge that says whether it has
+   been taken. */
+.featcard,
+.gearrow {
   background: var(--dark-1);
   border: 1px solid var(--theme-1);
-  border-left: 2px solid var(--theme-2);
   border-radius: 5px;
   padding: 6px 9px;
-  margin-bottom: 5px
+  margin-bottom: 5px;
+  transition: border-color .12s
+}
+
+.featcard:hover,
+.gearrow:hover {
+  border-color: var(--theme-2)
+}
+
+.featcard {
+  border-left: 2px solid var(--theme-2)
 }
 
 .featcard.taken {
@@ -917,52 +935,41 @@
   color: var(--rust)
 }
 
-.gearrow {
-  background: var(--dark-1);
-  border: 1px solid var(--theme-1);
-  border-radius: 5px;
-  padding: 7px 9px;
-  margin-bottom: 5px;
-  transition: border-color .12s
-}
-
-.gearrow:hover {
-  border-color: var(--theme-2)
-}
-
 /* ── the companion's equipment row ──
    Name and badge on the first line, everything else on one truncated second
    line, three round buttons at the right end. The whole point is that four of
    them read as a list of four rather than four different shapes. */
 
-/* `.actside.gearside`, not `.gearside`.
+/* `.actside.rowacts`, not `.rowacts`.
 
-   Both are one class, so they have the same specificity and SOURCE ORDER
-   decides - and `.actside` is written two thousand lines further down. The
-   first version of this rule lost that race silently: the icons went on
-   stacking in a 72px column and the row stayed three lines tall, which looks
-   exactly like the rule never having been written. Two classes beats one
+   Both would be one class, so they would have the same specificity and SOURCE
+   ORDER would decide - and `.actside` is written two thousand lines further
+   down. An earlier version of this rule lost that race silently: the icons
+   went on stacking in a 72px column and the row stayed three lines tall, which
+   looks exactly like the rule never having been written. Two classes beats one
    wherever either sits in the file. */
-.actside.gearside {
+.actside.rowacts {
   width: auto;
   flex-direction: row;
   align-items: center;
   gap: 4px
 }
 
-/* The icons sit beside the two lines of text, centred against them, rather
-   than aligned to the top of the first one. */
-.gearrow .actcard {
+/* The icons sit beside the lines of text, centred against them, rather than
+   aligned to the top of the first one. */
+.gearrow .actcard,
+.featcard .actcard {
   align-items: center
 }
 
 /* One band per row: a name line and a meta line, so six rows are six of the
    same shape rather than six heights. */
-.gearrow .gearmain {
+.gearrow .gearmain,
+.featcard .feathead {
   min-height: 20px
 }
 
-.gact {
+.rowact {
   width: 26px;
   height: 26px;
   flex: none;
@@ -978,7 +985,7 @@
   transition: background .12s, color .12s, border-color .12s
 }
 
-.gact svg {
+.rowact svg {
   width: 13px;
   height: 13px;
   fill: none;
@@ -988,22 +995,22 @@
   stroke-linejoin: round
 }
 
-.gact:hover {
+.rowact:hover {
   color: var(--gold-3);
   background: var(--theme-2);
   border-color: var(--gold-2)
 }
 
 /* The one that rolls is the one you reach for, so it says so. */
-.gact.atk {
+.rowact.atk {
   color: var(--gold-3);
   border-color: var(--gold-1)
 }
 
-/* One line, truncated, with the whole of it on hover. The first version wrapped
-   each tag into its own chip and a crossbow took three lines to say four
-   things. */
-.gearmeta {
+/* One line, truncated, with the whole of it on hover. They used to be chips
+   that wrapped, so a crossbow was four lines tall while a potion was two and a
+   list of six had six different heights. A row should be a band. */
+.rowmeta {
   margin-top: 3px;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -3132,11 +3139,10 @@
    needed, then stacked three of them - so a one-line item became three lines
    tall with its name in a narrow strip beside a tower of buttons.
 
-   Features keep the column, because their labels carry information: the button
-   says which check it rolls and what the damage formula is, and an icon cannot
-   say "2d6 + PL". Gear does not - Attack, Damage and Edit are names for things
-   anybody at a table already knows - so it gets the companion's row of round
-   buttons instead. See `.gearside`. */
+   Nothing uses the column now. `.actside` is still the box both lists put
+   their buttons in, and `.actside.rowacts` turns it into the row they all
+   actually wear - kept apart so a panel that genuinely wants a column later
+   does not have to argue with this. */
 .actside {
   flex: none;
   width: 72px;
