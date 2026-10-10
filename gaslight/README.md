@@ -1289,6 +1289,28 @@ Unstarring a spell forgets its fold, so it does not reopen itself the day it is
 starred again.
 
 
+### Casting without opening it
+
+A favourite is a spell you are about to use, so its head carries a cast button.
+Pressing it asks **which tier**.
+
+That question is not a formality. A spell is four spells wearing one name - the
+same conjuration as a splash, a gallon, a wave or a flood - so casting from the
+head without asking would pick one for you, and three times in four it would be
+the wrong one. The picker puts the cost on each option, because the cost is what
+you are choosing by.
+
+**A spell with one effect does not ask.** A list of one is not a question.
+
+The ones you cannot afford are dashed rather than disabled: an overcast is the
+narrator's call, and the roll tray goes on to say so in full. This only says you
+cannot afford it.
+
+The cast itself moved out of the tier row into `castTier()`, so the head and the
+row are two doors into the same place rather than two implementations that
+drift.
+
+
 ### What still has its own shape, and why that is fine
 
 `.gearacts` survives in the generators, the journal, the monster book and the

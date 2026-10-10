@@ -38,6 +38,11 @@ let originFilter = '';
    to cast it. So they fold independently and several can be open at once -
    shutting the one you had ready because you glanced at another would be the
    list undoing your preparation. */
+/* The spell whose "cast at which tier" picker is open, by name. One at a
+   time: it is a question being asked, and two questions on screen at once is
+   neither of them being answered. */
+let castingFor = null;
+
 let expanded = null;          // the one spell open in the All tab
 const openFavs = new Set();   // the ones open in Favourites, however many
 let onChanged = () => { };
@@ -48,6 +53,7 @@ export function resetSpellBrowser() {
   search = '';
   originFilter = '';
   expanded = null;
+  castingFor = null;
   openFavs.clear();
 }
 
@@ -155,6 +161,83 @@ function allBlock(ch) {
   return wrap;
 }
 
+/* Which tier to cast at.
+
+   A spell is four spells wearing one name - the same conjuration as a splash,
+   a gallon, a wave or a flood - and the one you want is a decision, not a
+   default. Casting from the head without asking would always pick one of them
+   for you, and three times in four it would be wrong.
+
+   What it costs is on each button, and the ones you cannot afford say so
+   without being refused: an overcast is the narrator's call, which the roll
+   tray goes on to say in full. */
+function tierPicker(ch, tiers) {
+  return `
+    <div class="castpick">
+      ${tiers.map((eff, i) => {
+    const cost = +eff.cost || 0;
+    const afford = cost <= ch.res.mana.current;
+    return `<button class="castopt${afford ? '' : ' short'}" data-cast-at="${i}"
+          title="${afford ? `Cast ${eff.intent}` : `Costs ${cost} and you have ${ch.res.mana.current}`}">
+          <span>${esc(eff.intent || 'Cast')}</span>
+          <small>${cost ? `${cost} MN` : 'free'}</small>
+        </button>`;
+  }).join('')}
+      <button class="castoff" data-cast-off title="Never mind">&#10005;</button>
+    </div>`;
+}
+
+/* ---- casting ----
+
+   Lifted out of the tier row so the head can reach it. Both doors lead to the
+   same place: the roll tray, with the spell's own damage riding along and its
+   text going to the table with it. */
+function castTier(ch, sp, eff) {
+  const cost = +eff.cost || 0;
+  const formulas = damageFormulas(eff.damage, eff.effect);
+  const cast = castingCheck(ch);
+  const short = cost > ch.res.mana.current;
+  const dis = disadvantageFor(ch, cast);
+
+  askRoll({
+    charName: ch.name || 'Unnamed',
+    labelBase: `${sp.name} \u00b7 ${eff.intent}`,
+    label: `${sp.name} \u00b7 ${eff.intent}`,
+    mod: checkTotal(ch, cast),
+    rollType: dis ? 'dis' : 'flat',
+    conditions: ch.conditions,
+    note: detemplate(eff.effect || ''),
+    damage: { formula: formulas[0] || '', type: eff.damageType || sp.origin || '' },
+  }, {
+    desc: detemplate(eff.effect || ''),
+    forcedBy: dis,
+    costNote: cost ? `${cost} Mana \u00b7 ${ch.res.mana.current} left` : 'Free',
+    warn: short
+      ? `Not enough Mana: this costs ${cost} and ${ch.name || 'this character'} has ${ch.res.mana.current}. Casting anyway is the narrator's call.`
+      : null,
+    actionLabel: short ? 'Cast anyway' : 'Cast',
+    checks: {
+      key: cast,
+      suggested: [cast],
+      whyShort: 'You cast on',
+      why: ch.castingCheck
+        ? `This character casts on ${checkLabel(cast)}, set under the cog on Health.`
+        : `Spells cast on ${checkLabel(cast)} unless the class says otherwise \u2014 set that under the cog on Health.`,
+    },
+    modFor: k => checkTotal(ch, k),
+    disFor: k => disadvantageFor(ch, k),
+  }, roll => {
+    /* Mana is spent only once the roll is actually made, and never goes below
+       zero: a narrator who allows an overcast is allowing the spell, not
+       inventing a negative pool. */
+    const spent = Math.min(cost, ch.res.mana.current);
+    ch.res.mana.current -= spent;
+    if (spent < cost) toast(`Cast with ${cost - spent} Mana short \u2014 narrator's call`);
+    rollCheck(roll);
+    onChanged(ch);
+  });
+}
+
 /* ---- one spell ---- */
 
 function spellCard(ch, sp, { open = false, collapsible = false, toggle = null } = {}) {
@@ -172,9 +255,35 @@ function spellCard(ch, sp, { open = false, collapsible = false, toggle = null } 
       ${collapsible && !open ? `<span class="spellsum">${tiers.length} tiers · ${Math.min(...costs) || 'free'}–${Math.max(...costs)} MN</span>` : ''}
       <button class="favstar${fav ? ' on' : ''}" data-sp="fav" title="${fav ? 'Remove from favourites' : 'Add to favourites'}"
         aria-pressed="${fav}">${fav ? '★' : '☆'}</button>
+      ${rowAct('roll', `Cast ${sp.name}`, { attr: 'data-sp-cast', value: '1', cls: 'atk' })}
       ${collapsible ? `<span class="spellfold" aria-hidden="true">
         <svg viewBox="0 0 24 24"><path d="M7 10l5 5 5-5"/></svg></span>` : ''}
-    </div>`;
+    </div>
+    ${castingFor === sp.name ? tierPicker(ch, tiers) : ''}`;
+
+  /* Cast from the head, without opening the card. The question is which tier,
+     and it is only a question when there is more than one answer: a spell with
+     a single effect casts straight away rather than offering a list of one. */
+  card.querySelector('[data-sp-cast]').addEventListener('click', e => {
+    e.stopPropagation();
+    if (tiers.length === 1) { castingFor = null; return castTier(ch, sp, tiers[0]); }
+    castingFor = castingFor === sp.name ? null : sp.name;
+    onChanged(ch);
+  });
+
+  card.querySelectorAll('[data-cast-at]').forEach(b => b.addEventListener('click', e => {
+    e.stopPropagation();
+    const eff = tiers[+b.dataset.castAt];
+    castingFor = null;
+    if (eff) castTier(ch, sp, eff);
+    onChanged(ch);
+  }));
+
+  card.querySelector('[data-cast-off]')?.addEventListener('click', e => {
+    e.stopPropagation();
+    castingFor = null;
+    onChanged(ch);
+  });
 
   card.querySelector('[data-sp=fav]').addEventListener('click', e => {
     e.stopPropagation();
@@ -251,50 +360,7 @@ function spellCard(ch, sp, { open = false, collapsible = false, toggle = null } 
       toast(`${sp.name} sent to the table`);
     });
 
-    row.querySelector('[data-cast]').addEventListener('click', () => {
-      const cast = castingCheck(ch);
-      const short = cost > ch.res.mana.current;
-      const dis = disadvantageFor(ch, cast);
-      /* The spell's own damage rides along with the cast rather than waiting
-         for a second button, and its text goes to the table with it. */
-      askRoll({
-        charName: ch.name || 'Unnamed',
-        labelBase: `${sp.name} · ${eff.intent}`,
-        label: `${sp.name} · ${eff.intent}`,
-        mod: checkTotal(ch, cast),
-        rollType: dis ? 'dis' : 'flat',
-        conditions: ch.conditions,
-        note: detemplate(eff.effect || ''),
-        damage: { formula: formulas[0] || '', type: eff.damageType || sp.origin || '' },
-      }, {
-        desc: detemplate(eff.effect || ''),
-        forcedBy: dis,
-        costNote: cost ? `${cost} Mana · ${ch.res.mana.current} left` : 'Free',
-        warn: short
-          ? `Not enough Mana: this costs ${cost} and ${ch.name || 'this character'} has ${ch.res.mana.current}. Casting anyway is the narrator's call.`
-          : null,
-        actionLabel: short ? 'Cast anyway' : 'Cast',
-        checks: {
-          key: cast,
-          suggested: [cast],
-          whyShort: 'You cast on',
-          why: ch.castingCheck
-            ? `This character casts on ${checkLabel(cast)}, set under the cog on Health.`
-            : `Spells cast on ${checkLabel(cast)} unless the class says otherwise — set that under the cog on Health.`,
-        },
-        modFor: k => checkTotal(ch, k),
-        disFor: k => disadvantageFor(ch, k),
-      }, roll => {
-        /* Mana is spent only once the roll is actually made, and never goes
-           below zero: a narrator who allows an overcast is allowing the spell,
-           not inventing a negative pool. */
-        const spent = Math.min(cost, ch.res.mana.current);
-        ch.res.mana.current -= spent;
-        if (spent < cost) toast(`Cast with ${cost - spent} Mana short — narrator's call`);
-        rollCheck(roll);
-        onChanged(ch);
-      });
-    });
+    row.querySelector('[data-cast]').addEventListener('click', () => castTier(ch, sp, eff));
     card.appendChild(row);
   }
   return card;

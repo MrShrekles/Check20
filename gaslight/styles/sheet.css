@@ -4278,3 +4278,78 @@
   line-height: 1.45;
   color: var(--theme-3)
 }
+
+
+/* ── casting from the head ────────────────────────────────────────
+   A spell is four spells wearing one name - the same conjuration as a
+   splash, a gallon, a wave or a flood - so the button on the head has to
+   ask which, and the cost of each is the thing you are choosing by. A
+   spell with one effect never asks: a list of one is not a question. */
+
+.castpick {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  margin-top: 7px;
+  padding: 6px;
+  background: var(--dark-2);
+  border: 1px solid var(--gold-1);
+  border-radius: 6px
+}
+
+.castopt {
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+  padding: 3px 8px;
+  font: inherit;
+  font-size: calc(11px * var(--fs));
+  color: var(--text-plain);
+  background: var(--theme-1);
+  border: 1px solid var(--theme-2);
+  border-radius: 5px;
+  cursor: pointer
+}
+
+.castopt:hover {
+  background: var(--theme-2);
+  border-color: var(--gold-2)
+}
+
+.castopt small {
+  font-family: var(--mono);
+  font-size: calc(9px * var(--fs));
+  color: var(--cream)
+}
+
+/* Not enough Mana. Still pressable, because an overcast is the narrator's
+   call and the roll tray goes on to say so in full - this only says that
+   you cannot afford it. */
+.castopt.short {
+  opacity: .55;
+  border-style: dashed
+}
+
+.castopt.short:hover {
+  opacity: 1
+}
+
+.castoff {
+  width: 22px;
+  height: 22px;
+  margin-left: auto;
+  padding: 0;
+  font-size: calc(10px * var(--fs));
+  line-height: 1;
+  color: var(--cream);
+  background: none;
+  border: 1px solid var(--theme-2);
+  border-radius: 5px;
+  cursor: pointer
+}
+
+.castoff:hover {
+  color: var(--red-2);
+  border-color: var(--red-2)
+}
