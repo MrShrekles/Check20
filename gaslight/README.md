@@ -4,7 +4,7 @@ A Check20 virtual tabletop. Canvas map with room-based lighting, layers, tokens,
 
 ## Picking this up in a new session
 
-Read this first, then **Known weak points**, **Waiting on Firebase** and
+Read this first, then [ROADMAP.md](ROADMAP.md), **Known weak points** and
 **Testing**. Three things about how this project is worked on:
 
 - **Run what can be run; do not drive the browser.** `npm run verify` checks
@@ -1965,114 +1965,14 @@ using. D&D-style characters still become Check20 shells.
 
 ## Roadmap
 
-Phases renumbered 2026-09-22: the sheet came first, then the narrator's tools,
-then everything that makes it play, then the map itself, and going live last.
+**Moved to [ROADMAP.md](ROADMAP.md) on 2026-10-14.** That file is the only
+roadmap: what is left, the decisions owed before building it, and the order.
 
-- [x] **Phase 0 — Foundations.** Resizable sidebar, shared data loader, Check20
-      character model with migration from the v1 and shell shapes.
-- [x] **Phase 1 — Checks, health, conditions.** The sheet lives in a map-side
-      rail; the Party tab is a roster; a character token opens a quick card.
-- [x] **Phase 2 — Roll cards.** Dice trays, crit and fumble tags, successes,
-      Provoke, damage beside the attack, and the damage-table roll a hit earns.
-      Messages use the website's field names so Phase 7 can bridge them.
-- [x] **Phase 3 — The character sheet.** Species, class, path and talent;
-      gear that moves checks and armour; spells by intent tier; XP and unlocks;
-      bio; reference. Plus guided creation, ported from `create-char.js`.
-- [x] **Phase 4 — Narrator.** The narrator's own rail, mirroring the character
-      rail on the left edge of the map.
-      - [x] **Monster book.** All 99 monsters: search by name, group or
-            environment, filter by group, power level band and environment, and
-            pin the ones you need tonight. A stat block carries checks,
-            movement, both attacks (rollable), features, spells and lore.
-      - [x] **Adjustable monsters.** Power level, both checks, damage
-            formulas and which check an attack rolls against, all editable on
-            the card and saved with the table. Physical and Mental share the
-            power level as one budget, the way the book writes them.
-      - [x] **Generators.** Loot by power level, people, scenes, doors with
-            locks and traps, curses and diseases, and gods. The rules are the
-            website's, ported from `scripts/worldgen.js` and the loot roller
-            in `scripts/narrator.js`.
-      - [x] **Handouts.** Anything written on a monster, and any journal
-            entry, can be sent to the chat log, where it is saved with the
-            table and keeps its rollable formulas. A generated NPC, haul or
-            scene can also be filed in the journal with Keep, written up
-            there, and handed out later.
-- [ ] **Phase 5 — Functionality.** The play layer that ties it together.
-      *Scope still to pin down.* Started with the combat loop:
-      - [x] **Monster tokens have a card**: what it has taken, its attacks at
-            the tweaked numbers, a way into the book, and a roll into the order.
-      - [x] **Initiative tracks the fight**: a column of turn cards, each tied
-            to a character or a token, showing its colour, its wounds or the
-            damage it has taken, and its roll. Clicking one brings the view to
-            it, hovering one rings it on the map, and the order counts rounds.
-            A box round several tokens opens the **group card**, which rolls
-            them all into the order at once — characters on Agility, monsters
-            on their Physical check — and also puts the same damage through all
-            of them, sets or clears a condition on all of them, or deletes
-            them. One token still opens its own card; the selection is the
-            thing you just made, so it is what the card is about. The header carries how long the fight has taken
-            at **ten seconds a round**, the same rule as the companion's
-            `encTime`, with a test asserting the two agree.
-      - [x] **Ending a turn.** The active card offers Prone, Cover and End
-            turn. Prone is a real Check20 condition and goes on the sheet.
-            **Cover is not in `conditions.json`**, so it is a flag on the token
-            and draws as a shield arc across its lower edge — inventing a
-            condition would have put it in the condition picker, in the
-            clearing rules and in Press On, all of which would be lying.
-      - [x] **Rests and recovery.** Press On a set number of times a day
-            (class resource, mana, armour repaired for a roll plus Crafting,
-            wounds healed for a roll), a once-a-day Long Rest that fills
-            everything and clears conditions, and Reset Day. The rules are the
-            companion app's, so a phone and a laptop at one table agree.
-            `recovery.js`.
-      - [ ] The rest of the day-to-day actions a session needs.
-- [ ] **Phase 6 — Tokens.** The token as a thing you read at a glance and act
-      on, rather than a coloured circle with a name under it. Done so far:
-      - [x] **Health rings.** A ring around the token, green to red as it
-            empties. A monster carries `hpMax`/`taken` on the item; a character
-            reads `res.hp` from the sheet, so the ring follows damage applied
-            anywhere.
-      - [x] **Wounds from the power level.** A monster token is dropped with
-            `hpMax = PL x PL`; the card's max field still overrides it.
-      - [x] **Marks.** A shape, an emoji or initials, reached from the Style
-            button on either card.
-      - [x] **Condition pips**, coloured by category — Corpus red, Cognition
-            blue, Special yellow, Major black — reading straight from
-            `data/conditions.json`. Conditions are added and searched from
-            either card, grouped the same way.
-      - [ ] Condition animations: a bleeding token drips, Invisible and
-            Intangible get a ghost outline, and so on. The pips already know
-            the category, so this hangs off the same data.
-      - [ ] A token settings menu, for anything with more than a button's worth
-            of options: view distance, vision type, what a token can interact
-            with.
-      - [x] **A card for a plain token.** A custom token used to get Style
-            and nothing else. It now carries its own stat block. See
-            **A token that is nobody's**.
-      - [x] **Measurement.** A ruler tool with snapping, waypoints, pinned
-            lines, Check20's range bands read out of the glossary, and a
-            comparison against the selected character's movement. See
-            **The ruler**.
-      - [ ] Targeting: picking a target from an attack, with the range band
-            checked against what the weapon or spell is written for.
-      - [ ] A note that rides on a token, and a dot when it has one.
-      - [ ] Token art: an image per token, and where the file lives.
-- [x] **Phase 6.5 — Scenes and the window system.** A table has pages, and the
-      narrator's panels stopped being four different kinds of thing.
-      - [x] **Scenes.** Per-page map, layers, grid, camera, lighting and colour
-            wash, with a preview strip across the top of the stage and
-            per-scene settings behind the cog. See **Scenes**.
-      - [x] **Windows and the river.** Initiative, Layers, the monster book and
-            the generators are one kind of thing: drag, fold to a line, dock or
-            float. See **Windows, and the river**.
-      - [x] **The tool rail regrouped.** Select and Pan as one control, the
-            building tools folded away, the window switches below the rule.
-      - [ ] An image per scene: a battlemap dropped on the map layer. Needs
-            Firebase Storage — the bucket is configured
-            (`check20-77406.firebasestorage.app`) but the Storage SDK is
-            imported nowhere in the project, and a base64 map in the 2-second
-            localStorage autosave would blow the quota. `autosave.js` catches
-            that, warns to the console once, and then goes silent.
+What the old phases became, for anyone reading an old commit message:
+Phases 0–4 (foundations, checks, roll cards, the sheet, the narrator's tools),
+6.5 (scenes and windows) and most of 5, 6 and 7 are built. What was left of
+them is in ROADMAP.md as G1–G5.
+
 ### The animation loop — done, and how to use it
 
 `view.js` has one rAF loop that runs only while something wants it:
@@ -2094,6 +1994,9 @@ start time would drift apart within a minute; one clock keeps every glow on the
 map breathing together.
 
 ## Next: a shared room, without a bill
+
+**Status, 2026-10-14:** steps 1–3 are built (see **Sharing a map**). Step 4
+is G2.4 in ROADMAP.md; step 5 stays deferred. Kept for the reasoning.
 
 **Decided 2026-09-27: free is the requirement, not the preference.** *"Not
 paying is always better, especially in the long run."* So Blaze billing is off
@@ -2273,146 +2176,12 @@ how much any of this matters.
 
 ### Related, and smaller
 
-- **Map tools belong on the left, near Layers.** Asked for on 2026-09-26. The
-  backdrop card is anchored to the map, which is right for nudging, but there
-  is no home for "the maps on this scene" beside the panel that governs what
-  draws over them.
+- **Map tools belong on the left, near Layers.** Done 2026-09-27: the Map
+  window.
 
-### Where today left it, 2026-09-27
-
-**Done this session**
-
-- Scenes keep their maps across a reload. The scene reader hand-listed the
-  fields it carried, so every refresh dropped the battlemap, reset the scale to
-  5ft and lost the folders. It walks `SCENE_FIELDS` now, and sixty-odd
-  assertions fail if a field is ever dropped again.
-- Clicking works. `w2s` was used in `tools.js` without being imported, which
-  threw on the first pointerdown and killed every click in the app.
-- `npm run check` grew two passes: a name used but never imported, and a name
-  imported but never used. The first had taken the whole app down twice.
-- The **Map window** on the left holds everything about how the open scene
-  looks. The scene cog names and files a scene and nothing else — you cannot
-  judge a colour wash on a page you are not looking at.
-- Grid: a colour picker and a strength slider, per scene. Out of the top bar.
-- Distance: a number and a free-text unit with a list of the common ones. The
-  named presets are gone; they were a second way to say the same thing.
-- Lighting: on or off. The narrator's Dim is gone, because it only ever changed
-  what the narrator saw and tuning a number the table does not share is a
-  setting pretending to be a rule.
-- Save and Load moved into the settings menu.
-
-**Open questions, in the order they should be answered**
-
-1. **A shared room without a bill** — planned above, five steps, start with the
-   player-side cache. This is the next build.
-2. **More than one image.** An image should probably be an item on a layer.
-   Read with 3.
-3. **Layers are in the way.** Option B — keep layers for z-order and
-   visibility, stop using the active layer as a selection filter.
-4. **Bounds, and what lighting should be.** The largest. Two rules questions
-   are the narrator's to answer before any code: is Observation a distance in
-   feet, a band, or a multiplier? And is there a dim ring beyond the bright
-   radius?
-5. **Grid align**, two-point calibration for a dropped map. Small,
-   self-contained, and the biggest quality-of-life win still unbuilt.
-
-**Still true, still flagged:** Gaslight has never been committed to git.
-
-### Backlog, 2026-09-23
-
-Grouped by what they cost, not by how much they are wanted.
-
-**Self-contained — a session each, no new machinery**
-
-- [x] **What a step grants.** Buying a step asks: +1 to a check (capped at 15),
-      +1 Mana, or +1 Class Resource. The choice is stored against the step, so
-      giving the step back takes the grant with it — nothing to undo. Step 0 is
-      the path itself: granted, free, grants nothing. `stepgain.js`.
-- [ ] **Progression grouping.** Unlocks and XP want to be separate sections
-      rather than one column.
-- [ ] **Undo.** `Ctrl+Z` for an erase, a move, a delete. Wants a small ring
-      buffer of inverse actions in `state`; the tricky part is deciding what
-      counts as one action (a drag is many pointermoves).
-- [ ] **Chat reactions.** The companion already has them in `chat-cards.js`,
-      including the delegated click handling, so this is a port rather than a
-      design.
-- [x] **Token hover.** The token grows 12% under the pointer and a plate above
-      it reads its wounds, armour and conditions. A narrator sees numbers; a
-      player sees the same facts in words — "Badly hurt", "Armoured" — because
-      knowing a Brute has 61 of 200 left is knowing the narrator's notes, while
-      seeing that it is badly hurt is just looking at it. The wording ladder
-      shares `HURT_AT` with the glow, so the two can never disagree.
-- [ ] **Drop shadow, and a flying look.** A shadow offset under a token reads
-      as height. Whether flying is a layer or a per-token flag is the real
-      question: a flag travels with the token, a layer sorts and lights as a
-      group.
-
-**Needs the frame loop above**
-
-- [x] **Badly wounded glow.** A red pulse under any token at or below a third
-      of its wounds, monster or character. `HURT_AT` in `render.js`.
-- [x] **Turn marker.** A gold pulse under whoever is up, the view brought to
-      them, a toast, and the chat line it always had. Hovering a chip in the
-      initiative strip rings its token with a steady dashed outline — steady
-      rather than pulsing, so it reads as "this one" instead of competing with
-      the turn marker.
-- [ ] **Condition animations.** Bleeding drips, Prone flattens, Invisible and
-      Intangible get a ghost outline. The pips already carry the category, so
-      the hook exists.
-
-
-**Structural — decide the model before writing any of it**
-
-- [ ] **Layer typing.** Map and room objects locked to map layers, tokens to
-      token layers, neither allowed on the other. Layers already carry a
-      `type`; nothing enforces it. This also fixes the hit-test bug below.
-- [ ] **Room layering and transitions.** Moving between levels of a building.
-      Depends on layer typing, and probably on map pages.
-- [ ] **Minor dynamic lighting.** Flicker on lamps, light that falls off with
-      distance rather than filling a region evenly. The flood fill is
-      per-region and binary today, so this is a change to `computeLight()`, not
-      a coat of paint.
-
-- [ ] **Phase 6b — The map, layers and dynamics.** The canvas itself: what
-      layers are for, what can be locked or hidden, and how a map is built.
-      - [ ] **Several maps, not one playspace.** A table needs pages: the inn,
-            the cellar, the road. Each is its own items, light cells, doors and
-            camera, with the chat, journal, party and initiative shared across
-            all of them. `state` holds one map's worth of those today, so this
-            is a state reshape before it is a UI — and it should land before
-            Phase 7, since the sync model has to know what a page is.
-      - [ ] Layer behaviour: `hitTest` ignores visibility today, so a token on
-            a hidden layer is invisible but still clickable.
-      - [ ] Map art, or stay with drawn rooms and lighting?
-      - [ ] Pictures in the journal only, with drawing on top of them?
-      - [ ] Hosting a local image to everyone needs Phase 7, since the file has
-            to reach other people somehow.
-- [ ] **Phase 7 — Live on Firebase.** *On hold until the build is done.* The
-      lobby, rooms and player joining are built (see **The lobby**). Still to
-      come: the map syncing to players, a player's sheet writing back, and a
-      first run against the real database and its rules.
-
-## Waiting on Firebase
-
-These are wanted, and none of them can work properly until Phase 7, because
-each one is really "one person's screen changes something on another person's
-screen". Building them offline first would mean building them twice.
-
-- **Giving an item to a player.** Loot rolled by the narrator landing in a
-  player's gear, on their sheet, on their device.
-- **Party gold.** One purse the whole table sees change. Offline it would just
-  be a number on the narrator's screen, which is what a notepad already does.
-- **Players trading items** between themselves.
-- **Handouts reaching player screens.** Send posts to the chat log, which is
-  the right plumbing — it is saved with the table and uses the website's field
-  names — but today only this browser sees it.
-- **Journal entries shared with the party**, with per-entry visibility so the
-  narrator keeps their own notes private.
-- **Player notes syncing.** The notes model is in place; the sync is not.
-
-The one piece worth building offline first is **visibility** — marking a
-journal entry or a handout as the narrator's or the party's. That is a field on
-the entry, it costs nothing now, and Phase 7 then only has to honour it.
+What was here next — "Where today left it", the 2026-09-23 backlog, Phase 6b,
+Phase 7 and **Waiting on Firebase** — is in [ROADMAP.md](ROADMAP.md), with
+each item marked done or carried forward.
 
 ## Known weak points
 
@@ -2451,7 +2220,7 @@ decision rather than a patch.
   visible on every token: they are already pips on the token, and hiding the
   words while showing the dots would only be coy.
 - **Players can read the narrator's journal.** Entries have no visibility flag
-  yet, so player mode shows all of them, read-only. See **Waiting on Firebase**.
+  yet, so player mode shows all of them, read-only. G2.1 in ROADMAP.md.
 
 ## Testing
 
@@ -2905,24 +2674,16 @@ Two things fix it, and the split matters:
 map** below. A map left `local` still reaches nobody — that is what `local`
 means — but there is now a button that changes it.
 
-**Not built yet:**
+**Not built yet** — tracked in [ROADMAP.md](ROADMAP.md):
 
 - **The journal does not sync**, and cannot until entries carry a visibility
-  flag, or the narrator's private notes go out with them. See **Known weak
-  points**.
-- Syncing the party has a decision inside it: `roster.js` gates on nothing, so
-  sending it as-is would show every player every other character's wounds —
-  which contradicts the deliberate rule that the hover plate hides exactly
-  that. The roster needs the same `isPlayerMode() || state.playerView` gate
-  before it travels.
+  flag, or the narrator's private notes go out with them (G2.1).
 - A player switching scenes follows the narrator; they cannot wander.
-- No presence: nothing shows who is connected, or when someone drops.
 - Changes a player makes on the table (wounds, conditions) do not write back to
-  active-sheet or to `players/{uid}`. Until they do, the phone sheet and the
-  table can drift apart.
-- Nothing here has run against the real Firestore or its security rules. The
-  flows are tested against an in-memory stand-in with the same API, which
-  checks this app's logic but not what the server will permit.
+  active-sheet or to `players/{uid}` (G2.2).
+
+The roster gate (`numbersVisible()`) and presence (`players/{uid}`) that used
+to be listed here are built.
 
 ## Firebase rooms
 
@@ -2954,7 +2715,7 @@ by its own id, so they carry no clobber risk at all.
 | `narratorUid`, `status`, `gold`, `provokeLocked` | narrator.html |
 | `characters[]` (cast summary) | narrator.html |
 | `handoutPopup`, `typingNar` | narrator.html |
-| `encounter[]` | **Gaslight** (takes over from narrator.html) |
+| `encounter[]` | narrator.html. **Gaslight is meant to take this over and does not yet**: its order travels in the board only, so a phone sees none of it (G0.1 in ROADMAP.md) |
 | `encounterRound`, `encounterTurnIndex` | **Gaslight**, narrator.html *and* active-sheet — players advance their own turn |
 | `lastReaction` | narrator.html, active-sheet |
 | map and fog state | **Gaslight** (new; needs its own subcollection) |
