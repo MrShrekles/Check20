@@ -2666,6 +2666,40 @@ const GLOSS = [
   is(roomTurn({ encounterTurnIndex: 0, encounterRound: 1 })?.round, 1, 'roomTurn reads the pair');
 }
 
+/* ---- polls and the cast, in the companion's shapes ---- */
+
+{
+  const { pollTally, parsePoll } = await import('../scripts/polls.js');
+  const poll = { type: 'poll', text: 'Rest here?', options: ['Yes', 'No'], votes: { u1: 'Yes', u2: 'Yes', u3: 'No', u4: 'Maybe' } };
+  const t = pollTally(poll, 'u3');
+  is(t.total, 3, 'a vote for an answer that is not on the poll does not count');
+  is(t.options[0].count, 2, 'two said yes');
+  is(t.options[0].pct, 67, 'which is two thirds of the votes');
+  ok(t.options[1].mine && !t.options[0].mine, 'and the card knows which one is yours');
+  is(pollTally({ options: ['A', 'B'] }, 'x').total, 0, 'a poll nobody has answered has no votes and does not throw');
+
+  const made = parsePoll('/poll Which door? | Left | Right | Left');
+  is(made?.text, 'Which door?', '/poll takes the question before the first bar');
+  is(made?.options.join(), 'Left,Right', 'and the answers after it, once each');
+  is(made?.votes && Object.keys(made.votes).length, 0, 'starting with no votes, as the companion does');
+  is(parsePoll('/poll Only one | Yes'), null, 'one answer is not a question');
+  is(parsePoll('/poll | A | B'), null, 'and neither is no question');
+  is(parsePoll('hello'), null, 'and ordinary chat is not a poll');
+
+  const { castOf, makeMinion, minionWounds } = await import('../scripts/party.js');
+  const rat = makeMinion({ name: 'Rat', pl: 3 });
+  const hawk = makeMinion({ name: 'Hawk', pl: 2 });
+  const cast = castOf({ minions: [rat, hawk] }, [
+    { kind: 'token', minionOf: rat.id, hpMax: 9, taken: 4, conditions: ['Bleeding'] },
+  ]);
+  is(cast.length, 2, 'every minion the party keeps is in the cast');
+  ok(cast.every(c => c.role === 'minion'), 'as a minion, which is the role the phone draws a wound bar for');
+  is(`${cast[0].hp}/${cast[0].maxHp}`, '5/9', 'one out on the map reports how that body is doing');
+  is(cast[0].conditions.join(), 'Bleeding', 'and what is wrong with it');
+  is(`${cast[1].hp}/${cast[1].maxHp}`, `${minionWounds(2)}/${minionWounds(2)}`, 'one still on the list is whole, at PL squared');
+  is(castOf(null).length, 0, 'a table with no party has nobody in the cast');
+}
+
 /* ---- report ---- */
 
 console.log(`\n  ${pass} passed, ${fail} failed\n`);

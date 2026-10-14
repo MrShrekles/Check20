@@ -210,6 +210,24 @@ export const lootCount = party => (party?.loot || []).reduce((n, x) => n + Math.
 
 export const minionWounds = pl => Math.max(1, Math.round(num(pl)) ** 2);
 
+/* The party's creatures as the phone's Cast list reads them.
+
+   `rooms/{CODE}.characters` is the companion's list of who else is about —
+   narrator.html wrote it from its own NPCs, minions and companions, and under
+   Gaslight it was empty. The party's minions are this table's answer to it.
+   A minion out on the map reports how that body is doing; one still on the
+   list is whole. Loyalty tracks stay off it: half of them are factions, and a
+   guild is not somebody standing in the room. */
+export function castOf(party, items = []) {
+  return (party?.minions || []).map(m => {
+    const whole = minionWounds(statPL(m.stat));
+    const tok = items.find(it => it.kind === 'token' && it.minionOf === m.id);
+    const maxHp = tok?.hpMax > 0 ? tok.hpMax : whole;
+    const hp = tok?.hpMax > 0 ? Math.max(0, tok.hpMax - (tok.taken || 0)) : whole;
+    return { id: m.id, name: m.name, role: 'minion', hp, maxHp, conditions: [...(tok?.conditions || [])] };
+  });
+}
+
 /* What a minion looks like once it is on the map.
 
    On the minion rather than only on the token it becomes, because a party

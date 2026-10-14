@@ -89,8 +89,8 @@ const nagged = new Set();
 
 export const syncing = () => unsubs.length > 0;
 
-/* The turn order also goes up to the room document, in the companion's shape,
-   because that is where a phone reads it. `encounter.js` holds the shape;
+/* The turn order and the party's minions also go up to the room document, in
+   the companion's shape, because that is where a phone reads them. `encounter.js` holds the shape;
    initiative.js knows the order. Hooks rather than an import, the same as the
    board hook, so this module does not reach up into the panels.
 

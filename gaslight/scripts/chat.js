@@ -13,7 +13,8 @@ import { requestDraw } from './view.js';
 import { $, esc, toast } from './dom.js';
 import { linkTerms } from './glossary.js';
 import { checkRoll, rollFormula } from './dice.js';
-import { checkCard, diceCard, tableCard, noteCard, turnCard, roundCard } from './rollcards.js';
+import { checkCard, diceCard, tableCard, noteCard, turnCard, roundCard, pollCard } from './rollcards.js';
+import { parsePoll, vote } from './polls.js';
 import { switchTab } from './tabs.js';
 import { notifyMessage } from './notify.js';
 import { isPlayerMode } from './session.js';
@@ -132,6 +133,7 @@ export function renderMsg(m, i = -1) {
   else if (m.type === 'dice') d.innerHTML = diceCard(m);
   else if (m.type === 'table') d.innerHTML = tableCard(m);
   else if (m.type === 'note') d.innerHTML = noteCard(m);
+  else if (m.type === 'poll') d.innerHTML = pollCard(m, myUid());
   else if (type === 'roll') d.innerHTML = legacyRoll(m);
   else if (type === 'sys') d.innerHTML = linkTerms(esc(m.text));
   else {
@@ -320,7 +322,19 @@ function msgOf(el) {
 
 export function initChat() {
   // Formulas sent over with a note stay rollable in the log.
-  $('chatlog').addEventListener('click', e => {
+  $('chatlog').addEventListener('click', async e => {
+    /* ---- polls ---- */
+    const opt = e.target.closest('[data-poll]');
+    if (opt) {
+      const m = msgOf(opt);
+      if (!m) return;
+      await vote(m, opt.dataset.poll, myUid());
+      const keep = $('chatlog').scrollTop;
+      paintLog();
+      $('chatlog').scrollTop = keep;
+      return;
+    }
+
     /* ---- reactions ---- */
     const open = e.target.closest('[data-react-open]');
     if (open) {
@@ -432,7 +446,17 @@ export function initChat() {
       return;
     }
     let m;
-    if (m = v.match(/^\/(c|check)\s+([+-]?\d+)\s*(adv|dis)?/i)) {
+    if (/^\/poll/i.test(v)) {
+      /* The narrator's, as it is on the website. A player asking the table
+         something just asks it. */
+      const poll = isPlayerMode() ? null : parsePoll(v);
+      if (!poll) {
+        this.value = v;
+        toast(isPlayerMode() ? 'Only the narrator can start a poll.' : 'A poll is /poll Question | One answer | Another');
+        return;
+      }
+      addMsg({ ...poll, charName: 'Narrator', isNarrator: true, time: now() });
+    } else if (m = v.match(/^\/(c|check)\s+([+-]?\d+)\s*(adv|dis)?/i)) {
       const mod = +m[2];
       rollCheck({ charName: speaker(), label: `Check ${mod >= 0 ? '+' : ''}${mod}`, mod, rollType: m[3] ? m[3].toLowerCase() : 'flat' });
     } else if (m = v.match(/^\/(r|roll)\s+(.+)/i)) {

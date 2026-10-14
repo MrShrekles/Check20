@@ -553,3 +553,105 @@
   text-transform: uppercase;
   color: var(--gold-2)
 }
+
+/* ---- what a roll was aimed at ----
+   The companion attaches `target` to a roll when the player has picked one off
+   the order, and until now the table dropped it. */
+.rctarget {
+  font-size: calc(10px * var(--fs));
+  color: var(--cream);
+  border: 1px solid var(--theme-2);
+  border-radius: 999px;
+  padding: 0 6px;
+  white-space: nowrap
+}
+
+/* ---- polls ----
+   One tap is a vote, a second tap moves it. The bar is the share of the votes
+   cast, the number beside it the count. */
+.pollcard {
+  background: var(--dark-1);
+  border: 1px solid var(--theme-2);
+  border-left: 3px solid var(--gold-2);
+  border-radius: 6px;
+  padding: 7px 9px
+}
+.pollq {
+  font-weight: 700;
+  color: var(--text-cream);
+  margin-bottom: 6px
+}
+.pollopt {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 70px 18px;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  margin: 3px 0;
+  padding: 4px 7px;
+  font: inherit;
+  font-size: calc(12px * var(--fs));
+  text-align: left;
+  color: var(--text-plain);
+  background: transparent;
+  border: 1px solid var(--theme-2);
+  border-radius: 6px;
+  cursor: pointer
+}
+.pollopt:hover { border-color: var(--theme-3) }
+.pollopt.mine { border-color: var(--gold-2); background: rgba(175, 128, 0, .1) }
+.polllbl { overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.polltrack { height: 5px; border-radius: 3px; background: var(--dark-3); overflow: hidden }
+.pollfill { display: block; height: 100%; background: var(--gold-2) }
+.pollcount { text-align: right; color: var(--cream) }
+.pollfoot {
+  margin-top: 4px;
+  font-size: calc(10px * var(--fs));
+  color: var(--cream);
+  opacity: .8
+}
+
+/* ---- the handout pop-up ----
+   Built by the companion's openHandoutPopup() in chat-cards.js, so the markup
+   and class names are its; this is how they look at the table. */
+.handout-popup {
+  width: min(460px, calc(100vw - 32px));
+  max-height: min(80vh, 640px);
+  padding: 0;
+  color: var(--text-plain);
+  background: var(--panel-solid);
+  border: 1px solid var(--gold-2);
+  border-radius: 10px;
+  box-shadow: var(--shadow-lg)
+}
+.handout-popup::backdrop { background: rgba(0, 0, 0, .55) }
+.handout-popup-inner { display: flex; flex-direction: column; gap: 8px; padding: 14px 16px }
+.handout-popup-head { display: flex; justify-content: space-between; align-items: center }
+.handout-popup-kicker {
+  font-size: calc(10px * var(--fs));
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--gold-2)
+}
+.handout-popup-x, .handout-popup-dismiss {
+  font: inherit;
+  color: var(--text-plain);
+  background: transparent;
+  border: 1px solid var(--theme-2);
+  border-radius: 6px;
+  padding: 2px 9px;
+  cursor: pointer
+}
+.handout-popup-dismiss { align-self: flex-end }
+.handout-popup-title {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: calc(19px * var(--fs));
+  color: var(--text-cream)
+}
+.handout-popup-body {
+  overflow-y: auto;
+  max-height: 55vh;
+  line-height: 1.5;
+  white-space: normal
+}

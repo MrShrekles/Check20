@@ -3118,13 +3118,17 @@ function renderPlayerCast(characters) {
 // Pop it once per broadcast, and only if it's fresh - so a reload or a late
 // join doesn't replay an old reveal.
 let _lastHandoutPopupKey = null;
+// "First" is the first room snapshot, not the first handout. Keyed on the
+// handout, a room that had never had one skipped the first ever shown.
+let _handoutPopupPrimed = false;
 
 function maybeShowHandoutPopup(hp) {
+    const first = !_handoutPopupPrimed;
+    _handoutPopupPrimed = true;
     if (!hp?.id || !hp?.at) return;
     const at  = hp.at.toMillis ? hp.at.toMillis() : hp.at;
     const key = `${hp.id}:${at}`;
     if (key === _lastHandoutPopupKey) return;
-    const first = _lastHandoutPopupKey === null;
     _lastHandoutPopupKey = key;
     if (first || Date.now() - at > 30000) return;   // stale / initial sync
     openHandoutPopup(hp.title, hp.body);

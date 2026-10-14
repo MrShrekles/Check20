@@ -90,7 +90,7 @@ export function postToRoom(m) {
  * dropped: a line of text everyone can read beats silence.
  */
 function fromRoom(id, d) {
-  const known = ['msg', 'sys', 'roll', 'dice', 'table', 'note', 'turn', 'round'];
+  const known = ['msg', 'sys', 'roll', 'dice', 'table', 'note', 'turn', 'round', 'poll'];
   const type = d.type === 'system' ? 'sys' : d.type;
   return {
     ...d,
@@ -132,19 +132,21 @@ function apply(snap) {
      reason: somebody on their phone adds a thumbs-up and the document is
      modified rather than created, so the laptop saw nothing at all.
 
-     Only `reactions` is taken. The rest of a message is what was said, and a
-     log that quietly rewrote what somebody said would be a different and much
-     worse feature. */
+     Only `reactions` and a poll's `votes` are taken. The rest of a message is
+     what was said, and a log that quietly rewrote what somebody said would be
+     a different and much worse feature. */
   let changed = false;
   const mine = byRid();
   for (const ch of snap.docChanges()) {
     if (ch.type !== 'modified') continue;
     const local = mine.get(ch.doc.id);
     if (!local) continue;
-    const next = ch.doc.data()?.reactions;
-    if (JSON.stringify(local.reactions || null) === JSON.stringify(next || null)) continue;
-    if (next) local.reactions = next; else delete local.reactions;
-    changed = true;
+    const d = ch.doc.data() || {};
+    for (const key of ['reactions', 'votes']) {
+      if (JSON.stringify(local[key] || null) === JSON.stringify(d[key] || null)) continue;
+      if (d[key]) local[key] = d[key]; else delete local[key];
+      changed = true;
+    }
   }
 
   if (!added) {
@@ -194,7 +196,9 @@ export function startChatSync() {
 
      `shouldPlay` throws away anything stale or your own, so arriving at a
      table does not replay the evening's reactions at you. */
+  popupPrimed = false;
   roomUnsub = a.onSnapshot(a.doc(a.db, 'rooms', session.room), snapshot => {
+    maybePopup(snapshot.data()?.handoutPopup);
     const r = snapshot.data()?.lastReaction;
     if (!r || r.at === lastAnim) return;
     lastAnim = r.at;
@@ -202,6 +206,54 @@ export function startChatSync() {
   }, err => console.warn('[gaslight] reaction listener:', err));
 
   return true;
+}
+
+/* ---- handouts ----
+
+   The phone keeps a list of handouts, `rooms/{CODE}/handouts`, and pops one
+   up on every screen when the narrator sets `handoutPopup` on the room. A
+   journal entry handed out from the table went to the chat and nowhere else,
+   so a player who missed it scrolling past had nowhere to find it again.
+
+   The id is the journal entry's, so handing the same entry out twice updates
+   the one handout rather than listing it twice. `revealed` is the companion's
+   flag for "players may see this"; handing something out is revealing it. */
+export async function shareHandout({ id, title, body, popup = false }) {
+  if (!ready() || !id) return false;
+  const a = arc();
+  try {
+    await a.setDoc(a.doc(a.db, 'rooms', session.room, 'handouts', id), {
+      title: title || '', body: body || '', revealed: true, postedAt: a.serverTimestamp(),
+    }, { merge: true });
+    if (popup) {
+      await a.updateDoc(a.doc(a.db, 'rooms', session.room), {
+        handoutPopup: { id, title: title || '', body: body || '', at: a.serverTimestamp() },
+      });
+    }
+    return true;
+  } catch (err) {
+    console.warn('[gaslight] handout:', err);
+    return false;
+  }
+}
+
+/* The other half: somebody popped a handout up. Shown once per broadcast and
+   only while it is fresh, so arriving at a table does not replay the
+   evening's reveals. "First" is the first snapshot rather than the first
+   handout, or a room that had never had one would skip the first ever shown.
+   The dialog is the companion's own, built by chat-cards.js. */
+let popupPrimed = false;
+let lastPopup = '';
+function maybePopup(hp) {
+  const first = !popupPrimed;
+  popupPrimed = true;
+  const at = hp?.at?.toMillis ? hp.at.toMillis() : hp?.at;
+  if (!hp?.id || !at) return;
+  const key = `${hp.id}:${at}`;
+  if (key === lastPopup) return;
+  lastPopup = key;
+  if (first || Date.now() - at > 30000) return;
+  globalThis.openHandoutPopup?.(hp.title, hp.body);
 }
 
 /** Anything this app posts goes to the room as well as the log. */

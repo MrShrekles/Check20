@@ -14,6 +14,7 @@ import { linkTerms } from './glossary.js';
 import { fmtMod, successCount } from './dice.js';
 import { state } from './state.js';
 import { get } from './data.js';
+import { pollTally } from './polls.js';
 
 const RULE_NOTE = {
   adv: 'Advantage · d20+4 vs d20',
@@ -25,6 +26,7 @@ function head(m, tag = '') {
     ${m.charName ? `<span class="rcwho">${esc(m.charName)}</span>` : ''}
     <span class="rclabel">${linkTerms(esc(m.label || 'Roll'))}</span>
     ${tag}
+    ${m.target ? `<span class="rctarget" title="Aimed at">🎯 ${esc(m.target)}</span>` : ''}
     <span class="t">${esc(m.time || '')}</span>
   </div>`;
 }
@@ -198,6 +200,22 @@ export function turnCard(m) {
     <span class="tmdot" style="background:${safeColor(m.color)}"></span>
     <span class="tmwho">${esc(m.who || m.name || 'Someone')}</span>
     <span class="tmword">${word}</span>
+  </div>`;
+}
+
+/** A question with answers to tap, and how the table has answered so far.
+    The bars are the companion's; so is the rule that one tap is one vote and a
+    second tap moves it. */
+export function pollCard(m, uid) {
+  const { options, total } = pollTally(m, uid);
+  return `<div class="pollcard">
+    <div class="pollq">${linkTerms(esc(m.text || ''))}</div>
+    ${options.map(o => `<button class="pollopt${o.mine ? ' mine' : ''}" type="button" data-poll="${esc(o.label)}">
+      <span class="polllbl">${esc(o.label)}</span>
+      <span class="polltrack"><span class="pollfill" style="width:${o.pct}%"></span></span>
+      <span class="pollcount">${o.count || ''}</span>
+    </button>`).join('')}
+    <div class="pollfoot">${total} vote${total === 1 ? '' : 's'}${m.time ? ` · ${esc(m.time)}` : ''}</div>
   </div>`;
 }
 

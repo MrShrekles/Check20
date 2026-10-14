@@ -16,6 +16,7 @@ import {
 import { $, esc, toast, sendButton } from './dom.js';
 import { postNote, now } from './chat.js';
 import { isPlayerMode } from './session.js';
+import { chatSyncing, shareHandout } from './chatsync.js';
 
 const noteSvg = '<svg width="12" height="12" viewBox="0 0 24 24" style="stroke:var(--gold-2);fill:none;stroke-width:1.6"><path d="M5 4h11l3 3v13H5z"/><path d="M9 9h6M9 13h6M9 17h4"/></svg>';
 const delSvg = '<svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V5h6v2M7 7l1 13h8l1-13"/></svg>';
@@ -424,7 +425,8 @@ function renderEntries(entries, list, readOnly, names, depth = 0) {
         <textarea data-f="body" placeholder="Write..." ${readOnly ? 'readonly' : ''}>${esc(j.body)}</textarea>
         ${readOnly ? '' : `
         <div class="gearacts">
-          ${sendButton('Read this out: it goes to the chat log', 'data-a="hand"', 'Hand out')}
+          ${sendButton('Read this out: it goes to the chat log and the handouts on every phone', 'data-a="hand"', 'Hand out')}
+          ${chatSyncing() ? '<button class="tbbtn" data-a="show" title="Hand it out and open it on every screen at the table">Show everyone</button>' : ''}
         </div>`}
         <div class="jnotes"></div>
         <div class="jnoteadd">
@@ -470,10 +472,13 @@ function renderEntries(entries, list, readOnly, names, depth = 0) {
         if (path) j.folder = path; else delete j.folder;
         renderJournal();
       });
-      c.querySelector('[data-a=hand]').addEventListener('click', () => {
+      const handOut = popup => {
         if (!j.body?.trim() && !j.title?.trim()) return toast('There is nothing in this entry yet');
         postNote({ charName: 'Narrator', label: j.title || 'Handout', text: j.body || '' });
-      });
+        shareHandout({ id: `journal-${j.id}`, title: j.title || 'Handout', body: j.body || '', popup });
+      };
+      c.querySelector('[data-a=hand]').addEventListener('click', () => handOut(false));
+      c.querySelector('[data-a=show]')?.addEventListener('click', () => handOut(true));
     }
 
     /* Drag it onto another entry to file them together, onto a folder to join

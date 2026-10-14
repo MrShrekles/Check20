@@ -2,6 +2,7 @@
 
 import { toast } from './dom.js';
 import { state, ui, computed } from './state.js';
+import { theParty, castOf } from './party.js';
 import { initView, setRenderer, requestDraw } from './view.js';
 import { draw } from './render.js';
 import { computeLight } from './lighting.js';
@@ -144,7 +145,12 @@ async function boot() {
   /* A board that arrived carries the narrator's party with it, so the roster
      and the speaker list both have to hear about it. */
   setBoardHook(() => { renderRoster(); renderSpeakers(); renderInit(); });
-  setEncounterHooks({ build: encounterFields, apply: applyRoomTurn });
+  /* What a phone reads off the room document: the order, and the party's
+     creatures as its Cast list. */
+  setEncounterHooks({
+    build: () => ({ ...encounterFields(), characters: castOf(theParty(), state.items) }),
+    apply: applyRoomTurn,
+  });
   /* Every panel that reads the map has to be told the map changed underneath
      it. scenes.js cannot reach these itself without importing half the app. */
   setSceneSwitchHook(() => {
