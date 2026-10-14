@@ -4,15 +4,28 @@ import { state } from './state.js';
 import { distToSeg, itemBounds, drawnY, discY, discR, standRadii, tokenLift } from './geometry.js';
 import { pointInPoly, hasFill } from './drawing.js';
 
+/* Whether a layer's items are on screen for whoever is looking. The same two
+   tests the renderer's layer loop makes, and they have to stay the same two:
+   a token on a hidden layer was invisible and still clickable, so a click
+   aimed at the empty floor picked it up, and a player-view preview could open
+   the card of something on a narrator-only layer it was not showing. */
+export function layerShown(L) {
+  if (!L || !L.visible) return false;
+  return !(L.narrator && state.playerView);
+}
+
 /** Topmost item at the point, searched back to front. layerId narrows the
-    search to one layer; null searches all of them. */
+    search to one layer; null searches all of them. Only what is drawn can be
+    hit. */
 export function hitTest(wx, wy, layerId) {
   const g = state.grid.size;
   const tol = Math.max(6 / state.cam.z, 4);
   const items = state.items;
+  const shown = new Map(state.layers.map(L => [L.id, layerShown(L)]));
   for (let i = items.length - 1; i >= 0; i--) {
     const it = items[i];
     if (layerId && it.layerId !== layerId) continue;
+    if (!shown.get(it.layerId)) continue;
     if (it.kind === 'token') {
       /* Tested where it is drawn, not where it stands: a flying token is above
          its own square and an isometric one is lifted off its mark on the

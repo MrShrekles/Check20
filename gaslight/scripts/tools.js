@@ -326,6 +326,11 @@ export function initTools() {
 
     if (state.tool === 'erase') {
       const it = pick(w.x, w.y);
+      /* A locked layer refuses the eraser for the same reason it refuses a
+         drag: locking the map layer is how a narrator draws over it without
+         wrecking it, and an eraser that ignored the lock deleted it anyway. */
+      const itLayer = it && state.layers.find(l => l.id === it.layerId);
+      if (itLayer?.locked) { toast(`Layer "${itLayer.name}" is locked`); return; }
       if (it) {
         state.items = state.items.filter(i => i !== it);
         if (ui.sel.item === it) ui.sel.item = null;

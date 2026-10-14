@@ -2543,6 +2543,49 @@ const GLOSS = [
   ok(!bulkStatus({}).over, 'carrying nothing with no Strength is not over anything');
 }
 
+/* ---- only what is drawn can be clicked ----
+
+   hitTest() used to search every item whatever its layer was doing, so a token
+   on a hidden layer was invisible and still picked up by a click on the empty
+   floor. It now asks the same questions the renderer's layer loop does. */
+
+{
+  const { state } = await import('../scripts/state.js');
+  const { hitTest, pick, layerShown } = await import('../scripts/hittest.js');
+  const saved = { layers: state.layers, items: state.items, grid: state.grid, cam: state.cam,
+    playerView: state.playerView, activeLayerId: state.activeLayerId };
+  state.grid = { show: true, size: 50, ink: '', weight: 1 };
+  state.cam = { x: 0, y: 0, z: 1 };
+  state.playerView = false;
+  const L = (id, extra = {}) => ({ id, name: id, type: 'token', visible: true, locked: false, opacity: 1, narrator: false, ...extra });
+  state.layers = [L('low'), L('high')];
+  const below = { id: 'a', kind: 'token', layerId: 'low', x: 100, y: 100, size: 1 };
+  const above = { id: 'b', kind: 'token', layerId: 'high', x: 100, y: 100, size: 1 };
+  state.items = [below, above];
+  state.activeLayerId = 'high';
+
+  is(hitTest(100, 100, null), above, 'with both layers showing, the top one is picked');
+  state.layers[1].visible = false;
+  is(hitTest(100, 100, null), below, 'hide the top layer and the click reaches what is under it');
+  is(hitTest(100, 100, 'high'), null, 'and asking for the hidden layer by name finds nothing');
+  is(pick(100, 100), below, 'pick falls through from a hidden active layer');
+  state.layers[0].visible = false;
+  is(pick(100, 100), null, 'with nothing showing, nothing is picked');
+
+  state.layers = [L('low'), L('high', { narrator: true })];
+  is(hitTest(100, 100, null), above, 'a narrator-only layer answers the narrator');
+  state.playerView = true;
+  is(hitTest(100, 100, null), below, 'and not player view, which does not draw it');
+  ok(!layerShown(state.layers[1]), 'layerShown agrees with the renderer about a narrator layer in player view');
+  ok(!layerShown(undefined), 'an item whose layer is gone is not drawn, so it is not shown');
+
+  state.items = [{ id: 'c', kind: 'token', layerId: 'nowhere', x: 100, y: 100, size: 1 }];
+  state.playerView = false;
+  is(hitTest(100, 100, null), null, 'an item on a layer that no longer exists cannot be clicked');
+
+  Object.assign(state, saved);
+}
+
 /* ---- report ---- */
 
 console.log(`\n  ${pass} passed, ${fail} failed\n`);
