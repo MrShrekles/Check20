@@ -49,6 +49,13 @@ so they go up one level; `import()` resolves against the *module*
 | `scripts/rooms.js` | `'../companion/active-sheet.html'` | the page |
 | `scripts/session.js` | `'../../scripts/firebase.js'` | the module |
 | `index.html` | `'../scripts/auth-gate.js'`, `'../scripts/firebase.js'` | the page |
+| `table.html` | `'../scripts/automod-wordlist.js'`, `'../scripts/chat-cards.js'` | the page |
+| `tests/logic.test.mjs` | `'../../scripts/chat-cards.js'`, read as text | the test file |
+
+`chat-cards.js` is the companion's, loaded as a classic script so the table
+runs the companion's own chat moderation and handout pop-up rather than a
+copy of them. The test reads its `groupedTurnOrder()` out of the file so the
+turn order the phone plays can never drift from the one the table sends.
 
 `styles/*.css` and `scripts/*.js` inside this folder are plain relative links
 and need nothing. The VTT references `assets/` zero times.
@@ -131,7 +138,10 @@ Dependencies run one way, top to bottom. Nothing imports a module below it.
 | `mapstore.js` | battlemaps in this browser's IndexedDB — the default, and the free one |
 | `mappanel.js` | the Map window: the open scene's map, grid, scale, lighting and wash |
 | `sync.js` | live sync: the narrator publishes the board, players follow it |
-| `chatsync.js` | the chat, shared with the room — and so with the companion app |
+| `chatsync.js` | the chat, shared with the room — and so with the companion app; handouts and the pop-up |
+| `encounter.js` | the turn order in the companion's shape, for the room document — no DOM |
+| `moderation.js` | the companion's ban gate, word filter and rate limit, called rather than copied |
+| `polls.js` | poll tallies, `/poll`, and casting a vote |
 | `roommaps.js` | a battlemap sliced across Firestore documents, and cached by every player |
 | `storage.js` | Cloud Storage: uploading a map, the limits, and why a failure is never fatal |
 | `backdrop.js` | the battlemap under the grid: the decode cache, and placing one |
@@ -2406,6 +2416,30 @@ on the same room code.**
 - [ ] **The river is invisible when empty** — no line down the left of the map
       with nothing docked.
 
+**Companion parity, 2026-10-14. None of it seen in a browser yet. Two
+browsers again: the table as narrator, the companion on a phone or a second
+window, same room.**
+
+- [ ] **Roll a fight into the order at the table.** The phone's Initiative
+      panel shows it, whose turn it is, and the opposition as one Enemy Turn
+      when grouping is on.
+- [ ] **On the player's turn the phone offers End Turn**, and pressing it moves
+      the order at the table. Wrapping past the last one bumps the round on both.
+- [ ] **A token on a hidden or narrator-only layer** shows as `???` on the phone.
+- [ ] **Type a filtered word in the table's chat**: it is blocked, the strike
+      lands, and the ban notice appears above the chat box.
+- [ ] **`/poll Rest here? | Yes | No`** posts a poll both sides can vote on, and
+      a vote on one shows on the other.
+- [ ] **Hand out** a journal entry: it appears in the phone's Handouts list.
+      **Show everyone** also pops it up on every screen, the table included.
+- [ ] **A minion in the Party tab** appears in the phone's Cast list, with its
+      wounds once it is on the map and hurt.
+- [ ] **Pick a target on the phone and attack**: the table's card says who.
+- [ ] **Give the phone player an item**: the phone asks Take it / Leave it, and
+      leaving it puts it in the party's loot.
+- [ ] **Hide a layer** and a click no longer picks up what is on it; **lock**
+      one and Erase says so instead of deleting.
+
 ### Known to be missing rather than broken
 
 - Monster tokens dropped before 2026-09-22 have no `hpMax`, so no ring. Either
@@ -2713,10 +2747,11 @@ by its own id, so they carry no clobber risk at all.
 | room creation (the one `setDoc` on a room) | narrator.html, **Gaslight lobby** |
 | `name`, `welcomeMsg`, `lastActivityAt` | narrator.html, **Gaslight lobby** |
 | `narratorUid`, `status`, `gold`, `provokeLocked` | narrator.html |
-| `characters[]` (cast summary) | narrator.html |
-| `handoutPopup`, `typingNar` | narrator.html |
-| `encounter[]` | narrator.html. **Gaslight is meant to take this over and does not yet**: its order travels in the board only, so a phone sees none of it (G0.1 in ROADMAP.md) |
-| `encounterRound`, `encounterTurnIndex` | **Gaslight**, narrator.html *and* active-sheet — players advance their own turn |
+| `typingNar` | narrator.html |
+| `encounter[]` | **Gaslight** (takes over from narrator.html), from `encounter.js`, whenever the order changes |
+| `encounterRound`, `encounterTurnIndex` | **Gaslight**, narrator.html *and* active-sheet — players advance their own turn, and Gaslight reads it back |
+| `characters[]` (cast) | **Gaslight** writes the party's minions; narrator.html wrote its NPCs |
+| `handoutPopup` | narrator.html, **Gaslight** (Show everyone) |
 | `lastReaction` | narrator.html, active-sheet |
 | map and fog state | **Gaslight** (new; needs its own subcollection) |
 | `players/{uid}` | active-sheet, **Gaslight lobby** when a player joins |

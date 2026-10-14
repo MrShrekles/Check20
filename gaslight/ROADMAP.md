@@ -250,25 +250,35 @@ See **The companion, compared**. In order of what hurts a mixed table most.
 The rule for all of it: **a thing is written once, in the shared folder, and
 both apps import it.** A second copy is how the two drifted apart.
 
-**G0.1 The room speaks one protocol.** Everything in part 1 of the
-comparison, all in Gaslight unless marked:
+**G0.1 The room speaks one protocol.** *Done 2026-10-14, apart from the two
+items left below.* Everything in part 1 of the comparison, all in Gaslight
+unless marked:
 
-- Write `encounter[]`, `encounterRound` and `encounterTurnIndex` to the room
+- [x] Write `encounter[]`, `encounterRound` and `encounterTurnIndex` to the room
   document in the companion's shape whenever the order changes, and read a
   player's own turn advance back from them. The phone gets the order, End
   Turn and its target list back.
-- Send chat through the same automod, rate limit and ban check. Load the
+- [x] Send chat through the same automod, rate limit and ban check. Load the
   shared `automod-wordlist.js` and call the companion's gate rather than
-  writing a second one, and add Report to the log.
-- Render polls and let the table vote. Render the handout markdown.
-- A handout sent from the table also goes to `rooms/{CODE}/handouts`, and the
+  writing a second one. *(`moderation.js`.)*
+- [ ] Add Report to the table's log. Left for G0.6: the companion's Report
+  hangs off its own message markup, and one card renderer is where that
+  belongs.
+- [x] Render polls and let the table vote, and `/poll` to ask one. Handout
+  markdown renders in the pop-up, which is the companion's own.
+- [x] A handout sent from the table also goes to `rooms/{CODE}/handouts`, and the
   narrator can pop it up on every screen (`handoutPopup`).
-- Write the cast summary, `characters[]`, from the party.
-- Show `target` on a roll card.
-- The companion asks before a gift lands, refused items going to the pile
+- [x] Write the cast summary, `characters[]`, from the party's minions.
+- [x] Show `target` on a roll card.
+- [x] The companion asks before a gift lands, refused items going to the pile
   (in `active-sheet.js`).
-- Add a `firestore.rules` match for anything new, and a test per field
-  against the in-memory stand-in, so a renamed field fails here.
+- [x] *(Found on the way.)* The companion skipped the first handout a room
+  ever popped up; fixed on both sides.
+- [ ] A table player's `players/{uid}` summary stays current. Moved to G2.2,
+  which is the same write.
+- [x] Rules: nothing new was needed — every path written already allowed it.
+  Tests pin the encounter shape against the companion's own grouping, and the
+  poll and cast shapes.
 
 **G0.2 One rule set** *(D12, D13)*. Move the pure rules into a shared folder
 at the site root — `scripts/check20/`, ES modules — starting from Gaslight's
@@ -316,7 +326,8 @@ or the companion is replaced by Gaslight's sheet is D11's question.
 The narrator's standing complaint is that the canvas makes them think about
 mechanics instead of the scene. Smallest and most-felt first.
 
-**G1.1 Hidden layers stop answering the pointer.** `hitTest()` skips items
+**G1.1 Hidden layers stop answering the pointer.** *Done 2026-10-14; a
+locked layer also refuses the eraser now.* `hitTest()` skips items
 whose layer is hidden. Also skip a locked layer's items for Select (the map
 already does this via the Map layer's lock). One function, add assertions that
 a hidden layer's token is not picked. *No decision needed; do this first.*
@@ -465,9 +476,8 @@ Any time, in any order. None blocks anything.
 
 ## 4. Suggested order
 
-1. **G1.1** — a bug fix, no decision, under an hour.
-2. **G0.1** — the room protocol. A phone player in a Gaslight fight cannot see
-   the order, and the table's chat skips moderation; both are live bugs.
+1. ~~**G1.1**~~ — done.
+2. ~~**G0.1**~~ — done, bar Report (with G0.6) and the summary (with G2.2).
 3. Answer **D12** and **D13**, then **G0.2** — one rule set.
 4. Answer **D5**, then **G0.3** and straight on to **G2.2**.
 5. **G0.4** and **G0.5** — the small parity work and the shared look.
