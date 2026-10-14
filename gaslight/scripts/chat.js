@@ -10,13 +10,14 @@
 
 import { state, ui } from './state.js';
 import { requestDraw } from './view.js';
-import { $, esc } from './dom.js';
+import { $, esc, toast } from './dom.js';
 import { linkTerms } from './glossary.js';
 import { checkRoll, rollFormula } from './dice.js';
 import { checkCard, diceCard, tableCard, noteCard, turnCard, roundCard } from './rollcards.js';
 import { switchTab } from './tabs.js';
 import { notifyMessage } from './notify.js';
 import { isPlayerMode } from './session.js';
+import { canSend, banMessage, passesFilter, underRateLimit, initBanNotice } from './moderation.js';
 import {
   reactionEmoji, ANIMS, isEmojiOnly, chipsOf, reacted, myUid,
   sendReaction, broadcastAnim,
@@ -411,11 +412,25 @@ export function initChat() {
 
   /* Enter sends, Shift+Enter is a new line — the box holds several now, and a
      narrator reading out a paragraph should not have to send it in pieces. */
-  $('chatInput').addEventListener('keydown', function (e) {
+  $('chatInput').addEventListener('keydown', async function (e) {
     if (e.key !== 'Enter' || e.shiftKey) return;
     e.preventDefault();
     const v = this.value.trim(); if (!v) return;
+
+    /* The companion's three checks, in its order, and only on what somebody
+       typed. Rolls the app posts by itself — a group card rolling eight Brutes
+       into the order — are not chatter and are not counted, or a narrator
+       would hit the limit by running a fight. A blocked message keeps its
+       text unless the filter caught it, so a mute or a burst costs nothing to
+       retry. See moderation.js. */
+    if (!canSend()) { toast(banMessage() || 'You cannot send messages right now.'); return; }
     this.value = '';
+    if (!(await passesFilter(v, speaker()))) return;
+    if (!underRateLimit()) {
+      this.value = v;
+      toast('You are sending messages too fast - wait a few seconds and try again.');
+      return;
+    }
     let m;
     if (m = v.match(/^\/(c|check)\s+([+-]?\d+)\s*(adv|dis)?/i)) {
       const mod = +m[2];
@@ -426,6 +441,8 @@ export function initChat() {
       addMsg({ type: 'msg', charName: speaker(), text: v, time: now() });
     }
   });
+
+  initBanNotice('chatInput');
 
   /* The dice tray is shut until asked for. */
   $('diceToggle').addEventListener('click', () => {

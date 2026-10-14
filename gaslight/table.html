@@ -440,6 +440,12 @@
 
   <div class="gtip" id="gtip"></div>
 
+  <!-- The companion's chat rules: the word list, the ban gate and the rate
+       limit. Classic scripts on purpose, so both apps run the same copy; see
+       scripts/moderation.js. Before main.js, so they are listening when
+       Firebase says it is ready. -->
+  <script src="../scripts/automod-wordlist.js" defer></script>
+  <script src="../scripts/chat-cards.js" defer></script>
   <script type="module" src="scripts/main.js"></script>
 </body>
 
