@@ -3011,9 +3011,88 @@ async function giveItemTo(target) {
     closeGiveDialog();
 }
 
-// Items sent straight to this player land here, get added to the sheet, then the
-// gift doc is deleted so it can't be applied twice.
+// Items sent straight to this player land here and wait for an answer, one at
+// a time. Taking one puts it on the sheet; leaving it puts it in the party's
+// loot, because somebody still owns it and the pile is where a thing with no
+// owner lives. Either way the gift doc is then deleted so it can't be applied
+// twice. The table (Gaslight's giftcard.js) asks the same question: an item
+// appearing on your sheet unannounced is a nice surprise when it is a sword
+// and a bad one when it is cursed, or meant for somebody else.
 let _giftsUnsub = null;
+const _giftQueue = [];
+let _giftAsking = false;
+
+function applyGift(p) {
+    state.equipment.push(equipmentFromPayload(p));
+    saveState();
+    recalcArmorBonuses(); renderEquipment(); renderInventory(); calcDerived();
+
+    const from = p.fromName || 'Someone';
+    const what = p.name || 'an item';
+    // A gift is worth a line in the log - it changed the sheet
+    state.chat.unshift({
+        type: 'feature', time: chatTimestamp(),
+        name: `🎁 Received ${what}`,
+        tags: [`From ${from}`, p.category || 'gear'].filter(Boolean),
+        desc: p.desc || '',
+        diceRolls: [],
+    });
+    if (state.chat.length > 100) state.chat.length = 100;
+    saveState();
+    renderChat();
+}
+
+async function askNextGift(room) {
+    if (_giftAsking) return;
+    const next = _giftQueue.shift();
+    if (!next) return;
+    _giftAsking = true;
+    const arc = window.__arc;
+    const p = next.data;
+    const from = p.fromName || 'Someone';
+    const what = p.name || 'an item';
+
+    const dlg = document.getElementById('gift-ask-dialog');
+    let choice = 'take';
+    if (dlg) {
+        document.getElementById('gift-ask-from').textContent = `${from} sent you`;
+        document.getElementById('gift-ask-name').textContent = what;
+        document.getElementById('gift-ask-hint').textContent =
+            `Take it and it goes on your sheet${p.category === 'weapon' ? ' with your weapons' : p.category === 'armor' ? ' with your armor' : ''}. `
+            + `Leave it and it goes in the party's loot, where anyone can claim it.`;
+        choice = await new Promise(resolve => {
+            document.getElementById('gift-ask-take').onclick  = () => resolve('take');
+            document.getElementById('gift-ask-leave').onclick = () => resolve('leave');
+            // Escape is not an answer; the question stays until one is given.
+            dlg.oncancel = e => e.preventDefault();
+            if (!dlg.open) dlg.showModal();
+        });
+        dlg.close();
+    }
+
+    if (choice === 'leave') {
+        const { toUid, fromUid, fromName, sentAt, ...item } = p;
+        try {
+            await arc.setDoc(arc.doc(arc.db, 'rooms', room, 'loot', crypto.randomUUID()), {
+                ...item, amount: 1, addedAt: arc.serverTimestamp(),
+            });
+        } catch (e) {
+            // Not into the pile, so not out of the gifts either: it asks again next load.
+            console.error('[ARC] gift to loot failed:', e);
+            _giftAsking = false;
+            return askNextGift(room);
+        }
+    } else {
+        applyGift(p);
+        showChatToast(`${from} gave you ${what}`, 'Added to your sheet', () => setActivePanel('play'), 'Open sheet');
+    }
+
+    try {
+        await arc.deleteDoc(arc.doc(arc.db, 'rooms', room, 'gifts', next.id));
+    } catch(e) { console.error('[ARC] gift cleanup failed:', e); }
+    _giftAsking = false;
+    askNextGift(room);
+}
 
 function listenToGifts(room) {
     const arc = window.__arc;
@@ -3022,39 +3101,16 @@ function listenToGifts(room) {
     _giftsUnsub = arc.onSnapshot(
         arc.query(arc.collection(arc.db, 'rooms', room, 'gifts'), arc.where('toUid', '==', arc.uid)),
         snap => {
-            snap.docChanges().forEach(async change => {
+            snap.docChanges().forEach(change => {
                 if (change.type !== 'added') return;
+                if (_giftQueue.some(g => g.id === change.doc.id)) return;
                 const p = change.doc.data();
-                state.equipment.push(equipmentFromPayload(p));
-                saveState();
-                recalcArmorBonuses(); renderEquipment(); renderInventory(); calcDerived();
-
-                const from = p.fromName || 'Someone';
-                const what = p.name || 'an item';
-                ArcNotify.show(`${from} gave you an item`, what);
-                // ArcNotify no-ops while the page is focused - which is exactly when
-                // the player is looking at their sheet - so always toast as well.
-                showChatToast(`${from} gave you ${what}`,
-                    p.category === 'weapon' ? 'Added to your weapons'
-                        : p.category === 'armor' ? 'Added to your armor'
-                            : 'Added to your inventory',
-                    () => setActivePanel('play'), 'Open sheet');
-                // A gift is worth a line in the log - it changed the sheet
-                state.chat.unshift({
-                    type: 'feature', time: chatTimestamp(),
-                    name: `🎁 Received ${what}`,
-                    tags: [`From ${from}`, p.category || 'gear'].filter(Boolean),
-                    desc: p.desc || '',
-                    diceRolls: [],
-                });
-                if (state.chat.length > 100) state.chat.length = 100;
-                saveState();
-                renderChat();
-
-                try {
-                    await arc.deleteDoc(arc.doc(arc.db, 'rooms', room, 'gifts', change.doc.id));
-                } catch(e) { console.error('[ARC] gift cleanup failed:', e); }
+                // ArcNotify no-ops while the page is focused, which is fine here:
+                // the question itself is on screen.
+                ArcNotify.show(`${p.fromName || 'Someone'} sent you an item`, p.name || 'an item');
+                _giftQueue.push({ id: change.doc.id, data: p });
             });
+            askNextGift(room);
         },
         err => console.error('[ARC] gifts listener error:', err)
     );

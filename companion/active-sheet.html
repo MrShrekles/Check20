@@ -900,6 +900,21 @@
         </div>
     </dialog>
 
+    <!-- Somebody sent you something: take it, or leave it in the party's loot -->
+    <dialog id="gift-ask-dialog" class="arc-modal give-dialog" style="--modal-w:380px">
+        <div class="arc-modal-inner give-dialog-inner">
+            <div class="give-head">
+                <span class="give-kicker" id="gift-ask-from">A gift</span>
+            </div>
+            <p class="give-item-name" id="gift-ask-name"></p>
+            <p class="give-hint" id="gift-ask-hint"></p>
+            <div class="give-target-list">
+                <button class="give-target" id="gift-ask-take" type="button">Take it</button>
+                <button class="give-target" id="gift-ask-leave" type="button">Leave it in the party's loot</button>
+            </div>
+        </div>
+    </dialog>
+
     <!-- Weapon Attack Modal -->
     <div class="weapon-modal" id="weapon-modal" hidden>
         <div class="weapon-modal-scrim" id="wm-scrim"></div>
