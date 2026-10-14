@@ -23,7 +23,13 @@ import { $, esc, toast, sendButton } from './dom.js';
 import { postNote, now } from './chat.js';
 import { isPlayerMode } from './session.js';
 import { chatSyncing, shareHandout } from './chatsync.js';
-import { entriesFor, sharedWithParty, toggleVisibility, JOURNAL_NARRATOR } from './journalshare.js';
+import {
+  entriesFor, sharedWithParty, toggleVisibility, JOURNAL_NARRATOR,
+} from './journalshare.js';
+import {
+  setJournalHook, journalSyncing, roomEntries, roomNotesFor, addRoomNote,
+  removeRoomNote, foldRoomNotes, forgetEntry, publishJournal,
+} from './journalsync.js';
 
 /* Player view is a preview of a player's screen, so it hides what a player
    session hides and edits nothing a player could not. */
@@ -51,17 +57,39 @@ const speaker = () => $('speaker')?.value || (isPlayerMode() ? 'Player' : 'Narra
 
 const notesOf = j => (j.notes ||= []);
 
+/* The notes a card shows. A player's copy of a room entry already carries
+   everyone's. The narrator's own party entry is their local notes plus what
+   players have written on it in the room. Anything else is local only. */
+function notesFor(j) {
+  if (j.fromRoom) return j.notes || [];
+  if (!isPlayerMode() && sharedWithParty(j) && journalSyncing()) {
+    return [...notesOf(j), ...roomNotesFor(j.id)].sort((a, b) => (a.at || 0) - (b.at || 0));
+  }
+  return notesOf(j);
+}
+
+const myUid = () => window.__arc?.uid || '';
+
 function noteRow(j, n) {
+  /* A note from the room is somebody's, and the rules let a player take back
+     only their own. The narrator may take anyone's off their own entry. */
+  const canDelete = !n.remote || !isPlayerMode() || n.uid === myUid();
   const row = document.createElement('div');
   row.className = 'jnote';
   row.innerHTML = `
     <div class="jnotehead">
       <b>${esc(n.who || 'Someone')}</b>
       <span>${esc(n.time || '')}</span>
-      <button class="icobtn" data-a="delnote" title="Remove this note">${xSvg}</button>
+      ${canDelete ? `<button class="icobtn" data-a="delnote" title="Remove this note">${xSvg}</button>` : ''}
     </div>
     <p>${esc(n.text)}</p>`;
-  row.querySelector('[data-a=delnote]').addEventListener('click', () => {
+  row.querySelector('[data-a=delnote]')?.addEventListener('click', () => {
+    if (n.remote) {
+      removeRoomNote(j.id, n.uid, n.id).then(done => {
+        if (!done) toast('That note could not be removed. Are you still connected?');
+      });
+      return;
+    }
     j.notes = notesOf(j).filter(x => x !== n);
     renderJournal();
   });
@@ -86,7 +114,7 @@ function matches(j) {
   if (String(j.title || '').toLowerCase().includes(q)) return true;
   if (String(j.body || '').toLowerCase().includes(q)) return true;
   if (String(j.folder || '').toLowerCase().includes(q)) return true;
-  return (j.notes || []).some(n => String(n.text || '').toLowerCase().includes(q));
+  return notesFor(j).some(n => String(n.text || '').toLowerCase().includes(q));
 }
 
 /* A name no folder is using, for a pair that has just been grouped. */
@@ -246,6 +274,50 @@ function focusName(oldHead) {
 /** Rename a folder, and everything filed under it. */
 export function renderJournal() {
   const list = $('journalList');
+  if (!list) return;
+  const keep = grabFocus(list);
+  paintJournal(list);
+  if (keep) putFocus(list, keep);
+}
+
+/* The journal now repaints when somebody else does something — a player adds
+   a note, the narrator fixes a word — and a repaint replaces every field. So
+   whatever was being typed into keeps its text, its caret and its focus, or a
+   note half-written when another lands is a note lost. */
+function grabFocus(list) {
+  const el = document.activeElement;
+  if (!el || !list.contains(el) || !el.dataset?.f) return null;
+  const card = el.closest('[data-entry]');
+  if (!card) return null;
+  return {
+    entry: card.dataset.entry, f: el.dataset.f, value: el.value,
+    start: el.selectionStart, end: el.selectionEnd,
+  };
+}
+
+function putFocus(list, k) {
+  const card = [...list.querySelectorAll('[data-entry]')].find(c => c.dataset.entry === k.entry);
+  const el = card?.querySelector(`[data-f="${k.f}"]`);
+  if (!el) return;
+  // A note is not in state until it is sent, so its text has to be put back.
+  if (k.f === 'note') el.value = k.value;
+  el.focus();
+  try { el.setSelectionRange(k.start, k.end); } catch { /* not a text field */ }
+}
+
+/* What this screen lists. A narrator: their whole journal (Player view: the
+   party's part of it). A player in a live room: the narrator's party entries
+   from the room, and any party entry in their own table that the room does not
+   already have. */
+function listed(readOnly) {
+  const own = entriesFor(state.journal, readOnly);
+  if (!isPlayerMode() || !journalSyncing()) return own;
+  const room = roomEntries();
+  const ids = new Set(room.map(j => j.id));
+  return [...room, ...own.filter(j => !ids.has(j.id))];
+}
+
+function paintJournal(list) {
   const readOnly = asPlayer();
   list.innerHTML = '';
 
@@ -254,7 +326,7 @@ export function renderJournal() {
   const addRow = $('journalAdd')?.closest('.addrow');
   if (addRow) addRow.hidden = readOnly;
 
-  const visible = entriesFor(state.journal, readOnly);
+  const visible = listed(readOnly);
   const hits = visible.filter(matches);
 
   if (!visible.length) {
@@ -430,7 +502,7 @@ export function initJournalSearch() {
 
 function renderEntries(entries, list, readOnly, names, depth = 0) {
   entries.forEach(j => {
-    const notes = notesOf(j);
+    const notes = notesFor(j);
     const c = document.createElement('div');
     c.className = 'card' + (j.open ? ' open' : '');
     c.dataset.entry = j.id;
@@ -470,15 +542,24 @@ function renderEntries(entries, list, readOnly, names, depth = 0) {
 
     c.querySelector('.cardhead').addEventListener('click', e => {
       if (e.target.closest('[data-a=vis]')) {
-        const now = toggleVisibility(j);
-        toast(now === JOURNAL_NARRATOR
-          ? `${j.title || 'That entry'} is yours alone again`
+        /* Taking it back deletes the room's copy, and the players' notes with
+           it — so the narrator's journal keeps those first. */
+        const kept = sharedWithParty(j) ? foldRoomNotes(j) : 0;
+        const vis = toggleVisibility(j);
+        toast(vis === JOURNAL_NARRATOR
+          ? `${j.title || 'That entry'} is yours alone again${kept ? ` — the table's ${kept} note${kept === 1 ? '' : 's'} kept here` : ''}`
           : `${j.title || 'That entry'} is shared with the party`);
+        // Who can read a thing should change when you say so, not in a few seconds.
+        publishJournal({ now: true });
         renderJournal();
         return;
       }
       if (e.target.closest('[data-a=del]')) {
-        if (confirm('Delete this entry?')) { state.journal = state.journal.filter(x => x !== j); renderJournal(); }
+        if (confirm('Delete this entry?')) {
+          state.journal = state.journal.filter(x => x !== j);
+          forgetEntry(j.id);
+          renderJournal();
+        }
         return;
       }
       j.open = !j.open; renderJournal();
@@ -491,9 +572,20 @@ function renderEntries(entries, list, readOnly, names, depth = 0) {
     const addNote = () => {
       const text = field.value.trim();
       if (!text) return;
-      notesOf(j).push({ id: id(), who: speaker(), text, time: now() });
+      /* `at` orders notes from several people into one list; the clock text
+         alone does not sort across midnight or across machines. */
+      const note = { id: id(), who: speaker(), text, time: now(), at: Date.now() };
       field.value = '';
       j.open = true;
+      if (j.fromRoom) {
+        /* The narrator's entry, from the room: the note goes up under this
+           player's own key and comes back on the snapshot like anyone's. */
+        addRoomNote(j.id, note).then(done => {
+          if (!done) { field.value = text; toast('That note did not reach the room. Are you still connected?'); }
+        });
+        return;
+      }
+      notesOf(j).push(note);
       renderJournal();
     };
     c.querySelector('[data-a=addnote]').addEventListener('click', addNote);
@@ -535,6 +627,8 @@ function renderEntries(entries, list, readOnly, names, depth = 0) {
 
 export function initJournal() {
   initJournalSearch();
+  // The room's entries and notes arrive whenever somebody else acts.
+  setJournalHook(renderJournal);
   $('journalAdd').onclick = () => {
     // Written out rather than left missing, so a saved file says what it means.
     state.journal.unshift({ id: id(), title: '', body: '', notes: [], open: true, visibility: JOURNAL_NARRATOR });

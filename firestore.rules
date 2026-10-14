@@ -178,6 +178,42 @@ service cloud.firestore {
         }
       }
 
+      // ── THE JOURNAL ────────────────────────────────────────────────────
+      // The narrator's journal entries that they have marked for the party.
+      // Narrator-only entries never leave the narrator's browser, so every
+      // document here is one the table is meant to read. See
+      // gaslight/scripts/journalsync.js.
+      //
+      // The narrator writes the entry: creates it, edits it, and deletes it
+      // when it is taken back. A player writes exactly one thing, which is
+      // their own notes under it, kept at notes.<their uid>. One key each
+      // rather than one shared list is what stops two players adding a note at
+      // the same moment from writing over each other.
+      //
+      // A player may only update, never create: a note goes on an entry the
+      // narrator has shared, not on a document a player made up.
+      //
+      // As with the board, the catch-all at the bottom still lets any
+      // signed-in account through today, because rules that allow anything
+      // win. This block is what holds once Stage 2 turns that into a deny.
+
+      match /journal/{entryId} {
+        allow read: if isSignedIn();
+        allow create, delete: if isSignedIn() && roomNarrator(roomCode) == request.auth.uid;
+        allow update: if isSignedIn() && (
+          roomNarrator(roomCode) == request.auth.uid
+          || (
+            // Nothing but `notes` changes...
+            request.resource.data.diff(resource.data).affectedKeys().hasOnly(['notes'])
+            // ...and inside it, nothing but this player's own key...
+            && request.resource.data.get('notes', {}).diff(resource.data.get('notes', {}))
+                 .affectedKeys().hasOnly([request.auth.uid])
+            // ...which holds a list, as the app writes it.
+            && request.resource.data.get('notes', {}).get(request.auth.uid, []) is list
+          )
+        );
+      }
+
       match /moves/{uid} {
         allow read: if isSignedIn();
         // Your own square, and nobody else's.

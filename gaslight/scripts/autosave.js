@@ -13,6 +13,7 @@ import { snapshot, applyTable } from './persistence.js';
 import { autosaveKey } from './session.js';
 import { toast } from './dom.js';
 import { publishBoard, syncing } from './sync.js';
+import { publishJournal } from './journalsync.js';
 
 const KEY = autosaveKey();
 
@@ -70,6 +71,10 @@ function write() {
      than every handler remembering to say so. publishBoard debounces again on
      its own and skips a board that has not actually moved. */
   publishBoard();
+  /* The party's journal entries too. Same reasoning: typing into a shared
+     entry is a change only this tick notices, and the journal compares before
+     it writes, so a change anywhere else on the table costs it nothing. */
+  publishJournal();
   try {
     localStorage.setItem(KEY, data);
     last = data;

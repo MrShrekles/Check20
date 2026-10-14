@@ -44,6 +44,7 @@ import { session, isPlayerMode, PLAYER_CHAR_ID } from './session.js';
 import { dropToken, bringToCentre } from './placement.js';
 import { theParty, partyIds } from './party.js';
 import { startLoot, stopLoot } from './loot.js';
+import { startJournalSync, stopJournalSync } from './journalsync.js';
 import { roomTurn } from './encounter.js';
 
 const arc = () => window.__arc;
@@ -566,6 +567,7 @@ export function stopSync() {
   unsubs = [];
   clearTimeout(publishTimer);
   stopLoot();
+  stopJournalSync();
   lastEncounter = '';
   lastTurn = null;
 }
@@ -611,6 +613,8 @@ export function startSync() {
        one the companion app already reads, so a phone and a laptop are
        looking at the same loot. */
     startLoot();
+    // The narrator's party entries, and everybody's notes on them.
+    startJournalSync();
     mark('live');
     return true;
   }
@@ -641,6 +645,9 @@ export function startSync() {
 
   unsubs.push(watchPlayers(a));
   startLoot();
+  /* The journal publishes its party entries once the room has said what it
+     already holds, so it starts listening and does the rest itself. */
+  startJournalSync();
   publishBoard({ now: true });
   mark('live');
   return true;
