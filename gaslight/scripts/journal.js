@@ -6,7 +6,13 @@
    Notes are attributed to whoever the chat's speaker box is set to, so a
    player's notes come from their character.
 
-   In player mode the entry itself is read-only; the notes are not. */
+   In player mode the entry itself is read-only; the notes are not.
+
+   Every entry is the narrator's unless they mark it for the party (see
+   journalshare.js). A player, and the narrator's own Player view, list only
+   the party's: before this a player in player mode saw every entry on that
+   device, which was a small leak while the journal stayed on one machine and
+   a real one the day it syncs. */
 
 import { state, id } from './state.js';
 import {
@@ -17,10 +23,28 @@ import { $, esc, toast, sendButton } from './dom.js';
 import { postNote, now } from './chat.js';
 import { isPlayerMode } from './session.js';
 import { chatSyncing, shareHandout } from './chatsync.js';
+import { entriesFor, sharedWithParty, toggleVisibility, JOURNAL_NARRATOR } from './journalshare.js';
+
+/* Player view is a preview of a player's screen, so it hides what a player
+   session hides and edits nothing a player could not. */
+const asPlayer = () => isPlayerMode() || !!state.playerView;
 
 const noteSvg = '<svg width="12" height="12" viewBox="0 0 24 24" style="stroke:var(--gold-2);fill:none;stroke-width:1.6"><path d="M5 4h11l3 3v13H5z"/><path d="M9 9h6M9 13h6M9 17h4"/></svg>';
 const delSvg = '<svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V5h6v2M7 7l1 13h8l1-13"/></svg>';
 const xSvg = '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+
+const eyeSvg = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="2.8"/></svg>';
+const shutSvg = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><path d="M4 20L20 4"/></svg>';
+
+/* Who can read this entry, as a button that says so in words. Always shown,
+   not faded in on hover like the delete: a narrator should be able to see at a
+   glance which entries the table can read without pointing at each one. */
+function visButton(j) {
+  const party = sharedWithParty(j);
+  return `<button class="jvis${party ? ' party' : ''}" data-a="vis" aria-pressed="${party}"
+    title="${party ? 'The party can read this. Click to keep it to yourself.' : 'Only you can read this. Click to share it with the party.'}">
+    ${party ? eyeSvg : shutSvg}<span>${party ? 'Party' : 'Narrator'}</span></button>`;
+}
 
 /** Who a note is from: the chat speaker, so players sign as their character. */
 const speaker = () => $('speaker')?.value || (isPlayerMode() ? 'Player' : 'Narrator');
@@ -222,13 +246,21 @@ function focusName(oldHead) {
 /** Rename a folder, and everything filed under it. */
 export function renderJournal() {
   const list = $('journalList');
-  const readOnly = isPlayerMode();
+  const readOnly = asPlayer();
   list.innerHTML = '';
 
-  const hits = state.journal.filter(matches);
+  /* A player cannot write an entry, so the button that makes one only made an
+     empty card they could not type in. */
+  const addRow = $('journalAdd')?.closest('.addrow');
+  if (addRow) addRow.hidden = readOnly;
 
-  if (!state.journal.length) {
-    list.innerHTML = '<div class="hint" style="text-align:center;padding:20px 0">The journal is empty. Session notes, handouts, and lore go here.</div>';
+  const visible = entriesFor(state.journal, readOnly);
+  const hits = visible.filter(matches);
+
+  if (!visible.length) {
+    list.innerHTML = readOnly
+      ? '<div class="hint" style="text-align:center;padding:20px 0">Nothing in the journal has been shared with the party yet.</div>'
+      : '<div class="hint" style="text-align:center;padding:20px 0">The journal is empty. Session notes, handouts, and lore go here.</div>';
     return;
   }
   if (!hits.length) {
@@ -409,6 +441,7 @@ function renderEntries(entries, list, readOnly, names, depth = 0) {
         ${noteSvg}
         <span class="title">${esc(j.title || 'Untitled')}</span>
         ${notes.length ? `<span class="jcount" title="${notes.length} note${notes.length === 1 ? '' : 's'}">${notes.length}</span>` : ''}
+        ${readOnly ? '' : visButton(j)}
         ${readOnly ? '' : `<button class="icobtn" data-a="del" title="Delete entry">${delSvg}</button>`}
       </div>
       <div class="cardbody">
@@ -436,6 +469,14 @@ function renderEntries(entries, list, readOnly, names, depth = 0) {
       </div>`;
 
     c.querySelector('.cardhead').addEventListener('click', e => {
+      if (e.target.closest('[data-a=vis]')) {
+        const now = toggleVisibility(j);
+        toast(now === JOURNAL_NARRATOR
+          ? `${j.title || 'That entry'} is yours alone again`
+          : `${j.title || 'That entry'} is shared with the party`);
+        renderJournal();
+        return;
+      }
       if (e.target.closest('[data-a=del]')) {
         if (confirm('Delete this entry?')) { state.journal = state.journal.filter(x => x !== j); renderJournal(); }
         return;
@@ -495,7 +536,8 @@ function renderEntries(entries, list, readOnly, names, depth = 0) {
 export function initJournal() {
   initJournalSearch();
   $('journalAdd').onclick = () => {
-    state.journal.unshift({ id: id(), title: '', body: '', notes: [], open: true });
+    // Written out rather than left missing, so a saved file says what it means.
+    state.journal.unshift({ id: id(), title: '', body: '', notes: [], open: true, visibility: JOURNAL_NARRATOR });
     renderJournal();
     $('journalList').querySelector('[data-f=title]')?.focus();
   };

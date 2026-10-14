@@ -112,6 +112,10 @@ async function boot() {
   initTables();
   initSettings();
   initJournal();
+  /* Player view hides the narrator's own journal entries, and the journal is
+     not on the canvas, so it has to hear about the toggle. Here rather than in
+     toolbar.js, which sits above the sidebar panes and cannot import them. */
+  document.getElementById('pvToggle')?.addEventListener('click', () => renderJournal());
   initRoster();
   initSheet();
   initInitiative();
