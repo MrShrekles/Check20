@@ -5934,7 +5934,9 @@ body[data-page-title="Active-Sheet"] #site-header {
     color: var(--text); margin-bottom: 10px; text-align: center;
     transition: background 0.2s, border-color 0.2s;
 }
-.enc-turn-bar--enemy  { background: rgba(224,85,85,0.12);  border: 1px solid rgba(224,85,85,0.4);  color: #e05555; }
+/* "foe" is Gaslight's word for a monster taking its own turn rather than the
+   grouped Enemy Turn; it is still the opposition. */
+.enc-turn-bar--enemy, .enc-turn-bar--foe { background: rgba(224,85,85,0.12);  border: 1px solid rgba(224,85,85,0.4);  color: #e05555; }
 .enc-turn-bar--player { background: rgba(80,160,220,0.12); border: 1px solid rgba(80,160,220,0.4); color: #50a0dc; }
 .enc-turn-bar--npc    { background: rgba(155,114,207,0.12); border: 1px solid rgba(155,114,207,0.4); color: #9b72cf; }
 .enc-turn-bar--event  { background: var(--panel);          border: 1px solid var(--border);         color: var(--muted); }

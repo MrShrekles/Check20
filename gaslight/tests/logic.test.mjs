@@ -2586,6 +2586,86 @@ const GLOSS = [
   Object.assign(state, saved);
 }
 
+/* ---- the order, in the companion's shape ----
+
+   A phone reads the turn order off the room document, and its End Turn
+   button writes an index into the companion's GROUPED order. These hold
+   Gaslight's order and the companion's grouping to the same list, so the
+   index means the same creature on both screens. */
+
+{
+  const { readFileSync } = await import('node:fs');
+  const { toEncounter, groupedOrder, turnFromRoom, roomTurn, combatantId } = await import('../scripts/encounter.js');
+
+  // The companion's own function, read out of its file, so the copy cannot drift.
+  const src = readFileSync(new URL('../../scripts/chat-cards.js', import.meta.url), 'utf8');
+  const fnSrc = src.match(/function groupedTurnOrder\(encounter\) \{[\s\S]*?\r?\n\}/)?.[0];
+  ok(fnSrc, 'the companion still has groupedTurnOrder() where encounter.js says it is');
+  const companionOrder = new Function(`${fnSrc}; return groupedTurnOrder;`)();
+
+  const chars = { pc1: { id: 'pc1', name: 'Vex', conditions: ['Prone'], res: { hp: { current: 5, max: 9 } } } };
+  const items = {
+    m1: { id: 'm1', monster: 'Brute', hpMax: 16, taken: 4, layerId: 'tok' },
+    m2: { id: 'm2', monster: 'Brute', hpMax: 16, taken: 16, layerId: 'tok' },
+    m3: { id: 'm3', stat: {}, hpMax: 9, taken: 0, layerId: 'gm' },
+  };
+  const look = {
+    char: c => chars[c.charId] || null,
+    item: c => items[c.itemId] || null,
+    hidden: c => items[c.itemId]?.layerId === 'gm',
+  };
+  const list = [
+    { name: 'Brute', val: 18, itemId: 'm1' },
+    { name: 'Vex', val: 15, charId: 'pc1' },
+    { name: 'Lair', val: 12 },
+    { name: 'Brute', val: 9, itemId: 'm2' },
+    { name: 'Shade', val: 4, itemId: 'm3' },
+  ];
+  const single = list.map(c => ({ group: false, val: c.val, members: [c] }));
+  const foes = list.filter(c => c.itemId);
+  const grouped = [
+    { group: true, val: 18, members: foes },
+    { group: false, val: 15, members: [list[1]] },
+    { group: false, val: 12, members: [list[2]] },
+  ];
+
+  for (const [label, order] of [['each foe its own turn', single], ['the opposition as one', grouped]]) {
+    for (let turn = 0; turn < order.length; turn++) {
+      const { encounter, encounterTurnIndex } = toEncounter({ list, turn, round: 2 }, order, look);
+      const theirs = companionOrder(encounter);
+      is(theirs.length, order.length, `${label}: the phone plays the same number of turns`);
+      const up = theirs[encounterTurnIndex];
+      const mine = order[turn];
+      if (mine.group) ok(up._isEnemyGroup, `${label}: turn ${turn} is the opposition on the phone too`);
+      else is(up.id, combatantId(mine.members[0], list.indexOf(mine.members[0])), `${label}: turn ${turn} is the same combatant on the phone`);
+    }
+    is(groupedOrder(toEncounter({ list, turn: 0 }, order, look).encounter).map(e => e.id).join(),
+      companionOrder(toEncounter({ list, turn: 0 }, order, look).encounter).map(e => e.id).join(),
+      `${label}: encounter.js's copy of the grouping agrees with the companion's`);
+  }
+
+  const { encounter } = toEncounter({ list, turn: 0, round: 1 }, single, look);
+  const vex = encounter.find(e => e.name === 'Vex');
+  is(vex.type, 'player', 'a character is a player, which is what End Turn looks for');
+  is(`${vex.hp}/${vex.maxHp}`, '5/9', 'and carries their wounds');
+  is(vex.conditions.join(), 'Prone', 'and their conditions');
+  is(encounter[0].hp, 12, 'a monster carries what it has left, not what it has taken');
+  ok(encounter[3].defeated, 'one with nothing left is down');
+  ok(encounter[4].hidden, 'a token the table cannot see is hidden on the phone too');
+  is(encounter[2].type, 'event', 'a name typed into the order has no wounds to show');
+  ok(encounter.every(e => Object.values(e).every(v => v !== undefined)), 'nothing undefined goes to Firestore');
+  is(toEncounter({ list: [], turn: 3 }, [], look).encounterTurnIndex, 0, 'an empty order points at turn 0');
+
+  // Reading a phone's End Turn back.
+  is(turnFromRoom({ encounterTurnIndex: 2, encounterRound: 1 }, { turn: 1, round: 1 }, 5)?.turn, 2, 'a phone ending its turn moves the order on');
+  is(turnFromRoom({ encounterTurnIndex: 1, encounterRound: 1 }, { turn: 1, round: 1 }, 5), null,
+    "the room saying what it said last time is nobody's change, however far the table has moved");
+  is(turnFromRoom({ encounterTurnIndex: 7, encounterRound: 3 }, null, 5)?.turn, 2, 'an index past the end wraps');
+  is(turnFromRoom({ encounterRound: 3 }, null, 5), null, 'a room with no index says nothing');
+  is(turnFromRoom({ encounterTurnIndex: 1, encounterRound: 2 }, null, 0), null, 'and nothing applies to an empty order');
+  is(roomTurn({ encounterTurnIndex: 0, encounterRound: 1 })?.round, 1, 'roomTurn reads the pair');
+}
+
 /* ---- report ---- */
 
 console.log(`\n  ${pass} passed, ${fail} failed\n`);

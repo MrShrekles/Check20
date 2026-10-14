@@ -30,7 +30,7 @@ import {
   backdropChanged, removeBackdrop,
 } from './scenes.js';
 import { renderMapPanel } from './mappanel.js';
-import { setZoomHook, setPresenceHook, setBoardHook } from './sync.js';
+import { setZoomHook, setPresenceHook, setBoardHook, setEncounterHooks } from './sync.js';
 import { setBackdropHooks, openCardFor } from './tools.js';
 import { hideMonsterCard } from './monstercard.js';
 import { hideStatCard } from './statcard.js';
@@ -40,7 +40,7 @@ import { renderPartyGroup } from './partypanel.js';
 import { hideTokenCard } from './tokencard.js';
 import { setTokenPlacedHook } from './monsters.js';
 import { showPopFor, setCardBackHook, hidePop } from './props.js';
-import { initInitiative, renderInit } from './initiative.js';
+import { initInitiative, renderInit, encounterFields, applyRoomTurn } from './initiative.js';
 import { hideGroupCard } from './groupcard.js';
 import { initTabs } from './tabs.js';
 import { initSidebarResize } from './sidebar.js';
@@ -144,6 +144,7 @@ async function boot() {
   /* A board that arrived carries the narrator's party with it, so the roster
      and the speaker list both have to hear about it. */
   setBoardHook(() => { renderRoster(); renderSpeakers(); renderInit(); });
+  setEncounterHooks({ build: encounterFields, apply: applyRoomTurn });
   /* Every panel that reads the map has to be told the map changed underneath
      it. scenes.js cannot reach these itself without importing half the app. */
   setSceneSwitchHook(() => {

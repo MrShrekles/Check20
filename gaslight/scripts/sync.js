@@ -44,6 +44,7 @@ import { session, isPlayerMode, PLAYER_CHAR_ID } from './session.js';
 import { dropToken, bringToCentre } from './placement.js';
 import { theParty, partyIds } from './party.js';
 import { startLoot, stopLoot } from './loot.js';
+import { roomTurn } from './encounter.js';
 
 const arc = () => window.__arc;
 
@@ -87,6 +88,20 @@ let warned = false;
 const nagged = new Set();
 
 export const syncing = () => unsubs.length > 0;
+
+/* The turn order also goes up to the room document, in the companion's shape,
+   because that is where a phone reads it. `encounter.js` holds the shape;
+   initiative.js knows the order. Hooks rather than an import, the same as the
+   board hook, so this module does not reach up into the panels.
+
+   `lastTurn` is the room's index and round as last written or read here. A
+   snapshot that still says that is nobody's change, however different the
+   table's own order has become in the 450ms before the next publish. */
+let encounterOf = null;
+let onRoomTurn = null;
+let lastEncounter = '';
+let lastTurn = null;
+export const setEncounterHooks = ({ build, apply }) => { encounterOf = build; onRoomTurn = apply; };
 
 /* ---- what travels ----
 
@@ -177,15 +192,24 @@ async function write() {
     toast(`This scene is ${Math.round(json.length / 1024)}KB and nears the limit for sharing. Erase some drawing, or split it across scenes.`);
   }
 
+  /* Only when it changed: every field on the room document is a read for
+     every phone listening to it, and a token drag changes nothing here. */
+  const roomFields = { sceneId: state.sceneId, sceneName: activeSceneName() };
+  const enc = encounterOf?.();
+  const encJson = enc ? JSON.stringify(enc) : '';
+  if (enc && encJson !== lastEncounter) {
+    Object.assign(roomFields, enc);
+    lastEncounter = encJson;
+    lastTurn = roomTurn(enc);   // before the write, so its own echo matches
+  }
+
   try {
     await a.setDoc(a.doc(a.db, 'rooms', session.room, 'board', state.sceneId), clean(board));
-    await a.updateDoc(a.doc(a.db, 'rooms', session.room), {
-      sceneId: state.sceneId,
-      sceneName: activeSceneName(),
-    });
+    await a.updateDoc(a.doc(a.db, 'rooms', session.room), clean(roomFields));
     mark('live');
   } catch (err) {
     console.warn('[gaslight] could not publish the board:', err);
+    lastEncounter = '';   // try the order again with the next publish
     mark('offline');
   }
 }
@@ -542,6 +566,8 @@ export function stopSync() {
   unsubs = [];
   clearTimeout(publishTimer);
   stopLoot();
+  lastEncounter = '';
+  lastTurn = null;
 }
 
 /**
@@ -597,6 +623,21 @@ export function startSync() {
       applyMove(change.doc.id, change.doc.data());
     }
   }, err => console.warn('[gaslight] moves listener:', err)));
+
+  /* A player on a phone ends their own turn by writing the index and the
+     round to the room. The first snapshot is whatever an earlier session left
+     there, so it is noted and not applied; this table's order replaces it on
+     the publish below. */
+  let seen = false;
+  unsubs.push(a.onSnapshot(roomRef, snap => {
+    const data = snap.data() || {};
+    const t = roomTurn(data);
+    if (!t) return;
+    if (!seen) { seen = true; lastTurn ||= t; return; }
+    const before = lastTurn;
+    lastTurn = t;
+    if (onRoomTurn?.(data, before)) publishBoard();
+  }, err => console.warn('[gaslight] room listener:', err)));
 
   unsubs.push(watchPlayers(a));
   startLoot();

@@ -196,7 +196,7 @@ export function turnCard(m) {
   const word = side === 'party' ? 'Your turn' : side === 'enemy' ? 'Enemy turn' : 'Turn';
   return `<div class="turnmsg ${side}">
     <span class="tmdot" style="background:${safeColor(m.color)}"></span>
-    <span class="tmwho">${esc(m.who || 'Someone')}</span>
+    <span class="tmwho">${esc(m.who || m.name || 'Someone')}</span>
     <span class="tmword">${word}</span>
   </div>`;
 }

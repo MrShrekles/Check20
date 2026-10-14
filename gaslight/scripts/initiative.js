@@ -16,6 +16,7 @@ import { d20 } from './dice.js';
 import { monsterCheck, allMonsters } from './monsters.js';
 import { statCheck } from './tokenstats.js';
 import { revealWin } from './dock.js';
+import { toEncounter, turnFromRoom } from './encounter.js';
 
 /** The item on the map for a combatant, if it is still there. */
 function itemFor(c) {
@@ -179,6 +180,43 @@ export function currentTurnRefs() {
   const entry = playOrder()[state.init.turn];
   if (!entry) return [];
   return entry.members.map(c => ({ charId: c.charId, itemId: c.itemId }));
+}
+
+/* ---- the order on a phone ----
+
+   The companion reads the order off the room document. These two are what
+   sync.js calls to put it there and to hear a phone end its turn; the shape
+   and the reasoning behind its types are in encounter.js. */
+
+/** Whether the table can see a combatant's token at all. */
+function hiddenFromTable(c) {
+  const it = itemFor(c);
+  if (!it) return false;
+  const L = state.layers.find(l => l.id === it.layerId);
+  return !L || !L.visible || !!L.narrator;
+}
+
+export function encounterFields() {
+  return toEncounter(state.init, playOrder(), {
+    char: c => (c.charId && state.chars.find(x => x.id === c.charId)) || null,
+    item: itemFor,
+    hidden: hiddenFromTable,
+  });
+}
+
+/** A turn ended on a phone. True if it changed the order, so it gets published. */
+export function applyRoomTurn(data, last) {
+  const t = turnFromRoom(data, last, playOrder().length);
+  if (!t) return false;
+  const wrapped = t.round > (state.init.round || 1);
+  state.init.turn = t.turn;
+  state.init.round = t.round;
+  /* The phone posts whose turn it is, but not the round line Next posts here,
+     so a fight run from both would lose its rounds in the log. */
+  if (wrapped) addMsg({ type: 'round', round: t.round, elapsed: elapsedLabel(t.round), time: now() });
+  renderInit();
+  requestDraw();
+  return true;
 }
 
 export function renderInit() {
@@ -400,6 +438,8 @@ export function initInitiative() {
     addMsg({
       type: 'turn',
       who: grouped ? `The opposition · ${entry.members.length}` : up.name,
+      // The companion's turn line reads `name`, and the phones see this too.
+      name: grouped ? 'Enemy Turn' : up.name,
       side: grouped ? 'enemy' : up.charId ? 'party' : up.itemId ? 'enemy' : 'other',
       color: dotFor(up, itemFor(up)),
       round: state.init.round || 1,
