@@ -76,7 +76,8 @@ function tablesTab(ch) {
 
 /* ---- conditions ---- */
 
-function rollEffect(name) {
+/** What a condition does to rolls, in words. Shared with the Rules tab. */
+export function rollEffect(name) {
   const rule = CONDITION_DISADVANTAGE[name];
   if (!rule) return '';
   if (rule === 'all') return 'Disadvantage on every check';

@@ -2227,3 +2227,32 @@ input.pnote {
   padding: 3px 10px;
   cursor: pointer;
 }
+
+/* Rules tab: the glossary and the phone's Ref lists, one search for all four.
+   The bar is the sheet's sub-tab bar, so it reads as the same control. */
+.ruletabs {
+  margin: 8px 8px 0
+}
+
+.ruletabs button {
+  padding: 5px 4px;
+  font-size: calc(11px * var(--fs))
+}
+
+.rulesearch select[hidden] {
+  display: none
+}
+
+#ruleList .refgroup {
+  margin: 6px 0 -2px
+}
+
+#ruleList .refrule {
+  font-size: calc(11px * var(--fs));
+  color: var(--cream);
+  font-style: italic
+}
+
+.ruleaction {
+  margin-bottom: 0
+}

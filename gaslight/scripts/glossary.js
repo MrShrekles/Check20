@@ -32,13 +32,18 @@ export function linkTerms(escapedText) {
   return escapedText.replace(termRegex, m => `<span class="gterm" data-term="${m.toLowerCase()}">${m}</span>`);
 }
 
-export function renderRules() {
-  const q = $('ruleSearch').value.trim().toLowerCase();
-  const ty = $('ruleType').value;
-  const list = $('ruleList');
-  const hits = GLOSSARY.filter(g =>
+/** Glossary entries matching a search and a type filter. The Rules tab's
+    other lists count their own hits; this is the glossary's. */
+export function glossaryHits(q = '', ty = '') {
+  q = String(q).trim().toLowerCase();
+  return GLOSSARY.filter(g =>
     (!ty || g.type === ty) &&
     (!q || g.term.toLowerCase().includes(q) || g.definition.toLowerCase().includes(q)));
+}
+
+export function renderRules() {
+  const list = $('ruleList');
+  const hits = glossaryHits($('ruleSearch').value, $('ruleType').value);
 
   if (!hits.length) {
     list.innerHTML = '<div class="hint" style="text-align:center;padding:16px 0">No matching terms.</div>';
@@ -57,8 +62,8 @@ export function initGlossary() {
     o.value = t; o.textContent = t[0].toUpperCase() + t.slice(1);
     sel.appendChild(o);
   }
-  $('ruleSearch').addEventListener('input', renderRules);
-  sel.addEventListener('change', renderRules);
+  /* The search box and the type filter are wired in rulespane.js, which
+     decides whether the glossary or one of the phone's lists is showing. */
 
   const gtip = $('gtip');
   document.addEventListener('mouseover', e => {
@@ -73,6 +78,4 @@ export function initGlossary() {
     gtip.style.left = Math.max(6, Math.min(window.innerWidth - gtip.offsetWidth - 6, r.left)) + 'px';
     gtip.style.top = Math.max(6, r.top - gtip.offsetHeight - 6) + 'px';
   });
-
-  renderRules();
 }

@@ -12,6 +12,7 @@ import { toggleHotkeys } from './hotkeys.js';
 import { initLayers, renderLayers } from './layers.js';
 import { initProps } from './props.js';
 import { loadGlossary, initGlossary } from './glossary.js';
+import { initRulesPane } from './rulespane.js';
 import { initChat, addMsg, now, renderSpeakers } from './chat.js';
 import { initJournal, renderJournal } from './journal.js';
 import { initRoster, renderRoster } from './roster.js';
@@ -191,6 +192,11 @@ async function boot() {
     console.warn('Check20 data failed to load:', err);
     toast('Some Check20 data could not be loaded');
   }
+
+  /* The Rules tab reads the glossary and the conditions, so it is wired once
+     both have had their chance — whether or not either arrived. Each list says
+     for itself when its data is missing. */
+  initRulesPane();
 
   // A table kept in localStorage between reloads. It replays through the same
   // migrations as a loaded file, so it must come after the data is ready.
