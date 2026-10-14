@@ -26,7 +26,13 @@ import { requestDraw } from './view.js';
 import { placeOrBring } from './placement.js';
 import { renderFeaturesPanel, initFeatures, ensureFeatureData, resetFeaturePicker } from './features.js';
 import { renderGearPanel, initGear, ensureGearData, resetGearBrowser } from './gear.js';
-import { renderSpellsPanel, initSpells, ensureSpellData, resetSpellBrowser, spellTabs } from './spells.js';
+import {
+  renderSpellsPanel, initSpells, ensureSpellData, resetSpellBrowser, spellTabs, recoverButton, askRecoverMana,
+} from './spells.js';
+import {
+  canRecoverMana, customResources, addCustomResource, stepCustomResource, setCustomResource,
+  editCustomResource, removeCustomResource,
+} from './resources.js';
 import { renderRefPanel, initReference, refTabs } from './reference.js';
 import { ensureTableData } from './tables.js';
 import { renderProgressionPanel, initProgression } from './progression.js';
@@ -47,6 +53,11 @@ const subTab = { kit: 'features', spells: 'favorites', ref: 'tables' };
 
 /* Damage and heal notes, kept per character so they survive a re-render. */
 const notes = new Map();
+
+/* Which characters have the Health cog open. Every edit re-renders the panel,
+   and the drawer used to snap shut each time — tolerable for one number,
+   not for adding three resources in a row. */
+const cogOpen = new Set();
 
 export const activeCharacter = () => state.chars.find(c => c.id === activeId) || null;
 export const activeCharacterId = () => activeId;
@@ -213,7 +224,7 @@ function block(title, cog) {
 function modifierDrawer(ch, changed) {
   const d = document.createElement('div');
   d.className = 'smods';
-  d.hidden = true;
+  d.hidden = !cogOpen.has(ch.id);
   d.innerHTML = `
     <div class="smodgrid">
       <label>Wound bonus
@@ -248,7 +259,10 @@ function modifierDrawer(ch, changed) {
     </div>
     <div class="hint">Wounds and Mana are worked out from the checks; these are
       the bonuses on top. A Tank's +10 Wounds goes in Wound bonus. An Intellect
-      spellcaster sets Mana base to 6 and Casts on to Intellect.</div>`;
+      spellcaster sets Mana base to 6 and Casts on to Intellect.</div>
+    ${customResEditor(ch)}`;
+
+  bindCustomResEditor(d, ch, changed);
 
   d.querySelectorAll('[data-mod-f]').forEach(i => i.addEventListener('change', () => {
     const path = i.dataset.modF;
@@ -265,6 +279,92 @@ function modifierDrawer(ch, changed) {
     changed(ch);
   }));
   return d;
+}
+
+/* ---- custom resources ----
+
+   The companion's custom resource pills, and the list under its Resources
+   cog where they are added and removed. Here the list also renames and
+   re-maxes in place, which the phone cannot: there a typo meant deleting the
+   resource and adding it again. The shape is the phone's, untouched. */
+
+function customResEditor(ch) {
+  const list = customResources(ch);
+  return `
+    <div class="scresedit">
+      <h5>Your own resources</h5>
+      ${list.map(r => `
+        <div class="scresrow" data-cres-row="${esc(r.id)}">
+          <input type="text" data-cres-label value="${esc(r.label)}" maxlength="18" title="Name">
+          <label>max <input type="number" min="0" data-cres-max value="${r.max}"></label>
+          <button class="tcstep" data-cres-del title="Remove ${esc(r.label)}">&#10005;</button>
+        </div>`).join('')}
+      <div class="scresrow add">
+        <input type="text" data-cres-new-label maxlength="18" placeholder="Rage, Ki, charges…">
+        <label>max <input type="number" min="0" data-cres-new-max placeholder="0"></label>
+        <button class="tbbtn" data-cres-add>+ Add</button>
+      </div>
+      <div class="hint">Anything that is not Mana or the class resource. A new
+        one starts full. Long Rest leaves these alone, as it does on the phone:
+        what refills one is the class's rule, so set it back by hand.</div>
+    </div>`;
+}
+
+function bindCustomResEditor(d, ch, changed) {
+  d.querySelectorAll('[data-cres-row]').forEach(row => {
+    const id = row.dataset.cresRow;
+    row.querySelector('[data-cres-label]').addEventListener('change', e => {
+      editCustomResource(ch, id, { label: e.target.value }); changed(ch);
+    });
+    row.querySelector('[data-cres-max]').addEventListener('change', e => {
+      editCustomResource(ch, id, { max: e.target.value }); changed(ch);
+    });
+    row.querySelector('[data-cres-del]').addEventListener('click', () => {
+      removeCustomResource(ch, id); changed(ch);
+    });
+  });
+  const label = d.querySelector('[data-cres-new-label]');
+  const max = d.querySelector('[data-cres-new-max]');
+  const add = () => {
+    /* No name, nothing to add — the same as the phone. Say so rather than
+       letting the button look like it did nothing. */
+    if (!label.value.trim()) { label.focus(); return toast('Give the resource a name first'); }
+    addCustomResource(ch, label.value, max.value);
+    changed(ch);
+  };
+  d.querySelector('[data-cres-add]').addEventListener('click', add);
+  label.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); add(); } });
+  max.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); add(); } });
+}
+
+/* The pills themselves, under the four fixed tiles. The same tile as Mana,
+   so a Rage of 3 / 4 reads like everything else on the panel. */
+function customResTiles(ch) {
+  const list = customResources(ch);
+  if (!list.length) return '';
+  return `<div class="sresgrid scresgrid">${list.map(r => `
+    <div class="srestile" data-cres="${esc(r.id)}">
+      <div class="rl">${esc(r.label)}</div>
+      <div class="rv">
+        <button class="tcstep" data-cres-step="-1" title="−1">−</button>
+        <input type="number" data-cres-set value="${r.current}">
+        <span class="rmax">/</span>
+        <span class="rmax rmaxfix" title="Change the maximum under the cog">${r.max}</span>
+        <button class="tcstep" data-cres-step="1" title="+1">+</button>
+      </div>
+    </div>`).join('')}</div>`;
+}
+
+function bindCustomResTiles(wrap, ch) {
+  wrap.querySelectorAll('[data-cres]').forEach(tile => {
+    const id = tile.dataset.cres;
+    tile.querySelectorAll('[data-cres-step]').forEach(b => b.addEventListener('click', () => {
+      stepCustomResource(ch, id, +b.dataset.cresStep); changed(ch);
+    }));
+    tile.querySelector('[data-cres-set]').addEventListener('change', e => {
+      setCustomResource(ch, id, e.target.value); changed(ch);
+    });
+  });
 }
 
 function identityBlock(ch) {
@@ -377,22 +477,26 @@ function checksBlock(ch) {
 }
 
 function healthBlock(ch) {
-  const el = block('Health', 'Wound bonus, movement and the resource name');
+  const el = block('Health', 'Wound bonus, movement, the resource name and your own resources');
   const wm = woundsMax(ch), mm = manaMax(ch);
   const pct = Math.max(0, Math.min(100, ch.res.hp.current / wm * 100));
   const noteText = notes.get(ch.id) || '';
 
   const drawer = modifierDrawer(ch, changed);
-  el.querySelector('[data-cog]').addEventListener('click', () => { drawer.hidden = !drawer.hidden; });
+  el.querySelector('[data-cog]').addEventListener('click', () => {
+    drawer.hidden = !drawer.hidden;
+    if (drawer.hidden) cogOpen.delete(ch.id); else cogOpen.add(ch.id);
+  });
 
   const wrap = document.createElement('div');
   wrap.innerHTML = `
     <div class="sresgrid">
       ${resTile('Wounds', 'res.hp.current', ch.res.hp.current, wm, true)}
       ${resTile('Armor', 'res.armor.current', ch.res.armor.current, ch.res.armor.max, false, 'res.armor.max')}
-      ${resTile('Mana', 'res.mana.current', ch.res.mana.current, mm, true)}
+      ${resTile('Mana', 'res.mana.current', ch.res.mana.current, mm, true, null, canRecoverMana(ch) ? recoverButton(ch) : '')}
       ${resTile(esc(ch.res.classRes.label || 'Class'), 'res.classRes.current', ch.res.classRes.current, ch.res.classRes.max, false, 'res.classRes.baseMax')}
     </div>
+    ${customResTiles(ch)}
     <div class="woundbar" style="margin:9px 2px"><i style="width:${pct}%"></i></div>
     <div class="sdamagerow">
       <label>Take damage</label>
@@ -409,6 +513,8 @@ function healthBlock(ch) {
   el.appendChild(drawer);
   el.appendChild(wrap);
 
+  wrap.querySelector('[data-recover-mana]')?.addEventListener('click', () => askRecoverMana(ch, changed));
+  bindCustomResTiles(wrap, ch);
   wrap.querySelectorAll('[data-res]').forEach(i => i.addEventListener('change', () => {
     setPath(ch, i.dataset.res, +i.value || 0); changed(ch);
   }));
@@ -435,9 +541,9 @@ function healthBlock(ch) {
   return el;
 }
 
-function resTile(label, path, cur, max, derivedMax, maxPath) {
+function resTile(label, path, cur, max, derivedMax, maxPath, extra = '') {
   return `<div class="srestile">
-    <div class="rl">${label}</div>
+    <div class="rl">${label}${extra}</div>
     <div class="rv">
       <button class="tcstep" data-step="${path}" data-delta="-1" title="−1">−</button>
       <input type="number" data-res="${path}" value="${cur}">

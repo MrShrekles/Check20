@@ -221,7 +221,10 @@ export function rollCheck(o) {
     conditions: o.conditions?.length ? [...o.conditions] : undefined,
     attack: o.attack || undefined,
     damage: damage || undefined,
-    note: o.note || undefined,      // the spell or feature's own words
+    /* The spell or feature's own words. `noteFor` is for a note that depends
+       on the total, which only exists once the dice have landed: Recover Mana
+       says how much it got back on the same card as the roll. */
+    note: o.note || o.noteFor?.(r.total) || undefined,
     noOutcome: o.noOutcome || undefined,
     time: now(),
   };

@@ -4332,3 +4332,81 @@
   color: var(--red-2);
   border-color: var(--red-2)
 }
+
+/* ---- Recover Mana, and a character's own resources ----
+   The ⟳ sits in the Mana tile's label, where the phone puts it on its pill:
+   small, because the tile's numbers are the thing being read. */
+.recoverbtn {
+  padding: 1px 7px;
+  font-size: calc(10px * var(--fs));
+  letter-spacing: .3px;
+  text-transform: none
+}
+
+.srestile .recoverbtn {
+  margin-left: 6px;
+  padding: 0 6px;
+  font-size: calc(9px * var(--fs));
+  vertical-align: 1px
+}
+
+.manaline .recoverbtn {
+  margin-left: 10px
+}
+
+.scresgrid {
+  margin-top: 6px
+}
+
+.scresedit {
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid var(--theme-2)
+}
+
+.scresedit h5 {
+  margin-bottom: 6px;
+  font-size: calc(9.5px * var(--fs));
+  letter-spacing: .8px;
+  text-transform: uppercase;
+  color: var(--cream)
+}
+
+.scresrow {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 5px
+}
+
+.scresrow input {
+  padding: 3px 6px;
+  font-size: calc(12px * var(--fs));
+  color: var(--text-cream);
+  background: var(--dark-2);
+  border: 1px solid var(--dark-3);
+  border-radius: 5px
+}
+
+.scresrow input[type=text] {
+  flex: 1;
+  min-width: 0
+}
+
+.scresrow input[type=number] {
+  width: 52px
+}
+
+.scresrow label {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: calc(9.5px * var(--fs));
+  letter-spacing: .8px;
+  text-transform: uppercase;
+  color: var(--cream)
+}
+
+.scresrow.add {
+  margin-top: 7px
+}

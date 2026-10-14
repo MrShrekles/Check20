@@ -18,6 +18,7 @@ import { rollCheck, postNote } from './chat.js';
 import { rowAct, rowActs } from './rowcard.js';
 import { disadvantageFor } from './conditions.js';
 import { originColor } from './origins.js';
+import { canRecoverMana, manaRecovery, recoverMana, recoveryNote } from './resources.js';
 
 /* Ascending power. Cost comes from the data, not from this list. */
 export const INTENTS = ['Light Whisper', 'Whisper', 'Surge', 'Shout', 'Roar', 'Storm', 'Cataclysm'];
@@ -96,8 +97,61 @@ export function renderSpellsPanel(ch, tab = 'favorites') {
 function manaLine(ch) {
   const el = document.createElement('div');
   el.className = 'manaline';
-  el.innerHTML = `<span class="bulkread">Mana <b>${ch.res.mana.current}</b> / ${ch.res.mana.max}</span>`;
+  el.innerHTML = `<span class="bulkread">Mana <b>${ch.res.mana.current}</b> / ${ch.res.mana.max}</span>
+    ${canRecoverMana(ch) ? recoverButton(ch) : ''}`;
+  el.querySelector('[data-recover-mana]')?.addEventListener('click', () => askRecoverMana(ch, onChanged));
   return el;
+}
+
+/* ---- Recover Mana ----
+
+   The companion's ⟳ beside its Mana pill: roll the casting check, get that
+   much Mana back. It goes through the tray so it takes Advantage and a
+   temporary modifier like every other roll, and the check it rolls is the
+   one this character casts on, shown and swappable.
+
+   The button stays live when Mana is full. Greyed out, it would read as
+   broken; live, the roll card says "already at maximum", which is what the
+   phone does too. Exported so the Health tile can offer the same thing. */
+
+export function recoverButton(ch) {
+  const cast = castingCheck(ch);
+  const full = ch.res.mana.current >= ch.res.mana.max;
+  return `<button class="tbbtn recoverbtn" data-recover-mana
+    title="Roll ${esc(checkLabel(cast))} and recover that much Mana, up to the maximum${full ? ' (already full)' : ''}">&#10227; Recover</button>`;
+}
+
+export function askRecoverMana(ch, changed = onChanged) {
+  const cast = castingCheck(ch);
+  const dis = disadvantageFor(ch, cast);
+  askRoll({
+    charName: ch.name || 'Unnamed',
+    labelBase: 'Mana Recovery',
+    label: `Mana Recovery (${checkLabel(cast)})`,
+    mod: checkTotal(ch, cast),
+    rollType: dis ? 'dis' : 'flat',
+    conditions: ch.conditions,
+  }, {
+    forcedBy: dis,
+    costNote: `Mana ${ch.res.mana.current} / ${ch.res.mana.max}`,
+    actionLabel: 'Recover',
+    checks: {
+      key: cast,
+      suggested: [cast],
+      whyShort: 'You cast on',
+      why: ch.castingCheck
+        ? `Recovery rolls the check this character casts on, ${checkLabel(cast)}, set under the cog on Health.`
+        : `Recovery rolls the casting check: ${checkLabel(cast)} unless the class says otherwise — set that under the cog on Health.`,
+    },
+    modFor: k => checkTotal(ch, k),
+    disFor: k => disadvantageFor(ch, k),
+  }, roll => {
+    /* Not a success-or-fail check: the total is the amount. So the card
+       drops the success line and carries what it bought instead. */
+    const msg = rollCheck({ ...roll, noOutcome: true, noteFor: total => recoveryNote(manaRecovery(ch, total)) });
+    recoverMana(ch, msg.total);
+    changed(ch);
+  });
 }
 
 /* ---- favourites ---- */
