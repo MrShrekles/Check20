@@ -28,6 +28,9 @@ import {
 import { isPlayerMode } from './session.js';
 import { saveTable, loadTable } from './persistence.js';
 import { requestDraw } from './view.js';
+import {
+  condFxEnabled, setCondFxEnabled, reducedMotion, onReducedMotionChange,
+} from './condfx.js';
 
 export const settings = () => (state.settings ||= { ...SETTING_DEFAULTS });
 
@@ -66,7 +69,15 @@ function appearanceGroup() {
         Anything that is not an emoji is ignored, and emptying it puts the
         defaults back. Reacting is not limited to these: a reaction from a
         phone counts here whatever it is.</p>
-      <p class="sethint">All three are yours alone, kept in this browser.</p>
+      <label class="setcheck">
+        <input type="checkbox" data-condfx ${condFxEnabled() ? 'checked' : ''}>
+        <span>Show conditions on the token</span>
+      </label>
+      <p class="sethint">Bleeding drips, Prone lies down, Invisible and Intangible
+        turn to a dashed ghost. Off, the pips under a token carry its conditions
+        on their own.${reducedMotion()
+    ? ' Your system asks for less motion, so they are drawn holding still.' : ''}</p>
+      <p class="sethint">All of these are yours alone, kept in this browser.</p>
     </div>`;
 }
 
@@ -225,6 +236,13 @@ function render() {
     paintLog();
   });
 
+  /* Per screen, like the theme: a narrator who finds the drops distracting
+     should not be switching them off for the whole table. */
+  pop.querySelector('[data-condfx]')?.addEventListener('change', e => {
+    setCondFxEnabled(e.target.checked);
+    requestDraw();
+  });
+
   pop.querySelectorAll('[data-fs]').forEach(b => b.addEventListener('click', () => {
     applyTextSize(b.dataset.fs);
     render();
@@ -251,6 +269,8 @@ function setOpen(next) {
 
 export function initSettings() {
   settings();
+  // The system's reduced-motion setting can change under a running table.
+  onReducedMotionChange(() => { requestDraw(); if (open) render(); });
   /* The meter ticks at most once a second. Repainting the panel only while it
      is open keeps a counter nobody is looking at from costing anything. */
   onMeter(() => { if (open) render(); });

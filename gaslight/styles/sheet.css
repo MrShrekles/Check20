@@ -1964,6 +1964,49 @@
   color: var(--red-2)
 }
 
+/* ── a note on a token ─────────────────────────────────────────────
+   One box on all three cards, from tokennote.js. Small until it is used:
+   most tokens never get a note, and a card that opened on a big empty
+   box would be asking for one. A player's read-only copy is the same
+   shape in plain text, so the two read as the same thing. */
+
+.tcnote {
+  margin-top: 8px
+}
+
+.tcnote textarea {
+  display: block;
+  width: 100%;
+  min-height: 34px;
+  padding: 4px 6px;
+  font: inherit;
+  font-size: calc(11px * var(--fs));
+  line-height: 1.4;
+  color: var(--text-plain);
+  background: var(--dark-2);
+  border: 1px solid var(--theme-2);
+  border-left: 2px solid var(--gold-2);
+  border-radius: 5px;
+  resize: vertical
+}
+
+.tcnote textarea:focus {
+  outline: none;
+  border-color: var(--gold-2)
+}
+
+.tcnote.ro {
+  padding: 5px 7px;
+  font-size: calc(11px * var(--fs));
+  line-height: 1.45;
+  color: var(--cream);
+  white-space: pre-wrap;
+  background: var(--dark-1);
+  border: 1px solid var(--theme-1);
+  border-left: 2px solid var(--gold-2);
+  border-radius: 5px
+}
+
 /* ── conditions on a card ──────────────────────────────────────────
    The same picker serves a character's card and a monster's: what is on
    now as removable pips, then a search over everything else. */
@@ -4155,6 +4198,18 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap
+}
+
+/* Back to the token's card, the same way the property panel's button goes. */
+.teback {
+  flex: none;
+  padding: 2px 7px;
+  font-size: calc(10px * var(--fs));
+  opacity: .85
+}
+
+.teback:hover {
+  opacity: 1
 }
 
 .tedot {

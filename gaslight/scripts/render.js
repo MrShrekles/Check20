@@ -18,6 +18,11 @@ import { currentTurnRefs } from './initiative.js';
 import { safeColor } from './dom.js';
 import { drawMeasures } from './ruler.js';
 import { drawBackdrop, drawBackdropSelection } from './backdrop.js';
+import {
+  fxFor, fxMoves, drops, ghostCrawl, condFxEnabled, reducedMotion,
+  PRONE, GHOST_ALPHA, GHOST_DASH,
+} from './condfx.js';
+import { noteReadable, hasNote, noteOf, noteLines } from './tokennote.js';
 
 /* ---- a token's outline ----
 
@@ -29,9 +34,27 @@ import { drawBackdrop, drawBackdropSelection } from './backdrop.js';
    What says where a token stands is now its shadow — see `drawShadow` below
    and `discY` in geometry.js. Everything that rings a token (the health arc,
    the hover, the turn glow, the selection) goes through here, so none of them
-   can drift out of step with the token itself. */
+   can drift out of step with the token itself.
+
+   Which is also why a prone token lies down here and nowhere else. Set the
+   body's shape for the token being drawn, and the disc, its edge, the health
+   ring, the glows and the selection all lie down with it — the alternative
+   was teaching each of them about Prone. */
+let arcSquash = 1, arcTilt = 0;
 function tokenArc(ctx, x, y, r, a0 = 0, a1 = Math.PI * 2) {
-  ctx.arc(x, y, r, a0, a1);
+  if (arcSquash === 1) ctx.arc(x, y, r, a0, a1);
+  else ctx.ellipse(x, y, r, r * arcSquash, arcTilt, a0, a1);
+}
+
+/** The conditions' looks for a token, or nothing when they are switched off
+    on this screen. */
+const NO_FX = fxFor([]);
+const fxOf = it => (condFxEnabled() ? fxFor(conditionsOf(it)) : NO_FX);
+
+/** Lay a token's body down, or stand it back up with `null`. */
+function bodyShape(fx) {
+  arcSquash = fx?.flat ? PRONE.squash : 1;
+  arcTilt = fx?.flat ? PRONE.tilt : 0;
 }
 
 /* Where a token is standing, on the floor it is lifted off.
@@ -81,6 +104,9 @@ const healthColor = f => `hsl(${Math.round(140 * f)} 74% ${52 - 10 * (1 - f)}%)`
    Two of them: a token in real trouble, and the token whose turn it is. Both
    are a slow pulse rather than a flash, because a map with a fight on it is
    already busy and a blink pulls the eye harder than anything else on screen.
+   A third joined later: a condition with a look that moves (condfx.js) — a
+   bleeding token's drops, an invisible one's crawling outline. It sets the
+   same flag, so it is the same one claim.
 
    The renderer asks for the frame loop only while one of these is on screen,
    and gives it back when the last one goes. It owns exactly one claim on the
@@ -137,6 +163,13 @@ function hoverLines(it) {
 
   const conds = conditionsOf(it);
   if (conds.length) lines.push(conds.join(', '));
+
+  /* The note, under the same rule as the card: the narrator reads every one,
+     a player only the one on their own token. The plate is a canvas and does
+     not wrap, so it is broken into lines here and cut short after three. */
+  if (hasNote(it) && noteReadable(it, asPlayer, PLAYER_CHAR_ID)) {
+    noteLines(noteOf(it)).forEach((l, i) => lines.push(i ? l : `✎ ${l}`));
+  }
   return lines;
 }
 
@@ -659,6 +692,21 @@ function drawItem(it, layer) {
        findable among ten. Small enough not to shove its neighbours around. */
     const r = discR(it) * z * (ui.hover === it ? 1.12 : 1);
 
+    /* What its conditions do to the picture (condfx.js). Worked out once, up
+       here, because lying down changes the shape of everything below it.
+       `ry` is how far the body reaches up and down — the radius on its feet,
+       less when prone — and is what the badges, pips and name sit against.
+
+       Only a token being painted gets here (the layer loop culls off-screen
+       ones first), so a bleeding goblin out of view never holds the loop. Too
+       small to see a drop fall, and it does not ask either. */
+    const conds = conditionsOf(it);
+    const fx = condFxEnabled() ? fxFor(conds) : NO_FX;
+    const still = reducedMotion();
+    if (fxMoves(fx) && !still && r > 6) pulsing = true;
+    bodyShape(fx);
+    const ry = r * arcSquash;
+
     /* Where it is standing, under everything, and only when there is a lift to
        stand clear of. A flying token already has the tether's ring on the real
        floor; a second mark in the air beside it would be saying two different
@@ -706,6 +754,11 @@ function drawItem(it, layer) {
       ctx.fill();
     }
 
+    /* A ghost — Invisible, Intangible — is the body see-through and an
+       outline that is not. The outline is the part that says "it is still
+       here", so it is the part that stays solid. */
+    ctx.save();
+    if (fx.ghost) ctx.globalAlpha *= GHOST_ALPHA[fx.ghost];
     ctx.beginPath(); tokenArc(ctx, p.x, p.y, r, 0, 7);
     ctx.fillStyle = it.color; ctx.fill();
     ctx.lineWidth = Math.max(1.5, 2 * z);
@@ -722,7 +775,52 @@ function drawItem(it, layer) {
     ctx.fillStyle = lum(it.color) > .55 ? P.tokenInk : P.tokenInkLight;
     ctx.font = `700 ${Math.max(8, r * (it.glyph ? .95 : .75))}px Candara,'Segoe UI Emoji',sans-serif`;
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.fillText(mark, p.x, p.y + 1);
+    if (fx.flat) {
+      // The mark lies down with the body, or a prone token reads as a
+      // squashed circle with a standing letter in it.
+      ctx.translate(p.x, p.y + 1);
+      ctx.rotate(arcTilt);
+      ctx.scale(1, arcSquash);
+      ctx.fillText(mark, 0, 0);
+    } else {
+      ctx.fillText(mark, p.x, p.y + 1);
+    }
+    ctx.restore();
+
+    if (fx.ghost) {
+      ctx.save();
+      ctx.beginPath();
+      tokenArc(ctx, p.x, p.y, r + Math.max(1.5, 2 * z), 0, 7);
+      ctx.strokeStyle = 'rgba(214,232,255,.92)';
+      ctx.lineWidth = Math.max(1.3, 1.7 * z);
+      ctx.setLineDash(GHOST_DASH[fx.ghost]);
+      ctx.lineDashOffset = ghostCrawl(clock(), still);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    /* Bleeding: drops off the bottom of the body, in front of the disc and
+       behind the pips and the name, which are what you came to read. */
+    if (fx.drip) {
+      ctx.save();
+      for (const d of drops(clock(), still)) {
+        const s = Math.max(1.4, d.size * r);
+        const dx = p.x + d.x * r, dy = p.y + d.y * ry;
+        ctx.globalAlpha = d.alpha;
+        // A drop is a circle with a point on top: the arc's two ends meet at
+        // the tip.
+        ctx.beginPath();
+        ctx.moveTo(dx, dy - s * 2.1);
+        ctx.arc(dx, dy, s, -Math.PI * 0.2, Math.PI * 1.2);
+        ctx.closePath();
+        ctx.fillStyle = '#a3161a';
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(40,0,0,.6)';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
 
     /* Health as a ring around the token: a full circle at full wounds, closing
        anticlockwise as they are taken, green through amber to red on the way
@@ -787,7 +885,7 @@ function drawItem(it, layer) {
        twice. Armour is the thing the ring cannot show. */
     const armour = armourOf(it);
     if (armour > 0) {
-      const bx = p.x + r * .74, by = p.y - r * .74, br = Math.max(7, 9 * z);
+      const bx = p.x + r * .74, by = p.y - ry * .74, br = Math.max(7, 9 * z);
       shieldPath(ctx, bx, by, br);
       ctx.fillStyle = 'rgba(28,46,66,.95)';
       ctx.fill();
@@ -802,7 +900,7 @@ function drawItem(it, layer) {
 
     /* Something at zero wounds is worth seeing without reading the ring. */
     if (ringMax > 0 && ringLeft <= 0) {
-      const bx = p.x - r * .74, by = p.y - r * .74, br = Math.max(6, 8 * z);
+      const bx = p.x - r * .74, by = p.y - ry * .74, br = Math.max(6, 8 * z);
       ctx.beginPath(); ctx.arc(bx, by, br, 0, 7);
       ctx.fillStyle = 'rgba(20,20,20,.94)'; ctx.fill();
       ctx.strokeStyle = P.tokenEdge; ctx.lineWidth = 1; ctx.stroke();
@@ -812,17 +910,31 @@ function drawItem(it, layer) {
       ctx.fillText('✕', bx, by + 1);
     }
 
+    /* A note, on the right-hand edge: a small parchment dot that says "there
+       is something written about this one" and nothing more. The words are on
+       the hover plate and the card. Only for whoever may read the note — a dot
+       a player can see and never open would be a secret announced. */
+    if (hasNote(it) && noteReadable(it, isPlayerMode() || state.playerView, PLAYER_CHAR_ID)) {
+      const nr = Math.max(2.6, 3.4 * z);
+      ctx.beginPath();
+      ctx.arc(p.x + r * .98, p.y + ry * .28, nr, 0, 7);
+      ctx.fillStyle = '#ead9a6';
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(8,10,12,.8)';
+      ctx.lineWidth = Math.max(1, 1.1 * z);
+      ctx.stroke();
+    }
+
     /* Conditions as pips along the bottom edge, so a glance at the token says
        what is on it. Beyond six they stop being readable, so the rest become a
        count. */
-    const conds = conditionsOf(it);
     if (conds.length && z > .35) {
       const shown = conds.slice(0, 6);
       const pr = Math.max(3, 4.2 * z);
       const gap = pr * 2.5;
       const total = (shown.length - 1) * gap;
       // Along the bottom edge of the disc, which is now a circle on both grids.
-      const by = p.y + r + pr + Math.max(2, 2.5 * z);
+      const by = p.y + ry + pr + Math.max(2, 2.5 * z);
       shown.forEach((c, i) => {
         const bx = p.x - total / 2 + i * gap;
         const cs = conditionStyle(c);
@@ -845,7 +957,7 @@ function drawItem(it, layer) {
     if (z > .45 && it.name) {
       // Drop the plate below the condition pips when the token wears any.
       const pipRoom = (conds.length && z > .35) ? Math.max(3, 4.2 * z) * 2 + Math.max(2, 2.5 * z) : 0;
-      const top = p.y + r + 3 + pipRoom;
+      const top = p.y + ry + 3 + pipRoom;
       ctx.font = `600 ${Math.max(9, 11.5 * z)}px Candara,sans-serif`;
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       const tw = ctx.measureText(it.name).width;
@@ -859,6 +971,9 @@ function drawItem(it, layer) {
        fog dims it — at 0.97 alpha in player view it would be invisible — and
        after every layer, or a token above it paints over the top. */
     if (hovered) hoverPlate = { it, p, r };
+    // Back on its feet, so the next token, and anything else using
+    // tokenArc, is drawn round.
+    bodyShape(null);
   }
   else if (it.kind === 'lamp') {
     if (state.playerView) return;
@@ -941,7 +1056,8 @@ function drawSelection(it) {
     const p = w2s(it.x, it.kind === 'token' ? discY(it) : drawnY(it));
     const r = it.kind === 'token' ? discR(it) * z + 4 : 12 * z + 4;
     ctx.beginPath();
-    if (it.kind === 'token') tokenArc(ctx, p.x, p.y, r);
+    // A prone token's selection lies down with it.
+    if (it.kind === 'token') { bodyShape(fxOf(it)); tokenArc(ctx, p.x, p.y, r); bodyShape(null); }
     else ctx.arc(p.x, p.y, r, 0, 7);
     ctx.stroke();
   } else if (box) {

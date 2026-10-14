@@ -45,6 +45,7 @@ import { dropToken, bringToCentre } from './placement.js';
 import { theParty, partyIds } from './party.js';
 import { startLoot, stopLoot } from './loot.js';
 import { roomTurn } from './encounter.js';
+import { shareableItems } from './tokennote.js';
 
 const arc = () => window.__arc;
 
@@ -110,7 +111,9 @@ export const setEncounterHooks = ({ build, apply }) => { encounterOf = build; on
    sending them here would make every token drag rewrite the campaign. */
 function boardOf() {
   return {
-    items: state.items,
+    /* A note on a token nobody plays is the narrator's alone, and hiding it
+       on screen is not enough when every player downloads this document. */
+    items: shareableItems(state.items),
     layers: state.layers,
     grid: state.grid,
     light: state.light,

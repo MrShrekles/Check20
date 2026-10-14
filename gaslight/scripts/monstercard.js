@@ -25,6 +25,7 @@ import { showPopFor } from './props.js';
 import { addCombatant, renderInit } from './initiative.js';
 import { d20 } from './dice.js';
 import { revealWin } from './dock.js';
+import { noteHTML, wireNote } from './tokennote.js';
 
 let tokenItem = null;
 /* The picker's own transient state: whether the search is open and what is
@@ -129,6 +130,7 @@ export function showMonsterCard(it) {
       </span>
     </div>
     ${conditionPickerHTML(it, condUI.query, condUI.open)}
+    ${noteHTML(it, { editable: true, readable: true })}
     ${attacks.length ? `<div class="tcbtns">
       ${attacks.map(([slot, label]) =>
         `<button class="tbbtn tb-atk" data-mc="atk:${slot}">${esc(m[slot].name || label)}</button>`).join('')}
@@ -145,6 +147,8 @@ export function showMonsterCard(it) {
   // Conditions live on the token itself: two Brutes take their own.
   it.conditions ||= [];
   wireConditionPicker(card, it, condUI, () => { requestDraw(); refreshMonsterCard(); });
+  // The card only ever opens for the narrator, so the note is always theirs to write.
+  wireNote(card, it, requestDraw);
 
   /* Rename in place. The card is rebuilt on every change, so committing on
      blur rather than on input keeps the caret where the narrator put it. */

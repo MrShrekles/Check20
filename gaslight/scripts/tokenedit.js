@@ -41,8 +41,10 @@ export function hideTokenEdit() {
  * @param {string} [opts.title]   what it is, for the heading
  * @param {() => void} [opts.changed]  called after every edit
  * @param {{x: number, y: number}} [opts.at]  where to put it, in stage pixels
+ * @param {() => void} [opts.back]  the way back to wherever it was opened
+ *        from; a button in the head when given, nothing when not
  */
-export function showTokenEdit(it, { title = 'Token', changed = () => { }, at } = {}) {
+export function showTokenEdit(it, { title = 'Token', changed = () => { }, at, back = null } = {}) {
   const el = $('tokenEdit');
   if (!el || !it) return;
   target = it;
@@ -52,6 +54,7 @@ export function showTokenEdit(it, { title = 'Token', changed = () => { }, at } =
     <div class="tehead" data-te-drag>
       <span class="tedot" style="background:${safeColor(it.color)}">${esc(it.glyph || '')}</span>
       <b>${esc(title)}</b>
+      ${back ? '<button class="tbbtn teback" data-te-back title="Back to this token&#39;s card">&larr; Card</button>' : ''}
       <button class="icobtn" data-te-close title="Close">
         <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>
       </button>
@@ -92,6 +95,14 @@ export function showTokenEdit(it, { title = 'Token', changed = () => { }, at } =
   el.classList.add('on');
 
   wire(el, it);
+
+  /* The way back. This popup is opened from the property panel, which is
+     itself a detour from the token's card, and it had only a close button:
+     closing it left the panel, and anything that had shut the panel in the
+     meantime (a click on the map, Escape) left nothing at all. So the card
+     is one click away from here too, and going back closes this. */
+  const backBtn = el.querySelector('[data-te-back]');
+  if (backBtn) backBtn.onclick = () => { hideTokenEdit(); back(); };
 }
 
 function wire(el, it) {

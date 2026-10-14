@@ -21,7 +21,10 @@ import { state, ui } from './state.js';
 import { view, requestDraw } from './view.js';
 import { snapCenter } from './geometry.js';
 import { glossaryEntries } from './glossary.js';
-import { parseBands, pathFeet, legFeet, measureLabel, scaleOf, unitIsFeet } from './ranges.js';
+import {
+  parseBands, pathFeet, legFeet, measureLabel, scaleOf, unitIsFeet, heightNote,
+} from './ranges.js';
+import { pick } from './hittest.js';
 import { movement } from './character.js';
 import { isPlayerMode, PLAYER_CHAR_ID } from './session.js';
 
@@ -37,8 +40,22 @@ export function rangeBands() {
 /* A measurement lands on cell centres while Snap is on, so a distance across
    a battlemap comes out in whole cells instead of "47 ft" because the pointer
    was three pixels off. Off, it measures exactly where you point. */
-export const rulerPoint = w =>
-  (state.snap ? (p => [p.x, p.y])(snapCenter(w.x, w.y)) : [w.x, w.y]);
+/*
+   On a token, the point is the token: where it stands, and how high it is.
+   That is what makes height count — a flying token is drawn up the screen
+   from its square, so a ruler that measured from the pointer would start in
+   the empty air above the wrong cell, and would never know the creature was
+   thirty feet up. Its `x`/`y` are the ground truth and `elev` is the rest.
+   Only what is drawn can be picked, so a player measuring to a token on a
+   hidden layer gets the floor, not a hint. */
+export function rulerPoint(w) {
+  const it = pick(w.x, w.y);
+  if (it?.kind === 'token') {
+    const up = Number(it.elev) || 0;
+    return up ? [it.x, it.y, up] : [it.x, it.y];
+  }
+  return state.snap ? (p => [p.x, p.y])(snapCenter(w.x, w.y)) : [w.x, w.y];
+}
 
 export function startMeasure(w, { open = false } = {}) {
   const p = rulerPoint(w);
@@ -169,6 +186,10 @@ function drawTotal(ctx, pts, { w2s, palette, live }) {
   const ft = pathFeet(pts, g, scale.per);
   const end = w2s(pts[pts.length - 1][0], pts[pts.length - 1][1]);
   const lines = [measureLabel(ft, rangeBands(), scale)];
+  // Only when something in the path is off the ground: the number above
+  // already counts the height, and this says how much of it was height.
+  const rise = heightNote(pts, g, scale.per, scale.unit);
+  if (rise) lines.push(rise);
   const note = live ? moveNote(ft) : '';
   if (note) lines.push(note);
 
