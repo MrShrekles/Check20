@@ -4,13 +4,14 @@
    it is everything the party owns *between* them, which before this had
    nowhere to live at all and so lived in a notebook beside the laptop.
 
-   Five sections, each shut until wanted, because a sidebar is narrow and only
+   Six sections, each shut until wanted, because a sidebar is narrow and only
    one of these matters at a time:
 
      - **Loot** — the gold and the pile nobody has claimed yet. A haul banked
        from the generator lands here.
      - **Progression** — awarding XP to everyone at once, and what each of them
        is sitting on. There is no party XP total; see party.js for why.
+     - **Rest** — Long Rest and Reset Day for everyone at once.
      - **Loyalty** — Check20's -5 Hostile to +5 Devoted, per faction or NPC.
      - **Minions** — stat blocks the party owns, each placeable on the map.
      - **Notes** — what the table agreed, where anyone can read it.
@@ -29,18 +30,21 @@ import { publishSoon, inTheRoom } from './sync.js';
 import { requestDraw } from './view.js';
 import { XP_PER_STEP, xpAvailable } from './progression.js';
 import { refreshSheet, activeCharacterId } from './sheet.js';
+import { recoveryOf, pressOnLeft, longRest, resetDay } from './recovery.js';
+import { postNote } from './chat.js';
+import { renderRoster } from './roster.js';
 import {
   sharedLoot, partyGold, lootLive, addToPile, takeFromPile, giveTo, toGear,
   setGold, addGold,
 } from './loot.js';
 import {
-  theParty, LOYALTY_MIN, LOYALTY_MAX, loyaltyVal, loyaltyLabel, loyaltyBand, makeContact, shiftLoyalty, makeLootItem, lootCount, awardXP, bankHaul,
+  theParty, LOYALTY_MIN, LOYALTY_MAX, loyaltyVal, loyaltyLabel, loyaltyBand, makeContact, shiftLoyalty, makeLootItem, lootCount, awardXP, bankHaul, restParty,
 } from './party.js';
 
 /* Which sections are open. Transient: a panel reopened tomorrow shows the
    sections shut, not whatever was expanded when the laptop was closed. Loot is
    open because it is the one that changes every fight. */
-const open = { loot: true, prog: false, loyal: false, minions: false, notes: false };
+const open = { loot: true, prog: false, rest: false, loyal: false, minions: false, notes: false };
 
 /* The pile row whose Give picker is open. One at a time, and shut again on
    every other change, because a list of names under a row you have stopped
@@ -212,6 +216,36 @@ function progSection(chars, ro) {
   return section('prog', 'Progression', `${XP_PER_STEP} XP a step`, award + rows);
 }
 
+/* ---- resting ----
+
+   Long Rest and Reset Day for everyone at once, the way XP is awarded: the
+   same per-character rest the sheet's Recovery block runs, once each, and one
+   line in the chat rather than five. Whether ten safe hours really happened
+   is the table's call; the button just does what it says when pressed. */
+function restSection(chars, ro) {
+  const real = chars.filter(ch => ch && !ch.draft);
+  const rows = real.length
+    ? real.map(ch => {
+      const r = recoveryOf(ch);
+      return `
+        <div class="prow">
+          <span class="pname">${esc(ch.name || 'Unnamed')}</span>
+          <small class="pdesc">${r.longRestUsed ? 'Rested today' : 'Long rest ready'}
+            &middot; Press On ${pressOnLeft(ch)}/${r.poUses}</small>
+        </div>`;
+    }).join('')
+    : '<p class="pnone">No characters yet.</p>';
+
+  const acts = ro ? '' : `
+    <div class="padd">
+      <button class="pbtn" data-p="rest-all" title="Ten hours somewhere safe, for every finished character">Long Rest all</button>
+      <button class="pbtn" data-p="day-all" title="A new day: Press On and the long rest come back for everyone">Reset the day</button>
+    </div>`;
+
+  const rested = real.filter(ch => recoveryOf(ch).longRestUsed).length;
+  return section('rest', 'Rest', real.length ? `${rested}/${real.length} rested` : '', acts + rows);
+}
+
 function loyaltySection(p, ro) {
   const rows = p.loyalty.length
     ? p.loyalty.map((c, i) => {
@@ -279,6 +313,7 @@ export function renderPartyGroup() {
     ${ro ? '<p class="phint top">What the party holds between them. The narrator keeps these.</p>' : ''}
     ${lootSection(p, ro)}
     ${progSection(state.chars, ro)}
+    ${restSection(state.chars, ro)}
     ${loyaltySection(p, ro)}
     ${minionsSection(p, ro)}
     ${section('notes', 'Notes', '', ro
@@ -441,6 +476,35 @@ function act(a, btn, host, p) {
     if (!given.length) return toast('Nobody finished enough to take it');
     for (const ch of given) refreshSheet(ch);
     toast(`${n} XP to ${given.length === 1 ? given[0].name || 'one character' : `${given.length} characters`}`);
+    return changed();
+  }
+
+  /* ---- resting ---- */
+  if (a === 'rest-all') {
+    const { done, skipped } = restParty(state.chars, longRest);
+    if (!done.length && !skipped.length) return toast('Nobody finished enough to rest');
+    const names = list => list.map(ch => ch.name || 'Unnamed').join(', ');
+    /* One line for the party. Each rest's own detail is what the sheet's
+       Recovery block says; here it is the same for everyone, so it is said
+       once. Who had already rested is named rather than quietly skipped. */
+    const parts = [];
+    if (done.length) parts.push({ label: 'Rested', text: `${names(done)}. Wounds, Mana and resources full; armour to at least half; anything lasting a day or less cleared.` });
+    if (skipped.length) parts.push({ label: 'Already rested today', text: `${names(skipped)}. Reset the day first if it has turned.` });
+    postNote({ label: 'Long Rest', parts, text: parts.map(x => `${x.label}: ${x.text}`).join('\n\n') });
+    for (const ch of done) refreshSheet(ch);
+    toast(done.length ? `${done.length} rested` : 'Everyone has already rested today');
+    /* The roster above shows wounds, and redraws this panel as it goes.
+       Called, not imported at load: roster.js imports this file. */
+    renderRoster();
+    requestDraw();
+    return void publishSoon();
+  }
+  if (a === 'day-all') {
+    const { done } = restParty(state.chars, resetDay);
+    if (!done.length) return toast('Nobody finished enough to have a day');
+    postNote({ label: 'A new day', text: `Press On and the long rest are back for ${done.map(ch => ch.name || 'Unnamed').join(', ')}.` });
+    for (const ch of done) refreshSheet(ch);
+    toast('A new day for the party');
     return changed();
   }
 

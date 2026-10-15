@@ -8,7 +8,7 @@
 import { state, ui } from './state.js';
 import { markCombatEnded } from './recovery.js';
 import { $, esc, toast } from './dom.js';
-import { addMsg, now } from './chat.js';
+import { addMsg, now, postNote } from './chat.js';
 import { view, requestDraw } from './view.js';
 import { woundsMax, checkTotal } from './character.js';
 import { isPlayerMode, PLAYER_CHAR_ID } from './session.js';
@@ -17,13 +17,18 @@ import { monsterCheck, allMonsters } from './monsters.js';
 import { statCheck } from './tokenstats.js';
 import { revealWin } from './dock.js';
 import { toEncounter, turnFromRoom } from './encounter.js';
+import {
+  itemForCombatant, itemsEverywhere, tickDurations, expiryLine, fightSummary,
+} from './order.js';
 
-/** The item on the map for a combatant, if it is still there. */
-function itemFor(c) {
-  if (c.itemId) return state.items.find(i => i.id === c.itemId) || null;
-  if (c.charId) return state.items.find(i => i.charId === c.charId) || null;
-  return null;
-}
+/** The item for a combatant, on whichever scene it is. The order is
+    table-wide, so a fight left on another page still shows its wounds and
+    colours rather than going blank until you come back (D6). */
+const itemFor = c => itemForCombatant(state, c);
+
+/* Only a token on the page being looked at can be centred on or hovered. One
+   on the shelf still reads its wounds; it just has nowhere here to point. */
+const onThisPage = it => !!it && state.items.includes(it);
 
 /** What the chip shows beside the name: wounds left, or damage taken. */
 /* The colour beside a name, so the order and the map agree at a glance. */
@@ -121,6 +126,62 @@ export function elapsedLabel(round) {
   return r ? `${m}m ${r}s` : `${m}m`;
 }
 
+/* ---- conditions that count down ----
+
+   A new round takes one off every condition given a number of rounds, on
+   every character and every token on every page — a fight on one scene does
+   not stop the clock on a curse somebody carries into the next. What has run
+   out is said in the chat; whether it comes off was decided when it was set,
+   and the default is that it stays (see order.js).
+
+   Only the narrator's table counts. A player's board is the narrator's,
+   published, so a player counting too would count every round twice. */
+
+let onConditionsChanged = () => { };
+/** Told which characters a countdown took a condition off, so their sheet
+    and the roster can be redrawn. main.js points this at them; importing the
+    sheet here would be a cycle, since the sheet imports the order. */
+export function setConditionsHook(fn) { onConditionsChanged = fn || (() => { }); }
+
+function countDown(rounds) {
+  if (isPlayerMode() || rounds <= 0) return;
+  const holders = [...state.chars, ...itemsEverywhere(state)];
+  const gone = tickDurations(holders, rounds);
+  if (!gone.length) return;
+  for (const g of gone) {
+    // A token standing for a character carries no conditions of its own, so
+    // the holder is either the character or a token with its own name.
+    addMsg({ type: 'sys', text: expiryLine(g, g.holder.name || 'a token'), time: now() });
+  }
+  const chars = [...new Set(gone.filter(g => g.cleared && state.chars.includes(g.holder)).map(g => g.holder))];
+  if (chars.length) onConditionsChanged(chars);
+}
+
+/* ---- the end of a fight ----
+
+   Posted when the order is cleared, and only if there was an order to clear.
+   Rounds, the time they make, and who was on no wounds when it stopped — all
+   counted, none of it judged. "Who won" is not on it, because the app cannot
+   know; the haul is not on it either, because a fight's loot is rolled
+   separately and nothing ties the two together. */
+function postFightSummary() {
+  const s = fightSummary(state.init, {
+    char: c => (c.charId && state.chars.find(x => x.id === c.charId)) || null,
+    item: itemFor,
+  });
+  if (!s) return;
+  postNote({
+    label: 'The fight is over',
+    parts: [
+      { label: 'Rounds', text: String(s.rounds) },
+      { label: 'Time', text: `${elapsedLabel(s.rounds + 1)}, at ten seconds a round` },
+      { label: 'Down', text: s.down.length ? s.down.join(', ') : 'Nobody' },
+    ],
+    text: `${s.rounds} round${s.rounds === 1 ? '' : 's'} · ${elapsedLabel(s.rounds + 1)}`
+      + ` · down: ${s.down.length ? s.down.join(', ') : 'nobody'}`,
+  });
+}
+
 /* ---- the order as it is played ----
 
    `state.init.list` is one entry per combatant, sorted by roll. What gets
@@ -192,7 +253,10 @@ export function currentTurnRefs() {
 function hiddenFromTable(c) {
   const it = itemFor(c);
   if (!it) return false;
-  const L = state.layers.find(l => l.id === it.layerId);
+  // A token on another page is judged by that page's layers, not this one's.
+  const layers = onThisPage(it) ? state.layers
+    : (state.scenes.find(sc => sc.items?.includes(it))?.layers || []);
+  const L = layers.find(l => l.id === it.layerId);
   return !L || !L.visible || !!L.narrator;
 }
 
@@ -208,12 +272,15 @@ export function encounterFields() {
 export function applyRoomTurn(data, last) {
   const t = turnFromRoom(data, last, playOrder().length);
   if (!t) return false;
-  const wrapped = t.round > (state.init.round || 1);
+  const passed = t.round - (state.init.round || 1);
   state.init.turn = t.turn;
   state.init.round = t.round;
   /* The phone posts whose turn it is, but not the round line Next posts here,
      so a fight run from both would lose its rounds in the log. */
-  if (wrapped) addMsg({ type: 'round', round: t.round, elapsed: elapsedLabel(t.round), time: now() });
+  if (passed > 0) {
+    addMsg({ type: 'round', round: t.round, elapsed: elapsedLabel(t.round), time: now() });
+    countDown(passed);
+  }
   renderInit();
   requestDraw();
   return true;
@@ -265,7 +332,7 @@ export function renderInit() {
     const c = entry.members[0];
     const el = document.createElement('div');
     const it = itemFor(c);
-    el.className = 'turncard' + (up ? ' turn' : '') + (it ? ' linked' : '');
+    el.className = 'turncard' + (up ? ' turn' : '') + (onThisPage(it) ? ' linked' : '');
     el.innerHTML = `
       <span class="tcorder">${up ? '▸' : i + 1}</span>
       <span class="tcdot" style="background:${esc(dotFor(c, it))}"></span>
@@ -314,7 +381,7 @@ export function renderInit() {
       renderInit();
       requestDraw();
     };
-    if (it) {
+    if (onThisPage(it)) {
       el.title = 'Bring the view to them';
       el.onclick = () => centreOn(it);
       el.addEventListener('mouseenter', () => { ui.hover = it; requestDraw(); });
@@ -427,6 +494,7 @@ export function initInitiative() {
     if (next === 0) {
       state.init.round = (state.init.round || 1) + 1;
       addMsg({ type: 'round', round: state.init.round, elapsed: elapsedLabel(state.init.round), time: now() });
+      countDown(1);
     }
     state.init.turn = next;
     const entry = order[next];
@@ -452,12 +520,14 @@ export function initInitiative() {
     toast(grouped ? `The opposition is up · ${entry.members.length}` : `${up.name} is up`);
     if (!grouped) {
       const it = itemFor(up);
-      if (it) centreOn(it);
+      if (onThisPage(it)) centreOn(it);
     }
     renderInit();
     requestDraw();
   };
   $('initClear').onclick = () => {
+    // Read before it is wiped: the card is about the order being cleared.
+    if (!isPlayerMode()) postFightSummary();
     state.init = { list: [], turn: 0, round: 1 };
     ui.hover = null;
     // Clearing the order is the end of a fight, which is what Press On waits

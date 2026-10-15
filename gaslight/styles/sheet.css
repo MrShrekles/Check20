@@ -2118,6 +2118,35 @@
   border-color: var(--gold)
 }
 
+/* How many rounds a condition added from here lasts. A line, not a form:
+   blank is the usual answer and it should read as optional. */
+.condtimer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  align-items: center;
+  margin-top: 5px;
+  font-size: calc(11px * var(--fs));
+  color: var(--text-plain);
+  opacity: .9
+}
+
+.condtimer label {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px
+}
+
+.condtimer input[type=number] {
+  width: 3.4em;
+  padding: 2px 4px;
+  font-size: calc(11px * var(--fs));
+  color: var(--text-cream);
+  background: var(--dark-1);
+  border: 1px solid var(--dark-3);
+  border-radius: 5px
+}
+
 .condhits {
   display: flex;
   flex-wrap: wrap;

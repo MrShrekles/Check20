@@ -16,6 +16,7 @@ import { state, id as newItemId, layerForKind } from './state.js';
 import { view, requestDraw } from './view.js';
 import { fromActiveSheet } from './character.js';
 import { newDraft } from './creator.js';
+import { renameTokensEverywhere } from './order.js';
 import { activeSheetState, normaliseCode, isValidCode, inviteUrl } from './rooms.js';
 
 /* Read at import time, so it has to survive being imported without a browser:
@@ -118,7 +119,9 @@ export function applySessionState({ setActiveCharacter, renderRoster, renderSpea
     } else {
       state.chars.unshift(imported);
     }
-    for (const it of state.items) if (it.charId === PLAYER_CHAR_ID) it.name = imported.name;
+    // Every page, not only the open one: a token left on another scene used
+    // to keep its old name until that scene was opened.
+    renameTokensEverywhere(state, PLAYER_CHAR_ID, imported.name);
     renderRoster();
     renderSpeakers();
     setActiveCharacter(imported);
