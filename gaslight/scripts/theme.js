@@ -47,6 +47,43 @@ export function applyTextSize(v) {
   return n;
 }
 
+/* ---- a character's own colours ----
+
+   The companion lets a player give their character two colours, `theme:
+   { a1, a2 }` on the save: the first for chrome, the second for labels.
+   fromActiveSheet() carries the pair over, and the sheet rail wears it when
+   that character is set — the panel's edge and top rule in the first, the
+   section name and the tab's marker in the second. A character made at the
+   table has no pair and keeps the table's own teal and gold.
+
+   Only #rrggbb is accepted: the values land in a style attribute. Text drawn
+   in an accent is mixed toward --text in the CSS, the way the companion does
+   it, so a dark pick stays readable on dark and a pale one on parchment. */
+
+const ACCENT_DEFAULTS = { a1: '#4c6e6e', a2: '#b8860b' };   // the companion's own
+const hex6 = c => (typeof c === 'string' && /^#[0-9a-f]{6}$/i.test(c.trim()) ? c.trim() : null);
+
+/** The pair a character carries, or null when it has none. */
+export function accentPair(theme) {
+  const a1 = hex6(theme?.a1 || theme?.accent), a2 = hex6(theme?.a2);
+  if (!a1 && !a2) return null;
+  return { a1: a1 || ACCENT_DEFAULTS.a1, a2: a2 || ACCENT_DEFAULTS.a2 };
+}
+
+/** Tint `el` (the sheet rail) with a character's pair, or clear it. */
+export function applyAccent(el, theme) {
+  if (!el) return;
+  const pair = accentPair(theme);
+  el.classList.toggle('accented', !!pair);
+  if (pair) {
+    el.style.setProperty('--char-a1', pair.a1);
+    el.style.setProperty('--char-a2', pair.a2);
+  } else {
+    el.style.removeProperty('--char-a1');
+    el.style.removeProperty('--char-a2');
+  }
+}
+
 const MAPS = {
   dark: {
     grid: 'rgba(76,110,110,0.14)',

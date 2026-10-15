@@ -44,25 +44,25 @@
   align-items: center;
   gap: 4px;
   padding: 4px 8px;
-  font-family: var(--mono);
+  font-family: var(--font-mono);
   font-size: calc(10px * var(--fs));
   letter-spacing: 1px;
   color: var(--cream);
-  background: var(--panel);
-  border: 1px solid var(--theme-2);
-  border-radius: var(--radius);
+  background: var(--glass);
+  border: 1px solid var(--teal);
+  border-radius: var(--radius-pointer);
   box-shadow: var(--shadow-lg);
   backdrop-filter: blur(4px);
   cursor: pointer
 }
 
 .scfurl b {
-  color: var(--gold-3)
+  color: var(--gold-bright)
 }
 
 .scfurl:hover {
-  color: var(--gold-3);
-  border-color: var(--gold-2)
+  color: var(--gold-bright);
+  border-color: var(--gold)
 }
 
 /* Open, it is a caret you click to get the map back. Shut, it has to say what
@@ -77,7 +77,7 @@
 
 .scfurlcaret {
   font-size: calc(9px * var(--fs));
-  color: var(--gold-2)
+  color: var(--gold)
 }
 
 /* Ten across and two deep, then it scrolls. A row of thirty cards is not a
@@ -124,9 +124,9 @@
 .scenecard {
   position: relative;
   min-width: 0;
-  background: var(--panel);
-  border: 1px solid var(--theme-2);
-  border-radius: var(--radius);
+  background: var(--glass);
+  border: 1px solid var(--teal);
+  border-radius: var(--radius-pointer);
   box-shadow: var(--shadow-lg);
   backdrop-filter: blur(4px);
   cursor: pointer;
@@ -134,23 +134,23 @@
 }
 
 .scenecard:hover {
-  border-color: var(--gold-2);
+  border-color: var(--gold);
   transform: translateY(1px)
 }
 
 /* The open page is the one you are looking at, so it says so loudly: the map
    below it IS this card. */
 .scenecard.on {
-  border-color: var(--gold-3);
-  box-shadow: var(--shadow-lg), inset 0 0 0 1px var(--gold-1)
+  border-color: var(--gold-bright);
+  box-shadow: var(--shadow-lg), inset 0 0 0 1px var(--gold-deep)
 }
 
 .scthumb {
   position: relative;
   height: 46px;
   overflow: hidden;
-  border-radius: calc(var(--radius) - 1px) calc(var(--radius) - 1px) 0 0;
-  background: var(--dark-1);
+  border-radius: calc(var(--radius-pointer) - 1px) calc(var(--radius-pointer) - 1px) 0 0;
+  background: var(--bg);
   display: flex;
   align-items: center;
   justify-content: center
@@ -191,15 +191,15 @@
   font-size: calc(8.5px * var(--fs));
   letter-spacing: .5px;
   line-height: 14px;
-  color: var(--dark-1);
-  background: var(--gold-3);
+  color: var(--bg);
+  background: var(--gold-bright);
   border-radius: 7px;
   pointer-events: none
 }
 
 .scset .tbbtn.on {
-  color: var(--gold-3);
-  border-color: var(--gold-3)
+  color: var(--gold-bright);
+  border-color: var(--gold-bright)
 }
 
 .scname {
@@ -220,7 +220,7 @@
 }
 
 .scenecard.on .scname span {
-  color: var(--gold-3)
+  color: var(--gold-bright)
 }
 
 .sccog {
@@ -234,7 +234,7 @@
   color: var(--cream);
   background: none;
   border: 0;
-  border-radius: 4px;
+  border-radius: var(--radius-sm);
   cursor: pointer
 }
 
@@ -249,8 +249,8 @@
 
 .sccog:hover,
 .sccog[aria-expanded="true"] {
-  color: var(--gold-3);
-  background: var(--theme-1)
+  color: var(--gold-bright);
+  background: var(--teal-deep)
 }
 
 /* ---- folders ----
@@ -262,22 +262,22 @@
 .scfolder {
   position: relative;
   min-width: 0;
-  background: var(--panel);
-  border: 1px solid var(--theme-3);
-  border-radius: var(--radius);
+  background: var(--glass);
+  border: 1px solid var(--teal-soft);
+  border-radius: var(--radius-pointer);
   box-shadow: var(--shadow-lg);
   backdrop-filter: blur(4px);
   cursor: pointer
 }
 
 .scfolder:hover {
-  border-color: var(--gold-2)
+  border-color: var(--gold)
 }
 
 /* The drawer the open scene is in, so a shut folder still says the live page
    is inside it. */
 .scfolder.live {
-  border-color: var(--gold-3)
+  border-color: var(--gold-bright)
 }
 
 /* The first preview inside it, dimmed right down: enough to tell two folders
@@ -298,23 +298,23 @@
 .scfoldicon svg {
   width: 22px;
   height: 22px;
-  stroke: var(--gold-2);
+  stroke: var(--gold);
   fill: none;
   stroke-width: 1.6;
   stroke-linejoin: round
 }
 
 .scfolder.open .scfoldicon svg {
-  stroke: var(--gold-3)
+  stroke: var(--gold-bright)
 }
 
 .scfoldn {
   position: absolute;
   right: 3px;
   bottom: 2px;
-  font-family: var(--mono);
+  font-family: var(--font-mono);
   font-size: calc(9px * var(--fs));
-  color: var(--gold-3);
+  color: var(--gold-bright);
   text-shadow: var(--ink-shadow)
 }
 
@@ -331,8 +331,8 @@
 }
 
 .scfoldname:focus {
-  color: var(--text-plain);
-  background: var(--dark-2);
+  color: var(--text);
+  background: var(--surface);
   overflow: visible
 }
 
@@ -345,10 +345,10 @@
    edge on the side nearest the folder, and the card itself lifted off it. */
 
 .scenecard.filed {
-  background: var(--theme-1);
-  border-color: var(--gold-1);
+  background: var(--teal-deep);
+  border-color: var(--gold-deep);
   border-left-width: 3px;
-  border-left-color: var(--gold-2);
+  border-left-color: var(--gold);
   box-shadow: inset 2px 0 0 rgba(0, 0, 0, .45)
 }
 
@@ -357,13 +357,13 @@
 }
 
 .scenecard.filed .scname span {
-  color: var(--text-cream)
+  color: var(--text-soft)
 }
 
 /* The live page inside a folder still wins over the folder's own tinting. */
 .scenecard.filed.on {
-  border-color: var(--gold-3);
-  border-left-color: var(--gold-3)
+  border-color: var(--gold-bright);
+  border-left-color: var(--gold-bright)
 }
 
 /* A paperclip run joining each filed card back to the tile before it, so the
@@ -375,7 +375,7 @@
   top: 50%;
   width: 6px;
   height: 2px;
-  background: var(--gold-1)
+  background: var(--gold-deep)
 }
 
 /* The last one closes the run off, so a folder's contents have an end. */
@@ -387,13 +387,13 @@
   bottom: 8px;
   width: 2px;
   border-radius: 1px;
-  background: var(--gold-1)
+  background: var(--gold-deep)
 }
 
 /* An open folder is a drawer that is out, not just a tile you clicked. */
 .scfolder.open {
-  border-color: var(--gold-2);
-  background: var(--theme-1)
+  border-color: var(--gold);
+  background: var(--teal-deep)
 }
 
 .scfolder.open .scname {
@@ -408,22 +408,22 @@
 
 .scenecard.dropon,
 .scfolder.dropon {
-  border-color: var(--gold-3);
-  box-shadow: 0 0 0 2px var(--gold-1), var(--shadow-lg)
+  border-color: var(--gold-bright);
+  box-shadow: 0 0 0 2px var(--gold-deep), var(--shadow-lg)
 }
 
 /* Dropped on the strip itself, a scene comes out of its folder. */
 .scenestrip.dropon {
-  outline: 1px dashed var(--gold-2);
+  outline: 1px dashed var(--gold);
   outline-offset: 3px;
-  border-radius: var(--radius)
+  border-radius: var(--radius-pointer)
 }
 
 .scfolderval {
   flex: 1;
   min-width: 0;
   font-size: calc(10.5px * var(--fs));
-  color: var(--gold-3);
+  color: var(--gold-bright);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis
@@ -444,9 +444,9 @@
   gap: 7px;
   padding: 9px;
   cursor: default;
-  background: var(--panel);
-  border: 1px solid var(--theme-3);
-  border-radius: var(--radius);
+  background: var(--glass);
+  border: 1px solid var(--teal-soft);
+  border-radius: var(--radius-pointer);
   box-shadow: var(--shadow-lg);
   backdrop-filter: blur(6px)
 }
@@ -501,8 +501,8 @@
   padding: 2px 6px 2px 3px;
   font-size: calc(9.5px * var(--fs));
   color: var(--cream);
-  background: var(--dark-1);
-  border: 1px solid var(--theme-3);
+  background: var(--bg);
+  border: 1px solid var(--teal-soft);
   border-radius: 10px;
   cursor: pointer
 }
@@ -511,17 +511,17 @@
   width: 10px;
   height: 10px;
   border-radius: 50%;
-  border: 1px solid var(--theme-3)
+  border: 1px solid var(--teal-soft)
 }
 
 .sctint:hover {
-  color: var(--gold-3);
-  border-color: var(--gold-2)
+  color: var(--gold-bright);
+  border-color: var(--gold)
 }
 
 .sctint.on {
-  color: var(--gold-3);
-  border-color: var(--gold-3)
+  color: var(--gold-bright);
+  border-color: var(--gold-bright)
 }
 
 /* ---- stepped settings ----
@@ -535,26 +535,26 @@
   font-size: calc(9.5px * var(--fs));
   letter-spacing: .4px;
   color: var(--cream);
-  background: var(--dark-1);
-  border: 1px solid var(--theme-3);
-  border-radius: 9px;
+  background: var(--bg);
+  border: 1px solid var(--teal-soft);
+  border-radius: var(--radius-pointer);
   cursor: pointer
 }
 
 .scstep:hover {
-  color: var(--gold-3);
-  border-color: var(--gold-2)
+  color: var(--gold-bright);
+  border-color: var(--gold)
 }
 
 .scstep.on {
-  color: var(--gold-3);
-  border-color: var(--gold-3);
-  background: var(--theme-2)
+  color: var(--gold-bright);
+  border-color: var(--gold-bright);
+  background: var(--teal)
 }
 
 .scnum {
   width: 58px;
-  font-family: var(--mono);
+  font-family: var(--font-mono);
   font-size: calc(11px * var(--fs))
 }
 
@@ -570,9 +570,9 @@
   flex-direction: column;
   gap: 5px;
   padding: 7px;
-  border: 1px solid var(--theme-2);
-  border-radius: 6px;
-  background: var(--dark-1)
+  border: 1px solid var(--teal);
+  border-radius: var(--radius-sm);
+  background: var(--bg)
 }
 
 .scmapwhere {
@@ -585,20 +585,20 @@
 }
 
 .schint.warn {
-  color: var(--rust);
+  color: var(--rust-text);
   opacity: 1
 }
 
 .scmapname {
-  font-family: var(--mono);
+  font-family: var(--font-mono);
   font-size: calc(9.5px * var(--fs));
-  color: var(--gold-3)
+  color: var(--gold-bright)
 }
 
 .scprog {
   height: 4px;
   border-radius: 2px;
-  background: var(--theme-1);
+  background: var(--teal-deep);
   overflow: hidden
 }
 
@@ -610,7 +610,7 @@
   display: block;
   width: 0;
   height: 100%;
-  background: var(--gold-2);
+  background: var(--gold);
   transition: width .15s
 }
 
@@ -618,7 +618,7 @@
   display: flex;
   gap: 4px;
   padding-top: 2px;
-  border-top: 1px solid var(--theme-2)
+  border-top: 1px solid var(--teal)
 }
 
 .scacts .tbbtn {
@@ -626,8 +626,8 @@
 }
 
 .scacts .tbbtn.del:hover {
-  color: var(--red-2);
-  border-color: var(--red-2)
+  color: var(--danger);
+  border-color: var(--danger)
 }
 
 /* ---- adding one ---- */
@@ -643,9 +643,9 @@
   font-size: calc(9.5px * var(--fs));
   letter-spacing: .6px;
   color: var(--cream);
-  background: var(--panel);
-  border: 1px dashed var(--theme-3);
-  border-radius: var(--radius);
+  background: var(--glass);
+  border: 1px dashed var(--teal-soft);
+  border-radius: var(--radius-pointer);
   backdrop-filter: blur(4px);
   cursor: pointer
 }
@@ -653,12 +653,12 @@
 .sceneadd span {
   font-size: calc(17px * var(--fs));
   line-height: 1;
-  color: var(--gold-2)
+  color: var(--gold)
 }
 
 .sceneadd:hover {
-  color: var(--gold-3);
-  border-color: var(--gold-2)
+  color: var(--gold-bright);
+  border-color: var(--gold)
 }
 
 /* The river starts below the bar, so a docked window never sits under a card. */

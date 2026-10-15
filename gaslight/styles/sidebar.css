@@ -10,8 +10,8 @@
   width: 6px;
   flex: none;
   cursor: col-resize;
-  background: var(--theme-1);
-  border-left: 1px solid var(--dark-1);
+  background: var(--teal-deep);
+  border-left: 1px solid var(--bg);
   position: relative
 }
 
@@ -24,18 +24,18 @@
   height: 34px;
   margin-top: -17px;
   border-radius: 2px;
-  background: var(--theme-3);
+  background: var(--teal-soft);
   opacity: .7
 }
 
 .sidegrip:hover,
 .sidegrip.dragging {
-  background: var(--theme-2)
+  background: var(--teal)
 }
 
 .sidegrip:hover::after,
 .sidegrip.dragging::after {
-  background: var(--gold-3);
+  background: var(--gold-bright);
   opacity: 1
 }
 
@@ -52,8 +52,8 @@ body.resizing-side canvas {
 .side {
   width: var(--side-w);
   flex: none;
-  background: var(--dark-2);
-  border-left: 2px solid var(--theme-2);
+  background: var(--surface);
+  border-left: 2px solid var(--teal);
   display: flex;
   flex-direction: column;
   min-height: 0
@@ -61,7 +61,7 @@ body.resizing-side canvas {
 
 .tabs {
   display: flex;
-  border-bottom: 1px solid var(--theme-2)
+  border-bottom: 1px solid var(--teal)
 }
 
 .tabs button {
@@ -71,12 +71,23 @@ body.resizing-side canvas {
   letter-spacing: 1.5px;
   text-transform: uppercase;
   color: var(--cream);
-  border-bottom: 2px solid transparent
+  border-bottom: 2px solid transparent;
+  transition: color .12s, border-color .12s
+}
+
+.tabs button:hover:not(.on) {
+  color: var(--gold-bright);
+  border-bottom-color: var(--line-strong)
+}
+
+/* The ring would sit across the underline; inset keeps it inside the tab. */
+.tabs button:focus-visible {
+  outline-offset: -3px
 }
 
 .tabs button.on {
-  color: var(--gold-3);
-  border-bottom-color: var(--gold-3)
+  color: var(--gold-bright);
+  border-bottom-color: var(--gold-bright)
 }
 
 .tabpane {
@@ -115,9 +126,9 @@ body.resizing-side canvas {
   height: 18px;
   line-height: 1;
   border: 0;
-  border-radius: 4px;
+  border-radius: var(--radius-sm);
   background: transparent;
-  color: var(--text-dim, #8a8a8a);
+  color: var(--text-faint);
   opacity: 0;
   cursor: pointer;
   transition: opacity .12s
@@ -130,7 +141,7 @@ body.resizing-side canvas {
 
 .msgdel:hover {
   opacity: 1;
-  color: var(--rust, #a45e3b);
+  color: var(--rust-text, #a45e3b);
   background: rgba(164, 94, 59, .14)
 }
 
@@ -138,14 +149,14 @@ body.resizing-side canvas {
   font-size: calc(11px * var(--fs));
   letter-spacing: 1px;
   text-transform: uppercase;
-  color: var(--gold-3);
+  color: var(--gold-bright);
   margin-right: 6px;
   font-weight: 600
 }
 
 .msg .t {
-  color: var(--dark-3);
-  font-family: var(--mono);
+  color: var(--edge);
+  font-family: var(--font-mono);
   font-size: calc(9px * var(--fs));
   float: right;
   text-shadow: none
@@ -159,10 +170,10 @@ body.resizing-side canvas {
 
 .rollcard {
   margin-top: 3px;
-  background: var(--dark-1);
-  border: 1px solid var(--theme-2);
-  border-left: 3px solid var(--gold-2);
-  border-radius: 6px;
+  background: var(--bg);
+  border: 1px solid var(--teal);
+  border-left: 3px solid var(--gold);
+  border-radius: var(--radius-sm);
   padding: 6px 9px
 }
 
@@ -172,29 +183,29 @@ body.resizing-side canvas {
 }
 
 .rollcard .dice {
-  font-family: var(--mono);
+  font-family: var(--font-mono);
   font-size: calc(11px * var(--fs));
   margin: 2px 0;
-  color: var(--text-cream)
+  color: var(--text-soft)
 }
 
 .rollcard .total {
-  font-family: var(--mono);
+  font-family: var(--font-mono);
   font-size: calc(18px * var(--fs));
   font-weight: 600;
-  color: var(--gold-3)
+  color: var(--gold-bright)
 }
 
 .rollcard .total.crit {
-  color: #8fbf8f
+  color: var(--ok)
 }
 
 .rollcard .total.fumble {
-  color: var(--red-2)
+  color: var(--danger)
 }
 
 .chatctl {
-  border-top: 1px solid var(--theme-2);
+  border-top: 1px solid var(--teal);
   padding: 8px;
   display: flex;
   flex-direction: column;
@@ -209,17 +220,17 @@ body.resizing-side canvas {
 .dicebtns button {
   flex: 1;
   padding: 4px 0;
-  border: 1px solid var(--theme-3);
-  border-radius: 5px;
-  font-family: var(--mono);
+  border: 1px solid var(--teal-soft);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-mono);
   font-size: calc(11px * var(--fs));
   color: var(--cream);
-  background: var(--dark-1)
+  background: var(--bg)
 }
 
 .dicebtns button:hover {
-  color: var(--gold-3);
-  border-color: var(--gold-2)
+  color: var(--gold-bright);
+  border-color: var(--gold)
 }
 
 .checkrow {
@@ -231,22 +242,22 @@ body.resizing-side canvas {
 .checkrow .modbtn {
   width: 24px;
   height: 26px;
-  border: 1px solid var(--theme-3);
-  border-radius: 5px;
-  background: var(--dark-1);
+  border: 1px solid var(--teal-soft);
+  border-radius: var(--radius-sm);
+  background: var(--bg);
   color: var(--cream);
   font-size: calc(14px * var(--fs))
 }
 
 .checkrow .modbtn:hover {
-  color: var(--gold-3);
-  border-color: var(--gold-2)
+  color: var(--gold-bright);
+  border-color: var(--gold)
 }
 
 .checkrow input {
   width: 44px;
   text-align: center;
-  font-family: var(--mono)
+  font-family: var(--font-mono)
 }
 
 .checkrow select {
@@ -255,10 +266,10 @@ body.resizing-side canvas {
 }
 
 .checkrow .go {
-  border: 1px solid var(--gold-2);
-  border-radius: 5px;
-  background: var(--gold-1);
-  color: var(--gold-3);
+  border: 1px solid var(--gold);
+  border-radius: var(--radius-sm);
+  background: var(--gold-deep);
+  color: var(--gold-bright);
   padding: 4px 12px;
   font-weight: 600
 }
@@ -301,34 +312,34 @@ body.resizing-side canvas {
   font-size: calc(13px * var(--fs));
   line-height: 1.4;
   color: var(--cream);
-  background: var(--dark-1);
-  border: 1px solid var(--theme-3);
-  border-radius: 5px;
+  background: var(--bg);
+  border: 1px solid var(--teal-soft);
+  border-radius: var(--radius-sm);
   resize: vertical
 }
 
 #chatInput:focus {
   outline: none;
-  border-color: var(--gold-2)
+  border-color: var(--gold)
 }
 
 .dicetoggle {
   margin-left: auto;
   padding: 3px 9px;
-  font-family: var(--mono);
+  font-family: var(--font-mono);
   font-size: calc(11px * var(--fs));
   letter-spacing: .5px;
   color: var(--cream);
-  background: var(--dark-1);
-  border: 1px solid var(--theme-3);
-  border-radius: 5px;
+  background: var(--bg);
+  border: 1px solid var(--teal-soft);
+  border-radius: var(--radius-sm);
   cursor: pointer
 }
 
 .dicetoggle:hover,
 .dicetoggle[aria-expanded="true"] {
-  color: var(--gold-3);
-  border-color: var(--gold-2)
+  color: var(--gold-bright);
+  border-color: var(--gold)
 }
 
 .chattools {
@@ -359,14 +370,14 @@ body.resizing-side canvas {
 
 .addrow {
   padding: 8px;
-  border-top: 1px solid var(--theme-2)
+  border-top: 1px solid var(--teal)
 }
 
 .addbtn {
   width: 100%;
   padding: 6px;
-  border: 1px dashed var(--theme-3);
-  border-radius: 6px;
+  border: 1px dashed var(--teal-soft);
+  border-radius: var(--radius-sm);
   font-size: calc(11px * var(--fs));
   letter-spacing: 1.5px;
   text-transform: uppercase;
@@ -374,14 +385,14 @@ body.resizing-side canvas {
 }
 
 .addbtn:hover {
-  color: var(--gold-3);
-  border-color: var(--gold-2)
+  color: var(--gold-bright);
+  border-color: var(--gold)
 }
 
 .card {
-  background: var(--theme-1);
-  border: 1px solid var(--theme-2);
-  border-radius: var(--radius);
+  background: var(--teal-deep);
+  border: 1px solid var(--teal);
+  border-radius: var(--radius-pointer);
   overflow: hidden;
   box-shadow: var(--shadow)
 }
@@ -440,7 +451,7 @@ body.resizing-side canvas {
   height: 12px;
   border-radius: 50%;
   flex: none;
-  border: 1px solid rgba(255, 255, 255, .3)
+  border: 1px solid rgb(var(--ink-rgb) / .3)
 }
 
 .checkcols {
@@ -450,11 +461,11 @@ body.resizing-side canvas {
 }
 
 .checkcol h5 {
-  font-family: var(--serif);
+  font-family: var(--font-head);
   font-size: calc(9.5px * var(--fs));
   letter-spacing: 2px;
   text-transform: uppercase;
-  color: var(--gold-2);
+  color: var(--gold);
   margin-bottom: 4px;
   text-align: center
 }
@@ -464,21 +475,21 @@ body.resizing-side canvas {
   align-items: center;
   gap: 4px;
   margin-bottom: 4px;
-  background: var(--dark-1);
-  border: 1px solid var(--theme-1);
-  border-radius: 5px;
+  background: var(--bg);
+  border: 1px solid var(--teal-deep);
+  border-radius: var(--radius-sm);
   padding: 2px 3px 2px 2px;
   transition: border-color .12s, background .12s
 }
 
 .ckrow:hover {
-  border-color: var(--theme-3)
+  border-color: var(--teal-soft)
 }
 
 .ckrow .ckname {
   flex: 1;
   font-size: calc(11.5px * var(--fs));
-  color: var(--text-cream);
+  color: var(--text-soft);
   cursor: pointer;
   border-radius: 3px;
   padding: 2px 6px;
@@ -488,14 +499,14 @@ body.resizing-side canvas {
 }
 
 .ckrow .ckname:hover {
-  background: var(--theme-2);
-  color: var(--gold-3)
+  background: var(--teal);
+  color: var(--gold-bright)
 }
 
 .ckrow input {
   width: 38px;
   text-align: center;
-  font-family: var(--mono);
+  font-family: var(--font-mono);
   font-size: calc(12px * var(--fs));
   padding: 1px 2px
 }
@@ -507,9 +518,9 @@ body.resizing-side canvas {
 }
 
 .res {
-  background: var(--dark-1);
-  border: 1px solid var(--theme-2);
-  border-radius: 6px;
+  background: var(--bg);
+  border: 1px solid var(--teal);
+  border-radius: var(--radius-sm);
   padding: 4px;
   text-align: center
 }
@@ -526,7 +537,7 @@ body.resizing-side canvas {
   align-items: center;
   justify-content: center;
   gap: 2px;
-  font-family: var(--mono)
+  font-family: var(--font-mono)
 }
 
 .res input {
@@ -534,7 +545,7 @@ body.resizing-side canvas {
   border: none;
   background: none;
   text-align: center;
-  font-family: var(--mono);
+  font-family: var(--font-mono);
   font-size: calc(13px * var(--fs));
   padding: 0
 }
@@ -546,9 +557,9 @@ body.resizing-side canvas {
 
 .woundbar {
   height: 7px;
-  background: var(--dark-1);
-  border: 1px solid var(--theme-1);
-  border-radius: 4px;
+  background: var(--bg);
+  border: 1px solid var(--teal-deep);
+  border-radius: var(--radius-sm);
   overflow: hidden;
   margin: 1px 2px
 }
@@ -556,7 +567,7 @@ body.resizing-side canvas {
 .woundbar i {
   display: block;
   height: 100%;
-  background: linear-gradient(90deg, var(--rust), var(--gold-2));
+  background: linear-gradient(90deg, var(--rust), var(--gold));
   transition: .2s
 }
 
@@ -573,7 +584,7 @@ body.resizing-side canvas {
 /* rules tab */
 .rulesearch {
   padding: 8px;
-  border-bottom: 1px solid var(--theme-2);
+  border-bottom: 1px solid var(--teal);
   display: flex;
   gap: 5px
 }
@@ -588,14 +599,14 @@ body.resizing-side canvas {
 }
 
 .gcard {
-  background: var(--theme-1);
-  border: 1px solid var(--theme-2);
-  border-radius: 6px;
+  background: var(--teal-deep);
+  border: 1px solid var(--teal);
+  border-radius: var(--radius-sm);
   padding: 7px 10px
 }
 
 .gcard b {
-  color: var(--gold-3);
+  color: var(--gold-bright);
   font-size: calc(13px * var(--fs))
 }
 
@@ -603,13 +614,13 @@ body.resizing-side canvas {
   font-size: calc(9px * var(--fs));
   letter-spacing: 1.5px;
   text-transform: uppercase;
-  color: var(--theme-3);
+  color: var(--teal-text);
   margin-left: 6px
 }
 
 .gcard p {
   font-size: calc(12px * var(--fs));
-  color: var(--text-cream);
+  color: var(--text-soft);
   margin-top: 2px
 }
 
@@ -636,9 +647,9 @@ body.resizing-side canvas {
 
 .modal {
   width: 280px;
-  background: var(--dark-2);
-  border: 1px solid var(--gold-2);
-  border-radius: var(--radius);
+  background: var(--surface);
+  border: 1px solid var(--gold);
+  border-radius: var(--radius-pointer);
   padding: 14px;
   display: flex;
   flex-direction: column;
@@ -647,11 +658,11 @@ body.resizing-side canvas {
 }
 
 .modal h4 {
-  font-family: var(--serif);
+  font-family: var(--font-head);
   font-size: calc(12px * var(--fs));
   letter-spacing: 2px;
   text-transform: uppercase;
-  color: var(--gold-3)
+  color: var(--gold-bright)
 }
 
 .modal .frow input,
@@ -681,9 +692,9 @@ body.resizing-side canvas {
   align-items: baseline;
   justify-content: center;
   gap: 5px;
-  background: var(--dark-1);
-  border: 1px solid var(--theme-1);
-  border-radius: 6px;
+  background: var(--bg);
+  border: 1px solid var(--teal-deep);
+  border-radius: var(--radius-sm);
   padding: 3px 4px;
   font-size: calc(9.5px * var(--fs));
   letter-spacing: .6px;
@@ -692,8 +703,8 @@ body.resizing-side canvas {
 }
 
 .derivedrow b {
-  color: var(--gold-3);
-  font-family: var(--mono);
+  color: var(--gold-bright);
+  font-family: var(--font-mono);
   font-size: calc(12px * var(--fs));
   font-weight: 600;
   letter-spacing: 0;
@@ -712,10 +723,10 @@ body.resizing-side canvas {
   min-width: 15px;
   height: 15px;
   padding: 0 4px;
-  border-radius: 8px;
+  border-radius: var(--radius-pointer);
   background: var(--rust);
-  color: var(--text-plain);
-  font-family: var(--mono);
+  color: var(--text);
+  font-family: var(--font-mono);
   font-size: calc(9px * var(--fs));
   line-height: 15px;
   text-align: center;
@@ -730,14 +741,14 @@ body.resizing-side canvas {
   flex: none;
   min-width: 17px;
   padding: 0 4px;
-  font-family: var(--mono);
+  font-family: var(--font-mono);
   font-size: calc(9.5px * var(--fs));
   line-height: 15px;
   text-align: center;
-  color: var(--gold-3);
-  background: var(--theme-1);
-  border: 1px solid var(--theme-2);
-  border-radius: 8px
+  color: var(--gold-bright);
+  background: var(--teal-deep);
+  border: 1px solid var(--teal);
+  border-radius: var(--radius-pointer)
 }
 
 /* Who can read an entry. Muted while it is the narrator's, gold once the party
@@ -750,9 +761,9 @@ body.resizing-side canvas {
   padding: 1px 6px;
   font-size: calc(9.5px * var(--fs));
   letter-spacing: .4px;
-  color: var(--theme-3);
+  color: var(--teal-soft);
   background: transparent;
-  border: 1px solid var(--theme-2);
+  border: 1px solid var(--teal);
   border-radius: 8px;
   cursor: pointer
 }
@@ -766,8 +777,8 @@ body.resizing-side canvas {
 }
 
 .jvis.party {
-  color: var(--gold-3);
-  border-color: var(--gold-2)
+  color: var(--gold-bright);
+  border-color: var(--gold)
 }
 
 .jvis:hover {
@@ -786,8 +797,8 @@ body.resizing-side canvas {
 
 .jnote {
   padding: 5px 7px;
-  background: var(--dark-1);
-  border-left: 2px solid var(--theme-3);
+  background: var(--bg);
+  border-left: 2px solid var(--teal-soft);
   border-radius: 0 5px 5px 0
 }
 
@@ -799,14 +810,14 @@ body.resizing-side canvas {
 
 .jnotehead b {
   font-size: calc(11px * var(--fs));
-  color: var(--gold-3)
+  color: var(--gold-bright)
 }
 
 .jnotehead span {
   flex: 1;
-  font-family: var(--mono);
+  font-family: var(--font-mono);
   font-size: calc(9px * var(--fs));
-  color: var(--theme-3)
+  color: var(--teal-text)
 }
 
 .jnotehead .icobtn {
@@ -817,7 +828,7 @@ body.resizing-side canvas {
   margin-top: 2px;
   font-size: calc(11.5px * var(--fs));
   line-height: 1.45;
-  color: var(--text-cream)
+  color: var(--text-soft)
 }
 
 .jnoteadd {
@@ -842,14 +853,14 @@ body.resizing-side canvas {
   font-size: calc(10.5px * var(--fs));
   letter-spacing: .6px;
   color: var(--cream);
-  background: var(--dark-1);
-  border: 1px dashed var(--theme-2);
-  border-radius: var(--radius)
+  background: var(--bg);
+  border: 1px dashed var(--teal);
+  border-radius: var(--radius-pointer)
 }
 
 .chatmore:hover {
-  color: var(--gold-3);
-  border-color: var(--gold-2)
+  color: var(--gold-bright);
+  border-color: var(--gold)
 }
 
 /* ── journal folders ───────────────────────────────────────────────
@@ -863,19 +874,19 @@ body.resizing-side canvas {
   padding: 6px 9px;
   margin-top: 6px;
   cursor: pointer;
-  background: var(--dark-2, #1a1a1a);
-  border: 1px solid var(--theme-1, #2f4f4f);
-  border-radius: 6px;
+  background: var(--surface, #1a1a1a);
+  border: 1px solid var(--teal-deep, #2f4f4f);
+  border-radius: var(--radius-sm);
   user-select: none
 }
 
 .jfolder:hover {
-  border-color: var(--gold-2, #af8000)
+  border-color: var(--gold, #af8000)
 }
 
 .jfcaret {
   font-size: calc(10px * var(--fs));
-  color: var(--gold-2, #af8000);
+  color: var(--gold, #af8000);
   flex: none;
   width: 9px
 }
@@ -886,7 +897,7 @@ body.resizing-side canvas {
   font-weight: 700;
   letter-spacing: 1.6px;
   text-transform: uppercase;
-  color: var(--gold-3, #ffd700);
+  color: var(--gold-bright, #ffd700);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis
@@ -894,7 +905,7 @@ body.resizing-side canvas {
 
 .jfcount {
   flex: none;
-  font-family: var(--mono);
+  font-family: var(--font-mono);
   font-size: calc(10px * var(--fs));
   color: var(--cream, #d9b382);
   opacity: .75
@@ -920,15 +931,15 @@ body.resizing-side canvas {
   min-width: 0;
   padding: 3px 7px;
   font-size: calc(12px * var(--fs));
-  color: var(--text-cream, #f0e5c5);
-  background: var(--dark-1, #111);
-  border: 1px solid var(--dark-3, #333);
-  border-radius: 5px
+  color: var(--text-soft, #f0e5c5);
+  background: var(--bg, #111);
+  border: 1px solid var(--edge, #333);
+  border-radius: var(--radius-sm)
 }
 
 .jfolderpick input:focus {
   outline: none;
-  border-color: var(--gold-2, #af8000)
+  border-color: var(--gold, #af8000)
 }
 
 /* ── who is in the room ───────────────────────────────────────────────────
@@ -947,8 +958,8 @@ body.resizing-side canvas {
 }
 
 .rosterhead b {
-  font-family: var(--mono);
-  color: var(--gold-3)
+  font-family: var(--font-mono);
+  color: var(--gold-bright)
 }
 
 .rosterrow.present {
@@ -965,7 +976,7 @@ body.resizing-side canvas {
 .rjoined {
   font-size: calc(9px * var(--fs));
   letter-spacing: .6px;
-  color: var(--rust);
+  color: var(--rust-text);
   opacity: .9
 }
 
@@ -997,16 +1008,16 @@ body.resizing-side canvas {
 
 .card.jdrop,
 .jfolder.jdrop {
-  outline: 1px solid var(--gold-3);
+  outline: 1px solid var(--gold-bright);
   outline-offset: -1px;
-  background: var(--theme-1)
+  background: var(--teal-deep)
 }
 
 /* The list itself takes a drop, which is how an entry comes back out. */
 .listpane.jdrop {
-  outline: 1px dashed var(--gold-2);
+  outline: 1px dashed var(--gold);
   outline-offset: -3px;
-  border-radius: var(--radius)
+  border-radius: var(--radius-pointer)
 }
 
 /* A folder's name is a field. Renaming renames it for everything inside,
@@ -1018,13 +1029,13 @@ body.resizing-side canvas {
 }
 
 .jfname[contenteditable]:hover {
-  background: var(--theme-1)
+  background: var(--teal-deep)
 }
 
 .jfname[contenteditable]:focus {
-  color: var(--text-plain);
-  background: var(--dark-2);
-  box-shadow: inset 0 0 0 1px var(--gold-2)
+  color: var(--text);
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--gold)
 }
 
 /* Renaming a folder is a mode you enter on purpose.
@@ -1043,7 +1054,7 @@ body.resizing-side canvas {
   color: var(--cream);
   background: none;
   border: 0;
-  border-radius: 4px;
+  border-radius: var(--radius-sm);
   opacity: .55;
   cursor: pointer
 }
@@ -1063,8 +1074,8 @@ body.resizing-side canvas {
 }
 
 .jfedit:hover {
-  color: var(--gold-3);
-  background: var(--theme-1)
+  color: var(--gold-bright);
+  background: var(--teal-deep)
 }
 
 /* A folder drags by its header, which moves every entry under it. */
@@ -1117,7 +1128,7 @@ body.resizing-side canvas {
   top: -1px;
   bottom: -1px;
   width: 1px;
-  background: var(--theme-2)
+  background: var(--teal)
 }
 
 /* Depth 0 is the margin, not a level, so it gets no rule. */
@@ -1133,25 +1144,25 @@ body.resizing-side canvas {
    deepest level as the heading. Brightness is doing the same job as the
    indent, so it has to point the same way. */
 .jfolder {
-  background: var(--dark-1)
+  background: var(--bg)
 }
 
 .jfolder[data-depth="0"] {
-  background: var(--theme-2);
-  border-color: var(--gold-2)
+  background: var(--teal);
+  border-color: var(--gold)
 }
 
 .jfolder[data-depth="0"] .jfname {
-  color: var(--text-plain)
+  color: var(--text)
 }
 
 .jfolder[data-depth="1"] {
-  background: var(--theme-1)
+  background: var(--teal-deep)
 }
 
 .jfolder[data-depth="2"],
 .jfolder[data-depth="3"] {
-  background: var(--dark-2)
+  background: var(--surface)
 }
 
 
@@ -1169,9 +1180,9 @@ body.resizing-side canvas {
 }
 
 .psec {
-  background: var(--dark-1);
-  border: 1px solid var(--theme-1);
-  border-radius: 7px;
+  background: var(--bg);
+  border: 1px solid var(--teal-deep);
+  border-radius: var(--radius-pointer);
   overflow: hidden
 }
 
@@ -1184,8 +1195,8 @@ body.resizing-side canvas {
   font-size: calc(10px * var(--fs));
   letter-spacing: 1.3px;
   text-transform: uppercase;
-  color: var(--gold-2);
-  background: var(--theme-1);
+  color: var(--gold);
+  background: var(--teal-deep);
   cursor: pointer;
   list-style: none
 }
@@ -1205,7 +1216,7 @@ body.resizing-side canvas {
 }
 
 .psec[open] > summary {
-  border-bottom: 1px solid var(--theme-1)
+  border-bottom: 1px solid var(--teal-deep)
 }
 
 .psbody {
@@ -1228,7 +1239,7 @@ body.resizing-side canvas {
   font-size: calc(10px * var(--fs));
   letter-spacing: .8px;
   text-transform: uppercase;
-  color: var(--gold-2)
+  color: var(--gold)
 }
 
 .prow .pname {
@@ -1238,7 +1249,7 @@ body.resizing-side canvas {
   flex-direction: column;
   gap: 1px;
   font-size: calc(11px * var(--fs));
-  color: var(--text-plain);
+  color: var(--text);
   overflow-wrap: anywhere
 }
 
@@ -1249,19 +1260,19 @@ body.resizing-side canvas {
 
 .pdesc {
   font-size: calc(9px * var(--fs));
-  color: var(--theme-3)
+  color: var(--teal-text)
 }
 
 .pbig {
   font-size: calc(13px * var(--fs));
-  color: var(--text-plain)
+  color: var(--text)
 }
 
 .pnone {
   margin: 2px 0;
   font-size: calc(10px * var(--fs));
   font-style: italic;
-  color: var(--theme-3)
+  color: var(--teal-text)
 }
 
 /* The scale named at the top of Loyalty, and the line a player gets instead
@@ -1270,7 +1281,7 @@ body.resizing-side canvas {
   margin: 0 0 4px;
   font-size: calc(9px * var(--fs));
   line-height: 1.4;
-  color: var(--theme-3)
+  color: var(--teal-text)
 }
 
 .phint.top {
@@ -1287,16 +1298,16 @@ body.resizing-side canvas {
   padding: 3px 5px;
   font: inherit;
   font-size: calc(11px * var(--fs));
-  color: var(--text-plain);
-  background: var(--dark-2);
-  border: 1px solid var(--theme-2);
-  border-radius: 5px
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--teal);
+  border-radius: var(--radius-sm)
 }
 
 .psbody input:focus,
 .psbody textarea:focus {
   outline: none;
-  border-color: var(--gold-2)
+  border-color: var(--gold)
 }
 
 .psbody .pnum {
@@ -1323,9 +1334,9 @@ body.resizing-side canvas {
   font-size: calc(11px * var(--fs));
   line-height: 1;
   color: var(--cream);
-  background: var(--theme-1);
-  border: 1px solid var(--theme-2);
-  border-radius: 5px;
+  background: var(--teal-deep);
+  border: 1px solid var(--teal);
+  border-radius: var(--radius-sm);
   cursor: pointer
 }
 
@@ -1340,13 +1351,13 @@ body.resizing-side canvas {
 }
 
 .pbtn {
-  color: var(--gold-3)
+  color: var(--gold-bright)
 }
 
 .pstep:hover,
 .pdel:hover,
 .pbtn:hover {
-  background: var(--theme-2)
+  background: var(--teal)
 }
 
 /* At either end of the scale there is nothing to press, and the tooltip on
@@ -1357,7 +1368,7 @@ body.resizing-side canvas {
 }
 
 .pdel:hover {
-  color: var(--red-2)
+  color: var(--danger)
 }
 
 .padd {
@@ -1367,14 +1378,14 @@ body.resizing-side canvas {
   gap: 4px;
   margin-top: 5px;
   padding-top: 6px;
-  border-top: 1px solid var(--theme-1)
+  border-top: 1px solid var(--teal-deep)
 }
 
 /* ── loot ── */
 
 .prow.loot {
   padding: 3px 0;
-  border-bottom: 1px solid var(--theme-1)
+  border-bottom: 1px solid var(--teal-deep)
 }
 
 .prow.loot:last-of-type {
@@ -1390,15 +1401,15 @@ body.resizing-side canvas {
   text-align: right;
   font-size: calc(11px * var(--fs));
   color: var(--cream);
-  background: var(--dark-2);
-  border-radius: 4px
+  background: var(--surface);
+  border-radius: var(--radius-sm)
 }
 
 /* Enough for a step, which is the only thing a narrator is looking for in
    this list. */
 .pxp.ready {
-  color: var(--dark-1);
-  background: var(--gold-2)
+  color: var(--bg);
+  background: var(--gold)
 }
 
 /* ── loyalty ──
@@ -1433,7 +1444,7 @@ body.resizing-side canvas {
 }
 
 .loy-neutral {
-  color: var(--theme-3)
+  color: var(--teal-text)
 }
 
 .loy-friendly {
@@ -1447,6 +1458,14 @@ body.resizing-side canvas {
 .loy-devoted {
   color: #5fa3c4
 }
+
+/* The same seven bands, dark enough to read on parchment. */
+:root[data-theme="light"] .loy-hostile { color: #a33a3a }
+:root[data-theme="light"] .loy-suspicious { color: #95501c }
+:root[data-theme="light"] .loy-wary { color: #765e12 }
+:root[data-theme="light"] .loy-friendly { color: #46692b }
+:root[data-theme="light"] .loy-loyal { color: #2c664f }
+:root[data-theme="light"] .loy-devoted { color: #275f7e }
 
 .pnote {
   width: 100%;
@@ -1466,7 +1485,7 @@ input.pnote {
 }
 
 .prow.minion.open {
-  color: var(--text-plain)
+  color: var(--text)
 }
 
 .pform {
@@ -1475,9 +1494,9 @@ input.pnote {
   gap: 5px;
   margin: 2px 0 7px;
   padding: 7px;
-  background: var(--dark-2);
-  border: 1px solid var(--theme-2);
-  border-radius: 6px
+  background: var(--surface);
+  border: 1px solid var(--teal);
+  border-radius: var(--radius-sm)
 }
 
 .pform label {
@@ -1487,7 +1506,7 @@ input.pnote {
   font-size: calc(9px * var(--fs));
   letter-spacing: 1px;
   text-transform: uppercase;
-  color: var(--gold-2)
+  color: var(--gold)
 }
 
 .pform input,
@@ -1530,10 +1549,10 @@ input.pnote {
   font-size: calc(9px * var(--fs));
   letter-spacing: .6px;
   text-transform: uppercase;
-  color: var(--gold-3);
-  background: var(--theme-1);
-  border: 1px solid var(--theme-2);
-  border-radius: 4px;
+  color: var(--gold-bright);
+  background: var(--teal-deep);
+  border: 1px solid var(--teal);
+  border-radius: var(--radius-sm);
   opacity: .6;
   cursor: pointer
 }
@@ -1543,8 +1562,8 @@ input.pnote {
 }
 
 .rplace:hover {
-  color: var(--dark-1);
-  background: var(--gold-2)
+  color: var(--bg);
+  background: var(--gold)
 }
 
 
@@ -1571,9 +1590,9 @@ input.pnote {
 
 .giftbox {
   padding: 14px;
-  background: var(--panel-solid);
-  border: 1px solid var(--gold-2);
-  border-radius: var(--radius);
+  background: var(--glass-solid);
+  border: 1px solid var(--gold);
+  border-radius: var(--radius-pointer);
   box-shadow: var(--shadow-lg)
 }
 
@@ -1589,7 +1608,7 @@ input.pnote {
   font-size: calc(10px * var(--fs));
   letter-spacing: 1.2px;
   text-transform: uppercase;
-  color: var(--gold-2)
+  color: var(--gold)
 }
 
 /* Three arriving at once is three questions, one at a time. Saying how
@@ -1597,20 +1616,20 @@ input.pnote {
 .giftmore {
   flex: none;
   font-size: calc(9px * var(--fs));
-  color: var(--theme-3)
+  color: var(--teal-text)
 }
 
 .giftitem {
   padding: 9px 10px;
-  background: var(--dark-1);
-  border: 1px solid var(--theme-2);
-  border-radius: 7px
+  background: var(--bg);
+  border: 1px solid var(--teal);
+  border-radius: var(--radius-pointer)
 }
 
 .giftitem b {
   display: block;
   font-size: calc(15px * var(--fs));
-  color: var(--text-plain)
+  color: var(--text)
 }
 
 .giftitem small {
@@ -1624,7 +1643,7 @@ input.pnote {
   margin: 6px 0 0;
   font-size: calc(11px * var(--fs));
   line-height: 1.45;
-  color: var(--text-cream)
+  color: var(--text-soft)
 }
 
 .giftcat {
@@ -1634,9 +1653,9 @@ input.pnote {
   font-size: calc(9px * var(--fs));
   letter-spacing: .8px;
   text-transform: uppercase;
-  color: var(--gold-3);
-  border: 1px solid var(--gold-1);
-  border-radius: 9px
+  color: var(--gold-bright);
+  border: 1px solid var(--gold-deep);
+  border-radius: var(--radius-pointer)
 }
 
 .giftacts {
@@ -1655,7 +1674,7 @@ input.pnote {
   margin: 9px 0 0;
   font-size: calc(10px * var(--fs));
   line-height: 1.45;
-  color: var(--theme-3)
+  color: var(--teal-text)
 }
 
 /* ── handing one item to one person ──
@@ -1669,8 +1688,8 @@ input.pnote {
   gap: 4px;
   margin: 0 0 5px 8px;
   padding: 5px 6px;
-  background: var(--dark-2);
-  border-left: 2px solid var(--gold-2);
+  background: var(--surface);
+  border-left: 2px solid var(--gold);
   border-radius: 0 5px 5px 0
 }
 
@@ -1681,7 +1700,7 @@ input.pnote {
 .pstatlists {
   margin-top: 2px;
   padding-top: 6px;
-  border-top: 1px solid var(--theme-1)
+  border-top: 1px solid var(--teal-deep)
 }
 
 .pstatlists .scsec {
@@ -1729,28 +1748,28 @@ input.pnote {
   height: 18px;
   font-size: calc(11px * var(--fs));
   line-height: 1;
-  color: var(--text-cream);
-  background: var(--dark-2);
-  border: 1px solid var(--theme-1);
-  border-radius: 9px;
+  color: var(--text-soft);
+  background: var(--surface);
+  border: 1px solid var(--teal-deep);
+  border-radius: var(--radius-pointer);
   cursor: pointer
 }
 
 .rchip b {
   font-size: calc(9px * var(--fs));
-  font-family: var(--mono);
+  font-family: var(--font-mono);
   color: var(--cream)
 }
 
 .rchip:hover {
-  border-color: var(--theme-3)
+  border-color: var(--teal-soft)
 }
 
 /* Yours is ringed rather than recoloured, so the count stays readable and
    a row of other people's reactions does not light up as if it were. */
 .rchip.mine {
-  border-color: var(--gold-2);
-  background: var(--theme-1)
+  border-color: var(--gold);
+  background: var(--teal-deep)
 }
 
 /* The + is the part that hides. One button per message, always on screen,
@@ -1763,7 +1782,7 @@ input.pnote {
   line-height: 1;
   color: var(--cream);
   background: none;
-  border: 1px dashed var(--theme-2);
+  border: 1px dashed var(--teal);
   border-radius: 50%;
   opacity: 0;
   cursor: pointer;
@@ -1777,8 +1796,8 @@ input.pnote {
 
 .radd:hover {
   opacity: 1;
-  color: var(--gold-3);
-  border-color: var(--gold-2)
+  color: var(--gold-bright);
+  border-color: var(--gold)
 }
 
 /* Over the log rather than in it, so opening one does not shove every
@@ -1791,9 +1810,9 @@ input.pnote {
   display: flex;
   gap: 2px;
   padding: 4px;
-  background: var(--panel-solid);
-  border: 1px solid var(--gold-2);
-  border-radius: 8px;
+  background: var(--glass-solid);
+  border: 1px solid var(--gold);
+  border-radius: var(--radius-pointer);
   box-shadow: var(--shadow-lg)
 }
 
@@ -1809,12 +1828,12 @@ input.pnote {
   line-height: 1;
   background: none;
   border: 0;
-  border-radius: 5px;
+  border-radius: var(--radius-sm);
   cursor: pointer
 }
 
 .rpickbtn:hover {
-  background: var(--theme-1);
+  background: var(--teal-deep);
   transform: scale(1.15)
 }
 
@@ -1850,14 +1869,14 @@ input.pnote {
   padding: 0;
   font-size: calc(12px * var(--fs));
   line-height: 1;
-  background: var(--dark-2);
-  border: 1px solid var(--theme-1);
-  border-radius: 6px;
+  background: var(--surface);
+  border: 1px solid var(--teal-deep);
+  border-radius: var(--radius-sm);
   cursor: pointer
 }
 
 .ranimbtn:hover {
-  background: var(--theme-1);
+  background: var(--teal-deep);
   transform: scale(1.1)
 }
 
@@ -1871,7 +1890,7 @@ input.pnote {
 }
 
 .msg.narrating .msgtext {
-  color: var(--text-cream);
+  color: var(--text-soft);
   font-style: italic
 }
 
@@ -1995,15 +2014,15 @@ input.pnote {
 
 .msg:hover,
 .msg:focus-within {
-  background: var(--theme-1);
-  border-left-color: var(--theme-3)
+  background: var(--teal-deep);
+  border-left-color: var(--teal-soft)
 }
 
 /* The narrator's own lines keep their colour when lifted, so the thing
    the diamond says is not undone by the pointer. */
 .msg.narrating:hover,
 .msg.narrating:focus-within {
-  border-left-color: var(--gold-2)
+  border-left-color: var(--gold)
 }
 
 /* ── the time ──
@@ -2023,7 +2042,7 @@ input.pnote {
    speaker's token on the map, the same ring the initiative order uses.
    One way of saying "this one", working from both places. */
 .msg:hover .who {
-  color: var(--text-plain);
+  color: var(--text);
   text-shadow: 0 0 10px rgba(255, 215, 0, .25)
 }
 
@@ -2037,7 +2056,7 @@ input.pnote {
 
 .msg:hover .rcard,
 .msg:hover .rollcard {
-  border-color: var(--gold-2);
+  border-color: var(--gold);
   box-shadow: 0 2px 10px rgba(0, 0, 0, .35)
 }
 
@@ -2055,17 +2074,17 @@ input.pnote {
 }
 
 .chatmore:hover {
-  color: var(--gold-3);
-  background: var(--theme-1);
-  border-color: var(--gold-2)
+  color: var(--gold-bright);
+  background: var(--teal-deep);
+  border-color: var(--gold)
 }
 
 /* ── terms ──
    A glossary word in the log is already underlined; hovering says it is
    a thing you can read rather than a thing that is merely marked. */
 .msg .gterm:hover {
-  color: var(--gold-3);
-  background: var(--theme-2);
+  color: var(--gold-bright);
+  background: var(--teal);
   border-radius: 3px
 }
 
@@ -2095,7 +2114,7 @@ input.pnote {
   justify-content: center;
   font-size: calc(11px * var(--fs));
   line-height: 1;
-  color: var(--dark-1);
+  color: var(--bg);
   border: 1px solid rgba(0, 0, 0, .55);
   border-radius: 50%
 }
@@ -2110,13 +2129,13 @@ input.pnote {
 
 .mnwho b {
   font-size: calc(12px * var(--fs));
-  color: var(--text-plain);
+  color: var(--text);
   overflow-wrap: anywhere
 }
 
 .mnwho small {
   font-size: calc(9px * var(--fs));
-  color: var(--theme-3)
+  color: var(--teal-text)
 }
 
 /* The attacks, under the row they belong to and indented past the dot, so
@@ -2139,12 +2158,12 @@ input.pnote {
   text-align: left;
   background: none;
   border: 0;
-  border-radius: 4px;
+  border-radius: var(--radius-sm);
   cursor: pointer
 }
 
 .mnatk:hover {
-  background: var(--theme-1)
+  background: var(--teal-deep)
 }
 
 .mnatk em {
@@ -2154,7 +2173,7 @@ input.pnote {
   font-size: calc(8px * var(--fs));
   letter-spacing: .8px;
   text-transform: uppercase;
-  color: var(--gold-2)
+  color: var(--gold)
 }
 
 .mnatk span {
@@ -2164,12 +2183,12 @@ input.pnote {
   text-overflow: ellipsis;
   white-space: nowrap;
   font-size: calc(10px * var(--fs));
-  color: var(--text-plain)
+  color: var(--text)
 }
 
 .mnatk b {
   flex: none;
-  font-family: var(--mono);
+  font-family: var(--font-mono);
   font-size: calc(10px * var(--fs));
   color: var(--cream)
 }
@@ -2187,9 +2206,9 @@ input.pnote {
   gap: 3px;
   margin-top: 5px;
   padding: 6px;
-  background: var(--dark-1);
-  border: 1px solid var(--theme-2);
-  border-radius: 6px
+  background: var(--bg);
+  border: 1px solid var(--teal);
+  border-radius: var(--radius-sm)
 }
 
 .mnbook input {
@@ -2197,15 +2216,15 @@ input.pnote {
   padding: 4px 6px;
   font: inherit;
   font-size: calc(11px * var(--fs));
-  color: var(--text-plain);
-  background: var(--dark-2);
-  border: 1px solid var(--theme-2);
-  border-radius: 5px
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--teal);
+  border-radius: var(--radius-sm)
 }
 
 .mnbook input:focus {
   outline: none;
-  border-color: var(--gold-2)
+  border-color: var(--gold)
 }
 
 .mnbookhit {
@@ -2216,22 +2235,22 @@ input.pnote {
   padding: 4px 7px;
   text-align: left;
   font-size: calc(11px * var(--fs));
-  color: var(--text-plain);
-  background: var(--theme-1);
+  color: var(--text);
+  background: var(--teal-deep);
   border: 0;
-  border-radius: 5px;
+  border-radius: var(--radius-sm);
   cursor: pointer
 }
 
 .mnbookhit:hover {
-  background: var(--theme-2)
+  background: var(--teal)
 }
 
 .mnbookhit small {
   flex: none;
-  font-family: var(--mono);
+  font-family: var(--font-mono);
   font-size: calc(9px * var(--fs));
-  color: var(--gold-3)
+  color: var(--gold-bright)
 }
 
 /* The muted/banned banner the companion's chat-cards.js puts above the chat
@@ -2241,10 +2260,10 @@ input.pnote {
   font-size: calc(12px * var(--fs));
   font-weight: 700;
   text-align: center;
-  color: var(--red-2);
+  color: var(--danger);
   background: rgba(255, 107, 107, .08);
   border: 1px solid rgba(255, 107, 107, .3);
-  border-radius: var(--radius);
+  border-radius: var(--radius-pointer);
   padding: 6px 10px;
   margin-bottom: 6px;
 }
@@ -2254,10 +2273,10 @@ input.pnote {
   margin: 6px auto 0;
   font: inherit;
   font-size: calc(11px * var(--fs));
-  color: var(--text-plain);
+  color: var(--text);
   background: transparent;
   border: 1px solid currentColor;
-  border-radius: var(--radius);
+  border-radius: var(--radius-pointer);
   padding: 3px 10px;
   cursor: pointer;
 }

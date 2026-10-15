@@ -2,7 +2,7 @@
 // every cache whose key differs, so a bump is what clears stale entries; without
 // it, newly added files have no cached copy to fall back on when the network is
 // flaky - which is exactly how the enchanted generator died on mobile.
-const CACHE = 'arc20-v41';
+const CACHE = 'arc20-v42';
 
 // Everything network-first during active development.
 // When data is stable, data/*.json can be moved back to cache-first for offline use.
@@ -25,6 +25,7 @@ const PRECACHE = [
     './styles/active-sheet.css',
     './styles/narrator.css',
     './styles/chat-toast.css',
+    '../styles/tokens.css',
 
     // Scripts
     '../scripts/home.js',
@@ -48,6 +49,7 @@ const PRECACHE = [
     '../scripts/analytics.js',
     '../scripts/automod-wordlist.js',
     '../scripts/tooltips.js',
+    '../scripts/appearance.js',
 
     // Data the character wizard and sheet cannot open without
     '../data/species.json',

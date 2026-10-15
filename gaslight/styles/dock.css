@@ -61,13 +61,13 @@ body.rail-on .river.right {
 .river {
   outline: 1px dashed transparent;
   outline-offset: -3px;
-  border-radius: var(--radius);
+  border-radius: var(--radius-pointer);
   transition: background .14s, outline-color .14s
 }
 
 .river.target {
-  outline-color: var(--gold-2);
-  background: rgba(255, 215, 0, .05)
+  outline-color: var(--gold);
+  background: rgb(var(--gold-rgb) / .07)
 }
 
 /* Nothing docked means nothing to scroll: keep the bar off the map until it
@@ -79,9 +79,9 @@ body.rail-on .river.right {
 /* ---- the window ---- */
 
 .gwin {
-  background: var(--panel);
-  border: 1px solid var(--theme-2);
-  border-radius: var(--radius);
+  background: var(--glass);
+  border: 1px solid var(--teal);
+  border-radius: var(--radius-pointer);
   box-shadow: var(--shadow-lg);
   backdrop-filter: blur(4px);
   display: flex;
@@ -122,7 +122,7 @@ body.rail-on .river.right {
   gap: 7px;
   flex: none;
   padding: 5px 7px 5px 9px;
-  border-bottom: 1px solid var(--theme-2);
+  border-bottom: 1px solid var(--teal);
   cursor: grab;
   user-select: none;
   touch-action: none
@@ -135,11 +135,11 @@ body.rail-on .river.right {
 .gwinhead h3 {
   flex: 1;
   min-width: 0;
-  font-family: var(--serif);
+  font-family: var(--font-head);
   font-size: calc(11px * var(--fs));
   font-weight: 700;
   letter-spacing: 2.4px;
-  color: var(--gold-3);
+  color: var(--gold-bright);
   text-transform: uppercase;
   white-space: nowrap;
   overflow: hidden;
@@ -151,8 +151,8 @@ body.rail-on .river.right {
   flex: none;
   width: 8px;
   height: 11px;
-  border-left: 2px dotted var(--theme-3);
-  border-right: 2px dotted var(--theme-3);
+  border-left: 2px dotted var(--teal-soft);
+  border-right: 2px dotted var(--teal-soft);
   opacity: .8
 }
 
@@ -167,7 +167,7 @@ body.rail-on .river.right {
   color: var(--cream);
   background: none;
   border: 0;
-  border-radius: 4px;
+  border-radius: var(--radius-sm);
   cursor: pointer
 }
 
@@ -182,8 +182,8 @@ body.rail-on .river.right {
 }
 
 .gwbtn:hover {
-  color: var(--gold-3);
-  background: var(--theme-1)
+  color: var(--gold-bright);
+  background: var(--teal-deep)
 }
 
 .gwinbody {
@@ -241,11 +241,11 @@ body.rail-on .river.right {
 }
 
 .mpscene {
-  font-family: var(--serif);
+  font-family: var(--font-head);
   font-size: calc(12px * var(--fs));
-  color: var(--gold-3);
+  color: var(--gold-bright);
   padding-bottom: 5px;
-  border-bottom: 1px solid var(--theme-2)
+  border-bottom: 1px solid var(--teal)
 }
 
 .mpblock {
@@ -264,11 +264,11 @@ body.rail-on .river.right {
 }
 
 .mpblock h5 small {
-  font-family: var(--mono);
+  font-family: var(--font-mono);
   font-size: calc(9px * var(--fs));
   letter-spacing: 0;
   text-transform: none;
-  color: var(--gold-2);
+  color: var(--gold);
   margin-left: 5px
 }
 
@@ -302,24 +302,24 @@ body.rail-on .river.right {
 }
 
 .mphint b {
-  color: var(--gold-3);
+  color: var(--gold-bright);
   opacity: .9
 }
 
 .mphint.warn {
-  color: var(--rust);
+  color: var(--rust-text);
   opacity: 1
 }
 
 .mapbody .tbbtn.on {
-  color: var(--gold-3);
-  border-color: var(--gold-3);
-  background: var(--theme-2)
+  color: var(--gold-bright);
+  border-color: var(--gold-bright);
+  background: var(--teal)
 }
 
 .mapbody .tbbtn.del:hover {
-  color: var(--red-2);
-  border-color: var(--red-2)
+  color: var(--danger);
+  border-color: var(--danger)
 }
 
 /* A colour picker and a slider, for the two grid settings that are genuinely
@@ -330,23 +330,23 @@ body.rail-on .river.right {
   width: 34px;
   height: 22px;
   padding: 1px;
-  border: 1px solid var(--theme-3);
-  border-radius: 5px;
-  background: var(--dark-1);
+  border: 1px solid var(--teal-soft);
+  border-radius: var(--radius-sm);
+  background: var(--bg);
   cursor: pointer
 }
 
 .mprange {
   flex: 1;
   min-width: 70px;
-  accent-color: var(--gold-2)
+  accent-color: var(--gold)
 }
 
 .mpnum {
   min-width: 34px;
-  font-family: var(--mono);
+  font-family: var(--font-mono);
   font-size: calc(9.5px * var(--fs));
-  color: var(--gold-3);
+  color: var(--gold-bright);
   text-align: right
 }
 

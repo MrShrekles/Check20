@@ -4,18 +4,18 @@
   align-items: center;
   gap: 10px;
   padding: 6px 12px;
-  background: linear-gradient(180deg, var(--theme-1), var(--dark-2));
-  border-bottom: 2px solid var(--gold-2);
+  background: linear-gradient(180deg, var(--teal-deep), var(--surface));
+  border-bottom: 2px solid var(--gold);
   box-shadow: var(--shadow);
   flex-wrap: wrap;
   z-index: 20
 }
 
 .wordmark {
-  font-family: var(--serif);
+  font-family: var(--font-head);
   font-weight: 700;
   font-size: calc(17px * var(--fs));
-  color: var(--gold-3);
+  color: var(--gold-bright);
   letter-spacing: 3px;
   text-transform: uppercase;
   white-space: nowrap;
@@ -24,7 +24,7 @@
 
 .wordmark small {
   display: block;
-  font-family: var(--body);
+  font-family: var(--font-body);
   font-size: calc(9px * var(--fs));
   font-weight: 400;
   color: var(--cream);
@@ -34,29 +34,29 @@
 
 .tablename {
   font-size: calc(14px * var(--fs));
-  color: var(--text-cream);
-  border-bottom: 1px dashed var(--theme-3);
+  color: var(--text-soft);
+  border-bottom: 1px dashed var(--teal-soft);
   padding: 0 4px;
   min-width: 60px;
   outline: none
 }
 
 .tablename:focus {
-  border-color: var(--gold-2)
+  border-color: var(--gold)
 }
 
 .toolgroup {
   display: flex;
   gap: 2px;
-  background: var(--dark-1);
-  border: 1px solid var(--dark-3);
-  border-radius: var(--radius);
+  background: var(--bg);
+  border: 1px solid var(--edge);
+  border-radius: var(--radius-pointer);
   padding: 2px
 }
 
 .tool {
   padding: 4px 9px;
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   color: var(--cream);
   font-size: calc(12px * var(--fs));
   letter-spacing: .5px;
@@ -76,13 +76,13 @@
 }
 
 .tool:hover {
-  color: var(--gold-3)
+  color: var(--gold-bright)
 }
 
 .tool.on {
-  background: var(--theme-2);
-  color: var(--gold-3);
-  box-shadow: inset 0 0 0 1px var(--theme-3)
+  background: var(--teal);
+  color: var(--gold-bright);
+  box-shadow: inset 0 0 0 1px var(--teal-soft)
 }
 
 .spacer {
@@ -100,15 +100,15 @@
 
 .tb-ctl input[type=number] {
   width: 54px;
-  font-family: var(--mono);
+  font-family: var(--font-mono);
   font-size: calc(12px * var(--fs))
 }
 
 .toggle {
   width: 32px;
   height: 17px;
-  border-radius: 9px;
-  background: var(--dark-3);
+  border-radius: var(--radius-pointer);
+  background: var(--edge);
   position: relative;
   transition: .15s;
   flex: none;
@@ -128,27 +128,27 @@
 }
 
 .toggle.on {
-  background: var(--gold-2)
+  background: var(--gold)
 }
 
 .toggle.on::after {
   left: 17px;
-  background: var(--dark-1)
+  background: var(--bg)
 }
 
 .tbbtn {
   padding: 4px 11px;
-  border: 1px solid var(--theme-3);
-  border-radius: 6px;
+  border: 1px solid var(--teal-soft);
+  border-radius: var(--radius-sm);
   font-size: calc(11px * var(--fs));
   letter-spacing: .5px;
-  color: var(--text-cream);
-  background: var(--theme-1)
+  color: var(--text-soft);
+  background: var(--teal-deep)
 }
 
 .tbbtn:hover {
-  color: var(--gold-3);
-  border-color: var(--gold-2);
+  color: var(--gold-bright);
+  border-color: var(--gold);
   box-shadow: 0 0 6px rgba(255, 215, 0, .2)
 }
 
@@ -169,9 +169,9 @@ a.wordmark:hover {
   align-items: center;
   gap: 7px;
   padding: 3px 4px 3px 9px;
-  background: var(--dark-1);
-  border: 1px solid var(--theme-2);
-  border-radius: var(--radius)
+  background: var(--bg);
+  border: 1px solid var(--teal);
+  border-radius: var(--radius-pointer)
 }
 
 .roombadge[hidden] {
@@ -186,23 +186,23 @@ a.wordmark:hover {
 }
 
 .rbcode {
-  font-family: var(--mono);
+  font-family: var(--font-mono);
   font-size: calc(12px * var(--fs));
   letter-spacing: 2px;
   padding: 1px 6px;
-  border-radius: 4px;
-  background: var(--theme-1);
-  border: 1px solid var(--theme-2);
-  color: var(--gold-3)
+  border-radius: var(--radius-sm);
+  background: var(--teal-deep);
+  border: 1px solid var(--teal);
+  color: var(--gold-bright)
 }
 
 .rbcode:hover {
-  border-color: var(--gold-2)
+  border-color: var(--gold)
 }
 
 .rbname {
   font-size: calc(12px * var(--fs));
-  color: var(--text-cream);
+  color: var(--text-soft);
   max-width: 220px;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -214,7 +214,7 @@ a.wordmark:hover {
 }
 
 .rbname.off {
-  color: var(--rust);
+  color: var(--rust-text);
   font-style: italic
 }
 
@@ -223,12 +223,12 @@ a.wordmark:hover {
   color: var(--cream);
   text-decoration: none;
   padding: 2px 7px;
-  border-radius: 4px
+  border-radius: var(--radius-sm)
 }
 
 .rbleave:hover {
-  color: var(--gold-3);
-  background: var(--theme-1)
+  color: var(--gold-bright);
+  background: var(--teal-deep)
 }
 
 /* ============ player mode ============
@@ -296,12 +296,12 @@ body.mode-player .winbuttons {
 
 .setbtn:hover,
 .setbtn[aria-expanded=true] {
-  color: var(--gold-3)
+  color: var(--gold-bright)
 }
 
 .setbtn[aria-expanded=true] {
-  border-color: var(--gold-2);
-  background: var(--theme-2)
+  border-color: var(--gold);
+  background: var(--teal)
 }
 
 .settingspop[hidden] {
@@ -319,9 +319,9 @@ body.mode-player .winbuttons {
   flex-direction: column;
   gap: 13px;
   text-align: left;
-  background: var(--panel-solid, var(--dark-1));
-  border: 1px solid var(--theme-2);
-  border-radius: var(--radius);
+  background: var(--glass-solid, var(--bg));
+  border: 1px solid var(--teal);
+  border-radius: var(--radius-pointer);
   box-shadow: var(--shadow-lg, 0 10px 34px rgba(0, 0, 0, .6))
 }
 
@@ -332,7 +332,7 @@ body.mode-player .winbuttons {
 }
 
 .setgroup+.setgroup {
-  border-top: 1px solid var(--dark-3);
+  border-top: 1px solid var(--edge);
   padding-top: 12px
 }
 
@@ -341,7 +341,7 @@ body.mode-player .winbuttons {
   font-weight: 400;
   letter-spacing: 1.6px;
   text-transform: uppercase;
-  color: var(--gold-2)
+  color: var(--gold)
 }
 
 .setrow {
@@ -349,7 +349,7 @@ body.mode-player .winbuttons {
   align-items: center;
   gap: 8px;
   font-size: calc(11.5px * var(--fs));
-  color: var(--text-cream)
+  color: var(--text-soft)
 }
 
 .setrow.off {
@@ -366,7 +366,7 @@ body.mode-player .winbuttons {
 
 .setrow input[type=number] {
   width: 52px;
-  font-family: var(--mono);
+  font-family: var(--font-mono);
   font-size: calc(12px * var(--fs));
   text-align: center
 }
@@ -381,12 +381,12 @@ body.mode-player .winbuttons {
   align-items: center;
   gap: 8px;
   font-size: calc(12px * var(--fs));
-  color: var(--text-cream);
+  color: var(--text-soft);
   cursor: pointer
 }
 
 .setcheck input {
-  accent-color: var(--gold-2);
+  accent-color: var(--gold);
   width: 15px;
   height: 15px;
   cursor: pointer
@@ -406,36 +406,36 @@ body.mode-player .winbuttons {
    the worst way for it to fail: you find out when a player says "I can't see
    anything", twenty minutes in. */
 .rbsync {
-  font-family: var(--mono);
+  font-family: var(--font-mono);
   font-size: calc(9px * var(--fs));
   letter-spacing: .8px;
   text-transform: uppercase;
   padding: 1px 6px;
-  border-radius: 8px;
+  border-radius: var(--radius-pointer);
   color: var(--cream);
-  background: var(--theme-1);
-  border: 1px solid var(--theme-2);
+  background: var(--teal-deep);
+  border: 1px solid var(--teal);
   white-space: nowrap
 }
 
 .rbsync[data-state="live"] {
-  color: #7fd17f;
-  border-color: #2f5f2f
+  color: var(--ok);
+  border-color: color-mix(in srgb, var(--ok) 40%, transparent)
 }
 
 .rbsync[data-state="following"] {
-  color: var(--gold-3);
-  border-color: var(--gold-1)
+  color: var(--gold-bright);
+  border-color: var(--gold-deep)
 }
 
 .rbsync[data-state="sending"] {
-  color: var(--gold-2);
-  border-color: var(--gold-1)
+  color: var(--gold);
+  border-color: var(--gold-deep)
 }
 
 .rbsync[data-state="offline"] {
-  color: var(--red-2);
-  border-color: #5a1616
+  color: var(--danger);
+  border-color: var(--danger-bg-strong)
 }
 
 /* Signed out, in a room.
@@ -448,17 +448,17 @@ body.mode-player .winbuttons {
   font-size: calc(10px * var(--fs));
   letter-spacing: .5px;
   padding: 2px 9px;
-  border-radius: 9px;
-  color: var(--gold-3);
-  background: var(--theme-2);
-  border: 1px solid var(--gold-1);
+  border-radius: var(--radius-pointer);
+  color: var(--gold-bright);
+  background: var(--teal);
+  border: 1px solid var(--gold-deep);
   cursor: pointer;
   white-space: nowrap
 }
 
 .rbsignin:hover:not(:disabled) {
-  border-color: var(--gold-3);
-  background: var(--theme-3)
+  border-color: var(--gold-bright);
+  background: var(--teal-soft)
 }
 
 .rbsignin:disabled {
@@ -478,14 +478,14 @@ body.mode-player .winbuttons {
   font-size: calc(10px * var(--fs));
   letter-spacing: 1.2px;
   text-transform: uppercase;
-  color: var(--dark-1);
-  background: var(--gold-2);
-  border: 1px solid var(--gold-2);
-  border-radius: 4px;
+  color: var(--bg);
+  background: var(--gold);
+  border: 1px solid var(--gold);
+  border-radius: var(--radius-sm);
   cursor: pointer
 }
 
 .rbinvite:hover {
-  background: var(--gold-3);
-  border-color: var(--gold-3)
+  background: var(--gold-bright);
+  border-color: var(--gold-bright)
 }

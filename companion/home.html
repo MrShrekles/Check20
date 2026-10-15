@@ -14,7 +14,19 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="ARC20" />
     <script>if('serviceWorker' in navigator) navigator.serviceWorker.register('./service-worker.js');</script>
+    <!-- Theme and text size before first paint, from the keys the Gaslight
+         table uses too, so a choice made in either app holds in both. -->
+    <script>
+        try {
+            const r = document.documentElement;
+            r.dataset.theme = localStorage.getItem('gaslight.theme') === 'light' ? 'light' : 'dark';
+            const fs = Number(localStorage.getItem('gaslight.textsize'));
+            if (Number.isFinite(fs) && fs) r.style.setProperty('--fs', String(Math.min(1.4, Math.max(.85, fs))));
+        } catch { document.documentElement.dataset.theme = 'dark'; }
+    </script>
+    <link rel="stylesheet" href="../styles/tokens.css" />
     <link rel="stylesheet" href="styles/home.css" />
+    <script src="../scripts/appearance.js" defer></script>
     <link rel="stylesheet" href="styles/chat-toast.css" />
     <script type="module" src="../scripts/firebase.js"></script>
     <script src="../scripts/auth-gate.js" defer></script>

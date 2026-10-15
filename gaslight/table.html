@@ -32,6 +32,8 @@
       if (Number.isFinite(fs) && fs) r.style.setProperty('--fs', String(Math.min(1.4, Math.max(.85, fs))));
     } catch { document.documentElement.dataset.theme = 'dark'; }
   </script>
+  <!-- The palette, shared with the companion app. -->
+  <link rel="stylesheet" href="../styles/tokens.css">
   <link rel="stylesheet" href="styles/base.css">
   <link rel="stylesheet" href="styles/topbar.css">
   <link rel="stylesheet" href="styles/subbar.css">
@@ -294,7 +296,7 @@
             <button class="edgetab" type="button" data-sec="spells" title="Spells" aria-label="Spells"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20 15 9"/><path d="M16.5 3.2l1.1 2.7 2.7 1.1-2.7 1.1-1.1 2.7-1.1-2.7-2.7-1.1 2.7-1.1z"/></svg></button>
             <button class="edgetab" type="button" data-sec="prog" title="Progression" aria-label="Progression"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V8M10 20V4M16 20v-7M22 20H2"/></svg></button>
             <button class="edgetab" type="button" data-sec="bio" title="Bio" aria-label="Bio"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M4.8 20a7.2 7.2 0 0114.4 0"/></svg></button>
-            <button class="edgetab" type="button" data-sec="ref" title="Reference" aria-label="Reference"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 016.5 3H19v16H6.5A2.5 2.5 0 004 21.5z"/><path d="M4 18.5A2.5 2.5 0 016.5 16H19"/></svg></button>
+            <button class="edgetab" type="button" data-sec="ref" title="Rules" aria-label="Rules"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 016.5 3H19v16H6.5A2.5 2.5 0 004 21.5z"/><path d="M4 18.5A2.5 2.5 0 016.5 16H19"/></svg></button>
           </div>
         </div>
 

@@ -39,6 +39,7 @@ import { renderProgressionPanel, initProgression } from './progression.js';
 import { renderBioPanel, initBio } from './bio.js';
 import { renderCreator, initCreator, ensureCreatorData, isDraft } from './creator.js';
 import { revealWin } from './dock.js';
+import { applyAccent } from './theme.js';
 import {
   isPlayerMode, PLAYER_CHAR_ID, startPlayerCharacter, ensurePlayerToken,
 } from './session.js';
@@ -107,7 +108,7 @@ function changed(ch) {
 
 const SECTION_NAMES = {
   checks: 'Checks', kit: 'Features & Gear', spells: 'Spells',
-  prog: 'Progression', bio: 'Bio', ref: 'Reference',
+  prog: 'Progression', bio: 'Bio', ref: 'Rules',
 };
 
 /* Sections with inner tabs: the tab list, and what each tab renders. */
@@ -159,6 +160,7 @@ export function renderRail() {
      rail in the markup, so CSS cannot see it from there. */
   document.body.classList.toggle('rail-on', !!ch);
   if (!ch) return;
+  applyAccent(rail, ch.theme);   // the companion's per-character colour pair
   reconcile(ch);
   const creating = isDraft(ch);
   if (creating && !openSection) openSection = 'checks';
