@@ -14,8 +14,20 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="ARC20 Narrator" />
     <script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('./service-worker.js');</script>
+    <!-- Theme and text size before first paint, from the keys the Gaslight
+         table uses too, so a choice made in either app holds in both. -->
+    <script>
+        try {
+            const r = document.documentElement;
+            r.dataset.theme = localStorage.getItem('gaslight.theme') === 'light' ? 'light' : 'dark';
+            const fs = Number(localStorage.getItem('gaslight.textsize'));
+            if (Number.isFinite(fs) && fs) r.style.setProperty('--fs', String(Math.min(1.4, Math.max(.85, fs))));
+        } catch { document.documentElement.dataset.theme = 'dark'; }
+    </script>
+    <link rel="stylesheet" href="../styles/tokens.css" />
     <link rel="stylesheet" href="styles/active-sheet.css" />
     <link rel="stylesheet" href="styles/narrator.css" />
+    <script src="../scripts/appearance.js" defer></script>
     <link rel="stylesheet" href="styles/chat-toast.css" />
     <script src="../scripts/notifications.js" defer></script>
     <script src="../scripts/automod-wordlist.js" defer></script>
@@ -707,7 +719,13 @@
             </div>
 
             <div class="settings-section">
-                <div class="settings-section-title">Theme</div>
+                <div class="settings-section-title">Appearance</div>
+                <p class="settings-hint">For this device. The Gaslight table on this device follows the same choice.</p>
+                <div class="appearance-controls" data-appearance-controls></div>
+            </div>
+
+            <div class="settings-section">
+                <div class="settings-section-title">Colours</div>
                 <p class="settings-hint">Two-color theme for the narrator interface.</p>
                 <div class="theme-swatches" id="theme-swatches"></div>
             </div>

@@ -15,8 +15,20 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="ARC20" />
     <script>if('serviceWorker' in navigator) navigator.serviceWorker.register('./service-worker.js');</script>
+    <!-- Theme and text size before first paint, from the keys the Gaslight
+         table uses too, so a choice made in either app holds in both. -->
+    <script>
+        try {
+            const r = document.documentElement;
+            r.dataset.theme = localStorage.getItem('gaslight.theme') === 'light' ? 'light' : 'dark';
+            const fs = Number(localStorage.getItem('gaslight.textsize'));
+            if (Number.isFinite(fs) && fs) r.style.setProperty('--fs', String(Math.min(1.4, Math.max(.85, fs))));
+        } catch { document.documentElement.dataset.theme = 'dark'; }
+    </script>
+    <link rel="stylesheet" href="../styles/tokens.css" />
     <link rel="stylesheet" href="styles/active-sheet.css" />
     <link rel="stylesheet" href="styles/chat-toast.css" />
+    <script src="../scripts/appearance.js" defer></script>
 
     <script src="../scripts/tooltips.js" defer></script>
 
@@ -478,7 +490,7 @@
             </section><!-- /panel-play -->
 
             <!-- REFERENCE -->
-            <section class="panel" id="panel-ref" role="region" aria-label="Reference">
+            <section class="panel" id="panel-ref" role="region" aria-label="Rules">
                 <div class="ref-tab-row">
                     <button class="ref-tab is-active" data-ref-tab="tables" type="button">Damage Tables</button>
                     <button class="ref-tab" data-ref-tab="conditions" type="button">Conditions</button>
@@ -656,7 +668,7 @@
             </section>
 
             <!-- JOURNAL -->
-            <section class="panel" id="panel-journal" role="region" aria-label="Journal">
+            <section class="panel" id="panel-journal" role="region" aria-label="Party">
                 <div id="journal-empty" class="section">
                     <p class="empty-hint">Join a session (Settings → Join Session) to see your party, handouts, and shared inventory here.</p>
                 </div>
@@ -998,8 +1010,14 @@
             </div>
 
             <div class="settings-section">
-                <div class="settings-section-title">Theme</div>
-                <p class="settings-hint">Two-color theme - saved per character. Primary drives the UI chrome, secondary drives data and labels.</p>
+                <div class="settings-section-title">Appearance</div>
+                <p class="settings-hint">For this device. The Gaslight table on this device follows the same choice.</p>
+                <div class="appearance-controls" data-appearance-controls></div>
+            </div>
+
+            <div class="settings-section">
+                <div class="settings-section-title">Character Colours</div>
+                <p class="settings-hint">Two colours, saved with the character, and worn by its sheet at the Gaslight table too. Primary drives the UI chrome, secondary drives data and labels.</p>
                 <div class="theme-swatches" id="theme-swatches"></div>
             </div>
 
@@ -1213,13 +1231,13 @@
             <img class="nav-icon" src="../assets/icons/features.png" alt="" aria-hidden="true" />
             <span class="nav-label">Features</span>
         </button>
-        <button class="nav-btn" data-nav="journal" data-tip="Journal" type="button" aria-controls="panel-journal">
+        <button class="nav-btn" data-nav="journal" data-tip="Party, cast, handouts and loot" type="button" aria-controls="panel-journal">
             <img class="nav-icon" src="../assets/icons/wax-tablet.png" alt="" aria-hidden="true" />
-            <span class="nav-label">Journal</span>
+            <span class="nav-label">Party</span>
         </button>
-        <button class="nav-btn" data-nav="ref" data-tip="Reference Tables" type="button" aria-controls="panel-ref">
+        <button class="nav-btn" data-nav="ref" data-tip="Rules: tables, conditions and actions" type="button" aria-controls="panel-ref">
             <img class="nav-icon" src="../assets/icons/reference.png" alt="" aria-hidden="true" />
-            <span class="nav-label">Ref</span>
+            <span class="nav-label">Rules</span>
         </button>
         <button class="nav-btn" data-nav="progression" data-tip="XP & Progression" type="button" aria-controls="panel-progression">
             <img class="nav-icon" src="../assets/icons/progression.png" alt="" aria-hidden="true" />

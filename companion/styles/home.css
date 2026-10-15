@@ -1,17 +1,8 @@
+/* The palette lives in ../../styles/tokens.css, shared with the Gaslight
+   table and loaded before this file; both themes are defined there. */
 :root {
-    --bg:         #1e1e1e;                    /* warm dark grey - site --dark */
-    --panel:      #282828;                    /* warm panel */
-    --panel-2:    #323232;                    /* warm lighter panel */
-    --text:       #fffaf0;                    /* floral white - site --text-plain */
-    --muted:      rgba(217, 179, 130, 0.75); /* cream-muted */
-    --line:       rgba(70, 100, 100, 0.35);  /* teal-tinted border */
-    --gold:       goldenrod;
-    --gold-dim:   rgba(218, 165, 32, 0.15);
-    --gold-glow:  rgba(218, 165, 32, 0.30);
-    --teal:       #2f4f4f;
-    --teal-light: #4c6e6e;
-    --teal-dark:  #1b2c2c;
-    --cream:      #d9b382;
+    --gold-dim:   rgb(var(--gold-rgb) / .15);
+    --gold-glow:  rgb(var(--gold-rgb) / .30);
     --safe-b:     env(safe-area-inset-bottom, 0px);
     --safe-t:     env(safe-area-inset-top, 0px);
 }
@@ -23,8 +14,8 @@
 }
 
 body {
-    font-family: "Candara", "Gill Sans", "Optima", sans-serif;
-    background: var(--bg);
+    font-family: var(--font-body);
+    background: var(--surface);
     color: var(--text);
     min-height: 100dvh;
     display: flex;
@@ -49,18 +40,18 @@ body {
 .home-hero { text-align: center; }
 
 .home-logo {
-    font-size: 42px;
+    font-size: calc(42px * var(--fs));
     font-weight: 900;
     letter-spacing: 0.08em;
     line-height: 1;
     margin-bottom: 8px;
-    color: var(--gold);
+    color: var(--gold-mid);
     text-transform: uppercase;
     text-shadow: 0 0 24px var(--gold-glow), 1px 1px 2px rgba(0,0,0,0.8);
 }
 
 .home-subtitle {
-    font-size: 12px;
+    font-size: calc(12px * var(--fs));
     color: var(--cream);
     letter-spacing: 0.18em;
     text-transform: uppercase;
@@ -73,16 +64,16 @@ body {
 .home-char { text-align: center; }
 
 .home-char-label {
-    font-size: 11px;
+    font-size: calc(11px * var(--fs));
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.08em;
-    color: var(--muted);
+    color: var(--text-muted);
     margin-bottom: 4px;
 }
 
 .home-char-name {
-    font-size: 22px;
+    font-size: calc(22px * var(--fs));
     font-weight: 700;
 }
 
@@ -98,9 +89,9 @@ body {
     min-height: 56px;
     border-radius: 12px;
     border: 1px solid rgba(70, 100, 100, 0.45);
-    background: var(--panel-2);
+    background: var(--surface-3);
     color: var(--text);
-    font-size: 16px;
+    font-size: calc(16px * var(--fs));
     font-weight: 700;
     font-family: inherit;
     letter-spacing: 0.03em;
@@ -110,34 +101,34 @@ body {
 }
 
 .home-btn:hover {
-    border-color: var(--teal-light);
-    background: #3a3a3a;
+    border-color: var(--teal-soft);
+    background: var(--surface-3);
 }
 
 .home-btn:active:not(:disabled) { transform: scale(0.98); }
 
 .home-btn--primary {
-    background: var(--teal-dark);
-    border: 1px solid var(--teal-light);
-    color: var(--gold);
-    font-size: 17px;
+    background: var(--teal-deep);
+    border: 1px solid var(--teal-soft);
+    color: var(--gold-mid);
+    font-size: calc(17px * var(--fs));
     letter-spacing: 0.05em;
     text-shadow: 0 0 10px var(--gold-glow);
 }
 
 .home-btn--primary:hover {
     background: var(--teal);
-    border-color: var(--gold);
+    border-color: var(--gold-mid);
 }
 
 .home-btn--ghost {
     background: transparent;
     border-color: rgba(70, 100, 100, 0.3);
-    color: var(--muted);
+    color: var(--text-muted);
 }
 
 .home-btn--narrator {
-    background: var(--panel-2);
+    background: var(--surface-3);
     border-color: rgba(70, 100, 100, 0.5);
     color: var(--cream);
 }
@@ -157,7 +148,7 @@ body {
 }
 
 .home-btn--leave {
-    color: #e05555;
+    color: var(--danger);
 }
 
 .home-btn--confirm-danger {
@@ -188,7 +179,7 @@ body {
 }
 
 .home-section-label {
-    font-size: 11px;
+    font-size: calc(11px * var(--fs));
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.10em;
@@ -203,7 +194,7 @@ body {
     align-items: center;
     justify-content: space-between;
     gap: 12px;
-    background: var(--teal-dark);
+    background: var(--teal-deep);
     border: 1px solid rgba(70, 100, 100, 0.55);
     border-radius: 12px;
     padding: 14px 16px;
@@ -217,17 +208,17 @@ body {
 }
 
 .home-current-name {
-    font-size: 18px;
+    font-size: calc(18px * var(--fs));
     font-weight: 800;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-    color: var(--gold);
+    color: var(--gold-mid);
 }
 
 .home-current-meta {
-    font-size: 12px;
-    color: var(--muted);
+    font-size: calc(12px * var(--fs));
+    color: var(--text-muted);
 }
 
 .home-current-actions {
@@ -240,11 +231,11 @@ body {
 .home-btn-sm {
     min-height: 36px;
     padding: 0 14px;
-    border-radius: 8px;
+    border-radius: var(--radius-pointer);
     border: 1px solid rgba(70, 100, 100, 0.45);
     background: transparent;
-    color: var(--muted);
-    font-size: 13px;
+    color: var(--text-muted);
+    font-size: calc(13px * var(--fs));
     font-weight: 700;
     font-family: inherit;
     cursor: pointer;
@@ -253,9 +244,9 @@ body {
 
 .home-btn--sm {
     min-height: 36px;
-    font-size: 14px;
+    font-size: calc(14px * var(--fs));
     padding: 0 16px;
-    border-radius: 8px;
+    border-radius: var(--radius-pointer);
 }
 
 /* ── SAVES LIST ────────────────────────────────────────────────── */
@@ -271,7 +262,7 @@ body {
     align-items: center;
     justify-content: space-between;
     gap: 10px;
-    background: var(--panel);
+    background: var(--surface-2);
     border: 1px solid rgba(70, 100, 100, 0.35);
     border-radius: 10px;
     padding: 10px 12px;
@@ -285,7 +276,7 @@ body {
 }
 
 .save-name {
-    font-size: 15px;
+    font-size: calc(15px * var(--fs));
     font-weight: 700;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -294,8 +285,8 @@ body {
 }
 
 .save-meta {
-    font-size: 11px;
-    color: var(--muted);
+    font-size: calc(11px * var(--fs));
+    color: var(--text-muted);
 }
 
 .save-actions {
@@ -310,7 +301,7 @@ body {
     border-radius: 7px;
     border: 1px solid rgba(70, 100, 100, 0.4);
     background: transparent;
-    font-size: 12px;
+    font-size: calc(12px * var(--fs));
     font-weight: 700;
     font-family: inherit;
     cursor: pointer;
@@ -322,17 +313,17 @@ body {
     background: rgba(70, 100, 100, 0.18);
 }
 
-.save-btn--del  { color: #e07070; border-color: rgba(200,80,80,0.35); }
+.save-btn--del  { color: var(--danger); border-color: rgba(200,80,80,0.35); }
 .save-btn:active { transform: scale(0.95); }
 
 .saves-toggle-btn {
     width: 100%;
     min-height: 34px;
-    border-radius: 8px;
+    border-radius: var(--radius-pointer);
     border: 1px dashed rgba(70, 100, 100, 0.4);
     background: transparent;
-    color: var(--muted);
-    font-size: 12px;
+    color: var(--text-muted);
+    font-size: calc(12px * var(--fs));
     font-weight: 700;
     font-family: inherit;
     letter-spacing: 0.04em;
@@ -354,10 +345,10 @@ body {
     height: 46px;
     border-radius: 10px;
     border: 1px solid rgba(70, 100, 100, 0.45);
-    background: var(--panel);
+    background: var(--surface-2);
     color: var(--text);
     padding: 0 14px;
-    font-size: 18px;
+    font-size: calc(18px * var(--fs));
     font-weight: 800;
     letter-spacing: 0.14em;
     text-align: center;
@@ -367,19 +358,19 @@ body {
 
 .home-join-input:focus {
     outline: none;
-    border-color: var(--teal-light);
+    border-color: var(--teal-soft);
     box-shadow: 0 0 0 2px rgba(70, 100, 100, 0.20);
 }
 
 .home-join-status {
     margin: 6px 0 0;
-    font-size: 13px;
+    font-size: calc(13px * var(--fs));
     text-align: center;
 }
 
-.home-join-status--info    { color: var(--muted); }
-.home-join-status--success { color: #5dba94; }
-.home-join-status--error   { color: #e07070; }
+.home-join-status--info    { color: var(--text-muted); }
+.home-join-status--success { color: var(--ok); }
+.home-join-status--error   { color: var(--danger); }
 
 /* ── SESSION BANNER ─────────────────────────────────────────────── */
 
@@ -388,12 +379,12 @@ body {
     align-items: center;
     justify-content: space-between;
     gap: 10px;
-    background: var(--teal-dark);
+    background: var(--teal-deep);
     border: 1px solid rgba(70, 100, 100, 0.45);
     border-radius: 10px;
     padding: 10px 14px;
     margin-bottom: 8px;
-    font-size: 14px;
+    font-size: calc(14px * var(--fs));
     color: var(--cream);
 }
 
@@ -408,8 +399,8 @@ body {
 }
 
 .home-confirm-text {
-    font-size: 13px;
-    color: #e06060;
+    font-size: calc(13px * var(--fs));
+    color: var(--danger);
     margin: 0 0 10px;
 }
 
@@ -453,16 +444,16 @@ body {
 }
 
 .home-entry-eyebrow {
-    font-size: 11px;
+    font-size: calc(11px * var(--fs));
     letter-spacing: 0.22em;
     text-transform: uppercase;
-    color: var(--muted);
+    color: var(--text-muted);
 }
 
 .home-entry-name {
-    font-size: 26px;
+    font-size: calc(26px * var(--fs));
     font-weight: 800;
-    color: var(--gold, #c9a227);
+    color: var(--gold-mid, #c9a227);
     line-height: 1.15;
     letter-spacing: 0.01em;
 }
@@ -470,13 +461,13 @@ body {
 .home-entry-divider {
     width: 50px;
     height: 1px;
-    background: var(--gold, #c9a227);
+    background: var(--gold-mid, #c9a227);
     opacity: 0.35;
 }
 
 .home-entry-msg {
-    font-size: 14px;
-    color: var(--muted);
+    font-size: calc(14px * var(--fs));
+    color: var(--text-muted);
     line-height: 1.6;
     font-style: italic;
     white-space: pre-wrap;
@@ -491,12 +482,12 @@ body {
 /* ── LEGACY ─────────────────────────────────────────────────────── */
 
 .home-soon {
-    font-size: 10px;
+    font-size: calc(10px * var(--fs));
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.06em;
     border: 1px solid currentColor;
-    border-radius: 999px;
+    border-radius: var(--radius-pill);
     padding: 2px 6px;
     margin-left: 6px;
     vertical-align: middle;
@@ -511,29 +502,29 @@ body {
     padding: 12px 14px;
     border: 1px solid var(--line);
     border-radius: 12px;
-    background: var(--panel);
+    background: var(--surface-2);
 }
 
 .home-btn--signin {
-    background: var(--panel-2);
+    background: var(--surface-3);
     border-color: var(--line);
     color: var(--text);
 }
 
 .home-account-note {
     margin-top: 8px;
-    font-size: 12px;
+    font-size: calc(12px * var(--fs));
     line-height: 1.45;
-    color: var(--muted);
+    color: var(--text-muted);
 }
 
 .home-account-msg {
     margin-top: 8px;
-    font-size: 12px;
+    font-size: calc(12px * var(--fs));
     line-height: 1.45;
     color: var(--cream);
 }
-.home-account-msg--error { color: #e08a8a; }
+.home-account-msg--error { color: var(--danger); }
 
 .home-account-row {
     display: flex;
@@ -544,8 +535,8 @@ body {
 }
 
 .home-account-who {
-    font-size: 13px;
-    color: var(--muted);
+    font-size: calc(13px * var(--fs));
+    color: var(--text-muted);
 }
 .home-account-who strong { color: var(--cream); font-weight: 700; }
 
@@ -555,8 +546,8 @@ body {
 
 .home-dialog {
     border: 1px solid var(--line);
-    border-radius: 14px;
-    background: var(--panel);
+    border-radius: var(--radius-touch);
+    background: var(--surface-2);
     color: var(--text);
     padding: 0;
     max-width: 340px;
@@ -567,16 +558,16 @@ body {
 .home-dialog-inner { padding: 18px 16px; }
 
 .home-dialog-title {
-    font-size: 16px;
+    font-size: calc(16px * var(--fs));
     font-weight: 700;
     color: var(--cream);
 }
 
 .home-dialog-hint {
     margin-top: 6px;
-    font-size: 12px;
+    font-size: calc(12px * var(--fs));
     line-height: 1.45;
-    color: var(--muted);
+    color: var(--text-muted);
 }
 
 /* Deliberately NOT .home-join-input - that one is styled for 6-character room
@@ -587,10 +578,10 @@ body {
     height: 44px;
     border-radius: 10px;
     border: 1px solid rgba(70, 100, 100, 0.45);
-    background: var(--panel-2);
+    background: var(--surface-3);
     color: var(--text);
     padding: 0 12px;
-    font-size: 16px;
+    font-size: calc(16px * var(--fs));
     font-family: inherit;
     text-align: left;
     text-transform: none;
@@ -599,7 +590,7 @@ body {
 
 .home-dialog-input:focus {
     outline: none;
-    border-color: var(--teal-light);
+    border-color: var(--teal-soft);
     box-shadow: 0 0 0 2px rgba(70, 100, 100, 0.20);
 }
 
@@ -613,9 +604,9 @@ body {
 .save-conflict {
     display: block;
     margin-top: 3px;
-    font-size: 11px;
+    font-size: calc(11px * var(--fs));
     line-height: 1.4;
-    color: var(--gold);
+    color: var(--gold-mid);
 }
 
 .save-link-btn {
@@ -623,7 +614,7 @@ body {
     border: none;
     padding: 0;
     font: inherit;
-    font-size: 11px;
+    font-size: calc(11px * var(--fs));
     color: var(--cream);
     text-decoration: underline;
     cursor: pointer;
@@ -631,5 +622,5 @@ body {
 
 .home-btn-sm--danger {
     border-color: rgba(224, 138, 138, 0.45);
-    color: #e08a8a;
+    color: var(--danger);
 }
