@@ -572,6 +572,16 @@
   font-family: var(--mono)
 }
 
+/* Where Mana and the casting check came from: read out of the class text, or
+   typed under the cog. Quiet, because it is an answer, not a control. */
+.ssource {
+  margin-top: 7px;
+  font-size: calc(10.5px * var(--fs));
+  color: var(--cream);
+  opacity: .8;
+  line-height: 1.35
+}
+
 .sdamagehint {
   margin-top: 6px;
   font-size: calc(11px * var(--fs));

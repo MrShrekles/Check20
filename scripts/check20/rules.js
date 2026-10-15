@@ -87,7 +87,8 @@ export const lowLightFrom = (obs, extra = 0) => BASE_FEET + Math.floor((obs || 0
  * @param {number} [o.flat]     the override, or null
  * @param {number} [o.bonus]    added on top of whichever base is in play
  * @param {number} [o.gain]     Mana granted by path and talent steps
- * @returns {{ max: number, base: number, parts: {amount: number, from: string}[] }}
+ * @returns {{ max: number, base: number, baseParts: object[], parts: {amount: number, from: string}[] }}
+ *   `baseParts` is what makes up `base`; `parts` adds the bonus and grants.
  */
 export function manaFrom({
   spirit = 0, detected = null, castTotal = 0, castLabel = '', flat = null, bonus = 0, gain = 0,
@@ -104,9 +105,10 @@ export function manaFrom({
     }
   }
   const base = Math.max(0, parts.reduce((n, p) => n + p.amount, 0));
+  const baseParts = [...parts];
   if (bonus) parts.push({ amount: bonus, from: 'bonus' });
   if (gain) parts.push({ amount: gain, from: gain === 1 ? 'a step' : `${gain} steps` });
-  return { max: Math.max(0, base + (bonus || 0) + (gain || 0)), base, parts };
+  return { max: Math.max(0, base + (bonus || 0) + (gain || 0)), base, baseParts, parts };
 }
 
 /** "3 from Spirit 7 + 6 from Boneclad, step 0" — the parts as one readable line. */

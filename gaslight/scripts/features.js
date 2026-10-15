@@ -15,7 +15,9 @@ import { originColor } from './origins.js';
 import {
   grantOpeningSteps, checkKey, checkLabel, checkTotal,
   withOverride, setOverride, clearOverride, isOverridden,
+  setClassSources, stepKey,
 } from './character.js';
+import { spellcastingSources } from '../../scripts/check20/detect.js';
 import { disadvantageFor } from './conditions.js';
 import { damageFormulas } from './formulas.js';
 import { askRoll } from './rolltray.js';
@@ -30,7 +32,7 @@ export function initFeatures(changedCallback) { onChanged = changedCallback; }
 
 /** Everything the panel reads. Loaded lazily the first time it opens. */
 export function ensureFeatureData() {
-  return load('species', 'class-new');
+  return load('species', 'class-new', 'classes');
 }
 
 const classEntries = key => Object.values(get('class-new')?.[key] || {}).filter(e => !e.draft);
@@ -41,6 +43,33 @@ export const talentsFor = key => classEntries(key).filter(e => e.talent?.steps?.
 const findEntry = (key, name) => classEntries(key).find(e => e.name === name) || null;
 export const pathEntry = ch => (ch.classKey && ch.pathName) ? findEntry(ch.classKey, ch.pathName) : null;
 export const talentEntry = ch => (ch.classKey && ch.talentName) ? findEntry(ch.classKey, ch.talentName) : null;
+
+/* Where the rules read a character's Mana and casting check from (D13): the
+   chosen path and talent, and the class's own features in classes.json. The
+   rules themselves are in scripts/check20/; this only tells them where the
+   text is. Null while class-new.json has not arrived, so reconcile() leaves
+   Mana alone rather than clamping it to Spirit's share — and the first time
+   that happens, the data is asked for, and the sheet redrawn when it lands. */
+let askedForClassText = false;
+setClassSources(ch => {
+  if (!ch?.classKey) return [];
+  if (!get('class-new')) {
+    if (!askedForClassText) {
+      askedForClassText = true;
+      ensureFeatureData().then(() => onChanged(ch)).catch(() => { askedForClassText = false; });
+    }
+    return null;
+  }
+  const base = (get('classes') || []).find(c => String(c.name).toLowerCase() === ch.classKey);
+  const held = { ...(ch.progression?.pathChecked || {}), ...(ch.progression?.talentChecked || {}) };
+  return spellcastingSources({
+    className: ch.classKey,
+    classFeatures: base?.features || [],
+    path: pathEntry(ch),
+    talent: talentEntry(ch),
+    held: (name, i) => !!held[stepKey(name, i)],
+  });
+});
 
 export const speciesEntry = ch =>
   ch.species ? speciesList().find(s => s.name === ch.species) || null : null;
