@@ -2127,7 +2127,7 @@
   align-items: center;
   margin-top: 5px;
   font-size: calc(11px * var(--fs));
-  color: var(--text-plain);
+  color: var(--text);
   opacity: .9
 }
 
@@ -2141,9 +2141,9 @@
   width: 3.4em;
   padding: 2px 4px;
   font-size: calc(11px * var(--fs));
-  color: var(--text-cream);
-  background: var(--dark-1);
-  border: 1px solid var(--dark-3);
+  color: var(--text-soft);
+  background: var(--bg);
+  border: 1px solid var(--edge);
   border-radius: 5px
 }
 
