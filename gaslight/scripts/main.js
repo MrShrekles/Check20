@@ -42,7 +42,7 @@ import { renderPartyGroup } from './partypanel.js';
 import { hideTokenCard } from './tokencard.js';
 import { setTokenPlacedHook } from './monsters.js';
 import { showPopFor, setCardBackHook, hidePop } from './props.js';
-import { initInitiative, renderInit, encounterFields, applyRoomTurn } from './initiative.js';
+import { initInitiative, renderInit, encounterFields, applyRoomTurn, setConditionsHook } from './initiative.js';
 import { hideGroupCard } from './groupcard.js';
 import { initTabs } from './tabs.js';
 import { initSidebarResize } from './sidebar.js';
@@ -148,6 +148,9 @@ async function boot() {
   setBoardHook(() => { renderRoster(); renderSpeakers(); renderInit(); });
   /* What a phone reads off the room document: the order, and the party's
      creatures as its Cast list. */
+  /* A condition counted out by the order's rounds and set to come off is a
+     change to a sheet the order cannot redraw itself. */
+  setConditionsHook(() => { renderRail(); renderRoster(); });
   setEncounterHooks({
     build: () => ({ ...encounterFields(), characters: castOf(theParty(), state.items) }),
     apply: applyRoomTurn,

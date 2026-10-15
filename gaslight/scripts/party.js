@@ -325,3 +325,28 @@ export function awardXP(chars, amount) {
   }
   return { amount: n, given };
 }
+
+/* ---- resting the party ----
+
+   Long Rest and Reset Day for everyone at once, the way XP is awarded. The
+   rest itself is recovery.js's, one character at a time, handed in rather than
+   imported: recovery.js reaches the chat and the toasts, and this file stays
+   loadable by the tests.
+
+   A character who has already had their long rest today is not rested again;
+   they are reported, so the narrator can see who and press Reset Day if the
+   day really has turned. Drafts are skipped for the same reason XP skips them. */
+
+/**
+ * @param {object[]} chars
+ * @param {(ch: object) => any} act   per character; null means "could not"
+ * @returns {{done: object[], skipped: object[]}}
+ */
+export function restParty(chars, act) {
+  const done = [], skipped = [];
+  for (const ch of chars || []) {
+    if (!ch || ch.draft) continue;
+    (act(ch) === null ? skipped : done).push(ch);
+  }
+  return { done, skipped };
+}
