@@ -268,6 +268,101 @@ export function drawBackdropSelection(ctx, w2s, palette) {
   ctx.restore();
 }
 
+/* ---- aligning it to the grid ----
+
+   The narrator clicks two corners of the map's own grid and the Map window
+   asks how many cells lie between them; geometry.js solves the rest. This is
+   the part with a pointer in it: the mode, the clicks, and the marks that show
+   where they landed.
+
+   A click is kept in the IMAGE's own pixels, not the world's. Between the
+   clicks and pressing Align the narrator may nudge or resize the map, and a
+   world point would then sit on some other part of the art. A point on the
+   image stays on the corner that was clicked, wherever the image goes.
+
+   It is a mode rather than a tool because it lasts two clicks and belongs to
+   the map rather than to the rail. Any tool keeps working round it: a middle
+   or right drag still pans and Shift still measures, so zooming in to click
+   exactly does not end it. Escape does. */
+
+export const aligning = () => !!ui.align;
+
+export function startAlign() {
+  if (!state.image) return false;
+  ui.align = { pts: [] };
+  if (view.cv) view.cv.style.cursor = 'crosshair';
+  requestDraw();
+  return true;
+}
+
+/** End the mode. True if it was running, so Escape can stop there. */
+export function cancelAlign() {
+  if (!ui.align) return false;
+  ui.align = null;
+  if (view.cv) view.cv.style.cursor = '';
+  requestDraw();
+  return true;
+}
+
+/** A click on the map while aligning. A third click starts the pair again. */
+export function alignClick(w) {
+  if (!ui.align) return;
+  const im = state.image;
+  if (!im) { cancelAlign(); return; }
+  const s = im.scale || 1;
+  if (ui.align.pts.length >= 2) ui.align.pts = [];
+  ui.align.pts.push({ u: (w.x - (im.x || 0)) / s, v: (w.y - (im.y || 0)) / s });
+  requestDraw();
+}
+
+/** The clicked corners as they sit in the world now, wherever the map is. */
+export function alignPoints() {
+  const im = state.image;
+  if (!ui.align || !im) return [];
+  const s = im.scale || 1;
+  return ui.align.pts.map(p => ({ x: (im.x || 0) + p.u * s, y: (im.y || 0) + p.v * s }));
+}
+
+/* A crosshair at each click, numbered, and a dashed line between them. Drawn
+   dark under light so it reads on any art: a battlemap can be any colour, and
+   a mark that vanishes into a stone floor is a mark that was never made. */
+export function drawAlignMarks(ctx, w2s, palette) {
+  if (!ui.align) return;
+  const pts = alignPoints().map(p => w2s(p.x, p.y));
+  if (!pts.length) return;
+  ctx.save();
+  ctx.lineCap = 'round';
+  const both = (fn, under = 'rgba(0,0,0,.75)') => {
+    ctx.strokeStyle = under; ctx.lineWidth = 3.5; fn();
+    ctx.strokeStyle = palette.accent; ctx.lineWidth = 1.5; fn();
+  };
+  if (pts.length === 2) {
+    ctx.setLineDash([6, 5]);
+    both(() => { ctx.beginPath(); ctx.moveTo(pts[0].x, pts[0].y); ctx.lineTo(pts[1].x, pts[1].y); ctx.stroke(); });
+    ctx.setLineDash([]);
+  }
+  ctx.font = '600 12px Candara,sans-serif';
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'bottom';
+  pts.forEach((p, i) => {
+    both(() => {
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, 6, 0, Math.PI * 2);
+      ctx.moveTo(p.x - 12, p.y); ctx.lineTo(p.x - 3, p.y);
+      ctx.moveTo(p.x + 3, p.y); ctx.lineTo(p.x + 12, p.y);
+      ctx.moveTo(p.x, p.y - 12); ctx.lineTo(p.x, p.y - 3);
+      ctx.moveTo(p.x, p.y + 3); ctx.lineTo(p.x, p.y + 12);
+      ctx.stroke();
+    });
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = 'rgba(0,0,0,.75)';
+    ctx.strokeText(String(i + 1), p.x + 8, p.y - 7);
+    ctx.fillStyle = palette.accent;
+    ctx.fillText(String(i + 1), p.x + 8, p.y - 7);
+  });
+  ctx.restore();
+}
+
 /* ---- placing one ----
 
    A dropped map arrives as a picture with no idea how big a room is. The

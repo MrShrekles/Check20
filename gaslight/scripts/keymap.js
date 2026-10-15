@@ -44,6 +44,18 @@ export const WINDOW_KEYS = {
 
 const WINDOW_ALIASES = new Set(['1', '2', '3', '4', '5']);
 
+/* Undo and redo, with Ctrl (or Cmd). Both redo keys, because half the world
+   learnt Ctrl+Y and the other half Ctrl+Shift+Z and neither is wrong. Shift
+   is part of the key here, unlike the tools, so it is spelt into the name. */
+export const HISTORY_KEYS = { z: 'undo', 'shift+z': 'redo', y: 'redo' };
+
+/** 'undo', 'redo' or undefined, for a keydown. Alt leaves it alone. */
+export function historyFor(e) {
+  if (!e || !(e.ctrlKey || e.metaKey) || e.altKey) return undefined;
+  const k = String(e.key).toLowerCase();
+  return HISTORY_KEYS[(e.shiftKey ? 'shift+' : '') + k];
+}
+
 /* What the card says. Grouped the way a hand reaches for them, not
    alphabetically. `player` marks what a player keeps; everything else is the
    narrator's and is left out of their card rather than listed and refused. */
@@ -73,6 +85,10 @@ export const HOTKEYS = [
     ['Delete', 'Remove the selection', true],
     ['Ctrl + A', 'Select everything you may move'],
     ['[  ]', 'Previous or next layer'],
+  ]],
+  ['Changing your mind', [
+    ['Ctrl + Z', 'Undo a move, a delete, a drawing, or the map\'s place'],
+    ['Ctrl + Shift + Z, Ctrl + Y', 'Redo'],
   ]],
   ['The map', [
     ['Drag empty space', 'Selection box', true],

@@ -26,6 +26,8 @@ import { cleanPath } from './folders.js';
 import { partyIds } from './party.js';
 import { session, isPlayerMode } from './session.js';
 import { updateRoom } from './rooms.js';
+import { clearHistory } from './undo.js';
+import { cancelAlign } from './backdrop.js';
 
 function fileName() {
   return (state.tableName || 'table')
@@ -168,6 +170,11 @@ export function applyTable(d) {
 
   ui.sel.item = null; ui.sel.group = []; ui.hover = null;
   ui.temp = null; ui.drag = null; ui.measure = null; ui.pins = [];
+  /* A loaded table can reuse the very scene id it replaced — reloading the
+     same file does — so the history's own scene check cannot tell. Its items
+     are new objects with old ids, and an undo would land on them. */
+  clearHistory(ui.undo);
+  cancelAlign();
   computed.litCells = new Set();
   hidePop(); hideTokenCard(); hideMonsterCard(); hideStatCard(); hideGroupCard();
   clearActiveCharacter(); invalidateRooms();

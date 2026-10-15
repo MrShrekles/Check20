@@ -27,7 +27,8 @@ import {
   uploadSceneImage, removeSceneImage, uploadBlocker, fileBlocker,
   reportUploadError, imageSize,
 } from './storage.js';
-import { centreOnView, forgetImage, releaseLocal } from './backdrop.js';
+import { centreOnView, forgetImage, releaseLocal, cancelAlign } from './backdrop.js';
+import { clearHistory } from './undo.js';
 import { fitToCells } from './geometry.js';
 import { putMap, getMap, deleteMap, mapUsage } from './mapstore.js';
 import { shareMap, unshareMap } from './roommaps.js';
@@ -122,6 +123,12 @@ export function switchScene(id) {
   ui.sel.item = null; ui.sel.group = [];
   ui.hover = null; ui.temp = null; ui.drag = null; ui.measure = null; ui.pins = [];
   computed.litCells = new Set();
+  /* Undo is per scene: Ctrl+Z on the cellar must not move a token back on the
+     road. The history also checks the scene itself, but saying so here means
+     it is not held on to for a page nobody is looking at. Clicks towards
+     aligning a map were clicks on this page's map. */
+  clearHistory(ui.undo);
+  cancelAlign();
 
   for (const k of SCENE_FIELDS) state[k] = to[k];
   state.sceneId = to.id;
@@ -732,6 +739,8 @@ export function removeBackdrop() {
 export async function clearMap(sc) {
   const im = sc.image;
   if (!im) return;
+  // Corners clicked on a map that is going are corners of nothing.
+  if (sc.id === state.sceneId) cancelAlign();
   setSceneImage(sc, null);
 
   if (im.src === 'local') {

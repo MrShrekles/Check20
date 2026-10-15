@@ -217,6 +217,133 @@ export function zoomBackdrop(im, factor) {
   return { ...after, x: before.x + (before.w - r.w) / 2, y: before.y + (before.h - r.h) / 2 };
 }
 
+/* ---- lining a map's own grid up with the table's ----
+
+   Most battlemaps have a grid drawn into the art, and it is never the table's
+   size and never where the table's lines fall. Nudging and resizing until the
+   two agree is ten minutes of squinting. Two clicks and two numbers solve it.
+
+   The narrator clicks two corners of the map's OWN grid and says how many
+   cells lie between them: so many across and so many down. That pair is the
+   whole input, and it cannot be read two ways — two corners of one row is
+   "N across, 0 down", opposite corners of a room is "N across, M down". The
+   clicks are in world units, on the map as it is drawn now; they are turned
+   back into the image's own pixels, which is the only frame that does not
+   move when the answer is applied.
+
+   What is solved is the IMAGE's scale and position, never the lattice. That
+   is why one function serves both grids: all it needs to know about the
+   table is how big one cell's step is across and down, and where its corners
+   are. On a square grid a step is `g` both ways. On an isometric one a
+   diamond is `g` wide and `g/2` tall, so "across" counts diamond widths and
+   "down" counts diamond heights — the left and right corners of one diamond
+   are one across and none down, its top and bottom are none across and one
+   down.
+
+   One scale, never two. A squashed battlemap is a broken one, so when the
+   counts and the clicks disagree about the aspect — iso art drawn at a true
+   30 degrees rather than the 2:1 the table draws, say — the scale is the least
+   squares compromise between the two directions and the mismatch is reported
+   rather than hidden. */
+
+/** How far one cell's step is across and down, in world units. */
+export function cellStep(grid = state.grid) {
+  const g = grid?.size || 50;
+  return { w: g, h: grid?.type === 'iso' ? g / 2 : g };
+}
+
+/**
+ * The table's grid corner nearest a world point: a line crossing on a square
+ * grid, a diamond's corner on an isometric one.
+ *
+ * Diamond corners are the cell centres moved up by a quarter of `g`, so they
+ * are found the way `isoCellOf` finds a cell — two axes along the diamond's
+ * edges, each rounded — rather than by searching.
+ */
+export function nearestCorner(x, y, grid = state.grid) {
+  const g = grid?.size || 50;
+  if (grid?.type === 'iso') {
+    const a = x / (g / 2);              // i - j
+    const b = (y + g / 4) / (g / 4);    // i + j
+    const i = Math.round((a + b) / 2), j = Math.round((b - a) / 2);
+    return { x: (i - j) * (g / 2), y: (i + j) * (g / 4) - g / 4 };
+  }
+  return { x: Math.round(x / g) * g, y: Math.round(y / g) * g };
+}
+
+/**
+ * A first guess at the counts, from the two clicks and the map's current
+ * size. A map dropped at forty cells is usually within a cell or two of right
+ * already, and a guess the narrator corrects is quicker than two empty boxes.
+ */
+export function guessCells(a, b, grid = state.grid) {
+  const st = cellStep(grid);
+  const half = v => Math.round(v * 2) / 2;
+  const round = grid?.type === 'iso' ? half : Math.round;
+  return {
+    across: round(Math.abs((b?.x || 0) - (a?.x || 0)) / st.w),
+    down: round(Math.abs((b?.y || 0) - (a?.y || 0)) / st.h),
+  };
+}
+
+/** Where on the image's own pixels a world point is, as it is drawn now. */
+const toImage = (im, p) => {
+  const s = im?.scale || 1;
+  return { u: (p.x - (im?.x || 0)) / s, v: (p.y - (im?.y || 0)) / s };
+};
+
+/**
+ * Solve a map's scale and position from two corners of its own grid.
+ *
+ * @param im      the scene's image, as it is now
+ * @param a, b    the two clicked corners, in world units
+ * @param across  cells between them horizontally
+ * @param down    cells between them vertically
+ * @returns { image, error } or null when nothing can be solved — the two
+ *          clicks on the same spot, both counts zero, or a scale so far out
+ *          that it is a slip rather than a map. `error` is how far the second
+ *          corner lands from where the counts put it, in cells: near zero
+ *          means the clicks and the counts agree.
+ *
+ * The first corner is put on the table corner nearest where it is now, so the
+ * map moves as little as it can — a map the narrator has roughly placed stays
+ * roughly where they put it.
+ */
+export function alignBackdrop(im, a, b, across, down, grid = state.grid) {
+  if (!im || !a || !b) return null;
+  const n = Math.abs(Number(across)), m = Math.abs(Number(down));
+  if (!Number.isFinite(n) || !Number.isFinite(m) || (n === 0 && m === 0)) return null;
+  if (![a.x, a.y, b.x, b.y].every(Number.isFinite)) return null;
+
+  const A = toImage(im, a), B = toImage(im, b);
+  const du = Math.abs(B.u - A.u), dv = Math.abs(B.v - A.v);
+  const len2 = du * du + dv * dv;
+  if (len2 < 1e-9) return null;
+
+  /* Least squares for one scale s over both directions:
+     minimise (s·du − n·w)² + (s·dv − m·h)². When a count is zero its term
+     asks the clicks to lie level, and it pulls the answer only as hard as
+     they do not. */
+  const st = cellStep(grid);
+  const scale = (du * n * st.w + dv * m * st.h) / len2;
+  if (!(scale >= .02 && scale <= 40)) return null;
+
+  // The first corner, as it would land at the new scale, goes to the table.
+  const t = nearestCorner(a.x, a.y, grid);
+  const image = { ...im, scale, x: t.x - A.u * scale, y: t.y - A.v * scale };
+
+  /* And the second shows how well the map and the counts agree: where it
+     lands, against where the counts say it should. With one count zero this
+     is how far off level the two clicks were; with both set it is how far the
+     art's own aspect is from the table's. It cannot catch a count that is
+     simply wrong — nothing can, short of reading the art. */
+  const bx = image.x + B.u * scale, by = image.y + B.v * scale;
+  const ex = t.x + (Math.sign(B.u - A.u) || 1) * n * st.w;
+  const ey = t.y + (Math.sign(B.v - A.v) || 1) * m * st.h;
+  const error = Math.hypot((bx - ex) / st.w, (by - ey) / st.h);
+  return { image, error };
+}
+
 /* ---- off the ground ----
 
    A top-down map has no room for height: a flying creature and the ground it
@@ -332,17 +459,28 @@ export function isoCenter(col, row) {
 /**
  * The two families of lines a diamond lattice is made of.
  *
- * Every edge satisfies `y - x/2 = k` or `y + x/2 = k`, with k a multiple of
- * g/2 — so the grid is two sets of parallel lines rather than a mesh that has
- * to be walked. Returns the k range covering a world rectangle.
+ * Every edge satisfies `y - x/2 = k` or `y + x/2 = k`, with k an odd multiple
+ * of g/4 — so the grid is two sets of parallel lines rather than a mesh that
+ * has to be walked. Line `i` of either family is at `k = i * step + offset`.
+ * Returns the i range covering a world rectangle.
+ *
+ * The offset is half a step, and it was missing. Without it the lines were
+ * drawn at whole multiples of g/2, which runs them through the CENTRES of the
+ * diamonds that `isoCenter`, `cellCorners` and the flood fill all work in: the
+ * drawn lattice was the real one shifted down by half a diamond. A token
+ * snapped to where two drawn lines crossed, and a room straddled them. The
+ * top corner of cell (0,0) is (0, -g/4), so its upper-right edge is
+ * `y - x/2 = -g/4`, and that is the line the grid has to draw.
  */
 export function isoLineRange(x0, y0, x1, y1) {
   const step = state.grid.size / 2;
+  const offset = step / 2;
   const corners = [[x0, y0], [x1, y0], [x0, y1], [x1, y1]];
-  const down = corners.map(([x, y]) => y - x / 2);
-  const up = corners.map(([x, y]) => y + x / 2);
+  const down = corners.map(([x, y]) => y - x / 2 - offset);
+  const up = corners.map(([x, y]) => y + x / 2 - offset);
   return {
     step,
+    offset,
     downFrom: Math.floor(Math.min(...down) / step),
     downTo: Math.ceil(Math.max(...down) / step),
     upFrom: Math.floor(Math.min(...up) / step),

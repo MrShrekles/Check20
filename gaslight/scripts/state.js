@@ -132,6 +132,14 @@ export const ui = {
   measure: null,         // the ruler's open measurement: { pts, live, open }
   pins: [],              // measurements left on the map until cleared
   pings: [],
+  /* Undo and redo for this scene. Here and not in `state` because state is
+     saved and published, and one person's last few minutes belong to nobody
+     else. The same shape `makeHistory()` in undo.js makes, written out because
+     this file imports nothing. */
+  undo: { done: [], undone: [], scene: null, limit: 50 },
+  /* Align to grid, while it is waiting for clicks: the corners clicked so far,
+     in the map image's own pixels. Null when it is not running. */
+  align: null,
 };
 
 /* Derived caches, never saved. */

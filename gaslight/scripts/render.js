@@ -17,7 +17,7 @@ import { isPlayerMode, PLAYER_CHAR_ID } from './session.js';
 import { currentTurnRefs } from './initiative.js';
 import { safeColor } from './dom.js';
 import { drawMeasures } from './ruler.js';
-import { drawBackdrop, drawBackdropSelection } from './backdrop.js';
+import { drawBackdrop, drawBackdropSelection, drawAlignMarks } from './backdrop.js';
 
 /* ---- a token's outline ----
 
@@ -258,6 +258,8 @@ export function draw() {
   drawDarkness();
 
   drawBackdropSelection(ctx, w2s, mapPalette());
+  // Over the darkness, or a corner clicked in an unlit room could not be seen.
+  drawAlignMarks(ctx, w2s, mapPalette());
   for (const it of ui.sel.group) drawSelection(it);
   if (ui.sel.item && !ui.sel.group.includes(ui.sel.item)) drawSelection(ui.sel.item);
   if (ui.temp) drawTemp();
@@ -353,13 +355,15 @@ function drawIsoGrid() {
   const y0 = Math.min(a.y, b.y), y1 = Math.max(a.y, b.y);
   const r = isoLineRange(x0, y0, x1, y1);
 
+  /* `offset` puts the lines on the diamonds' edges rather than through their
+     middles — see isoLineRange. */
   for (let i = r.downFrom; i <= r.downTo; i++) {
-    const k = i * r.step;                       // y = x/2 + k
+    const k = i * r.step + r.offset;            // y = x/2 + k
     const p = w2s(x0, x0 / 2 + k), q = w2s(x1, x1 / 2 + k);
     ctx.moveTo(p.x, p.y); ctx.lineTo(q.x, q.y);
   }
   for (let i = r.upFrom; i <= r.upTo; i++) {
-    const k = i * r.step;                       // y = -x/2 + k
+    const k = i * r.step + r.offset;            // y = -x/2 + k
     const p = w2s(x0, -x0 / 2 + k), q = w2s(x1, -x1 / 2 + k);
     ctx.moveTo(p.x, p.y); ctx.lineTo(q.x, q.y);
   }

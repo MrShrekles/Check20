@@ -26,11 +26,61 @@ import {
   startMeasure, moveMeasure, addWaypoint, endMeasure, pinMeasure,
   clearMeasures, measureOpen,
 } from './ruler.js';
-import { backdropAt, backdropHandleAt, scaleFromCorner } from './backdrop.js';
-import { revealWin, toggleWin } from './dock.js';
-import { toolFor, windowFor } from './keymap.js';
+import {
+  backdropAt, backdropHandleAt, scaleFromCorner, alignClick, cancelAlign,
+} from './backdrop.js';
+import { revealWin, toggleWin, renderIfOpen } from './dock.js';
+import { toolFor, windowFor, historyFor } from './keymap.js';
 import { toggleHotkeys, hideHotkeys, hotkeysOpen } from './hotkeys.js';
 import { publishMyToken, publishSoon } from './sync.js';
+import {
+  remember, undo, redo, positionsOf, moveAction, createAction, removeAction,
+  imageAction, sameMap,
+} from './undo.js';
+
+/* ---- undo ----
+
+   What is recorded, and when, is decided here, because this is where the
+   pointer goes down and comes up: a drag remembers where things were on
+   pointerdown and becomes one action on pointerup, however many moves came
+   between. undo.js holds the buffer and knows nothing about pointers.
+
+   The narrator's only. A player owns one thing on the map — where their
+   token is — and the narrator can move that token too, and a player's move
+   is published to the room the moment it lands. A player's undo would be
+   replaying a position the narrator may since have overruled, and sending it
+   to everyone as though it were a fresh move. Not offering it is the safe
+   answer; dragging the token back is one gesture. */
+const keep = action => { if (!isPlayerMode()) remember(action); };
+
+/**
+ * Step the history one way. Refused mid-drag and mid-polygon, where the
+ * thing being made is not finished enough to be undone and undoing what came
+ * before it would pull the ground out from under the hand.
+ */
+function stepHistory(which) {
+  if (isPlayerMode() || ui.drag || poly) return;
+  const r = (which === 'redo' ? redo : undo)(ui.undo, state.items, state.sceneId);
+  if (!r) { toast(which === 'redo' ? 'Nothing to redo' : 'Nothing to undo'); return; }
+
+  /* Something came off the map: let go of anything still pointing at it, and
+     close the cards that were about it. A restored item is a fresh object, so
+     nothing old can be pointing at it. */
+  if (r.removed.length) {
+    const gone = new Set(r.removed);
+    if (ui.sel.item && gone.has(ui.sel.item.id)) ui.sel.item = null;
+    ui.sel.group = ui.sel.group.filter(i => !gone.has(i.id));
+    if (ui.hover && gone.has(ui.hover.id)) ui.hover = null;
+    hidePop(); hideTokenCard(); hideMonsterCard(); hideStatCard(); hideGroupCard();
+  }
+  /* The map goes back through the same hook a drag ends with, so the scene
+     entry, its preview and the Map window all follow. Only onto the same map:
+     one replaced since is not the one this placement was for. */
+  if (r.image && sameMap(state.image, r.image)) onBackdropMoved?.(r.image);
+  if (r.light) computeLight();
+  requestDraw();
+  publishSoon();
+}
 
 /* Moving the map is this module's job; saving it, refreshing the scene's
    preview and taking it out of the store are the scene's. Hooks rather than an
@@ -102,6 +152,7 @@ export function endPoly() {
     x: pts[0][0], y: pts[0][1],
   };
   state.items.push(it);
+  keep(createAction(state.items, [it]));
   ui.sel.item = it;
   computeLight();
   requestDraw();
@@ -125,6 +176,15 @@ export function initTools() {
     const w = s2w(sx, sy);
     const L = activeLayer();
     hidePop(); hideTextEntry(); hideTokenCard(); hideMonsterCard(); hideStatCard(); hideGroupCard();
+
+    /* Aligning the map to the grid takes the next two plain clicks, whatever
+       the tool. A middle or right drag still pans and Shift still measures,
+       so zooming in close to click a corner exactly does not end it. */
+    if (ui.align && e.button === 0 && !e.shiftKey) {
+      alignClick(w);
+      renderIfOpen('map');
+      return;
+    }
 
     /* The ruler.
 
@@ -166,7 +226,9 @@ export function initTools() {
          and it is a 7px target that has to win. */
       const corner = backdropHandleAt(sx, sy, w2s);
       if (corner) {
-        ui.drag = { mode: 'bdscale', corner };
+        /* The image is replaced, never edited, on every move of a drag, so
+           the object as it is now is the "before" undo needs. */
+        ui.drag = { mode: 'bdscale', corner, imBefore: state.image };
         return;
       }
 
@@ -184,6 +246,8 @@ export function initTools() {
           ui.sel.item = it;
           ui.drag = {
             mode: 'move', it, dx: w.x - it.x, dy: w.y - it.y, moved: false,
+            // Where everything being dragged started, for undo on release.
+            before: positionsOf(inGroup ? ui.sel.group : [it]),
             group: inGroup
               ? ui.sel.group.filter(g => g !== it).map(g => (normaliseItem(g), { it: g, dx: w.x - g.x, dy: w.y - g.y }))
               : null,
@@ -202,6 +266,7 @@ export function initTools() {
           mode: 'bdmove', moved: false,
           dx: w.x - (state.image.x || 0),
           dy: w.y - (state.image.y || 0),
+          imBefore: state.image,
         };
         /* Grabbing the map opens the window that styles it, which is where
            every control for it lives now. */
@@ -269,6 +334,7 @@ export function initTools() {
         name: 'Token ' + (state.items.filter(i => i.kind === 'token').length + 1),
       };
       state.items.push(it); ui.sel.item = it;
+      keep(createAction(state.items, [it]));
       computeLight(); requestDraw(); showPopFor(it);
       if (!e.shiftKey) setTool('select');
       return;
@@ -276,7 +342,9 @@ export function initTools() {
 
     if (state.tool === 'lamp') {
       const p = snapCenter(w.x, w.y);
-      state.items.push({ id: id(), layerId: (layerForKind('lamp') || L).id, kind: 'lamp', x: p.x, y: p.y });
+      const lamp = { id: id(), layerId: (layerForKind('lamp') || L).id, kind: 'lamp', x: p.x, y: p.y };
+      state.items.push(lamp);
+      keep(createAction(state.items, [lamp]));
       computeLight(); requestDraw();
       return;
     }
@@ -332,6 +400,7 @@ export function initTools() {
       const itLayer = it && state.layers.find(l => l.id === it.layerId);
       if (itLayer?.locked) { toast(`Layer "${itLayer.name}" is locked`); return; }
       if (it) {
+        keep(removeAction(state.items, [it]));
         state.items = state.items.filter(i => i !== it);
         if (ui.sel.item === it) ui.sel.item = null;
         if (ui.hover === it) ui.hover = null;
@@ -475,7 +544,10 @@ export function initTools() {
       return;
     }
     if (drag.mode === 'bdmove' || drag.mode === 'bdscale') {
-      if (drag.moved) onBackdropMoved?.(state.image);
+      if (drag.moved) {
+        onBackdropMoved?.(state.image);
+        keep(imageAction(drag.imBefore, state.image));
+      }
       ui.temp = null; ui.drag = null; requestDraw();
       return;
     }
@@ -493,6 +565,8 @@ export function initTools() {
     }
     else if (drag.mode === 'move') {
       if (drag.moved && (drag.it.kind === 'token' || drag.it.kind === 'lamp')) computeLight();
+      // The whole drag, group and all, is one thing to undo.
+      if (drag.moved) keep(moveAction(drag.before, state.items));
       /* A player owns exactly one thing on this map: where their token is.
          Said on release rather than per frame — the room needs the answer,
          not the journey. */
@@ -507,20 +581,23 @@ export function initTools() {
          point becomes NaN on the first drag, which looks like the drawing
          vanishing. The anchor is only a reference; the points are the shape. */
       if (temp.pts.length > 1) {
-        state.items.push({
+        const it = {
           id: id(), layerId: (layerForKind('stroke') || activeLayer()).id,
           x: temp.pts[0][0], y: temp.pts[0][1],
           ...temp,
-        });
+        };
+        state.items.push(it);
+        keep(createAction(state.items, [it]));
       }
     }
     else if (drag.mode === 'drawshape') {
-      if (temp.kind === 'line') {
-        if (Math.hypot(temp.x2 - temp.x, temp.y2 - temp.y) > 3) {
-          state.items.push({ id: id(), layerId: (layerForKind(temp.kind) || activeLayer()).id, ...temp });
-        }
-      } else if (temp.w > 3 && temp.h > 3) {
-        state.items.push({ id: id(), layerId: (layerForKind(temp.kind) || activeLayer()).id, ...temp });
+      const big = temp.kind === 'line'
+        ? Math.hypot(temp.x2 - temp.x, temp.y2 - temp.y) > 3
+        : temp.w > 3 && temp.h > 3;
+      if (big) {
+        const it = { id: id(), layerId: (layerForKind(temp.kind) || activeLayer()).id, ...temp };
+        state.items.push(it);
+        keep(createAction(state.items, [it]));
       }
     }
     else if (drag.mode === 'room') {
@@ -566,6 +643,11 @@ export function initTools() {
 
   window.addEventListener('keydown', e => {
     if (e.target.matches('input,textarea,select,[contenteditable]')) return;
+    /* Before anything else reads the key: Ctrl+Z means undo whatever is
+       selected or open. Typing is already excluded above, so the browser's own
+       undo in a text box is left alone. */
+    const hist = historyFor(e);
+    if (hist) { e.preventDefault(); stepHistory(hist); return; }
     if ((e.key === 'Delete' || e.key === 'Backspace') && ui.backdrop) {
       ui.backdrop = false;
       onBackdropRemove?.();
@@ -574,6 +656,7 @@ export function initTools() {
     if ((e.key === 'Delete' || e.key === 'Backspace') && (ui.sel.item || ui.sel.group.length)) {
       const gone = new Set(ui.sel.group);
       if (ui.sel.item) gone.add(ui.sel.item);
+      keep(removeAction(state.items, [...gone]));
       state.items = state.items.filter(i => !gone.has(i));
       ui.sel.item = null; ui.sel.group = [];
       if (gone.has(ui.hover)) ui.hover = null;
@@ -588,6 +671,7 @@ export function initTools() {
          that is actively being made; everything below is something that has
          already happened. */
       if (hotkeysOpen()) { hideHotkeys(); return; }
+      if (cancelAlign()) { renderIfOpen('map'); return; }
       if (cancelPoly()) return;
       if (clearMeasures()) return;
       if (ui.backdrop) { ui.backdrop = false; requestDraw(); return; }
@@ -700,12 +784,14 @@ function nudgeSelection(e) {
   e.preventDefault();          // or the page scrolls out from under the map
   const step = state.grid.size * (e.shiftKey ? .1 : 1);
 
+  const before = positionsOf(movable);
   let moved = false;
   for (const it of movable) {
-    normaliseItem(it);
     if (moveItem(it, it.x + dir[0] * step, it.y + dir[1] * step)) moved = true;
   }
   if (!moved) return true;
+  // One press, one undo — the same as one drag.
+  keep(moveAction(before, state.items));
 
   if (movable.some(it => it.kind === 'token' || it.kind === 'lamp')) computeLight();
   requestDraw();
@@ -738,10 +824,12 @@ function initTextEntry() {
     if (e.key === 'Enter' && textEntryWorld) {
       const v = $('textEntryInput').value.trim();
       if (v) {
-        state.items.push({
+        const it = {
           id: id(), layerId: (layerForKind('text') || activeLayer()).id, kind: 'text',
           x: textEntryWorld.wx, y: textEntryWorld.wy, text: v, color: textEntryWorld.color, size: 16,
-        });
+        };
+        state.items.push(it);
+        keep(createAction(state.items, [it]));
         requestDraw();
       }
       hideTextEntry();
