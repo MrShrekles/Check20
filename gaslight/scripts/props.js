@@ -8,6 +8,7 @@ import { computeLight } from './lighting.js';
 import { showMonster } from './narrator.js';
 import { isPlayerMode } from './session.js';
 import { showTokenEdit } from './tokenedit.js';
+import { remember, removeAction } from './undo.js';
 
 let popItem = null;
 
@@ -145,6 +146,8 @@ export function initProps() {
   $('popDel').onclick = () => {
     if (!popItem) return;
     const gone = popItem;
+    // The same delete as the Delete key, so the same undo. Narrator only.
+    if (!isPlayerMode()) remember(removeAction(state.items, [gone]));
     state.items = state.items.filter(i => i !== gone);
     if (ui.sel.item === gone) ui.sel.item = null;
     if (ui.hover === gone) ui.hover = null;

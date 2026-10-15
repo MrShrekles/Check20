@@ -18,6 +18,7 @@ import { allConditions, toggleCondition } from './conditions.js';
 import { rollSelectedIntoOrder } from './initiative.js';
 import { addMsg, now } from './chat.js';
 import { isPlayerMode } from './session.js';
+import { remember, removeAction } from './undo.js';
 
 /** Everything selected, as one list. */
 export function selection() {
@@ -175,6 +176,8 @@ export function showGroupCard() {
 
     if (a === 'delete') {
       const gone = new Set(live);
+      // One undo brings the whole handful back, in their places.
+      if (!isPlayerMode()) remember(removeAction(state.items, live));
       state.items = state.items.filter(i => !gone.has(i));
       ui.sel.item = null; ui.sel.group = [];
       if (gone.has(ui.hover)) ui.hover = null;
