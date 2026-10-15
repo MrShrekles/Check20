@@ -10,9 +10,10 @@
 import { state } from './state.js';
 import { $, esc, toast, safeColor } from './dom.js';
 import {
-  CHECKS, ALL_CHECKS, checkTotal, checkLabel, woundsMax, manaMax, castingCheck,
+  CHECKS, ALL_CHECKS, checkTotal, checkLabel, woundsMax, manaMax, manaInfo, castingSource,
   movement, lowLight, reconcile, applyDamage, heal,
 } from './character.js';
+import { partsLine } from '../../scripts/check20/rules.js';
 import { grouped, disadvantageFor, hasCondition, toggleCondition, MAJOR } from './conditions.js';
 import { rollCheck, addMsg, now, renderSpeakers } from './chat.js';
 import { askRoll } from './rolltray.js';
@@ -224,6 +225,10 @@ function block(title, cog) {
    behind a cog so the panel stays about play rather than setup. The model has
    carried these fields since the start; nothing on the sheet ever showed them. */
 function modifierDrawer(ch, changed) {
+  /* What the two overrides would be if left alone, for their placeholder and
+     their first option: show the default and where it came from (D13). */
+  const worked = manaInfo({ ...ch, res: { ...ch.res, mana: { ...ch.res.mana, flat: null } } });
+  const found = castingSource({ ...ch, castingCheck: '' });
   const d = document.createElement('div');
   d.className = 'smods';
   d.hidden = !cogOpen.has(ch.id);
@@ -250,18 +255,20 @@ function modifierDrawer(ch, changed) {
       <label>Mana base
         <input type="number" min="0" data-mod-f="res.mana.flat"
           value="${Number.isFinite(ch.res.mana.flat) ? ch.res.mana.flat : ''}"
-          placeholder="from Spirit"
-          title="A flat Mana pool that replaces the Spirit formula. An Intellect spellcaster reads 'You have 6 Mana': put 6 here. Leave it empty to work it out from Spirit.">
+          placeholder="${worked.base}, worked out"
+          title="Worked out: ${esc(partsLine(worked.baseParts) || 'nothing')}. A number here replaces that outright. Leave it empty to keep working it out.">
       </label>
       <label>Casts on
         <select data-mod-f="castingCheck">
-          ${ALL_CHECKS.map(c => `<option value="${c.key}"${castingCheck(ch) === c.key ? ' selected' : ''}>${esc(checkLabel(c.key))}</option>`).join('')}
+          <option value=""${ch.castingCheck ? '' : ' selected'}>${esc(checkLabel(found.key))}, ${esc(found.from || 'the default')}</option>
+          ${ALL_CHECKS.map(c => `<option value="${c.key}"${ch.castingCheck === c.key ? ' selected' : ''}>${esc(checkLabel(c.key))}, by hand</option>`).join('')}
         </select>
       </label>
     </div>
-    <div class="hint">Wounds and Mana are worked out from the checks; these are
-      the bonuses on top. A Tank's +10 Wounds goes in Wound bonus. An Intellect
-      spellcaster sets Mana base to 6 and Casts on to Intellect.</div>
+    <div class="hint">Wounds and Mana are worked out from the checks and the
+      class's own words; these are the bonuses on top, and the overrides. A
+      Tank's +10 Wounds goes in Wound bonus. Mana base and Casts on are read
+      from the class text, and only need setting when that reads wrong.</div>
     ${customResEditor(ch)}`;
 
   bindCustomResEditor(d, ch, changed);
@@ -511,7 +518,8 @@ function healthBlock(ch) {
     <div class="derivedrow" style="margin-top:9px">
       <span title="Base 30 ft, +5 ft per 2 Agility">Movement <b>${movement(ch)} ft</b></span>
       <span title="Base 30 ft, +5 ft per 2 Observation">Low light <b>${lowLight(ch)} ft</b></span>
-    </div>`;
+    </div>
+    ${sourceLine(ch)}`;
   el.appendChild(drawer);
   el.appendChild(wrap);
 
@@ -541,6 +549,21 @@ function healthBlock(ch) {
     changed(ch);
   });
   return el;
+}
+
+/* Where Mana and the casting check came from, under the Health tiles. Both are
+   read from the class text unless set by hand under the cog (D13), and a
+   number nobody can trace is a number nobody trusts — so the sheet says which:
+   "Mana 9: 3 from Spirit 7 + 6 from Boneclad, step 0 · casts on Spirit,
+   Boneclad, step 0". Said only for a character with any Mana or a class that
+   names a check, so a Tank's sheet stays quiet. */
+function sourceLine(ch) {
+  const m = manaInfo(ch);
+  const c = castingSource(ch);
+  if (!m.max && c.how === 'default') return '';
+  const mana = m.max ? `Mana ${m.max}: ${partsLine(m.parts)}` : '';
+  const cast = `casts on ${checkLabel(c.key)}${c.from ? `, ${c.from}` : ', the default'}`;
+  return `<div class="ssource">${esc([mana, cast].filter(Boolean).join(' · '))}</div>`;
 }
 
 function resTile(label, path, cur, max, derivedMax, maxPath, extra = '') {

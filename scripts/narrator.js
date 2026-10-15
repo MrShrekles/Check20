@@ -1978,14 +1978,9 @@ document.getElementById('btn-add-jsess')?.addEventListener('click', function() {
 
 // ── STICKY ROLL BAR ───────────────────────────────────────────────────────────
 
-function rollD20(mod, type) {
-    const r1 = Math.ceil(Math.random() * 20);
-    let roll = r1;
-    if (type === 'adv') { const r2 = Math.ceil(Math.random() * 20); roll = Math.max(r1, r2); }
-    if (type === 'dis') { const r2 = Math.ceil(Math.random() * 20); roll = Math.min(r1, r2); }
-    return { roll, total: roll + mod };
-}
-
+// rollD20() lived here: a plain-2d20 Advantage that nothing called. A check the
+// narrator rolls should use window.Check20.checkRoll (scripts/check20/dice.js),
+// which this page loads through check20/bridge.js.
 
 // Dice roll button
 document.getElementById('btn-nar-dice-roll')?.addEventListener('click', () => {

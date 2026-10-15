@@ -12,7 +12,8 @@
 import { esc, toast, detemplate } from './dom.js';
 import { damageFormulas } from './formulas.js';
 import { get, load } from './data.js';
-import { checkTotal, castingCheck, checkLabel } from './character.js';
+import { checkTotal, castingCheck, castingSource, checkLabel, manaInfo } from './character.js';
+import { partsLine } from '../../scripts/check20/rules.js';
 import { askRoll } from './rolltray.js';
 import { rollCheck, postNote } from './chat.js';
 import { rowAct, rowActs } from './rowcard.js';
@@ -23,9 +24,9 @@ import { canRecoverMana, manaRecovery, recoverMana, recoveryNote } from './resou
 /* Ascending power. Cost comes from the data, not from this list. */
 export const INTENTS = ['Light Whisper', 'Whisper', 'Surge', 'Shout', 'Roar', 'Storm', 'Cataclysm'];
 
-/* Which check a spell rolls against is the character's, not a constant: Spirit
-   by default, Intellect for an Intellect spellcaster, and so on. Set under the
-   cog on Health. */
+/* Which check a spell rolls against is the character's, not a constant: read
+   from the class text ("Intellect is your Spellcasting check"), Spirit when it
+   says nothing, and overridable under the cog on Health. */
 
 let search = '';
 let originFilter = '';
@@ -97,7 +98,11 @@ export function renderSpellsPanel(ch, tab = 'favorites') {
 function manaLine(ch) {
   const el = document.createElement('div');
   el.className = 'manaline';
-  el.innerHTML = `<span class="bulkread">Mana <b>${ch.res.mana.current}</b> / ${ch.res.mana.max}</span>
+  /* The maximum's working, and the check spells roll, on hover: read from the
+     class text unless set under the cog (D13). */
+  const src = castingSource(ch);
+  const why = `${partsLine(manaInfo(ch).parts) || 'No Mana'} · casts on ${checkLabel(src.key)}, ${src.from || 'the default'}`;
+  el.innerHTML = `<span class="bulkread" title="${esc(why)}">Mana <b>${ch.res.mana.current}</b> / ${ch.res.mana.max}</span>
     ${canRecoverMana(ch) ? recoverButton(ch) : ''}`;
   el.querySelector('[data-recover-mana]')?.addEventListener('click', () => askRecoverMana(ch, onChanged));
   return el;
@@ -246,6 +251,15 @@ function tierPicker(ch, tiers) {
    Lifted out of the tier row so the head can reach it. Both doors lead to the
    same place: the roll tray, with the spell's own damage riding along and its
    text going to the table with it. */
+/* Why this check, in the tray. Read from the class text by default (D13), so
+   the tray names the step that said so; set by hand, it says that instead. */
+function castWhy(ch, cast) {
+  const src = castingSource(ch);
+  if (src.how === 'override') return `This character casts on ${checkLabel(cast)}, set under the cog on Health.`;
+  if (src.how === 'class') return `${src.from} says ${checkLabel(cast)} is the spellcasting check. Change it under the cog on Health.`;
+  return `Spells cast on ${checkLabel(cast)} unless the class says otherwise, and this one does not. Set another under the cog on Health.`;
+}
+
 function castTier(ch, sp, eff) {
   const cost = +eff.cost || 0;
   const formulas = damageFormulas(eff.damage, eff.effect);
@@ -274,9 +288,7 @@ function castTier(ch, sp, eff) {
       key: cast,
       suggested: [cast],
       whyShort: 'You cast on',
-      why: ch.castingCheck
-        ? `This character casts on ${checkLabel(cast)}, set under the cog on Health.`
-        : `Spells cast on ${checkLabel(cast)} unless the class says otherwise \u2014 set that under the cog on Health.`,
+      why: castWhy(ch, cast),
     },
     modFor: k => checkTotal(ch, k),
     disFor: k => disadvantageFor(ch, k),

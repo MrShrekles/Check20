@@ -1952,6 +1952,23 @@ body[data-page-title="Active-Sheet"] #site-header {
     opacity: 0.55;
 }
 
+/* What a bought step granted, or the way to choose (D12). A badge that is a
+   button: the badge's look, a button's font and pointer. */
+button.prog-badge {
+    font-family: inherit;
+    cursor: pointer;
+    margin-top: 4px;
+}
+.prog-badge--gain {
+    background: var(--gold-dim);
+    border: 1px solid var(--gold);
+    color: var(--gold);
+}
+
+/* The step-grant list reuses the give dialog's rows; a check at the cap of 15
+   cannot be picked, and looks it. */
+.give-target:disabled { opacity: 0.45; cursor: default; }
+
 .prog-step--locked .prog-checkbox {
     cursor: not-allowed;
 }

@@ -34,21 +34,39 @@ import path from 'path';
 import os from 'os';
 import { execFileSync } from 'child_process';
 
-const DIR = 'scripts';
-const files = fs.readdirSync(DIR).filter(f => f.endsWith('.js')).sort();
+/* Two folders since G0.2: this app's own modules, and the Check20 rules the
+   companion app shares, at the site root. Gaslight's dice.js and character.js
+   re-export the shared ones, so a broken shared file breaks this app exactly
+   as a broken local one would, and is checked the same way.
+
+   Every file is named by its path from this folder — `scripts/dice.js`,
+   `../scripts/check20/dice.js` — and an import is resolved against the file
+   that makes it, so `../../scripts/check20/rules.js` from `scripts/` and
+   `./rules.js` from inside check20/ land on the same file. */
+const DIRS = ['scripts', '../scripts/check20'];
+const files = DIRS.flatMap(d => fs.existsSync(d)
+  ? fs.readdirSync(d).filter(f => f.endsWith('.js')).sort().map(f => path.posix.join(d, f))
+  : []);
 let problems = 0;
+
+/* The shorter name for a report: this app's own files without the folder. */
+const label = f => f.replace(/^scripts\//, '');
+
+/* An import specifier, resolved from the importing file to a key in `files`. */
+const resolveFrom = (f, spec) => path.posix.normalize(path.posix.join(path.posix.dirname(f), spec));
 
 /* ---- 1. does each file parse as an ES module? ---- */
 
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'gaslight-check-'));
-for (const f of files) {
-  const as = path.join(tmp, f.replace(/\.js$/, '.mjs'));
-  fs.copyFileSync(path.join(DIR, f), as);
+for (const [n, f] of files.entries()) {
+  // Numbered, because the two folders both have a dice.js.
+  const as = path.join(tmp, `${n}-${path.posix.basename(f).replace(/\.js$/, '.mjs')}`);
+  fs.copyFileSync(f, as);
   try {
     execFileSync(process.execPath, ['--check', as], { stdio: 'pipe' });
   } catch (err) {
     const msg = String(err.stderr || err.message).split('\n').slice(0, 4).join('\n      ');
-    console.log(`  SYNTAX  ${f}\n      ${msg}`);
+    console.log(`  SYNTAX  ${label(f)}\n      ${msg}`);
     problems++;
   }
 }
@@ -58,9 +76,10 @@ fs.rmSync(tmp, { recursive: true, force: true });
 
 const exports = {};
 const imports = {};
+const reexports = {};
 
 for (const f of files) {
-  const src = fs.readFileSync(path.join(DIR, f), 'utf8');
+  const src = fs.readFileSync(f, 'utf8');
   const names = new Set();
 
   for (const m of src.matchAll(/^export\s+(?:async\s+)?(?:function\*?|class|const|let|var)\s+([A-Za-z_$][\w$]*)/gm)) {
@@ -74,27 +93,40 @@ for (const f of files) {
   }
   exports[f] = names;
 
-  const got = [];
-  for (const m of src.matchAll(/import\s+([^;]*?)\s+from\s*['"](\.\/[^'"]+)['"]/g)) {
-    const braces = m[1].match(/\{([^}]*)\}/);
-    const wanted = braces
+  /* Imports, and re-exports too: `export { a } from './b.js'` fails at link
+     time exactly as a bad import does, and since G0.2 the table's dice.js and
+     character.js are mostly re-exports. Only `imports` feeds pass 4, since a
+     re-export is not a use. */
+  /* Comments out first: "check every import resolves" in a comment, followed
+     by a real `export { … } from '…'`, reads as one long import to the regex. */
+  const code = src.replace(/\/\*[\s\S]*?\*\//g, ' ').replace(/^\s*\/\/.*$/gm, ' ');
+  const got = [], passed = [];
+  const wantedIn = clause => {
+    const braces = clause.match(/\{([^}]*)\}/);
+    return braces
       ? braces[1].split(',').map(s => s.trim().split(/\s+as\s+/)[0].trim()).filter(Boolean)
       : [];
-    got.push({ from: m[2].replace('./', ''), wanted });
+  };
+  for (const m of code.matchAll(/\bimport\s+([^;]*?)\s+from\s*['"](\.{1,2}\/[^'"]+)['"]/g)) {
+    got.push({ spec: m[2], from: resolveFrom(f, m[2]), wanted: wantedIn(m[1]) });
+  }
+  for (const m of code.matchAll(/^export\s*(\{[^}]*\})\s*from\s*['"](\.{1,2}\/[^'"]+)['"]/gm)) {
+    passed.push({ spec: m[2], from: resolveFrom(f, m[2]), wanted: wantedIn(m[1]) });
   }
   imports[f] = got;
+  reexports[f] = passed;
 }
 
 for (const f of files) {
-  for (const imp of imports[f]) {
+  for (const imp of [...imports[f], ...reexports[f]]) {
     if (!exports[imp.from]) {
-      console.log(`  MISSING FILE    ${f} imports './${imp.from}', which is not there`);
+      console.log(`  MISSING FILE    ${label(f)} imports '${imp.spec}', which is not there`);
       problems++;
       continue;
     }
     for (const name of imp.wanted) {
       if (!exports[imp.from].has(name)) {
-        console.log(`  MISSING EXPORT  ${f} imports { ${name} } from './${imp.from}', which does not export it`);
+        console.log(`  MISSING EXPORT  ${label(f)} imports { ${name} } from '${imp.spec}', which does not export it`);
         problems++;
       }
     }
@@ -286,7 +318,7 @@ const stripModuleClauses = src => src
   .replace(/^\s*export\s*\{[^}]*\}\s*(?:from\s*['"][^'"]*['"])?;?/gm, ' ');
 
 for (const f of files) {
-  const src = fs.readFileSync(path.join(DIR, f), 'utf8');
+  const src = fs.readFileSync(f, 'utf8');
   const have = declaredIn(src);
   /* `...x` is a spread and a real use of `x`; the dot rule below is there to
      skip `obj.x`, which is not. Blanking the ellipsis keeps them apart. */
@@ -318,7 +350,7 @@ for (const f of files) {
     const after = code.slice(m.index + m[0].length);
     if ((prev === '{' || prev === ',') && /^\s*:/.test(after)) continue;
     flagged.add(name);
-    console.log(`  NOT IMPORTED    ${f} uses \`${name}\`, exported by ./${owner.get(name).join(', ./')}, without importing it`);
+    console.log(`  NOT IMPORTED    ${label(f)} uses \`${name}\`, exported by ${owner.get(name).map(label).join(', ')}, without importing it`);
     problems++;
   }
 }
@@ -326,14 +358,14 @@ for (const f of files) {
 /* ---- 4. is every import actually used? ---- */
 
 for (const f of files) {
-  const src = fs.readFileSync(path.join(DIR, f), 'utf8');
+  const src = fs.readFileSync(f, 'utf8');
   const body = stripModuleClauses(codeOnly(src)).replace(/\.\.\./g, ' ');
   for (const imp of imports[f]) {
     for (const name of imp.wanted) {
       // `import { a as b }` binds b; `wanted` holds a, so check the local name.
-      const local = localNameFor(src, imp.from, name);
+      const local = localNameFor(src, imp.spec, name);
       if (new RegExp(`(^|[^\\w$.])${local}($|[^\\w$])`).test(body)) continue;
-      console.log(`  UNUSED IMPORT   ${f} imports { ${name} } from './${imp.from}' and never uses it`);
+      console.log(`  UNUSED IMPORT   ${label(f)} imports { ${name} } from '${imp.spec}' and never uses it`);
       problems++;
     }
   }
@@ -341,8 +373,9 @@ for (const f of files) {
 
 /* The name an import is bound to in this file, which is the `as` side when
    there is one. */
-function localNameFor(src, from, imported) {
-  const re = new RegExp(`import\\s+([^;]*?)\\s+from\\s*['"]\\./${from.replace('.', '\\.')}['"]`);
+function localNameFor(src, spec, imported) {
+  const quoted = spec.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const re = new RegExp(`import\\s+([^;]*?)\\s+from\\s*['"]${quoted}['"]`);
   const m = src.match(re);
   if (!m) return imported;
   const braces = m[1].match(/\{([^}]*)\}/);

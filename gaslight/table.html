@@ -450,6 +450,10 @@
        limit. Classic scripts on purpose, so both apps run the same copy; see
        scripts/moderation.js. Before main.js, so they are listening when
        Firebase says it is ready. -->
+  <!-- The shared Check20 rules as window.Check20, for chat-cards.js, which is a
+       classic script and counts successes with them. The table's own modules
+       import the same files directly. -->
+  <script type="module" src="../scripts/check20/bridge.js"></script>
   <script src="../scripts/automod-wordlist.js" defer></script>
   <script src="../scripts/chat-cards.js" defer></script>
   <script type="module" src="scripts/main.js"></script>

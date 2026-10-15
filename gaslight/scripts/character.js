@@ -5,35 +5,34 @@
    while a table holds many in `state.chars[]`.
 
    Everything here is plain data that survives JSON.stringify — no Sets, no
-   Maps — because a character is saved verbatim inside the table file. */
+   Maps — because a character is saved verbatim inside the table file.
 
-/* The ten checks, in sheet order. Short keys match vocab.json and
-   active-sheet; the VTT used to key them by label and is migrated below. */
-export const CHECKS = {
-  physical: [
-    { key: 'agi', label: 'Agility' },
-    { key: 'cra', label: 'Crafting' },
-    { key: 'ste', label: 'Stealth' },
-    { key: 'str', label: 'Strength' },
-    { key: 'sur', label: 'Survival' },
-  ],
-  mental: [
-    { key: 'inf', label: 'Influence' },
-    { key: 'int', label: 'Intellect' },
-    { key: 'lck', label: 'Luck' },
-    { key: 'obs', label: 'Observation' },
-    { key: 'spi', label: 'Spirit' },
-  ],
-};
+   The rules themselves — check totals, wounds, Mana, the casting check,
+   movement, damage, healing, step grants — moved to the shared folder in
+   G0.2 (scripts/check20/ at the site root), where the companion app reads the
+   same code. They are re-exported below, so every module here still imports
+   them from './character.js'. What stays is the table's own business: making
+   a character, keeping it reconciled, migrating old saves, gear, the import
+   from the phone, and feature edits. */
 
-export const ALL_CHECKS = [...CHECKS.physical, ...CHECKS.mental];
-export const CHECK_KEYS = ALL_CHECKS.map(c => c.key);
+import {
+  ALL_CHECKS, CHECK_KEYS, checkKey, stepKey, indexFromPhone,
+} from '../../scripts/check20/rules.js';
+import {
+  checkTotal, woundsMax, manaMax, manaKnown, classResGain,
+} from '../../scripts/check20/character.js';
 
-const LABEL_BY_KEY = Object.fromEntries(ALL_CHECKS.map(c => [c.key, c.label]));
-const KEY_BY_LABEL = Object.fromEntries(ALL_CHECKS.map(c => [c.label.toLowerCase(), c.key]));
-
-export const checkLabel = key => LABEL_BY_KEY[key] || key;
-export const checkKey = label => KEY_BY_LABEL[String(label).toLowerCase()] || null;
+/* Re-exported for the rest of the table. The ones this file also uses itself
+   are imported above as well, since a re-export does not bind a local name. */
+export {
+  CHECKS, ALL_CHECKS, CHECK_KEYS, checkLabel, checkKey, CHECK_CAP, stepKey, isFreeStep,
+} from '../../scripts/check20/rules.js';
+export {
+  checkTotal, woundsMax, manaMax, manaKnown, classResGain,
+  manaBase, manaInfo, castingCheck, castingSource, spellcastingOf, setClassSources,
+  movement, lowLight, applyDamage, heal,
+  allGains, checkGain, manaGain, unassignedSteps, checkAtCap, checkPointsTotal,
+} from '../../scripts/check20/character.js';
 
 export const TOKEN_COLORS = ['#af8000', '#4c6e6e', '#a45e3b', '#7a9a5e', '#8a6bb5', '#d9b382'];
 
@@ -81,57 +80,6 @@ export function makeCharacter(seed = {}) {
   };
 }
 
-/* ---- derived values ----
-   Formulas follow active-sheet.js, which is the live implementation. */
-
-const mod = (ch, key) => ch.checks?.[key]?.mod || 0;
-const bonusOf = (ch, key) => ch.checks?.[key]?.bonus || 0;
-
-/** mod + manual bonus + armour bonus: what you actually roll with. */
-export function checkTotal(ch, key) {
-  const c = ch.checks?.[key];
-  if (!c) return 0;
-  return Math.min(CHECK_CAP, (c.mod || 0) + (c.bonus || 0) + (c.armorBonus || 0) + checkGain(ch, key));
-}
-
-const sumEquip = (ch, field) => (ch.equipment || []).reduce((n, e) => n + (e[field] || 0), 0);
-
-/** Wounds max = Agility + Strength + Survival + manual bonus. Floored at 1 so
-    the wound bar always has a denominator. */
-export function woundsMax(ch) {
-  return Math.max(1, mod(ch, 'agi') + mod(ch, 'str') + mod(ch, 'sur') + (ch.res?.hp?.bonus || 0));
-}
-
-/* Mana: every 2 Spirit grants 1, plus anything steps have granted.
-
-   Two escapes, because classes need them. A flat base replaces the Spirit
-   formula outright — an Intellect spellcaster reads "You have 6 Mana", and
-   its Spirit is beside the point. A bonus adds on top of whichever base is in
-   play, for the smaller "+2 Mana" features. Both live on `res.mana`. */
-export function manaBase(ch) {
-  const flat = ch?.res?.mana?.flat;
-  if (Number.isFinite(flat)) return Math.max(0, flat);
-  return Math.floor((mod(ch, 'spi') + bonusOf(ch, 'spi')) / 2);
-}
-
-export function manaMax(ch) {
-  return Math.max(0, manaBase(ch) + (ch?.res?.mana?.bonus || 0) + manaGain(ch));
-}
-
-/* Which check a character casts on. Spirit unless the class says otherwise —
-   an Intellect spellcaster casts on Intellect, and several classes do. */
-export const castingCheck = ch => ch?.castingCheck || 'spi';
-
-/** Base 30 ft, +5 ft per 2 Agility. */
-export function movement(ch) {
-  return 30 + Math.floor(mod(ch, 'agi') / 2) * 5 + (ch.moveMod || 0) + sumEquip(ch, 'moveMod');
-}
-
-/** Base 30 ft, +5 ft per 2 Observation. */
-export function lowLight(ch) {
-  return 30 + Math.floor(mod(ch, 'obs') / 2) * 5 + (ch.lowlightMod || 0) + sumEquip(ch, 'lowlightMod');
-}
-
 /** Recompute maxima and keep current values sane.
 
     A character sitting at full health stays at full when a check raises the
@@ -139,17 +87,24 @@ export function lowLight(ch) {
     A wounded character keeps the damage they have taken. */
 export function reconcile(ch) {
   recalcEquipment(ch);
-  const wm = woundsMax(ch), mm = manaMax(ch);
+  const wm = woundsMax(ch);
 
   const hp = ch.res.hp;
   const hpFull = hp.current >= hp.max;
   hp.max = wm;
   hp.current = hpFull ? wm : Math.min(hp.current, wm);
 
-  const mana = ch.res.mana;
-  const manaFull = mana.current >= mana.max;
-  mana.max = mm;
-  mana.current = manaFull ? mm : Math.min(mana.current, mm);
+  /* Mana waits for the class text. Until it has loaded, a Boneclad's maximum
+     reads as Spirit's alone, and clamping to that would throw away the Mana
+     the class gives — for good, since a pool that is not full stays where it
+     was clamped. So it is left exactly as it was until the maximum is known. */
+  if (manaKnown(ch)) {
+    const mm = manaMax(ch);
+    const mana = ch.res.mana;
+    const manaFull = mana.current >= mana.max;
+    mana.max = mm;
+    mana.current = manaFull ? mm : Math.min(mana.current, mm);
+  }
   ch.res.armor.current = Math.min(ch.res.armor.current, ch.res.armor.max);
   /* The class resource has a base the narrator sets and a total that includes
      what steps have granted. `baseMax` is captured once, the first time this
@@ -266,41 +221,7 @@ export function recalcEquipment(ch) {
   }
 }
 
-/* ---- damage ---- */
-
-/** Armour absorbs first, the remainder cuts into wounds. Returns a summary,
-    or null if the amount was not a positive number. */
-export function applyDamage(ch, amount) {
-  const dmg = Math.max(0, Math.floor(Number(amount) || 0));
-  if (!dmg) return null;
-
-  const armor = ch.res.armor, hp = ch.res.hp;
-  const armorHit = Math.min(armor.current || 0, dmg);
-  const woundsHit = dmg - armorHit;
-
-  armor.current = Math.max(0, (armor.current || 0) - armorHit);
-  hp.current = Math.max(0, (hp.current || 0) - woundsHit);
-
-  const downed = hp.current <= 0;
-  // Reaching 0 wounds is the Injured condition: any further damage is Death.
-  if (downed && !ch.conditions.includes('Injured')) ch.conditions.push('Injured');
-
-  return { dmg, armorHit, woundsHit, downed };
-}
-
-/** Restore wounds, capped at the maximum. Clears Injured if it brings them up. */
-export function heal(ch, amount) {
-  const amt = Math.max(0, Math.floor(Number(amount) || 0));
-  if (!amt) return null;
-  const hp = ch.res.hp;
-  const before = hp.current;
-  hp.current = Math.min(woundsMax(ch), hp.current + amt);
-  if (hp.current > 0) {
-    const i = ch.conditions.indexOf('Injured');
-    if (i >= 0) ch.conditions.splice(i, 1);
-  }
-  return { healed: hp.current - before };
-}
+/* Damage and healing are in scripts/check20/character.js, re-exported above. */
 
 /* ---- import from active-sheet ----
    A player's character lives in localStorage under 'arc-active-sheet', in
@@ -336,6 +257,10 @@ export function fromActiveSheet(st, { id, color } = {}) {
   ch.res.armor = { current: r.armor?.current ?? 0, max: r.armor?.max ?? 0 };
   ch.res.mana = { current: r.MN?.current ?? 0, max: r.MN?.max ?? 0 };
   ch.res.classRes = { current: r.classRes?.current ?? 0, max: r.classRes?.max ?? 0, label: r.classRes?.label || 'Resource' };
+  /* The phone splits its class resource into a base and grants the way this
+     model does (G0.2). Without carrying the base across, reconcile would take
+     the phone's max — grants included — as the base and count them twice. */
+  if (Number.isFinite(r.classRes?.baseMax)) ch.res.classRes.baseMax = r.classRes.baseMax;
   ch.res.custom = [...(r.custom || [])];
   ch.moveMod = r.moveMod || 0;
   ch.lowlightMod = r.lowlightMod || 0;
@@ -350,20 +275,34 @@ export function fromActiveSheet(st, { id, color } = {}) {
     armor: e.armor ?? e.armorRating ?? undefined,
   }));
 
-  // active-sheet keys steps by index alone; the table keys them by entry name
-  // too, so a character who changes path keeps a readable record.
+  /* active-sheet keys steps by index alone; the table keys them by entry name
+     too, so a character who changes path keeps a readable record.
+
+     And by a different index. The phone's j counts only the steps it sells,
+     so its 0 is the first step bought; the table's index counts the opening
+     step too. This used to copy j straight across, which put the phone's
+     first bought step on the table's free step 0 and lost it. The class data
+     is not to hand here, so it is j + 1, which is exact for every entry with
+     one opening step — all but three (see indexFromPhone in check20/rules.js).
+
+     The phone keeps its step grants in the table's own shape already, so
+     they come across as they are. */
   const p = st.progression || {};
   const rekey = (src, entryName) => {
     const out = {};
-    for (const [i, on] of Object.entries(src || {})) if (on && entryName) out[`${entryName}:${i}`] = true;
+    for (const [j, on] of Object.entries(src || {})) {
+      if (on && entryName) out[stepKey(entryName, indexFromPhone(null, j))] = true;
+    }
     return out;
   };
   ch.progression = {
     pathChecked: rekey(p.pathChecked, ch.pathName),
     talentChecked: rekey(p.talentChecked, ch.talentName),
+    gains: { ...(p.gains || {}) },
     otherGains: [...(p.otherGains || [])],
     xp: p.xp || 0,
   };
+  grantOpeningSteps(ch);
 
   ch.fromActiveSheet = true;
   return reconcile(ch);
@@ -374,12 +313,8 @@ export function fromActiveSheet(st, { id, color } = {}) {
    Step 0 is what choosing a path or talent gives you: granted, never bought,
    never given back. It lives here rather than in progression.js because both
    the Progression panel and the Features panel need to agree on it, and
-   progression.js already imports features.js. */
-
-export const stepKey = (entryName, i) => `${entryName}:${i}`;
-
-/** The opening step is the free one. */
-export const isFreeStep = i => i === 0;
+   progression.js already imports features.js. `stepKey` and `isFreeStep`
+   themselves are shared, in scripts/check20/rules.js. */
 
 /** Mark the opening step of whichever path and talent the character has.
     Safe to call repeatedly; it is how a character chosen before this existed
@@ -392,57 +327,9 @@ export function grantOpeningSteps(ch) {
   return ch;
 }
 
-/* ---- what a step grants ----
-
-   Every path or talent step past the first grants one of three things: +1 to a
-   check, +1 Mana, or +1 Class Resource. The choice is kept against the step
-   that bought it, in `progression.gains`, keyed the same way the step itself
-   is:
-
-     gains['Steadfast:3'] = { type: 'check', key: 'agi' }
-     gains['Brawler:2']   = { type: 'mana' }
-
-   Kept rather than applied. A step given back takes its grant with it, with no
-   need to remember what it was and undo it — the totals are derived, so they
-   simply stop counting it. The opening step grants nothing: it is the path
-   itself, not a purchase. */
-
-/** No check goes above this, however it got there. */
-export const CHECK_CAP = 15;
-
-const gainsOf = ch => ch?.progression?.gains || {};
-
-/** Every grant the character has actually bought, as an array. */
-export function allGains(ch) {
-  const held = { ...(ch?.progression?.pathChecked || {}), ...(ch?.progression?.talentChecked || {}) };
-  return Object.entries(gainsOf(ch))
-    .filter(([key]) => held[key] && !isFreeStep(+key.slice(key.lastIndexOf(':') + 1)))
-    .map(([, g]) => g)
-    .filter(Boolean);
-}
-
-/** How many +1s this check has been given by steps. */
-export function checkGain(ch, key) {
-  return allGains(ch).filter(g => g.type === 'check' && g.key === key).length;
-}
-
-/** Mana and class resource granted by steps. */
-export const manaGain = ch => allGains(ch).filter(g => g.type === 'mana').length;
-export const classResGain = ch => allGains(ch).filter(g => g.type === 'classRes').length;
-
-/** Steps bought but never assigned a grant — the sheet should chase these. */
-export function unassignedSteps(ch) {
-  const held = { ...(ch?.progression?.pathChecked || {}), ...(ch?.progression?.talentChecked || {}) };
-  const gains = gainsOf(ch);
-  return Object.keys(held)
-    .filter(k => held[k] && !isFreeStep(+k.slice(k.lastIndexOf(':') + 1)) && !gains[k]);
-}
-
-/** A check that is already at the cap cannot take another point. */
-export const checkAtCap = (ch, key) => checkTotal(ch, key) >= CHECK_CAP;
-
-/** Every check total added together — the number a narrator eyeballs. */
-export const checkPointsTotal = ch => CHECK_KEYS.reduce((n, k) => n + checkTotal(ch, k), 0);
+/* What a step grants (+1 check, +1 Mana or +1 Class Resource, D12) is shared:
+   allGains, checkGain, manaGain, classResGain, unassignedSteps, checkAtCap and
+   checkPointsTotal live in scripts/check20/ and are re-exported above. */
 
 /* ---- features a character has changed ----
 
