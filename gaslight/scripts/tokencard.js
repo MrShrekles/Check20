@@ -17,6 +17,8 @@ import { renderRoster } from './roster.js';
 import { showPopFor } from './props.js';
 import { cardActions, attackWith } from './gear.js';
 import { askRoll } from './rolltray.js';
+import { isPlayerMode, PLAYER_CHAR_ID } from './session.js';
+import { noteHTML, wireNote, noteReadable } from './tokennote.js';
 
 let tokenItem = null;
 const condUI = { open: false, query: '' };
@@ -48,6 +50,11 @@ export function showTokenCard(it) {
      said what belongs on it. The rest are a click away in Kit. */
   const weapons = cardActions(ch, 3);
   const spellCount = (ch.favoriteSpells || []).length;
+  /* The note is the narrator's to write. A player sees it on their own token,
+     read-only: their edits would never reach the room, since the narrator's
+     board is the one that is published. */
+  const asPlayer = isPlayerMode() || state.playerView;
+  const note = noteHTML(it, { editable: !asPlayer, readable: noteReadable(it, asPlayer, PLAYER_CHAR_ID) });
 
   card.innerHTML = `
     <div class="tchead">
@@ -82,6 +89,7 @@ export function showTokenCard(it) {
       <button class="tcstep" data-tc="dmg" title="Apply damage">✓</button>
     </div>
     ${conditionPickerHTML(ch, condUI.query, condUI.open)}
+    ${note}
     ${weapons.length ? `<div class="tcbtns">
       ${weapons.map((w, i) =>
         `<button class="tbbtn tb-atk" data-tc="atk:${i}" title="${esc(w.check || '')}">${esc(w.name)}</button>`).join('')}
@@ -113,6 +121,7 @@ export function showTokenCard(it) {
   });
 
   wireConditionPicker(card, ch, condUI, () => syncAfterEdit(ch));
+  wireNote(card, it, requestDraw);
 
   anchorCardBeside(card, it, w2s(it.x, drawnY(it)), state.grid.size, state.cam.z);
   card.classList.add('on');

@@ -72,9 +72,26 @@ export function bandFor(ft, bands = []) {
   return '';
 }
 
-/** Straight-line distance between two world points, in the scene's own unit. */
-export const legFeet = (a, b, gridSize, per = FEET_PER_CELL) =>
-  Math.hypot(b[0] - a[0], b[1] - a[1]) / gridSize * per;
+/* ---- height ----
+
+   A point may carry a third number: how far off the ground it is, in the
+   scene's own unit, the same number a flying token keeps in `elev`. The map
+   is flat, so x and y are measured in cells and turned into feet; the height
+   is already in feet, and the two are put together as the sides of a right
+   triangle. Twenty feet across and thirty up is the hypotenuse, about 36.
+
+   A point with no third number is on the ground, which is every point the
+   ruler made before this and every point it makes on empty floor. */
+
+const heightOf = p => Number(p?.[2]) || 0;
+
+/** Straight-line distance between two world points, in the scene's own unit,
+    counting any difference in height between them. */
+export const legFeet = (a, b, gridSize, per = FEET_PER_CELL) => {
+  const across = Math.hypot(b[0] - a[0], b[1] - a[1]) / gridSize * per;
+  const up = heightOf(b) - heightOf(a);
+  return up ? Math.hypot(across, up) : across;
+};
 
 /**
  * A path's total, leg by leg. Measuring around a corner is the whole reason
@@ -84,6 +101,28 @@ export function pathFeet(pts = [], gridSize = 50, per = FEET_PER_CELL) {
   let total = 0;
   for (let i = 1; i < pts.length; i++) total += legFeet(pts[i - 1], pts[i], gridSize, per);
   return total;
+}
+
+/**
+ * What the height in a path adds up to, said in words: "20 ft across · 30 ft
+ * up". Empty when the whole path is on one level, which is nearly always, so
+ * the ruler's label only grows a line when there is something to explain.
+ *
+ * Across is the path walked flat, rounded to the cell like every other
+ * distance here; the height is what the tokens say, unrounded.
+ */
+export function heightNote(pts = [], gridSize = 50, per = FEET_PER_CELL, unit = 'ft') {
+  let up = 0, down = 0;
+  for (let i = 1; i < pts.length; i++) {
+    const dz = heightOf(pts[i]) - heightOf(pts[i - 1]);
+    if (dz > 0) up += dz; else down -= dz;
+  }
+  if (!up && !down) return '';
+  const across = snapFeet(pathFeet(pts.map(p => [p[0], p[1]]), gridSize, per), per);
+  const n = v => Math.round(v * 10) / 10;
+  const rise = up && down ? `${n(up)} ${unit} up, ${n(down)} ${unit} down`
+    : up ? `${n(up)} ${unit} up` : `${n(down)} ${unit} down`;
+  return `${n(across)} ${unit} across · ${rise}`;
 }
 
 /** Distance, rounded to the nearest cell, which is how a map is actually read. */

@@ -34,7 +34,8 @@ import { addCombatant, renderInit } from './initiative.js';
 import { d20 } from './dice.js';
 import { revealWin } from './dock.js';
 import { allMonsters, ensureMonsterData } from './monsters.js';
-import { isPlayerMode } from './session.js';
+import { isPlayerMode, PLAYER_CHAR_ID } from './session.js';
+import { noteHTML, wireNote, noteReadable } from './tokennote.js';
 import {
   MAX_PL, statOf, clearStat, statPL, statCheck, setStatPL, setStatCheck,
   statFromMonster,
@@ -103,13 +104,20 @@ export function showStatCard(it) {
   const stat = it.stat || null;
   const pl = statPL(stat);
 
+  /* Player view is a preview, so it shows what a player would: a loose
+     token's note is the narrator's, and it is not there. */
+  const asPlayer = isPlayerMode() || state.playerView;
+
+  /* Height and the note, which a token has with or without a block: a door
+     can be up a wall, and a crate can be the one with the key in it. */
   const heightRow = `
     <div class="tcrow">
       <span class="tclbl">Height</span>
       <button class="tcstep" data-sc="fly-" title="Down">&minus;</button>
       <span class="tcval${it.elev ? ' aloft' : ''}">${it.elev ? `${it.elev > 0 ? '+' : ''}${it.elev}` : 'ground'}</span>
       <button class="tcstep" data-sc="fly+" title="Up">+</button>
-    </div>`;
+    </div>
+    ${noteHTML(it, { editable: !asPlayer, readable: noteReadable(it, asPlayer, PLAYER_CHAR_ID) })}`;
 
   card.innerHTML = `
     <div class="tchead">
@@ -209,6 +217,8 @@ function wireCard(card, it, stat) {
     if (ev.key === 'Enter') { ev.preventDefault(); nameEl.blur(); }
     if (ev.key === 'Escape') { nameEl.textContent = it.name || 'Token'; nameEl.blur(); }
   });
+
+  wireNote(card, it, requestDraw);
 
   if (stat) {
     // Conditions live on the token itself: two of these take their own.

@@ -7,7 +7,7 @@ import { w2s, itemBounds } from './geometry.js';
 import { computeLight } from './lighting.js';
 import { showMonster } from './narrator.js';
 import { isPlayerMode } from './session.js';
-import { showTokenEdit } from './tokenedit.js';
+import { showTokenEdit, hideTokenEdit, editingToken } from './tokenedit.js';
 
 let popItem = null;
 
@@ -94,7 +94,15 @@ function setGlyph(glyph) {
   requestDraw();
 }
 
-export function hidePop() { $('pop').classList.remove('on'); popItem = null; }
+/* The token editor opened from this panel goes with it. Left behind, it was
+   an editor for a token whose panel had gone — it had no way back to the
+   card, and its next edit tried to repaint a panel that was no longer there.
+   One opened for a minion is not this panel's, and is left alone. */
+export function hidePop() {
+  if (popItem && editingToken() === popItem) hideTokenEdit();
+  $('pop').classList.remove('on');
+  popItem = null;
+}
 
 export function initProps() {
   const edit = (elId, ev, fn) => $(elId).addEventListener(ev, function () {
@@ -133,12 +141,19 @@ export function initProps() {
 
   $('popFaceBtn').onclick = () => {
     if (!popItem) return;
+    const it = popItem;
     const r = $('pop').getBoundingClientRect();
     const stage = $('stage').getBoundingClientRect();
-    showTokenEdit(popItem, {
-      title: popItem.name || 'Token',
-      changed: () => { showPopFor(popItem); requestDraw(); },
+    showTokenEdit(it, {
+      title: it.name || 'Token',
+      /* The item this was opened on, not whatever the panel holds by the time
+         the edit lands. Repaint the panel only while it is still showing it. */
+      changed: () => { if (popItem === it) showPopFor(it); requestDraw(); },
       at: { x: r.left - stage.left, y: r.bottom - stage.top + 8 },
+      /* Straight back to the card, past the panel. The editor can sit over
+         the panel's own way back (it is clamped inside the stage, and the
+         panel is often low on it), so it carries one of its own. */
+      back: backHook && it.kind === 'token' ? () => { hidePop(); backHook(it); } : null,
     });
   };
 
