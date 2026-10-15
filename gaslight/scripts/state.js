@@ -74,6 +74,9 @@ export function makeScene(name = 'New scene') {
     image: null,               // { url, path, w, h, x, y, scale }
     thumb: '',                 // a small JPEG of how it looked when you left
     folder: '',                // '' is loose; anything else groups the strip
+    /* `next`, marked "up next" so players pre-load its map, is set only when
+       true (see nextscenes.js). Absent means not, so a scene's key set stays
+       what the SCENE_FIELDS test pins. */
   };
 }
 
@@ -233,6 +236,8 @@ export function migrateScene(d, fallbackName, normalise = x => x, fixLayers = ()
   sc.id = d.id || sc.id;
   sc.thumb = typeof d.thumb === 'string' ? d.thumb : '';
   sc.folder = typeof d.folder === 'string' ? d.folder.trim() : '';
+  // Only a real true marks it: a file that never had the field is not "next".
+  if (d.next === true) sc.next = true;
 
   /* The rest is what a file can be wrong about, rather than merely missing.
 

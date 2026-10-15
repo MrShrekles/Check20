@@ -32,6 +32,7 @@
 
 import { session } from './session.js';
 import { getMap, putMapAt } from './mapstore.js';
+import { toFetch } from './nextscenes.js';
 
 const arc = () => window.__arc;
 const ready = () => !!(arc()?.db && arc()?.uid && session.room);
@@ -138,15 +139,29 @@ export async function unshareMap(mapId) {
 /* One fetch per map per page load, however many frames ask for it. */
 const inFlight = new Map();
 
+/* Background fetches, by map id. `hurry` is set when the scene is opened while
+   its map is still trickling in: the parts left go all at once, as an ordinary
+   fetch would, because now somebody is waiting for it. */
+const gentle = new Map();
+
 /**
  * The blob for a shared map, from this browser's cache or from the room.
  *
  * Returns null rather than throwing when it cannot be had — a missing map is
  * a scene without a picture, not a broken table.
+ *
+ * `quiet` is the pre-load: parts one after another rather than all at once,
+ * so a background fetch never competes with the map somebody is looking at,
+ * and `still()` is asked between parts so a room that has ended stops paying.
  */
-export function fetchRoomMap(mapId) {
+export function fetchRoomMap(mapId, { quiet = false, still = () => true } = {}) {
   if (!mapId) return Promise.resolve(null);
-  if (inFlight.has(mapId)) return inFlight.get(mapId);
+  if (inFlight.has(mapId)) {
+    if (!quiet && gentle.has(mapId)) gentle.get(mapId).hurry = true;
+    return inFlight.get(mapId);
+  }
+  const ctl = { hurry: !quiet };
+  if (quiet) gentle.set(mapId, ctl);
 
   const job = (async () => {
     // Seen before? Then there is nothing to fetch, ever again.
@@ -169,9 +184,18 @@ export function fetchRoomMap(mapId) {
     console.info(`[gaslight] fetching map ${mapId}: ${parts} part(s). This happens once; it is cached after.`);
 
     /* All at once rather than one after another: they are independent reads
-       and a map should arrive in one round trip's worth of waiting. */
-    const docs = await Promise.all(Array.from({ length: parts }, (_, i) =>
-      a.getDoc(a.doc(a.db, ...base, 'parts', String(i)))));
+       and a map should arrive in one round trip's worth of waiting. Unless
+       nobody is waiting — then one at a time, until somebody is. */
+    const part = i => a.getDoc(a.doc(a.db, ...base, 'parts', String(i)));
+    const docs = [];
+    for (let i = 0; i < parts; i++) {
+      if (ctl.hurry) {
+        docs.push(...await Promise.all(Array.from({ length: parts - i }, (_, k) => part(i + k))));
+        break;
+      }
+      if (!still()) return null;   // the room ended; what was read is dropped
+      docs.push(await part(i));
+    }
 
     let b64 = '';
     for (const d of docs) {
@@ -187,8 +211,66 @@ export function fetchRoomMap(mapId) {
   })().catch(err => {
     console.warn('[gaslight] could not fetch the room map:', err);
     return null;
-  }).finally(() => inFlight.delete(mapId));
+  }).finally(() => { inFlight.delete(mapId); gentle.delete(mapId); });
 
   inFlight.set(mapId, job);
   return job;
+}
+
+/* ---- player: pre-loading the next scene ----
+
+   The narrator marks scenes "up next" and the room document lists their maps
+   (nextscenes.js). This fetches those maps into the same cache a visit would,
+   so the first visit is as instant as the second.
+
+   Low priority on purpose: it waits a moment so the open scene's own map goes
+   first, takes one map at a time, and fetches each one's parts one after
+   another. Anything cached costs nothing — the check is IndexedDB, not
+   Firestore. A new list replaces the queue but never cuts off the map already
+   in progress, since the narrator may be about to open it. Only the room
+   ending stops it mid-map. */
+
+let queue = [];
+let running = false;
+let gen = 0;                    // bumped when the room ends
+
+const PRELOAD_DELAY_MS = 3000;
+const pause = ms => new Promise(r => setTimeout(r, ms));
+
+/** The room says these maps are up next. */
+export function preloadMaps(mapIds) {
+  queue = Array.isArray(mapIds) ? mapIds.slice() : [];
+  if (queue.length && !running) run(gen);
+}
+
+/** The room has ended, or this table has left it. */
+export function stopPreload() {
+  gen++;
+  queue = [];
+}
+
+async function run(mine) {
+  running = true;
+  const still = () => mine === gen && ready();
+  try {
+    await pause(PRELOAD_DELAY_MS);
+    while (still() && queue.length) {
+      // The map on screen, and anything else somebody is waiting for, first.
+      const waiting = [...inFlight.keys()].filter(id => !gentle.has(id)).map(id => inFlight.get(id));
+      if (waiting.length) { await Promise.all(waiting); continue; }
+
+      const cached = new Set();
+      for (const id of queue) if ((await getMap(id))?.blob) cached.add(id);
+      const [next] = toFetch(queue, cached, new Set(inFlight.keys()));
+      if (!next) break;
+      queue = queue.filter(id => id !== next);
+      console.info(`[gaslight] pre-loading map ${next} for a scene marked up next.`);
+      await fetchRoomMap(next, { quiet: true, still });
+    }
+  } finally {
+    running = false;
+    /* The room ended and another began while this loop was still winding
+       down, so the new room's list arrived to a loop that was not taking any. */
+    if (queue.length && mine !== gen) run(gen);
+  }
 }

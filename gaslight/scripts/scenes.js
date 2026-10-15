@@ -32,6 +32,7 @@ import { clearHistory } from './undo.js';
 import { fitToCells } from './geometry.js';
 import { putMap, getMap, deleteMap, mapUsage } from './mapstore.js';
 import { shareMap, unshareMap } from './roommaps.js';
+import { nextButLocal } from './nextscenes.js';
 
 /* Set by main.js: the panels that have to be redrawn when the map underneath
    them changes. Scenes cannot import them — layers.js and initiative.js both
@@ -391,6 +392,16 @@ function settingsPanel(sc) {
       ? 'The map, the grid, the lighting, the wash and the scale are in the Map window on the left — where you can see what you are changing.'
       : 'A scene is styled while you are looking at it. Click the preview to go there.'}</div>
 
+      <div class="scrow">
+        <span class="sclbl">Up next</span>
+        <button class="tbbtn small${sc.next ? ' on' : ''}" data-scnext aria-pressed="${!!sc.next}"
+          title="Players' browsers fetch this scene's map in the background, so switching to it is instant">
+          ${sc.next ? 'Marked' : 'Mark as next'}</button>
+      </div>
+      <div class="schint">${nextButLocal(sc, state.sceneId, state.image)
+      ? 'This map is in your browser only, so there is nothing for players to fetch. Share it in the Map window first.'
+      : 'Players fetch its map quietly ahead of time — once each, then it is theirs. Unmark it once you are there.'}</div>
+
       <div class="scacts">
         <button class="tbbtn small" data-scdup>Duplicate</button>
         <button class="tbbtn small" data-scleft title="Move earlier">&#9664;</button>
@@ -427,6 +438,7 @@ export function renderSceneBar() {
       <div class="scthumb">
         ${sc.thumb ? `<img src="${sc.thumb}" alt="" draggable="false">` : '<span class="scnothumb">No preview yet</span>'}
         ${sc.tint?.amount ? `<span class="scwash" style="background:${safeColor(sc.tint.color)};opacity:${sc.tint.amount}"></span>` : ''}
+        ${sc.next ? '<span class="scnext" title="Up next: players are pre-loading its map">Next</span>' : ''}
       </div>
       <div class="scname"><span>${esc(sc.name)}</span>${cog(sc.id)}</div>
       ${openSettings === sc.id ? settingsPanel(sc) : ''}
@@ -602,6 +614,14 @@ export function initScenes() {
       if (e.target.closest('[data-scdup]')) { openSettings = null; return void duplicateScene(); }
       if (e.target.closest('[data-scdel]')) { openSettings = null; return deleteScene(sc.id); }
       if (e.target.closest('[data-scunfile]')) return setSceneFolder(sc.id, '');
+      /* The room hears on the next autosave tick (two seconds while live):
+         sync.js compares the list before writing, so this needs no call of
+         its own and an unchanged list costs nothing. */
+      if (e.target.closest('[data-scnext]')) {
+        // Absent means not next, the same as a scene saved before the flag.
+        if (sc.next) delete sc.next; else sc.next = true;
+        return renderSceneBar();
+      }
       if (e.target.closest('[data-scleft]')) return moveScene(sc.id, -1);
       if (e.target.closest('[data-scright]')) return moveScene(sc.id, 1);
       if (e.target.closest('[data-scmapwin]')) {

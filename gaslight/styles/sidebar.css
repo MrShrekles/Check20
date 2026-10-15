@@ -740,6 +740,40 @@ body.resizing-side canvas {
   border-radius: 8px
 }
 
+/* Who can read an entry. Muted while it is the narrator's, gold once the party
+   can read it, so a shared entry stands out in a list of private ones. */
+.jvis {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 6px;
+  font-size: calc(9.5px * var(--fs));
+  letter-spacing: .4px;
+  color: var(--theme-3);
+  background: transparent;
+  border: 1px solid var(--theme-2);
+  border-radius: 8px;
+  cursor: pointer
+}
+
+.jvis svg {
+  width: 12px;
+  height: 12px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7
+}
+
+.jvis.party {
+  color: var(--gold-3);
+  border-color: var(--gold-2)
+}
+
+.jvis:hover {
+  color: var(--cream)
+}
+
 .jnotes {
   display: flex;
   flex-direction: column;

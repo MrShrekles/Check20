@@ -44,6 +44,9 @@ import { session, isPlayerMode, PLAYER_CHAR_ID } from './session.js';
 import { dropToken, bringToCentre } from './placement.js';
 import { theParty, partyIds } from './party.js';
 import { startLoot, stopLoot } from './loot.js';
+import { startJournalSync, stopJournalSync } from './journalsync.js';
+import { nextFields } from './nextscenes.js';
+import { preloadMaps, stopPreload } from './roommaps.js';
 import { roomTurn } from './encounter.js';
 import { shareableItems } from './tokennote.js';
 
@@ -169,6 +172,12 @@ export function publishBoard({ now = false } = {}) {
 async function write() {
   if (applying || isPlayerMode() || !ready()) return;
   const a = arc();
+
+  /* Before the board's own check, because marking a scene "up next" changes
+     nothing on the board — so a board that has not moved would return below
+     and the mark would never reach the players. */
+  publishNext(a);
+
   const board = boardOf();
   const json = JSON.stringify(board);
 
@@ -215,6 +224,22 @@ async function write() {
     lastEncounter = '';   // try the order again with the next publish
     mark('offline');
   }
+}
+
+/* Scenes marked "up next", and their shared maps, on the room document — what
+   a player's browser pre-loads. Written only when the lists change: every
+   write to the room document is a read on every screen listening to it. */
+let lastNext = '';
+
+function publishNext(a) {
+  const fields = nextFields(state.scenes, state.sceneId, state.image);
+  const json = JSON.stringify(fields);
+  if (json === lastNext) return;
+  lastNext = json;
+  a.updateDoc(a.doc(a.db, 'rooms', session.room), clean(fields)).catch(err => {
+    console.warn('[gaslight] could not mark the next scenes:', err);
+    lastNext = '';   // try again with the next publish
+  });
 }
 
 /* ---- player: following ---- */
@@ -569,6 +594,9 @@ export function stopSync() {
   unsubs = [];
   clearTimeout(publishTimer);
   stopLoot();
+  stopJournalSync();
+  stopPreload();
+  lastNext = '';
   lastEncounter = '';
   lastTurn = null;
 }
@@ -593,6 +621,12 @@ export function startSync() {
     let following = null;
 
     unsubs.push(a.onSnapshot(roomRef, snap => {
+      /* A closed room, or one that is gone, has no next scene worth a read.
+         Otherwise fetch what the narrator has marked, quietly, one map at a
+         time; anything already in this browser costs nothing. */
+      if (!snap.exists() || snap.data()?.status === 'closed') stopPreload();
+      else preloadMaps(snap.data()?.nextMapIds);
+
       const id = snap.data()?.sceneId;
       if (!id || id === following) return;
       following = id;
@@ -614,6 +648,8 @@ export function startSync() {
        one the companion app already reads, so a phone and a laptop are
        looking at the same loot. */
     startLoot();
+    // The narrator's party entries, and everybody's notes on them.
+    startJournalSync();
     mark('live');
     return true;
   }
@@ -644,6 +680,9 @@ export function startSync() {
 
   unsubs.push(watchPlayers(a));
   startLoot();
+  /* The journal publishes its party entries once the room has said what it
+     already holds, so it starts listening and does the rest itself. */
+  startJournalSync();
   publishBoard({ now: true });
   mark('live');
   return true;
