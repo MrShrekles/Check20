@@ -1,0 +1,265 @@
+/* Undo, and redo.
+
+   What a narrator most wants back is the last thing their hand did on the
+   map: the token dragged to the wrong room, the wall drawing erased with one
+   click too many, the battlemap knocked sideways while reaching for a token.
+   So that is what this covers — moving, deleting, creating, and the map's
+   place — and nothing that is typed into a card or a sheet.
+
+   ── Where it lives ─────────────────────────────────────────────────────
+
+   On `ui`, never on `state`. Everything in `state` is saved every two seconds
+   and published to the room; a history in there would be written into every
+   save file and sent to every phone, and undoing on one screen would arrive
+   on another as something nobody did. This is one person's memory of their
+   own last few minutes, and it dies with the tab.
+
+   Per scene. A history is tagged with the scene it was made on, and anything
+   asked of it on a different scene throws it away first. Switching scene
+   clears it as well, but the tag is what makes it safe: a table loaded from a
+   file, or any other way the map gets replaced underneath, can never have an
+   old scene's moves replayed onto it.
+
+   ── What an action is ──────────────────────────────────────────────────
+
+   Data, not closures — so the tests can build one, apply it, and look.
+
+     move    [{ id, from: {x,y}, to: {x,y} }]
+     create  [{ index, item }]     the items as they were made
+     remove  [{ index, item }]     the items as they were, where they were
+     image   { before, after }     the scene's map placement
+
+   Items are found by `id` when an action is applied, never held by
+   reference: a board arriving from the room or a load swaps every object for
+   a new one, and a held reference would quietly move something that is no
+   longer on the map. Positions go back through `moveItem()`, the only code
+   that writes an item's coordinates, so a stroke's points move with its
+   anchor exactly as they do in a drag.
+
+   Whenever an action takes items OFF the map — undoing a creation, redoing a
+   deletion — it snapshots them again first, at the index they were actually
+   at. So something given a name in its card after being placed keeps the name
+   through undo and redo, and goes back into the same place in the drawing
+   order.
+
+   ── The buffer ─────────────────────────────────────────────────────────
+
+   Fifty actions, oldest dropped first. Plenty for "no, not that", and an
+   array of fifty small objects costs nothing. A new action clears the redo
+   side, as in every editor: once you have done something else, the future
+   you undid is not one you can step back into. */
+
+import { state, ui } from './state.js';
+import { moveItem, normaliseItem } from './geometry.js';
+
+export const UNDO_LIMIT = 50;
+
+/** Record an action in the live table's history, against the open scene. */
+export const remember = action => pushAction(ui.undo, action, state.sceneId);
+
+export const makeHistory = (limit = UNDO_LIMIT) => ({ done: [], undone: [], scene: null, limit });
+
+/** Forget everything. */
+export function clearHistory(h) {
+  if (!h) return;
+  h.done.length = 0;
+  h.undone.length = 0;
+  h.scene = null;
+}
+
+/* A history made on another scene is not this one's. */
+function onScene(h, scene) {
+  if (h.scene === scene) return;
+  clearHistory(h);
+  h.scene = scene;
+}
+
+/** Add an action. A null action — a drag that went nowhere — is ignored. */
+export function pushAction(h, action, scene = null) {
+  if (!h || !action) return false;
+  onScene(h, scene);
+  h.done.push(action);
+  const limit = h.limit || UNDO_LIMIT;
+  while (h.done.length > limit) h.done.shift();
+  h.undone.length = 0;
+  return true;
+}
+
+export const canUndo = (h, scene = null) => !!h && h.scene === scene && h.done.length > 0;
+export const canRedo = (h, scene = null) => !!h && h.scene === scene && h.undone.length > 0;
+
+/**
+ * Step back one action, on this list of items.
+ * @returns what changed (see applyAction), or null when there was nothing.
+ */
+export function undo(h, items, scene = null) {
+  if (!h) return null;
+  onScene(h, scene);
+  const a = h.done.pop();
+  if (!a) return null;
+  h.undone.push(a);
+  return applyAction(a, items, true);
+}
+
+/** Step forward again. */
+export function redo(h, items, scene = null) {
+  if (!h) return null;
+  onScene(h, scene);
+  const a = h.undone.pop();
+  if (!a) return null;
+  h.done.push(a);
+  return applyAction(a, items, false);
+}
+
+/* ---- making actions ---- */
+
+/** A deep copy that can go into a history and come back out unchanged. */
+const copy = it => JSON.parse(JSON.stringify(it));
+
+const byId = (items, id) => items.find(i => i.id === id) || null;
+
+/** Where these items are now — taken when a drag starts. */
+export function positionsOf(list) {
+  return (list || []).filter(Boolean).map(it => {
+    normaliseItem(it);
+    return { id: it.id, x: it.x, y: it.y };
+  });
+}
+
+/**
+ * A move, from where things were to where they are now. Null when nothing
+ * actually moved, so a click that picked a token up and put it down where it
+ * was does not cost an undo.
+ */
+export function moveAction(before, items) {
+  const moves = [];
+  for (const p of before || []) {
+    const it = byId(items, p.id);
+    if (!it || (it.x === p.x && it.y === p.y)) continue;
+    moves.push({ id: p.id, from: { x: p.x, y: p.y }, to: { x: it.x, y: it.y } });
+  }
+  return moves.length ? { type: 'move', moves } : null;
+}
+
+/* Snapshots of these items with the index each sits at, in drawing order. */
+function snapshot(items, list) {
+  const out = [];
+  for (const it of list || []) {
+    const index = items.indexOf(it);
+    if (index >= 0) out.push({ index, item: copy(it) });
+  }
+  return out.sort((a, b) => a.index - b.index);
+}
+
+/** Things just added to the map. Call after they are in `items`. */
+export function createAction(items, list) {
+  const entries = snapshot(items, list);
+  return entries.length ? { type: 'create', entries } : null;
+}
+
+/** Things about to come off the map. Call BEFORE they are taken out. */
+export function removeAction(items, list) {
+  const entries = snapshot(items, list);
+  return entries.length ? { type: 'remove', entries } : null;
+}
+
+/**
+ * The map moved or was resized. Null when it ended where it started, or when
+ * there is no map on either side — taking a map off deletes its bytes, so
+ * that is not something an undo could put back.
+ */
+export function imageAction(before, after) {
+  if (!before || !after) return null;
+  const same = before.x === after.x && before.y === after.y && (before.scale || 1) === (after.scale || 1);
+  return same ? null : { type: 'image', before: copy(before), after: copy(after) };
+}
+
+/** Whether two image references are the same map, wherever it is placed. */
+export const sameMap = (a, b) => !!a && !!b && a.src === b.src
+  && (a.key || '') === (b.key || '') && (a.mapId || '') === (b.mapId || '') && (a.url || '') === (b.url || '');
+
+/* ---- applying them ---- */
+
+/* Take these ids off the map, snapshotting each as it was and where. */
+function takeOff(items, entries) {
+  const ids = new Set(entries.map(e => e.item.id));
+  const now = [];
+  for (let i = 0; i < items.length; i++) {
+    if (ids.has(items[i].id)) now.push({ index: i, item: copy(items[i]) });
+  }
+  for (let i = items.length - 1; i >= 0; i--) if (ids.has(items[i].id)) items.splice(i, 1);
+  return now;
+}
+
+/* Put them back, lowest index first, so each lands where it was. Anything
+   whose id is somehow on the map already is left alone rather than doubled. */
+function putBack(items, entries) {
+  const put = [];
+  for (const e of [...entries].sort((a, b) => a.index - b.index)) {
+    if (byId(items, e.item.id)) continue;
+    const it = normaliseItem(copy(e.item));
+    items.splice(Math.min(e.index, items.length), 0, it);
+    put.push(it);
+  }
+  return put;
+}
+
+/**
+ * Apply an action backwards (undo) or forwards (redo) to a list of items, in
+ * place.
+ *
+ * @returns {{ changed: boolean, light: boolean, removed: string[],
+ *             image?: object }}
+ *   `light` when a token or lamp moved, arrived or left, since that is what
+ *   the light is worked out from. `removed` lists ids no longer on the map,
+ *   so the caller can let go of a selection pointing at them. `image` is the
+ *   placement to give the scene's map; this module does not touch the scene,
+ *   and the caller should check `sameMap()` first — a map replaced since is
+ *   not one this placement belongs to.
+ */
+export function applyAction(a, items, back) {
+  const out = { changed: false, light: false, removed: [] };
+  const lit = it => it && (it.kind === 'token' || it.kind === 'lamp');
+
+  if (a.type === 'move') {
+    for (const m of a.moves) {
+      const it = byId(items, m.id);
+      if (!it) continue;          // gone some way this history never saw
+      const p = back ? m.from : m.to;
+      if (moveItem(it, p.x, p.y)) {
+        out.changed = true;
+        if (lit(it)) out.light = true;
+      }
+    }
+    return out;
+  }
+
+  if (a.type === 'create' || a.type === 'remove') {
+    // Undoing a creation and redoing a removal both take things off.
+    const off = (a.type === 'create') === back;
+    if (off) {
+      const now = takeOff(items, a.entries);
+      if (now.length) {
+        a.entries = now;
+        out.changed = true;
+        out.removed = now.map(e => e.item.id);
+        out.light = now.some(e => lit(e.item));
+      }
+    } else {
+      const put = putBack(items, a.entries);
+      if (put.length) {
+        out.changed = true;
+        out.light = put.some(lit);
+      }
+    }
+    return out;
+  }
+
+  if (a.type === 'image') {
+    out.image = copy(back ? a.before : a.after);
+    out.changed = true;
+    return out;
+  }
+
+  return out;
+}

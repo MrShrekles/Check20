@@ -14,20 +14,111 @@
    This module renders and wires; `scenes.js` owns every change, because it
    owns the saving, the preview and the map store. */
 
-import { state } from './state.js';
-import { esc, safeColor } from './dom.js';
+import { state, ui } from './state.js';
+import { esc, safeColor, toast } from './dom.js';
 import { DEFAULT_TINT, DEFAULT_SCALE } from './state.js';
 import { MAX_MAP_MB, uploadBlocker } from './storage.js';
 import { MAX_ROOM_MAP_MB } from './roommaps.js';
 import { session } from './session.js';
-import { imageTaints, backdropLayer } from './backdrop.js';
+import {
+  imageTaints, backdropLayer, startAlign, cancelAlign, alignPoints,
+} from './backdrop.js';
+import { remember, imageAction } from './undo.js';
 import { prettyBytes } from './mapstore.js';
 import {
   activeScene, setSceneLight, setSceneGrid, setSceneScale,
   setSceneTint, editMap, clearMap, pickMap, linkMap, shareSceneMap, localUsage,
 } from './scenes.js';
-import { fitToCells, nudgeBackdrop, zoomBackdrop } from './geometry.js';
+import {
+  fitToCells, nudgeBackdrop, zoomBackdrop, alignBackdrop, guessCells,
+} from './geometry.js';
 import { requestDraw } from './view.js';
+
+/* A change to the map's placement from this window, remembered for undo the
+   same as a drag on the canvas is. Only ever the open scene, since this
+   window styles nothing else. */
+function placeMap(scene, fn) {
+  const before = scene.image;
+  editMap(scene, fn);
+  if (scene.id === state.sceneId) remember(imageAction(before, scene.image));
+}
+
+/* ---- align to grid ----
+
+   The mode and its clicks belong to backdrop.js and the maths to
+   geometry.js; this is the half that asks the question. Three states: not
+   running, waiting for corners, and two corners in hand with the counts to
+   confirm. The counts are filled with a guess from where the corners fall on
+   the table now — a map dropped at forty cells is often within a cell of
+   right, and correcting a number is quicker than typing one. */
+function alignRows(sc) {
+  const iso = sc.grid?.type === 'iso';
+  if (!ui.align) {
+    return `<div class="mprow">
+      <button class="tbbtn small" data-mp="align">Align to grid…</button>
+    </div>`;
+  }
+
+  const pts = alignPoints();
+  const cancel = '<button class="tbbtn small" data-mp="aligncancel">Cancel</button>';
+  if (pts.length < 2) {
+    return `<div class="mprow">
+      <span class="mplbl">Aligning</span>
+      <span class="mpnum">${pts.length} of 2</span>
+      ${cancel}
+    </div>
+    <div class="mphint">Click ${pts.length ? 'a second' : 'a'} corner of the
+      <b>map's own</b> grid${iso ? ' — the point of one of its diamonds' : ', where two of its lines cross'}.
+      ${pts.length ? 'As far from the first as you can see: the farther apart, the truer the fit.'
+    : 'Zoom in to click it exactly; middle-drag still pans.'} Escape cancels.</div>`;
+  }
+
+  const g = guessCells(pts[0], pts[1]);
+  const step = iso ? '0.5' : '1';
+  return `<div class="mprow">
+      <span class="mplbl">Between them</span>
+      <input type="number" class="scnum" data-mp-across min="0" step="${step}" value="${g.across}"
+        title="${iso ? 'Diamond widths' : 'Cells'} from one corner to the other, left to right">
+      <span class="mplbl">across</span>
+      <input type="number" class="scnum" data-mp-down min="0" step="${step}" value="${g.down}"
+        title="${iso ? 'Diamond heights' : 'Cells'} from one corner to the other, top to bottom">
+      <span class="mplbl">down</span>
+    </div>
+    <div class="mprow">
+      <button class="tbbtn small on" data-mp="aligngo">Align</button>
+      <button class="tbbtn small" data-mp="alignagain">Click again</button>
+      ${cancel}
+    </div>
+    <div class="mphint">Count the map's cells between the two corners. ${iso
+    ? `On isometric art, <b>across</b> is diamond widths and <b>down</b> is
+       diamond heights: the left and right points of one diamond are 1 across,
+       0 down. One step along a diamond's edge is half of each.`
+    : 'Two corners of one row are some across and 0 down.'}
+      The guess is from where they sit now.</div>`;
+}
+
+function applyAlign(scene, body) {
+  const pts = alignPoints();
+  if (pts.length < 2 || !scene.image) return;
+  const across = +body.querySelector('[data-mp-across]')?.value;
+  const down = +body.querySelector('[data-mp-down]')?.value;
+  const res = alignBackdrop(scene.image, pts[0], pts[1], across, down);
+  if (!res) {
+    toast(!(across > 0 || down > 0)
+      ? 'Say how many cells lie between the two corners'
+      : 'That would make the map too big or too small to use — check the counts');
+    return;
+  }
+  cancelAlign();
+  placeMap(scene, () => res.image);
+  /* A quarter of a cell is about what an unsteady click costs. More than that
+     and either a count is off or the art is not drawn square to its own grid
+     — iso art at a true 30 degrees, for one — and one scale cannot fit both
+     ways. Said, rather than left looking slightly wrong. */
+  toast(res.error > .25
+    ? `Aligned, but the far corner is ${res.error.toFixed(1)} cells off where the counts put it. Check them, or the art's grid is not the table's shape.`
+    : 'Aligned to the grid. Ctrl+Z puts it back.');
+}
 
 /* ---- the choices on offer ----
    Stepped buttons rather than sliders throughout. A slider was unusable inside
@@ -110,6 +201,7 @@ function mapBlock(sc) {
       <button class="scstep" data-mp="nudge:0,1">&#9660;</button>
       <button class="scstep" data-mp="centre">Centre</button>
     </div>
+    ${alignRows(sc)}
     ${im.src === 'local' && session.room ? `<div class="mprow">
       <button class="tbbtn small" data-mp="share">Share with the room</button>
     </div>
@@ -269,14 +361,22 @@ export function renderMapPanel(body) {
       if (L) { L.locked = !L.locked; requestDraw(); }
       return renderMapPanel(body);
     }
-    if (kind === 'zoom') return editMap(scene, im => zoomBackdrop(im, +arg));
-    if (kind === 'fit') return editMap(scene, im => fitToCells(im, +arg));
+    if (kind === 'zoom') return placeMap(scene, im => zoomBackdrop(im, +arg));
+    if (kind === 'fit') return placeMap(scene, im => fitToCells(im, +arg));
     if (kind === 'centre') return editMap(scene, im => im);
     if (kind === 'nudge') {
       const [dx, dy] = arg.split(',').map(Number);
       const step = state.grid.size / 10;
-      return editMap(scene, im => nudgeBackdrop(im, dx * step, dy * step));
+      return placeMap(scene, im => nudgeBackdrop(im, dx * step, dy * step));
     }
+    if (kind === 'align') { startAlign(); return renderMapPanel(body); }
+    if (kind === 'aligncancel') { cancelAlign(); return renderMapPanel(body); }
+    if (kind === 'alignagain') {
+      if (ui.align) ui.align.pts = [];
+      requestDraw();
+      return renderMapPanel(body);
+    }
+    if (kind === 'aligngo') return applyAlign(scene, body);
     if (kind === 'gridshow') return setSceneGrid(scene, { show: !(scene.grid?.show !== false) });
     if (kind === 'gridink') return setSceneGrid(scene, { ink: arg || '' });
     if (kind === 'gridtype') return setSceneGrid(scene, { type: arg });
