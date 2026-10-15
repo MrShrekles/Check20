@@ -181,6 +181,27 @@
   mix-blend-mode: multiply
 }
 
+/* Marked up next. On the preview rather than the name, so it reads at a
+   glance across the strip without crowding the cog. */
+.scnext {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  padding: 0 5px;
+  font-size: calc(8.5px * var(--fs));
+  letter-spacing: .5px;
+  line-height: 14px;
+  color: var(--dark-1);
+  background: var(--gold-3);
+  border-radius: 7px;
+  pointer-events: none
+}
+
+.scset .tbbtn.on {
+  color: var(--gold-3);
+  border-color: var(--gold-3)
+}
+
 .scname {
   display: flex;
   align-items: center;

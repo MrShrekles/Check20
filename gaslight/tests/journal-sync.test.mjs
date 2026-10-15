@@ -11,6 +11,8 @@ import {
   toggleVisibility, cleanNote, entryPayload, flattenNotes, roomEntry, noteUpdate,
   planJournal, playerMayUpdate, applyUpdate,
 } from '../scripts/journalshare.js';
+import { nextFields, nextButLocal, toFetch, readsFor } from '../scripts/nextscenes.js';
+import { makeScene, migrateScene } from '../scripts/state.js';
 
 let pass = 0, fail = 0;
 const fails = [];
@@ -187,6 +189,49 @@ const hasUndefined = v => v === undefined
   ok(!plan.deletes.includes('zz'), 'a room entry this table has never had is left alone, players\' notes and all');
 
   ok(plan.writes.every(w => !hasUndefined(w.payload)), 'no planned write carries undefined');
+}
+
+/* ---- G2.4: the next scene's map ----
+
+   Not the journal, but the same kind of thing — what the narrator writes to
+   the room and what a player fetches because of it — and it lives here
+   rather than in a test file of its own two dozen lines long. */
+
+{
+  const room = (mapId) => ({ src: 'room', mapId, w: 10, h: 10 });
+  const scenes = [
+    { id: 's1', next: true, image: room('m1') },
+    { id: 's2', next: false, image: room('m2') },
+    { id: 's3', next: true, image: { src: 'local', key: 'k3' } },
+    { id: 's4', next: true, image: null },
+    { id: 's5', next: true, image: room('m1') },          // the same map twice
+    { id: 's6', next: true, image: room('old') },         // open: the live field wins
+  ];
+  const f = nextFields(scenes, 's6', room('m6'));
+  is(f.nextSceneIds, ['s1', 's3', 's4', 's5', 's6'], 'every marked scene is listed, map or none');
+  is(f.nextMapIds, ['m1', 'm6'], 'only shared maps are fetched, once each, and the open scene\'s from the live field');
+  ok(!hasUndefined(f), 'and nothing undefined reaches the room document');
+  is(nextFields([]), { nextSceneIds: [], nextMapIds: [] }, 'nothing marked is two empty lists, which clears the room\'s');
+  is(nextFields(undefined).nextMapIds, [], 'no scenes at all is not a crash');
+
+  ok(nextButLocal(scenes[2]), 'a marked scene with a map in the narrator\'s browser only is flagged');
+  ok(!nextButLocal(scenes[0]), 'a shared one is not');
+  ok(!nextButLocal(scenes[3]), 'and a scene with no map has nothing to warn about');
+  ok(!nextButLocal(scenes[1]), 'nor does one that is not marked');
+
+  is(toFetch(['m1', 'm2', 'm3'], new Set(['m2'])), ['m1', 'm3'], 'a cached map is never fetched again');
+  is(toFetch(['m1', 'm2'], new Set(), new Set(['m1'])), ['m2'], 'nor one already on its way');
+  is(toFetch(['m1', 'm1', '', null, 7, 'm2']), ['m1', 'm2'], 'junk and repeats from the room document are dropped');
+  is(toFetch(undefined), [], 'a room with no list fetches nothing');
+
+  is(readsFor(6), 7, 'a map of six parts costs seven reads: its head, then each part');
+  is(readsFor(undefined), 1, 'a head with no parts is still one read');
+
+  const sc = migrateScene({ layers: [{ id: 'l1' }], items: [], next: true }, 'x');
+  ok(sc.next === true, 'a scene saved as next loads as next');
+  ok(!migrateScene({ layers: [{ id: 'l1' }], items: [] }, 'x').next, 'and one saved before the flag existed is not');
+  ok(!migrateScene({ layers: [{ id: 'l1' }], items: [], next: 'yes' }, 'x').next, 'only a real true marks it');
+  ok(!makeScene().next, 'a new scene is not next');
 }
 
 /* ---- report ---- */
