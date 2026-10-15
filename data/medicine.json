@@ -133,7 +133,7 @@
   },
   {
     "category": "suffix",
-    "value": ""
+    "value": "Green"
   },
   {
     "category": "desc_templates",
@@ -284,5 +284,389 @@
     "category": "effects",
     "name": "Antivenom Serum",
     "value": "Neutralizes poisons or diseases. Stronger ailments are suppressed for [[minute:P]]."
+  },
+  {
+    "category": "prefix",
+    "value": "Draconic"
+  },
+  {
+    "category": "prefix",
+    "value": "Malformed"
+  },
+  {
+    "category": "prefix",
+    "value": "Necrotic"
+  },
+  {
+    "category": "base",
+    "value": "Drink"
+  },
+  {
+    "category": "flavor",
+    "value": "bitter"
+  },
+  {
+    "category": "flavor",
+    "value": "vile"
+  },
+  {
+    "category": "flavor",
+    "value": "savory"
+  },
+  {
+    "category": "flavor",
+    "value": "potatoey"
+  },
+  {
+    "category": "flavor",
+    "value": "citrus"
+  },
+  {
+    "category": "maker",
+    "value": "draconic brewers"
+  },
+  {
+    "category": "maker",
+    "value": "demon barbers"
+  },
+  {
+    "category": "maker",
+    "value": "Divine distillers "
+  },
+  {
+    "category": "maker",
+    "value": "Vozian Bakers"
+  },
+  {
+    "category": "maker",
+    "value": "Fey fiddlers"
+  },
+  {
+    "category": "maker",
+    "value": "barbaric beasts"
+  },
+  {
+    "category": "maker",
+    "value": "brewing badgers"
+  },
+  {
+    "category": "maker",
+    "value": "deluded dragons"
+  },
+  {
+    "category": "maker",
+    "value": "wondrous wizards"
+  },
+  {
+    "category": "maker",
+    "value": "chaotic channelers"
+  },
+  {
+    "category": "maker",
+    "value": "purists"
+  },
+  {
+    "category": "maker",
+    "value": "pure purifiers"
+  },
+  {
+    "category": "maker",
+    "value": "mana makers"
+  },
+  {
+    "category": "maker",
+    "value": "mana molders"
+  },
+  {
+    "category": "maker",
+    "value": "timewardens"
+  },
+  {
+    "category": "maker",
+    "value": "tincture time weavers"
+  },
+  {
+    "category": "maker",
+    "value": "malformed manaweavers"
+  },
+  {
+    "category": "maker",
+    "value": "malformers"
+  },
+  {
+    "category": "maker",
+    "value": "death wavers"
+  },
+  {
+    "category": "maker",
+    "value": "cardinals"
+  },
+  {
+    "category": "maker",
+    "value": "priests of purity"
+  },
+  {
+    "category": "maker",
+    "value": "crystaline cryptates "
+  },
+  {
+    "category": "maker",
+    "value": "elemental effeminates "
+  },
+  {
+    "category": "place",
+    "value": "Hives"
+  },
+  {
+    "category": "place",
+    "value": "hallowed halls"
+  },
+  {
+    "category": "place",
+    "value": "hero's homes"
+  },
+  {
+    "category": "place",
+    "value": "hated hangers"
+  },
+  {
+    "category": "place",
+    "value": "steep steeples"
+  },
+  {
+    "category": "place",
+    "value": "sinners row"
+  },
+  {
+    "category": "place",
+    "value": "sour sheds"
+  },
+  {
+    "category": "place",
+    "value": "beirgardens"
+  },
+  {
+    "category": "symbol",
+    "value": "angel wings"
+  },
+  {
+    "category": "symbol",
+    "value": "holy halo"
+  },
+  {
+    "category": "symbol",
+    "value": "demon horns"
+  },
+  {
+    "category": "symbol",
+    "value": "spiked tail"
+  },
+  {
+    "category": "symbol",
+    "value": "severed head"
+  },
+  {
+    "category": "symbol",
+    "value": "slimy skull"
+  },
+  {
+    "category": "symbol",
+    "value": "skanky wizard"
+  },
+  {
+    "category": "symbol",
+    "value": "bat wings"
+  },
+  {
+    "category": "symbol",
+    "value": "rolled leaves"
+  },
+  {
+    "category": "symbol",
+    "value": "tree leaves"
+  },
+  {
+    "category": "symbol",
+    "value": "three leaves"
+  },
+  {
+    "category": "symbol",
+    "value": "three headed dragon"
+  },
+  {
+    "category": "symbol",
+    "value": "dragon skull"
+  },
+  {
+    "category": "symbol",
+    "value": "dragon scales"
+  },
+  {
+    "category": "symbol",
+    "value": "snake scales"
+  },
+  {
+    "category": "symbol",
+    "value": "wizard spellbook"
+  },
+  {
+    "category": "symbol",
+    "value": "chaos symbol"
+  },
+  {
+    "category": "symbol",
+    "value": "flavor runes"
+  },
+  {
+    "category": "symbol",
+    "value": "frost rune"
+  },
+  {
+    "category": "symbol",
+    "value": "fire rune"
+  },
+  {
+    "category": "symbol",
+    "value": "star"
+  },
+  {
+    "category": "symbol",
+    "value": "moon"
+  },
+  {
+    "category": "symbol",
+    "value": "clouds"
+  },
+  {
+    "category": "symbol",
+    "value": "caves"
+  },
+  {
+    "category": "symbol",
+    "value": "mountain"
+  },
+  {
+    "category": "symbol",
+    "value": "tree"
+  },
+  {
+    "category": "symbol",
+    "value": "tentacle"
+  },
+  {
+    "category": "symbol",
+    "value": "heart"
+  },
+  {
+    "category": "symbol",
+    "value": "smiling face"
+  },
+  {
+    "category": "symbol",
+    "value": "satyr smile"
+  },
+  {
+    "category": "symbol",
+    "value": "skeleton hand"
+  },
+  {
+    "category": "symbol",
+    "value": "cog"
+  },
+  {
+    "category": "symbol",
+    "value": "screen"
+  },
+  {
+    "category": "maker",
+    "value": "tech tinkers"
+  },
+  {
+    "category": "symbol",
+    "value": "crystal"
+  },
+  {
+    "category": "symbol",
+    "value": "fire"
+  },
+  {
+    "category": "symbol",
+    "value": "water"
+  },
+  {
+    "category": "symbol",
+    "value": "engine"
+  },
+  {
+    "category": "folk",
+    "value": "bartenders"
+  },
+  {
+    "category": "folk",
+    "value": "teachers"
+  },
+  {
+    "category": "folk",
+    "value": "farmers"
+  },
+  {
+    "category": "folk",
+    "value": "laborers"
+  },
+  {
+    "category": "folk",
+    "value": "machinists "
+  },
+  {
+    "category": "folk",
+    "value": "engineers"
+  },
+  {
+    "category": "folk",
+    "value": "lumberjacks"
+  },
+  {
+    "category": "folk",
+    "value": "bricklayers"
+  },
+  {
+    "category": "folk",
+    "value": "clerks"
+  },
+  {
+    "category": "folk",
+    "value": "stenographers "
+  },
+  {
+    "category": "folk",
+    "value": "servants"
+  },
+  {
+    "category": "folk",
+    "value": "operators "
+  },
+  {
+    "category": "folk",
+    "value": "actors"
+  },
+  {
+    "category": "folk",
+    "value": "priests"
+  },
+  {
+    "category": "folk",
+    "value": "clerics "
+  },
+  {
+    "category": "folk",
+    "value": "paladins"
+  },
+  {
+    "category": "folk",
+    "value": "gangsters"
+  },
+  {
+    "category": "folk",
+    "value": "gargoyles"
   }
 ]

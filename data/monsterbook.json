@@ -7822,5 +7822,67 @@
     },
     "features": [],
     "art": ""
+  },
+  {
+    "name": "Dune Elephant Beetle",
+    "_group": "Insect",
+    "origin": "Nature",
+    "size": "Giant",
+    "rarity": "Common",
+    "environment": "Prime",
+    "behavior": "Territorial",
+    "description": "",
+    "lore": "",
+    "motivation": "",
+    "pl": 10,
+    "check_physical": 10,
+    "check_mental": 0,
+    "walk": 60,
+    "fly": 0,
+    "swim": 0,
+    "climb": 50,
+    "feature_name": "Tusk Charge",
+    "feature_type": "Action",
+    "feature_range": "Medium",
+    "feature_effect": "Charge up to your full movement speed in a straight line. Each creature in its path must succeed on a Physical check or be knocked Prone and take 10 Piercing",
+    "feature_duration": "",
+    "feature_damage": "Piercing",
+    "melee_attack": {
+      "name": "Trunkstrike",
+      "equipped": true,
+      "damage": "4d6",
+      "damage_type": "Impact"
+    },
+    "ranged_attack": {
+      "name": "Rock Chuck",
+      "equipped": true,
+      "damage": "4d6",
+      "damage_type": "Impact"
+    },
+    "spell": {
+      "name": "",
+      "equipped": false,
+      "damage": "",
+      "damage_type": ""
+    },
+    "features": [
+      {
+        "name": "Hidden (Stone)",
+        "type": "Special",
+        "range": "",
+        "effect": "If you remain motionless near stone or rocks, creatures cannot distinguish you from the environment without succeeding on an Observation check.",
+        "duration": "",
+        "damage": ""
+      },
+      {
+        "name": "Chitinous Armor",
+        "type": "Passive",
+        "range": "",
+        "effect": "Has +100 armor",
+        "duration": "",
+        "damage": ""
+      }
+    ],
+    "art": ""
   }
 ]
