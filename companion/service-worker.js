@@ -2,7 +2,7 @@
 // every cache whose key differs, so a bump is what clears stale entries; without
 // it, newly added files have no cached copy to fall back on when the network is
 // flaky - which is exactly how the enchanted generator died on mobile.
-const CACHE = 'arc20-v41';
+const CACHE = 'arc20-v42';
 
 // Everything network-first during active development.
 // When data is stable, data/*.json can be moved back to cache-first for offline use.
@@ -34,6 +34,14 @@ const PRECACHE = [
     '../scripts/auth-gate.js',
     '../scripts/cloud-saves.js',
     '../scripts/arc-shared.js',
+
+    // The Check20 rules, shared with Gaslight (G0.2). The sheet will not boot
+    // without them, so they must be here offline from the first load.
+    '../scripts/check20/bridge.js',
+    '../scripts/check20/dice.js',
+    '../scripts/check20/rules.js',
+    '../scripts/check20/detect.js',
+    '../scripts/check20/character.js',
 
     // Firebase SDK is vendored so the worker can cache it - a gstatic copy is
     // cross-origin and gets skipped, which would break auth offline.

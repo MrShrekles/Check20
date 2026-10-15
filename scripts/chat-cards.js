@@ -652,8 +652,18 @@ document.addEventListener('click', e => {
 
 function fmtSigned(n) { const v = Number(n) || 0; return v >= 0 ? `+${v}` : `${v}`; }
 
-function naturalRoll(rollNote) {
-    return parseRollNote(rollNote).kept;
+function naturalRoll(entry) {
+    return keptDice(entry).kept;
+}
+
+// Which die was kept. Under Check20's Advantage (d20+4 against d20) the note
+// alone cannot say: adv(14,17) keeps the 14. So a roll that stored `kept` and
+// `dropped` - every Gaslight roll, and every phone roll since G0.2 - is read
+// from those; only an older message falls back to reading the note, which
+// those were written as a plain 2d20 and read correctly that way.
+function keptDice(entry) {
+    if (entry && entry.kept != null) return { kept: entry.kept, dropped: entry.dropped ?? null, keptAdj: entry.keptAdj || 0 };
+    return { ...parseRollNote(entry?.rollNote), keptAdj: 0 };
 }
 
 // "adv(14,3)" / "dis(5,18)" / "d20(11)" -> which die was kept, and which was thrown out
@@ -684,8 +694,8 @@ function diceTrayHtml(faces, { kind = 'plain', lead = '', drop = null, mod = 0, 
 }
 
 // Left half of a roll card: the d20 that was thrown.
-function checkStatHtml({ label, total, rollNote, mod = 0, note = '' }) {
-    const { kept, dropped } = parseRollNote(rollNote);
+function checkStatHtml({ label, total, rollNote, mod = 0, note = '', entry = null }) {
+    const { kept, dropped } = entry ? keptDice(entry) : parseRollNote(rollNote);
     const faceCls = kept === 20 ? ' is-nat20' : kept === 1 ? ' is-nat1' : '';
     const valCls  = kept === 20 ? ' chat-res--nat20' : kept === 1 ? ' chat-res--nat1' : '';
     const lead = kept != null ? `<span class="chat-die chat-die--d20${faceCls}">${kept}</span>` : '';
@@ -731,8 +741,12 @@ function featTagsHtml(tags) {
         ? `<div class="chat-feat-tags">${tags.map(featTagHtml).join('')}</div>` : '';
 }
 
+// The shared Check20 rule (scripts/check20/dice.js), which every page that loads
+// this file also loads through check20/bridge.js. Cards are drawn long after
+// boot, so it is there by then; a page without the bridge shows no successes
+// rather than a second copy of the rule.
 function successCount(total) {
-    return total >= 15 ? Math.floor((total - 10) / 5) : 0;
+    return window.Check20 ? window.Check20.successCount(total) : 0;
 }
 
 // Parses a full damage expression: any number of dice terms plus flat modifiers,
@@ -865,7 +879,7 @@ function diceChipsHtml(diceRolls) {
 // ── RENDER FUNCTIONS ──────────────────────────────────────────────────────────
 
 function renderWeaponAttackEntry(entry) {
-    const nat        = naturalRoll(entry.rollNote);
+    const nat        = naturalRoll(entry);
     const isCrit     = nat === 20, isFumble = nat === 1;
     const stateClass = isCrit ? ' chat-roll--crit' : isFumble ? ' chat-roll--fumble' : '';
     const typeNote   = entry.rollType === 'adv' ? 'Adv' : entry.rollType === 'dis' ? 'Dis' : '';
@@ -891,7 +905,7 @@ function renderWeaponAttackEntry(entry) {
             ${checkStatHtml({
                 label: entry.checkLabel || 'Check',
                 total: entry.d20Total,
-                rollNote: entry.rollNote,
+                rollNote: entry.rollNote, entry,
                 mod: (entry.checkMod || 0) + (entry.attackBonus || 0),
                 note: typeNote,
             })}
@@ -910,7 +924,7 @@ function renderWeaponAttackEntry(entry) {
 
 function renderRollEntry(entry) {
     const fc         = entry.featureContext;
-    const nat        = naturalRoll(entry.rollNote);
+    const nat        = naturalRoll(entry);
     const stateClass = nat === 20 ? ' chat-roll--crit' : nat === 1 ? ' chat-roll--fumble' : '';
     const critTag    = nat === 20 ? '<span class="chat-crit-tag">CRIT</span>'
         : nat === 1 ? '<span class="chat-fumble-tag">FUMBLE</span>' : '';
@@ -932,7 +946,7 @@ function renderRollEntry(entry) {
             !t.startsWith('Check:') && !(fcDice.length === 1 && t === dmgTag)) || [];
 
         const checkHtml = checkStatHtml({
-            label: checkLabel, total: entry.total, rollNote: entry.rollNote,
+            label: checkLabel, total: entry.total, rollNote: entry.rollNote, entry,
             mod: entry.mod || 0, note: typeNote,
         });
         // One damage roll gets the big treatment; several stay chips so the card can breathe
@@ -965,7 +979,7 @@ function renderRollEntry(entry) {
         <div class="chat-duel chat-duel--solo">
             ${checkStatHtml({
                 label: '', total: entry.total,
-                rollNote: entry.rollNote, mod: entry.mod || 0, note: typeNote,
+                rollNote: entry.rollNote, entry, mod: entry.mod || 0, note: typeNote,
             })}
         </div>
         ${entry.label !== 'Initiative' ? successHtml(entry.total) : ''}

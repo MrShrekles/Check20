@@ -147,10 +147,74 @@ const state = {
         pathChecked: {},
         talentChecked: {},
         otherGains: [],
+        // What each bought step granted (D12): +1 to a check, +1 Mana or +1
+        // Class Resource. Keyed the table's way, 'Entry Name:index' with the
+        // index counting every step - not by pathChecked's own index - so the
+        // table reads it as it is and G0.3 only has the steps to convert.
+        //   gains['Boneclad:3'] = { type: 'check', key: 'agi' }
+        gains: {},
         xp: 0,
     },
     chat: [],  // [{ type: 'roll'|'msg', text, time }]
 };
+
+// ── CHECK20 RULES ─────────────────────────────────────────────────────────────
+// The rules are not written in this file any more. They live in
+// scripts/check20/ at the site root, shared with Gaslight, and arrive as
+// window.Check20 through check20/bridge.js (a module, loaded before this file).
+// Advantage, successes, wounds, Mana, the spellcasting check, movement, low
+// light, damage through armour, healing, the 15 cap and step grants are all
+// theirs; this file only reads its own state into them and writes back.
+
+const C20 = () => window.Check20;
+
+// The bridge is a module and this is a defer script. Both run in document
+// order before DOMContentLoaded, so the rules are normally here already - but
+// boot waits for them rather than trusting that, and if they never come (the
+// file failed to load), says so instead of half-working.
+function whenCheck20(fn) {
+    if (window.Check20) { fn(); return; }
+    let done = false;
+    const go = () => { if (done) return; done = true; fn(); };
+    document.addEventListener('check20-ready', go, { once: true });
+    setTimeout(() => {
+        if (done || window.Check20) return go();
+        console.error('[ARC] scripts/check20/bridge.js did not load - the sheet cannot work out its rules');
+        const note = document.createElement('div');
+        note.className = 'chat-toast is-open';
+        note.setAttribute('role', 'alert');
+        note.textContent = 'The rules failed to load. Check your connection and reload.';
+        document.body.appendChild(note);
+    }, 6000);
+}
+
+// The check total everything rolls with: mod + bonus + armour + step grants,
+// capped at 15 (D12). One place, where the companion had nine copies of the
+// sum without the cap or the grants.
+function checkTotalOf(chk) {
+    if (!chk) return 0;
+    const C = C20();
+    return C.capCheck((chk.mod || 0) + (chk.bonus || 0) + (chk.armorBonus || 0)
+        + C.checkGainIn(tableProgression(), chk.key));
+}
+
+// This character's path and talent steps in the table's shape (D12, G0.3):
+// steps keyed 'Entry Name:index' counting every step, opening ones held,
+// grants under the same keys. The phone still stores its steps by its own
+// index (pathChecked[j], j counting only bought steps); this translates them
+// with the class data, so the grants - which are stored in the table's shape
+// already - can be counted the same way the table counts them.
+function tableProgression() {
+    const C = C20();
+    const entries = getClassEntries(state.char.classKey);
+    const pathEntry = state.char.pathName ? entries.find(e => e.name === state.char.pathName) : null;
+    const talentEntry = state.char.talentName ? entries.find(e => e.name === state.char.talentName) : null;
+    return {
+        pathChecked: C.heldFromIndexKeyed(pathEntry, 'path', state.progression.pathChecked),
+        talentChecked: C.heldFromIndexKeyed(talentEntry, 'talent', state.progression.talentChecked),
+        gains: state.progression.gains || {},
+    };
+}
 
 // ── XP HELPERS ────────────────────────────────────────────────────────────────
 
@@ -245,80 +309,53 @@ function recalcArmorBonuses() {
     syncUI();
 }
 
-const SPELL_STAT_MAP = {
-    spirit: 'spi', intellect: 'int', influence: 'inf', agility: 'agi',
-    crafting: 'cra', stealth: 'ste', strength: 'str', survival: 'sur',
-    observation: 'obs', luck: 'lck',
-};
-
-function getSpellcastingStat() {
-    if (!state.char.classKey) return null;
+// What the class text says about Mana and the spellcasting check (D13), read by
+// the shared detector in scripts/check20/detect.js - the regexes that used to
+// live here, tightened so "restore +3 Mana" and "give an ally +2 Mana" no
+// longer count as a pool. Opening steps always count; later ones once bought.
+function spellcasting() {
+    const C = C20();
+    if (!state.char.classKey) return C.detectSpellcasting([]);
     const entries = getClassEntries(state.char.classKey);
-    const pathEntry = state.char.pathName ? entries.find(e => e.name === state.char.pathName) : null;
-    const toSearch = [
-        ...(pathEntry?.path?.steps?.filter(s => Number(s.step) === 0) || []),
-        ...((classBaseData.find(c => c.name === state.char.classKey)?.features) || []),
-    ];
-    for (const s of toSearch) {
-        const raw = s.description || '';
-        const text = Array.isArray(raw) ? raw.join(' ') : raw;
-        const m = text.match(/(\w+) is your Spellcasting check/i);
-        if (m) return SPELL_STAT_MAP[m[1].toLowerCase()] || null;
-    }
-    return null;
+    const held = { ...tableProgression().pathChecked, ...tableProgression().talentChecked };
+    return C.detectSpellcasting(C.spellcastingSources({
+        className: state.char.classKey,
+        classFeatures: classBaseData.find(c => c.name === state.char.classKey)?.features || [],
+        path: state.char.pathName ? entries.find(e => e.name === state.char.pathName) : null,
+        talent: state.char.talentName ? entries.find(e => e.name === state.char.talentName) : null,
+        held: (name, i) => !!held[C.stepKey(name, i)],
+    }));
 }
 
-// Matches both "Mana" and "spellpoints / spell points" terminology
-const MN_WORD = '(?:mana|spell\\s*points?)';
+// The check the class casts on, or null when it names none (Spirit, then).
+function getSpellcastingStat() {
+    return spellcasting().cast?.key || null;
+}
 
+// Mana max, and since G0.2 the class resource's too: both are where step
+// grants land, and this already runs whenever checks, class or steps change.
 function calcManaMax() {
-    const allChecksArr = [...state.checks.physical, ...state.checks.mental];
-
-    // Universal rule: every 2 Spirit = 1 Mana
-    const spirit = allChecksArr.find(c => c.key === 'spi');
-    let total = spirit ? Math.floor((spirit.mod + (spirit.bonus || 0)) / 2) : 0;
-    let statBased = false;
-
-    if (state.char.classKey) {
-        const base = classBaseData.find(c => c.name === state.char.classKey) || {};
-        const entries = getClassEntries(state.char.classKey);
-        const pathEntry = state.char.pathName ? entries.find(e => e.name === state.char.pathName) : null;
-        const talentEntry = state.char.talentName ? entries.find(e => e.name === state.char.talentName) : null;
-
-        function scan(desc) {
-            if (!desc) return;
-            const text = Array.isArray(desc) ? desc.join(' ') : String(desc);
-            const fixedMatch = text.match(new RegExp(`you have (\\d+) ${MN_WORD}`, 'i'));
-            if (fixedMatch) total += parseInt(fixedMatch[1], 10);
-            const bonusMatch = text.match(new RegExp(`additional \\+(\\d+) ${MN_WORD}`, 'i'));
-            if (bonusMatch) total += parseInt(bonusMatch[1], 10);
-            const plusMatch = text.match(new RegExp(`\\+(\\d+) (?:maximum )?${MN_WORD}`, 'i'));
-            if (plusMatch && !bonusMatch) total += parseInt(plusMatch[1], 10);
-            if (new RegExp(`${MN_WORD} equal to your`, 'i').test(text)) statBased = true;
-        }
-
-        (base.features || []).forEach(f => scan(f.description));
-
-        const pathSteps = pathEntry?.path?.steps || [];
-        const talentSteps = talentEntry?.talent?.steps || [];
-        pathSteps.filter(s => Number(s.step) === 0).forEach(s => scan(s.description));
-        talentSteps.filter(s => Number(s.step) === 0).forEach(s => scan(s.description));
-        pathSteps.filter(s => Number(s.step) !== 0).forEach((s, i) => {
-            if (state.progression.pathChecked[i]) scan(s.description);
-        });
-        talentSteps.filter(s => Number(s.step) !== 0).forEach((s, i) => {
-            if (state.progression.talentChecked[i]) scan(s.description);
-        });
-
-        // Mage-style: base pool = spellcasting stat value
-        if (statBased) {
-            const statKey = getSpellcastingStat();
-            if (statKey) {
-                const stat = allChecksArr.find(c => c.key === statKey);
-                if (stat) total += stat.mod + (stat.bonus || 0) + (stat.armorBonus || 0);
-            }
-        }
+    const C = C20();
+    const all = [...state.checks.physical, ...state.checks.mental];
+    const spirit = all.find(c => c.key === 'spi');
+    const det = spellcasting();
+    const statKey = det.mana.statBased ? (det.mana.statBased.check || det.cast?.key) : null;
+    const mana = C.manaFrom({
+        spirit: (spirit?.mod || 0) + (spirit?.bonus || 0),
+        detected: det.mana,
+        castTotal: statKey ? checkTotalOf(all.find(c => c.key === statKey)) : 0,
+        castLabel: statKey ? C.checkLabel(statKey) : '',
+        gain: C.manaGainIn(tableProgression()),
+    });
+    const total = mana.max;
+    // Show the default and say where it came from: the pill says how its
+    // maximum was reached, and which check spells roll.
+    if (els.MNPill) {
+        els.MNPill.title = `${C.partsLine(mana.parts)}`
+            + (det.cast ? ` · casts on ${det.cast.label}, ${det.cast.from}` : '');
     }
+
+    applyClassResGrants();
 
     if (total > 0) {
         const oldMax = state.resources.MN.max;
@@ -335,6 +372,18 @@ function calcManaMax() {
     if (recoverBtn) recoverBtn.hidden = !getSpellcastingStat();
 }
 
+// The class resource is a base the player sets plus what steps granted, kept
+// apart the way the table keeps them: `baseMax` is captured once from the old
+// maximum, so recomputing never adds the grants on top of themselves.
+function applyClassResGrants() {
+    const cr = state.resources.classRes;
+    if (!Number.isFinite(cr.baseMax)) cr.baseMax = Number.isFinite(cr.max) ? cr.max : 0;
+    const max = Math.max(0, cr.baseMax + C20().classResGainIn(tableProgression()));
+    if (max === cr.max) return;
+    cr.max = max;
+    cr.current = Math.min(cr.current, max);
+}
+
 function recoverMN() {
     const statKey = getSpellcastingStat();
     if (!statKey) return;
@@ -342,9 +391,9 @@ function recoverMN() {
     const stat = [...state.checks.physical, ...state.checks.mental].find(c => c.key === statKey);
     if (!stat) return;
 
-    const mod = stat.mod + (stat.bonus || 0) + (stat.armorBonus || 0);
-    const d20 = Math.floor(Math.random() * 20) + 1;
-    const roll = d20 + mod;
+    const mod = checkTotalOf(stat);
+    const r = C20().checkRoll(mod, 'flat');
+    const roll = r.total, d20 = r.kept;
     const space = state.resources.MN.max - state.resources.MN.current;
     const gained = Math.min(roll, space);
 
@@ -409,6 +458,8 @@ async function loadClassData() {
             renderClassView();
             renderProgression();
             calcManaMax();
+            // Step grants need the class data to find their steps.
+            renderQuickChecks();
         }
     } catch (e) { console.warn('Could not load class data', e); }
 }
@@ -533,7 +584,7 @@ function rebuildWmCheckChips(checkLabel) {
         : allChecks;
     const list = matched.length ? matched : allChecks;
     chipsEl.innerHTML = list.map((c, i) => {
-        const total = c.mod + (c.bonus || 0) + (c.armorBonus || 0);
+        const total = checkTotalOf(c);
         return `<button class="drawer-check-chip${i === 0 ? ' is-sel' : ''}"
             type="button" data-check-mod="${total}" data-check-label="${c.label}">
             ${c.label} ${fmtSigned(total)}</button>`;
@@ -660,19 +711,17 @@ function bindWeaponModal() {
         const rollType = document.querySelector('#wm-roll-seg .roll-seg-btn.is-sel')?.dataset.seg || 'flat';
         const atkBonus = parseInt(document.getElementById('wm-bonus')?.value || '0', 10) || 0;
 
-        const r = () => Math.floor(Math.random() * 20) + 1;
-        let d20, rollNote;
-        if (rollType === 'adv') { const a = r(), b = r(); d20 = Math.max(a, b); rollNote = `adv(${a},${b})`; }
-        else if (rollType === 'dis') { const a = r(), b = r(); d20 = Math.min(a, b); rollNote = `dis(${a},${b})`; }
-        else { d20 = r(); rollNote = `d20(${d20})`; }
+        // Check20's Advantage: d20+4 against d20 (scripts/check20/dice.js).
+        const roll = C20().checkRoll(checkMod + atkBonus, rollType);
 
         pushChatWeaponAttack({
             weapon: weaponModalItem,
             checkLabel,
             checkMod,
             attackBonus: atkBonus,
-            rollNote,
-            d20Total: d20 + checkMod + atkBonus,
+            rollNote: roll.rollNote,
+            kept: roll.kept, dropped: roll.dropped, keptAdj: roll.keptAdj,
+            d20Total: roll.total,
             damageRoll: weaponModalItem.damage ? rollDiceNotation(weaponModalItem.damage) : null,
             rollType,
             conditions: [...state.activeConditions],
@@ -681,7 +730,7 @@ function bindWeaponModal() {
     });
 }
 
-function pushChatWeaponAttack({ weapon, checkLabel, checkMod, attackBonus, rollNote, d20Total, damageRoll, rollType, conditions }) {
+function pushChatWeaponAttack({ weapon, checkLabel, checkMod, attackBonus, rollNote, kept, dropped, keptAdj, d20Total, damageRoll, rollType, conditions }) {
     state.chat.unshift({
         type: 'weapon-attack',
         time: chatTimestamp(),
@@ -689,6 +738,8 @@ function pushChatWeaponAttack({ weapon, checkLabel, checkMod, attackBonus, rollN
         weaponName: weapon.name,
         checkLabel, checkMod, attackBonus,
         rollNote, d20Total,
+        // Which die won, said outright: under d20+4 the note cannot say it.
+        kept: kept ?? null, dropped: dropped ?? null, keptAdj: keptAdj || 0,
         damageRoll,
         damage: weapon.damage,
         damageType: weapon.damageType,
@@ -938,7 +989,7 @@ function openFeatureRollModal({ name, tags, desc }) {
         : [];
     const toShow = matched.length ? matched : allChecksArr;
     document.getElementById('frm-check-chips').innerHTML = toShow.map((c, i) => {
-        const total = c.mod + (c.bonus || 0) + (c.armorBonus || 0);
+        const total = checkTotalOf(c);
         return `<button class="drawer-check-chip${i === 0 ? ' is-sel' : ''}"
             type="button" data-check-mod="${total}" data-check-label="${c.label}">
             ${c.label} ${fmtSigned(total)}</button>`;
@@ -1003,13 +1054,8 @@ function bindFeatureRollModal() {
         const dmgType = document.getElementById('frm-dmg-type')?.value?.trim() || '';
         const desc = document.getElementById('frm-desc-input')?.value?.trim() || '';
 
-        const r = () => Math.floor(Math.random() * 20) + 1;
-        let d20, rollNote;
-        if (rollType === 'adv') { const a = r(), b = r(); d20 = Math.max(a, b); rollNote = `adv(${a},${b})`; }
-        else if (rollType === 'dis') { const a = r(), b = r(); d20 = Math.min(a, b); rollNote = `dis(${a},${b})`; }
-        else { d20 = r(); rollNote = `d20(${d20})`; }
-
-        const total = d20 + checkMod + bonus;
+        const roll = C20().checkRoll(checkMod + bonus, rollType);
+        const { total, rollNote } = roll;
         const diceRolls = notation ? [rollDiceNotation(notation)].filter(Boolean) : [];
         const allTags = [
             ...frm.feature.displayTags,
@@ -1021,6 +1067,7 @@ function bindFeatureRollModal() {
             type: 'roll', time: chatTimestamp(),
             charName: state.char.name || '',
             label: checkLbl, total, rollNote,
+            kept: roll.kept, dropped: roll.dropped, keptAdj: roll.keptAdj,
             mod: checkMod + bonus, rollType,
             conditions: [...state.activeConditions],
             featureContext: { name: frm.feature.name, tags: allTags, desc, diceRolls },
@@ -1218,7 +1265,7 @@ function openSpellRollModal(spell, intent) {
     const checks = getSpellcastingChecks();
     document.getElementById('srm-check-chips').innerHTML = checks.length
         ? checks.map((c, i) => {
-            const total = c.mod + (c.bonus || 0) + (c.armorBonus || 0);
+            const total = checkTotalOf(c);
             return `<button class="drawer-check-chip${i === 0 ? ' is-sel' : ''}"
                 type="button" data-check-mod="${total}" data-check-label="${c.label}">
                 ${c.label} ${fmtSigned(total)}</button>`;
@@ -1277,13 +1324,8 @@ function srmDoRoll(spendMana) {
     const cost = sfrm.intent.cost || 0;
     const mnNow = state.resources.MN.current;
 
-    const r = () => Math.floor(Math.random() * 20) + 1;
-    let d20, rollNote;
-    if (rollType === 'adv') { const a = r(), b = r(); d20 = Math.max(a, b); rollNote = `adv(${a},${b})`; }
-    else if (rollType === 'dis') { const a = r(), b = r(); d20 = Math.min(a, b); rollNote = `dis(${a},${b})`; }
-    else { d20 = r(); rollNote = `d20(${d20})`; }
-
-    const total = d20 + checkMod + bonus;
+    const roll = C20().checkRoll(checkMod + bonus, rollType);
+    const { total, rollNote } = roll;
 
     if (spendMana && cost > 0) {
         state.resources.MN.current = Math.max(0, mnNow - cost);
@@ -1312,6 +1354,7 @@ function srmDoRoll(spendMana) {
         type: 'roll', time: chatTimestamp(),
         charName: state.char.name || '',
         label: checkLbl, total, rollNote,
+            kept: roll.kept, dropped: roll.dropped, keptAdj: roll.keptAdj,
         mod: checkMod + bonus, rollType,
         conditions: [...state.activeConditions],
         featureContext: {
@@ -1899,6 +1942,83 @@ function renderProgression() {
     updateXpDisplay();
 }
 
+// The chosen path or talent entry, for turning a step's index into its key.
+function progEntry(type) {
+    const name = type === 'path' ? state.char.pathName : state.char.talentName;
+    return name ? getClassEntries(state.char.classKey).find(e => e.name === name) || null : null;
+}
+
+// ── STEP GRANTS ───────────────────────────────────────────────────────────────
+// Every path or talent step past the opening one grants +1 to a check (no check
+// above 15), +1 Mana, or +1 Class Resource - the glossary's Progression rule,
+// and D12. The table asks the same question with the same three answers.
+// Resolves with the grant, or null for "decide later".
+let _stepGainOpen = false;
+function askStepGain(stepName) {
+    const dlg = document.getElementById('step-gain-dialog');
+    if (!dlg || _stepGainOpen) return Promise.resolve(null);
+    _stepGainOpen = true;
+    const C = C20();
+    const list = document.getElementById('step-gain-list');
+    document.getElementById('step-gain-name').textContent = stepName || 'Step';
+
+    const cr = state.resources.classRes;
+    // Offered only when there is a resource to raise; a point granted to a
+    // resource the character does not have would vanish.
+    const hasRes = (cr.label && cr.label !== 'Resource') || (cr.baseMax || 0) > 0 || (cr.max || 0) > 0;
+    const row = (attrs, name, sub, disabled) =>
+        `<button class="give-target" type="button" ${attrs}${disabled ? ' disabled' : ''}>
+            <span class="give-target-name">${name}</span>
+            <span class="give-target-sub">${sub}</span>
+        </button>`;
+    list.innerHTML = [
+        row('data-gain="mana"', '+1 Mana', `Maximum ${state.resources.MN.max} → ${state.resources.MN.max + 1}`),
+        row('data-gain="classRes"', `+1 ${hasRes ? cr.label : 'Class Resource'}`,
+            hasRes ? `Maximum ${cr.max} → ${cr.max + 1}` : 'None set - name one under Resources first', !hasRes),
+        ...allChecks().map(c => {
+            const t = checkTotalOf(c);
+            const full = t >= C.CHECK_CAP;
+            return row(`data-gain="check" data-key="${c.key}"`, `+1 ${c.label}`,
+                full ? `Already at the cap of ${C.CHECK_CAP}` : `${fmtSigned(t)} → ${fmtSigned(t + 1)}`, full);
+        }),
+    ].join('');
+
+    return new Promise(resolve => {
+        const finish = gain => {
+            _stepGainOpen = false;
+            dlg.oncancel = null;
+            if (dlg.open) dlg.close();
+            resolve(gain);
+        };
+        list.onclick = e => {
+            const b = e.target.closest('[data-gain]');
+            if (!b || b.disabled) return;
+            finish(b.dataset.gain === 'check' ? { type: 'check', key: b.dataset.key } : { type: b.dataset.gain });
+        };
+        document.getElementById('step-gain-later').onclick = () => finish(null);
+        document.getElementById('step-gain-close').onclick = () => finish(null);
+        dlg.oncancel = e => { e.preventDefault(); finish(null); };
+        if (!dlg.open) dlg.showModal();
+    });
+}
+
+// Ask, and keep the answer against the step in the table's key shape.
+async function chooseStepGain(type, index) {
+    const entry = progEntry(type);
+    if (!entry) return;
+    const C = C20();
+    const key = C.keyFromPhone(entry, type, index);
+    const step = (entry[type]?.steps || [])[C.indexFromPhone(entry[type]?.steps, index)];
+    const gain = await askStepGain(step?.name);
+    if (!gain) return;
+    (state.progression.gains ||= {})[key] = gain;
+    calcManaMax();
+    saveState();
+    renderProgression();
+    renderQuickChecks();
+    syncUI();
+}
+
 function renderProgStep(s, index, type) {
     const checked = type === 'path'
         ? !!state.progression.pathChecked[index]
@@ -1919,6 +2039,20 @@ function renderProgStep(s, index, type) {
     // Path steps are permanent once checked
     const permanent = checked && type === 'path';
 
+    // What this step granted (D12), or a way to choose if it was left for later.
+    let gainBtn = '';
+    if (checked) {
+        const entry = progEntry(type);
+        const key = entry ? C20().keyFromPhone(entry, type, index) : null;
+        const gain = key ? (state.progression.gains || {})[key] : null;
+        if (key) {
+            gainBtn = `<button type="button" class="prog-badge ${gain ? 'prog-badge--gain' : 'prog-badge--cost'}"
+                data-gain-type="${type}" data-gain-index="${index}"
+                title="${gain ? 'Change what this step grants' : 'Every step grants +1 to a check, +1 Mana or +1 Class Resource'}">
+                ${gain ? C20().gainText(gain, state.resources.classRes.label) : 'Choose what it grants'}</button>`;
+        }
+    }
+
     return `<div class="prog-step${checked ? ' prog-step--done' : ''}${locked ? ' prog-step--locked' : ''}">
         <label class="prog-check-label">
             <input type="checkbox" class="prog-checkbox"
@@ -1930,6 +2064,7 @@ function renderProgStep(s, index, type) {
                 <span class="prog-step-name">${s?.name || 'Unnamed'}</span>
                 ${badge}
             </div>
+            ${gainBtn}
             ${s?.description ? `<p class="step-desc">${s.description}</p>` : ''}
         </div>
     </div>`;
@@ -2222,11 +2357,12 @@ function pushChat(text, _unused = 'msg') {
     setActivePanel('chat');
 }
 
-function pushChatRoll({ label, total, rollNote, mod, rollType, conditions }) {
+function pushChatRoll({ label, total, rollNote, mod, rollType, conditions, kept, dropped, keptAdj }) {
     state.chat.unshift({
         type: 'roll', time: chatTimestamp(),
         charName: state.char.name || '',
         label, total, rollNote, mod, rollType,
+        kept: kept ?? null, dropped: dropped ?? null, keptAdj: keptAdj || 0,
         conditions: [...(conditions || [])],
     });
     if (state.chat.length > 100) state.chat.length = 100;
@@ -3507,13 +3643,12 @@ function syncRecoveryUI() {
 
 function rollInitiative() {
     const agiCheck = [...state.checks.physical, ...state.checks.mental].find(c => c.key === 'agi');
-    const agiMod = (agiCheck?.mod || 0) + (agiCheck?.bonus || 0) + (agiCheck?.armorBonus || 0);
+    const agiMod = checkTotalOf(agiCheck);
     const mod    = agiMod;
-    const d20    = Math.floor(Math.random() * 20) + 1;
-    const total  = d20 + mod;
+    const r      = C20().checkRoll(mod, 'flat');
     const entry = {
         type: 'roll', label: 'Initiative', charName: state.char?.name || 'Player',
-        mod, rollNote: `d20(${d20})`, total, rollType: 'flat',
+        mod, rollNote: r.rollNote, total: r.total, rollType: 'flat', kept: r.kept, dropped: null, keptAdj: 0,
         conditions: [...state.activeConditions], time: chatTimestamp(),
     };
     state.chat.unshift(entry);
@@ -3609,7 +3744,14 @@ function bindRecovery() {
         if (healNotation) {
             const r = rollDiceNotation(normalize(healNotation));
             const total = r?.total || 0;
-            state.resources.hp.current = Math.min(state.resources.hp.current + total, state.resources.hp.max);
+            // Healing is the shared rule: capped at the maximum, and out of Injured.
+            const healed = C20().healTo(state.resources.hp.current, state.resources.hp.max, total);
+            if (healed) {
+                state.resources.hp.current = healed.current;
+                if (healed.current > 0 && state.activeConditions.delete('Injured')) {
+                    renderConditions(); syncConditionsBar();
+                }
+            }
             gains.push({ label: 'Healing', value: String(total), rolled: true });
         }
 
@@ -3783,6 +3925,7 @@ function allChecks() { return [...state.checks.physical, ...state.checks.mental]
 
 function renderQuickChecks() {
     els.quickChecks.innerHTML = '';
+    const prog = tableProgression();
     ['physical', 'mental'].forEach(group => {
         const label = group === 'physical' ? 'Physical' : 'Mental';
         const details = document.createElement('details');
@@ -3797,16 +3940,21 @@ function renderQuickChecks() {
         state.checks[group].forEach(chk => {
             const armor = chk.armorBonus || 0;
             const manual = chk.bonus || 0;
-            const total = chk.mod + manual + armor;
+            const gain = C20().checkGainIn(prog, chk.key);
+            const total = checkTotalOf(chk);
+            const capped = total < chk.mod + manual + armor + gain;
             const b = document.createElement('button');
             b.type = 'button';
             b.className = 'quick-btn';
+            if (capped) b.title = `${chk.label} is capped at ${C20().CHECK_CAP}`;
             b.innerHTML = `
                 <span class="qb-label">${chk.label}</span>
                 <span class="qb-nums">
                     <small class="qb-stat">${fmtSigned(chk.mod)}</small>
                     ${manual !== 0 ? `<small class="qb-bonus">${fmtSigned(manual)}</small>` : ''}
                     ${armor !== 0 ? `<small class="qb-bonus qb-armor">${fmtSigned(armor)}</small>` : ''}
+                    ${gain !== 0 ? `<small class="qb-bonus" title="From path and talent steps">${fmtSigned(gain)}</small>` : ''}
+                    ${capped ? `<small class="qb-bonus" title="No check goes above ${C20().CHECK_CAP}">=${total}</small>` : ''}
                 </span>`;
             b.addEventListener('click', () => {
                 els.rollLabel.value = `${chk.label} Check`;
@@ -3852,25 +4000,10 @@ function bindDrawer() {
         const mod = Number(els.rollMod.value || 0);
         const selSeg = document.querySelector('.roll-seg-btn.is-sel')?.dataset.seg || 'flat';
 
-        const roll = () => 1 + Math.floor(Math.random() * 20);
-        let d20, rollNote;
-
-        if (selSeg === 'adv') {
-            const a = roll(), b = roll();
-            d20 = Math.max(a, b);
-            rollNote = `adv(${a},${b})`;
-        } else if (selSeg === 'dis') {
-            const a = roll(), b = roll();
-            d20 = Math.min(a, b);
-            rollNote = `dis(${a},${b})`;
-        } else {
-            d20 = roll();
-            rollNote = `d20(${d20})`;
-        }
-
-        const total = d20 + mod;
+        const roll = C20().checkRoll(mod, selSeg);
         pushChatRoll({
-            label, total, rollNote, mod,
+            label, total: roll.total, rollNote: roll.rollNote, mod,
+            kept: roll.kept, dropped: roll.dropped, keptAdj: roll.keptAdj,
             rollType: selSeg,
             conditions: [...state.activeConditions],
         });
@@ -3946,13 +4079,14 @@ function bindDrawer() {
         }
         const initBtn = e.target.closest('.chat-init-roll-btn');
         if (initBtn) {
-            const agiCheck = CHECKS.physical.find(c => c.key === 'agi');
-            const mod   = (agiCheck?.mod || 0) + (agiCheck?.bonus || 0);
-            const d20   = Math.ceil(Math.random() * 20);
-            const total = d20 + mod;
+            // This read CHECKS, the blank template, so it always rolled +0;
+            // it is the character's Agility now, as the other Initiative is.
+            const agiCheck = allChecks().find(c => c.key === 'agi');
+            const mod   = checkTotalOf(agiCheck);
+            const r     = C20().checkRoll(mod, 'flat');
             state.chat.unshift({
                 type: 'roll', label: 'Initiative', charName: state.char?.name || 'Player',
-                mod, rollNote: `d20(${d20})`, total, rollType: 'flat',
+                mod, rollNote: r.rollNote, total: r.total, rollType: 'flat', kept: r.kept, dropped: null, keptAdj: 0,
                 conditions: [], time: chatTimestamp(),
             });
             saveState(); renderChat();
@@ -4062,14 +4196,14 @@ function openDrawer(label = null, checkStr = null, { lockLabel = false } = {}) {
         const matched = findChecksForFeature(checkStr);
         if (matched.length) {
             checkChipsEl.innerHTML = matched.map((c, i) => {
-                const total = c.mod + (c.bonus || 0) + (c.armorBonus || 0);
+                const total = checkTotalOf(c);
                 return `<button class="drawer-check-chip${i === 0 ? ' is-sel' : ''}"
                     type="button" data-check-mod="${total}">
                     ${c.label}<span class="dcc-val">${fmtSigned(total)}</span>
                 </button>`;
             }).join('');
             checkSelectEl.hidden = false;
-            els.rollMod.value = matched[0].mod + (matched[0].bonus || 0) + (matched[0].armorBonus || 0);
+            els.rollMod.value = checkTotalOf(matched[0]);
         } else {
             checkSelectEl.hidden = true;
         }
@@ -4473,7 +4607,8 @@ function populateEditor(editorId) {
         const labelInput = document.getElementById('class-res-label-input');
         const maxInput = document.getElementById('class-res-max-input');
         if (labelInput) labelInput.value = state.resources.classRes.label;
-        if (maxInput) maxInput.value = state.resources.classRes.max;
+        // The base the player sets; step grants go on top (applyClassResGrants).
+        if (maxInput) maxInput.value = state.resources.classRes.baseMax ?? state.resources.classRes.max;
         // MN max is auto-calculated - no manual input
     }
 }
@@ -4558,8 +4693,10 @@ function saveEditor(target) {
         const label = document.getElementById('class-res-label-input')?.value.trim() || 'Resource';
         const max = clampNum(document.getElementById('class-res-max-input')?.value);
         state.resources.classRes.label = label;
+        state.resources.classRes.baseMax = max;
         state.resources.classRes.max = max;
-        state.resources.classRes.current = Math.min(state.resources.classRes.current, max);
+        applyClassResGrants();
+        state.resources.classRes.current = Math.min(state.resources.classRes.current, state.resources.classRes.max);
         // MN max is auto-calculated by calcManaMax() - not set manually here
         const display = document.getElementById('class-res-label-display');
         if (display) display.textContent = label;
@@ -4833,10 +4970,21 @@ function bindProgressionPanel() {
         if (type === 'path') state.progression.pathChecked[index] = cb.checked;
         if (type === 'talent') state.progression.talentChecked[index] = cb.checked;
 
+        // A step given back keeps its grant on record but stops counting it -
+        // the totals only count grants on steps held - so nothing is undone here.
         saveState();
         renderProgression();
         renderClassView();
         calcManaMax();
+        renderQuickChecks();
+        if (cb.checked) chooseStepGain(type, index);
+    });
+
+    // A bought step's grant badge: choose, or change, what it granted.
+    document.getElementById('panel-progression')?.addEventListener('click', e => {
+        const b = e.target.closest('[data-gain-index]');
+        if (!b) return;
+        chooseStepGain(b.dataset.gainType, Number(b.dataset.gainIndex));
     });
 
     ['other-gains-list', 'prog-other-gains-list'].forEach(id => {
@@ -5045,22 +5193,21 @@ function calcDerived() {
     const obs = get('obs');
     const sur = get('sur');
 
-    // Wounds max = Agility + Strength + Survival + manual bonus (class features, etc.)
-    const wounds = agi + str + sur + (state.resources.hp.bonus || 0);
-    if (wounds > 0) {
-        const wasBlank = state.resources.hp.max === 0 && state.resources.hp.current === 0;
-        state.resources.hp.max = wounds;
-        state.resources.hp.current = wasBlank
-            ? wounds
-            : Math.min(state.resources.hp.current, wounds);
-    }
+    // Wounds, movement and low light are the shared rules (scripts/check20/rules.js).
+    // Wounds max = Agility + Strength + Survival + manual bonus, floored at 1.
+    const C = C20();
+    const wounds = C.woundsFrom({ agi, str, sur, bonus: state.resources.hp.bonus || 0 });
+    const wasBlank = state.resources.hp.max === 0 && state.resources.hp.current === 0;
+    state.resources.hp.max = wounds;
+    state.resources.hp.current = wasBlank
+        ? wounds
+        : Math.min(state.resources.hp.current, wounds);
 
-    // Speed = 30 + floor(Agility/2)*5 + manual mod + item bonuses
+    // 30 ft + 5 per 2 Agility / Observation, plus the manual mod and item bonuses.
     const itemMoveBonus = state.equipment.reduce((sum, e) => sum + (e.moveMod || 0), 0);
     const itemLowlightBonus = state.equipment.reduce((sum, e) => sum + (e.lowlightMod || 0), 0);
-    const speed = 30 + Math.floor(agi / 2) * 5 + (state.resources.moveMod || 0) + itemMoveBonus;
-    // Low Light Vision = 30 + floor(Observation/2)*5 + manual mod + item bonuses
-    const lowlight = 30 + Math.floor(obs / 2) * 5 + (state.resources.lowlightMod || 0) + itemLowlightBonus;
+    const speed = C.movementFrom(agi, (state.resources.moveMod || 0) + itemMoveBonus);
+    const lowlight = C.lowLightFrom(obs, (state.resources.lowlightMod || 0) + itemLowlightBonus);
 
     const speedEl = document.getElementById('derived-speed');
     const lowlightEl = document.getElementById('derived-lowlight');
@@ -5135,20 +5282,25 @@ function syncUI() {
 // two pills was the easiest thing on the sheet to get wrong mid-combat.
 
 function applyDamage(amount) {
-    const dmg = Math.max(0, Math.floor(Number(amount) || 0));
-    if (!dmg) return null;
-
     const armor  = state.resources.armor;
     const wounds = state.resources.hp;
-    const armorHit  = Math.min(armor?.current ?? 0, dmg);
-    const woundsHit = dmg - armorHit;
+    // The shared rule: armour first, then wounds, neither below 0.
+    const r = C20().throughArmour(armor?.current ?? 0, wounds?.current ?? 0, amount);
+    if (!r) return null;
+    if (armor)  armor.current  = r.armor;
+    if (wounds) wounds.current = r.wounds;
 
-    if (armor)  armor.current  = Math.max(0, (armor.current  || 0) - armorHit);
-    if (wounds) wounds.current = Math.max(0, (wounds.current || 0) - woundsHit);
+    // Reaching 0 wounds is the Injured condition (the glossary, and the table
+    // already did this): any further damage is Death.
+    if (r.downed && !state.activeConditions.has('Injured')) {
+        state.activeConditions.add('Injured');
+        renderConditions();
+        syncConditionsBar();
+    }
 
     syncUI();
     saveState();
-    return { dmg, armorHit, woundsHit, downed: (wounds?.current ?? 1) <= 0 };
+    return { dmg: r.dmg, armorHit: r.armorHit, woundsHit: r.woundsHit, downed: r.downed };
 }
 
 function bindTakeDamage() {
@@ -5217,7 +5369,9 @@ function clampNum(v) { const n = Number(v); return Number.isFinite(n) ? Math.max
 
 // ── BOOT ─────────────────────────────────────────────────────────────────────
 
-document.addEventListener('DOMContentLoaded', () => {
+// Boot waits for the shared rules (see whenCheck20): nearly everything below
+// works something out with them.
+document.addEventListener('DOMContentLoaded', () => whenCheck20(() => {
     loadState();
 
     // Fire after Firebase auth resolves so uid is available
@@ -5369,4 +5523,4 @@ document.addEventListener('DOMContentLoaded', () => {
             if (next) setActivePanel(next);
         }, { passive: true });
     })();
-});
+}));

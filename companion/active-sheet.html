@@ -18,6 +18,10 @@
     <link rel="stylesheet" href="styles/active-sheet.css" />
     <link rel="stylesheet" href="styles/chat-toast.css" />
 
+    <!-- The Check20 rules, shared with Gaslight, as window.Check20. A module runs
+         in the same queue as the defer scripts below, in order, so this lands
+         before active-sheet.js; active-sheet.js still waits for it to be sure. -->
+    <script type="module" src="../scripts/check20/bridge.js"></script>
     <script src="../scripts/tooltips.js" defer></script>
 
     <!-- page logic -->
@@ -912,6 +916,21 @@
                 <button class="give-target" id="gift-ask-take" type="button">Take it</button>
                 <button class="give-target" id="gift-ask-leave" type="button">Leave it in the party's loot</button>
             </div>
+        </div>
+    </dialog>
+
+    <!-- What a path or talent step grants (D12): +1 to a check, +1 Mana or +1 Class
+         Resource. The give dialog's shell and rows, so it looks like the rest. -->
+    <dialog id="step-gain-dialog" class="arc-modal give-dialog" style="--modal-w:380px">
+        <div class="arc-modal-inner give-dialog-inner">
+            <div class="give-head">
+                <span class="give-kicker">This step grants</span>
+                <button class="icon-btn" id="step-gain-close" type="button" aria-label="Decide later">✕</button>
+            </div>
+            <p class="give-item-name" id="step-gain-name"></p>
+            <p class="give-hint">Every step grants one of these. No check goes above 15. You can choose later from Progression.</p>
+            <div class="give-target-list" id="step-gain-list"></div>
+            <button class="give-cancel-btn" id="step-gain-later" type="button">Decide later</button>
         </div>
     </dialog>
 
