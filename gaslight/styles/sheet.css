@@ -40,11 +40,11 @@
   align-items: center;
   justify-content: center;
   color: var(--cream);
-  background: var(--dark-1);
-  border: 1px solid var(--dark-3);
+  background: var(--bg);
+  border: 1px solid var(--edge);
   border-right: none;
-  border-radius: var(--radius) 0 0 var(--radius);
-  box-shadow: -5px 3px 14px rgba(0, 0, 0, .5), inset 2px 0 0 var(--gold-1);
+  border-radius: var(--radius-pointer) 0 0 var(--radius-pointer);
+  box-shadow: -5px 3px 14px rgba(0, 0, 0, .5), inset 2px 0 0 var(--gold-deep);
   transition: color .12s, background .12s, box-shadow .12s
 }
 
@@ -59,15 +59,15 @@
 }
 
 .edgetab:hover {
-  color: var(--gold-3);
-  background: var(--theme-1);
-  box-shadow: -5px 3px 14px rgba(0, 0, 0, .55), inset 2px 0 0 var(--gold-2)
+  color: var(--gold-bright);
+  background: var(--teal-deep);
+  box-shadow: -5px 3px 14px rgba(0, 0, 0, .55), inset 2px 0 0 var(--gold)
 }
 
 .edgetab.on {
-  color: var(--gold-3);
-  background: var(--theme-2);
-  box-shadow: inset 0 0 0 1px var(--theme-3), inset 3px 0 0 var(--gold-3),
+  color: var(--gold-bright);
+  background: var(--teal);
+  box-shadow: inset 0 0 0 1px var(--teal-soft), inset 3px 0 0 var(--gold-bright),
     -5px 3px 16px rgba(0, 0, 0, .6)
 }
 
@@ -80,10 +80,10 @@
   width: min(470px, 46vw);
   max-height: 100%;
   overflow-y: auto;
-  background: var(--panel);
-  border: 1px solid var(--theme-2);
+  background: var(--glass);
+  border: 1px solid var(--teal);
   border-right: none;
-  border-radius: var(--radius) 0 0 var(--radius);
+  border-radius: var(--radius-pointer) 0 0 var(--radius-pointer);
   box-shadow: var(--shadow-panel);
   backdrop-filter: blur(5px);
   padding: 10px;
@@ -117,7 +117,7 @@
   align-items: center;
   gap: 8px;
   padding-bottom: 7px;
-  border-bottom: 1px solid var(--theme-2)
+  border-bottom: 1px solid var(--teal)
 }
 
 .edgepanelhead .sheetdot {
@@ -129,27 +129,27 @@
 }
 
 .edgepanelhead .sectionname {
-  font-family: var(--serif);
+  font-family: var(--font-head);
   font-size: calc(10px * var(--fs));
   font-weight: 700;
   letter-spacing: 2.2px;
   text-transform: uppercase;
-  color: var(--gold-2);
+  color: var(--gold);
   flex: none
 }
 
 .edgepanelhead .sep {
-  color: var(--theme-3);
+  color: var(--teal-text);
   flex: none
 }
 
 .edgepanelhead h3 {
   flex: 1;
-  font-family: var(--serif);
+  font-family: var(--font-head);
   font-size: calc(14px * var(--fs));
   font-weight: 700;
   letter-spacing: .8px;
-  color: var(--gold-3);
+  color: var(--gold-bright);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis
@@ -162,21 +162,63 @@
   opacity: .8
 }
 
+/* ---- the character's own colours ----
+
+   A character brought over from the companion carries two colours, and the
+   rail wears them the way the phone's sheet does: the first on the chrome
+   (the panel's edge, a rule along its top, the open tab's ring), the second
+   on the labels (the section name, the tab's marker). theme.js applyAccent()
+   sets --char-a1 and --char-a2 on the rail and adds .accented; a character
+   made at the table has neither and keeps the teal and gold above.
+
+   Words in an accent are mixed toward --text, so any pick a player makes
+   stays readable: a dark colour lifts on dark, a pale one sinks on parchment.
+   62% is the companion's own mix (--accent-text). */
+.edgerail.accented .edgepanel {
+  border-color: color-mix(in srgb, var(--char-a1) 70%, var(--teal));
+  box-shadow: var(--shadow-panel), inset 0 3px 0 var(--char-a1)
+}
+
+.edgerail.accented .edgepanelhead {
+  border-bottom-color: color-mix(in srgb, var(--char-a1) 55%, var(--teal))
+}
+
+.edgerail.accented .edgepanelhead .sectionname {
+  color: color-mix(in srgb, var(--char-a2) 62%, var(--text))
+}
+
+.edgerail.accented .edgetab {
+  box-shadow: -5px 3px 14px rgba(0, 0, 0, .5), inset 2px 0 0 var(--char-a2)
+}
+
+.edgerail.accented .edgetab.on {
+  box-shadow: inset 0 0 0 1px var(--char-a1), inset 3px 0 0 var(--char-a2),
+    -5px 3px 16px rgba(0, 0, 0, .6)
+}
+
+.edgerail.accented .subtabs button.on {
+  box-shadow: inset 0 0 0 1px var(--char-a1)
+}
+
+.edgerail.accented .sblock {
+  border-color: color-mix(in srgb, var(--char-a1) 30%, var(--teal-deep))
+}
+
 /* A titled block inside a panel. */
 .sblock {
-  background: var(--dark-2);
-  border: 1px solid var(--theme-1);
-  border-radius: var(--radius);
+  background: var(--surface);
+  border: 1px solid var(--teal-deep);
+  border-radius: var(--radius-pointer);
   padding: 9px
 }
 
 .sblock > h4 {
-  font-family: var(--serif);
+  font-family: var(--font-head);
   font-size: calc(10px * var(--fs));
   font-weight: 700;
   letter-spacing: 2.4px;
   text-transform: uppercase;
-  color: var(--gold-2);
+  color: var(--gold);
   margin-bottom: 7px
 }
 
@@ -196,12 +238,12 @@
   align-items: center;
   gap: 8px;
   padding: 7px 9px;
-  border-bottom: 1px solid var(--dark-3);
+  border-bottom: 1px solid var(--edge);
   cursor: pointer
 }
 
 .rosterrow:hover {
-  background: var(--theme-1)
+  background: var(--teal-deep)
 }
 
 .rosterrow .rdot {
@@ -213,24 +255,24 @@
 
 .rosterrow .rname {
   font-size: calc(13px * var(--fs));
-  color: var(--text-plain);
+  color: var(--text);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis
 }
 
 .rosterrow .rhp {
-  font-family: var(--mono);
+  font-family: var(--font-mono);
   font-size: calc(11.5px * var(--fs));
-  color: var(--gold-3)
+  color: var(--gold-bright)
 }
 
 .rosterrow .rhp.hurt {
-  color: var(--rust)
+  color: var(--rust-text)
 }
 
 .rosterrow .rhp.down {
-  color: var(--red-2)
+  color: var(--danger)
 }
 
 /* wound bar + condition pips share the second row of the grid */
@@ -244,8 +286,8 @@
 .rosterrow .rbar {
   flex: 1;
   height: 5px;
-  background: var(--dark-1);
-  border: 1px solid var(--theme-1);
+  background: var(--bg);
+  border: 1px solid var(--teal-deep);
   border-radius: 3px;
   overflow: hidden
 }
@@ -253,7 +295,7 @@
 .rosterrow .rbar i {
   display: block;
   height: 100%;
-  background: linear-gradient(90deg, var(--rust), var(--gold-2));
+  background: linear-gradient(90deg, var(--rust), var(--gold));
   transition: width .2s
 }
 
@@ -267,16 +309,16 @@
   letter-spacing: .4px;
   text-transform: uppercase;
   padding: 1px 5px;
-  border-radius: 9px;
-  background: var(--dark-1);
+  border-radius: var(--radius-pointer);
+  background: var(--bg);
   border: 1px solid var(--rust);
   color: var(--cream);
   white-space: nowrap
 }
 
 .cpip.major {
-  border-color: var(--red-2);
-  color: var(--red-2)
+  border-color: var(--danger);
+  color: var(--danger)
 }
 
 /* ============ token quick card ============ */
@@ -286,9 +328,9 @@
   display: none;
   width: 212px;
   z-index: 25;
-  background: var(--panel-solid);
-  border: 1px solid var(--gold-2);
-  border-radius: var(--radius);
+  background: var(--glass-solid);
+  border: 1px solid var(--gold);
+  border-radius: var(--radius-pointer);
   box-shadow: var(--shadow-lg);
   backdrop-filter: blur(4px);
   padding: 9px
@@ -314,9 +356,9 @@
 
 .tokencard .tchead b {
   flex: 1;
-  font-family: var(--serif);
+  font-family: var(--font-head);
   font-size: calc(13px * var(--fs));
-  color: var(--gold-3);
+  color: var(--gold-bright);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis
@@ -340,26 +382,26 @@
 .tcrow .tcval {
   flex: 1;
   text-align: center;
-  font-family: var(--mono);
+  font-family: var(--font-mono);
   font-size: calc(13px * var(--fs));
-  color: var(--text-plain)
+  color: var(--text)
 }
 
 .tcstep {
   width: 22px;
   height: 22px;
   flex: none;
-  border: 1px solid var(--theme-2);
-  border-radius: 4px;
-  background: var(--dark-1);
-  color: var(--gold-3);
+  border: 1px solid var(--teal);
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+  color: var(--gold-bright);
   font-size: calc(13px * var(--fs));
   line-height: 1
 }
 
 .tcstep:hover {
-  border-color: var(--gold-2);
-  background: var(--theme-1)
+  border-color: var(--gold);
+  background: var(--teal-deep)
 }
 
 .tcbtns {
@@ -423,11 +465,11 @@
 }
 
 .scheckcols h5 {
-  font-family: var(--serif);
+  font-family: var(--font-head);
   font-size: calc(9.5px * var(--fs));
   letter-spacing: 2px;
   text-transform: uppercase;
-  color: var(--gold-2);
+  color: var(--gold);
   margin-bottom: 5px;
   text-align: center
 }
@@ -437,9 +479,9 @@
   align-items: center;
   gap: 5px;
   margin-bottom: 4px;
-  background: var(--dark-1);
-  border: 1px solid var(--theme-1);
-  border-radius: 5px;
+  background: var(--bg);
+  border: 1px solid var(--teal-deep);
+  border-radius: var(--radius-sm);
   padding: 2px 5px 2px 2px
 }
 
@@ -454,23 +496,23 @@
   gap: 5px;
   padding: 3px 6px;
   font-size: calc(12px * var(--fs));
-  color: var(--text-cream);
+  color: var(--text-soft);
   text-align: left;
-  border-radius: 4px
+  border-radius: var(--radius-sm)
 }
 
 .sckroll:hover {
-  background: var(--theme-2);
-  color: var(--gold-3)
+  background: var(--teal);
+  color: var(--gold-bright)
 }
 
 .disflag {
   font-size: calc(8px * var(--fs));
   letter-spacing: .6px;
   padding: 1px 4px;
-  border-radius: 8px;
+  border-radius: var(--radius-pointer);
   background: var(--rust);
-  color: var(--text-plain)
+  color: var(--text)
 }
 
 .sckparts {
@@ -482,7 +524,7 @@
 .sckparts input {
   width: 34px;
   text-align: center;
-  font-family: var(--mono);
+  font-family: var(--font-mono);
   font-size: calc(11px * var(--fs));
   padding: 1px 2px
 }
@@ -493,17 +535,17 @@
 }
 
 .ckarmor {
-  font-family: var(--mono);
+  font-family: var(--font-mono);
   font-size: calc(10px * var(--fs));
-  color: var(--theme-3)
+  color: var(--teal-text)
 }
 
 .scktotal {
   width: 32px;
   text-align: right;
-  font-family: var(--mono);
+  font-family: var(--font-mono);
   font-size: calc(13px * var(--fs));
-  color: var(--gold-3)
+  color: var(--gold-bright)
 }
 
 /* ---- sheet: health ---- */
@@ -514,9 +556,9 @@
 }
 
 .srestile {
-  background: var(--dark-1);
-  border: 1px solid var(--theme-2);
-  border-radius: 6px;
+  background: var(--bg);
+  border: 1px solid var(--teal);
+  border-radius: var(--radius-sm);
   padding: 5px 4px;
   text-align: center
 }
@@ -534,7 +576,7 @@
   align-items: center;
   justify-content: center;
   gap: 2px;
-  font-family: var(--mono)
+  font-family: var(--font-mono)
 }
 
 .srestile input {
@@ -542,7 +584,7 @@
   border: none;
   background: none;
   text-align: center;
-  font-family: var(--mono);
+  font-family: var(--font-mono);
   font-size: calc(13px * var(--fs));
   padding: 0
 }
@@ -569,14 +611,14 @@
 .sdamagerow input {
   width: 58px;
   text-align: center;
-  font-family: var(--mono)
+  font-family: var(--font-mono)
 }
 
 .sdamagehint {
   margin-top: 6px;
   font-size: calc(11px * var(--fs));
-  font-family: var(--mono);
-  color: var(--rust)
+  font-family: var(--font-mono);
+  color: var(--rust-text)
 }
 
 /* ---- sheet: conditions ---- */
@@ -585,11 +627,11 @@
 }
 
 .scondgroup h5 {
-  font-family: var(--serif);
+  font-family: var(--font-head);
   font-size: calc(9px * var(--fs));
   letter-spacing: 2px;
   text-transform: uppercase;
-  color: var(--gold-2);
+  color: var(--gold);
   margin-bottom: 5px
 }
 
@@ -603,53 +645,53 @@
   font-size: calc(11px * var(--fs));
   padding: 3px 9px;
   border-radius: 11px;
-  border: 1px solid var(--theme-2);
-  background: var(--dark-1);
+  border: 1px solid var(--teal);
+  background: var(--bg);
   color: var(--cream)
 }
 
 .scond:hover {
-  border-color: var(--theme-3);
-  color: var(--text-plain)
+  border-color: var(--teal-soft);
+  color: var(--text)
 }
 
 .scond.on {
   background: var(--rust);
   border-color: var(--rust);
-  color: var(--text-plain)
+  color: var(--text)
 }
 
 .scond.major.on {
   background: var(--danger-bg-strong);
-  border-color: var(--red-2);
-  color: var(--text-plain)
+  border-color: var(--danger);
+  color: var(--text)
 }
 
 /* the character currently set in the rail */
 .rosterrow.set {
-  background: var(--theme-1);
-  box-shadow: inset 3px 0 0 var(--gold-3)
+  background: var(--teal-deep);
+  box-shadow: inset 3px 0 0 var(--gold-bright)
 }
 
 /* ---- rail: Ref cards ---- */
 .srefcard {
-  background: var(--dark-1);
-  border: 1px solid var(--theme-1);
+  background: var(--bg);
+  border: 1px solid var(--teal-deep);
   border-left: 2px solid var(--rust);
-  border-radius: 5px;
+  border-radius: var(--radius-sm);
   padding: 7px 9px;
   margin-bottom: 6px
 }
 
 .srefcard b {
-  font-family: var(--serif);
+  font-family: var(--font-head);
   font-size: calc(12.5px * var(--fs));
-  color: var(--gold-3)
+  color: var(--gold-bright)
 }
 
 .srefcard p {
   font-size: calc(11.5px * var(--fs));
-  color: var(--text-cream);
+  color: var(--text-soft);
   margin-top: 3px
 }
 
@@ -677,14 +719,14 @@
   width: 100%;
   text-align: left;
   padding: 6px 8px;
-  background: var(--dark-1);
-  border: 1px solid var(--theme-1);
-  border-radius: 5px;
+  background: var(--bg);
+  border: 1px solid var(--teal-deep);
+  border-radius: var(--radius-sm);
   transition: border-color .12s
 }
 
 .idrow:hover:not(:disabled) {
-  border-color: var(--theme-3)
+  border-color: var(--teal-soft)
 }
 
 .idrow:disabled {
@@ -704,14 +746,14 @@
 .idval {
   flex: 1;
   font-size: calc(12.5px * var(--fs));
-  color: var(--text-plain);
+  color: var(--text);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis
 }
 
 .idval.none {
-  color: var(--theme-3);
+  color: var(--teal-text);
   font-style: italic
 }
 
@@ -729,13 +771,13 @@
   align-items: center;
   gap: 6px;
   margin: 10px 0 6px;
-  font-family: var(--serif);
+  font-family: var(--font-head);
   font-size: calc(12px * var(--fs));
-  color: var(--gold-3)
+  color: var(--gold-bright)
 }
 
 .featgrouphead small {
-  font-family: var(--body);
+  font-family: var(--font-body);
   font-size: calc(10px * var(--fs));
   color: var(--cream);
   opacity: .7
@@ -751,9 +793,9 @@
    been taken. */
 .featcard,
 .gearrow {
-  background: var(--dark-1);
-  border: 1px solid var(--theme-1);
-  border-radius: 5px;
+  background: var(--bg);
+  border: 1px solid var(--teal-deep);
+  border-radius: var(--radius-sm);
   padding: 6px 9px;
   margin-bottom: 5px;
   transition: border-color .12s
@@ -761,15 +803,15 @@
 
 .featcard:hover,
 .gearrow:hover {
-  border-color: var(--theme-2)
+  border-color: var(--teal)
 }
 
 .featcard {
-  border-left: 2px solid var(--theme-2)
+  border-left: 2px solid var(--teal)
 }
 
 .featcard.taken {
-  border-left-color: var(--gold-3)
+  border-left-color: var(--gold-bright)
 }
 
 .feathead {
@@ -781,7 +823,7 @@
 .feathead b {
   flex: 1;
   font-size: calc(12.5px * var(--fs));
-  color: var(--text-cream)
+  color: var(--text-soft)
 }
 
 .featstep {
@@ -792,11 +834,11 @@
   align-items: center;
   justify-content: center;
   border-radius: 3px;
-  background: var(--theme-1);
-  border: 1px solid var(--theme-2);
-  font-family: var(--mono);
+  background: var(--teal-deep);
+  border: 1px solid var(--teal);
+  font-family: var(--font-mono);
   font-size: calc(10px * var(--fs));
-  color: var(--gold-2)
+  color: var(--gold)
 }
 
 .feattag {
@@ -805,14 +847,14 @@
   letter-spacing: .6px;
   text-transform: uppercase;
   padding: 1px 5px;
-  border-radius: 8px;
-  background: var(--theme-1);
+  border-radius: var(--radius-pointer);
+  background: var(--teal-deep);
   color: var(--cream)
 }
 
 .feattag.passive {
   background: transparent;
-  border: 1px solid var(--theme-2)
+  border: 1px solid var(--teal)
 }
 
 .feattags {
@@ -823,16 +865,16 @@
 }
 
 .feattags span {
-  font-family: var(--mono);
+  font-family: var(--font-mono);
   font-size: calc(9.5px * var(--fs));
-  color: var(--theme-3)
+  color: var(--teal-text)
 }
 
 .featcard p {
   margin-top: 4px;
   font-size: calc(11.5px * var(--fs));
   line-height: 1.4;
-  color: var(--text-cream);
+  color: var(--text-soft);
   opacity: .92
 }
 
@@ -847,12 +889,12 @@
 
 .pickerhead h4 {
   flex: 1;
-  font-family: var(--serif);
+  font-family: var(--font-head);
   font-size: calc(11px * var(--fs));
   font-weight: 700;
   letter-spacing: 2px;
   text-transform: uppercase;
-  color: var(--gold-2)
+  color: var(--gold)
 }
 
 .pickgrid {
@@ -862,34 +904,34 @@
 }
 
 .pickopt {
-  --opt-accent: var(--theme-2);
+  --opt-accent: var(--teal);
   display: flex;
   flex-direction: column;
   gap: 2px;
   text-align: left;
   padding: 7px 9px;
-  background: var(--dark-1);
-  border: 1px solid var(--theme-1);
+  background: var(--bg);
+  border: 1px solid var(--teal-deep);
   border-left: 3px solid var(--opt-accent);
-  border-radius: 5px;
+  border-radius: var(--radius-sm);
   transition: border-color .12s, background .12s
 }
 
 .pickopt:hover {
-  background: var(--theme-1);
-  border-color: var(--theme-3);
+  background: var(--teal-deep);
+  border-color: var(--teal-soft);
   border-left-color: var(--opt-accent)
 }
 
 .pickopt.on {
-  background: var(--theme-2);
-  border-color: var(--gold-3);
+  background: var(--teal);
+  border-color: var(--gold-bright);
   border-left-color: var(--opt-accent)
 }
 
 .pickname {
   font-size: calc(12.5px * var(--fs));
-  color: var(--text-plain)
+  color: var(--text)
 }
 
 .picksub {
@@ -916,23 +958,23 @@
 }
 
 .bulkread b {
-  font-family: var(--mono);
+  font-family: var(--font-mono);
   font-size: calc(12px * var(--fs));
-  color: var(--gold-3)
+  color: var(--gold-bright)
 }
 
 .bulkread.warn b {
-  color: var(--rust)
+  color: var(--rust-text)
 }
 
 .bulkread.bad b {
-  color: var(--red-2)
+  color: var(--danger)
 }
 
 .bulkwarn {
   flex: 1;
   font-size: calc(10.5px * var(--fs));
-  color: var(--rust)
+  color: var(--rust-text)
 }
 
 /* ── the companion's equipment row ──
@@ -978,8 +1020,8 @@
   justify-content: center;
   padding: 0;
   color: var(--cream);
-  background: var(--theme-1);
-  border: 1px solid var(--theme-2);
+  background: var(--teal-deep);
+  border: 1px solid var(--teal);
   border-radius: 50%;
   cursor: pointer;
   transition: background .12s, color .12s, border-color .12s
@@ -996,15 +1038,15 @@
 }
 
 .rowact:hover {
-  color: var(--gold-3);
-  background: var(--theme-2);
-  border-color: var(--gold-2)
+  color: var(--gold-bright);
+  background: var(--teal);
+  border-color: var(--gold)
 }
 
 /* The one that rolls is the one you reach for, so it says so. */
 .rowact.atk {
-  color: var(--gold-3);
-  border-color: var(--gold-1)
+  color: var(--gold-bright);
+  border-color: var(--gold-deep)
 }
 
 /* One line, truncated, with the whole of it on hover. They used to be chips
@@ -1016,7 +1058,7 @@
   text-overflow: ellipsis;
   white-space: nowrap;
   font-size: calc(10.5px * var(--fs));
-  color: var(--theme-3)
+  color: var(--teal-text)
 }
 
 .gearmain {
@@ -1028,7 +1070,7 @@
 .gearmain b {
   flex: 1;
   font-size: calc(12.5px * var(--fs));
-  color: var(--text-cream)
+  color: var(--text-soft)
 }
 
 .gearacts {
@@ -1048,9 +1090,9 @@
 .gearsrc {
   display: flex;
   gap: 2px;
-  background: var(--dark-1);
-  border: 1px solid var(--dark-3);
-  border-radius: var(--radius);
+  background: var(--bg);
+  border: 1px solid var(--edge);
+  border-radius: var(--radius-pointer);
   padding: 2px;
   margin-bottom: 7px
 }
@@ -1062,9 +1104,9 @@
 }
 
 .gearsrc .tool.on {
-  background: var(--theme-2);
-  color: var(--gold-3);
-  box-shadow: inset 0 0 0 1px var(--theme-3)
+  background: var(--teal);
+  color: var(--gold-bright);
+  box-shadow: inset 0 0 0 1px var(--teal-soft)
 }
 
 .gearsearch {
@@ -1094,9 +1136,9 @@
 }
 
 .spellcard {
-  background: var(--dark-1);
-  border: 1px solid var(--theme-1);
-  border-radius: 5px;
+  background: var(--bg);
+  border: 1px solid var(--teal-deep);
+  border-radius: var(--radius-sm);
   padding: 7px 9px;
   margin-bottom: 6px
 }
@@ -1110,9 +1152,9 @@
 
 .spellhead b {
   flex: 1;
-  font-family: var(--serif);
+  font-family: var(--font-head);
   font-size: calc(13px * var(--fs));
-  color: var(--gold-3)
+  color: var(--gold-bright)
 }
 
 /* A tier is a row like the others: what it does on the left, the two verbs on
@@ -1120,7 +1162,7 @@
    range, which is where that information belongs - on the tags, not on the
    buttons. */
 .spelltier {
-  border-top: 1px solid var(--theme-1);
+  border-top: 1px solid var(--teal-deep);
   padding: 6px 0 2px
 }
 
@@ -1153,27 +1195,27 @@
 
 .tiername {
   font-size: calc(11.5px * var(--fs));
-  color: var(--text-cream)
+  color: var(--text-soft)
 }
 
 .tiercost {
-  font-family: var(--mono);
+  font-family: var(--font-mono);
   font-size: calc(10.5px * var(--fs));
-  color: var(--gold-2)
+  color: var(--gold)
 }
 
 .tiermeta {
   flex: 1;
   text-align: right;
   font-size: calc(9.5px * var(--fs));
-  color: var(--theme-3)
+  color: var(--teal-text)
 }
 
 .spelltier p {
   margin: 4px 0;
   font-size: calc(11.5px * var(--fs));
   line-height: 1.4;
-  color: var(--text-cream);
+  color: var(--text-soft);
   opacity: .9
 }
 
@@ -1196,7 +1238,7 @@
 .xprow input {
   width: 74px;
   text-align: center;
-  font-family: var(--mono)
+  font-family: var(--font-mono)
 }
 
 .xpstat {
@@ -1207,32 +1249,32 @@
 }
 
 .xpstat b {
-  font-family: var(--mono);
+  font-family: var(--font-mono);
   font-size: calc(12px * var(--fs));
-  color: var(--text-plain)
+  color: var(--text)
 }
 
 .xpstat.ready b {
-  color: var(--gold-3)
+  color: var(--gold-bright)
 }
 
 .xpstat.over b {
-  color: var(--red-2)
+  color: var(--danger)
 }
 
 .progstep {
   display: flex;
   gap: 8px;
   align-items: flex-start;
-  background: var(--dark-1);
-  border: 1px solid var(--theme-1);
-  border-radius: 5px;
+  background: var(--bg);
+  border: 1px solid var(--teal-deep);
+  border-radius: var(--radius-sm);
   padding: 6px 8px;
   margin-bottom: 5px
 }
 
 .progstep.on {
-  border-color: var(--gold-2)
+  border-color: var(--gold)
 }
 
 .progstep.locked {
@@ -1243,23 +1285,23 @@
   width: 24px;
   height: 24px;
   flex: none;
-  border: 1px solid var(--theme-2);
-  border-radius: 4px;
-  background: var(--dark-2);
+  border: 1px solid var(--teal);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
   color: var(--cream);
-  font-family: var(--mono);
+  font-family: var(--font-mono);
   font-size: calc(12px * var(--fs))
 }
 
 .progtick:hover:not(:disabled) {
-  border-color: var(--gold-2);
-  color: var(--gold-3)
+  border-color: var(--gold);
+  color: var(--gold-bright)
 }
 
 .progstep.on .progtick {
-  background: var(--theme-2);
-  border-color: var(--gold-3);
-  color: var(--gold-3)
+  background: var(--teal);
+  border-color: var(--gold-bright);
+  color: var(--gold-bright)
 }
 
 .progbody {
@@ -1268,7 +1310,7 @@
 
 .progbody b {
   font-size: calc(12.5px * var(--fs));
-  color: var(--text-cream);
+  color: var(--text-soft);
   margin-right: 5px
 }
 
@@ -1276,7 +1318,7 @@
   margin-top: 4px;
   font-size: calc(11.5px * var(--fs));
   line-height: 1.4;
-  color: var(--text-cream);
+  color: var(--text-soft);
   opacity: .9
 }
 
@@ -1310,7 +1352,7 @@
 }
 
 .lorepart {
-  border-top: 1px solid var(--theme-1);
+  border-top: 1px solid var(--teal-deep);
   padding: 5px 0
 }
 
@@ -1319,14 +1361,14 @@
   font-size: calc(10px * var(--fs));
   letter-spacing: 1.4px;
   text-transform: uppercase;
-  color: var(--gold-2)
+  color: var(--gold)
 }
 
 .lorepart p {
   margin-top: 5px;
   font-size: calc(11.5px * var(--fs));
   line-height: 1.5;
-  color: var(--text-cream);
+  color: var(--text-soft);
   opacity: .9;
   white-space: pre-wrap
 }
@@ -1348,8 +1390,8 @@
   font-size: calc(9px * var(--fs));
   letter-spacing: .5px;
   text-transform: uppercase;
-  color: var(--theme-3);
-  border-bottom: 2px solid var(--dark-3);
+  color: var(--teal-text);
+  border-bottom: 2px solid var(--edge);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis
@@ -1362,29 +1404,29 @@
   align-items: center;
   justify-content: center;
   border-radius: 50%;
-  border: 1px solid var(--theme-2);
-  font-family: var(--mono);
+  border: 1px solid var(--teal);
+  font-family: var(--font-mono);
   font-size: calc(10px * var(--fs))
 }
 
 .wizstep.done {
   color: var(--cream);
-  border-bottom-color: var(--gold-1)
+  border-bottom-color: var(--gold-deep)
 }
 
 .wizstep.done span {
-  background: var(--theme-2);
-  color: var(--gold-3)
+  background: var(--teal);
+  color: var(--gold-bright)
 }
 
 .wizstep.on {
-  color: var(--gold-3);
-  border-bottom-color: var(--gold-3)
+  color: var(--gold-bright);
+  border-bottom-color: var(--gold-bright)
 }
 
 .wizstep.on span {
-  border-color: var(--gold-3);
-  color: var(--gold-3)
+  border-color: var(--gold-bright);
+  color: var(--gold-bright)
 }
 
 .wizstep:disabled {
@@ -1399,7 +1441,7 @@
 
 .wizerr {
   font-size: calc(12px * var(--fs));
-  color: var(--red-2);
+  color: var(--danger);
   padding: 0 2px
 }
 
@@ -1408,27 +1450,27 @@
   align-items: center;
   gap: 6px;
   padding-top: 8px;
-  border-top: 1px solid var(--theme-2)
+  border-top: 1px solid var(--teal)
 }
 
 .wiznav .wizgo {
-  background: var(--theme-2);
-  color: var(--gold-3);
-  border-color: var(--theme-3)
+  background: var(--teal);
+  color: var(--gold-bright);
+  border-color: var(--teal-soft)
 }
 
 .wizprose {
   margin: 7px 0;
   font-size: calc(12px * var(--fs));
   line-height: 1.5;
-  color: var(--text-cream);
+  color: var(--text-soft);
   opacity: .9
 }
 
 .wizkit {
   margin-top: 5px;
   font-size: calc(11.5px * var(--fs));
-  color: var(--text-cream)
+  color: var(--text-soft)
 }
 
 .wizkit span {
@@ -1448,7 +1490,7 @@
 }
 
 .wizskip:hover {
-  color: var(--gold-3);
+  color: var(--gold-bright);
   opacity: 1
 }
 
@@ -1461,7 +1503,7 @@
   font-size: calc(10px * var(--fs));
   letter-spacing: 1.2px;
   text-transform: uppercase;
-  color: var(--gold-2);
+  color: var(--gold);
   margin-bottom: 5px
 }
 
@@ -1472,7 +1514,7 @@
 }
 
 .wizcrumb:hover {
-  color: var(--gold-3)
+  color: var(--gold-bright)
 }
 
 /* ---- stats ---- */
@@ -1484,17 +1526,17 @@
 }
 
 .wizpoints b {
-  font-family: var(--mono);
+  font-family: var(--font-mono);
   font-size: calc(16px * var(--fs));
-  color: var(--gold-3)
+  color: var(--gold-bright)
 }
 
 .wizpoints.done b {
-  color: var(--theme-3)
+  color: var(--teal-text)
 }
 
 .wizpoints.over b {
-  color: var(--red-2)
+  color: var(--danger)
 }
 
 .wizstat .tcstep:disabled {
@@ -1503,16 +1545,16 @@
 }
 
 .wizstat.wanted {
-  border-color: var(--gold-1)
+  border-color: var(--gold-deep)
 }
 
 .wantflag {
-  font-family: var(--mono);
+  font-family: var(--font-mono);
   font-size: calc(9px * var(--fs));
   padding: 0 5px;
-  border-radius: 8px;
-  background: var(--gold-1);
-  color: var(--gold-3)
+  border-radius: var(--radius-pointer);
+  background: var(--gold-deep);
+  color: var(--gold-bright)
 }
 
 .guidehead {
@@ -1520,11 +1562,11 @@
   font-size: calc(9.5px * var(--fs));
   letter-spacing: 1.2px;
   text-transform: uppercase;
-  color: var(--gold-2)
+  color: var(--gold)
 }
 
 .guidehead.enemy {
-  color: var(--theme-3)
+  color: var(--teal-text)
 }
 
 .guiderow {
@@ -1532,9 +1574,9 @@
   align-items: baseline;
   gap: 6px;
   padding: 3px 0;
-  border-bottom: 1px solid var(--theme-1);
+  border-bottom: 1px solid var(--teal-deep);
   font-size: calc(11.5px * var(--fs));
-  color: var(--text-cream)
+  color: var(--text-soft)
 }
 
 .guiderow span {
@@ -1543,12 +1585,12 @@
 
 .guiderow small {
   font-size: calc(9.5px * var(--fs));
-  color: var(--theme-3)
+  color: var(--teal-text)
 }
 
 .guiderow b {
   font-size: calc(11px * var(--fs));
-  color: var(--gold-3)
+  color: var(--gold-bright)
 }
 
 /* ---- details and review ---- */
@@ -1601,7 +1643,7 @@
   display: flex;
   gap: 10px;
   padding: 4px 0;
-  border-bottom: 1px solid var(--theme-1);
+  border-bottom: 1px solid var(--teal-deep);
   font-size: calc(12px * var(--fs))
 }
 
@@ -1617,13 +1659,13 @@
 
 .reviewrow b {
   font-weight: 400;
-  color: var(--text-plain)
+  color: var(--text)
 }
 
 .rosterrow .rhp.creating {
-  font-family: var(--body);
+  font-family: var(--font-body);
   font-style: italic;
-  color: var(--theme-3)
+  color: var(--teal-text)
 }
 
 
@@ -1632,9 +1674,9 @@
 .subtabs {
   display: flex;
   gap: 2px;
-  background: var(--dark-1);
-  border: 1px solid var(--dark-3);
-  border-radius: var(--radius);
+  background: var(--bg);
+  border: 1px solid var(--edge);
+  border-radius: var(--radius-pointer);
   padding: 2px;
   flex: none
 }
@@ -1642,7 +1684,8 @@
 .subtabs button {
   flex: 1;
   padding: 5px 6px;
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
+  transition: color .12s, background .12s;
   font-size: calc(11.5px * var(--fs));
   letter-spacing: .4px;
   color: var(--cream);
@@ -1650,25 +1693,25 @@
 }
 
 .subtabs button:hover {
-  color: var(--gold-3)
+  color: var(--gold-bright)
 }
 
 .subtabs button.on {
-  background: var(--theme-2);
-  color: var(--gold-3);
-  box-shadow: inset 0 0 0 1px var(--theme-3)
+  background: var(--teal);
+  color: var(--gold-bright);
+  box-shadow: inset 0 0 0 1px var(--teal-soft)
 }
 
 .subtabs button b {
-  font-family: var(--mono);
+  font-family: var(--font-mono);
   font-size: calc(10px * var(--fs));
   font-weight: 400;
-  color: var(--theme-3);
+  color: var(--teal-text);
   margin-left: 4px
 }
 
 .subtabs button.on b {
-  color: var(--gold-2)
+  color: var(--gold)
 }
 
 /* ============ spells: favourites and all ============ */
@@ -1689,7 +1732,7 @@
 }
 
 .spellcard.collapsible:hover {
-  border-color: var(--theme-3)
+  border-color: var(--teal-soft)
 }
 
 /* A head that folds says so. The favourites list used to open every spell at
@@ -1699,7 +1742,7 @@
 .spellfold {
   flex: none;
   display: flex;
-  color: var(--theme-3);
+  color: var(--teal-text);
   transition: transform .14s, color .12s
 }
 
@@ -1714,7 +1757,7 @@
 }
 
 .spellcard.collapsible:hover .spellfold {
-  color: var(--gold-3)
+  color: var(--gold-bright)
 }
 
 .spellcard.collapsible.open .spellfold {
@@ -1722,9 +1765,9 @@
 }
 
 .spellsum {
-  font-family: var(--mono);
+  font-family: var(--font-mono);
   font-size: calc(9.5px * var(--fs));
-  color: var(--theme-3);
+  color: var(--teal-text);
   white-space: nowrap
 }
 
@@ -1734,17 +1777,17 @@
   flex: none;
   font-size: calc(16px * var(--fs));
   line-height: 1;
-  color: var(--theme-3);
-  border-radius: 4px
+  color: var(--teal-text);
+  border-radius: var(--radius-sm)
 }
 
 .favstar:hover {
-  color: var(--gold-3);
-  background: var(--theme-1)
+  color: var(--gold-bright);
+  background: var(--teal-deep)
 }
 
 .favstar.on {
-  color: var(--gold-3);
+  color: var(--gold-bright);
   text-shadow: 0 0 6px rgba(255, 215, 0, .5)
 }
 
@@ -1760,18 +1803,18 @@
 
 .refgroup {
   margin: 4px 0 -4px;
-  font-family: var(--serif);
+  font-family: var(--font-head);
   font-size: calc(10px * var(--fs));
   font-weight: 700;
   letter-spacing: 2.2px;
   text-transform: uppercase;
-  color: var(--gold-2)
+  color: var(--gold)
 }
 
 .reftable {
-  background: var(--dark-1);
-  border: 1px solid var(--theme-1);
-  border-radius: 5px;
+  background: var(--bg);
+  border: 1px solid var(--teal-deep);
+  border-radius: var(--radius-sm);
   padding: 5px 8px
 }
 
@@ -1790,11 +1833,11 @@
 .reftable summary b {
   flex: 1;
   font-size: calc(12.5px * var(--fs));
-  color: var(--text-plain)
+  color: var(--text)
 }
 
 .reftable[open] summary b {
-  color: var(--gold-3)
+  color: var(--gold-bright)
 }
 
 .reficon {
@@ -1805,14 +1848,14 @@
 .refdesc {
   margin: 5px 0 3px;
   font-size: calc(11px * var(--fs));
-  color: var(--text-cream);
+  color: var(--text-soft);
   opacity: .85
 }
 
 .reftable ol {
   margin: 4px 0 2px 22px;
   font-size: calc(11.5px * var(--fs));
-  color: var(--text-cream);
+  color: var(--text-soft);
   columns: 2;
   column-gap: 16px
 }
@@ -1822,15 +1865,15 @@
 }
 
 .reftable li::marker {
-  font-family: var(--mono);
-  color: var(--gold-2)
+  font-family: var(--font-mono);
+  color: var(--gold)
 }
 
 .refcond {
-  background: var(--dark-1);
-  border: 1px solid var(--theme-1);
-  border-left: 2px solid var(--theme-2);
-  border-radius: 5px;
+  background: var(--bg);
+  border: 1px solid var(--teal-deep);
+  border-left: 2px solid var(--teal);
+  border-radius: var(--radius-sm);
   padding: 6px 9px
 }
 
@@ -1840,7 +1883,7 @@
 }
 
 .refcond.major.on {
-  border-left-color: var(--red-2)
+  border-left-color: var(--danger)
 }
 
 .refcondhead {
@@ -1851,9 +1894,9 @@
 
 .refcondhead b {
   flex: 1;
-  font-family: var(--serif);
+  font-family: var(--font-head);
   font-size: calc(12.5px * var(--fs));
-  color: var(--gold-3)
+  color: var(--gold-bright)
 }
 
 .refcondhead .tbbtn {
@@ -1864,24 +1907,24 @@
   margin-top: 3px;
   font-size: calc(11.5px * var(--fs));
   line-height: 1.4;
-  color: var(--text-cream)
+  color: var(--text-soft)
 }
 
 .refeff {
   margin-top: 3px;
   font-size: calc(10.5px * var(--fs));
-  color: var(--rust)
+  color: var(--rust-text)
 }
 
 /* ---- progression: unlocks ---- */
 
 .unlocktitle {
-  font-family: var(--serif);
+  font-family: var(--font-head);
   font-size: calc(10px * var(--fs));
   font-weight: 700;
   letter-spacing: 2.4px;
   text-transform: uppercase;
-  color: var(--gold-2);
+  color: var(--gold);
   margin: 2px 0 -4px
 }
 
@@ -1895,23 +1938,23 @@
 .unlockhead h4 {
   flex: 1;
   margin: 0;
-  font-family: var(--serif);
+  font-family: var(--font-head);
   font-size: calc(10px * var(--fs));
   font-weight: 700;
   letter-spacing: 2.2px;
   text-transform: uppercase;
-  color: var(--gold-2)
+  color: var(--gold)
 }
 
 .unlockcount {
-  font-family: var(--mono);
+  font-family: var(--font-mono);
   font-size: calc(14px * var(--fs));
-  color: var(--gold-3)
+  color: var(--gold-bright)
 }
 
 .unlockcount small {
   font-size: calc(10px * var(--fs));
-  color: var(--theme-3)
+  color: var(--teal-text)
 }
 
 .unlockgroup {
@@ -1928,17 +1971,17 @@
 }
 
 .unlockgroup summary b {
-  font-family: var(--mono);
+  font-family: var(--font-mono);
   font-weight: 400;
-  color: var(--theme-3)
+  color: var(--teal-text)
 }
 
 .unlockgroup.next summary {
-  color: var(--gold-3)
+  color: var(--gold-bright)
 }
 
 .unlockgroup.locked summary {
-  color: var(--theme-3)
+  color: var(--teal-text)
 }
 
 /* the damage box is a two-digit field, not a full row */
@@ -1946,7 +1989,7 @@
   flex: none;
   width: 56px;
   text-align: center;
-  font-family: var(--mono)
+  font-family: var(--font-mono)
 }
 
 
@@ -1955,13 +1998,13 @@
 .tcrow .tcmax {
   flex: none;
   width: 52px;
-  font-family: var(--mono);
+  font-family: var(--font-mono);
   font-size: calc(11px * var(--fs));
   text-align: center
 }
 
 .tcrow .tcval.out {
-  color: var(--red-2)
+  color: var(--danger)
 }
 
 /* ── conditions on a card ──────────────────────────────────────────
@@ -1970,7 +2013,7 @@
 
 .condbox {
   margin-top: 8px;
-  border-top: 1px solid var(--theme-2);
+  border-top: 1px solid var(--teal);
   padding-top: 7px
 }
 
@@ -1983,7 +2026,7 @@
 
 .condrow .cnone {
   font-size: calc(11px * var(--fs));
-  color: var(--text-dim, #8a8a8a);
+  color: var(--text-faint);
   letter-spacing: .5px
 }
 
@@ -1994,7 +2037,7 @@
 
 .condbox .cpip:hover {
   border-color: var(--rust, #a45e3b);
-  color: var(--rust, #a45e3b)
+  color: var(--rust-text, #a45e3b)
 }
 
 .condadd {
@@ -2021,15 +2064,15 @@
   min-width: 0;
   padding: 3px 7px;
   font-size: calc(12px * var(--fs));
-  color: var(--text-cream);
-  background: var(--dark-1);
-  border: 1px solid var(--dark-3);
-  border-radius: 5px
+  color: var(--text-soft);
+  background: var(--bg);
+  border: 1px solid var(--edge);
+  border-radius: var(--radius-sm)
 }
 
 .condsearch input:focus {
   outline: none;
-  border-color: var(--gold-2)
+  border-color: var(--gold)
 }
 
 .condhits {
@@ -2044,22 +2087,22 @@
 .condhit {
   font-size: calc(11px * var(--fs));
   padding: 3px 7px;
-  border-radius: 999px;
-  color: var(--text-cream);
-  background: var(--dark-1);
-  border: 1px solid var(--dark-3);
+  border-radius: var(--radius-pill);
+  color: var(--text-soft);
+  background: var(--bg);
+  border: 1px solid var(--edge);
   cursor: pointer
 }
 
 .condhit:hover {
-  border-color: var(--gold-2);
-  color: var(--gold-3)
+  border-color: var(--gold);
+  color: var(--gold-bright)
 }
 
 .condhit.on {
-  border-color: var(--gold-3);
-  background: var(--theme-2);
-  color: var(--gold-3)
+  border-color: var(--gold-bright);
+  background: var(--teal);
+  color: var(--gold-bright)
 }
 
 /* ── condition categories ─────────────────────────────────────────
@@ -2113,14 +2156,14 @@
 }
 
 .condhit:hover {
-  border-color: var(--cat, var(--gold-2));
-  color: var(--cat, var(--gold-3))
+  border-color: var(--cat, var(--gold));
+  color: var(--cat, var(--gold-bright))
 }
 
 .condhit.on {
   background: color-mix(in srgb, var(--cat, #333) 26%, transparent);
-  border-color: var(--cat, var(--gold-3));
-  color: #fffaf0
+  border-color: var(--cat, var(--gold-bright));
+  color: var(--text)
 }
 
 /* ── card buttons, by what they do ────────────────────────────────
@@ -2137,7 +2180,7 @@
 .tbbtn.tb-book,
 .tbbtn.tb-style {
   border-color: color-mix(in srgb, var(--tb) 62%, transparent);
-  color: color-mix(in srgb, var(--tb) 88%, #fffaf0)
+  color: color-mix(in srgb, var(--tb) 65%, var(--text))
 }
 
 .tbbtn.tb-atk:hover,
@@ -2145,7 +2188,7 @@
 .tbbtn.tb-book:hover,
 .tbbtn.tb-style:hover {
   border-color: var(--tb);
-  color: #fffaf0;
+  color: var(--text);
   background: color-mix(in srgb, var(--tb) 22%, transparent);
   box-shadow: 0 0 7px color-mix(in srgb, var(--tb) 34%, transparent)
 }
@@ -2154,7 +2197,7 @@
    The token's name on the card is the field. No trip into Style to change it. */
 
 .tcname {
-  border-radius: 4px;
+  border-radius: var(--radius-sm);
   padding: 1px 4px;
   margin: -1px -4px;
   outline: none;
@@ -2163,13 +2206,13 @@
 }
 
 .tcname:hover {
-  border-color: var(--theme-3)
+  border-color: var(--teal-soft)
 }
 
 .tcname:focus {
-  border-color: var(--gold-2);
-  background: var(--dark-1);
-  color: var(--text-cream)
+  border-color: var(--gold);
+  background: var(--bg);
+  color: var(--text-soft)
 }
 
 /* Small steppers beside a check on the monster card. */
@@ -2208,24 +2251,24 @@
   height: 20px;
   line-height: 1;
   font-size: calc(12px * var(--fs));
-  border-radius: 4px;
+  border-radius: var(--radius-sm);
   color: var(--cream);
-  background: var(--dark-1);
-  border: 1px solid var(--dark-3);
+  background: var(--bg);
+  border: 1px solid var(--edge);
   cursor: pointer
 }
 
 .cogbtn:hover {
-  color: var(--gold-3);
-  border-color: var(--gold-2)
+  color: var(--gold-bright);
+  border-color: var(--gold)
 }
 
 .smods {
   margin-bottom: 9px;
   padding: 8px;
-  background: var(--dark-1);
-  border: 1px solid var(--theme-2);
-  border-radius: var(--radius)
+  background: var(--bg);
+  border: 1px solid var(--teal);
+  border-radius: var(--radius-pointer)
 }
 
 .smods[hidden] {
@@ -2251,15 +2294,15 @@
 .smodgrid input {
   padding: 3px 6px;
   font-size: calc(12px * var(--fs));
-  color: var(--text-cream);
-  background: var(--dark-2);
-  border: 1px solid var(--dark-3);
-  border-radius: 5px
+  color: var(--text-soft);
+  background: var(--surface);
+  border: 1px solid var(--edge);
+  border-radius: var(--radius-sm)
 }
 
 .smodgrid input:focus {
   outline: none;
-  border-color: var(--gold-2)
+  border-color: var(--gold)
 }
 
 .smods .hint {
@@ -2299,19 +2342,19 @@
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  border: 1px solid var(--theme-3);
-  background: var(--dark-1)
+  border: 1px solid var(--teal-soft);
+  background: var(--bg)
 }
 
 .recpip.on {
-  background: var(--gold-2);
-  border-color: var(--gold-3)
+  background: var(--gold);
+  border-color: var(--gold-bright)
 }
 
 .recleft,
 .recnote {
   flex: 1;
-  font-family: var(--mono);
+  font-family: var(--font-mono);
   font-size: calc(10.5px * var(--fs));
   color: var(--cream);
   opacity: .8
@@ -2364,9 +2407,9 @@
   gap: 3px;
   min-width: 0;
   padding: 2px 4px;
-  background: var(--dark-1);
-  border: 1px solid var(--theme-1);
-  border-radius: 5px
+  background: var(--bg);
+  border: 1px solid var(--teal-deep);
+  border-radius: var(--radius-sm)
 }
 
 #monsterCard .mcchecks b,
@@ -2402,13 +2445,13 @@
 .featlocked > summary {
   cursor: pointer;
   padding: 5px 8px;
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   font-size: calc(10px * var(--fs));
   letter-spacing: 1.4px;
   text-transform: uppercase;
-  color: var(--gold-2);
-  background: var(--dark-1);
-  border: 1px solid var(--theme-1);
+  color: var(--gold);
+  background: var(--bg);
+  border: 1px solid var(--teal-deep);
   list-style: none
 }
 
@@ -2420,7 +2463,7 @@
 .featlocked:not([open]) > summary::before { content: '\25b8  ' }
 
 .featlocked > summary b {
-  font-family: var(--mono);
+  font-family: var(--font-mono);
   color: var(--cream);
   opacity: .75
 }
@@ -2462,9 +2505,9 @@
   max-height: 88vh;
   overflow-y: auto;
   padding: 14px;
-  background: var(--panel-solid);
-  border: 1px solid var(--gold-2);
-  border-radius: var(--radius);
+  background: var(--glass-solid);
+  border: 1px solid var(--gold);
+  border-radius: var(--radius-pointer);
   box-shadow: var(--shadow-lg)
 }
 
@@ -2477,9 +2520,9 @@
 
 .gainhead h4 {
   flex: 1;
-  font-family: var(--serif);
+  font-family: var(--font-head);
   font-size: calc(15px * var(--fs));
-  color: var(--gold-3)
+  color: var(--gold-bright)
 }
 
 .gainlede {
@@ -2501,12 +2544,12 @@
   font-size: calc(9.5px * var(--fs));
   letter-spacing: 1.6px;
   text-transform: uppercase;
-  color: var(--gold-2)
+  color: var(--gold)
 }
 
 .gaintot {
   margin-left: auto;
-  font-family: var(--mono);
+  font-family: var(--font-mono);
   font-size: calc(10px * var(--fs));
   letter-spacing: 0;
   text-transform: none;
@@ -2526,17 +2569,17 @@
   justify-content: space-between;
   gap: 6px;
   padding: 6px 9px;
-  border-radius: 6px;
-  color: var(--text-cream);
-  background: var(--dark-1);
-  border: 1px solid var(--theme-2);
+  border-radius: var(--radius-sm);
+  color: var(--text-soft);
+  background: var(--bg);
+  border: 1px solid var(--teal);
   cursor: pointer;
   font-size: calc(12px * var(--fs))
 }
 
 .gaincheck:hover {
-  border-color: var(--gold-2);
-  background: var(--theme-1)
+  border-color: var(--gold);
+  background: var(--teal-deep)
 }
 
 .gaincheck.full {
@@ -2545,9 +2588,9 @@
 }
 
 .gaincheck .gcval {
-  font-family: var(--mono);
+  font-family: var(--font-mono);
   font-size: calc(11px * var(--fs));
-  color: var(--gold-3)
+  color: var(--gold-bright)
 }
 
 .gainothers {
@@ -2561,28 +2604,28 @@
   flex-direction: column;
   gap: 2px;
   padding: 8px 9px;
-  border-radius: 7px;
-  color: var(--text-cream);
-  background: var(--dark-1);
-  border: 1px solid var(--theme-2);
+  border-radius: var(--radius-pointer);
+  color: var(--text-soft);
+  background: var(--bg);
+  border: 1px solid var(--teal);
   cursor: pointer;
   text-align: left
 }
 
 .gainother b {
   font-size: calc(12px * var(--fs));
-  color: var(--gold-3)
+  color: var(--gold-bright)
 }
 
 .gainother span {
-  font-family: var(--mono);
+  font-family: var(--font-mono);
   font-size: calc(10.5px * var(--fs));
   opacity: .75
 }
 
 .gainother:hover:not(:disabled) {
-  border-color: var(--gold-2);
-  background: var(--theme-1)
+  border-color: var(--gold);
+  background: var(--teal-deep)
 }
 
 .gainother:disabled {
@@ -2598,17 +2641,17 @@
 /* the chip on a taken step */
 .gainchip {
   cursor: pointer;
-  border-color: var(--theme-3)
+  border-color: var(--teal-soft)
 }
 
 .gainchip:hover {
-  border-color: var(--gold-2);
-  color: var(--gold-3)
+  border-color: var(--gold);
+  color: var(--gold-bright)
 }
 
 .gainchip.none {
   border-style: dashed;
-  color: var(--rust, #a45e3b);
+  color: var(--rust-text, #a45e3b);
   border-color: var(--rust, #a45e3b)
 }
 
@@ -2634,9 +2677,9 @@
 .traybox {
   width: min(360px, 94vw);
   padding: 14px;
-  background: var(--panel-solid);
-  border: 1px solid var(--gold-2);
-  border-radius: var(--radius);
+  background: var(--glass-solid);
+  border: 1px solid var(--gold);
+  border-radius: var(--radius-pointer);
   box-shadow: var(--shadow-lg)
 }
 
@@ -2649,13 +2692,13 @@
 
 .trayhead h4 {
   flex: 1;
-  font-family: var(--serif);
+  font-family: var(--font-head);
   font-size: calc(14px * var(--fs));
-  color: var(--gold-3)
+  color: var(--gold-bright)
 }
 
 .traycost {
-  font-family: var(--mono);
+  font-family: var(--font-mono);
   font-size: calc(10.5px * var(--fs));
   color: var(--cream);
   opacity: .8;
@@ -2665,9 +2708,9 @@
 .traydesc {
   font-size: calc(11.5px * var(--fs));
   line-height: 1.5;
-  color: var(--text-cream);
-  background: var(--dark-1);
-  border-left: 2px solid var(--theme-3);
+  color: var(--text-soft);
+  background: var(--bg);
+  border-left: 2px solid var(--teal-soft);
   border-radius: 0 5px 5px 0;
   padding: 6px 8px;
   margin-bottom: 10px;
@@ -2692,9 +2735,9 @@
 }
 
 .traybase {
-  font-family: var(--mono);
+  font-family: var(--font-mono);
   font-size: calc(14px * var(--fs));
-  color: var(--gold-3)
+  color: var(--gold-bright)
 }
 
 .trayplus {
@@ -2718,17 +2761,17 @@
 
 .trayrow input {
   padding: 4px 7px;
-  font-family: var(--mono);
+  font-family: var(--font-mono);
   font-size: calc(12.5px * var(--fs));
-  color: var(--text-cream);
-  background: var(--dark-1);
-  border: 1px solid var(--dark-3);
-  border-radius: 5px
+  color: var(--text-soft);
+  background: var(--bg);
+  border: 1px solid var(--edge);
+  border-radius: var(--radius-sm)
 }
 
 .trayrow input:focus {
   outline: none;
-  border-color: var(--gold-2)
+  border-color: var(--gold)
 }
 
 .trayadv {
@@ -2741,21 +2784,21 @@
   flex: 1;
   padding: 5px 4px;
   font-size: calc(10.5px * var(--fs));
-  border-radius: 5px;
+  border-radius: var(--radius-sm);
   color: var(--cream);
-  background: var(--dark-1);
-  border: 1px solid var(--theme-2);
+  background: var(--bg);
+  border: 1px solid var(--teal);
   cursor: pointer
 }
 
 .trayadv button:hover {
-  border-color: var(--gold-2)
+  border-color: var(--gold)
 }
 
 .trayadv button.on {
-  color: var(--gold-3);
-  background: var(--theme-2);
-  border-color: var(--gold-3)
+  color: var(--gold-bright);
+  background: var(--teal);
+  border-color: var(--gold-bright)
 }
 
 .trayforced {
@@ -2763,7 +2806,7 @@
   padding: 5px 8px;
   font-size: calc(10.5px * var(--fs));
   color: var(--cream);
-  background: var(--dark-1);
+  background: var(--bg);
   border-left: 2px solid var(--rust, #a45e3b);
   border-radius: 0 5px 5px 0
 }
@@ -2797,15 +2840,15 @@
   min-width: 0;
   padding: 4px 7px;
   font-size: calc(12.5px * var(--fs));
-  color: var(--text-cream);
-  background: var(--dark-1);
-  border: 1px solid var(--dark-3);
-  border-radius: 5px
+  color: var(--text-soft);
+  background: var(--bg);
+  border: 1px solid var(--edge);
+  border-radius: var(--radius-sm)
 }
 
 .trayrow select:focus {
   outline: none;
-  border-color: var(--gold-2)
+  border-color: var(--gold)
 }
 
 /* Not enough Mana is a warning, not a locked door: the row dims and says what
@@ -2817,12 +2860,12 @@
 
 .tiercost.short,
 .tbbtn.short {
-  color: var(--rust, #a45e3b);
+  color: var(--rust-text, #a45e3b);
   border-color: var(--rust, #a45e3b)
 }
 
 .tbbtn.short:hover {
-  color: #fffaf0;
+  color: var(--text);
   background: rgba(164, 94, 59, .2)
 }
 
@@ -2831,7 +2874,7 @@
   padding: 6px 8px;
   font-size: calc(11px * var(--fs));
   line-height: 1.45;
-  color: var(--text-cream);
+  color: var(--text-soft);
   background: rgba(164, 94, 59, .14);
   border-left: 2px solid var(--rust, #a45e3b);
   border-radius: 0 5px 5px 0
@@ -2845,9 +2888,9 @@
 .geareditor {
   margin-top: 8px;
   padding: 9px;
-  background: var(--dark-1);
-  border: 1px solid var(--theme-2);
-  border-radius: var(--radius)
+  background: var(--bg);
+  border: 1px solid var(--teal);
+  border-radius: var(--radius-pointer)
 }
 
 .gefields {
@@ -2879,10 +2922,10 @@
   font-family: inherit;
   letter-spacing: 0;
   text-transform: none;
-  color: var(--text-cream);
-  background: var(--dark-2);
-  border: 1px solid var(--dark-3);
-  border-radius: 5px
+  color: var(--text-soft);
+  background: var(--surface);
+  border: 1px solid var(--edge);
+  border-radius: var(--radius-sm)
 }
 
 .gefields textarea {
@@ -2893,7 +2936,7 @@
 .gefields input:focus,
 .gefields textarea:focus {
   outline: none;
-  border-color: var(--gold-2)
+  border-color: var(--gold)
 }
 
 .gehint {
@@ -2921,10 +2964,10 @@
   align-items: center;
   justify-content: center;
   border-radius: 11px;
-  font-family: var(--mono);
+  font-family: var(--font-mono);
   font-size: calc(12px * var(--fs));
-  color: var(--dark-1);
-  background: var(--gold-3)
+  color: var(--bg);
+  background: var(--gold-bright)
 }
 
 .gcensus {
@@ -2950,7 +2993,7 @@
 }
 
 .gmore {
-  font-family: var(--mono);
+  font-family: var(--font-mono);
   font-size: calc(10px * var(--fs));
   color: var(--cream);
   opacity: .75
@@ -2961,15 +3004,15 @@
   min-width: 0;
   padding: 3px 6px;
   font-size: calc(11.5px * var(--fs));
-  color: var(--text-cream);
-  background: var(--dark-1);
-  border: 1px solid var(--dark-3);
-  border-radius: 5px
+  color: var(--text-soft);
+  background: var(--bg);
+  border: 1px solid var(--edge);
+  border-radius: var(--radius-sm)
 }
 
 #groupCard select:focus {
   outline: none;
-  border-color: var(--gold-2)
+  border-color: var(--gold)
 }
 
 /* The character card now offers what the character can actually do, so its
@@ -2991,7 +3034,7 @@
 }
 
 #tokenCard .tcbtns .tbbtn b {
-  font-family: var(--mono);
+  font-family: var(--font-mono);
   font-size: calc(10px * var(--fs));
   opacity: .8;
   margin-left: 3px
@@ -3042,8 +3085,8 @@
   left: 0;
   right: 0;
   height: 2px;
-  background: var(--gold-3);
-  box-shadow: 0 0 6px var(--gold-2);
+  background: var(--gold-bright);
+  box-shadow: 0 0 6px var(--gold);
   pointer-events: none;
   border-radius: 1px
 }
@@ -3061,7 +3104,7 @@
   line-height: 1;
   font-size: calc(13px * var(--fs));
   border: 0;
-  border-radius: 4px;
+  border-radius: var(--radius-sm);
   background: transparent;
   color: var(--cream);
   opacity: .45;
@@ -3074,12 +3117,12 @@
 
 .pinbtn:hover {
   opacity: 1;
-  color: var(--gold-3)
+  color: var(--gold-bright)
 }
 
 .pinbtn.on {
   opacity: 1;
-  color: var(--gold-3)
+  color: var(--gold-bright)
 }
 
 /* ── gear, told apart at a glance ─────────────────────────────────
@@ -3115,8 +3158,8 @@
 }
 
 .gearrow .feattag {
-  border-color: color-mix(in srgb, var(--kind, var(--theme-3)) 55%, transparent);
-  color: color-mix(in srgb, var(--kind, var(--cream)) 85%, #fffaf0)
+  border-color: color-mix(in srgb, var(--kind, var(--teal-soft)) 55%, transparent);
+  color: color-mix(in srgb, var(--kind, var(--cream)) 65%, var(--text))
 }
 
 /* Features that can actually be done, rather than only read. */
@@ -3125,12 +3168,12 @@
    a change to the rulebook. The card says so. */
 
 .featcard.edited {
-  border-left: 2px solid var(--gold-2)
+  border-left: 2px solid var(--gold)
 }
 
 .feattag.edited {
-  border-color: var(--gold-2);
-  color: var(--gold-3)
+  border-color: var(--gold);
+  color: var(--gold-bright)
 }
 
 /* The written wording shows through as a placeholder, so an empty field is
@@ -3144,7 +3187,7 @@
 }
 
 .fehint b {
-  color: var(--gold-3);
+  color: var(--gold-bright);
   opacity: 1
 }
 
@@ -3205,8 +3248,8 @@
 }
 
 .actside .tbbtn.drop:hover {
-  color: var(--red-2);
-  border-color: var(--red-2)
+  color: var(--danger);
+  border-color: var(--danger)
 }
 
 /* ── a feature folds away ─────────────────────────────────────────
@@ -3223,13 +3266,13 @@
 }
 
 .featcard:not(.open) .actbody:hover .feathead b {
-  color: var(--gold-3)
+  color: var(--gold-bright)
 }
 
 .featcard .feathead b::after {
   content: ' \25b8';
   font-size: calc(9px * var(--fs));
-  color: var(--gold-2);
+  color: var(--gold);
   opacity: .6
 }
 
@@ -3257,20 +3300,20 @@
   display: block;
   margin: 5px 0 0;
   padding: 1px 7px;
-  font-family: var(--mono);
+  font-family: var(--font-mono);
   font-size: calc(9px * var(--fs));
   letter-spacing: 1.1px;
   text-transform: uppercase;
-  color: var(--gold-2);
-  background: var(--dark-1);
-  border: 1px solid var(--theme-3);
-  border-radius: 9px;
+  color: var(--gold);
+  background: var(--bg);
+  border: 1px solid var(--teal-soft);
+  border-radius: var(--radius-pointer);
   cursor: pointer
 }
 
 .readmore:hover {
-  color: var(--gold-3);
-  border-color: var(--gold-2)
+  color: var(--gold-bright);
+  border-color: var(--gold)
 }
 
 
@@ -3328,10 +3371,10 @@
   font-size: calc(9px * var(--fs));
   letter-spacing: .6px;
   padding: 1px 6px;
-  border-radius: 9px;
-  color: var(--gold-3);
-  background: var(--theme-1);
-  border: 1px solid var(--theme-2)
+  border-radius: var(--radius-pointer);
+  color: var(--gold-bright);
+  background: var(--teal-deep);
+  border: 1px solid var(--teal)
 }
 
 .carries::before {
@@ -3349,13 +3392,13 @@
 .featkids {
   margin-top: 8px;
   padding-top: 6px;
-  border-top: 1px dashed var(--theme-2)
+  border-top: 1px dashed var(--teal)
 }
 
 /* An upgrade sits under its base and reads as part of it. */
 .featcard.upgrade {
   margin-left: 10px;
-  border-left: 2px solid var(--theme-2);
+  border-left: 2px solid var(--teal);
   background: transparent
 }
 
@@ -3382,10 +3425,10 @@
   font-size: calc(11px * var(--fs));
   line-height: 1.45;
   color: var(--cream);
-  background: var(--dark-1);
-  border: 1px solid var(--theme-1);
-  border-left: 2px solid var(--gold-2);
-  border-radius: 6px
+  background: var(--bg);
+  border: 1px solid var(--teal-deep);
+  border-left: 2px solid var(--gold);
+  border-radius: var(--radius-sm)
 }
 
 .scsec {
@@ -3400,7 +3443,7 @@
   font-size: calc(10px * var(--fs));
   letter-spacing: 1.3px;
   text-transform: uppercase;
-  color: var(--gold-2)
+  color: var(--gold)
 }
 
 .schead b {
@@ -3418,32 +3461,32 @@
   padding: 0;
   font-size: calc(14px * var(--fs));
   line-height: 1;
-  color: var(--gold-3);
-  background: var(--dark-1);
-  border: 1px solid var(--theme-2);
-  border-radius: 5px;
+  color: var(--gold-bright);
+  background: var(--bg);
+  border: 1px solid var(--teal);
+  border-radius: var(--radius-sm);
   cursor: pointer
 }
 
 .scadd:hover {
-  background: var(--theme-1)
+  background: var(--teal-deep)
 }
 
 .scnone {
   margin: 3px 0 0;
   font-size: calc(10px * var(--fs));
   font-style: italic;
-  color: var(--theme-3)
+  color: var(--teal-text)
 }
 
 .scrow {
   margin-top: 3px;
-  border-radius: 6px
+  border-radius: var(--radius-sm)
 }
 
 .scrow.open {
-  background: var(--dark-1);
-  box-shadow: inset 0 0 0 1px var(--theme-2)
+  background: var(--bg);
+  box-shadow: inset 0 0 0 1px var(--teal)
 }
 
 .scline {
@@ -3467,10 +3510,10 @@
   padding: 4px 6px;
   text-align: left;
   font-size: calc(11px * var(--fs));
-  color: var(--text-plain);
-  background: var(--theme-1);
+  color: var(--text);
+  background: var(--teal-deep);
   border: 0;
-  border-radius: 5px;
+  border-radius: var(--radius-sm);
   cursor: pointer
 }
 
@@ -3488,7 +3531,7 @@
   font-size: calc(8px * var(--fs));
   letter-spacing: .8px;
   text-transform: uppercase;
-  color: var(--gold-2)
+  color: var(--gold)
 }
 
 .slname {
@@ -3503,7 +3546,7 @@
   font-size: calc(10px * var(--fs));
   line-height: 1.45;
   font-weight: 400;
-  color: var(--text-cream)
+  color: var(--text-soft)
 }
 
 .scacts {
@@ -3513,7 +3556,7 @@
 }
 
 .scname:hover {
-  background: var(--theme-2)
+  background: var(--teal)
 }
 
 /* Whatever the narrator typed, on one line. A feature's effect is a
@@ -3536,20 +3579,20 @@
   font-size: calc(10px * var(--fs));
   line-height: 1;
   color: var(--cream);
-  background: var(--dark-1);
-  border: 1px solid var(--theme-1);
-  border-radius: 5px;
+  background: var(--bg);
+  border: 1px solid var(--teal-deep);
+  border-radius: var(--radius-sm);
   cursor: pointer
 }
 
 .scroll {
-  color: var(--gold-3)
+  color: var(--gold-bright)
 }
 
 .scroll:hover,
 .scmove:hover,
 .scdel:hover {
-  background: var(--theme-1)
+  background: var(--teal-deep)
 }
 
 /* A disabled control says why rather than going quiet: the top row has
@@ -3573,7 +3616,7 @@
   font-size: calc(9px * var(--fs));
   letter-spacing: 1px;
   text-transform: uppercase;
-  color: var(--gold-2)
+  color: var(--gold)
 }
 
 .scform input,
@@ -3583,10 +3626,10 @@
   padding: 4px 6px;
   font: inherit;
   font-size: calc(11px * var(--fs));
-  color: var(--text-plain);
-  background: var(--dark-2);
-  border: 1px solid var(--theme-2);
-  border-radius: 5px
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--teal);
+  border-radius: var(--radius-sm)
 }
 
 .scform textarea {
@@ -3598,7 +3641,7 @@
 .scform select:focus,
 .scform textarea:focus {
   outline: none;
-  border-color: var(--gold-2)
+  border-color: var(--gold)
 }
 
 /* Borrowing a block out of the book. The hits are a short list on purpose:
@@ -3609,9 +3652,9 @@
   gap: 3px;
   margin-top: 6px;
   padding: 6px;
-  background: var(--dark-1);
-  border: 1px solid var(--theme-2);
-  border-radius: 6px
+  background: var(--bg);
+  border: 1px solid var(--teal);
+  border-radius: var(--radius-sm)
 }
 
 .scbook input {
@@ -3619,15 +3662,15 @@
   padding: 4px 6px;
   font: inherit;
   font-size: calc(11px * var(--fs));
-  color: var(--text-plain);
-  background: var(--dark-2);
-  border: 1px solid var(--theme-2);
-  border-radius: 5px
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--teal);
+  border-radius: var(--radius-sm)
 }
 
 .scbook input:focus {
   outline: none;
-  border-color: var(--gold-2)
+  border-color: var(--gold)
 }
 
 .scbookhit {
@@ -3638,21 +3681,21 @@
   padding: 4px 6px;
   text-align: left;
   font-size: calc(11px * var(--fs));
-  color: var(--text-plain);
-  background: var(--theme-1);
+  color: var(--text);
+  background: var(--teal-deep);
   border: 0;
-  border-radius: 5px;
+  border-radius: var(--radius-sm);
   cursor: pointer
 }
 
 .scbookhit:hover {
-  background: var(--theme-2)
+  background: var(--teal)
 }
 
 .scbookhit small {
   flex: none;
   font-size: calc(9px * var(--fs));
-  color: var(--gold-3)
+  color: var(--gold-bright)
 }
 
 
@@ -3667,12 +3710,12 @@
   flex: 1;
   min-width: 0;
   padding: 4px 6px;
-  font-family: var(--mono);
+  font-family: var(--font-mono);
   font-size: calc(10px * var(--fs));
-  color: var(--text-plain);
-  background: var(--dark-1);
-  border: 1px solid var(--theme-2);
-  border-radius: 5px
+  color: var(--text);
+  background: var(--bg);
+  border: 1px solid var(--teal);
+  border-radius: var(--radius-sm)
 }
 
 .qrow {
@@ -3688,27 +3731,27 @@
   font-size: calc(10px * var(--fs));
   letter-spacing: 1px;
   text-transform: uppercase;
-  color: var(--gold-2)
+  color: var(--gold)
 }
 
 .qnum {
   flex: none;
-  font-family: var(--mono);
+  font-family: var(--font-mono);
   font-size: calc(12px * var(--fs));
-  color: var(--text-plain)
+  color: var(--text)
 }
 
 .qnum small {
   margin-left: 3px;
   font-size: calc(9px * var(--fs));
-  color: var(--theme-3)
+  color: var(--teal-text)
 }
 
 .qbar {
   flex: 1;
   height: 5px;
-  background: var(--dark-1);
-  border: 1px solid var(--theme-1);
+  background: var(--bg);
+  border: 1px solid var(--teal-deep);
   border-radius: 3px;
   overflow: hidden
 }
@@ -3716,7 +3759,7 @@
 .qbar i {
   display: block;
   height: 100%;
-  background: linear-gradient(90deg, var(--theme-3), var(--gold-2));
+  background: linear-gradient(90deg, var(--teal-soft), var(--gold));
   transition: width .3s
 }
 
@@ -3724,7 +3767,7 @@
   margin: 2px 0 0 52px;
   font-size: calc(9px * var(--fs));
   line-height: 1.4;
-  color: var(--theme-3)
+  color: var(--teal-text)
 }
 
 
@@ -3736,15 +3779,15 @@
   padding: 4px 7px;
   font-size: calc(14px * var(--fs));
   letter-spacing: 2px;
-  color: var(--text-plain);
-  background: var(--dark-1);
-  border: 1px solid var(--theme-2);
-  border-radius: 5px
+  color: var(--text);
+  background: var(--bg);
+  border: 1px solid var(--teal);
+  border-radius: var(--radius-sm)
 }
 
 .setemoji:focus {
   outline: none;
-  border-color: var(--gold-2)
+  border-color: var(--gold)
 }
 
 
@@ -3771,9 +3814,9 @@
   display: flex;
   flex-direction: column;
   pointer-events: auto;
-  background: var(--panel-solid);
-  border: 1px solid var(--gold-2);
-  border-radius: var(--radius);
+  background: var(--glass-solid);
+  border: 1px solid var(--gold);
+  border-radius: var(--radius-pointer);
   box-shadow: var(--shadow-lg);
   overflow: hidden
 }
@@ -3783,8 +3826,8 @@
   align-items: center;
   gap: 7px;
   padding: 7px 8px;
-  background: var(--theme-1);
-  border-bottom: 1px solid var(--theme-2);
+  background: var(--teal-deep);
+  border-bottom: 1px solid var(--teal);
   cursor: grab;
   touch-action: none
 }
@@ -3797,7 +3840,7 @@
   flex: 1;
   min-width: 0;
   font-size: calc(13px * var(--fs));
-  color: var(--text-plain);
+  color: var(--text);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap
@@ -3833,7 +3876,7 @@
   font-size: calc(9px * var(--fs));
   letter-spacing: 1px;
   text-transform: uppercase;
-  color: var(--gold-2)
+  color: var(--gold)
 }
 
 .mcwide {
@@ -3847,10 +3890,10 @@
   padding: 4px 6px;
   font: inherit;
   font-size: calc(11px * var(--fs));
-  color: var(--text-plain);
-  background: var(--dark-2);
-  border: 1px solid var(--theme-2);
-  border-radius: 5px
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--teal);
+  border-radius: var(--radius-sm)
 }
 
 .minioncard textarea {
@@ -3862,7 +3905,7 @@
 .minioncard textarea:focus,
 .minioncard select:focus {
   outline: none;
-  border-color: var(--gold-2)
+  border-color: var(--gold)
 }
 
 /* Physical and Mental are two halves of one budget and the budget is PL,
@@ -3876,19 +3919,19 @@
   font-size: calc(9px * var(--fs));
   letter-spacing: .6px;
   text-transform: uppercase;
-  color: var(--gold-2)
+  color: var(--gold)
 }
 
 .mcbudget b {
   margin: 0 2px;
   font-size: calc(13px * var(--fs));
-  color: var(--text-plain)
+  color: var(--text)
 }
 
 .mcbudget small {
   letter-spacing: normal;
   text-transform: none;
-  color: var(--theme-3)
+  color: var(--teal-text)
 }
 
 .mcstep {
@@ -3905,14 +3948,14 @@
   font-size: calc(11px * var(--fs));
   line-height: 1;
   color: var(--cream);
-  background: var(--dark-2);
-  border: 1px solid var(--theme-2);
-  border-radius: 4px;
+  background: var(--surface);
+  border: 1px solid var(--teal);
+  border-radius: var(--radius-sm);
   cursor: pointer
 }
 
 .mcstep button:hover {
-  background: var(--theme-1)
+  background: var(--teal-deep)
 }
 
 /* ── how it looks on the map ──
@@ -3923,7 +3966,7 @@
   margin: 0 0 8px;
   font-size: calc(11px * var(--fs));
   line-height: 1.45;
-  color: var(--text-cream)
+  color: var(--text-soft)
 }
 
 .mcacts {
@@ -3951,7 +3994,7 @@
 
 .mctitle b {
   font-size: calc(13px * var(--fs));
-  color: var(--text-plain);
+  color: var(--text);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap
@@ -3974,7 +4017,7 @@
   height: 20px;
   font-size: calc(11px * var(--fs));
   line-height: 1;
-  color: var(--dark-1)
+  color: var(--bg)
 }
 
 /* PL, the two halves and the wounds, on one line and read together. */
@@ -3984,17 +4027,17 @@
   gap: 3px 12px;
   padding-bottom: 7px;
   margin-bottom: 8px;
-  border-bottom: 1px solid var(--theme-2);
+  border-bottom: 1px solid var(--teal);
   font-size: calc(9px * var(--fs));
   letter-spacing: .8px;
   text-transform: uppercase;
-  color: var(--gold-2)
+  color: var(--gold)
 }
 
 .mcnums b {
   margin-left: 3px;
   font-size: calc(13px * var(--fs));
-  color: var(--text-plain)
+  color: var(--text)
 }
 
 /* ── attacks ──
@@ -4013,11 +4056,11 @@
   align-items: center;
   gap: 6px;
   padding: 3px 4px;
-  border-radius: 5px
+  border-radius: var(--radius-sm)
 }
 
 .mcatk:hover {
-  background: var(--theme-1)
+  background: var(--teal-deep)
 }
 
 .mcatk em {
@@ -4027,19 +4070,19 @@
   font-size: calc(8px * var(--fs));
   letter-spacing: .8px;
   text-transform: uppercase;
-  color: var(--gold-2)
+  color: var(--gold)
 }
 
 .mcatk span {
   flex: 1;
   min-width: 0;
   font-size: calc(11px * var(--fs));
-  color: var(--text-plain)
+  color: var(--text)
 }
 
 .mcatk b {
   flex: none;
-  font-family: var(--mono);
+  font-family: var(--font-mono);
   font-size: calc(11px * var(--fs));
   color: var(--cream)
 }
@@ -4050,15 +4093,15 @@
   height: 20px;
   padding: 0;
   font-size: calc(9px * var(--fs));
-  color: var(--gold-3);
-  background: var(--theme-1);
-  border: 1px solid var(--theme-2);
-  border-radius: 5px;
+  color: var(--gold-bright);
+  background: var(--teal-deep);
+  border: 1px solid var(--teal);
+  border-radius: var(--radius-sm);
   cursor: pointer
 }
 
 .mcroll:hover {
-  background: var(--theme-2)
+  background: var(--teal)
 }
 
 /* ── features ──
@@ -4067,21 +4110,21 @@
 .mcfeat {
   margin-bottom: 6px;
   padding: 6px 8px;
-  background: var(--dark-1);
-  border: 1px solid var(--theme-1);
-  border-radius: 6px
+  background: var(--bg);
+  border: 1px solid var(--teal-deep);
+  border-radius: var(--radius-sm)
 }
 
 .mcfeat b {
   font-size: calc(11px * var(--fs));
-  color: var(--gold-3)
+  color: var(--gold-bright)
 }
 
 .mcfeat p {
   margin: 3px 0 0;
   font-size: calc(10px * var(--fs));
   line-height: 1.45;
-  color: var(--text-cream)
+  color: var(--text-soft)
 }
 
 /* ── the face, as one line and a button ── */
@@ -4096,7 +4139,7 @@
   height: 24px;
   font-size: calc(12px * var(--fs));
   line-height: 1;
-  color: var(--dark-1);
+  color: var(--bg);
   border: 1px solid rgba(0, 0, 0, .55);
   border-radius: 50%
 }
@@ -4121,9 +4164,9 @@
   display: none;
   width: 232px;
   z-index: 40;
-  background: var(--panel-solid);
-  border: 1px solid var(--gold-2);
-  border-radius: var(--radius);
+  background: var(--glass-solid);
+  border: 1px solid var(--gold);
+  border-radius: var(--radius-pointer);
   box-shadow: var(--shadow-lg);
   overflow: hidden
 }
@@ -4137,8 +4180,8 @@
   align-items: center;
   gap: 7px;
   padding: 6px 8px;
-  background: var(--theme-1);
-  border-bottom: 1px solid var(--theme-2);
+  background: var(--teal-deep);
+  border-bottom: 1px solid var(--teal);
   cursor: grab;
   touch-action: none
 }
@@ -4151,7 +4194,7 @@
   flex: 1;
   min-width: 0;
   font-size: calc(12px * var(--fs));
-  color: var(--text-plain);
+  color: var(--text);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap
@@ -4166,7 +4209,7 @@
   height: 20px;
   font-size: calc(11px * var(--fs));
   line-height: 1;
-  color: var(--dark-1);
+  color: var(--bg);
   border: 1px solid rgba(0, 0, 0, .5);
   border-radius: 50%
 }
@@ -4187,7 +4230,7 @@
   font-size: calc(9px * var(--fs));
   letter-spacing: 1px;
   text-transform: uppercase;
-  color: var(--gold-2)
+  color: var(--gold)
 }
 
 .tokenedit input[type=color] {
@@ -4204,16 +4247,16 @@
   padding: 4px 6px;
   font: inherit;
   font-size: calc(11px * var(--fs));
-  color: var(--text-plain);
-  background: var(--dark-2);
-  border: 1px solid var(--theme-2);
-  border-radius: 5px
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--teal);
+  border-radius: var(--radius-sm)
 }
 
 .tokenedit input:focus,
 .tokenedit select:focus {
   outline: none;
-  border-color: var(--gold-2)
+  border-color: var(--gold)
 }
 
 .teglyphs {
@@ -4229,33 +4272,33 @@
   padding: 0;
   font-size: calc(12px * var(--fs));
   line-height: 1;
-  background: var(--dark-2);
-  border: 1px solid var(--theme-1);
-  border-radius: 5px;
+  background: var(--surface);
+  border: 1px solid var(--teal-deep);
+  border-radius: var(--radius-sm);
   cursor: pointer
 }
 
 .teg.none {
   font-size: calc(8px * var(--fs));
   letter-spacing: .5px;
-  color: var(--theme-3)
+  color: var(--teal-text)
 }
 
 .teg:hover {
-  background: var(--theme-1);
+  background: var(--teal-deep);
   transform: scale(1.1)
 }
 
 .teg.on {
-  border-color: var(--gold-2);
-  background: var(--theme-1)
+  border-color: var(--gold);
+  background: var(--teal-deep)
 }
 
 .tehint {
   margin: 0;
   font-size: calc(9px * var(--fs));
   line-height: 1.45;
-  color: var(--theme-3)
+  color: var(--teal-text)
 }
 
 
@@ -4272,9 +4315,9 @@
   gap: 4px;
   margin-top: 7px;
   padding: 6px;
-  background: var(--dark-2);
-  border: 1px solid var(--gold-1);
-  border-radius: 6px
+  background: var(--surface);
+  border: 1px solid var(--gold-deep);
+  border-radius: var(--radius-sm)
 }
 
 .castopt {
@@ -4284,20 +4327,20 @@
   padding: 3px 8px;
   font: inherit;
   font-size: calc(11px * var(--fs));
-  color: var(--text-plain);
-  background: var(--theme-1);
-  border: 1px solid var(--theme-2);
-  border-radius: 5px;
+  color: var(--text);
+  background: var(--teal-deep);
+  border: 1px solid var(--teal);
+  border-radius: var(--radius-sm);
   cursor: pointer
 }
 
 .castopt:hover {
-  background: var(--theme-2);
-  border-color: var(--gold-2)
+  background: var(--teal);
+  border-color: var(--gold)
 }
 
 .castopt small {
-  font-family: var(--mono);
+  font-family: var(--font-mono);
   font-size: calc(9px * var(--fs));
   color: var(--cream)
 }
@@ -4323,12 +4366,12 @@
   line-height: 1;
   color: var(--cream);
   background: none;
-  border: 1px solid var(--theme-2);
-  border-radius: 5px;
+  border: 1px solid var(--teal);
+  border-radius: var(--radius-sm);
   cursor: pointer
 }
 
 .castoff:hover {
-  color: var(--red-2);
-  border-color: var(--red-2)
+  color: var(--danger);
+  border-color: var(--danger)
 }

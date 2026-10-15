@@ -4,20 +4,20 @@
    gold reserved for the kept die, successes and criticals. */
 
 .rcard {
-  background: var(--dark-1);
-  border: 1px solid var(--theme-2);
-  border-left: 3px solid var(--theme-3);
-  border-radius: 6px;
+  background: var(--bg);
+  border: 1px solid var(--teal);
+  border-left: 3px solid var(--teal-soft);
+  border-radius: var(--radius-sm);
   padding: 6px 9px 7px
 }
 
 .rcard.crit {
-  border-left-color: var(--gold-3);
+  border-left-color: var(--gold-bright);
   box-shadow: 0 0 0 1px rgba(255, 215, 0, .18), 0 0 14px rgba(255, 215, 0, .08)
 }
 
 .rcard.fumble {
-  border-left-color: var(--red-2)
+  border-left-color: var(--danger)
 }
 
 .rchead {
@@ -31,7 +31,7 @@
   font-size: calc(10.5px * var(--fs));
   letter-spacing: 1px;
   text-transform: uppercase;
-  color: var(--gold-3);
+  color: var(--gold-bright);
   font-weight: 600;
   white-space: nowrap
 }
@@ -39,7 +39,7 @@
 .rclabel {
   flex: 1;
   font-size: calc(12px * var(--fs));
-  color: var(--text-cream);
+  color: var(--text-soft);
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -47,8 +47,8 @@
 }
 
 .rchead .t {
-  color: var(--dark-3);
-  font-family: var(--mono);
+  color: var(--edge);
+  font-family: var(--font-mono);
   font-size: calc(9px * var(--fs));
   text-shadow: none
 }
@@ -58,20 +58,20 @@
   letter-spacing: .8px;
   text-transform: uppercase;
   padding: 1px 6px;
-  border-radius: 9px;
+  border-radius: var(--radius-pointer);
   white-space: nowrap
 }
 
 .rctag.crit {
-  background: var(--gold-3);
-  color: var(--dark-1);
+  background: var(--gold-bright);
+  color: var(--bg);
   text-shadow: none;
   font-weight: 700
 }
 
 .rctag.fumble {
   background: var(--danger-bg);
-  color: var(--red-2)
+  color: var(--danger)
 }
 
 /* One row per stat: label, the dice that landed, then the total. An attack
@@ -116,9 +116,9 @@
   align-items: center;
   gap: 8px;
   min-width: 0;
-  background: var(--dark-2);
-  border: 1px solid var(--theme-1);
-  border-radius: 5px;
+  background: var(--surface);
+  border: 1px solid var(--teal-deep);
+  border-radius: var(--radius-sm);
   padding: 4px 8px
 }
 
@@ -132,37 +132,37 @@
 }
 
 .rcstatlbl span {
-  font-family: var(--mono);
+  font-family: var(--font-mono);
   letter-spacing: 0;
   text-transform: none;
-  color: var(--theme-3);
+  color: var(--teal-text);
   margin-left: 4px
 }
 
 .rcval {
-  font-family: var(--mono);
+  font-family: var(--font-mono);
   font-size: calc(22px * var(--fs));
   line-height: 1.15;
-  color: var(--text-plain);
+  color: var(--text);
   text-align: right;
   min-width: 34px
 }
 
 .rcval.nat20 {
-  color: var(--gold-3)
+  color: var(--gold-bright)
 }
 
 .rcval.nat1 {
-  color: var(--red-2)
+  color: var(--danger)
 }
 
 /* Damage is the loudest number on an attack card. */
 .rcstat.dmg .rcval {
-  color: var(--gold-3)
+  color: var(--gold-bright)
 }
 
 .rcstat.dmg.crit {
-  border-color: var(--gold-2)
+  border-color: var(--gold)
 }
 
 .rcstat.solo .rcval {
@@ -172,7 +172,7 @@
 .rcnote {
   grid-column: 1 / -1;
   font-size: calc(9.5px * var(--fs));
-  color: var(--theme-3)
+  color: var(--teal-text)
 }
 
 /* ---- dice tray ---- */
@@ -192,41 +192,41 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border-radius: 4px;
-  background: var(--theme-1);
-  border: 1px solid var(--theme-2);
-  font-family: var(--mono);
+  border-radius: var(--radius-sm);
+  background: var(--teal-deep);
+  border: 1px solid var(--teal);
+  font-family: var(--font-mono);
   font-size: calc(11px * var(--fs));
-  color: var(--text-cream);
+  color: var(--text-soft);
   text-shadow: none
 }
 
 .die sup {
   font-size: calc(8px * var(--fs));
   margin-left: 1px;
-  color: var(--gold-2)
+  color: var(--gold)
 }
 
 /* the d20 that counted */
 .die.d20 {
-  border-color: var(--gold-2);
-  color: var(--gold-3);
+  border-color: var(--gold);
+  color: var(--gold-bright);
   clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
   min-width: 24px;
   height: 24px;
   border: none;
-  background: linear-gradient(160deg, var(--theme-2), var(--theme-1))
+  background: linear-gradient(160deg, var(--teal), var(--teal-deep))
 }
 
 .die.d20.nat20 {
-  background: var(--gold-3);
-  color: var(--dark-1);
+  background: var(--gold-bright);
+  color: var(--bg);
   font-weight: 700
 }
 
 .die.d20.nat1 {
   background: var(--danger-bg);
-  color: var(--red-2)
+  color: var(--danger)
 }
 
 /* the d20 Advantage or Disadvantage threw away */
@@ -238,8 +238,8 @@
 
 /* a die that rolled its top face */
 .die.max {
-  border-color: var(--gold-2);
-  color: var(--gold-3)
+  border-color: var(--gold);
+  color: var(--gold-bright)
 }
 
 /* an exploding die that went off and rolled again */
@@ -248,23 +248,23 @@
 }
 
 .die.neg {
-  color: var(--red-2)
+  color: var(--danger)
 }
 
 .dmod {
-  font-family: var(--mono);
+  font-family: var(--font-mono);
   font-size: calc(11px * var(--fs));
   color: var(--cream);
   padding: 0 2px
 }
 
 .dmod.crit {
-  color: var(--gold-3);
+  color: var(--gold-bright);
   font-weight: 700
 }
 
 .dcount {
-  font-family: var(--mono);
+  font-family: var(--font-mono);
   font-size: calc(10px * var(--fs));
   color: var(--cream)
 }
@@ -282,11 +282,11 @@
 }
 
 .rcout.ok {
-  color: var(--gold-2)
+  color: var(--gold)
 }
 
 .rcout.fail {
-  color: var(--theme-3)
+  color: var(--teal-text)
 }
 
 .pips {
@@ -298,14 +298,14 @@
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: var(--gold-3);
+  background: var(--gold-bright);
   box-shadow: 0 0 4px rgba(255, 215, 0, .5)
 }
 
 .rcprov {
   margin-top: 4px;
   font-size: calc(10.5px * var(--fs));
-  color: var(--rust)
+  color: var(--rust-text)
 }
 
 .rcconds {
@@ -321,19 +321,19 @@
   margin-top: 6px;
   padding: 3px 10px;
   font-size: calc(11px * var(--fs));
-  border-radius: 5px;
-  border: 1px solid var(--gold-2);
-  background: var(--theme-1);
-  color: var(--gold-3)
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--gold);
+  background: var(--teal-deep);
+  color: var(--gold-bright)
 }
 
 .rcbtn:hover:not(:disabled) {
-  background: var(--theme-2)
+  background: var(--teal)
 }
 
 .rcbtn:disabled {
   opacity: .5;
-  border-color: var(--theme-2);
+  border-color: var(--teal);
   cursor: default
 }
 
@@ -349,20 +349,20 @@
 }
 
 .tblrow + .tblrow {
-  border-top: 1px solid var(--theme-1)
+  border-top: 1px solid var(--teal-deep)
 }
 
 .tblrow b {
   font-size: calc(12.5px * var(--fs));
   font-weight: 600;
-  color: var(--text-plain)
+  color: var(--text)
 }
 
 .tblrow p {
   margin-top: 2px;
   font-size: calc(11px * var(--fs));
   line-height: 1.35;
-  color: var(--text-cream);
+  color: var(--text-soft);
   opacity: .85
 }
 
@@ -388,12 +388,12 @@
   max-width: min(460px, 80%);
   padding: 8px 14px;
   border-radius: 20px;
-  background: var(--panel-solid);
-  border: 1px solid var(--gold-2);
+  background: var(--glass-solid);
+  border: 1px solid var(--gold);
   box-shadow: var(--shadow-lg);
   backdrop-filter: blur(4px);
   font-size: calc(12.5px * var(--fs));
-  color: var(--text-plain);
+  color: var(--text);
   opacity: 0;
   pointer-events: none;
   transition: opacity .16s, transform .16s;
@@ -416,14 +416,14 @@
    A feature, a spell or a scrap of lore the narrator has put in front of the
    table. Quieter than a roll card, and it keeps its rollable formulas. */
 .rcard.note {
-  border-left: 2px solid var(--gold-2)
+  border-left: 2px solid var(--gold)
 }
 
 .rcnote {
   padding: 2px 2px 0;
   font-size: calc(12.5px * var(--fs));
   line-height: 1.5;
-  color: var(--text-cream)
+  color: var(--text-soft)
 }
 
 .rcard.note .feattags {
@@ -441,9 +441,9 @@
   padding: 6px 8px;
   font-size: calc(11.5px * var(--fs));
   line-height: 1.5;
-  color: var(--text-cream);
-  background: var(--dark-1);
-  border-left: 2px solid var(--theme-3);
+  color: var(--text-soft);
+  background: var(--bg);
+  border-left: 2px solid var(--teal-soft);
   border-radius: 0 5px 5px 0
 }
 
@@ -457,9 +457,9 @@
   align-items: center;
   gap: 8px;
   padding: 5px 9px;
-  border-radius: 6px;
-  border-left: 3px solid var(--side, var(--theme-3));
-  background: var(--dark-1)
+  border-radius: var(--radius-sm);
+  border-left: 3px solid var(--side, var(--teal-soft));
+  background: var(--bg)
 }
 
 .turnmsg.party  { --side: #4c8f6e }
@@ -478,7 +478,7 @@
   flex: 1;
   font-size: calc(13px * var(--fs));
   font-weight: 600;
-  color: var(--text-plain);
+  color: var(--text);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis
@@ -504,22 +504,22 @@
 .rmline {
   flex: 1;
   height: 1px;
-  background: var(--theme-2)
+  background: var(--teal)
 }
 
 .rmlabel {
   flex: none;
-  font-family: var(--serif);
+  font-family: var(--font-head);
   font-size: calc(10px * var(--fs));
   font-weight: 700;
   letter-spacing: 2.2px;
   text-transform: uppercase;
-  color: var(--gold-2)
+  color: var(--gold)
 }
 
 .rmtime {
   flex: none;
-  font-family: var(--mono);
+  font-family: var(--font-mono);
   font-size: calc(9.5px * var(--fs));
   color: var(--cream);
   opacity: .7
@@ -541,7 +541,7 @@
 .notepart + .notepart {
   margin-top: 8px;
   padding-top: 8px;
-  border-top: 1px solid var(--theme-2)
+  border-top: 1px solid var(--teal)
 }
 
 .notepartlbl {
@@ -551,7 +551,7 @@
   font-weight: 700;
   letter-spacing: 1.4px;
   text-transform: uppercase;
-  color: var(--gold-2)
+  color: var(--gold)
 }
 
 /* ---- what a roll was aimed at ----
@@ -560,8 +560,8 @@
 .rctarget {
   font-size: calc(10px * var(--fs));
   color: var(--cream);
-  border: 1px solid var(--theme-2);
-  border-radius: 999px;
+  border: 1px solid var(--teal);
+  border-radius: var(--radius-pill);
   padding: 0 6px;
   white-space: nowrap
 }
@@ -570,15 +570,15 @@
    One tap is a vote, a second tap moves it. The bar is the share of the votes
    cast, the number beside it the count. */
 .pollcard {
-  background: var(--dark-1);
-  border: 1px solid var(--theme-2);
-  border-left: 3px solid var(--gold-2);
-  border-radius: 6px;
+  background: var(--bg);
+  border: 1px solid var(--teal);
+  border-left: 3px solid var(--gold);
+  border-radius: var(--radius-sm);
   padding: 7px 9px
 }
 .pollq {
   font-weight: 700;
-  color: var(--text-cream);
+  color: var(--text-soft);
   margin-bottom: 6px
 }
 .pollopt {
@@ -592,17 +592,17 @@
   font: inherit;
   font-size: calc(12px * var(--fs));
   text-align: left;
-  color: var(--text-plain);
+  color: var(--text);
   background: transparent;
-  border: 1px solid var(--theme-2);
-  border-radius: 6px;
+  border: 1px solid var(--teal);
+  border-radius: var(--radius-sm);
   cursor: pointer
 }
-.pollopt:hover { border-color: var(--theme-3) }
-.pollopt.mine { border-color: var(--gold-2); background: rgba(175, 128, 0, .1) }
+.pollopt:hover { border-color: var(--teal-soft) }
+.pollopt.mine { border-color: var(--gold); background: rgba(175, 128, 0, .1) }
 .polllbl { overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
-.polltrack { height: 5px; border-radius: 3px; background: var(--dark-3); overflow: hidden }
-.pollfill { display: block; height: 100%; background: var(--gold-2) }
+.polltrack { height: 5px; border-radius: 3px; background: var(--edge); overflow: hidden }
+.pollfill { display: block; height: 100%; background: var(--gold) }
 .pollcount { text-align: right; color: var(--cream) }
 .pollfoot {
   margin-top: 4px;
@@ -618,9 +618,9 @@
   width: min(460px, calc(100vw - 32px));
   max-height: min(80vh, 640px);
   padding: 0;
-  color: var(--text-plain);
-  background: var(--panel-solid);
-  border: 1px solid var(--gold-2);
+  color: var(--text);
+  background: var(--glass-solid);
+  border: 1px solid var(--gold);
   border-radius: 10px;
   box-shadow: var(--shadow-lg)
 }
@@ -631,23 +631,23 @@
   font-size: calc(10px * var(--fs));
   letter-spacing: .12em;
   text-transform: uppercase;
-  color: var(--gold-2)
+  color: var(--gold)
 }
 .handout-popup-x, .handout-popup-dismiss {
   font: inherit;
-  color: var(--text-plain);
+  color: var(--text);
   background: transparent;
-  border: 1px solid var(--theme-2);
-  border-radius: 6px;
+  border: 1px solid var(--teal);
+  border-radius: var(--radius-sm);
   padding: 2px 9px;
   cursor: pointer
 }
 .handout-popup-dismiss { align-self: flex-end }
 .handout-popup-title {
   margin: 0;
-  font-family: var(--serif);
+  font-family: var(--font-head);
   font-size: calc(19px * var(--fs));
-  color: var(--text-cream)
+  color: var(--text-soft)
 }
 .handout-popup-body {
   overflow-y: auto;

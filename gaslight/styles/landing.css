@@ -8,7 +8,7 @@ body.landing {
   background:
     radial-gradient(ellipse at 50% -10%, rgba(76, 110, 110, .28), transparent 60%),
     radial-gradient(ellipse at 50% 110%, rgba(175, 128, 0, .10), transparent 55%),
-    var(--dark-1)
+    var(--bg)
 }
 
 .lobby {
@@ -26,7 +26,7 @@ body.landing {
   gap: 16px;
   flex-wrap: wrap;
   padding-bottom: 18px;
-  border-bottom: 2px solid var(--gold-2);
+  border-bottom: 2px solid var(--gold);
   margin-bottom: 28px
 }
 
@@ -39,25 +39,25 @@ body.landing {
 .lobbylamp {
   width: 40px;
   height: 40px;
-  stroke: var(--gold-2);
+  stroke: var(--gold);
   fill: none;
   stroke-width: 1.6;
   stroke-linejoin: round
 }
 
 .lobbylamp .flame {
-  fill: var(--gold-3);
+  fill: var(--gold-bright);
   stroke: none;
   filter: drop-shadow(0 0 4px rgba(255, 215, 0, .8))
 }
 
 .lobbymark h1 {
-  font-family: var(--serif);
+  font-family: var(--font-head);
   font-size: calc(28px * var(--fs));
   font-weight: 700;
   letter-spacing: 3px;
   text-transform: uppercase;
-  color: var(--gold-3)
+  color: var(--gold-bright)
 }
 
 .lobbymark p {
@@ -87,25 +87,25 @@ body.landing {
 
 .accname {
   font-size: calc(13px * var(--fs));
-  color: var(--text-plain)
+  color: var(--text)
 }
 
 .accstate {
   font-size: calc(11px * var(--fs));
-  color: var(--theme-3)
+  color: var(--teal-text)
 }
 
 .accstate.off {
-  color: var(--rust)
+  color: var(--rust-text)
 }
 
 /* ---- buttons ---- */
 
 .lbtn {
   padding: 7px 14px;
-  border-radius: 6px;
-  border: 1px solid var(--theme-2);
-  background: var(--dark-2);
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--teal);
+  background: var(--surface);
   color: var(--cream);
   font-size: calc(13px * var(--fs));
   letter-spacing: .4px;
@@ -113,8 +113,8 @@ body.landing {
 }
 
 .lbtn:hover:not(:disabled) {
-  color: var(--gold-3);
-  border-color: var(--gold-2)
+  color: var(--gold-bright);
+  border-color: var(--gold)
 }
 
 .lbtn:disabled {
@@ -123,13 +123,13 @@ body.landing {
 }
 
 .lbtn.primary {
-  background: var(--theme-2);
-  color: var(--gold-3);
-  border-color: var(--theme-3)
+  background: var(--teal);
+  color: var(--gold-bright);
+  border-color: var(--teal-soft)
 }
 
 .lbtn.primary:hover:not(:disabled) {
-  background: var(--theme-3)
+  background: var(--teal-soft)
 }
 
 .lbtn.ghost {
@@ -149,7 +149,7 @@ body.landing {
 }
 
 .backlink:hover {
-  color: var(--gold-3);
+  color: var(--gold-bright);
   opacity: 1
 }
 
@@ -160,11 +160,11 @@ body.landing {
 }
 
 .viewtitle {
-  font-family: var(--serif);
+  font-family: var(--font-head);
   font-size: calc(20px * var(--fs));
   font-weight: 700;
   letter-spacing: 1px;
-  color: var(--gold-3);
+  color: var(--gold-bright);
   margin-bottom: 16px
 }
 
@@ -181,23 +181,23 @@ body.landing {
   gap: 8px;
   text-align: left;
   padding: 22px 20px;
-  background: var(--panel);
-  border: 1px solid var(--theme-2);
+  background: var(--glass);
+  border: 1px solid var(--teal);
   border-radius: 10px;
-  box-shadow: var(--shadow-lg), inset 3px 0 0 var(--gold-1);
+  box-shadow: var(--shadow-lg), inset 3px 0 0 var(--gold-deep);
   transition: border-color .15s, box-shadow .15s, transform .15s
 }
 
 .rolecard:hover {
-  border-color: var(--gold-2);
-  box-shadow: 0 10px 32px rgba(0, 0, 0, .6), inset 3px 0 0 var(--gold-3);
+  border-color: var(--gold);
+  box-shadow: 0 10px 32px rgba(0, 0, 0, .6), inset 3px 0 0 var(--gold-bright);
   transform: translateY(-2px)
 }
 
 .rolecard svg {
   width: 34px;
   height: 34px;
-  stroke: var(--gold-3);
+  stroke: var(--gold-bright);
   fill: none;
   stroke-width: 1.5;
   stroke-linecap: round;
@@ -205,16 +205,16 @@ body.landing {
 }
 
 .rolecard b {
-  font-family: var(--serif);
+  font-family: var(--font-head);
   font-size: calc(20px * var(--fs));
   letter-spacing: 1px;
-  color: var(--gold-3)
+  color: var(--gold-bright)
 }
 
 .rolecard span {
   font-size: calc(13px * var(--fs));
   line-height: 1.45;
-  color: var(--text-cream)
+  color: var(--text-soft)
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -230,8 +230,8 @@ body.landing {
 /* ---- panels ---- */
 
 .panel2 {
-  background: var(--panel);
-  border: 1px solid var(--theme-2);
+  background: var(--glass);
+  border: 1px solid var(--teal);
   border-radius: 10px;
   padding: 16px;
   margin-bottom: 14px
@@ -247,12 +247,12 @@ body.landing {
 }
 
 .panel2 h3 {
-  font-family: var(--serif);
+  font-family: var(--font-head);
   font-size: calc(11px * var(--fs));
   font-weight: 700;
   letter-spacing: 2.4px;
   text-transform: uppercase;
-  color: var(--gold-2);
+  color: var(--gold);
   margin-bottom: 12px
 }
 
@@ -270,9 +270,9 @@ body.landing {
 .gate {
   font-size: calc(13px * var(--fs));
   color: var(--cream);
-  background: var(--dark-2);
-  border: 1px dashed var(--theme-2);
-  border-radius: 8px;
+  background: var(--surface);
+  border: 1px dashed var(--teal);
+  border-radius: var(--radius-pointer);
   padding: 12px 14px;
   margin-bottom: 14px
 }
@@ -313,11 +313,11 @@ body.landing {
 }
 
 .status.ok {
-  color: var(--gold-3)
+  color: var(--gold-bright)
 }
 
 .status.err {
-  color: var(--red-2)
+  color: var(--danger)
 }
 
 /* ---- room list ---- */
@@ -331,16 +331,16 @@ body.landing {
   display: flex;
   align-items: flex-start;
   gap: 12px;
-  background: var(--dark-1);
-  border: 1px solid var(--theme-1);
-  border-left: 3px solid var(--theme-3);
-  border-radius: 7px;
+  background: var(--bg);
+  border: 1px solid var(--teal-deep);
+  border-left: 3px solid var(--teal-soft);
+  border-radius: var(--radius-pointer);
   padding: 10px 12px
 }
 
 .roomrow.editing {
   display: block;
-  border-left-color: var(--gold-2)
+  border-left-color: var(--gold)
 }
 
 .roommain {
@@ -350,7 +350,7 @@ body.landing {
 
 .roommain b {
   font-size: calc(14px * var(--fs));
-  color: var(--text-plain)
+  color: var(--text)
 }
 
 .roommeta {
@@ -359,30 +359,30 @@ body.landing {
   gap: 8px;
   margin-top: 4px;
   font-size: calc(11px * var(--fs));
-  color: var(--theme-3)
+  color: var(--teal-text)
 }
 
 .roommain p {
   margin-top: 5px;
   font-size: calc(12px * var(--fs));
   line-height: 1.4;
-  color: var(--text-cream);
+  color: var(--text-soft);
   opacity: .85
 }
 
 .codechip {
-  font-family: var(--mono);
+  font-family: var(--font-mono);
   font-size: calc(12px * var(--fs));
   letter-spacing: 2px;
   padding: 2px 7px;
-  border-radius: 4px;
-  background: var(--theme-1);
-  border: 1px solid var(--theme-2);
-  color: var(--gold-3)
+  border-radius: var(--radius-sm);
+  background: var(--teal-deep);
+  border: 1px solid var(--teal);
+  color: var(--gold-bright)
 }
 
 .codechip:hover {
-  border-color: var(--gold-2)
+  border-color: var(--gold)
 }
 
 .roomacts {
@@ -399,7 +399,7 @@ body.landing {
 }
 
 .empty.err {
-  color: var(--red-2);
+  color: var(--danger);
   opacity: 1
 }
 
@@ -414,7 +414,7 @@ body.landing {
 .joinrow input {
   flex: 1;
   min-width: 0;
-  font-family: var(--mono);
+  font-family: var(--font-mono);
   font-size: calc(20px * var(--fs));
   letter-spacing: 6px;
   text-align: center;
@@ -424,8 +424,8 @@ body.landing {
 
 .entry {
   text-align: center;
-  background: var(--panel);
-  border: 1px solid var(--gold-2);
+  background: var(--glass);
+  border: 1px solid var(--gold);
   border-radius: 12px;
   padding: 26px 18px 18px;
   box-shadow: 0 10px 40px rgba(0, 0, 0, .6)
@@ -443,18 +443,18 @@ body.landing {
 }
 
 .entryname {
-  font-family: var(--serif);
+  font-family: var(--font-head);
   font-size: calc(26px * var(--fs));
   font-weight: 700;
-  color: var(--gold-3);
+  color: var(--gold-bright);
   margin: 6px 0 2px
 }
 
 .entrycode {
-  font-family: var(--mono);
+  font-family: var(--font-mono);
   font-size: calc(12px * var(--fs));
   letter-spacing: 4px;
-  color: var(--theme-3)
+  color: var(--teal-text)
 }
 
 .entrymsg {
@@ -463,7 +463,7 @@ body.landing {
   font-size: calc(14px * var(--fs));
   font-style: italic;
   line-height: 1.55;
-  color: var(--text-cream)
+  color: var(--text-soft)
 }
 
 .entrymsg[hidden] {
@@ -473,7 +473,7 @@ body.landing {
 .entrynote {
   margin-top: 10px;
   font-size: calc(12px * var(--fs));
-  color: var(--rust)
+  color: var(--rust-text)
 }
 
 .entrynote:empty {
@@ -487,7 +487,7 @@ body.landing {
 }
 
 .entrychar b {
-  color: var(--gold-3)
+  color: var(--gold-bright)
 }
 
 .entrychoices {
@@ -503,15 +503,15 @@ body.landing {
   align-items: center;
   gap: 6px;
   padding: 16px 12px;
-  background: var(--dark-2);
-  border: 1px solid var(--theme-2);
-  border-radius: 9px;
+  background: var(--surface);
+  border: 1px solid var(--teal);
+  border-radius: var(--radius-pointer);
   transition: border-color .12s, background .12s
 }
 
 .choice:hover:not(:disabled) {
-  border-color: var(--gold-2);
-  background: var(--theme-1)
+  border-color: var(--gold);
+  background: var(--teal-deep)
 }
 
 .choice:disabled {
@@ -522,7 +522,7 @@ body.landing {
 .choice svg {
   width: 28px;
   height: 28px;
-  stroke: var(--gold-3);
+  stroke: var(--gold-bright);
   fill: none;
   stroke-width: 1.5;
   stroke-linecap: round;
@@ -531,7 +531,7 @@ body.landing {
 
 .choice b {
   font-size: calc(14px * var(--fs));
-  color: var(--text-plain)
+  color: var(--text)
 }
 
 .choice span {

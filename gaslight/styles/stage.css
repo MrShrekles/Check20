@@ -17,8 +17,8 @@
   display: flex;
   flex-direction: column;
   padding: 8px 6px;
-  background: var(--dark-2);
-  border-right: 1px solid var(--theme-2)
+  background: var(--surface);
+  border-right: 1px solid var(--teal)
 }
 
 .toolrail .toolgroup {
@@ -34,10 +34,10 @@
   display: flex;
   flex-direction: column;
   flex: none;
-  border: 1px solid var(--theme-3);
+  border: 1px solid var(--teal-soft);
   border-radius: 18px;
   overflow: hidden;
-  background: var(--dark-1)
+  background: var(--bg)
 }
 
 .toolpair .tool {
@@ -47,7 +47,7 @@
 }
 
 .toolpair .tool + .tool {
-  border-top: 1px solid var(--theme-2)
+  border-top: 1px solid var(--teal)
 }
 
 /* The lit half fills its end of the pill.
@@ -58,8 +58,8 @@
    `overflow: hidden`. Hence the crooked-looking selector. The pill's shape is
    the frame; the lit half only needs to fill it. */
 .toolpair .tool.on {
-  background: var(--theme-2);
-  color: var(--gold-3);
+  background: var(--teal);
+  color: var(--gold-bright);
   box-shadow: none
 }
 
@@ -74,7 +74,7 @@
 }
 
 .toolpair .tool:hover:not(.on) {
-  background: var(--theme-1)
+  background: var(--teal-deep)
 }
 
 /* ---- the building tools, folded away ----
@@ -96,9 +96,9 @@
   justify-content: center;
   padding: 0;
   color: var(--cream);
-  background: var(--dark-1);
-  border: 1px solid var(--theme-3);
-  border-radius: 8px;
+  background: var(--bg);
+  border: 1px solid var(--teal-soft);
+  border-radius: var(--radius-pointer);
   cursor: pointer
 }
 
@@ -116,7 +116,7 @@
   right: 2px;
   bottom: 0;
   font-size: calc(8px * var(--fs));
-  color: var(--gold-2);
+  color: var(--gold);
   transition: transform .14s
 }
 
@@ -125,16 +125,16 @@
 }
 
 .foldbtn:hover {
-  color: var(--gold-3);
-  border-color: var(--gold-2)
+  color: var(--gold-bright);
+  border-color: var(--gold)
 }
 
 /* Lit while one of the tools inside it is the live tool, so a folded rail
    never claims you are in Select when the map is in Erase. */
 .foldbtn.on {
-  color: var(--gold-3);
-  border-color: var(--gold-3);
-  background: var(--theme-2)
+  color: var(--gold-bright);
+  border-color: var(--gold-bright);
+  background: var(--teal)
 }
 
 .toolfold:not(.open) .toolgroup.build {
@@ -145,7 +145,7 @@
   flex: none;
   height: 1px;
   margin: 9px 2px;
-  background: var(--theme-2)
+  background: var(--teal)
 }
 
 /* ---- the window switches ----
@@ -159,19 +159,19 @@
 }
 
 .winbtn {
-  background: var(--dark-1);
-  border: 1px solid var(--theme-2);
-  border-radius: 8px
+  background: var(--bg);
+  border: 1px solid var(--teal);
+  border-radius: var(--radius-pointer)
 }
 
 .winbtn:hover {
-  border-color: var(--gold-2)
+  border-color: var(--gold)
 }
 
 .winbtn.on {
-  color: var(--gold-3);
-  border-color: var(--gold-3);
-  background: var(--theme-2)
+  color: var(--gold-bright);
+  border-color: var(--gold-bright);
+  background: var(--teal)
 }
 
 .winbtn[hidden] {
@@ -210,9 +210,9 @@
 
 #backdropCard .bdsize {
   margin-left: auto;
-  font-family: var(--mono);
+  font-family: var(--font-mono);
   font-size: calc(9.5px * var(--fs));
-  color: var(--gold-3)
+  color: var(--gold-bright)
 }
 
 #backdropCard .bdhint {
@@ -224,13 +224,13 @@
 }
 
 #backdropCard .bdhint b {
-  color: var(--gold-3);
+  color: var(--gold-bright);
   opacity: .9
 }
 
 #backdropCard .tbbtn.del:hover {
-  color: var(--red-2);
-  border-color: var(--red-2)
+  color: var(--danger);
+  border-color: var(--danger)
 }
 
 /* The map answers the pointer while the Map layer is unlocked, so say so. */
@@ -251,10 +251,10 @@ canvas.tool-select {
   font-size: calc(13px * var(--fs));
   letter-spacing: 1.4px;
   text-transform: uppercase;
-  color: var(--gold-3);
+  color: var(--gold-bright);
   background: rgba(10, 10, 10, .55);
-  border: 2px dashed var(--gold-2);
-  border-radius: var(--radius);
+  border: 2px dashed var(--gold);
+  border-radius: var(--radius-pointer);
   pointer-events: none
 }
 
@@ -304,12 +304,12 @@ canvas.tool-erase {
 }
 
 .lrow:hover {
-  background: rgba(255, 255, 255, .03)
+  background: rgb(var(--ink-rgb) / .04)
 }
 
 .lrow.active {
   background: rgba(47, 79, 79, .45);
-  box-shadow: inset 2px 0 0 var(--gold-3)
+  box-shadow: inset 2px 0 0 var(--gold-bright)
 }
 
 .lrow .lname {
@@ -323,13 +323,13 @@ canvas.tool-erase {
 .lrow .ltype {
   font-size: calc(8.5px * var(--fs));
   letter-spacing: 1px;
-  color: var(--theme-3);
+  color: var(--teal-text);
   text-transform: uppercase;
   flex: none
 }
 
 .lrow.hiddenL .lname {
-  color: var(--dark-3);
+  color: var(--edge);
   text-decoration: line-through
 }
 
@@ -340,19 +340,19 @@ canvas.tool-erase {
   align-items: center;
   justify-content: center;
   color: var(--cream);
-  border-radius: 4px;
+  border-radius: var(--radius-sm);
   flex: none;
   opacity: .75
 }
 
 .icobtn:hover {
-  color: var(--gold-3);
-  background: rgba(255, 255, 255, .06);
+  color: var(--gold-bright);
+  background: rgb(var(--ink-rgb) / .07);
   opacity: 1
 }
 
 .icobtn.lit {
-  color: var(--gold-3);
+  color: var(--gold-bright);
   opacity: 1
 }
 
@@ -372,7 +372,7 @@ canvas.tool-erase {
   padding: 1px 4px;
   border-radius: 3px;
   border: 1px solid var(--rust);
-  color: var(--rust);
+  color: var(--rust-text);
   flex: none;
   cursor: pointer;
   opacity: .4;
@@ -382,7 +382,7 @@ canvas.tool-erase {
 .nartag.lit {
   opacity: 1;
   background: rgba(164, 94, 59, .2);
-  color: #e0956b
+  color: var(--rust-text)
 }
 
 .layerfoot {
@@ -390,17 +390,17 @@ canvas.tool-erase {
   align-items: center;
   gap: 6px;
   padding: 6px 9px;
-  border-top: 1px solid var(--theme-2)
+  border-top: 1px solid var(--teal)
 }
 
 .layerfoot input[type=range] {
   flex: 1;
-  accent-color: var(--gold-2);
+  accent-color: var(--gold);
   height: 14px
 }
 
 .opv {
-  font-family: var(--mono);
+  font-family: var(--font-mono);
   font-size: calc(10px * var(--fs));
   color: var(--cream);
   width: 34px;
@@ -424,44 +424,44 @@ canvas.tool-erase {
 
 /* a chip tied to something on the map */
 .ipill {
-  font-family: var(--mono);
+  font-family: var(--font-mono);
   font-size: calc(10px * var(--fs));
   padding: 0 5px;
-  border-radius: 8px;
-  color: var(--text-cream);
-  background: var(--theme-1)
+  border-radius: var(--radius-pointer);
+  color: var(--text-soft);
+  background: var(--teal-deep)
 }
 
 .ipill.hurt {
-  color: #e0956b;
+  color: var(--rust-text);
   background: var(--danger-bg)
 }
 
 .ipill.out {
-  color: var(--red-2);
+  color: var(--danger);
   background: var(--danger-bg-strong)
 }
 
 .iround {
   align-self: center;
-  font-family: var(--serif);
+  font-family: var(--font-head);
   font-size: calc(10px * var(--fs));
   letter-spacing: 2px;
   text-transform: uppercase;
-  color: var(--gold-2);
+  color: var(--gold);
   padding-right: 4px
 }
 
 /* the monster token's card */
 .mcpl {
-  font-family: var(--mono);
+  font-family: var(--font-mono);
   font-size: calc(9.5px * var(--fs));
   letter-spacing: .5px;
   padding: 1px 6px;
-  border-radius: 9px;
+  border-radius: var(--radius-pointer);
   color: var(--cream);
-  background: var(--theme-1);
-  border: 1px solid var(--theme-2)
+  background: var(--teal-deep);
+  border: 1px solid var(--teal)
 }
 
 .mcchecks {
@@ -475,9 +475,9 @@ canvas.tool-erase {
 }
 
 .mcchecks b {
-  font-family: var(--mono);
+  font-family: var(--font-mono);
   font-size: calc(13px * var(--fs));
-  color: var(--gold-3);
+  color: var(--gold-bright);
   margin-left: 4px
 }
 
@@ -494,7 +494,7 @@ canvas.tool-erase {
 
 .initadd input.num {
   width: 46px;
-  font-family: var(--mono)
+  font-family: var(--font-mono)
 }
 
 /* item props popup */
@@ -502,9 +502,9 @@ canvas.tool-erase {
   position: absolute;
   z-index: 30;
   width: 206px;
-  background: var(--dark-2);
-  border: 1px solid var(--gold-2);
-  border-radius: var(--radius);
+  background: var(--surface);
+  border: 1px solid var(--gold);
+  border-radius: var(--radius-pointer);
   box-shadow: 0 10px 30px rgba(0, 0, 0, .65);
   padding: 10px;
   display: none;
@@ -517,11 +517,11 @@ canvas.tool-erase {
 }
 
 .pop h4 {
-  font-family: var(--serif);
+  font-family: var(--font-head);
   font-size: calc(10px * var(--fs));
   letter-spacing: 2px;
   text-transform: uppercase;
-  color: var(--gold-3)
+  color: var(--gold-bright)
 }
 
 .frow {
@@ -562,32 +562,32 @@ canvas.tool-erase {
   height: 24px;
   font-size: calc(14px * var(--fs));
   line-height: 1;
-  color: var(--text-cream);
-  background: var(--dark-1);
-  border: 1px solid var(--dark-3);
-  border-radius: 5px
+  color: var(--text-soft);
+  background: var(--bg);
+  border: 1px solid var(--edge);
+  border-radius: var(--radius-sm)
 }
 
 .glyphbtn.none {
-  font-family: var(--mono);
+  font-family: var(--font-mono);
   font-size: calc(9px * var(--fs));
   letter-spacing: .5px;
   color: var(--cream)
 }
 
 .glyphbtn:hover {
-  border-color: var(--gold-2)
+  border-color: var(--gold)
 }
 
 .glyphbtn.on {
-  border-color: var(--gold-3);
-  background: var(--theme-2);
-  box-shadow: inset 0 0 0 1px var(--theme-3)
+  border-color: var(--gold-bright);
+  background: var(--teal);
+  box-shadow: inset 0 0 0 1px var(--teal-soft)
 }
 
 .pop .del {
   border-color: var(--rust);
-  color: #e0956b
+  color: var(--rust-text)
 }
 
 .pop .del:hover {
@@ -602,8 +602,8 @@ canvas.tool-erase {
 }
 
 .textentry input {
-  background: var(--dark-1);
-  border: 1px solid var(--gold-2);
+  background: var(--bg);
+  border: 1px solid var(--gold);
   font-size: calc(14px * var(--fs));
   min-width: 140px
 }
@@ -613,9 +613,9 @@ canvas.tool-erase {
   left: 50%;
   bottom: 16px;
   transform: translateX(-50%);
-  background: var(--dark-2);
-  border: 1px solid var(--gold-2);
-  color: var(--gold-3);
+  background: var(--surface);
+  border: 1px solid var(--gold);
+  color: var(--gold-bright);
   font-size: calc(12px * var(--fs));
   letter-spacing: .5px;
   padding: 6px 16px;
@@ -635,9 +635,9 @@ canvas.tool-erase {
   position: fixed;
   z-index: 60;
   max-width: 270px;
-  background: var(--dark-2);
-  border: 1px solid var(--gold-2);
-  border-radius: 6px;
+  background: var(--surface);
+  border: 1px solid var(--gold);
+  border-radius: var(--radius-sm);
   padding: 8px 10px;
   font-size: calc(12px * var(--fs));
   box-shadow: 0 8px 24px rgba(0, 0, 0, .7);
@@ -646,14 +646,14 @@ canvas.tool-erase {
 }
 
 .gtip b {
-  color: var(--gold-3)
+  color: var(--gold-bright)
 }
 
 .gtip .gcat {
   font-size: calc(9px * var(--fs));
   letter-spacing: 1.5px;
   text-transform: uppercase;
-  color: var(--theme-3);
+  color: var(--teal-text);
   margin-left: 6px
 }
 
@@ -666,7 +666,7 @@ canvas.tool-erase {
 }
 
 .gterm {
-  border-bottom: 1px dotted var(--gold-2);
+  border-bottom: 1px dotted var(--gold);
   cursor: help
 }
 
@@ -710,9 +710,9 @@ canvas.tool-erase {
   align-items: center;
   gap: 6px;
   padding: 5px 7px;
-  border-radius: 6px;
-  background: var(--dark-1);
-  border: 1px solid var(--theme-1);
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+  border: 1px solid var(--teal-deep);
   border-left: 2px solid transparent
 }
 
@@ -721,19 +721,19 @@ canvas.tool-erase {
 }
 
 .turncard.linked:hover {
-  border-color: var(--gold-2);
-  background: var(--theme-1)
+  border-color: var(--gold);
+  background: var(--teal-deep)
 }
 
 /* Whose turn it is, matching the gold glow on the token itself. */
 .turncard.turn {
-  border-left-color: var(--gold-3);
-  background: var(--theme-2);
-  box-shadow: inset 0 0 0 1px var(--theme-3)
+  border-left-color: var(--gold-bright);
+  background: var(--teal);
+  box-shadow: inset 0 0 0 1px var(--teal-soft)
 }
 
 .tcorder {
-  font-family: var(--mono);
+  font-family: var(--font-mono);
   font-size: calc(10px * var(--fs));
   text-align: center;
   color: var(--cream);
@@ -741,7 +741,7 @@ canvas.tool-erase {
 }
 
 .turncard.turn .tcorder {
-  color: var(--gold-3);
+  color: var(--gold-bright);
   opacity: 1
 }
 
@@ -754,16 +754,16 @@ canvas.tool-erase {
 
 .tcwho {
   font-size: calc(12.5px * var(--fs));
-  color: var(--text-plain);
+  color: var(--text);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis
 }
 
 .turncard .iv {
-  font-family: var(--mono);
+  font-family: var(--font-mono);
   font-size: calc(12px * var(--fs));
-  color: var(--gold-3);
+  color: var(--gold-bright);
   min-width: 20px;
   text-align: right
 }
@@ -787,7 +787,7 @@ canvas.tool-erase {
 
 .turncard .x:hover {
   opacity: 1;
-  color: var(--red-2)
+  color: var(--danger)
 }
 
 .initacts {
@@ -810,11 +810,11 @@ canvas.tool-erase {
   font-size: calc(9.5px * var(--fs));
   letter-spacing: 1.6px;
   text-transform: uppercase;
-  color: var(--gold-2)
+  color: var(--gold)
 }
 
 .ielapsed {
-  font-family: var(--mono);
+  font-family: var(--font-mono);
   font-size: calc(10px * var(--fs));
   letter-spacing: 0;
   text-transform: none;
@@ -839,10 +839,10 @@ canvas.tool-erase {
   gap: 4px;
   padding: 4px 5px;
   font-size: calc(10px * var(--fs));
-  border-radius: 5px;
+  border-radius: var(--radius-sm);
   color: var(--cream);
-  background: var(--dark-1);
-  border: 1px solid var(--theme-2);
+  background: var(--bg);
+  border: 1px solid var(--teal);
   cursor: pointer
 }
 
@@ -858,14 +858,14 @@ canvas.tool-erase {
 }
 
 .tstate:hover:not(:disabled) {
-  border-color: var(--gold-2);
-  color: var(--gold-3)
+  border-color: var(--gold);
+  color: var(--gold-bright)
 }
 
 .tstate.on {
-  color: var(--gold-3);
-  background: var(--theme-2);
-  border-color: var(--gold-3)
+  color: var(--gold-bright);
+  background: var(--teal);
+  border-color: var(--gold-bright)
 }
 
 .tstate:disabled {
@@ -874,12 +874,12 @@ canvas.tool-erase {
 }
 
 .tstate.end {
-  color: var(--gold-3);
-  border-color: var(--gold-2)
+  color: var(--gold-bright);
+  border-color: var(--gold)
 }
 
 .tstate.end:hover {
-  background: var(--gold-1)
+  background: var(--gold-deep)
 }
 
 /* The opposition acting as one. Red edge, their colours in a row, and no
@@ -890,7 +890,7 @@ canvas.tool-erase {
 }
 
 .turncard.foes.turn {
-  border-left-color: var(--gold-3)
+  border-left-color: var(--gold-bright)
 }
 
 .tcfoes {
@@ -905,7 +905,7 @@ canvas.tool-erase {
 }
 
 .turncard.foes .tcwho small {
-  font-family: var(--mono);
+  font-family: var(--font-mono);
   font-size: calc(10px * var(--fs));
   color: var(--cream);
   opacity: .7;
@@ -925,7 +925,7 @@ canvas.tool-erase {
   gap: 10px;
   padding: 18px 22px;
   overflow-y: auto;
-  background: rgba(10, 10, 10, .93);
+  background: var(--glass);
   backdrop-filter: blur(6px)
 }
 
@@ -942,11 +942,11 @@ canvas.tool-erase {
 
 .hkhead h3 {
   flex: 1;
-  font-family: var(--serif);
+  font-family: var(--font-head);
   font-size: calc(15px * var(--fs));
   letter-spacing: 3px;
   text-transform: uppercase;
-  color: var(--gold-3)
+  color: var(--gold-bright)
 }
 
 /* Columns that fill the space rather than a fixed number: the card is over the
@@ -966,7 +966,7 @@ canvas.tool-erase {
   text-transform: uppercase;
   color: var(--cream);
   opacity: .8;
-  border-bottom: 1px solid var(--theme-2)
+  border-bottom: 1px solid var(--teal)
 }
 
 .hkrow {
@@ -980,19 +980,19 @@ canvas.tool-erase {
   flex: none;
   min-width: 74px;
   padding: 1px 6px;
-  font-family: var(--mono);
+  font-family: var(--font-mono);
   font-size: calc(10px * var(--fs));
   text-align: center;
-  color: var(--gold-3);
-  background: var(--dark-1);
-  border: 1px solid var(--theme-3);
+  color: var(--gold-bright);
+  background: var(--bg);
+  border: 1px solid var(--teal-soft);
   border-bottom-width: 2px;
-  border-radius: 5px
+  border-radius: var(--radius-sm)
 }
 
 .hkrow span {
   font-size: calc(11.5px * var(--fs));
-  color: var(--text-cream)
+  color: var(--text-soft)
 }
 
 .hkfoot {
@@ -1017,9 +1017,9 @@ canvas.tool-erase {
   letter-spacing: 1px;
   text-transform: uppercase;
   color: var(--cream);
-  background: var(--panel);
-  border: 1px solid var(--theme-2);
-  border-radius: var(--radius);
+  background: var(--glass);
+  border: 1px solid var(--teal);
+  border-radius: var(--radius-pointer);
   box-shadow: var(--shadow);
   backdrop-filter: blur(4px);
   cursor: pointer;
@@ -1029,8 +1029,8 @@ canvas.tool-erase {
 
 .keysbtn:hover {
   opacity: 1;
-  color: var(--gold-3);
-  border-color: var(--gold-2)
+  color: var(--gold-bright);
+  border-color: var(--gold)
 }
 
 .keysbtn svg {
@@ -1050,5 +1050,5 @@ canvas.tool-erase {
 /* Off the ground. The number is the one thing on a token card that is not a
    pool, so it should not look like one. */
 .tcval.aloft {
-  color: var(--gold-3)
+  color: var(--gold-bright)
 }

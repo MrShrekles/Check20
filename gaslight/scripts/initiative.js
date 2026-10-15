@@ -33,7 +33,7 @@ function dotFor(c, it) {
     const ch = state.chars.find(x => x.id === c.charId);
     if (ch?.color) return ch.color;
   }
-  return 'var(--theme-3)';
+  return 'var(--teal-soft)';
 }
 
 /* The same rule the hover plate follows: a player reads their own character

@@ -321,6 +321,10 @@ export function fromActiveSheet(st, { id, color } = {}) {
   ch.favoriteSpells = [...(c.favoriteSpells || [])];
   ch.npcs = [...(c.npcs || [])];
   ch.featureOverrides = { ...(c.featureOverrides || {}) };
+  // The player's two colours. The sheet rail wears them (theme.js applyAccent).
+  if (c.theme && (c.theme.a1 || c.theme.a2 || c.theme.accent)) {
+    ch.theme = { a1: c.theme.a1 || c.theme.accent || '', a2: c.theme.a2 || '' };
+  }
 
   for (const group of ['physical', 'mental']) {
     for (const chk of st.checks?.[group] || []) {

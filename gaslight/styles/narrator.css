@@ -22,16 +22,16 @@
 }
 
 .moncount {
-  font-family: var(--mono);
+  font-family: var(--font-mono);
   font-size: calc(10px * var(--fs));
-  color: var(--theme-3);
+  color: var(--teal-text);
   padding: 0 2px
 }
 
 .moncard {
-  background: var(--dark-1);
-  border: 1px solid var(--theme-1);
-  border-radius: 6px;
+  background: var(--bg);
+  border: 1px solid var(--teal-deep);
+  border-radius: var(--radius-sm);
   padding: 7px 9px;
   margin-bottom: 5px
 }
@@ -41,7 +41,7 @@
 }
 
 .moncard.collapsible:hover {
-  border-color: var(--theme-3)
+  border-color: var(--teal-soft)
 }
 
 .monhead {
@@ -51,9 +51,9 @@
 }
 
 .monhead b {
-  font-family: var(--serif);
+  font-family: var(--font-head);
   font-size: calc(13.5px * var(--fs));
-  color: var(--gold-3);
+  color: var(--gold-bright);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis
@@ -61,13 +61,13 @@
 
 .monpl {
   flex: none;
-  font-family: var(--mono);
+  font-family: var(--font-mono);
   font-size: calc(9.5px * var(--fs));
   letter-spacing: .5px;
   padding: 1px 6px;
-  border-radius: 9px;
-  background: var(--theme-1);
-  border: 1px solid var(--theme-2);
+  border-radius: var(--radius-pointer);
+  background: var(--teal-deep);
+  border: 1px solid var(--teal);
   color: var(--cream)
 }
 
@@ -88,23 +88,23 @@
   width: 19px;
   height: 19px;
   flex: none;
-  font-family: var(--mono);
+  font-family: var(--font-mono);
   font-size: calc(12px * var(--fs));
   line-height: 1;
   color: var(--cream);
-  background: var(--theme-1);
-  border: 1px solid var(--theme-2);
-  border-radius: 5px
+  background: var(--teal-deep);
+  border: 1px solid var(--teal);
+  border-radius: var(--radius-sm)
 }
 
 .plbtn:hover {
-  color: var(--gold-3);
-  border-color: var(--gold-2)
+  color: var(--gold-bright);
+  border-color: var(--gold)
 }
 
 .plset.adj .monpl {
-  color: var(--gold-3);
-  border-color: var(--gold-2)
+  color: var(--gold-bright);
+  border-color: var(--gold)
 }
 
 .plreset {
@@ -115,7 +115,7 @@
   flex: 1;
   text-align: right;
   font-size: calc(10px * var(--fs));
-  color: var(--theme-3);
+  color: var(--teal-text);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis
@@ -139,8 +139,8 @@
   letter-spacing: .6px;
   text-transform: uppercase;
   padding: 1px 6px;
-  border-radius: 9px;
-  background: var(--theme-1);
+  border-radius: var(--radius-pointer);
+  background: var(--teal-deep);
   color: var(--cream)
 }
 
@@ -156,9 +156,9 @@
 }
 
 .monstats b {
-  font-family: var(--mono);
+  font-family: var(--font-mono);
   font-size: calc(13px * var(--fs));
-  color: var(--gold-3);
+  color: var(--gold-bright);
   margin-left: 3px
 }
 
@@ -173,60 +173,60 @@
 .statedit input {
   width: 46px;
   padding: 2px 4px;
-  font-family: var(--mono);
+  font-family: var(--font-mono);
   font-size: calc(13px * var(--fs));
   text-align: center;
-  color: var(--gold-3);
-  background: var(--dark-2);
-  border: 1px solid var(--theme-1);
-  border-radius: 5px
+  color: var(--gold-bright);
+  background: var(--surface);
+  border: 1px solid var(--teal-deep);
+  border-radius: var(--radius-sm)
 }
 
 .dmgedit {
   width: 74px;
   padding: 2px 5px;
-  font-family: var(--mono);
+  font-family: var(--font-mono);
   font-size: calc(11.5px * var(--fs));
   letter-spacing: 0;
   text-align: center;
-  color: var(--text-cream);
-  background: var(--dark-1);
-  border: 1px solid var(--theme-1);
-  border-radius: 5px
+  color: var(--text-soft);
+  background: var(--bg);
+  border: 1px solid var(--teal-deep);
+  border-radius: var(--radius-sm)
 }
 
 .statedit input:focus,
 .dmgedit:focus {
-  border-color: var(--gold-2);
+  border-color: var(--gold);
   outline: none
 }
 
 .statedit.adj input,
 .dmgedit.adj {
-  color: var(--rust);
+  color: var(--rust-text);
   border-color: var(--rust)
 }
 
 .monmove {
-  font-family: var(--mono);
+  font-family: var(--font-mono);
   font-size: calc(11px * var(--fs));
   letter-spacing: 0;
   text-transform: none;
-  color: var(--theme-3)
+  color: var(--teal-text)
 }
 
 .monmotive {
   font-size: calc(11.5px * var(--fs));
   font-style: italic;
-  color: var(--text-cream);
+  color: var(--text-soft);
   opacity: .85
 }
 
 .monattack {
-  background: var(--dark-2);
-  border: 1px solid var(--theme-1);
+  background: var(--surface);
+  border: 1px solid var(--teal-deep);
   border-left: 2px solid var(--rust);
-  border-radius: 5px;
+  border-radius: var(--radius-sm);
   padding: 5px 8px
 }
 
@@ -239,7 +239,7 @@
 
 .monattackhead b {
   font-size: calc(12.5px * var(--fs));
-  color: var(--text-cream)
+  color: var(--text-soft)
 }
 
 .monslot {
@@ -301,30 +301,30 @@
 
 .chkpick button {
   padding: 1px 6px;
-  font-family: var(--mono);
+  font-family: var(--font-mono);
   font-size: calc(8.5px * var(--fs));
   letter-spacing: .8px;
   color: var(--cream);
-  background: var(--dark-1);
-  border: 1px solid var(--theme-1);
-  border-radius: 4px
+  background: var(--bg);
+  border: 1px solid var(--teal-deep);
+  border-radius: var(--radius-sm)
 }
 
 .chkpick button:hover {
-  color: var(--gold-3)
+  color: var(--gold-bright)
 }
 
 .chkpick button.on {
-  color: var(--gold-3);
-  border-color: var(--gold-2);
-  background: var(--theme-2)
+  color: var(--gold-bright);
+  border-color: var(--gold);
+  background: var(--teal)
 }
 
 /* a spell's effects, by intent */
 .speffect {
   margin-top: 6px;
   padding-left: 7px;
-  border-left: 1px solid var(--theme-1)
+  border-left: 1px solid var(--teal-deep)
 }
 
 .speffhead {
@@ -342,26 +342,26 @@
   font-size: calc(11.5px * var(--fs));
   letter-spacing: .5px;
   text-transform: none;
-  color: var(--text-cream)
+  color: var(--text-soft)
 }
 
 .spcost {
-  font-family: var(--mono);
+  font-family: var(--font-mono);
   letter-spacing: 0;
   text-transform: none;
-  color: var(--gold-2)
+  color: var(--gold)
 }
 
 .speffect p {
   margin-top: 3px;
   font-size: calc(11.5px * var(--fs));
   line-height: 1.45;
-  color: var(--text-cream)
+  color: var(--text-soft)
 }
 
 .monspells {
   font-size: calc(11.5px * var(--fs));
-  color: var(--text-cream)
+  color: var(--text-soft)
 }
 
 .monspells span {
@@ -402,10 +402,10 @@
   font-size: calc(11px * var(--fs));
   letter-spacing: 0;
   text-transform: none;
-  color: var(--text-cream);
-  background: var(--dark-1);
-  border: 1px solid var(--dark-3);
-  border-radius: 5px
+  color: var(--text-soft);
+  background: var(--bg);
+  border: 1px solid var(--edge);
+  border-radius: var(--radius-sm)
 }
 
 .genpl {
@@ -421,13 +421,13 @@
 .genpl input {
   width: 52px;
   padding: 3px 5px;
-  font-family: var(--mono);
+  font-family: var(--font-mono);
   font-size: calc(13px * var(--fs));
   text-align: center;
-  color: var(--gold-3);
-  background: var(--dark-2);
-  border: 1px solid var(--theme-1);
-  border-radius: 5px
+  color: var(--gold-bright);
+  background: var(--surface);
+  border: 1px solid var(--teal-deep);
+  border-radius: var(--radius-sm)
 }
 
 .genroll {
@@ -441,10 +441,10 @@
 }
 
 .gencard {
-  background: var(--dark-1);
-  border: 1px solid var(--theme-1);
-  border-left: 2px solid var(--gold-2);
-  border-radius: 6px;
+  background: var(--bg);
+  border: 1px solid var(--teal-deep);
+  border-left: 2px solid var(--gold);
+  border-radius: var(--radius-sm);
   padding: 7px 9px
 }
 
@@ -455,16 +455,16 @@
 }
 
 .genhead b {
-  font-family: var(--serif);
+  font-family: var(--font-head);
   font-size: calc(13.5px * var(--fs));
-  color: var(--gold-3)
+  color: var(--gold-bright)
 }
 
 .gensub {
   flex: 1;
   font-size: calc(10px * var(--fs));
   letter-spacing: .5px;
-  color: var(--theme-3)
+  color: var(--teal-text)
 }
 
 .genhead .icobtn {
@@ -492,7 +492,7 @@
   flex: 1;
   font-size: calc(12px * var(--fs));
   line-height: 1.45;
-  color: var(--text-cream)
+  color: var(--text-soft)
 }
 
 .gencard .gearacts {
