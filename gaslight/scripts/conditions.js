@@ -6,6 +6,7 @@
 
 import { get } from './data.js';
 import { CHECK_KEYS } from './character.js';
+import { setDuration, dropDuration, roundsLeft } from './order.js';
 
 const PHYSICAL = ['agi', 'cra', 'ste', 'str', 'sur'];
 const MENTAL = ['inf', 'int', 'lck', 'obs', 'spi'];
@@ -114,10 +115,25 @@ export function hasCondition(ch, name) {
 export function toggleCondition(ch, name) {
   ch.conditions ||= [];
   const i = ch.conditions.indexOf(name);
-  if (i >= 0) ch.conditions.splice(i, 1);
+  // Taken off by hand takes its countdown with it, so a condition put back
+  // later does not pick up the rounds the last one had left.
+  if (i >= 0) { ch.conditions.splice(i, 1); dropDuration(ch, name); }
   else ch.conditions.push(name);
   return ch.conditions.includes(name);
 }
+
+/* ---- how long, when added from a card ----
+
+   The picker carries one more question: for how many rounds? Blank is the
+   old behaviour, a condition that stays until somebody takes it off. A number
+   is counted down by the order (initiative.js), and when it runs out the chat
+   says so. "Then take it off" is the narrator choosing, now, to let the count
+   decide; left unticked, running out is a reminder and nothing more.
+
+   Remembered across cards for the session, because a narrator handing out
+   three rounds of Slowed to a mob hands it out the same way each time. Not
+   saved: tomorrow's first condition starts open-ended. */
+const timer = { rounds: 0, clears: false };
 
 /* ---- picking conditions from a token ----
 
@@ -143,8 +159,14 @@ export function conditionPickerHTML(holder, query = '', open = false) {
     ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
   const pips = on.length
-    ? on.map(c => `<button class="cpip cat-${conditionCategory(c).toLowerCase()}" data-cond-off="${esc(c)}"
-        title="${esc(conditionInfo(c)?.effect || c)} — click to remove">${esc(c)} ×</button>`).join('')
+    ? on.map(c => {
+      const left = roundsLeft(holder, c);
+      const when = left
+        ? ` — ${left} round${left === 1 ? '' : 's'} left, then ${holder.condClears?.[c] ? 'it comes off' : 'a reminder'}`
+        : '';
+      return `<button class="cpip cat-${conditionCategory(c).toLowerCase()}" data-cond-off="${esc(c)}"
+        title="${esc(conditionInfo(c)?.effect || c)}${esc(when)} — click to remove">${esc(c)}${left ? ` · ${left}` : ''} ×</button>`;
+    }).join('')
     : '<span class="cnone">None</span>';
 
   if (!open) {
@@ -177,6 +199,11 @@ export function conditionPickerHTML(holder, query = '', open = false) {
         <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>
       </button>
     </div>
+    <div class="condtimer" title="Counted down by the order's rounds. Blank lasts until taken off.">
+      <label>For <input type="number" min="0" max="99" data-cond-rounds
+        value="${timer.rounds || ''}" placeholder="–"> rounds</label>
+      <label><input type="checkbox" data-cond-clears${timer.clears ? ' checked' : ''}> then take it off</label>
+    </div>
     <div class="condlist">${list}</div>
   </div>`;
 }
@@ -190,9 +217,20 @@ export function wireConditionPicker(root, holder, state, onChange) {
     }));
   root.querySelectorAll('[data-cond-on]').forEach(b =>
     b.addEventListener('click', () => {
-      toggleCondition(holder, b.dataset.condOn);
+      const name = b.dataset.condOn;
+      if (toggleCondition(holder, name) && timer.rounds > 0) {
+        setDuration(holder, name, timer.rounds, timer.clears);
+      }
       onChange();
     }));
+  /* Read as typed, not re-rendered: the card redraws on every edit, and a
+     redraw would take the caret out of the box being typed in. */
+  const rounds = root.querySelector('[data-cond-rounds]');
+  if (rounds) rounds.addEventListener('input', () => {
+    timer.rounds = Math.max(0, Math.min(99, Math.floor(+rounds.value || 0)));
+  });
+  const clears = root.querySelector('[data-cond-clears]');
+  if (clears) clears.addEventListener('change', () => { timer.clears = clears.checked; });
   const open = root.querySelector('[data-cond-open]');
   if (open) open.addEventListener('click', () => { state.open = true; onChange(); });
   const close = root.querySelector('[data-cond-close]');
