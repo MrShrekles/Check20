@@ -1995,6 +1995,12 @@ document.getElementById('btn-add-jsess')?.addEventListener('click', function() {
 
 // ── STICKY ROLL BAR ───────────────────────────────────────────────────────────
 
+// A flat check by the shared rule (scripts/check20/dice.js), loaded through
+// check20/bridge.js ahead of this script. Every narrator-side check goes
+// through it, so a monster's d20 is rolled, kept and marked as a crit the same
+// way a player's is - the hand-rolled Math.random() copies stored neither.
+const C20check = mod => window.Check20.checkRoll(mod, 'flat');
+
 // rollD20() lived here: a plain-2d20 Advantage that nothing called. A check the
 // narrator rolls should use window.Check20.checkRoll (scripts/check20/dice.js),
 // which this page loads through check20/bridge.js.
@@ -2036,8 +2042,9 @@ function subPL(text, pl) {
 function npcEquipEntry(n) {
     const weapon    = LOOT_DATA?.weapons?.find(w => w.name === n.equipment);
     const checkMod  = parseInt(n.phys, 10) || 0;
-    const d20       = Math.ceil(Math.random() * 20);
-    const d20Total  = d20 + checkMod;
+    const roll = C20check(checkMod);
+    const d20 = roll.kept;
+    const d20Total = roll.total;
     if (weapon?.damage) {
         const damageType = weapon.damageType || '';
         return {
@@ -2045,7 +2052,7 @@ function npcEquipEntry(n) {
             weaponName: weapon.name,
             checkLabel: weapon.check?.split(',')[0]?.trim() || 'Physical',
             checkMod, attackBonus: weapon.attackBonus || 0,
-            rollNote: `d20(${d20})`, d20Total, rollType: 'flat',
+            rollNote: `d20(${d20})`, d20Total, rollType: 'flat', kept: roll.kept, crit: roll.crit,
             damageRoll: rollDiceNotation(weapon.damage),
             damageType, range: weapon.range || '',
             tableRolls: autoTableRolls(d20Total, damageType),
@@ -2062,14 +2069,15 @@ function npcEquipEntry(n) {
 
 function charItemRollEntry(c, item) {
     const checkMod = parseInt(c.phys, 10) || parseInt(c.plPhys, 10) || 0;
-    const d20      = Math.ceil(Math.random() * 20);
-    const d20Total = d20 + checkMod;
+    const roll = C20check(checkMod);
+    const d20 = roll.kept;
+    const d20Total = roll.total;
     const damageType = item.damageType || '';
     return {
         type: 'weapon-attack', charName: c.name, monsterName: c.name,
         weaponName: item.name,
         checkLabel: item.check || 'Physical', checkMod, attackBonus: 0,
-        rollNote: `d20(${d20})`, d20Total, rollType: 'flat',
+        rollNote: `d20(${d20})`, d20Total, rollType: 'flat', kept: roll.kept, crit: roll.crit,
         damageRoll: rollDiceNotation(item.damage),
         damageType, range: item.range || '',
         tableRolls: autoTableRolls(d20Total, damageType),
@@ -2079,14 +2087,15 @@ function charItemRollEntry(c, item) {
 
 function monsterAttackEntry(m, atk, atkType) {
     const checkMod = m.check_physical || 0;
-    const d20 = Math.ceil(Math.random() * 20);
-    const d20Total = d20 + checkMod;
+    const roll = C20check(checkMod);
+    const d20 = roll.kept;
+    const d20Total = roll.total;
     const damageType = atk.damage_type || atk.type || '';
     return {
         type: 'weapon-attack', monsterName: m.name, charName: m.name,
         weaponName: atk.name,
         checkLabel: 'PHYSICAL', checkMod, attackBonus: 0,
-        rollNote: `d20(${d20})`, d20Total, rollType: 'flat',
+        rollNote: `d20(${d20})`, d20Total, rollType: 'flat', kept: roll.kept, crit: roll.crit,
         damageRoll: rollDiceNotation(atk.damage),
         damageType, range: atkType === 'melee' ? 'Melee' : 'Ranged',
         tableRolls: autoTableRolls(d20Total, damageType),
@@ -2097,8 +2106,9 @@ function monsterAttackEntry(m, atk, atkType) {
 function monsterSpellEntry(m, sp, ef) {
     const checkMod = m.check_mental || 0;
     const pl = m.pl || 0;
-    const d20 = Math.ceil(Math.random() * 20);
-    const d20Total = d20 + checkMod;
+    const roll = C20check(checkMod);
+    const d20 = roll.kept;
+    const d20Total = roll.total;
     const desc = subPL(ef.effect, pl);
     const diceRolls = extractAndRollDice(desc);
     const damageType = ef.type || '';
@@ -2106,7 +2116,7 @@ function monsterSpellEntry(m, sp, ef) {
         type: 'weapon-attack', monsterName: m.name, charName: m.name,
         weaponName: `✨ ${sp.name} - ${ef.intent}`,
         checkLabel: 'MENTAL', checkMod, attackBonus: 0,
-        rollNote: `d20(${d20})`, d20Total, rollType: 'flat',
+        rollNote: `d20(${d20})`, d20Total, rollType: 'flat', kept: roll.kept, crit: roll.crit,
         damageRoll: diceRolls[0] || null,
         damageType, range: ef.range || '', properties: ef.area || '',
         desc, tableRolls: autoTableRolls(d20Total, damageType),
@@ -2693,8 +2703,9 @@ function renderGenMonsterList() {
             const m = getMonster(btn.dataset.monRoll);
             if (!m) return;
             const checkMod = m.check_physical || 0;
-            const d20 = Math.ceil(Math.random() * 20);
-            const d20Total = d20 + checkMod;
+            const roll = C20check(checkMod);
+            const d20 = roll.kept;
+            const d20Total = roll.total;
             postToSharedChat({
                 type: 'roll',
                 charName: m.name,
@@ -2702,6 +2713,8 @@ function renderGenMonsterList() {
                 mod: checkMod,
                 rollNote: `d20(${d20})`,
                 d20Total,
+                kept: roll.kept,
+                crit: roll.crit,
                 rollType: 'flat',
                 conditions: [],
                 time: chatTimestamp(),
