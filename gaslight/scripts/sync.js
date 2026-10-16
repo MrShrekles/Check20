@@ -112,11 +112,21 @@ export const setEncounterHooks = ({ build, apply }) => { encounterOf = build; on
    The board is the scene's map, not the table. Chat, the journal, the roster
    and the monster book are the narrator's own or are already synced elsewhere;
    sending them here would make every token drag rewrite the campaign. */
+/** Ids of the open scene's items the turn order names, by token or by character. */
+function inTheOrder() {
+  const list = state.init?.list || [];
+  const itemIds = new Set(list.map(c => c.itemId).filter(Boolean));
+  const charIds = new Set(list.map(c => c.charId).filter(Boolean));
+  return new Set(state.items.filter(it => itemIds.has(it.id) || (it.charId && charIds.has(it.charId))).map(it => it.id));
+}
+
 function boardOf() {
   return {
     /* A note on a token nobody plays is the narrator's alone, and hiding it
-       on screen is not enough when every player downloads this document. */
-    items: shareableItems(state.items),
+       on screen is not enough when every player downloads this document.
+       The same goes for anything on a hidden or narrator-only layer, which
+       does not go at all. */
+    items: shareableItems(state.items, state.layers, inTheOrder()),
     layers: state.layers,
     grid: state.grid,
     light: state.light,

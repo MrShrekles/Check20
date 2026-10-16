@@ -54,14 +54,54 @@ export function setNote(it, text) {
  * The board's items as a player may receive them: every note dropped except on
  * a token a player has claimed. Copies only what it changes, so the narrator's
  * own items are never touched.
+ *
+ * Given the layers, it also leaves out everything on a layer the table cannot
+ * see — one switched off, one marked narrator-only, or one that is not there.
+ * Hiding a layer hid the drawing, not the data: the ambush, the trap and the
+ * secret door all went to every phone in the board document, and anyone who
+ * opened the console could read them. Nothing on such a layer is drawn or lights
+ * a room for a player (render.js and computeLight skip them the same way), so
+ * dropping them changes nothing a player can see.
+ *
+ * What a VISIBLE token carries — its wounds, its stat block — still goes. Those
+ * are hidden on a player's screen, not in the document, and whether to strip
+ * them needs a ruling: the hover plate, the order and a player's own minions
+ * all read them. See docs/notes/review-fixes.md.
+ *
+ * One exception each way. A token a player has claimed always goes: it is
+ * theirs, and a board without it makes their browser think the narrator has
+ * never heard of them and publish it again. And a hidden token that is in the
+ * turn order goes as a bare marker — id, layer, and whether it is a foe —
+ * because a player's screen works the order out from the tokens (which foes
+ * act as one group, which are hidden). Without the marker the grouping would
+ * come out different there, the turn index would point at someone else, and
+ * the hidden one would lose its ??? and show its name.
+ *
+ * @param {object[]} items
+ * @param {object[]} [layers]  without them, every item goes, as it always did
+ * @param {Set<string>} [inOrder]  ids of items the turn order names
  */
-export function shareableItems(items = []) {
-  return items.map(it => {
-    if (!it || it.note === undefined || it.playerUid) return it;
+export function shareableItems(items = [], layers = null, inOrder = null) {
+  const seen = layers && new Set(layers.filter(L => L && L.visible && !L.narrator).map(L => L.id));
+  const out = [];
+  for (const it of items || []) {
+    if (seen && it && !it.playerUid && !seen.has(it.layerId)) {
+      if (inOrder?.has(it.id)) out.push(orderMarker(it));
+      continue;
+    }
+    if (!it || it.note === undefined || it.playerUid) { out.push(it); continue; }
     const { note, ...rest } = it;
-    return rest;
-  });
+    out.push(rest);
+  }
+  return out;
 }
+
+/** What the order needs of a token the table cannot see, and nothing else. */
+const orderMarker = it => ({
+  id: it.id, kind: it.kind, layerId: it.layerId,
+  ...(it.charId ? { charId: it.charId } : {}),
+  ...(it.monster || it.stat ? { foe: true } : {}),
+});
 
 /**
  * The note broken into lines for the hover plate, which is a canvas and does

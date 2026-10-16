@@ -202,7 +202,8 @@ function postFightSummary() {
 const isEnemy = c => {
   if (c.charId) return false;
   const it = itemFor(c);
-  return !!it && (!!it.monster || !!it.stat);
+  // `foe` is the marker a player's board gets for a hidden one (tokennote.js).
+  return !!it && (!!it.monster || !!it.stat || !!it.foe);
 };
 
 /**
