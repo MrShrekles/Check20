@@ -22,7 +22,7 @@ import {
 import { $, esc, toast, sendButton } from './dom.js';
 import { postNote, now } from './chat.js';
 import { isPlayerMode } from './session.js';
-import { chatSyncing, shareHandout } from './chatsync.js';
+import { chatSyncing, shareHandout, withdrawHandout } from './chatsync.js';
 import {
   entriesFor, sharedWithParty, toggleVisibility, JOURNAL_NARRATOR,
 } from './journalshare.js';
@@ -546,6 +546,9 @@ function renderEntries(entries, list, readOnly, names, depth = 0) {
            it — so the narrator's journal keeps those first. */
         const kept = sharedWithParty(j) ? foldRoomNotes(j) : 0;
         const vis = toggleVisibility(j);
+        /* A handout of it is a separate copy, on the phones' Handouts list,
+           and taking the entry back should take that back too. */
+        if (vis === JOURNAL_NARRATOR) withdrawHandout(`journal-${j.id}`);
         toast(vis === JOURNAL_NARRATOR
           ? `${j.title || 'That entry'} is yours alone again${kept ? ` — the table's ${kept} note${kept === 1 ? '' : 's'} kept here` : ''}`
           : `${j.title || 'That entry'} is shared with the party`);
@@ -558,6 +561,8 @@ function renderEntries(entries, list, readOnly, names, depth = 0) {
         if (confirm('Delete this entry?')) {
           state.journal = state.journal.filter(x => x !== j);
           forgetEntry(j.id);
+          // Nor should a deleted entry go on being read as a handout.
+          withdrawHandout(`journal-${j.id}`);
           renderJournal();
         }
         return;

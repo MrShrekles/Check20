@@ -237,6 +237,22 @@ export async function shareHandout({ id, title, body, popup = false }) {
   }
 }
 
+/* Taking a handout back. The companion lists `handouts/` where revealed is
+   true, so turning that off is what takes it off the phones; the document
+   stays, the same as the narrator page's own Hide. An entry that was never
+   handed out has no document, and that is not worth a warning. */
+export async function withdrawHandout(id) {
+  if (!ready() || !id) return false;
+  const a = arc();
+  try {
+    await a.updateDoc(a.doc(a.db, 'rooms', session.room, 'handouts', id), { revealed: false });
+    return true;
+  } catch (err) {
+    if (err?.code !== 'not-found') console.warn('[gaslight] handout withdraw:', err);
+    return false;
+  }
+}
+
 /* The other half: somebody popped a handout up. Shown once per broadcast and
    only while it is fresh, so arriving at a table does not replay the
    evening's reveals. "First" is the first snapshot rather than the first
