@@ -5343,8 +5343,9 @@ function bindTakeDamage() {
         });
         if (state.chat.length > 100) state.chat.length = 100;
         saveState();
+        // No broadcast here: in a room, state.chat.unshift is wrapped to send
+        // every entry (see the room join), and sending it again posted it twice.
         renderChat();
-        broadcastChatEntry(state.chat[0]);
     };
 
     btn.addEventListener('click', run);
