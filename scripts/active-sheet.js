@@ -2913,8 +2913,10 @@ function renderEncounterReadonly(data) {
     const myTurn = active?.type === 'player' && active.name === state.char?.name;
     if (nextBtn) nextBtn.hidden = !myTurn;
 
+    // The same test groupedTurnOrder() uses to build the group: a 'foe' takes
+    // its own turn, so it must not light up with the opposition's.
     const isActiveCard = c => active?._isEnemyGroup
-        ? (c.type !== 'player' && c.type !== 'event' && c.type !== 'npc')
+        ? (c.type === 'enemy' || !c.type)
         : active?._isNpcGroup
             ? c.type === 'npc'
             : active?.id === c.id;
@@ -2946,17 +2948,18 @@ function renderEncounterReadonly(data) {
                 </div>
                 ${isTargeted ? '<span class="enc-readonly-active-tag enc-readonly-active-tag--targeted">🎯</span>' : isActive ? '<span class="enc-readonly-active-tag">▶</span>' : ''}
             </div>
-            ${!isEvent && maxHp > 0 ? (isPlayer
+            ${isPlayer && c.maxHp > 0
                 ? `<div class="enc-hp-controls enc-hp-controls--readonly">
                 <span class="enc-hp">${hp}<span class="enc-hp-max">/${maxHp}</span></span>
                 <div class="enc-hp-bar-track enc-hp-bar-inline"><div class="enc-hp-bar-fill" style="width:${pct}%;background:${barClr}"></div></div>
             </div>`
-                // Players get the bar - how hurt it looks - but never the numbers,
-                // because max HP is PL squared and would give the PL away.
-                : `<div class="enc-hp-controls enc-hp-controls--readonly">
-                <span class="enc-hp-vague">${c.defeated ? 'Down' : pct > 60 ? 'Healthy' : pct > 25 ? 'Wounded' : 'Bloodied'}</span>
-                <div class="enc-hp-bar-track enc-hp-bar-inline"><div class="enc-hp-bar-fill" style="width:${pct}%;background:${barClr}"></div></div>
-            </div>`) : ''}
+                // Anything that is not a player gets no bar and no word for how
+                // hurt it is - that is the narrator's to describe - only Down once
+                // it is down. The bar was a percentage of PL squared, and Gaslight
+                // no longer sends the numbers for it at all.
+                : !isPlayer && !isEvent && c.defeated
+                    ? `<div class="enc-hp-controls enc-hp-controls--readonly"><span class="enc-hp-vague">Down</span></div>`
+                    : ''}
         </div>`;
     }).join('');
 
@@ -2995,7 +2998,8 @@ document.getElementById('player-next-turn-btn')?.addEventListener('click', async
     const next = sorted[turnIndex % sorted.length];
     if (next && !next.hidden) {
         broadcastChatEntry({
-            type: 'turn', name: next._isEnemyGroup ? 'Enemy Turn' : next.name,
+            // A group has no name of its own; Firestore would refuse undefined.
+            type: 'turn', name: next._isEnemyGroup ? 'Enemy Turn' : next._isNpcGroup ? 'NPC Turn' : next.name,
             round, time: chatTimestamp(),
         });
     }

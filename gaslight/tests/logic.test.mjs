@@ -2649,7 +2649,8 @@ const GLOSS = [
   is(vex.type, 'player', 'a character is a player, which is what End Turn looks for');
   is(`${vex.hp}/${vex.maxHp}`, '5/9', 'and carries their wounds');
   is(vex.conditions.join(), 'Prone', 'and their conditions');
-  is(encounter[0].hp, 12, 'a monster carries what it has left, not what it has taken');
+  ok(!('hp' in encounter[0]) && !('maxHp' in encounter[0]), 'a monster sends no wound numbers: its maxHp would give its PL away');
+  is(encounter[0].defeated, false, 'only whether it is down');
   ok(encounter[3].defeated, 'one with nothing left is down');
   ok(encounter[4].hidden, 'a token the table cannot see is hidden on the phone too');
   is(encounter[2].type, 'event', 'a name typed into the order has no wounds to show');

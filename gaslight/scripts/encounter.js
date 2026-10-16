@@ -5,6 +5,7 @@
 
      rooms/{CODE}.encounter            [{ id, name, type, initiative, hp, maxHp,
                                           conditions, hidden, defeated }]
+                                       (hp and maxHp on a 'player' only)
      rooms/{CODE}.encounterRound       1-based
      rooms/{CODE}.encounterTurnIndex   an index into the companion's GROUPED order
 
@@ -86,13 +87,15 @@ export function toEncounter(init, order, look) {
       initiative: Number(c.val) || 0,
       conditions: [...(ch?.conditions || it?.conditions || [])],
     };
+    /* Only a character's wounds go up. Everything else sends whether it is
+       down and nothing more: every phone reads this list, a player gets no word
+       or number for another token's health, and a monster's maxHp is its PL
+       squared, so the number alone tells the table how dangerous it is. */
     if (ch?.res?.hp) {
       out.hp = ch.res.hp.current || 0;
       out.maxHp = ch.res.hp.max || 0;
     } else if (it?.hpMax > 0) {
-      out.hp = Math.max(0, it.hpMax - (it.taken || 0));
-      out.maxHp = it.hpMax;
-      out.defeated = out.hp <= 0;
+      out.defeated = (it.taken || 0) >= it.hpMax;
     }
     if (look.hidden(c)) out.hidden = true;
     return out;
