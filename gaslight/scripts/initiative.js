@@ -461,21 +461,24 @@ export function rollSelectedIntoOrder() {
     return;
   }
   const added = [];
+  let count = 0;
   for (const it of picked) {
     const who = initiativeFor(it);
     if (!who) continue;
     const roll = d20() + who.mod;
     addCombatant(who.name, roll, who.ref);
-    added.push(`${who.name} ${roll}`);
+    // The line goes to the room; a token the table cannot see is left off it.
+    if (!hiddenFromTable(who.ref)) added.push(`${who.name} ${roll}`);
+    count++;
   }
-  if (!added.length) return;
+  if (!count) return;
   state.init.turn = 0;
-  addMsg({ type: 'sys', text: `Initiative: ${added.join(', ')}.`, time: now() });
+  if (added.length) addMsg({ type: 'sys', text: `Initiative: ${added.join(', ')}.`, time: now() });
   // Rolling a fight into the order is a reason to be looking at the order.
   revealWin('init');
   renderInit();
   requestDraw();
-  toast(`${added.length} into the order`);
+  toast(`${count} into the order`);
 }
 
 export function initInitiative() {
@@ -502,14 +505,22 @@ export function initInitiative() {
     const up = entry.members[0];
     /* Whose turn it is is the thing you look for when you glance back at the
        log, so it is a card rather than a line of prose, and the party and the
-       opposition are told apart at a glance. */
+       opposition are told apart at a glance.
+
+       The card goes to the room, so a combatant whose token the table cannot
+       see is posted as ??? — the order on the phones already hides it that
+       way, and naming it here would hand out what the map is keeping back.
+       The narrator still gets the real name in the toast below. */
+    const masked = !grouped && hiddenFromTable(up);
+    const shown = masked ? '???' : up.name;
     addMsg({
       type: 'turn',
-      who: grouped ? `The opposition · ${entry.members.length}` : up.name,
+      who: grouped ? `The opposition · ${entry.members.length}` : shown,
       // The companion's turn line reads `name`, and the phones see this too.
-      name: grouped ? 'Enemy Turn' : up.name,
+      name: grouped ? 'Enemy Turn' : shown,
       side: grouped ? 'enemy' : up.charId ? 'party' : up.itemId ? 'enemy' : 'other',
-      color: dotFor(up, itemFor(up)),
+      // A token's colour would point at it on the map, so a hidden one gets the plain dot.
+      color: masked ? '#888888' : dotFor(up, itemFor(up)),
       round: state.init.round || 1,
       time: now(),
     });
