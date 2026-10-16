@@ -7196,3 +7196,95 @@ button.prog-badge {
 /* The first card's dice land; every re-render does not replay the session. */
 :is(#chat-log, #nar-chat-log) > li:not(:first-child)
     :is(.c20-die, .c20-val, .c20-pip) { animation: none; }
+
+/* ══ THE ROLL TRAY ══════════════════════════════════════════════════
+   One tray in the roll drawer for every roll (G0.6), where there were
+   three modals. The chips, segmented control, damage fields and button row
+   are the old modals' own classes, so it looks like what it replaced; these
+   are the parts the modals never had - the reason a check is offered, the
+   condition that forces Disadvantage, and a cast the pool cannot pay for. */
+
+.tray-cost {
+    margin-bottom: 8px;
+    font-size: calc(12px * var(--fs));
+    font-weight: 700;
+    color: var(--info);
+}
+
+/* Not enough Mana: said in full, and the button stays live. */
+.tray-warn {
+    margin-bottom: 10px;
+    padding: 8px 10px;
+    border-radius: 10px;
+    border: 1px solid rgba(220, 70, 70, 0.35);
+    background: rgba(180, 30, 30, 0.12);
+    font-size: calc(12px * var(--fs));
+    line-height: 1.4;
+    color: var(--danger);
+}
+
+.tray-desc {
+    margin: 0 0 12px;
+    max-height: 7.5em;
+    overflow-y: auto;
+    font-size: calc(13px * var(--fs));
+    line-height: 1.5;
+    color: var(--text-muted);
+}
+
+.tray-other {
+    width: 100%;
+    margin-top: 6px;
+    min-height: 38px;
+    padding: 6px 10px;
+    border-radius: 9px;
+    border: 1px solid var(--line);
+    background: var(--surface-3);
+    color: var(--text);
+    font-family: inherit;
+    font-size: calc(13px * var(--fs));
+}
+
+/* Where the offered checks came from: show the default, say why. */
+.tray-why {
+    margin: 6px 0 0;
+    font-size: calc(11.5px * var(--fs));
+    line-height: 1.4;
+    color: var(--text-muted);
+}
+
+.tray-base-field { flex: 0 0 auto; }
+.tray-base {
+    display: block;
+    min-width: 56px;
+    padding: 8px 0;
+    font-size: calc(20px * var(--fs));
+    font-weight: 900;
+    text-align: center;
+    color: var(--text);
+    font-variant-numeric: tabular-nums;
+}
+
+.tray-forced {
+    margin-top: 6px;
+    font-size: calc(12px * var(--fs));
+    font-weight: 700;
+    color: var(--warn);
+}
+
+.tray-spend {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 10px 0 0;
+    font-size: calc(13px * var(--fs));
+    color: var(--text);
+}
+.tray-spend input { width: 20px; height: 20px; }
+
+#roll-tray-body .frm-btn-row { margin-top: 14px; }
+.primary-btn.is-warn {
+    background: var(--danger-bg);
+    border-color: var(--danger);
+    color: var(--text);
+}

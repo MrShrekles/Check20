@@ -348,7 +348,9 @@ const make = (over = {}) => ({
 {
   const as = readFileSync(new URL('../../scripts/active-sheet.js', import.meta.url), 'utf8');
   is((as.match(/Math\.max\(a, b\)/g) || []).length, 0, 'no plain 2d20 Advantage left in the companion');
-  ok((as.match(/C20\(\)\.checkRoll\(/g) || []).length >= 4, 'it rolls through Check20.checkRoll in all four places');
+  // Since G0.6 the four rolls are one tray, rolled by the shared rollMessage().
+  ok(/C20\(\)\.rollMessage\(/.test(as), 'it rolls the tray through Check20.rollMessage');
+  is(/openFeatureRollModal|openSpellRollModal|function openDrawer/.test(as), false, 'and the three roll modals are gone');
   is((as.match(/\.mod \+ \(\w+\.bonus \|\| 0\) \+ \(\w+\.armorBonus \|\| 0\)/g) || []).length, 0,
     'and no uncapped check total is summed by hand any more');
   ok(!/MN_WORD|SPELL_STAT_MAP/.test(as), 'its own Mana and spellcasting regexes are gone');
