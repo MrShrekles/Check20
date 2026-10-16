@@ -1241,16 +1241,33 @@ function renderEncounterGroupCard(group, isActive, kind) {
     </div>`;
 }
 
+// What the room doc last said about who is running the order (see syncEncounter).
+let roomEncounterOwner = { owner: null, at: 0, count: 0 };
+
+// How long a Gaslight order holds the room's encounter after its last change.
+// Long enough for a slow round; short enough that a table closed mid-fight
+// does not lock this page out of the evening.
+const GASLIGHT_HOLD_MS = 15 * 60 * 1000;
+
 function syncEncounter() {
     const arc = window.__arc;
     if (!arc?.db || !currentRoomCode) return;
+    // Gaslight and this page both write the order to the same three fields,
+    // each from its own list, so with both open they overwrote each other on
+    // every change. Gaslight marks the order as its own when it writes it, and
+    // while that mark is fresh and there is an order there, this page leaves it
+    // alone. One rule, no handshake: the newer tool wins while it is in use,
+    // and stops winning once it goes quiet or its fight is cleared.
+    const o = roomEncounterOwner;
+    if (o.owner === 'gaslight' && o.count > 0 && Date.now() - o.at < GASLIGHT_HOLD_MS) return;
     const payload = {
         encounter: nar.encounter.map(e => ({
             id: e.id, name: e.name, type: e.type || 'enemy',
             hp: e.hp ?? e.maxHp ?? 0, maxHp: e.maxHp ?? 0,
             initiative: e.initiative || 0,
             actions: monsterActions(e),
-            pl: entryStats(e).pl,
+            // No `pl`: nothing on the phone reads it, it gives a monster's
+            // strength away, and it can be undefined, which Firestore refuses.
             hidden: e.hidden || false,
             conditions: e.conditions || [],
             defeated: e.defeated || false,
@@ -4921,6 +4938,11 @@ function listenToRoomDoc(code) {
         snap => {
             const data = snap.data() || {};
             fbGold = data.gold ?? 0;
+            roomEncounterOwner = {
+                owner: data.encounterOwner || null,
+                at: Number(data.encounterAt) || 0,
+                count: Array.isArray(data.encounter) ? data.encounter.length : 0,
+            };
             const valEl = document.getElementById('party-gold-val');
             if (valEl) valEl.textContent = fbGold;
 

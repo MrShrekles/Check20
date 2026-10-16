@@ -221,6 +221,14 @@ async function write() {
   const encJson = enc ? JSON.stringify(enc) : '';
   if (enc && encJson !== lastEncounter) {
     Object.assign(roomFields, enc);
+    /* narrator.html writes these same three fields from its own list, and a
+       narrator with both open would have the two overwrite each other on
+       every change. This says whose they are and since when; narrator.html
+       holds off while it is ours and fresh. A plain number rather than a
+       server timestamp, because clean() would flatten the sentinel — a few
+       seconds of clock skew does not matter at the scale it is read at. */
+    roomFields.encounterOwner = 'gaslight';
+    roomFields.encounterAt = Date.now();
     lastEncounter = encJson;
     lastTurn = roomTurn(enc);   // before the write, so its own echo matches
   }
