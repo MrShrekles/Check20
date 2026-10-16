@@ -11,7 +11,7 @@ import {
 import {
   computeLight, addRoomRect, cutRoomRect, nearestEdge, edgeSides, regionAt,
 } from './lighting.js';
-import { pick, doorHit } from './hittest.js';
+import { pick, pickStack, chooseFromStack, lockedUnder, doorHit } from './hittest.js';
 import { addPing } from './render.js';
 import { showPopFor, hidePop } from './props.js';
 import { closesPoly } from './drawing.js';
@@ -160,6 +160,45 @@ export function endPoly() {
 }
 
 
+/* ---- reaching what is underneath ----
+
+   Select takes the best thing under the pointer from every layer (see
+   pickStack in hittest.js), so something has to reach the thing under that.
+   Two ways, both from D1: Alt-click goes straight to it, and a second click on
+   the same spot moves on to it — the press keeps hold of what is selected, so
+   it can still be dragged, and only a click that did not move steps down.
+
+   "The same spot" is a few pixels with the camera where it was. A second
+   press inside the double-click time is the second half of a double-click,
+   which opens the top thing's card, so it is not taken as a step down as well;
+   otherwise double-clicking a token on a drawing would select the drawing
+   and open the token. */
+const SAME_SPOT_PX = 4;
+const DOUBLE_CLICK_MS = 500;
+let lastPress = null;
+
+function pressedAgain(sx, sy) {
+  const p = lastPress;
+  if (!p) return false;
+  if (p.cx !== state.cam.x || p.cy !== state.cam.y || p.z !== state.cam.z) return false;
+  if (performance.now() - p.t < DOUBLE_CLICK_MS) return false;
+  return Math.abs(sx - p.sx) <= SAME_SPOT_PX && Math.abs(sy - p.sy) <= SAME_SPOT_PX;
+}
+
+/* What a player's hand may take: their own token, and nothing else on the
+   narrator's map. Null for the narrator, who may take anything. */
+const handAllows = () => (isPlayerMode() ? it => it.charId === PLAYER_CHAR_ID : null);
+
+/* A short name for whatever a step down landed on, for the toast. */
+function nameOf(it) {
+  if (it.name) return it.name;
+  return {
+    token: 'a token', lamp: 'a lamp', stroke: it.closed ? 'a polygon' : 'a drawing',
+    line: it.arrow ? 'an arrow' : 'a line', shape: 'a shape', ellipse: 'an ellipse',
+    text: `"${String(it.text || '').slice(0, 24)}"`, image: 'a map image',
+  }[it.kind] || 'something';
+}
+
 let onBackdropMoved = null;
 let onBackdropRemove = null;
 export function setBackdropHooks({ moved, removed }) {
@@ -232,28 +271,30 @@ export function initTools() {
         return;
       }
 
-      const it = pick(w.x, w.y);
+      /* Every visible, unlocked layer, best first; a player's hand only
+         ever finds their own token. */
+      const again = pressedAgain(sx, sy);
+      lastPress = { sx, sy, cx: state.cam.x, cy: state.cam.y, z: state.cam.z, t: performance.now() };
+      const stack = pickStack(w.x, w.y, { allow: handAllows() });
+      const { item: it, next } = chooseFromStack(stack, ui.sel.item, { alt: e.altKey, again });
       if (it) {
-        const itLayer = state.layers.find(l => l.id === it.layerId);
-        // Players move their own token and nothing else on the narrator's map.
-        const mine = !isPlayerMode() || it.charId === PLAYER_CHAR_ID;
-        if (itLayer && !itLayer.locked && mine) {
-          normaliseItem(it);
-          /* Grabbing one of a selected group drags the whole group, keeping
-             the spacing between them. Grabbing anything else starts over. */
-          const inGroup = ui.sel.group.includes(it);
-          if (!inGroup) ui.sel.group = [];
-          ui.sel.item = it;
-          ui.drag = {
-            mode: 'move', it, dx: w.x - it.x, dy: w.y - it.y, moved: false,
-            // Where everything being dragged started, for undo on release.
-            before: positionsOf(inGroup ? ui.sel.group : [it]),
-            group: inGroup
-              ? ui.sel.group.filter(g => g !== it).map(g => (normaliseItem(g), { it: g, dx: w.x - g.x, dy: w.y - g.y }))
-              : null,
-          };
-          requestDraw(); return;
-        }
+        normaliseItem(it);
+        /* Grabbing one of a selected group drags the whole group, keeping
+           the spacing between them. Grabbing anything else starts over. */
+        const inGroup = ui.sel.group.includes(it);
+        if (!inGroup) ui.sel.group = [];
+        ui.sel.item = it;
+        ui.drag = {
+          mode: 'move', it, dx: w.x - it.x, dy: w.y - it.y, moved: false,
+          // What a click here steps down to, if this press is a click.
+          next,
+          // Where everything being dragged started, for undo on release.
+          before: positionsOf(inGroup ? ui.sel.group : [it]),
+          group: inGroup
+            ? ui.sel.group.filter(g => g !== it).map(g => (normaliseItem(g), { it: g, dx: w.x - g.x, dy: w.y - g.y }))
+            : null,
+        };
+        requestDraw(); return;
       }
       /* Nothing on the map, but the map itself is under the pointer. Grabbing
          it needs the Map layer visible and unlocked, which reuses the lock
@@ -393,7 +434,10 @@ export function initTools() {
     }
 
     if (state.tool === 'erase') {
-      const it = pick(w.x, w.y);
+      /* The same reach as Select, locked layers included so the lock can be
+         named. Never map art: one stray click with the eraser would take the
+         battlemap off, and a map is deleted on purpose, from its window. */
+      const it = pickStack(w.x, w.y, { locked: true }).find(x => x.kind !== 'image');
       /* A locked layer refuses the eraser for the same reason it refuses a
          drag: locking the map layer is how a narrator draws over it without
          wrecking it, and an eraser that ignored the lock deleted it anyway. */
@@ -539,6 +583,12 @@ export function initTools() {
         } else if (ui.sel.group.length > 1) {
           showGroupCard();
         }
+      } else if (!isPlayerMode()) {
+        /* A click that found nothing it may take. Where something IS there
+           and its layer is locked, that is the one "why did my click find
+           nothing" left, so it is said rather than discovered. */
+        const L = lockedUnder(drag.x0, drag.y0);
+        if (L) toast(`"${L.name}" is locked. Unlock it in Layers to pick that up.`);
       }
       ui.temp = null; ui.drag = null; requestDraw();
       return;
@@ -571,9 +621,18 @@ export function initTools() {
          Said on release rather than per frame — the room needs the answer,
          not the journey. */
       if (drag.moved && isPlayerMode()) publishMyToken();
+      /* A second click on the same spot steps down to what is underneath,
+         and says what it landed on: the thing selected may be hidden under
+         the one on top of it. */
+      if (!drag.moved && drag.next) {
+        ui.sel.item = drag.next;
+        ui.sel.group = [];
+        toast(`Underneath: ${nameOf(drag.next)}`);
+        openCardFor(drag.next);
+      }
       // A click, not a drag. Every token opens a card of some kind; a shape
       // or a lamp opens the property panel, the way it does when placed.
-      if (!drag.moved) openCardFor(drag.it);
+      else if (!drag.moved) openCardFor(drag.it);
     }
     else if (drag.mode === 'pencil') {
       /* A stroke is a bag of points, but dragging one needs a reference to
@@ -615,11 +674,11 @@ export function initTools() {
     // teach. The second click of the pair has already added its point.
     if (poly) { endPoly(); return; }
     const w = s2w(e.offsetX, e.offsetY);
-    const it = pick(w.x, w.y);
     // Same rule as a single click: a player reaches their own token and
     // nothing else. Without this, a double-click opened the property panel —
     // and its Delete button — on anything on the narrator's map.
-    if (it && (!isPlayerMode() || it.charId === PLAYER_CHAR_ID)) {
+    const it = pickStack(w.x, w.y, { allow: handAllows(), locked: true })[0];
+    if (it) {
       ui.sel.item = it; requestDraw();
       // Alt goes straight past the card to the full sheet.
       const ch = characterFor(it);
@@ -727,9 +786,10 @@ export function initTools() {
   initTextEntry();
 }
 
-/* Through the layers in the order they are drawn. A narrator who wants to
-   select a drawing under a token changes which layer is live, and reaching for
-   the Layers panel to do it breaks the thing they were in the middle of. */
+/* Through the layers in the order they are drawn. Select no longer cares
+   which layer is live, so this is for choosing where the next new thing lands
+   — a second drawing layer, say — without reaching for the Layers panel in
+   the middle of something. */
 function stepLayer(dir) {
   const i = state.layers.findIndex(l => l.id === state.activeLayerId);
   const n = state.layers.length;
