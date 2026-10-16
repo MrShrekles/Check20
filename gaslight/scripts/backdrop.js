@@ -1,7 +1,9 @@
-/* The battlemap under the grid.
+/* Images on the map: the battlemap under the grid, a second map beside it, a
+   rug on the floor.
 
-   A scene's `image` says where its bytes live, how big they are, and where on
-   the map the picture sits. Three places the bytes can be:
+   Each is an item, `kind: 'image'`, on a layer (see IMAGE ITEMS in state.js),
+   saying where its bytes live, how big they are, and where on the map the
+   picture sits. The places the bytes can be:
 
      local   kept in this browser's IndexedDB, by key. Free and offline, but
              it is THIS browser's copy and reaches nobody else.
@@ -10,7 +12,7 @@
      cloud   uploaded to Cloud Storage, by URL and path. Needs Blaze billing.
      url     someone else's, pasted in. Costs nothing and belongs to nobody.
 
-   What never goes in `image` is the bytes, or an object URL. An object URL
+   What never goes in an image item is the bytes, or an object URL. An object URL
    belongs to one page load, so a saved table would carry a dead link; and the
    bytes would go through `snapshot()` into localStorage every two seconds and
    blow the quota, which `autosave.js` catches, warns about once, and then goes
@@ -20,11 +22,12 @@
    URL, and the frame that asks for one that is not ready gets nothing and a
    repaint when it lands, rather than a stall. */
 
-import { state, ui } from './state.js';
+import { state, ui, layerById } from './state.js';
 import { view, requestDraw } from './view.js';
 import { getMap } from './mapstore.js';
 import { fetchRoomMap } from './roommaps.js';
 import { backdropRect } from './geometry.js';
+import { layerShown } from './hittest.js';
 
 /* url -> HTMLImageElement. An entry exists as soon as the load starts, so a
    map on screen is fetched once however many frames ask for it. */
@@ -139,21 +142,13 @@ export function forgetImage(url) {
   failed.delete(url);
 }
 
-/**
- * Paint the open scene's backdrop.
- *
- * Called first, before the grid: the grid belongs over the map, which is how
- * every table reads one. Rooms, drawings, tokens and darkness all come after.
- */
-export function drawBackdrop(ctx, w2s) {
-  const im = state.image;
-  if (!im) return;
-  const url = urlForImage(im);
+/** Paint one image item, if its picture has arrived. */
+export function drawImageItem(ctx, it, w2s) {
+  const url = urlForImage(it);
   if (!url) return;
   const img = imageFor(url);
   if (!img) return;
-
-  const r = backdropRect(im);
+  const r = backdropRect(it);
   const a = w2s(r.x, r.y);
   const z = state.cam.z;
   ctx.save();
@@ -162,33 +157,53 @@ export function drawBackdrop(ctx, w2s) {
   ctx.restore();
 }
 
-/* ---- grabbing it ----
-
-   A map you cannot touch is a map you cannot fix, and the scene cog is three
-   clicks and a furled bar away from the thing you just dropped. So the
-   backdrop is grabbable on the map itself, like everything else is.
-
-   It is grabbable only while the Map layer is visible and unlocked — which
-   reuses the lock already sitting in the Layers panel rather than inventing a
-   second one, and means a narrator drawing over a finished map does not keep
-   picking the map up by accident. */
-
-export function backdropLayer() {
-  return state.layers.find(l => l.type === 'map') || null;
+/**
+ * Paint the images that sit on map layers, before the grid.
+ *
+ * The grid belongs over the map, which is how every table reads one, so map
+ * art cannot wait for the layer loop — that runs after the grid. Map layers
+ * are painted here instead, bottom to top, with the same visibility,
+ * narrator-only and opacity rules the loop applies, and the loop skips their
+ * images. An image on any other layer (a rug put on Drawings) is painted with
+ * its layer, over the grid, like anything else there.
+ */
+export function drawMapImages(ctx, w2s, onScreen = () => true) {
+  for (const L of state.layers) {
+    if (L.type !== 'map' || !layerShown(L)) continue;
+    ctx.save();
+    ctx.globalAlpha = L.opacity ?? 1;
+    for (const it of state.items) {
+      if (it.kind === 'image' && it.layerId === L.id && onScreen(it)) drawImageItem(ctx, it, w2s);
+    }
+    ctx.restore();
+  }
 }
 
-export function backdropGrabbable() {
-  const im = state.image;
-  if (!im) return false;
-  const L = backdropLayer();
-  return !!L && L.visible && !L.locked;
+/** Whether the layer loop should leave this item to drawMapImages. */
+export const paintedUnderGrid = (it, L) => it.kind === 'image' && L?.type === 'map';
+
+/* ---- the one in hand ----
+
+   An image is selected the way anything is — `ui.sel.item` — and the
+   selected one gets a dashed box and four corner handles. Grabbing it needs
+   its layer visible and unlocked, the same rule every item follows; the Map
+   window's Lock button sets that same layer lock rather than inventing a
+   second one, so a narrator drawing over a finished map does not keep
+   picking it up. */
+
+/** The selected image, while it is still on the map. */
+export function selectedImage() {
+  const it = ui.sel.item;
+  return it?.kind === 'image' && state.items.includes(it) ? it : null;
 }
 
-/** Is this world point on the map? */
-export function backdropAt(wx, wy) {
-  if (!backdropGrabbable()) return false;
-  const r = backdropRect(state.image);
-  return wx >= r.x && wx <= r.x + r.w && wy >= r.y && wy <= r.y + r.h;
+/** The layer an image sits on. */
+export const imageLayer = it => (it ? layerById(it.layerId) || null : null);
+
+/** Whether the hand may move or resize this image right now. */
+export function imageGrabbable(it) {
+  const L = imageLayer(it);
+  return !!L && layerShown(L) && !L.locked;
 }
 
 /* The four corners, in screen space, for the resize handles. Corners rather
@@ -196,8 +211,8 @@ export function backdropAt(wx, wy) {
    handle per corner says everything there is to say. */
 export const HANDLE = 7;
 
-export function backdropCorners(w2s) {
-  const r = backdropRect(state.image);
+export function imageCorners(it, w2s) {
+  const r = backdropRect(it);
   const a = w2s(r.x, r.y);
   const b = w2s(r.x + r.w, r.y + r.h);
   return [
@@ -208,11 +223,12 @@ export function backdropCorners(w2s) {
   ];
 }
 
-/** Which handle is under this screen point, if any. */
-export function backdropHandleAt(sx, sy, w2s) {
-  if (!state.image || !ui.backdrop) return null;
-  for (const c of backdropCorners(w2s)) {
-    if (Math.abs(sx - c.x) <= HANDLE + 3 && Math.abs(sy - c.y) <= HANDLE + 3) return c.id;
+/** Which handle of the selected image is under this screen point, if any. */
+export function imageHandleAt(sx, sy, w2s) {
+  const it = selectedImage();
+  if (!it || !imageGrabbable(it)) return null;
+  for (const c of imageCorners(it, w2s)) {
+    if (Math.abs(sx - c.x) <= HANDLE + 3 && Math.abs(sy - c.y) <= HANDLE + 3) return { it, corner: c.id };
   }
   return null;
 }
@@ -220,7 +236,8 @@ export function backdropHandleAt(sx, sy, w2s) {
 /**
  * Resize by dragging a corner: the opposite corner stays put, which is what
  * every other resize handle in the world does and the only behaviour that lets
- * you pin one edge and pull the other.
+ * you pin one edge and pull the other. Returns a new placement; the caller
+ * puts it on the item.
  */
 export function scaleFromCorner(im, corner, wx, wy) {
   const r = backdropRect(im);
@@ -248,10 +265,12 @@ export function scaleFromCorner(im, corner, wx, wy) {
   };
 }
 
-/** The dashed box and its corners, drawn over the map when it is selected. */
-export function drawBackdropSelection(ctx, w2s, palette) {
-  if (!ui.backdrop || !state.image) return;
-  const r = backdropRect(state.image);
+/** The dashed box over the selected image, with its corners when it can be
+    resized. A locked one gets the box alone: it is selected, not in hand. */
+export function drawImageSelection(ctx, w2s, palette) {
+  const it = selectedImage();
+  if (!it) return;
+  const r = backdropRect(it);
   const a = w2s(r.x, r.y);
   const b = w2s(r.x + r.w, r.y + r.h);
   ctx.save();
@@ -260,10 +279,12 @@ export function drawBackdropSelection(ctx, w2s, palette) {
   ctx.setLineDash([8, 5]);
   ctx.strokeRect(a.x, a.y, b.x - a.x, b.y - a.y);
   ctx.setLineDash([]);
-  for (const c of backdropCorners(w2s)) {
-    ctx.fillStyle = palette.label;
-    ctx.fillRect(c.x - HANDLE / 2, c.y - HANDLE / 2, HANDLE, HANDLE);
-    ctx.strokeRect(c.x - HANDLE / 2 + .5, c.y - HANDLE / 2 + .5, HANDLE - 1, HANDLE - 1);
+  if (imageGrabbable(it)) {
+    for (const c of imageCorners(it, w2s)) {
+      ctx.fillStyle = palette.label;
+      ctx.fillRect(c.x - HANDLE / 2, c.y - HANDLE / 2, HANDLE, HANDLE);
+      ctx.strokeRect(c.x - HANDLE / 2 + .5, c.y - HANDLE / 2 + .5, HANDLE - 1, HANDLE - 1);
+    }
   }
   ctx.restore();
 }
@@ -274,6 +295,10 @@ export function drawBackdropSelection(ctx, w2s, palette) {
    asks how many cells lie between them; geometry.js solves the rest. This is
    the part with a pointer in it: the mode, the clicks, and the marks that show
    where they landed.
+
+   It acts on ONE image, the one the Map window is about when it starts, and
+   holds it by id: with several maps on a scene the clicks belong to the art
+   they were made on, and an image selected in the meantime is not that one.
 
    A click is kept in the IMAGE's own pixels, not the world's. Between the
    clicks and pressing Align the narrator may nudge or resize the map, and a
@@ -287,9 +312,15 @@ export function drawBackdropSelection(ctx, w2s, palette) {
 
 export const aligning = () => !!ui.align;
 
-export function startAlign() {
-  if (!state.image) return false;
-  ui.align = { pts: [] };
+/** The image being aligned, while it is still on the map. */
+export function alignTarget() {
+  const id = ui.align?.id;
+  return id ? state.items.find(i => i.id === id && i.kind === 'image') || null : null;
+}
+
+export function startAlign(it) {
+  if (it?.kind !== 'image') return false;
+  ui.align = { id: it.id, pts: [] };
   if (view.cv) view.cv.style.cursor = 'crosshair';
   requestDraw();
   return true;
@@ -307,7 +338,7 @@ export function cancelAlign() {
 /** A click on the map while aligning. A third click starts the pair again. */
 export function alignClick(w) {
   if (!ui.align) return;
-  const im = state.image;
+  const im = alignTarget();
   if (!im) { cancelAlign(); return; }
   const s = im.scale || 1;
   if (ui.align.pts.length >= 2) ui.align.pts = [];
@@ -317,7 +348,7 @@ export function alignClick(w) {
 
 /** The clicked corners as they sit in the world now, wherever the map is. */
 export function alignPoints() {
-  const im = state.image;
+  const im = alignTarget();
   if (!ui.align || !im) return [];
   const s = im.scale || 1;
   return ui.align.pts.map(p => ({ x: (im.x || 0) + p.u * s, y: (im.y || 0) + p.v * s }));

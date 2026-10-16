@@ -45,6 +45,7 @@ export function itemBounds(it) {
   if (it.kind === 'line') return { x: Math.min(it.x, it.x2), y: Math.min(it.y, it.y2), w: Math.abs(it.x2 - it.x), h: Math.abs(it.y2 - it.y) };
   if (it.kind === 'stroke') return strokeBounds(it);
   if (it.kind === 'text') return { x: it.x, y: it.y - (it.size || 16) * .7, w: (it.text || '').length * (it.size || 16) * .55, h: (it.size || 16) * 1.4 };
+  if (it.kind === 'image') return backdropRect(it);
   return null;
 }
 
@@ -109,6 +110,7 @@ export function itemIsSane(it) {
       && it.pts.every(p => Array.isArray(p) && fin(p[0]) && fin(p[1]));
   }
   if (it.kind === 'shape' || it.kind === 'ellipse') return fin(it.w) && fin(it.h);
+  if (it.kind === 'image') return fin(it.w) && fin(it.h) && fin(it.scale) && it.scale > 0;
   return true;
 }
 
@@ -145,7 +147,27 @@ export function normaliseItem(it) {
     if (!fin(it.w)) it.w = 0;
     if (!fin(it.h)) it.h = 0;
   }
+  // A scale of nothing would make a map with no size that nobody can grab.
+  if (it.kind === 'image') {
+    if (!fin(it.w)) it.w = 0;
+    if (!fin(it.h)) it.h = 0;
+    if (!(fin(it.scale) && it.scale > 0)) it.scale = 1;
+  }
   return it;
+}
+
+/* An image's placement, the three numbers a resize, a fit or an align
+   changes. Moving it is `moveItem` like anything else. */
+export const placementOf = it => ({ x: it.x || 0, y: it.y || 0, scale: it.scale || 1 });
+
+/** Put an image where a placement says, in place. Refuses a bad number. */
+export function setPlacement(it, p) {
+  if (!it || !p) return false;
+  const { x, y, scale } = p;
+  if (![x, y, scale].every(Number.isFinite) || scale <= 0) return false;
+  if (it.x === x && it.y === y && it.scale === scale) return false;
+  it.x = x; it.y = y; it.scale = scale;
+  return true;
 }
 
 /**

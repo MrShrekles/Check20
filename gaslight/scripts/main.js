@@ -29,11 +29,11 @@ import {
 import { initDock, applyDockMode } from './dock.js';
 import {
   initScenes, initMapDrop, renderSceneBar, setSceneSwitchHook, syncSceneChrome,
-  backdropChanged, removeBackdrop,
+  imagesChanged,
 } from './scenes.js';
 import { renderMapPanel } from './mappanel.js';
 import { setZoomHook, setPresenceHook, setBoardHook, setEncounterHooks } from './sync.js';
-import { setBackdropHooks, openCardFor } from './tools.js';
+import { setImageHook, openCardFor } from './tools.js';
 import { hideMonsterCard } from './monstercard.js';
 import { hideStatCard } from './statcard.js';
 import { initLoot } from './loot.js';
@@ -125,9 +125,9 @@ async function boot() {
   initNarrator();
   initScenes();
   initMapDrop(document.getElementById('stage'));
-  /* Moving the map is tools.js's job; saving it and refreshing the scene's
-     preview is the scene's. Neither imports the other. */
-  setBackdropHooks({ moved: backdropChanged, removed: removeBackdrop });
+  /* Moving a map is tools.js's job; refreshing the scene's preview and the
+     Map window is the scene's. Neither imports the other. */
+  setImageHook(imagesChanged);
   wireWindows();
   // A monster token opens its panel on landing, so it can be named at once.
   setTokenPlacedHook(showPopFor);
@@ -167,7 +167,6 @@ async function boot() {
     syncSceneChrome();
     updateZoomLbl();
     hidePop(); hideTokenCard(); hideMonsterCard(); hideStatCard(); hideGroupCard();
-    ui.backdrop = false;
   });
   // Style opens from a card, so it needs a way back to the one it came from.
   setCardBackHook(openCardFor);
@@ -238,27 +237,30 @@ async function boot() {
        for these to look at. */
     recover,
     stored() { console.table(storedTables()); return storedTables(); },
+    // Every image on the open scene, where its bytes are, and whether they come.
     async mapInfo() {
-      const im = state.image;
-      if (!im) return console.log('This scene has no map.');
-      const where = {
-        local: 'in THIS BROWSER only — nobody else can see it',
-        room: 'shared with the room',
-        cloud: 'in cloud storage',
-        url: 'a link to someone else\'s host',
-      }[im.src] || 'of an unknown kind';
-      console.log(`Map: ${im.w}×${im.h}, ${where}.`, im);
-      if (im.src === 'local') {
-        console.log('-> Open the Map window and press "Share with the room".');
+      const list = state.items.filter(i => i.kind === 'image');
+      if (!list.length) return console.log('This scene has no map.');
+      for (const im of list) {
+        const where = {
+          local: 'in THIS BROWSER only — nobody else can see it',
+          room: 'shared with the room',
+          cloud: 'in cloud storage',
+          url: 'a link to someone else\'s host',
+        }[im.src] || 'of an unknown kind';
+        console.log(`Map ${im.name || im.id}: ${im.w}×${im.h}, ${where}.`, im);
+        if (im.src === 'local') {
+          console.log('-> Select it, open the Map window and press "Share with the room".');
+        }
+        if (im.src === 'room') {
+          const { fetchRoomMap } = await import('./roommaps.js');
+          const blob = await fetchRoomMap(im.mapId);
+          console.log(blob
+            ? `-> The bytes are reachable here: ${(blob.size / 1024).toFixed(0)}KB.`
+            : '-> The bytes are NOT reachable. Check the console above for why.');
+        }
       }
-      if (im.src === 'room') {
-        const { fetchRoomMap } = await import('./roommaps.js');
-        const blob = await fetchRoomMap(im.mapId);
-        console.log(blob
-          ? `-> The bytes are reachable here: ${(blob.size / 1024).toFixed(0)}KB.`
-          : '-> The bytes are NOT reachable. Check the console above for why.');
-      }
-      return im;
+      return list;
     },
   };
 

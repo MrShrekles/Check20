@@ -27,7 +27,12 @@
      move    [{ id, from: {x,y}, to: {x,y} }]
      create  [{ index, item }]     the items as they were made
      remove  [{ index, item }]     the items as they were, where they were
-     image   { before, after }     the scene's map placement
+     place   { id, before, after } an image item's {x, y, scale}: a resize,
+                                   a fit, a nudge, an align
+     image   { before, after }     the scene's map placement, from when a
+                                   scene had one map and not image items.
+                                   Kept so the tests' and any old caller's
+                                   shape still applies; nothing makes it now.
 
    Items are found by `id` when an action is applied, never held by
    reference: a board arriving from the room or a load swaps every object for
@@ -50,7 +55,7 @@
    you undid is not one you can step back into. */
 
 import { state, ui } from './state.js';
-import { moveItem, normaliseItem } from './geometry.js';
+import { moveItem, normaliseItem, placementOf, setPlacement } from './geometry.js';
 
 export const UNDO_LIMIT = 50;
 
@@ -59,12 +64,31 @@ export const remember = action => pushAction(ui.undo, action, state.sceneId);
 
 export const makeHistory = (limit = UNDO_LIMIT) => ({ done: [], undone: [], scene: null, limit });
 
+/* ---- what is let go of ----
+
+   A map deleted from the table cannot have its bytes deleted at the same
+   moment any more, because Ctrl+Z has to be able to put it back. So the bytes
+   wait for as long as some action could still bring the map back, and are let
+   go when that action is: dropped off the end of the fifty, thrown away by a
+   new action clearing redo, or forgotten with the whole history. The hook is
+   told which actions went, and decides — it is scenes.js, which owns the map
+   store, and which checks that nothing else on any scene still uses the map.
+
+   `quiet` forgets without telling: loading a table throws the old history
+   away, and the old table's maps may well be in a file that will be loaded
+   again, so they must not be deleted just because this tab stopped looking. */
+let onDrop = null;
+export const setDropHook = fn => { onDrop = fn; };
+const dropped = list => { if (onDrop && list.length) onDrop(list); };
+
 /** Forget everything. */
-export function clearHistory(h) {
+export function clearHistory(h, { quiet = false } = {}) {
   if (!h) return;
+  const gone = quiet ? [] : [...h.done, ...h.undone];
   h.done.length = 0;
   h.undone.length = 0;
   h.scene = null;
+  dropped(gone);
 }
 
 /* A history made on another scene is not this one's. */
@@ -80,10 +104,29 @@ export function pushAction(h, action, scene = null) {
   onScene(h, scene);
   h.done.push(action);
   const limit = h.limit || UNDO_LIMIT;
-  while (h.done.length > limit) h.done.shift();
-  h.undone.length = 0;
+  const gone = [];
+  while (h.done.length > limit) gone.push(h.done.shift());
+  gone.push(...h.undone.splice(0));
+  dropped(gone);
   return true;
 }
+
+/**
+ * The image items these actions could still put on the map: what a removal
+ * took off, and what a creation made (which an undo may have taken off).
+ * Copies, so a check for "is this map still wanted" can read their sources.
+ */
+export function imagesIn(actions) {
+  const out = [];
+  for (const a of actions || []) {
+    if (a?.type !== 'create' && a?.type !== 'remove') continue;
+    for (const e of a.entries) if (e.item?.kind === 'image') out.push(e.item);
+  }
+  return out;
+}
+
+/** Every image a history could still bring back, on either side. */
+export const imagesHeldBy = h => (h ? imagesIn([...h.done, ...h.undone]) : []);
 
 export const canUndo = (h, scene = null) => !!h && h.scene === scene && h.done.length > 0;
 export const canRedo = (h, scene = null) => !!h && h.scene === scene && h.undone.length > 0;
@@ -174,6 +217,18 @@ export function imageAction(before, after) {
   return same ? null : { type: 'image', before: copy(before), after: copy(after) };
 }
 
+/**
+ * An image item resized, fitted, nudged or aligned: its placement before, and
+ * as it is now. Null when nothing changed. Pass the placement taken BEFORE
+ * the change (`placementOf`), and the item itself after.
+ */
+export function placeAction(before, it) {
+  if (!before || !it?.id) return null;
+  const after = placementOf(it);
+  const same = before.x === after.x && before.y === after.y && before.scale === after.scale;
+  return same ? null : { type: 'place', id: it.id, before: { ...before }, after };
+}
+
 /** Whether two image references are the same map, wherever it is placed. */
 export const sameMap = (a, b) => !!a && !!b && a.src === b.src
   && (a.key || '') === (b.key || '') && (a.mapId || '') === (b.mapId || '') && (a.url || '') === (b.url || '');
@@ -218,8 +273,12 @@ function putBack(items, entries) {
  *   not one this placement belongs to.
  */
 export function applyAction(a, items, back) {
-  const out = { changed: false, light: false, removed: [] };
+  /* `maps` when an image item moved, came or went: the scene's preview, the
+     Map window and any align in progress are about images, and the caller
+     has to tell them. */
+  const out = { changed: false, light: false, maps: false, removed: [] };
   const lit = it => it && (it.kind === 'token' || it.kind === 'lamp');
+  const art = it => it?.kind === 'image';
 
   if (a.type === 'move') {
     for (const m of a.moves) {
@@ -229,7 +288,17 @@ export function applyAction(a, items, back) {
       if (moveItem(it, p.x, p.y)) {
         out.changed = true;
         if (lit(it)) out.light = true;
+        if (art(it)) out.maps = true;
       }
+    }
+    return out;
+  }
+
+  if (a.type === 'place') {
+    const it = byId(items, a.id);
+    if (it && setPlacement(it, back ? a.before : a.after)) {
+      out.changed = true;
+      out.maps = true;
     }
     return out;
   }
@@ -244,12 +313,14 @@ export function applyAction(a, items, back) {
         out.changed = true;
         out.removed = now.map(e => e.item.id);
         out.light = now.some(e => lit(e.item));
+        out.maps = now.some(e => art(e.item));
       }
     } else {
       const put = putBack(items, a.entries);
       if (put.length) {
         out.changed = true;
         out.light = put.some(lit);
+        out.maps = put.some(art);
       }
     }
     return out;

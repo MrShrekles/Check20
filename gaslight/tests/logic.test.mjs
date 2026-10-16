@@ -1277,8 +1277,15 @@ const GLOSS = [
 
   const back = migrateScene(saved, 'Fallback');
 
-  // The one that was actually broken.
-  is(back.image, saved.image, 'the battlemap comes back — it did not, and every reload lost it');
+  /* The one that was actually broken. Since G1.5 a scene's map is an image
+     item on the map layer rather than a field, so it comes back as one: at
+     the bottom, in exactly the place and size it was saved with. */
+  const art = back.items.find(i => i.kind === 'image');
+  is(art && [art.src, art.key, art.w, art.h, art.x, art.y, art.scale, art.layerId],
+    ['local', 'm123', 2048, 1536, -40, -30, .5, 'l1'],
+    'the battlemap comes back — it did not, and every reload lost it');
+  is(back.items[0], art, 'under everything else on its layer, where it was always drawn');
+  ok(!('image' in back), 'and the scene no longer carries the old field');
   is(back.scale, saved.scale, 'and so does the scene scale');
   is(back.folder, 'Chapter 2', 'and the folder it was filed in');
 
@@ -1292,7 +1299,7 @@ const GLOSS = [
   is(back.light.enabled, false, 'lighting off stays off');
   is(back.light.dim, .2, 'at the dim it was set to');
   is(back.light.cells, { '1,1': 3 }, 'with the rooms that were built');
-  is(back.items.length, 1, 'and the map itself');
+  is(back.items.length, 2, 'and the map itself: the token, and the image that was the scene field');
 
   /* The guard that makes the above hold in future: every field the model has
      is carried. Add one to makeScene and forget the reader, and this fails. */
@@ -1312,7 +1319,7 @@ const GLOSS = [
   is(back.name, 'Scene 1', 'a scene with no name takes the one it is offered');
   is(back.folder, '', 'and is loose');
   is(back.scale, { per: 5, unit: 'ft' }, 'and measures in Check20 feet');
-  is(back.image, null, 'and has no map');
+  is(back.items.filter(i => i.kind === 'image').length, 0, 'and has no map');
   is(back.grid, { show: true, size: 50, ink: '', weight: 1, type: 'square' }, 'on a default grid');
   is(back.activeLayerId, 'l1', 'with its topmost layer active');
   for (const k of SCENE_FIELDS) ok(back[k] !== undefined, `even bare, it has ${k}`);
@@ -1326,12 +1333,15 @@ const GLOSS = [
   is(migrateScene({ ...bare, light: { enabled: false } }, 'x').light.dim, DEFAULT_LIGHT().dim,
     'and lighting saved before it had a dim gets the default one');
 
-  // A map is a reference, never bytes. Anything that is not one is not a map.
-  is(migrateScene({ ...bare, image: {} }, 'x').image, null,
+  /* A map is a reference, never bytes. Anything that is not one is not a map.
+     (Since G1.5 a scene's map is an image item, so "is a map" means "became
+     one".) */
+  const artOf = sc => sc.items.find(i => i.kind === 'image') || null;
+  is(artOf(migrateScene({ ...bare, image: {} }, 'x')), null,
     'an image with neither a key nor a url is not a map');
-  is(migrateScene({ ...bare, image: 'sunset.png' }, 'x').image, null,
+  is(artOf(migrateScene({ ...bare, image: 'sunset.png' }, 'x')), null,
     'and neither is a bare string');
-  ok(migrateScene({ ...bare, image: { src: 'url', url: 'https://x/y.png' } }, 'x').image,
+  ok(artOf(migrateScene({ ...bare, image: { src: 'url', url: 'https://x/y.png' } }, 'x')),
     'a linked map is');
 
   // v1 files carried light items that are rooms now.
@@ -1358,7 +1368,8 @@ const GLOSS = [
     layers: [{ id: 'l1', name: 'Map', type: 'map', visible: true, locked: false, opacity: 1, narrator: false }],
     items: [],
   };
-  const read = image => migrateScene({ ...bare, image }, 'x').image;
+  // The scene field becomes an image item (G1.5); read the item back.
+  const read = image => migrateScene({ ...bare, image }, 'x').items.find(i => i.kind === 'image') || null;
 
   is(read({ src: 'local', key: 'm123', w: 100, h: 80 })?.key, 'm123',
     'a map kept in this browser comes back');

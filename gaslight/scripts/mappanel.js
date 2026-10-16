@@ -21,26 +21,46 @@ import { MAX_MAP_MB, uploadBlocker } from './storage.js';
 import { MAX_ROOM_MAP_MB } from './roommaps.js';
 import { session } from './session.js';
 import {
-  imageTaints, backdropLayer, startAlign, cancelAlign, alignPoints,
+  imageTaints, imageLayer, startAlign, cancelAlign, alignPoints, alignTarget,
+  selectedImage, centreOnView,
 } from './backdrop.js';
-import { remember, imageAction } from './undo.js';
+import { remember, placeAction } from './undo.js';
 import { prettyBytes } from './mapstore.js';
 import {
-  activeScene, setSceneLight, setSceneGrid, setSceneScale,
-  setSceneTint, editMap, clearMap, pickMap, linkMap, shareSceneMap, localUsage,
+  activeScene, setSceneLight, setSceneGrid, setSceneScale, setSceneTint,
+  pickMap, linkMap, shareImage, takeImageOff, sceneImages, imagesChanged, localUsage,
 } from './scenes.js';
 import {
   fitToCells, nudgeBackdrop, zoomBackdrop, alignBackdrop, guessCells,
+  placementOf, setPlacement,
 } from './geometry.js';
 import { requestDraw } from './view.js';
 
-/* A change to the map's placement from this window, remembered for undo the
-   same as a drag on the canvas is. Only ever the open scene, since this
-   window styles nothing else. */
-function placeMap(scene, fn) {
-  const before = scene.image;
-  editMap(scene, fn);
-  if (scene.id === state.sceneId) remember(imageAction(before, scene.image));
+/* ---- which image ----
+
+   A scene can hold several images now, so every control here is about one of
+   them: the one selected on the table, or — when a scene has a single map,
+   which is still the usual case — that one, with nothing to select first.
+   With several and none selected, the window lists them and asks. */
+function currentImage(sc) {
+  const list = sceneImages(sc);
+  const sel = selectedImage();
+  if (sel && list.includes(sel)) return sel;
+  return list.length === 1 ? list[0] : null;
+}
+
+/* What a map is called in the list: the file it came from, else its place. */
+const imageName = (it, i) => it.name || `Map ${i + 1}`;
+
+/* A change to an image's placement from this window, remembered for undo the
+   same as a drag on the canvas is. Changed in place, so the selection, an
+   align in progress and the history all still find it. */
+function placeMap(it, fn) {
+  if (!it) return;
+  const before = placementOf(it);
+  if (!setPlacement(it, placementOf(fn(it)))) return;
+  remember(placeAction(before, it));
+  imagesChanged();
 }
 
 /* ---- align to grid ----
@@ -97,12 +117,13 @@ function alignRows(sc) {
       The guess is from where they sit now.</div>`;
 }
 
-function applyAlign(scene, body) {
+function applyAlign(body) {
   const pts = alignPoints();
-  if (pts.length < 2 || !scene.image) return;
+  const it = alignTarget();
+  if (pts.length < 2 || !it) return;
   const across = +body.querySelector('[data-mp-across]')?.value;
   const down = +body.querySelector('[data-mp-down]')?.value;
-  const res = alignBackdrop(scene.image, pts[0], pts[1], across, down);
+  const res = alignBackdrop(it, pts[0], pts[1], across, down);
   if (!res) {
     toast(!(across > 0 || down > 0)
       ? 'Say how many cells lie between the two corners'
@@ -110,7 +131,7 @@ function applyAlign(scene, body) {
     return;
   }
   cancelAlign();
-  placeMap(scene, () => res.image);
+  placeMap(it, () => res.image);
   /* A quarter of a cell is about what an unsteady click costs. More than that
      and either a count is off or the art is not drawn square to its own grid
      — iso art at a true 30 degrees, for one — and one scale cannot fit both
@@ -151,39 +172,65 @@ const block = (title, body) => `
     ${body}
   </div>`;
 
-/* ---- the map itself ---- */
+/* ---- the maps on the scene ----
 
-function mapBlock(sc) {
-  const im = sc.image;
+   The list first, because a scene can hold several images — two rooms side
+   by side, a rug on the floor — and the controls below are about one of
+   them. Then the ways to add another, which are the same whether it is the
+   first or the fourth. Then the one in hand. */
+
+function addRows() {
   const cloud = uploadBlocker();
-  const L = backdropLayer();
-  const locked = !!L?.locked;
-
-  if (!im) {
-    return block('Map', `
-      <div class="mprow">
-        <button class="tbbtn small" data-mp="pick">Choose an image…</button>
-        <button class="tbbtn small" data-mp="link">Paste a link…</button>
-      </div>
-      ${session.room ? `<div class="mprow">
-        <button class="tbbtn small" data-mp="pickroom">Choose and share with the room</button>
-      </div>` : ''}
-      ${cloud ? '' : '<div class="mprow"><button class="tbbtn small" data-mp="cloud">Upload to the room</button></div>'}
-      <div class="mphint">Or drop one on the table. PNG, JPEG, WebP or GIF, up to
-        ${MAX_MAP_MB}MB. It is kept in this browser — free, offline, no account.${localUsage.count
+  return `
+    <div class="mprow">
+      <button class="tbbtn small" data-mp="pick">Choose an image…</button>
+      <button class="tbbtn small" data-mp="link">Paste a link…</button>
+    </div>
+    ${session.room ? `<div class="mprow">
+      <button class="tbbtn small" data-mp="pickroom">Choose and share with the room</button>
+    </div>` : ''}
+    ${cloud ? '' : '<div class="mprow"><button class="tbbtn small" data-mp="cloud">Upload to the room</button></div>'}
+    <div class="mphint">Or drop one on the table. PNG, JPEG, WebP or GIF, up to
+      ${MAX_MAP_MB}MB. It is kept in this browser — free, offline, no account.${localUsage.count
     ? ` Holding ${localUsage.count} map${localUsage.count === 1 ? '' : 's'}, ${prettyBytes(localUsage.bytes)}.` : ''}</div>
-      ${cloud ? `<div class="mphint">${esc(cloud)}</div>` : ''}
-      <div class="scprog" hidden><span></span></div>`);
-  }
+    ${cloud ? `<div class="mphint">${esc(cloud)}</div>` : ''}
+    <div class="scprog" hidden><span></span></div>`;
+}
 
-  const cells = Math.round(Math.max(im.w, im.h) * (im.scale || 1) / state.grid.size);
+const cellsOf = im => Math.round(Math.max(im.w, im.h) * (im.scale || 1) / state.grid.size);
+
+function listRows(list, im) {
+  if (list.length < 2) return '';
+  return `
+    <div class="mprow">
+      ${list.map((it, i) => `<button class="tbbtn small${it === im ? ' on' : ''}" data-mp="sel:${esc(it.id)}"
+        title="Select it, here and on the table">${esc(imageName(it, i))} · ${cellsOf(it)}</button>`).join('')}
+    </div>
+    ${im ? '' : `<div class="mphint">Click one, here or on the table, to size, align,
+      share or lock it. The topmost is listed last.</div>`}`;
+}
+
+/* The layers an image may sit on: any that is not for tokens. A rug wants to
+   be over the grid with the drawings; a second battlemap under it. */
+function layerRow(im) {
+  const homes = state.layers.filter(l => l.type !== 'token');
+  if (homes.length < 2) return '';
+  return `<div class="mprow">
+      <span class="mplbl">Layer</span>
+      ${homes.map(l => `<button class="scstep${l.id === im.layerId ? ' on' : ''}" data-mp="layer:${esc(l.id)}">${esc(l.name)}</button>`).join('')}
+    </div>`;
+}
+
+function imageRows(sc, im, list) {
+  const L = imageLayer(im);
+  const locked = !!L?.locked;
   const where = im.src === 'local' ? 'This browser only'
     : im.src === 'room' ? 'Shared with the room'
       : im.src === 'cloud' ? 'Cloud storage' : 'Linked';
-
-  return block(`Map <small>${im.w}×${im.h} · ${cells} cells</small>`, `
+  const name = imageName(im, list.indexOf(im));
+  return `
     <div class="mprow">
-      <span class="mplbl">${where}${im.bytes ? ` · ${prettyBytes(im.bytes)}` : ''}</span>
+      <span class="mplbl">${esc(name)} · ${im.w}×${im.h} · ${where}${im.bytes ? ` · ${prettyBytes(im.bytes)}` : ''}</span>
     </div>
     <div class="mprow">
       <span class="mplbl">Size</span>
@@ -199,9 +246,10 @@ function mapBlock(sc) {
       <button class="scstep" data-mp="nudge:1,0">&#9654;</button>
       <button class="scstep" data-mp="nudge:0,-1">&#9650;</button>
       <button class="scstep" data-mp="nudge:0,1">&#9660;</button>
-      <button class="scstep" data-mp="centre">Centre</button>
+      <button class="scstep" data-mp="centre" title="Put it under the middle of the view">Centre</button>
     </div>
     ${alignRows(sc)}
+    ${layerRow(im)}
     ${im.src === 'local' && session.room ? `<div class="mprow">
       <button class="tbbtn small" data-mp="share">Share with the room</button>
     </div>
@@ -214,15 +262,27 @@ function mapBlock(sc) {
       <button class="tbbtn small del" data-mp="remove">Take it off</button>
     </div>
     <div class="mphint">${locked
-    ? `The map is locked, so it no longer answers the pointer — draw over it
-       freely. Unlocking is here or on the <b>${esc(L?.name || 'Map')}</b> layer.`
-    : `Drag the map to move it, drag a corner to resize. Lock it once it is
-       placed and it stops being picked up while you draw.`}</div>
+    ? `Its layer, <b>${esc(L?.name || 'Map')}</b>, is locked, so nothing on it
+       answers the pointer — draw over it freely. Unlock it here or in Layers.`
+    : `Drag it to move it, drag a corner to resize. Lock it once it is placed
+       and it stops being picked up while you draw. Lock is the layer's, so it
+       holds every map on <b>${esc(L?.name || 'Map')}</b>.`}</div>
     ${im.src === 'local' ? `<div class="mphint">Kept in this browser. It is not in
       the saved table and it does not follow the file to another machine.</div>` : ''}
     ${imageTaints(im) ? `<div class="mphint warn">That host does not allow this page
       to read the image back, so this scene's preview has stopped updating. The
-      map itself is fine.</div>` : ''}`);
+      map itself is fine.</div>` : ''}`;
+}
+
+function mapBlock(sc) {
+  const list = sceneImages(sc);
+  const im = currentImage(sc);
+  if (!list.length) return block('Map', addRows());
+  return block(`Maps <small>${list.length === 1 ? `${list[0].w}×${list[0].h} · ${cellsOf(list[0])} cells` : `${list.length} on this scene`}</small>`, `
+    ${listRows(list, im)}
+    ${im ? imageRows(sc, im, list) : ''}
+    <h5>Add another</h5>
+    ${addRows()}`);
 }
 
 /* ---- everything else about how the scene looks ---- */
@@ -352,31 +412,49 @@ export function renderMapPanel(body) {
 
     if (kind === 'pick') return pickMap(scene, 'local');
     if (kind === 'pickroom') return pickMap(scene, 'room');
-    if (kind === 'share') return void shareSceneMap(scene);
     if (kind === 'cloud') return pickMap(scene, 'cloud');
     if (kind === 'link') return linkMap(scene);
-    if (kind === 'remove') return clearMap(scene);
+    // Selecting from the list selects on the table too: one selection, two places to make it.
+    if (kind === 'sel') {
+      const it = sceneImages(scene).find(i => i.id === arg);
+      if (it) { ui.sel.item = it; ui.sel.group = []; requestDraw(); }
+      return renderMapPanel(body);
+    }
+    const im = currentImage(scene);
+    if (kind === 'share') return void shareImage(im);
+    if (kind === 'remove') return takeImageOff(im);
     if (kind === 'lock') {
-      const L = backdropLayer();
+      const L = imageLayer(im);
       if (L) { L.locked = !L.locked; requestDraw(); }
       return renderMapPanel(body);
     }
-    if (kind === 'zoom') return placeMap(scene, im => zoomBackdrop(im, +arg));
-    if (kind === 'fit') return placeMap(scene, im => fitToCells(im, +arg));
-    if (kind === 'centre') return editMap(scene, im => im);
+    /* Moved to another layer: a rug onto Drawings, over the grid, or back. Not
+       one for undo — like a layer's lock, it is a setting, not a placement. */
+    if (kind === 'layer') {
+      if (im && state.layers.some(l => l.id === arg && l.type !== 'token')) {
+        im.layerId = arg;
+        imagesChanged();
+      }
+      return;
+    }
+    if (kind === 'zoom') return placeMap(im, it => zoomBackdrop(it, +arg));
+    if (kind === 'fit') return placeMap(im, it => fitToCells(it, +arg));
+    /* It used to call the scene's map editor with a change of nothing, so it
+       did nothing; under the middle of the view is what the word says. */
+    if (kind === 'centre') return placeMap(im, it => centreOnView(it));
     if (kind === 'nudge') {
       const [dx, dy] = arg.split(',').map(Number);
       const step = state.grid.size / 10;
-      return placeMap(scene, im => nudgeBackdrop(im, dx * step, dy * step));
+      return placeMap(im, it => nudgeBackdrop(it, dx * step, dy * step));
     }
-    if (kind === 'align') { startAlign(); return renderMapPanel(body); }
+    if (kind === 'align') { startAlign(im); return renderMapPanel(body); }
     if (kind === 'aligncancel') { cancelAlign(); return renderMapPanel(body); }
     if (kind === 'alignagain') {
       if (ui.align) ui.align.pts = [];
       requestDraw();
       return renderMapPanel(body);
     }
-    if (kind === 'aligngo') return applyAlign(scene, body);
+    if (kind === 'aligngo') return applyAlign(body);
     if (kind === 'gridshow') return setSceneGrid(scene, { show: !(scene.grid?.show !== false) });
     if (kind === 'gridink') return setSceneGrid(scene, { ink: arg || '' });
     if (kind === 'gridtype') return setSceneGrid(scene, { type: arg });
