@@ -14,6 +14,8 @@
    The localStorage keys match the website's, so joining here also points
    active-sheet and narrator.html at the same room. */
 
+import { playerSummary, metaOf } from '../../scripts/check20/shape.js';
+
 export const LS_PLAYER_ROOM = 'arc-room';
 export const LS_PLAYER_ROOM_NAME = 'arc-room-name';
 export const LS_NARRATOR_ROOM = 'arc-narrator-room';
@@ -107,7 +109,11 @@ export function activeSheetState() {
   try { return JSON.parse(localStorage.getItem(LS_ACTIVE_SHEET) || 'null'); } catch { return null; }
 }
 
-export const activeSheetCharacterName = () => activeSheetState()?.char?.name || '';
+export const activeSheetCharacterName = () => {
+  const st = activeSheetState();
+  const n = st ? metaOf(st).name : '';
+  return n === 'Unnamed' ? '' : n;
+};
 
 /**
  * Join a room as a player: publish this account's summary to the room, post
@@ -117,18 +123,16 @@ export const activeSheetCharacterName = () => activeSheetState()?.char?.name || 
 export async function joinAsPlayer(room) {
   const a = arc();
   const st = activeSheetState();
-  const c = st?.char || {};
-  const r = st?.resources || {};
-  const playerName = c.name || a.user?.displayName || 'A player';
+  /* The same summary the phone's heartbeat writes, from the one shape. With
+     no character on this device it says only who arrived. */
+  let charId = '';
+  try { charId = localStorage.getItem('arc-active-save-id') || ''; } catch { /* private mode */ }
+  const summary = st ? playerSummary(st, { charId }) : {};
+  const playerName = (st && metaOf(st).name !== 'Unnamed' ? metaOf(st).name : '') || a.user?.displayName || 'A player';
 
   await a.setDoc(a.doc(a.db, 'rooms', room.code, 'players', a.uid), {
+    ...summary,
     name: playerName,
-    armor: r.armor?.current ?? 0,
-    woundsCur: r.hp?.current ?? 0,
-    woundsMax: r.hp?.max ?? 0,
-    mnCur: r.MN?.current ?? 0,
-    mnMax: r.MN?.max ?? 0,
-    gold: c.gold ?? c.wealth ?? 0,
     updatedAt: a.serverTimestamp(),
   }, { merge: true });
 

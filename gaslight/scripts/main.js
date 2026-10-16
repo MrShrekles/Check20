@@ -53,6 +53,7 @@ import {
   applySessionChrome, applySessionState, connectRoom, session, setNewCharacterHook,
 } from './session.js';
 import { setActiveCharacter } from './sheet.js';
+import { setCharLoadedHook } from './charsync.js';
 
 const PLAYER_WELCOME = 'Welcome to the table. Your character is in the rail on the right; click a check to roll it. '
   + 'Double-click the map to ping. Shift-drag to measure.';
@@ -141,6 +142,13 @@ async function boot() {
   setPresenceHook(() => renderRoster());
   /* A player arriving with no character is put straight into the creator, and
      the rail has to open on it or the wizard is invisible. */
+  /* The player's cloud character arrived, or the phone changed it. */
+  setCharLoadedHook(() => {
+    renderRoster();
+    renderSpeakers();
+    renderRail();
+    requestDraw();
+  });
   setNewCharacterHook(ch => {
     setActiveCharacter(ch);
     renderRoster();
