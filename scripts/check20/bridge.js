@@ -20,6 +20,7 @@ import * as dice from './dice.js';
 import * as rules from './rules.js';
 import * as detect from './detect.js';
 import * as character from './character.js';
+import * as shape from './shape.js';
 
-window.Check20 = Object.freeze({ ...dice, ...rules, ...detect, ...character });
+window.Check20 = Object.freeze({ ...dice, ...rules, ...detect, ...character, ...shape });
 document.dispatchEvent(new CustomEvent('check20-ready'));

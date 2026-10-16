@@ -7,7 +7,13 @@
  *
  * Storage shape: users/{uid}/characters/{charId}
  *   name, classKey, level, savedAt (client ms), updatedAt (server), schema,
- *   data (the save blob as a JSON *string*)
+ *   device (which page wrote it), data (the character as a JSON *string*)
+ *
+ * schema 2 (G0.3): data is the one character shape both apps share,
+ * scripts/check20/shape.js, built by its cloudRecord(). schema 1: the phone's
+ * own save. A save still in the old shape is sent as it is - converting it here,
+ * without the class data, would guess at some step keys - and every reader
+ * loads both through toCanonical().
  *
  * The blob is a string rather than a nested map on purpose. The save object has
  * arbitrary nesting and user-controlled keys (featureOverrides, theme, custom
@@ -43,36 +49,60 @@
         } catch { return raw; }
     }
 
+    /* Either shape. The shared reader when the page has it; the old save's
+     * own fields when it does not (a page without the check20 bridge). */
     function metaFrom(raw) {
         try {
             const d = JSON.parse(raw);
+            if (window.Check20?.metaOf) {
+                const m = window.Check20.metaOf(d);
+                return { name: m.name, classKey: m.classKey, level: m.level };
+            }
+            const c = d.char || d;
             return {
-                name:     d.char?.name     || 'Unnamed',
-                classKey: d.char?.classKey || '',
-                level:    Number(d.char?.level) || 1,
+                name:     c.name     || 'Unnamed',
+                classKey: c.classKey || '',
+                level:    Number(c.level) || 1,
             };
         } catch { return { name: 'Unnamed', classKey: '', level: 1 }; }
     }
 
+    /* Which shape the blob is in, without the bridge if need be. */
+    function isCanonical(raw) {
+        try { return JSON.parse(raw)?.shape === 1; } catch { return false; }
+    }
+
     // ── WRITE ─────────────────────────────────────────────────────────────────
 
-    async function push(id, raw, savedAt) {
+    async function push(id, raw, savedAt, { device = '' } = {}) {
         if (!available() || !id || !raw) return { ok: false, reason: 'unavailable' };
 
-        const data = stripForCloud(raw);
-        if (data.length > MAX_BLOB) {
-            console.warn('[ARC] character too large to sync:', id, data.length);
+        // The shared shape goes through the shared builder, so the table and
+        // the phone write the same document.
+        let doc = null;
+        if (isCanonical(raw) && window.Check20?.cloudRecord) {
+            try { doc = window.Check20.cloudRecord(JSON.parse(raw), { savedAt: savedAt || Date.now(), device }); }
+            catch { doc = null; }
+        }
+        if (!doc) {
+            doc = {
+                ...metaFrom(raw),
+                savedAt: savedAt || Date.now(),
+                device:  String(device || ''),
+                schema:  isCanonical(raw) ? 2 : SCHEMA,
+                data:    stripForCloud(raw),
+            };
+        }
+        if (doc.data.length > MAX_BLOB) {
+            console.warn('[ARC] character too large to sync:', id, doc.data.length);
             return { ok: false, reason: 'too-large' };
         }
 
         const a = arc();
         try {
             await a.setDoc(a.doc(a.db, 'users', a.uid, 'characters', id), {
-                ...metaFrom(raw),
-                savedAt:   savedAt || Date.now(),
+                ...doc,
                 updatedAt: a.serverTimestamp(),
-                schema:    SCHEMA,
-                data,
             });
             return { ok: true };
         } catch (e) {

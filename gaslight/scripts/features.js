@@ -14,7 +14,7 @@ import { get, load, speciesList } from './data.js';
 import { originColor } from './origins.js';
 import {
   grantOpeningSteps, checkKey, checkLabel, checkTotal,
-  withOverride, setOverride, clearOverride, isOverridden,
+  withOverride, setOverride, clearOverride, isOverridden, setHideRoll,
   setClassSources, stepKey,
 } from './character.js';
 import { spellcastingSources } from '../../scripts/check20/detect.js';
@@ -70,6 +70,22 @@ setClassSources(ch => {
     held: (name, i) => !!held[stepKey(name, i)],
   });
 });
+
+/* What scripts/check20/shape.js needs to load a phone save exactly (G0.3):
+   an entry's steps, found by name alone since a save may arrive before its
+   class is known here, and a class's own features. Null until the data is
+   loaded, which shape.js reads as "convert approximately, fix it later". */
+export function stepsOf(name, kind) {
+  const all = get('class-new');
+  if (!all || !name) return null;
+  for (const list of Object.values(all)) {
+    for (const e of Object.values(list || {})) if (e?.name === name) return e?.[kind]?.steps || null;
+  }
+  return null;
+}
+
+export const classFeaturesOf = key =>
+  (get('classes') || []).find(c => String(c.name).toLowerCase() === key)?.features || null;
 
 export const speciesEntry = ch =>
   ch.species ? speciesList().find(s => s.name === ch.species) || null : null;
@@ -305,6 +321,8 @@ function featureEditor(base, f, ch) {
           <textarea data-ff="effect" rows="4"
             placeholder="${esc(detemplate(base.effect || ''))}">${esc(f.effect ?? '')}</textarea>
         </label>
+        <label class="wide"><input type="checkbox" data-ff-hide ${f.hideRoll ? 'checked' : ''}>
+          Hide the roll button</label>
       </div>
       <div class="fehint">
         Changed here for <b>${esc(ch.name || 'this character')}</b> only — the
@@ -339,7 +357,10 @@ function featureCard(base, ch, family = null, isUpgrade = false) {
   el.className = 'featcard' + (f.taken ? ' taken' : '') + (f.edited ? ' edited' : '');
   const checkKeyName = f.check ? checkKey(String(f.check).split(',')[0].trim()) : null;
   const formulas = damageFormulas(f.damage, f.effect);
-  const canRoll = !!(ch && checkKeyName);
+  /* hideRoll is the phone's "hide roll button", carried in the one shape
+     (G0.3): a player who said a feature is not rolled should not find the
+     button back at the table. */
+  const canRoll = !!(ch && checkKeyName) && !f.hideRoll;
   const canDamage = !!(ch && !checkKeyName && formulas.length);
   const tags = [
     f.action && f.action !== 'Passive' ? f.action : null,
@@ -415,6 +436,11 @@ function featureCard(base, ch, family = null, isUpgrade = false) {
 
   el.querySelector('[data-feat=edit]')?.addEventListener('click', () => {
     editingFeat = editingFeat === base.key ? null : base.key;
+    onChanged(ch);
+  });
+
+  el.querySelector('[data-ff-hide]')?.addEventListener('change', e => {
+    setHideRoll(ch, base, e.target.checked);
     onChanged(ch);
   });
 

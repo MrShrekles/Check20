@@ -17,7 +17,9 @@ import { isPlayerMode, PLAYER_CHAR_ID } from './session.js';
 import { currentTurnRefs } from './initiative.js';
 import { safeColor } from './dom.js';
 import { drawMeasures } from './ruler.js';
-import { drawBackdrop, drawBackdropSelection, drawAlignMarks } from './backdrop.js';
+import {
+  drawMapImages, drawImageItem, paintedUnderGrid, drawImageSelection, drawAlignMarks,
+} from './backdrop.js';
 import {
   fxFor, fxMoves, drops, ghostCrawl, condFxEnabled, reducedMotion,
   PRONE, GHOST_ALPHA, GHOST_DASH,
@@ -238,8 +240,10 @@ export function draw() {
   const g = state.grid.size, z = state.cam.z, gz = g * z;
   indexLayers();
 
-  // The battlemap goes under the grid, which is how every table reads one.
-  drawBackdrop(ctx, w2s);
+  /* Map art goes under the grid, which is how every table reads one: the
+     images on map layers are painted here, and the layer loop below skips
+     them. */
+  drawMapImages(ctx, w2s, onScreen);
 
   // grid
   if (state.grid.show && gz > 7) {
@@ -282,6 +286,7 @@ export function draw() {
     for (const it of state.items) {
       if (it.layerId !== L.id) continue;
       if (!onScreen(it)) continue;
+      if (paintedUnderGrid(it, L)) continue;
       drawItem(it, L);
     }
     ctx.globalAlpha = 1;
@@ -290,7 +295,7 @@ export function draw() {
   drawSceneWash();
   drawDarkness();
 
-  drawBackdropSelection(ctx, w2s, mapPalette());
+  drawImageSelection(ctx, w2s, mapPalette());
   // Over the darkness, or a corner clicked in an unlit room could not be seen.
   drawAlignMarks(ctx, w2s, mapPalette());
   for (const it of ui.sel.group) drawSelection(it);
@@ -578,6 +583,9 @@ function drawItem(it, layer) {
   const z = state.cam.z, g = state.grid.size;
   const narratorMark = layer.narrator && !state.playerView;
   const P = mapPalette();
+
+  // An image off the map layers: a prop, painted with its layer.
+  if (it.kind === 'image') return drawImageItem(ctx, it, w2s);
 
   if (it.kind === 'shape') {
     const p = w2s(it.x, it.y);
@@ -1049,6 +1057,8 @@ function drawTether(it) {
 }
 
 function drawSelection(it) {
+  // An image draws its own box, with the resize handles; see backdrop.js.
+  if (it.kind === 'image') return;
   const { ctx } = view;
   const z = state.cam.z;
   ctx.save();

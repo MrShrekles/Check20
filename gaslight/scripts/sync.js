@@ -38,7 +38,7 @@ import {
 } from './state.js';
 import { $, toast } from './dom.js';
 import { view, requestDraw } from './view.js';
-import { normaliseItem, itemBounds, backdropRect } from './geometry.js';
+import { normaliseItem, itemBounds } from './geometry.js';
 import { computeLight, invalidateRooms } from './lighting.js';
 import { session, isPlayerMode, PLAYER_CHAR_ID } from './session.js';
 import { dropToken, bringToCentre } from './placement.js';
@@ -131,7 +131,9 @@ function boardOf() {
     grid: state.grid,
     light: state.light,
     tint: state.tint,
-    image: state.image,
+    /* No `image`: the maps are image items and travel in `items`. A player
+       on an older build sees tokens and no map until they reload; one on
+       this build reading an older narrator's board migrates its `image`. */
     scale: state.scale,
     /* The party. Table-wide rather than per-scene, so strictly it does not
        belong in a board document — but it changes when the board changes, it
@@ -204,7 +206,7 @@ async function write() {
      the table looking broken to everyone else. Two rounds of "why can't they
      see it" went by before anyone thought to check which kind of map it was,
      which is a failure of the tool rather than of the narrator. */
-  if (state.image?.src === 'local' && !nagged.has(state.sceneId)) {
+  if (state.items.some(i => i.kind === 'image' && i.src === 'local') && !nagged.has(state.sceneId)) {
     nagged.add(state.sceneId);
     toast('This map is in your browser only — the table cannot see it. Share it in the Map window.');
   }
@@ -250,7 +252,7 @@ async function write() {
 let lastNext = '';
 
 function publishNext(a) {
-  const fields = nextFields(state.scenes, state.sceneId, state.image);
+  const fields = nextFields(state.scenes, state.sceneId, state.items);
   const json = JSON.stringify(fields);
   if (json === lastNext) return;
   lastNext = json;
@@ -297,9 +299,8 @@ const framed = new Set();
 function frameBoard() {
   if (framed.has(state.sceneId)) return;
 
-  // Everything on the map, plus the map under it.
+  // Everything on the map, the maps included: they are items too.
   const boxes = state.items.map(itemBounds).filter(b => b && Number.isFinite(b.x));
-  if (state.image) boxes.push(backdropRect(state.image));
   if (!boxes.length || !view.W) return;   // nothing to frame, or no canvas yet
 
   framed.add(state.sceneId);
@@ -379,7 +380,6 @@ function applyBoard(board) {
     state.grid = sc.grid;
     state.light = sc.light;
     state.tint = sc.tint;
-    state.image = sc.image;
     state.scale = sc.scale;
 
     /* The party as the narrator has it, minus this player's own character —
@@ -415,7 +415,6 @@ function applyBoard(board) {
 
     // Anything pointing at an item is pointing at an item that is gone.
     ui.sel.item = null; ui.sel.group = []; ui.hover = null; ui.drag = null;
-    ui.backdrop = false;
 
     const used = state.items.concat(state.layers).map(x => +String(x.id).slice(1) || 0);
     // The party arrives on the board too, and its ids come from this counter.

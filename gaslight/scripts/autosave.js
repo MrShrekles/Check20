@@ -14,6 +14,7 @@ import { autosaveKey } from './session.js';
 import { toast } from './dom.js';
 import { publishBoard, syncing } from './sync.js';
 import { publishJournal } from './journalsync.js';
+import { publishMyCharacter } from './charsync.js';
 
 const KEY = autosaveKey();
 
@@ -75,6 +76,10 @@ function write() {
      entry is a change only this tick notices, and the journal compares before
      it writes, so a change anywhere else on the table costs it nothing. */
   publishJournal();
+  /* And a player's own wounds, armour, conditions, Mana and class resource,
+     back to their cloud character and the room's summary (G2.2). Compared
+     before anything is written, so the rest of the table costs nothing. */
+  publishMyCharacter();
   try {
     localStorage.setItem(KEY, data);
     last = data;
