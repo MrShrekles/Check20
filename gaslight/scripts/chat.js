@@ -11,16 +11,16 @@
 import { state, ui } from './state.js';
 import { requestDraw } from './view.js';
 import { $, esc, toast } from './dom.js';
-import { linkTerms } from './glossary.js';
-import { checkRoll, rollFormula } from './dice.js';
-import { checkCard, diceCard, tableCard, noteCard, turnCard, roundCard, pollCard } from './rollcards.js';
+import { drawCard } from './rollcards.js';
+import { reactable } from '../../scripts/check20/cards.js';
+import { rollMessage, diceMessage } from '../../scripts/check20/tray.js';
 import { parsePoll, vote } from './polls.js';
 import { switchTab } from './tabs.js';
 import { notifyMessage } from './notify.js';
 import { isPlayerMode } from './session.js';
-import { canSend, banMessage, passesFilter, underRateLimit, initBanNotice } from './moderation.js';
+import { canSend, banMessage, passesFilter, underRateLimit, initBanNotice, initReports } from './moderation.js';
 import {
-  reactionEmoji, ANIMS, isEmojiOnly, chipsOf, reacted, myUid,
+  reactionEmoji, ANIMS, chipsOf, reacted, myUid,
   sendReaction, broadcastAnim,
 } from './reactions.js';
 
@@ -86,8 +86,8 @@ export function addMsg(m) {
    The chips are always there once somebody has pressed one; the ＋ appears on
    hover, so a log nobody has reacted to is as clean as it ever was. That is
    the whole trick to borrowing the companion's flavour without its clutter -
-   the flavour is opt-in and the quiet state is the default. */
-const REACTABLE = new Set(['msg', 'roll', 'dice', 'table', 'note']);
+   the flavour is opt-in and the quiet state is the default. Which messages
+   take one is the shared model's `reactable()`, so it matches the phone. */
 
 function reactionBar(m) {
   const uid = myUid();
@@ -121,52 +121,36 @@ const animBar = () => `
 export function renderMsg(m, i = -1) {
   const d = document.createElement('div');
   const type = m.type || m.kind;
-  d.className = 'msg' + (type === 'sys' ? ' sys' : '');
+  d.className = 'msg';
   if (m.rid) d.dataset.rid = m.rid;
   // Where this row sits in the log, for anything that has to find the message
   // again from a click. The delete button already relied on it.
   if (i >= 0) d.dataset.i = String(i);
 
-  if (m.type === 'turn') d.innerHTML = turnCard(m);
-  else if (m.type === 'round') d.innerHTML = roundCard(m);
-  else if (m.type === 'roll') d.innerHTML = checkCard(m);
-  else if (m.type === 'dice') d.innerHTML = diceCard(m);
-  else if (m.type === 'table') d.innerHTML = tableCard(m);
-  else if (m.type === 'note') d.innerHTML = noteCard(m);
-  else if (m.type === 'poll') d.innerHTML = pollCard(m, myUid());
-  else if (type === 'roll') d.innerHTML = legacyRoll(m);
-  else if (type === 'sys') d.innerHTML = linkTerms(esc(m.text));
-  else {
-    /* Who is speaking, marked rather than merely named.
+  /* Every type either app posts is drawn by the shared card model
+     (scripts/check20/cards.js, through rollcards.js), so a phone weapon
+     attack or a narrator's recovery card reads the same here as there.
 
-       The companion puts a diamond on the narrator and a mask on an NPC voice,
-       and it is the cheapest flavour in the whole app: a log where you can see
-       at a glance which lines are the world talking and which are the people
-       at the table reads completely differently from a column of names.
-
-       `speaking` is the Narrator option in the speaker list, which is the
-       narrator talking as themselves; any other name is a character. */
-    const who = String(m.charName ?? m.who ?? '');
-    const narrating = who === 'Narrator';
-    const mark = narrating ? '\u25c6 ' : '';
-
-    /* A message that is nothing but emoji is drawn big. Somebody answering a
-       roll with a skull has said something, and saying it at body-text size
-       buries it. */
-    const big = isEmojiOnly(m.text);
-    d.classList.toggle('narrating', narrating);
-    d.innerHTML = `<span class="who${narrating ? ' nar' : ''}">${mark}${esc(who)}</span>`
-      + `<span class="t">${esc(m.time || '')}</span>`
-      /* The box takes several lines now, so the log has to keep them: a
-         narrator's paragraph break is part of what they wrote. */
-      + (big
-        ? `<span class="msgtext bigemoji">${esc(m.text)}</span>${animBar()}`
-        : `<span class="msgtext">${linkTerms(esc(m.text))}</span>`);
-  }
+     A plain message marks who is speaking - a diamond on the narrator as
+     themselves - and one that is nothing but emoji is drawn big, with the
+     animation bar under it. */
+  const { model, html } = drawCard(m, { uid: myUid(), emojiTools: animBar() });
+  if (model.kind === 'sys') d.classList.add('sys');
+  d.classList.toggle('narrating', model.narrating);
+  d.innerHTML = html;
 
   /* The reaction row goes on last, so every card above gets one without each
      of them having to remember to ask. */
-  if (REACTABLE.has(type)) d.insertAdjacentHTML('beforeend', reactionBar(m));
+  if (reactable({ type })) d.insertAdjacentHTML('beforeend', reactionBar(m));
+
+  /* Report, the companion's own control and flow (chat-cards.js): a
+     narrator's, for somebody else's message that came from the room. Players
+     do not get one, as on the phone - a flag beside the reaction button made
+     misfires easy and invited misuse. */
+  if (!isPlayerMode() && m.rid && m.uid && m.uid !== myUid()
+    && typeof globalThis.buildReportControl === 'function') {
+    d.insertAdjacentHTML('beforeend', globalThis.buildReportControl(m.rid));
+  }
 
   /* The narrator can take a message back out of the log — a misfired roll, a
      handout sent to the wrong table. Players cannot: the log is the record.
@@ -184,17 +168,6 @@ export function renderMsg(m, i = -1) {
   return d;
 }
 
-/* The pre-card shape, kept so old chat logs still read. */
-function legacyRoll(m) {
-  const critCls = m.crit === 20 ? ' crit' : m.crit === 1 ? ' fumble' : '';
-  return `<span class="who">${esc(m.who)}</span><span class="t">${esc(m.time || '')}</span>
-    <div class="rollcard">
-      <div class="formula">${linkTerms(esc(m.formula))}</div>
-      <div class="dice">${esc(m.detail)}</div>
-      <div class="total${critCls}">${m.total}</div>
-    </div>`;
-}
-
 /**
  * Roll a Check20 check and post it.
  * @param {object} o
@@ -207,27 +180,12 @@ function legacyRoll(m) {
  * @param {{formula: string, type?: string}} [o.damage]  rolled alongside, on one card
  */
 export function rollCheck(o) {
-  const r = checkRoll(o.mod || 0, o.rollType || 'flat');
-  let damage = null;
-  if (o.damage?.formula) {
-    const d = rollFormula(o.damage.formula);
-    if (d) damage = { notation: d.notation, total: d.total, faces: d.faces, bonus: d.bonus, type: o.damage.type || '' };
-  }
-  const msg = {
-    type: 'roll',
-    charName: o.charName || '',
-    label: o.label || 'Check',
-    ...r,
-    conditions: o.conditions?.length ? [...o.conditions] : undefined,
-    attack: o.attack || undefined,
-    damage: damage || undefined,
-    /* The spell or feature's own words. `noteFor` is for a note that depends
-       on the total, which only exists once the dice have landed: Recover Mana
-       says how much it got back on the same card as the roll. */
-    note: o.note || o.noteFor?.(r.total) || undefined,
-    noOutcome: o.noOutcome || undefined,
-    time: now(),
-  };
+  /* The message is built by the shared rollMessage(), which the phone's tray
+     calls too: one shape, one set of dice. It carries the spell or feature's
+     own words as `note`; `noteFor` is a note that depends on the total, which
+     only exists once the dice have landed - Recover Mana says how much it got
+     back on the same card as the roll. */
+  const msg = { ...rollMessage(o), time: now() };
   addMsg(msg);
   return msg;
 }
@@ -257,16 +215,12 @@ export function postNote(o) {
 
 /** Roll a raw NdM+K formula and post it. Returns null if it does not read. */
 export function rollDice({ charName = '', label = '', formula }) {
-  const r = rollFormula(formula);
+  const r = diceMessage({ charName, label, formula });
   if (!r) {
     addMsg({ type: 'sys', text: `Could not read "${formula}". Try NdM+K, like 2d6+3.`, time: now() });
     return null;
   }
-  const msg = {
-    type: 'dice', charName, label: label || r.notation,
-    notation: r.notation, total: r.total, faces: r.faces, bonus: r.bonus, crit: r.crit,
-    time: now(),
-  };
+  const msg = { ...r, time: now() };
   addMsg(msg);
   return msg;
 }
@@ -286,7 +240,7 @@ export function renderSpeakers() {
    mid-animation: two transforms on one element is a stutter, not two
    animations. */
 export function playAnim(rid, anim) {
-  const el = $('chatlog').querySelector(`[data-rid="${CSS.escape(rid)}"] .bigemoji`);
+  const el = $('chatlog').querySelector(`[data-rid="${CSS.escape(rid)}"] .c20-bigemoji`);
   if (!el || [...el.classList].some(c => c.startsWith('anim-'))) return;
   const cls = `anim-${anim}`;
   el.classList.add(cls);
@@ -327,11 +281,11 @@ export function initChat() {
   // Formulas sent over with a note stay rollable in the log.
   $('chatlog').addEventListener('click', async e => {
     /* ---- polls ---- */
-    const opt = e.target.closest('[data-poll]');
+    const opt = e.target.closest('[data-c20="vote"]');
     if (opt) {
       const m = msgOf(opt);
       if (!m) return;
-      await vote(m, opt.dataset.poll, myUid());
+      await vote(m, opt.dataset.choice, myUid());
       const keep = $('chatlog').scrollTop;
       paintLog();
       $('chatlog').scrollTop = keep;
@@ -370,7 +324,7 @@ export function initChat() {
         playAnim(rid, anim.dataset.anim);
         broadcastAnim(rid, anim.dataset.anim);
       } else {
-        const el = anim.closest('.msg')?.querySelector('.bigemoji');
+        const el = anim.closest('.msg')?.querySelector('.c20-bigemoji');
         if (el && ![...el.classList].some(c => c.startsWith('anim-'))) {
           const cls = `anim-${anim.dataset.anim}`;
           el.classList.add(cls);
@@ -389,9 +343,11 @@ export function initChat() {
       }
       return;
     }
-    const b = e.target.closest('[data-noteroll]');
+    /* Show more on a long card is chat-cards.js's document-wide handler, which
+       this page loads; answering it here too would fold it straight back. */
+    const b = e.target.closest('[data-c20="roll"]');
     if (!b) return;
-    rollDice({ charName: b.dataset.who || '', label: b.dataset.lbl || 'Effect', formula: b.dataset.noteroll });
+    rollDice({ charName: b.dataset.who || '', label: b.dataset.label || 'Effect', formula: b.dataset.formula });
   });
 
   /* ---- pointing at a line points at the creature ----
@@ -470,6 +426,7 @@ export function initChat() {
   });
 
   initBanNotice('chatInput');
+  initReports(rid => (rid ? state.chat.find(x => x.rid === rid) : null) || null);
 
   /* The dice tray is shut until asked for. */
   $('diceToggle').addEventListener('click', () => {

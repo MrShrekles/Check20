@@ -15,28 +15,9 @@
 
 import { session } from './session.js';
 
-/**
- * What a poll says right now.
- * @returns {{options: {label: string, count: number, pct: number, mine: boolean}[], total: number}}
- */
-export function pollTally(m, uid) {
-  const votes = m?.votes && typeof m.votes === 'object' ? m.votes : {};
-  const opts = Array.isArray(m?.options) ? m.options.map(String).filter(Boolean) : [];
-  const counts = {};
-  // Only votes for an option that exists count, so a typo cannot add a bar.
-  const valid = Object.entries(votes).filter(([, v]) => opts.includes(v));
-  for (const [, v] of valid) counts[v] = (counts[v] || 0) + 1;
-  const total = valid.length;
-  return {
-    total,
-    options: opts.map(label => ({
-      label,
-      count: counts[label] || 0,
-      pct: total ? Math.round(((counts[label] || 0) / total) * 100) : 0,
-      mine: !!uid && votes[uid] === label,
-    })),
-  };
-}
+/* What a poll says right now. The tally moved to the shared card model in
+   G0.6, so the phone counts votes the same way; re-exported for the tests. */
+export { pollTally } from '../../scripts/check20/cards.js';
 
 /**
  * `/poll Question | One | Two | Three` — the narrator's way to ask, since the

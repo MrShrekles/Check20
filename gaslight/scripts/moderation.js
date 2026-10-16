@@ -47,6 +47,22 @@ export function underRateLimit() {
   return g().arcRateLimitOk();
 }
 
+/**
+ * Report, the companion's flow. Its flag and reason picker (built by
+ * `buildReportControl`, wired in chat-cards.js) dispatch `chat-report` with the
+ * message's room id; this finds the table's copy of that message and hands it
+ * to `arcSubmitReport`, which writes the same report the phone's narrator
+ * page writes, into the queue The Seven read.
+ * @param {(rid: string) => object|null} find  the message with that room id
+ */
+export function initReports(find) {
+  document.addEventListener('chat-report', ({ detail }) => {
+    if (!inRoom() || typeof g().arcSubmitReport !== 'function') return;
+    const msg = find(detail?.chatMsgId);
+    if (msg) g().arcSubmitReport(session.room, msg, detail.reason, detail.reasonNote);
+  });
+}
+
 /** The muted/banned banner above the chat box, with the appeal button. */
 export function initBanNotice(containerId) {
   if (typeof g().arcInitBanNotice === 'function') g().arcInitBanNotice(containerId);

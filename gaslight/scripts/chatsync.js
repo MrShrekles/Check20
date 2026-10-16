@@ -25,6 +25,7 @@ import { state } from './state.js';
 import { paintLog, playAnim } from './chat.js';
 import { session } from './session.js';
 import { shouldPlay } from './reactions.js';
+import { CARD_TYPES } from '../../scripts/check20/cards.js';
 
 const arc = () => window.__arc;
 const ready = () => !!(arc()?.db && arc()?.uid && session.room);
@@ -90,12 +91,14 @@ export function postToRoom(m) {
  * dropped: a line of text everyone can read beats silence.
  */
 function fromRoom(id, d) {
-  const known = ['msg', 'sys', 'roll', 'dice', 'table', 'note', 'turn', 'round', 'poll'];
+  /* Every type the shared card model draws is kept as it came. This list
+     used to be the table's own nine, so a phone weapon attack, feature or
+     recovery - none of which has `text` - arrived as an empty bubble. */
   const type = d.type === 'system' ? 'sys' : d.type;
   return {
     ...d,
     rid: id,
-    type: known.includes(type) ? type : 'msg',
+    type: CARD_TYPES.includes(type) ? type : 'msg',
     charName: d.charName || d.author || '',
     text: d.text || '',
     time: d.time || '',
