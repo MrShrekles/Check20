@@ -14,7 +14,7 @@ import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 
-import { manaMax, fromActiveSheet, makeCharacter } from '../scripts/character.js';
+import { manaMax, fromActiveSheet, makeCharacter, setClassSources } from '../scripts/character.js';
 import {
   manaRecovery, recoverMana, recoveryNote, canRecoverMana,
   customResources, addCustomResource, stepCustomResource, setCustomResource,
@@ -75,9 +75,9 @@ const phoneRecover = (cur, max, roll) => ({
 }
 
 {
-  /* Where the two part company, on purpose: a roll under zero (Disadvantage
-     on a low check) recovers nothing. The phone's min(max, cur + roll) would
-     drain Mana instead, which a rule that gives Mana back cannot mean. */
+  /* A roll under zero (Disadvantage on a low check) recovers nothing. The
+     phone's old min(max, cur + roll) drained Mana instead; both apps now go
+     through recoverManaTo() in scripts/check20/rules.js, which does not. */
   const ch = caster(2);
   const r = recoverMana(ch, -3);
   is(r.gained, 0, 'a negative roll recovers nothing');
@@ -104,11 +104,15 @@ const phoneRecover = (cur, max, roll) => ({
 }
 
 {
-  ok(canRecoverMana(caster()), 'a character with Mana is offered Recover');
-  const none = makeCharacter({ id: 'n' });
-  ok(!canRecoverMana(none), 'a character with no Mana is not');
-  none.res.mana.bonus = 2;
-  ok(canRecoverMana(none), 'a Mana bonus alone is enough to offer it');
+  /* Offered to a caster, as on the phone: the class text names how they cast,
+     or a casting check was picked by hand. Mana alone is not enough. */
+  ok(!canRecoverMana(caster()), 'Spirit Mana with no casting class is not offered Recover');
+  const picked = caster();
+  picked.castingCheck = 'int';
+  ok(canRecoverMana(picked), 'a casting check set by hand offers it');
+  setClassSources(() => [{ text: 'Intellect is your Spellcasting check.', from: 'Wizard' }]);
+  ok(canRecoverMana(makeCharacter({ id: 'w' })), 'a class whose text names a Spellcasting check offers it');
+  setClassSources(null);
 }
 
 /* ---- custom resources: the phone's shape, kept exactly ---- */

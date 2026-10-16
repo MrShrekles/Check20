@@ -394,10 +394,12 @@ function recoverMN() {
     const mod = checkTotalOf(stat);
     const r = C20().checkRoll(mod, 'flat');
     const roll = r.total, d20 = r.kept;
-    const space = state.resources.MN.max - state.resources.MN.current;
-    const gained = Math.min(roll, space);
+    // The shared rule, as the table's Recover Mana: capped at the maximum, and
+    // a roll under zero recovers nothing rather than draining what is left.
+    const rec = C20().recoverManaTo(state.resources.MN.current, state.resources.MN.max, roll);
+    const gained = rec.gained;
 
-    state.resources.MN.current = Math.min(state.resources.MN.max, state.resources.MN.current + roll);
+    state.resources.MN.current = rec.current;
     syncUI();
     saveState();
 
@@ -3672,6 +3674,16 @@ function bindInitiative() {
     });
 }
 
+// Take off the conditions a recovery ends ('press' or 'rest'), by the shared
+// rule and the durations written in conditions.json. Returns what came off.
+function clearRecoveredConditions(tier) {
+    const { gone } = C20().conditionsCleared([...state.activeConditions], tier, n => CONDITION_DURATIONS[n] || '');
+    if (!gone.length) return gone;
+    gone.forEach(n => state.activeConditions.delete(n));
+    syncConditionsBar(); renderConditions();
+    return gone;
+}
+
 function bindRecovery() {
     // Populate config inputs from saved state
     const setInput = (id, val) => { const el = document.getElementById(id); if (el) el.value = val; };
@@ -3725,11 +3737,21 @@ function bindRecovery() {
         const mana = state.char.poMana ?? 1;
         const armorNotation = (state.char.poArmor || 'd6').trim();
         const healNotation = (state.char.poHealing || 'd6').trim();
-        const craftingMod = allChecks().find(c => c.key === 'cra')?.mod || 0;
         const resLabel = state.resources.classRes.label || 'Resource';
 
         const normalize = s => /^\d/.test(s) ? s : '1' + s;
         const gains = [];
+
+        // Repair is the roll + Crafting, healing the roll + Survival - both by
+        // their check totals (grants in, capped), through the shared rule so
+        // the table's Press On comes to the same numbers. This used to heal
+        // with no Survival at all and repair with the raw Crafting mod.
+        const checkOf = key => checkTotalOf(allChecks().find(c => c.key === key));
+        const rolled = s => s ? (rollDiceNotation(normalize(s))?.total || 0) : null;
+        const po = C20().pressOnGains({
+            repairRoll: rolled(armorNotation), crafting: checkOf('cra'),
+            healRoll: rolled(healNotation), survival: checkOf('sur'),
+        });
 
         if (resource > 0) {
             state.resources.classRes.current = Math.min(state.resources.classRes.current + resource, state.resources.classRes.max);
@@ -3740,14 +3762,12 @@ function bindRecovery() {
             gains.push({ label: 'Recover', value: `${mana} Mana` });
         }
         if (armorNotation) {
-            const r = rollDiceNotation(normalize(armorNotation));
-            const total = Math.max(1, (r?.total || 0) + craftingMod);
+            const total = po.repair;
             state.resources.armor.current = Math.min(state.resources.armor.current + total, state.resources.armor.max);
             gains.push({ label: 'Repair Armor', value: String(total), rolled: true });
         }
         if (healNotation) {
-            const r = rollDiceNotation(normalize(healNotation));
-            const total = r?.total || 0;
+            const total = po.heal;
             // Healing is the shared rule: capped at the maximum, and out of Injured.
             const healed = C20().healTo(state.resources.hp.current, state.resources.hp.max, total);
             if (healed) {
@@ -3758,6 +3778,11 @@ function bindRecovery() {
             }
             gains.push({ label: 'Healing', value: String(total), rolled: true });
         }
+
+        // Press On shifts the conditions that last a minute or so, by the same
+        // shared table the table's Press On and both Long Rests read.
+        const pressGone = clearRecoveredConditions('press');
+        if (pressGone.length) gains.push({ label: 'Cleared', value: pressGone.join(', ') });
 
         state.char.pressOnUsed = (state.char.pressOnUsed || 0) + 1;
         syncUI(); saveState(); syncRecoveryUI();
@@ -3772,8 +3797,14 @@ function bindRecovery() {
         state.resources.MN.current = state.resources.MN.max;
         state.resources.classRes.current = state.resources.classRes.max;
         state.resources.armor.current = Math.max(state.resources.armor.current, Math.ceil(state.resources.armor.max / 2));
-        state.activeConditions.clear();
+        // Only what a rest ends, by each condition's written duration - a
+        // Broken arm is six weeks however well you sleep. This used to clear
+        // everything; the table cleared by the rulebook, and the rulebook wins.
+        // Wounds are full, and healing is what ends Injured.
+        if (state.resources.hp.current > 0) state.activeConditions.delete('Injured');
+        const restGone = clearRecoveredConditions('rest');
         syncConditionsBar(); renderConditions();
+        const restKept = [...state.activeConditions];
 
         state.char.longRestUsed = true;
         syncUI(); saveState(); syncRecoveryUI();
@@ -3785,7 +3816,8 @@ function bindRecovery() {
                 { label: 'Mana', value: 'Full Restore' },
                 { label: resLabel, value: 'Full Restore' },
                 { label: 'Armor', value: 'Repaired to ½+' },
-                { label: 'Conditions', value: 'Day Conditions Cleared' },
+                { label: 'Conditions', value: restGone.length ? `Cleared ${restGone.join(', ')}` : 'None to clear' },
+                ...(restKept.length ? [{ label: 'Still carrying', value: restKept.join(', ') }] : []),
             ]
         });
     });

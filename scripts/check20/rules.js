@@ -144,6 +144,107 @@ export function healTo(current, max, amount) {
   return { current: after, healed: Math.max(0, after - before) };
 }
 
+/* ---- recovery: Press On, Long Rest, Recover Mana ----
+
+   Each app keeps its own buttons and its own record of what was used today.
+   What is here is what the numbers come to, because that is where the two had
+   drifted: the phone healed without Survival and repaired with a raw Crafting
+   mod, and cleared every condition on a long rest where the table cleared only
+   the ones whose written duration a rest ends. */
+
+/**
+ * What Press On's two rolled parts come to: healing is the roll plus the
+ * Survival check, repair is the roll plus the Crafting check. Pass the check
+ * TOTALS (grants in, capped at 15), as each app's checkTotal gives them. A
+ * part with no roll (its field left empty) gives nothing. Repair is never less
+ * than 1 — a rolled repair always mends something — and healing never less
+ * than 0.
+ * @param {{healRoll?: number|null, survival?: number, repairRoll?: number|null, crafting?: number}} o
+ * @returns {{heal: number, repair: number}}
+ */
+export function pressOnGains({ healRoll = null, survival = 0, repairRoll = null, crafting = 0 } = {}) {
+  return {
+    heal: healRoll == null ? 0 : Math.max(0, (Number(healRoll) || 0) + (Number(survival) || 0)),
+    repair: repairRoll == null ? 0 : Math.max(1, (Number(repairRoll) || 0) + (Number(crafting) || 0)),
+  };
+}
+
+/* Which recovery shifts a condition, read off its written `duration` in
+   data/conditions.json. 'press' also clears on a long rest; 'rest' needs the
+   full ten hours; 'never' is beyond either. The rulebook's text decides; the
+   ones marked CALL are a judgement where the text gives no time, and changing
+   one here changes both apps. */
+export const CONDITION_CLEARED_BY = Object.freeze({
+  Bleeding:    'press',   // "Lasts 1 minute"
+  Coughing:    'press',   // "Until a Press On or irritant removed"
+  Stunned:     'press',   // "Until end of next turn or Press On"
+  Confused:    'press',   // "Until end of next turn"
+  Deaf:        'press',   // "Until end of next turn"
+  Exposed:     'press',   // "Until end of next turn"
+  Slowed:      'press',   // "Until source removed or until the end of your next turn"
+  Fear:        'press',   // ends when the source is out of sight, turn-scoped
+  Prone:       'press',   // CALL - "Requires 15 ft of movement to stand"
+  Pinned:      'press',   // CALL - "Off-Action Physical Check"
+  Constrained: 'press',   // CALL - "Off-Action removal; escape from restraints"
+  Dislocation: 'press',   // CALL - "Off-Action Survival Check, or Until a Long Rest"
+
+  Concussion:  'rest',    // "Until a Long Rest"
+  Exhaustion:  'rest',    // "Persists until a long rest..."
+  Exhausted:   'rest',    // the same thing under its other name
+  Unconscious: 'rest',    // CALL - "a set duration, damage taken, or ally assistance"
+  Blind:       'rest',    // CALL - "Off-Action removal unless permanent"
+
+  Broken:      'never',   // "Lasts 6 weeks"
+  Charmed:     'never',   // "Ends based on the charm's source"
+  Invisible:   'never',   // an effect being run, not an injury to sleep off
+  Intangible:  'never',   // the same
+  Injured:     'never',   // healing removes it, which Press On already does
+  Death:       'never',   // resurrection only
+});
+
+/** 'press', 'rest' or 'never'. A condition added to the data later and not in
+    the table is read from its own text; anything unclear is left alone, since
+    under-clearing beats wiping something the narrator was tracking. */
+export function conditionClearedBy(name, duration = '') {
+  if (CONDITION_CLEARED_BY[name]) return CONDITION_CLEARED_BY[name];
+  const d = String(duration || '').toLowerCase();
+  if (d.includes('press on')) return 'press';
+  if (d.includes('long rest')) return 'rest';
+  return 'never';
+}
+
+/**
+ * Split a list of condition names into what a recovery clears and what stays.
+ * A long rest does everything Press On does, so 'rest' takes both tiers.
+ * @param {Iterable<string>} names
+ * @param {'press'|'rest'} tier
+ * @param {(name: string) => string} [durationOf]  the condition's written duration
+ * @returns {{gone: string[], keep: string[]}}
+ */
+export function conditionsCleared(names, tier, durationOf = () => '') {
+  const gone = [], keep = [];
+  for (const n of names || []) {
+    const by = conditionClearedBy(n, durationOf(n));
+    const shifts = tier === 'rest' ? (by === 'press' || by === 'rest') : by === 'press';
+    (shifts ? gone : keep).push(n);
+  }
+  return { gone, keep };
+}
+
+/**
+ * Recover Mana: the casting check's total comes back as Mana, never past the
+ * maximum. A roll under zero (Disadvantage on a low check) recovers nothing
+ * rather than draining what is left — the rule gives Mana back.
+ * @returns {{current: number, gained: number, full: boolean}}
+ *   `full` is whether it was already at the maximum before the roll.
+ */
+export function recoverManaTo(cur, max, roll) {
+  const m = Math.max(0, Number(max) || 0);
+  const c = Math.max(0, Math.min(m, Number(cur) || 0));
+  const gained = Math.max(0, Math.min(Math.floor(Number(roll) || 0), m - c));
+  return { current: c + gained, gained, full: c >= m };
+}
+
 /* ---- path and talent steps, and what they grant ----
 
    Every path or talent step past the opening one buys one of three things:

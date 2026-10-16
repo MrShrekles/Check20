@@ -13,7 +13,8 @@
    the one class resource. The shape is kept exactly, so a character carried
    back to the phone later reads them unchanged. */
 
-import { manaMax } from './character.js';
+import { manaMax, castingSource } from './character.js';
+import { recoverManaTo } from '../../scripts/check20/rules.js';
 
 /* ---- Recover Mana ---- */
 
@@ -27,9 +28,9 @@ import { manaMax } from './character.js';
  */
 export function manaRecovery(ch, total) {
   const max = manaMax(ch);
-  const cur = Math.max(0, Math.min(max, ch?.res?.mana?.current || 0));
-  const gained = Math.max(0, Math.min(Math.floor(+total || 0), max - cur));
-  return { gained, after: cur + gained, max, full: cur >= max };
+  // The arithmetic is the shared rule, which the phone's recoverMN() uses too.
+  const r = recoverManaTo(ch?.res?.mana?.current || 0, max, total);
+  return { gained: r.gained, after: r.current, max, full: r.full };
 }
 
 /** Apply a recovery roll. Returns the same summary manaRecovery gives. */
@@ -46,14 +47,14 @@ export function recoveryNote(r) {
     : 'Mana already at maximum.';
 }
 
-/* Who is offered the button. The companion shows it only when the class text
-   names a Spellcasting check. The table does not read class text for that yet
-   (it is being moved into the shared rules, G0.2), and copying the scan here
-   would be a third copy of a rule that already has two. So the test is the
-   one the phone already uses to hide its Mana pill: a maximum above zero
-   means there is Mana to get back. A character with Spirit 2 and no spells
-   sees the button too — harmless, and the roll card says what happened. */
-export const canRecoverMana = ch => manaMax(ch) > 0;
+/* Who is offered the button: a caster. The companion shows it only when the
+   class text names a Spellcasting check, and since G0.2 the table reads class
+   text the same way (castingSource in scripts/check20/character.js). So the
+   test is that one — the class says how this character casts, or the narrator
+   picked a casting check by hand under the Health cog. Until then this used
+   "Mana above zero", which offered it to anyone with Spirit 2 and no spells.
+   While the class data is still loading the button waits, as the phone's does. */
+export const canRecoverMana = ch => castingSource(ch).how !== 'default';
 
 /* ---- custom resources ---- */
 

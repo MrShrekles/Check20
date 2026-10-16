@@ -77,6 +77,41 @@ function ok(cond, what) {
   is(cast[0].conditions.join(), 'Bleeding', 'and what is wrong with it');
 }
 
+/* ---- 11–13. recovery, one rule for both apps ---- */
+
+{
+  const { pressOnGains, conditionsCleared, conditionClearedBy, recoverManaTo } =
+    await import('../../scripts/check20/rules.js');
+
+  // Press On
+  is(pressOnGains({ healRoll: 4, survival: 3, repairRoll: 2, crafting: 5 }), { heal: 7, repair: 7 },
+    'healing adds Survival and repair adds Crafting');
+  is(pressOnGains({ healRoll: 1, survival: -4, repairRoll: 1, crafting: -4 }), { heal: 0, repair: 1 },
+    'healing never goes below 0, a rolled repair never below 1');
+  is(pressOnGains({ survival: 5, crafting: 5 }), { heal: 0, repair: 0 }, 'a part with no roll gives nothing');
+
+  // Long Rest, by the rulebook's durations
+  const { readFileSync } = await import('node:fs');
+  const data = JSON.parse(readFileSync(new URL('../../data/conditions.json', import.meta.url), 'utf8'));
+  const dur = n => data.find(c => c.name === n)?.duration || '';
+  for (const c of data) {
+    ok(['press', 'rest', 'never'].includes(conditionClearedBy(c.name, c.duration)), `${c.name} has a recovery tier`);
+  }
+  const { gone, keep } = conditionsCleared(['Bleeding', 'Concussion', 'Broken', 'Injured'], 'rest', dur);
+  is(gone, ['Bleeding', 'Concussion'], 'a long rest clears what lasts a minute and what lasts until a rest');
+  is(keep, ['Broken', 'Injured'], 'and leaves six weeks of Broken, and Injured, which healing ends');
+  is(conditionsCleared(['Bleeding', 'Concussion'], 'press', dur).gone, ['Bleeding'], 'Press On clears only the short ones');
+  is(conditionClearedBy('Newly Written', 'Until a Long Rest'), 'rest', 'one not in the table is read from its text');
+  is(conditionClearedBy('Newly Written', 'Lasts a while'), 'never', 'and left alone when the text is unclear');
+
+  // Recover Mana
+  is(recoverManaTo(1, 4, 2), { current: 3, gained: 2, full: false }, 'the roll comes back as Mana');
+  is(recoverManaTo(3, 4, 9).current, 4, 'never past the maximum');
+  is(recoverManaTo(2, 4, -3), { current: 2, gained: 0, full: false }, 'a roll under zero recovers nothing and drains nothing');
+  ok(recoverManaTo(4, 4, 5).full, 'full is said when it was already full');
+  is(recoverManaTo(-2, 4, 1).current, 1, 'a current below zero is floored first');
+}
+
 /* ---- report ---- */
 
 console.log(`\n  ${pass} passed, ${fail} failed\n`);

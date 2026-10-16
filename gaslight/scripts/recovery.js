@@ -24,6 +24,7 @@ import { rollFormula } from './dice.js';
 import { checkTotal, woundsMax, manaMax, reconcile } from './character.js';
 import { allConditions } from './conditions.js';
 import { postNote } from './chat.js';
+import { pressOnGains, conditionsCleared } from '../../scripts/check20/rules.js';
 
 const DEFAULTS = {
   poUses: 2,        // times a day
@@ -34,61 +35,13 @@ const DEFAULTS = {
 };
 
 
-/* Which recovery is enough to shift a condition, read off its written
-   duration. 'press' also clears on a long rest; 'rest' needs the full ten
-   hours; 'never' is beyond either.
-
-   The quoted text is the `duration` field it was read from. The ones marked
-   CALL are judgement rather than a stated duration - correct them here and
-   both the sheet and the chat card follow. */
-const CLEARED_BY = {
-  Bleeding:    'press',   // "Lasts 1 minute"
-  Coughing:    'press',   // "Until a Press On or irritant removed"
-  Stunned:     'press',   // "Until end of next turn or Press On"
-  Confused:    'press',   // "Until end of next turn"
-  Deaf:        'press',   // "Until end of next turn"
-  Exposed:     'press',   // "Until end of next turn"
-  Slowed:      'press',   // "Until source removed or until the end of your next turn"
-  Fear:        'press',   // ends when the source is out of sight, turn-scoped
-  Prone:       'press',   // CALL - "Requires 15 ft of movement to stand"
-  Pinned:      'press',   // CALL - "Off-Action Physical Check"
-  Constrained: 'press',   // CALL - "Off-Action removal; escape from restraints"
-  Dislocation: 'press',   // CALL - "Off-Action Survival Check, or Until a Long Rest"
-
-  Concussion:  'rest',    // "Until a Long Rest"
-  Exhaustion:  'rest',    // "Persists until a long rest..."
-  Exhausted:   'rest',    // the same thing under its other name
-  Unconscious: 'rest',    // CALL - "a set duration, damage taken, or ally assistance"
-  Blind:       'rest',    // CALL - "Off-Action removal unless permanent"
-
-  Broken:      'never',   // "Lasts 6 weeks"
-  Charmed:     'never',   // "Ends based on the charm's source"
-  Invisible:   'never',   // an effect being run, not an injury to sleep off
-  Intangible:  'never',   // the same
-  Injured:     'never',   // healing removes it, which Press On already does
-  Death:       'never',   // resurrection only
-};
-
-/* Anything added to the data later and not listed above: clear it on a long
-   rest if its own text mentions one, otherwise leave it alone. Better to
-   under-clear than to wipe something the narrator was tracking. */
-function clearedBy(name) {
-  if (CLEARED_BY[name]) return CLEARED_BY[name];
-  const d = String(allConditions().find(c => c.name === name)?.duration || '').toLowerCase();
-  if (d.includes('press on')) return 'press';
-  if (d.includes('long rest')) return 'rest';
-  return 'never';
-}
-
-/** Conditions this recovery shifts. A long rest also does everything Press On
-    does, so it takes both tiers. */
+/* Which recovery shifts which condition is the shared rule now
+   (CONDITION_CLEARED_BY in scripts/check20/rules.js), so the phone's Long Rest
+   clears what this one does. The written durations it is read from are
+   data/conditions.json's. */
 function clearConditions(ch, tier) {
-  const keep = [], gone = [];
-  for (const c of ch.conditions || []) {
-    const by = clearedBy(c);
-    const shifts = tier === 'rest' ? (by === 'press' || by === 'rest') : by === 'press';
-    (shifts ? gone : keep).push(c);
-  }
+  const durationOf = name => allConditions().find(c => c.name === name)?.duration || '';
+  const { gone, keep } = conditionsCleared(ch.conditions || [], tier, durationOf);
   ch.conditions = keep;
   return gone;
 }
@@ -137,19 +90,22 @@ export function pressOn(ch) {
     if (res.mana.current > before) gains.push(`${res.mana.current - before} Mana`);
   }
 
+  /* Repair is the roll plus Crafting, healing the roll plus Survival; the
+     arithmetic is the shared pressOnGains(), so the phone comes to the same. */
+  const rolled = f => (String(f || '').trim() ? (rollFormula(normalise(f))?.total || 0) : null);
+  const po = pressOnGains({
+    repairRoll: res.armor.max > 0 ? rolled(r.poArmor) : null, crafting: checkTotal(ch, 'cra'),
+    healRoll: rolled(r.poHeal), survival: checkTotal(ch, 'sur'),
+  });
+
   if (String(r.poArmor || '').trim() && res.armor.max > 0) {
-    // Repair is the roll plus Crafting, never less than 1.
-    const roll = rollFormula(normalise(r.poArmor));
-    const amount = Math.max(1, (roll?.total || 0) + checkTotal(ch, 'cra'));
     const before = res.armor.current;
-    res.armor.current = Math.min(res.armor.max, before + amount);
+    res.armor.current = Math.min(res.armor.max, before + po.repair);
     if (res.armor.current > before) gains.push(`${res.armor.current - before} Armor repaired`);
   }
 
   if (String(r.poHeal || '').trim()) {
-    // Healing is the roll plus Survival, as repair is the roll plus Crafting.
-    const roll = rollFormula(normalise(r.poHeal));
-    const amount = Math.max(0, (roll?.total || 0) + checkTotal(ch, 'sur'));
+    const amount = po.heal;
     const before = ch.res.hp.current;
     ch.res.hp.current = Math.min(woundsMax(ch), before + amount);
     if (ch.res.hp.current > before) gains.push(`${ch.res.hp.current - before} Wounds`);
@@ -184,7 +140,14 @@ export function longRest(ch) {
   res.classRes.current = res.classRes.max;
   res.armor.current = Math.max(res.armor.current, Math.ceil(res.armor.max / 2));
 
+  // Wounds are full, and healing is what ends Injured — which the table
+  // otherwise keeps, since no rest is written as clearing it.
+  const injured = (ch.conditions || []).indexOf('Injured');
+  const healedOut = injured >= 0 && res.hp.current > 0;
+  if (healedOut) ch.conditions.splice(injured, 1);
+
   const gone = clearConditions(ch, 'rest');
+  if (healedOut) gone.unshift('Injured');
   const left = (ch.conditions || []).length;
 
   r.longRestUsed = true;
