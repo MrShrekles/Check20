@@ -326,11 +326,11 @@ const make = (over = {}) => ({
 
 {
   const src = readFileSync(new URL('../../scripts/check20/bridge.js', import.meta.url), 'utf8');
-  for (const m of ['dice', 'rules', 'detect', 'character']) {
+  for (const m of ['dice', 'rules', 'detect', 'character', 'cards', 'tray']) {
     ok(new RegExp(`import \\* as ${m} from './${m}.js'`).test(src), `the bridge imports ${m}.js`);
   }
   ok(/window\.Check20\s*=/.test(src) && /check20-ready/.test(src), 'sets window.Check20 and says so');
-  const mods = await Promise.all(['dice', 'rules', 'detect', 'character']
+  const mods = await Promise.all(['dice', 'rules', 'detect', 'character', 'cards', 'tray']
     .map(m => import(`../../scripts/check20/${m}.js`)));
   const seen = new Map(), clash = [];
   mods.forEach((mod, i) => Object.keys(mod).forEach(k => {
@@ -356,7 +356,7 @@ const make = (over = {}) => ({
   const bridgeAt = html.indexOf('check20/bridge.js'), sheetAt = html.indexOf('active-sheet.js"');
   ok(bridgeAt > 0 && bridgeAt < sheetAt, 'the page loads the bridge before active-sheet.js');
   const sw = readFileSync(new URL('../../companion/service-worker.js', import.meta.url), 'utf8');
-  for (const f of ['bridge', 'dice', 'rules', 'detect', 'character']) {
+  for (const f of ['bridge', 'dice', 'rules', 'detect', 'character', 'cards', 'tray']) {
     ok(sw.includes(`'../scripts/check20/${f}.js'`), `the service worker precaches check20/${f}.js`);
   }
 }
