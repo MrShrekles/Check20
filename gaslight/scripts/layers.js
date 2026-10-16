@@ -4,6 +4,7 @@ import { state, ui, id, activeLayer } from './state.js';
 import { $, esc, toast } from './dom.js';
 import { requestDraw } from './view.js';
 import { computeLight } from './lighting.js';
+import { letGoOf, imagesChanged } from './scenes.js';
 
 const eyeSvg = '<svg viewBox="0 0 24 24"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6z"/><circle cx="12" cy="12" r="2.5"/></svg>';
 const lockSvg = '<svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="1.5"/><path d="M8 11V7a4 4 0 018 0v4"/></svg>';
@@ -87,9 +88,15 @@ export function initLayers() {
     const L = activeLayer();
     if (!confirm(`Delete layer "${L.name}" and everything on it?`)) return;
     if (ui.hover && ui.hover.layerId === L.id) ui.hover = null;
+    if (ui.sel.item?.layerId === L.id) ui.sel.item = null;
+    ui.sel.group = ui.sel.group.filter(i => i.layerId !== L.id);
+    const gone = state.items.filter(i => i.layerId === L.id);
     state.items = state.items.filter(i => i.layerId !== L.id);
     state.layers = state.layers.filter(l => l !== L);
     state.activeLayerId = state.layers[state.layers.length - 1].id;
+    /* Not undoable, so a map on the layer goes for good — its bytes too,
+       unless another scene still uses them. */
+    if (gone.some(i => i.kind === 'image')) { letGoOf(gone); imagesChanged(); }
     renderLayers(); computeLight(); requestDraw();
   };
   $('layerUp').onclick = () => moveLayer(1);

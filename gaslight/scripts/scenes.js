@@ -16,7 +16,7 @@
 
 import {
   state, ui, computed, id as newId, makeScene, SCENE_FIELDS,
-  DEFAULT_TINT,
+  DEFAULT_TINT, imagesIn, layerForKind,
 } from './state.js';
 import { $, esc, toast, safeColor } from './dom.js';
 import { view, requestDraw } from './view.js';
@@ -28,8 +28,10 @@ import {
   reportUploadError, imageSize,
 } from './storage.js';
 import { centreOnView, forgetImage, releaseLocal, cancelAlign } from './backdrop.js';
-import { clearHistory } from './undo.js';
-import { fitToCells } from './geometry.js';
+import {
+  clearHistory, remember, createAction, removeAction, imagesHeldBy, setDropHook,
+} from './undo.js';
+import { fitToCells, normaliseItem } from './geometry.js';
 import { putMap, getMap, deleteMap, mapUsage } from './mapstore.js';
 import { shareMap, unshareMap } from './roommaps.js';
 import { nextButLocal } from './nextscenes.js';
@@ -398,7 +400,7 @@ function settingsPanel(sc) {
           title="Players' browsers fetch this scene's map in the background, so switching to it is instant">
           ${sc.next ? 'Marked' : 'Mark as next'}</button>
       </div>
-      <div class="schint">${nextButLocal(sc, state.sceneId, state.image)
+      <div class="schint">${nextButLocal(sc, state.sceneId, state.items)
       ? 'This map is in your browser only, so there is nothing for players to fetch. Share it in the Map window first.'
       : 'Players fetch its map quietly ahead of time — once each, then it is theirs. Unmark it once you are there.'}</div>
 
@@ -561,6 +563,8 @@ function wireDrag(bar) {
 export function initScenes() {
   ensureScenes();
   refreshUsage();
+  // A deleted map's bytes go when the history can no longer bring it back.
+  setDropHook(releaseImages);
 
   const bar = $('sceneBar');
   if (!bar) return;
@@ -713,15 +717,29 @@ export function setSceneScale(sc, per, unit) {
   renderSceneBar();
 }
 
-/* ---- the map on a scene ----
+/* ---- the images on a scene ----
 
-   The bytes go to Cloud Storage and the scene keeps the URL. Everything here
-   is best effort: signed out, offline or with the bucket unreachable, the
-   table keeps working and the scene simply has no picture. */
+   A scene's maps are image items on its layers (see IMAGE ITEMS in
+   state.js). This is the half that owns their bytes: putting one on, sharing
+   one, and letting the bytes go when nothing can want them any more.
+   Everything here is best effort: signed out, offline or with the store
+   unreachable, the table keeps working and the scene simply has no picture. */
 
-export function setSceneImage(sc, image) {
-  sc.image = image;
-  if (sc.id === state.sceneId) state.image = image;
+/* The items of a scene: the live array for the open one, because that is
+   the one the renderer and the history work on — a delete replaces
+   `state.items` with a filtered copy, so the scene entry only catches up on
+   the next sync. */
+const itemsOf = sc => (sc.id === state.sceneId ? state.items : sc.items);
+
+/** The images on a scene, bottom to top. */
+export const sceneImages = sc => (sc ? imagesIn(itemsOf(sc)) : []);
+
+/**
+ * Something about the open scene's images changed: one moved, came, went or
+ * was shared. The preview, the strip, the Map window and the canvas follow.
+ * Also the hook tools.js calls at the end of a drag.
+ */
+export function imagesChanged() {
   refreshThumb(true);
   refreshUsage().then(() => { renderSceneBar(); renderIfOpen('map'); });
   renderSceneBar();
@@ -729,59 +747,112 @@ export function setSceneImage(sc, image) {
   requestDraw();
 }
 
-/** Change the placement of a map that is already there. */
-export function editMap(sc, fn) {
-  if (!sc.image) return;
-  setSceneImage(sc, fn(sc.image));
+/**
+ * Put an image on a scene, as an item, and select it.
+ *
+ * It lands on a map layer (`layerForKind('image')`): the active one if a map
+ * layer is active, which is how a narrator with two map layers chooses, and
+ * otherwise the topmost that can be worked on. On top of what is already
+ * there, so a second map or a rug dropped on the first is seen.
+ */
+export function addImage(sc, im) {
+  const live = sc.id === state.sceneId;
+  const L = live ? layerForKind('image') : sc.layers.find(l => l.type === 'map') || sc.layers[0];
+  const it = { ...im, id: newId(), layerId: L.id, kind: 'image' };
+  normaliseItem(it);
+  itemsOf(sc).push(it);
+  if (live && !isPlayerMode()) {
+    remember(createAction(state.items, [it]));
+    ui.sel.item = it;
+    ui.sel.group = [];
+    if (L.locked) toast(`It is on "${L.name}", which is locked. Unlock it to move the map.`);
+  }
+  imagesChanged();
+  return it;
 }
 
-/* Dragging the map on the canvas writes straight to `state.image`, which IS
-   the open scene's image — so the scene entry already has it. What is left is
-   the saving, the preview and repainting the strip. */
-export function backdropChanged(image, { layers = false } = {}) {
-  const sc = activeScene();
-  if (!sc) return;
-  sc.image = image;
-  state.image = image;
-  refreshThumb(true);
-  renderSceneBar();
-  renderIfOpen('map');
-  if (layers) onSceneSwitch();     // a locked layer has to reach the panel
-  requestDraw();
+/**
+ * Take an image off the open scene. Undoable like any delete: the bytes stay
+ * until the history lets the item go (see releaseImages).
+ */
+export function takeImageOff(it) {
+  if (!it || !state.items.includes(it)) return;
+  remember(removeAction(state.items, [it]));
+  state.items = state.items.filter(i => i !== it);
+  if (ui.sel.item === it) ui.sel.item = null;
+  ui.sel.group = ui.sel.group.filter(i => i !== it);
+  if (ui.align?.id === it.id) cancelAlign();
+  imagesChanged();
+  toast('Map taken off. Ctrl+Z puts it back.');
 }
 
-/** Delete key, or Remove on the backdrop card. */
-export function removeBackdrop() {
-  const sc = activeScene();
-  if (sc) clearMap(sc);
+/* ---- letting the bytes go ----
+
+   Taking a map off used to delete its bytes there and then. Now that a
+   delete can be undone, they wait: undo.js tells this module whenever it
+   lets go of actions, and the maps those actions could have brought back are
+   checked here. A map is let go only when nothing still wants it — no item
+   on any scene of this table uses the same bytes (a duplicated scene shares
+   its maps with the original) and nothing left in the history could put one
+   back.
+
+   Never on loading a table: the history is thrown away quietly then, because
+   the old table's maps may be in a file that is loaded again tomorrow. And a
+   map deleted just before the tab is closed keeps its bytes in this browser,
+   since there is no reliable moment to delete them; nothing sweeps the store
+   automatically, for the reason under "Local is the default" in the README. */
+
+/* One string per set of bytes: a room map is filed in IndexedDB under its
+   mapId, so a local map and a shared one never share a name. */
+const bytesOf = im => (im.src === 'local' ? `idb:${im.key}`
+  : im.src === 'room' ? `room:${im.mapId}` : `url:${im.url}`);
+
+function stillWanted(im) {
+  const want = bytesOf(im);
+  const live = state.items;
+  const everywhere = [live, ...state.scenes.filter(s => s.id !== state.sceneId).map(s => s.items || [])];
+  for (const items of everywhere) {
+    if (imagesIn(items).some(i => bytesOf(i) === want)) return true;
+  }
+  return imagesHeldBy(ui.undo).some(i => bytesOf(i) === want);
 }
 
-export async function clearMap(sc) {
-  const im = sc.image;
-  if (!im) return;
-  // Corners clicked on a map that is going are corners of nothing.
-  if (sc.id === state.sceneId) cancelAlign();
-  setSceneImage(sc, null);
+/** The drop hook: let go of the bytes of any of these maps nothing wants. */
+export function releaseImages(actions) {
+  if (isPlayerMode()) return;
+  const seen = new Set();
+  for (const im of imagesIn(actions.flatMap(a => (a?.entries || []).map(e => e.item)))) {
+    const k = bytesOf(im);
+    if (seen.has(k)) continue;
+    seen.add(k);
+    if (!stillWanted(im)) forgetBytes(im);
+  }
+}
 
+/** Items taken off with no undo (a whole layer deleted): let go of the bytes
+    of any map among them that nothing else wants. */
+export const letGoOf = items => releaseImages([{ entries: (items || []).map(item => ({ item })) }]);
+
+/* Where each source's bytes go. A room map's slices are the narrator's, so
+   they go too; a player's cached copy is theirs and is left alone. A cloud
+   object goes when it was ours to delete; when it was not, the scene still
+   drops it — an orphan in the bucket is a job for a scheduled cleanup, not a
+   reason to keep a map on the table. */
+function forgetBytes(im) {
   if (im.src === 'local') {
     releaseLocal(im.key);
     deleteMap(im.key);
   } else if (im.src === 'room') {
     releaseLocal(im.mapId);
-    /* The local copy goes; the room's goes too, since the narrator is the one
-       who put it there. A player's cached copy is theirs and is left alone. */
     deleteMap(im.mapId);
     unshareMap(im.mapId);
   } else if (im.src === 'cloud') {
     forgetImage(im.url);
-    /* The object goes too when it was ours to delete. When it was not, the
-       scene still drops it — an orphan in the bucket is a job for a scheduled
-       cleanup, not a reason to refuse to clear the map. */
     removeSceneImage(im.path);
   } else {
     forgetImage(im.url);
   }
-  toast('Map taken off');
+  refreshUsage().then(() => renderIfOpen('map'));
 }
 
 /* A dropped map arrives as a picture with no idea how big a room is, so it is
@@ -794,9 +865,9 @@ const place = info => centreOnView(fitToCells({ ...info, x: 0, y: 0, scale: 1 },
  * Put a map on a scene from a file.
  *
  * `local` keeps it in this browser: free, offline, no account, and the only
- * one that works without billing enabled on the Firebase project. `cloud`
- * uploads it to the room, which needs Blaze and needs scenes to sync before
- * anyone else can see it.
+ * one that works without billing enabled on the Firebase project. `room`
+ * slices it into the room for everyone. `cloud` uploads it to Storage, which
+ * needs Blaze.
  */
 export async function putMapOnScene(sc, file, where = null) {
   /* In a room, a dropped map is shared. Making that a second button was
@@ -816,30 +887,31 @@ export async function putMapOnScene(sc, file, where = null) {
 
   try {
     const { w, h } = await imageSize(file);
+    const name = file.name || '';
 
     if (where === 'cloud') {
-      toast('Uploading the map\u2026');
+      toast('Uploading the map…');
       const info = await uploadSceneImage(file, sc.id, pct => {
         if (fill) fill.style.width = pct + '%';
       });
-      setSceneImage(sc, place({ src: 'cloud', ...info, bytes: file.size }));
+      addImage(sc, place({ src: 'cloud', ...info, bytes: file.size, name }));
       toast('Map uploaded. Size and nudge are in the Map window.');
       return;
     }
 
     if (where === 'room') {
-      toast('Sharing the map with the room\u2026');
-      const { mapId } = await shareMap(file, { w, h, name: file.name }, pct => {
+      toast('Sharing the map with the room…');
+      const { mapId } = await shareMap(file, { w, h, name }, pct => {
         if (fill) fill.style.width = pct + '%';
       });
-      setSceneImage(sc, place({ src: 'room', mapId, w, h, bytes: file.size }));
+      addImage(sc, place({ src: 'room', mapId, w, h, bytes: file.size, name }));
       toast('Map shared. Everyone at the table gets it once and keeps it.');
       return;
     }
 
-    const key = await putMap(file, { name: file.name, w, h });
-    setSceneImage(sc, place({ src: 'local', key, w, h, bytes: file.size }));
-    toast('Map placed. It is in this browser only \u2014 share it to let the table see it.');
+    const key = await putMap(file, { name, w, h });
+    addImage(sc, place({ src: 'local', key, w, h, bytes: file.size, name }));
+    toast('Map placed. It is in this browser only — share it to let the table see it.');
   } catch (err) {
     reportUploadError(err);
   } finally {
@@ -848,36 +920,37 @@ export async function putMapOnScene(sc, file, where = null) {
 }
 
 /**
- * Take the map this scene already has and give it to the room.
+ * Give an image already on the table to the room.
  *
  * The usual path: a narrator drops a map while preparing, alone, and shares it
  * when people arrive. The bytes are already in this browser, so there is
  * nothing to re-read from disk.
  */
-export async function shareSceneMap(sc) {
-  const im = sc?.image;
-  if (!im) return;
-  if (im.src === 'room') return toast('That map is already shared.');
-  if (im.src !== 'local') return toast('Only a map kept in this browser can be shared this way.');
+export async function shareImage(it) {
+  if (!it) return;
+  if (it.src === 'room') return toast('That map is already shared.');
+  if (it.src !== 'local') return toast('Only a map kept in this browser can be shared this way.');
 
-  const rec = await getMap(im.key);
+  const rec = await getMap(it.key);
   if (!rec?.blob) return toast('That map is not in this browser any more.');
 
   const bar = $('sceneBar')?.querySelector('.scprog');
   const fill = bar?.querySelector('span');
   if (bar) bar.hidden = false;
-  toast('Sharing the map with the room\u2026');
+  toast('Sharing the map with the room…');
   try {
-    const { mapId } = await shareMap(rec.blob, { w: im.w, h: im.h, name: rec.name }, pct => {
+    const { mapId } = await shareMap(rec.blob, { w: it.w, h: it.h, name: rec.name }, pct => {
       if (fill) fill.style.width = pct + '%';
     });
     /* Placement is kept exactly: a narrator who has lined a map up with the
-       grid should not have to do it twice. */
-    /* Built rather than spread-with-undefined: Firestore refuses a field whose
-       value is `undefined`, so `key: undefined` would have made the very next
-       board publish throw and stopped sync dead. */
-    const { key, ...rest } = im;
-    setSceneImage(sc, { ...rest, src: 'room', mapId });
+       grid should not have to do it twice. The item is changed in place, so
+       the selection and the history still find it by id; `key` is deleted,
+       never set to `undefined`, because Firestore refuses a field with that
+       value and the very next board publish would throw. */
+    delete it.key;
+    it.src = 'room';
+    it.mapId = mapId;
+    imagesChanged();
     toast('Map shared. Everyone at the table gets it once and keeps it.');
   } catch (err) {
     reportUploadError(err);
@@ -908,7 +981,7 @@ export async function linkMap(sc) {
   if (!/^https?:\/\//i.test(clean)) return toast('That is not a web address.');
   try {
     const { w, h } = await imageSize(clean);
-    setSceneImage(sc, place({ src: 'url', url: clean, w, h }));
+    addImage(sc, place({ src: 'url', url: clean, w, h, name: clean.split('/').pop() || 'Linked image' }));
     toast('Map linked. It is there while that host serves it.');
   } catch {
     toast('That link could not be loaded as an image.');

@@ -173,7 +173,10 @@ export function applyTable(d) {
   /* A loaded table can reuse the very scene id it replaced — reloading the
      same file does — so the history's own scene check cannot tell. Its items
      are new objects with old ids, and an undo would land on them. */
-  clearHistory(ui.undo);
+  /* Quietly: the maps the old history could have put back belong to the
+     table that was closed, which may be loaded from its file again, so their
+     bytes are not this table's to delete. */
+  clearHistory(ui.undo, { quiet: true });
   cancelAlign();
   computed.litCells = new Set();
   hidePop(); hideTokenCard(); hideMonsterCard(); hideStatCard(); hideGroupCard();
