@@ -278,6 +278,7 @@ export function initTools() {
       const again = pressedAgain(sx, sy);
       lastPress = { sx, sy, cx: state.cam.x, cy: state.cam.y, z: state.cam.z, t: performance.now() };
       const stack = pickStack(w.x, w.y, { allow: handAllows() });
+      const wasSelected = ui.sel.item;
       const { item: it, next } = chooseFromStack(stack, ui.sel.item, { alt: e.altKey, again });
       if (it) {
         normaliseItem(it);
@@ -299,6 +300,8 @@ export function initTools() {
         /* Grabbing a map opens the window that manages it, which is where
            every control for it lives. */
         if (isArt(it)) { revealWin('map'); renderIfOpen('map'); }
+        // Letting go of one for something else: the window stops being about it.
+        else if (isArt(wasSelected)) renderIfOpen('map');
         requestDraw(); return;
       }
 
@@ -723,8 +726,9 @@ export function initTools() {
       if (cancelAlign()) { renderIfOpen('map'); return; }
       if (cancelPoly()) return;
       if (clearMeasures()) return;
-      if (isArt(ui.sel.item)) renderIfOpen('map');
+      const hadArt = isArt(ui.sel.item);
       ui.sel.item = null; ui.sel.group = [];
+      if (hadArt) renderIfOpen('map');
       hidePop(); hideTextEntry(); hideTokenCard(); hideMonsterCard(); hideStatCard(); hideGroupCard(); requestDraw();
     }
     // Enter finishes whatever is open: a polygon, or a ruler path. Neither
