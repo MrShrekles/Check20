@@ -3,6 +3,7 @@
 import { toast } from './dom.js';
 import { state, ui, computed } from './state.js';
 import { theParty, castOf } from './party.js';
+import { itemsEverywhere } from './order.js';
 import { initView, setRenderer, requestDraw } from './view.js';
 import { draw } from './render.js';
 import { computeLight } from './lighting.js';
@@ -156,7 +157,9 @@ async function boot() {
      change to a sheet the order cannot redraw itself. */
   setConditionsHook(() => { renderRail(); renderRoster(); });
   setEncounterHooks({
-    build: () => ({ ...encounterFields(), characters: castOf(theParty(), state.items) }),
+    /* Every page's tokens, not only the open one's: the party is table-wide,
+       and a minion out on another scene would otherwise report itself whole. */
+    build: () => ({ ...encounterFields(), characters: castOf(theParty(), itemsEverywhere(state)) }),
     apply: applyRoomTurn,
   });
   /* Every panel that reads the map has to be told the map changed underneath

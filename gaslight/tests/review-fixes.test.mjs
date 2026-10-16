@@ -60,6 +60,23 @@ function ok(cond, what) {
   is(shareableItems(items, layers).some(i => i.id === 'b'), false, 'and with no order, a hidden foe does not go at all');
 }
 
+/* ---- 7. the Cast reads every page, not only the open one ---- */
+
+{
+  const { castOf, makeMinion, minionWounds } = await import('../scripts/party.js');
+  const { itemsEverywhere } = await import('../scripts/order.js');
+  const imp = makeMinion({ name: 'Imp', pl: 3 });
+  const away = { id: 't9', kind: 'token', minionOf: imp.id, hpMax: 9, taken: 4, conditions: ['Bleeding'] };
+  const st = {
+    sceneId: 's1', items: [],
+    scenes: [{ id: 's1', items: [] }, { id: 's2', items: [away] }],
+  };
+  is(castOf({ minions: [imp] }, st.items)[0].hp, minionWounds(3), 'looking at the open page alone, a hurt minion elsewhere reads as whole');
+  const cast = castOf({ minions: [imp] }, itemsEverywhere(st));
+  is(`${cast[0].hp}/${cast[0].maxHp}`, '5/9', 'looking everywhere, it reports the body it has on the other page');
+  is(cast[0].conditions.join(), 'Bleeding', 'and what is wrong with it');
+}
+
 /* ---- report ---- */
 
 console.log(`\n  ${pass} passed, ${fail} failed\n`);
