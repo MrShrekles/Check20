@@ -19,6 +19,7 @@ import { switchTab } from './tabs.js';
 import { notifyMessage } from './notify.js';
 import { isPlayerMode } from './session.js';
 import { canSend, banMessage, passesFilter, underRateLimit, initBanNotice } from './moderation.js';
+import { removeRoomMessage } from './chatsync.js';
 import {
   reactionEmoji, ANIMS, isEmojiOnly, chipsOf, reacted, myUid,
   sendReaction, broadcastAnim,
@@ -384,8 +385,15 @@ export function initChat() {
     if (del) {
       const i = +del.dataset.msgdel;
       if (Number.isInteger(i) && i >= 0 && i < state.chat.length) {
-        state.chat.splice(i, 1);
+        const [gone] = state.chat.splice(i, 1);
         paintLog();
+        /* A line from the room is on every phone too. Taken out only here, it
+           came back for everyone else and stayed. */
+        if (gone?.rid) {
+          removeRoomMessage(gone.rid).then(done => {
+            if (!done) toast('Removed here, but the room still has it. Are you still connected?');
+          });
+        }
       }
       return;
     }

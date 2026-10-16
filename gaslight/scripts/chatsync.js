@@ -142,6 +142,14 @@ function apply(snap) {
     const local = mine.get(ch.doc.id);
     if (!local) continue;
     const d = ch.doc.data() || {};
+    /* A narrator took it out of the log, here or on narrator.html. That is
+       the one other change taken: the record was corrected, not rewritten. */
+    if (d.removed) {
+      const at = state.chat.indexOf(local);
+      if (at >= 0) state.chat.splice(at, 1);
+      changed = true;
+      continue;
+    }
     for (const key of ['reactions', 'votes']) {
       if (JSON.stringify(local[key] || null) === JSON.stringify(d[key] || null)) continue;
       if (d[key]) local[key] = d[key]; else delete local[key];
@@ -233,6 +241,21 @@ export async function shareHandout({ id, title, body, popup = false }) {
     return true;
   } catch (err) {
     console.warn('[gaslight] handout:', err);
+    return false;
+  }
+}
+
+/* Deleting a message for everyone. Marked rather than deleted, because that
+   is what narrator.html does and what every reader already skips; a real
+   delete would leave the phones holding a line nobody can see is gone. */
+export async function removeRoomMessage(rid) {
+  if (!ready() || !rid) return false;
+  const a = arc();
+  try {
+    await a.updateDoc(a.doc(a.db, 'rooms', session.room, 'chat', rid), { removed: true });
+    return true;
+  } catch (err) {
+    console.warn('[gaslight] chat delete:', err);
     return false;
   }
 }
