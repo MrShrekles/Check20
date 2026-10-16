@@ -325,6 +325,14 @@ is(shape.toCanonical('x'), null, 'a string is not loaded as one');
 {
   const bridge = readFileSync(new URL('../../scripts/check20/bridge.js', import.meta.url), 'utf8');
   ok(/import \* as shape from '\.\/shape\.js'/.test(bridge), 'the bridge exports the shape');
+  const sheet = readFileSync(new URL('../../scripts/active-sheet.js', import.meta.url), 'utf8');
+  ok(/canonicalFromPhone/.test(sheet) && /phoneFromCanonical/.test(sheet), 'the companion saves and loads through the shape');
+  ok(!/override\.desc/.test(sheet), 'and no longer reads the old { desc } form directly');
+  const home = readFileSync(new URL('../../companion/home.html', import.meta.url), 'utf8');
+  ok(home.indexOf('check20/bridge.js') > -1 && home.indexOf('check20/bridge.js') < home.indexOf('scripts/home.js'),
+    'the home page loads the bridge before home.js');
+  const sw = readFileSync(new URL('../../companion/service-worker.js', import.meta.url), 'utf8');
+  ok(/check20\/shape\.js/.test(sw), 'the service worker precaches shape.js');
 }
 
 /* ---- report ---- */

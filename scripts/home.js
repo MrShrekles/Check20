@@ -4,6 +4,30 @@ const ACTIVE_KEY   = 'arc-active-sheet';
 const SAVES_KEY    = 'arc-saves';
 const ACTIVE_SAVE_ID_KEY = 'arc-active-save-id';
 const SAVES_VISIBLE_LIMIT = 3;
+
+/* A saved character is in one of two shapes since G0.3: the shared one
+ * (scripts/check20/shape.js, name at the top) or the phone's older save (name
+ * under char). These read either. The bridge is loaded before this file; the
+ * fallback is for a page where it failed, so a list of saves still shows. */
+function metaOfSave(d) {
+    if (!d) return { name: '', classKey: '', species: '' };
+    if (window.Check20?.metaOf) {
+        const m = window.Check20.metaOf(d);
+        return { name: m.name === 'Unnamed' ? '' : m.name, classKey: m.classKey, species: m.species };
+    }
+    const c = d.char || d;
+    return { name: c.name || '', classKey: c.classKey || '', species: c.species || '' };
+}
+
+const titleClass = k => k ? k[0].toUpperCase() + k.slice(1) : '';
+
+/* The room's players/{uid} summary, the same one the sheet's heartbeat writes. */
+function summaryOfSave(d) {
+    const charId = localStorage.getItem(ACTIVE_SAVE_ID_KEY) || '';
+    if (d && window.Check20?.playerSummary) return window.Check20.playerSummary(d, { charId });
+    const m = metaOfSave(d);
+    return { name: m.name || 'Player' };
+}
 let showAllSaves = false;
 
 // ── STORAGE HELPERS ───────────────────────────────────────────────────────────
@@ -35,7 +59,7 @@ function saveCurrentToSlot(existingId = null) {
     if (!raw) return null;
     try {
         const data = JSON.parse(raw);
-        const name = data.char?.name || 'Unnamed';
+        const name = metaOfSave(data).name || 'Unnamed';
         const id   = existingId || localStorage.getItem(ACTIVE_SAVE_ID_KEY) || `save_${Date.now()}`;
 
         localStorage.setItem(`arc-save-${id}`, raw);
@@ -45,7 +69,7 @@ function saveCurrentToSlot(existingId = null) {
         saves.unshift({
             id,
             name,
-            classKey: data.char?.classKey || '',
+            classKey: titleClass(metaOfSave(data).classKey),
             savedAt:  Date.now(),
         });
         setSaves(saves);
@@ -91,14 +115,15 @@ function renderCurrent() {
     const nameEl     = document.getElementById('home-char-name');
     const metaEl     = document.getElementById('home-char-meta');
 
-    if (!data || !data.char?.name) {
+    const meta = metaOfSave(data);
+    if (!meta.name) {
         section.hidden = true;
         return;
     }
 
     section.hidden = false;
-    nameEl.textContent = data.char.name;
-    const parts = [data.char.classKey, data.char.species].filter(Boolean);
+    nameEl.textContent = meta.name;
+    const parts = [titleClass(meta.classKey), meta.species].filter(Boolean);
     metaEl.textContent = parts.join(' · ');
 }
 
@@ -232,12 +257,8 @@ async function doCreateRoom() {
 
         // Write player entry
         const active = (() => { try { return JSON.parse(localStorage.getItem('arc-active-sheet') || 'null'); } catch { return null; } })();
-        const c = active?.char || {}, r = active?.resources || {};
         await arc.setDoc(arc.doc(arc.db, 'rooms', code, 'players', arc.uid), {
-            name: c.name || 'Player', armor: r.armor?.current ?? 0,
-            woundsCur: r.hp?.current ?? 0, woundsMax: r.hp?.max ?? 0,
-            mnCur: r.MN?.current ?? 0, mnMax: r.MN?.max ?? 0,
-            gold: c.gold ?? 0, updatedAt: arc.serverTimestamp(),
+            ...summaryOfSave(active), updatedAt: arc.serverTimestamp(),
         }, { merge: true });
 
         localStorage.setItem('arc-room', code);
@@ -272,7 +293,7 @@ document.getElementById('btn-create-confirm-no')?.addEventListener('click', () =
 
 // Rejoin existing session
 document.getElementById('btn-rejoin-session')?.addEventListener('click', () => {
-    const hasCharacter = !!getActive()?.char?.name;
+    const hasCharacter = !!metaOfSave(getActive()).name;
     window.location.href = hasCharacter ? 'active-sheet.html' : 'create-char.html';
 });
 
@@ -287,7 +308,7 @@ document.getElementById('btn-leave-session')?.addEventListener('click', async ()
 
             // Departure announcement
             const active     = (() => { try { return JSON.parse(localStorage.getItem('arc-active-sheet') || 'null'); } catch { return null; } })();
-            const playerName = active?.char?.name || 'A player';
+            const playerName = metaOfSave(active).name || 'A player';
             const roomName   = localStorage.getItem('arc-room-name') || '';
             const text = roomName ? `${playerName} has left ${roomName}.` : `${playerName} has left the session.`;
             arc.setDoc(arc.doc(arc.db, 'rooms', room, 'chat', crypto.randomUUID()), {
@@ -313,18 +334,11 @@ let _pendingJoin = null;
 async function completeJoin(code, roomName) {
     const arc    = window.__arc;
     const active = (() => { try { return JSON.parse(localStorage.getItem('arc-active-sheet') || 'null'); } catch { return null; } })();
-    const c = active?.char      || {};
-    const r = active?.resources || {};
-    const playerName = c.name || 'A player';
+    const playerName = metaOfSave(active).name || 'A player';
 
     await arc.setDoc(arc.doc(arc.db, 'rooms', code, 'players', arc.uid), {
+        ...summaryOfSave(active),
         name:      playerName,
-        armor:     r.armor?.current  ?? 0,
-        woundsCur: r.hp?.current     ?? 0,
-        woundsMax: r.hp?.max         ?? 0,
-        mnCur:     r.MN?.current     ?? 0,
-        mnMax:     r.MN?.max         ?? 0,
-        gold:      c.gold            ?? 0,
         updatedAt: arc.serverTimestamp(),
     }, { merge: true });
 
@@ -346,7 +360,7 @@ async function completeJoin(code, roomName) {
     if (roomName) localStorage.setItem('arc-room-name', roomName);
     else localStorage.removeItem('arc-room-name');
 
-    const hasCharacter = !!getActive()?.char?.name;
+    const hasCharacter = !!metaOfSave(getActive()).name;
     const dest = hasCharacter ? 'active-sheet.html' : 'create-char.html';
     showJoinStatus(hasCharacter ? 'Joined! Loading…' : 'Joined! Let\'s build your character…', 'success');
     setTimeout(() => { window.location.href = dest; }, 700);
@@ -441,8 +455,8 @@ document.addEventListener('DOMContentLoaded', () => {
     // New character - prompt to save if active exists
     document.getElementById('btn-new')?.addEventListener('click', () => {
         const data = getActive();
-        if (data?.char?.name) {
-            const choice = confirm(`Save "${data.char.name}" before starting a new character?`);
+        if (metaOfSave(data).name) {
+            const choice = confirm(`Save "${metaOfSave(data).name}" before starting a new character?`);
             if (choice) saveCurrentToSlot();
         }
         localStorage.removeItem(ACTIVE_KEY);
@@ -487,8 +501,8 @@ document.addEventListener('DOMContentLoaded', () => {
         const loadBtn = e.target.closest('[data-load]');
         if (loadBtn) {
             const data = getActive();
-            if (data?.char?.name) {
-                if (confirm(`Switch to this character? Save "${data.char.name}" first?`)) {
+            if (metaOfSave(data).name) {
+                if (confirm(`Switch to this character? Save "${metaOfSave(data).name}" first?`)) {
                     saveCurrentToSlot();
                 }
             }
@@ -691,8 +705,8 @@ async function downloadFromCloud(id) {
     const saves = getSaves().filter(x => x.id !== id);
     saves.unshift({
         id,
-        name:     meta.char?.name     || 'Unnamed',
-        classKey: meta.char?.classKey || '',
+        name:     metaOfSave(meta).name || 'Unnamed',
+        classKey: titleClass(metaOfSave(meta).classKey),
         savedAt:  Date.now(),
     });
     setSaves(saves);
