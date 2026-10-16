@@ -1,18 +1,11 @@
 // chat-cards.js - shared chat card renderers
 // Loaded by active-sheet.html and narrator.html before their respective scripts.
 
-const CONDITION_ICONS = {
-    'Bleeding':    '🩸', 'Broken':      '🦴', 'Concussion':  '💫', 'Coughing':    '🤧',
-    'Dislocation': '↕',  'Slowed':      '🐌', 'Pinned':      '📌', 'Prone':       '⬇',
-    'Blind':       '🚫', 'Charmed':     '💞', 'Confused':    '❓', 'Deaf':        '🔇',
-    'Fear':        '😨', 'Intangible':  '👻', 'Invisible':   '👤', 'Stunned':     '⚡',
-    'Exhaustion':  '💤', 'Constrained': '⛓', 'Unconscious': '😵', 'Exposed':     '🎯',
-    'Injured':     '🩹', 'Death':       '☠',
-};
-
+// The icons are the shared card model's (scripts/check20/cards.js), so a
+// condition looks the same on a card, in the encounter list and at the table.
 function condChip(name) {
-    const icon = CONDITION_ICONS[name];
-    return icon ? `${icon} ${name}` : name;
+    const icon = window.Check20?.CONDITION_ICONS?.[name];
+    return icon ? `${icon} ${name}` : name;
 }
 
 // Elapsed encounter time (minutes) from the round number - shared by narrator's
@@ -67,22 +60,27 @@ function chatTimestamp() {
     return new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 }
 
-// Returns true when a string contains only emoji (and whitespace / joiners)
+// True when a message is nothing but emoji: the shared rule, which does not
+// count digits as emoji (they are the bases of the keycap ones).
 function isEmojiOnly(str) {
-    const t = (str || '').trim();
-    return t.length > 0 && t.replace(/\p{Extended_Pictographic}|️|︎|‍|\s/gu, '').length === 0;
+    return window.Check20 ? window.Check20.isEmojiOnly(str) : false;
 }
 
-// Escape HTML then render *bold*, _italic_, `code` markdown-lite
-function parseInline(text) {
-    if (!text) return '';
-    return text
-        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+// *bold*, _italic_, ~~struck~~ and `code` on text that is already escaped -
+// which is what the shared card renderer hands over.
+function inlineMarkup(escaped) {
+    return String(escaped || '')
         .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
         .replace(/~~(.+?)~~/g, '<del>$1</del>')
         .replace(/\*(.+?)\*/g, '<em>$1</em>')
         .replace(/_(.+?)_/g, '<em>$1</em>')
         .replace(/`(.+?)`/g, '<code class="chat-code">$1</code>');
+}
+
+// Escape HTML then render the markdown-lite above.
+function parseInline(text) {
+    if (!text) return '';
+    return inlineMarkup(text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'));
 }
 
 // Block-level markdown for Handouts: headers, lists, paragraphs.
@@ -226,24 +224,6 @@ function openHandoutPopup(title, body) {
 
 const CHAT_TEXT_CLAMP_LENGTH = 240; // chars; above this, clamp + offer "Show more"
 
-// Renders a chat message's text span, clamping long messages with a "Show more" toggle.
-function renderChatText(text) {
-    const html = parseInline(text);
-    if (!text || text.length <= CHAT_TEXT_CLAMP_LENGTH) {
-        return `<span class="chat-text">${html}</span>`;
-    }
-    return `<span class="chat-text chat-text--clamped">${html}</span><button class="chat-show-more" type="button">Show more</button>`;
-}
-
-document.addEventListener('click', e => {
-    const btn = e.target.closest('.chat-show-more');
-    if (!btn) return;
-    const span = btn.previousElementSibling;
-    if (!span?.classList.contains('chat-text--clamped')) return;
-    const expanded = span.classList.toggle('is-expanded');
-    btn.textContent = expanded ? 'Show less' : 'Show more';
-});
-
 // ── PERSISTENT REACTIONS ──────────────────────────────────────────────────────
 
 const REACTION_EMOJIS = ['👍','❤️','😂','😮','💀','🔥','⚔️','🎲'];
@@ -275,20 +255,51 @@ function buildReactionBar(m, myUid) {
         `<button class="reaction-pick-btn" data-emoji="${e}" type="button">${e}</button>`
     ).join('');
 
-    const canReport   = arcIsNarrator() && myUid && m.uid !== myUid;
-    const reportBtn   = canReport ? `<button class="chat-report-btn" data-msg-id="${m.id}" type="button" title="Report message">🚩</button>` : '';
-    const reportPicker = canReport
-        ? `<div class="report-reason-picker" hidden>${REPORT_REASONS.map(r =>
-            `<button class="report-reason-pick-btn" data-reason="${r.key}" type="button">${r.label}</button>`
-          ).join('')}</div>`
-        : '';
+    const canReport = arcIsNarrator() && myUid && m.uid !== myUid;
+    return `<div class="chat-reactions" data-msg-id="${m.id}"><div class="reaction-chips">${chips}<button class="reaction-add-btn" type="button" title="Add reaction">＋</button></div>${canReport ? buildReportControl(m.id) : ''}<div class="reaction-picker" hidden>${picker}</div></div>`;
+}
 
-    return `<div class="chat-reactions" data-msg-id="${m.id}"><div class="reaction-chips">${chips}<button class="reaction-add-btn" type="button" title="Add reaction">＋</button></div>${reportBtn}<div class="reaction-picker" hidden>${picker}</div>${reportPicker}</div>`;
+// The flag and its reasons, for one message. Its own wrapper, so the Gaslight
+// table can put it under its log's rows without the phone's reaction bar
+// (G0.6); `display: contents` in the phone's sheet keeps its old place there.
+function buildReportControl(msgId) {
+    return `<span class="chat-report" data-report-id="${msgId}"><button class="chat-report-btn" type="button" title="Report message">🚩</button><div class="report-reason-picker" hidden>${REPORT_REASONS.map(r =>
+        `<button class="report-reason-pick-btn" data-reason="${r.key}" type="button">${r.label}</button>`).join('')}</div></span>`;
+}
+
+// Write a report for The Seven: a denormalized snapshot of the message, so it
+// can be judged after the message itself is gone. Every page that listens for
+// 'chat-report' hands its own copy of the message here.
+async function arcSubmitReport(room, msg, reason, reasonNote) {
+    const arc = window.__arc;
+    if (!arc?.db || !arc?.uid || !room || !msg) return false;
+    try {
+        await arc.setDoc(arc.doc(arc.db, 'reports', crypto.randomUUID()), {
+            status:        'open',
+            reason,
+            reasonNote:    reasonNote || null,
+            chatRoom:      room,
+            chatMsgId:     msg.id ?? msg.rid ?? null,
+            chatMsgText:   msg.text ?? null,
+            chatMsgAuthor: msg.author ?? msg.charName ?? null,
+            chatMsgUid:    msg.uid ?? null,
+            chatMsgType:   msg.type ?? null,
+            reportedBy:    arc.uid,
+            reportedAt:    arc.serverTimestamp(),
+            resolvedBy:    null,
+            resolvedAt:    null,
+            resolutionNote: null,
+        });
+        return true;
+    } catch (e) {
+        console.error('[ARC] report failed:', e);
+        return false;
+    }
 }
 
 // Close open reaction/report pickers when clicking outside
 document.addEventListener('click', e => {
-    if (!e.target.closest('.chat-reactions')) {
+    if (!e.target.closest('.chat-reactions, .chat-report')) {
         document.querySelectorAll('.reaction-picker:not([hidden]), .report-reason-picker:not([hidden])').forEach(p => { p.hidden = true; });
     }
 });
@@ -298,7 +309,7 @@ document.addEventListener('click', e => {
     const reportBtn = e.target.closest('.chat-report-btn');
     if (reportBtn) {
         e.stopPropagation();
-        const picker = reportBtn.closest('.chat-reactions')?.querySelector('.report-reason-picker');
+        const picker = reportBtn.closest('.chat-report')?.querySelector('.report-reason-picker');
         if (picker) {
             document.querySelectorAll('.reaction-picker:not([hidden]), .report-reason-picker:not([hidden])').forEach(p => { if (p !== picker) p.hidden = true; });
             picker.hidden = !picker.hidden;
@@ -307,9 +318,9 @@ document.addEventListener('click', e => {
     }
     const reasonBtn = e.target.closest('.report-reason-pick-btn');
     if (reasonBtn) {
-        const bar = reasonBtn.closest('.chat-reactions');
+        const bar = reasonBtn.closest('.chat-report');
         const picker = reasonBtn.closest('.report-reason-picker');
-        const chatMsgId = bar?.dataset.msgId;
+        const chatMsgId = bar?.dataset.reportId;
         const reason = reasonBtn.dataset.reason;
         let reasonNote = null;
         if (reason === 'other') {
@@ -595,34 +606,10 @@ const REF_ACTIONS = [
     { name: 'Surprise Turn',  desc: 'Attacking from Stealth grants one extra action. Reveals your position unless an ability says otherwise.' },
 ];
 
-// Poll card - used by both narrator and player chat renderers
-function renderPollCard(m, currentUid) {
-    const votes  = m.votes || {};
-    const myVote = currentUid ? votes[currentUid] : null;
-    const counts = {};
-    Object.values(votes).forEach(v => { counts[v] = (counts[v] || 0) + 1; });
-    const total = Object.keys(votes).length;
-    const opts  = (m.options || []).map(opt => {
-        const count   = counts[opt] || 0;
-        const pct     = total ? Math.round((count / total) * 100) : 0;
-        const voted   = myVote === opt;
-        return `<button class="poll-opt-btn${voted ? ' poll-opt-btn--voted' : ''}" data-poll-id="${m.id || ''}" data-choice="${opt}" type="button">
-            <span class="poll-opt-label">${opt}</span>
-            <span class="poll-opt-track"><span class="poll-opt-fill" style="width:${pct}%"></span></span>
-            <span class="poll-opt-count">${count || ''}</span>
-        </button>`;
-    }).join('');
-    return `<div class="poll-card">
-        <div class="poll-question">${parseInline(m.text || '')}</div>
-        <div class="poll-options">${opts}</div>
-        <div class="poll-footer">${total} vote${total !== 1 ? 's' : ''} · ${m.time || ''}</div>
-    </div>`;
-}
-
 // Trigger an emoji animation by chat message ID - called by Firebase reaction listener
 function triggerEmojiReaction(chatMsgId, anim) {
     const li    = document.querySelector(`[data-chat-id="${chatMsgId}"]`);
-    const emoji = li?.querySelector('.chat-emoji-big');
+    const emoji = li?.querySelector('.c20-bigemoji');
     if (!emoji || [...emoji.classList].some(c => c.startsWith('is-anim-'))) return;
     const cls = `is-anim-${anim}`;
     emoji.classList.add(cls);
@@ -633,7 +620,7 @@ function triggerEmojiReaction(chatMsgId, anim) {
 document.addEventListener('click', e => {
     const btn = e.target.closest('[data-emoji-anim]');
     if (!btn) return;
-    const emoji     = btn.closest('.chat-emoji-block')?.querySelector('.chat-emoji-big');
+    const emoji     = btn.closest('.c20-emoji')?.querySelector('.c20-bigemoji');
     const chatMsgId = btn.closest('[data-chat-id]')?.dataset.chatId;
     if (!emoji) return;
     if ([...emoji.classList].some(c => c.startsWith('is-anim-'))) return;
@@ -651,95 +638,6 @@ document.addEventListener('click', e => {
 });
 
 function fmtSigned(n) { const v = Number(n) || 0; return v >= 0 ? `+${v}` : `${v}`; }
-
-function naturalRoll(entry) {
-    return keptDice(entry).kept;
-}
-
-// Which die was kept. Under Check20's Advantage (d20+4 against d20) the note
-// alone cannot say: adv(14,17) keeps the 14. So a roll that stored `kept` and
-// `dropped` - every Gaslight roll, and every phone roll since G0.2 - is read
-// from those; only an older message falls back to reading the note, which
-// those were written as a plain 2d20 and read correctly that way.
-function keptDice(entry) {
-    if (entry && entry.kept != null) return { kept: entry.kept, dropped: entry.dropped ?? null, keptAdj: entry.keptAdj || 0 };
-    return { ...parseRollNote(entry?.rollNote), keptAdj: 0 };
-}
-
-// "adv(14,3)" / "dis(5,18)" / "d20(11)" -> which die was kept, and which was thrown out
-function parseRollNote(rollNote) {
-    if (!rollNote) return { kept: null, dropped: null };
-    const nums = rollNote.match(/\d+/g)?.map(Number) || [];
-    if (!nums.length) return { kept: null, dropped: null };
-    if (rollNote.startsWith('adv') || rollNote.startsWith('dis')) {
-        if (nums.length < 2) return { kept: nums[0], dropped: null };
-        const hi = Math.max(nums[0], nums[1]), lo = Math.min(nums[0], nums[1]);
-        return rollNote.startsWith('adv') ? { kept: hi, dropped: lo } : { kept: lo, dropped: hi };
-    }
-    // "d20(14)" - the real result is inside the parens, not the "20" from "d20"
-    const paren = rollNote.match(/\((\d+)\)/);
-    return { kept: paren ? parseInt(paren[1], 10) : nums[0], dropped: null };
-}
-
-// A row of the faces that actually landed, so every total shows its work.
-function diceTrayHtml(faces, { kind = 'plain', lead = '', drop = null, mod = 0, extra = '' } = {}) {
-    const list = faces || [];
-    const body = list.length > 8
-        ? `<span class="chat-die-count">${list.length} dice</span>`
-        : list.map(f => `<span class="chat-die chat-die--${kind}">${f}</span>`).join('');
-    const dropHtml = drop != null ? `<span class="chat-die chat-die--drop">${drop}</span>` : '';
-    const modHtml  = mod ? `<span class="chat-die-mod">${fmtSigned(mod)}</span>` : '';
-    const inner = `${lead}${body}${dropHtml}${modHtml}${extra}`;
-    return inner ? `<div class="chat-dice-tray">${inner}</div>` : '';
-}
-
-// Left half of a roll card: the d20 that was thrown.
-function checkStatHtml({ label, total, rollNote, mod = 0, note = '', entry = null }) {
-    const { kept, dropped } = entry ? keptDice(entry) : parseRollNote(rollNote);
-    const faceCls = kept === 20 ? ' is-nat20' : kept === 1 ? ' is-nat1' : '';
-    const valCls  = kept === 20 ? ' chat-res--nat20' : kept === 1 ? ' chat-res--nat1' : '';
-    const lead = kept != null ? `<span class="chat-die chat-die--d20${faceCls}">${kept}</span>` : '';
-    const labelHtml = (label || note)
-        ? `<div class="chat-stat-label">${label}${note ? `<span class="chat-stat-note">${note}</span>` : ''}</div>`
-        : '';
-    return `<div class="chat-stat chat-stat--check">
-        ${labelHtml}
-        <div class="chat-stat-val${valCls}">${total}</div>
-        ${diceTrayHtml([], { lead, drop: dropped, mod })}
-    </div>`;
-}
-
-// Right half: the damage. Deliberately the loudest number on the card.
-function damageStatHtml(roll, { isCrit = false, type = '', empty = '' } = {}) {
-    if (!roll) {
-        return `<div class="chat-stat chat-stat--dmg is-empty">
-            <div class="chat-stat-label">Damage</div>
-            <div class="chat-stat-none">${empty || '&mdash;'}</div>
-            ${type ? `<div class="chat-dmg-type">${type}</div>` : ''}
-        </div>`;
-    }
-    const total = isCrit ? roll.total * 2 : roll.total;
-    const crit  = isCrit ? '<span class="chat-die-mod chat-die-mod--crit">&times;2</span>' : '';
-    return `<div class="chat-stat chat-stat--dmg${isCrit ? ' is-crit' : ''}">
-        <div class="chat-stat-label">Damage<span class="chat-stat-note">${roll.notation}</span></div>
-        <div class="chat-stat-val chat-stat-val--dmg">${total}</div>
-        ${diceTrayHtml(roll.rolls, { kind: 'dmg', mod: roll.bonus, extra: crit })}
-        ${type ? `<div class="chat-dmg-type">${type}</div>` : ''}
-    </div>`;
-}
-
-// Tags carry meaning, so let them carry a colour too.
-function featTagHtml(t) {
-    const kind = /^Dmg:/i.test(t) ? ' chat-feat-tag--dmg'
-        : /^Check:/i.test(t) ? ' chat-feat-tag--check'
-        : /\bMN\b|\bcost\b/i.test(t) ? ' chat-feat-tag--cost' : '';
-    return `<span class="chat-feat-tag${kind}">${t}</span>`;
-}
-
-function featTagsHtml(tags) {
-    return tags?.length
-        ? `<div class="chat-feat-tags">${tags.map(featTagHtml).join('')}</div>` : '';
-}
 
 // The shared Check20 rule (scripts/check20/dice.js), which every page that loads
 // this file also loads through check20/bridge.js. Cards are drawn long after
@@ -826,245 +724,47 @@ function autoTableRolls(d20Total, damageType) {
     });
 }
 
-function successHtml(total) {
-    const n = successCount(total);
-    if (n === 0) return `<div class="roll-outcome roll-outcome--fail">No Success</div>`;
-    const label = n === 1 ? '1 Success' : `${n} Successes`;
-    const pips = Array.from({ length: Math.min(n, 6) },
-        (_, i) => `<span class="roll-pip" style="--i:${i}"></span>`).join('');
-    return `<div class="roll-outcome roll-outcome--success">
-        <span class="roll-outcome-pips">${pips}</span>${label}
-    </div>`;
+// ── ONE CARD, BOTH APPS ───────────────────────────────────────────────────────
+// What a chat card says is decided once, in scripts/check20/cards.js, and drawn
+// the same here and at the Gaslight table (G0.6). This file used to hold its own
+// renderer for each type, and the table had a second set: a weapon attack from
+// the phone was an empty line at the table, and a note from the table was
+// nothing at all here. What is left is the phone's say in how a card looks:
+// *bold* and _italic_ in text, long prose folded, Provoke as a button, the
+// damage table offered when this page has it loaded.
+
+// The damage table's name as this page has it, or null when there is none.
+function arcTableKey(type) {
+    const want = String(type || '').replace(/[^A-Za-z]/g, '').toLowerCase();
+    return Object.keys(window.damageData || {}).find(k => k.toLowerCase() === want) || null;
 }
 
-// The narrator can lock provoking. When locked the card still says the roll was
-// low enough to provoke - it just stops being a button.
-function provokeHtml(total) {
-    if (total >= 15) return '';
-    return window.arcProvokeLocked?.()
-        ? '<div class="provoke-locked">⚡ Can Provoke</div>'
-        : '<button class="provoke-btn" type="button">⚡ Provoke!</button>';
+// One message, any type either app posts, as card HTML. `opts` can override the
+// defaults below; the narrator page has no Provoke post of its own, so it turns
+// the button off.
+function renderChatCard(m, opts = {}) {
+    const C = window.Check20;
+    if (!C?.cardHtml) return `<span class="chat-text">${parseInline(m?.text || '')}</span>`;
+    return C.cardHtml(m, {
+        uid: window.__arc?.uid || null,
+        inline: inlineMarkup,
+        clamp: CHAT_TEXT_CLAMP_LENGTH,
+        provokeButton: !window.arcProvokeLocked?.(),
+        tableKey: arcTableKey,
+        initiative: true,
+        // The phone names the speaker in its own badge above the card.
+        showWho: false,
+        emojiTools: EMOJI_REACTIONS_HTML,
+        ...opts,
+    });
 }
 
-function damageTableBtnHtml(total, damageType) {
-    const n = successCount(total);
-    if (n < 2 || !damageType || !window.damageData?.[damageType]) return '';
-    const rolls = n - 1;
-    return `<button class="dmg-table-btn" type="button"
-        data-dmg-type="${damageType}" data-rolls="${rolls}">
-        ⚄ Roll ${damageType} Table${rolls > 1 ? ` ×${rolls}` : ''}
-    </button>`;
-}
-
-function expandableDesc(desc) {
-    if (!desc) return '';
-    const isLong = desc.length > 160;
-    const html = desc.replace(/\[\[([^\]]+)\]\]/g, '<span class="inline-dice">$1</span>');
-    return `<div class="chat-desc-body${isLong ? ' is-clamped' : ''}">
-        <p class="chat-feat-desc">${html}</p>
-    </div>${isLong ? `<button class="chat-expand-btn" type="button">▼ Show more</button>` : ''}`;
-}
-
-function diceChipsHtml(diceRolls) {
-    if (!diceRolls?.length) return '';
-    return `<div class="chat-feat-dice">${diceRolls.map(r => `<div class="chat-dice-chip">
-            <div class="chat-dice-chip-head">
-                <span class="chat-dice-notation">${r.notation}</span>
-                <span class="chat-dice-total">${r.total}</span>
-            </div>
-            ${diceTrayHtml(r.rolls, { kind: 'dmg', mod: r.bonus })}
-        </div>`).join('')}</div>`;
-}
-
-// ── RENDER FUNCTIONS ──────────────────────────────────────────────────────────
-
-function renderWeaponAttackEntry(entry) {
-    const nat        = naturalRoll(entry);
-    const isCrit     = nat === 20, isFumble = nat === 1;
-    const stateClass = isCrit ? ' chat-roll--crit' : isFumble ? ' chat-roll--fumble' : '';
-    const typeNote   = entry.rollType === 'adv' ? 'Adv' : entry.rollType === 'dis' ? 'Dis' : '';
-    const condHtml   = entry.conditions?.length
-        ? `<div class="chat-roll-cond">${entry.conditions.map(condChip).join(' · ')}</div>` : '';
-    const meta = [entry.range, entry.properties].filter(Boolean).join(' · ');
-
-    const tableRows = entry.tableRolls?.length
-        ? entry.tableRolls.map(r => `<div class="chat-inline-table-row">
-                <span class="chat-table-type">${entry.damageType} Table</span>
-                <span class="chat-table-die">d6→${r.roll}</span>
-                <span class="chat-table-result">${r.result}</span>
-              </div>`).join('')
-        : '';
-
-    return `<div class="chat-roll-card chat-roll--weapon${stateClass}">
-        <div class="chat-card-head">
-            <span class="chat-card-title">⚔ ${entry.charName ? `${entry.charName} · ` : ''}${entry.weaponName || ''}</span>
-            ${isCrit ? '<span class="chat-crit-tag">CRIT</span>' : isFumble ? '<span class="chat-fumble-tag">FUMBLE</span>' : ''}
-            <span class="chat-time">${entry.time || ''}</span>
-        </div>
-        <div class="chat-duel">
-            ${checkStatHtml({
-                label: entry.checkLabel || 'Check',
-                total: entry.d20Total,
-                rollNote: entry.rollNote, entry,
-                mod: (entry.checkMod || 0) + (entry.attackBonus || 0),
-                note: typeNote,
-            })}
-            ${damageStatHtml(entry.damageRoll, { isCrit, type: entry.damageType, empty: entry.damage })}
-        </div>
-        ${meta ? `<div class="chat-wep-meta">${meta}</div>` : ''}
-        ${successHtml(entry.d20Total)}
-        ${tableRows}
-        ${entry.target ? `<div class="chat-roll-target">↠ ${entry.target}</div>` : ''}
-        ${entry.desc ? expandableDesc(entry.desc) : ''}
-        ${tableRows ? '' : damageTableBtnHtml(entry.d20Total, entry.damageType)}
-        ${provokeHtml(entry.d20Total)}
-        ${condHtml}
-    </div>`;
-}
-
-function renderRollEntry(entry) {
-    const fc         = entry.featureContext;
-    const nat        = naturalRoll(entry);
-    const stateClass = nat === 20 ? ' chat-roll--crit' : nat === 1 ? ' chat-roll--fumble' : '';
-    const critTag    = nat === 20 ? '<span class="chat-crit-tag">CRIT</span>'
-        : nat === 1 ? '<span class="chat-fumble-tag">FUMBLE</span>' : '';
-    const typeNote   = entry.rollType === 'adv' ? 'Adv' : entry.rollType === 'dis' ? 'Dis' : '';
-    const borderClass = entry.rollType === 'adv' ? ' chat-roll--adv'
-        : entry.rollType === 'dis' ? ' chat-roll--dis' : '';
-    const condHtml   = entry.conditions?.length
-        ? `<div class="chat-roll-cond">${entry.conditions.map(condChip).join(' · ')}</div>` : '';
-    const charLabel  = entry.charName ? `${entry.charName} · ` : '';
-
-    if (fc) {
-        const fcDice     = fc.diceRolls?.length ? fc.diceRolls : [];
-        const checkTag   = fc.tags?.find(t => t.startsWith('Check:'));
-        const checkLabel = checkTag ? checkTag.replace('Check: ', '') : (entry.label || 'Check');
-        const dmgTag     = fc.tags?.find(t => t.startsWith('Dmg:'));
-        const dmgType    = dmgTag?.match(/\(([^)]+)\)/)?.[1] || '';
-        // The damage half of the duel already spells out Dmg: - don't say it twice
-        const displayTags = fc.tags?.filter(t =>
-            !t.startsWith('Check:') && !(fcDice.length === 1 && t === dmgTag)) || [];
-
-        const checkHtml = checkStatHtml({
-            label: checkLabel, total: entry.total, rollNote: entry.rollNote, entry,
-            mod: entry.mod || 0, note: typeNote,
-        });
-        // One damage roll gets the big treatment; several stay chips so the card can breathe
-        const duelHtml = fcDice.length === 1
-            ? `<div class="chat-duel">${checkHtml}${damageStatHtml(fcDice[0], { type: dmgType })}</div>`
-            : `<div class="chat-duel chat-duel--solo">${checkHtml}</div>${diceChipsHtml(fcDice)}`;
-
-        return `<div class="chat-roll-card${borderClass}${stateClass}">
-            <div class="chat-card-head">
-                <span class="chat-card-title">⚡ ${charLabel}${fc.name}</span>
-                ${critTag}
-                <span class="chat-time">${entry.time || ''}</span>
-            </div>
-            ${featTagsHtml(displayTags)}
-            ${duelHtml}
-            ${successHtml(entry.total)}
-            ${fc.desc ? expandableDesc(fc.desc) : ''}
-            ${damageTableBtnHtml(entry.total, dmgType)}
-            ${provokeHtml(entry.total)}
-            ${condHtml}
-        </div>`;
-    }
-
-    return `<div class="chat-roll-card chat-roll--solo${borderClass}${stateClass}">
-        <div class="chat-card-head">
-            <span class="chat-card-title">${charLabel}${entry.label || 'Roll'}</span>
-            ${critTag}
-            <span class="chat-time">${entry.time || ''}</span>
-        </div>
-        <div class="chat-duel chat-duel--solo">
-            ${checkStatHtml({
-                label: '', total: entry.total,
-                rollNote: entry.rollNote, entry, mod: entry.mod || 0, note: typeNote,
-            })}
-        </div>
-        ${entry.label !== 'Initiative' ? successHtml(entry.total) : ''}
-        ${entry.target ? `<div class="chat-roll-target">↠ ${entry.target}</div>` : ''}
-        ${entry.label !== 'Initiative' ? provokeHtml(entry.total) : ''}
-        ${condHtml}
-    </div>`;
-}
-
-function renderRecoveryEntry(entry) {
-    const rows = (entry.gains || []).map(g =>
-        `<div class="chat-rec-row">
-            <span class="chat-rec-label">${g.label}</span>
-            <span class="chat-rec-val${g.rolled ? ' chat-rec-val--rolled' : ''}">${g.value}</span>
-        </div>`
-    ).join('');
-    return `<div class="chat-recovery-card">
-        <div class="chat-card-head">
-            <span class="chat-card-title">⟳ ${entry.charName ? `${entry.charName} · ` : ''}${entry.title || ''}</span>
-            <span class="chat-time">${entry.time || ''}</span>
-        </div>
-        <div class="chat-rec-rows">${rows}</div>
-    </div>`;
-}
-
-function renderDiceEntry(entry) {
-    return `<div class="chat-dice-card">
-        <div class="chat-card-head">
-            <span class="chat-card-title">${entry.charName ? `${entry.charName} · ` : ''}${entry.notation || ''}</span>
-            <span class="chat-time">${entry.time || ''}</span>
-        </div>
-        <div class="dice-card-total">${entry.total}</div>
-        ${diceTrayHtml(entry.rolls, { kind: 'dmg', mod: entry.bonus })}
-    </div>`;
-}
-
-function renderDmgTableEntry(entry) {
-    return `<div class="chat-dmg-table-row">
-        <span class="chat-table-type">${entry.damageType} Table</span>
-        <span class="chat-table-sep">·</span>
-        <span class="chat-table-die">d6→${entry.roll}</span>
-        <span class="chat-table-sep">·</span>
-        <span class="chat-table-result">${entry.result}</span>
-        <span class="chat-time">${entry.time || ''}</span>
-    </div>`;
-}
-
-function renderInitiativeCallEntry(entry) {
-    return `<div class="chat-init-call">
-        <span class="chat-init-call-icon">🎲</span>
-        <span class="chat-init-call-label">ROLL INITIATIVE</span>
-        <button class="chat-init-roll-btn" type="button">Roll d20</button>
-        <span class="chat-time">${entry.time || ''}</span>
-    </div>`;
-}
-
-function renderTurnEntry(entry) {
-    return `<div class="chat-turn-card">
-        <span class="chat-turn-round">Round ${entry.round}</span>
-        <span class="chat-turn-sep">·</span>
-        <span class="chat-turn-name">${entry.name}</span>
-        <span class="chat-time">${entry.time || ''}</span>
-    </div>`;
-}
-
-function renderFeatureEntry(entry) {
-    const upgradesHtml = entry.upgrades?.length
-        ? `<div class="chat-feat-upgrades">
-            <div class="chat-feat-upgrades-label">Upgrades</div>
-            ${entry.upgrades.map(u => `<div class="chat-feat-upgrade">
-                <div class="chat-feat-upgrade-name">${u.name || ''}</div>
-                ${featTagsHtml(u.tags)}
-                ${u.desc ? `<p class="chat-feat-upgrade-desc">${u.desc}</p>` : ''}
-            </div>`).join('')}
-        </div>`
-        : '';
-
-    return `<div class="chat-feat-card">
-        <div class="chat-card-head">
-            <span class="chat-card-title">⚡ ${entry.name || ''}</span>
-            <span class="chat-time">${entry.time || ''}</span>
-        </div>
-        ${featTagsHtml(entry.tags)}
-        ${diceChipsHtml(entry.diceRolls)}
-        ${expandableDesc(entry.desc)}
-        ${upgradesHtml}
-    </div>`;
-}
+// Prose too long for the log folds behind Show more. One handler for every
+// page that loads this file, the table included.
+document.addEventListener('click', e => {
+    const btn = e.target.closest('[data-c20="expand"]');
+    if (!btn) return;
+    const body = btn.previousElementSibling;
+    if (!body) return;
+    btn.textContent = body.classList.toggle('is-clamped') ? 'Show more' : 'Show less';
+});

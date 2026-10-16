@@ -1993,7 +1993,9 @@ document.getElementById('btn-nar-dice-roll')?.addEventListener('click', () => {
     const label  = `${count}d${sidesLabel}${bonus !== 0 ? (bonus > 0 ? '+' + bonus : bonus) : ''}`;
     // The roll lands in the chat feed directly below the dice panel, so there is
     // no separate local readout (the old #nar-roll-result element no longer exists).
-    postToSharedChat({ type: 'dice', label, total, rolls, bonus: 0, notation: label });
+    // `bonus` is the bonus: it was sent as 0 with the total already including
+    // it, so the card's tray did not add up to its own number.
+    postToSharedChat({ type: 'dice', label, total, rolls, bonus, notation: label, time: chatTimestamp() });
 });
 
 // ── GENERATORS: MONSTER ───────────────────────────────────────────────────────
@@ -2675,18 +2677,10 @@ function renderGenMonsterList() {
         btn.addEventListener('click', () => {
             const m = getMonster(btn.dataset.monRoll);
             if (!m) return;
-            const checkMod = m.check_physical || 0;
-            const d20 = Math.ceil(Math.random() * 20);
-            const d20Total = d20 + checkMod;
+            // A roll message carries `total`; this one sent only `d20Total`,
+            // which is a weapon-attack field, so the card had no number.
             postToSharedChat({
-                type: 'roll',
-                charName: m.name,
-                label: 'Physical',
-                mod: checkMod,
-                rollNote: `d20(${d20})`,
-                d20Total,
-                rollType: 'flat',
-                conditions: [],
+                ...window.Check20.rollMessage({ charName: m.name, label: 'Physical', mod: m.check_physical || 0 }),
                 time: chatTimestamp(),
             });
             setActivePanel('chat');
@@ -4292,25 +4286,7 @@ document.addEventListener('chat-report', async ({ detail }) => {
     if (!arc?.db || !arc?.uid || !currentRoomCode) return;
     const { chatMsgId, reason, reasonNote } = detail;
     const msg = fbSharedChat.find(m => m.id === chatMsgId);
-    if (!msg) return;
-    try {
-        await arc.setDoc(arc.doc(arc.db, 'reports', crypto.randomUUID()), {
-            status:        'open',
-            reason,
-            reasonNote:    reasonNote || null,
-            chatRoom:      currentRoomCode,
-            chatMsgId,
-            chatMsgText:   msg.text ?? null,
-            chatMsgAuthor: msg.author ?? null,
-            chatMsgUid:    msg.uid ?? null,
-            chatMsgType:   msg.type ?? null,
-            reportedBy:    arc.uid,
-            reportedAt:    arc.serverTimestamp(),
-            resolvedBy:    null,
-            resolvedAt:    null,
-            resolutionNote: null,
-        });
-    } catch(e) { console.error('[ARC] report failed:', e); }
+    if (msg) await arcSubmitReport(currentRoomCode, msg, reason, reasonNote);
 });
 
 async function postToSharedChat(entry) {
@@ -4378,7 +4354,7 @@ document.getElementById('nar-chat-log')?.addEventListener('click', async e => {
         return;
     }
     // Poll vote
-    const pollOptBtn = e.target.closest('.poll-opt-btn');
+    const pollOptBtn = e.target.closest('[data-c20="vote"]');
     if (pollOptBtn && window.__arc && currentRoomCode) {
         const arc    = window.__arc;
         const pollId = pollOptBtn.dataset.pollId;
@@ -4406,21 +4382,12 @@ document.getElementById('nar-chat-log')?.addEventListener('click', async e => {
         }
         return;
     }
-    // Expand/collapse description
-    const expandBtn = e.target.closest('.chat-expand-btn');
-    if (expandBtn) {
-        const body = expandBtn.previousElementSibling;
-        if (body) {
-            const collapsed = body.classList.toggle('is-clamped');
-            expandBtn.textContent = collapsed ? '▼ Show more' : '▲ Show less';
-        }
-        return;
-    }
+    // Show more on a long card is chat-cards.js's own document-wide handler.
     // Damage table roll
-    const tableBtn = e.target.closest('.dmg-table-btn');
+    const tableBtn = e.target.closest('[data-c20="dmgtable"]');
     if (tableBtn) {
         const rolls = parseInt(tableBtn.dataset.rolls, 10) || 1;
-        rollNarDamageTable(tableBtn.dataset.dmgType, rolls);
+        rollNarDamageTable(tableBtn.dataset.type, rolls);
         setActivePanel('chat');
     }
 });
@@ -4430,51 +4397,36 @@ function buildSharedChatCard(m) {
         const undoBtn = m.id ? `<button class="chat-undo-btn" data-chat-id="${m.id}" title="Restore message" type="button">↩ Undo</button>` : '';
         return `<li class="chat-msg-wrap chat-msg--removed" data-chat-id="${m.id || ''}">${undoBtn}<span class="chat-removed-text">- removed -</span></li>`;
     }
-    if (m.type === 'system') {
-        return `<li class="chat-msg-wrap chat-system-msg" data-chat-id="${m.id || ''}"><span class="chat-sys-text">- ${m.text || ''} -</span></li>`;
+    // The table's system lines are 'sys'; the phone's are 'system'.
+    if (m.type === 'system' || m.type === 'sys') {
+        return `<li class="chat-msg-wrap chat-system-msg" data-chat-id="${m.id || ''}"><span class="chat-sys-text">- ${parseInline(m.text || '')} -</span></li>`;
     }
-    if (m.type === 'poll') {
-        const deleteBtn = m.id ? `<button class="chat-delete-btn" data-chat-id="${m.id}" title="Delete poll" type="button">✕</button>` : '';
-        return `<li class="chat-msg-wrap" data-chat-id="${m.id || ''}">${deleteBtn}<div class="shared-author shared-author--nar">◆ Poll</div>${renderPollCard(m, window.__arc?.uid)}</li>`;
-    }
+    // Every type either app posts goes through the shared card
+    // (scripts/check20/cards.js via renderChatCard), the Gaslight table's
+    // notes, damage-table cards and rounds included. The narrator page has no
+    // Provoke post of its own, so that is a line rather than a button.
     const isNar  = m.isNarrator;
-    const isRoll = ['roll','dice','weapon-attack'].includes(m.type);
-    const badge  = authorBadge(m);
-
-    // Narrator cards get tinted class based on type
+    const isRoll = ['roll', 'dice', 'weapon-attack'].includes(m.type);
+    const plain  = !isChatCard(m);
+    const badge  = m.type === 'poll' ? '<div class="shared-author shared-author--nar">◆ Poll</div>'
+        : ['turn', 'round', 'initiative-call'].includes(m.type) ? '' : authorBadge(m);
     const narClass = isNar ? (isRoll ? ' scard--nar-roll' : ' scard--nar-text') : '';
-
-    let cardHtml = '';
-    if (m.type === 'weapon-attack') {
-        cardHtml = renderWeaponAttackEntry(m);
-    } else if (m.type === 'roll' && m.total !== undefined) {
-        cardHtml = renderRollEntry(m);
-    } else if (m.type === 'feature') {
-        cardHtml = renderFeatureEntry(m);
-    } else if (m.type === 'dmg-table') {
-        cardHtml = renderDmgTableEntry(m);
-    } else if (m.type === 'dice') {
-        cardHtml = renderDiceEntry(m);
-    } else if (m.type === 'recovery') {
-        cardHtml = renderRecoveryEntry(m);
-    } else if (m.type === 'initiative-call') {
-        cardHtml = renderInitiativeCallEntry(m);
-    } else if (m.type === 'turn') {
-        cardHtml = renderTurnEntry(m);
-    } else {
-        const emojiOnly = isEmojiOnly(m.text);
-        cardHtml = emojiOnly
-            ? `<div class="chat-entry--msg"><span class="chat-time">${m.time || ''}</span><div class="chat-emoji-block"><span class="chat-text chat-emoji-big">${parseInline(m.text)}</span>${EMOJI_REACTIONS_HTML}</div></div>`
-            : `<div class="chat-entry--msg"><span class="chat-time">${m.time || ''}</span>${renderChatText(m.text)}</div>`;
-    }
+    const cardHtml = renderChatCard(m, { provokeButton: false, initiative: false });
+    const wrapCls  = plain ? ' chat-entry--msg' : '';
 
     const deleteBtn = m.id
         ? `<button class="chat-delete-btn" data-chat-id="${m.id}" title="Delete message" type="button">✕</button>`
         : '';
-    const reactionBar = (m.id && m.type !== 'turn')
+    const reactionBar = (m.id && window.Check20?.reactable(m))
         ? buildReactionBar(m, window.__arc?.uid)
         : '';
-    return `<li class="chat-msg-wrap ${narClass.trim()}" data-chat-id="${m.id || ''}">${deleteBtn}${badge}${cardHtml}${reactionBar}</li>`;
+    return `<li class="chat-msg-wrap ${narClass.trim()}${wrapCls}" data-chat-id="${m.id || ''}">${deleteBtn}${badge}${cardHtml}${reactionBar}</li>`;
+}
+
+// A plain message or system line, rather than a card: those keep the page's
+// bubble around them.
+function isChatCard(m) {
+    return !['msg', 'sys', 'system'].includes(m?.type || 'msg') && (window.Check20?.CARD_TYPES || []).includes(m?.type);
 }
 
 async function toggleNarReaction(msgId, emoji) {

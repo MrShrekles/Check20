@@ -517,7 +517,8 @@ function prose(parts, o) {
 function outcome(c) {
   if (c.successes == null) return '';
   if (!c.successes) return '<div class="c20-outcome c20-outcome--fail">No Success</div>';
-  const pips = '<span class="c20-pip"></span>'.repeat(Math.min(c.successes, 6));
+  // --i staggers the pips where a skin animates them in.
+  const pips = Array.from({ length: Math.min(c.successes, 6) }, (_, i) => `<span class="c20-pip" style="--i:${i}"></span>`).join('');
   return `<div class="c20-outcome c20-outcome--ok"><span class="c20-pips">${pips}</span>${c.successes === 1 ? '1 Success' : `${c.successes} Successes`}</div>`;
 }
 

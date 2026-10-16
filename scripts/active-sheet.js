@@ -475,7 +475,7 @@ async function loadWeapons() {
         armorData = await aRes.json();
         const dj = await dRes.json();
         damageData = dj?.types || {};
-        window.damageData = damageData; // expose for chat-cards.js damageTableBtnHtml
+        window.damageData = damageData; // chat-cards.js offers a card's damage table only when it is here
         recalcArmorBonuses(); // re-run now that armorData is available for rating lookups
 
         const datalist = document.createElement('datalist');
@@ -755,7 +755,6 @@ function pushChatWeaponAttack({ weapon, checkLabel, checkMod, attackBonus, rollN
     setActivePanel('chat');
 }
 
-// renderWeaponAttackEntry is defined in chat-cards.js
 
 // ── SPELLS PANEL ──────────────────────────────────────────────────────────────
 
@@ -2397,9 +2396,8 @@ function pushChatFeature({ name, tags, desc, upgrades }) {
     setActivePanel('chat');
 }
 
-// successCount / successHtml / naturalRoll / fmtSigned / diceChipsHtml /
-// expandableDesc / damageTableBtnHtml / chatTimestamp / render*Entry /
-// rollDiceNotation / autoTableRolls - all defined in chat-cards.js.
+// fmtSigned / chatTimestamp / rollDiceNotation / autoTableRolls are in
+// chat-cards.js; every card is drawn by its renderChatCard().
 
 function rollDamageTable(damageType) {
     const table = damageData[damageType];
@@ -2421,8 +2419,6 @@ function rollDamageTable(damageType) {
     renderChat();
 }
 
-// renderRollEntry / renderRecoveryEntry / renderDiceEntry / renderFeatureEntry
-// are defined in chat-cards.js
 
 function renderChat() {
     if (localStorage.getItem('arc-room') && sharedChatMsgs.length) {
@@ -2439,28 +2435,19 @@ function renderChat() {
         el.appendChild(li);
         return;
     }
+    // Every type goes through the shared card (chat-cards.js renderChatCard,
+    // drawn by scripts/check20/cards.js), the same one the table draws.
     state.chat.forEach(entry => {
         const li = document.createElement('li');
-        if (entry.type === 'weapon-attack') {
-            li.innerHTML = renderWeaponAttackEntry(entry);
-        } else if (entry.type === 'roll' && entry.total !== undefined) {
-            li.innerHTML = renderRollEntry(entry);
-        } else if (entry.type === 'feature') {
-            li.innerHTML = renderFeatureEntry(entry);
-        } else if (entry.type === 'dice') {
-            li.innerHTML = renderDiceEntry(entry);
-        } else if (entry.type === 'recovery') {
-            li.innerHTML = renderRecoveryEntry(entry);
-        } else {
-            // Plain message or legacy text entry
-            const emojiOnly = isEmojiOnly(entry.text);
-            li.className = 'chat-entry--msg';
-            li.innerHTML = emojiOnly
-                ? `<span class="chat-time">${entry.time}</span><div class="chat-emoji-block"><span class="chat-text chat-emoji-big">${entry.text || ''}</span>${EMOJI_REACTIONS_HTML}</div>`
-                : `<span class="chat-time">${entry.time}</span><span class="chat-text">${entry.text || ''}</span>`;
-        }
+        if (chatIsPlain(entry)) li.className = 'chat-entry--msg';
+        li.innerHTML = renderChatCard(entry);
         el.appendChild(li);
     });
+}
+
+// A plain message rather than a card keeps the page's bubble around it.
+function chatIsPlain(m) {
+    return !(window.Check20?.CARD_TYPES || []).includes(m?.type) || m.type === 'msg';
 }
 
 // ── PERSISTENCE ───────────────────────────────────────────────────────────────
@@ -2583,8 +2570,14 @@ async function broadcastChatEntry(entry) {
     const room = localStorage.getItem('arc-room');
     if (!arc?.db || !arc?.uid || !room) return;
     try {
+        // Firestore refuses a field set to undefined, and a custom weapon with
+        // no damage type or range has several; the send failed silently.
+        const clean = v => (Array.isArray(v) ? v.map(clean)
+            : v && typeof v === 'object'
+                ? Object.fromEntries(Object.entries(v).filter(([, x]) => x !== undefined).map(([k, x]) => [k, clean(x)]))
+                : v);
         await arc.setDoc(arc.doc(arc.db, 'rooms', room, 'chat', crypto.randomUUID()), {
-            ...entry,
+            ...clean(entry),
             author:   state.char?.name || 'Player',
             uid:      arc.uid,
             postedAt: arc.serverTimestamp(),
@@ -2629,35 +2622,22 @@ function renderSharedChat() {
             li.classList.add('nar-msg', isRoll ? 'nar-msg--roll' : 'nar-msg--text');
         }
 
-        if (m.type === 'weapon-attack') {
-            li.innerHTML = badge + renderWeaponAttackEntry(m);
-        } else if (m.type === 'roll' && m.total !== undefined) {
-            li.innerHTML = badge + renderRollEntry(m);
-        } else if (m.type === 'feature') {
-            li.innerHTML = badge + renderFeatureEntry(m);
-        } else if (m.type === 'dice') {
-            li.innerHTML = badge + renderDiceEntry(m);
-        } else if (m.type === 'recovery') {
-            li.innerHTML = badge + renderRecoveryEntry(m);
-        } else if (m.type === 'initiative-call') {
-            li.innerHTML = renderInitiativeCallEntry(m);
-        } else if (m.type === 'turn') {
-            li.innerHTML = renderTurnEntry(m);
-        } else if (m.type === 'system') {
+        // One renderer for every type either app posts (G0.6): a table note,
+        // damage-table card or round reads here exactly as it does there.
+        if (m.type === 'system' || m.type === 'sys') {
             li.className = 'chat-system-msg';
             li.innerHTML = `<span class="chat-sys-text">- ${parseInline(m.text)} -</span>`;
         } else if (m.type === 'poll') {
-            li.innerHTML = `<div class="shared-author shared-author--nar">◆ Poll</div>${renderPollCard(m, window.__arc?.uid)}`;
+            li.innerHTML = `<div class="shared-author shared-author--nar">◆ Poll</div>${renderChatCard(m)}`;
+        } else if (['turn', 'round', 'initiative-call'].includes(m.type)) {
+            li.innerHTML = renderChatCard(m);
         } else {
-            const emojiOnly = isEmojiOnly(m.text);
-            li.className = 'chat-entry--msg';
-            li.innerHTML = emojiOnly
-                ? `${badge}<span class="chat-time">${m.time || ''}</span><div class="chat-emoji-block"><span class="chat-text chat-emoji-big">${parseInline(m.text)}</span>${EMOJI_REACTIONS_HTML}</div>`
-                : `${badge}<span class="chat-time">${m.time || ''}</span>${renderChatText(m.text)}`;
+            if (chatIsPlain(m)) li.className = 'chat-entry--msg';
+            li.innerHTML = badge + renderChatCard(m);
         }
 
         // Append reaction bar to all substantive message types
-        if (m.id && !['system', 'turn'].includes(m.type) && !m.removed) {
+        if (m.id && window.Check20?.reactable(m) && !m.removed) {
             li.insertAdjacentHTML('beforeend', buildReactionBar(m, window.__arc?.uid));
         }
         el.appendChild(li);
@@ -2729,25 +2709,7 @@ document.addEventListener('arc:firebase-ready', () => {
     document.addEventListener('chat-report', async ({ detail }) => {
         const { chatMsgId, reason, reasonNote } = detail;
         const msg = sharedChatMsgs.find(m => m.id === chatMsgId);
-        if (!msg) return;
-        try {
-            await arc.setDoc(arc.doc(arc.db, 'reports', crypto.randomUUID()), {
-                status:        'open',
-                reason,
-                reasonNote:    reasonNote || null,
-                chatRoom:      room,
-                chatMsgId,
-                chatMsgText:   msg.text ?? null,
-                chatMsgAuthor: msg.author ?? null,
-                chatMsgUid:    msg.uid ?? null,
-                chatMsgType:   msg.type ?? null,
-                reportedBy:    arc.uid,
-                reportedAt:    arc.serverTimestamp(),
-                resolvedBy:    null,
-                resolvedAt:    null,
-                resolutionNote: null,
-            });
-        } catch(e) { console.error('[ARC] report failed:', e); }
+        if (msg) await arcSubmitReport(room, msg, reason, reasonNote);
     });
 
     // Show session section in settings
@@ -4042,7 +4004,7 @@ function bindDrawer() {
             return;
         }
         // Poll vote
-        const pollOptBtn = e.target.closest('.poll-opt-btn');
+        const pollOptBtn = e.target.closest('[data-c20="vote"]');
         if (pollOptBtn) {
             const arc    = window.__arc;
             const room   = localStorage.getItem('arc-room');
@@ -4053,7 +4015,7 @@ function bindDrawer() {
             }
             return;
         }
-        const provoke = e.target.closest('.provoke-btn');
+        const provoke = e.target.closest('[data-c20="provoke"]');
         if (provoke) {
             pushChatFeature({
                 name: 'Provoke!',
@@ -4062,22 +4024,26 @@ function bindDrawer() {
             });
             return;
         }
-        const expand = e.target.closest('.chat-expand-btn');
-        if (expand) {
-            const body = expand.previousElementSibling;
-            if (!body) return;
-            const collapsed = body.classList.toggle('is-clamped');
-            expand.textContent = collapsed ? '▼ Show more' : '▲ Show less';
+        // Show more is chat-cards.js's own document-wide handler.
+        // A formula a table note sent along is rollable here too.
+        const formulaBtn = e.target.closest('[data-c20="roll"]');
+        if (formulaBtn) {
+            const msg = C20().diceMessage({ charName: state.char.name || '', label: formulaBtn.dataset.label || 'Effect', formula: formulaBtn.dataset.formula });
+            if (!msg) return;
+            state.chat.unshift({ ...msg, time: chatTimestamp() });
+            if (state.chat.length > 100) state.chat.length = 100;
+            saveState();
+            setActivePanel('chat');
             return;
         }
-        const tableBtn = e.target.closest('.dmg-table-btn');
+        const tableBtn = e.target.closest('[data-c20="dmgtable"]');
         if (tableBtn) {
-            const type = tableBtn.dataset.dmgType;
+            const type = tableBtn.dataset.type;
             const rolls = parseInt(tableBtn.dataset.rolls, 10) || 1;
             for (let i = 0; i < rolls; i++) rollDamageTable(type);
             setActivePanel('chat');
         }
-        const initBtn = e.target.closest('.chat-init-roll-btn');
+        const initBtn = e.target.closest('[data-c20="initiative"]');
         if (initBtn) {
             // This read CHECKS, the blank template, so it always rolled +0;
             // it is the character's Agility now, as the other Initiative is.
@@ -5364,7 +5330,7 @@ function parseDiceFromText(text) {
 }
 
 // ── UTILS ─────────────────────────────────────────────────────────────────────
-// diceChipsHtml / fmtSigned are in chat-cards.js
+// fmtSigned is in chat-cards.js
 function clampNum(v) { const n = Number(v); return Number.isFinite(n) ? Math.max(0, Math.floor(n)) : 0; }
 
 // ── BOOT ─────────────────────────────────────────────────────────────────────
