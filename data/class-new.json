@@ -3821,6 +3821,20 @@
             },
             {
               "step": 1,
+              "name": "Bloodthrash",
+              "action": "Action",
+              "check": "",
+              "checkType": "",
+              "range": "",
+              "description": "As an action make a Survival Check then rupture your own blood vessels to project a line of caustic, boiling blood across a short-range dealing 1d6 fluid damage",
+              "duration": "",
+              "damage": "1d6",
+              "damageType": "Fluid",
+              "armor": "",
+              "condition": ""
+            },
+            {
+              "step": 2,
               "name": "Mind Thrash",
               "action": "Passive",
               "check": "",
@@ -3834,7 +3848,7 @@
               "condition": ""
             },
             {
-              "step": 2,
+              "step": 3,
               "name": "Relentless",
               "action": "Passive",
               "check": "",
@@ -3848,7 +3862,7 @@
               "condition": ""
             },
             {
-              "step": 3,
+              "step": 4,
               "name": "Grapplex II",
               "action": "Upgrade",
               "check": "",
@@ -3862,7 +3876,7 @@
               "condition": ""
             },
             {
-              "step": 4,
+              "step": 5,
               "name": "Terrormold",
               "action": "Off-Action",
               "check": "",
@@ -3876,7 +3890,21 @@
               "condition": ""
             },
             {
-              "step": 5,
+              "step": 6,
+              "name": "Ultra Heavy",
+              "action": "Passive",
+              "check": "",
+              "checkType": "",
+              "range": "",
+              "description": "You have +10 wounds and can carry twice the bulk.",
+              "duration": "",
+              "damage": "",
+              "damageType": "",
+              "armor": "10",
+              "condition": ""
+            },
+            {
+              "step": 7,
               "name": "Mind Thrash II",
               "action": "Upgrade",
               "check": "",
@@ -3890,7 +3918,7 @@
               "condition": "Concussion, Confused"
             },
             {
-              "step": 6,
+              "step": 8,
               "name": "Mind Thrash III",
               "action": "Upgrade",
               "check": "",
@@ -3904,41 +3932,13 @@
               "condition": ""
             },
             {
-              "step": 7,
-              "name": "",
-              "action": "",
-              "check": "",
-              "checkType": "",
-              "range": "",
-              "description": "",
-              "duration": "",
-              "damage": "",
-              "damageType": "",
-              "armor": "",
-              "condition": ""
-            },
-            {
-              "step": 8,
-              "name": "",
-              "action": "",
-              "check": "",
-              "checkType": "",
-              "range": "",
-              "description": "",
-              "duration": "",
-              "damage": "",
-              "damageType": "",
-              "armor": "",
-              "condition": ""
-            },
-            {
               "step": 9,
-              "name": "",
-              "action": "",
+              "name": "Terrormold II",
+              "action": "Upgrade",
               "check": "",
               "checkType": "",
               "range": "",
-              "description": "",
+              "description": "Adapt your form to develop whatever transport you need, gaining a climb and swim speed equal to your movement, and your movement does not Provoke.",
               "duration": "",
               "damage": "",
               "damageType": "",
@@ -3947,12 +3947,12 @@
             },
             {
               "step": 10,
-              "name": "",
-              "action": "",
+              "name": "Hibernation",
+              "action": "Passive",
               "check": "",
               "checkType": "",
               "range": "",
-              "description": "",
+              "description": "When you take the death condition, heal for +10 Wounds and take an immediate action; this feature cannot be used again until you speak to Bhaal in a nightmare. ",
               "duration": "",
               "damage": "",
               "damageType": "",
