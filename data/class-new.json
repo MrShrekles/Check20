@@ -1866,7 +1866,7 @@
               "action": "Upgrade",
               "check": "Strength",
               "range": "",
-              "description": "When you make a melee attack, gain +1 strength bonus until the end of your next turn. This bonus stacks if you hit with the same attack again before the end of your next turn. The bonus resets if you fail to hit before the duration ends.",
+              "description": "Making a melee attack grants +1 damage to your next melee attack before the end of your next turn, stacking the damage per attack made. If you fail to strike before the duration ends, the bonus damage is reset",
               "duration": "",
               "damage": "",
               "damageType": "",
@@ -3807,8 +3807,8 @@
           "steps": [
             {
               "step": 0,
-              "name": "Grappler",
-              "action": "",
+              "name": "Grapplex",
+              "action": "Passive",
               "check": "",
               "checkType": "",
               "range": "",
@@ -3863,20 +3863,6 @@
             },
             {
               "step": 4,
-              "name": "Mind Thrash II",
-              "action": "Upgrade",
-              "check": "",
-              "checkType": "",
-              "range": "",
-              "description": "As an action you become Mind Trashed for 1 minute, while mind thrashed you gain advantage on Physical checks but you have the Concussion and Confused conditions. ",
-              "duration": "",
-              "damage": "",
-              "damageType": "",
-              "armor": "",
-              "condition": "Concussion, Confused"
-            },
-            {
-              "step": 5,
               "name": "Terrormold",
               "action": "Off-Action",
               "check": "",
@@ -3888,6 +3874,20 @@
               "damageType": "",
               "armor": "",
               "condition": ""
+            },
+            {
+              "step": 5,
+              "name": "Mind Thrash II",
+              "action": "Upgrade",
+              "check": "",
+              "checkType": "",
+              "range": "",
+              "description": "As an action you become Mind Trashed for 1 minute, while mind thrashed you gain advantage on Physical checks but you have the Concussion and Confused conditions. ",
+              "duration": "",
+              "damage": "",
+              "damageType": "",
+              "armor": "",
+              "condition": "Concussion, Confused"
             },
             {
               "step": 6,
