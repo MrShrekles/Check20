@@ -56,6 +56,15 @@ function ok(cond, what) {
     'a hidden character in the order keeps only what finds it');
   is(items[1].name, 'Ambusher', "the narrator's own copy is untouched");
 
+  // Maps are image items since G1.4, and a map layer is a layer like any other.
+  const maps = [
+    { id: 'm1', kind: 'image', layerId: 'map', mapId: 'shown' },
+    { id: 'm2', kind: 'image', layerId: 'gm', mapId: 'the-vault' },
+    { id: 'm3', kind: 'image', layerId: 'off', mapId: 'next-floor' },
+  ];
+  is(shareableItems(maps, layers, new Set(['m2'])).map(i => i.id), ['m1'],
+    'a map on a narrator-only or hidden layer does not go, not even as a marker: only a token takes a turn');
+
   is(shareableItems(items).length, items.length, 'without the layers, everything goes, as before');
   is(shareableItems(items, layers).some(i => i.id === 'b'), false, 'and with no order, a hidden foe does not go at all');
 }

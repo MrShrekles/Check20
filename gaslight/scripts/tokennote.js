@@ -86,7 +86,8 @@ export function shareableItems(items = [], layers = null, inOrder = null) {
   const out = [];
   for (const it of items || []) {
     if (seen && it && !it.playerUid && !seen.has(it.layerId)) {
-      if (inOrder?.has(it.id)) out.push(orderMarker(it));
+      // Only a token takes a turn; a map or a drawing never needs a marker.
+      if (it.kind === 'token' && inOrder?.has(it.id)) out.push(orderMarker(it));
       continue;
     }
     if (!it || it.note === undefined || it.playerUid) { out.push(it); continue; }
