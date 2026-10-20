@@ -1961,8 +1961,8 @@ button.prog-badge {
 }
 .prog-badge--gain {
     background: var(--gold-dim);
-    border: 1px solid var(--gold);
-    color: var(--gold);
+    border: 1px solid var(--gold-mid);
+    color: var(--gold-mid);
 }
 
 /* The step-grant list reuses the give dialog's rows; a check at the cap of 15

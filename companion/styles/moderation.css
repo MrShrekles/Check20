@@ -1,4 +1,10 @@
-/* The Seven - moderation dashboard (built on home.css palette) */
+/* The Seven - moderation dashboard.
+
+   Colours are the shared tokens (../../styles/tokens.css), named as G0.5's
+   map in gaslight/docs/notes/G0.5.md has them. This file still used the old
+   companion names (--panel, --panel-2, --bg, --muted), which tokens.css no
+   longer defines, and --gold, which is now the table's darker gold rather than
+   the goldenrod this page was drawn in (--gold-mid). */
 
 .mod-header {
     flex-shrink: 0;
@@ -7,12 +13,12 @@
     gap: 10px;
     padding: calc(10px + var(--safe-t)) 14px 10px;
     border-bottom: 1px solid var(--line);
-    background: var(--panel);
+    background: var(--surface-2);
 }
 
 .mod-back {
     flex-shrink: 0;
-    color: var(--muted);
+    color: var(--text-muted);
     text-decoration: none;
     font-size: 14px;
     font-weight: 700;
@@ -24,7 +30,7 @@
     font-size: 16px;
     font-weight: 800;
     letter-spacing: 0.04em;
-    color: var(--gold);
+    color: var(--gold-mid);
 }
 
 .mod-header-spacer { flex-shrink: 0; width: 40px; }
@@ -52,13 +58,13 @@
 
 #gate h1 {
     font-size: 20px;
-    color: var(--gold);
+    color: var(--gold-mid);
     letter-spacing: 0.04em;
 }
 
 #gate p {
     font-size: 13px;
-    color: var(--muted);
+    color: var(--text-muted);
     max-width: 320px;
 }
 
@@ -67,7 +73,7 @@
     padding: 10px 14px;
     border-radius: 8px;
     border: 1px solid var(--line);
-    background: var(--panel);
+    background: var(--surface-2);
     color: var(--text);
     font-size: 15px;
     text-align: center;
@@ -76,7 +82,7 @@
 
 .mod-divider {
     font-size: 12px;
-    color: var(--muted);
+    color: var(--text-muted);
     margin: 4px 0;
 }
 
@@ -88,7 +94,7 @@
 /* ── DASHBOARD SECTIONS ─────────────────────────────────────────── */
 
 .mod-section {
-    background: var(--panel);
+    background: var(--surface-2);
     border: 1px solid var(--line);
     border-radius: 12px;
     padding: 14px 16px;
@@ -98,18 +104,18 @@
     font-size: 12px;
     text-transform: uppercase;
     letter-spacing: 0.08em;
-    color: var(--muted);
+    color: var(--text-muted);
     margin-bottom: 10px;
 }
 
 .mod-hint {
     font-size: 12px;
-    color: var(--muted);
+    color: var(--text-muted);
     margin-bottom: 8px;
 }
 
 .mod-empty {
-    color: var(--muted);
+    color: var(--text-muted);
     font-size: 13px;
     font-style: italic;
 }
@@ -118,13 +124,13 @@
     display: inline-block;
     margin-left: 8px;
     font-size: 12px;
-    color: var(--muted);
+    color: var(--text-muted);
 }
 
 /* ── CARDS ──────────────────────────────────────────────────────── */
 
 .mod-card {
-    background: var(--panel-2);
+    background: var(--surface-3);
     border: 1px solid var(--line);
     border-radius: 10px;
     padding: 10px 12px;
@@ -145,12 +151,12 @@
 
 .mod-reason {
     font-weight: 700;
-    color: var(--gold);
+    color: var(--gold-mid);
     font-size: 13px;
 }
 
 .mod-time {
-    color: var(--muted);
+    color: var(--text-muted);
     font-size: 11px;
     flex-shrink: 0;
     white-space: nowrap;
@@ -163,14 +169,14 @@
 }
 
 .mod-msg-snapshot {
-    background: var(--bg);
+    background: var(--surface);
     border-radius: 8px;
     padding: 8px 10px;
     font-size: 13px;
 }
 
 .mod-msg-author {
-    color: var(--muted);
+    color: var(--text-muted);
     font-size: 11px;
     margin-bottom: 2px;
 }
@@ -182,7 +188,7 @@
 }
 
 .mod-meta {
-    color: var(--muted);
+    color: var(--text-muted);
     font-size: 11px;
 }
 
@@ -199,7 +205,7 @@
     padding: 7px 14px;
     border-radius: 8px;
     border: 1px solid var(--line);
-    background: var(--panel-2);
+    background: var(--surface-3);
     color: var(--text);
     font-size: 12px;
     font-weight: 700;
@@ -208,11 +214,11 @@
     touch-action: manipulation;
 }
 
-.mod-btn:hover    { background: var(--panel); }
+.mod-btn:hover    { background: var(--surface-2); }
 .mod-btn:disabled { opacity: 0.5; cursor: default; }
 
 .mod-btn--danger { border-color: rgba(224, 96, 96, 0.4); color: #e06060; }
 .mod-btn--danger:hover { background: rgba(224, 96, 96, 0.1); }
 
-.mod-btn--warn { border-color: var(--gold-glow); color: var(--gold); }
+.mod-btn--warn { border-color: var(--gold-glow); color: var(--gold-mid); }
 .mod-btn--warn:hover { background: var(--gold-dim); }
