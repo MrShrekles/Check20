@@ -2503,7 +2503,8 @@ function spendThreat(e, key) {
     });
 }
 
-function monsterHp(m) { return (nar.monPlOverrides?.[m?.name] ?? m?.pl ?? 1) ** 2; }
+// PL squared, by the shared rule Gaslight's minions use (scripts/check20/rules.js).
+function monsterHp(m) { return window.Check20.woundsFromPL(nar.monPlOverrides?.[m?.name] ?? m?.pl ?? 1); }
 
 function getMonster(name) { return GEN_MONSTERS.find(m => m.name === name) || null; }
 

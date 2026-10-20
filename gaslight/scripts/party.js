@@ -28,6 +28,7 @@
 
 import { state, id } from './state.js';
 import { makeStat, statPL, statCheck, setStatPL, setStatCheck } from './tokenstats.js';
+import { woundsFromPL } from '../../scripts/check20/rules.js';
 
 const num = (v, d = 0) => (Number.isFinite(+v) ? +v : d);
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
@@ -208,7 +209,8 @@ export const lootCount = party => (party?.loot || []).reduce((n, x) => n + Math.
    It is derived rather than stored: a minion raised to PL 4 should not keep
    the 9 wounds it had at PL 3 because somebody forgot to retype it. */
 
-export const minionWounds = pl => Math.max(1, Math.round(num(pl)) ** 2);
+// The shared rule (scripts/check20/rules.js); the narrator page's monsters use it too.
+export const minionWounds = woundsFromPL;
 
 /* The party's creatures as the phone's Cast list reads them.
 

@@ -24,7 +24,11 @@ function encTime(round) {
 // Groups all type==='enemy' encounter entries into a single "Enemy Turn" pseudo-entry
 // for turn-order display - shared by narrator's encounter tracker and the player's
 // read-only Initiative panel so both compute the same active-turn index.
+// The rule itself is groupedOrder() in scripts/check20/rules.js, which Gaslight
+// uses too; this hands over to it once the bridge has loaded. The body below is
+// the fallback for a page where it has not, and a test keeps it identical.
 function groupedTurnOrder(encounter) {
+    if (typeof window !== 'undefined' && window.Check20?.groupedOrder) return window.Check20.groupedOrder(encounter);
     const enemies = encounter.filter(c => !c.type || c.type === 'enemy');
     const npcs    = encounter.filter(c => c.type === 'npc');
     const others  = encounter.filter(c => c.type && c.type !== 'enemy' && c.type !== 'npc');

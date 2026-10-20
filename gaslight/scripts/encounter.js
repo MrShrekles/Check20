@@ -34,30 +34,11 @@
    Both group at the best roll among the members and slot the group in front
    of the first entry rolled no higher, and both keep ties in list order. The
    list is already sorted highest first, so the two orders are the same list
-   and the index means the same thing on both screens. `groupedOrder()` below
-   is the companion's function, copied so the tests can hold the two to it. */
+   and the index means the same thing on both screens. `groupedOrder()` is
+   that grouping, now written once in scripts/check20/rules.js and read by
+   both apps; it is re-exported here so nothing that imported it moved. */
 
-/**
- * The companion's `groupedTurnOrder()`, as it is written in chat-cards.js.
- * Kept identical on purpose: it is the reference the index has to agree with.
- */
-export function groupedOrder(encounter) {
-  const enemies = encounter.filter(c => !c.type || c.type === 'enemy');
-  const npcs = encounter.filter(c => c.type === 'npc');
-  const others = encounter.filter(c => c.type && c.type !== 'enemy' && c.type !== 'npc');
-  const result = [...others].sort((a, b) => b.initiative - a.initiative);
-  const insertGroup = group => {
-    const at = result.findIndex(c => c.initiative <= group.initiative);
-    if (at === -1) result.push(group); else result.splice(at, 0, group);
-  };
-  if (enemies.length) {
-    insertGroup({ _isEnemyGroup: true, initiative: Math.max(0, ...enemies.map(e => e.initiative || 0)), id: '_enemy_group_', enemies });
-  }
-  if (npcs.length) {
-    insertGroup({ _isNpcGroup: true, initiative: Math.max(0, ...npcs.map(e => e.initiative || 0)), id: '_npc_group_', enemies: npcs });
-  }
-  return result;
-}
+export { groupedOrder } from '../../scripts/check20/rules.js';
 
 /** A stable id for a combatant, so the phone's target survives a re-sort. */
 export const combatantId = (c, i) =>

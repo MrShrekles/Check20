@@ -144,6 +144,45 @@ export function healTo(current, max, amount) {
   return { current: after, healed: Math.max(0, after - before) };
 }
 
+/* ---- creatures and the turn order ---- */
+
+/** A monster's or a minion's wounds: its PL squared, never under 1. Derived
+    rather than stored, so a creature raised to PL 4 does not keep the 9 it
+    had at PL 3. Gaslight's minionWounds and the narrator page's monsterHp
+    were the same rule written twice. */
+export const woundsFromPL = pl => Math.max(1, Math.round(Number(pl) || 0) ** 2);
+
+/**
+ * The order as it is played, from the room's `encounter` list: every entry of
+ * type 'enemy' (or no type) acts as one group, so does every 'npc', and
+ * everything else takes its own turn. A group goes at the best roll among its
+ * members and slots in front of the first entry rolled no higher; ties keep
+ * list order.
+ *
+ * `encounterTurnIndex` on the room indexes THIS list, so the phone, the
+ * narrator page and Gaslight must all build it the same way — which is why it
+ * lives here once. chat-cards.js keeps a copy for when the rules have not
+ * loaded, and a test holds the two together.
+ */
+export function groupedOrder(encounter) {
+  const list = encounter || [];
+  const enemies = list.filter(c => !c.type || c.type === 'enemy');
+  const npcs = list.filter(c => c.type === 'npc');
+  const others = list.filter(c => c.type && c.type !== 'enemy' && c.type !== 'npc');
+  const result = [...others].sort((a, b) => b.initiative - a.initiative);
+  const insertGroup = group => {
+    const at = result.findIndex(c => c.initiative <= group.initiative);
+    if (at === -1) result.push(group); else result.splice(at, 0, group);
+  };
+  if (enemies.length) {
+    insertGroup({ _isEnemyGroup: true, initiative: Math.max(0, ...enemies.map(e => e.initiative || 0)), id: '_enemy_group_', name: 'Enemy Turn', enemies });
+  }
+  if (npcs.length) {
+    insertGroup({ _isNpcGroup: true, initiative: Math.max(0, ...npcs.map(e => e.initiative || 0)), id: '_npc_group_', name: 'NPC Turn', enemies: npcs });
+  }
+  return result;
+}
+
 /* ---- recovery: Press On, Long Rest, Recover Mana ----
 
    Each app keeps its own buttons and its own record of what was used today.

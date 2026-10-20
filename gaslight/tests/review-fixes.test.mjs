@@ -121,6 +121,30 @@ function ok(cond, what) {
   is(recoverManaTo(-2, 4, 1).current, 1, 'a current below zero is floored first');
 }
 
+/* ---- 15. the turn order and PL² wounds, written once ---- */
+
+{
+  const rules = await import('../../scripts/check20/rules.js');
+  const enc = await import('../scripts/encounter.js');
+  const party = await import('../scripts/party.js');
+  ok(enc.groupedOrder === rules.groupedOrder, "encounter.js's groupedOrder is the shared one, not a copy");
+  ok(party.minionWounds === rules.woundsFromPL, "and party.js's minionWounds is the shared PL² rule");
+  is([0, 1, 3, 5, 2.6, 'x'].map(rules.woundsFromPL), [1, 1, 9, 25, 9, 1], 'PL squared, rounded, never under 1');
+
+  // chat-cards.js hands over to window.Check20 when it is there.
+  const { readFileSync } = await import('node:fs');
+  const src = readFileSync(new URL('../../scripts/chat-cards.js', import.meta.url), 'utf8');
+  const fnSrc = src.match(/function groupedTurnOrder\(encounter\) \{[\s\S]*?\r?\n\}/)?.[0];
+  const theirs = new Function('window', `${fnSrc}; return groupedTurnOrder;`)({ Check20: { groupedOrder: () => 'shared' } });
+  is(theirs([]), 'shared', 'the companion delegates to the shared rule once the bridge has loaded');
+  const list = [
+    { id: 'a', type: 'player', initiative: 12 }, { id: 'b', type: 'enemy', initiative: 15 },
+    { id: 'c', type: 'npc', initiative: 9 }, { id: 'd', initiative: 3 }, { id: 'e', type: 'foe', initiative: 20 },
+  ];
+  const fallback = new Function('window', `${fnSrc}; return groupedTurnOrder;`)({});
+  is(fallback(list), rules.groupedOrder(list), 'and its fallback agrees with the shared rule, names and all');
+}
+
 /* ---- report ---- */
 
 console.log(`\n  ${pass} passed, ${fail} failed\n`);
