@@ -16,11 +16,18 @@
    from the phone, and feature edits. */
 
 import {
-  ALL_CHECKS, CHECK_KEYS, checkKey, stepKey, indexFromPhone,
+  ALL_CHECKS, CHECK_KEYS, stepKey,
 } from '../../scripts/check20/rules.js';
 import {
   checkTotal, woundsMax, manaMax, manaKnown, classResGain,
 } from '../../scripts/check20/character.js';
+import { SHAPE, toCanonical, pruneDurations } from '../../scripts/check20/shape.js';
+
+/* Feature edits are part of the one character shape (G0.3), so they live
+   with it in scripts/check20/shape.js and the phone uses the same code. */
+export {
+  withOverride, setOverride, clearOverride, isOverridden, setHideRoll, FEATURE_FIELDS,
+} from '../../scripts/check20/shape.js';
 
 /* Re-exported for the rest of the table. The ones this file also uses itself
    are imported above as well, since a re-export does not bind a local name. */
@@ -44,6 +51,7 @@ function blankChecks() {
 
 export function makeCharacter(seed = {}) {
   return {
+    shape: SHAPE,
     id: seed.id,
     name: seed.name || '',
     color: seed.color || TOKEN_COLORS[0],
@@ -123,33 +131,65 @@ export function reconcile(ch) {
    VTT used before this model (checks keyed by label, flat resources). */
 
 export function migrateCharacter(ch) {
-  if (ch && ch.res && ch.checks && ch.checks.agi) return ch;   // already current
-
-  const out = makeCharacter({ id: ch?.id, name: ch?.name, color: ch?.color });
-  if (!ch) return out;
-
-  out.open = ch.open ?? false;
-  out.notes = ch.notes || '';
-
-  // checks: label-keyed numbers -> key-keyed { mod, bonus, armorBonus }
-  if (ch.checks) {
-    for (const [k, v] of Object.entries(ch.checks)) {
-      const key = CHECK_KEYS.includes(k) ? k : checkKey(k);
-      if (!key) continue;
-      out.checks[key] = typeof v === 'object' && v !== null
-        ? { mod: v.mod || 0, bonus: v.bonus || 0, armorBonus: v.armorBonus || 0 }
-        : { mod: +v || 0, bonus: 0, armorBonus: 0 };
-    }
+  if (ch && ch.res && ch.checks && ch.checks.agi) {   // already current
+    // The table's shape is the canonical one (G0.3); only the marker was missing.
+    ch.shape = SHAPE;
+    return ch;
   }
-
-  out.res.hp.current = ch.wounds ?? ch.hp ?? 0;
-  out.res.armor.current = ch.armor || 0;
-  out.res.armor.max = ch.armorMax || 0;
-  out.res.mana.current = ch.mana || 0;
-  out.res.classRes.current = ch.cres || 0;
-  out.res.classRes.max = ch.cresMax || 0;
-
+  if (!ch) return makeCharacter({});
+  const out = tableCharacter(toCanonical(ch), { id: ch.id, color: ch.color });
+  out.open = ch.open ?? false;
   return reconcile(out);
+}
+
+/* ---- any saved character, as one the table can use ----
+
+   The canonical shape is the table's own, so this only fills in what a
+   character from elsewhere may lack (the defaults makeCharacter gives), gives
+   every gear row the id the table's lists key on, and reads the older single
+   accent colour. */
+
+/**
+ * @param {object} canon  a canonical character (toCanonical's output)
+ * @param {{ id?: string, color?: string }} [seed]
+ */
+export function tableCharacter(canon, { id, color } = {}) {
+  const base = makeCharacter({ id, name: canon?.name, color });
+  const ch = { ...base, ...(canon || {}) };
+  if (id !== undefined) ch.id = id;
+  if (!ch.color) ch.color = base.color;
+  ch.res = { ...base.res, ...(canon?.res || {}) };
+  ch.progression = { ...base.progression, ...(canon?.progression || {}) };
+  ch.wealth = ch.wealth ?? ch.gold ?? 0;
+  ch.equipment = (ch.equipment || []).map((e, i) => (e && !e.id ? { ...e, id: `as${i}` } : e));
+  // The player's two colours. The sheet rail wears them (theme.js applyAccent).
+  const t = ch.theme;
+  if (t && (t.a1 || t.a2 || t.accent)) ch.theme = { a1: t.a1 || t.accent || '', a2: t.a2 || '' };
+  else delete ch.theme;
+  return ch;
+}
+
+/**
+ * A fresh load of a character the table already holds.
+ *
+ * `next` is the truth for everything it carries. What it does not carry is
+ * kept from `prev`: the token colour, whether the card was open, and anything
+ * the table set that the other copy has never heard of (a casting-check or
+ * Mana override, a feature edit, a recovery setting). Replacing the character
+ * wholesale used to wipe all of those on every reload.
+ */
+export function loadInto(prev, next) {
+  if (!prev) return next;
+  const out = { ...prev, ...next };
+  out.color = prev.color || next.color;
+  out.open = prev.open ?? next.open;
+  out.res = { ...prev.res, ...next.res };
+  for (const k of ['hp', 'armor', 'mana', 'classRes']) {
+    if (prev.res?.[k] && next.res?.[k]) out.res[k] = { ...prev.res[k], ...next.res[k] };
+  }
+  out.featureOverrides = { ...(prev.featureOverrides || {}), ...(next.featureOverrides || {}) };
+  if (prev.recovery || next.recovery) out.recovery = { ...(prev.recovery || {}), ...(next.recovery || {}) };
+  return pruneDurations(out);
 }
 
 /* ---- equipment ----
@@ -223,91 +263,35 @@ export function recalcEquipment(ch) {
 
 /* Damage and healing are in scripts/check20/character.js, re-exported above. */
 
-/* ---- import from active-sheet ----
-   A player's character lives in localStorage under 'arc-active-sheet', in
-   active-sheet.js's own shape. Same origin, so the table can read it. */
+/* ---- loading the player's character ----
 
-/** Build a table character from active-sheet's saved state. Null if there is none. */
-export function fromActiveSheet(st, { id, color } = {}) {
-  if (!st?.char) return null;
-  const c = st.char, r = st.resources || {};
-  const ch = makeCharacter({ id, name: c.name || 'Player', color });
+   Until G0.3 this was an import: the phone's save, read off localStorage on
+   the same device, translated field by field into the table's shape — and
+   whatever it did not translate (Press On already spent, feature edits, the
+   step grants on a two-opening-step path) was lost. Now there is one shape
+   (scripts/check20/shape.js), and this is a load: any saved character,
+   phone or cloud or table, through toCanonical, then the table's defaults.
 
-  for (const k of ['level', 'species', 'speciesLineage', 'speciesOption', 'speciesFeature',
-    'speciesSubFeature', 'classKey', 'pathName', 'talentName', 'age', 'size', 'diet',
-    'language', 'motivation', 'trinket', 'notes']) {
-    if (c[k] != null && c[k] !== '') ch[k] = c[k];
-  }
-  ch.wealth = c.wealth ?? c.gold ?? 0;
-  ch.favoriteSpells = [...(c.favoriteSpells || [])];
-  ch.npcs = [...(c.npcs || [])];
-  ch.featureOverrides = { ...(c.featureOverrides || {}) };
-  // The player's two colours. The sheet rail wears them (theme.js applyAccent).
-  if (c.theme && (c.theme.a1 || c.theme.a2 || c.theme.accent)) {
-    ch.theme = { a1: c.theme.a1 || c.theme.accent || '', a2: c.theme.a2 || '' };
-  }
+   `stepsOf` finds an entry's steps in class-new.json. With it, the phone's
+   step keys convert exactly, even for Bannerlord, Boneclad and Demonologist;
+   without it they are j + 1, which is right for every other entry and is
+   corrected on the next load that has the data. */
 
-  for (const group of ['physical', 'mental']) {
-    for (const chk of st.checks?.[group] || []) {
-      if (ch.checks[chk.key]) ch.checks[chk.key] = { mod: chk.mod || 0, bonus: chk.bonus || 0, armorBonus: 0 };
-    }
-  }
-
-  ch.res.hp = { current: r.hp?.current ?? 0, max: r.hp?.max ?? 0, bonus: r.hp?.bonus ?? 0 };
-  ch.res.armor = { current: r.armor?.current ?? 0, max: r.armor?.max ?? 0 };
-  ch.res.mana = { current: r.MN?.current ?? 0, max: r.MN?.max ?? 0 };
-  ch.res.classRes = { current: r.classRes?.current ?? 0, max: r.classRes?.max ?? 0, label: r.classRes?.label || 'Resource' };
-  /* The phone splits its class resource into a base and grants the way this
-     model does (G0.2). Without carrying the base across, reconcile would take
-     the phone's max — grants included — as the base and count them twice. */
-  if (Number.isFinite(r.classRes?.baseMax)) ch.res.classRes.baseMax = r.classRes.baseMax;
-  ch.res.custom = [...(r.custom || [])];
-  ch.moveMod = r.moveMod || 0;
-  ch.lowlightMod = r.lowlightMod || 0;
-
-  ch.conditions = [...(st.activeConditions || [])];
-
-  // active-sheet keeps an armour item's rating as armorRating; recalcEquipment
-  // reads `armor`.
-  ch.equipment = (st.equipment || []).map((e, i) => ({
-    ...e,
-    id: e.id || `as${i}`,
-    armor: e.armor ?? e.armorRating ?? undefined,
-  }));
-
-  /* active-sheet keys steps by index alone; the table keys them by entry name
-     too, so a character who changes path keeps a readable record.
-
-     And by a different index. The phone's j counts only the steps it sells,
-     so its 0 is the first step bought; the table's index counts the opening
-     step too. This used to copy j straight across, which put the phone's
-     first bought step on the table's free step 0 and lost it. The class data
-     is not to hand here, so it is j + 1, which is exact for every entry with
-     one opening step — all but three (see indexFromPhone in check20/rules.js).
-
-     The phone keeps its step grants in the table's own shape already, so
-     they come across as they are. */
-  const p = st.progression || {};
-  const rekey = (src, entryName) => {
-    const out = {};
-    for (const [j, on] of Object.entries(src || {})) {
-      if (on && entryName) out[stepKey(entryName, indexFromPhone(null, j))] = true;
-    }
-    return out;
-  };
-  ch.progression = {
-    pathChecked: rekey(p.pathChecked, ch.pathName),
-    talentChecked: rekey(p.talentChecked, ch.talentName),
-    gains: { ...(p.gains || {}) },
-    otherGains: [...(p.otherGains || [])],
-    xp: p.xp || 0,
-  };
+/**
+ * The table character for any saved character, or null if there is none.
+ * @param {object} saved  the phone's save, a cloud character, or a table one
+ * @param {{ id?: string, color?: string, stepsOf?: Function, classFeatures?: Function }} [opts]
+ */
+export function fromActiveSheet(saved, { id, color, stepsOf, classFeatures } = {}) {
+  if (!saved || (saved.char === undefined && saved.shape === undefined && !saved.res)) return null;
+  const canon = toCanonical(saved, { stepsOf, classFeatures });
+  if (!canon) return null;
+  if (!canon.name) canon.name = 'Player';
+  const ch = tableCharacter(canon, { id, color });
   grantOpeningSteps(ch);
-
   ch.fromActiveSheet = true;
   return reconcile(ch);
 }
-
 /* ---- path and talent steps ----
 
    Step 0 is what choosing a path or talent gives you: granted, never bought,
@@ -334,48 +318,12 @@ export function grantOpeningSteps(ch) {
 /* ---- features a character has changed ----
 
    Features come out of class-new.json and species.json, which are shared and
-   read-only: a narrator who rewrites a feature for one character must not
-   rewrite it for everyone who has it. So a change is stored against the
-   character as an override, keyed by the feature, and merged over the written
-   version when it is read.
+   read-only, so a change is stored against the character, keyed by the
+   feature, and merged over the written version when read. Only changed fields
+   are kept, so a later edit to the data still reaches a character who only
+   rewrote the flavour text.
 
-   Only the fields that were actually changed are kept, so a later edit to the
-   data still reaches a character who only rewrote the flavour text. Clearing
-   an override puts the written feature back exactly.
-
-   `featureOverrides` has been on the character model since the start and had
-   nothing reading it. This is what it was for. */
-
-const FEATURE_FIELDS = ['name', 'effect', 'action', 'check', 'range', 'damage', 'damageType', 'duration'];
-
-/** What the written feature says, with anything this character changed on top. */
-export function withOverride(ch, f) {
-  const o = f?.key ? ch?.featureOverrides?.[f.key] : null;
-  if (!o) return f;
-  const out = { ...f };
-  for (const k of FEATURE_FIELDS) if (o[k] !== undefined) out[k] = o[k];
-  out.edited = true;
-  return out;
-}
-
-/**
- * Record a change to one field. Setting it back to what the data says drops
- * the override for that field, so "edited" never lingers over an edit that
- * was undone.
- */
-export function setOverride(ch, f, field, value) {
-  if (!f?.key || !FEATURE_FIELDS.includes(field)) return;
-  const store = ch.featureOverrides ||= {};
-  const base = String(f[field] ?? '');
-  const next = String(value ?? '');
-  const o = store[f.key] ||= {};
-  if (next === base) delete o[field]; else o[field] = next;
-  if (!Object.keys(o).length) delete store[f.key];
-}
-
-/** Put the written feature back. */
-export function clearOverride(ch, f) {
-  if (f?.key && ch?.featureOverrides) delete ch.featureOverrides[f.key];
-}
-
-export const isOverridden = (ch, f) => !!(f?.key && ch?.featureOverrides?.[f.key]);
+   withOverride, setOverride, clearOverride, isOverridden and setHideRoll moved
+   to scripts/check20/shape.js in G0.3 and are re-exported at the top of this
+   file: the phone stores its edits in this same form now, under the same keys
+   (see featureKeyByName there), so the code that reads them is shared too. */

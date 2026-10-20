@@ -22,29 +22,46 @@ function roomMapOf(image) {
     ? image.mapId : '';
 }
 
+/* Every image on a scene. A scene holds image items now, any number of them;
+   a scene from before that, or a test's hand-made one, may still carry one
+   `image` field, and that counts as well.
+
+   `live` is the open scene's own: its items array, or (the old way) its one
+   image. The open scene is read from the live fields because that is where a
+   map dropped a moment ago is; the scene entry catches up on the next switch. */
+function imagesOf(sc, liveId, live) {
+  const isLive = sc.id === liveId && live !== null && live !== undefined;
+  const items = isLive && Array.isArray(live) ? live : (isLive ? [] : sc.items || []);
+  const out = items.filter(i => i?.kind === 'image');
+  const one = isLive ? (Array.isArray(live) ? null : live) : sc.image;
+  if (one) out.push(one);
+  return out;
+}
+
 /**
  * What the room document should say, from the narrator's scenes.
  *
- * The open scene's map is read from the live field, because that is where a
- * map dropped a moment ago is; the scene entry catches up on the next switch.
  * A map kept in the narrator's browser has no id the room knows, so a scene
- * whose map is local is listed but has nothing to fetch.
+ * whose map is local is listed but has nothing to fetch. A scene with two
+ * shared maps lists both.
  */
-export function nextFields(scenes, liveId = '', liveImage = null) {
+export function nextFields(scenes, liveId = '', live = null) {
   const nextSceneIds = [];
   const nextMapIds = [];
   for (const sc of scenes || []) {
     if (!sc?.next) continue;
     nextSceneIds.push(String(sc.id));
-    const mapId = roomMapOf(sc.id === liveId ? liveImage : sc.image);
-    if (mapId && !nextMapIds.includes(mapId)) nextMapIds.push(mapId);
+    for (const im of imagesOf(sc, liveId, live)) {
+      const mapId = roomMapOf(im);
+      if (mapId && !nextMapIds.includes(mapId)) nextMapIds.push(mapId);
+    }
   }
   return { nextSceneIds, nextMapIds };
 }
 
-/** Is this scene marked, but with a map no player can pre-load? */
-export const nextButLocal = (sc, liveId = '', liveImage = null) =>
-  !!sc?.next && !!(sc.id === liveId ? liveImage : sc.image) && !roomMapOf(sc.id === liveId ? liveImage : sc.image);
+/** Is this scene marked, with a map on it that no player can pre-load? */
+export const nextButLocal = (sc, liveId = '', live = null) =>
+  !!sc?.next && imagesOf(sc, liveId, live).some(im => !roomMapOf(im));
 
 /**
  * Which maps a player should fetch, in order: the ones the room lists, minus

@@ -33,7 +33,7 @@ export function makeDefaultLayers() {
    runs before a save and before a switch. */
 
 export const SCENE_FIELDS = [
-  'items', 'layers', 'activeLayerId', 'grid', 'cam', 'light', 'tint', 'scale', 'image',
+  'items', 'layers', 'activeLayerId', 'grid', 'cam', 'light', 'tint', 'scale',
 ];
 
 export const DEFAULT_LIGHT = () => ({ enabled: true, dim: .55, cells: {}, doors: {}, nextRegion: 1 });
@@ -69,9 +69,9 @@ export function makeScene(name = 'New scene') {
     light: DEFAULT_LIGHT(),
     tint: DEFAULT_TINT(),
     scale: DEFAULT_SCALE(),
-    /* The backdrop: a battlemap under the grid. Firestore holds the URL, never
-       the bytes — see scripts/storage.js for why. null until one is dropped. */
-    image: null,               // { url, path, w, h, x, y, scale }
+    /* No `image` field. A battlemap is an item, `kind: 'image'`, on a map
+       layer, so a scene can hold several and each one selects, locks, hides
+       and stacks like everything else. See IMAGE ITEMS below. */
     thumb: '',                 // a small JPEG of how it looked when you left
     folder: '',                // '' is loose; anything else groups the strip
     /* `next`, marked "up next" so players pre-load its map, is set only when
@@ -128,7 +128,6 @@ state.activeLayerId = state.layers[state.layers.length - 1].id;   // tokens, the
    live values without circular imports. */
 export const ui = {
   sel: { item: null, group: [] },
-  backdrop: false,       // the scene's map is selected, and has handles on it
   hover: null,            // a token being pointed at, from the map or the order
   drag: null,
   temp: null,
@@ -140,8 +139,9 @@ export const ui = {
      else. The same shape `makeHistory()` in undo.js makes, written out because
      this file imports nothing. */
   undo: { done: [], undone: [], scene: null, limit: 50 },
-  /* Align to grid, while it is waiting for clicks: the corners clicked so far,
-     in the map image's own pixels. Null when it is not running. */
+  /* Align to grid, while it is waiting for clicks: `id`, the image item being
+     aligned, and the corners clicked so far, in that image's own pixels. Null
+     when it is not running. */
   align: null,
 };
 
@@ -178,8 +178,10 @@ export const activeLayer = () => state.layers.find(l => l.id === state.activeLay
 
 export const TOKEN_KINDS = new Set(['token', 'lamp']);
 
-/** The layer type an item of this kind wants. */
-export const layerTypeFor = kind => (TOKEN_KINDS.has(kind) ? 'token' : 'draw');
+/** The layer type an item of this kind wants. An image is map art first: it
+    goes anywhere a drawing can, but a battlemap belongs under the grid. */
+export const layerTypeFor = kind =>
+  (TOKEN_KINDS.has(kind) ? 'token' : kind === 'image' ? 'map' : 'draw');
 
 /** Whether this layer will take this kind of item. */
 export function layerAccepts(layer, kind) {
@@ -196,6 +198,19 @@ export function layerAccepts(layer, kind) {
  * this can never leave the caller with nowhere to put something.
  */
 export function layerForKind(kind) {
+  /* An image wants a map layer: the active one if the narrator has chosen
+     one, else the topmost that can be worked on, else any — a map dropped
+     while the Map layer is locked still belongs under the grid, not floating
+     over the drawings. The Map window says it is locked. Only with no map
+     layer at all does it fall to the rule everything else follows. */
+  if (kind === 'image') {
+    const maps = state.layers.filter(l => l.type === 'map');
+    const act = activeLayer();
+    if (act?.type === 'map' && act.visible && !act.locked) return act;
+    const open = maps.filter(l => l.visible && !l.locked);
+    if (open.length) return open[open.length - 1];
+    if (maps.length) return maps[maps.length - 1];
+  }
   const ok = l => layerAccepts(l, kind);
   const usable = state.layers.filter(l => ok(l) && l.visible && !l.locked);
   if (usable.length) return usable[usable.length - 1];
@@ -245,7 +260,11 @@ export function migrateScene(d, fallbackName, normalise = x => x, fixLayers = ()
      saved before they carried an anchor get one; anything with a broken
      coordinate is pulled back rather than left to turn into NaN the first time
      it is dragged. `light` items are from v1 and are dropped. */
-  sc.items = d.items.filter(i => i.kind !== 'light').map(normalise);
+  sc.items = d.items
+    .filter(i => i && i.kind !== 'light')
+    // An image item is held to the same rule as the old field: no source, no map.
+    .filter(i => i.kind !== 'image' || hasImageSource(i))
+    .map(normalise);
   sc.activeLayerId = d.activeLayerId || d.layers[d.layers.length - 1].id;
 
   // Objects that gained fields: take the defaults, then what the file had.
@@ -255,15 +274,63 @@ export function migrateScene(d, fallbackName, normalise = x => x, fixLayers = ()
   sc.tint = { ...DEFAULT_TINT(), ...(d.tint || {}) };
   sc.scale = { ...DEFAULT_SCALE(), ...(d.scale || {}) };
 
-  /* A map is a reference, never bytes; anything else in there is not one.
+  /* The scene's old single `image` becomes an item at the bottom of the map
+     layer, where it was always drawn, in exactly the place and size it had.
+     Every table saved before images were items comes through here, and so
+     does every board an older narrator's browser still publishes with the
+     field — which is why the item's id comes from the scene's rather than
+     the counter: the same board read twice makes the same item, not two.
 
-     Each source names where the bytes are, and the list has to include every
-     one of them — this originally checked `key || url` and so silently threw
-     away a room map, which carries `mapId`. Every board a player received went
-     through here, so a shared map was deleted on arrival, every time, and the
-     narrator lost it on reload. A reference with no source is not a map. */
+     A map is a reference, never bytes, and a reference with no source is not
+     a map; `hasImageSource` below is the list of sources. */
   const im = d.image;
-  sc.image = im && typeof im === 'object' && (im.key || im.url || im.mapId) ? im : null;
+  if (hasImageSource(im)) {
+    const itemId = `map-${sc.id}`;
+    if (!sc.items.some(i => i.id === itemId)) {
+      let L = sc.layers.find(l => l.type === 'map');
+      if (!L) {
+        // Nowhere it belongs: give it the layer it always sat on, at the bottom.
+        L = { id: `maplayer-${sc.id}`, name: 'Map', type: 'map', visible: true, locked: false, opacity: 1, narrator: false };
+        sc.layers = [L, ...sc.layers];
+      }
+      sc.items.unshift(normalise(imageItemFrom(im, itemId, L.id)));
+    }
+  }
 
   return sc;
 }
+
+/* ---- IMAGE ITEMS ----
+
+   A map, a second map, a rug, a cart: each is an item with `kind: 'image'`,
+   on a layer, carrying where its bytes are and where it sits.
+
+     src     'local' | 'room' | 'cloud' | 'url'
+     key     IndexedDB key, for 'local'
+     mapId   the room's id for it, for 'room' (also its IndexedDB key)
+     url     the address, for 'cloud' and 'url'; `path` too, for 'cloud'
+     w, h    its own pixels
+     x, y    its top-left on the map
+     scale   map pixels per image pixel
+
+   Never the bytes and never an object URL — see backdrop.js for why. */
+
+/**
+ * Whether this names bytes somewhere. EVERY source has to be listed: this
+ * once checked `key || url`, a room map carries neither, and every map a
+ * player received was thrown away on arrival.
+ */
+export const hasImageSource = im =>
+  !!im && typeof im === 'object' && !!(im.key || im.url || im.mapId);
+
+/** A scene's old `image` field, as an item. Position and size kept exactly. */
+export function imageItemFrom(im, itemId, layerId) {
+  const out = { ...im, id: itemId, layerId, kind: 'image' };
+  out.x = Number.isFinite(im.x) ? im.x : 0;
+  out.y = Number.isFinite(im.y) ? im.y : 0;
+  out.scale = Number(im.scale) > 0 ? im.scale : 1;
+  return out;
+}
+
+/** The image items in a list, in drawing order. */
+export const imagesIn = items => (items || []).filter(i => i?.kind === 'image');

@@ -14,7 +14,8 @@
 import { $, esc, toast } from './dom.js';
 import { state, id as newItemId, layerForKind } from './state.js';
 import { view, requestDraw } from './view.js';
-import { fromActiveSheet } from './character.js';
+import { fromActiveSheet, loadInto } from './character.js';
+import { stepsOf, classFeaturesOf } from './features.js';
 import { newDraft } from './creator.js';
 import { renameTokensEverywhere } from './order.js';
 import { activeSheetState, normaliseCode, isValidCode, inviteUrl } from './rooms.js';
@@ -108,17 +109,18 @@ export function applySessionState({ setActiveCharacter, renderRoster, renderSpea
   state.playerView = true;
   $('pvToggle')?.classList.add('on');
 
-  // Their own character, read from active-sheet on this device.
-  const imported = fromActiveSheet(activeSheetState(), { id: PLAYER_CHAR_ID });
-  if (imported) {
+  /* Their own character, from the phone's save on this device. Signed in,
+     the cloud copy replaces this a moment later (charsync.js); this is what
+     works offline and signed out, and what shows in the meantime. */
+  const loaded = fromActiveSheet(activeSheetState(),
+    { id: PLAYER_CHAR_ID, stepsOf, classFeatures: classFeaturesOf });
+  if (loaded) {
     const i = state.chars.findIndex(c => c.id === PLAYER_CHAR_ID);
-    if (i >= 0) {
-      // Keep the colour they chose here, but take the sheet as the source of truth.
-      imported.color = state.chars[i].color || imported.color;
-      state.chars[i] = imported;
-    } else {
-      state.chars.unshift(imported);
-    }
+    /* Merged, not replaced: the save is the truth for what it carries, and
+       what only this table set (colour, durations, overrides) is kept. */
+    const imported = i >= 0 ? loadInto(state.chars[i], loaded) : loaded;
+    if (i >= 0) state.chars[i] = imported;
+    else state.chars.unshift(imported);
     // Every page, not only the open one: a token left on another scene used
     // to keep its old name until that scene was opened.
     renameTokensEverywhere(state, PLAYER_CHAR_ID, imported.name);
@@ -327,6 +329,11 @@ export async function connectRoom() {
        were talking into two different logs. */
     const { startChatSync } = await import('./chatsync.js');
     startChatSync();
+
+    /* A player's character is their cloud character (D5): load it, follow
+       it, and send back what changes at the table (G2.2). */
+    const { startCharSync } = await import('./charsync.js');
+    startCharSync();
   } catch (err) {
     console.warn('[gaslight] could not reach the room:', err);
     document.getElementById('rbName').textContent = 'offline';

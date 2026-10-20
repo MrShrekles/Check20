@@ -6,12 +6,12 @@ import { $, toast } from './dom.js';
 import { view, requestDraw } from './view.js';
 import {
   w2s, s2w, cellOf, snapCenter, snapPoint, itemBounds, moveItem, normaliseItem,
-  invalidateBounds,
+  invalidateBounds, placementOf, setPlacement,
 } from './geometry.js';
 import {
   computeLight, addRoomRect, cutRoomRect, nearestEdge, edgeSides, regionAt,
 } from './lighting.js';
-import { pick, doorHit } from './hittest.js';
+import { pick, pickStack, chooseFromStack, lockedUnder, doorHit } from './hittest.js';
 import { addPing } from './render.js';
 import { showPopFor, hidePop } from './props.js';
 import { closesPoly } from './drawing.js';
@@ -27,7 +27,7 @@ import {
   clearMeasures, measureOpen,
 } from './ruler.js';
 import {
-  backdropAt, backdropHandleAt, scaleFromCorner, alignClick, cancelAlign,
+  imageHandleAt, scaleFromCorner, alignClick, cancelAlign, alignTarget,
 } from './backdrop.js';
 import { revealWin, toggleWin, renderIfOpen } from './dock.js';
 import { toolFor, windowFor, historyFor } from './keymap.js';
@@ -35,7 +35,7 @@ import { toggleHotkeys, hideHotkeys, hotkeysOpen } from './hotkeys.js';
 import { publishMyToken, publishSoon } from './sync.js';
 import {
   remember, undo, redo, positionsOf, moveAction, createAction, removeAction,
-  imageAction, sameMap,
+  placeAction,
 } from './undo.js';
 
 /* ---- undo ----
@@ -73,25 +73,26 @@ function stepHistory(which) {
     if (ui.hover && gone.has(ui.hover.id)) ui.hover = null;
     hidePop(); hideTokenCard(); hideMonsterCard(); hideStatCard(); hideGroupCard();
   }
-  /* The map goes back through the same hook a drag ends with, so the scene
-     entry, its preview and the Map window all follow. Only onto the same map:
-     one replaced since is not the one this placement was for. */
-  if (r.image && sameMap(state.image, r.image)) onBackdropMoved?.(r.image);
+  /* A map moved, came or went: the same hook a drag ends with, so the
+     scene's preview and the Map window follow. Corners clicked on a map that
+     has just gone are corners of nothing. */
+  if (r.maps) {
+    if (ui.align && !alignTarget()) cancelAlign();
+    onImagesChanged?.();
+  }
   if (r.light) computeLight();
   requestDraw();
   publishSoon();
 }
 
-/* Moving the map is this module's job; saving it, refreshing the scene's
-   preview and taking it out of the store are the scene's. Hooks rather than an
-   import, because scenes.js already reaches this way round. */
 /**
  * Open whatever this item's card is.
  *
  * Three kinds of token and three cards: a character has the sheet behind it, a
  * book monster has the book, and anything else carries its own stat block — or
- * is told how to get one. Anything that is not a token has no card and opens
- * the property panel instead.
+ * is told how to get one. An image's card is the Map window, where every
+ * control for it lives. Anything else has no card and opens the property
+ * panel instead.
  *
  * One function rather than the same three-way `if` in the four places that
  * wanted it, because when the third kind of token arrived only two of those
@@ -99,6 +100,7 @@ function stepHistory(which) {
  */
 export function openCardFor(it) {
   if (!it) return;
+  if (it.kind === 'image') { revealWin('map'); return renderIfOpen('map'); }
   if (it.kind !== 'token') return showPopFor(it);
   if (characterFor(it)) return showTokenCard(it);
   if (it.monster) return showMonsterCard(it);
@@ -160,12 +162,52 @@ export function endPoly() {
 }
 
 
-let onBackdropMoved = null;
-let onBackdropRemove = null;
-export function setBackdropHooks({ moved, removed }) {
-  onBackdropMoved = moved;
-  onBackdropRemove = removed;
+/* ---- reaching what is underneath ----
+
+   Select takes the best thing under the pointer from every layer (see
+   pickStack in hittest.js), so something has to reach the thing under that.
+   Two ways, both from D1: Alt-click goes straight to it, and a second click on
+   the same spot moves on to it — the press keeps hold of what is selected, so
+   it can still be dragged, and only a click that did not move steps down.
+
+   "The same spot" is a few pixels with the camera where it was. A second
+   press inside the double-click time is the second half of a double-click,
+   which opens the top thing's card, so it is not taken as a step down as well;
+   otherwise double-clicking a token on a drawing would select the drawing
+   and open the token. */
+const SAME_SPOT_PX = 4;
+const DOUBLE_CLICK_MS = 500;
+let lastPress = null;
+
+function pressedAgain(sx, sy) {
+  const p = lastPress;
+  if (!p) return false;
+  if (p.cx !== state.cam.x || p.cy !== state.cam.y || p.z !== state.cam.z) return false;
+  if (performance.now() - p.t < DOUBLE_CLICK_MS) return false;
+  return Math.abs(sx - p.sx) <= SAME_SPOT_PX && Math.abs(sy - p.sy) <= SAME_SPOT_PX;
 }
+
+/* What a player's hand may take: their own token, and nothing else on the
+   narrator's map. Null for the narrator, who may take anything. */
+const handAllows = () => (isPlayerMode() ? it => it.charId === PLAYER_CHAR_ID : null);
+
+/* A short name for whatever a step down landed on, for the toast. */
+function nameOf(it) {
+  if (it.name) return it.name;
+  return {
+    token: 'a token', lamp: 'a lamp', stroke: it.closed ? 'a polygon' : 'a drawing',
+    line: it.arrow ? 'an arrow' : 'a line', shape: 'a shape', ellipse: 'an ellipse',
+    text: `"${String(it.text || '').slice(0, 24)}"`, image: 'a map image',
+  }[it.kind] || 'something';
+}
+
+/* Moving an image is this module's job; refreshing the scene's preview and
+   the Map window, and the map store, are the scene's. A hook rather than an
+   import, because scenes.js already reaches this way round. */
+let onImagesChanged = null;
+export function setImageHook(fn) { onImagesChanged = fn; }
+
+const isArt = it => it?.kind === 'image';
 
 export function initTools() {
   const cv = view.cv;
@@ -221,66 +263,55 @@ export function initTools() {
         toast(d.open ? 'Door opened' : 'Door closed');
         return;
       }
-      /* A corner handle of the already-selected map, before anything else:
-         it sits over the map's own pixels and over whatever is drawn on top,
-         and it is a 7px target that has to win. */
-      const corner = backdropHandleAt(sx, sy, w2s);
-      if (corner) {
-        /* The image is replaced, never edited, on every move of a drag, so
-           the object as it is now is the "before" undo needs. */
-        ui.drag = { mode: 'bdscale', corner, imBefore: state.image };
+      /* A corner handle of the already-selected image, before anything else:
+         it sits over the image's own pixels and over whatever is drawn on
+         top, and it is a 7px target that has to win. That is the "handles"
+         at the head of the precedence. */
+      const handle = !isPlayerMode() && imageHandleAt(sx, sy, w2s);
+      if (handle) {
+        ui.drag = { mode: 'imgscale', it: handle.it, corner: handle.corner, before: placementOf(handle.it), moved: false };
         return;
       }
 
-      const it = pick(w.x, w.y);
+      /* Every visible, unlocked layer, best first; a player's hand only
+         ever finds their own token. */
+      const again = pressedAgain(sx, sy);
+      lastPress = { sx, sy, cx: state.cam.x, cy: state.cam.y, z: state.cam.z, t: performance.now() };
+      const stack = pickStack(w.x, w.y, { allow: handAllows() });
+      const wasSelected = ui.sel.item;
+      const { item: it, next } = chooseFromStack(stack, ui.sel.item, { alt: e.altKey, again });
       if (it) {
-        const itLayer = state.layers.find(l => l.id === it.layerId);
-        // Players move their own token and nothing else on the narrator's map.
-        const mine = !isPlayerMode() || it.charId === PLAYER_CHAR_ID;
-        if (itLayer && !itLayer.locked && mine) {
-          normaliseItem(it);
-          /* Grabbing one of a selected group drags the whole group, keeping
-             the spacing between them. Grabbing anything else starts over. */
-          const inGroup = ui.sel.group.includes(it);
-          if (!inGroup) ui.sel.group = [];
-          ui.sel.item = it;
-          ui.drag = {
-            mode: 'move', it, dx: w.x - it.x, dy: w.y - it.y, moved: false,
-            // Where everything being dragged started, for undo on release.
-            before: positionsOf(inGroup ? ui.sel.group : [it]),
-            group: inGroup
-              ? ui.sel.group.filter(g => g !== it).map(g => (normaliseItem(g), { it: g, dx: w.x - g.x, dy: w.y - g.y }))
-              : null,
-          };
-          requestDraw(); return;
-        }
-      }
-      /* Nothing on the map, but the map itself is under the pointer. Grabbing
-         it needs the Map layer visible and unlocked, which reuses the lock
-         already in the Layers panel rather than inventing a second one. */
-      if (!isPlayerMode() && backdropAt(w.x, w.y)) {
-        ui.sel.item = null;
-        ui.sel.group = [];
-        ui.backdrop = true;
+        normaliseItem(it);
+        /* Grabbing one of a selected group drags the whole group, keeping
+           the spacing between them. Grabbing anything else starts over. */
+        const inGroup = ui.sel.group.includes(it);
+        if (!inGroup) ui.sel.group = [];
+        ui.sel.item = it;
         ui.drag = {
-          mode: 'bdmove', moved: false,
-          dx: w.x - (state.image.x || 0),
-          dy: w.y - (state.image.y || 0),
-          imBefore: state.image,
+          mode: 'move', it, dx: w.x - it.x, dy: w.y - it.y, moved: false,
+          // What a click here steps down to, if this press is a click.
+          next,
+          // Where everything being dragged started, for undo on release.
+          before: positionsOf(inGroup ? ui.sel.group : [it]),
+          group: inGroup
+            ? ui.sel.group.filter(g => g !== it).map(g => (normaliseItem(g), { it: g, dx: w.x - g.x, dy: w.y - g.y }))
+            : null,
         };
-        /* Grabbing the map opens the window that styles it, which is where
-           every control for it lives now. */
-        revealWin('map');
-        requestDraw();
-        return;
+        /* Grabbing a map opens the window that manages it, which is where
+           every control for it lives. */
+        if (isArt(it)) { revealWin('map'); renderIfOpen('map'); }
+        // Letting go of one for something else: the window stops being about it.
+        else if (isArt(wasSelected)) renderIfOpen('map');
+        requestDraw(); return;
       }
 
       /* Empty space drags a selection box, the way an RTS does. Panning is
          still middle or right drag, and the Pan tool (H). A player gets the
          old pan, since they have nothing on the map to marquee. */
+      const hadArt = isArt(ui.sel.item);
       ui.sel.item = null;
       ui.sel.group = [];
-      ui.backdrop = false;
+      if (hadArt) renderIfOpen('map');
       if (isPlayerMode()) {
         ui.drag = { mode: 'pan', sx, sy, cx: state.cam.x, cy: state.cam.y };
       } else {
@@ -393,7 +424,10 @@ export function initTools() {
     }
 
     if (state.tool === 'erase') {
-      const it = pick(w.x, w.y);
+      /* The same reach as Select, locked layers included so the lock can be
+         named. Never map art: one stray click with the eraser would take the
+         battlemap off, and a map is deleted on purpose, from its window. */
+      const it = pickStack(w.x, w.y, { locked: true }).find(x => x.kind !== 'image');
       /* A locked layer refuses the eraser for the same reason it refuses a
          drag: locking the map layer is how a narrator draws over it without
          wrecking it, and an eraser that ignored the lock deleted it anyway. */
@@ -456,13 +490,9 @@ export function initTools() {
       moveMeasure(w);
       return;
     }
-    else if (drag.mode === 'bdmove') {
-      state.image = { ...state.image, x: w.x - drag.dx, y: w.y - drag.dy };
-      drag.moved = true;
-    }
-    else if (drag.mode === 'bdscale') {
-      state.image = scaleFromCorner(state.image, drag.corner, w.x, w.y);
-      drag.moved = true;
+    else if (drag.mode === 'imgscale') {
+      // Edited in place: the selection, the align and undo all hold it by id or reference.
+      if (setPlacement(drag.it, scaleFromCorner(drag.it, drag.corner, w.x, w.y))) drag.moved = true;
     }
     else if (drag.mode === 'pan') {
       state.cam.x = drag.cx + (sx - drag.sx);
@@ -518,6 +548,10 @@ export function initTools() {
       const y0 = Math.min(drag.y0, drag.y1), y1 = Math.max(drag.y0, drag.y1);
       if (x1 - x0 > 4 || y1 - y0 > 4) {
         const hits = state.items.filter(i => {
+          /* Never map art. A box dragged over a battlemap to gather tokens
+             is a box over the map, not a box round it, and a map swept into a
+             group would be dragged along with them. */
+          if (isArt(i)) return false;
           const L = state.layers.find(l => l.id === i.layerId);
           if (!L || !L.visible || L.locked) return false;
           if (L.narrator && state.playerView) return false;
@@ -539,14 +573,20 @@ export function initTools() {
         } else if (ui.sel.group.length > 1) {
           showGroupCard();
         }
+      } else if (!isPlayerMode()) {
+        /* A click that found nothing it may take. Where something IS there
+           and its layer is locked, that is the one "why did my click find
+           nothing" left, so it is said rather than discovered. */
+        const L = lockedUnder(drag.x0, drag.y0);
+        if (L) toast(`"${L.name}" is locked. Unlock it in Layers to pick that up.`);
       }
       ui.temp = null; ui.drag = null; requestDraw();
       return;
     }
-    if (drag.mode === 'bdmove' || drag.mode === 'bdscale') {
+    if (drag.mode === 'imgscale') {
       if (drag.moved) {
-        onBackdropMoved?.(state.image);
-        keep(imageAction(drag.imBefore, state.image));
+        keep(placeAction(drag.before, drag.it));
+        onImagesChanged?.();
       }
       ui.temp = null; ui.drag = null; requestDraw();
       return;
@@ -567,13 +607,24 @@ export function initTools() {
       if (drag.moved && (drag.it.kind === 'token' || drag.it.kind === 'lamp')) computeLight();
       // The whole drag, group and all, is one thing to undo.
       if (drag.moved) keep(moveAction(drag.before, state.items));
+      // A map that moved changes the scene's preview and the Map window.
+      if (drag.moved && isArt(drag.it)) onImagesChanged?.();
       /* A player owns exactly one thing on this map: where their token is.
          Said on release rather than per frame — the room needs the answer,
          not the journey. */
       if (drag.moved && isPlayerMode()) publishMyToken();
+      /* A second click on the same spot steps down to what is underneath,
+         and says what it landed on: the thing selected may be hidden under
+         the one on top of it. */
+      if (!drag.moved && drag.next) {
+        ui.sel.item = drag.next;
+        ui.sel.group = [];
+        toast(`Underneath: ${nameOf(drag.next)}`);
+        openCardFor(drag.next);
+      }
       // A click, not a drag. Every token opens a card of some kind; a shape
       // or a lamp opens the property panel, the way it does when placed.
-      if (!drag.moved) openCardFor(drag.it);
+      else if (!drag.moved) openCardFor(drag.it);
     }
     else if (drag.mode === 'pencil') {
       /* A stroke is a bag of points, but dragging one needs a reference to
@@ -615,11 +666,11 @@ export function initTools() {
     // teach. The second click of the pair has already added its point.
     if (poly) { endPoly(); return; }
     const w = s2w(e.offsetX, e.offsetY);
-    const it = pick(w.x, w.y);
     // Same rule as a single click: a player reaches their own token and
     // nothing else. Without this, a double-click opened the property panel —
     // and its Delete button — on anything on the narrator's map.
-    if (it && (!isPlayerMode() || it.charId === PLAYER_CHAR_ID)) {
+    const it = pickStack(w.x, w.y, { allow: handAllows(), locked: true })[0];
+    if (it) {
       ui.sel.item = it; requestDraw();
       // Alt goes straight past the card to the full sheet.
       const ch = characterFor(it);
@@ -648,11 +699,6 @@ export function initTools() {
        undo in a text box is left alone. */
     const hist = historyFor(e);
     if (hist) { e.preventDefault(); stepHistory(hist); return; }
-    if ((e.key === 'Delete' || e.key === 'Backspace') && ui.backdrop) {
-      ui.backdrop = false;
-      onBackdropRemove?.();
-      return;
-    }
     if ((e.key === 'Delete' || e.key === 'Backspace') && (ui.sel.item || ui.sel.group.length)) {
       const gone = new Set(ui.sel.group);
       if (ui.sel.item) gone.add(ui.sel.item);
@@ -660,6 +706,12 @@ export function initTools() {
       state.items = state.items.filter(i => !gone.has(i));
       ui.sel.item = null; ui.sel.group = [];
       if (gone.has(ui.hover)) ui.hover = null;
+      /* A map deleted here keeps its bytes for as long as Ctrl+Z could want
+         them; scenes.js lets them go when the history does. */
+      if ([...gone].some(isArt)) {
+        if (ui.align && !alignTarget()) cancelAlign();
+        onImagesChanged?.();
+      }
       hidePop(); computeLight(); requestDraw();
     }
     if (e.key === 'Escape') {
@@ -674,8 +726,9 @@ export function initTools() {
       if (cancelAlign()) { renderIfOpen('map'); return; }
       if (cancelPoly()) return;
       if (clearMeasures()) return;
-      if (ui.backdrop) { ui.backdrop = false; requestDraw(); return; }
+      const hadArt = isArt(ui.sel.item);
       ui.sel.item = null; ui.sel.group = [];
+      if (hadArt) renderIfOpen('map');
       hidePop(); hideTextEntry(); hideTokenCard(); hideMonsterCard(); hideStatCard(); hideGroupCard(); requestDraw();
     }
     // Enter finishes whatever is open: a polygon, or a ruler path. Neither
@@ -686,6 +739,8 @@ export function initTools() {
     if ((e.key === 'a' || e.key === 'A') && (e.ctrlKey || e.metaKey) && !isPlayerMode()) {
       e.preventDefault();
       ui.sel.group = state.items.filter(i => {
+        // Not the maps, for the reason the marquee leaves them out.
+        if (isArt(i)) return false;
         const L = state.layers.find(l => l.id === i.layerId);
         return L && L.visible && !L.locked && !(L.narrator && state.playerView);
       });
@@ -727,9 +782,10 @@ export function initTools() {
   initTextEntry();
 }
 
-/* Through the layers in the order they are drawn. A narrator who wants to
-   select a drawing under a token changes which layer is live, and reaching for
-   the Layers panel to do it breaks the thing they were in the middle of. */
+/* Through the layers in the order they are drawn. Select no longer cares
+   which layer is live, so this is for choosing where the next new thing lands
+   — a second drawing layer, say — without reaching for the Layers panel in
+   the middle of something. */
 function stepLayer(dir) {
   const i = state.layers.findIndex(l => l.id === state.activeLayerId);
   const n = state.layers.length;
@@ -794,6 +850,7 @@ function nudgeSelection(e) {
   keep(moveAction(before, state.items));
 
   if (movable.some(it => it.kind === 'token' || it.kind === 'lamp')) computeLight();
+  if (movable.some(isArt)) onImagesChanged?.();
   requestDraw();
   publishSoon();
   if (isPlayerMode()) publishMyToken();

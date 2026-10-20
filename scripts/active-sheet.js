@@ -292,7 +292,8 @@ function spellcasting() {
 
 // The check the class casts on, or null when it names none (Spirit, then).
 function getSpellcastingStat() {
-    return spellcasting().cast?.key || null;
+    // A casting check set by hand at the table wins, as it does there.
+    return state.char.castingCheck || spellcasting().cast?.key || null;
 }
 
 // Mana max, and since G0.2 the class resource's too: both are where step
@@ -309,6 +310,9 @@ function calcManaMax() {
         castTotal: statKey ? checkTotalOf(all.find(c => c.key === statKey)) : 0,
         castLabel: statKey ? C.checkLabel(statKey) : '',
         gain: C.manaGainIn(tableProgression()),
+        // The table's Mana overrides, carried in the one shape (G0.3).
+        flat: state.resources.MN.flat,
+        bonus: state.resources.MN.bonus || 0,
     });
     const total = mana.max;
     // Show the default and say where it came from: the pill says how its
@@ -400,6 +404,7 @@ async function loadClassData() {
         const optJson = await optRes.json();
         classBaseData = baseJson?.classes || [];
         classOptData = optJson?.classes || {};
+        onClassDataForShape();
         populateClassSelect();
         if (state.char.classKey) {
             populatePathTalentSelects(state.char.classKey);
@@ -1584,8 +1589,10 @@ function renderSpeciesView() {
             <span class="species-display-name">${[titleCase(state.char.species), titleCase(state.char.speciesOption)].filter(Boolean).join(' ')}</span>
             <span class="species-display-meta">${state.char.size ? `Size ${state.char.size}` : ''}</span>
         </div>
-        ${sf ? renderStepCard({ name: sf.name, description: sf.effect, action: sf.action, check: sf.check }) : ''}
-        ${ssf ? renderStepCard({ name: ssf.name, description: ssf.effect, action: 'Passive' }) : ''}`;
+        ${sf ? renderStepCard({ name: sf.name, description: sf.effect, action: sf.action, check: sf.check },
+            C20().speciesFeatureKey(state.char.species)) : ''}
+        ${ssf ? renderStepCard({ name: ssf.name, description: ssf.effect, action: 'Passive' },
+            C20().speciesSubKey(state.char.species)) : ''}`;
 }
 
 // ── CLASS VIEW (Features panel) ───────────────────────────────────────────────
@@ -1615,14 +1622,18 @@ function renderClassView() {
     // "Storm Stance: Resolve" upgrades "Storm Stance" - strip the ": Variant" suffix along with roman numerals
     const featFamily = name => (name || '').split(':')[0].replace(/\s+(II|III|IV|V|VI|VII|VIII)\s*$/i, '').trim();
 
-    // Group unlocked progression steps under their base feature
-    function buildGroupedCards(initSteps, progSteps, checkedArr) {
+    // Group unlocked progression steps under their base feature. `entry` and
+    // `kind` give each card its feature key (G0.3): the step's index in the
+    // entry's full list, which is the table's key for the same step.
+    function buildGroupedCards(initSteps, progSteps, checkedArr, entry, kind) {
         const baseCards = new Map();
         const romanRx = /\s+(II|III|IV|V|VI|VII|VIII)\s*$/i;
+        const all = entry?.[kind]?.steps || [];
+        const card = s => renderStepCard(s, entry ? C20().stepKey(entry.name, all.indexOf(s)) : null);
 
         // Step-0 features are always bases
         initSteps.forEach(s => {
-            baseCards.set(featFamily(s.name), { baseHtml: renderStepCard(s), upgrades: [] });
+            baseCards.set(featFamily(s.name), { baseHtml: card(s), upgrades: [] });
         });
 
         // Pass 1: register unlocked steps that are clearly base features
@@ -1633,7 +1644,7 @@ function renderClassView() {
             if (romanRx.test(s.name)) return;
             const fam = featFamily(s.name);
             if (!baseCards.has(fam)) {
-                baseCards.set(fam, { baseHtml: renderStepCard(s), upgrades: [] });
+                baseCards.set(fam, { baseHtml: card(s), upgrades: [] });
             }
         });
 
@@ -1644,10 +1655,10 @@ function renderClassView() {
             if (!isUpgrade) return;
             const fam = featFamily(s.name);
             if (baseCards.has(fam)) {
-                baseCards.get(fam).upgrades.push(renderStepCard(s));
+                baseCards.get(fam).upgrades.push(card(s));
             } else {
                 // Orphan - base not found or not yet unlocked, show standalone
-                baseCards.set(fam + '__' + i, { baseHtml: renderStepCard(s), upgrades: [] });
+                baseCards.set(fam + '__' + i, { baseHtml: card(s), upgrades: [] });
             }
         });
 
@@ -1672,15 +1683,15 @@ function renderClassView() {
             name: f.name,
             description: Array.isArray(f.description) ? f.description.join(' ') : (f.description || ''),
             action: null, check: '',
-        })).join('')
+        }, C20().classFeatureKey(state.char.classKey, f.name))).join('')
         : '';
 
     const pathCards = (pathInit.length || pathProgSteps.length)
-        ? buildGroupedCards(pathInit, pathProgSteps, state.progression.pathChecked)
+        ? buildGroupedCards(pathInit, pathProgSteps, state.progression.pathChecked, pathEntry, 'path')
         : '';
 
     const talentCards = (talentInit.length || talentProgSteps.length)
-        ? buildGroupedCards(talentInit, talentProgSteps, state.progression.talentChecked)
+        ? buildGroupedCards(talentInit, talentProgSteps, state.progression.talentChecked, talentEntry, 'talent')
         : '';
 
     el.innerHTML = `
@@ -1696,12 +1707,35 @@ function renderClassView() {
 
 function esc(str) { return String(str || '').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); }
 
-function renderStepCard(s) {
-    const name = s?.name || '';
-    const override = state.char.featureOverrides?.[name] || {};
-    const desc = override.desc !== undefined ? override.desc : (s?.description || '');
-    const hideRoll = override.hideRoll || false;
-    const check = s?.check || '';
+// A feature's edits for this character (G0.3): the table's per-field form,
+// under a key both apps work out the same way, so an edit made on either
+// shows on the other. An edit from before G0.3 was keyed by the feature's
+// name as { desc, hideRoll }; it is read as a fallback until the class data
+// is here to place it under its key (migrateMyOverrides).
+function featureAsEdited(s, key) {
+    const C = C20();
+    const written = {
+        key, name: s?.name || '', effect: s?.description || '', action: s?.action || '',
+        check: s?.check || '', range: s?.range || '', damage: s?.damage, damageType: s?.damageType || '',
+        duration: s?.duration || '',
+    };
+    const f = key ? C.withOverride(state.char, written) : { ...written };
+    const legacy = state.char.featureOverrides?.[written.name];
+    if (!f.edited && C.isLegacyOverride(legacy)) {
+        if (legacy.desc !== undefined) f.effect = legacy.desc;
+        if (legacy.hideRoll) f.hideRoll = true;
+    }
+    return f;
+}
+
+function renderStepCard(s, key = null) {
+    const written = s?.description || '';
+    const f = featureAsEdited(s, key);
+    const name = f.name;
+    const desc = f.effect || '';
+    const hideRoll = !!f.hideRoll;
+    const check = f.check || '';
+    s = { ...s, name: f.name, action: f.action, check: f.check, range: f.range, damage: f.damage, damageType: f.damageType };
     const tags = [];
     if (s?.action) tags.push(s.action);
     if (s?.check) tags.push(`Check: ${s.check}`);
@@ -1730,6 +1764,8 @@ function renderStepCard(s) {
                     data-desc="${esc(desc)}"><img src="../assets/icons/chat.png" class="btn-icon" alt="chat"></button>
                 <button class="step-action-btn step-edit-trigger" type="button" title="Edit"
                     data-action="edit"
+                    data-feat-key="${esc(key || '')}"
+                    data-written="${esc(written)}"
                     data-feat-name="${esc(name)}">✎</button>
             </div>
         </div>
@@ -2262,27 +2298,134 @@ function chatIsPlain(m) {
 
 const STORAGE_KEY = 'arc-active-sheet';
 
+// ── ONE CHARACTER SHAPE (G0.3) ────────────────────────────────────────────────
+// What is saved is the shape both apps share (scripts/check20/shape.js), not
+// this page's own: Gaslight and the cloud read it as it is. The sheet still
+// works in its own shape in memory - checks as two arrays, MN, steps by the
+// index its Progression list uses - and converts at the edge, here.
+//
+// One wrinkle. The saved step keys count every step in an entry; this page's
+// count only the steps it sells. For the three entries with two opening steps
+// the conversion needs the class data, which arrives after the sheet has
+// loaded. So until it does, the keys that were loaded are written back as
+// they were (`_canonBase`), and loadClassData() redoes the conversion
+// exactly. A save from before G0.3 has no such keys to hand back, so it stays
+// in its old shape until the class data is here to convert it properly.
+let _canonBase = null;      // the shared-shape character last loaded or saved
+let _stepsExact = true;     // false while the step lists were converted without class data
+let _adopting = false;      // applying the cloud copy: not a change of ours to send back
+let _adoptSavedAt = 0;
+// Who wrote a cloud copy: this page, this load. Not the device - the table and
+// the phone can share a browser and must still hear each other.
+const WRITER = `phone-${Math.random().toString(36).slice(2, 10)}`;
+// The savedAt of the last copy this device knows the cloud has.
+const PUSHED_AT_KEY = 'arc-cloud-pushed-at';
+
+function classDataLoaded() { return Object.keys(classOptData || {}).length > 0; }
+
+// An entry's steps by name, or null while the class data is still loading.
+function stepsOf(name, kind) {
+    if (!name || !classDataLoaded()) return null;
+    for (const list of Object.values(classOptData)) {
+        for (const e of (Array.isArray(list) ? list : [])) if (e?.name === name) return e?.[kind]?.steps || null;
+    }
+    return null;
+}
+
+function classFeaturesOf(key) {
+    if (!classBaseData.length) return null;
+    return classBaseData.find(c => String(c.name).toLowerCase() === key)?.features || null;
+}
+
+const shapeData = () => ({ stepsOf, classFeatures: classFeaturesOf });
+
+// This page's state, in its own (pre-G0.3) save shape.
+function phoneSave() {
+    return {
+        char: state.char,
+        resources: state.resources,
+        checks: state.checks,
+        activeConditions: [...state.activeConditions],
+        equipment: state.equipment,
+        progression: state.progression,
+        chat: state.chat.slice(0, 50),
+    };
+}
+
+function currentCanonical() {
+    return C20().canonicalFromPhone(phoneSave(), { ...shapeData(), base: _canonBase });
+}
+
+// A canonical character into this page's state.
+function applyCanonical(canon) {
+    const C = C20();
+    const { save, exact } = C.phoneFromCanonical(canon, shapeData());
+    applySave(save);
+    _canonBase = C.toCanonical(canon);
+    _stepsExact = exact;
+}
+
+// Called once the class data is in: step lists converted without it are
+// converted again, exactly, and feature edits from before G0.3 are moved to
+// their keys now that the names can be matched.
+function onClassDataForShape() {
+    const C = C20();
+    if (_canonBase && !_stepsExact) {
+        const { save, exact } = C.phoneFromCanonical(_canonBase, shapeData());
+        state.progression.pathChecked = save.progression.pathChecked;
+        state.progression.talentChecked = save.progression.talentChecked;
+        _stepsExact = exact;
+    }
+    const view = {
+        species: state.char.species, speciesFeature: state.char.speciesFeature,
+        speciesSubFeature: state.char.speciesSubFeature,
+        pathName: state.char.pathName, talentName: state.char.talentName,
+        classKey: C.canonicalClassKey(state.char.classKey),
+        featureOverrides: state.char.featureOverrides || {},
+    };
+    C.migrateOverrides(view, shapeData());
+    state.char.featureOverrides = view.featureOverrides;
+}
+
+function localSavedAt() {
+    try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null')?.savedAt || 0; } catch { return 0; }
+}
+function pushedAt() { return Number(localStorage.getItem(PUSHED_AT_KEY) || 0); }
+// Something here the cloud has not got. A save with no time on it (the old
+// shape) is assumed to be.
+function cloudDirty() { const at = localSavedAt(); return !at || at > pushedAt(); }
+
 // ── CLOUD SAVE ────────────────────────────────────────────────────────────────
 // Deliberately NOT on every saveState - that fires on every HP tick and would
-// burn the free tier's daily write budget in an afternoon. A slow heartbeat
-// plus a push when the page is backgrounded covers the player who plays for
-// three hours and never thinks to tap Save.
+// burn the free tier's daily write budget in an afternoon. At most one write
+// per two minutes while something is changing, plus a push when the page is
+// backgrounded, covers the player who plays for three hours and never thinks
+// to tap Save. Only a change made HERE is pushed: since the table writes to
+// the same character (G2.2), pushing an unchanged copy could undo its write.
 
 const CLOUD_SAVE_INTERVAL = 120000;   // 2 minutes
 let _lastCloudSave = 0;
+let _cloudTimer = null;
 
 function pushCharacterToCloud() {
     if (!window.ArcCloud?.available()) return;
     const id  = localStorage.getItem('arc-active-save-id');
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!id || !raw) return;            // unsaved character has no slot to sync to
+    if (!cloudDirty()) return;
     _lastCloudSave = Date.now();
-    window.ArcCloud.push(id, raw, Date.now());
+    const at = localSavedAt() || Date.now();
+    window.ArcCloud.push(id, raw, at, { device: WRITER }).then(r => {
+        if (r?.ok) localStorage.setItem(PUSHED_AT_KEY, String(at));
+    });
 }
 
+// A trailing push, so the last change in a burst is not left waiting for the
+// next one.
 function throttledCloudSave() {
-    if (Date.now() - _lastCloudSave < CLOUD_SAVE_INTERVAL) return;
-    pushCharacterToCloud();
+    const wait = CLOUD_SAVE_INTERVAL - (Date.now() - _lastCloudSave);
+    if (wait <= 0) { pushCharacterToCloud(); return; }
+    if (!_cloudTimer) _cloudTimer = setTimeout(() => { _cloudTimer = null; pushCharacterToCloud(); }, wait);
 }
 
 // Backgrounding the app is the last reliable moment to capture a session.
@@ -2290,21 +2433,80 @@ document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'hidden') pushCharacterToCloud();
 });
 
+// ── THE CLOUD CHARACTER, LIVE (G2.2) ──────────────────────────────────────────
+// The table writes wounds, armour, conditions, Mana and the class resource
+// back to this character. Listening to our own document costs one read when
+// it starts and one per change somebody else makes; our own writes come back
+// as local echoes, which are skipped.
+let _charUnsub = null;
+
+function followCloudCharacter() {
+    const a = window.__arc;
+    if (_charUnsub || !window.Check20 || !window.ArcCloud?.available()) return;
+    const id = localStorage.getItem('arc-active-save-id');
+    if (!id) return;
+    _charUnsub = a.onSnapshot(a.doc(a.db, 'users', a.uid, 'characters', id), snap => {
+        if (snap.metadata?.hasPendingWrites || !snap.exists()) return;
+        const d = snap.data() || {};
+        if (d.device === WRITER) return;
+        // A copy from before G2.2 carries no writer, and its time cannot be
+        // trusted against a local save that may have none either. Only what
+        // a table or another sheet wrote since is taken live; Home's download
+        // still offers the old ones, and asks first.
+        if (!d.device) return;
+        const at = Number(d.savedAt) || 0;
+        if (at <= pushedAt() && at <= localSavedAt()) return;   // nothing we have not seen
+        let parsed = null;
+        try { parsed = JSON.parse(d.data || 'null'); } catch { return; }
+        const canon = C20().toCanonical(parsed, shapeData());
+        if (!canon) return;
+        if (!cloudDirty()) adoptCloud(canon, at, true);
+        // Changed here as well: keep our changes and take only its vitals,
+        // and only if they are newer than our last change.
+        else if (at > localSavedAt()) adoptCloud(canon, at, false);
+    }, err => console.warn('[ARC] cloud character listener:', err?.code || err));
+}
+
+function adoptCloud(canon, at, whole) {
+    const C = C20();
+    let next;
+    if (whole) { next = canon; next.chat = state.chat.slice(0, 50); }
+    else { next = currentCanonical(); C.copyVitals(canon, next); }
+    _adopting = whole;
+    _adoptSavedAt = at;
+    try {
+        applyCanonical(next);
+        saveState();
+        if (whole) localStorage.setItem(PUSHED_AT_KEY, String(at));
+        rerenderSheet();
+    } finally { _adopting = false; }
+}
+
+// Everything that shows the character, after it changed underneath the page.
+function rerenderSheet() {
+    for (const fn of [syncUI, syncBioInputs, syncTopbar, renderConditions, syncConditionsBar,
+        renderQuickChecks, renderEquipment, renderInventory, renderSpeciesView, renderClassView,
+        renderProgression, renderOtherGains, applyTheme, updateXpDisplay]) {
+        try { fn(); } catch (e) { console.warn('[ARC] redraw after a cloud change:', e); }
+    }
+}
+
 
 function saveState() {
     try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify({
-            char: state.char,
-            resources: state.resources,
-            checks: state.checks,
-            activeConditions: [...state.activeConditions],
-            equipment: state.equipment,
-            progression: state.progression,
-            chat: state.chat.slice(0, 50),
-        }));
+        // A pre-G0.3 save, before the class data can convert its steps: leave it
+        // in its own shape for now rather than guess (see ONE CHARACTER SHAPE).
+        if (!_canonBase && !classDataLoaded()) {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(phoneSave()));
+        } else {
+            const canon = currentCanonical();
+            canon.savedAt = _adopting ? _adoptSavedAt : Date.now();
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(canon));
+            _canonBase = canon;
+        }
     } catch (_) { }
     debouncedRoomSync();
-    throttledCloudSave();
+    if (!_adopting) throttledCloudSave();
 }
 
 
@@ -3218,24 +3420,12 @@ async function syncToRoom({ force = false } = {}) {
     const room = localStorage.getItem('arc-room');
     if (!arc?.db || !arc?.uid || !room) return;
 
-    const c = state.char        || {};
-    const r = state.resources   || {};
-    const p = state.progression || {};
     try {
-        const body = {
-            name:       c.name            || 'Player',
-            armor:      r.armor?.current  ?? 0,
-            woundsCur:  r.hp?.current     ?? 0,
-            woundsMax:  r.hp?.max         ?? 0,
-            mnCur:      r.MN?.current     ?? 0,
-            mnMax:      r.MN?.max         ?? 0,
-            gold:       c.wealth          ?? c.gold ?? 0,
-            xp:         p.xp              ?? 0,
-            species:    c.species         || '',
-            classKey:   c.classKey        || '',
-            pathName:   c.pathName        || '',
-            talentName: c.talentName      || '',
-        };
+        /* The summary every writer of this document writes the same way
+           (check20/shape.js). It names the cloud character this is, so a
+           table on another device loads the same one (G2.2). */
+        const body = C20().playerSummary(phoneSave(),
+            { charId: localStorage.getItem('arc-active-save-id') || '' });
 
         /* The fingerprint is of what was SAID, not of the timestamp - which is
            the whole trick, since a server timestamp differs every time and
@@ -3254,40 +3444,58 @@ async function syncToRoom({ force = false } = {}) {
     } catch(e) { console.error('[ARC] room sync failed:', e); }
 }
 
+// Any saved character: this page's old shape as it is, the shared shape
+// through phoneFromCanonical (G0.3). A save that cannot be read is copied
+// aside before anything can overwrite it - the next save would otherwise
+// replace it with a blank sheet two seconds later.
 function loadState() {
+    let raw = null;
     try {
-        const raw = localStorage.getItem(STORAGE_KEY);
+        raw = localStorage.getItem(STORAGE_KEY);
         if (!raw) return;
         const d = JSON.parse(raw);
-        if (d.char) Object.assign(state.char, d.char);
-        if (d.resources) {
-            Object.keys(d.resources).forEach(k => {
-                if (k === 'custom') {
-                    if (Array.isArray(d.resources.custom)) state.resources.custom = d.resources.custom;
-                } else if (state.resources[k]) {
-                    Object.assign(state.resources[k], d.resources[k]);
+        const C = C20();
+        if (C.shapeOf(d) === 'phone') { applySave(d); _canonBase = null; _stepsExact = true; return; }
+        const canon = C.toCanonical(d, shapeData());
+        if (canon) applyCanonical(canon);
+    } catch (e) {
+        console.error('[ARC] the saved character could not be read; kept as arc-active-sheet.broken', e);
+        try { if (raw) localStorage.setItem(STORAGE_KEY + '.broken', raw); } catch (_) { }
+    }
+}
+
+// This page's own save shape into its state.
+function applySave(d) {
+    if (d.char) Object.assign(state.char, d.char);
+    if (d.resources) {
+        Object.keys(d.resources).forEach(k => {
+            if (k === 'custom') {
+                if (Array.isArray(d.resources.custom)) state.resources.custom = d.resources.custom;
+            } else if (state.resources[k] && typeof d.resources[k] === 'object') {
+                Object.assign(state.resources[k], d.resources[k]);
+            } else {
+                state.resources[k] = d.resources[k];
+            }
+        });
+    }
+    if (d.checks) {
+        ['physical', 'mental'].forEach(g => {
+            if (!d.checks[g]) return;
+            d.checks[g].forEach(saved => {
+                const live = state.checks[g].find(c => c.key === saved.key);
+                if (live) {
+                    live.mod = saved.mod ?? 0;
+                    live.bonus = saved.bonus ?? 0;
+                    live.armorBonus = saved.armorBonus ?? 0;
                 }
             });
-        }
-        if (d.checks) {
-            ['physical', 'mental'].forEach(g => {
-                if (!d.checks[g]) return;
-                d.checks[g].forEach(saved => {
-                    const live = state.checks[g].find(c => c.key === saved.key);
-                    if (live) {
-                        live.mod = saved.mod ?? 0;
-                        live.bonus = saved.bonus ?? 0;
-                        live.armorBonus = saved.armorBonus ?? 0;
-                    }
-                });
-            });
-        }
-        if (Array.isArray(d.activeConditions)) state.activeConditions = new Set(d.activeConditions);
-        // Drop nameless entries - older saves picked up a blank starting item from classes.json
-        if (Array.isArray(d.equipment)) state.equipment = d.equipment.filter(e => e?.name?.trim());
-        if (d.progression) Object.assign(state.progression, d.progression);
-        if (Array.isArray(d.chat)) state.chat = d.chat;
-    } catch (_) { }
+        });
+    }
+    if (Array.isArray(d.activeConditions)) state.activeConditions = new Set(d.activeConditions);
+    // Drop nameless entries - older saves picked up a blank starting item from classes.json
+    if (Array.isArray(d.equipment)) state.equipment = d.equipment.filter(e => e?.name?.trim());
+    if (d.progression) Object.assign(state.progression, d.progression);
+    if (Array.isArray(d.chat)) state.chat = d.chat;
 }
 
 // ── DOM CACHE ─────────────────────────────────────────────────────────────────
@@ -4802,10 +5010,11 @@ function bindProgressionPanel() {
             const card = btn.closest('.step-card');
             if (!card) return;
             const featName = btn.dataset.featName;
-            const override = state.char.featureOverrides?.[featName] || {};
-            const curDesc = override.desc !== undefined ? override.desc
-                : (card.querySelector('.step-desc')?.textContent || '');
-            const curHide = override.hideRoll || false;
+            const featKey = btn.dataset.featKey || '';
+            const written = btn.dataset.written || '';
+            const shown = featureAsEdited({ name: featName, description: written }, featKey || null);
+            const curDesc = shown.effect || '';
+            const curHide = !!shown.hideRoll;
             card.innerHTML = `<div class="step-edit-form">
                 <div class="step-edit-title">${featName}</div>
                 <textarea class="step-edit-desc" rows="4">${curDesc}</textarea>
@@ -4814,7 +5023,8 @@ function bindProgressionPanel() {
                 </label>
                 <div class="step-edit-btns">
                     <button class="step-action-btn step-edit-btn step-edit-btn--save"
-                        data-action="save-edit" data-feat-name="${esc(featName)}" type="button">Save</button>
+                        data-action="save-edit" data-feat-name="${esc(featName)}"
+                        data-feat-key="${esc(featKey)}" data-written="${esc(written)}" type="button">Save</button>
                     <button class="step-action-btn step-edit-btn step-edit-btn--cancel"
                         data-action="cancel-edit" type="button">Cancel</button>
                 </div>
@@ -4829,10 +5039,21 @@ function bindProgressionPanel() {
             const textarea = card.querySelector('.step-edit-desc');
             const checkbox = card.querySelector('input[type="checkbox"]');
             if (!state.char.featureOverrides) state.char.featureOverrides = {};
-            state.char.featureOverrides[featName] = {
-                desc: textarea?.value ?? '',
-                hideRoll: checkbox?.checked || false,
-            };
+            const featKey = btn.dataset.featKey || '';
+            if (featKey) {
+                // The table's form (G0.3): only what differs from the written
+                // text is kept, and the old name-keyed entry gives way to it.
+                const C = C20();
+                const f = { key: featKey, effect: btn.dataset.written || '' };
+                C.setOverride(state.char, f, 'effect', textarea?.value ?? '');
+                C.setHideRoll(state.char, f, !!checkbox?.checked);
+                if (C.isLegacyOverride(state.char.featureOverrides[featName])) delete state.char.featureOverrides[featName];
+            } else {
+                state.char.featureOverrides[featName] = {
+                    desc: textarea?.value ?? '',
+                    hideRoll: checkbox?.checked || false,
+                };
+            }
             saveState();
             renderClassView();
             return;
@@ -5037,6 +5258,10 @@ function clampNum(v) { const n = Number(v); return Number.isFinite(n) ? Math.max
 // works something out with them.
 document.addEventListener('DOMContentLoaded', () => whenCheck20(() => {
     loadState();
+    // The cloud copy of this character, live: the table writes to it (G2.2).
+    if (window.__arc?.uid) followCloudCharacter();
+    document.addEventListener('arc:firebase-ready', followCloudCharacter);
+    document.addEventListener('arc:auth-changed', followCloudCharacter);
 
     // Fire after Firebase auth resolves so uid is available
     function _trackSession() {

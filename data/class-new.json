@@ -1866,7 +1866,7 @@
               "action": "Upgrade",
               "check": "Strength",
               "range": "",
-              "description": "When you make a melee attack, gain +1 strength bonus until the end of your next turn. This bonus stacks if you hit with the same attack again before the end of your next turn. The bonus resets if you fail to hit before the duration ends.",
+              "description": "Making a melee attack grants +1 damage to your next melee attack before the end of your next turn, stacking the damage per attack made. If you fail to strike before the duration ends, the bonus damage is reset",
               "duration": "",
               "damage": "",
               "damageType": "",
@@ -3800,15 +3800,15 @@
       },
       {
         "class": "tank",
-        "name": "Bane",
+        "name": "Deformhound",
         "origin": "malform",
         "desc": "You have dipped into the Malform to become more than anyone has been before. Mutation and the power that it brings is all you care about. Your mind is lost but your body is strong",
         "path": {
           "steps": [
             {
               "step": 0,
-              "name": "Grappler",
-              "action": "",
+              "name": "Grapplex",
+              "action": "Passive",
               "check": "",
               "checkType": "",
               "range": "",
@@ -3821,6 +3821,20 @@
             },
             {
               "step": 1,
+              "name": "Bloodthrash",
+              "action": "Action",
+              "check": "",
+              "checkType": "",
+              "range": "",
+              "description": "As an action make a Survival Check then rupture your own blood vessels to project a line of caustic, boiling blood across a short-range dealing 1d6 fluid damage",
+              "duration": "",
+              "damage": "1d6",
+              "damageType": "Fluid",
+              "armor": "",
+              "condition": ""
+            },
+            {
+              "step": 2,
               "name": "Mind Thrash",
               "action": "Passive",
               "check": "",
@@ -3834,7 +3848,7 @@
               "condition": ""
             },
             {
-              "step": 2,
+              "step": 3,
               "name": "Relentless",
               "action": "Passive",
               "check": "",
@@ -3848,7 +3862,7 @@
               "condition": ""
             },
             {
-              "step": 3,
+              "step": 4,
               "name": "Grapplex II",
               "action": "Upgrade",
               "check": "",
@@ -3860,20 +3874,6 @@
               "damageType": "",
               "armor": "",
               "condition": ""
-            },
-            {
-              "step": 4,
-              "name": "Mind Thrash II",
-              "action": "Upgrade",
-              "check": "",
-              "checkType": "",
-              "range": "",
-              "description": "As an action you become Mind Trashed for 1 minute, while mind thrashed you gain advantage on Physical checks but you have the Concussion and Confused conditions. ",
-              "duration": "",
-              "damage": "",
-              "damageType": "",
-              "armor": "",
-              "condition": "Concussion, Confused"
             },
             {
               "step": 5,
@@ -3891,6 +3891,34 @@
             },
             {
               "step": 6,
+              "name": "Ultra Heavy",
+              "action": "Passive",
+              "check": "",
+              "checkType": "",
+              "range": "",
+              "description": "You have +10 wounds and can carry twice the bulk.",
+              "duration": "",
+              "damage": "",
+              "damageType": "",
+              "armor": "10",
+              "condition": ""
+            },
+            {
+              "step": 7,
+              "name": "Mind Thrash II",
+              "action": "Upgrade",
+              "check": "",
+              "checkType": "",
+              "range": "",
+              "description": "As an action you become Mind Trashed for 1 minute, while mind thrashed you gain advantage on Physical checks but you have the Concussion and Confused conditions. ",
+              "duration": "",
+              "damage": "",
+              "damageType": "",
+              "armor": "",
+              "condition": "Concussion, Confused"
+            },
+            {
+              "step": 8,
               "name": "Mind Thrash III",
               "action": "Upgrade",
               "check": "",
@@ -3904,41 +3932,13 @@
               "condition": ""
             },
             {
-              "step": 7,
-              "name": "",
-              "action": "",
-              "check": "",
-              "checkType": "",
-              "range": "",
-              "description": "",
-              "duration": "",
-              "damage": "",
-              "damageType": "",
-              "armor": "",
-              "condition": ""
-            },
-            {
-              "step": 8,
-              "name": "",
-              "action": "",
-              "check": "",
-              "checkType": "",
-              "range": "",
-              "description": "",
-              "duration": "",
-              "damage": "",
-              "damageType": "",
-              "armor": "",
-              "condition": ""
-            },
-            {
               "step": 9,
-              "name": "",
-              "action": "",
+              "name": "Terrormold II",
+              "action": "Upgrade",
               "check": "",
               "checkType": "",
               "range": "",
-              "description": "",
+              "description": "Adapt your form to develop whatever transport you need, gaining a climb and swim speed equal to your movement, and your movement does not Provoke.",
               "duration": "",
               "damage": "",
               "damageType": "",
@@ -3947,12 +3947,12 @@
             },
             {
               "step": 10,
-              "name": "",
-              "action": "",
+              "name": "Hibernation",
+              "action": "Passive",
               "check": "",
               "checkType": "",
               "range": "",
-              "description": "",
+              "description": "When you take the death condition, heal for +10 Wounds and take an immediate action; this feature cannot be used again until you speak to Bhaal in a nightmare. ",
               "duration": "",
               "damage": "",
               "damageType": "",
