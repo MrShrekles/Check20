@@ -64,10 +64,11 @@ export function initTables() {
   ensureTableData().catch(() => { });
 
   $('chatlog').addEventListener('click', e => {
-    const b = e.target.closest('[data-dmgtable]');
+    // The shared card's button (scripts/check20/cards.js), the same on the phone.
+    const b = e.target.closest('[data-c20="dmgtable"]');
     if (!b || b.disabled) return;
     b.disabled = true;
     b.textContent = 'Rolled';
-    rollDamageTable(b.dataset.dmgtable, { times: +b.dataset.rolls || 1, charName: b.dataset.who || '' });
+    rollDamageTable(b.dataset.type, { times: +b.dataset.rolls || 1, charName: b.dataset.who || '' });
   });
 }

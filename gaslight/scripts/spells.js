@@ -18,6 +18,7 @@ import { askRoll } from './rolltray.js';
 import { rollCheck, postNote } from './chat.js';
 import { rowAct, rowActs } from './rowcard.js';
 import { disadvantageFor } from './conditions.js';
+import { manaPlan } from '../../scripts/check20/tray.js';
 import { originColor } from './origins.js';
 import { canRecoverMana, manaRecovery, recoverMana, recoveryNote } from './resources.js';
 
@@ -264,7 +265,7 @@ function castTier(ch, sp, eff) {
   const cost = +eff.cost || 0;
   const formulas = damageFormulas(eff.damage, eff.effect);
   const cast = castingCheck(ch);
-  const short = cost > ch.res.mana.current;
+  const plan = manaPlan(cost, ch.res.mana.current, ch.name || 'this character');
   const dis = disadvantageFor(ch, cast);
 
   askRoll({
@@ -279,11 +280,8 @@ function castTier(ch, sp, eff) {
   }, {
     desc: detemplate(eff.effect || ''),
     forcedBy: dis,
-    costNote: cost ? `${cost} Mana \u00b7 ${ch.res.mana.current} left` : 'Free',
-    warn: short
-      ? `Not enough Mana: this costs ${cost} and ${ch.name || 'this character'} has ${ch.res.mana.current}. Casting anyway is the narrator's call.`
-      : null,
-    actionLabel: short ? 'Cast anyway' : 'Cast',
+    // What it costs and what a short pool means, worded once for both apps.
+    ...plan,
     checks: {
       key: cast,
       suggested: [cast],

@@ -21,6 +21,8 @@ import * as rules from './rules.js';
 import * as detect from './detect.js';
 import * as character from './character.js';
 import * as shape from './shape.js';
+import * as cards from './cards.js';
+import * as tray from './tray.js';
 
-window.Check20 = Object.freeze({ ...dice, ...rules, ...detect, ...character, ...shape });
+window.Check20 = Object.freeze({ ...dice, ...rules, ...detect, ...character, ...shape, ...cards, ...tray });
 document.dispatchEvent(new CustomEvent('check20-ready'));

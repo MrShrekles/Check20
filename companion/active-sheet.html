@@ -728,43 +728,9 @@
                     <button class="icon-btn" type="button" data-drawer-close aria-label="Close roll drawer">✕</button>
                 </div>
 
-                <div class="drawer-body">
-
-                    <!-- Label + Mod compact row -->
-                    <div class="roll-compact-row">
-                        <label class="field roll-label-field">
-                            <span class="field-label">Check</span>
-                            <input id="roll-label" type="text" placeholder="Agility Check" autocomplete="off" />
-                        </label>
-                        <label class="field roll-mod-field">
-                            <span class="field-label">Mod</span>
-                            <input id="roll-mod" type="number" inputmode="numeric" value="0" step="1" />
-                        </label>
-                    </div>
-
-                    <!-- Check chips - shown when feature has associated checks -->
-                    <div class="drawer-check-select" id="drawer-check-select" hidden>
-                        <div class="drawer-check-chips" id="drawer-check-chips"></div>
-                    </div>
-
-                    <!-- Segmented roll type - mutually exclusive -->
-                    <div class="roll-seg" role="group" aria-label="Roll type">
-                        <button class="roll-seg-btn is-sel" type="button" data-seg="flat">Flat</button>
-                        <button class="roll-seg-btn" type="button" data-seg="adv">Advantage</button>
-                        <button class="roll-seg-btn" type="button" data-seg="dis">Disadvantage</button>
-                    </div>
-
-                    <!-- Active conditions with effects -->
-                    <div class="drawer-conditions" id="drawer-conditions" hidden>
-                        <div class="drawer-cond-label">⚠ Active Conditions</div>
-                        <div class="drawer-cond-list" id="drawer-cond-chips"></div>
-                    </div>
-
-                    <button class="primary-btn roll-primary-btn" id="btn-roll" type="button">Roll d20</button>
-
-                    <!-- Hidden inputs kept for JS compat -->
-                    <ol id="mini-roll-log" hidden></ol>
-                </div>
+                <!-- The roll tray (G0.6): one for every roll, drawn from the shared
+                     model in scripts/check20/tray.js by renderTray(). -->
+                <div class="drawer-body" id="roll-tray-body"></div>
             </div>
         </section>
 
@@ -1001,20 +967,7 @@
                     placeholder="Magic properties, flavor…"></textarea>
             </label>
 
-            <!-- Check chips (for rolling - updated by check stat select) -->
-            <div class="wm-section">
-                <div class="wm-label">Roll with</div>
-                <div class="wm-check-chips" id="wm-check-chips"></div>
-            </div>
-
-            <!-- Roll type -->
-            <div class="roll-seg" id="wm-roll-seg" role="group" aria-label="Roll type">
-                <button class="roll-seg-btn is-sel" type="button" data-seg="flat">Flat</button>
-                <button class="roll-seg-btn" type="button" data-seg="adv">Advantage</button>
-                <button class="roll-seg-btn" type="button" data-seg="dis">Disadvantage</button>
-            </div>
-
-            <button class="primary-btn" id="wm-roll" type="button">Roll Check</button>
+            <button class="primary-btn" id="wm-roll" type="button">Attack…</button>
         </div>
     </div>
 
@@ -1074,121 +1027,6 @@
                 </div>
             </div>
 
-        </div>
-    </div>
-
-    <!-- Spell Roll Modal -->
-    <div class="feat-roll-modal" id="spell-roll-modal" hidden>
-        <div class="feat-rm-scrim" id="srm-scrim"></div>
-        <div class="feat-rm-sheet">
-            <div class="drawer-handle" aria-hidden="true"></div>
-            <div class="wm-head">
-                <div class="wm-name-block">
-                    <div class="wm-name" id="srm-name">Spell</div>
-                    <div class="wm-sub"  id="srm-sub"></div>
-                </div>
-                <button class="icon-btn" id="srm-close" type="button" aria-label="Close">✕</button>
-            </div>
-
-            <!-- Check chips - primary spellcasting stat + Spirit fallback -->
-            <div class="wm-section">
-                <div class="wm-label">Check</div>
-                <div class="wm-check-chips" id="srm-check-chips"></div>
-            </div>
-
-            <!-- Stat row: Damage / Transmission / Manner / Range / Duration -->
-            <div class="wm-stats" id="srm-stats">
-                <div class="wm-stat"><div class="wm-stat-label">Damage</div><div class="wm-stat-val" id="srm-damage">-</div></div>
-                <div class="wm-stat"><div class="wm-stat-label">Transmission</div><div class="wm-stat-val" id="srm-dmg-type">-</div></div>
-                <div class="wm-stat"><div class="wm-stat-label">Manner</div><div class="wm-stat-val" id="srm-manner">-</div></div>
-                <div class="wm-stat"><div class="wm-stat-label">Range</div><div class="wm-stat-val" id="srm-range">-</div></div>
-                <div class="wm-stat"><div class="wm-stat-label">Duration</div><div class="wm-stat-val" id="srm-duration">-</div></div>
-            </div>
-
-            <!-- Description -->
-            <div class="wm-desc-edit u-mb-10" id="srm-desc"></div>
-
-            <!-- Roll type -->
-            <div class="roll-seg" id="srm-roll-seg" role="group" aria-label="Roll type">
-                <button class="roll-seg-btn is-sel" type="button" data-seg="flat">Flat</button>
-                <button class="roll-seg-btn" type="button" data-seg="adv">Advantage</button>
-                <button class="roll-seg-btn" type="button" data-seg="dis">Disadvantage</button>
-            </div>
-
-            <!-- Check bonus -->
-            <label class="field u-mt-10">
-                <span class="field-label">Check Bonus</span>
-                <input id="srm-bonus" type="number" inputmode="numeric" step="1" value="0"
-                    class="u-input-full" />
-            </label>
-
-            <!-- Low mana warning -->
-            <div class="srm-mana-warn" id="srm-mana-warn" hidden>⚠ Not enough mana</div>
-
-            <!-- Actions -->
-            <div class="frm-btn-row">
-                <button class="primary-btn" id="srm-roll-mana" type="button">Roll + Spend MN</button>
-                <button class="frm-roll-btn frm-roll-btn--dmg" id="srm-roll-free" type="button">No Mana</button>
-            </div>
-        </div>
-    </div>
-
-    <!-- Feature Roll Modal -->
-    <div class="feat-roll-modal" id="feat-roll-modal" hidden>
-        <div class="feat-rm-scrim" id="frm-scrim"></div>
-        <div class="feat-rm-sheet">
-            <div class="drawer-handle" aria-hidden="true"></div>
-            <div class="wm-head">
-                <div class="wm-name-block">
-                    <div class="wm-name" id="frm-name">Feature</div>
-                    <div class="wm-sub"  id="frm-tags-display"></div>
-                </div>
-                <button class="icon-btn" id="frm-close" type="button" aria-label="Close">✕</button>
-            </div>
-
-            <!-- Check chips -->
-            <div class="wm-section">
-                <div class="wm-label">Check</div>
-                <div class="wm-check-chips" id="frm-check-chips"></div>
-            </div>
-
-            <!-- Damage (editable) -->
-            <div class="wm-section" id="frm-damage-section">
-                <div class="wm-label">Damage</div>
-                <div class="frm-damage-inputs">
-                    <input class="frm-dmg-field" id="frm-dmg-notation" type="text" placeholder="e.g. 2d6" autocomplete="off" />
-                    <input class="frm-dmg-field frm-dmg-type" id="frm-dmg-type" type="text" placeholder="Type" autocomplete="off" />
-                </div>
-            </div>
-
-            <!-- Description (editable) -->
-            <div class="wm-section">
-                <div class="wm-label">Description</div>
-                <textarea class="frm-desc-input" id="frm-desc-input" rows="3"></textarea>
-            </div>
-
-            <!-- Roll type -->
-            <div class="roll-seg" id="frm-roll-seg" role="group" aria-label="Roll type">
-                <button class="roll-seg-btn is-sel" type="button" data-seg="flat">Flat</button>
-                <button class="roll-seg-btn" type="button" data-seg="adv">Advantage</button>
-                <button class="roll-seg-btn" type="button" data-seg="dis">Disadvantage</button>
-            </div>
-
-            <!-- Bonus -->
-            <details class="wm-advanced">
-                <summary>Bonus</summary>
-                <div class="wm-advanced-grid wm-advanced-grid--single">
-                    <label class="field"><span class="field-label">Modifier Bonus</span><input id="frm-bonus" type="number" value="0" /></label>
-                </div>
-            </details>
-
-            <!-- Roll buttons - each sends directly to chat and closes -->
-            <div class="frm-results" id="frm-results" hidden></div>
-            <div id="frm-send" hidden></div>
-            <div class="frm-btn-row">
-                <button class="primary-btn" id="frm-roll-check" type="button">Roll &amp; Send to Chat</button>
-                <button class="frm-roll-btn frm-roll-btn--dmg" id="frm-roll-dmg" type="button" hidden>Roll Dmg Only</button>
-            </div>
         </div>
     </div>
 

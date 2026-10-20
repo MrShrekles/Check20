@@ -347,19 +347,19 @@ body[data-page-title="Active-Sheet"] #site-header {
 
 /* ── RECOVERY CHAT CARD ──────────────────────────────────── */
 
-.chat-recovery-card {
+.c20-card--recovery {
     background: var(--surface-3);
     border: 1px solid var(--line);
     border-radius: 12px;
     overflow: hidden;
 }
 
-.chat-rec-rows {
+.c20-recrows {
     display: flex;
     flex-direction: column;
 }
 
-.chat-rec-row {
+.c20-recrow {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -368,7 +368,7 @@ body[data-page-title="Active-Sheet"] #site-header {
     gap: 12px;
 }
 
-.chat-rec-label {
+.c20-recrow span {
     font-size: calc(12px * var(--fs));
     font-weight: 600;
     color: var(--text-muted);
@@ -376,13 +376,13 @@ body[data-page-title="Active-Sheet"] #site-header {
     letter-spacing: 0.05em;
 }
 
-.chat-rec-val {
+.c20-recrow b {
     font-size: calc(13px * var(--fs));
     font-weight: 700;
     color: var(--text);
 }
 
-.chat-rec-val--rolled {
+.c20-recrow b.is-rolled {
     font-size: calc(22px * var(--fs));
     font-weight: 900;
     color: var(--accent2-text);
@@ -940,7 +940,7 @@ body[data-page-title="Active-Sheet"] #site-header {
 
 .chat-roll--weapon { border-left-color: rgba(255, 120, 60, 0.8); }
 
-.chat-crit-tag, .chat-fumble-tag {
+.c20-tag {
     font-size: calc(9px * var(--fs));
     font-weight: 900;
     letter-spacing: 0.1em;
@@ -950,8 +950,8 @@ body[data-page-title="Active-Sheet"] #site-header {
     flex-shrink: 0;
     align-self: center;
 }
-.chat-crit-tag   { background: rgba(255,215,0,0.18); color: var(--gold-bright); border: 1px solid rgba(255,215,0,0.4); }
-.chat-fumble-tag { background: rgba(255,68,68,0.15);  color: var(--danger); border: 1px solid rgba(255,68,68,0.4); }
+.c20-tag--crit   { background: rgba(255,215,0,0.18); color: var(--gold-bright); border: 1px solid rgba(255,215,0,0.4); }
+.c20-tag--fumble { background: rgba(255,68,68,0.15);  color: var(--danger); border: 1px solid rgba(255,68,68,0.4); }
 
 
 
@@ -3370,7 +3370,7 @@ button.prog-badge {
 .voice-pick-btn.is-active { background: var(--accent-dim); border-color: var(--accent); color: var(--accent-text); font-weight: 700; }
 
 /* ── ROLL TARGET ROW ────────────────────────────────────────── */
-.chat-roll-target {
+.c20-target {
     font-size: calc(11px * var(--fs));
     font-weight: 700;
     color: var(--danger);
@@ -4461,7 +4461,8 @@ button.prog-badge {
     min-height: 80px;
 }
 
-.chat-time {
+.chat-time,
+.c20-time {
     font-size: calc(10px * var(--fs));
     color: var(--text-muted);
     font-weight: 600;
@@ -4476,7 +4477,7 @@ button.prog-badge {
     padding: 20px 0;
 }
 
-.chat-card-head {
+.c20-head {
     display: flex;
     align-items: baseline;
     justify-content: space-between;
@@ -4484,7 +4485,7 @@ button.prog-badge {
     margin-bottom: 8px;
 }
 
-.chat-card-title {
+.c20-label {
     font-size: calc(11px * var(--fs));
     font-weight: 700;
     text-transform: uppercase;
@@ -4496,7 +4497,7 @@ button.prog-badge {
 }
 
 /* Roll card */
-.chat-roll-card {
+.c20-card {
     background: var(--surface-3);
     border: 1px solid var(--line);
     border-left: 3px solid var(--accent);
@@ -4505,18 +4506,18 @@ button.prog-badge {
     transition: background 0.12s, border-color 0.12s;
 }
 
-.chat-roll-card:hover { background: rgba(70,100,100,0.10); border-color: rgba(70,100,100,0.5); }
+.c20-card:hover { background: rgba(70,100,100,0.10); border-color: rgba(70,100,100,0.5); }
 
-.chat-roll--adv { border-left-color: #60e090; }
-.chat-roll--dis { border-left-color: #ff9060; }
-
-
+.c20-card.is-adv { border-left-color: #60e090; }
+.c20-card.is-dis { border-left-color: #ff9060; }
 
 
 
 
 
-.chat-roll-cond {
+
+
+.c20-conds {
     margin-top: 8px;
     padding: 5px 10px;
     background: rgba(180,30,30,0.12);
@@ -4528,7 +4529,7 @@ button.prog-badge {
 }
 
 /* Feature card */
-.chat-feat-card {
+.c20-card--note {
     background: var(--surface-3);
     border: 1px solid var(--line);
     border-left: 3px solid var(--accent2);
@@ -4537,7 +4538,7 @@ button.prog-badge {
     transition: background 0.12s, border-color 0.12s;
 }
 
-.chat-feat-card:hover { background: rgba(70,100,100,0.10); border-color: rgba(70,100,100,0.5); }
+.c20-card--note:hover { background: rgba(70,100,100,0.10); border-color: rgba(70,100,100,0.5); }
 
 
 
@@ -4551,7 +4552,7 @@ button.prog-badge {
 
 
 /* Expandable description */
-.chat-desc-body.is-clamped .chat-feat-desc {
+.chat-desc-body.is-clamped .c20-note p {
     display: -webkit-box;
     -webkit-line-clamp: 3;
     line-clamp: 3;
@@ -4559,19 +4560,19 @@ button.prog-badge {
     overflow: hidden;
 }
 
-.inline-dice {
+.c20-dice {
     color: var(--accent-text);
     font-weight: 700;
 }
 
-.chat-feat-desc {
+.c20-note p {
     font-size: calc(13px * var(--fs));
     color: var(--text);
     line-height: 1.55;
     margin: 0;
 }
 
-.chat-expand-btn {
+.c20-more {
     font-size: calc(11px * var(--fs));
     font-weight: 700;
     color: var(--text-muted);
@@ -4582,10 +4583,10 @@ button.prog-badge {
     padding: 4px 0 0;
     display: block;
 }
-.chat-expand-btn:hover { color: var(--text); }
+.c20-more:hover { color: var(--text); }
 
 /* Compact inline table result row (auto-rolled under weapon attacks) */
-.chat-inline-table-row {
+.c20-tablerow {
     display: flex;
     align-items: center;
     gap: 6px;
@@ -4594,7 +4595,7 @@ button.prog-badge {
     border-top: 1px solid var(--line);
     margin-top: 4px;
 }
-.chat-table-type   { font-weight: 700; color: var(--accent2-text); text-transform: uppercase; font-size: calc(10px * var(--fs)); letter-spacing: 0.04em; }
+.c20-tablerow-type   { font-weight: 700; color: var(--accent2-text); text-transform: uppercase; font-size: calc(10px * var(--fs)); letter-spacing: 0.04em; }
 .chat-table-sep    { color: var(--line); }
 .chat-table-die    { color: var(--text-muted); font-size: calc(11px * var(--fs)); }
 .chat-table-result { color: var(--text); flex: 1; }
@@ -4607,27 +4608,28 @@ button.prog-badge {
     padding: 6px 8px;
     font-size: calc(12px * var(--fs));
 }
-.chat-dmg-table-row .chat-time { margin-left: auto; }
+.chat-dmg-table-row .chat-time,
+.c20-time { margin-left: auto; }
 
 /* Initiative call card */
-.chat-init-call {
+.c20-call {
     display: flex; align-items: center; gap: 8px;
     padding: 8px 12px;
     background: rgba(80,160,220,0.1);
     border: 1px solid rgba(80,160,220,0.35);
     border-radius: 10px;
 }
-.chat-init-call-icon  { font-size: calc(18px * var(--fs)); }
-.chat-init-call-label { font-size: calc(12px * var(--fs)); font-weight: 800; color: var(--info); letter-spacing: 0.06em; flex: 1; }
-.chat-init-roll-btn {
+.c20-call-icon  { font-size: calc(18px * var(--fs)); }
+.c20-call-label { font-size: calc(12px * var(--fs)); font-weight: 800; color: var(--info); letter-spacing: 0.06em; flex: 1; }
+.c20-call .c20-btn {
     font-size: calc(11px * var(--fs)); font-weight: 700; padding: 5px 12px;
     background: rgba(80,160,220,0.2); border: 1px solid rgba(80,160,220,0.5);
     border-radius: var(--radius-pointer); color: var(--info); cursor: pointer;
 }
-.chat-init-roll-btn:active { opacity: 0.7; }
+.c20-call .c20-btn:active { opacity: 0.7; }
 
 /* Turn announcement card */
-.chat-turn-card {
+.c20-turn {
     display: flex; align-items: center; gap: 10px;
     padding: 10px 14px;
     background: var(--surface-2);
@@ -4635,17 +4637,17 @@ button.prog-badge {
     border-radius: var(--radius-pointer);
     font-size: calc(14px * var(--fs));
 }
-.chat-turn-round {
+.c20-turn-round {
     font-size: calc(11px * var(--fs)); font-weight: 800; color: var(--accent2-text);
     text-transform: uppercase; letter-spacing: 0.06em;
     background: var(--accent2-dim, rgb(var(--ink-rgb) / 0.08));
     padding: 3px 8px; border-radius: 6px;
 }
 .chat-turn-sep   { color: var(--line); }
-.chat-turn-name  { font-weight: 800; color: var(--text); font-size: calc(16px * var(--fs)); flex: 1; }
-.chat-turn-card .chat-time { margin-left: auto; }
+.c20-turn-who  { font-weight: 800; color: var(--text); font-size: calc(16px * var(--fs)); flex: 1; }
+.c20-turn .c20-time { margin-left: auto; }
 
-.dmg-table-btn {
+.c20-btn--table {
     display: block;
     width: 100%;
     margin: 6px 0 2px;
@@ -4679,18 +4681,18 @@ button.prog-badge {
 
 .chat-text { line-height: 1.4; }
 
-.chat-text--clamped {
+.c20-text.is-clamped {
     display: -webkit-box;
     -webkit-line-clamp: 4;
     -webkit-box-orient: vertical;
     overflow: hidden;
 }
-.chat-text--clamped.is-expanded {
+.c20-text.is-clamped.is-expanded {
     display: block;
     -webkit-line-clamp: unset;
     overflow: visible;
 }
-.chat-show-more {
+.c20-more {
     display: block;
     margin-top: 2px;
     background: none;
@@ -4702,14 +4704,14 @@ button.prog-badge {
     cursor: pointer;
 }
 
-.chat-emoji-block {
+.c20-emoji {
     display: flex;
     flex-direction: column;
     align-items: center;
     gap: 6px;
 }
 
-.chat-emoji-big {
+.c20-bigemoji {
     font-size: calc(clamp(3rem, 28vw, 5.5rem) * var(--fs));
     line-height: 1.1;
     text-align: center;
@@ -4718,12 +4720,12 @@ button.prog-badge {
 }
 
 /* Poll card */
-.poll-card {
+.c20-poll {
     padding: 2px 0 4px;
     width: 100%;
 }
 
-.poll-question {
+.c20-poll-q {
     font-size: calc(14px * var(--fs));
     font-weight: 700;
     color: var(--text);
@@ -4738,7 +4740,7 @@ button.prog-badge {
     margin-bottom: 8px;
 }
 
-.poll-opt-btn {
+.c20-poll-opt {
     display: flex;
     align-items: center;
     gap: 8px;
@@ -4754,17 +4756,17 @@ button.prog-badge {
     transition: border-color 0.15s;
 }
 
-.poll-opt-btn--voted {
+.c20-poll-opt.is-mine {
     border-color: var(--gold-mid);
     background: var(--gold-dim);
 }
 
-.poll-opt-label {
+.c20-poll-label {
     flex: 1;
     font-weight: 600;
 }
 
-.poll-opt-track {
+.c20-poll-track {
     width: 80px;
     height: 4px;
     background: rgb(var(--ink-rgb) / 0.1);
@@ -4773,7 +4775,7 @@ button.prog-badge {
     flex-shrink: 0;
 }
 
-.poll-opt-fill {
+.c20-poll-fill {
     display: block;
     height: 100%;
     background: var(--gold-mid);
@@ -4781,14 +4783,14 @@ button.prog-badge {
     transition: width 0.3s ease;
 }
 
-.poll-opt-count {
+.c20-poll-count {
     font-size: calc(11px * var(--fs));
     color: var(--text-muted);
     min-width: 14px;
     text-align: right;
 }
 
-.poll-footer {
+.c20-poll-foot {
     font-size: calc(11px * var(--fs));
     color: var(--text-muted);
 }
@@ -4956,13 +4958,13 @@ button.prog-badge {
     80%     { transform: translateY(-10px) rotate(3deg); }
 }
 
-.chat-emoji-big.is-anim-dance  { animation: emoji-dance 1s   cubic-bezier(0.36, 0.07, 0.19, 0.97) both; }
-.chat-emoji-big.is-anim-spin   { animation: emoji-spin  1.1s cubic-bezier(0.4, 0, 0.2, 1) both; }
-.chat-emoji-big.is-anim-shake  { animation: emoji-shake 0.65s cubic-bezier(0.36, 0.07, 0.19, 0.97) both; }
-.chat-emoji-big.is-anim-boing  { animation: emoji-boing 0.85s cubic-bezier(0.36, 0.07, 0.19, 0.97) both; }
-.chat-emoji-big.is-anim-pop    { animation: emoji-pop   0.6s  cubic-bezier(0.36, 0.07, 0.19, 0.97) both; }
-.chat-emoji-big.is-anim-flip   { animation: emoji-flip  1.1s  cubic-bezier(0.4, 0, 0.2, 1) both; }
-.chat-emoji-big.is-anim-float  { animation: emoji-float 1.4s  ease-in-out both; }
+.c20-bigemoji.is-anim-dance  { animation: emoji-dance 1s   cubic-bezier(0.36, 0.07, 0.19, 0.97) both; }
+.c20-bigemoji.is-anim-spin   { animation: emoji-spin  1.1s cubic-bezier(0.4, 0, 0.2, 1) both; }
+.c20-bigemoji.is-anim-shake  { animation: emoji-shake 0.65s cubic-bezier(0.36, 0.07, 0.19, 0.97) both; }
+.c20-bigemoji.is-anim-boing  { animation: emoji-boing 0.85s cubic-bezier(0.36, 0.07, 0.19, 0.97) both; }
+.c20-bigemoji.is-anim-pop    { animation: emoji-pop   0.6s  cubic-bezier(0.36, 0.07, 0.19, 0.97) both; }
+.c20-bigemoji.is-anim-flip   { animation: emoji-flip  1.1s  cubic-bezier(0.4, 0, 0.2, 1) both; }
+.c20-bigemoji.is-anim-float  { animation: emoji-float 1.4s  ease-in-out both; }
 
 /* ── DICE ROLLER ──────────────────────────────────────────────────── */
 
@@ -5131,7 +5133,7 @@ button.prog-badge {
 
 /* ── DICE CHAT CARD ───────────────────────────────────────────────── */
 
-.chat-dice-card {
+.c20-card--dice {
     background: var(--surface-3);
     border: 1px solid var(--line);
     border-radius: 12px;
@@ -5150,7 +5152,7 @@ button.prog-badge {
     animation: chat-val-pop 0.34s cubic-bezier(0.2, 1.2, 0.3, 1) 0.08s backwards;
 }
 
-.provoke-btn {
+.c20-provoke--btn {
     display: block;
     width: 100%;
     margin-top: 6px;
@@ -5166,7 +5168,7 @@ button.prog-badge {
     touch-action: manipulation;
     letter-spacing: 0.04em;
 }
-.provoke-btn:active { transform: scale(0.97); background: rgba(220, 100, 60, 0.22); }
+.c20-provoke--btn:active { transform: scale(0.97); background: rgba(220, 100, 60, 0.22); }
 
 
 
@@ -6094,15 +6096,15 @@ button.prog-badge {
    ═══════════════════════════════════════════════════════════════════ */
 
 /* ── The two-up: check | damage ──────────────────────────────────── */
-.chat-duel {
+.c20-body--duel {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 10px;
     margin: 2px 0 8px;
 }
-.chat-duel--solo { grid-template-columns: 1fr; }
+.c20-body:not(.c20-body--duel) { grid-template-columns: 1fr; }
 
-.chat-stat {
+.c20-stat {
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -6114,9 +6116,9 @@ button.prog-badge {
     background: rgb(var(--ink-rgb) / 0.028);
 }
 /* A lone check doesn't need a box around it */
-.chat-duel--solo .chat-stat { background: none; border: 0; padding: 2px 0 4px; }
+.c20-body:not(.c20-body--duel) .c20-stat { background: none; border: 0; padding: 2px 0 4px; }
 
-.chat-stat-label {
+.c20-stat-label {
     display: flex;
     align-items: baseline;
     gap: 6px;
@@ -6130,7 +6132,7 @@ button.prog-badge {
     overflow: hidden;
     text-overflow: ellipsis;
 }
-.chat-stat-note {
+.c20-stat-note {
     font-family: monospace;
     font-size: calc(9.5px * var(--fs));
     font-weight: 700;
@@ -6139,7 +6141,7 @@ button.prog-badge {
     opacity: 0.72;
 }
 
-.chat-stat-val {
+.c20-val {
     font-size: calc(44px * var(--fs));
     font-weight: 900;
     line-height: 0.92;
@@ -6147,32 +6149,32 @@ button.prog-badge {
     color: var(--text);
     font-variant-numeric: tabular-nums;
 }
-.chat-duel--solo .chat-stat-val { font-size: calc(54px * var(--fs)); }
+.c20-body:not(.c20-body--duel) .c20-val { font-size: calc(54px * var(--fs)); }
 
-.chat-stat-none {
+.c20-val--none {
     font-size: calc(19px * var(--fs));
     font-weight: 800;
     line-height: 1.5;
     color: var(--text-muted);
 }
 
-.chat-res--nat20 { color: var(--gold-bright); }
-.chat-res--nat1  { color: var(--danger); }
+.c20-val.is-nat20 { color: var(--gold-bright); }
+.c20-val.is-nat1  { color: var(--danger); }
 
 /* ── Damage: the payoff ──────────────────────────────────────────── */
-.chat-stat--dmg {
+.c20-stat--dmg {
     border-color: var(--accent2-mid);
     background: linear-gradient(180deg, var(--accent2-dim), rgba(0, 0, 0, 0) 78%);
 }
-.chat-stat--dmg.is-empty { opacity: 0.6; }
+.c20-stat--dmg.is-empty { opacity: 0.6; }
 
-.chat-stat-val--dmg {
+.c20-stat--dmg .c20-val {
     color: var(--gold-mid);                                        /* fallback */
     color: color-mix(in srgb, var(--accent2-text) 68%, #ffe9b0);
     text-shadow: 0 0 20px var(--accent2-mid);
 }
 
-.chat-dmg-type {
+.c20-stat--dmg .c20-rule {
     font-size: calc(10px * var(--fs));
     font-weight: 700;
     letter-spacing: 0.07em;
@@ -6182,18 +6184,18 @@ button.prog-badge {
     opacity: 0.85;
 }
 
-.chat-stat--dmg.is-crit {
+.c20-stat--dmg.is-crit {
     border-color: rgba(255, 215, 0, 0.5);
     background: linear-gradient(180deg, rgba(255, 215, 0, 0.17), rgba(0, 0, 0, 0) 78%);
 }
-.chat-stat--dmg.is-crit .chat-stat-val--dmg {
+.c20-stat--dmg.is-crit .c20-val {
     color: var(--gold-bright);
     text-shadow: 0 0 26px rgba(255, 215, 0, 0.55);
 }
-.chat-stat--dmg.is-crit .chat-dmg-type { color: var(--gold-bright); }
+.c20-stat--dmg.is-crit .c20-rule { color: var(--gold-bright); }
 
 /* ── The tray: faces that actually landed ────────────────────────── */
-.chat-dice-tray {
+.c20-tray {
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
@@ -6202,7 +6204,7 @@ button.prog-badge {
     min-height: 22px;
 }
 
-.chat-die {
+.c20-die {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -6219,7 +6221,7 @@ button.prog-badge {
 }
 
 /* The d20 gets a die silhouette so the check half reads as "thrown" */
-.chat-die--d20 {
+.c20-die--d20 {
     min-width: 27px;
     height: 27px;
     padding: 0 3px;
@@ -6229,41 +6231,41 @@ button.prog-badge {
     background: var(--accent-mid);
     font-size: calc(13px * var(--fs));
 }
-.chat-die--d20.is-nat20 { background: rgba(255, 215, 0, 0.32); color: var(--gold-bright); }
-.chat-die--d20.is-nat1  { background: rgba(255, 68, 68, 0.28);  color: var(--danger); }
+.c20-die--d20.is-nat20 { background: rgba(255, 215, 0, 0.32); color: var(--gold-bright); }
+.c20-die--d20.is-nat1  { background: rgba(255, 68, 68, 0.28);  color: var(--danger); }
 
-.chat-die--dmg {
+.c20-stat--dmg .c20-die {
     border-color: var(--accent2-mid);
     background: var(--accent2-dim);
 }
 
 /* The die advantage/disadvantage threw away */
-.chat-die--drop {
+.c20-die--drop {
     opacity: 0.38;
     text-decoration: line-through;
     font-weight: 600;
 }
 
-.chat-die-mod {
+.c20-mod {
     padding: 0 2px;
     font-size: calc(11.5px * var(--fs));
     font-weight: 800;
     color: var(--text-muted);
     font-variant-numeric: tabular-nums;
 }
-.chat-die-mod--crit {
+.c20-mod--crit {
     color: var(--gold-bright);
     text-shadow: 0 0 10px rgba(255, 215, 0, 0.5);
 }
 
-.chat-die-count {
+.c20-count {
     font-family: monospace;
     font-size: calc(11px * var(--fs));
     color: var(--text-muted);
 }
 
 /* ── Verdict band ────────────────────────────────────────────────── */
-.roll-outcome {
+.c20-outcome {
     display: flex;
     align-items: center;
     justify-content: center;
@@ -6276,14 +6278,14 @@ button.prog-badge {
     text-transform: uppercase;
     letter-spacing: 0.11em;
 }
-.roll-outcome--success {
+.c20-outcome--ok {
     color: var(--gold-mid);                                        /* fallback */
     color: color-mix(in srgb, var(--accent2-text) 58%, #ffe9b0);
 }
-.roll-outcome--fail    { color: var(--text-muted); opacity: 0.75; }
+.c20-outcome--fail    { color: var(--text-muted); opacity: 0.75; }
 
-.roll-outcome-pips { display: inline-flex; gap: 4px; }
-.roll-pip {
+.c20-pips { display: inline-flex; gap: 4px; }
+.c20-pip {
     width: 7px;
     height: 7px;
     background: currentColor;
@@ -6291,7 +6293,7 @@ button.prog-badge {
 }
 
 /* ── Meta / target lines ─────────────────────────────────────────── */
-.chat-wep-meta {
+.c20-meta {
     margin-top: -2px;
     font-size: calc(11.5px * var(--fs));
     text-align: center;
@@ -6299,14 +6301,14 @@ button.prog-badge {
 }
 
 /* ── Feature tags: colour carries meaning ────────────────────────── */
-.chat-feat-tags {
+.c20-tags {
     display: flex;
     flex-wrap: wrap;
     gap: 4px;
     margin-bottom: 8px;
 }
 
-.chat-feat-tag {
+.c20-chip {
     padding: 2px 9px;
     border: 1px solid var(--line);
     border-radius: var(--radius-pill);
@@ -6314,25 +6316,25 @@ button.prog-badge {
     font-size: calc(10px * var(--fs));
     color: var(--text-muted);
 }
-.chat-feat-tag--dmg {
+.c20-chip--dmg {
     border-color: var(--accent2-mid);
     background: var(--accent2-dim);
     color: var(--gold-mid);
     color: color-mix(in srgb, var(--accent2-text) 60%, #ffe9b0);
 }
-.chat-feat-tag--check {
+.c20-chip--check {
     border-color: var(--accent-mid);
     background: var(--accent-dim);
     color: var(--text);
 }
-.chat-feat-tag--cost {
+.c20-chip--cost {
     border-color: rgba(127, 176, 216, 0.38);
     background: rgba(127, 176, 216, 0.10);
     color: var(--info);
 }
 
 /* ── Standalone damage chips (features that roll more than one) ───── */
-.chat-feat-dice {
+.c20-dicechips {
     display: flex;
     flex-wrap: wrap;
     gap: 7px;
@@ -6392,17 +6394,17 @@ button.prog-badge {
     border-radius: 0 9px 9px 0;
     background: rgb(var(--ink-rgb) / 0.032);
 }
-.chat-feat-upgrade-name {
+.c20-part-label {
     margin-bottom: 4px;
     font-size: calc(12.5px * var(--fs));
     font-weight: 800;
     color: var(--text);
 }
-.chat-feat-upgrade-name::before {
+.c20-part-label::before {
     content: '▸ ';
     color: var(--accent2-text);
 }
-.chat-feat-upgrade .chat-feat-tags { margin-bottom: 5px; }
+.chat-feat-upgrade .c20-tags { margin-bottom: 5px; }
 .chat-feat-upgrade-desc {
     margin: 0;
     font-size: calc(12px * var(--fs));
@@ -6411,12 +6413,12 @@ button.prog-badge {
 }
 
 /* ── Crit / fumble card states ───────────────────────────────────── */
-.chat-roll--crit {
+.c20-card.is-crit {
     border-left-color: #ffd700;
     background: linear-gradient(180deg, rgba(255, 215, 0, 0.09), rgba(0, 0, 0, 0) 55%), var(--surface-3);
     box-shadow: 0 4px 20px -8px rgba(255, 215, 0, 0.4);
 }
-.chat-roll--fumble {
+.c20-card.is-fumble {
     border-left-color: #ff4444;
     background: linear-gradient(180deg, rgba(255, 68, 68, 0.09), rgba(0, 0, 0, 0) 55%), var(--surface-3);
 }
@@ -6444,21 +6446,21 @@ button.prog-badge {
     to   { transform: none; opacity: 1; }
 }
 
-.chat-die { animation: chat-die-land 0.34s cubic-bezier(0.2, 1.3, 0.4, 1) backwards; }
-.chat-die:nth-child(2) { animation-delay: 0.05s; }
-.chat-die:nth-child(3) { animation-delay: 0.10s; }
-.chat-die:nth-child(4) { animation-delay: 0.15s; }
-.chat-die:nth-child(5) { animation-delay: 0.20s; }
-.chat-die:nth-child(n+6) { animation-delay: 0.25s; }
+.c20-die { animation: chat-die-land 0.34s cubic-bezier(0.2, 1.3, 0.4, 1) backwards; }
+.c20-die:nth-child(2) { animation-delay: 0.05s; }
+.c20-die:nth-child(3) { animation-delay: 0.10s; }
+.c20-die:nth-child(4) { animation-delay: 0.15s; }
+.c20-die:nth-child(5) { animation-delay: 0.20s; }
+.c20-die:nth-child(n+6) { animation-delay: 0.25s; }
 
-.chat-stat-val      { animation: chat-val-pop 0.34s cubic-bezier(0.2, 1.2, 0.3, 1) 0.08s backwards; }
-.chat-stat-val--dmg { animation: chat-dmg-impact 0.44s cubic-bezier(0.2, 0.9, 0.3, 1) 0.18s backwards; }
-.roll-pip           { animation: chat-pip-in 0.3s cubic-bezier(0.2, 1.4, 0.4, 1) calc(0.34s + var(--i) * 0.07s) backwards; }
+.c20-val      { animation: chat-val-pop 0.34s cubic-bezier(0.2, 1.2, 0.3, 1) 0.08s backwards; }
+.c20-stat--dmg .c20-val { animation: chat-dmg-impact 0.44s cubic-bezier(0.2, 0.9, 0.3, 1) 0.18s backwards; }
+.c20-pip           { animation: chat-pip-in 0.3s cubic-bezier(0.2, 1.4, 0.4, 1) calc(0.34s + var(--i) * 0.07s) backwards; }
 
 /* Both logs render newest-first and rebuild wholesale, so only the top card
    animates - otherwise every re-render replays the entire session. */
 :is(#chat-log, #nar-chat-log) > li:not(:first-child)
-    :is(.chat-die, .chat-stat-val, .roll-pip, .dice-card-total) { animation: none; }
+    :is(.c20-die, .c20-val, .c20-pip, .dice-card-total) { animation: none; }
 
 /* A check opened from a quick-check tile shows its name as a label, not a field -
    editable-looking chrome invited a rename nobody wanted. */
@@ -6981,4 +6983,308 @@ button.prog-badge {
         background: var(--accent-dim);
         border-color: var(--accent-mid);
     }
+}
+
+/* ══ THE SHARED CARD, THE PHONE'S SKIN ══════════════════════════════
+   Since G0.6 every chat card on this page and the narrator's is drawn by
+   scripts/check20/cards.js, which the Gaslight table draws with too. The
+   rules above were renamed onto its c20-* classes; these are the pieces the
+   old cards never had: the table's notes, rounds and side-coloured turns,
+   card heads that name the roller apart from the title, and plain words.
+   Thumb-sized and centred, as the phone's cards always were.
+   ═══════════════════════════════════════════════════════════════════ */
+
+.c20-card--note,
+.c20-card--table,
+.c20-card--recovery,
+.c20-card--dice {
+    background: var(--surface-3);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 10px 12px;
+}
+.c20-card--note     { border-left: 3px solid var(--accent2); }
+.c20-card--table    { border-left: 3px solid var(--rust); }
+.c20-card--recovery { border-left: 3px solid var(--info); }
+
+.c20-head {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    margin-bottom: 8px;
+    min-width: 0;
+}
+.c20-label { flex: 1; min-width: 0; }
+.c20-who {
+    font-size: calc(11px * var(--fs));
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: var(--accent2-text);
+    white-space: nowrap;
+}
+.c20-who--nar { color: var(--gold-mid); }
+
+.c20-body {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
+    margin: 2px 0 8px;
+}
+.c20-body--duel { grid-template-columns: 1fr 1fr; }
+
+/* Advantage's working, under the check: d20+4 vs d20. */
+.c20-rule {
+    font-size: calc(10px * var(--fs));
+    color: var(--text-muted);
+    text-align: center;
+}
+
+.c20-dicechips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin-bottom: 9px;
+}
+.c20-dicechips > .c20-stat { flex: 1 1 110px; }
+
+/* The words a spell or feature sent along, and a note's named pieces. */
+.c20-note {
+    margin-top: 6px;
+    font-size: calc(13px * var(--fs));
+    line-height: 1.55;
+    color: var(--text);
+}
+.c20-note p { margin: 0; }
+.c20-note p + p { margin-top: 6px; }
+.c20-note.is-clamped {
+    max-height: 4.8em;
+    overflow: hidden;
+}
+.c20-part + .c20-part {
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px solid var(--line);
+}
+.c20-part-label {
+    display: block;
+    margin-bottom: 3px;
+    font-size: calc(10px * var(--fs));
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--accent2-text);
+}
+
+.c20-btn {
+    min-height: 34px;
+    padding: 5px 12px;
+    border-radius: 10px;
+    border: 1px solid var(--accent2-mid);
+    background: var(--accent2-dim);
+    color: var(--accent2-text);
+    font-size: calc(12px * var(--fs));
+    font-weight: 800;
+    font-family: inherit;
+    cursor: pointer;
+    touch-action: manipulation;
+}
+.c20-btn:disabled { opacity: 0.5; cursor: default; }
+.c20-rolls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 8px;
+}
+
+/* Provoke, when the narrator has locked it: still said, no longer a button. */
+.c20-provoke {
+    margin-top: 6px;
+    font-size: calc(12px * var(--fs));
+    font-weight: 800;
+    text-align: center;
+    color: var(--danger);
+}
+
+.c20-cond {
+    display: inline-block;
+    margin: 0 4px;
+}
+
+.c20-tablerow b {
+    color: var(--text);
+    font-weight: 700;
+}
+.c20-tablerow p {
+    margin: 2px 0 0;
+    font-size: calc(12px * var(--fs));
+    color: var(--text-muted);
+}
+
+/* ── the fight's own beats, from the table ───────────────────────── */
+.c20-turn--party { border-left-color: var(--ok); }
+.c20-turn--enemy { border-left-color: var(--danger); }
+.c20-turn-dot {
+    width: 11px;
+    height: 11px;
+    flex: none;
+    border-radius: 50%;
+    border: 1px solid rgb(var(--ink-rgb) / 0.4);
+}
+.c20-turn-word {
+    margin-left: auto;
+    font-size: calc(10px * var(--fs));
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-muted);
+}
+
+.c20-round {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 4px 0;
+}
+.c20-round-line {
+    flex: 1;
+    height: 1px;
+    background: var(--line-strong);
+}
+.c20-round-label {
+    font-family: var(--font-head);
+    font-size: calc(11px * var(--fs));
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.16em;
+    color: var(--gold-mid);
+}
+.c20-round-time {
+    font-size: calc(10px * var(--fs));
+    color: var(--text-muted);
+}
+
+/* ── plain words ─────────────────────────────────────────────────── */
+.c20-msg {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+.c20-text {
+    line-height: 1.4;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+.c20-text.is-clamped {
+    display: -webkit-box;
+    -webkit-line-clamp: 4;
+    line-clamp: 4;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+.c20-sys {
+    font-size: calc(12px * var(--fs));
+    font-style: italic;
+    text-align: center;
+    color: var(--text-muted);
+}
+
+/* The flag sits inside the reaction row as before; its wrapper only exists
+   so the table can carry it without that row. */
+.chat-reactions .chat-report { display: contents; }
+
+/* The first card's dice land; every re-render does not replay the session. */
+:is(#chat-log, #nar-chat-log) > li:not(:first-child)
+    :is(.c20-die, .c20-val, .c20-pip) { animation: none; }
+
+/* ══ THE ROLL TRAY ══════════════════════════════════════════════════
+   One tray in the roll drawer for every roll (G0.6), where there were
+   three modals. The chips, segmented control, damage fields and button row
+   are the old modals' own classes, so it looks like what it replaced; these
+   are the parts the modals never had - the reason a check is offered, the
+   condition that forces Disadvantage, and a cast the pool cannot pay for. */
+
+.tray-cost {
+    margin-bottom: 8px;
+    font-size: calc(12px * var(--fs));
+    font-weight: 700;
+    color: var(--info);
+}
+
+/* Not enough Mana: said in full, and the button stays live. */
+.tray-warn {
+    margin-bottom: 10px;
+    padding: 8px 10px;
+    border-radius: 10px;
+    border: 1px solid rgba(220, 70, 70, 0.35);
+    background: rgba(180, 30, 30, 0.12);
+    font-size: calc(12px * var(--fs));
+    line-height: 1.4;
+    color: var(--danger);
+}
+
+.tray-desc {
+    margin: 0 0 12px;
+    max-height: 7.5em;
+    overflow-y: auto;
+    font-size: calc(13px * var(--fs));
+    line-height: 1.5;
+    color: var(--text-muted);
+}
+
+.tray-other {
+    width: 100%;
+    margin-top: 6px;
+    min-height: 38px;
+    padding: 6px 10px;
+    border-radius: 9px;
+    border: 1px solid var(--line);
+    background: var(--surface-3);
+    color: var(--text);
+    font-family: inherit;
+    font-size: calc(13px * var(--fs));
+}
+
+/* Where the offered checks came from: show the default, say why. */
+.tray-why {
+    margin: 6px 0 0;
+    font-size: calc(11.5px * var(--fs));
+    line-height: 1.4;
+    color: var(--text-muted);
+}
+
+.tray-base-field { flex: 0 0 auto; }
+.tray-base {
+    display: block;
+    min-width: 56px;
+    padding: 8px 0;
+    font-size: calc(20px * var(--fs));
+    font-weight: 900;
+    text-align: center;
+    color: var(--text);
+    font-variant-numeric: tabular-nums;
+}
+
+.tray-forced {
+    margin-top: 6px;
+    font-size: calc(12px * var(--fs));
+    font-weight: 700;
+    color: var(--warn);
+}
+
+.tray-spend {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 10px 0 0;
+    font-size: calc(13px * var(--fs));
+    color: var(--text);
+}
+.tray-spend input { width: 20px; height: 20px; }
+
+#roll-tray-body .frm-btn-row { margin-top: 14px; }
+.primary-btn.is-warn {
+    background: var(--danger-bg);
+    border-color: var(--danger);
+    color: var(--text);
 }

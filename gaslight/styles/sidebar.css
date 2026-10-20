@@ -145,7 +145,7 @@ body.resizing-side canvas {
   background: rgba(164, 94, 59, .14)
 }
 
-.msg .who {
+.msg .c20-who {
   font-size: calc(11px * var(--fs));
   letter-spacing: 1px;
   text-transform: uppercase;
@@ -154,7 +154,7 @@ body.resizing-side canvas {
   font-weight: 600
 }
 
-.msg .t {
+.msg .c20-time {
   color: var(--edge);
   font-family: var(--font-mono);
   font-size: calc(9px * var(--fs));
@@ -1842,7 +1842,7 @@ input.pnote {
    with a skull has said something, and saying it at body-text size buries
    it. */
 
-.bigemoji {
+.c20-bigemoji {
   display: block;
   margin: 2px 0;
   font-size: calc(34px * var(--fs));
@@ -1885,11 +1885,11 @@ input.pnote {
    completely differently once you can see at a glance which lines are the
    world talking and which are the people at the table. */
 
-.msg .who.nar {
+.msg .c20-who--nar {
   color: var(--cream)
 }
 
-.msg.narrating .msgtext {
+.msg.narrating .c20-text {
   color: var(--text-soft);
   font-style: italic
 }
@@ -2029,11 +2029,11 @@ input.pnote {
    Near-invisible while reading, which is right: nobody scans a log for
    timestamps. But "when was this" is a real question and the answer was
    effectively unreadable, so hovering sharpens it. */
-.msg .t {
+.msg .c20-time {
   transition: color .12s
 }
 
-.msg:hover .t {
+.msg:hover .c20-time {
   color: var(--cream)
 }
 
@@ -2041,7 +2041,7 @@ input.pnote {
    Brightens, and tells you it is live: hovering the row rings that
    speaker's token on the map, the same ring the initiative order uses.
    One way of saying "this one", working from both places. */
-.msg:hover .who {
+.msg:hover .c20-who {
   color: var(--text);
   text-shadow: 0 0 10px rgba(255, 215, 0, .25)
 }
@@ -2049,13 +2049,11 @@ input.pnote {
 /* ── cards ──
    A roll card is a thing rather than a line, so it answers separately:
    the edge warms and it lifts a little off the log. */
-.msg .rcard,
-.msg .rollcard {
+.msg .c20-card {
   transition: border-color .12s, box-shadow .12s
 }
 
-.msg:hover .rcard,
-.msg:hover .rollcard {
+.msg:hover .c20-card {
   border-color: var(--gold);
   box-shadow: 0 2px 10px rgba(0, 0, 0, .35)
 }

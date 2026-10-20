@@ -1,9 +1,14 @@
-/* ============ roll cards ============
-   The total is the headline; the tray under it shows every face that landed.
-   Same surface language as the rest of the app: dark-1 card, teal hairline,
-   gold reserved for the kept die, successes and criticals. */
+/* ============ chat cards, the table's skin ============
+   The cards are drawn by scripts/check20/cards.js, shared with the phone
+   (G0.6), so the class names are the shared c20-* ones and the companion
+   styles the same names its own way. This is the table's look: dark card,
+   teal hairline, gold kept for the kept die, successes and criticals, every
+   stat on one line because the sidebar is narrow and read with a mouse.
 
-.rcard {
+   The total is the headline; the tray beside it shows every face that
+   landed, so each number shows its work. */
+
+.c20-card {
   background: var(--bg);
   border: 1px solid var(--teal);
   border-left: 3px solid var(--teal-soft);
@@ -11,23 +16,24 @@
   padding: 6px 9px 7px
 }
 
-.rcard.crit {
+.c20-card.is-crit {
   border-left-color: var(--gold-bright);
   box-shadow: 0 0 0 1px rgba(255, 215, 0, .18), 0 0 14px rgba(255, 215, 0, .08)
 }
 
-.rcard.fumble {
-  border-left-color: var(--danger)
-}
+.c20-card.is-fumble { border-left-color: var(--danger) }
+.c20-card--note { border-left: 2px solid var(--gold) }
+.c20-card--table { border-left-color: var(--rust) }
+.c20-card--recovery { border-left-color: var(--info) }
 
-.rchead {
+.c20-head {
   display: flex;
   align-items: baseline;
   gap: 6px;
   margin-bottom: 4px
 }
 
-.rcwho {
+.c20-who {
   font-size: calc(10.5px * var(--fs));
   letter-spacing: 1px;
   text-transform: uppercase;
@@ -36,7 +42,7 @@
   white-space: nowrap
 }
 
-.rclabel {
+.c20-label {
   flex: 1;
   font-size: calc(12px * var(--fs));
   color: var(--text-soft);
@@ -46,14 +52,14 @@
   white-space: nowrap
 }
 
-.rchead .t {
+.c20-time {
   color: var(--edge);
   font-family: var(--font-mono);
   font-size: calc(9px * var(--fs));
   text-shadow: none
 }
 
-.rctag {
+.c20-tag {
   font-size: calc(8.5px * var(--fs));
   letter-spacing: .8px;
   text-transform: uppercase;
@@ -62,55 +68,54 @@
   white-space: nowrap
 }
 
-.rctag.crit {
+.c20-tag--crit {
   background: var(--gold-bright);
   color: var(--bg);
   text-shadow: none;
   font-weight: 700
 }
 
-.rctag.fumble {
+.c20-tag--fumble {
   background: var(--danger-bg);
   color: var(--danger)
 }
 
-/* One row per stat: label, the dice that landed, then the total. An attack
-   stacks its check row above its damage row rather than sitting them side by
-   side, so each reads along a single line. */
-.rcbody {
+/* What a roll was aimed at: the phone attaches `target` from its order. */
+.c20-target {
+  font-size: calc(10px * var(--fs));
+  color: var(--cream);
+  border: 1px solid var(--teal);
+  border-radius: var(--radius-pill);
+  padding: 0 6px;
+  white-space: nowrap
+}
+
+/* ---- the stats ----
+   One row per stat: label, the dice that landed, then the total. An attack
+   puts its check and its damage side by side; each asks for 128px and wraps
+   when the sidebar is dragged narrower, so it answers to the sidebar's real
+   width rather than the window's. */
+
+.c20-body {
   display: flex;
   flex-direction: column;
   gap: 4px
 }
 
-/* An attack rolls two things, and they belong beside each other: the check
-   that decides whether it lands, and the damage it does if it does. The
-   markup has asked for this with a `duel` class since roll cards existed;
-   nothing ever styled it, so they stacked.
-
-   No breakpoint. Each stat asks for 128px and wraps when the sidebar is
-   dragged narrower than the pair needs, so it answers to the sidebar's real
-   width rather than the window's. */
-.rcbody.duel {
+.c20-body--duel {
   flex-direction: row;
   flex-wrap: wrap;
   gap: 5px
 }
 
-/* Half the width, so the stat gives back what it can: less gap, less padding.
-   The dice already wrapped; they just need a row gap when they do. */
-.rcbody.duel > .rcstat {
+.c20-body--duel > .c20-stat {
   flex: 1 1 128px;
   min-width: 0;
   gap: 5px;
   padding: 4px 6px
 }
 
-.rcbody.duel .tray {
-  row-gap: 2px
-}
-
-.rcstat {
+.c20-stat {
   display: grid;
   grid-template-columns: auto 1fr auto;
   align-items: center;
@@ -122,7 +127,7 @@
   padding: 4px 8px
 }
 
-.rcstatlbl {
+.c20-stat-label {
   font-size: calc(8.5px * var(--fs));
   letter-spacing: 1.2px;
   text-transform: uppercase;
@@ -131,7 +136,7 @@
   white-space: nowrap
 }
 
-.rcstatlbl span {
+.c20-stat-note {
   font-family: var(--font-mono);
   letter-spacing: 0;
   text-transform: none;
@@ -139,7 +144,7 @@
   margin-left: 4px
 }
 
-.rcval {
+.c20-val {
   font-family: var(--font-mono);
   font-size: calc(22px * var(--fs));
   line-height: 1.15;
@@ -148,44 +153,46 @@
   min-width: 34px
 }
 
-.rcval.nat20 {
-  color: var(--gold-bright)
-}
+.c20-val.is-nat20 { color: var(--gold-bright) }
+.c20-val.is-nat1 { color: var(--danger) }
 
-.rcval.nat1 {
-  color: var(--danger)
+.c20-val--none {
+  font-size: calc(14px * var(--fs));
+  color: var(--text-muted)
 }
 
 /* Damage is the loudest number on an attack card. */
-.rcstat.dmg .rcval {
-  color: var(--gold-bright)
-}
+.c20-stat--dmg .c20-val { color: var(--gold-bright) }
+.c20-stat--dmg.is-crit { border-color: var(--gold) }
+.c20-stat--dmg.is-empty { opacity: .6 }
+.c20-stat--solo .c20-val { font-size: calc(20px * var(--fs)) }
 
-.rcstat.dmg.crit {
-  border-color: var(--gold)
-}
-
-.rcstat.solo .rcval {
-  font-size: calc(20px * var(--fs))
-}
-
-.rcnote {
+.c20-rule {
   grid-column: 1 / -1;
   font-size: calc(9.5px * var(--fs));
   color: var(--teal-text)
 }
 
-/* ---- dice tray ---- */
+/* Several damage rolls on one feature, each its own small stat. */
+.c20-dicechips {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 4px
+}
 
-.tray {
+/* ---- the tray ---- */
+
+.c20-tray {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 3px;
+  row-gap: 2px;
   min-width: 0
 }
 
-.die {
+.c20-die {
   min-width: 20px;
   height: 20px;
   padding: 0 4px;
@@ -201,15 +208,14 @@
   text-shadow: none
 }
 
-.die sup {
+.c20-die sup {
   font-size: calc(8px * var(--fs));
   margin-left: 1px;
   color: var(--gold)
 }
 
 /* the d20 that counted */
-.die.d20 {
-  border-color: var(--gold);
+.c20-die--d20 {
   color: var(--gold-bright);
   clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
   min-width: 24px;
@@ -218,60 +224,55 @@
   background: linear-gradient(160deg, var(--teal), var(--teal-deep))
 }
 
-.die.d20.nat20 {
+.c20-die--d20.is-nat20 {
   background: var(--gold-bright);
   color: var(--bg);
   font-weight: 700
 }
 
-.die.d20.nat1 {
+.c20-die--d20.is-nat1 {
   background: var(--danger-bg);
   color: var(--danger)
 }
 
 /* the d20 Advantage or Disadvantage threw away */
-.die.drop {
+.c20-die--drop {
   opacity: .45;
   text-decoration: line-through;
   background: transparent
 }
 
 /* a die that rolled its top face */
-.die.max {
+.c20-die.is-max {
   border-color: var(--gold);
   color: var(--gold-bright)
 }
 
 /* an exploding die that went off and rolled again */
-.die.boom {
-  box-shadow: 0 0 0 1px var(--rust), 0 0 6px rgba(164, 94, 59, .6)
-}
+.c20-die.is-boom { box-shadow: 0 0 0 1px var(--rust), 0 0 6px rgba(164, 94, 59, .6) }
+.c20-die.is-neg { color: var(--danger) }
 
-.die.neg {
-  color: var(--danger)
-}
-
-.dmod {
+.c20-mod {
   font-family: var(--font-mono);
   font-size: calc(11px * var(--fs));
   color: var(--cream);
   padding: 0 2px
 }
 
-.dmod.crit {
+.c20-mod--crit {
   color: var(--gold-bright);
   font-weight: 700
 }
 
-.dcount {
+.c20-count {
   font-family: var(--font-mono);
   font-size: calc(10px * var(--fs));
   color: var(--cream)
 }
 
-/* ---- outcome ---- */
+/* ---- what the total meant ---- */
 
-.rcout {
+.c20-outcome {
   display: flex;
   align-items: center;
   gap: 6px;
@@ -281,20 +282,15 @@
   text-transform: uppercase
 }
 
-.rcout.ok {
-  color: var(--gold)
-}
+.c20-outcome--ok { color: var(--gold) }
+.c20-outcome--fail { color: var(--teal-text) }
 
-.rcout.fail {
-  color: var(--teal-text)
-}
-
-.pips {
+.c20-pips {
   display: inline-flex;
   gap: 3px
 }
 
-.pip {
+.c20-pip {
   width: 7px;
   height: 7px;
   border-radius: 50%;
@@ -302,63 +298,166 @@
   box-shadow: 0 0 4px rgba(255, 215, 0, .5)
 }
 
-.rcprov {
+.c20-provoke {
   margin-top: 4px;
   font-size: calc(10.5px * var(--fs));
   color: var(--rust-text)
 }
 
-.rcconds {
+.c20-provoke--btn {
+  display: block;
+  padding: 3px 10px;
+  border: 1px solid var(--rust);
+  border-radius: var(--radius-sm);
+  background: transparent
+}
+
+.c20-meta {
+  margin-top: 4px;
+  font-size: calc(10.5px * var(--fs));
+  color: var(--cream)
+}
+
+.c20-conds {
   display: flex;
   flex-wrap: wrap;
   gap: 3px;
   margin-top: 5px
 }
 
-/* ---- damage tables ---- */
+.c20-cond {
+  font-size: calc(10px * var(--fs));
+  padding: 0 6px;
+  border-radius: var(--radius-pill);
+  background: var(--danger-bg);
+  color: var(--danger)
+}
 
-.rcbtn {
+/* ---- buttons on a card ---- */
+
+.c20-btn {
   margin-top: 6px;
   padding: 3px 10px;
   font-size: calc(11px * var(--fs));
   border-radius: var(--radius-sm);
   border: 1px solid var(--gold);
   background: var(--teal-deep);
-  color: var(--gold-bright)
+  color: var(--gold-bright);
+  cursor: pointer
 }
 
-.rcbtn:hover:not(:disabled) {
-  background: var(--teal)
-}
+.c20-btn:hover:not(:disabled) { background: var(--teal) }
 
-.rcbtn:disabled {
+.c20-btn:disabled {
   opacity: .5;
   border-color: var(--teal);
   cursor: default
 }
 
-.rcard.table {
-  border-left-color: var(--rust)
+.c20-rolls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 0 2px
 }
 
-.tblrow {
+.c20-more {
+  margin-top: 2px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: calc(10.5px * var(--fs));
+  color: var(--teal-text);
+  cursor: pointer
+}
+
+/* ---- tags ---- */
+
+.c20-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 2px 0 4px
+}
+
+.c20-chip {
+  font-family: var(--font-mono);
+  font-size: calc(9.5px * var(--fs));
+  color: var(--teal-text)
+}
+
+.c20-chip--dmg { color: var(--gold) }
+.c20-chip--cost { color: var(--info) }
+
+/* ---- the text a card carries ----
+   A spell or feature's own words, sent with its roll; a note made of named
+   pieces, each with its name above it. */
+
+.c20-note {
+  margin-top: 6px;
+  padding: 6px 8px;
+  font-size: calc(11.5px * var(--fs));
+  line-height: 1.5;
+  color: var(--text-soft);
+  background: var(--bg);
+  border-left: 2px solid var(--teal-soft);
+  border-radius: 0 5px 5px 0
+}
+
+.c20-card--note .c20-note {
+  margin-top: 2px;
+  padding: 2px 2px 0;
+  font-size: calc(12.5px * var(--fs));
+  border-left: 0
+}
+
+.c20-note p { margin: 0 }
+.c20-note p + p { margin-top: 6px }
+
+.c20-note.is-clamped {
+  max-height: 6.2em;
+  overflow: hidden
+}
+
+.c20-part + .c20-part {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--teal)
+}
+
+.c20-part-label {
+  display: block;
+  margin-bottom: 3px;
+  font-size: calc(9px * var(--fs));
+  font-weight: 700;
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+  color: var(--gold)
+}
+
+.c20-dice {
+  color: var(--gold);
+  font-family: var(--font-mono)
+}
+
+/* ---- damage tables and recovery ---- */
+
+.c20-tablerow {
   display: flex;
   gap: 8px;
   align-items: flex-start;
   padding: 4px 0
 }
 
-.tblrow + .tblrow {
-  border-top: 1px solid var(--teal-deep)
-}
+.c20-tablerow + .c20-tablerow { border-top: 1px solid var(--teal-deep) }
 
-.tblrow b {
+.c20-tablerow b {
   font-size: calc(12.5px * var(--fs));
   font-weight: 600;
   color: var(--text)
 }
 
-.tblrow p {
+.c20-tablerow p {
   margin-top: 2px;
   font-size: calc(11px * var(--fs));
   line-height: 1.35;
@@ -366,16 +465,259 @@
   opacity: .85
 }
 
+.c20-tablerow-type {
+  font-size: calc(9px * var(--fs));
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--rust-text)
+}
+
+.c20-recrow {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: calc(12px * var(--fs));
+  color: var(--text-soft)
+}
+
+.c20-recrow b { font-family: var(--font-mono) }
+.c20-recrow b.is-rolled { color: var(--gold-bright) }
+
+.c20-call {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 9px;
+  border-left: 3px solid var(--info);
+  background: var(--bg);
+  border-radius: var(--radius-sm);
+  font-size: calc(11px * var(--fs));
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--info)
+}
+
+.c20-call-label { flex: 1 }
+
+/* ---- plain words ---- */
+
+/* The box takes several lines, so the log has to keep them: a narrator's
+   paragraph break is part of what they wrote. */
+.c20-text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere
+}
+
+.c20-msg .c20-time { float: right }
+
+.c20-text.is-clamped {
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  line-clamp: 4;
+  -webkit-box-orient: vertical;
+  overflow: hidden
+}
+
+.c20-sys {
+  color: var(--cream);
+  font-style: italic;
+  font-size: calc(12px * var(--fs))
+}
+
 /* Narrow enough that a row no longer fits: stack label, dice and total. */
 @media (max-width: 460px) {
-  .rcstat {
+  .c20-stat {
     grid-template-columns: 1fr;
     gap: 2px
   }
 
-  .rcval {
-    text-align: left
-  }
+  .c20-val { text-align: left }
+}
+
+/* ---- Report ----
+   The companion's flag and reason picker (chat-cards.js), under a room
+   message for the narrator. Out of the way until the row is hovered, like
+   the delete beside it: a misfired report is worse than a misfired emoji. */
+.chat-report {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 4px;
+  margin-top: 2px
+}
+
+.chat-report-btn {
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  font-size: calc(11px * var(--fs));
+  line-height: 1;
+  background: transparent;
+  border: 1px dashed var(--teal);
+  border-radius: var(--radius-pill);
+  opacity: 0;
+  cursor: pointer;
+  transition: opacity .12s
+}
+
+.msg:hover .chat-report-btn,
+.chat-report-btn:focus-visible { opacity: .7 }
+.chat-report-btn:hover { opacity: 1 }
+
+.report-reason-picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  width: 100%;
+  justify-content: flex-end
+}
+
+.report-reason-picker[hidden] { display: none }
+
+.report-reason-pick-btn {
+  padding: 2px 8px;
+  font-size: calc(11px * var(--fs));
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--teal);
+  border-radius: var(--radius-pill);
+  cursor: pointer
+}
+
+.report-reason-pick-btn:hover { border-color: var(--danger) }
+
+/* ── the fight's own beats ────────────────────────────────────────
+   A turn and a round were prose among the rolls, which made them the hardest
+   lines to find when scrolling back. Each is a card now, and which side is
+   acting is readable without reading. */
+
+.c20-turn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 9px;
+  border-radius: var(--radius-sm);
+  border-left: 3px solid var(--side, var(--teal-soft));
+  background: var(--bg)
+}
+
+.c20-turn--party { --side: #4c8f6e }
+.c20-turn--enemy { --side: #a8564b }
+.c20-turn--other { --side: #7a7f88 }
+
+.c20-turn-dot {
+  width: 11px;
+  height: 11px;
+  flex: none;
+  border-radius: 50%;
+  border: 1px solid rgba(0, 0, 0, .55)
+}
+
+.c20-turn-who {
+  flex: 1;
+  font-size: calc(13px * var(--fs));
+  font-weight: 600;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis
+}
+
+.c20-turn-round {
+  flex: none;
+  font-family: var(--font-mono);
+  font-size: calc(9.5px * var(--fs));
+  color: var(--cream)
+}
+
+.c20-turn-word {
+  flex: none;
+  font-size: calc(9px * var(--fs));
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--side)
+}
+
+/* A round is a divider with a label in it: the log's chapter break. */
+.c20-round {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 3px 0
+}
+
+.c20-round-line {
+  flex: 1;
+  height: 1px;
+  background: var(--teal)
+}
+
+.c20-round-label {
+  flex: none;
+  font-family: var(--font-head);
+  font-size: calc(10px * var(--fs));
+  font-weight: 700;
+  letter-spacing: 2.2px;
+  text-transform: uppercase;
+  color: var(--gold)
+}
+
+.c20-round-time {
+  flex: none;
+  font-family: var(--font-mono);
+  font-size: calc(9.5px * var(--fs));
+  color: var(--cream);
+  opacity: .7
+}
+
+/* ---- polls ----
+   One tap is a vote, a second tap moves it. The bar is the share of the votes
+   cast, the number beside it the count. */
+.c20-poll {
+  background: var(--bg);
+  border: 1px solid var(--teal);
+  border-left: 3px solid var(--gold);
+  border-radius: var(--radius-sm);
+  padding: 7px 9px
+}
+
+.c20-poll-q {
+  font-weight: 700;
+  color: var(--text-soft);
+  margin-bottom: 6px
+}
+
+.c20-poll-opt {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 70px 18px;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  margin: 3px 0;
+  padding: 4px 7px;
+  font: inherit;
+  font-size: calc(12px * var(--fs));
+  text-align: left;
+  color: var(--text);
+  background: transparent;
+  border: 1px solid var(--teal);
+  border-radius: var(--radius-sm);
+  cursor: pointer
+}
+
+.c20-poll-opt:hover { border-color: var(--teal-soft) }
+.c20-poll-opt.is-mine { border-color: var(--gold); background: rgba(175, 128, 0, .1) }
+.c20-poll-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.c20-poll-track { height: 5px; border-radius: 3px; background: var(--edge); overflow: hidden }
+.c20-poll-fill { display: block; height: 100%; background: var(--gold) }
+.c20-poll-count { text-align: right; color: var(--cream) }
+
+.c20-poll-foot {
+  margin-top: 4px;
+  font-size: calc(10px * var(--fs));
+  color: var(--cream);
+  opacity: .8
 }
 
 /* ---- chat notifications ---- */
@@ -411,205 +753,6 @@
   }
 }
 
-
-/* ============ sent text ============
-   A feature, a spell or a scrap of lore the narrator has put in front of the
-   table. Quieter than a roll card, and it keeps its rollable formulas. */
-.rcard.note {
-  border-left: 2px solid var(--gold)
-}
-
-.rcnote {
-  padding: 2px 2px 0;
-  font-size: calc(12.5px * var(--fs));
-  line-height: 1.5;
-  color: var(--text-soft)
-}
-
-.rcard.note .feattags {
-  padding: 0 2px
-}
-
-.rcard.note .gearacts {
-  margin-top: 6px;
-  padding: 0 2px
-}
-
-/* The text a spell or feature sent along with its roll. */
-.rcard .rcnote {
-  margin-top: 6px;
-  padding: 6px 8px;
-  font-size: calc(11.5px * var(--fs));
-  line-height: 1.5;
-  color: var(--text-soft);
-  background: var(--bg);
-  border-left: 2px solid var(--teal-soft);
-  border-radius: 0 5px 5px 0
-}
-
-/* ── the fight's own beats ────────────────────────────────────────
-   A turn and a round were prose among the rolls, which made them the hardest
-   lines to find when scrolling back. Each is a card now, and which side is
-   acting is readable without reading. */
-
-.turnmsg {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 5px 9px;
-  border-radius: var(--radius-sm);
-  border-left: 3px solid var(--side, var(--teal-soft));
-  background: var(--bg)
-}
-
-.turnmsg.party  { --side: #4c8f6e }
-.turnmsg.enemy  { --side: #a8564b }
-.turnmsg.other  { --side: #7a7f88 }
-
-.tmdot {
-  width: 11px;
-  height: 11px;
-  flex: none;
-  border-radius: 50%;
-  border: 1px solid rgba(0, 0, 0, .55)
-}
-
-.tmwho {
-  flex: 1;
-  font-size: calc(13px * var(--fs));
-  font-weight: 600;
-  color: var(--text);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis
-}
-
-.tmword {
-  flex: none;
-  font-size: calc(9px * var(--fs));
-  font-weight: 700;
-  letter-spacing: 1.5px;
-  text-transform: uppercase;
-  color: var(--side)
-}
-
-/* A round is a divider with a label in it: the log's chapter break. */
-.roundmsg {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin: 3px 0
-}
-
-.rmline {
-  flex: 1;
-  height: 1px;
-  background: var(--teal)
-}
-
-.rmlabel {
-  flex: none;
-  font-family: var(--font-head);
-  font-size: calc(10px * var(--fs));
-  font-weight: 700;
-  letter-spacing: 2.2px;
-  text-transform: uppercase;
-  color: var(--gold)
-}
-
-.rmtime {
-  flex: none;
-  font-family: var(--font-mono);
-  font-size: calc(9.5px * var(--fs));
-  color: var(--cream);
-  opacity: .7
-}
-
-/* ── a note made of named pieces ──────────────────────────────────
-   A feature sent with four upgrades arrived as one block, because the markup
-   was a single <p> and HTML eats newlines. Each piece gets its own block and
-   its name above it. */
-
-.rcard.note .rcnote p {
-  margin: 0
-}
-
-.rcard.note .rcnote p + p {
-  margin-top: 6px
-}
-
-.notepart + .notepart {
-  margin-top: 8px;
-  padding-top: 8px;
-  border-top: 1px solid var(--teal)
-}
-
-.notepartlbl {
-  display: block;
-  margin-bottom: 3px;
-  font-size: calc(9px * var(--fs));
-  font-weight: 700;
-  letter-spacing: 1.4px;
-  text-transform: uppercase;
-  color: var(--gold)
-}
-
-/* ---- what a roll was aimed at ----
-   The companion attaches `target` to a roll when the player has picked one off
-   the order, and until now the table dropped it. */
-.rctarget {
-  font-size: calc(10px * var(--fs));
-  color: var(--cream);
-  border: 1px solid var(--teal);
-  border-radius: var(--radius-pill);
-  padding: 0 6px;
-  white-space: nowrap
-}
-
-/* ---- polls ----
-   One tap is a vote, a second tap moves it. The bar is the share of the votes
-   cast, the number beside it the count. */
-.pollcard {
-  background: var(--bg);
-  border: 1px solid var(--teal);
-  border-left: 3px solid var(--gold);
-  border-radius: var(--radius-sm);
-  padding: 7px 9px
-}
-.pollq {
-  font-weight: 700;
-  color: var(--text-soft);
-  margin-bottom: 6px
-}
-.pollopt {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 70px 18px;
-  align-items: center;
-  gap: 8px;
-  width: 100%;
-  margin: 3px 0;
-  padding: 4px 7px;
-  font: inherit;
-  font-size: calc(12px * var(--fs));
-  text-align: left;
-  color: var(--text);
-  background: transparent;
-  border: 1px solid var(--teal);
-  border-radius: var(--radius-sm);
-  cursor: pointer
-}
-.pollopt:hover { border-color: var(--teal-soft) }
-.pollopt.mine { border-color: var(--gold); background: rgba(175, 128, 0, .1) }
-.polllbl { overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
-.polltrack { height: 5px; border-radius: 3px; background: var(--edge); overflow: hidden }
-.pollfill { display: block; height: 100%; background: var(--gold) }
-.pollcount { text-align: right; color: var(--cream) }
-.pollfoot {
-  margin-top: 4px;
-  font-size: calc(10px * var(--fs));
-  color: var(--cream);
-  opacity: .8
-}
 
 /* ---- the handout pop-up ----
    Built by the companion's openHandoutPopup() in chat-cards.js, so the markup

@@ -127,6 +127,11 @@ NPC gear, cast items, monster attacks, monster spells, and the monster
 Physical button. Each card stores `kept` and `crit`. narrator.html loads
 `check20/bridge.js` (line 33). Initiative rolls (d20 + d6, and the plain d20
 for a player added by hand) are left alone: they are not checks.
+*After merging G0.6:* G0.6's `Check20.rollMessage` replaced my change on the
+monster Physical button, and I kept theirs there. The four weapon-attack
+builders G0.6 did not touch still use `C20check`. G0.6 also moved the phone's
+Recover Mana into the roll tray, so `recoverManaTo` now runs inside the
+tray's callback.
 
 **15. `groupedOrder(encounter)` and `woundsFromPL(pl)`** live in rules.js.
 encounter.js re-exports `groupedOrder`, so its importers did not change.

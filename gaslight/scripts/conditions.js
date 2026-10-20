@@ -7,25 +7,11 @@
 import { get } from './data.js';
 import { CHECK_KEYS } from './character.js';
 import { setDuration, dropDuration, roundsLeft } from './order.js';
+import { disadvantageFrom } from '../../scripts/check20/tray.js';
 
-const PHYSICAL = ['agi', 'cra', 'ste', 'str', 'sur'];
-const MENTAL = ['inf', 'int', 'lck', 'obs', 'spi'];
-
-/** Condition name -> the check keys it penalises, or 'all'. */
-export const CONDITION_DISADVANTAGE = {
-  Broken: PHYSICAL,
-  Dislocation: PHYSICAL,
-  Concussion: MENTAL,
-  Coughing: MENTAL,
-  Charmed: MENTAL,
-  Confused: MENTAL,
-  Deaf: ['ste', 'spi'],
-  Blind: 'all',
-  Exhaustion: 'all',
-  Exhausted: 'all',
-  Stunned: 'all',
-  Pinned: 'all',
-};
+/* Condition name -> the check keys it penalises, or 'all'. Shared with the
+   phone since G0.6 (scripts/check20/tray.js), whose own copy lacked Exhausted. */
+export { CONDITION_DISADVANTAGE } from '../../scripts/check20/tray.js';
 
 /** Conditions serious enough to flag differently in the roster. */
 export const MAJOR = new Set(['Death', 'Injured', 'Unconscious', 'Exhaustion', 'Exhausted', 'Stunned', 'Constrained', 'Exposed']);
@@ -92,14 +78,7 @@ export function grouped() {
 }
 
 /** The first active condition that penalises this check, or null. */
-export function disadvantageFor(ch, checkKey) {
-  for (const name of ch.conditions || []) {
-    const rule = CONDITION_DISADVANTAGE[name];
-    if (!rule) continue;
-    if (rule === 'all' || rule.includes(checkKey)) return name;
-  }
-  return null;
-}
+export const disadvantageFor = (ch, checkKey) => disadvantageFrom(ch?.conditions, checkKey);
 
 /** Every check key currently at Disadvantage, as a Set. */
 export function disadvantagedKeys(ch) {

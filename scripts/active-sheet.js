@@ -64,46 +64,9 @@ async function loadConditions() {
     } catch(e) { console.warn('[ARC] Could not load conditions:', e); }
 }
 
-// Which check keys each condition forces to Disadvantage ('all' = every check)
-const CONDITION_DISADVANTAGE = {
-    'Broken': ['agi', 'cra', 'ste', 'str', 'sur'],
-    'Dislocation': ['agi', 'cra', 'ste', 'str', 'sur'],
-    'Concussion': ['inf', 'int', 'lck', 'obs', 'spi'],
-    'Coughing': ['inf', 'int', 'lck', 'obs', 'spi'],
-    'Charmed': ['inf', 'int', 'lck', 'obs', 'spi'],
-    'Confused': ['inf', 'int', 'lck', 'obs', 'spi'],
-    'Deaf': ['ste', 'spi'],
-    'Blind': 'all',
-    'Exhaustion': 'all',
-    'Stunned': 'all',
-    'Pinned': 'all',   // ranged attacks use all checks
-};
-
-// Returns the condition name causing disadvantage for a check key, or null
-function conditionDisadvantage(checkKey) {
-    for (const cond of state.activeConditions) {
-        const rule = CONDITION_DISADVANTAGE[cond];
-        if (!rule) continue;
-        if (rule === 'all' || rule.includes(checkKey)) return cond;
-    }
-    return null;
-}
-
-// Pre-selects Dis on a roll-seg group if any active condition penalizes the given check key
-function applyConditionRollType(segSelector, chipSelector) {
-    const selChip = document.querySelector(`${chipSelector} .drawer-check-chip.is-sel`);
-    const checkLbl = selChip?.dataset.checkLabel?.toLowerCase() || '';
-    const LABEL_KEY = {
-        agility: 'agi', crafting: 'cra', stealth: 'ste', strength: 'str', survival: 'sur',
-        influence: 'inf', intellect: 'int', luck: 'lck', observation: 'obs', spirit: 'spi'
-    };
-    const checkKey = LABEL_KEY[checkLbl] || '';
-    const penalty = checkKey ? conditionDisadvantage(checkKey) : null;
-    if (penalty) {
-        document.querySelectorAll(`${segSelector} .roll-seg-btn`).forEach(b => b.classList.remove('is-sel'));
-        document.querySelector(`${segSelector} [data-seg="dis"]`)?.classList.add('is-sel');
-    }
-}
+// Which conditions force Disadvantage on which checks is the shared tray
+// model's (scripts/check20/tray.js, CONDITION_DISADVANTAGE), read by the roll
+// tray below; the copy that was here lacked Exhausted.
 
 // ── STATE ─────────────────────────────────────────────────────────────────────
 
@@ -388,43 +351,29 @@ function applyClassResGrants() {
     cr.current = Math.min(cr.current, max);
 }
 
+// Roll the casting check and get that much Mana back. Through the tray, so it
+// takes Advantage and a temporary modifier like every other roll, and the
+// check is shown and swappable. Not a success-or-fail roll: the total is the
+// amount, so the card carries what it bought instead of successes.
 function recoverMN() {
     const statKey = getSpellcastingStat();
     if (!statKey) return;
-
-    const stat = [...state.checks.physical, ...state.checks.mental].find(c => c.key === statKey);
-    if (!stat) return;
-
-    const mod = checkTotalOf(stat);
-    const r = C20().checkRoll(mod, 'flat');
-    const roll = r.total, d20 = r.kept;
-    // The shared rule, as the table's Recover Mana: capped at the maximum, and
-    // a roll under zero recovers nothing rather than draining what is left.
-    const rec = C20().recoverManaTo(state.resources.MN.current, state.resources.MN.max, roll);
-    const gained = rec.gained;
-
-    state.resources.MN.current = rec.current;
-    syncUI();
-    saveState();
-
-    state.chat.unshift({
-        type: 'roll', time: chatTimestamp(),
-        charName: state.char.name || '',
-        label: `${stat.label} - Mana Recovery`,
-        total: roll, rollNote: `d20(${d20})`, mod, rollType: 'flat',
-        conditions: [...state.activeConditions],
-        featureContext: {
-            name: 'Mana Recovery',
-            tags: [`${stat.label} Check`, gained > 0 ? `+${gained} MN` : 'Already full'],
-            desc: gained > 0
-                ? `Recovered ${gained} Mana - now ${state.resources.MN.current}/${state.resources.MN.max}`
-                : 'Mana already at maximum.',
-            diceRolls: [],
-        },
-    });
-    if (state.chat.length > 100) state.chat.length = 100;
-    saveState();
-    setActivePanel('chat');
+    const MN = state.resources.MN;
+    openTray({ labelBase: 'Mana Recovery', label: 'Mana Recovery', noOutcome: true }, {
+        costNote: `Mana ${MN.current} / ${MN.max}`,
+        actionLabel: 'Recover',
+        checks: { key: statKey, suggested: [statKey], whyShort: 'You cast on', why: castWhy(statKey) },
+    }, out => postTrayRoll(out, msg => {
+        // The shared rule, as the table's Recover Mana: capped at the maximum,
+        // and a roll under zero recovers nothing rather than draining Mana.
+        const rec = C20().recoverManaTo(MN.current, MN.max, msg.total);
+        const gained = rec.gained;
+        MN.current = rec.current;
+        msg.note = gained > 0
+            ? `Recovered ${gained} Mana - now ${MN.current}/${MN.max}`
+            : 'Mana already at maximum.';
+        syncUI();
+    }));
 }
 
 function showProgError(msg) {
@@ -482,7 +431,7 @@ async function loadWeapons() {
         armorData = await aRes.json();
         const dj = await dRes.json();
         damageData = dj?.types || {};
-        window.damageData = damageData; // expose for chat-cards.js damageTableBtnHtml
+        window.damageData = damageData; // chat-cards.js offers a card's damage table only when it is here
         recalcArmorBonuses(); // re-run now that armorData is available for rating lookups
 
         const datalist = document.createElement('datalist');
@@ -582,28 +531,6 @@ function populateWmCheckSelect(selectedCheck) {
         allChecks.map(c => `<option value="${c.label}"${c.label === selectedCheck ? ' selected' : ''}>${c.label}</option>`).join('');
 }
 
-function rebuildWmCheckChips(checkLabel) {
-    const chipsEl = document.getElementById('wm-check-chips');
-    if (!chipsEl) return;
-    const allChecks = [...state.checks.physical, ...state.checks.mental];
-    const matched = checkLabel
-        ? allChecks.filter(c => c.label.toLowerCase() === checkLabel.toLowerCase())
-        : allChecks;
-    const list = matched.length ? matched : allChecks;
-    chipsEl.innerHTML = list.map((c, i) => {
-        const total = checkTotalOf(c);
-        return `<button class="drawer-check-chip${i === 0 ? ' is-sel' : ''}"
-            type="button" data-check-mod="${total}" data-check-label="${c.label}">
-            ${c.label} ${fmtSigned(total)}</button>`;
-    }).join('');
-    chipsEl.querySelectorAll('.drawer-check-chip').forEach(chip => {
-        chip.addEventListener('click', () => {
-            chipsEl.querySelectorAll('.drawer-check-chip').forEach(c => c.classList.remove('is-sel'));
-            chip.classList.add('is-sel');
-        });
-    });
-}
-
 // Brief "Saved ✓" confirmation on a button, then optionally run a follow-up.
 function flashSaved(btn, then) {
     if (!btn) { then?.(); return; }
@@ -655,10 +582,6 @@ function openWeaponModal(itemIndex) {
 
     const checkLabel = w.check ? w.check.split(',')[0].trim() : '';
     populateWmCheckSelect(checkLabel);
-    rebuildWmCheckChips(checkLabel);
-
-    document.querySelectorAll('#wm-roll-seg .roll-seg-btn').forEach(b => b.classList.remove('is-sel'));
-    document.querySelector('#wm-roll-seg [data-seg="flat"]')?.classList.add('is-sel');
 
     const giveBtn = document.getElementById('wm-give');
     if (giveBtn) giveBtn.hidden = itemIndex < 0;
@@ -697,72 +620,18 @@ function bindWeaponModal() {
         document.getElementById(id)?.addEventListener('change', saveWeaponToState);
     });
 
-    // Check stat change → rebuild chips + save
-    document.getElementById('wm-check-stat-input')?.addEventListener('change', function() {
-        rebuildWmCheckChips(this.value);
-        saveWeaponToState();
-    });
+    document.getElementById('wm-check-stat-input')?.addEventListener('change', saveWeaponToState);
 
-    document.getElementById('wm-roll-seg')?.addEventListener('click', e => {
-        const btn = e.target.closest('.roll-seg-btn');
-        if (!btn) return;
-        document.querySelectorAll('#wm-roll-seg .roll-seg-btn').forEach(b => b.classList.remove('is-sel'));
-        btn.classList.add('is-sel');
-    });
-
+    // Roll saves the edits and hands the weapon to the roll tray, which asks
+    // which check, Advantage and the damage - the same as at the table.
     document.getElementById('wm-roll')?.addEventListener('click', () => {
-        if (!weaponModalItem) return;
-        const selChip = document.querySelector('#wm-check-chips .drawer-check-chip.is-sel');
-        const checkMod = selChip ? parseInt(selChip.dataset.checkMod, 10) : 0;
-        const checkLabel = selChip ? selChip.dataset.checkLabel : 'Check';
-        const rollType = document.querySelector('#wm-roll-seg .roll-seg-btn.is-sel')?.dataset.seg || 'flat';
-        const atkBonus = parseInt(document.getElementById('wm-bonus')?.value || '0', 10) || 0;
-
-        // Check20's Advantage: d20+4 against d20 (scripts/check20/dice.js).
-        const roll = C20().checkRoll(checkMod + atkBonus, rollType);
-
-        pushChatWeaponAttack({
-            weapon: weaponModalItem,
-            checkLabel,
-            checkMod,
-            attackBonus: atkBonus,
-            rollNote: roll.rollNote,
-            kept: roll.kept, dropped: roll.dropped, keptAdj: roll.keptAdj,
-            d20Total: roll.total,
-            damageRoll: weaponModalItem.damage ? rollDiceNotation(weaponModalItem.damage) : null,
-            rollType,
-            conditions: [...state.activeConditions],
-        });
+        if (weaponModalIndex < 0) return;
+        saveWeaponToState();
+        const w = parseWeaponData(state.equipment[weaponModalIndex]);
         closeWeaponModal();
+        openWeaponTray(w);
     });
 }
-
-function pushChatWeaponAttack({ weapon, checkLabel, checkMod, attackBonus, rollNote, kept, dropped, keptAdj, d20Total, damageRoll, rollType, conditions }) {
-    state.chat.unshift({
-        type: 'weapon-attack',
-        time: chatTimestamp(),
-        charName: state.char.name || '',
-        weaponName: weapon.name,
-        checkLabel, checkMod, attackBonus,
-        rollNote, d20Total,
-        // Which die won, said outright: under d20+4 the note cannot say it.
-        kept: kept ?? null, dropped: dropped ?? null, keptAdj: keptAdj || 0,
-        damageRoll,
-        damage: weapon.damage,
-        damageType: weapon.damageType,
-        range: weapon.range,
-        properties: weapon.properties && weapon.properties !== '-' ? weapon.properties : '',
-        desc: weapon.flavor || '',
-        rollType,
-        conditions: [...(conditions || [])],
-        tableRolls: autoTableRolls(d20Total, weapon.damageType),
-    });
-    if (state.chat.length > 100) state.chat.length = 100;
-    saveState();
-    setActivePanel('chat');
-}
-
-// renderWeaponAttackEntry is defined in chat-cards.js
 
 // ── SPELLS PANEL ──────────────────────────────────────────────────────────────
 
@@ -803,36 +672,6 @@ function renderSpellFilters() {
             <button class="spell-sort-btn${spellSort === 'cost' ? ' is-active' : ''}" type="button" data-sort="cost">Cost</button>
             <button class="spell-sort-btn${spellSort === 'origin' ? ' is-active' : ''}" type="button" data-sort="origin">Origin</button>
         </div>`;
-}
-
-function castSpell(spell, intent, spendMana) {
-    const cost = intent.cost || 0;
-    const mnNow = state.resources.MN.current;
-    const canAfford = mnNow >= cost;
-
-    if (spendMana && cost > 0) {
-        state.resources.MN.current = Math.max(0, mnNow - cost);
-        syncUI();
-        saveState();
-    }
-
-    const mnTag = cost === 0 ? 'Free'
-        : !spendMana ? 'Without Mana'
-            : canAfford ? `${cost} MN spent`
-                : `⚠ ${cost} MN needed (${mnNow} available)`;
-
-    const tags = [
-        spell.transmission,
-        intent.range ? `Range: ${intent.range}` : null,
-        intent.duration ? `Duration: ${intent.duration}` : null,
-        mnTag,
-    ].filter(Boolean);
-
-    pushChatFeature({
-        name: `✨ ${spell.name} - ${intent.intent}`,
-        tags,
-        desc: intent.effect || '',
-    });
 }
 
 function renderSpellCard(spell) {
@@ -953,166 +792,310 @@ function bindSpellsPanel() {
             return;
         }
 
-        // ✨ Cast button → open spell roll modal
+        // ✨ Cast button → the roll tray
         const castBtn = e.target.closest('[data-srm-spell][data-srm-intent]');
         if (castBtn) {
             const spell = spellsData.find(s => s.name === castBtn.dataset.srmSpell);
             const intent = spell?.effects?.find(ef => ef.intent === castBtn.dataset.srmIntent);
-            if (spell && intent) openSpellRollModal(spell, intent);
+            if (spell && intent) openSpellTray(spell, intent);
         }
     });
 }
 
-// ── FEATURE ROLL MODAL ────────────────────────────────────────────────────────
+// ── ROLL TRAY ─────────────────────────────────────────────────────────────────
+// One tray for every roll the sheet makes - a check, a feature, a spell, a
+// weapon, Recover Mana - where there used to be three modals that each asked
+// part of it (G0.6). What it asks is the shared model in
+// scripts/check20/tray.js, the same one the Gaslight table's tray reads:
+//
+//   which check, and why   the item's own checks as chips, any other in a list
+//   a temporary modifier   the sheet's number, plus whatever you type
+//   Advantage              asked every time; a condition forcing Disadvantage
+//                          still does, and is named, but can be overruled
+//   damage                 editable, rolled with the check on one card
+//   Mana                   what it costs and what you have; short is "Cast
+//                          anyway", the narrator's call, never a dead button
+//
+// It lives in the roll drawer, the phone's bottom sheet, so it opens under the
+// thumb. The roll it makes is the shared rollMessage(), so the card it posts is
+// the same shape the table posts.
 
-const frm = { feature: null };
+let _tray = null;   // { roll, model, input: { extra, formula, type, spend }, done }
 
-function openFeatureRollModal({ name, tags, desc }) {
-    const checkTag = tags.find(t => t.startsWith('Check:'));
-    const checkLabel = checkTag ? checkTag.replace('Check:', '').trim() : '';
-    const displayTags = tags.filter(t => !t.startsWith('Check:') && !t.startsWith('Dmg:'));
+const trayModFor = key => checkTotalOf(allChecks().find(c => c.key === key));
+const trayDisFor = key => C20().disadvantageFrom([...state.activeConditions], key);
 
-    const dmgTag = tags.find(t => t.startsWith('Dmg:'));
-    let damageNotation = '', damageType = '';
+function openTray(roll, opts, done) {
+    const C = C20();
+    const base = { charName: state.char.name || '', conditions: [...state.activeConditions], ...roll };
+    const model = C.trayModel(base, { modFor: trayModFor, disFor: trayDisFor, ...opts });
+    _tray = {
+        roll: base, model, done,
+        input: { extra: 0, formula: model.damage?.formula || '', type: model.damage?.type || '', spend: true },
+    };
+    document.getElementById('drawer-title').textContent = model.title;
+    renderTray();
+    els.rollDrawer.inert = false;
+    els.rollDrawer.removeAttribute('aria-hidden');
+    els.rollDrawer.classList.add('is-open');
+    // Never autofocus: on mobile it opens the keyboard on top of the roll buttons
+}
+
+function renderTray() {
+    const body = document.getElementById('roll-tray-body');
+    if (!body || !_tray) return;
+    const m = _tray.model, inp = _tray.input, c = m.checks;
+    const otherSel = c && !c.suggested.some(x => x.key === m.key) ? m.key : '';
+    const active = [...state.activeConditions];
+
+    body.innerHTML = `
+        ${m.cost ? `<div class="tray-cost">${escHtml(m.cost)}</div>` : ''}
+        ${m.warn ? `<div class="tray-warn">⚠ ${escHtml(m.warn)}</div>` : ''}
+        ${m.desc ? `<p class="tray-desc">${escHtml(m.desc).replace(/\[\[([^\]]+)\]\]/g, '<b>$1</b>')}</p>` : ''}
+
+        ${c ? `<div class="wm-section">
+            <div class="wm-label">${escHtml(c.suggested.length ? c.whyShort : 'Check')}</div>
+            ${c.suggested.length ? `<div class="drawer-check-chips">${c.suggested.map(x =>
+                `<button class="drawer-check-chip${x.key === m.key ? ' is-sel' : ''}" type="button" data-tray-key="${x.key}">
+                    ${escHtml(x.label)}<span class="dcc-val">${fmtSigned(x.mod)}</span></button>`).join('')}</div>` : ''}
+            <select class="tray-other" data-tray-other aria-label="Any other check">
+                <option value="">${c.suggested.length ? 'Any other check…' : 'Choose a check…'}</option>
+                ${c.others.map(x => `<option value="${x.key}"${x.key === otherSel ? ' selected' : ''}>${escHtml(x.label)} ${fmtSigned(x.mod)}</option>`).join('')}
+            </select>
+            ${c.why ? `<p class="tray-why">${escHtml(c.why)}</p>` : ''}
+        </div>` : ''}
+
+        <div class="roll-compact-row">
+            <div class="field tray-base-field">
+                <span class="field-label">Sheet</span>
+                <output class="tray-base" title="What the sheet says">${fmtSigned(m.base)}</output>
+            </div>
+            <label class="field roll-mod-field">
+                <span class="field-label">Temporary</span>
+                <input data-tray-extra type="number" inputmode="numeric" step="1" value="${inp.extra}"
+                    title="A buff, a tweaked weapon, a narrator's call" />
+            </label>
+        </div>
+
+        <div class="roll-seg" role="group" aria-label="Roll type">
+            <button class="roll-seg-btn${m.rollType === 'adv' ? ' is-sel' : ''}" type="button" data-seg="adv">Advantage</button>
+            <button class="roll-seg-btn${m.rollType === 'flat' ? ' is-sel' : ''}" type="button" data-seg="flat">Normal</button>
+            <button class="roll-seg-btn${m.rollType === 'dis' ? ' is-sel' : ''}" type="button" data-seg="dis">Disadvantage</button>
+        </div>
+        ${m.forcedText ? `<div class="tray-forced">${escHtml(m.forcedText)}</div>` : ''}
+
+        ${active.length ? `<div class="drawer-conditions">
+            <div class="drawer-cond-label">⚠ Active Conditions</div>
+            <div class="drawer-cond-list">${active.map(name => `<div class="drawer-cond-entry">
+                <span class="drawer-cond-name">${escHtml(condChip(name))}</span>
+                ${CONDITION_EFFECTS[name] ? `<span class="drawer-cond-effect">${escHtml(CONDITION_EFFECTS[name])}</span>` : ''}
+            </div>`).join('')}</div>
+        </div>` : ''}
+
+        ${m.damage ? `<div class="wm-section">
+            <div class="wm-label">Damage</div>
+            <div class="frm-damage-inputs">
+                <input class="frm-dmg-field" data-tray-dmg type="text" value="${escHtml(inp.formula)}" placeholder="none" autocomplete="off"
+                    title="Rolled with the check. Edit it for a buff or a different weapon." />
+                <input class="frm-dmg-field frm-dmg-type" data-tray-dmgtype type="text" value="${escHtml(inp.type)}" placeholder="Type" autocomplete="off" />
+            </div>
+        </div>` : ''}
+
+        ${m.spend?.optional ? `<label class="tray-spend">
+            <input type="checkbox" data-tray-spend${inp.spend ? ' checked' : ''} /> Spend ${m.spend.cost} Mana
+        </label>` : ''}
+
+        <div class="frm-btn-row">
+            <button class="primary-btn${m.warn ? ' is-warn' : ''}" type="button" data-tray-roll>${escHtml(m.actionLabel)}</button>
+            ${m.damageOnly && m.damage ? '<button class="frm-roll-btn frm-roll-btn--dmg" type="button" data-tray-dmgonly>Damage only</button>' : ''}
+        </div>`;
+}
+
+function trayPick(key) {
+    if (!_tray || !key) return;
+    _tray.model = C20().trayChoose(_tray.model, key, _tray.model.rollType);
+    renderTray();
+}
+
+function trayCommit() {
+    if (!_tray) return;
+    const t = _tray;
+    const out = C20().trayResult(t.model, t.roll, {
+        key: t.model.key, extra: t.input.extra, rollType: t.model.rollType,
+        formula: t.input.formula, type: t.input.type, spend: t.input.spend,
+    });
+    closeDrawer();
+    t.done(out);
+}
+
+// Damage without a check: a feature that only does something.
+function trayDamageOnly() {
+    if (!_tray) return;
+    const t = _tray;
+    const roll = C20().rollFormula(t.input.formula || '');
+    if (!roll) return;
+    closeDrawer();
+    state.chat.unshift({
+        type: 'feature', time: chatTimestamp(),
+        charName: state.char.name || '',
+        name: t.roll.labelBase || t.roll.label || 'Feature',
+        tags: [...(t.roll.tags || []), `Dmg: ${roll.notation}${t.input.type ? ` (${t.input.type})` : ''}`],
+        desc: t.roll.note || '',
+        diceRolls: [{ notation: roll.notation, total: roll.total, faces: roll.faces, bonus: roll.bonus, type: t.input.type }],
+    });
+    if (state.chat.length > 100) state.chat.length = 100;
+    saveState();
+    setActivePanel('chat');
+}
+
+function bindTray() {
+    const body = document.getElementById('roll-tray-body');
+    if (!body) return;
+    body.addEventListener('click', e => {
+        const chip = e.target.closest('[data-tray-key]');
+        if (chip) return trayPick(chip.dataset.trayKey);
+        const seg = e.target.closest('[data-seg]');
+        if (seg && _tray) {
+            _tray.model = { ..._tray.model, rollType: seg.dataset.seg };
+            body.querySelectorAll('[data-seg]').forEach(b => b.classList.toggle('is-sel', b === seg));
+            return;
+        }
+        if (e.target.closest('[data-tray-roll]')) return trayCommit();
+        if (e.target.closest('[data-tray-dmgonly]')) return trayDamageOnly();
+    });
+    body.addEventListener('change', e => {
+        if (e.target.matches('[data-tray-other]')) trayPick(e.target.value);
+        if (e.target.matches('[data-tray-spend]') && _tray) _tray.input.spend = e.target.checked;
+    });
+    body.addEventListener('input', e => {
+        if (!_tray) return;
+        if (e.target.matches('[data-tray-extra]')) _tray.input.extra = Number(e.target.value) || 0;
+        if (e.target.matches('[data-tray-dmg]')) _tray.input.formula = e.target.value;
+        if (e.target.matches('[data-tray-dmgtype]')) _tray.input.type = e.target.value;
+    });
+}
+
+// Roll what the tray gave back and post it. `after` sees the message once the
+// dice have landed and before it is posted - Recover Mana needs the total.
+function postTrayRoll(out, after) {
+    const msg = { ...C20().rollMessage(out), time: chatTimestamp() };
+    after?.(msg);
+    state.chat.unshift(msg);
+    if (state.chat.length > 100) state.chat.length = 100;
+    saveState();
+    setActivePanel('chat');
+    return msg;
+}
+
+const escHtml = s => C20().escHtml(s);
+
+// The keys a "Agility, Luck" list names, in its order.
+function checkKeysIn(list) {
+    return String(list || '').split(',').map(s => C20().checkKey(s.trim())).filter(Boolean);
+}
+
+// A check tile: the check is the one tapped, but the narrator asking for
+// "the same thing on Luck" can still swap it.
+function openCheckTray(chk) {
+    openTray({ label: chk.label, labelBase: '' }, {
+        checks: { key: chk.key, suggested: [chk.key], whyShort: 'You picked' },
+    }, postTrayRoll);
+}
+
+// A feature's roll button. Its checks come from the feature, its damage from a
+// Dmg tag or the first dice in its text, and its text goes to the table.
+function openFeatureTray({ name, desc, check, extraTags = [] }) {
+    const keys = checkKeysIn(check);
+    const dmgTag = extraTags.find(t => /^Dmg:/i.test(t));
+    let formula = '', type = '';
     if (dmgTag) {
         const dmgStr = dmgTag.slice(4).trim();
-        const diceMatch = dmgStr.match(/(\d*d\d+!?(?:\s*[+-]\s*\d*d?\d+!?)*)/i);
-        if (diceMatch) damageNotation = diceMatch[1];
-        damageType = DAMAGE_TYPES.find(t => dmgStr.toLowerCase().includes(t.toLowerCase())) || '';
+        formula = dmgStr.match(/(\d*d\d+!?(?:\s*[+-]\s*\d*d?\d+!?)*)/i)?.[1] || '';
+        type = DAMAGE_TYPES.find(t => dmgStr.toLowerCase().includes(t.toLowerCase())) || '';
     }
-    if (!damageNotation) {
-        const parsed = parseDiceFromText(desc);
-        if (parsed.length) damageNotation = parsed[0].notation;
-    }
-
-    frm.feature = { name, tags, checkLabel, displayTags };
-
-    document.getElementById('frm-name').textContent = name;
-    document.getElementById('frm-tags-display').textContent = displayTags.join(' · ');
-
-    const allChecksArr = [...state.checks.physical, ...state.checks.mental];
-    const matched = checkLabel
-        ? allChecksArr.filter(c => c.label.toLowerCase() === checkLabel.toLowerCase())
-        : [];
-    const toShow = matched.length ? matched : allChecksArr;
-    document.getElementById('frm-check-chips').innerHTML = toShow.map((c, i) => {
-        const total = checkTotalOf(c);
-        return `<button class="drawer-check-chip${i === 0 ? ' is-sel' : ''}"
-            type="button" data-check-mod="${total}" data-check-label="${c.label}">
-            ${c.label} ${fmtSigned(total)}</button>`;
-    }).join('');
-
-    document.getElementById('frm-dmg-notation').value = damageNotation;
-    document.getElementById('frm-dmg-type').value = damageType;
-    document.getElementById('frm-desc-input').value = desc || '';
-    document.getElementById('frm-bonus').value = 0;
-
-    document.querySelectorAll('#frm-roll-seg .roll-seg-btn').forEach(b => b.classList.remove('is-sel'));
-    document.querySelector('#frm-roll-seg [data-seg="flat"]')?.classList.add('is-sel');
-    // Pre-select Disadvantage if an active condition penalizes this check
-    applyConditionRollType('#frm-roll-seg', '#frm-check-chips');
-
-    // Hide the unused results area and send button - rolling goes straight to chat
-    document.getElementById('frm-results').hidden = true;
-    document.getElementById('frm-send').hidden = true;
-    document.getElementById('frm-roll-dmg').hidden = !damageNotation;
-
-    document.getElementById('feat-roll-modal').hidden = false;
+    if (!formula) formula = parseDiceFromText(desc)[0]?.notation || '';
+    const tags = extraTags.filter(t => !/^(Check|Dmg):/i.test(t));
+    openTray({
+        labelBase: name, label: name, attack: !!formula,
+        damage: { formula, type }, note: desc || '', tags,
+    }, {
+        desc: desc || '',
+        damageOnly: true,
+        checks: {
+            key: keys[0] || null,
+            suggested: keys,
+            whyShort: `${name} uses`,
+            why: keys.length ? `${name} is written against ${check}.` : `${name} names no check. Roll the one the narrator asks for.`,
+        },
+    }, postTrayRoll);
 }
 
-function closeFeatureRollModal() {
-    document.getElementById('feat-roll-modal').hidden = true;
-    frm.feature = null;
+// The casting check, said with where it came from (D13).
+function castWhy(cast) {
+    const det = spellcasting().cast;
+    const label = C20().checkLabel(cast);
+    return det ? `${det.from} says ${label} is the spellcasting check.`
+        : `Spells cast on ${label} unless the class says otherwise, and this one does not.`;
 }
 
-function bindFeatureRollModal() {
-    document.getElementById('frm-close')?.addEventListener('click', closeFeatureRollModal);
-    document.getElementById('frm-scrim')?.addEventListener('click', closeFeatureRollModal);
-
-    document.getElementById('frm-check-chips')?.addEventListener('click', e => {
-        const chip = e.target.closest('.drawer-check-chip');
-        if (!chip) return;
-        document.querySelectorAll('#frm-check-chips .drawer-check-chip').forEach(c => c.classList.remove('is-sel'));
-        chip.classList.add('is-sel');
-        applyConditionRollType('#frm-roll-seg', '#frm-check-chips');
+function openSpellTray(spell, intent) {
+    const C = C20();
+    const cost = intent.cost || 0;
+    const cast = spellcasting().cast?.key || 'spi';
+    const plan = C.manaPlan(cost, state.resources.MN.current, state.char.name || 'this character');
+    const formula = effectDiceNotation(intent.effect);
+    const name = `${spell.name} · ${intent.intent}`;
+    openTray({
+        labelBase: name, label: name, attack: !!formula,
+        damage: { formula, type: intent.damageType || spell.origin || '' },
+        note: intent.effect || '',
+        tags: [spell.manner, spell.transmission,
+            intent.range ? `Range: ${intent.range}` : null,
+            intent.duration ? `Duration: ${String(intent.duration).trim()}` : null].filter(Boolean),
+    }, {
+        desc: intent.effect || '',
+        costNote: plan.costNote, warn: plan.warn, actionLabel: plan.actionLabel,
+        // The phone always let a cast go without Mana - a scroll, a free cast
+        // the narrator allows - so the spend stays a choice here.
+        spend: { cost, optional: true },
+        checks: { key: cast, suggested: [cast], whyShort: 'You cast on', why: castWhy(cast) },
+    }, out => {
+        const MN = state.resources.MN;
+        let costTag = cost ? 'Without Mana' : 'Free';
+        if (cost && out.spend) {
+            // Never below zero: allowing an overcast is allowing the spell,
+            // not inventing a debt.
+            const spent = Math.min(cost, MN.current);
+            MN.current -= spent;
+            costTag = spent < cost ? `${cost} MN, ${cost - spent} short` : `${cost} MN spent`;
+            syncUI();
+        }
+        postTrayRoll({ ...out, tags: [...(out.tags || []), costTag] });
     });
+}
 
-    document.getElementById('frm-roll-seg')?.addEventListener('click', e => {
-        const btn = e.target.closest('.roll-seg-btn');
-        if (!btn) return;
-        document.querySelectorAll('#frm-roll-seg .roll-seg-btn').forEach(b => b.classList.remove('is-sel'));
-        btn.classList.add('is-sel');
-    });
-
-    document.getElementById('frm-dmg-notation')?.addEventListener('input', () => {
-        document.getElementById('frm-roll-dmg').hidden =
-            !document.getElementById('frm-dmg-notation').value.trim();
-    });
-
-    // Roll Check → roll dice, build chat entry, go to chat, close
-    document.getElementById('frm-roll-check')?.addEventListener('click', () => {
-        if (!frm.feature) return;
-        const selChip = document.querySelector('#frm-check-chips .drawer-check-chip.is-sel');
-        const checkMod = selChip ? parseInt(selChip.dataset.checkMod, 10) : 0;
-        const checkLbl = selChip ? selChip.dataset.checkLabel : 'Check';
-        const rollType = document.querySelector('#frm-roll-seg .roll-seg-btn.is-sel')?.dataset.seg || 'flat';
-        const bonus = parseInt(document.getElementById('frm-bonus')?.value || '0', 10) || 0;
-        const notation = document.getElementById('frm-dmg-notation')?.value?.trim() || '';
-        const dmgType = document.getElementById('frm-dmg-type')?.value?.trim() || '';
-        const desc = document.getElementById('frm-desc-input')?.value?.trim() || '';
-
-        const roll = C20().checkRoll(checkMod + bonus, rollType);
-        const { total, rollNote } = roll;
-        const diceRolls = notation ? [rollDiceNotation(notation)].filter(Boolean) : [];
-        const allTags = [
-            ...frm.feature.displayTags,
-            `Check: ${checkLbl}`,
-            notation ? `Dmg: ${notation}${dmgType ? ` (${dmgType})` : ''}` : null,
-        ].filter(Boolean);
-
-        state.chat.unshift({
-            type: 'roll', time: chatTimestamp(),
-            charName: state.char.name || '',
-            label: checkLbl, total, rollNote,
-            kept: roll.kept, dropped: roll.dropped, keptAdj: roll.keptAdj,
-            mod: checkMod + bonus, rollType,
-            conditions: [...state.activeConditions],
-            featureContext: { name: frm.feature.name, tags: allTags, desc, diceRolls },
-        });
-        if (state.chat.length > 100) state.chat.length = 100;
-        saveState();
-        setActivePanel('chat');
-        closeFeatureRollModal();
-    });
-
-    // Roll Dmg standalone (in case there's no check - roll damage only to chat)
-    document.getElementById('frm-roll-dmg')?.addEventListener('click', () => {
-        if (!frm.feature) return;
-        const notation = document.getElementById('frm-dmg-notation')?.value?.trim();
-        if (!notation) return;
-        const dmgType = document.getElementById('frm-dmg-type')?.value?.trim() || '';
-        const desc = document.getElementById('frm-desc-input')?.value?.trim() || '';
-        const dmg = rollDiceNotation(notation);
-        if (!dmg) return;
-        dmg.type = dmgType;
-
-        const allTags = [
-            ...frm.feature.displayTags,
-            `Dmg: ${notation}${dmgType ? ` (${dmgType})` : ''}`,
-        ];
-
-        state.chat.unshift({
-            type: 'feature', time: chatTimestamp(),
-            charName: state.char.name || '',
-            name: frm.feature.name,
-            tags: allTags, desc,
-            diceRolls: [dmg],
-        });
-        if (state.chat.length > 100) state.chat.length = 100;
-        saveState();
-        setActivePanel('chat');
-        closeFeatureRollModal();
-    });
+function openWeaponTray(w) {
+    const listed = String(w.check || '').split(',').map(s => s.trim()).filter(Boolean);
+    const keys = checkKeysIn(w.check);
+    const atk = Number(w.attackBonus) || 0;
+    openTray({
+        labelBase: w.name, label: w.name, attack: true,
+        damage: { formula: w.damage || '', type: w.damageType || '' },
+        note: w.flavor || '',
+        tags: [w.range, w.properties && w.properties !== '-' ? w.properties : null].filter(Boolean),
+    }, {
+        desc: w.flavor || '',
+        // The weapon's attack bonus rides on whichever check it is used with.
+        modFor: key => trayModFor(key) + atk,
+        checks: {
+            key: keys[0] || null,
+            suggested: keys,
+            whyShort: `${w.name} lists`,
+            why: keys.length > 1 ? `${w.name} can be used with ${listed.join(', ')}. Any other check is the narrator's call.`
+                : keys.length ? `${w.name} lists ${listed[0]}. Any other check is the narrator's call.`
+                    : `${w.name} names no check. Roll the one the narrator asks for.`,
+        },
+    }, postTrayRoll);
 }
 
 // ── REFERENCE PANEL ───────────────────────────────────────────────────────────
@@ -1237,168 +1220,6 @@ function rollAndShowRefTable(type, resultElId) {
             rollDamageTable(type);
         });
     }
-}
-
-// ── SPELL ROLL MODAL ──────────────────────────────────────────────────────────
-
-// Returns check options for spell casting:
-// [primary spellcasting stat (if any), Spirit (always)]
-// Spirit is deduplicated if it IS the spellcasting stat.
-function getSpellcastingChecks() {
-    const allChecks = [...state.checks.physical, ...state.checks.mental];
-    const spirit = allChecks.find(c => c.key === 'spi');
-    const primaryKey = getSpellcastingStat();
-    if (!primaryKey || primaryKey === 'spi') return spirit ? [spirit] : [];
-    const primary = allChecks.find(c => c.key === primaryKey);
-    return [primary, spirit].filter(Boolean);
-}
-
-const sfrm = { spell: null, intent: null };
-
-function openSpellRollModal(spell, intent) {
-    sfrm.spell = spell;
-    sfrm.intent = intent;
-
-    const cost = intent.cost || 0;
-    const mnNow = state.resources.MN.current;
-
-    // Header
-    document.getElementById('srm-name').textContent = `✨ ${spell.name} - ${intent.intent}`;
-    document.getElementById('srm-sub').textContent =
-        [spell.manner, spell.transmission, spell.origin,
-        cost > 0 ? `${cost} MN` : 'Free'].filter(Boolean).join(' · ');
-
-    // Check chips: primary spellcasting stat + Spirit fallback
-    const checks = getSpellcastingChecks();
-    document.getElementById('srm-check-chips').innerHTML = checks.length
-        ? checks.map((c, i) => {
-            const total = checkTotalOf(c);
-            return `<button class="drawer-check-chip${i === 0 ? ' is-sel' : ''}"
-                type="button" data-check-mod="${total}" data-check-label="${c.label}">
-                ${c.label} ${fmtSigned(total)}</button>`;
-        }).join('')
-        : `<span class="srm-check-chips-empty">No check available</span>`;
-
-    // Stat row
-    const spellDice = effectDiceNotation(intent.effect);
-    document.getElementById('srm-damage').textContent  = spellDice || '-';
-    document.getElementById('srm-dmg-type').textContent = spell.transmission || '-';
-    document.getElementById('srm-manner').textContent   = spell.manner || '-';
-    document.getElementById('srm-range').textContent    = intent.range || '-';
-    document.getElementById('srm-duration').textContent = (intent.duration || '-').trim();
-
-    // Description
-    const descEl = document.getElementById('srm-desc');
-    descEl.textContent = intent.effect || '';
-    descEl.hidden = !intent.effect;
-
-    // Roll type reset + condition pre-selection
-    document.querySelectorAll('#srm-roll-seg .roll-seg-btn').forEach(b => b.classList.remove('is-sel'));
-    document.querySelector('#srm-roll-seg [data-seg="flat"]')?.classList.add('is-sel');
-    document.getElementById('srm-bonus').value = 0;
-    if (checks.length) applyConditionRollType('#srm-roll-seg', '#srm-check-chips');
-
-    // Button labels + mana warning
-    const canAfford = mnNow >= cost;
-    document.getElementById('srm-roll-mana').textContent =
-        cost > 0 ? `Roll + Spend ${cost} MN${canAfford ? '' : ' ⚠'}` : 'Roll (Free)';
-    const warnEl = document.getElementById('srm-mana-warn');
-    if (warnEl) {
-        warnEl.textContent = cost === 0
-            ? ''
-            : !canAfford
-                ? `⚠ You have ${mnNow} MN - need ${cost}`
-                : '';
-        warnEl.hidden = !(!canAfford && cost > 0);
-    }
-
-    document.getElementById('spell-roll-modal').hidden = false;
-}
-
-function closeSpellRollModal() {
-    document.getElementById('spell-roll-modal').hidden = true;
-    sfrm.spell = sfrm.intent = null;
-}
-
-function srmDoRoll(spendMana) {
-    if (!sfrm.spell || !sfrm.intent) return;
-
-    const selChip = document.querySelector('#srm-check-chips .drawer-check-chip.is-sel');
-    const checkMod = selChip ? parseInt(selChip.dataset.checkMod, 10) : 0;
-    const checkLbl = selChip ? selChip.dataset.checkLabel : 'Spirit';
-    const rollType = document.querySelector('#srm-roll-seg .roll-seg-btn.is-sel')?.dataset.seg || 'flat';
-    const bonus = parseInt(document.getElementById('srm-bonus')?.value || '0', 10) || 0;
-    const cost = sfrm.intent.cost || 0;
-    const mnNow = state.resources.MN.current;
-
-    const roll = C20().checkRoll(checkMod + bonus, rollType);
-    const { total, rollNote } = roll;
-
-    if (spendMana && cost > 0) {
-        state.resources.MN.current = Math.max(0, mnNow - cost);
-        syncUI();
-    }
-
-    const mnTag = cost === 0 ? 'Free'
-        : !spendMana ? 'Without Mana'
-            : mnNow >= cost ? `${cost} MN spent`
-                : `⚠ ${cost} MN (only ${mnNow} available)`;
-
-    const spellDice = effectDiceNotation(sfrm.intent.effect);
-    const diceRolls = spellDice ? [rollDiceNotation(spellDice)].filter(Boolean) : [];
-
-    const allTags = [
-        sfrm.spell.manner,
-        sfrm.spell.transmission,
-        sfrm.spell.origin,
-        `Check: ${checkLbl}`,
-        sfrm.intent.range ? `Range: ${sfrm.intent.range}` : null,
-        sfrm.intent.duration ? `Duration: ${sfrm.intent.duration.trim()}` : null,
-        mnTag,
-    ].filter(Boolean);
-
-    state.chat.unshift({
-        type: 'roll', time: chatTimestamp(),
-        charName: state.char.name || '',
-        label: checkLbl, total, rollNote,
-            kept: roll.kept, dropped: roll.dropped, keptAdj: roll.keptAdj,
-        mod: checkMod + bonus, rollType,
-        conditions: [...state.activeConditions],
-        featureContext: {
-            name: `✨ ${sfrm.spell.name} - ${sfrm.intent.intent}`,
-            tags: allTags,
-            desc: sfrm.intent.effect || '',
-            diceRolls,
-        },
-    });
-    if (state.chat.length > 100) state.chat.length = 100;
-    saveState();
-    setActivePanel('chat');
-    closeSpellRollModal();
-}
-
-function bindSpellRollModal() {
-    document.getElementById('srm-close')?.addEventListener('click', closeSpellRollModal);
-    document.getElementById('srm-scrim')?.addEventListener('click', closeSpellRollModal);
-
-
-    document.getElementById('srm-check-chips')?.addEventListener('click', e => {
-        const chip = e.target.closest('.drawer-check-chip');
-        if (!chip) return;
-        document.querySelectorAll('#srm-check-chips .drawer-check-chip').forEach(c => c.classList.remove('is-sel'));
-        chip.classList.add('is-sel');
-        applyConditionRollType('#srm-roll-seg', '#srm-check-chips');
-    });
-
-    document.getElementById('srm-roll-seg')?.addEventListener('click', e => {
-        const btn = e.target.closest('.roll-seg-btn');
-        if (!btn) return;
-        document.querySelectorAll('#srm-roll-seg .roll-seg-btn').forEach(b => b.classList.remove('is-sel'));
-        btn.classList.add('is-sel');
-    });
-
-    document.getElementById('srm-roll-mana')?.addEventListener('click', () => srmDoRoll(true));
-    document.getElementById('srm-roll-free')?.addEventListener('click', () => srmDoRoll(false));
 }
 
 // ── SETTINGS & THEME ──────────────────────────────────────────────────────────
@@ -2395,19 +2216,6 @@ function pushChat(text, _unused = 'msg') {
     setActivePanel('chat');
 }
 
-function pushChatRoll({ label, total, rollNote, mod, rollType, conditions, kept, dropped, keptAdj }) {
-    state.chat.unshift({
-        type: 'roll', time: chatTimestamp(),
-        charName: state.char.name || '',
-        label, total, rollNote, mod, rollType,
-        kept: kept ?? null, dropped: dropped ?? null, keptAdj: keptAdj || 0,
-        conditions: [...(conditions || [])],
-    });
-    if (state.chat.length > 100) state.chat.length = 100;
-    saveState();
-    setActivePanel('chat');
-}
-
 function pushChatRecovery({ title, gains }) {
     state.chat.unshift({
         type: 'recovery', time: chatTimestamp(),
@@ -2435,9 +2243,8 @@ function pushChatFeature({ name, tags, desc, upgrades }) {
     setActivePanel('chat');
 }
 
-// successCount / successHtml / naturalRoll / fmtSigned / diceChipsHtml /
-// expandableDesc / damageTableBtnHtml / chatTimestamp / render*Entry /
-// rollDiceNotation / autoTableRolls - all defined in chat-cards.js.
+// fmtSigned / chatTimestamp / rollDiceNotation / autoTableRolls are in
+// chat-cards.js; every card is drawn by its renderChatCard().
 
 function rollDamageTable(damageType) {
     const table = damageData[damageType];
@@ -2459,8 +2266,6 @@ function rollDamageTable(damageType) {
     renderChat();
 }
 
-// renderRollEntry / renderRecoveryEntry / renderDiceEntry / renderFeatureEntry
-// are defined in chat-cards.js
 
 function renderChat() {
     if (localStorage.getItem('arc-room') && sharedChatMsgs.length) {
@@ -2477,28 +2282,19 @@ function renderChat() {
         el.appendChild(li);
         return;
     }
+    // Every type goes through the shared card (chat-cards.js renderChatCard,
+    // drawn by scripts/check20/cards.js), the same one the table draws.
     state.chat.forEach(entry => {
         const li = document.createElement('li');
-        if (entry.type === 'weapon-attack') {
-            li.innerHTML = renderWeaponAttackEntry(entry);
-        } else if (entry.type === 'roll' && entry.total !== undefined) {
-            li.innerHTML = renderRollEntry(entry);
-        } else if (entry.type === 'feature') {
-            li.innerHTML = renderFeatureEntry(entry);
-        } else if (entry.type === 'dice') {
-            li.innerHTML = renderDiceEntry(entry);
-        } else if (entry.type === 'recovery') {
-            li.innerHTML = renderRecoveryEntry(entry);
-        } else {
-            // Plain message or legacy text entry
-            const emojiOnly = isEmojiOnly(entry.text);
-            li.className = 'chat-entry--msg';
-            li.innerHTML = emojiOnly
-                ? `<span class="chat-time">${entry.time}</span><div class="chat-emoji-block"><span class="chat-text chat-emoji-big">${entry.text || ''}</span>${EMOJI_REACTIONS_HTML}</div>`
-                : `<span class="chat-time">${entry.time}</span><span class="chat-text">${entry.text || ''}</span>`;
-        }
+        if (chatIsPlain(entry)) li.className = 'chat-entry--msg';
+        li.innerHTML = renderChatCard(entry);
         el.appendChild(li);
     });
+}
+
+// A plain message rather than a card keeps the page's bubble around it.
+function chatIsPlain(m) {
+    return !(window.Check20?.CARD_TYPES || []).includes(m?.type) || m.type === 'msg';
 }
 
 // ── PERSISTENCE ───────────────────────────────────────────────────────────────
@@ -2787,8 +2583,14 @@ async function broadcastChatEntry(entry) {
     const room = localStorage.getItem('arc-room');
     if (!arc?.db || !arc?.uid || !room) return;
     try {
+        // Firestore refuses a field set to undefined, and a custom weapon with
+        // no damage type or range has several; the send failed silently.
+        const clean = v => (Array.isArray(v) ? v.map(clean)
+            : v && typeof v === 'object'
+                ? Object.fromEntries(Object.entries(v).filter(([, x]) => x !== undefined).map(([k, x]) => [k, clean(x)]))
+                : v);
         await arc.setDoc(arc.doc(arc.db, 'rooms', room, 'chat', crypto.randomUUID()), {
-            ...entry,
+            ...clean(entry),
             author:   state.char?.name || 'Player',
             uid:      arc.uid,
             postedAt: arc.serverTimestamp(),
@@ -2833,35 +2635,22 @@ function renderSharedChat() {
             li.classList.add('nar-msg', isRoll ? 'nar-msg--roll' : 'nar-msg--text');
         }
 
-        if (m.type === 'weapon-attack') {
-            li.innerHTML = badge + renderWeaponAttackEntry(m);
-        } else if (m.type === 'roll' && m.total !== undefined) {
-            li.innerHTML = badge + renderRollEntry(m);
-        } else if (m.type === 'feature') {
-            li.innerHTML = badge + renderFeatureEntry(m);
-        } else if (m.type === 'dice') {
-            li.innerHTML = badge + renderDiceEntry(m);
-        } else if (m.type === 'recovery') {
-            li.innerHTML = badge + renderRecoveryEntry(m);
-        } else if (m.type === 'initiative-call') {
-            li.innerHTML = renderInitiativeCallEntry(m);
-        } else if (m.type === 'turn') {
-            li.innerHTML = renderTurnEntry(m);
-        } else if (m.type === 'system') {
+        // One renderer for every type either app posts (G0.6): a table note,
+        // damage-table card or round reads here exactly as it does there.
+        if (m.type === 'system' || m.type === 'sys') {
             li.className = 'chat-system-msg';
             li.innerHTML = `<span class="chat-sys-text">- ${parseInline(m.text)} -</span>`;
         } else if (m.type === 'poll') {
-            li.innerHTML = `<div class="shared-author shared-author--nar">◆ Poll</div>${renderPollCard(m, window.__arc?.uid)}`;
+            li.innerHTML = `<div class="shared-author shared-author--nar">◆ Poll</div>${renderChatCard(m)}`;
+        } else if (['turn', 'round', 'initiative-call'].includes(m.type)) {
+            li.innerHTML = renderChatCard(m);
         } else {
-            const emojiOnly = isEmojiOnly(m.text);
-            li.className = 'chat-entry--msg';
-            li.innerHTML = emojiOnly
-                ? `${badge}<span class="chat-time">${m.time || ''}</span><div class="chat-emoji-block"><span class="chat-text chat-emoji-big">${parseInline(m.text)}</span>${EMOJI_REACTIONS_HTML}</div>`
-                : `${badge}<span class="chat-time">${m.time || ''}</span>${renderChatText(m.text)}`;
+            if (chatIsPlain(m)) li.className = 'chat-entry--msg';
+            li.innerHTML = badge + renderChatCard(m);
         }
 
         // Append reaction bar to all substantive message types
-        if (m.id && !['system', 'turn'].includes(m.type) && !m.removed) {
+        if (m.id && window.Check20?.reactable(m) && !m.removed) {
             li.insertAdjacentHTML('beforeend', buildReactionBar(m, window.__arc?.uid));
         }
         el.appendChild(li);
@@ -2933,25 +2722,7 @@ document.addEventListener('arc:firebase-ready', () => {
     document.addEventListener('chat-report', async ({ detail }) => {
         const { chatMsgId, reason, reasonNote } = detail;
         const msg = sharedChatMsgs.find(m => m.id === chatMsgId);
-        if (!msg) return;
-        try {
-            await arc.setDoc(arc.doc(arc.db, 'reports', crypto.randomUUID()), {
-                status:        'open',
-                reason,
-                reasonNote:    reasonNote || null,
-                chatRoom:      room,
-                chatMsgId,
-                chatMsgText:   msg.text ?? null,
-                chatMsgAuthor: msg.author ?? null,
-                chatMsgUid:    msg.uid ?? null,
-                chatMsgType:   msg.type ?? null,
-                reportedBy:    arc.uid,
-                reportedAt:    arc.serverTimestamp(),
-                resolvedBy:    null,
-                resolvedAt:    null,
-                resolutionNote: null,
-            });
-        } catch(e) { console.error('[ARC] report failed:', e); }
+        if (msg) await arcSubmitReport(room, msg, reason, reasonNote);
     });
 
     // Show session section in settings
@@ -3766,9 +3537,6 @@ function cacheEls() {
     els.quickChecks = document.getElementById('quick-checks');
 
     els.rollDrawer = document.getElementById('roll-drawer');
-    els.rollLabel = document.getElementById('roll-label');
-    els.rollMod = document.getElementById('roll-mod');
-    els.btnRoll = document.getElementById('btn-roll');
 
     els.btnClearConditions = document.getElementById('btn-clear-conditions');
 
@@ -4200,12 +3968,7 @@ function renderQuickChecks() {
                     ${gain !== 0 ? `<small class="qb-bonus" title="From path and talent steps">${fmtSigned(gain)}</small>` : ''}
                     ${capped ? `<small class="qb-bonus" title="No check goes above ${C20().CHECK_CAP}">=${total}</small>` : ''}
                 </span>`;
-            b.addEventListener('click', () => {
-                els.rollLabel.value = `${chk.label} Check`;
-                els.rollMod.value = total;
-                // Opened from a named check: the name is a fact, not a prompt
-                openDrawer(null, null, { lockLabel: true });
-            });
+            b.addEventListener('click', () => openCheckTray(chk));
             grid.appendChild(b);
         });
         details.appendChild(grid);
@@ -4225,34 +3988,13 @@ function syncEditCheckInputs() {
 // ── ROLL DRAWER ───────────────────────────────────────────────────────────────
 
 function bindDrawer() {
-    // FAB removed - roll drawer only opens via feature/weapon roll chips
+    // The roll drawer holds the roll tray (see ROLL TRAY); it opens from a roll.
 
     els.rollDrawer.addEventListener('click', e => {
         if (e.target.matches('[data-drawer-close]')) closeDrawer();
     });
 
-    // Segmented roll type - mutually exclusive
-    document.querySelectorAll('.roll-seg-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-            document.querySelectorAll('.roll-seg-btn').forEach(b => b.classList.remove('is-sel'));
-            btn.classList.add('is-sel');
-        });
-    });
-
-    els.btnRoll.addEventListener('click', () => {
-        const label = (els.rollLabel.value || 'Roll').trim();
-        const mod = Number(els.rollMod.value || 0);
-        const selSeg = document.querySelector('.roll-seg-btn.is-sel')?.dataset.seg || 'flat';
-
-        const roll = C20().checkRoll(mod, selSeg);
-        pushChatRoll({
-            label, total: roll.total, rollNote: roll.rollNote, mod,
-            kept: roll.kept, dropped: roll.dropped, keptAdj: roll.keptAdj,
-            rollType: selSeg,
-            conditions: [...state.activeConditions],
-        });
-        closeDrawer();
-    });
+    bindTray();
     els.btnClearConditions.addEventListener('click', () => {
         state.activeConditions.clear();
         saveState();
@@ -4286,7 +4028,7 @@ function bindDrawer() {
             return;
         }
         // Poll vote
-        const pollOptBtn = e.target.closest('.poll-opt-btn');
+        const pollOptBtn = e.target.closest('[data-c20="vote"]');
         if (pollOptBtn) {
             const arc    = window.__arc;
             const room   = localStorage.getItem('arc-room');
@@ -4297,7 +4039,7 @@ function bindDrawer() {
             }
             return;
         }
-        const provoke = e.target.closest('.provoke-btn');
+        const provoke = e.target.closest('[data-c20="provoke"]');
         if (provoke) {
             pushChatFeature({
                 name: 'Provoke!',
@@ -4306,22 +4048,26 @@ function bindDrawer() {
             });
             return;
         }
-        const expand = e.target.closest('.chat-expand-btn');
-        if (expand) {
-            const body = expand.previousElementSibling;
-            if (!body) return;
-            const collapsed = body.classList.toggle('is-clamped');
-            expand.textContent = collapsed ? '▼ Show more' : '▲ Show less';
+        // Show more is chat-cards.js's own document-wide handler.
+        // A formula a table note sent along is rollable here too.
+        const formulaBtn = e.target.closest('[data-c20="roll"]');
+        if (formulaBtn) {
+            const msg = C20().diceMessage({ charName: state.char.name || '', label: formulaBtn.dataset.label || 'Effect', formula: formulaBtn.dataset.formula });
+            if (!msg) return;
+            state.chat.unshift({ ...msg, time: chatTimestamp() });
+            if (state.chat.length > 100) state.chat.length = 100;
+            saveState();
+            setActivePanel('chat');
             return;
         }
-        const tableBtn = e.target.closest('.dmg-table-btn');
+        const tableBtn = e.target.closest('[data-c20="dmgtable"]');
         if (tableBtn) {
-            const type = tableBtn.dataset.dmgType;
+            const type = tableBtn.dataset.type;
             const rolls = parseInt(tableBtn.dataset.rolls, 10) || 1;
             for (let i = 0; i < rolls; i++) rollDamageTable(type);
             setActivePanel('chat');
         }
-        const initBtn = e.target.closest('.chat-init-roll-btn');
+        const initBtn = e.target.closest('[data-c20="initiative"]');
         if (initBtn) {
             // This read CHECKS, the blank template, so it always rolled +0;
             // it is the character's Agility now, as the other Initiative is.
@@ -4408,77 +4154,6 @@ function bindDiceRoller() {
         saveState();
         renderChat();
     });
-}
-
-// Match comma-separated check names from feature data to state checks
-function findChecksForFeature(checkStr) {
-    if (!checkStr) return [];
-    const names = checkStr.split(',').map(s => s.trim().toLowerCase());
-    return [...state.checks.physical, ...state.checks.mental].filter(c =>
-        names.some(n => c.label.toLowerCase() === n || n.includes(c.label.toLowerCase()))
-    );
-}
-
-function openDrawer(label = null, checkStr = null, { lockLabel = false } = {}) {
-    if (label !== null) els.rollLabel.value = label;
-
-    // A named check is not editable - and focusing it threw up the mobile
-    // keyboard over the Flat/Adv/Dis buttons the player actually came for.
-    if (els.rollLabel) {
-        els.rollLabel.readOnly = lockLabel;
-        els.rollLabel.classList.toggle("is-locked", lockLabel);
-    }
-
-    // Reset segmented control to Flat
-    document.querySelectorAll('.roll-seg-btn').forEach(b => b.classList.remove('is-sel'));
-    document.querySelector('[data-seg="flat"]')?.classList.add('is-sel');
-
-    // Populate check chips when feature has associated checks
-    const checkSelectEl = document.getElementById('drawer-check-select');
-    const checkChipsEl = document.getElementById('drawer-check-chips');
-    if (checkSelectEl && checkChipsEl) {
-        const matched = findChecksForFeature(checkStr);
-        if (matched.length) {
-            checkChipsEl.innerHTML = matched.map((c, i) => {
-                const total = checkTotalOf(c);
-                return `<button class="drawer-check-chip${i === 0 ? ' is-sel' : ''}"
-                    type="button" data-check-mod="${total}">
-                    ${c.label}<span class="dcc-val">${fmtSigned(total)}</span>
-                </button>`;
-            }).join('');
-            checkSelectEl.hidden = false;
-            els.rollMod.value = checkTotalOf(matched[0]);
-        } else {
-            checkSelectEl.hidden = true;
-        }
-    }
-
-    // Populate active condition effects
-    const condBox = document.getElementById('drawer-conditions');
-    const condList = document.getElementById('drawer-cond-chips');
-    if (condBox && condList) {
-        const active = [...state.activeConditions];
-        if (active.length) {
-            condList.innerHTML = active.map(name => {
-                const effect = CONDITION_EFFECTS[name] || '';
-                return `<div class="drawer-cond-entry">
-                    <span class="drawer-cond-name">${condChip(name)}</span>
-                    ${effect ? `<span class="drawer-cond-effect">${effect}</span>` : ''}
-                </div>`;
-            }).join('');
-            condBox.hidden = false;
-        } else {
-            condBox.hidden = true;
-        }
-    }
-
-    // Pre-select Disadvantage if a condition penalizes the selected check
-    applyConditionRollType('.roll-seg', '#drawer-check-chips');
-
-    els.rollDrawer.inert = false;
-    els.rollDrawer.removeAttribute('aria-hidden');
-    els.rollDrawer.classList.add('is-open');
-    // Never autofocus: on mobile it opens the keyboard on top of the roll buttons
 }
 
 function closeDrawer() {
@@ -5334,10 +5009,9 @@ function bindProgressionPanel() {
         }
 
         if (action === 'roll') {
-            const checkTags = check ? check.split(',').map(s => s.trim()).filter(Boolean).map(s => `Check: ${s}`) : [];
             const extraTags = btn.dataset.extraTags ? btn.dataset.extraTags.split('|').filter(Boolean)
                 : btn.dataset.tag ? [btn.dataset.tag] : [];
-            openFeatureRollModal({ name, tags: [...extraTags, ...checkTags], desc: desc || '' });
+            openFeatureTray({ name, desc: desc || '', check: check || '', extraTags });
             return;
         }
 
@@ -5427,15 +5101,6 @@ function bindProgressionPanel() {
         }
     });
 
-    // Check chip clicks inside drawer
-    document.getElementById('drawer-check-chips')?.addEventListener('click', e => {
-        const chip = e.target.closest('.drawer-check-chip');
-        if (!chip) return;
-        document.querySelectorAll('.drawer-check-chip').forEach(c => c.classList.remove('is-sel'));
-        chip.classList.add('is-sel');
-        els.rollMod.value = chip.dataset.checkMod;
-        applyConditionRollType('.roll-seg', '#drawer-check-chips');
-    });
 }
 
 // ── SYNC ──────────────────────────────────────────────────────────────────────
@@ -5622,7 +5287,7 @@ function parseDiceFromText(text) {
 }
 
 // ── UTILS ─────────────────────────────────────────────────────────────────────
-// diceChipsHtml / fmtSigned are in chat-cards.js
+// fmtSigned is in chat-cards.js
 function clampNum(v) { const n = Number(v); return Number.isFinite(n) ? Math.max(0, Math.floor(n)) : 0; }
 
 // ── BOOT ─────────────────────────────────────────────────────────────────────
@@ -5663,10 +5328,8 @@ document.addEventListener('DOMContentLoaded', () => whenCheck20(() => {
     bindWeaponModal();
     bindAddEquipDrawer();
     bindGiveDialog();
-    bindFeatureRollModal();
     bindSettings();
     bindSpellsPanel();
-    bindSpellRollModal();
     bindRefPanel();
     bindInitiative();
     bindRecovery();

@@ -106,31 +106,10 @@ export const myUid = () => arc()?.uid || LOCAL_UID;
 
 /* ---- the rules, which the tests can reach ---- */
 
-/**
- * Is this message nothing but emoji?
- *
- * Such a message is drawn big, which is the companion's single best bit of
- * flavour and costs nothing: somebody answering a roll with 💀 has said
- * something, and saying it at body-text size buries it.
- *
- * The regex strips everything an emoji can be built out of: the pictograph
- * itself, a skin-tone modifier, the pair of regional indicators that make a
- * flag, the variation selectors, the zero-width joiner that binds a compound
- * one together, and whitespace. Anything left means there were words too, and
- * a message with words in it is a message.
- *
- * **Not `\p{Emoji_Component}`**, which would be the obvious one-property
- * answer and is wrong: it includes the ASCII digits and `#` and `*`, because
- * those are the bases of the keycap emoji. Using it would make "123" an
- * emoji-only message and draw it at 34px.
- */
-export function isEmojiOnly(text) {
-  const t = String(text ?? '').trim();
-  if (!t) return false;
-  return t.replace(
-    /\p{Extended_Pictographic}|\p{Emoji_Modifier}|\p{Regional_Indicator}|️|︎|‍|\s/gu,
-    '').length === 0;
-}
+/* Is this message nothing but emoji? Moved to the shared card model in G0.6,
+   which draws a big emoji the same on both screens. */
+import { isEmojiOnly } from '../../scripts/check20/cards.js';
+export { isEmojiOnly };
 
 /**
  * Add or remove one person's reaction, in place.
@@ -157,23 +136,8 @@ export function toggleReaction(m, emoji, uid) {
   return true;
 }
 
-/** Has this person reacted with that emoji? */
-export const reacted = (m, emoji, uid) => !!m?.reactions?.[emoji]?.includes(uid);
-
-/**
- * The chips to draw: emoji and how many, in the order they were first used.
- *
- * First use rather than most-used, so a chip does not jump along the row every
- * time somebody presses it. A row that reorders itself under the pointer is a
- * row you misclick.
- */
-export function chipsOf(m) {
-  const r = m?.reactions;
-  if (!r) return [];
-  return Object.entries(r)
-    .filter(([, uids]) => Array.isArray(uids) && uids.length)
-    .map(([emoji, uids]) => ({ emoji, count: uids.length, uids }));
-}
+/* Has this person reacted, and the chips to draw: shared with the phone. */
+export { reacted, chipsOf } from '../../scripts/check20/cards.js';
 
 /* ---- the room ---- */
 
