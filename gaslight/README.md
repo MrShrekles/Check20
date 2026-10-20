@@ -5,7 +5,11 @@ A Check20 virtual tabletop. Canvas map with room-based lighting, layers, tokens,
 ## Picking this up in a new session
 
 Read this first, then [ROADMAP.md](ROADMAP.md), **Known weak points** and
-**Testing**. Three things about how this project is worked on:
+**Testing**. The build notes for each roadmap task — what moved where, the
+calls made, every hand check and what was left undone — are in
+[docs/notes/](docs/notes/), one file per task or pair of tasks; this README
+carries their prose, and the notes stay as the detailed record. Three things
+about how this project is worked on:
 
 - **Run what can be run; do not drive the browser.** `npm run verify` checks
   every module parses and links, then runs the rules tests. Do that before
@@ -32,8 +36,15 @@ Rulebook Project/          the site root, published by Netlify
   data/                    shared game data
   assets/                  shared art and icons
   scripts/                 shared: firebase.js, auth-gate.js + the website's own
+    check20/               the Check20 rules both apps run: dice, rules, detect,
+                           character, shape, cards, tray, and bridge.js for
+                           classic scripts
+    chat-cards.js          the companion's chat card and moderation, also loaded
+                           by table.html
+    appearance.js          the companion's Dark/Light and text-size controls
+  styles/tokens.css        the one palette, read by both apps
   companion/               the phone app, was active-sheet/
-  Gaslight/                this VTT
+  gaslight/                this VTT
   index.html, species.html, ...   the rulebook website
 ```
 
@@ -48,14 +59,35 @@ so they go up one level; `import()` resolves against the *module*
 | `scripts/glossary.js` | `'../data/glossary.json'` | the page |
 | `scripts/rooms.js` | `'../companion/active-sheet.html'` | the page |
 | `scripts/session.js` | `'../../scripts/firebase.js'` | the module |
-| `index.html` | `'../scripts/auth-gate.js'`, `'../scripts/firebase.js'` | the page |
-| `table.html` | `'../scripts/automod-wordlist.js'`, `'../scripts/chat-cards.js'` | the page |
+| `scripts/character.js`, `charsync.js`, `chat.js`, `chatsync.js`, `conditions.js`, `dice.js`, `encounter.js`, `features.js`, `party.js`, `polls.js`, `reactions.js`, `recovery.js`, `resources.js`, `rollcards.js`, `rolltray.js`, `rooms.js`, `sheet.js`, `spells.js`, `tables.js` | `'../../scripts/check20/…'` | the module |
+| `index.html` | `'../styles/tokens.css'`, `'../scripts/auth-gate.js'`, `'../scripts/firebase.js'` | the page |
+| `table.html` | `'../styles/tokens.css'`, `'../scripts/check20/bridge.js'`, `'../scripts/automod-wordlist.js'`, `'../scripts/chat-cards.js'` | the page |
 | `tests/logic.test.mjs` | `'../../scripts/chat-cards.js'`, read as text | the test file |
+| `tests/rules-core.test.mjs`, `cards.test.mjs`, `character-shape.test.mjs`, `parity.test.mjs`, `review-fixes.test.mjs` | `'../../scripts/check20/…'`, `'../../data/class-new.json'`, and the companion's scripts read as text | the test file |
+
+**`scripts/check20/` is the shared core** (decision D11). The rules, the
+character's shape, what a chat card says and what the roll tray asks are
+written there once, as ES modules with no DOM. Gaslight imports them — its
+own `dice.js` and `character.js` re-export the moved names, so most modules
+here never name the shared path. The companion is classic scripts, so it
+reads them as `window.Check20`, which `bridge.js` sets: one `<script
+type="module">` placed before the page's classic scripts, on the phone's
+sheet, Home, the narrator page and `table.html`. See **One rule set**,
+**One character** and **One card, one tray**.
 
 `chat-cards.js` is the companion's, loaded as a classic script so the table
-runs the companion's own chat moderation and handout pop-up rather than a
-copy of them. The test reads its `groupedTurnOrder()` out of the file so the
-turn order the phone plays can never drift from the one the table sends.
+runs the companion's own chat moderation, handout pop-up, Report control,
+*Show more* handler and `REF_ACTIONS` list rather than copies of them. Its
+per-type renderers are gone: `renderChatCard()` draws through the shared
+card. The turn-order grouping it plays (`groupedTurnOrder()`) hands over to
+`Check20.groupedOrder` once the bridge has loaded, and keeps its own body as
+the fallback; a test holds the two equal, group names included, so the turn
+order the phone plays can never drift from the one the table sends.
+
+`styles/tokens.css` is the one palette, loaded before either app's own CSS
+(see **One look**). `scripts/appearance.js` draws the companion's Dark/Light
+and text-size controls; the table has its own in Settings, and both read the
+same two localStorage keys.
 
 `styles/*.css` and `scripts/*.js` inside this folder are plain relative links
 and need nothing. The VTT references `assets/` zero times.
@@ -97,22 +129,27 @@ and sidebar are tight on a phone.
 
 ## Layout
 
-Everything in this folder is the VTT's own. Nothing here is shared with another
-app, and nothing here is a copy of anything.
+Everything in this folder is the VTT's own, and nothing here is a copy of
+anything. What it shares with the companion — the rules, the character shape,
+the chat card, the roll tray and the palette — it imports from the site root
+(`../scripts/check20/`, `../styles/tokens.css`) rather than keeping here.
 
 ```
 index.html          the lobby: narrator or player, rooms, joining
 table.html          the table
-package.json        npm run verify / check / test — no dependencies
-scripts/            the VTT's 62 ES modules, see below
+package.json        npm run verify / check / test / keys — no dependencies
+scripts/            the VTT's 96 ES modules, see below
 styles/             base, topbar, subbar, stage, dock, scenes, sidebar, sheet,
-                    rollcards, narrator
-tests/              the rules tests, run with npm test
-tools/              check-modules.mjs, the real parse and link check
+                    rollcards, narrator, landing
+tests/              one *.test.mjs per area, run with npm test
+tools/              check-modules.mjs, the real parse and link check;
+                    keys.mjs, which prints the hotkey list into this file
+docs/notes/         the build notes for each roadmap task
 ```
 
 Shared things are read from the parent: `../data/`, `../scripts/firebase.js`,
-`../scripts/auth-gate.js` and `../companion/`. See **Where it sits** for the
+`../scripts/auth-gate.js`, `../scripts/check20/`, `../scripts/chat-cards.js`,
+`../styles/tokens.css` and `../companion/`. See **Where it sits** for the
 exact paths and which ones resolve against the page rather than the module.
 
 ### Modules
@@ -123,43 +160,54 @@ Dependencies run one way, top to bottom. Nothing imports a module below it.
 |---|---|
 | `dom.js` | `$` (memoised `getElementById`), `esc`, `toast` |
 | `state.js` | `state` (everything that is saved), `ui` (selection, drag, pings), `computed` (caches), layer index |
-| `geometry.js` | world↔screen, grid snapping, item bounds, luminance, and `moveItem`/`normaliseItem` — the only place an item's coordinates change |
+| `geometry.js` | world↔screen, grid snapping, item bounds, luminance, and `moveItem`/`normaliseItem` — the only place an item's coordinates change — and the map's placement: resizing about its centre, and solving it onto the grid from two of its own corners |
 | `view.js` | canvas surfaces, viewport metrics, `requestDraw()` frame scheduler |
 | `lighting.js` | room regions, doors, `computeLight()` flood fill |
 | `render.js` | `draw()` and everything it paints |
-| `hittest.js` | picking items and doors under a point |
+| `hittest.js` | picking: what a click reaches — every visible, unlocked layer by precedence, the step down to what is underneath, and the locked layer in the way; doors under a point |
+| `undo.js` | undo and redo: the per-scene history on `ui`, the actions it holds (including `place` for an image's size and position), and which actions it let go of — no DOM, so the tests check it |
+| `condfx.js` | what a condition looks like on the token: one table keyed by condition name, the drops' maths, and the viewer's switch and reduced-motion — no DOM |
+| `tokennote.js` | a note on a token: who may read it, what leaves the narrator's machine (`shareableItems()`, which also keeps hidden layers off the board), the plate's line-breaking and the card's box — no DOM |
 | `props.js` | the floating item property panel |
 | `layers.js` | layers panel, new-layer modal |
 | `folders.js` | folder paths: cleaning, nesting, renaming — no DOM, so the tests check it |
 | `keymap.js` | every key, in one table — no DOM, so the tests check it |
 | `hotkeys.js` | the `?` card, built from that table |
-| `scenes.js` | the table's pages: the model, the switch, and the bar across the top |
-| `ranges.js` | Check20's range bands, parsed out of the glossary, and path distance — no DOM |
+| `scenes.js` | the table's pages: the model, the switch, and the bar across the top; putting images on a scene, sharing one, and letting their bytes go when nothing wants them |
+| `nextscenes.js` | scenes marked up next, and which of their maps a player should fetch — no DOM |
+| `ranges.js` | Check20's range bands, parsed out of the glossary, and path distance — counting height — no DOM |
 | `mapstore.js` | battlemaps in this browser's IndexedDB — the default, and the free one |
-| `mappanel.js` | the Map window: the open scene's map, grid, scale, lighting and wash |
-| `sync.js` | live sync: the narrator publishes the board, players follow it |
-| `chatsync.js` | the chat, shared with the room — and so with the companion app; handouts and the pop-up |
-| `encounter.js` | the turn order in the companion's shape, for the room document — no DOM |
-| `moderation.js` | the companion's ban gate, word filter and rate limit, called rather than copied |
-| `polls.js` | poll tallies, `/poll`, and casting a vote |
-| `roommaps.js` | a battlemap sliced across Firestore documents, and cached by every player |
+| `mappanel.js` | the Map window: the selected image (or the scene's only one), the list when there are several, grid, scale, lighting and wash |
+| `sync.js` | live sync: the narrator publishes the board, players follow it; `encounterOwner` |
+| `chatsync.js` | the chat, shared with the room — and so with the companion app; handouts, the pop-up, taking a handout back, and deleting a message for the room |
+| `encounter.js` | the turn order in the companion's shape, for the room document; `groupedOrder` re-exported from the shared rules — no DOM |
+| `order.js` | the order's bookkeeping with no screen: a combatant's token on any scene, conditions counted by the round, what a fight came to — no imports, so the tests check it |
+| `moderation.js` | the companion's ban gate, word filter and rate limit, called rather than copied; `initReports()`, the narrator's Report flag |
+| `polls.js` | `parsePoll`, `/poll`, and casting a vote; `pollTally` re-exported from the shared cards |
+| `roommaps.js` | a battlemap sliced across Firestore documents, cached by every player, and pre-loaded for a scene marked next |
 | `storage.js` | Cloud Storage: uploading a map, the limits, and why a failure is never fatal |
-| `backdrop.js` | the battlemap under the grid: the decode cache, and placing one |
+| `backdrop.js` | image items: loading and caching their bytes, painting them (map layers under the grid), the selected one's handles, and the align-to-grid mode: its clicks and its marks |
 | `ruler.js` | the ruler tool: measuring, waypoints, pins and what the label says |
 | `dock.js` | floating windows and the river they lock into — knows nothing about what is inside them |
 | `toolbar.js` | top bar, sub bars, zoom |
 | `tools.js` | pointer and keyboard interaction, map text entry |
-| `dice.js` | `checkRoll`, `rollFormula`, `successCount` — pure maths, no DOM |
+| `dice.js` | re-exports `../scripts/check20/dice.js`: `checkRoll`, `rollFormula`, `successCount` — shared with the companion |
 | `formulas.js` | finding the dice in game text — no DOM |
-| `rollcards.js` | the chat cards for checks, attacks, raw dice, and the fight's own beats |
-| `rolltray.js` | the tray that opens before a roll: modifier, Advantage, damage |
-| `glossary.js` | Rules tab, hover terms, loads `data/glossary.json` |
-| `chat.js` | chat log, `rollCheck` / `rollDice`, speaker list |
-| `character.js` | the Check20 character model, derived values, damage, migration |
-| `conditions.js` | conditions data plus the check-to-Disadvantage table |
-| `sheet.js` | the character rail, and the Checks and Ref panels |
-| `recovery.js` | Press On, Long Rest and the day they sit in |
-| `features.js` | species, class, path and talent, and the features they grant |
+| `rollcards.js` | `drawCard()`: the table's options for the shared card in `../scripts/check20/cards.js` |
+| `rolltray.js` | `askRoll()`: the table's panel for the shared tray model in `../scripts/check20/tray.js` |
+| `glossary.js` | the glossary, hover terms, loads `data/glossary.json` |
+| `rulespane.js` | the sidebar's Rules tab: the glossary and the phone's three Ref lists under one search |
+| `rulesref.js` | what the Rules tab's search finds in the damage tables, conditions and actions — no DOM |
+| `tables.js` | damage tables from `data/damage.json`, and rolling one into chat |
+| `reference.js` | the rail's Rules section: tables, conditions and actions for this character, with Apply |
+| `chat.js` | chat log, `rollCheck` / `rollDice` (which post the shared `rollMessage` / `diceMessage`), speaker list |
+| `character.js` | the character model, `reconcile`, migration through the shared shape, `loadInto`, gear, the import from the phone, feature edits; re-exports the shared rules from `../scripts/check20/` |
+| `charsync.js` | a signed-in player's cloud character: finding it, loading and following it, patching vitals back, and writing the room summary |
+| `conditions.js` | conditions data, rounds on the picker, and the check-to-Disadvantage table (re-exported from the shared tray) |
+| `resources.js` | Recover Mana's arithmetic and a character's own resources (`res.custom`) — no DOM |
+| `sheet.js` | the character rail, and the Checks and Rules panels |
+| `recovery.js` | Press On, Long Rest and the day they sit in, on the shared rules |
+| `features.js` | species, class, path and talent, the features they grant, and where the shared rules find the class text (`setClassSources`) |
 | `gear.js` | carried equipment, bulk, weapon attacks, and what the token card offers |
 | `reorder.js` | dragging rows into a different order — ported from the companion |
 | `spells.js` | known spells, intent tiers, casting |
@@ -181,7 +229,7 @@ Dependencies run one way, top to bottom. Nothing imports a module below it.
 | `monstercard.js` | the same for a monster's token, reading from the book |
 | `statcard.js` | the same for a token that is neither, editing the block it carries itself |
 | `placement.js` | where a token lands when it is placed from a panel, and the one-body-each rule |
-| `party.js` | what the party owns between them: loyalty, minions, and awarding XP |
+| `party.js` | what the party owns between them: loyalty, minions, awarding XP, and resting everyone (`restParty()`) |
 | `loot.js` | the party's pile and purse, on the room's own collection — the one the companion reads |
 | `giftcard.js` | somebody sent you something: the popup that asks before it lands |
 | `statlists.js` | a stat block's attacks, features and attributes, and the editor both the token card and the minion book use |
@@ -194,14 +242,31 @@ Dependencies run one way, top to bottom. Nothing imports a module below it.
 | `partypanel.js` | the group half of the Party tab |
 | `tokenstats.js` | a custom token's stat block: the PL budget, its lists, and copying one out of the book |
 | `data.js` | cached loader for the shared `data/*.json` |
+| `journalshare.js` | who may read a journal entry, and the room copy's shape: payloads, notes by uid, the narrator's write plan, and the player rule's mirror — no DOM |
+| `journalsync.js` | the party's journal entries in the room: the listener, the narrator's publish, and players' notes |
 | `journal.js`, `initiative.js`, `tabs.js`, `sidebar.js` | sidebar panes and resize |
 | `persistence.js` | save/load JSON, v1 migration |
+| `autosave.js` | the working table in localStorage, and the tick that publishes the board, the journal and a player's character |
 | `main.js` | boot |
 | `landing.js` | the lobby page |
 | `rooms.js` | create, list, edit and join rooms over the website's Firebase |
 | `session.js` | how the table was opened: offline, narrator or player |
 
 All paths above are under `scripts/`.
+
+And the shared core, in `../scripts/check20/` at the site root — ES modules,
+no DOM, run by both apps:
+
+| Module | Holds |
+|---|---|
+| `dice.js` | `d20`, `fmtMod`, `ADV_SHIFT`, `successCount`, `checkRoll`, `rollFormula` |
+| `rules.js` | the rules on plain numbers: check cap, wounds, Mana's sum (`manaFrom`) and its parts, movement, low light, damage through armour, healing, step grants, the phone's step keys, `pressOnGains`, `conditionsCleared`, `recoverManaTo`, `groupedOrder`, `woundsFromPL` |
+| `detect.js` | Mana and the spellcasting check read out of class text (D13) |
+| `character.js` | the same rules read off the table's character shape, and `setClassSources`, the one hook for the class text |
+| `shape.js` | the one character shape, every older save's converter, the phone adapter, feature keys and overrides, the room summary (`playerSummary`), the vitals and the cloud document |
+| `cards.js` | `cardModel` / `renderCard`: any chat message either app posts, as one description and one set of `c20-*` classes |
+| `tray.js` | `trayModel`: what the roll tray asks; `rollMessage` / `diceMessage`, the message both apps post; `CONDITION_DISADVANTAGE`, `manaPlan` |
+| `bridge.js` | `window.Check20 = {…all of the above}`, then `check20-ready` on `document`, for classic scripts |
 
 `window.gaslight` exposes `{ state, ui, computed, draw, computeLight, requestDraw }`
 for poking at a live table from the devtools console.
@@ -241,6 +306,85 @@ Three things now stand between that and a repeat:
 The lesson generalises: this survived because every *structural* check passed.
 Parsing, linking and rendering all say nothing about whether the numbers are
 numbers.
+
+## Undo
+
+Built 2026-10-15 (G1.3), amended for image items 2026-10-16. Written, parsed
+and tested in Node, not observed in a browser.
+
+`Ctrl+Z` undoes and `Ctrl+Shift+Z` or `Ctrl+Y` redoes (`Cmd` on a Mac). What
+it covers is what the hand does on the map:
+
+- **Moving** — a drag, a group drag, an arrow-key nudge. One drag is one
+  undo however many pointermoves it took: where things were is noted on
+  pointerdown and becomes one action on pointerup, the seam `publishSoon()`
+  already hangs on. One arrow press is one undo.
+- **Deleting** — the Delete key, the Erase tool, the property panel's
+  Delete and the group card's Delete. What comes back goes back at its own
+  index in `state.items`, so the drawing order is unchanged.
+- **Creating** — a token, a lamp, a pencil stroke, a line or arrow, a shape
+  or ellipse, a polygon, a text label. Deleting and creating an image are the
+  same ordinary `remove` and `create` actions.
+- **The map's place** — moving an image (a drag or an arrow nudge, the same
+  `move` action as anything else), resizing it by a corner, the Map window's
+  size, fit, nudge and Centre buttons, and Align to grid: a `place` action,
+  `{ id, before, after }` of `{x, y, scale}`, applied to the item by id.
+
+Not covered: anything typed into a card or a sheet, rooms and doors, moving an
+image to another layer, locking, deleting a whole layer with its items, and
+tokens placed from the roster, the monster book or a minion. Each of the last
+three is one `remember(createAction(...))` or `remember(removeAction(...))` at
+the place it happens, gated on `!isPlayerMode()` the way `props.js` and
+`groupcard.js` are.
+
+**On `ui`, never on `state`.** Everything in `state` is saved every two
+seconds and published to the room; a history in there would be in every save
+file and on every phone. It is one person's memory of their last few minutes,
+and it dies with the tab.
+
+**Per scene.** The history is tagged with the scene it was made on, and
+anything asked of it on another scene throws it away first. Switching scene
+clears it too, and so does loading a table — a reload of the same file reuses
+the same scene id, so the tag alone could not tell.
+
+**Fifty actions**, oldest dropped first. A new action clears redo, as in every
+editor.
+
+**Actions are data, not closures**, so the tests can build one, apply it and
+look. Items are found by `id` when an action is applied, never held by
+reference — a board arriving or a table loading swaps every object for a new
+one. Positions go back through `moveItem()`, so a stroke's points move with
+its anchor exactly as in a drag. Whenever an action takes things *off* the map
+(undoing a creation, redoing a deletion) it snapshots them again first, so a
+token named in its card after it was placed keeps the name through undo and
+redo.
+
+After a step: anything selected, hovered or carded that has gone is let go of
+and its card closed, the light is recomputed if a token or lamp moved, came or
+went, the map goes back through the same hook a drag ends with (so the scene
+entry, its preview and the Map window follow — and only onto the same map,
+never one that replaced it), and the board is published.
+
+**The narrator's only.** A player owns one thing on the map, where their token
+is, and the narrator can move it too. A player's undo would replay a position
+the narrator may since have overruled and send it to the room as a fresh move.
+Dragging it back is one gesture, so players get no undo at all. A player's
+move arriving at the narrator is not recorded either, so a narrator who undoes
+their own earlier drag of that token moves it back over the player's move.
+That is a choice — the narrator's undo is the narrator's — and worth knowing.
+
+Refused mid-drag and while a polygon is half drawn — the thing in the hand is
+not finished enough to undo, and undoing what came before it would pull the
+ground out from under it. Ignored while typing, so a text box keeps the
+browser's own undo.
+
+`scripts/undo.js` has no DOM and `tests/undo.test.mjs` covers every kind
+moving and coming back exactly, a group as one action, deletions restored in
+order, creation and redo keeping later edits, the map's placement, the
+fifty-action ceiling, redo being cleared, the per-scene rule, an action whose
+item has since gone, and the keys. `imageAction`, `sameMap` and the `image`
+action type are still in `undo.js` only so that test passes unchanged; nothing
+produces them since images became items, and they can go with that test block.
 
 ## A token that is nobody's
 
@@ -367,6 +511,68 @@ about it. There is now one `openCardFor()` in `tools.js`, and Style's way back
 calls it too, so the card you return to cannot disagree with the card you came
 from.
 
+**Style's way back** (G3.7, 2026-10-14; read from the code, not reproduced).
+The path is card → **Style** → the property panel (which has had **← Card**
+since `openCardFor()`) → **Edit token** → the token editor (`tokenedit.js`),
+which is where a look is actually changed. `openCardFor()` fixed the panel and
+not the editor, and the editor was the dead end: it had a close button and
+nothing else; it is clamped inside the stage and opens below the panel, so with
+the panel low on the stage it was pushed up over **← Card**; and a click on the
+map (or Escape) closed the panel but **not** the editor, whose next edit then
+called `showPopFor(null)` — a TypeError, so that edit's repaint never happened
+either. Fixed three ways: the editor carries its own **← Card** when it was
+opened from a token's panel (it closes itself and the panel and calls
+`openCardFor()`); `hidePop()` closes the editor when it is editing the panel's
+item (a minion's editor is not the panel's and is left alone); and the
+editor's change hook repaints the panel only while the panel still shows the
+item it was opened on. One click in a browser confirms it.
+
+### A note on a token
+
+Built 2026-10-14 (G3.1). Written, parsed and tested, not observed.
+
+"This one is the doppelganger", "owes the party 40 gold", "trapped: Obs 12".
+The things a narrator wants to remember about one particular token had nowhere
+to go but the journal, which is a click and a search away from the map it is
+about.
+
+It is `it.note`, free text on the item, and that is the whole storage story.
+Items ride in `state.items`, so a note saves with the table, survives a scene
+switch (`items` is a `SCENE_FIELD`) and reaches the room with the board.
+Nothing new was plumbed: autosave notices the table changed and publishes, the
+same as a moved token.
+
+All three cards have the box — the character card, the monster card and the
+stat card, with or without a block, since a crate can be the one with the key
+in it. It commits on blur rather than per keystroke, and it does not rebuild
+the card when it does, so the click on a button below that caused the blur
+still lands. Emptying it takes `note` off the item rather than leaving `""`.
+
+**Who may read it.** The narrator, always. A player, only on their own token:
+the note on the Brute is the narrator's business, and a note on a player's
+token is usually something they ought to know. It follows the same rule as the
+hover plate's wounds, and **Player view counts as a player**, so a narrator can
+check what the table sees. A player gets their own note read-only — their
+edits would never reach the room, because the narrator's board is the one that
+is published. Letting a player write one would need the same kind of
+player-to-narrator channel a move uses (`moves/{uid}`).
+
+**Hiding it on screen was not enough.** The board is one Firestore document
+and every player downloads all of it, so a note hidden by the renderer would
+still be sitting in every player's devtools. `shareableItems()` (in
+`tokennote.js`) takes the note off every token no player has claimed before
+the board is published. A claimed token (`playerUid`) keeps its note, since
+its player may read it. The narrator's own items are never touched — the
+function copies only the ones it changes. It also keeps hidden layers off the
+board; see **What a player's browser is sent**.
+
+**A dot when it has one**: a small parchment dot on the right-hand edge of the
+disc. It is drawn only for someone who may read the note, because a dot a
+player can see and never open would be a secret announced. The words are on
+the hover plate, under the conditions, broken into lines (the plate is a
+canvas and does not wrap) and cut short after three with an ellipsis. The note
+does not appear in the initiative strip or the group card.
+
 ## The party, as a group
 
 The Party tab was a roster and nothing else: a row per character, who is hurt,
@@ -375,7 +581,7 @@ had nowhere to live, so it lived in somebody's head or in a notebook beside the
 laptop — the loot they have not split, the gold, who owes them a favour, the
 thing following them around, and what the table agreed last week.
 
-The roster is still at the top. Under it are five collapsible sections, shut by
+The roster is still at the top. Under it are six collapsible sections, shut by
 default because a sidebar is narrow and only one of them matters at a time.
 
 `state.party` is table-wide, not per scene, and `party.js` owns its shape.
@@ -510,6 +716,26 @@ finished character at once, and each row shows unspent XP and either how many
 steps that buys or how far off the next one is. A draft is skipped and says so:
 a character still being built has no sheet to put XP on, and handing it over
 quietly means it turns up as a surprise later.
+
+### Resting, together
+
+Built 2026-10-15 (G4). Written, parsed and tested, not observed.
+
+The Party tab has a **Rest** section under Progression, with **Long Rest
+all** and **Reset the day**. Like Award XP, it runs the same per-character
+function the sheet's Recovery block runs — `longRest()` and `resetDay()` in
+`recovery.js`, handed to `restParty()` in `party.js` rather than imported
+there, so `party.js` stays loadable by the tests — once for each finished
+character. Drafts are skipped.
+
+One line goes to the chat, not one per character. Someone who has already had
+their long rest today is not rested twice; they are named on that line, so the
+narrator can press Reset the day if the day really has turned. Each row shows
+whether that character has rested today and how much Press On they have left.
+A player sees the rows and no buttons.
+
+Whether ten safe hours actually happened is the table's call, the same as
+Press On's "another fight first". The button does what it says.
 
 ### Minions
 
@@ -830,6 +1056,60 @@ disagreeing with the panel that claims to control it.
 It now runs with `drawRoomsBase()`, before the items. A wall is scenery.
 Something standing in front of it is in front of it.
 
+## What a condition looks like on the token
+
+Built 2026-10-14 (G3.4). Written, parsed and tested, not observed.
+
+The pips say *that* something is wrong and what kind. A few conditions are
+worth seeing without the card, because they change how you read the map:
+
+| Condition | Look | Moves? |
+|---|---|---|
+| Bleeding | three drops falling off the bottom of the body, a third of a cycle apart | yes |
+| Prone | the body lies down: squashed to 0.62 and tipped, and the mark with it | no |
+| Invisible | see-through body (0.34), dashed outline that crawls round it | yes |
+| Intangible | the same, less faint (0.55) and a longer dash | yes |
+
+**One table**, `CONDITION_FX` in `condfx.js`, keyed by the names in
+`data/conditions.json`. The tests read the data file and fail if a key is not
+a condition there, so a look cannot be given to a condition the rules do not
+have.
+
+**Burning is not in it.** The roadmap asked for Burning to flicker, but Check20
+has no Burning condition — fire is a damage type in `damage.json`. Inventing
+one would put it in the picker, in Press On and on the phone. The day the data
+grows one, it is a line in the table and a flicker in the renderer.
+
+**Prone lies down through `tokenArc()`.** Everything that rings a token already
+went through that one function, so it now draws an ellipse while a module
+variable says the body is lying down. The disc, its edge, the health ring, the
+glows, the hover ring and the selection all lie down with it, rather than each
+being taught about Prone. The badges, pips and name sit against `ry`, the
+body's height, so they close up under a prone token instead of floating where
+a standing one would have been. The hit test still uses the circle; a prone
+token is easier to click than it looks, which is the right way round.
+
+**The loop.** Drops and the crawling outline are motion, so they set the same
+`pulsing` flag the wounded glow and the turn marker set, and the renderer's
+one claim in `wantAnimation()` covers all of it. Only a token being painted
+gets that far (the layer loop culls off-screen ones first), so a bleeding
+goblin out of view never holds the loop; nor does one too small to see a drop
+fall (disc radius 6px or under). Lying down does not move and never asks.
+
+**The viewer's say, two ways.**
+
+- *Settings → Appearance → Show conditions on the token*, per browser, like
+  the theme (`gaslight.condfx` in localStorage, absent meaning on). Off, a
+  token is drawn plain and the pips carry its conditions alone.
+- *`prefers-reduced-motion`* keeps every look but holds it still: drops frozen
+  part-way down, the outline not crawling. Neither then asks for the loop. The
+  drops are the information; the falling is decoration. The settings hint says
+  so when the system has asked, and a change to the system setting mid-session
+  repaints.
+
+The ghost outline (`rgba(214,232,255,.92)`) and the drops were drawn for the
+dark map palette; on the light one they may want different ink.
+
 ## The draw tools
 
 Pencil, line, rect, ellipse and text, and nothing else — which left three
@@ -981,8 +1261,17 @@ reaction still happened and they should still be able to tell.
 see at a glance which lines are the world talking and which are the people at
 the table reads completely differently from a column of names.
 
-What did not travel: the report flag, which is moderation and belongs where the
-moderation tools are.
+**Report, for the narrator** (G0.6, 2026-10-19). The narrator (not player
+mode) sees the companion's 🚩 under any message that came from the room
+(`rid`) and was posted by somebody else — not on their own lines, and not on
+offline ones. It is the companion's control and flow, not a copy:
+`buildReportControl(msgId)` in `chat-cards.js` is the flag and reason picker,
+now in its own `.chat-report` wrapper so it can sit outside the phone's
+reaction bar (on the phone it is still inside that bar, as
+`display: contents`); `arcSubmitReport(room, msg, reason, note)` is the one
+write to `reports/`, which the phone, the narrator page and the table all
+call; and `initReports()` in `moderation.js` finds the message by `rid` and
+calls it.
 
 ### The restraint is the whole trick
 
@@ -1045,9 +1334,20 @@ So the twice-a-day count stays — it is a number, the pips show it, and running
 out is a fact rather than an opinion. The other half of the rule lives on the
 button as a note. Nothing is stopped.
 
-`markCombatEnded()` is kept as a no-op rather than deleted. `initiative.js`
-calls it when the order is cleared, and that is still the right place to hang
-anything that genuinely wants to know a fight ended.
+`markCombatEnded()` is still a no-op, and still where it was. Clearing the
+order now also posts **the end of the fight** (G4, 2026-10-15): a card with the
+rounds, the time at ten seconds a round, and who was on no wounds when it
+stopped — a character at 0, or a token with a wound ceiling that has taken all
+of it. Nothing on it is guessed. A token without a ceiling has no "down" to be
+at, so it is not listed either way; there is no "who won", because the app
+cannot know; and there is no haul, because loot is rolled separately and
+nothing ties a roll to a fight. An order cleared with nobody in it was not a
+fight, and gets no card. It goes out as a `note`, the shape the companion
+already draws.
+
+The time is the rounds times ten seconds. The clock on the strip shows the time
+*before* the current round, so a fight cleared during round 4 reads 30s on the
+strip and 40s on the card: the card counts the round that was being played.
 
 
 ## One name for a table
@@ -1140,6 +1440,10 @@ the share per screen. `quota.js` wraps `window.__arc` once at boot rather than
 calling a counter at each of the dozen places that read or write, because a
 counter sprinkled through call sites undercounts the moment somebody adds a
 thirteenth — and a meter that undercounts is worse than no meter.
+
+Newer costs are written beside the features that spend them: a signed-in
+player's character and the journal under **Firebase rooms → What a signed-in
+player costs**, and pre-loading under **Scenes → Up next**.
 
 ### What a change costs
 
@@ -1507,19 +1811,94 @@ A scene's colour is one `multiply` fill over the whole canvas, drawn in
 - **Skipped entirely at amount 0**, which is every scene until a narrator picks
   a colour.
 
+### Up next
+
+Built 2026-10-15 (G2.4), amended for several maps a scene 2026-10-16. Written,
+parsed and tested, not observed.
+
+A scene's cog has a *Mark as next* button, and a marked card wears a gold
+*Next* tag on its preview. While the narrator is in a room, the publish writes
+two lists to the room document whenever they change, and not otherwise:
+
+    rooms/{CODE}.nextSceneIds   the marked scenes
+    rooms/{CODE}.nextMapIds     the shared maps on them, which is what players fetch
+
+The map ids travel because a player cannot work them out. A scene's maps are on
+its board document, and reading boards to discover what to pre-load would spend
+a read per scene before a byte of map arrived. `nextFields()` in
+`nextscenes.js` lists **every** shared map on a marked scene, so a scene with
+two maps pre-loads both, and `nextButLocal()` warns in the cog if **any** map
+on a marked scene is only in the narrator's browser — that one has nothing to
+fetch. The open scene is read from its live items. `nextSceneIds` is
+informational: nothing reads it yet; it is there for the companion or a future
+"up next" hint on a player's screen.
+
+The lists are checked before the board's own fingerprint. Marking a scene
+changes nothing on the board, so checking after it would have dropped the mark
+on the floor. The narrator's first publish each session writes them once, even
+when nothing is marked.
+
+**A player's browser pre-loads quietly.** `preloadMaps()` in `roommaps.js` runs
+off the room listener:
+
+- it waits three seconds, so the open scene's own map goes first;
+- it waits for any map somebody is actually waiting for;
+- it skips anything already in IndexedDB or already on its way. That check is
+  IndexedDB, not Firestore, so it costs no reads;
+- it takes **one map at a time**, and that map's **parts one after another**,
+  not the usual all-at-once;
+- a new list replaces the queue but never cuts off the map in progress, since
+  the narrator may be about to open it;
+- **it stops when the room ends.** `stopSync()` stops it, and so does a room
+  document that is gone or has `status: 'closed'`. The fetch in progress drops
+  what it has read and caches nothing.
+
+**Opening a scene whose map is half pre-loaded** marks the job `hurry`, and the
+remaining parts go all at once as an ordinary fetch would.
+
+**Pre-loading puts an unrevealed map in the player's browser** before the
+narrator opens the scene, where devtools can see it. The `maps` collection is
+already readable by any signed-in account, so this is no new exposure, but it
+is now automatic. Mark scenes next only when that is fine.
+
+What it costs, on Spark's 50K reads and 20K writes a day:
+
+| | writes | reads |
+|---|---|---|
+| Narrator marks or unmarks a scene | 1 (room doc) | 1 per screen listening to the room doc |
+| Narrator's first publish in a session | 1 (the lists, even if empty) | 1 per screen |
+| A player pre-loads one map of *n* parts | — | 1 + *n* (head, then parts), **once ever** per browser |
+| The same map when the scene opens | — | **0**, it is cached |
+
+A 3MB map is six parts, so seven reads. **Pre-loading does not add reads; it
+moves them earlier.** These are the same reads the first visit would have made.
+The exception is a scene marked and never opened, or whose map is replaced
+after the players fetched it: then those reads are spent for nothing. Five
+players pre-loading three 3MB maps is 105 reads, about 0.2% of a day.
+
+`next` is set on a scene only when true: `logic.test.mjs` pins `makeScene()`'s
+exact key set against `SCENE_FIELDS`, so a new scene has no `next` key rather
+than `next: false`.
+
 ### Known consequences
 
-- **The order is table-wide, not per scene.** One fight at a time, and the round
-  count and elapsed clock belong to the table. Switch away mid-fight and the
-  turn cards still list everyone by name and roll, but `itemFor()` finds
-  nothing, so they lose their wounds and their colour. They come back when you
-  go back. Making the order per scene, or indexing items across scenes, is a
-  decision rather than a patch.
-- **Anything that walks `state.items` only sees the open scene.** That includes
-  the rename loop in `session.js` that keeps a player's token named after their
-  sheet. A player token on another page keeps its old name until that page is
-  open. Worth fixing when the map syncs, since that pass has to walk every
-  scene anyway.
+- **The order is table-wide, and finds its tokens on any scene** (D6,
+  2026-10-15). One fight at a time, and the round count and elapsed clock
+  belong to the table. Rather than an order per scene, the one order looks for
+  its tokens on the shelf as well as on the open page, so switching away
+  mid-fight no longer blanks the turn cards' wounds and colours. The open scene
+  is searched first and its own shelf entry is skipped, since between switches
+  that is either the same array or a stale copy of it. A card whose token is on
+  another page still shows everything, but clicking it does not move the view —
+  there is nothing on this page to move it to — and it does not light the
+  token on hover.
+- **The player-token rename walks every scene.** It used to walk only
+  `state.items`, so a player's token on another page kept its old name until
+  that page was opened. Anything else that walks `state.items` still only sees
+  the open scene; `itemsEverywhere()` in `order.js` is what to reach for when
+  that matters — the phones' Cast list already does (`castOf(theParty(),
+  itemsEverywhere(state))`), so a minion hurt on another page reports its real
+  wounds.
 
 ## Text size
 
@@ -1534,24 +1913,149 @@ in `gaslight.textsize` and applied by the inline script in each page's `<head>`
 alongside the theme, so nothing reflows on boot.
 
 **If you add a rule, write the size as `calc(Npx * var(--fs))`.** A bare `px`
-will simply not scale, and nothing will tell you.
+will simply not scale, and nothing will tell you. The companion follows the same
+rule since G0.5: its 593 font sizes are `calc(N * var(--fs))` too, and the test
+checks them.
+
+## One look
+
+Built 2026-10-15 (G0.5). Written, parsed and checked as text, not observed in a
+browser.
+
+The table and the companion read one palette: `styles/tokens.css` at the
+site root, loaded before either app's own CSS (`table.html`, `index.html`, and
+the companion's sheet, Home, create-char, narrator and moderation pages; the
+companion's service worker precaches it). One name per colour, a dark
+and a parchment value for each, two named corners (`--radius-touch`, 14px,
+for what a thumb presses; `--radius-pointer`, 8px, for what a mouse
+does), a 4px spacing scale, the shadows and the type. **Add a colour there,
+not in a stylesheet**, and give it a light value; `tests/css-tokens.test.mjs`
+fails if a name has a dark value and no light one, or if a stylesheet uses
+a variable nothing defines.
+
+A colour used for words has to pass 4.5:1 on the panels in both themes.
+Where a palette colour is right for a border but too dim for text there is
+a `-text` twin (`--teal-text`, `--rust-text`); use it inside `color:`. Every
+text pair was computed, alpha composited, against WCAG 2.1; the figures are in
+[docs/notes/G0.5.md](docs/notes/G0.5.md), with the full map from old names to
+new. Not checked: a player's own accent colours used as backgrounds, and the
+map canvas, whose two palettes are still in `theme.js`.
+
+**The old names are aliases, for now.** `gaslight/styles/base.css` still
+defines all eighteen old gaslight names and `companion/styles/active-sheet.css`
+seven of the companion's, pointing at the new ones, because other branches were
+editing those stylesheets at the time. The test fails if a gaslight rule outside
+`base.css` uses an old name; once nothing does, delete the aliases. Two
+companion names cannot be aliased — `--bg` and `--gold` mean other colours in
+tokens.css — so a companion rule written with either draws in the table's
+colour: rename it to `--surface` / `--gold-mid`.
+
+Dark or light, and the text size, are the viewer's: one pair of
+localStorage keys (`gaslight.theme`, `gaslight.textsize`) read by both apps,
+so a choice made at the table holds on the phone, and a change in another open
+tab arrives through the `storage` event. Each page applies them from an inline
+script in its `<head>` before first paint; the companion's controls are drawn
+by `scripts/appearance.js` into any `[data-appearance-controls]`.
+
+A character's own two colours (`theme: { a1, a2 }`, set on the phone) come
+over with the character and tint the sheet rail: the first on the chrome,
+the second on the labels, with words in either mixed toward the text colour
+so any pick stays readable. `applyAccent()` in `theme.js` accepts only
+`#rrggbb`, since the value lands in a style attribute; `tests/accent.test.mjs`
+covers the import and the validation. A character made at the table has no
+pair, and there is no picker here yet.
+
+**Keyboard focus** is a 2px `--focus` ring on every button, link, tab and
+`[tabindex]` under `:focus-visible`, so a mouse click never shows it, in both
+apps. `prefers-reduced-motion` turns off transitions and animations app-wide.
+
+The words match too: the phone's party, cast, handouts and loot are
+**Party** in both apps; the reference panels are **Rules**; the narrator's
+notes are **Journal**. Internal keys (`data-nav="journal"`, `data-sec="ref"`)
+did not change.
+
+**Bugs found on the way.** The test refuses a `var(--x)` with no fallback that
+nothing defines, and found five that were silently dropping their declaration:
+`--text-dim`, `--border` (18 companion borders that never drew), `--bg-hover`,
+`--panel-3` and `--card-bg`. They now resolve, so those borders and backgrounds
+appear for the first time.
 
 ## Maps
 
-A scene can have a battlemap under its grid. A map's bytes can come from three
-places, and the scene stores only which:
+A scene can have battlemaps under its grid — as many as it likes, each an
+image item on a layer (see **Images on the map**). A map's bytes can come from
+four places, and the item stores only which:
 
-| `image.src` | | |
+| an image item's `src` | | |
 |---|---|---|
 | `local` | `key` into IndexedDB | Free, offline, no account. **The default.** |
+| `room` | `mapId`, sliced into Firestore | Free; what a map dropped in a room becomes. See **Sharing a map** |
 | `cloud` | `url` + `path` in Cloud Storage | Needs Blaze billing enabled |
 | `url` | someone else's link | Costs nothing, belongs to nobody |
 
-What is **never** in `image` is the bytes, or an object URL. An object URL
+What is **never** in the item is the bytes, or an object URL. An object URL
 belongs to one page load, so a saved table would carry a dead link. And the
 bytes would go through `snapshot()` into localStorage every two seconds and
 blow its five-megabyte quota — which `autosave.js` catches, warns about once,
 and then goes quiet about, losing the table somewhere nobody is looking.
+
+### Images on the map
+
+Built 2026-10-16 (G1.5, decisions D2 and D3). Written, parsed and tested, not
+observed.
+
+A scene used to have exactly one `image`, a field on the scene rather than a
+thing on the map. Now **an image is an item**, `kind: 'image'`, on a layer,
+so a scene can hold several — two rooms side by side, a rug or a cart laid on
+the floor — and each one selects, locks, hides and stacks like everything
+else.
+
+| Field | |
+|---|---|
+| `src` | `local`, `room`, `cloud` or `url` |
+| `key` / `mapId` / `url` (+ `path`) | where the bytes are, by source |
+| `w`, `h` | the picture's own pixels |
+| `x`, `y`, `scale` | its top-left on the map, and map pixels per image pixel |
+| `name` | the file it came from, for the Map window's list |
+
+The rules about bytes are unchanged: never the bytes and never an object URL
+in the item, local maps in IndexedDB (`mapstore.js`), room maps sliced into
+Firestore (`roommaps.js`) and cached by `mapId`, previews kept alive by the
+`crossOrigin` rule in `backdrop.js`.
+
+**Where they land.** On a map layer: the active one if a map layer is active,
+otherwise the topmost visible, unlocked one, otherwise any map layer (a map
+dropped while the Map layer is locked still belongs under the grid; the toast
+says it is locked). On top of what is already on that layer. There is no
+raise or lower within a layer yet: a new image goes on top, and the only way
+to reorder is the Layer row or deleting and re-adding.
+
+**Where they are drawn.** Images on a **map** layer are painted before the
+grid, the way the single backdrop was, with their layer's visibility,
+narrator-only flag and opacity. An image moved to any other layer — a rug on
+Drawings — is painted with that layer, over the grid. Hiding the Map layer
+now hides its maps, and a narrator-only map layer keeps its maps from the
+players (D3: secrecy stays per layer). A map on such a layer is also left off
+the board document the players download.
+
+**Old tables and old boards.** `migrateScene()` turns a scene's `image` field
+into an image item at the bottom of the first map layer, keeping its exact
+position and size, and creates a Map layer at the bottom if the scene had
+none. Every source is carried — local `key`, room `mapId`, `url`, cloud
+`url` + `path` — and `hasImageSource()` in `state.js` is the one list of
+sources; an image item with none is dropped by the same rule. The new item's
+id is `map-<scene id>` rather than a fresh one, so a board published by a
+narrator on an older build, read every few seconds, is one map rather than a
+new one each time. Boards no longer carry `image`; a player on an older build
+sees the tokens and no map until they reload. Migrated maps have no `name`, so
+the Map window's list calls them "Map 1".
+
+**Image hit-testing is the whole rectangle**, so a rug with transparent corners
+is grabbed by its corners too. Reading alpha would need the decoded pixels.
+
+**Token art** — an image as a token's face — is separate and not built. It
+belongs to the character rather than the scene, stored per account, and waits
+on D9 (G3.3 in ROADMAP.md).
 
 ### Local is the default, and why
 
@@ -1568,8 +2072,26 @@ entirely from the autosave.
 
 **There is deliberately no automatic tidy-up.** A key that no open table uses
 may still belong to a table saved in a file you have not loaded today, so
-sweeping unused keys on boot would quietly delete maps from other campaigns. A
-map is dropped when a narrator takes it off a scene, and at no other time.
+sweeping unused keys on boot would quietly delete maps from other campaigns.
+
+**Taking a map off, and its bytes.** **Delete**, or **Take it off** in the Map
+window, removes the image item and is undoable. So the bytes cannot go at that
+moment: they wait while anything in the history could put the map back, and
+are let go of when that action is — dropped off the end of the fifty, thrown
+away when a new action clears redo, or forgotten when the scene changes. Even
+then they go only if nothing else uses them: no image on any scene of this
+table with the same bytes (a duplicated scene shares its maps with the
+original) and nothing left in the history. A room map's slices go with it; a
+player's cached copy is theirs.
+
+Two cases keep bytes on purpose: **loading another table** forgets the history
+quietly, because the closed table may be loaded from its file again tomorrow;
+and a map deleted just before the tab closes, because there is no reliable
+moment to delete it then. Neither is swept later, for the reason above. It is a
+small leak, not a loss. **Deleting a whole layer** is not undoable, so the maps
+on it go at once (if nothing else uses them). The machinery is
+`setDropHook()`, `imagesIn()` and `imagesHeldBy()` in `undo.js`, and
+`releaseImages()` / `letGoOf()` in `scenes.js`.
 
 A local map does not travel: open the same saved table on another machine and
 `getMap(key)` returns null, so the scene shows without its map rather than
@@ -1611,10 +2133,25 @@ left, where every control for it lives.
 - **Delete** removes it. **Escape** deselects, and does that before it clears
   the token selection.
 
-It is grabbable only while the **Map layer is visible and unlocked**. That
+It is grabbable only while **its layer is visible and unlocked**. That
 reuses the lock already sitting in the Layers panel rather than inventing a
 second one, and it is how you stop picking the map up by accident once you are
-drawing over it — the card's Lock button sets that same layer lock.
+drawing over it — the window's Lock button sets that same layer lock, so it
+holds every map on that layer. A click on a locked map says which layer is
+locked (see **Selecting across layers**).
+
+**The Map window is about one image**: the one selected on the table, or —
+when the scene has a single map, still the usual case — that one, with nothing
+to select first. With two or more it lists them (name and size in cells), and
+clicking one selects it here and on the table; with several and none selected
+it asks you to pick one. For the image in hand: size steps, 20/40/80-cell fits,
+nudges, **Centre** (puts it under the middle of the view — it used to call
+`editMap(scene, im => im)` and do nothing), **Align to grid**, **Layer** (any
+layer that is not for tokens), **Share with the room**, **Lock it** and **Take
+it off**. Below, **Add another** offers the same choose / link / share / upload
+as an empty scene does. **Share with the room** works on the selected image and
+changes it in place (`key` deleted, never set to `undefined`), keeping its
+placement exactly.
 
 The controls first lived only in the scene cog — behind a furled bar, a card
 and a scroll — so a map you had just dropped was a map you could not touch.
@@ -1638,6 +2175,83 @@ top-left would walk it away every time. That maths lives in `geometry.js`
 rather than with the drawing, because it is arithmetic with no canvas in it and
 arithmetic that puts a map in the wrong place is worth a test — there are
 twenty of them.
+
+### Aligning a map to the grid
+
+Built 2026-10-15 (G1.2). Written, parsed and tested in Node, not observed.
+
+Most battlemaps have a grid drawn into the art, and it is never the table's
+size and never where the table's lines fall. Nudging and resizing until they
+agree is ten minutes of squinting, so the Map window has **Align to grid**.
+
+1. Press **Align to grid…**. The pointer becomes a crosshair.
+2. Click a corner of the **map's own** grid — where two of its lines cross.
+3. Click a second, as far from the first as you can see. The farther apart,
+   the truer the fit: a pixel of wobble over twenty cells is nothing, over
+   two it is a twentieth of a cell.
+4. Say how many cells lie between them, **across** and **down**. Both boxes
+   are filled with a guess from where the corners sit on the table now; a map
+   dropped at forty cells is often within a cell of right. (The guess assumes
+   the map is already roughly the right size; on one far from it, it is just a
+   number to overwrite.)
+5. **Align**.
+
+Two corners of one row are "N across, 0 down"; opposite corners of a room are
+"N across, M down". That pair is the whole input and it cannot be read two
+ways, which a single "cells apart" could — apart along what?
+
+Escape cancels, and so does **Cancel**. **Click again** throws away both
+corners. A third click on the map does the same and counts as the first of a
+new pair. While it waits, any tool keeps working round it: a middle or right
+drag still pans and Shift still measures, so zooming in to click a corner
+exactly does not end it. Switching scene or taking the map off ends it.
+
+**It acts on the selected image and holds it by id**: the clicks belong to the
+art they were made on, even if something else is selected in between. Taking
+that image off, or undoing it away, cancels the align. It ignores Snap and the
+layer's lock — locking is about the pointer picking the map up, and aligning is
+a deliberate act from the window.
+
+**What is solved is the image, never the lattice.** The table's grid does not
+move; the map's scale and position change so that its grid lands on the
+table's. The clicks are turned back into the image's own pixels, and are kept
+that way while the mode waits — so a map nudged between the clicks and Align
+still has its marks on the corners that were clicked.
+
+**One scale for both directions.** A squashed battlemap is a broken one. The
+scale is the least-squares fit of `scale × pixels across ≈ cells across × cell
+width` and the same for down, so a row ("0 down") is fitted on its length and
+asked to lie level, and a rectangle is fitted on both sides at once. The first
+corner then goes to the table corner nearest where it already was, so a map
+the narrator roughly placed stays roughly where they put it.
+
+**It says when the clicks and the counts disagree.** Where the second corner
+lands is compared with where the counts put it. A quarter of a cell is about
+what an unsteady click costs; past that the toast says how far off it is.
+That catches a wrong count on one side of a rectangle and art that is not
+drawn square to its own grid. It cannot catch a count that is simply wrong
+when the other is zero — nothing can, short of reading the art.
+
+**On an isometric scene** the table's diamonds are `g` wide and `g/2` tall, so
+**across counts diamond widths and down counts diamond heights.** The left and
+right points of one diamond are 1 across, 0 down; its top and bottom are 0
+across, 1 down. One step along a diamond's edge is half of each, so the boxes
+take halves there. A corner on an isometric scene is a diamond's point, found
+the way `isoCellOf` finds a cell — two axes along the edges, each rounded.
+
+Isometric art drawn at a true 30 degrees rather than 2:1 cannot match the
+table both ways with one scale. A row or a column alone fits exactly; both at
+once compromises, and the error says so. That is the art and the lattice
+disagreeing, and keeping the art's shape is the right side to take.
+
+The maths is `alignBackdrop()`, `nearestCorner()`, `cellStep()` and
+`guessCells()` in `geometry.js`, beside the resize-about-centre maths, with no
+canvas in it. `tests/align.test.mjs` builds maps whose own grids have a known
+cell and origin, drops them at arbitrary places, clicks their corners, and
+checks that **every** corner of the image's grid — not only the two clicked —
+sits on a table corner afterwards, on square and isometric scenes. The mode,
+the clicks and the crosshairs are in `backdrop.js`; the question is asked in
+`mappanel.js`. An alignment is one undo.
 
 ### CORS, and the previews
 
@@ -1782,9 +2396,25 @@ already there.
 changes; a message the table cannot see for half a second is a message somebody
 repeats.
 
-**Unknown types fall back to a plain message.** The companion posts types
-Gaslight has never heard of and the reverse is true too. A line of text
-everyone can read beats a message silently dropped.
+**Unknown types fall back to a plain message.** `fromRoom()` keeps every type
+in the shared `CARD_TYPES` and the shared card draws them (see **One card, one
+tray**); only a type outside that list becomes a plain `msg`. It used to turn
+everything it did not know into `msg`, and the phone's `weapon-attack` and
+`feature`, and the narrator page's `recovery`, `initiative-call` and
+`dmg-table`, carry no `text` — so they arrived at the table as blank bubbles.
+A line of text everyone can read beats a message silently dropped.
+
+**A narrator's delete reaches the room** (2026-10-16). Deleting a line with a
+`rid` marks `chat/{rid}` `removed: true`, narrator.html's convention, through
+`removeRoomMessage()`; if that fails, a toast says the room still has it. In
+`apply()`, a message already on screen that becomes `removed` leaves the log —
+the only change `apply()` takes besides reactions and votes.
+
+**Nothing `undefined` goes up from the phone either.** `broadcastChatEntry`
+on the companion wrote `undefined` fields, which Firestore refuses, so a
+custom weapon with no damage type or range failed to send silently. It now
+strips them, as `chatsync.js` already did, and `rollMessage()` never produces
+one.
 
 **The welcome line is marked `local`** and never leaves. It is written on every
 load, so broadcasting it would give the room one copy per person per refresh.
@@ -1877,7 +2507,7 @@ Three types, and a rule that keeps them apart:
 
 | Type | Holds |
 |---|---|
-| `map` | rooms and backdrop art, under everything |
+| `map` | rooms and map images, under the grid and everything else |
 | `draw` | pencil, lines, shapes, labels |
 | `token` | tokens and lamps |
 
@@ -1893,6 +2523,72 @@ layer by accident. Select and Pan touch no layer and leave the choice alone.
 
 Older tables used `narrator`, `objects`, `text` and `custom`. All of them count
 as drawing layers, so nothing saved before this stops working.
+
+An image item (a map) goes on a map layer by default and may be moved to any
+layer that is not for tokens; see **Images on the map**.
+
+### Selecting across layers
+
+Built 2026-10-16 (G1.4, decision D1 = B). Written, parsed and tested, not
+observed. This answers what used to be the open question *"layers are in the
+way"*.
+
+Layers were built to answer *what draws over what, and what may players see*,
+and they still do: z-order, visibility and the narrator-only flag are all per
+layer, as before (D3). What they no longer do is decide what the pointer can
+reach. Dropping a map, moving a token and drawing a line used to be three
+trips to the Layers panel, and the wrong choice failed quietly as a click on
+nothing.
+
+**Select looks through every visible, unlocked layer.** When several things
+are under the pointer, the kind decides, in this order:
+
+1. **Handles** — the corners of the selected image.
+2. **Tokens and lamps.**
+3. **Drawings** — pencil, lines, shapes, polygons, labels.
+4. **Map images.**
+
+Within a kind, whatever is drawn on top wins: the higher layer, then the
+later item on the same layer. `pickStack()` in `hittest.js` returns the whole
+list, best first; it has no DOM and is tested.
+
+**The active layer only decides where new things land**, which it already did
+(`layerForKind()`, `TOOL_LAYER`). `[` and `]` still step it, for choosing
+where the next new thing goes.
+
+**Reaching what is underneath.** Two ways:
+
+- **A second click on the same spot** steps down to the next thing, wrapping
+  back to the top after the bottom. The press keeps hold of what is already
+  selected, so it can still be dragged; only a click that did not move steps
+  down, and a toast says what it landed on ("Underneath: a drawing"). "The
+  same spot" is within four pixels with the camera unmoved. A second press
+  inside the double-click time (500ms) is the second half of a double-click,
+  which opens the top thing's card, so it does not also step down.
+- **Alt-click** goes straight past what is selected (or past the top, when
+  nothing there is selected) to the thing underneath, and can be dragged at
+  once. It is a mouse gesture, so the `?` card does not list it yet.
+
+**A player still grabs only their own token.** The player's hand is a filter
+on the same list, so Alt and the second click reach nothing they could not
+reach before.
+
+**Locked layers are passed over**, and where that is why a click found
+nothing, it says so: "Map" is locked. Unlock it in Layers to pick that up.
+That toast comes on a click on empty floor, not on a marquee drag, so locking
+the map to draw over it does not nag.
+
+**Hidden layers answer nothing** — `hitTest` and `pickStack` both skip them,
+and a narrator-only layer in player view, through the same `layerShown()` the
+renderer uses.
+
+**What still looks at one thing at a time:** the hover plate and the ruler
+use `pick()`, the best thing under the pointer on any visible layer, locked
+included (a locked token is still somewhere to measure from). The eraser
+reaches every layer too, but never map art: one stray click with it would
+have taken the battlemap off. The marquee and Ctrl+A never collect images
+either — a box dragged over a battlemap to gather tokens is a box over the
+map, not round it.
 
 ## Rendering notes
 
@@ -2005,8 +2701,9 @@ map breathing together.
 
 ## Next: a shared room, without a bill
 
-**Status, 2026-10-14:** steps 1–3 are built (see **Sharing a map**). Step 4
-is G2.4 in ROADMAP.md; step 5 stays deferred. Kept for the reasoning.
+**Status, 2026-10-19:** steps 1–3 are built (see **Sharing a map**), and step
+4 was built 2026-10-15 as G2.4 (see **Scenes → Up next**). Step 5 stays
+deferred. Kept for the reasoning.
 
 **Decided 2026-09-27: free is the requirement, not the preference.** *"Not
 paying is always better, especially in the long run."* So Blaze billing is off
@@ -2074,120 +2771,14 @@ dropped connection. At ten tables: still free. Past about forty tables the
 optional — or when a map gets a "shared by link" path that keeps big art out
 of the database entirely.
 
-## Open question: more than one image
+## The two open questions, answered
 
-**Raised 2026-09-27. Not decided.** Asked: *"how do we handle multiple images?
-What about custom token images, or map additions, or multiple maps on the same
-page?"*
-
-Today a scene has exactly one `image`, and it is a field on the scene rather
-than a thing on the map. That was the right shape for "a battlemap under the
-grid" and it is the wrong shape for everything else being asked for:
-
-- **A second map on the same page** — two rooms side by side on one canvas.
-- **Map additions** — a rug, a table, a door, dropped on top of the backdrop.
-- **Token art** — an image as a token's face, which is a different thing again:
-  it belongs to the character, not the scene, and should follow them between
-  tables.
-
-The shape that covers the first two is **an image is an item**, with
-`kind: 'image'`, living on a layer like everything else, with the existing
-selection, z-order, lock and visibility for free. The scene's `image` field
-then becomes shorthand for "the image on the map layer, at the bottom", or goes
-away entirely.
-
-That is a bigger change than it looks, and it lands directly on top of the
-layers question below — **read the two together**, because if images become
-items then "which layer am I on" gets asked several more times a session, and
-whatever fixes that has to fix this too.
-
-Token art is separate and simpler: it is a field on the character, stored per
-account rather than per table, which is what the `users/{uid}/tokens/` path in
-`storage.rules` is already reserved for.
-
-## Open question: layers are in the way
-
-**Raised 2026-09-26. Not decided. Do not build any of this yet.**
-
-The symptom, in the narrator's words: *"it's becoming bothersome switching
-between them."* Dropping a map, then moving a token, then drawing a line means
-three trips to the Layers panel, and picking the wrong layer fails quietly —
-the click lands on nothing and it is not obvious why.
-
-### Why it is like this
-
-Layers were built to answer a different question: **what draws on top of what,
-and what can players see.** That is a real question and the current model
-answers it well. Three types, enforced at creation:
-
-| | |
-|---|---|
-| `map` | rooms and backdrop art, under everything |
-| `draw` | pencil, lines, shapes, labels |
-| `token` | tokens and lamps |
-
-`layerForKind()` already sends a new item to the right one automatically, and
-`TOOL_LAYER` already makes picking a tool select its layer. So **creating**
-things mostly works without thinking about layers at all.
-
-The pain is in **selecting and moving** things that already exist, where the
-active layer is a filter you have to remember to change. The backdrop makes it
-worse: it is not on a layer at all, it just borrows the Map layer's lock.
-
-### The options, as they look now
-
-**A. One layer, different interactions.** Everything lives together; what you
-grab is decided by what is under the pointer and a precedence order (handles →
-tokens → drawings → backdrop). New layers become an opt-in thing for people who
-want them.
-*For:* nothing to switch, which is the actual complaint.
-*Against:* throws away per-kind visibility and the narrator-only flag, which
-are load-bearing — a narrator-only drawing layer is how secrets stay secret.
-
-**B. Keep the layers, drop the filter.** Layers keep doing z-order and
-visibility, but Select picks from every visible unlocked layer rather than only
-the active one, with precedence deciding ties. The active layer only decides
-where **new** things land, which it already does.
-*For:* the switching stops, nothing is lost, and it is a change to `pick()` and
-one branch in `tools.js` rather than a rewrite.
-*Against:* clicking a drawing under a token becomes harder; needs an Alt-click
-or a repeated-click cycle to reach what is underneath.
-
-**C. Kind toggles instead of layer rows.** Four switches — Maps, Rooms,
-Drawings, Tokens — that say what is *grabbable* right now, independent of
-z-order. Layers stay for visibility and secrecy.
-*For:* says out loud what the active layer means implicitly today.
-*Against:* a second mental model alongside layers, which may be worse than one
-bad model.
-
-**D. Leave it, fix discoverability.** Show the active layer somewhere you are
-already looking, and say why a click found nothing ("Barkus is on Tokens,
-which is not the active layer").
-*For:* cheapest by far, and the current model is not wrong.
-*Against:* does not fix the complaint, only explains it.
-
-### What to settle before building
-
-1. Does a **backdrop** become a real item on the Map layer, or stay a scene
-   field? Making it an item would fold it into whatever selection model wins
-   and remove the special case, but scenes would then need a way to say "this
-   item is the backdrop".
-2. Is the narrator-only flag **per layer** or per item? B and C keep it per
-   layer; A needs it per item.
-3. What does **Alt-click** do? If Select reaches every layer, something has to
-   reach what is underneath.
-4. Does any of this change what a **player** can grab? It must not: the rule
-   is their own token and nothing else.
-
-My reading is that **B** is the strongest — it fixes the stated problem, keeps
-what layers are actually good at, and is small. But it is not decided, and
-the map-tools placement below is worth settling first because it may change
-how much any of this matters.
-
-### Related, and smaller
-
-- **Map tools belong on the left, near Layers.** Done 2026-09-27: the Map
-  window.
+*More than one image* (raised 2026-09-27) and *layers are in the way* (raised
+2026-09-26) were decided on 2026-10-16 — D1 = B, D2 = an image is an item, D3 =
+narrator-only stays per layer — and built as G1.4 and G1.5. What they became is
+**Layers → Selecting across layers** and **Maps → Images on the map**; the
+options that were weighed are in git history and in ROADMAP.md. Token art, the
+third thing asked about, is still separate (D9, G3.3).
 
 What was here next — "Where today left it", the 2026-09-23 backlog, Phase 6b,
 Phase 7 and **Waiting on Firebase** — is in [ROADMAP.md](ROADMAP.md), with
@@ -2195,22 +2786,45 @@ each item marked done or carried forward.
 
 ## Known weak points
 
-Found in an audit on 2026-09-22, and left alone deliberately — each needs a
-decision rather than a patch.
+The first list was found in an audit on 2026-09-22; the rest came out of the
+G0–G4 work and the cross-reference review of 2026-10-16 to 2026-10-19. Each
+needs a decision rather than a patch. Fixed since, and so gone from this list:
+hidden layers answering the pointer (G1.1, and `pickStack` keeps it so), players
+reading the narrator's journal (G2.1), a hidden combatant's name on the turn
+card, monsters' wound numbers on the phones, hidden layers in the board
+document, and the turn order blanking on another scene (G2.3).
 
+- **A visible token's health is still in the board document. Needs a
+  ruling.** `shareableItems()` keeps hidden layers off the board and notes off
+  unclaimed tokens, but a token the players can see still carries `hpMax`,
+  `taken` and its stat block, so any player can read how hurt the Brute is in
+  devtools. The screen refuses it; the data does not. Stripping them means
+  deciding which of the readers a player's browser is allowed to compute: the
+  hover plate, the order's wounded glow, and a player's own minions all read
+  those fields. Listed as an open ruling in ROADMAP.md.
+- **What a player may read.** Several places have to stay in step, and **Player
+  view counts as one of them**: a preview that shows more than a player sees is
+  not previewing anything, so every one of these checks
+  `isPlayerMode() || state.playerView`. The hover plate shows a player their
+  own character's numbers and **no other token's health at all** — not the
+  number and not a word for it, because how hurt the Brute is is the
+  narrator's to tell them. The initiative turn cards follow the same rule, and
+  so does the room: `toEncounter()` sends `hp`/`maxHp` for a `player` only, and
+  every other combatant sends `defeated` and nothing else (maxHp is PL², so the
+  number alone gave the PL away); the phone shows a monster no bar and no
+  Healthy/Wounded word, only **Down**. A combatant on a hidden or narrator-only
+  layer is posted as `???` with a grey dot and left off the `Initiative:` line.
+  Conditions stay visible on every token: they are already pips on the token,
+  and hiding the words while showing the dots would only be coy.
 - **The chat log has no ceiling in memory.** `state.chat` only grows, and
   joining the room made that worse: every message anyone sends lands in it and
-  the backlog is re-imported on every load. The **save** is capped now — a
-  message with `rid` is on the server, so only this browser's own lines and a
-  tail of two hundred room lines are written to localStorage. What is left is The two costs it
-  caused are handled: the log now builds only its last 150 messages into the
-  page, with a button for the rest (`paintLog()` in `chat.js`), and autosave
-  backs off to one check every 16 seconds while nothing changes. What is left
-  is the size of the saved file itself, which needs a policy — archive, cap or
-  leave it — rather than a patch.
-- **`hitTest` ignores layer visibility.** A token on a hidden layer is invisible
-  but still clickable. Layer *type* is now enforced at creation (see **Layers**),
-  but the hit test still does not care what it picks.
+  the backlog is re-imported on every load. The **save** is capped — a message
+  with `rid` is on the server, so only this browser's own lines and a tail of
+  two hundred room lines are written to localStorage. The two costs it caused
+  are handled: the log builds only its last 150 messages into the page, with a
+  button for the rest (`paintLog()` in `chat.js`), and autosave backs off to
+  one check every 16 seconds while nothing changes. What is left is the size of
+  the saved file itself, which needs a policy — archive, cap or leave it (D7).
 - **`$()` memoises by id.** Anything fetched that way must live in the page's
   own markup, never inside an `innerHTML` a module rebuilds, or the cache hands
   back a node that is no longer in the document. One instance of this was fixed
@@ -2219,18 +2833,44 @@ decision rather than a patch.
   are written 6/6 at PL 6, where every other monster's checks sum to its PL.
   The book is shown as written until something is adjusted; fixing the data is
   the real answer.
-- **What a player may read.** Three places have to stay in step, and **Player
-  view counts as the fourth**: a preview that shows more than a player sees is
-  not previewing anything, so every one of these checks
-  `isPlayerMode() || state.playerView`. The hover plate shows a player their
-  own character's numbers and **no other token's health at all** — not the number and not a word for it, because how
-  hurt the Brute is is the narrator's to tell them. The initiative turn cards
-  follow the same rule, since the order is on screen for everyone and a wound
-  count there would hand out exactly what the hover refuses. Conditions stay
-  visible on every token: they are already pips on the token, and hiding the
-  words while showing the dots would only be coy.
-- **Players can read the narrator's journal.** Entries have no visibility flag
-  yet, so player mode shows all of them, read-only. G2.1 in ROADMAP.md.
+- **The room's Firestore rules are written, not exercised.** The `journal`
+  block (see **The journal → In the room**) has not been run in the emulator or
+  the Rules Playground, and the catch-all `match /{document=**}` still allows
+  any signed-in read and write, so none of the per-path rules hold until Stage
+  2 turns that into a deny.
+- **A player's table changes are last-writer-wins on device clocks.** `savedAt`
+  is compared across devices, so a phone whose clock is well behind could
+  ignore a table change until its next load. The window for a true race is the
+  three-second debounce. Only vitals go back from the table; a casting-check
+  or Mana override, a feature edit or gear changed there in player mode stays
+  on that table.
+- **The lobby's `charId`.** Joining from Gaslight's lobby on a device with an
+  old `arc-active-save-id` writes that id, and the table may load that
+  character until the phone's next heartbeat corrects it. A character picker
+  would fix it.
+- **Who owns the encounter is a time window, not a handshake.** narrator.html
+  skips its write while `encounterOwner` is Gaslight, the mark is under 15
+  minutes old and the order is not empty. It lets go by itself when the table
+  is closed mid-fight; a narrator who leaves Gaslight open with a fight in it
+  and switches to narrator.html waits up to fifteen minutes.
+- **Journal sharing has three edges.** The narrator's own notes on a party
+  entry go to the players with it (notes were always "what anyone at the table
+  can read"; a one-line change in `entryPayload()` if that surprises). An entry
+  deleted while offline stays in the room, because an unknown id is left alone
+  in case it is another table's, and nothing lists or clears such entries. One
+  player on two devices shares one uid, so two notes added at the same instant
+  from both can still clobber each other; players cannot clobber *each other*.
+- **Old players see no map on a new narrator's board.** Boards no longer carry
+  `image`. Writing the bottom map there too would keep a mixed session working,
+  at the cost of the map travelling twice; every player reloads into the new
+  build anyway.
+- **Durations are the table's alone.** The room's `encounter` carries condition
+  names only, so the phone never sees rounds left; and a token card left open
+  while a condition is counted off shows the old pip until it is redrawn
+  (`refreshTokenCard()` from the hook would fix it).
+- **The second `step: 0` row.** Gaslight's own `isFreeStep(i)` is index-based,
+  so Bannerlord, Boneclad and Demonologist's second opening step may cost 20 XP
+  on the table. Raised by G0.2 as a data-or-model question and not revisited.
 
 ## Testing
 
@@ -2270,15 +2910,41 @@ character scanner now, with a mode stack for nested templates.
 ```
 npm run verify    # both of the below, in order
 npm run check     # every module parses as ESM and every import resolves
-npm test          # Check20 rules: damage, armour, wounds, dice
+npm test          # every tests/*.test.mjs, each in its own process
+npm run keys      # prints keymap.js into the Hotkeys list below
 ```
 
 No dependencies — it is all plain Node, so there is nothing to install.
 
-`tests/logic.test.mjs` covers what the rules promise: wounds counting down from
-their maximum, armour absorbing first, the floor at 0 and the Injured condition,
-healing and its cap, successes at 15 and every 5 above, advantage keeping the
-higher *adjusted* die, and dice formulas staying in range. 3232 assertions.
+`npm run check` walks `scripts/` and `../scripts/check20/`, names files by
+their path, resolves `./` and `../` imports against the importing file, checks
+`export { … } from` re-exports (it ignored them before, and Gaslight's
+`dice.js` is now nothing else), and strips comments before matching imports.
+104 modules as of 2026-10-19.
+
+**`tests/run.mjs` runs every `tests/*.test.mjs`**, each in its own Node
+process: each file ends by calling `process.exit` with its own verdict, and a
+test that leaves `state` in a strange shape should not be able to break the
+next file's. The files are independent on purpose, so several pieces of work
+can each add their own without all of them appending to one file and
+colliding. A new area gets a new file.
+
+| File | Assertions (2026-10-19) | Pins |
+|---|---|---|
+| `logic.test.mjs` | 4202 | the rules the table promises — wounds, armour, the floor at 0 and Injured, healing, successes, Advantage, dice formulas — and everything DOM-free here: `moveItem`, scenes and their round trip, the encounter shape, folders, keys, ranges, isometric cells |
+| `rules-core.test.mjs` | 109 | the shared folder: the re-exports are the same functions, Advantage over 4000 rolls, every number rule, the Mana sum and its parts, grants, the phone's step keys, class-text detection against the real `class-new.json` and `classes.json`, Mana while the class text is loading, the bridge, and — reading `active-sheet.js` as text — no plain 2d20, no hand-summed check total, no old regex |
+| `character-shape.test.mjs` | 92 | one character shape: every older save loads, the phone's save survives a trip through the shape and back exactly, step keys for the two-opening-step classes, feature keys and overrides, the room summary, the vitals the table writes back |
+| `cards.test.mjs` | 263 | every message type either app posts, built the way its own code builds it and drawn by both the table's `drawCard` and the phone's `renderChatCard` (in a sandbox), each saying the same total, kept die, successes, damage, target and text; the tray model |
+| `parity.test.mjs` | 79 | what the companion had and the table did not: Recover Mana held to the phone's arithmetic, custom resources, and the Rules lists against the real `damage.json`, `conditions.json` and the phone's own `REF_ACTIONS` |
+| `review-fixes.test.mjs` | 54 | the cross-reference review: what leaves the narrator's machine (hidden layers, order markers, maps), the encounter's health fields, the shared Press On, rest and Mana-recovery rules, the grouping fallback equal to the shared one |
+| `css-tokens.test.mjs` | 121 | the shared look, read as text: every `var(--x)` without a fallback is defined, every dark token has a light value, no old gaslight name outside `base.css`, every companion font size scales |
+| `accent.test.mjs` | 10 | a character's colour pair carried from the phone, and only `#rrggbb` accepted |
+| `tokens.test.mjs` | 106 | notes on tokens and who may read them, condition looks keyed to `conditions.json`, height on the ruler |
+| `align.test.mjs` | 50 | align to grid on square and isometric scenes — every corner of the image's grid lands, not only the two clicked — and the isometric lines on the cells' edges |
+| `undo.test.mjs` | 67 | every kind of action moving and coming back, groups, deletions in order, the fifty-action ceiling, the per-scene rule, the keys |
+| `layers-images.test.mjs` | 133 | what a click reaches across layers, hidden and locked layers, a player's hand, the second-click and Alt-click steps, image items and their migration |
+| `journal-sync.test.mjs` | 75 | journal visibility, the room payload, notes by uid, the narrator's write plan, and the player rule's mirror |
+| `order.test.mjs` | 57 | the order across scenes, conditions that count down, resting the party, the end-of-fight card |
 
 Importing the modules is half the point. **`node --check file.js` does not
 catch a syntax error in an ES module** — Node tries CommonJS, meets `import`,
@@ -2288,11 +2954,14 @@ in `generators.js` passed `node --check` and took the entire app down with
 perfectly from its static markup. `npm run check` copies each file to `.mjs`
 first, which makes Node parse it as what it is, and then resolves every named
 import so a missing export fails here rather than at link time in the browser.
-Both cases are verified against deliberately broken files.
+Both cases are verified against deliberately broken files. The companion's
+classic scripts (`active-sheet.js`, `narrator.js`, `chat-cards.js`) are not
+modules; they were checked with `node --check` on `.cjs` copies.
 
-Only `character.js` and `dice.js` can be imported in Node; everything else
-reaches the DOM. Testing the rest needs a browser and is not worth automating
-yet.
+Only DOM-free modules can be imported in Node — `character.js`, `dice.js`,
+`state.js`, everything in `scripts/check20/`, and the many files here marked
+"no DOM" in the module table. Testing the rest needs a browser and is not worth
+automating yet.
 
 ### Worth checking by hand
 
@@ -2300,12 +2969,18 @@ Confirmed working in a browser on 2026-09-23: the table boots, monster and
 character cards open, monster book and generators load, marks apply, initiative
 runs, chat cards roll, dark mode, save and load.
 
-Still unverified, and each one is quick:
+**Everything below is unverified.** Each group is dated by when it was built,
+and every item in it was written, parsed and linked, not observed. The full
+lists, with the reasoning behind each, are in [docs/notes/](docs/notes/);
+these are merged and deduplicated. In every group, look first for a console
+error on load.
 
-- [ ] **Player mode** (`?mode=player`). Settings shows Appearance only; the
-      journal's title and body are read-only but notes are not; a player cannot
-      select another player's token, a monster token, or anything on the map
-      except their own; double-click gives them nothing they should not have.
+**The table, 2026-09-22.**
+
+- [ ] **Player mode** (`?mode=player`). Settings shows Appearance only; a player
+      cannot select another player's token, a monster token, or anything on the
+      map except their own; double-click gives them nothing they should not
+      have. (What the journal shows a player is under 2026-10-15.)
 - [ ] **Marks survive a save and load**, and clearing one falls back to the
       name's initials.
 - [ ] **Notes and journal entries survive a save and load**, and the count on an
@@ -2318,7 +2993,7 @@ Still unverified, and each one is quick:
 - [ ] **The health ring** does not collide with the dashed selection ring, and
       a character token's ring follows damage applied from the rail.
 
-Added 2026-09-24, none of it seen in a browser yet:
+**Scenes, windows, the ruler and maps, 2026-09-24.**
 
 - [ ] **Scenes keep their maps.** Draw on scene one, add a scene, draw on it,
       go back: both drawings are where they were left, and so is the camera.
@@ -2358,8 +3033,6 @@ Added 2026-09-24, none of it seen in a browser yet:
 - [ ] **Drop an image on the table**: it lands forty cells wide under the middle
       of the view, survives a reload, and the scene preview still renders
       afterwards (the crossOrigin flag is what makes that work).
-- [ ] **Take the map off** clears it from the scene and from IndexedDB, and the
-      "holding N maps" count in the cog goes down.
 - [ ] **Paste a link** to an image on a host that sends no CORS headers: the
       map draws, and the panel says the preview has stopped updating rather
       than leaving it a mystery.
@@ -2370,28 +3043,6 @@ Added 2026-09-24, none of it seen in a browser yet:
 - [ ] **Grab the map**: click selects it, drag moves it, a corner resizes it
       about the opposite corner, Delete removes it, Escape deselects before it
       touches the token selection.
-- [ ] **Lock the Map layer** and the map stops answering the pointer, so
-      drawing over it no longer picks it up.
-**Live sync, 2026-09-27. None of this has been in a browser yet, and it is the
-first feature that writes to a shared server — so it is the first one where a
-mistake is not fixed by a reload. Test with two browsers, narrator and player,
-on the same room code.**
-
-- [ ] **The narrator drops a token and the player sees it** within a second.
-- [ ] **The player drags their own token and the narrator sees it move**, and
-      the token does not snap back under the player's hand while they drag.
-- [ ] **A player joins a room the narrator has never seen them in** and a
-      token appears on the narrator's map named after them.
-- [ ] **The narrator switches scene and the player follows.**
-- [ ] **A player cannot move anything but their own token** — the rules refuse
-      a write to `board/`, and the app refuses the drag.
-- [ ] **No echo.** Two browsers open, nobody touching anything: the board is
-      not being rewritten in a loop. Watch the Firestore usage graph.
-- [ ] **Drawing a lot** eventually warns about the size rather than failing
-      silently. 200 pencil strokes is about 343KB; the warning is at 700KB.
-- [ ] **Offline** — pull the network and the table keeps working locally, and
-      the room badge says so.
-
 - [ ] **The Erase tool does not resize the map** — the corner handles belong to
       Select only.
 - [ ] **A map survives a reload.** It did not: the scene reader hand-listed
@@ -2416,16 +3067,34 @@ on the same room code.**
 - [ ] **The river is invisible when empty** — no line down the left of the map
       with nothing docked.
 
-**Companion parity, 2026-10-14. None of it seen in a browser yet. Two
-browsers again: the table as narrator, the companion on a phone or a second
-window, same room.**
+**Live sync, 2026-09-27.** The first feature that writes to a shared server —
+so the first one where a mistake is not fixed by a reload. Two browsers,
+narrator and player, on the same room code.
+
+- [ ] **The narrator drops a token and the player sees it** within a second.
+- [ ] **The player drags their own token and the narrator sees it move**, and
+      the token does not snap back under the player's hand while they drag.
+- [ ] **A player joins a room the narrator has never seen them in** and a
+      token appears on the narrator's map named after them.
+- [ ] **The narrator switches scene and the player follows.**
+- [ ] **A player cannot move anything but their own token** — the rules refuse
+      a write to `board/`, and the app refuses the drag.
+- [ ] **No echo.** Two browsers open, nobody touching anything: the board is
+      not being rewritten in a loop. Watch the Firestore usage graph.
+- [ ] **Drawing a lot** eventually warns about the size rather than failing
+      silently. 200 pencil strokes is about 343KB; the warning is at 700KB.
+- [ ] **Offline** — pull the network and the table keeps working locally, and
+      the room badge says so.
+
+**Companion parity and hidden layers (G0.1, G1.1), 2026-10-14.** Two browsers
+again: the table as narrator, the companion on a phone or a second window,
+same room.
 
 - [ ] **Roll a fight into the order at the table.** The phone's Initiative
       panel shows it, whose turn it is, and the opposition as one Enemy Turn
       when grouping is on.
 - [ ] **On the player's turn the phone offers End Turn**, and pressing it moves
       the order at the table. Wrapping past the last one bumps the round on both.
-- [ ] **A token on a hidden or narrator-only layer** shows as `???` on the phone.
 - [ ] **Type a filtered word in the table's chat**: it is blocked, the strike
       lands, and the ban notice appears above the chat box.
 - [ ] **`/poll Rest here? | Yes | No`** posts a poll both sides can vote on, and
@@ -2437,19 +3106,426 @@ window, same room.**
 - [ ] **Pick a target on the phone and attack**: the table's card says who.
 - [ ] **Give the phone player an item**: the phone asks Take it / Leave it, and
       leaving it puts it in the party's loot.
-- [ ] **Hide a layer** and a click no longer picks up what is on it; **lock**
-      one and Erase says so instead of deleting.
+- [ ] **Hide a layer**: nothing on it can be clicked or erased. **Lock** one
+      and Erase says so instead of deleting.
+
+**Recover Mana, your own resources and the Rules tab (G0.4), 2026-10-14.**
+
+- [ ] **Health tile.** On a character whose class names a spellcasting check
+      (or one set by hand under the Health cog), the Mana tile's label has a
+      small **⟳ Recover**. The label row is 8.5px uppercase: the button sits on
+      it without pushing the tile taller or wrapping. A non-caster with only
+      Spirit's Mana has no button.
+- [ ] Click it: the tray opens titled *Mana Recovery (…)*, on the casting check
+      with the reason, Advantage buttons, **Recover** as the action. The card in
+      chat has no success line, and has *Recovered N Mana — now X/Y*. The tile
+      updates. With Mana full, the card says *Mana already at maximum.* With
+      "Ask before rolling" off, Recover rolls at once.
+- [ ] **Spells panel.** The Mana line has the same Recover button, and it does
+      the same thing.
+- [ ] **Custom resources.** Health cog → *Your own resources*. Add "Rage" max 3:
+      a Rage tile appears under the four, at 3/3, and the cog stays open. Add
+      with no name: a toast, nothing added. − and + stop at 0 and 3; typing 9
+      gives 3. Rename it and change its max to 1 in the cog: the tile follows,
+      current drops to 1. ✕ removes it.
+- [ ] **Import.** A phone character with custom resources shows them as tiles.
+- [ ] **Long Rest**: Wounds, Mana and the class resource refill; custom
+      resources do not.
+- [ ] **Rules tab.** Glossary, Damage, Conditions, Actions sub-tabs above the
+      search fit the sidebar at its narrowest and at a large text size. The
+      glossary works as before, type filter included.
+- [ ] **Damage**: the rule line, the tables grouped Physical / Elemental / Realm
+      / Other, folded. **Roll** posts a table card and switches to Chat without
+      unfolding the table; with the chat speaker set to a character, the card is
+      in their name.
+- [ ] **Conditions**: grouped, with effect, what it does to rolls, and duration,
+      and no Apply buttons. **Actions**: the phone's groups (Actions,
+      Half-Actions, Stances, Off-Actions, Non-Actions, Special); **Send** posts
+      a note.
+- [ ] Type "burn" on the Glossary tab: the tabs show counts and Damage has hits;
+      switch to Damage and the matching tables are open. The type filter goes
+      off the Glossary tab and comes back on it.
+- [ ] No `REF_ACTIONS is not defined` in the console. (A top-level `const` in a
+      classic script, reached by bare name from a module: standard, but
+      reasoned about rather than seen.)
+
+**Tokens: notes, condition looks, height and Style's way back (G3), 2026-10-14.**
+
+- [ ] **Notes.** Narrator: type a note on a monster token's card and click
+      away. A parchment dot appears on the token's right edge; hovering shows
+      the note under the conditions, prefixed ✎. The same on a character card
+      and on a stat card, with and without a block.
+- [ ] A paragraph-long note shows three lines and an ellipsis on the hover
+      plate. Emptying the box removes the dot. Escape inside the box puts the
+      old text back and does not close the card. A reload keeps notes.
+- [ ] **Player view**: dots and plate notes vanish on every token not bound to
+      the `player` character; the stat card shows no box. In a room, as a
+      player: your own token's note shows read-only, with a dot and on the
+      plate; no other token has a dot; `gaslight.state.items.filter(i =>
+      i.note)` lists only claimed tokens.
+- [ ] **Condition looks.** Bleeding: three drops fall from under the token,
+      behind the pips and name. Prone: disc, health ring, mark and selection
+      lie down together, tipped; the pips and name close up under it.
+      Invisible / Intangible: see-through with a dashed crawling outline,
+      Intangible less faint. All four at once looks sane.
+- [ ] Scroll a bleeding token off screen: the loop stops (Performance panel or
+      CPU). Settings → Appearance → untick *Show conditions on the token*: every
+      token draws plain at once, and stays so after a reload. With the OS's
+      reduce-motion on, the drops hold still and the outline stops crawling
+      without a reload, and the settings hint says so. In the light theme, the
+      ghost outline and the drops may want different ink.
+- [ ] **Ruler height.** Fly a token up 30 ft (`+` six times, five-foot cells);
+      measure from a ground token four cells away to the flying token's
+      *picture*: `35 ft · 7 cells · Short` and `20 ft across · 30 ft up`, with
+      the line running to the ring on the floor. From the flier to empty floor:
+      the same, measured down. Two tokens both at +30: flat, no height line.
+      With one character token selected, the movement line counts the climb.
+      Snap off: starting on a token measures from its centre.
+- [ ] **Style's way back.** Card → Style → Edit token → **← Card** in the
+      editor's head: back on the card, editor and panel both closed. Card →
+      Style → Edit token, then click the map: both close. The minion editor in
+      the Party tab still opens and closes on its own, with no **← Card**. Then
+      delete the line in **Known to be missing**.
+
+**One rule set (G0.2), 2026-10-15.** Companion and table.
+
+- [ ] DevTools on the phone's sheet: `window.Check20` is an object.
+- [ ] Quick checks: a check given a step grant shows the extra `+1`; one pushed
+      past 15 shows `=15` and rolls 15.
+- [ ] Boneclad, Spirit 7: Mana max 9; the Mana pill's tooltip says "3 from
+      Spirit 7 + 6 from Boneclad, step 0 · casts on Spirit, Boneclad, step 0".
+      Wizard: Mana = Spirit/2 + Intellect, and a spell offers Intellect first.
+- [ ] Merchant: no phantom +3 Mana any more — a Merchant's max drops by 3.
+      Expected, and worth telling players.
+- [ ] Buy a path step → the grant dialog opens; pick +1 Agility → Agility
+      rises and the step shows "+1 Agility"; tap it, change to +1 Mana → Mana
+      max rises. "Decide later" → the step shows "Choose what it grants".
+- [ ] Class resource: set max 3 under Resources, grant +1 → 4; edit the base to
+      5 → 6. It must not climb on reload.
+- [ ] Chat Initiative button rolls with Agility, not +0.
+- [ ] In a room: a table roll with Advantage shows the right kept die on the
+      phone, and a phone roll shows its die at the table.
+- [ ] Table: a character with class and path set shows the source line on
+      Health; Mana max includes the class pool once class data loads (the first
+      paint may show Spirit's share for a moment — Mana current must **not**
+      drop). The Health cog's Mana base placeholder shows the worked number,
+      and Casts on's first option names the source and clears an override. The
+      Spells panel's Mana tooltip and the cast tray's "why" name the step.
+- [ ] Import a phone character who bought steps: steps land on index 1+ (not on
+      the free step 0), and grants and the class resource come across without
+      double counting.
+
+**One look (G0.5), 2026-10-15.** In each, look for text that cannot be read, a
+panel that has lost its edge, and anything that flashes on load.
+
+- [ ] Table, dark: looks as before — teal, gold, cream; nothing missing a
+      border.
+- [ ] Table, light: every panel — chat, Journal, Party, Rules, the rail's six
+      sections, roll cards, the token card, minion cards, the scene strip, the
+      Map window, Settings. Gold headings are a deeper gold, teal labels
+      darker. Condition chips, card buttons (Attack / Init / Book / Style) and
+      gear-kind labels, hovered.
+- [ ] Text sizes Small → Larger in both themes: rail, roll cards, tabs.
+- [ ] Tab through the top bar, the sidebar tabs and the rail: a ring on each,
+      none on a mouse click. Sidebar tabs light and underline on hover.
+- [ ] Import a companion character with colours set: the rail's panel edge,
+      top rule, section name and tab markers wear them; a table-made character
+      looks as before. Switch between the two.
+- [ ] The rail's last tab says Rules (tooltip and panel header). The landing
+      page in both themes.
+- [ ] Companion, dark: looks as before, except status reds slightly lighter and
+      **new** borders on the add-equipment search, step buttons and a few
+      modals (`--border` now draws), card backgrounds on the two `--card-bg`
+      blocks, and pressed states.
+- [ ] Companion Settings → Appearance: Light flips at once and survives a
+      reload; text sizes apply at once; the same choice shows on the table in
+      another tab.
+- [ ] Companion, light: Play, Features, Party, Rules, Progression, Chat, every
+      drawer and modal, Home, create-char, narrator. Watch the washes, status
+      colours and chips. Larger text at 360–390px: the bottom nav, the check
+      grid, the resource pills, and the desktop layout at ≥ 900px.
+- [ ] Bottom nav reads Chat · Play · Features · Party · Rules · Progression.
+      Character Colours sliders still recolour the sheet in both themes.
+- [ ] moderation.html in light and dark: panels, muted text and the warn button
+      read as before, in goldenrod rather than the darker table gold.
+
+**Align to grid and undo (G1.2, G1.3), 2026-10-15.** The isometric fix first,
+because it changes what every isometric scene looks like.
+
+- [ ] **An isometric scene's lines run between the tokens, not through them.**
+      A dropped token sits in the middle of a diamond, not on a crossing; a
+      room fills whole diamonds.
+- [ ] **Align, square.** Drop a battlemap with a drawn grid. Map window → Align
+      to grid: a crosshair. Click two far-apart corners; numbered crosshairs and
+      a dashed line appear on them, and the boxes hold a guess. Correct them
+      and Align: the map's grid sits on the table's everywhere, not only at the
+      two corners. The toast says "Aligned to the grid" for a good fit, and how
+      many cells off it is when a count is deliberately wrong on one side.
+- [ ] Escape cancels while waiting for clicks, and the crosshair goes; so does
+      Cancel. Middle-drag pans and Shift-drag measures while aligning, without
+      using up a click. Nudge the map between the clicks and Align: the marks
+      follow the art, and the result is still right.
+- [ ] **Align on an isometric map**: left and right points of a strip of
+      diamonds, "N across, 0 down".
+- [ ] **Undo a drag**, a group drag, an arrow nudge — each is one Ctrl+Z. Undo
+      a Delete of several things: they come back in the same drawing order.
+      Undo the eraser, the property panel's Delete and the group card's Delete.
+- [ ] **Undo a new token**: the card that opened for it closes. **Redo** with
+      Ctrl+Shift+Z and with Ctrl+Y. Undo a lamp move and the light follows.
+- [ ] **Switch scene and press Ctrl+Z**: "Nothing to undo". In a room, undo a
+      token move: the players see it go back within a couple of seconds.
+- [ ] **As a player**, Ctrl+Z does nothing and the `?` card does not list it.
+      Ctrl+Z in the chat box still undoes typing.
+
+**Journal sharing and up next (G2.1, G2.4), 2026-10-15.** Narrator in one
+browser and a player (`&guest=1` is fine) in another, same room, Settings →
+Room open on both to watch reads.
+
+- [ ] Every existing entry shows *Narrator*, and so does a new one. Player view
+      lists only *Party* entries, read-only, with no *+ New entry*. A table
+      opened as a player on the narrator's machine lists only *Party* entries.
+- [ ] Narrator flips an entry to *Party*: it appears on the player's journal
+      within a second or two, read-only, with no pill and no delete. An edit to
+      its body reaches the player about 2.5s after typing stops, not per
+      keystroke.
+- [ ] Player adds a note: the narrator sees it under the entry, signed with the
+      player's speaker name. Two players adding one at the same moment: both
+      survive on both screens. A player has no × on anyone else's notes; the
+      narrator removing a player's note removes it everywhere.
+- [ ] While a player types a note, the narrator edits the entry: the half-typed
+      note, caret and focus survive. While the narrator types in a shared body,
+      a player's note does not move the narrator's caret.
+- [ ] Narrator flips the entry back to *Narrator*: it leaves the player, the
+      toast says the table's notes were kept, and the narrator's card holds
+      them. Deleting a shared entry removes it from the player.
+- [ ] Narrator reloads: writes stay flat. Narrator offline flips a shared entry
+      back and reconnects: it leaves the room, notes kept. The player's console
+      shows no permission errors from the journal listener.
+- [ ] **Up next.** Share a map onto a second scene, *Mark as next*: the card
+      shows *Next*. The player's console shows `pre-loading map …` about three
+      seconds later, reads rising by parts + 1 and stopping. Switch to that
+      scene: the player's map is there at once, with no fetch logged.
+- [ ] Mark a scene whose map is local: the cog says there is nothing to fetch,
+      and the player fetches nothing. Mark a scene and switch to it before the
+      pre-load finishes: the map arrives at full speed. Reload the player:
+      nothing is fetched again. Close the room (narrator.html) during a
+      pre-load: the player's fetch stops.
+
+**The order across scenes, durations, resting and the end of a fight (G2.3,
+G4), 2026-10-15.**
+
+- [ ] Start a fight with tokens on scene A, switch to scene B: the turn cards
+      keep their wounds pills and colour dots. On B, clicking a card for a token
+      on A does nothing and hovering lights nothing; Next onto a combatant on A
+      toasts and posts without a jump.
+- [ ] With a phone on the Initiative panel, switching scene on the table does
+      not change what the phone lists. A token on a narrator-only layer of
+      scene A still reads as hidden on the phone while the table is on B.
+- [ ] Player mode, with the player's token on a scene that is not open: rename
+      the character on the phone, reload the table — the token on the other
+      page has the new name.
+- [ ] **Durations.** The picker's *For [ ] rounds* line fits the token card at
+      the default and a large text size. Type 2, pick Bleeding: the pip reads
+      `Bleeding · 2 ×` and its tooltip says what happens after. After two new
+      rounds a chat line says it ran its rounds and is still on, and the pip
+      stays without a number; with *then take it off* ticked, the pip, the
+      condition look and the sheet's chip go by themselves.
+- [ ] Remove a counted condition by hand and add it again with the box blank:
+      no number. Ending the last turn from a phone counts down the same as
+      Next. A character's durations survive a save and reload, and a trip
+      through the phone (G0.3 carries `condRounds` / `condClears`).
+- [ ] **Rest.** Party tab → Rest lists every finished character with its state.
+      Long Rest all: wounds and Mana full on every sheet, one chat card naming
+      them, the roster updates. Again without resetting: nobody rests, all named
+      under *Already rested today*. Reset the day: *Long rest ready* and Press
+      On full. A player sees the rows and no buttons.
+- [ ] **End of a fight.** Clear an order with a character at 0 and a token with
+      its wound ceiling fully taken: the card names both, with rounds and time.
+      An empty order posts no card. The card draws on a phone.
+
+**Selecting across layers and images as items (G1.4, G1.5), 2026-10-16.**
+Selection first, since it changes every click.
+
+- [ ] A token on a drawing on a map, Tokens not active: click takes the token;
+      switch the active layer to Map and click again — still the token.
+- [ ] Click the same spot again, slowly (over half a second): the drawing, and
+      the toast says "Underneath: …"; again: the map; again: the token.
+      Double-clicking a token on a drawing opens its card and does *not* select
+      the drawing.
+- [ ] Alt-click the token: the drawing under it is selected at once, and
+      Alt-drag moves the drawing. Drag a stepped-down drawing from the spot
+      where the token is on top: the drawing moves.
+- [ ] Lock the Map layer and click bare map: the toast names the layer. A
+      marquee over the locked map: no toast, tokens gathered.
+- [ ] As a player, clicking another token, a drawing or the map takes nothing;
+      Alt-click takes nothing; your own token still drags.
+- [ ] The eraser on bare map does nothing; on a drawing over the map it erases
+      the drawing.
+- [ ] Load an old table with a battlemap: the map is where it was, the same
+      size, under the grid, and the Map window shows it with no selection
+      needed.
+- [ ] Drop a second map: it lands on top, selected, and the Map window lists
+      two; clicking each in the list moves the dashed box on the table. Move it
+      to Drawings with the Layer row: it draws over the grid; back to Map:
+      under it.
+- [ ] Size, fit, nudge, Centre and Align act on the selected map only, and
+      Ctrl+Z undoes each. Dragging a map, resizing by a corner and arrow-nudging
+      it are one Ctrl+Z each; Ctrl+Z after Align puts it back.
+- [ ] Delete a map with the Delete key, then Ctrl+Z: it comes back, under the
+      tokens, with its picture. Take one off from the Map window, switch scene,
+      come back: still gone, and the window's count of maps in this browser has
+      dropped. Duplicate a scene, take its map off, switch scenes: the
+      original's map is still there.
+- [ ] In a room: drop a map, drop a second; a player sees both. Share an older
+      local map from the window; the player gets it. Mark a two-map scene up
+      next: `nextMapIds` lists two and the player pre-loads both.
+- [ ] A narrator on this build with a player on an older one: the player sees
+      tokens and no map. Expected; a reload fixes it.
+- [ ] Scene previews still update with a map on, and a map from a host without
+      CORS still shows the "preview has stopped" warning.
+- [ ] Hide the Map layer: its maps disappear (they did not before), and a
+      player's board document has no such items. A narrator-only map layer
+      with a map on it: Player view hides it.
+
+**One character, and a player's table changes going home (G0.3, G2.2),
+2026-10-16.** Two devices on the same Google account: A, a phone with the
+companion; B, a laptop with the table in player mode in a room. A character
+saved on A to a slot, signed in.
+
+- [ ] **A, old save.** With a pre-G0.3 save in `arc-active-sheet`, the sheet
+      shows as before; the save stays old-shaped only until the class data
+      loads, and after any change has `shape: 1` and `savedAt`.
+- [ ] **A, Boneclad** (or Bannerlord, Demonologist) with bought steps: after a
+      reload the same steps are ticked and the grants show.
+- [ ] **A, feature edit.** Edit a path step's text and tick *Hide roll*. Reload:
+      still edited, no roll button; the save has `featureOverrides['Entry:i']`
+      as `{ effect, hideRoll: true }`.
+- [ ] **A → B.** Use Press On once on A, then join the room on B: within a few
+      seconds B shows A's character — the same wounds, steps, Press On used,
+      the edited step's text and no roll button on it.
+- [ ] **B → A.** Take 3 damage on B; about 3s later A (open) shows it without a
+      reload, and so does the narrator's party list. Add Bleeding with a
+      duration on B and let it run out in the order: A shows it added, then
+      removed.
+- [ ] **A with an unsent change.** Edit notes on A, then within two minutes take
+      damage on B: A keeps its notes and takes B's wounds. Change Mana on A and
+      background it: B shows the new Mana.
+- [ ] **B reload.** Set a token colour and a Mana override on B and reload: both
+      kept.
+- [ ] **Offline.** B with the network off: damage still applies, and the next
+      change writes once it is back. A in airplane mode: the sheet boots and
+      saves. B signed out in a room: the old same-device load still works.
+- [ ] **Home** shows names and classes for old and new saves; Download from
+      cloud still works.
+- [ ] **Quota.** Settings → Room on B: an idle player adds about one summary
+      write per five minutes; a damage burst adds two writes.
+
+**The cross-reference review fixes, 2026-10-16 to 2026-10-19.**
+
+- [ ] Put a monster on a narrator-only layer, roll it into the order and press
+      Next until it is up: the table log, a phone and a Gaslight player all say
+      `???`, and the `Initiative:` line does not name it.
+- [ ] On a phone in that fight: monsters show no bar and no Healthy/Wounded,
+      only **Down** once killed; your own wounds still show numbers.
+- [ ] With the opposition grouped and one foe hidden, a Gaslight player's order
+      has the same number of turns as the narrator's, and Next lands on the
+      same entry on both.
+- [ ] Draw on a narrator-only layer: the player's board document has no such
+      items. A player's own token on a hidden layer is still theirs.
+- [ ] Hand out a journal entry, then set it back to Narrator: it leaves the
+      phone's Handouts list. The same with Delete.
+- [ ] Delete a room message on the table: it goes from the phones and from
+      narrator.html. Delete one on narrator.html: it goes from the table.
+- [ ] Open narrator.html and Gaslight on one room and run a fight in Gaslight:
+      narrator.html's tracker no longer overwrites the phones' order. Clear
+      Gaslight's order; narrator.html can write again.
+- [ ] A minion hurt on scene B, viewed from scene A, shows its real wounds in
+      the phone's Cast.
+- [ ] Phone: a lone foe's turn does not light up the grouped enemies; ending
+      your turn into the NPC group posts "NPC Turn"; Take Damage in a room posts
+      one card, not two.
+- [ ] Phone: take damage to 0 and Injured appears. Press On heals by the roll +
+      Survival and repairs by the roll + Crafting total, and clears Injured. A
+      Long Rest leaves Broken and clears Concussion and Injured.
+- [ ] narrator.html: a monster attack card shows its d20 the way a player's
+      does, and a natural 20 or 1 is marked.
+
+**One card, one tray, and Report (G0.6), 2026-10-19.** The companion with and
+without a room, then the narrator page, then the table.
+
+- [ ] The phone boots with no console error; the service worker is
+      `arc20-v45` and precaches the `check20/` files, `tokens.css` and
+      `appearance.js`; offline after one load it still boots, styled.
+- [ ] Tap a check tile: the drawer opens on that check, with Sheet and
+      Temporary and Advantage / Normal / Disadvantage. Pick Luck from "Any
+      other check": the Sheet number changes. With Broken on, Agility opens on
+      Disadvantage with the line naming Broken; switching to Luck keeps your
+      choice. The keyboard does not open on its own; the roll buttons stay
+      reachable on a small phone.
+- [ ] A feature with a check and dice: chips for its checks, damage filled in,
+      its text shown; Roll posts one card. **Damage only** posts a damage card.
+      A feature naming no check says so and offers the list.
+- [ ] Cast a spell you can afford: cost line, Mana spent. One you cannot: red
+      line, **Cast anyway**, Mana stops at 0, the tag says how short. Untick
+      Spend: "Without Mana", Mana unchanged.
+- [ ] Weapon: the modal edits and saves; **Attack…** opens the tray with the
+      weapon's checks and its attack bonus in the Sheet number. A weapon with
+      no damage type sends to the room (it failed before).
+- [ ] Recover Mana (⟳) on the phone: the tray on the casting check; the card
+      says how much came back, with no successes line.
+- [ ] Cards: crit and fumble colours, the struck-through dropped die, success
+      pips animating on the newest card only, damage ×2 on a natural 20,
+      Provoke! posting (a line when the narrator locks it), the damage-table
+      button rolling. Long messages fold with Show more; emoji-only messages
+      are big and their animation still plays on every screen.
+- [ ] In a room: a table note (tap a formula button and it rolls), a table
+      round, a damage-table card and a system line all draw on the phone.
+- [ ] Narrator page: every card type draws; voting, delete and undo, the
+      damage-table button and reactions still work; Report writes to
+      `reports/`; a monster's roll button posts a card with a number.
+- [ ] Table: cards look as before — the duel layout, the d20 shape, the note
+      card's named pieces, turn and round markers, polls, the target pill, a
+      card lifting on sidebar hover. A phone weapon attack, feature, recovery,
+      initiative call and damage-table roll each draw as a card, not a blank
+      bubble.
+- [ ] Table, as narrator, hover a phone player's message: the 🚩 at the row's
+      end; a reason writes a report. Not on your own messages, not in player
+      mode, not on offline ones.
+- [ ] The table's roll tray behaves as before: a check swap moves the modifier
+      and the forced Disadvantage; Cast anyway on a short pool.
 
 ### Known to be missing rather than broken
 
 - Monster tokens dropped before 2026-09-22 have no `hpMax`, so no ring. Either
   set a max on the card or run, in the console:
   `gaslight.state.items.forEach(i => { if (i.monster && i.pl && !i.hpMax) { i.hpMax = i.pl * i.pl; i.taken ||= 0; } }); gaslight.requestDraw()`
-- Once a token's look has been changed, the only way back to its card is to
-  close the panel and click the token again. Reported as "cannot get back to the
-  normal popup"; not reproduced from the code, so the cause is still open.
+- Style's dead end ("cannot get back to the normal popup") was fixed from the
+  code on 2026-10-14 (see **One dispatcher**) and not yet confirmed. Delete
+  this line once the G3 check above passes.
+- The phone's tray has no "Ask before rolling" off switch; the table's does.
+- The phone has no rename for custom resources (the table can, and the phone
+  keeps the name), and no override for Mana or the casting check (it shows
+  detection only; the table's overrides ride along in the shape).
+- Conditions with a duration are set only from the token cards' picker. The
+  sheet's own chips, the Rules tab and the group card still add open-ended
+  ones, and a condition already on cannot be given a count without taking it
+  off and adding it again.
+- Gaslight does not list class features, so a class-feature edit made on the
+  phone (`class:<class>:<feature>`) is carried but not shown here.
+- A character made at the table in player mode is not created in the cloud; it
+  plays locally and writes the room summary only.
 
 ### Recently added
+
+The G0–G4 work, 2026-10-14 to 2026-10-19: one rule set, one character shape,
+one card and one tray shared with the companion; one look; the phone's Recover
+Mana, custom resources and Rules lists at the table; align to grid; undo;
+selecting across layers; maps as items; the journal shared with the party;
+up next; a player's table changes going home; the order across scenes;
+conditions that count down; resting the party; the end-of-fight card; notes on
+tokens; condition looks; height on the ruler; Report at the table; and the
+cross-reference review's fixes. Each has its own section above, and
+[ROADMAP.md](ROADMAP.md) has the dates.
 
 Scenes and windows, 2026-09-24:
 
@@ -2588,17 +3664,19 @@ way back.
 
 **Player mode on the table.** Select and Pan only; the layers panel, save and
 load, grid controls and the player-view toggle are hidden, and player view is
-forced on. A player can drag only their own token. Their character is read
-from active-sheet's saved state on the same device (`arc-active-sheet`) by
-`fromActiveSheet()`, which also rekeys path steps from active-sheet's plain
-indexes to this app's `Path Name:index` form.
+forced on. A player can drag only their own token. Signed in, their character
+is their cloud character, loaded and followed by `charsync.js` (see **A
+player's table changes go home**); signed out or offline, it is read from the
+companion's saved state on the same device (`arc-active-sheet`) by
+`fromActiveSheet()`, which is now a load through the shared shape rather than
+an import.
 
 **Live sync, built 2026-09-27.** `sync.js`. Until it, `onSnapshot` appeared
 nowhere in this app: the room code was a badge and a lobby handshake, and
 Gaslight looked multiplayer while being a single-player tool.
 
     rooms/{CODE}                   sceneId    which page is open
-    rooms/{CODE}/board/{sceneId}   the board  items, layers, grid, light, image
+    rooms/{CODE}/board/{sceneId}   the board  items (maps among them), layers, grid, light
     rooms/{CODE}/moves/{uid}       one player's own token, written by them
 
 **One document per scene, not one per item.** A board is 7KB for sixty tokens
@@ -2708,16 +3786,38 @@ Two things fix it, and the split matters:
 map** below. A map left `local` still reaches nobody — that is what `local`
 means — but there is now a button that changes it.
 
+### What a player's browser is sent
+
+Hiding something on screen is not enough when the board is one document every
+player downloads whole. `shareableItems(items, layers, inOrder)` in
+`tokennote.js` runs on the board before it is published (review fix,
+2026-10-16; maps covered 2026-10-19):
+
+- **Hidden layers stay off.** Anything on a layer that is switched off, marked
+  narrator-only, or missing is left out. Maps are image items, so a map on such
+  a layer stays off too.
+- **Notes stay off unclaimed tokens** (see **A note on a token**).
+- Two exceptions. A token a player has claimed always goes: without it the
+  player's browser decides the narrator has never heard of them and
+  republishes it. And a hidden **token** that is in the turn order goes as a
+  bare marker `{ id, kind, layerId, charId?, foe? }`, because a player's
+  screen works the order out from the tokens — which foes act as one group,
+  and which are `???` — and with the token gone the grouping came out
+  different there, the turn index pointed at somebody else, and the hidden one
+  showed its name. `isEnemy()` in `initiative.js` reads `foe` for this.
+
+The turn card for a hidden combatant is posted as `???` with a plain grey dot,
+since the token's colour would point at it; the narrator's own toast still
+names it. A visible token's `hpMax`, `taken` and stat block are still in the
+board — see **Known weak points**; that one needs a ruling.
+
 **Not built yet** — tracked in [ROADMAP.md](ROADMAP.md):
 
-- **The journal does not sync**, and cannot until entries carry a visibility
-  flag, or the narrator's private notes go out with them (G2.1).
 - A player switching scenes follows the narrator; they cannot wander.
-- Changes a player makes on the table (wounds, conditions) do not write back to
-  active-sheet or to `players/{uid}` (G2.2).
 
-The roster gate (`numbersVisible()`) and presence (`players/{uid}`) that used
-to be listed here are built.
+The roster gate (`numbersVisible()`), presence (`players/{uid}`), the journal's
+sync (G2.1) and a player's table changes writing back (G2.2) that used to be
+listed here are built.
 
 ## Firebase rooms
 
@@ -2737,8 +3837,8 @@ different fields never clobber each other. `narrator.js` and `active-sheet.js`
 already rely on this. The invariant to preserve: **never `setDoc` the room
 document without `{ merge: true }`.** Creation is the one exception.
 
-Subcollections (`chat`, `loot`, `handouts`, `players`, `gifts`) key every entry
-by its own id, so they carry no clobber risk at all.
+Subcollections (`chat`, `loot`, `handouts`, `players`, `gifts`, `journal`)
+key every entry by its own id, so they carry no clobber risk at all.
 
 ### Field ownership
 
@@ -2748,16 +3848,36 @@ by its own id, so they carry no clobber risk at all.
 | `name`, `welcomeMsg`, `lastActivityAt` | narrator.html, **Gaslight lobby** |
 | `narratorUid`, `status`, `gold`, `provokeLocked` | narrator.html |
 | `typingNar` | narrator.html |
-| `encounter[]` | **Gaslight** (takes over from narrator.html), from `encounter.js`, whenever the order changes |
+| `encounter[]` | **Gaslight**, from `encounter.js`, whenever the order changes; narrator.html's `syncEncounter()` only while Gaslight does not own it (below). `hp`/`maxHp` for a `player` only; every other combatant carries `defeated` and nothing else. narrator.html no longer sends `pl` |
+| `encounterOwner`, `encounterAt` | **Gaslight**, with every change to the order: `'gaslight'` and `Date.now()`. narrator.html skips its own encounter write while the owner is Gaslight, the mark is under **15 minutes** old and the order is not empty. A plain number because `clean()` would flatten a server timestamp, and seconds of clock skew do not matter at 15 minutes |
 | `encounterRound`, `encounterTurnIndex` | **Gaslight**, narrator.html *and* active-sheet — players advance their own turn, and Gaslight reads it back |
-| `characters[]` (cast) | **Gaslight** writes the party's minions; narrator.html wrote its NPCs |
+| `characters[]` (cast) | **Gaslight** writes the party's minions, with their wounds read across every scene (`itemsEverywhere()`); narrator.html wrote its NPCs |
 | `handoutPopup` | narrator.html, **Gaslight** (Show everyone) |
+| `nextSceneIds`, `nextMapIds` | **Gaslight** narrator, only when the marked list changes (see **Scenes → Up next**) |
 | `lastReaction` | narrator.html, active-sheet |
-| map and fog state | **Gaslight** (new; needs its own subcollection) |
-| `players/{uid}` | active-sheet, **Gaslight lobby** when a player joins |
-| `chat/{id}`, `loot/{id}`, `handouts/{id}`, `gifts/{id}` | any, per-document ids |
+| `board/{sceneId}`, `maps/{mapId}` (+ `parts/{i}`), `moves/{uid}` | **Gaslight**: the narrator the board and maps, each player their own move. See **Live sync** and **Sharing a map** |
+| `journal/{entryId}` (`title`, `body`, `folder`, `order`, `by`, `at`) | **Gaslight** narrator: party entries only, with `setDoc(…, { merge: true })` naming only the narrator's own notes key |
+| `journal/{entryId}.notes.{uid}` | that uid's own browser, by field path; the narrator may remove any |
+| `handouts/journal-{id}.revealed` | **Gaslight** sets it `false` (`withdrawHandout()`) when the entry is set back to Narrator or deleted; the document stays, as narrator.html's own Hide does |
+| `chat/{id}.removed` | narrator.html, **Gaslight** (a narrator's delete, `removeRoomMessage()`) |
+| `players/{uid}` | all through `playerSummary()` in `scripts/check20/shape.js`: active-sheet (heartbeat, with its fingerprint-before-write), Home (create and join), the **Gaslight lobby** when a player joins, and **Gaslight player mode** (`charsync.js`) when the table changes their vitals. Carries `charId`, `xp`, `species`, `classKey`, `pathName`, `talentName` and `conditions` besides the old fields, every one with a value |
+| `users/{uid}/characters/{id}` | the owner's sheet (whole, schema 2 via `cloudRecord()`), the owner's **table** (vitals only, patched onto the newest copy). Each write names its `device` |
+| `chat/{id}`, `loot/{id}`, `handouts/{id}`, `gifts/{id}`, `reports/{id}` | any, per-document ids; `reports/` only through `arcSubmitReport()` |
 
 Gaslight reads everything and writes only its own rows.
+
+**The journal's rule**, in `firestore.rules` inside `match /rooms/{roomCode}`,
+next to `board`, `maps` and `moves`: any signed-in account reads; only the
+narrator creates and deletes; the narrator updates anything, and a player only
+`notes`, and inside it only their own key, which must be a list — exactly the
+field-path write `noteUpdate()` makes. `playerMayUpdate()` in
+`journalshare.js` mirrors the rule in JavaScript so the tests hold the
+document's shape to it. **Not enforced yet, in practice**: the catch-all
+`match /{document=**}` at the bottom still allows any signed-in read and write,
+and in Firestore any rule that allows wins. This block is what holds once Stage
+2 turns the catch-all into a deny. It has not been run in the emulator or the
+Rules Playground; paste it there before publishing, and try a player update
+that adds `notes.<uid>` and an attempted edit of `title`.
 
 ### Constraints
 
@@ -2767,10 +3887,37 @@ Gaslight reads everything and writes only its own rows.
 - **Document size.** Firestore caps a document at 1MB. Room cells are cheap,
   pencil strokes on a large map are not, so map state belongs in a
   subcollection rather than in the room document.
-- **Security rules** live in the Firebase console, not this repo. Confirm what
-  a narrator uid is allowed to write before building against these fields.
+- **Security rules** are kept in `firestore.rules` and `storage.rules` at the
+  site root and published from the Firebase console. Confirm what a narrator
+  uid is allowed to write before building against these fields, and remember
+  the catch-all at the bottom still allows everything until Stage 2.
 - **Offline.** Firebase is additive. The table must stay fully usable with no
   network and no account.
+
+### What a signed-in player costs
+
+Per table player, signed in, with the table writing their vitals back
+(G2.2):
+
+| When | Reads | Writes |
+|---|---|---|
+| Arriving | 1 (`players/{uid}`) + 1 (the character); +N to list the account only if neither id is known | 1 summary |
+| A burst of vitals changes | 0 | 1 character + at most 1 summary |
+| The phone changes the character | 1 at the table | 0 |
+| The table changes it | 1 at the phone (if open) | 0 |
+| Idle | 0 | ≤ 12 summary writes/hour (five-minute liveness) |
+
+The `players` listener at the narrator and every phone reads each summary
+write once, as before. A four-hour session with 40 bursts of damage or
+conditions is about 80 writes per table player and 40 reads on their phone.
+The phone's own cloud pushes are unchanged in ceiling (≤ 30/hour) and lower in
+practice, since an unchanged sheet no longer pushes. A table player with their
+phone also open writes presence twice (12 + 12 an hour); not worth a protocol.
+
+Journal sync, for the same table: one listener per screen. A narrator's edit
+to a shared entry is 1 write plus 1 read per player; a player's note is 1
+write plus 1 read per screen; taking an entry back is 1 delete plus 1 read per
+screen; joining reads every party entry once.
 
 ### Knock-on for Phase 3b
 
@@ -2784,13 +3931,13 @@ Seven rail sections, each its own module, all reading live from `state.chars`:
 
 | Section | Holds |
 |---|---|
-| **Checks** | the ten checks, health, take-damage, conditions |
+| **Checks** | the ten checks, health (with Recover Mana and your own resources), take-damage, conditions |
 | **Features** | species, class, path, talent, every granted feature — and rolling them |
 | **Gear** | carried equipment, bulk, attack and damage rolls |
 | **Spells** | known spells by intent tier, casting and mana |
 | **Progression** | XP and path/talent steps |
 | **Bio** | age, size, diet, language, motivation, notes, species prose |
-| **Ref** | the conditions currently on this character |
+| **Rules** | damage tables, conditions (with Apply) and actions, for this character — called Ref until 2026-10-15 |
 
 **A feature is not only text.** 298 of the 1544 written path and talent steps
 carry a check and 242 carry damage, so a large part of what a character can do
@@ -2854,6 +4001,13 @@ The written wording shows through the editor as placeholder text, so an empty
 field reads as *unchanged* rather than *blank*, and **Put the written version
 back** restores it exactly.
 
+**A feature edit made on either app shows on the other** (G0.3, 2026-10-16):
+both store `featureOverrides[key]` per field, keyed `species:<name>:feature`,
+`species:<name>:sub`, the step key, or `class:<class>:<feature>`. *Hide the
+roll button* (`hideRoll`) is part of it, honoured here (no roll button) and
+settable in the feature editor. The phone's old `{ desc, hideRoll }` by name
+is moved over as `{ effect, hideRoll }` once the name can be matched.
+
 Gear is told apart by kind rather than read: `gearKind()` sorts everything into
 **weapon** (red), **armour** (blue) or **kit** (gold) from its category, with
 what it does as a fallback so a custom item still lands somewhere sensible. All
@@ -2890,6 +4044,116 @@ Two parsing details worth knowing, because both are easy to get subtly wrong:
 - Spell damage lives inside the effect text as `[[2d6]]`, and a `!` suffix on a
   die means it explodes: rolling the top face rolls again and adds, capped so a
   run of maximums cannot spin forever.
+
+## One character
+
+Built 2026-10-16 (G0.3, decision D5). Written, parsed and tested, not observed.
+
+A character is written down one way, in `scripts/check20/shape.js`, and both
+apps save and load it. It is the table's shape with a marker, `shape: 1`:
+checks as a map, `res.mana`, steps keyed `'Entry:index'` counting every step,
+feature edits per field under one key, Press On in `recovery`. Anything a
+reader does not understand is carried, not dropped, so the phone keeps the
+table's colour and overrides and the table keeps the phone's counters. That,
+and every function returning a new object, is what makes "lossless" cheap
+rather than a list of special cases.
+
+```
+shape: 1
+name, level, species, speciesLineage, speciesOption, speciesFeature, speciesSubFeature,
+classKey ('tank', lower case), pathName, talentName, age, size, diet, language,
+motivation, trinket, wealth, notes, npcs, favoriteSpells, theme { a1, a2 }
+checks       { agi: { mod, bonus, armorBonus }, …all ten }
+res          { hp { current, max, bonus }, armor { current, max },
+               mana { current, max, flat?, bonus? },
+               classRes { current, max, baseMax?, label }, custom [] }
+moveMod, lowlightMod
+conditions   [names], condRounds? { name: n }, condClears? { name: true }
+equipment    [items], an armour item's rating in `armor`
+featureOverrides { [featureKey]: { name?, effect?, action?, check?, range?,
+                   damage?, damageType?, duration?, hideRoll? } }
+progression  { pathChecked { 'Entry:i': true }, talentChecked, gains, otherGains, xp }
+recovery     { poUses, poResource, poMana, poArmor, poHeal, pressOnUsed, longRestUsed, poDesc?, lrDesc? }
+savedAt      (local save only)
+chat         (local save only; stripped for the cloud)
+```
+
+`toCanonical()` reads every shape this project has saved: the phone's old
+save, the table's character, the oldest VTT shell (label-keyed checks, flat
+`wounds`/`mana`/`cres`). Every conversion is on read, and nothing is deleted.
+A table character from before the marker gains `shape: 1` and is otherwise
+untouched. The phone still works in its own shape in memory and converts at
+the edge (`phoneFromCanonical`, `canonicalFromPhone`): checks as two arrays,
+`resources.MN`, `armorRating`, `'Tank'` with a capital, a `Set` of
+conditions, `char.poUsesMax` and its siblings. The full migration table is in
+[docs/notes/G0.3-G2.2.md](docs/notes/G0.3-G2.2.md).
+
+**Step keys** are the one conversion that needs data. The phone's `j` counts
+only bought steps; the table's `i` counts every step. For most entries it is
+j + 1 one way and i − 1 the other, which undo each other; Bannerlord, Boneclad
+and Demonologist have two `step: 0` rows and need the entry's steps. The phone
+loads before its class data, so a save in the new shape converts approximately
+for the first paint and **writes back the keys it loaded, unchanged**, until the
+data arrives; a save in the old shape **stays old** until then, rather than
+writing guessed keys. A save that will not parse is copied to
+`arc-active-sheet.broken` before anything can overwrite it. The table always
+fetches the class data before loading a cloud character, so its conversion is
+exact.
+
+The cloud document (`users/{uid}/characters/{id}`, schema 2) holds this shape
+as a JSON string, built by `cloudRecord()`, with `device` naming which page
+wrote it. Home reads either shape. `home.js`'s own Save and Download still
+push the blob as stored, so a save in the old shape stays schema 1 in the cloud
+until the sheet next saves it.
+
+Fixed on the way: the import dropped Press On and Long Rest; step keys for
+the two-opening-step classes were off by one; a player-mode reload replaced
+the table's character wholesale (it now merges, `loadInto()`); conditions that
+expired at the table never reached the phone; `res.custom` was copied
+shallowly.
+
+## A player's table changes go home
+
+Built 2026-10-16 (G2.2). Written, parsed and tested, not observed — and it
+needs two devices to check.
+
+In player mode and signed in, your character at the table is your cloud
+character. Wounds, armour, conditions (with their durations), Mana and the
+class resource changed here are patched onto it a few seconds later, and the
+room's summary follows; the phone sees it live if open, or on its next load.
+Only those go back: the table's copy may be minutes old, and writing it whole
+would undo whatever you did on the phone meanwhile. Offline, signed out or with
+no cloud character, the table plays on its own copy as before.
+
+**Which character.** `players/{uid}.charId` (the phone's heartbeat writes it),
+else this browser's `arc-active-save-id`, else the newest in the account.
+
+**Load and follow.** `startCharSync()` runs in `connectRoom()` for a signed-in
+player (not a guest): one `onSnapshot` on the character's document. A copy
+from another writer is loaded through `fromActiveSheet()` and merged into the
+table's character with `loadInto()`, so the table's colour, overrides and
+durations survive. Vitals changed at the table and not yet sent are kept over
+an incoming copy.
+
+**Write back.** `publishMyCharacter()` runs on each autosave tick that saw the
+table change and compares one string (`vitalsPrint`). Three seconds after the
+last change it copies the vitals onto the newest cloud copy (held from the
+listener), writes the document, then the `players/{uid}` summary if what it
+says changed. Each write names its writer (`device`), a random id per page
+load: the table and the phone can share a browser and must still hear each
+other.
+
+**The phone** follows its own cloud document the same way. A copy from
+another writer, newer than anything it has pushed, is taken whole if the phone
+has nothing unsent, or only its vitals if it has (and only if newer than its
+own last change). Copies with no `device` (written before this) are never
+taken live. The phone now pushes only when something changed here (`savedAt`
+past the last push), so an unchanged phone cannot undo the table's write, and
+a trailing push sends the last change of a burst.
+
+No index or rule change was needed: `users/{uid}/**` is owner-only and
+`players/{uid}` owner-or-narrator already. What it costs is under **Firebase
+rooms → What a signed-in player costs**.
 
 ## Hotkeys
 
@@ -2961,6 +4225,13 @@ and how they went:
 | `Ctrl + A` | Select everything you may move |
 | `[  ]` | Previous or next layer |
 
+**Changing your mind**
+
+| Key | Does |
+|---|---|
+| `Ctrl + Z` | Undo a move, a delete, a drawing, or the map's place |
+| `Ctrl + Shift + Z, Ctrl + Y` | Redo |
+
 **The map**
 
 | Key | Does |
@@ -3010,9 +4281,14 @@ drag does: a locked layer refuses, a player moves their own token and nothing
 else, and a group moves together keeping its spacing.
 
 **`[` and `]` step through the layers** in the order they are drawn, and say
-which one they landed on. Selecting a drawing under a token means changing
-which layer is live, and reaching for the Layers panel to do it breaks
-whatever you were in the middle of.
+which one they landed on. Since Select reaches every layer (G1.4), the active
+layer only decides where the next new thing lands, so that is what these are
+for now; reaching a drawing under a token is a second click on the same spot,
+or Alt-click (see **Layers → Selecting across layers**).
+
+**Undo and redo** are the **Changing your mind** group, narrator only, so a
+player's `?` card does not list them. `historyFor()` in `keymap.js` reads
+Shift as part of the key, unlike the tools, and Alt leaves it alone.
 
 ## The journal
 
@@ -3088,6 +4364,85 @@ same bug for the same reason.
 
 The journal is the narrator's: a player files nothing and drags nothing. Their
 notes on an entry are still theirs.
+
+### Narrator or Party
+
+Built 2026-10-14 (G2.1). Written, parsed and tested, not observed.
+
+**Every entry is the narrator's until they say otherwise.** The pill on an
+entry's header reads *Narrator* or *Party* and flips between them. It is always
+shown rather than faded in on hover like the delete, because which entries the
+table can read should be visible at a glance, not one hover at a time.
+`visibility` is `'narrator'` or `'party'`, and anything else, including no field
+at all, reads as `'narrator'`. That default is the whole point: a table saved
+last month must not start handing out its secrets because a field it never had
+is missing. The rule lives in `journalshare.js`, with no DOM, and it is tested.
+Entries kept from the generators carry no `visibility`, which reads as
+narrator, which is right.
+
+**A player, and Player view, list only the party's entries.** Before this a
+player in player mode saw every entry on that device, read-only. Player view
+counts as a player for the usual reason: a preview that shows more than a player
+sees is not previewing anything. Player view is read-only too and hides *+ New
+entry*, which only ever made a card a player could not type in.
+
+### In the room
+
+**Party entries reach the room.** In a live room the narrator's party entries go
+up to `rooms/{CODE}/journal/{entryId}` and every player's journal lists them,
+read-only, ahead of anything in their own table. Narrator entries never leave
+the narrator's browser, so there is nothing in the room for a rule to guard.
+The folder path travels with a shared entry, so the player's list groups the
+same way; a folder's *name* is therefore as readable as the entries in it, and
+folders that hold only narrator entries never leave.
+
+    rooms/{CODE}/journal/{entryId}
+      title, body, folder, order      the narrator's
+      notes: { [uid]: [note, ...] }   each person's own notes, under their uid
+      by, at                          who wrote it last, and when
+
+**Notes are a map keyed by uid, not one list.** One list with several writers is
+a race: two players add a note at the same moment, each writes back the list
+they read, and one note is gone. With a key each, a player writes
+`notes.<their uid>` by field path. That is the only thing the rules let them
+touch, and nobody else's notes are in the write. The narrator's own notes sit
+under the narrator's uid on the same terms — so they go to the players with the
+entry — and the narrator's entry write is a `setDoc` with `{ merge: true }`
+that names only that key. A replace would wipe every player's notes each time
+the narrator fixed a word.
+
+**The narrator sees everyone's notes**, mixed into the entry's own in time order
+(`at`, a new field on notes; older notes sort first). They can remove any of
+them, which is moderation rather than authorship. A player can remove only
+their own, and the rules agree (see **Firebase rooms**).
+
+**Taking an entry back deletes its room document, and keeps the notes first.**
+The players' notes are copied into the narrator's own journal before the
+document goes, so taking a handout back does not lose what the table made of it,
+and sharing it again brings the notes with it. This also happens on reconnect
+for an entry taken back while offline. If the entry was also handed out, its
+handout is withdrawn too (`revealed: false`), so it leaves the phones' Handouts
+list.
+
+**Writes wait for the typing to stop.** The autosave already notices every
+change, so it calls `publishJournal()` beside `publishBoard()`. That compares a
+fingerprint per party entry and writes only what differs, 2.5 seconds after the
+last change. A paragraph typed into a shared entry is one write, not one every
+two seconds. Reconnecting compares against what the room already holds, so a
+reload into an up-to-date room costs no writes at all.
+
+**A repaint keeps what you were typing.** The journal now repaints when somebody
+else acts, and a repaint replaces every field. `renderJournal()` puts back the
+focused field's text, caret and focus, or a note half-written when another one
+lands would be a note lost. The narrator's journal repaints only when *someone
+else's* notes change, never on the echo of their own write, which would pull
+the field out from under their typing.
+
+**What it leaves alone.** A room document whose id this table has never had is
+not deleted. It may belong to another table opened in this room last week, and
+deleting it would delete the notes players wrote under it. **A player's view of
+room entries is not saved**: offline, a player sees only their own journal. A
+saved copy would be one nobody can take back.
 
 ## Isometric cells
 
@@ -3178,12 +4533,30 @@ because a diamond has no side that is "left" or "top" — and the distance to a
 midpoint answers the same question for both shapes without knowing which it is
 looking at.
 
-**Still missing, and Roll20's Page Settings shows the shape of both:** a grid
-**offset** in pixels with an *Align to Grid* button (two-point calibration —
-click two intersections on the map's own grid, say how many cells apart, solve
-for scale and offset), and a **diagonal measurement** rule for what a diagonal
-step costs. The second is a rules question before it is a code one: Check20
-does not say.
+**Still missing:** a **diagonal measurement** rule for what a diagonal step
+costs, as Roll20's Page Settings has. It is a rules question before it is a
+code one: Check20 does not say (D8). The other half of what was listed here, an
+*Align to Grid* button, is built — see **Maps → Aligning a map to the grid**.
+
+### The isometric lines were in the wrong place
+
+Found and fixed 2026-10-15, alongside Align to grid. Checked in Node against
+`cellCorners`; not yet seen.
+
+`isoLineRange()` put the lines at whole multiples of `g/2` in `y ∓ x/2`, which
+runs them through the **centres** of the diamonds that `isoCenter`,
+`cellCorners`, the snapping and the flood fill all work in. The drawn lattice
+was the real one moved down by half a diamond: a token snapped to where two
+drawn lines crossed, and a room straddled them.
+
+The top corner of cell (0,0) is `(0, -g/4)`, so its upper-right edge is
+`y - x/2 = -g/4`. `isoLineRange()` now returns an `offset` of `g/4` and the
+renderer adds it, and `tests/align.test.mjs` checks that every edge of 25
+cells lies on a drawn line and that no line crosses a diamond's centre. Cell
+identity, saved rooms and doors are untouched — only where the lines are
+painted moved. If it looks wrong, the revert is the `offset` in
+`isoLineRange()` and the two `+ r.offset` in `drawIsoGrid()`; the align maths
+does not depend on how lines are painted.
 
 ## Off the ground
 
@@ -3214,9 +4587,41 @@ the token and not on the sheet — it is not in `conditions.json`, it is not
 cleared by a rest, and inventing a condition for it would have put it in the
 condition picker and in Press On, both of which would be lying.
 
-**Not done:** the ruler measures on the floor. Two tokens twenty feet apart
-horizontally and thirty feet apart vertically read as twenty, and the true
-distance is thirty-six. Worth fixing when elevation is used in anger.
+### The ruler measures height
+
+Built 2026-10-14 (G3.6). Written, parsed and tested, not observed.
+
+A point the ruler places may carry a third number: its height, in the scene's
+unit, the same number a flying token keeps in `elev`. `legFeet()` measures x
+and y across the map in cells and turns them into feet, and puts the height
+difference with it as the two sides of a right triangle. Twenty feet across
+and thirty up is 36.06.
+
+**On a token, the point is the token.** `rulerPoint()` asks `pick()` what is
+under the pointer, and on a token takes where it *stands* (`x`, `y`) and how
+high it is. Before this, measuring from a flying token started from the
+pointer — in the empty air above the wrong cell, since the token is drawn up
+the screen from its square. Only what is drawn can be picked, so a player
+measuring to something on a hidden layer gets the floor. Empty floor still
+snaps to cell centres as before. The ruler snaps to a token under the pointer
+even when the measurement is not meant to be "to the token" — a corner placed
+on a big token snaps to its centre — which is probably right.
+
+**The label still rounds to the cell.** 36.06 ft reads `35 ft · 7 cells ·
+Short`, not 36, because every distance on the ruler is read to the nearest
+cell and the band is taken from that rounded figure. Rounding differently only
+when something flies would make the same distance read two ways. If the table
+wants the exact figure, that is **D8** (what a diagonal costs), and it would
+apply to the floor too.
+
+When anything in the path is off the ground the label grows one line saying
+how much of the distance was height: `20 ft across · 30 ft up`, or `… down`,
+or `… 20 ft up, 20 ft down` for a path that goes over something. A flat path
+never shows it.
+
+The band and the movement line read the same total, so they stay consistent:
+one cell across and ten feet up is `10 ft · 2 cells · Reach`, where the same
+cell on the floor is Melee; and a flier's movement left counts the climb.
 
 ## The ruler
 
@@ -3241,7 +4646,9 @@ something is in the middle of doing something else is the common case.
 
 It snaps to cell centres while **Snap** is on, so a distance comes out in whole
 cells instead of `47 ft` because the pointer was three pixels off. Off, it
-measures exactly where you point.
+measures exactly where you point. On a token it measures from where the token
+stands and how high it flies; see **Off the ground → The ruler measures
+height**.
 
 **Players get the ruler too.** Asking the narrator "how far is that" is the
 most common question at a table and the least interesting one to answer out
@@ -3279,26 +4686,171 @@ or `5 ft past 35` when the path is too long. It reads `movement(ch)` from
 that has a movement to measure against, and never for a token a player should
 not be reading.
 
+## One rule set
+
+Built 2026-10-15 (G0.2, decisions D11, D12, D13). Written, parsed and tested,
+not observed.
+
+The Check20 rules are written once, in `scripts/check20/` at the site root,
+and both apps run them. Gaslight imports them (its own `dice.js` and
+`character.js` re-export them, so most modules here never name the shared
+path, and the tests check the re-exports are the same functions, not copies);
+the companion, a classic script, reads them as `window.Check20`, which
+`scripts/check20/bridge.js` sets — one `<script type="module">` placed before
+the page's classic scripts. The companion's boot is wrapped in `whenCheck20()`:
+it runs at once if `window.Check20` exists, else on `check20-ready`, and after
+6 seconds with neither it says the rules failed to load rather than booting a
+half-working sheet.
+
+`dice.js` is the dice. `rules.js` is the rules on plain numbers — check cap,
+wounds, Mana's sum, movement, low light, damage through armour, healing, step
+grants, Press On's gains, what a rest clears, Mana recovery, the order's
+grouping — so a caller with any character shape can use them. `character.js`
+is the same rules read off the table's character shape. `detect.js` reads Mana
+and the spellcasting check out of class text.
+
+**Mana and the casting check are read from the class by default** (D13):
+"You have 6 Mana", "+3 Mana", "You have an additional 3 Mana", "gain +5 Mana
+maximum", "Mana equal to your spellcasting check", "Intellect is your
+Spellcasting check". Detection reads path steps, talent steps and class
+features; opening steps count when chosen, later ones only when held (so
+Careward's bought "Intellect is your Spellcasting check" is found, which the
+phone never did). The sheet says where each came from, and the Health cog's
+Mana base and Casts on remain as overrides. A sentence about getting Mana back,
+giving it away, spending it, or only having it while something is true is not
+a pool, and is skipped — the phone's old catch-all counted Merchant's "restore
++3 Mana", **so every Merchant had 3 Mana it should not, and now drops by 3**.
+Conditional pools (Mossheart's "while in a natural environment") and
+restricted casting checks (Aberrant's "for these spells") are left for the
+narrator's override. No regex lookbehind in the shared code: an older iOS
+Safari cannot parse one, and one unparseable regex fails the whole module
+graph.
+
+**The Mana sum is written once**, in `manaFrom()`: floor(Spirit/2) + the class
+pool + (the spellcasting check, if the class says "Mana equal to your
+spellcasting check") + bonus + step grants, with `flat` replacing the first
+three outright. Detected class Mana is *added to* Spirit's share, following the
+companion and the glossary ("Every 2 Spirit grants 1 Max Mana",
+unconditional). **That is a ruling still owed**: if the class pool is meant to
+replace Spirit's share, it is one line in `manaFrom()`. See ROADMAP.md.
+
+**The one hook** is `setClassSources(fn)` in `check20/character.js`. The class
+text is data an app loads at runtime, and threading it through every call that
+ends in `manaMax()` would touch about forty places, so `features.js` registers
+it once. It returns null while `class-new.json` is still loading, and
+`reconcile()` then leaves Mana alone (`manaKnown()`), because clamping a
+Boneclad's 9 to Spirit's 3 during a slow load would lose the 6 permanently.
+
+**Where the table shows it.** A quiet line on Health under Movement and Low
+light — `Mana 9: 3 from Spirit 7 + 6 from Boneclad, step 0 · casts on Spirit,
+Boneclad, step 0` — hidden for a character with no Mana and no named casting
+check; the Health cog's Mana base placeholder and tooltip; Casts on's first
+option, which clears the override; the Spells panel's Mana tooltip; and the
+cast tray's "why".
+
+**Step grants are rules** (D12), so the phone asks too: checking a path or
+talent step past step 0 opens the same choice — +1 Mana, +1 Class Resource
+(disabled, with the reason, when there is none), or +1 to any check (disabled
+at 15). "Decide later" leaves a badge that reopens it. Grants are stored in the
+table's key shape (`'Boneclad:3'`), and the class resource splits into
+`baseMax` plus grants on the phone as it already did here, so recomputing never
+adds grants on top of themselves.
+
+A rule changed here changes on the phone and the table together. A rule
+written anywhere else is a second copy, which is how the two apps drifted.
+`tests/rules-core.test.mjs` covers the shared folder, including detection
+against the real class data.
+
+## One card, one tray
+
+Built 2026-10-19 (G0.6, decision D11). Written, parsed and tested in Node,
+not observed.
+
+A chat message is drawn the same on the phone and at the table.
+`scripts/check20/cards.js` turns any message either app has posted — a
+roll, a weapon attack, a feature, dice, a note, a damage-table result, a
+poll, a turn, a round, a recovery, a plain line — into one description
+(`cardModel`), and draws that description with one set of `c20-*` class
+names (`renderCard`). The table calls it through `rollcards.js`
+`drawCard()`; the phone and the narrator page through `chat-cards.js`
+`renderChatCard()`. Each passes its own small say in how — glossary links
+or markdown, Provoke as a line or a button — and styles the classes in its
+own sheet. What the card *says* is decided once.
+
+A model has a `kind` (check, dice, note, table, recovery, call, poll, turn,
+round, msg, sys), who and what it is, and whatever that kind needs: the check
+(total, kept, dropped, keptAdj, the Advantage rule), damage (`doubled` on a
+natural 20), `successes` (null when the total is an amount, as for Initiative
+and Recover Mana), provoke, a damage-table offer, tags, named prose parts,
+rollable formulas. **One canonical dice face**, `{ face, sides, boom, neg,
+max }`: the table's `faces` and the phone's bare-number `rolls` are both read,
+and a bare number gets its die back from the formula, so a maximum face lights
+on both screens. The natural 20 or 1 is worked out from the kept die, so no
+`crit` field is needed.
+
+| | Table (`drawCard`) | Phone and narrator page (`renderChatCard`) |
+|---|---|---|
+| Inline text | glossary terms linked | `*bold*`, `_italic_`, `~~struck~~`, `` `code` `` |
+| Long prose | never folded | folded past 240 characters, Show more |
+| Provoke | a line, "Missed — can be Provoked" | a button that posts Provoke!; a line when the narrator has locked provoking |
+| Damage table | offered when `damage.json` is loaded and auto-roll has not already rolled it | offered when `window.damageData` has the type |
+| Initiative call | says it | a Roll button |
+
+Buttons on a card carry `data-c20="…"` (`dmgtable`, `provoke`, `roll`, `vote`,
+`expand`, `initiative`) and each page's own click handler does the work. Show
+more is one document-wide handler in `chat-cards.js`, which every page
+including the table loads.
+
+Every roll goes through a tray first, and what the tray asks is
+`scripts/check20/tray.js`: which check and why, a temporary modifier,
+Advantage every time, damage editable, a forcing condition named, and a
+short Mana pool said in full with **Cast anyway**. The table draws it as a
+panel (`askRoll()` in `rolltray.js`), the phone as its roll drawer
+(`openTray()` in `active-sheet.js`). Both roll the result with
+`rollMessage()`, so a phone roll and a table roll are the same message.
+
+**The phone's one tray.** The check drawer, the feature roll modal, the spell
+roll modal and the weapon modal's own roll are gone; five ways in — a check
+tile, a feature's roll button (with **Damage only**), a spell's Cast (with a
+**Spend N Mana** box), the weapon modal's **Attack…**, and Recover Mana — open
+one tray in the roll drawer, the phone's bottom sheet. The weapon modal is now
+an editor. Behaviour that changed on the phone, deliberately, and worth telling
+players: Provoke is offered on attacks only (a weapon, or a roll with damage),
+the table's rule, not on every failed check; weapon attacks no longer auto-roll
+the damage table but offer the button; Advantage on a spell or feature is the
+tray's three-way choice.
+
+A message type either app does not recognise is drawn as a plain line,
+never dropped. A new type is added to `cardModel()`, and both screens have
+it.
+
 ## Rolls
 
 `rollCheck({ charName, label, mod, rollType, conditions, attack, damage })` and
 `rollDice({ charName, label, formula })` in `chat.js` are the two entry points.
-The v1 wrappers `rollC20` and `doRoll` are gone; nothing called them.
+They post `rollMessage()` and `diceMessage()` from `scripts/check20/tray.js`,
+the same message the phone posts. A roll also carries `checkKey`, so its card
+names the check ("Luck") rather than "Check"/"Attack". The v1 wrappers
+`rollC20` and `doRoll` are gone; nothing called them.
 
 **Successes.** A total of 15 is one success and every 5 above it is another;
-below 15 is none. Same rule as `successCount()` in `scripts/chat-cards.js`.
+below 15 is none. `successCount()` in `scripts/check20/dice.js`, the one both
+apps use.
 
 **Advantage** is d20+4 against a d20, keep the higher. **Disadvantage** is
 d20−4 against a d20, keep the lower. Checks and bonuses are added to the
 result, so they never change which die wins. The kept die shows its ±4 on
 the card.
 
-`scripts/active-sheet.js` rolls a plain 2d20 for both, which is wrong by this
-ruling. It matters for Phase 7: the website's `parseRollNote()` assumes a
-plain 2d20, so it would name the wrong die as kept on a VTT roll. VTT
-messages also store `kept`, `dropped` and `keptAdj` directly so the answer
-is never ambiguous. Either fix active-sheet or have the bridge read those
-fields.
+The phone rolls the same way since G0.2: `scripts/active-sheet.js` calls the
+shared `checkRoll()`, and its messages carry `kept`, `dropped` and `keptAdj`
+like the table's. The card reads those fields before falling back to parsing
+`rollNote`, so a table roll seen on the phone shows the right kept die (it
+parsed `adv(14,17)` as 17 before); older phone messages have no `kept` and are
+read as before, which is right for them since they were plain 2d20s. The
+narrator page's monster and NPC checks go through `checkRoll(mod, 'flat')` or
+`rollMessage()` too; its initiative rolls (d20 + d6) are not checks and are
+left alone.
 
 ## The order, and who is in it
 
@@ -3323,11 +4875,71 @@ is why the whole opposition glows together on their turn. The grouped card
 offers only **End turn** — there is no single "them" to go prone or take cover,
 and no one token to bring the view to.
 
+The grouping itself is `groupedOrder()` in `scripts/check20/rules.js`, shared
+with the phone (`encounter.js` re-exports it); it names the groups 'Enemy
+Turn' and 'NPC Turn' as the companion always did. A custom token with a block
+counts as the opposition, and so does a hidden token sent as a bare marker
+with `foe` (see **What a player's browser is sent**), so a player's screen
+groups the same way the narrator's does.
+
+The order finds its tokens on any scene (D6) — see **Scenes → Known
+consequences** — and clearing it posts the end-of-fight card (see **Counting a
+rule, versus enforcing one**).
+
+## Conditions that count down
+
+Built 2026-10-15 (G4). Written, parsed and tested, not observed.
+
+A condition added from a token card can be given a number of rounds. The
+picker has one more line under its search: *For [ ] rounds*, and a tick box,
+*then take it off*. Blank is what it always did: the condition stays until
+somebody takes it off.
+
+A number is counted down by the order. Every new round — Next wrapping to the
+top, or a phone ending the last turn so that the room's round goes up — takes
+one off every condition with a duration, on every character and every token on
+every page. A phone that wraps two rounds at once counts two. When one runs
+out, the chat says so.
+
+**Running out is a reminder by default.** Three rounds is a number, and a
+number can be counted; whether the poison has really worn off, or the fire
+caught, is a judgement, and the narrator is the one making it. So unless *then
+take it off* was ticked when it was set, the pip stays where it is and the
+chat line says it is still on. Ticked, the count decides, because the narrator
+said so in advance. Either way the narrator can clear early or set it again.
+
+The shape is backwards compatible. `conditions` stays an array of names on a
+character and on a token, because the phone, the pips, the condition looks,
+Press On and the disadvantage table all read it and none of them needs to
+know about rounds. Beside it are two maps keyed by name:
+
+```
+condRounds  { Bleeding: 3 }      rounds left
+condClears  { Bleeding: true }   take it off when it runs out
+```
+
+A holder with neither is one saved before this existed. A name in the maps but
+not in `conditions` was taken off by hand, and is dropped the next time
+anything looks; `toggleCondition()` drops it straight away. The pip shows the
+rounds left after the name, and its tooltip says what happens when they run
+out. Both maps ride in the shared character shape, so a trip through the phone
+keeps them.
+
+The picker remembers its rounds and its tick across cards for the session, so
+handing three rounds of Slowed to a mob is the same two clicks each time. It
+is not saved.
+
+Only the narrator's table counts. A player's board is the narrator's,
+published, so a player counting as well would take two off every round. The
+token cards' picker (character, monster and stat cards) is the only place a
+duration can be set so far.
+
 ## Rolling
 
 Every roll goes through `askRoll()` in `rolltray.js` before it reaches
-`rollCheck()`. The tray carries the four things a roll used to have no way to
-say:
+`rollCheck()`, and what it asks is `trayModel()` in `scripts/check20/tray.js`,
+shared with the phone's tray (see **One card, one tray**). The tray carries the
+four things a roll used to have no way to say:
 
 - **Which check it rolls, and why.** A weapon usually lists several — 104 of
   the 116 in `weapons.json` do, typically "Agility, Luck, Observation" — and
@@ -3340,7 +4952,10 @@ say:
   else applies — a buff, a tweaked weapon, a narrator's call.
 - **Advantage, asked every time.** It used to be set only by a condition. A
   condition that forces Disadvantage still does, and the tray names it, but the
-  narrator can overrule it, because they always could at a real table.
+  narrator can overrule it, because they always could at a real table. The
+  table of which conditions force it is `CONDITION_DISADVANTAGE` in
+  `scripts/check20/tray.js` (`conditions.js` re-exports it); the phone's own
+  copy, which lacked Exhausted, is gone.
 - **Damage, editable.** It rides along with the attack instead of waiting for a
   second button, so a buffed weapon rolls what it actually does.
 - **The spell or feature's own text**, which now reaches the table with the
@@ -3425,9 +5040,10 @@ be shown, the control should not be disabled.
 In the website's shared data, so they show there too. Left untouched here,
 since `data/` is read-only to this app:
 
-- `data/class-new.json` has 7 garbled characters, `Ã-` where `×` was meant
-  ("1d100 × 5"), all in Merchant "Investment" steps: Kingpin, Bibliotaph,
-  Smith, Undertaker, Witch. A UTF-8 encoding slip somewhere upstream.
+- Skeleton and Ice Elemental are written 6/6 at PL 6 in `monsterbook.json`
+  (see **Known weak points**).
+- *Fixed 2026-10-14:* `data/class-new.json` had 7 garbled characters, `Ã-`
+  where `×` was meant, in the Merchant "Investment" steps; they read × again.
 - Game text marks dice as `[[2d6]]` for the website's roll buttons.
   `detemplate()` in `dom.js` shows them as plain text on the sheet.
 - Monster text is written against the creature's power level: "[[5 * PL]]
@@ -3468,6 +5084,11 @@ granting a point to a resource that does not exist.
 that split, every `reconcile()` would add the grants to the previous total and
 the resource would climb on its own — which it briefly did. There is a test.
 
+Since G0.2 these are shared rules (D12): the counters live in
+`scripts/check20/rules.js`, and the phone offers the same choice. The phone
+counts only bought steps, so its keys are translated with `indexFromPhone()`
+before a grant is stored — grants are always in the table's `'Entry:i'` shape.
+
 ## Check20 rules baked in
 
 - A check is d20 + modifier. **Advantage** rolls d20+4 alongside a plain d20 and
@@ -3475,16 +5096,95 @@ the resource would climb on its own — which it briefly did. There is a test.
 - Wounds max = Agility + Strength + Survival + bonus (floored at 1), matching
   `active-sheet.js`. The glossary entry still says Agility + Strength; treat the
   glossary as stale on this point. A Tank's +10 goes in the bonus.
-- Mana max = floor(Spirit / 2) + bonus, unless `res.mana.flat` is set, which
-  replaces the Spirit formula outright. An Intellect spellcaster reads "You have
-  6 Mana" and has no use for its Spirit, so flat is 6. **An empty flat is not
-  zero** — it means work it out from Spirit — so the field stores `null`, and an
-  explicit 0 really is 0.
-- Spells cast on Spirit **unless the character says otherwise**. `castingCheck`
-  on the character, set under the cog on Health, and several classes need it:
-  an Intellect spellcaster casts on Intellect. This was hardcoded to `spi` in
+- Mana max = floor(Spirit / 2) + **the class's pool, read from its text**
+  (and the spellcasting check, where the class says "Mana equal to your
+  spellcasting check") + bonus + step grants, unless `res.mana.flat` is set,
+  which replaces the first three outright. **An empty flat is not zero** — it
+  means work it out — so the field stores `null`, and an explicit 0 really is
+  0. Whether the class pool should *replace* Spirit's share rather than add to
+  it is a ruling still owed (ROADMAP.md); it is one line in `manaFrom()`.
+- Spells cast on **the check the class names** ("Intellect is your
+  Spellcasting check"), else Spirit, unless `castingCheck` is set on the
+  character under the cog on Health. This was once hardcoded to `spi` in
   `spells.js` with a comment saying "unless a path says otherwise", which
   nothing implemented.
 - Movement = 30 ft + 5 per 2 Agility. Low light = 30 ft + 5 per 2 Observation.
 - One grid cell is 5 ft.
 - Chat: `/c +3 adv` for a check, `/r 2d6+3` for raw dice.
+- **Press On** heals by the roll + the Survival total (at least 0) and repairs
+  by the roll + the Crafting total (at least 1), totals with grants and the cap
+  — `pressOnGains()`. It also clears the short (`press`) conditions.
+- **A Long Rest** clears what a rest ends, by `CONDITION_CLEARED_BY` read off
+  `data/conditions.json` — `conditionsCleared()` — and takes Injured off,
+  since wounds are full and healing ends Injured. It leaves Broken. Both apps
+  use the same table since the review fixes; the phone used to wipe
+  everything, and Gaslight used to leave a fully rested character Injured.
+- **Recover Mana** rolls the casting check and gives back that much Mana, up
+  to the maximum — `recoverManaTo()`. A roll below zero recovers nothing. It is
+  offered to a character whose class names a casting check or who has one set
+  by hand (`castingSource(ch).how !== 'default'`), not to one with only
+  Spirit's Mana.
+- A creature's wounds are PL², `woundsFromPL()`, shared by the minions and the
+  narrator page; a PL 0 monster has 1 wound, not 0.
+
+## Three things the phone had
+
+Built 2026-10-14 (G0.4). Written, parsed and tested, not observed.
+
+The comparison in ROADMAP.md found three things the companion did that the
+table did not. They are ported, matching the phone's behaviour, with two
+deliberate differences.
+
+**Recover Mana.** The phone's ⟳ beside its Mana pill: roll the spellcasting
+check, recover that much Mana, never past the maximum, and say how much on the
+roll card. At the table it is a **Recover** button in the Mana tile's label on
+Health and on the Mana line in Spells, and it rolls through the tray, so it
+takes Advantage and a temporary modifier like every other roll. The check
+offered is the one the character casts on, shown and swappable, with the
+reason beside it. The card drops the success line — the total is an amount,
+not a pass or fail — and carries `Recovered 3 Mana — now 5/8` in its place. It
+stays live when Mana is full, and the card says "Mana already at maximum";
+greyed out it would read as broken. Where it differs from the phone, on
+purpose: a roll below zero recovers nothing (the phone's `min(max, current +
+roll)` would have drained Mana, and since the review fixes the phone agrees),
+and the cap is the derived maximum, not a stored `res.mana.max` an old save may
+have left stale. `rollCheck()` gained one option for this, `noteFor(total)`: a
+note that depends on the dice, which only exist once they have landed.
+
+**Custom resources.** `res.custom = [{ id, label, current, max }]` is the
+phone's shape. `fromActiveSheet()` had imported it from the start, and nothing
+showed it. Now each one is a tile under the four fixed ones on Health, the same
+tile as Mana, with − and + that step by one and stay between zero and the
+maximum, and a typed value held to the same bounds. The Health cog gains
+**Your own resources**: add one (it starts full, as on the phone; no name adds
+nothing, and says so), and rename it or change its maximum in place — which the
+phone cannot do. A lower maximum pulls the current value down; a higher one is
+not a refill. **Long Rest leaves them alone**, because the phone's does: what
+refills Rage or a wand's charges is the class's rule, not the rest's, and the
+app does not know it. If it should, it wants a per-resource "refills on a long
+rest" flag in both apps, not a guess. The Health cog now stays open across
+edits (`cogOpen` in `sheet.js`).
+
+**The phone's Ref lists, in Rules.** The sidebar's Rules tab was the glossary
+alone. It now has four sub-tabs — **Glossary**, **Damage**, **Conditions**,
+**Actions** — under the one search box, read from the same places the phone
+reads them: `data/damage.json`, `data/conditions.json`, and `REF_ACTIONS` in
+the companion's `scripts/chat-cards.js`, which the table already loads, so the
+list is the phone's own constant, not a copy. If it did not load, the
+glossary's action entries stand in, and the tab says so.
+
+- A damage table's **Roll** posts through the same `rollDamageTable()` an
+  attack card uses; an action's **Send** posts it as a note. Both go out as
+  whoever the chat box is speaking as.
+- Conditions here are reference only; putting one on a character is still the
+  character's Checks or Rules panel.
+- **One search for all four.** Each list filters on its own fields, word by
+  word, so "fire burn" finds the Fire table's Burning row. While there is a
+  search, each tab shows how many it matched, and a search opens every table
+  it matched. The glossary's type filter goes away on the other three tabs.
+
+The character rail's **Rules** section (it was Reference) is unchanged: the
+per-character version, with Apply on a condition and tables rolled in that
+character's name. Its Actions tab still lists the glossary's action entries
+rather than the phone's, so the rail and the sidebar list actions differently;
+folding the two into one is left.
