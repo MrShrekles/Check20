@@ -12872,11 +12872,11 @@
               "check": "",
               "checkType": "",
               "range": "",
-              "description": "Your allies are all given a Divine Badge and the authority of Primus. ",
+              "description": "Your allies are issued Divine Badges of their own, carrying the full authority of Primus. Every badge, yours included, now grants 3 armor. Agents wear them over the heart, and more than one has the dent to prove why.",
               "duration": "",
               "damage": "",
               "damageType": "",
-              "armor": "",
+              "armor": "3",
               "condition": ""
             },
             {
@@ -12886,7 +12886,7 @@
               "check": "",
               "checkType": "",
               "range": "",
-              "description": "The building has grown, and it has staff. \n- The Secretary keeps a desk by the front door. Each time you arrive during a quest, they have something waiting for you: a rumor, a name, a file, or a piece of lore the party might need. The narrator decides what’s in the folder. The Secretary never says how they got it.\n- The Tinker works in the back room, surrounded by parts that hum. During a full rest, they can modify one weapon or piece of gear. Give it a simple +1 upgrade, or change its damage type to any type except Vozian. The Tinker refuses to touch Vozian and won’t explain why",
+              "description": "The building has grown, and it has staff. The Secretary keeps a desk by the front door and a filing cabinet that never seems to run out of drawers. Name anyone and she’ll pull their dossier: who they are, who they answer to, where they’ve been, and one thing they’d rather nobody knew. If the Office has never heard of them, she’ll say so, and then quietly start a new file.\nThe Tinker works somewhere in the back, though you rarely see them. Each session you return to the safehouse, there’s something waiting on the workbench with your name tagged to it. Roll once on the enchanted item table to see what you got. Nobody knows where the Tinker finds this stuff, and the Tinker isn’t saying.",
               "duration": "",
               "damage": "",
               "damageType": "",
