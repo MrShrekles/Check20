@@ -1495,6 +1495,19 @@
             },
             {
               "step": 5,
+              "name": "Relentless",
+              "action": "Passive",
+              "check": "",
+              "range": "",
+              "description": "You can make melee attacks as a Half-Action instead of an action",
+              "duration": "",
+              "damage": "",
+              "damageType": "",
+              "armor": "",
+              "condition": ""
+            },
+            {
+              "step": 6,
               "name": "Carrion Call",
               "action": "Action",
               "check": "",
@@ -1507,7 +1520,7 @@
               "condition": ""
             },
             {
-              "step": 6,
+              "step": 7,
               "name": "Infectious IV",
               "action": "Upgrade",
               "check": "Survival",
@@ -1521,7 +1534,7 @@
               "checkType": "enemy"
             },
             {
-              "step": 7,
+              "step": 8,
               "name": "Infectious V",
               "action": "Upgrade",
               "check": "",
@@ -1534,25 +1547,12 @@
               "condition": ""
             },
             {
-              "step": 8,
-              "name": "Relentless",
-              "action": "Passive",
-              "check": "",
-              "range": "",
-              "description": "You can make melee attacks as a Half-Action instead of an action",
-              "duration": "",
-              "damage": "",
-              "damageType": "",
-              "armor": "",
-              "condition": ""
-            },
-            {
               "step": 9,
               "name": "Relentless II",
               "action": "Upgrade",
               "check": "",
               "range": "",
-              "description": "When you make a melee attack against a creature with your disease, receive healing",
+              "description": "When you make a melee attack against a creature with your disease, receive +2 healing",
               "duration": "",
               "damage": 2,
               "damageType": "Healing",
@@ -1565,7 +1565,7 @@
               "action": "Upgrade",
               "check": "",
               "range": "Reach",
-              "description": "When you plague burst, allies within range receive healing",
+              "description": "When you plague burst, allies within reach range receive 1d6 healing",
               "duration": "Instant",
               "damage": "1d6",
               "damageType": "Healing",
