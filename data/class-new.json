@@ -4084,6 +4084,48 @@
               "damageType": "",
               "armor": "",
               "condition": ""
+            },
+            {
+              "step": 8,
+              "name": "",
+              "action": "",
+              "check": "",
+              "checkType": "",
+              "range": "",
+              "description": "",
+              "duration": "",
+              "damage": "",
+              "damageType": "",
+              "armor": "",
+              "condition": ""
+            },
+            {
+              "step": 9,
+              "name": "",
+              "action": "",
+              "check": "",
+              "checkType": "",
+              "range": "",
+              "description": "",
+              "duration": "",
+              "damage": "",
+              "damageType": "",
+              "armor": "",
+              "condition": ""
+            },
+            {
+              "step": 10,
+              "name": "",
+              "action": "",
+              "check": "",
+              "checkType": "",
+              "range": "",
+              "description": "",
+              "duration": "",
+              "damage": "",
+              "damageType": "",
+              "armor": "",
+              "condition": ""
             }
           ]
         },
