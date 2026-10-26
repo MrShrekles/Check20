@@ -4078,7 +4078,7 @@
               "check": "",
               "checkType": "",
               "range": "",
-              "description": "Choose a weapon and Imbue the weapon with Death, this wepaon deal an additioanl 1d6 eclipse damage and is bvound to you. You cannot be disarmed of this wepaon and when another creature wiuld try to take it they must make a spirit check or take 3d6 eclise cdamage or half as much per success.",
+              "description": "During a Long Rest, imbue a weapon with Death, you can only have one weapon imbued at a time. It deals an extra 1d6 Eclipse damage and is bound to you, so you can’t be disarmed of it. A creature that tries to take it makes a Spirit check or takes 3d6 Eclipse damage, or half per success.",
               "duration": "",
               "damage": "",
               "damageType": "",
