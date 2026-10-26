@@ -141,7 +141,7 @@
   },
   {
     "name": "Cleanse",
-    "origin": "Life",
+    "origin": "Pure",
     "type": "spell",
     "manner": "Domineer",
     "transmission": "Corpus",
@@ -242,7 +242,7 @@
   },
   {
     "name": "Dark Revival",
-    "origin": "Life",
+    "origin": "Death",
     "type": "spell",
     "manner": "Domineer",
     "transmission": "Corpus",
@@ -502,7 +502,7 @@
   },
   {
     "name": "Exsanguinate",
-    "origin": "Life",
+    "origin": "Malform",
     "type": "spell",
     "manner": "Domineer",
     "transmission": "Corpus",
@@ -1754,7 +1754,7 @@
   },
   {
     "name": "Sickness",
-    "origin": "Life",
+    "origin": "Malform",
     "type": "spell",
     "manner": "Domineer",
     "transmission": "Corpus",
@@ -1781,7 +1781,7 @@
   },
   {
     "name": "Sustenance ",
-    "origin": "Life",
+    "origin": "Nature",
     "type": "spell",
     "manner": "Manifest",
     "transmission": "Corpus",
@@ -1817,7 +1817,7 @@
   },
   {
     "name": "Suppress Menstruation",
-    "origin": "Life",
+    "origin": "Malform",
     "type": "spell",
     "manner": "Domineer",
     "transmission": "Corpus",
@@ -2014,7 +2014,7 @@
   },
   {
     "name": "Bone Bunker",
-    "origin": "Life",
+    "origin": "Death",
     "type": "spell",
     "manner": "Manifest",
     "transmission": "Corpus",
@@ -2032,7 +2032,7 @@
   },
   {
     "name": "Weakness",
-    "origin": "Life",
+    "origin": "Malform",
     "type": "spell",
     "manner": "Domineer",
     "transmission": "Corpus",
