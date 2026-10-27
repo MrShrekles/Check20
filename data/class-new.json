@@ -3970,7 +3970,7 @@
         "class": "tank",
         "name": "Reclaimer",
         "origin": "death",
-        "desc": "Keep what you kill. You are the conduit of death and have but one goal. Power.\nFor years the screams of death haunted you but now they are a melody. You see the ties of magic that binds the soul to flesh, you sever it and impose your will on the death you cause.",
+        "desc": "Keep what you kill. Death is a conduit, and you are the wire.\nThe screams used to keep you up at night. You drank, you prayed, you paid for silence in every back room in the city. None of it worked. Then you stopped fighting the noise and started listening, and somewhere in the screaming you found the tune. It has been playing ever since.\nEveryone else sees a body hit the floor. You see the thread that tied the soul to it, still humming and still warm. A quick cut and it is yours: a spirit in your shroud, a skeleton on your shoulders, a voice that answers when you ask. The dead do not rest around you. They work.",
         "path": {
           "steps": [
             {
@@ -4120,7 +4120,7 @@
               "check": "",
               "checkType": "",
               "range": "",
-              "description": "Once per day when you kill a creature resummon them as an undead at the PL they were and name them your Impera. Your impera remains until you take a long rest and is under your complete contrlol",
+              "description": "Once per day, when you kill a creature, you can raise it as undead at its PL and name it your Impera. It is under your complete control and remains until you take a long rest.",
               "duration": "",
               "damage": "",
               "damageType": "",
