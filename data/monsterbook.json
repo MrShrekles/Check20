@@ -7886,16 +7886,16 @@
     "art": ""
   },
   {
-    "name": "",
+    "name": "Ossa Demon",
     "_group": "Undead",
-    "origin": "",
-    "size": "",
-    "rarity": "",
-    "environment": "",
-    "behavior": "",
-    "description": "",
+    "origin": "death",
+    "size": "Large",
+    "rarity": "rare",
+    "environment": "Eclipse, Ordealis, Void",
+    "behavior": "Aggressive",
+    "description": "It comes on all fours, then rises far higher than you expected, its joints unfolding one after another. Bloodless skin clings to its huge bones and sags only at the throat, where something still works and swallows. The stench of old meat rolls ahead of it. Its jaw hangs too wide, packed with teeth worn down from gnawing, and its black eyes never settle on anything but soft places. The tail drags behind it, twitching, then whips forward to sting. It doesn’t sting to kill. Its prey keeps better paralyzed, and it likes to eat slowly.",
     "lore": "",
-    "motivation": "",
+    "motivation": "causing pain",
     "pl": 6,
     "check_physical": 3,
     "check_mental": 3,
@@ -7910,16 +7910,16 @@
     "feature_duration": "",
     "feature_damage": "",
     "melee_attack": {
-      "name": "",
-      "equipped": false,
-      "damage": "",
-      "damage_type": ""
+      "name": "Claw (NPC)",
+      "equipped": true,
+      "damage": "1d6",
+      "damage_type": "Slashing"
     },
     "ranged_attack": {
-      "name": "",
-      "equipped": false,
-      "damage": "",
-      "damage_type": ""
+      "name": "Spine Shot",
+      "equipped": true,
+      "damage": "1d6",
+      "damage_type": "Piercing"
     },
     "spell": {
       "name": "",
@@ -7927,7 +7927,32 @@
       "damage": "",
       "damage_type": ""
     },
-    "features": [],
+    "features": [
+      {
+        "name": "Stinger",
+        "type": "Special",
+        "range": "Melee",
+        "effect": "When you make a claw attack, also make a stinger attack on a creature within melee range dealing 1d4 piercing damage",
+        "duration": "",
+        "damage": "Piercing"
+      },
+      {
+        "name": "Death Sense",
+        "type": "",
+        "range": "",
+        "effect": "The Ossa Demon senses which creature is closest to death and pursues aggressively",
+        "duration": "",
+        "damage": ""
+      },
+      {
+        "name": "Hidden (Bone)",
+        "type": "Special",
+        "range": "",
+        "effect": "If you remain motionless near bones, coffins, or crypts, creatures cannot distinguish you from the environment without succeeding on an Observation check.",
+        "duration": "",
+        "damage": ""
+      }
+    ],
     "art": ""
   }
 ]
