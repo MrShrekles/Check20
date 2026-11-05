@@ -567,7 +567,7 @@
     "rank": 74,
     "lineage": "Nag Panchami",
     "children": "Baba Yaga",
-    "origin": "chrono"
+    "origin": "chrono, nature"
   },
   {
     "name": "Clotho",
@@ -582,7 +582,7 @@
     "rank": 76,
     "lineage": "Asmodeus",
     "children": "Tuchulcha",
-    "origin": "chrono"
+    "origin": "chrono, malform"
   },
   {
     "name": "Atropos",
@@ -597,7 +597,7 @@
     "rank": 78,
     "lineage": "Diabolus",
     "children": "Maldios, Magister Loral",
-    "origin": "chrono"
+    "origin": "chrono, vozian"
   },
   {
     "name": "Baset",
@@ -1307,7 +1307,7 @@
   {
     "name": "Vicanon",
     "words": "Summon",
-    "desc": "Crystal entity of pure summoning power, gifted with intellect. He is a master of crystalline forms and autonomous creations. They are in the",
+    "desc": "Caravan drivers tell of a figure on the horizon, too tall and moving too slowly, with stars circling its head. Get closer and the stars are crystal, each cut with care and each turning to look at you. This is Vicanon, a 10-foot god in rags, master of summoning and creations with minds of their own. They crossed into the Void looking for power, and whatever they found there left them stranded in Khunfaris. As gods go, they are weak. It would take a union of mighty creatures to overpower them, though the drivers will tell you that’s a poor reason to stop and say hello.",
     "worship": "",
     "blessName": "Blessing of Vicanon",
     "blessFeature": "",
@@ -1347,7 +1347,7 @@
     "rank": 178,
     "lineage": "Prismadon",
     "children": "",
-    "origin": "elemental"
+    "origin": "elemental, dragon"
   },
   {
     "name": "Hyrsam",
