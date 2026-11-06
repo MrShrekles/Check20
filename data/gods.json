@@ -429,7 +429,7 @@
     "curseName": "The curse of Tyrant",
     "cursePassive": "",
     "location": "Prime, Dwelfmire",
-    "rank": 46,
+    "rank": 58,
     "lineage": "",
     "children": "",
     "origin": "tech"
@@ -444,7 +444,7 @@
     "curseName": "The curse of Maldios",
     "cursePassive": "",
     "location": "Ordealis",
-    "rank": 48,
+    "rank": 50,
     "lineage": "Atropos",
     "children": "Baset",
     "origin": "vozian"
@@ -459,7 +459,7 @@
     "curseName": "The curse of Caishen",
     "cursePassive": "",
     "location": "Prime, Fey",
-    "rank": 56,
+    "rank": 52,
     "lineage": "Yurmundas",
     "children": "Jera, Bosk",
     "origin": "divine"
@@ -474,7 +474,7 @@
     "curseName": "The curse of Temprusk",
     "cursePassive": "",
     "location": "Prime, Void",
-    "rank": 58,
+    "rank": 56,
     "lineage": "Kistar, The Elements",
     "children": "",
     "origin": "chaos"
@@ -564,7 +564,7 @@
     "curseName": "The curse of the Gold Lord",
     "cursePassive": "",
     "location": "Khunfaris",
-    "rank": 50,
+    "rank": 44,
     "lineage": "",
     "children": "",
     "origin": "nature"
@@ -579,7 +579,7 @@
     "curseName": "The curse of the Ink Lord",
     "cursePassive": "",
     "location": "Khunfaris",
-    "rank": 52,
+    "rank": 54,
     "lineage": "",
     "children": "",
     "origin": "nature"
@@ -624,7 +624,7 @@
     "curseName": "The curse of the Bone Lord",
     "cursePassive": "",
     "location": "Khunfaris, Dry Dead",
-    "rank": 54,
+    "rank": 46,
     "lineage": "",
     "children": "",
     "origin": "nature"
@@ -774,7 +774,7 @@
     "curseName": "The curse of Atropos",
     "cursePassive": "",
     "location": "Ordealis",
-    "rank": 44,
+    "rank": 48,
     "lineage": "Diabolus",
     "children": "Maldios, Magister Loral",
     "origin": "chrono, vozian"
@@ -1359,7 +1359,7 @@
     "curseName": "The curse of August",
     "cursePassive": "",
     "location": "",
-    "rank": 166,
+    "rank": 170,
     "lineage": "Austriarch",
     "children": "",
     "origin": ""
@@ -1374,7 +1374,7 @@
     "curseName": "The curse of Queldethenarous",
     "cursePassive": "",
     "location": "Ostrio, Prime",
-    "rank": 168,
+    "rank": 166,
     "lineage": "Khalas",
     "children": "",
     "origin": "dragon, arcane"
@@ -1389,7 +1389,7 @@
     "curseName": "The curse of Bonkfyre",
     "cursePassive": "",
     "location": "Ostrio, Prime",
-    "rank": 170,
+    "rank": 168,
     "lineage": "Burnfyre",
     "children": "",
     "origin": "chaos, nature"
@@ -1554,14 +1554,14 @@
     "curseName": "The curse of Principle",
     "cursePassive": "",
     "location": "Ostrio, Prime",
-    "rank": 192,
+    "rank": 193,
     "lineage": "Bhaal",
     "children": "",
     "origin": "chaos"
   },
   {
     "name": "Belial ",
-    "words": "worthless ",
+    "words": "worthless, hopeless",
     "desc": "Belial was not born in any way the Ordealis would call intentional. They came into being when a pack of Rota tore into one of the deeper wounds of Tiamat’s mountain body. The Rota hunt demons like wolves hunting diseased prey, their plated hides glinting like forged armor, their dozen eyes scanning for corruption. When they found Tiamat’s exposed flesh they attacked without hesitation. They clawed through layers of scaled magma and steaming bone, ripping away tainted tissue in an attempt to purge the demon god of gluttony. What they did instead was open a cavity that had been sealed for centuries. Something inside that scar was ready to be born.\nBelial slid into the world through the gap left by the Rota’s attack. They emerged weak and trembling, a malformed dragon with no wings and no proper armor. Their scales sagged like wet parchment. Their teeth were soft and square. Their hands were delicate and thin, nothing like the talons of true dragonkind. The Rota circled them with suspicion, unsure if they had spawned an enemy or a victim. Belial tried to flee, but Tiamat’s flesh convulsed behind them and pulled them back into the wound.\nFrom that moment forward they lived trapped within her body, half swallowed and half expelled. Tiamat consumed pieces of them each day, drawing strength from their suffering, yet she never finished the act. Belial regenerated endlessly. Each cycle fed her and deepened their misery. They became a constant presence inside her, like a parasite that the host refuses to digest because its agony tastes too sweet.\nBelial told the few wanderers who found them that they are the worst thing the Ordealis ever produced. They were born a dragon but look nothing like one. Born a demon but too soft to be feared. Born from a god yet unwanted by that god. They call themself a draconic slug, a creature caught in its own skin with no sky to rise into. When asked their gender they shrug. Dragons of power do not need such distinctions, they say, but for a fallen thing like them, having a gender feels like another flaw to endure. Sometimes they accept a masculine title. Sometimes a feminine one. They treat it all as an insult that the world is allowed to hurl.\nWhatever they once were meant to be has long since been eaten out of them. What remains is Belial, the rejected offspring of Tiamat, endlessly digested and endlessly reborn, a wound with a heartbeat buried inside the greatest glutton the Ordealis has ever known.",
     "worship": "",
     "blessName": "Blessing of Belial",
@@ -1569,7 +1569,7 @@
     "curseName": "The curse of Belial",
     "cursePassive": "",
     "location": "Ordealis",
-    "rank": 194,
+    "rank": 196,
     "lineage": "Tiamat",
     "children": "",
     "origin": "vozian"
@@ -1584,7 +1584,7 @@
     "curseName": "The curse of Guardian",
     "cursePassive": "",
     "location": "Imprisoned",
-    "rank": 196,
+    "rank": 200,
     "lineage": "Chronus",
     "children": "",
     "origin": ""
