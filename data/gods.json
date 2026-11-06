@@ -189,7 +189,7 @@
     "curseName": "The curse of Yurmundas",
     "cursePassive": "",
     "location": "Fey, Prime",
-    "rank": 20,
+    "rank": 12,
     "lineage": "Tala",
     "children": "Caishen",
     "origin": "nature"
@@ -204,7 +204,7 @@
     "curseName": "The curse of Undying",
     "cursePassive": "",
     "location": "Prime",
-    "rank": 22,
+    "rank": 14,
     "lineage": "Zuinmuir",
     "children": "Beggar",
     "origin": "life"
@@ -219,7 +219,7 @@
     "curseName": "The curse of Asmodeus",
     "cursePassive": "",
     "location": "Ordealis",
-    "rank": 24,
+    "rank": 16,
     "lineage": "Exembar, Vozo",
     "children": "Clotho",
     "origin": "vozian"
@@ -234,7 +234,7 @@
     "curseName": "The curse of The",
     "cursePassive": "",
     "location": "Prime",
-    "rank": 26,
+    "rank": 18,
     "lineage": "Exembar",
     "children": "",
     "origin": "divine"
@@ -249,7 +249,7 @@
     "curseName": "The curse of Karne",
     "cursePassive": "",
     "location": "Fey, Eclipse, Winter",
-    "rank": 28,
+    "rank": 20,
     "lineage": "Tala, Zuinmuir",
     "children": "Jack Frost",
     "origin": "nature"
@@ -264,7 +264,7 @@
     "curseName": "The curse of Hpem",
     "cursePassive": "",
     "location": "Fey, Dreamsea",
-    "rank": 30,
+    "rank": 22,
     "lineage": "Tala, Dumda",
     "children": "Stormbane",
     "origin": "nature"
@@ -279,7 +279,7 @@
     "curseName": "The curse of Mephisto",
     "cursePassive": "",
     "location": "Fey, Dreamsea",
-    "rank": 36,
+    "rank": 24,
     "lineage": "Exembar, Vozo",
     "children": "Daruuk The Thorned Prince, Vassago, Behemoth, Pluto",
     "origin": "chaos"
@@ -294,7 +294,7 @@
     "curseName": "The curse of Diabolus",
     "cursePassive": "",
     "location": "Ordealis, Prime",
-    "rank": 38,
+    "rank": 26,
     "lineage": "Exembar, Vozo",
     "children": "Atropos, Gash",
     "origin": "vozian"
@@ -309,7 +309,7 @@
     "curseName": "The curse of Nag",
     "cursePassive": "",
     "location": "Fey, Dreamsea",
-    "rank": 40,
+    "rank": 28,
     "lineage": "Hamsa",
     "children": "Lachesis",
     "origin": "nature"
@@ -324,7 +324,7 @@
     "curseName": "The curse of Nocha",
     "cursePassive": "",
     "location": "Fey, Eclipse, Dreamsea, Prime",
-    "rank": 42,
+    "rank": 30,
     "lineage": "Tala, Jesha",
     "children": "Baset",
     "origin": "nature"
@@ -339,7 +339,7 @@
     "curseName": "The curse of Yeeshnu",
     "cursePassive": "",
     "location": "Prime",
-    "rank": 44,
+    "rank": 32,
     "lineage": "Exembar",
     "children": "",
     "origin": "life"
@@ -354,7 +354,7 @@
     "curseName": "The curse of Vultus",
     "cursePassive": "",
     "location": "Dreamsea",
-    "rank": 46,
+    "rank": 34,
     "lineage": "Signessen",
     "children": "",
     "origin": "vozian"
@@ -369,7 +369,7 @@
     "curseName": "The curse of The",
     "cursePassive": "",
     "location": "Prime, Void",
-    "rank": 48,
+    "rank": 36,
     "lineage": "Primordial",
     "children": "Watcher, Stone King, Temprusk",
     "origin": "elemental"
@@ -384,7 +384,7 @@
     "curseName": "The curse of Noh",
     "cursePassive": "",
     "location": "Fey",
-    "rank": 50,
+    "rank": 38,
     "lineage": "Tala, Dumda",
     "children": "Fenris, Bhaal",
     "origin": "nature"
@@ -399,7 +399,7 @@
     "curseName": "The curse of Bhaal",
     "cursePassive": "",
     "location": "Dreamsea",
-    "rank": 52,
+    "rank": 40,
     "lineage": "Noh, Ymir",
     "children": "Principle Fun",
     "origin": "malform, pure"
@@ -414,7 +414,7 @@
     "curseName": "The curse of The",
     "cursePassive": "",
     "location": "Prime",
-    "rank": 54,
+    "rank": 42,
     "lineage": "",
     "children": "",
     "origin": "arcane"
@@ -429,7 +429,7 @@
     "curseName": "The curse of Tyrant",
     "cursePassive": "",
     "location": "Prime, Dwelfmire",
-    "rank": 56,
+    "rank": 46,
     "lineage": "",
     "children": "",
     "origin": "tech"
@@ -444,7 +444,7 @@
     "curseName": "The curse of Maldios",
     "cursePassive": "",
     "location": "Ordealis",
-    "rank": 58,
+    "rank": 48,
     "lineage": "Atropos",
     "children": "Baset",
     "origin": "vozian"
@@ -459,7 +459,7 @@
     "curseName": "The curse of Caishen",
     "cursePassive": "",
     "location": "Prime, Fey",
-    "rank": 60,
+    "rank": 56,
     "lineage": "Yurmundas",
     "children": "Jera, Bosk",
     "origin": "divine"
@@ -474,7 +474,7 @@
     "curseName": "The curse of Temprusk",
     "cursePassive": "",
     "location": "Prime, Void",
-    "rank": 62,
+    "rank": 58,
     "lineage": "Kistar, The Elements",
     "children": "",
     "origin": "chaos"
@@ -489,7 +489,7 @@
     "curseName": "The curse of Daruuk",
     "cursePassive": "",
     "location": "Ordealis",
-    "rank": 64,
+    "rank": 60,
     "lineage": "Mephisto",
     "children": "",
     "origin": "vozian"
@@ -504,7 +504,7 @@
     "curseName": "The curse of Whisper",
     "cursePassive": "",
     "location": "Eclipse, Prime",
-    "rank": 66,
+    "rank": 62,
     "lineage": "Jesha",
     "children": "",
     "origin": "arcane"
@@ -519,7 +519,7 @@
     "curseName": "The curse of Fenris",
     "cursePassive": "",
     "location": "Fey, Eclipse",
-    "rank": 68,
+    "rank": 64,
     "lineage": "Noh, Ymir",
     "children": "Son Of Fenris",
     "origin": "nature"
@@ -534,10 +534,190 @@
     "curseName": "The curse of Falkaust",
     "cursePassive": "",
     "location": "Ostrio",
-    "rank": 70,
+    "rank": 66,
     "lineage": "",
     "children": "Vicannon, Felsmoke",
     "origin": "crystal"
+  },
+  {
+    "name": "The Glass Lord",
+    "words": "Glass, Relics, Artifacts, Bazaar",
+    "desc": "One of the Nine Scarab Lords, the eternal rulers of Khunfaris. A Scarab Lord never sleeps, hibernates, or withdraws from their duties. On ascension each inherits Lordship: the accumulated memories of every lord who held the title before them, a burden so immense that their massive bodies exist largely to sustain the intellect within. Lordship tempers personality, so no lord strays far from the purpose of their hive.\nThe Glass Lord rules the Meteor Fields, vast stretches of desert scarred by ancient impacts and covered in glittering sheets of fused glass. At the center stands the Grand Bazaar Oasis, where merchants, monsters, nobles, and wanderers gather to exchange treasures from across the world.\nThe Glass Lord is among the wealthiest of the nine. Their tower is filled with relics, artifacts, and magical wonders so numerous that many believe the Glass Lord to be the most powerful of all Scarab Lords.",
+    "worship": "",
+    "blessName": "Blessing of the Glass Lord",
+    "blessFeature": "",
+    "curseName": "The curse of the Glass Lord",
+    "cursePassive": "",
+    "location": "Khunfaris",
+    "rank": 98,
+    "lineage": "",
+    "children": "",
+    "origin": "nature"
+  },
+  {
+    "name": "The Gold Lord",
+    "words": "Coin, Debt, Taxes, Treasury",
+    "desc": "One of the Nine Scarab Lords, the eternal rulers of Khunfaris. A Scarab Lord never sleeps, hibernates, or withdraws from their duties. On ascension each inherits Lordship: the accumulated memories of every lord who held the title before them, a burden so immense that their massive bodies exist largely to sustain the intellect within. Lordship tempers personality, so no lord strays far from the purpose of their hive.\nThe Gold Lord sits at the heart of imperial wealth. Banks, treasuries, tax collectors, and minting houses all answer to the Gold Hive. While other lords accumulate riches, the Gold Lord measures, records, and controls the flow of wealth throughout Khunfaris itself.\nMany believe the Gold Lord possesses more influence than any army, for even kings eventually find themselves indebted to gold.",
+    "worship": "",
+    "blessName": "Blessing of the Gold Lord",
+    "blessFeature": "",
+    "curseName": "The curse of the Gold Lord",
+    "cursePassive": "",
+    "location": "Khunfaris",
+    "rank": 50,
+    "lineage": "",
+    "children": "",
+    "origin": "nature"
+  },
+  {
+    "name": "The Ink Lord",
+    "words": "Ink, Records, Bureaucracy, Archives",
+    "desc": "One of the Nine Scarab Lords, the eternal rulers of Khunfaris. A Scarab Lord never sleeps, hibernates, or withdraws from their duties. On ascension each inherits Lordship: the accumulated memories of every lord who held the title before them, a burden so immense that their massive bodies exist largely to sustain the intellect within. Lordship tempers personality, so no lord strays far from the purpose of their hive.\nThe Ink Lord serves as the empire's grand archivist, historian, and administrator. From endless libraries and record vaults, the Ink Hive maintains contracts, census records, treaties, maps, legal rulings, and historical accounts. Nothing within Khunfaris is considered official until it has been recorded by the servants of Ink.\nThe hive's influence extends into every corner of the empire through bureaucracy, scholarship, and information.",
+    "worship": "",
+    "blessName": "Blessing of the Ink Lord",
+    "blessFeature": "",
+    "curseName": "The curse of the Ink Lord",
+    "cursePassive": "",
+    "location": "Khunfaris",
+    "rank": 52,
+    "lineage": "",
+    "children": "",
+    "origin": "nature"
+  },
+  {
+    "name": "The Salt Lord",
+    "words": "Salt, Mathematics, Architecture, Perfection",
+    "desc": "One of the Nine Scarab Lords, the eternal rulers of Khunfaris. A Scarab Lord never sleeps, hibernates, or withdraws from their duties. On ascension each inherits Lordship: the accumulated memories of every lord who held the title before them, a burden so immense that their massive bodies exist largely to sustain the intellect within. Lordship tempers personality, so no lord strays far from the purpose of their hive.\nThe Salt Lord dwells within a magnificent crystal palace carved entirely from salt. Every corridor, chamber, and tunnel is flawlessly symmetrical. Distances are measured precisely, walls align perfectly, and nothing exists without purpose or order.\nThe Salt Hive values mathematics, architecture, and perfection above all else.",
+    "worship": "",
+    "blessName": "Blessing of the Salt Lord",
+    "blessFeature": "",
+    "curseName": "The curse of the Salt Lord",
+    "cursePassive": "",
+    "location": "Khunfaris",
+    "rank": 112,
+    "lineage": "",
+    "children": "",
+    "origin": "nature"
+  },
+  {
+    "name": "The Mirage Lord",
+    "words": "Stars, Astrology, Navigation, Omens",
+    "desc": "One of the Nine Scarab Lords, the eternal rulers of Khunfaris. A Scarab Lord never sleeps, hibernates, or withdraws from their duties. On ascension each inherits Lordship: the accumulated memories of every lord who held the title before them, a burden so immense that their massive bodies exist largely to sustain the intellect within. Lordship tempers personality, so no lord strays far from the purpose of their hive.\nThe Mirage Lord rules from the Celestial Observatory, a vast complex of towers, lenses, mirrors, and polished crystal built atop the highest peak in Khunfaris. By day, its mirrors track the sun across the sky. By night, its astronomers chart the movements of stars, planets, comets, and celestial anomalies.\nThe Mirage Hive believes the heavens reveal patterns rather than destinies. Through generations of observation, they have become masters of astrology, navigation, calendars, and long-term prediction. They advise emperors, determine holy days, forecast seasons, and identify omens hidden among the stars.\nBeneath the observatory lies a network of crystal caverns filled with still pools that perfectly reflect the night sky. These sacred waters are said to blur the boundary between heaven and earth, allowing the most gifted astrologers to glimpse possibilities hidden within the celestial tapestry.",
+    "worship": "",
+    "blessName": "Blessing of the Mirage Lord",
+    "blessFeature": "",
+    "curseName": "The curse of the Mirage Lord",
+    "cursePassive": "",
+    "location": "Khunfaris",
+    "rank": 76,
+    "lineage": "",
+    "children": "",
+    "origin": "nature"
+  },
+  {
+    "name": "The Bone Lord",
+    "words": "Remains, Mortuary, Remembrance, Mist",
+    "desc": "One of the Nine Scarab Lords, the eternal rulers of Khunfaris. A Scarab Lord never sleeps, hibernates, or withdraws from their duties. On ascension each inherits Lordship: the accumulated memories of every lord who held the title before them, a burden so immense that their massive bodies exist largely to sustain the intellect within. Lordship tempers personality, so no lord strays far from the purpose of their hive.\nThe Bone Lord rules from an immense onyx necropolis shrouded in perpetual green mist. Endless skeletal servants patrol the surrounding wastes while necromancers and morticians tend to the dead.\nThe hive occupies the Dry Dead, a vast island connected to the mainland by a narrow land bridge. The Bone Hive preserves history through the remains of the deceased, believing every skeleton holds a story worth remembering.",
+    "worship": "",
+    "blessName": "Blessing of the Bone Lord",
+    "blessFeature": "",
+    "curseName": "The curse of the Bone Lord",
+    "cursePassive": "",
+    "location": "Khunfaris, Dry Dead",
+    "rank": 54,
+    "lineage": "",
+    "children": "",
+    "origin": "nature"
+  },
+  {
+    "name": "The Ivory Lord",
+    "words": "Ivory, Bounty, Menagerie, Trophies",
+    "desc": "One of the Nine Scarab Lords, the eternal rulers of Khunfaris. A Scarab Lord never sleeps, hibernates, or withdraws from their duties. On ascension each inherits Lordship: the accumulated memories of every lord who held the title before them, a burden so immense that their massive bodies exist largely to sustain the intellect within. Lordship tempers personality, so no lord strays far from the purpose of their hive.\nThe Ivory Lord commands the greatest monster-hunting organization in the known world. Their hunters track beasts across deserts, mountains, oceans, and forgotten ruins. Bounties are paid generously for dangerous creatures, and living specimens command fortunes.\nThe Ivory Hive maintains vast menageries, breeding programs, and containment facilities filled with monsters both wondrous and terrifying.",
+    "worship": "",
+    "blessName": "Blessing of the Ivory Lord",
+    "blessFeature": "",
+    "curseName": "The curse of the Ivory Lord",
+    "cursePassive": "",
+    "location": "Khunfaris",
+    "rank": 68,
+    "lineage": "",
+    "children": "",
+    "origin": "nature"
+  },
+  {
+    "name": "The Spice Lord",
+    "words": "Spice, Commerce, Travel, Negotiation",
+    "desc": "One of the Nine Scarab Lords, the eternal rulers of Khunfaris. A Scarab Lord never sleeps, hibernates, or withdraws from their duties. On ascension each inherits Lordship: the accumulated memories of every lord who held the title before them, a burden so immense that their massive bodies exist largely to sustain the intellect within. Lordship tempers personality, so no lord strays far from the purpose of their hive.\nThe Spice Hive sprawls across deserts, trade roads, ports, and distant markets. Unlike other hives, many of its scarabs possess unusual independence and travel great distances as merchants and negotiators.\nThe Spice Lord is the only lord known to frequently leave their hive. This is considered extraordinarily dangerous, as the death of a lord beyond the hive risks the permanent loss of generations of accumulated knowledge. Such tragedies have occurred more than once throughout Khunfaris' history.\nNo scarab is more widely traveled than those of the Spice Hive.",
+    "worship": "",
+    "blessName": "Blessing of the Spice Lord",
+    "blessFeature": "",
+    "curseName": "The curse of the Spice Lord",
+    "cursePassive": "",
+    "location": "Khunfaris",
+    "rank": 84,
+    "lineage": "",
+    "children": "",
+    "origin": "nature"
+  },
+  {
+    "name": "The Blood Lord",
+    "words": "Blood, Ferocity, Succession, Instability",
+    "desc": "One of the Nine Scarab Lords, the eternal rulers of Khunfaris. A Scarab Lord never sleeps, hibernates, or withdraws from their duties. On ascension each inherits Lordship: the accumulated memories of every lord who held the title before them, a burden so immense that their massive bodies exist largely to sustain the intellect within. Lordship tempers personality, so no lord strays far from the purpose of their hive.\nSix years ago, the Blood Lord was slain. No Scarab Lord had ever fallen without a successor ready to inherit Lordship. The circumstances remain unknown. Whatever occurred shattered the hive's order, leaving it feral, violent, and directionless.\nThe Blood Hive now wanders in a state of instability, awaiting the rise of a new Blood Lord. Until that day, it remains one of the greatest mysteries and dangers within Khunfaris.",
+    "worship": "",
+    "blessName": "Blessing of the Blood Lord",
+    "blessFeature": "",
+    "curseName": "The curse of the Blood Lord",
+    "cursePassive": "",
+    "location": "Khunfaris",
+    "rank": 108,
+    "lineage": "",
+    "children": "",
+    "origin": "nature"
+  },
+  {
+    "name": "The Lord of Crime",
+    "words": "Crime, Smuggling, Secrets, Leverage",
+    "desc": "The Lord of Crime operates in shadow. Unnamed, likely Chitnari or at least scarab-adjacent in presentation, a scarab in a suit. They control the black markets, smuggling routes, and information brokers of Khunfaris. They are not officially recognized among the Nine Scarab Lords, but they hold equivalent power through leverage.",
+    "worship": "",
+    "blessName": "Blessing of the Lord of Crime",
+    "blessFeature": "",
+    "curseName": "The curse of the Lord of Crime",
+    "cursePassive": "",
+    "location": "Khunfaris",
+    "rank": 110,
+    "lineage": "",
+    "children": "",
+    "origin": "nature"
+  },
+  {
+    "name": "The Lord of Tech",
+    "words": "Engineering, Biotech, Modernization, Invention",
+    "desc": "The Lord of Tech is an up-and-coming power who commands swarms of engineers developing Chitnari biotech and infused technology. They represent the pressure of modernization against the old trade-monopoly order of the Nine, a destabilizing force that others are increasingly caught between.",
+    "worship": "",
+    "blessName": "Blessing of the Lord of Tech",
+    "blessFeature": "",
+    "curseName": "The curse of the Lord of Tech",
+    "cursePassive": "",
+    "location": "Khunfaris",
+    "rank": 104,
+    "lineage": "",
+    "children": "",
+    "origin": "nature, tech"
+  },
+  {
+    "name": "The Lord of Swarms",
+    "words": "Swarm, Slumber, Subjugation, Multitude",
+    "desc": "The Lord of Swarms, called the Sleeping Lord, lies entombed deep in a catacomb dungeon beneath the desert, guarded by the Blood Lord and the Bone Lord. The Lord of Swarms has the power to dominate other hives. If awakened, they threaten all of Khunfaris.",
+    "worship": "",
+    "blessName": "Blessing of the Lord of Swarms",
+    "blessFeature": "",
+    "curseName": "The curse of the Lord of Swarms",
+    "cursePassive": "",
+    "location": "Khunfaris, Imprisoned",
+    "rank": 100,
+    "lineage": "",
+    "children": "",
+    "origin": "nature"
   },
   {
     "name": "Muninn",
@@ -549,7 +729,7 @@
     "curseName": "The curse of Muninn",
     "cursePassive": "",
     "location": "Eclipse",
-    "rank": 72,
+    "rank": 70,
     "lineage": "Kistar",
     "children": "",
     "origin": "pure"
@@ -564,7 +744,7 @@
     "curseName": "The curse of Lachesis",
     "cursePassive": "",
     "location": "Fey",
-    "rank": 74,
+    "rank": 72,
     "lineage": "Nag Panchami",
     "children": "Baba Yaga",
     "origin": "chrono, nature"
@@ -579,7 +759,7 @@
     "curseName": "The curse of Clotho",
     "cursePassive": "",
     "location": "Kingslands",
-    "rank": 76,
+    "rank": 74,
     "lineage": "Asmodeus",
     "children": "Tuchulcha",
     "origin": "chrono, malform"
@@ -594,7 +774,7 @@
     "curseName": "The curse of Atropos",
     "cursePassive": "",
     "location": "Ordealis",
-    "rank": 78,
+    "rank": 44,
     "lineage": "Diabolus",
     "children": "Maldios, Magister Loral",
     "origin": "chrono, vozian"
@@ -609,7 +789,7 @@
     "curseName": "The curse of Baset",
     "cursePassive": "",
     "location": "Planeswalker, Fey, Ordealis, Abyss, Celestial, Prime, Prime",
-    "rank": 80,
+    "rank": 78,
     "lineage": "Maldios, Nocha",
     "children": "Clarene",
     "origin": "nature, vozian"
@@ -624,7 +804,7 @@
     "curseName": "The curse of Heimdallr",
     "cursePassive": "",
     "location": "Celestia",
-    "rank": 82,
+    "rank": 80,
     "lineage": "Exembar",
     "children": "",
     "origin": "divine"
@@ -639,7 +819,7 @@
     "curseName": "The curse of Gash",
     "cursePassive": "",
     "location": "Ordealis",
-    "rank": 84,
+    "rank": 82,
     "lineage": "Diabolus",
     "children": "Orod Goldrot",
     "origin": "tech, vozian"
@@ -744,7 +924,7 @@
     "curseName": "The curse of Beggar",
     "cursePassive": "",
     "location": "Kingslands, Ostrio, Prime",
-    "rank": 98,
+    "rank": 102,
     "lineage": "Undying",
     "children": "",
     "origin": "life"
@@ -759,7 +939,7 @@
     "curseName": "The curse of Vassago",
     "cursePassive": "",
     "location": "Ordealis",
-    "rank": 100,
+    "rank": 106,
     "lineage": "Mephisto",
     "children": "Baphomet",
     "origin": "nature, vozian"
@@ -774,7 +954,7 @@
     "curseName": "The curse of Behemoth",
     "cursePassive": "",
     "location": "Ordealis",
-    "rank": 102,
+    "rank": 114,
     "lineage": "Mephisto",
     "children": "",
     "origin": "nature, vozian"
@@ -789,7 +969,7 @@
     "curseName": "The curse of Jera",
     "cursePassive": "",
     "location": "Fey, Kingslands",
-    "rank": 104,
+    "rank": 116,
     "lineage": "Caishen",
     "children": "Ventress Of Iron",
     "origin": "nature, elemental"
@@ -804,7 +984,7 @@
     "curseName": "The curse of Tuchulcha",
     "cursePassive": "",
     "location": "Ordealis",
-    "rank": 106,
+    "rank": 118,
     "lineage": "Clotho",
     "children": "",
     "origin": "nature, vozian"
@@ -819,7 +999,7 @@
     "curseName": "The curse of Bahamut",
     "cursePassive": "",
     "location": "Prime",
-    "rank": 108,
+    "rank": 120,
     "lineage": "Khalas",
     "children": "",
     "origin": ""
@@ -834,7 +1014,7 @@
     "curseName": "The curse of Tiamat",
     "cursePassive": "",
     "location": "Ordealis",
-    "rank": 110,
+    "rank": 122,
     "lineage": "Khalas, Vozo",
     "children": "",
     "origin": "dragon, vozian"
@@ -849,7 +1029,7 @@
     "curseName": "The curse of Baphomet",
     "cursePassive": "",
     "location": "Ordealis",
-    "rank": 112,
+    "rank": 124,
     "lineage": "Vassago",
     "children": "",
     "origin": "nature, vozian"
@@ -864,7 +1044,7 @@
     "curseName": "The curse of Meris",
     "cursePassive": "",
     "location": "Fey",
-    "rank": 114,
+    "rank": 126,
     "lineage": "Burnfyre",
     "children": "Hyrsam",
     "origin": "nature"
@@ -879,7 +1059,7 @@
     "curseName": "The curse of Garmr",
     "cursePassive": "",
     "location": "Ordealis",
-    "rank": 116,
+    "rank": 128,
     "lineage": "Son Of Fenris",
     "children": "",
     "origin": "vozian"
@@ -894,7 +1074,7 @@
     "curseName": "The curse of The",
     "cursePassive": "",
     "location": "Ostrio, Prime",
-    "rank": 118,
+    "rank": 130,
     "lineage": "Kistar, The Elements",
     "children": "",
     "origin": "elemental"
@@ -909,7 +1089,7 @@
     "curseName": "The curse of Stormbane",
     "cursePassive": "",
     "location": "Fey",
-    "rank": 120,
+    "rank": 132,
     "lineage": "Hpem",
     "children": "",
     "origin": "nature"
@@ -924,7 +1104,7 @@
     "curseName": "The curse of Undersun",
     "cursePassive": "",
     "location": "Ostrio, Prime",
-    "rank": 122,
+    "rank": 134,
     "lineage": "Tala, Brakkus",
     "children": "",
     "origin": "Nature, Divine"
@@ -939,7 +1119,7 @@
     "curseName": "The curse of Baba",
     "cursePassive": "",
     "location": "Prime",
-    "rank": 124,
+    "rank": 136,
     "lineage": "Lachesis",
     "children": "Beinvinger",
     "origin": "chaos"
@@ -954,7 +1134,7 @@
     "curseName": "The curse of Moonshroom",
     "cursePassive": "",
     "location": "fey",
-    "rank": 126,
+    "rank": 138,
     "lineage": "Tala, Jesha",
     "children": "",
     "origin": ""
@@ -969,7 +1149,7 @@
     "curseName": "The curse of Son",
     "cursePassive": "",
     "location": "Eclipse",
-    "rank": 128,
+    "rank": 140,
     "lineage": "Fenris",
     "children": "Skoll, Garmr",
     "origin": "life"
@@ -984,7 +1164,7 @@
     "curseName": "The curse of Johanna",
     "cursePassive": "",
     "location": "Prime, Fey",
-    "rank": 130,
+    "rank": 142,
     "lineage": "Primus",
     "children": "",
     "origin": "chaos"
@@ -999,7 +1179,7 @@
     "curseName": "The curse of Tortugreg",
     "cursePassive": "",
     "location": "Ostrio, Prime",
-    "rank": 132,
+    "rank": 144,
     "lineage": "Primus",
     "children": "",
     "origin": "pure"
@@ -1014,7 +1194,7 @@
     "curseName": "The curse of Kistar",
     "cursePassive": "",
     "location": "Realm Of Void",
-    "rank": 134,
+    "rank": 146,
     "lineage": "Self",
     "children": "",
     "origin": "pure"
@@ -1044,7 +1224,7 @@
     "curseName": "The curse of Ms",
     "cursePassive": "",
     "location": "Kingslands, Prime",
-    "rank": 138,
+    "rank": 148,
     "lineage": "",
     "children": "",
     "origin": "arcane"
@@ -1059,7 +1239,7 @@
     "curseName": "The curse of Ventress",
     "cursePassive": "",
     "location": "Fey Spring",
-    "rank": 140,
+    "rank": 150,
     "lineage": "Jera",
     "children": "",
     "origin": "nature, tech"
@@ -1074,7 +1254,7 @@
     "curseName": "The curse of B",
     "cursePassive": "",
     "location": "Fey, Summer",
-    "rank": 142,
+    "rank": 152,
     "lineage": "Caishen",
     "children": "",
     "origin": "nature"
@@ -1089,7 +1269,7 @@
     "curseName": "The curse of Beinvinger",
     "cursePassive": "",
     "location": "Fey, Winter",
-    "rank": 144,
+    "rank": 154,
     "lineage": "Baba Yaga",
     "children": "",
     "origin": "nature, life"
@@ -1104,7 +1284,7 @@
     "curseName": "The curse of Nasius",
     "cursePassive": "",
     "location": "Fey, Spring",
-    "rank": 146,
+    "rank": 156,
     "lineage": "Sov",
     "children": "",
     "origin": "nature"
@@ -1119,7 +1299,7 @@
     "curseName": "The curse of Orod",
     "cursePassive": "",
     "location": "Ostrio",
-    "rank": 148,
+    "rank": 158,
     "lineage": "Gash",
     "children": "",
     "origin": "vozian"
@@ -1134,7 +1314,7 @@
     "curseName": "The curse of Slytha",
     "cursePassive": "",
     "location": "Ostrio, Prime",
-    "rank": 150,
+    "rank": 160,
     "lineage": "Ianuvarius",
     "children": "",
     "origin": ""
@@ -1149,7 +1329,7 @@
     "curseName": "The curse of Ixiros",
     "cursePassive": "",
     "location": "Ostrio, Prime",
-    "rank": 152,
+    "rank": 162,
     "lineage": "Iunovar",
     "children": "",
     "origin": ""
@@ -1164,7 +1344,7 @@
     "curseName": "",
     "cursePassive": "",
     "location": "Ostrio, Prime",
-    "rank": 154,
+    "rank": 164,
     "lineage": "Iuliandros",
     "children": "",
     "origin": ""
@@ -1179,7 +1359,7 @@
     "curseName": "The curse of August",
     "cursePassive": "",
     "location": "",
-    "rank": 156,
+    "rank": 166,
     "lineage": "Austriarch",
     "children": "",
     "origin": ""
@@ -1194,7 +1374,7 @@
     "curseName": "The curse of Queldethenarous",
     "cursePassive": "",
     "location": "Ostrio, Prime",
-    "rank": 158,
+    "rank": 168,
     "lineage": "Khalas",
     "children": "",
     "origin": "dragon, arcane"
@@ -1209,7 +1389,7 @@
     "curseName": "The curse of Bonkfyre",
     "cursePassive": "",
     "location": "Ostrio, Prime",
-    "rank": 160,
+    "rank": 170,
     "lineage": "Burnfyre",
     "children": "",
     "origin": "chaos, nature"
@@ -1224,7 +1404,7 @@
     "curseName": "The curse of Magister",
     "cursePassive": "",
     "location": "Abyss",
-    "rank": 162,
+    "rank": 172,
     "lineage": "Atropos",
     "children": "",
     "origin": "vozian, arcane"
@@ -1239,7 +1419,7 @@
     "curseName": "The curse of Caivie",
     "cursePassive": "",
     "location": "Fey",
-    "rank": 164,
+    "rank": 174,
     "lineage": "Beinvinger",
     "children": "",
     "origin": "nature"
@@ -1254,7 +1434,7 @@
     "curseName": "The curse of Huginn",
     "cursePassive": "",
     "location": "All",
-    "rank": 166,
+    "rank": 176,
     "lineage": "Kistar",
     "children": "",
     "origin": "pure"
@@ -1269,7 +1449,7 @@
     "curseName": "The curse of Jack",
     "cursePassive": "",
     "location": "fey, winter",
-    "rank": 168,
+    "rank": 178,
     "lineage": "Karne",
     "children": "",
     "origin": "elemental, nature"
@@ -1284,7 +1464,7 @@
     "curseName": "The curse of Stone",
     "cursePassive": "",
     "location": "",
-    "rank": 170,
+    "rank": 180,
     "lineage": "The Elements",
     "children": "",
     "origin": ""
@@ -1299,7 +1479,7 @@
     "curseName": "The curse of Claraene",
     "cursePassive": "",
     "location": "The Void",
-    "rank": 172,
+    "rank": 182,
     "lineage": "Baset",
     "children": "",
     "origin": "nature, elemental"
@@ -1314,7 +1494,7 @@
     "curseName": "The curse of Vicanon",
     "cursePassive": "",
     "location": "Khunfaris",
-    "rank": 174,
+    "rank": 184,
     "lineage": "Falkaust",
     "children": "",
     "origin": "crystal"
@@ -1329,7 +1509,7 @@
     "curseName": "The curse of Moloch",
     "cursePassive": "",
     "location": "Ostrio, Prime",
-    "rank": 176,
+    "rank": 186,
     "lineage": "Felsmoke",
     "children": "",
     "origin": ""
@@ -1344,7 +1524,7 @@
     "curseName": "",
     "cursePassive": "",
     "location": "Ostrio, Dwelfmire",
-    "rank": 178,
+    "rank": 188,
     "lineage": "Prismadon",
     "children": "",
     "origin": "elemental, dragon"
@@ -1359,7 +1539,7 @@
     "curseName": "The curse of Hyrsam",
     "cursePassive": "",
     "location": "fey",
-    "rank": 180,
+    "rank": 190,
     "lineage": "Meris",
     "children": "",
     "origin": "nature"
@@ -1374,7 +1554,7 @@
     "curseName": "The curse of Principle",
     "cursePassive": "",
     "location": "Ostrio, Prime",
-    "rank": 182,
+    "rank": 192,
     "lineage": "Bhaal",
     "children": "",
     "origin": "chaos"
@@ -1389,7 +1569,7 @@
     "curseName": "The curse of Belial",
     "cursePassive": "",
     "location": "Ordealis",
-    "rank": 184,
+    "rank": 194,
     "lineage": "Tiamat",
     "children": "",
     "origin": "vozian"
@@ -1404,7 +1584,7 @@
     "curseName": "The curse of Guardian",
     "cursePassive": "",
     "location": "Imprisoned",
-    "rank": 186,
+    "rank": 196,
     "lineage": "Chronus",
     "children": "",
     "origin": ""
