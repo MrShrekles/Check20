@@ -4306,7 +4306,7 @@
         "class": "tank",
         "name": "Spellbreak",
         "origin": "void",
-        "desc": "",
+        "desc": "From the void you pull your power. Nothing is a calm to you where to others its a pain.",
         "path": {
           "steps": []
         },
