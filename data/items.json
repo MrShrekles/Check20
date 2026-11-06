@@ -988,5 +988,16 @@
     "cost": 0,
     "rarity": "common",
     "bulk": null
+  },
+  {
+    "name": "Borax",
+    "category": "Miscellaneous",
+    "description": "Salt and boric acid. a Crystal Origin compound that dissolves in water to create a powerful cleaning solution. Insects and followers of Yeeshnu are repulsed by borax",
+    "effect": "",
+    "checkBonus": "",
+    "checkPenalty": "",
+    "cost": 10,
+    "rarity": "common",
+    "bulk": 1
   }
 ]
