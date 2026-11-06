@@ -136,7 +136,7 @@
   },
   {
     "name": "Vozo",
-    "words": "Evil, Annoyance, Entropy, Hate, Destruction, Rot",
+    "words": "Evil, Annoyance, Entropy, Hate, Destruction, Pain",
     "desc": "A Once 3 headed malevolent entity of unfathomable power, Vozo once embodied pure evil, wreaking havoc and chaos throughout the cosmos. Now, however, this fearsome creature has been reduced to a mere shadow of its former self, its body torn asunder and its soul imprisoned within the abyss. In its weakened state, Vozo's malignant presence still lingers, a constant reminder of the darkness that once was.",
     "worship": "",
     "blessName": "Blessing of Vozo",
@@ -181,7 +181,7 @@
   },
   {
     "name": "Yurmundas, Summer Archfey",
-    "words": "Envy, Betrayal, Summer, connection",
+    "words": "Envy, Betrayal, Summer, Link, Chain",
     "desc": "The body of Yurmundas. Interior is a flesh prison place thing.\nOutside yumundas creatures live like nomads, staying where it's safe\nThe trail Yurmundas leaves is a twisted wrecked jungle, but his Court weaves through all others. As Yurmundas leaves the jungle often fades into the Prime, or into another fey court as the power of yurmundas subsides",
     "worship": "",
     "blessName": "Blessing of Yurmundas",
@@ -196,7 +196,7 @@
   },
   {
     "name": "Undying",
-    "words": "Will, Perseverance, Conviction",
+    "words": "Will, Perseverance, Conviction, Undeath, Undead",
     "desc": "In the eclipse, where souls wander and time loses meaning, Undying sits upon a humble throne. Unlike most deities of his domain, his power does not lie in overwhelming might but in an unyielding spirit. His essence is a pervasive contagion, ensnaring the untouched dead and bringing them into his fold. It's said that his undead minions share a collective spirit, a testament to the king's choice to distribute his power among them. Though some see him as weak due to his shared power, others recognize the formidable strength in his conviction. To honor Undying's eternal perseverance, the Day of Unyielding Souls is observed, where followers celebrate the will to endure against all odds, and the recently departed are ritually protected against the contagion of Undying's touch.",
     "worship": "",
     "blessName": "Blessing of Undying",
@@ -241,7 +241,7 @@
   },
   {
     "name": "Karne, Winter Archfey",
-    "words": "Sadness, Undead, Equanimity",
+    "words": "Sadness, Cold, Equanimity, Sorrow, Zombie",
     "desc": "As the embodiment of sadness and lord of the undead, Karne presides over the Winter Court with a somber and brooding demeanor. As the child of Zuinmuir, the powerful and enigmatic deity, Karne wields considerable influence in the cosmic hierarchy. His undead fey minions, though bestial in nature, possess a unique capacity for independent thought, setting them apart from other undead creatures. In his melancholic reign, Karne reminds the world of the stark beauty and isolation that winter brings, as well as the inevitability of decay and renewal.",
     "worship": "",
     "blessName": "Blessing of Karne",
@@ -1486,7 +1486,7 @@
   },
   {
     "name": "Vicanon",
-    "words": "Summon",
+    "words": "Minion",
     "desc": "Caravan drivers tell of a figure on the horizon, too tall and moving too slowly, with stars circling his head. Get closer and the stars are crystal, each cut with care and each turning to look at you. This is Vicanon, a 10-foot god in tattered robes, master of summoning and of creations with minds of their own. Where his hem drags, red sand dulls to grey and hardens into dark crystal, veined with faded blue and purple. He crossed into the Void looking for power, and whatever he found there left him stranded in Khunfaris, short-tempered and spiteful about it. Ostrio and its crystal belong to the Falkaust, so he went to the Boiling Sea, where nobody else would choose to live, and started building an empire. Lately, pulses of resonance have been rolling out across the desert, and anyone attuned to crystal feels them in their teeth. They carry no message. He is testing his strength, and he doesn’t care who notices. As gods go, he is weak, and a union of mighty creatures could still overpower him. The drivers will tell you that’s a poor reason to stop and say hello.",
     "worship": "",
     "blessName": "Blessing of Vicanon",
