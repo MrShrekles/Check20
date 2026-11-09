@@ -115,7 +115,7 @@ const SECTION_NAMES = {
 /* Sections with inner tabs: the tab list, and what each tab renders. */
 const TABBED = {
   kit: {
-    tabs: () => [['features', 'Features'], ['gear', 'Gear']],
+    tabs: () => [['features', 'Features'], ['gear', 'Inventory']],
     render: (ch, t) => t === 'gear' ? renderGearPanel(ch) : renderFeaturesPanel(ch),
   },
   spells: { tabs: ch => spellTabs(ch), render: (ch, t) => renderSpellsPanel(ch, t) },
@@ -150,7 +150,16 @@ function subTabBar(sec, ch) {
   return bar;
 }
 
+const railListeners = [];
+/** Run `fn` after every redraw of the rail (active character, name, conditions). */
+export const onRailRender = fn => { railListeners.push(fn); };
+
 export function renderRail() {
+  drawRail();
+  for (const fn of railListeners) fn();
+}
+
+function drawRail() {
   const rail = $('edgeRail');
   const panel = $('edgePanel');
   const ch = activeCharacter();

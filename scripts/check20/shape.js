@@ -23,7 +23,9 @@
                     classRes { current, max, baseMax?, label }, custom [] }
      moveMod, lowlightMod
      conditions   [names], condRounds? { name: n }, condClears? { name: true }
-     equipment    [items], an armour item's rating in `armor`
+     equipment    [items], an armour item's rating in `armor`; each item says
+                  `equipped` (true or false), and may carry `fav` and `qty`
+                  (inventory.js; a save without `equipped` is equipped once, on load)
      featureOverrides { [featureKey]: { name?, effect?, action?, check?,
                         range?, damage?, damageType?, duration?, hideRoll? } }
      progression  { pathChecked { 'Entry:i': true }, talentChecked { … },
@@ -48,6 +50,7 @@
    and leaves its argument alone. */
 
 import { CHECKS, CHECK_KEYS, checkKey, stepKey, stepIndexOf, indexFromPhone } from './rules.js';
+import { autoEquip } from './inventory.js';
 
 export const SHAPE = 1;
 
@@ -154,6 +157,7 @@ function finish(ch) {
   ch.res = ensureRes(ch.res);
   ch.conditions = [...new Set(Array.isArray(ch.conditions) ? ch.conditions : [])];
   ch.equipment = Array.isArray(ch.equipment) ? ch.equipment : [];
+  autoEquip(ch); // old saves: equipped / fav, once (inventory.js)
   ch.featureOverrides = isObj(ch.featureOverrides) ? ch.featureOverrides : {};
   ch.progression = ensureProgression(ch.progression);
   return pruneDurations(ch);

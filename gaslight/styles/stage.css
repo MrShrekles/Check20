@@ -1052,3 +1052,51 @@ canvas.tool-erase {
 .tcval.aloft {
   color: var(--gold-bright)
 }
+
+/* ---- active character chip ----
+   Bottom right, clear of the rail's 46px tab column (the chip only shows
+   while a character is set, which is exactly when the rail is there). When the
+   rail's panel is open the chip steps left of it. z-index is under windows. */
+
+.charchip {
+  position: absolute;
+  right: 56px;
+  bottom: 10px;
+  z-index: 19;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-2);
+  background: var(--surface);
+  border: 1px solid var(--teal);
+  border-radius: var(--radius-pointer);
+  color: var(--text);
+  max-width: 320px
+}
+
+.charchip[hidden] {
+  display: none
+}
+
+.edgerail:has(.edgepanel:not([hidden])) ~ .charchip {
+  right: calc(min(470px, 46vw) + 56px)
+}
+
+.chipname {
+  color: var(--gold-bright);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap
+}
+
+.chippips {
+  display: flex;
+  gap: 3px
+}
+
+.chippip {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  border: 1px solid var(--edge)
+}

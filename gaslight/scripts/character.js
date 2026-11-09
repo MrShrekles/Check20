@@ -22,6 +22,7 @@ import {
   checkTotal, woundsMax, manaMax, manaKnown, classResGain,
 } from '../../scripts/check20/character.js';
 import { SHAPE, toCanonical, pruneDurations } from '../../scripts/check20/shape.js';
+import { activeGear, qtyOf } from '../../scripts/check20/inventory.js';
 
 /* Feature edits are part of the one character shape (G0.3), so they live
    with it in scripts/check20/shape.js and the phone uses the same code. */
@@ -225,7 +226,7 @@ export const isArmor = it => it.category === 'armor' || it.category === 'shield'
  * check. There is no loop - nothing about bulk feeds back into a check.
  */
 export function bulkStatus(ch) {
-  const carried = (ch.equipment || []).reduce((n, e) => n + (+e.bulk || 0), 0);
+  const carried = (ch.equipment || []).reduce((n, e) => n + (+e.bulk || 0) * qtyOf(e), 0);
   const str = checkTotal(ch, 'str');
   return {
     carried,
@@ -240,9 +241,11 @@ export function recalcEquipment(ch) {
   for (const k of CHECK_KEYS) ch.checks[k].armorBonus = 0;
 
   let totalArmor = 0;
-  let sawArmor = false;
-  for (const it of ch.equipment || []) {
-    if (isArmor(it)) { totalArmor += +it.armor || 0; sawArmor = true; }
+  // Owning armour (worn or not) is what hands the maximum to the gear; only
+  // what is worn adds to it, and only worn or slotless gear moves checks.
+  const sawArmor = (ch.equipment || []).some(isArmor);
+  for (const it of activeGear(ch)) {
+    if (isArmor(it)) totalArmor += +it.armor || 0;
     // Structured bonuses apply from anything carried. Free-text notes are
     // armour-only, so scratch notes on a gear item cannot move checks.
     const sources = [it.checkBonus, it.checkPenalty];

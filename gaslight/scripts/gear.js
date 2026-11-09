@@ -2,16 +2,22 @@
 
    Armour ratings set the armour maximum and "Stealth +1" strings on anything
    carried move the matching check — both handled by recalcEquipment() in the
-   model, so this panel only has to add, remove and roll.
+   model, so this panel only has to add, remove and roll. What counts is what
+   is equipped (scripts/check20/inventory.js): the panel is two blocks,
+   Equipped and Pack, and Equip / Unequip moves an item between them.
 
    Bulk over Strength is Pinned; over twice Strength adds Exhaustion. */
 
 import { esc, toast } from './dom.js';
 import { get, load } from './data.js';
-import { id } from './state.js';
+import { id, state } from './state.js';
 import { bindDragReorder } from './reorder.js';
 import { bulkStatus, isArmor, checkTotal, checkKey, checkLabel } from './character.js';
-import { rollCheck, postNote } from './chat.js';
+import { rollCheck, postNote, addMsg, now } from './chat.js';
+import {
+  gearKind, slotOf, isEquippable, qtyOf, equip, unequip, equippedGroups, equippedWeapons, packOf,
+  addToPack, bumpQty, setHands, handsAvailable,
+} from '../../scripts/check20/inventory.js';
 import { damageFormulas } from './formulas.js';
 import { rowAct, rowActs, rowTags } from './rowcard.js';
 import { askRoll } from './rolltray.js';
@@ -31,24 +37,24 @@ export function resetGearBrowser() { browsing = false; search = ''; }
 
 const SOURCES = [['weapons', 'Weapons'], ['armor', 'Armour'], ['items', 'Items']];
 
-/* What kind of thing this is, from the category the catalogue gave it. Three
-   families, because three is what a glance can tell apart: something you hit
-   with, something you hide behind, and everything else.
+/* What kind of thing this is (weapon, armour or kit) is gearKind() in
+   scripts/check20/inventory.js, shared with the phone and the slot rules.
+   Three families, because three is what a glance can tell apart: something
+   you hit with, something you hide behind, and everything else. */
+export { gearKind };
 
-   weapons.json  firearm, magic, melee, ranged
-   armor.json    armor, shield
-   items.json    Food & Drink, Tools & Equipment, Potions & Salves, ... */
-const WEAPON_CATS = new Set(['melee', 'ranged', 'firearm', 'magic']);
-const ARMOUR_CATS = new Set(['armor', 'armour', 'shield']);
+/* A fight is running when the order has combatants. A weapon swap is an
+   Off-Action, so it is worth a line in the log then and never otherwise. */
+const fightOn = () => (state.init?.list || []).length > 0;
 
-export function gearKind(it) {
-  const cat = String(it.category || '').trim().toLowerCase();
-  if (WEAPON_CATS.has(cat)) return 'weapon';
-  if (ARMOUR_CATS.has(cat)) return 'armour';
-  // Fall back to what it does, for anything custom or uncategorised.
-  if (String(it.check || '').trim() && String(it.damage || '').trim()) return 'weapon';
-  if (+it.armor > 0) return 'armour';
-  return 'kit';
+/** Equip or put away, tell the player what moved, and say so at the table when
+    a weapon changed hands in a fight. Nothing is refused or blocked. */
+function changeEquipped(ch, it, on) {
+  const r = (on ? equip : unequip)(ch, it, { name: ch.name || 'Unnamed' });
+  if (!r.ok) return;
+  toast(r.said);
+  if (r.swap && fightOn()) addMsg({ type: 'sys', text: r.swap, time: now() });
+  onChanged(ch);
 }
 
 const KIND_ICON = {
@@ -106,7 +112,8 @@ export function renderGearPanel(ch) {
     return frag;
   }
   if (browsing) { frag.appendChild(browser(ch)); return frag; }
-  frag.appendChild(carriedBlock(ch));
+  frag.appendChild(equippedBlock(ch));
+  frag.appendChild(packBlock(ch));
   return frag;
 }
 
@@ -117,10 +124,41 @@ function block(title) {
   return el;
 }
 
-/* ---- carried ---- */
+/* ---- equipped: in hand and worn ---- */
 
-function carriedBlock(ch) {
-  const el = block('Carried');
+function equippedBlock(ch) {
+  const el = block('Equipped');
+  /* Hands: two by default; more for something with extra arms. Fewer sends
+     the longest-held weapon back to the Pack, by the same rule as Equip. */
+  const hands = document.createElement('label');
+  hands.className = 'handsctl';
+  hands.innerHTML = `Hands <input type="number" min="1" max="8" step="1" value="${handsAvailable(ch)}" data-hands>`;
+  hands.querySelector('input').addEventListener('change', e => {
+    const r = setHands(ch, e.target.value, { name: ch.name || 'Unnamed' });
+    if (r.said) toast(r.said);
+    if (r.swap && fightOn()) addMsg({ type: 'sys', text: r.swap, time: now() });
+    onChanged(ch);
+  });
+  el.appendChild(hands);
+  const groups = equippedGroups(ch);
+  if (!groups.length) {
+    el.insertAdjacentHTML('beforeend', '<div class="sempty" style="padding:14px 0">Nothing in hand or worn. Equip something from the Pack.</div>');
+    return el;
+  }
+  for (const [label, items] of groups) {
+    const g = document.createElement('div');
+    g.className = 'gearlist';
+    g.innerHTML = `<div class="gearsub">${label}</div>`;
+    items.forEach(it => g.appendChild(gearRow(ch, it, ch.equipment.indexOf(it), 'equipped')));
+    el.appendChild(g);
+  }
+  return el;
+}
+
+/* ---- pack: everything not equipped ---- */
+
+function packBlock(ch) {
+  const el = block('Pack');
   const bulk = bulkStatus(ch);
 
   const head = document.createElement('div');
@@ -138,8 +176,7 @@ function carriedBlock(ch) {
   /* Something the catalogue has not got: a blank item, opened for editing
      straight away so there is never an unnamed row to hunt for. */
   head.querySelector('[data-gear=custom]').addEventListener('click', () => {
-    const it = { id: id(), name: 'New item', category: 'Custom' };
-    ch.equipment.push(it);
+    const it = addToPack(ch, { name: 'New item', category: 'Custom' }, 1, id);
     editing = it.id;
     onChanged(ch);
   });
@@ -149,10 +186,11 @@ function carriedBlock(ch) {
      actions from this order too. */
   const list = document.createElement('div');
   list.className = 'gearlist';
-  if (!(ch.equipment || []).length) {
-    list.innerHTML = '<div class="sempty" style="padding:14px 0">Carrying nothing.</div>';
+  const packed = packOf(ch);
+  if (!packed.length) {
+    list.innerHTML = '<div class="sempty" style="padding:14px 0">The Pack is empty.</div>';
   }
-  (ch.equipment || []).forEach((it, i) => list.appendChild(gearRow(ch, it, i)));
+  packed.forEach(it => list.appendChild(gearRow(ch, it, ch.equipment.indexOf(it), 'pack')));
   el.appendChild(list);
   bindDragReorder(list, ch.equipment || [], () => onChanged(ch));
   return el;
@@ -164,9 +202,9 @@ function carriedBlock(ch) {
    second copy of any of this: a weapon's check list, why it is that check,
    and the damage that rides along. One implementation, two ways in. */
 
-/** Weapons carried: anything with a check to roll, in the order the player
-    put them in. */
-export const weaponsOf = ch => (ch.equipment || []).filter(i => String(i.check || '').trim());
+/** Weapons in hand with a check to roll: only equipped weapons are offered as
+    attacks. Starred first, then the player's own order. */
+export const weaponsOf = ch => equippedWeapons(ch).filter(i => String(i.check || '').trim());
 
 /**
  * What the token card offers. Starred items if any have been starred,
@@ -175,7 +213,7 @@ export const weaponsOf = ch => (ch.equipment || []).filter(i => String(i.check |
  */
 export function cardActions(ch, max = 3) {
   const all = weaponsOf(ch);
-  const pinned = all.filter(i => i.onCard);
+  const pinned = all.filter(i => i.fav);
   return (pinned.length ? pinned : all).slice(0, max);
 }
 
@@ -301,7 +339,7 @@ function wireGearEditor(row, ch, it) {
   }));
 }
 
-function gearRow(ch, it, index = 0) {
+function gearRow(ch, it, index = 0, section = 'pack') {
   const row = document.createElement('div');
   row.className = 'gearrow';
   const tags = [
@@ -323,7 +361,9 @@ function gearRow(ch, it, index = 0) {
   row.dataset.dragIdx = index;
   const kind = gearKind(it);
   row.classList.add('kind-' + kind);
-  const canAttack = !!String(it.check || '').trim();
+  const canEquip = isEquippable(it);
+  const wielded = it.equipped === true && slotOf(it) === 'weapon' && !!String(it.check || '').trim();
+  const qty = qtyOf(it);
   row.innerHTML = `
     <div class="actcard">
       <div class="actbody">
@@ -332,18 +372,23 @@ function gearRow(ch, it, index = 0) {
             <svg viewBox="0 0 24 24"><path d="M8 7h.01M8 12h.01M8 17h.01M16 7h.01M16 12h.01M16 17h.01"/></svg>
           </span>
           <span class="gearicon" aria-hidden="true">${KIND_ICON[kind]}</span>
-          <b>${esc(it.name)}</b>
+          <b>${esc(it.name)}</b>${qty > 1 ? ` <span class="qtyx" title="Quantity">×${qty}</span>` : ''}
           ${it.category ? `<span class="feattag">${esc(it.category)}</span>` : ''}
-          ${canAttack ? `<button class="pinbtn${it.onCard ? ' on' : ''}" data-act="pin"
-            title="${it.onCard ? 'Taken off the token card' : 'Put this on the token card'}">${it.onCard ? '★' : '☆'}</button>` : ''}
+          ${section === 'pack' ? `<span class="qtyctl">
+            <button data-act="qtydn" title="One fewer" aria-label="One fewer">&minus;</button>
+            <button data-act="qtyup" title="One more" aria-label="One more">+</button></span>` : ''}
+          <button class="pinbtn${it.fav ? ' on' : ''}" data-act="fav"
+            title="${it.fav ? 'Favourite: sorts to the top (a weapon is offered on the token card first)' : 'Make this a favourite'}">${it.fav ? '★' : '☆'}</button>
         </div>
         ${rowTags([meta])}
       </div>
       ${rowActs(
-    it.check ? rowAct('attack', `Attack with ${it.name}`, { cls: 'atk' }) : '',
+    wielded ? rowAct('attack', `Attack with ${it.name}`, { cls: 'atk' }) : '',
     rowAct('send', `Read ${it.name} out to the table`),
     rowAct('edit', 'Change this item, or remove it'),
   )}
+      ${canEquip ? `<button class="tbbtn eqbtn" data-act="equip"
+        title="${it.equipped === true ? 'Put it back in the Pack' : 'Take it in hand or put it on. Whatever is in the way goes back to the Pack.'}">${it.equipped === true ? 'Unequip' : 'Equip'}</button>` : ''}
     </div>
     ${editing === it.id ? gearEditor(it) : ''}`;
 
@@ -353,10 +398,13 @@ function gearRow(ch, it, index = 0) {
     onChanged(ch);
   });
 
-  row.querySelector('[data-act=pin]')?.addEventListener('click', () => {
-    if (it.onCard) delete it.onCard; else it.onCard = true;
+  row.querySelector('[data-act=fav]')?.addEventListener('click', () => {
+    if (it.fav) delete it.fav; else it.fav = true;
     onChanged(ch);
   });
+  row.querySelector('[data-act=equip]')?.addEventListener('click', () => changeEquipped(ch, it, it.equipped !== true));
+  row.querySelector('[data-act=qtyup]')?.addEventListener('click', () => { bumpQty(it, 1); onChanged(ch); });
+  row.querySelector('[data-act=qtydn]')?.addEventListener('click', () => { bumpQty(it, -1); onChanged(ch); });
   /* Removing lives inside Edit: it is not something to have one slip away
      from you in a list, and a row of four buttons was one too many. */
   row.querySelector('[data-act=drop]')?.addEventListener('click', () => {
@@ -425,8 +473,8 @@ function browser(ch) {
         <span class="picksub">${esc(bits.join(' · '))}</span>`;
       b.title = x.description || '';
       b.addEventListener('click', () => {
-        ch.equipment.push({ ...x, id: id() });
-        toast(`${x.name} added`);
+        const held = addToPack(ch, x, 1, id);
+        toast(qtyOf(held) > 1 ? `${x.name} x${qtyOf(held)} in the Pack` : `${x.name} added to the Pack`);
         onChanged(ch);
       });
       results.appendChild(b);

@@ -20,6 +20,7 @@ import {
   CHECK_CAP,
 } from './rules.js';
 import { detectSpellcasting } from './detect.js';
+import { activeGear } from './inventory.js';
 
 /* ---- where the class text comes from ---- */
 
@@ -70,7 +71,7 @@ export const unassignedSteps = ch => unassignedIn(ch?.progression);
 
 /* ---- wounds, movement, low light ---- */
 
-const sumEquip = (ch, field) => (ch?.equipment || []).reduce((n, e) => n + (e[field] || 0), 0);
+const sumEquip = (ch, field) => activeGear(ch).reduce((n, e) => n + (e[field] || 0), 0);
 
 /** Wounds max = Agility + Strength + Survival + manual bonus, floored at 1. */
 export function woundsMax(ch) {

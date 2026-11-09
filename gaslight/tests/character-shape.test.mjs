@@ -58,7 +58,7 @@ const phone = () => ({
   },
   checks: shape.checksArrays({ agi: { mod: 3, bonus: 1, armorBonus: -1 }, spi: { mod: 6, bonus: 0, armorBonus: 0 } }),
   activeConditions: ['Bleeding', 'Dazed'],
-  equipment: [{ name: 'Mail', category: 'armor', armorRating: 3 }, { name: 'Rope' }],
+  equipment: [{ name: 'Mail', category: 'armor', armorRating: 3, equipped: true, equippedAt: 1 }, { name: 'Rope', equipped: false }],
   progression: {
     pathChecked: { 0: true, 1: true }, talentChecked: { 0: true },
     gains: { 'Boneclad:2': { type: 'check', key: 'agi' }, 'Boneclad:3': { type: 'mana' } },

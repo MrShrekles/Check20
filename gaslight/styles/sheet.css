@@ -3207,6 +3207,64 @@
   color: var(--gold-bright)
 }
 
+/* Inventory: quantity, the Equip button, and the slot names in Equipped. */
+.qtyx {
+  color: var(--gold-bright);
+  font-size: calc(12px * var(--fs))
+}
+
+.qtyctl {
+  display: inline-flex;
+  gap: var(--space-1);
+  margin-left: auto
+}
+
+.qtyctl+.pinbtn {
+  margin-left: 0
+}
+
+.qtyctl button {
+  width: 20px;
+  height: 20px;
+  line-height: 1;
+  border: 1px solid var(--edge);
+  border-radius: var(--radius-pointer);
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer
+}
+
+.qtyctl button:hover {
+  color: var(--gold-bright);
+  border-color: var(--gold)
+}
+
+.handsctl {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--text-muted);
+  font-size: calc(12px * var(--fs))
+}
+
+.handsctl input {
+  width: 44px
+}
+
+.eqbtn {
+  flex: none;
+  align-self: center;
+  margin-left: var(--space-2)
+}
+
+.gearsub {
+  padding: var(--space-2) 0 var(--space-1);
+  color: var(--text-muted);
+  font-size: calc(11px * var(--fs));
+  text-transform: uppercase;
+  letter-spacing: .08em
+}
+
 /* ── gear, told apart at a glance ─────────────────────────────────
    Three kinds, three hues, three icons: something you hit with, something you
    hide behind, and everything else. The hue is a left edge and a tint on the

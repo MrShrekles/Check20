@@ -5601,31 +5601,37 @@ button.prog-badge {
 
 .equip-row-notes--accent { color: var(--accent-text); }
 
-/* ── EQUIPMENT SUB-TABS ─────────────────────────────────────────── */
+/* ── EQUIPPED / PACK ────────────────────────────────────────────── */
 
-.equip-tab-row {
-    display: flex;
-    border-bottom: 1px solid var(--line);
-    margin-bottom: 8px;
-}
-
-.equip-tab {
-    flex: 1;
-    min-height: 36px;
-    background: transparent;
-    border: 0;
-    border-bottom: 2px solid transparent;
+.equip-group {
+    margin: 10px 0 4px;
     color: var(--text-muted);
-    font-size: calc(12px * var(--fs));
+    font-size: calc(11px * var(--fs));
     font-weight: 700;
-    font-family: inherit;
-    cursor: pointer;
-    touch-action: manipulation;
-    transition: color 0.12s, border-color 0.12s;
-    margin-bottom: -1px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
 }
 
-.equip-tab.is-active { color: var(--accent-text); border-bottom-color: var(--accent); }
+.equip-said {
+    margin: 0 0 8px;
+    color: var(--gold-bright);
+    font-size: calc(12px * var(--fs));
+}
+
+.equip-qty { color: var(--gold-bright); font-weight: 700; }
+
+.hands-ctl { display: inline-flex; align-items: center; gap: var(--space-2); margin-left: auto; margin-right: var(--space-2); color: var(--text-muted); font-size: calc(12px * var(--fs)); }
+.hands-ctl[hidden] { display: none; }
+.hands-ctl input { width: 52px; min-height: 32px; text-align: center; }
+
+.drag-handle--off { visibility: hidden; }
+
+.qty-ctl { display: inline-flex; gap: var(--space-1); }
+
+.equip-toggle { width: auto; padding: 0 10px; font-size: calc(12px * var(--fs)); font-weight: 700; }
+
+.fav-btn { color: var(--text-muted); }
+.fav-btn.is-on { color: var(--gold-bright); }
 
 .equip-cat-badge {
     font-size: calc(9px * var(--fs));
@@ -7287,4 +7293,25 @@ button.prog-badge {
     background: var(--danger-bg);
     border-color: var(--danger);
     color: var(--text);
+}
+
+/* ---- success glow ----
+   c20-s1..c20-s4 on the card (4 means four or more degrees). One success is
+   barely there; each degree after it a little more gold. Light theme swaps the
+   glow for a stronger border and ink. Only a short one-off transition. */
+
+.c20-card.c20-s1 { box-shadow: 0 0 4px rgb(var(--gold-rgb) / .15); transition: box-shadow .25s ease-out }
+.c20-card.c20-s2 { box-shadow: 0 0 8px rgb(var(--gold-rgb) / .3); transition: box-shadow .25s ease-out }
+.c20-card.c20-s3 { box-shadow: 0 0 12px 1px rgb(var(--gold-rgb) / .45); transition: box-shadow .25s ease-out }
+.c20-card.c20-s4 { box-shadow: 0 0 16px 2px rgb(var(--gold-rgb) / .6); transition: box-shadow .25s ease-out }
+
+:root[data-theme="light"] .c20-card.c20-s1 { box-shadow: none; border-color: var(--gold) }
+:root[data-theme="light"] .c20-card.c20-s2 { box-shadow: none; border-color: var(--gold); border-width: 2px }
+:root[data-theme="light"] .c20-card.c20-s3 { box-shadow: none; border-color: var(--gold-bright); border-width: 2px }
+:root[data-theme="light"] .c20-card.c20-s4 { box-shadow: none; border-color: var(--gold-bright); border-width: 3px }
+:root[data-theme="light"] .c20-card.c20-s3 .c20-outcome--ok,
+:root[data-theme="light"] .c20-card.c20-s4 .c20-outcome--ok { color: var(--text); font-weight: 800 }
+
+@media (prefers-reduced-motion: reduce) {
+  .c20-card.c20-s1, .c20-card.c20-s2, .c20-card.c20-s3, .c20-card.c20-s4 { transition: none }
 }

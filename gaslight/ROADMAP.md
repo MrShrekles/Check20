@@ -1,5 +1,9 @@
 # Gaslight Roadmap
 
+> **2026-11-09: open work now lives in the root [ROADMAP.md](../ROADMAP.md).** This file is kept
+> as the dated record of G0 to G4, the decisions taken, and the full text of the open rulings.
+> Do not add new tasks here.
+
 Written 2026-10-14, replacing the roadmap that lived in the README (phases
 renumbered 2026-09-22, last touched 2026-09-27). That one was written before
 the table went live, and most of what it listed as "next" or "waiting on

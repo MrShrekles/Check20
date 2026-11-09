@@ -798,3 +798,24 @@
   line-height: 1.5;
   white-space: normal
 }
+
+/* ---- success glow ----
+   c20-s1..c20-s4 on the card (4 means four or more degrees). One success is
+   barely there; each degree after it a little more gold. Light theme swaps the
+   glow for a stronger border and ink. Only a short one-off transition. */
+
+.c20-card.c20-s1 { box-shadow: 0 0 4px rgb(var(--gold-rgb) / .15); transition: box-shadow .25s ease-out }
+.c20-card.c20-s2 { box-shadow: 0 0 8px rgb(var(--gold-rgb) / .3); transition: box-shadow .25s ease-out }
+.c20-card.c20-s3 { box-shadow: 0 0 12px 1px rgb(var(--gold-rgb) / .45); transition: box-shadow .25s ease-out }
+.c20-card.c20-s4 { box-shadow: 0 0 16px 2px rgb(var(--gold-rgb) / .6); transition: box-shadow .25s ease-out }
+
+:root[data-theme="light"] .c20-card.c20-s1 { box-shadow: none; border-color: var(--gold) }
+:root[data-theme="light"] .c20-card.c20-s2 { box-shadow: none; border-color: var(--gold); border-width: 2px }
+:root[data-theme="light"] .c20-card.c20-s3 { box-shadow: none; border-color: var(--gold-bright); border-width: 2px }
+:root[data-theme="light"] .c20-card.c20-s4 { box-shadow: none; border-color: var(--gold-bright); border-width: 3px }
+:root[data-theme="light"] .c20-card.c20-s3 .c20-outcome--ok,
+:root[data-theme="light"] .c20-card.c20-s4 .c20-outcome--ok { color: var(--text); font-weight: 800 }
+
+@media (prefers-reduced-motion: reduce) {
+  .c20-card.c20-s1, .c20-card.c20-s2, .c20-card.c20-s3, .c20-card.c20-s4 { transition: none }
+}

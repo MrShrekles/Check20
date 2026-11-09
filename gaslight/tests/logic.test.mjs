@@ -710,11 +710,11 @@ is(proseFormulas('deal [[1d8]] only'), [], 'marked dice are left to the marked r
   const weaponsOf = ch => (ch.equipment || []).filter(i => String(i.check || '').trim());
   const cardActions = (ch, max = 3) => {
     const all = weaponsOf(ch);
-    const pinned = all.filter(i => i.onCard);
+    const pinned = all.filter(i => i.fav);
     return (pinned.length ? pinned : all).slice(0, max);
   };
   const gear = (...names) => ({ equipment: names });
-  const w = (name, onCard) => ({ name, check: 'Agility', ...(onCard ? { onCard: true } : {}) });
+  const w = (name, fav) => ({ name, check: 'Agility', ...(fav ? { fav: true } : {}) });
   const thing = name => ({ name });
 
   is(cardActions(gear(w('Mace'), w('Pistol'), thing('Cloak'))).map(x => x.name),

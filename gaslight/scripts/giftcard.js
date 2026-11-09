@@ -18,6 +18,7 @@ import { state } from './state.js';
 import { $, esc, toast } from './dom.js';
 import { isPlayerMode, PLAYER_CHAR_ID } from './session.js';
 import { acceptGift, declineGift, addToPile, toGear } from './loot.js';
+import { addToPack } from '../../scripts/check20/inventory.js';
 import { activeCharacterId, refreshSheet } from './sheet.js';
 import { addMsg, now } from './chat.js';
 import { id } from './state.js';
@@ -99,7 +100,7 @@ async function take(g) {
   const entry = await acceptGift(g);
   if (ch) {
     ch.equipment ||= [];
-    ch.equipment.push({ ...toGear(entry), id: id() });
+    addToPack(ch, toGear(entry), 1, id);
     refreshSheet(ch);
     toast(`${g.name || 'It'} is in ${ch.name || 'your'} kit`);
   } else {

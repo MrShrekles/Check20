@@ -13,7 +13,6 @@ const FIELDS = [
   ['motivation', 'Motivation', 'text'],
   ['trinket', 'Trinket', 'text'],
   ['wealth', 'Wealth', 'number'],
-  ['level', 'Level', 'number'],
 ];
 
 let onChanged = () => { };

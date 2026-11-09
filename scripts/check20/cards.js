@@ -555,7 +555,7 @@ const extraDiceHtml = dice => (dice.length
 /** A card model as HTML. `opts` is the app's say in it; see DEFAULTS. */
 export function renderCard(c, opts = {}) {
   const o = { ...DEFAULTS, ...opts };
-  const cardCls = (kind, extra = '') => `c20-card c20-card--${kind}${c.crit === 'crit' ? ' is-crit' : c.crit === 'fumble' ? ' is-fumble' : ''}${extra}`;
+  const cardCls = (kind, extra = '') => `c20-card c20-card--${kind}${c.crit === 'crit' ? ' is-crit' : c.crit === 'fumble' ? ' is-fumble' : ''}${c.successes > 0 ? ` c20-s${Math.min(c.successes, 4)}` : ''}${extra}`;
 
   switch (c.kind) {
     case 'check':

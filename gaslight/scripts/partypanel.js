@@ -21,6 +21,7 @@
    the top, and the numbers themselves are the point of sharing it. */
 
 import { state, id } from './state.js';
+import { addToPack } from '../../scripts/check20/inventory.js';
 import {
   minionsBody, minionAct, setMinionHook, renderCards, wireMinionSearch,
 } from './minions.js';
@@ -411,7 +412,7 @@ function act(a, btn, host, p) {
     return void takeFromPile(lid).then(got => {
       if (!got) return;
       ch.equipment ||= [];
-      ch.equipment.push({ ...toGear(got), id: id() });
+      addToPack(ch, toGear(got), 1, id);
       refreshSheet(ch);
       toast(`${got.name} is in ${ch.name || 'their'} kit`);
     });

@@ -333,21 +333,17 @@
                 <div class="feat-tab-content" id="feat-tab-equip">
                     <div class="section">
                         <div class="section-head">
-                            <h2 class="section-title">Equipment</h2>
+                            <h2 class="section-title">Equipped</h2>
+                            <label class="hands-ctl">Hands <input id="hands-input" type="number" inputmode="numeric" min="1" max="8" step="1" value="2" /></label>
                             <button class="gear-btn gear-btn--add" id="btn-open-add-equip" type="button" aria-label="Add equipment" title="Add equipment">+</button>
                         </div>
-                        <div class="equip-tab-row">
-                            <button class="equip-tab is-active" data-equip-tab="all"    type="button">All</button>
-                            <button class="equip-tab"           data-equip-tab="weapon" type="button">Weapons</button>
-                            <button class="equip-tab"           data-equip-tab="armor"  type="button">Armor</button>
-                        </div>
-                        <div class="list" id="equip-list"><p class="empty-hint">No equipment added</p></div>
+                        <div class="list" id="equip-list"><p class="empty-hint">Nothing in hand or worn</p></div>
                     </div>
 
                     <!-- Inventory - stacked below equipment -->
                     <div class="section">
                         <div class="section-head">
-                            <h2 class="section-title">Inventory</h2>
+                            <h2 class="section-title">Pack</h2>
                             <button class="gear-btn gear-btn--add" data-editor="inventory-editor" type="button" aria-label="Add item" title="Add item">+</button>
                         </div>
                         <div class="section-editor" id="inventory-editor">
@@ -359,7 +355,7 @@
                             </div>
                             <button class="done-btn" data-save="inventory" type="button">+ Add Item</button>
                         </div>
-                        <div class="list" id="inventory-list"><p class="empty-hint">No items in inventory</p></div>
+                        <div class="list" id="inventory-list"><p class="empty-hint">The Pack is empty</p></div>
                     </div>
                 </div>
 
@@ -877,6 +873,7 @@
             </div>
             <p class="give-item-name" id="give-item-name"></p>
             <p class="give-hint" id="give-hint">Choose where it goes. The item leaves your sheet.</p>
+            <label class="hands-ctl" id="give-qty-row" hidden>How many <input id="give-qty" type="number" inputmode="numeric" min="1" value="1" /></label>
             <div class="give-target-list" id="give-target-list"></div>
             <button class="give-cancel-btn" id="give-cancel" type="button">Cancel</button>
         </div>

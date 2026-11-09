@@ -18,6 +18,7 @@ import { initChat, addMsg, now, renderSpeakers } from './chat.js';
 import { initJournal, renderJournal } from './journal.js';
 import { initRoster, renderRoster } from './roster.js';
 import { initSheet, renderRail } from './sheet.js';
+import { initCharChip } from './charchip.js';
 import { initTables } from './tables.js';
 import { chatPostHook } from './chatsync.js';
 import { addPostHook } from './chat.js';
@@ -121,6 +122,7 @@ async function boot() {
   document.getElementById('pvToggle')?.addEventListener('click', () => renderJournal());
   initRoster();
   initSheet();
+  initCharChip();
   initInitiative();
   initTabs();
   initNotify();

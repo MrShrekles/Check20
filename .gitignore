@@ -19,3 +19,12 @@ desktop.ini
 
 # Shek-Forge is its own git repository with its own history
 shek-forge/
+
+# Shelved Electron overlay (archived 2026-11-09, never published)
+_archive/overlay/
+
+# Shek-Forge writes these on every save; they are local undo history, not site content
+data/.backups/
+
+# Agent worktrees
+.claude/worktrees/

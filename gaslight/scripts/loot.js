@@ -76,7 +76,8 @@ export function toPayload(it = {}) {
     moveMod: +it.moveMod || 0,
     lowlightMod: +it.lowlightMod || 0,
     bulk: Number.isFinite(+it.bulk) ? +it.bulk : 1,
-    amount: Math.max(1, Math.round(+it.amount || 1)),
+    // The pile's `amount` is the sheet's `qty`: one field on the wire, read as 1 when missing.
+    amount: Math.max(1, Math.round(+it.amount || +it.qty || 1)),
   };
 }
 
@@ -95,6 +96,7 @@ export function toGear(p = {}) {
   if (p.moveMod) entry.moveMod = p.moveMod;
   if (p.lowlightMod) entry.lowlightMod = p.lowlightMod;
   if (Number.isFinite(+p.bulk)) entry.bulk = +p.bulk;
+  if (+p.amount > 1) entry.qty = Math.round(+p.amount);
   return entry;
 }
 

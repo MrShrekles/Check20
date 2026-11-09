@@ -244,7 +244,9 @@ function recalcArmorBonuses() {
     allChecks.forEach(c => { c.armorBonus = 0; });
 
     let totalArmor = 0;
-    state.equipment.forEach(item => {
+    // Only what is worn counts (plus slotless kit): an unequipped armour piece,
+    // weapon or Fashion item does nothing. inventory.js decides which.
+    C20().activeGear(state).forEach(item => {
         if (item.category === 'armor') totalArmor += armorRatingFor(item);
         // Structured checkBonus/checkPenalty apply from any equipped item - a
         // Silk Scarf's "Stealth +1" counts the same as armor's. Free-text notes
@@ -1934,14 +1936,28 @@ function renderProgStep(s, index, type) {
 function bindDragReorder(container, array, onDrop) {
     if (!container) return;
 
-    // Single shared drop-line element
-    const line = document.createElement('div');
-    line.className = 'drag-drop-line';
-    line.hidden = true;
-    container.appendChild(line);
+    // Bound once per container: a list that re-renders calls this every time, and
+    // each call used to add another listener, moving the item once per call. The
+    // array and callback are read fresh from the container on drop.
+    container._drag = { array, onDrop };
+    if (container._dragBound) return;
+    container._dragBound = true;
+
+    // The drop-line lives inside the container, which a re-render empties, so it
+    // is made on demand.
+    const lineOf = () => {
+        let l = container.querySelector(':scope > .drag-drop-line');
+        if (!l) {
+            l = document.createElement('div');
+            l.className = 'drag-drop-line';
+            l.hidden = true;
+            container.appendChild(l);
+        }
+        return l;
+    };
 
     function clearState() {
-        line.hidden = true;
+        container.querySelectorAll('.drag-drop-line').forEach(l => { l.hidden = true; });
         container.querySelectorAll('.drag-row--dragging').forEach(r => r.classList.remove('drag-row--dragging'));
     }
 
@@ -1955,6 +1971,7 @@ function bindDragReorder(container, array, onDrop) {
 
         const dragFrom = parseInt(dragRow.dataset.dragIdx);
         dragRow.classList.add('drag-row--dragging');
+        const line = lineOf();
 
         let dropIdx = -1;
 
@@ -1982,10 +1999,11 @@ function bindDragReorder(container, array, onDrop) {
             clearState();
 
             if (dropIdx >= 0 && dropIdx !== dragFrom) {
-                const [moved] = array.splice(dragFrom, 1);
-                array.splice(dropIdx, 0, moved);
+                const live = container._drag;
+                const [moved] = live.array.splice(dragFrom, 1);
+                live.array.splice(dropIdx, 0, moved);
                 if (navigator.vibrate) navigator.vibrate(15);
-                onDrop();
+                live.onDrop();
             }
             dropIdx = -1;
         }
@@ -2011,8 +2029,6 @@ function renderOtherGains() {
 }
 
 // ── EQUIPMENT ─────────────────────────────────────────────────────────────────
-
-let equipTab = 'all';
 
 // ── ITEM DETAIL MODAL ───────────────────────────────────────
 // Read-only look at an item without leaving the inventory list.
@@ -2066,6 +2082,8 @@ function openItemDetail(idx) {
                 <div class="item-detail-rows"></div>
                 <div class="item-detail-desc"></div>
                 <div class="item-detail-actions">
+                    <button class="item-detail-btn" data-detail-equip type="button">Equip</button>
+                    <button class="item-detail-btn" data-detail-fav type="button">☆ Favourite</button>
                     <button class="item-detail-btn" data-detail-edit type="button">✎ Edit</button>
                     <button class="item-detail-btn" data-detail-give type="button">📤 Give</button>
                     <button class="item-detail-btn item-detail-btn--danger" data-detail-del type="button">🗑 Delete</button>
@@ -2075,6 +2093,18 @@ function openItemDetail(idx) {
         document.body.appendChild(dlg);
         dlg.querySelector('.item-detail-x').addEventListener('click', () => dlg.close());
         dlg.querySelector('[data-detail-close]').addEventListener('click', () => dlg.close());
+        dlg.querySelector('[data-detail-equip]').addEventListener('click', () => {
+            const i = dlg._idx; dlg.close();
+            changeEquipped(i, state.equipment[i]?.equipped !== true);
+        });
+        dlg.querySelector('[data-detail-fav]').addEventListener('click', () => {
+            const it = state.equipment[dlg._idx];
+            if (!it) return;
+            if (it.fav) delete it.fav; else it.fav = true;
+            dlg.querySelector('[data-detail-fav]').textContent = it.fav ? '★ Favourite' : '☆ Favourite';
+            equipSaid = '';
+            saveState(); renderEquipment(); renderInventory();
+        });
         dlg.querySelector('[data-detail-edit]').addEventListener('click', () => {
             const i = dlg._idx; dlg.close();
             const it = state.equipment[i];
@@ -2102,6 +2132,10 @@ function openItemDetail(idx) {
     }
     dlg._idx = idx;
     resetDetailDelete(dlg);
+    const eqBtn = dlg.querySelector('[data-detail-equip]');
+    eqBtn.hidden = !C20().isEquippable(item);
+    eqBtn.textContent = item.equipped === true ? 'Unequip' : 'Equip';
+    dlg.querySelector('[data-detail-fav]').textContent = item.fav ? '★ Favourite' : '☆ Favourite';
     const cat = item.category || 'gear';
     dlg.querySelector('.item-detail-cat').textContent  = cat;
     dlg.querySelector('.item-detail-name').textContent = item.name || 'Item';
@@ -2114,106 +2148,122 @@ function openItemDetail(idx) {
     dlg.showModal();
 }
 
+// What the last Equip / Unequip moved, shown as a line above the Equipped list
+// until the next change (the phone has no toast).
+let equipSaid = '';
+
+// A weapon swap is an Off-Action. Worth a line in the log only while a fight runs.
+const fightRunning = () => (_lastEncounterData?.encounter || []).length > 0;
+
+// Equip or put away one item, by index. The rules are check20/inventory.js; this
+// only says what moved, posts the Off-Action line in a fight, and redraws.
+function changeEquipped(idx, on) {
+    const C = C20();
+    const item = state.equipment[idx];
+    if (!item) return;
+    const r = (on ? C.equip : C.unequip)(state, item, { name: state.char.name || 'Someone' });
+    if (!r.ok) return;
+    equipSaid = r.said;
+    if (r.swap && fightRunning()) pushChat(r.swap, 'msg', true);
+    recalcArmorBonuses(); // saves, and re-derives armour and check bonuses from what is worn
+    renderEquipment(); renderInventory(); calcDerived();
+}
+
+function equipRowHtml(item, i, section) {
+    const C = C20();
+    const cat = item.category || 'gear';
+    const slot = C.slotOf(item);
+    const on = item.equipped === true;
+    const qty = C.qtyOf(item);
+    const catLabel = `<span class="equip-cat-badge equip-cat-${cat}">${cat}</span>`;
+    const rollImg = '<img src="../assets/icons/roll.png" class="btn-icon" alt="roll">';
+
+    // Only a weapon in hand can attack; one in the Pack offers Equip instead.
+    const rollBtn = item.hideRoll ? '' : slot === 'weapon'
+        ? (on ? `<button class="step-action-btn" type="button" title="Attack"
+                data-action="weapon-roll" data-equip-index="${i}">${rollImg}</button>` : '')
+        : `<button class="step-action-btn" type="button" title="Roll"
+                data-action="roll" data-name="${esc(item.name)}"
+                data-desc="${esc(item.notes || '')}" data-tag="${esc(cat)}" data-check="">${rollImg}</button>`;
+    const equipBtn = slot
+        ? `<button class="step-action-btn equip-toggle" type="button"
+                data-action="equip-toggle" data-equip-index="${i}">${on ? 'Unequip' : 'Equip'}</button>` : '';
+    const favBtn = `<button class="step-action-btn fav-btn${item.fav ? ' is-on' : ''}" type="button"
+            title="${item.fav ? 'Favourite' : 'Make a favourite'}" aria-pressed="${item.fav ? 'true' : 'false'}"
+            data-action="fav-equip" data-equip-index="${i}">${item.fav ? '★' : '☆'}</button>`;
+    const qtyCtl = section === 'pack'
+        ? `<span class="qty-ctl"><button class="step-action-btn" type="button" title="One fewer" aria-label="One fewer"
+                data-action="qty-dn" data-equip-index="${i}">&minus;</button><button class="step-action-btn" type="button"
+                title="One more" aria-label="One more" data-action="qty-up" data-equip-index="${i}">+</button></span>` : '';
+
+    const modTags = [
+        item.moveMod     ? `Move ${item.moveMod > 0 ? '+' : ''}${item.moveMod} ft`              : '',
+        item.lowlightMod ? `Low Light ${item.lowlightMod > 0 ? '+' : ''}${item.lowlightMod} ft` : '',
+    ].filter(Boolean).join(' · ');
+    // A favourite sorts to the top whatever its place in the list, so dragging it
+    // (or dropping on it) would change nothing you could see: no handle, no target.
+    return `<div class="row${item.fav ? '' : ' drag-row'}" data-equip-row="${i}"${item.fav ? '' : ` data-drag-idx="${i}"`}>
+        ${item.fav ? '<span class="drag-handle drag-handle--off" aria-hidden="true"></span>' : '<span class="drag-handle" title="Drag to reorder">⠿</span>'}
+        <div class="equip-info">
+            <div class="equip-row-name">${item.name}${qty > 1 ? ` <span class="equip-qty">×${qty}</span>` : ''} ${catLabel}</div>
+            ${item.notes ? `<div class="equip-row-notes">${item.notes}</div>` : ''}
+            ${item.flavor ? `<div class="equip-row-notes">${item.flavor}</div>` : ''}
+            ${modTags ? `<div class="equip-row-notes equip-row-notes--accent">${modTags}</div>` : ''}
+        </div>
+        <div class="equip-row-actions">
+            ${qtyCtl}${favBtn}${equipBtn}${rollBtn}
+            <button class="step-action-btn" type="button" title="Send to chat"
+                data-action="chat" data-name="${esc(item.name)}"
+                data-desc="${esc(item.flavor || item.notes || '')}"><img src="../assets/icons/chat.png" class="btn-icon" alt="chat"></button>
+            <button class="step-action-btn" type="button" title="View item"
+                data-action="view-equip" data-equip-index="${i}">🔍</button>
+        </div>
+    </div>`;
+}
+
+// Equipped: what is in hand and worn, grouped Weapons / Armour / Shield / Fashion,
+// favourites first. The grouping and the order are inventory.js, shared with the table.
 function renderEquipment() {
     const el = document.getElementById('equip-list');
     if (!el) return;
-    const nonGear = state.equipment.filter(e => (e.category || 'gear') !== 'gear');
-    const visible = equipTab === 'all'
-        ? nonGear
-        : state.equipment.filter(e => (e.category || 'gear') === equipTab);
-
-    if (!visible.length) {
-        el.innerHTML = `<p class="empty-hint">${nonGear.length ? `No ${equipTab} items` : 'No equipment added'
-            }</p>`;
+    const handsIn = document.getElementById('hands-input');
+    if (handsIn && document.activeElement !== handsIn) handsIn.value = C20().handsAvailable(state);
+    const groups = C20().equippedGroups(state);
+    const said = equipSaid ? `<p class="equip-said">${esc(equipSaid)}</p>` : '';
+    if (!groups.length) {
+        el.innerHTML = said + '<p class="empty-hint">Nothing in hand or worn. Equip something from the Pack.</p>';
         return;
     }
-
-    el.innerHTML = visible.map(item => {
-        const i = state.equipment.indexOf(item);
-        const cat = item.category || 'gear';
-        const catLabel = `<span class="equip-cat-badge equip-cat-${cat}">${cat}</span>`;
-        const isArmor = cat === 'armor';
-        const isWeapon = cat === 'weapon';
-
-        const rollBtn = item.hideRoll ? '' : isWeapon
-            ? `<button class="step-action-btn" type="button" title="Attack"
-                    data-action="weapon-roll" data-equip-index="${i}"><img src="../assets/icons/roll.png" class="btn-icon" alt="roll"></button>`
-            : `<button class="step-action-btn" type="button" title="Roll"
-                    data-action="roll" data-name="${esc(item.name)}"
-                    data-desc="${esc(item.notes || '')}" data-tag="${esc(cat)}" data-check=""><img src="../assets/icons/roll.png" class="btn-icon" alt="roll"></button>`;
-
-        const modTags = [
-            item.moveMod     ? `Move ${item.moveMod > 0 ? '+' : ''}${item.moveMod} ft`              : '',
-            item.lowlightMod ? `Low Light ${item.lowlightMod > 0 ? '+' : ''}${item.lowlightMod} ft` : '',
-        ].filter(Boolean).join(' · ');
-        return `<div class="row drag-row" data-equip-row="${i}" data-drag-idx="${i}">
-            <span class="drag-handle" title="Drag to reorder">⠿</span>
-            <div class="equip-info">
-                <div class="equip-row-name">${item.name} ${catLabel}</div>
-                ${item.notes ? `<div class="equip-row-notes">${item.notes}</div>` : ''}
-                ${item.flavor ? `<div class="equip-row-notes">${item.flavor}</div>` : ''}
-                ${modTags ? `<div class="equip-row-notes equip-row-notes--accent">${modTags}</div>` : ''}
-            </div>
-            <div class="equip-row-actions">
-                ${rollBtn}
-                <button class="step-action-btn" type="button" title="Send to chat"
-                    data-action="chat" data-name="${esc(item.name)}"
-                    data-desc="${esc(item.flavor || item.notes || '')}"><img src="../assets/icons/chat.png" class="btn-icon" alt="chat"></button>
-                <button class="step-action-btn" type="button" title="View item"
-                    data-action="view-equip" data-equip-index="${i}">🔍</button>
-            </div>
-        </div>`;
-    }).join('');
-    bindDragReorder(el, state.equipment, () => { saveState(); renderEquipment(); recalcArmorBonuses(); });
+    el.innerHTML = said + groups.map(([label, items]) =>
+        `<div class="equip-group">${label}</div>` +
+        items.map(item => equipRowHtml(item, state.equipment.indexOf(item), 'equipped')).join('')).join('');
+    bindDragReorder(el, state.equipment, () => { saveState(); renderEquipment(); renderInventory(); });
 }
 
 // ── INVENTORY ─────────────────────────────────────────────────────────────────
 
+// Pack: everything not equipped, including unequipped weapons and armour.
 function renderInventory() {
     const el = document.getElementById('inventory-list');
     if (!el) return;
-    const gear = state.equipment.filter(e => (e.category || 'gear') === 'gear');
-    if (!gear.length) {
-        el.innerHTML = '<p class="empty-hint">No items in inventory</p>';
+    const pack = C20().packOf(state);
+    if (!pack.length) {
+        el.innerHTML = '<p class="empty-hint">The Pack is empty</p>';
         return;
     }
-    el.innerHTML = gear.map(item => {
-        const i = state.equipment.indexOf(item);
-        const rollBtn = item.hideRoll ? '' :
-            `<button class="step-action-btn" type="button" title="Roll"
-                data-action="roll" data-name="${esc(item.name)}"
-                data-desc="${esc(item.notes || '')}" data-tag="gear" data-check=""><img src="../assets/icons/roll.png" class="btn-icon" alt="roll"></button>`;
-        const modTags = [
-            item.moveMod    ? `Move ${item.moveMod > 0 ? '+' : ''}${item.moveMod} ft`         : '',
-            item.lowlightMod ? `Low Light ${item.lowlightMod > 0 ? '+' : ''}${item.lowlightMod} ft` : '',
-        ].filter(Boolean).join(' · ');
-        return `<div class="row" data-equip-row="${i}">
-            <div class="equip-info">
-                <div class="equip-row-name">${item.name}</div>
-                ${item.notes ? `<div class="equip-row-notes">${item.notes}</div>` : ''}
-                ${modTags ? `<div class="equip-row-notes equip-row-notes--accent">${modTags}</div>` : ''}
-            </div>
-            <div class="equip-row-actions">
-                ${rollBtn}
-                <button class="step-action-btn" type="button" title="Send to chat"
-                    data-action="chat" data-name="${esc(item.name)}"
-                    data-desc="${esc(item.notes || '')}"><img src="../assets/icons/chat.png" class="btn-icon" alt="chat"></button>
-                <button class="step-action-btn" type="button" title="View item"
-                    data-action="view-equip" data-equip-index="${i}">🔍</button>
-            </div>
-        </div>`;
-    }).join('');
+    el.innerHTML = pack.map(item => equipRowHtml(item, state.equipment.indexOf(item), 'pack')).join('');
+    bindDragReorder(el, state.equipment, () => { saveState(); renderEquipment(); renderInventory(); });
 }
 
 // ── CHAT ──────────────────────────────────────────────────────────────────────
 
 // chatTimestamp is in chat-cards.js
 
-function pushChat(text, _unused = 'msg') {
+function pushChat(text, _unused = 'msg', stay = false) {
     state.chat.unshift({ type: 'msg', text, time: chatTimestamp() });
     if (state.chat.length > 100) state.chat.length = 100;
     saveState();
-    setActivePanel('chat');
+    if (!stay) setActivePanel('chat');
 }
 
 function pushChatRecovery({ title, gains }) {
@@ -2988,7 +3038,7 @@ let giveItemRef = null;     // the actual item object, so an incoming gift can't
 // Everything the party-inventory and gift docs need to rebuild a working
 // equipment entry on the receiving end. Firestore rejects undefined, so
 // every field gets a concrete fallback.
-function itemTransferPayload(item) {
+function itemTransferPayload(item, count = 1) {
     const cat = item.category || inferEquipCategory(item.name, item.notes);
     return {
         name:        item.name        || 'Item',
@@ -3007,14 +3057,15 @@ function itemTransferPayload(item) {
         moveMod:     item.moveMod     || 0,
         lowlightMod: item.lowlightMod || 0,
         bulk:        item.bulk ?? 1,
-        amount:      1,
+        // The pile's `amount` is this sheet's qty; an older client reads a missing one as 1.
+        amount:      Math.max(1, Math.floor(count) || 1),
     };
 }
 
 // Inverse of itemTransferPayload - rebuilds a sheet equipment entry.
 function equipmentFromPayload(p) {
     const cat = p.category || 'gear';
-    const entry = { name: p.name, category: cat, notes: p.notes || '', flavor: p.flavor || p.desc || '' };
+    const entry = { name: p.name, category: cat, equipped: false, notes: p.notes || '', flavor: p.flavor || p.desc || '' };
     if (cat === 'weapon') {
         Object.assign(entry, {
             damage: p.damage || '', damageType: p.damageType || '', range: p.range || '',
@@ -3027,6 +3078,7 @@ function equipmentFromPayload(p) {
     }
     if (p.moveMod)     entry.moveMod     = p.moveMod;
     if (p.lowlightMod) entry.lowlightMod = p.lowlightMod;
+    if (+p.amount > 1) entry.qty = Math.floor(+p.amount);
     // Carried from items.json / armor.json in "Stealth +1" form so the sheet can
     // apply the modifier itself instead of the player doing it by hand.
     if (p.checkBonus)   entry.checkBonus   = p.checkBonus;
@@ -3043,6 +3095,15 @@ function openGiveDialog(idx) {
 
     giveItemRef = item;
     document.getElementById('give-item-name').textContent = item.name;
+    // From a stack, ask how many (all, by default); giving part leaves the rest.
+    const have = C20().qtyOf(item);
+    const qtyRow = document.getElementById('give-qty-row');
+    const qtyIn = document.getElementById('give-qty');
+    if (qtyRow && qtyIn) {
+        qtyRow.hidden = have <= 1;
+        qtyIn.max = have;
+        qtyIn.value = have;
+    }
 
     const room  = localStorage.getItem('arc-room');
     const myUid = window.__arc?.uid;
@@ -3086,7 +3147,9 @@ async function giveItemTo(target) {
     const room  = localStorage.getItem('arc-room');
     if (!arc?.db || !room) return closeGiveDialog();
 
-    const payload = itemTransferPayload(item);
+    const have    = C20().qtyOf(item);
+    const count   = Math.min(have, Math.max(1, Math.floor(+document.getElementById('give-qty')?.value) || have));
+    const payload = itemTransferPayload(item, count);
     const from    = state.char?.name || 'Player';
 
     try {
@@ -3110,13 +3173,14 @@ async function giveItemTo(target) {
 
     // Only leaves the sheet once the write succeeded
     const idx = state.equipment.indexOf(item);
-    if (idx >= 0) state.equipment.splice(idx, 1);
+    if (count < have) C20().bumpQty(item, -count);
+    else if (idx >= 0) state.equipment.splice(idx, 1);
     saveState();
     recalcArmorBonuses(); renderEquipment(); renderInventory(); calcDerived();
 
     broadcastChatEntry({
         type: 'feature',
-        name: payload.name,
+        name: count > 1 ? `${payload.name} ×${count}` : payload.name,
         tags: [target.kind === 'party' ? `${from} → Party Inventory` : `${from} → ${target.name}`],
         desc: payload.desc,
         time: chatTimestamp(),
@@ -3138,7 +3202,7 @@ const _giftQueue = [];
 let _giftAsking = false;
 
 function applyGift(p) {
-    state.equipment.push(equipmentFromPayload(p));
+    C20().addToPack(state, equipmentFromPayload(p));
     saveState();
     recalcArmorBonuses(); renderEquipment(); renderInventory(); calcDerived();
 
@@ -3189,7 +3253,7 @@ async function askNextGift(room) {
         const { toUid, fromUid, fromName, sentAt, ...item } = p;
         try {
             await arc.setDoc(arc.doc(arc.db, 'rooms', room, 'loot', crypto.randomUUID()), {
-                ...item, amount: 1, addedAt: arc.serverTimestamp(),
+                ...item, amount: Math.max(1, +p.amount || 1), addedAt: arc.serverTimestamp(),
             });
         } catch (e) {
             // Not into the pile, so not out of the gifts either: it asks again next load.
@@ -3381,7 +3445,7 @@ function renderPlayerLoot(items) {
 
             // 2. Add to the sheet, sorted into the right equipment category
             const category = item.category || inferEquipCategory(item.name, item.desc);
-            state.equipment.push(equipmentFromPayload({ ...item, category }));
+            C20().addToPack(state, equipmentFromPayload({ ...item, category, amount: 1 }));
             saveState();
             if (category === 'armor') recalcArmorBonuses();
             // renderInventory() was missing - claimed gear only appeared after a reload
@@ -3501,6 +3565,7 @@ function applySave(d) {
     if (Array.isArray(d.activeConditions)) state.activeConditions = new Set(d.activeConditions);
     // Drop nameless entries - older saves picked up a blank starting item from classes.json
     if (Array.isArray(d.equipment)) state.equipment = d.equipment.filter(e => e?.name?.trim());
+    window.Check20?.autoEquip?.(state); // old saves: equipped / fav, once (check20/inventory.js)
     if (d.progression) Object.assign(state.progression, d.progression);
     if (Array.isArray(d.chat)) state.chat = d.chat;
 }
@@ -4418,13 +4483,13 @@ function bindAddEquipDrawer() {
             const name = document.getElementById('ae-g-name').value.trim();
             if (!name) return;
             const entry = {
-                name, category: 'gear',
+                name, category: 'gear', equipped: false,
                 notes:  document.getElementById('ae-g-notes').value.trim(),
                 flavor: document.getElementById('ae-desc')?.value.trim() || '',
             };
             if (moveMod)     entry.moveMod = moveMod;
             if (lowlightMod) entry.lowlightMod = lowlightMod;
-            state.equipment.push(entry);
+            C20().addToPack(state, entry);
             saveState(); renderInventory(); calcDerived();
             resetAeForm(); closeAeDrawer();
             return;
@@ -4441,26 +4506,26 @@ function bindAddEquipDrawer() {
             const atkBonus   = aeStepVal('ae-w-atk');
             const desc  = document.getElementById('ae-desc')?.value.trim() || '';
             const entry = {
-                name, category: 'weapon', damage, damageType, range, properties, check,
+                name, category: 'weapon', equipped: false, damage, damageType, range, properties, check,
                 attackBonus: atkBonus, critRange: 20,
                 notes: [damage, damageType, range].filter(Boolean).join(' · '),
                 flavor: desc,
             };
             if (moveMod)     entry.moveMod = moveMod;
             if (lowlightMod) entry.lowlightMod = lowlightMod;
-            state.equipment.push(entry);
-            saveState(); renderEquipment(); calcDerived();
+            C20().addToPack(state, entry);
+            saveState(); renderEquipment(); renderInventory(); calcDerived();
         } else {
             const name   = document.getElementById('ae-a-name').value.trim();
             if (!name) return;
             const notes  = document.getElementById('ae-a-notes').value.trim();
             const rating = aeStepVal('ae-a-rating');
             const desc  = document.getElementById('ae-desc')?.value.trim() || '';
-            const entry = { name, category: 'armor', notes, armorRating: rating, flavor: desc };
+            const entry = { name, category: 'armor', equipped: false, notes, armorRating: rating, flavor: desc };
             if (moveMod)     entry.moveMod = moveMod;
             if (lowlightMod) entry.lowlightMod = lowlightMod;
-            state.equipment.push(entry);
-            recalcArmorBonuses(); renderEquipment(); calcDerived();
+            C20().addToPack(state, entry);
+            recalcArmorBonuses(); renderEquipment(); renderInventory(); calcDerived();
         }
 
         resetAeForm();
@@ -4576,10 +4641,12 @@ function saveEditor(target) {
                         const cat = inferEquipCategory(item.name, item.description || '');
                         const entry = { name: item.name, notes: item.description || '', category: cat };
                         if (cat === 'weapon') Object.assign(entry, parseWeaponData(entry));
-                        state.equipment.push(entry);
+                        C20().addToPack(state, entry);
                     }
                 });
-                renderEquipment();
+                C20().autoEquip(state); // the starting kit is worn and wielded, within the limits
+                recalcArmorBonuses();
+                renderEquipment(); renderInventory();
             }
         }
 
@@ -4592,10 +4659,10 @@ function saveEditor(target) {
         if (name) {
             const moveMod = Number(document.getElementById('inv-move-input')?.value) || 0;
             const lowlightMod = Number(document.getElementById('inv-lowlight-input')?.value) || 0;
-            const entry = { name, notes: notesInput?.value.trim() || '', category: 'gear' };
+            const entry = { name, notes: notesInput?.value.trim() || '', category: 'gear', equipped: false };
             if (moveMod) entry.moveMod = moveMod;
             if (lowlightMod) entry.lowlightMod = lowlightMod;
-            state.equipment.push(entry);
+            C20().addToPack(state, entry);
             if (nameInput) nameInput.value = '';
             if (notesInput) notesInput.value = '';
             const moveInput = document.getElementById('inv-move-input');
@@ -4925,6 +4992,17 @@ function bindProgressionPanel() {
         const idx = parseInt(btn.dataset.equipIndex ?? '-1', 10);
         const row = btn.closest('[data-equip-row]') ?? btn.closest('.row');
 
+        if (action === 'equip-toggle') { changeEquipped(idx, state.equipment[idx]?.equipped !== true); return; }
+        if (action === 'fav-equip' || action === 'qty-up' || action === 'qty-dn') {
+            const it = state.equipment[idx];
+            if (!it) return;
+            if (action === 'fav-equip') { if (it.fav) delete it.fav; else it.fav = true; }
+            else C20().bumpQty(it, action === 'qty-up' ? 1 : -1);
+            equipSaid = '';
+            saveState(); renderEquipment(); renderInventory(); calcDerived();
+            return;
+        }
+
         // ── Delete: show inline confirm ──────────────────────────
         if (action === 'del-equip') {
             const name = state.equipment[idx]?.name || 'this item';
@@ -4960,14 +5038,14 @@ function bindProgressionPanel() {
         // there. The old inline row form was a second, conflicting editor.
     }));
 
-    // Equipment category sub-tabs
-    document.querySelector('.equip-tab-row')?.addEventListener('click', e => {
-        const tab = e.target.closest('.equip-tab');
-        if (!tab) return;
-        equipTab = tab.dataset.equipTab;
-        document.querySelectorAll('.equip-tab').forEach(t =>
-            t.classList.toggle('is-active', t.dataset.equipTab === equipTab));
-        renderEquipment();
+    // Hands: how many weapons can be held at once. Fewer sends the longest-held back to the Pack.
+    document.getElementById('hands-input')?.addEventListener('change', e => {
+        const r = C20().setHands(state, e.target.value, { name: state.char.name || 'Someone' });
+        e.target.value = C20().handsAvailable(state);
+        equipSaid = r.said;
+        if (r.swap && fightRunning()) pushChat(r.swap, 'msg', true);
+        recalcArmorBonuses();
+        renderEquipment(); renderInventory(); calcDerived();
     });
 
     // Shared handler for all step-action-btn (features + equipment) + section toggles
@@ -5126,8 +5204,9 @@ function calcDerived() {
         : Math.min(state.resources.hp.current, wounds);
 
     // 30 ft + 5 per 2 Agility / Observation, plus the manual mod and item bonuses.
-    const itemMoveBonus = state.equipment.reduce((sum, e) => sum + (e.moveMod || 0), 0);
-    const itemLowlightBonus = state.equipment.reduce((sum, e) => sum + (e.lowlightMod || 0), 0);
+    const worn = C.activeGear(state);
+    const itemMoveBonus = worn.reduce((sum, e) => sum + (e.moveMod || 0), 0);
+    const itemLowlightBonus = worn.reduce((sum, e) => sum + (e.lowlightMod || 0), 0);
     const speed = C.movementFrom(agi, (state.resources.moveMod || 0) + itemMoveBonus);
     const lowlight = C.lowLightFrom(obs, (state.resources.lowlightMod || 0) + itemLowlightBonus);
 
