@@ -490,3 +490,38 @@ body.mode-player .winbuttons {
   background: var(--gold-bright);
   border-color: var(--gold-bright)
 }
+
+/* The cards a room link opens onto: join (signed out), phone, bad room. */
+.joincard-back {
+  position: fixed; inset: 0; z-index: 9000;
+  display: flex; align-items: center; justify-content: center;
+  padding: 16px;
+  background: rgba(0, 0, 0, .6)
+}
+.joincard {
+  width: min(360px, 100%);
+  display: flex; flex-direction: column; gap: 10px;
+  padding: 18px;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--gold-deep);
+  border-radius: var(--radius-pointer);
+  box-shadow: var(--shadow-lg)
+}
+.joincard h2 { margin: 0; font-size: 1.1em; color: var(--gold-bright) }
+.joincard p { margin: 0; color: var(--text-muted) }
+.joincard .jclabel { font-size: .85em; color: var(--text-soft) }
+.joincard input {
+  padding: 8px; color: var(--text); background: var(--bg);
+  border: 1px solid var(--gold-deep); border-radius: var(--radius-sm)
+}
+.joincard .jcbtn {
+  display: block; box-sizing: border-box; text-align: center; text-decoration: none;
+  padding: 9px 12px; cursor: pointer;
+  color: var(--text); background: var(--teal);
+  border: 1px solid var(--gold-deep); border-radius: var(--radius-pointer)
+}
+.joincard .jcprimary { color: var(--gold-bright) }
+.joincard .jcbtn:hover:not(:disabled) { border-color: var(--gold-bright); background: var(--teal-soft) }
+.joincard .jcbtn:disabled { opacity: .6; cursor: default }
+.joincard .jcnote { font-size: .85em }

@@ -37,7 +37,7 @@ const LABELS = {
 const BASE_POINTS = 20;
 const BASE_MAX = 10;
 
-let hooks = { changed: () => { }, finished: () => { }, cancelled: () => { } };
+let hooks = { changed: () => { }, finished: () => { }, cancelled: () => { }, skipped: () => { } };
 export function initCreator(h) { hooks = { ...hooks, ...h }; }
 
 export const ensureCreatorData = () =>
@@ -169,12 +169,14 @@ function nav(ch) {
   el.className = 'wiznav';
   el.innerHTML = `
     <button class="tbbtn" data-nav="cancel" title="Discard this character">Cancel</button>
+    ${ch.id === 'player' && d.step === 0 ? '<button class="tbbtn" data-nav="later" title="Look around first. Make a character from the Party tab when you are ready.">Skip for now</button>' : ''}
     <span style="flex:1"></span>
     ${d.step > 0 ? '<button class="tbbtn" data-nav="back">Back</button>' : ''}
     <button class="tbbtn wizgo" data-nav="next">${last ? 'Create character' : 'Next'}</button>`;
   el.querySelector('[data-nav=cancel]').onclick = () => {
     if (confirm('Discard this character?')) hooks.cancelled(ch);
   };
+  el.querySelector('[data-nav=later]')?.addEventListener('click', () => hooks.skipped(ch));
   el.querySelector('[data-nav=back]')?.addEventListener('click', () => {
     d.step = Math.max(0, d.step - 1); d.error = ''; hooks.changed(ch);
   });

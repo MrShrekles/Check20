@@ -44,8 +44,8 @@ export function genRoomCode() {
   return Array.from({ length: 6 }, () => CODE_CHARS[Math.floor(Math.random() * CODE_CHARS.length)]).join('');
 }
 
-export const normaliseCode = s => String(s || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
-export const isValidCode = s => /^[A-Z0-9]{6}$/.test(normaliseCode(s));
+import { normaliseCode } from '../../scripts/check20/invite.js';
+export { normaliseCode, isValidCode, tableUrl, inviteUrl, codeFromSearch } from '../../scripts/check20/invite.js';
 
 /** Rooms this account narrates, newest activity first. Closed rooms left out. */
 export async function fetchMyRooms() {
@@ -160,29 +160,7 @@ export function rememberNarratorRoom(code) {
 
 /* ---- where each choice lands ---- */
 
-export const tableUrl = (code, mode) => `table.html?room=${encodeURIComponent(code)}&mode=${mode}`;
-
-/**
- * The link a narrator pastes into Discord.
- *
- * Absolute, because a relative one pasted anywhere outside the app is a dead
- * string. `href` is passed in rather than read from `location` so this can be
- * reasoned about and tested without a browser - the page supplies its own
- * address, which is the one thing it is the authority on.
- *
- * It points at the player mode on purpose. A narrator who sends out their own
- * link gives everyone who clicks it the build tools and the monster book, and
- * that is not a mistake anybody notices until somebody has moved the map.
- *
- * The query string is dropped before the filename is swapped, or a narrator
- * sharing from their own table would send `...?room=X&mode=narrator` with a
- * second room on the end of it.
- */
-export function inviteUrl(code, href) {
-  const base = String(href || '').split('?')[0].split('#')[0];
-  const dir = base.slice(0, base.lastIndexOf('/') + 1);
-  return `${dir}${tableUrl(normaliseCode(code), 'player')}`;
-}
+/* tableUrl and inviteUrl live in scripts/check20/invite.js, shared with the Companion. */
 
 /** active-sheet if the player has a character, otherwise straight to creation. */
 export const sheetUrl = () =>

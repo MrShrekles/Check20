@@ -200,6 +200,24 @@ function showJoinStatus(msg, type) {
     }
 })();
 
+// A link that carries a room (companion/home.html?room=ABC123, from the
+// table's phone card) joins through the button below once the account is up,
+// unless this phone is already in a room. Same rules as isValidCode.
+(function () {
+    const code = (new URLSearchParams(window.location.search).get('room') || '')
+        .trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
+    if (!/^[A-Z0-9]{6}$/.test(code)) return;
+    let done = false;
+    const go = () => {
+        const a = window.__arc;
+        if (done || !a?.db || !a?.uid || localStorage.getItem('arc-room')) return;
+        done = true;
+        document.getElementById('btn-join-session')?.click();
+    };
+    document.addEventListener('arc:firebase-ready', go);
+    document.addEventListener('arc:auth-changed', go);
+})();
+
 function syncSessionSection() {
     const room = localStorage.getItem('arc-room');
     const activeEl   = document.getElementById('home-active-session');

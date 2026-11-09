@@ -56,7 +56,7 @@ import {
 import {
   limitFor, usedFraction, perHour, hoursLeft, perScreen, readsIn,
 } from '../scripts/quota.js';
-import { inviteUrl, normaliseCode, isValidCode, genRoomCode } from '../scripts/rooms.js';
+import { inviteUrl, codeFromSearch, normaliseCode, isValidCode, genRoomCode } from '../scripts/rooms.js';
 
 let pass = 0, fail = 0;
 const fails = [];
@@ -2356,28 +2356,33 @@ const GLOSS = [
 {
   const here = 'https://example.com/gaslight/table.html?room=ABC123&mode=narrator';
 
-  is(inviteUrl('ABC123', here), 'https://example.com/gaslight/table.html?room=ABC123&mode=player',
-    'the link a narrator copies joins as a PLAYER');
-
-  /* That is the assertion that matters. A narrator sharing their own address
-     would hand out the build tools and the monster book, and nobody notices
-     until somebody has moved the map. */
+  is(inviteUrl('ABC123', here), 'https://example.com/j/ABC123',
+    'on a real host the link is the short /j/ form (a Netlify redirect)');
   ok(!inviteUrl('ABC123', here).includes('narrator'), 'never as a narrator, whoever copied it');
-
-  // The old query string has to go, or the room is named twice.
-  ok(inviteUrl('XYZ789', here).split('room=').length === 2,
-    'the room is named once, not appended to the address it was copied from');
-  is(inviteUrl('XYZ789', here), 'https://example.com/gaslight/table.html?room=XYZ789&mode=player',
-    'and it is the room asked for, not the one being left');
-
-  is(inviteUrl('abc123', here), 'https://example.com/gaslight/table.html?room=ABC123&mode=player',
+  is(inviteUrl('XYZ789', here), 'https://example.com/j/XYZ789',
+    'it is the room asked for, not the one being left, and the old query is gone');
+  is(inviteUrl('abc123', here), 'https://example.com/j/ABC123',
     'a code typed in lower case is normalised on the way out');
-  is(inviteUrl('ABC123', 'https://example.com/table.html'),
-    'https://example.com/table.html?room=ABC123&mode=player',
+  is(inviteUrl('ABC123', 'https://example.com/table.html'), 'https://example.com/j/ABC123',
     'an address with no folder still works');
-  is(inviteUrl('ABC123', here + '#somewhere'),
-    'https://example.com/gaslight/table.html?room=ABC123&mode=player',
-    'and a fragment is dropped with the query');
+  is(inviteUrl('ABC123', here + '#somewhere'), 'https://example.com/j/ABC123',
+    'and a fragment is dropped');
+  is(inviteUrl('ABC123', 'https://shek.netlify.app/companion/narrator.html'),
+    'https://shek.netlify.app/j/ABC123', 'the Companion Narrator page gets the same link');
+
+  // No redirect exists on these, so they keep the long form, still as a player.
+  is(inviteUrl('ABC123', 'http://localhost:8080/gaslight/table.html?room=ABC123&mode=narrator'),
+    'http://localhost:8080/gaslight/table.html?room=ABC123&mode=player', 'localhost keeps the long form');
+  is(inviteUrl('ABC123', 'http://127.0.0.1:5500/gaslight/table.html'),
+    'http://127.0.0.1:5500/gaslight/table.html?room=ABC123&mode=player', '127.0.0.1 keeps the long form');
+  is(inviteUrl('ABC123', 'file:///C:/site/gaslight/table.html?mode=narrator'),
+    'file:///C:/site/gaslight/table.html?room=ABC123&mode=player', 'file: keeps the long form');
+
+  // A code read out of a page address, for the Companion and the table.
+  is(codeFromSearch('?room=abc123&mode=player'), 'ABC123', 'a code in the URL is read and normalised');
+  is(codeFromSearch('?room=ABC12'), null, 'a short code is not a code');
+  is(codeFromSearch('?room=ABCO12'), 'ABCO12', 'the same rules as isValidCode, no more');
+  is(codeFromSearch(''), null, 'no code is null');
 
   // The alphabet, since a mistyped code is the thing the link exists to avoid.
   ok(!/[OI01]/.test(genRoomCode()), 'a generated code has no O, I, 0 or 1 to mishear');

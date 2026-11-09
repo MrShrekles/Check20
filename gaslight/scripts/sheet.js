@@ -650,6 +650,14 @@ export function initSheet() {
       }
       toast(blank ? 'Blank character added' : `${ch.name} is ready`);
     },
+    /* A player who is not ready to build yet: the table, not the wizard. The
+       Party tab's New character button is the way back. */
+    skipped: ch => {
+      state.chars = state.chars.filter(c => c !== ch);
+      clearActiveCharacter();
+      renderRail(); renderRoster(); renderSpeakers();
+      toast('Make a character from the Party tab when you are ready.');
+    },
     cancelled: ch => {
       state.chars = state.chars.filter(c => c !== ch);
       clearActiveCharacter();

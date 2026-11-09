@@ -25,3 +25,12 @@
   for = "/data/*"
   [headers.values]
     Access-Control-Allow-Origin = "*"
+
+# The short link a Narrator pastes into Discord: /j/ABC123 opens the Gaslight
+# table in player mode for that room. inviteUrl() in scripts/check20/invite.js
+# builds it. There is no such redirect on localhost or file:, so inviteUrl()
+# returns the long link there. A 302, so the target can change.
+[[redirects]]
+  from = "/j/:code"
+  to = "/gaslight/table.html?room=:code&mode=player"
+  status = 302

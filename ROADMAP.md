@@ -102,7 +102,7 @@ Design picks below were settled with the Narrator on 2026-11-09.
 - [ ] Player note on their own token; note shown in the initiative strip and group card
 
 **Multiplayer**
-- [ ] **Join via link** (decided): the Narrator posts one link in Discord and players land in the
+- [x] **Join via link** (decided), built 2026-11-09, not yet checked by hand; notes in gaslight/docs/notes/B10-join-link.md: the Narrator posts one link in Discord and players land in the
   room. Skip the lobby, guest join with a name prompt, pick or make a character after. Short
   `/j/CODE` redirect in `netlify.toml`.
 - [ ] Max players per room: stress test plan below; not built
@@ -111,7 +111,7 @@ Design picks below were settled with the Narrator on 2026-11-09.
 - [ ] Firestore rules Stage 2: exercise the `journal` block, retire the catch-all
   - Add `sheets/{uid}` (owner writes, Narrator reads) and verify the sender on gifts so an item's `from` cannot be forged. Until then both are honour-system.
 - [ ] G4 Player-to-player trade (blocked on D10)
-- [ ] G6.4 A phone opening an invite is offered the Companion
+- [x] G6.4 A phone opening an invite is offered the Companion (built 2026-11-09)
 
 **Journal** (decided: cleaner than Roll20)
 - [ ] **Share** sets who can read a note: Narrator only, everyone, or Narrator + one player. One
@@ -244,7 +244,7 @@ shared/
 | 8 | Extract `/shared`: move `scripts/check20/` and tokens, bridge, tests green | [hard] | |
 | 8b | One sheet, drawn once: shared section renderers for both apps | [hard] | batches 2 and 8 |
 | 9 | Style pass: website loads tokens, one radius scale, Playfair on the Companion, spacing tokens | [routine] | batch 8 |
-| 10 | Join link: `/j/CODE` redirect, straight-in guest join, phone offered the Companion (G6.4) | [routine] | |
+| 10 | Join link: `/j/CODE` redirect, straight-in guest join, phone offered the Companion (G6.4) | [routine] | built 2026-11-09, not yet checked by hand |
 | 11 | Stances: one at a time, dropped at turn start, per-character cap, pip and pin | [routine] | batch 2 |
 | 11b | Inventory, proper: `equipped`, `fav`, `qty` in the shared shape, Equipped and Pack sections in both apps, weapon swap as an Off-Action | [hard] | built 2026-11-09, not yet checked by hand |
 | 11c | Paper sheet printout from the VTT | [routine] | |

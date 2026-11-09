@@ -5187,6 +5187,17 @@ function updateChatInputState() {
     if (sendBtn) sendBtn.disabled = !hasRoom;
 }
 
+// The one link to paste in Discord. Same function as the table's Invite button.
+document.getElementById('btn-copy-invite')?.addEventListener('click', async e => {
+    const btn  = e.currentTarget;
+    const orig = btn.textContent;
+    const say  = t => { btn.textContent = t; setTimeout(() => { btn.textContent = orig; }, 1500); };
+    if (!currentRoomCode || !window.Check20?.inviteUrl) { say('Open a room first'); return; }
+    const url = window.Check20.inviteUrl(currentRoomCode, location.href);
+    try { await navigator.clipboard.writeText(url); say('Link copied'); }
+    catch { window.prompt('Copy this link:', url); }
+});
+
 document.getElementById('room-code-badge')?.addEventListener('click', () => {
     if (!currentRoomCode) return;
     navigator.clipboard.writeText(currentRoomCode).then(() => {

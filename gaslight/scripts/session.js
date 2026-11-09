@@ -65,6 +65,13 @@ export const autosaveKey = () => isPlayerMode() ? 'gaslight.player' : 'gaslight.
 
 /** Called before the first render. Sets up anything that changes the layout. */
 export function applySessionChrome() {
+  /* A link with a room in it that is not a room code. Better a plain message
+     than the narrator's offline table, which is what this used to open. */
+  if (params.has('room') && !session.room && params.get('mode') === 'player') {
+    showJoinProblem('That room code does not look right. Check the link with whoever sent it.');
+    return;
+  }
+  if (isPlayerMode()) offerCompanion();
   document.body.classList.toggle('mode-player', isPlayerMode());
   document.body.classList.toggle('in-room', !!session.room);
   if (!session.room) return;
@@ -149,6 +156,7 @@ export function startPlayerCharacter() {
   if (state.chars.some(c => c.id === PLAYER_CHAR_ID)) return null;
   const ch = newDraft(0);
   ch.id = PLAYER_CHAR_ID;
+  try { ch.name ||= localStorage.getItem('arc-join-name') || ''; } catch { /* private mode */ }
   state.chars.unshift(ch);
   onNewCharacter?.(ch);
   toast('Make your character — six steps, and the table sees you when you finish.');
@@ -203,44 +211,111 @@ function showOffline(why) {
   el.classList.add('off');
 }
 
-/* Signed out, in a room. One button, and the table reconnects on its own the
-   moment it succeeds — no reload, because a reload would lose whatever is
-   already on the map. */
+/* ---- the cards a link opens onto ---- */
+
+const NAME_KEY = 'arc-join-name';
+const PHONE_KEY = 'gaslight.phonechoice';
+const lsGet = k => { try { return localStorage.getItem(k) || ''; } catch { return ''; } };
+const ssGet = k => { try { return sessionStorage.getItem(k) || ''; } catch { return ''; } };
+const ssSet = (k, v) => { try { sessionStorage.setItem(k, v); } catch { /* private mode */ } };
+
+function joinCard(html) {
+  document.getElementById('joinCard')?.remove();
+  const wrap = document.createElement('div');
+  wrap.id = 'joinCard';
+  wrap.className = 'joincard-back';
+  wrap.innerHTML = `<div class="joincard" role="dialog" aria-modal="true">${html}</div>`;
+  document.body.appendChild(wrap);
+  return wrap;
+}
+
+/** A bad or closed room: a plain message and a way out, never a blank table. */
+function showJoinProblem(message) {
+  const w = joinCard(`<h2>Cannot join this table</h2><p>${esc(message)}</p>
+    <a class="jcbtn" href="index.html">Go to the lobby</a>`);
+  w.querySelector('a').focus();
+}
+
+/* A phone-sized screen that opens an invite is offered the Companion first,
+   once per session. Width and pointer, not the user agent. */
+function offerCompanion() {
+  let phone = false;
+  try { phone = matchMedia('(max-width: 700px) and (pointer: coarse)').matches; } catch { /* old browser */ }
+  if (!phone || ssGet(PHONE_KEY)) return;
+  const w = joinCard(`<h2>Playing on a phone?</h2>
+    <p>The Companion is built for it: your sheet, your rolls and the party chat.</p>
+    <a class="jcbtn jcprimary" id="jcCompanion" href="../companion/home.html?room=${encodeURIComponent(session.room)}">Open the Companion</a>
+    <button class="jcbtn" id="jcTable" type="button">Continue to the table</button>`);
+  w.querySelector('#jcCompanion').onclick = () => ssSet(PHONE_KEY, 'companion');
+  w.querySelector('#jcTable').onclick = () => { ssSet(PHONE_KEY, 'table'); w.remove(); };
+}
+
+/* Signed out, in a room: one small card. Not the lobby. A name, Google, or
+   guest, and the table reconnects on its own the moment either succeeds,
+   because a reload would lose whatever is already on the map. */
 function offerSignIn() {
   const el = document.getElementById('rbName');
-  if (!el) return;
-  el.textContent = '';
-  el.classList.remove('off');
+  if (el) { el.textContent = ''; el.classList.remove('off'); }
+  if (document.getElementById('joinCard')?.dataset.kind === 'signin') return;
 
-  const btn = document.createElement('button');
-  btn.type = 'button';
-  btn.className = 'rbsignin';
-  btn.textContent = 'Sign in to join';
-  btn.title = 'Rooms need an account. Your table works signed out; the room does not.';
-  el.appendChild(btn);
+  const w = joinCard(`<h2>Join the table</h2>
+    <label class="jclabel" for="jcName">Your name</label>
+    <input id="jcName" type="text" maxlength="40" autocomplete="nickname" placeholder="What should the table call you?">
+    <button class="jcbtn jcprimary" id="jcGoogle" type="button">Sign in with Google</button>
+    <button class="jcbtn" id="jcGuest" type="button">Join as guest</button>
+    <p class="jcnote" id="jcNote" hidden></p>`);
+  w.dataset.kind = 'signin';
+  const name = w.querySelector('#jcName');
+  name.value = lsGet(NAME_KEY);
+  const note = msg => { const n = w.querySelector('#jcNote'); n.textContent = msg; n.hidden = !msg; };
+  const remember = () => {
+    const v = name.value.trim();
+    if (!v) return;
+    try { localStorage.setItem(NAME_KEY, v); } catch { /* private mode */ }
+    const d = state.chars.find(c => c.id === PLAYER_CHAR_ID && c.draft && !c.name);
+    if (d) d.name = v;
+  };
+  const buttons = [...w.querySelectorAll('button')];
+  const busy = on => buttons.forEach(b => { b.disabled = on; });
 
-  btn.onclick = async () => {
+  w.querySelector('#jcGoogle').onclick = async () => {
     const a = window.__arc;
     if (!a?.auth) return;
-    btn.disabled = true;
-    btn.textContent = 'Signing in…';
+    remember(); busy(true); note('');
     try {
       await a.signInWithPopup(a.auth, new a.GoogleAuthProvider());
       // firebase.js fires arc:auth-changed, which brings us back through here.
     } catch (err) {
       console.warn('[gaslight] sign-in:', err);
-      btn.disabled = false;
-      btn.textContent = 'Sign in to join';
-      toast(err?.code === 'auth/popup-blocked'
+      busy(false);
+      note(err?.code === 'auth/popup-blocked'
         ? 'The sign-in window was blocked. Allow pop-ups for this page.'
         : 'Sign-in did not finish.');
     }
   };
+  w.querySelector('#jcGuest').onclick = async () => {
+    const a = window.__arc;
+    if (!a?.auth) return;
+    remember(); busy(true); note('');
+    session.guest = true;
+    try {
+      await a.signInAnonymously(a.auth);
+    } catch (err) {
+      console.warn('[gaslight] guest sign-in:', err);
+      session.guest = false;
+      busy(false);
+      note('Guest sign-in is not available. Try Google instead.');
+    }
+  };
 
   /* Once, and only while we are actually waiting for it. */
-  document.addEventListener('arc:auth-changed', () => {
-    if (window.__arc?.uid) connectRoom();
-  }, { once: true });
+  const onAuth = () => {
+    if (!window.__arc?.uid) return;
+    document.removeEventListener('arc:auth-changed', onAuth);
+    w.remove();
+    connectRoom();
+  };
+  document.addEventListener('arc:auth-changed', onAuth);
 }
 
 /** Fetch the room's name for the badge. Best effort; the badge works without it. */
@@ -292,6 +367,11 @@ export async function connectRoom() {
     if (!room) {
       document.getElementById('rbName').textContent = 'room not found';
       document.getElementById('rbName').classList.add('off');
+      if (isPlayerMode()) showJoinProblem(`There is no room ${session.room}. Check the link with whoever sent it.`);
+      return;
+    }
+    if (room.status === 'closed' && isPlayerMode()) {
+      showJoinProblem('This campaign has been closed by its Narrator.');
       return;
     }
     session.roomName = room.name || '';
