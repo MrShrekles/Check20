@@ -1683,13 +1683,9 @@ function renderClassView() {
         <div class="step-group-body${collapsed ? ' is-collapsed' : ''}" data-section-body="${key}">${cardsHtml}</div>`;
     }
 
-    const classCards = base.features?.length
-        ? base.features.map(f => renderStepCard({
-            name: f.name,
-            description: Array.isArray(f.description) ? f.description.join(' ') : (f.description || ''),
-            action: null, check: '',
-        }, C20().classFeatureKey(state.char.classKey, f.name))).join('')
-        : '';
+    // The list itself is shared with the table (scripts/check20/featurelist.js).
+    const classCards = C20().classFeatureList(state.char.classKey, base.features)
+        .map(f => renderStepCard({ name: f.name, description: f.effect, action: null, check: '' }, f.key)).join('');
 
     const pathCards = (pathInit.length || pathProgSteps.length)
         ? buildGroupedCards(pathInit, pathProgSteps, state.progression.pathChecked, pathEntry, 'path')
@@ -4798,7 +4794,6 @@ function bindBio() {
 
     els.btnSaveBio?.addEventListener('click', () => {
         state.char.name       = document.getElementById('char-name')?.value.trim() || '';
-        state.char.level      = clampNum(document.getElementById('char-level')?.value) || 1;
         state.char.age        = document.getElementById('char-age')?.value.trim() || '';
         state.char.size       = document.getElementById('char-size')?.value.trim() || '';
         state.char.diet       = document.getElementById('char-diet')?.value.trim() || '';
@@ -4882,7 +4877,6 @@ function syncBioDisplay() {
 function syncBioInputs() {
     const set = (id, val) => { const el = document.getElementById(id); if (el) el.value = val ?? ''; };
     set('char-name', state.char.name);
-    set('char-level', state.char.level);
     set('char-age', state.char.age);
     set('char-size', state.char.size);
     set('char-diet', state.char.diet);

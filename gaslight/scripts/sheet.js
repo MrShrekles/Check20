@@ -108,7 +108,7 @@ function changed(ch) {
 /* ---- rail ---- */
 
 const SECTION_NAMES = {
-  checks: 'Checks', kit: 'Features & Gear', spells: 'Spells',
+  checks: 'Checks', kit: 'Features & Inventory', spells: 'Spells',
   prog: 'Progression', bio: 'Bio', ref: 'Rules',
 };
 

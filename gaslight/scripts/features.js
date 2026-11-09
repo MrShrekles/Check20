@@ -18,6 +18,7 @@ import {
   setClassSources, stepKey,
 } from './character.js';
 import { spellcastingSources } from '../../scripts/check20/detect.js';
+import { classFeatureList, speciesFeatureList } from '../../scripts/check20/featurelist.js';
 import { disadvantageFor } from './conditions.js';
 import { damageFormulas } from './formulas.js';
 import { askRoll } from './rolltray.js';
@@ -160,28 +161,16 @@ function featuresBlock(ch) {
   const sp = speciesEntry(ch);
   const path = pathEntry(ch);
   const talent = talentEntry(ch);
-  if (!sp && !path && !talent) return null;
+  const classFeats = classFeatureList(ch.classKey, classFeaturesOf(ch.classKey));
+  if (!sp && !path && !talent && !classFeats.length) return null;
 
   const el = block('Features');
   const wrap = document.createElement('div');
 
-  if (sp) {
-    if (sp.feature_name) {
-      wrap.appendChild(featureCard({
-        key: `species:${sp.name}:feature`,
-        name: sp.feature_name, effect: sp.feature_effect,
-        action: sp.fetAction, check: sp.fetCheck,
-        tag: 'Species', origin: sp.origin,
-      }, ch));
-    }
-    if (sp['sub-fet-name']) {
-      wrap.appendChild(featureCard({
-        key: `species:${sp.name}:sub`,
-        name: sp['sub-fet-name'], effect: sp['sub-fet-effect'],
-        tag: 'Species', origin: sp.origin,
-      }, ch));
-    }
-  }
+  /* Species, then the class's own features: the order the phone lists them in,
+     from the same shared function, so an edit made on either shows on both. */
+  for (const f of speciesFeatureList(sp)) wrap.appendChild(featureCard({ ...f, origin: sp.origin }, ch));
+  for (const f of classFeats) wrap.appendChild(featureCard(f, ch));
 
   // The opening step comes with the path, whether or not Progression was opened.
   grantOpeningSteps(ch);

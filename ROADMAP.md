@@ -64,6 +64,13 @@ Design picks below were settled with the Narrator on 2026-11-09.
 - [ ] Inventory and sheet view follow-ups: Narrator's pile Give hands over a count; Narrator pile entries read
   "from the Narrator"; full class feature and spell lists in the sheet view; sheet copies cleared when a
   session ends; the VTT has no Leave path
+- [x] Sheet parity pass: "Inventory" and "Bio" in both apps, Level off the Companion's Bio, class features
+  listed at the table from one shared list (`scripts/check20/featurelist.js`). Built 2026-11-09, not yet
+  checked by hand; the side-by-side table of what still differs is in gaslight/docs/notes/sheet-parity.md
+- [ ] **One sheet, drawn once**: each sheet section (checks, health, inventory, features, spells, bio) built
+  by shared code and shown in both apps, only the layout differing between phone and desktop. Starts from
+  `sheetview.js`. Still separate today: path and talent grouping, species features, where Spells, Notes,
+  Wealth, Name and Species sit, and the Companion's Resources, Other Gains and Loyalty sections.
 - [ ] **Paper sheet printout** (asked 2026-11-09): print the active character from the VTT as a clean
   paper sheet (print stylesheet, light ink, no app chrome). Look at reusing the website's `charsheet.html`.
   Paper play is a first-class way to play, so rules that only work digitally are avoided: a shield
@@ -235,6 +242,7 @@ shared/
 | 6 | Journal: Share (three audiences) and Show, rules block for per-player entries | [hard] | |
 | 7 | Journal: discussion thread on entries, Companion reads and writes room entries, offline cache | [routine] | batch 6 |
 | 8 | Extract `/shared`: move `scripts/check20/` and tokens, bridge, tests green | [hard] | |
+| 8b | One sheet, drawn once: shared section renderers for both apps | [hard] | batches 2 and 8 |
 | 9 | Style pass: website loads tokens, one radius scale, Playfair on the Companion, spacing tokens | [routine] | batch 8 |
 | 10 | Join link: `/j/CODE` redirect, straight-in guest join, phone offered the Companion (G6.4) | [routine] | |
 | 11 | Stances: one at a time, dropped at turn start, per-character cap, pip and pin | [routine] | batch 2 |
