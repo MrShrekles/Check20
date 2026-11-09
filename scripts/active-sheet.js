@@ -2081,6 +2081,7 @@ function openItemDetail(idx) {
                 <p class="item-detail-name"></p>
                 <div class="item-detail-rows"></div>
                 <div class="item-detail-desc"></div>
+                <div class="item-detail-hist" hidden></div>
                 <div class="item-detail-actions">
                     <button class="item-detail-btn" data-detail-equip type="button">Equip</button>
                     <button class="item-detail-btn" data-detail-fav type="button">☆ Favourite</button>
@@ -2145,6 +2146,12 @@ function openItemDetail(idx) {
     const descEl = dlg.querySelector('.item-detail-desc');
     descEl.innerHTML = desc ? parseHandoutMarkdown(desc) : '';
     descEl.hidden = !desc;
+    // Where it came from, read-only: the player cannot edit or clear this.
+    const lines = C20().historyLines(item);
+    const histEl = dlg.querySelector('.item-detail-hist');
+    histEl.innerHTML = lines.length
+        ? `<span class="item-detail-label">History</span><ul>${lines.map(l => `<li>${esc(l)}</li>`).join('')}</ul>` : '';
+    histEl.hidden = !lines.length;
     dlg.showModal();
 }
 
@@ -2205,7 +2212,7 @@ function equipRowHtml(item, i, section) {
     return `<div class="row${item.fav ? '' : ' drag-row'}" data-equip-row="${i}"${item.fav ? '' : ` data-drag-idx="${i}"`}>
         ${item.fav ? '<span class="drag-handle drag-handle--off" aria-hidden="true"></span>' : '<span class="drag-handle" title="Drag to reorder">⠿</span>'}
         <div class="equip-info">
-            <div class="equip-row-name">${item.name}${qty > 1 ? ` <span class="equip-qty">×${qty}</span>` : ''} ${catLabel}</div>
+            <div class="equip-row-name">${item.name}${qty > 1 ? ` <span class="equip-qty">×${qty}</span>` : ''} ${catLabel}${C20().fromLabel(item) ? ` <span class="equip-cat-badge equip-from">${esc(C20().fromLabel(item))}</span>` : ''}</div>
             ${item.notes ? `<div class="equip-row-notes">${item.notes}</div>` : ''}
             ${item.flavor ? `<div class="equip-row-notes">${item.flavor}</div>` : ''}
             ${modTags ? `<div class="equip-row-notes equip-row-notes--accent">${modTags}</div>` : ''}
@@ -3035,56 +3042,10 @@ document.getElementById('player-next-turn-btn')?.addEventListener('click', async
 let roomPlayers = [];       // kept fresh by the players listener, used by the give dialog
 let giveItemRef = null;     // the actual item object, so an incoming gift can't shift an index
 
-// Everything the party-inventory and gift docs need to rebuild a working
-// equipment entry on the receiving end. Firestore rejects undefined, so
-// every field gets a concrete fallback.
-function itemTransferPayload(item, count = 1) {
-    const cat = item.category || inferEquipCategory(item.name, item.notes);
-    return {
-        name:        item.name        || 'Item',
-        desc:        item.flavor      || item.notes || '',
-        category:    cat,
-        notes:       item.notes       || '',
-        flavor:      item.flavor      || '',
-        damage:      item.damage      || '',
-        damageType:  item.damageType  || '',
-        range:       item.range       || '',
-        check:       item.check       || '',
-        properties:  item.properties  || '',
-        attackBonus: item.attackBonus || 0,
-        critRange:   item.critRange   || 20,
-        armorRating: item.armorRating || 0,
-        moveMod:     item.moveMod     || 0,
-        lowlightMod: item.lowlightMod || 0,
-        bulk:        item.bulk ?? 1,
-        // The pile's `amount` is this sheet's qty; an older client reads a missing one as 1.
-        amount:      Math.max(1, Math.floor(count) || 1),
-    };
-}
-
-// Inverse of itemTransferPayload - rebuilds a sheet equipment entry.
-function equipmentFromPayload(p) {
-    const cat = p.category || 'gear';
-    const entry = { name: p.name, category: cat, equipped: false, notes: p.notes || '', flavor: p.flavor || p.desc || '' };
-    if (cat === 'weapon') {
-        Object.assign(entry, {
-            damage: p.damage || '', damageType: p.damageType || '', range: p.range || '',
-            check: p.check || '', properties: p.properties || '-',
-            attackBonus: p.attackBonus || 0, critRange: p.critRange || 20,
-        });
-        if (!entry.notes) entry.notes = [p.damage, p.damageType, p.range].filter(Boolean).join(' · ');
-    } else if (cat === 'armor') {
-        entry.armorRating = p.armorRating || 0;
-    }
-    if (p.moveMod)     entry.moveMod     = p.moveMod;
-    if (p.lowlightMod) entry.lowlightMod = p.lowlightMod;
-    if (+p.amount > 1) entry.qty = Math.floor(+p.amount);
-    // Carried from items.json / armor.json in "Stealth +1" form so the sheet can
-    // apply the modifier itself instead of the player doing it by hand.
-    if (p.checkBonus)   entry.checkBonus   = p.checkBonus;
-    if (p.checkPenalty) entry.checkPenalty = p.checkPenalty;
-    return entry;
-}
+// What goes on the wire for a gift or a pile entry, and how it lands, is one
+// rule shared with the table: C20().transferPayload / receiveTransfer
+// (scripts/check20/inventory.js). Firestore rejects undefined, so every field
+// there has a concrete fallback.
 
 function openGiveDialog(idx) {
     const item = state.equipment[idx];
@@ -3149,8 +3110,11 @@ async function giveItemTo(target) {
 
     const have    = C20().qtyOf(item);
     const count   = Math.min(have, Math.max(1, Math.floor(+document.getElementById('give-qty')?.value) || have));
-    const payload = itemTransferPayload(item, count);
     const from    = state.char?.name || 'Player';
+    const payload = C20().transferPayload(
+        { ...item, category: item.category || inferEquipCategory(item.name, item.notes) }, count,
+        { via: target.kind === 'party' ? 'party' : 'gift', fromName: from, fromUid: arc.uid || '',
+          toName: target.kind === 'party' ? 'the party' : target.name });
 
     try {
         if (target.kind === 'party') {
@@ -3172,9 +3136,10 @@ async function giveItemTo(target) {
     }
 
     // Only leaves the sheet once the write succeeded
-    const idx = state.equipment.indexOf(item);
-    if (count < have) C20().bumpQty(item, -count);
-    else if (idx >= 0) state.equipment.splice(idx, 1);
+    // (an equipped item is put away first, by the shared rule)
+    const gone = C20().detach(state, item, count, { name: from });
+    equipSaid = gone.said;
+    if (gone.swap && fightRunning()) pushChat(gone.swap, 'msg', true);
     saveState();
     recalcArmorBonuses(); renderEquipment(); renderInventory(); calcDerived();
 
@@ -3202,7 +3167,7 @@ const _giftQueue = [];
 let _giftAsking = false;
 
 function applyGift(p) {
-    C20().addToPack(state, equipmentFromPayload(p));
+    C20().receiveTransfer(state, p, { shape: 'phone', toName: state.char?.name || '' });
     saveState();
     recalcArmorBonuses(); renderEquipment(); renderInventory(); calcDerived();
 
@@ -3406,12 +3371,13 @@ function renderPlayerLoot(items) {
         return `
         <div class="inv-row">
             <div class="inv-name-col">
-                <span class="inv-name">${item.name}${cat}</span>
+                <span class="inv-name">${item.name}${cat}${C20().fromLabel(item) ? ` <span class="equip-cat-badge equip-from">${esc(C20().fromLabel(item))}</span>` : ''}</span>
                 ${item.desc ? `<span class="inv-desc">${item.desc}</span>` : ''}
             </div>
             <span class="inv-amount">×${item.amount}</span>
             <span class="inv-bulk">${((item.bulk||0)*(item.amount||1)).toFixed(1).replace(/\.0$/,'')} bulk</span>
-            <button class="inv-claim-btn" data-loot-id="${item.id}">Claim</button>
+            ${(item.amount || 1) > 1 ? `<input type="number" class="inv-take-qty" min="1" max="${item.amount}" value="${item.amount}" title="How many" aria-label="How many">` : ''}
+            <button class="inv-claim-btn" data-loot-id="${item.id}">Take</button>
         </div>`;
     }).join('');
 
@@ -3431,11 +3397,15 @@ function renderPlayerLoot(items) {
 
             // 1. Take it out of party loot FIRST - if that write fails, nothing
             //    lands on the sheet, so the item can never be duplicated.
+            //    How many: the box beside the button, all by default.
+            const have = Math.max(1, +item.amount || 1);
+            const qtyIn = btn.parentElement?.querySelector('.inv-take-qty');
+            const want = Math.min(have, Math.max(1, Math.floor(+qtyIn?.value) || have));
             try {
-                if ((item.amount || 1) <= 1) {
+                if (want >= have) {
                     await arc.deleteDoc(arc.doc(arc.db, 'rooms', room, 'loot', id));
                 } else {
-                    await arc.updateDoc(arc.doc(arc.db, 'rooms', room, 'loot', id), { amount: item.amount - 1 });
+                    await arc.updateDoc(arc.doc(arc.db, 'rooms', room, 'loot', id), { amount: have - want });
                 }
             } catch(e) {
                 console.error('[ARC] claim loot failed:', e);
@@ -3445,7 +3415,7 @@ function renderPlayerLoot(items) {
 
             // 2. Add to the sheet, sorted into the right equipment category
             const category = item.category || inferEquipCategory(item.name, item.desc);
-            C20().addToPack(state, equipmentFromPayload({ ...item, category, amount: 1 }));
+            C20().receiveTransfer(state, { ...item, category }, { shape: 'phone', via: 'party', count: want, toName: state.char?.name || '' });
             saveState();
             if (category === 'armor') recalcArmorBonuses();
             // renderInventory() was missing - claimed gear only appeared after a reload
@@ -3454,8 +3424,8 @@ function renderPlayerLoot(items) {
             // 3. Announce in shared chat
             broadcastChatEntry({
                 type:      'feature',
-                name:      item.name,
-                tags:      [`Claimed by ${state.char?.name || 'Player'}`],
+                name:      want > 1 ? `${item.name} ×${want}` : item.name,
+                tags:      [`Taken by ${state.char?.name || 'Player'}`],
                 desc:      item.desc || '',
                 time:      chatTimestamp(),
                 diceRolls: [],
@@ -3537,6 +3507,8 @@ function loadState() {
 
 // This page's own save shape into its state.
 function applySave(d) {
+    // A loaded save that says nothing about hands means the default two.
+    delete state.char.hands; delete state.hands;
     if (d.char) Object.assign(state.char, d.char);
     if (d.resources) {
         Object.keys(d.resources).forEach(k => {
@@ -4636,15 +4608,16 @@ function saveEditor(target) {
         if (classChanged && classVal) {
             const classData = classBaseData.find(c => c.name === classVal);
             if (classData?.equipment?.length) {
+                const kit = [];
                 classData.equipment.forEach(item => {
                     if (!state.equipment.some(e => e.name === item.name)) {
                         const cat = inferEquipCategory(item.name, item.description || '');
                         const entry = { name: item.name, notes: item.description || '', category: cat };
                         if (cat === 'weapon') Object.assign(entry, parseWeaponData(entry));
-                        C20().addToPack(state, entry);
+                        kit.push(entry);
                     }
                 });
-                C20().autoEquip(state); // the starting kit is worn and wielded, within the limits
+                C20().addStartingKit(state, kit); // the shared rule: stacked, then worn and wielded within the limits
                 recalcArmorBonuses();
                 renderEquipment(); renderInventory();
             }

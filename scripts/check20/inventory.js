@@ -105,13 +105,20 @@ export const activeGear = ch => list(ch).filter(it => !isEquippable(it) || it.eq
 /** Hands in use by what is equipped (a weapon never takes more than all of them). */
 export const handsUsed = ch => equippedWeapons(ch).reduce((n, it) => n + Math.min(handsOf(it), handsAvailable(ch)), 0);
 
-const SAME_IGNORE = new Set(['id', 'qty', 'fav', 'equipped', 'equippedAt', 'onCard']);
+const SAME_IGNORE = new Set(['id', 'qty', 'fav', 'equipped', 'equippedAt', 'onCard', 'history']);
+
+/* Where it came from counts, but only who and how: the hop's time and the
+   history are not what makes two potions different. */
+const fromKey = it => (it?.from && typeof it.from === 'object' ? `${it.from.name}|${it.from.via}` : '');
 
 /** Are these the same thing, so one stack can hold both? Every field matches
-    but equipped, qty, fav, id and the timestamp. */
+    but equipped, qty, fav, id, the timestamp and the history. A received item
+    carries `from`: it stacks only with items from the same name and route, never
+    with one the player added themselves. */
 export const sameStack = (a, b) => !!a && !!b
-  && Object.keys(a).every(k => SAME_IGNORE.has(k) || JSON.stringify(a[k]) === JSON.stringify(b[k]))
-  && Object.keys(b).every(k => SAME_IGNORE.has(k) || k in a);
+  && Object.keys(a).every(k => SAME_IGNORE.has(k) || k === 'from' || JSON.stringify(a[k]) === JSON.stringify(b[k]))
+  && Object.keys(b).every(k => SAME_IGNORE.has(k) || k in a)
+  && fromKey(a) === fromKey(b);
 
 /** Send one equipped item back to the Pack, merging into a matching stack. */
 function putBack(ch, it) {
@@ -266,4 +273,211 @@ export function bumpQty(it, delta) {
   const q = Math.max(1, qtyOf(it) + delta);
   if (q === 1) delete it.qty; else it.qty = q;
   return q;
+}
+
+/* ---- giving, taking, and where an item came from (B11c) ----
+
+   One payload on the wire, for both apps: the party pile (`rooms/{CODE}/loot`)
+   and a gift (`rooms/{CODE}/gifts`) carry the same fields. Counts travel in
+   `amount`. An item that arrives by any hop is marked
+
+     from     { name, uid?, via, at }        the most recent hop
+     history  [{ from, to, via, at, qty }]   oldest first, the last 10
+
+   via is 'gift' | 'party' | 'loot' | 'narrator'. Nothing a player adds has
+   either field; a player cannot edit them (the editors never touch them). */
+
+export const HOP_CAP = 10;
+const VIAS = ['gift', 'party', 'loot', 'narrator'];
+const short = (v, n = 60) => String(v ?? '').slice(0, n);
+
+/** A `from` as it may be trusted to be shaped, or null. */
+export function cleanFrom(f) {
+  if (!f || typeof f !== 'object' || !VIAS.includes(f.via)) return null;
+  const name = short(f.name);
+  if (!name) return null;
+  const out = { name, via: f.via, at: Number.isFinite(+f.at) ? +f.at : 0 };
+  if (f.uid) out.uid = short(f.uid, 128);
+  return out;
+}
+
+/** A history as shaped hops, oldest first, the last HOP_CAP. */
+export function cleanHistory(h) {
+  if (!Array.isArray(h)) return [];
+  return h
+    .filter(x => x && typeof x === 'object' && VIAS.includes(x.via))
+    .map(x => ({
+      from: short(x.from), to: short(x.to), via: x.via,
+      at: Number.isFinite(+x.at) ? +x.at : 0,
+      qty: Math.max(1, Math.floor(+x.qty) || 1),
+    }))
+    .slice(-HOP_CAP);
+}
+
+const text = v => String(v ?? '');
+
+/**
+ * What goes on the wire for `count` of an item (a sheet row of either app, or a
+ * pile entry). Every field has a concrete fallback, because Firestore refuses
+ * undefined. With `meta` ({ via, fromName, fromUid, toName, at }) this is a new
+ * hop: `from` is set and a hop is appended to the history. Without it the
+ * provenance is passed along as it is.
+ */
+export function transferPayload(item, count, meta = null) {
+  const it = item || {};
+  const amount = Math.max(1, Math.floor(+count) || Math.floor(+it.amount) || qtyOf(it));
+  const p = {
+    name: text(it.name || 'Item'),
+    desc: text(it.desc || it.description || it.flavor || it.notes),
+    category: text(it.category || 'gear'),
+    notes: text(it.notes),
+    flavor: text(it.flavor),
+    damage: text(it.damage),
+    damageType: text(it.damageType || it.damage_type),
+    range: text(it.range),
+    check: text(it.check),
+    properties: text(it.properties),
+    attackBonus: +it.attackBonus || 0,
+    critRange: +it.critRange || 20,
+    armorRating: +(it.armorRating ?? it.armor) || 0,
+    moveMod: +it.moveMod || 0,
+    lowlightMod: +it.lowlightMod || 0,
+    bulk: Number.isFinite(+it.bulk) && it.bulk !== '' && it.bulk !== null ? +it.bulk : 1,
+    amount,
+  };
+  if (it.checkBonus) p.checkBonus = text(it.checkBonus);
+  if (it.checkPenalty) p.checkPenalty = text(it.checkPenalty);
+  let from = cleanFrom(it.from);
+  let history = cleanHistory(it.history);
+  if (meta && typeof meta === 'object') {
+    const via = VIAS.includes(meta.via) ? meta.via : 'gift';
+    const at = Number.isFinite(+meta.at) ? +meta.at : Date.now();
+    const name = short(meta.fromName || 'Someone');
+    from = { name, via, at };
+    if (meta.fromUid) from.uid = short(meta.fromUid, 128);
+    history = [...history, { from: name, to: short(meta.toName), via, at, qty: amount }].slice(-HOP_CAP);
+  }
+  if (from) p.from = from;
+  if (history.length) p.history = history;
+  return p;
+}
+
+/** A wire payload as a sheet row. 'phone' is the Companion's shape (flavor,
+    armorRating, weapon / armor categories); 'table' is Gaslight's (description,
+    armor). Provenance is carried over. */
+export function entryFromPayload(p = {}, shape = 'phone') {
+  let entry;
+  if (shape === 'table') {
+    entry = { name: p.name || 'Item', category: p.category || 'gear', description: p.desc || p.flavor || p.notes || '' };
+    for (const k of ['damage', 'damageType', 'range', 'check', 'properties', 'notes']) if (p[k]) entry[k] = p[k];
+    if (p.armorRating) entry.armor = p.armorRating;
+    if (p.attackBonus) entry.attackBonus = p.attackBonus;
+    if (p.moveMod) entry.moveMod = p.moveMod;
+    if (p.lowlightMod) entry.lowlightMod = p.lowlightMod;
+    if (Number.isFinite(+p.bulk)) entry.bulk = +p.bulk;
+    if (p.checkBonus) entry.checkBonus = p.checkBonus;
+    if (p.checkPenalty) entry.checkPenalty = p.checkPenalty;
+  } else {
+    const cat = p.category || 'gear';
+    entry = { name: p.name, category: cat, equipped: false, notes: p.notes || '', flavor: p.flavor || p.desc || '' };
+    if (cat === 'weapon') {
+      Object.assign(entry, {
+        damage: p.damage || '', damageType: p.damageType || '', range: p.range || '',
+        check: p.check || '', properties: p.properties || '-',
+        attackBonus: p.attackBonus || 0, critRange: p.critRange || 20,
+      });
+      if (!entry.notes) entry.notes = [p.damage, p.damageType, p.range].filter(Boolean).join(' · ');
+    } else if (cat === 'armor') {
+      entry.armorRating = p.armorRating || 0;
+    }
+    if (p.moveMod) entry.moveMod = p.moveMod;
+    if (p.lowlightMod) entry.lowlightMod = p.lowlightMod;
+    if (p.checkBonus) entry.checkBonus = p.checkBonus;
+    if (p.checkPenalty) entry.checkPenalty = p.checkPenalty;
+  }
+  const from = cleanFrom(p.from);
+  const history = cleanHistory(p.history);
+  if (from) entry.from = from;
+  if (history.length) entry.history = history;
+  return entry;
+}
+
+/**
+ * Land a transfer on a sheet, through the Pack so it stacks. `opts`: shape
+ * ('phone' | 'table'), makeId, count (default the payload's amount), and for a
+ * take from the party pile `via: 'party'` (plus fromName, toName), which adds a
+ * hop. A payload with no `from` (an older client) starts a new history from its
+ * `fromName`; the Narrator's name marks it 'narrator'.
+ * @returns the row that now holds them
+ */
+export function receiveTransfer(ch, payload = {}, opts = {}) {
+  const n = Math.max(1, Math.floor(+opts.count) || Math.floor(+payload.amount) || 1);
+  let p;
+  if (opts.via || !cleanFrom(payload.from)) {
+    const narrator = /^(the )?narrator$/i.test(String(payload.fromName || '').trim());
+    const via = opts.via || (narrator ? 'narrator' : 'gift');
+    const fromName = opts.fromName || (via === 'party' ? 'the party' : narrator ? 'the Narrator' : payload.fromName || 'Someone');
+    p = transferPayload(payload, n, {
+      via, fromName, fromUid: opts.via ? '' : payload.fromUid, toName: opts.toName ?? ch?.name ?? '', at: opts.at,
+    });
+  } else {
+    p = transferPayload(payload, n);
+  }
+  return addToPack(ch, entryFromPayload(p, opts.shape), p.amount, opts.makeId);
+}
+
+/**
+ * Take `count` of an item off the sheet to give it away. An equipped one is
+ * put away first (so it is in the Pack, merged into a stack if there is one).
+ * Call it after the write succeeded.
+ * @returns {{ count: number, said: string, swap: string|null }}
+ */
+export function detach(ch, item, count, { name = '' } = {}) {
+  let row = item;
+  let said = '', swap = null;
+  const asked = Math.floor(+count) || qtyOf(item);
+  if (row.equipped === true) {
+    const r = unequip(ch, row, { name });
+    row = r.item || row;
+    said = r.said; swap = r.swap;
+  }
+  const have = qtyOf(row);
+  const n = Math.min(have, Math.max(1, asked));
+  if (n < have) bumpQty(row, -n);
+  else list(ch).splice(list(ch).indexOf(row), 1);
+  return { count: n, said, swap };
+}
+
+/** "from Mara", "from the party", "from the Narrator"; '' when the player
+    added it themselves. */
+export function fromLabel(it) {
+  const f = cleanFrom(it?.from);
+  if (!f) return '';
+  if (f.via === 'narrator') return 'from the Narrator';
+  if (f.via === 'party') return 'from the party';
+  return `from ${f.name}`;
+}
+
+const VIA_WORD = { gift: 'gift', party: 'party', loot: 'loot', narrator: 'Narrator' };
+
+/** One read-only line per hop, oldest first, for the item's History list. */
+export function historyLines(it) {
+  return cleanHistory(it?.history).map(h => {
+    const date = h.at ? new Date(h.at).toISOString().slice(0, 10) : 'unknown date';
+    return `${date}: ${h.from || 'Someone'} to ${h.to || 'someone'}${h.qty > 1 ? `, x${h.qty}` : ''} (${VIA_WORD[h.via]})`;
+  });
+}
+
+/**
+ * A starting kit, the same on the phone and at the table: every item goes in
+ * through addToPack (so duplicates stack), then the rows that are new are left
+ * "unplaced" and autoEquip wears and wields what the slots and hands allow.
+ * @returns the rows that now hold the kit
+ */
+export function addStartingKit(ch, items, makeId) {
+  const before = new Set(list(ch));
+  const rows = (items || []).map(it => addToPack(ch, it, 1, makeId));
+  for (const r of rows) if (!before.has(r)) delete r.equipped;
+  autoEquip(ch);
+  return rows;
 }

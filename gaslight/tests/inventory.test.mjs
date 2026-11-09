@@ -286,6 +286,117 @@ is(inv.equip(kit(), { ...rope }).ok, false, 'kit does not equip');
   is(back.equipment.map(srt), st.equipment.map(srt), 'and the phone gets them back exactly');
 }
 
+/* ---- giving, taking and where an item came from ---- */
+
+{
+  const potion = { name: 'Potion', category: 'Potions & Salves', bulk: 1, qty: 4, fav: true, equipped: false };
+  const t0 = 1700000000000;
+  const meta = { via: 'gift', fromName: 'Mara', fromUid: 'u1', toName: 'Sam', at: t0 };
+
+  /* partial stack give, phone to table */
+  const p = inv.transferPayload(potion, 3, meta);
+  is([p.name, p.amount, p.from, p.history], ['Potion', 3, { name: 'Mara', via: 'gift', at: t0, uid: 'u1' }, [{ from: 'Mara', to: 'Sam', via: 'gift', at: t0, qty: 3 }]],
+    'a payload carries the count and a first hop');
+  ok(!('qty' in p) && !('equipped' in p) && !('fav' in p), 'and nothing of the sender\'s sheet');
+  ok(Object.values(p).every(v => v !== undefined), 'no field is undefined (Firestore refuses them)');
+  const sam = kit();
+  const got = inv.receiveTransfer(sam, p, { shape: 'table' });
+  is([got.name, inv.qtyOf(got), got.equipped, got.from.name, got.history.length], ['Potion', 3, false, 'Mara', 1], 'it lands on the table as one stack of 3 with its mark');
+  const again = inv.receiveTransfer(sam, inv.transferPayload(potion, 2, { ...meta, at: t0 + 5 }), { shape: 'table' });
+  is([sam.equipment.length, inv.qtyOf(again)], [1, 5], 'more from the same giver stacks, whatever the time or history');
+
+  /* and back, table to phone */
+  const row = sam.equipment[0];
+  const back = inv.transferPayload(row, 5, { via: 'gift', fromName: 'Sam', toName: 'Mara', at: t0 + 9 });
+  const mara = kit();
+  const landed = inv.receiveTransfer(mara, back, { shape: 'phone' });
+  is([landed.name, landed.equipped, inv.qtyOf(landed), landed.from.name, landed.history.map(h => h.from)], ['Potion', false, 5, 'Sam', ['Mara', 'Sam']],
+    'the phone reads what the table sent, and the chain grows');
+
+  /* A to B to the pile to C */
+  const toPile = inv.transferPayload(landed, 5, { via: 'party', fromName: 'Mara', toName: 'the party', at: t0 + 20 });
+  const carl = kit();
+  const c = inv.receiveTransfer(carl, toPile, { via: 'party', count: 2, toName: 'Carl', at: t0 + 30 });
+  is([inv.qtyOf(c), c.from.name, c.from.via, c.history.map(h => `${h.from}>${h.to}`)],
+    [2, 'the party', 'party', ['Mara>Sam', 'Sam>Mara', 'Mara>the party', 'the party>Carl']], 'A to B to the pile to C shows the whole chain');
+  is(inv.fromLabel(c), 'from the party', 'the badge for a pile item');
+  is(inv.fromLabel({ from: { name: 'Mara', via: 'gift', at: 1 } }), 'from Mara', 'the badge for a gift');
+  is(inv.fromLabel({ from: { name: 'the Narrator', via: 'narrator', at: 1 } }), 'from the Narrator', 'the badge for the Narrator');
+  is(inv.fromLabel({ name: 'Mine' }), '', 'an item the player added has no badge');
+  is(inv.historyLines(c).length, 4, 'one history line per hop');
+  ok(/^2023-11-14: Mara to Sam, x5 \(gift\)$/.test(inv.historyLines(c)[0]) || /^2023-11-14: Mara to Sam, x3 \(gift\)$/.test(inv.historyLines(c)[0]), 'a history line has date, who, count and route');
+}
+
+{
+  /* the cap */
+  let it = { name: 'Box of butts', category: 'gear' };
+  for (let i = 0; i < 14; i++) {
+    const p = inv.transferPayload(it, 1, { via: 'gift', fromName: `P${i}`, toName: `P${i + 1}`, at: 1000 + i });
+    it = inv.receiveTransfer(kit(), p, { shape: 'table' });
+  }
+  is([it.history.length, it.history[0].from, it.history[9].from, it.from.name], [10, 'P4', 'P13', 'P13'], 'history keeps the last 10, oldest first');
+  is(inv.cleanHistory(Array.from({ length: 30 }, (_, i) => ({ from: 'a', to: 'b', via: 'gift', at: i, qty: 1 }))).length, 10, 'a long history from the wire is cut to 10');
+}
+
+{
+  /* an older client: no history, no amount, no from */
+  const old = { name: 'Rope', category: 'gear', fromName: 'Dev', fromUid: 'u9', toUid: 'me', bulk: 1 };
+  const ch = kit();
+  const r = inv.receiveTransfer(ch, old, { shape: 'phone', toName: 'Mara' });
+  is([inv.qtyOf(r), r.from.name, r.from.via, r.from.uid, r.history.length], [1, 'Dev', 'gift', 'u9', 1], 'an old gift starts a new history, count 1');
+  const nar = inv.receiveTransfer(kit(), { name: 'Key', fromName: 'Narrator' }, { shape: 'table' });
+  is([nar.from.via, nar.from.name], ['narrator', 'the Narrator'], 'an old gift from the Narrator is marked narrator');
+  const pileOld = inv.receiveTransfer(kit(), { name: 'Coil', amount: 3 }, { shape: 'table', via: 'party', toName: 'X' });
+  is([inv.qtyOf(pileOld), pileOld.from.via, pileOld.history[0].from], [3, 'party', 'the party'], 'a pile entry with no history gets one hop from the party');
+  const junk = inv.entryFromPayload({ name: 'X', from: { name: 5, via: 'bogus' }, history: [{ via: 'nope' }, 'x'] }, 'table');
+  ok(!('from' in junk) && !('history' in junk), 'a malformed mark from the wire is dropped');
+}
+
+{
+  /* sameStack and provenance */
+  const mine = { name: 'Potion' };
+  const mara = { name: 'Potion', from: { name: 'Mara', via: 'gift', at: 5 }, history: [{ from: 'Mara', to: 'Sam', via: 'gift', at: 5, qty: 1 }] };
+  const mara2 = { name: 'Potion', from: { name: 'Mara', via: 'gift', at: 99 }, history: [] };
+  const kai = { name: 'Potion', from: { name: 'Kai', via: 'gift', at: 5 } };
+  const pty = { name: 'Potion', from: { name: 'Mara', via: 'party', at: 5 } };
+  is(inv.sameStack(mara, mara2), true, 'same giver and route stack, whatever the time or history');
+  is(inv.sameStack(mara, mine), false, 'a received item never merges into a self-added one');
+  is(inv.sameStack(mine, mara), false, 'nor the other way round');
+  is(inv.sameStack(mara, kai), false, 'a different giver does not stack');
+  is(inv.sameStack(mara, pty), false, 'a different route does not stack');
+  const ch = kit({ ...mine, equipped: false, qty: 2 });
+  inv.addToPack(ch, mara, 3);
+  inv.addToPack(ch, mara2, 1);
+  is(ch.equipment.map(i => [inv.qtyOf(i), !!i.from]), [[2, false], [4, true]], 'three of Mara\'s stay apart from the two bought');
+}
+
+{
+  /* detach: partial, whole, equipped */
+  const ch = kit({ ...sword('Dagger'), qty: 5, equipped: false });
+  const d = inv.detach(ch, ch.equipment[0], 2);
+  is([d.count, inv.qtyOf(ch.equipment[0])], [2, 3], 'giving part leaves the rest');
+  const w = ch.equipment[0];
+  inv.equip(ch, w);
+  const eq = ch.equipment.find(i => i.equipped === true);
+  const d2 = inv.detach(ch, eq, 1);
+  is([d2.count, ch.equipment.filter(i => i.equipped === true).length, ch.equipment.reduce((n, i) => n + inv.qtyOf(i), 0)], [1, 0, 2],
+    'giving an equipped one puts it away first, then gives it');
+  const solo = kit({ ...sword('Knife') });
+  inv.detach(solo, solo.equipment[0], 1);
+  is(solo.equipment.length, 0, 'giving the last one removes the row');
+  const big = kit({ name: 'Arrow', qty: 3 });
+  is(inv.detach(big, big.equipment[0], 99).count, 3, 'asking for more than there is gives what there is');
+}
+
+{
+  const ch = kit();
+  ch.equipment = [];
+  inv.addStartingKit(ch, [sword('A'), mail(), mail('Spare'), { name: 'Rope', category: 'gear' }, { name: 'Rope', category: 'gear' }]);
+  is(names(inv.equippedOf(ch)), ['A', 'Mail'], 'a starting kit is wielded and worn within the slots');
+  is(ch.equipment.filter(i => i.name === 'Rope').map(inv.qtyOf), [2], 'and duplicates stack');
+  is(inv.packOf(ch).some(i => i.name === 'Spare'), true, 'the spare armour waits in the Pack');
+}
+
 console.log(`\n  ${pass} passed, ${fail} failed`);
 for (const f of fails) console.log('  FAIL  ' + f);
 process.exit(fail ? 1 : 0);

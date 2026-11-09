@@ -21,7 +21,7 @@
    the top, and the numbers themselves are the point of sharing it. */
 
 import { state, id } from './state.js';
-import { addToPack } from '../../scripts/check20/inventory.js';
+import { receiveTransfer, fromLabel } from '../../scripts/check20/inventory.js';
 import {
   minionsBody, minionAct, setMinionHook, renderCards, wireMinionSearch,
 } from './minions.js';
@@ -35,7 +35,7 @@ import { recoveryOf, pressOnLeft, longRest, resetDay } from './recovery.js';
 import { postNote } from './chat.js';
 import { renderRoster } from './roster.js';
 import {
-  sharedLoot, partyGold, lootLive, addToPile, takeFromPile, giveTo, toGear,
+  sharedLoot, partyGold, lootLive, addToPile, takeFromPile, giveTo,
   setGold, addGold,
 } from './loot.js';
 import {
@@ -92,14 +92,16 @@ function section(key, label, summary, body) {
 
 function lootRow(x, live, ro, i) {
   const amount = Math.max(1, +x.amount || 1);
-  const line = [x.desc, x.damage, x.damageType].filter(Boolean).join(' · ');
+  const line = [x.desc, x.damage, x.damageType, fromLabel(x)].filter(Boolean).join(' · ');
   return `
     <div class="prow loot">
       <span class="pname">${esc(x.name)}${amount > 1 ? `<small>&times;${amount}</small>` : ''}
         ${line ? `<small class="pdesc">${esc(line)}</small>` : ''}</span>
       ${live
-    ? `<button class="pbtn sm" data-p="take" data-id="${esc(x.id)}"
-          title="Take one onto the character set in the rail">Take</button>
+    ? `${amount > 1 ? `<input type="number" class="pby" data-p="takeqty" min="1" max="${amount}" value="${amount}"
+          title="How many" aria-label="How many">` : ''}
+        <button class="pbtn sm" data-p="take" data-id="${esc(x.id)}"
+          title="Take them onto the character set in the rail. Say how many first.">Take</button>
         ${ro ? '' : `<button class="pbtn sm" data-p="award" data-id="${esc(x.id)}"
           title="Hand one to somebody in the room. They are asked before it lands.">Give</button>`}`
     : ro ? '' : `
@@ -409,12 +411,14 @@ function act(a, btn, host, p) {
   if (a === 'take') {
     const ch = state.chars.find(c => c.id === activeCharacterId());
     if (!ch) return toast('Set a character in the rail first — that is who takes it');
-    return void takeFromPile(lid).then(got => {
+    const have = Math.max(1, +(sharedLoot().find(x => x.id === lid)?.amount) || 1);
+    const want = Math.min(have, Math.max(1, Math.floor(+btn.parentElement?.querySelector('[data-p="takeqty"]')?.value) || have));
+    return void takeFromPile(lid, want).then(got => {
       if (!got) return;
       ch.equipment ||= [];
-      addToPack(ch, toGear(got), 1, id);
+      receiveTransfer(ch, got, { shape: 'table', makeId: id, via: 'party', toName: ch.name || '' });
       refreshSheet(ch);
-      toast(`${got.name} is in ${ch.name || 'their'} kit`);
+      toast(`${got.name}${got.amount > 1 ? ` x${got.amount}` : ''} is in ${ch.name || 'their'} kit`);
     });
   }
 
@@ -431,7 +435,7 @@ function act(a, btn, host, p) {
       if (!got) return changed();
       /* Out of the pile, then offered. If the gift write fails the item would
          be nowhere, so it goes back in rather than evaporating. */
-      giveTo(uid, got, 'The narrator').then(sent => {
+      giveTo(uid, got, 'The narrator', { via: 'narrator', toName: who }).then(sent => {
         if (sent) toast(`${got.name} offered to ${who}`);
         else addToPile(got);
       });

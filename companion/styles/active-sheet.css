@@ -7315,3 +7315,7 @@ button.prog-badge {
 @media (prefers-reduced-motion: reduce) {
   .c20-card.c20-s1, .c20-card.c20-s2, .c20-card.c20-s3, .c20-card.c20-s4 { transition: none }
 }
+
+.inv-take-qty {
+    width: 3.2rem;
+}

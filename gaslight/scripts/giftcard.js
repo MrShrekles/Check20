@@ -17,8 +17,8 @@
 import { state } from './state.js';
 import { $, esc, toast } from './dom.js';
 import { isPlayerMode, PLAYER_CHAR_ID } from './session.js';
-import { acceptGift, declineGift, addToPile, toGear } from './loot.js';
-import { addToPack } from '../../scripts/check20/inventory.js';
+import { acceptGift, declineGift, addToPile } from './loot.js';
+import { receiveTransfer, fromLabel } from '../../scripts/check20/inventory.js';
 import { activeCharacterId, refreshSheet } from './sheet.js';
 import { addMsg, now } from './chat.js';
 import { id } from './state.js';
@@ -76,6 +76,8 @@ function render(g, dlg) {
         <b>${esc(g.name || 'An item')}</b>
         ${line ? `<small>${esc(line)}</small>` : ''}
         ${g.desc ? `<p>${esc(g.desc)}</p>` : ''}
+        ${g.amount > 1 ? `<small>x${esc(g.amount)}</small>` : ''}
+        ${fromLabel(g) ? `<span class="giftcat">${esc(fromLabel(g))}</span>` : ''}
         ${g.category && g.category !== 'gear'
     ? `<span class="giftcat">${esc(g.category)}</span>` : ''}
       </div>
@@ -100,7 +102,7 @@ async function take(g) {
   const entry = await acceptGift(g);
   if (ch) {
     ch.equipment ||= [];
-    addToPack(ch, toGear(entry), 1, id);
+    receiveTransfer(ch, entry, { shape: 'table', makeId: id, toName: ch.name || '' });
     refreshSheet(ch);
     toast(`${g.name || 'It'} is in ${ch.name || 'your'} kit`);
   } else {

@@ -28,6 +28,7 @@
 import { state } from './state.js';
 import { toast } from './dom.js';
 import { session, isPlayerMode } from './session.js';
+import { transferPayload, entryFromPayload } from '../../scripts/check20/inventory.js';
 
 const arc = () => window.__arc;
 const ready = () => !!(arc()?.db && session.room);
@@ -56,46 +57,15 @@ export const lootLive = () => unsubs.length > 0;
    Every field gets a concrete fallback because Firestore refuses `undefined`,
    and one stray key fails the whole write. */
 
-export function toPayload(it = {}) {
-  return {
-    name: String(it.name || 'Item'),
-    desc: String(it.desc || it.description || it.flavor || it.notes || ''),
-    category: String(it.category || 'gear'),
-    notes: String(it.notes || ''),
-    flavor: String(it.flavor || ''),
-    damage: String(it.damage || ''),
-    damageType: String(it.damageType || it.damage_type || ''),
-    range: String(it.range || ''),
-    check: String(it.check || ''),
-    properties: String(it.properties || ''),
-    attackBonus: +it.attackBonus || 0,
-    critRange: +it.critRange || 20,
-    /* The companion writes `armorRating`; this app's catalogue calls the same
-       number `armor`, and `gearKind()` reads it to tell armour from kit. */
-    armorRating: +(it.armorRating ?? it.armor) || 0,
-    moveMod: +it.moveMod || 0,
-    lowlightMod: +it.lowlightMod || 0,
-    bulk: Number.isFinite(+it.bulk) ? +it.bulk : 1,
-    // The pile's `amount` is the sheet's `qty`: one field on the wire, read as 1 when missing.
-    amount: Math.max(1, Math.round(+it.amount || +it.qty || 1)),
-  };
-}
+/* Built once, in scripts/check20/inventory.js, and used by the phone as well.
+   `count` and `meta` stamp a new hop (see transferPayload); without them the
+   item's own `from` and `history` pass along unchanged. */
+export const toPayload = (it = {}, count, meta) => transferPayload(it, count, meta);
 
-/** A payload, as a row this app's gear panel understands. */
+/** A payload, as a row this app's gear panel understands (`qty` from `amount`,
+    `from` and `history` kept). Land it with receiveTransfer. */
 export function toGear(p = {}) {
-  const entry = {
-    name: p.name || 'Item',
-    category: p.category || 'gear',
-    description: p.desc || p.flavor || p.notes || '',
-  };
-  for (const k of ['damage', 'damageType', 'range', 'check', 'properties', 'notes']) {
-    if (p[k]) entry[k] = p[k];
-  }
-  if (p.armorRating) entry.armor = p.armorRating;
-  if (p.attackBonus) entry.attackBonus = p.attackBonus;
-  if (p.moveMod) entry.moveMod = p.moveMod;
-  if (p.lowlightMod) entry.lowlightMod = p.lowlightMod;
-  if (Number.isFinite(+p.bulk)) entry.bulk = +p.bulk;
+  const entry = entryFromPayload(p, 'table');
   if (+p.amount > 1) entry.qty = Math.round(+p.amount);
   return entry;
 }
@@ -165,12 +135,13 @@ export function startLoot() {
 
 /** Put something in the pile. Stacks onto a matching row rather than adding
     a second one, the way the party panel's own list does. */
-export async function addToPile(item) {
+export async function addToPile(item, count, meta) {
   if (!ready()) return false;
   const a = arc();
-  const p = toPayload(item);
+  const p = toPayload(item, count, meta);
+  const mark = f => (f ? `${f.name}|${f.via}` : '');
   const same = pile.find(x => String(x.name).toLowerCase() === p.name.toLowerCase()
-    && String(x.desc || '') === p.desc);
+    && String(x.desc || '') === p.desc && mark(x.from) === mark(p.from));
   try {
     if (same) {
       await a.updateDoc(a.doc(a.db, 'rooms', session.room, 'loot', same.id),
@@ -188,27 +159,28 @@ export async function addToPile(item) {
 }
 
 /**
- * Take one out of the pile.
+ * Take `count` (default one) out of the pile.
  *
  * Out of the pile first, onto the sheet second. The caller does the second
- * half, so a narrator taking something for an NPC and a player claiming it
- * onto their character can share this.
+ * half (receiveTransfer with via 'party'), so a narrator taking something for
+ * an NPC and a player claiming it onto their character can share this.
  *
  * @returns the payload that was removed, or null if it could not be.
  */
-export async function takeFromPile(id) {
+export async function takeFromPile(id, count = 1) {
   if (!ready()) return null;
   const a = arc();
   const item = pile.find(x => x.id === id);
   if (!item) return null;
+  const have = Math.max(1, +item.amount || 1);
+  const n = Math.min(have, Math.max(1, Math.floor(+count) || 1));
   try {
-    if ((+item.amount || 1) <= 1) {
+    if (n >= have) {
       await a.deleteDoc(a.doc(a.db, 'rooms', session.room, 'loot', id));
     } else {
-      await a.updateDoc(a.doc(a.db, 'rooms', session.room, 'loot', id),
-        { amount: (+item.amount || 1) - 1 });
+      await a.updateDoc(a.doc(a.db, 'rooms', session.room, 'loot', id), { amount: have - n });
     }
-    return { ...item, amount: 1 };
+    return { ...item, amount: n };
   } catch (err) {
     console.warn('[gaslight] could not take from the pile:', err);
     toast('Somebody may have taken that already');
@@ -216,13 +188,18 @@ export async function takeFromPile(id) {
   }
 }
 
-/** Hand one item to one player. They are asked before it lands. */
-export async function giveTo(uid, item, fromName = '') {
+/** Hand an item to one player (`count` of it, default what the item says).
+    They are asked before it lands. `via` is 'gift', or 'narrator' for a grant;
+    `toName` is for the history line. */
+export async function giveTo(uid, item, fromName = '', { count, via = 'gift', toName = '' } = {}) {
   if (!ready() || !uid) return false;
   const a = arc();
   try {
     await a.setDoc(a.doc(a.db, 'rooms', session.room, 'gifts', crypto.randomUUID()), {
-      ...toPayload(item),
+      ...toPayload(item, count, {
+        via, toName, fromUid: a.uid || '',
+        fromName: via === 'narrator' ? 'the Narrator' : String(fromName || 'A player'),
+      }),
       toUid: uid,
       fromUid: a.uid || '',
       fromName: String(fromName || (isPlayerMode() ? 'A player' : 'The narrator')),
@@ -247,10 +224,11 @@ async function dropGift(id) {
   }
 }
 
-/** Take a gift. The doc goes, so it cannot be applied twice. */
+/** Take a gift. The doc goes, so it cannot be applied twice. Returns the
+    payload; land it with receiveTransfer. */
 export async function acceptGift(gift) {
   await dropGift(gift.id);
-  return toGear(gift);
+  return gift;
 }
 
 /**

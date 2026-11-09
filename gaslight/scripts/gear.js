@@ -9,6 +9,9 @@
    Bulk over Strength is Pinned; over twice Strength adds Exhaustion. */
 
 import { esc, toast } from './dom.js';
+import { addToPile, giveTo } from './loot.js';
+import { inTheRoom } from './sync.js';
+import { session } from './session.js';
 import { get, load } from './data.js';
 import { id, state } from './state.js';
 import { bindDragReorder } from './reorder.js';
@@ -16,7 +19,7 @@ import { bulkStatus, isArmor, checkTotal, checkKey, checkLabel } from './charact
 import { rollCheck, postNote, addMsg, now } from './chat.js';
 import {
   gearKind, slotOf, isEquippable, qtyOf, equip, unequip, equippedGroups, equippedWeapons, packOf,
-  addToPack, bumpQty, setHands, handsAvailable,
+  addToPack, bumpQty, setHands, handsAvailable, detach, fromLabel, historyLines,
 } from '../../scripts/check20/inventory.js';
 import { damageFormulas } from './formulas.js';
 import { rowAct, rowActs, rowTags } from './rowcard.js';
@@ -30,6 +33,11 @@ let onChanged = () => { };
 /* Which item has its editor open. Kept here rather than on the item so it is
    not saved with the table: an open drawer is not part of the character. */
 let editing = null;
+/* Which item has its Give picker open, and what the last Equip / Unequip put
+   away. The phone shows the same line above its Equipped list. Neither is
+   saved. */
+let giving = null;
+let equipSaid = '';
 
 export function initGear(changedCallback) { onChanged = changedCallback; }
 export const ensureGearData = () => load('weapons', 'armor', 'items', 'damage');
@@ -52,7 +60,7 @@ const fightOn = () => (state.init?.list || []).length > 0;
 function changeEquipped(ch, it, on) {
   const r = (on ? equip : unequip)(ch, it, { name: ch.name || 'Unnamed' });
   if (!r.ok) return;
-  toast(r.said);
+  equipSaid = r.said;
   if (r.swap && fightOn()) addMsg({ type: 'sys', text: r.swap, time: now() });
   onChanged(ch);
 }
@@ -135,11 +143,12 @@ function equippedBlock(ch) {
   hands.innerHTML = `Hands <input type="number" min="1" max="8" step="1" value="${handsAvailable(ch)}" data-hands>`;
   hands.querySelector('input').addEventListener('change', e => {
     const r = setHands(ch, e.target.value, { name: ch.name || 'Unnamed' });
-    if (r.said) toast(r.said);
+    equipSaid = r.said || '';
     if (r.swap && fightOn()) addMsg({ type: 'sys', text: r.swap, time: now() });
     onChanged(ch);
   });
   el.appendChild(hands);
+  if (equipSaid) el.insertAdjacentHTML('beforeend', `<p class="equipsaid">${esc(equipSaid)}</p>`);
   const groups = equippedGroups(ch);
   if (!groups.length) {
     el.insertAdjacentHTML('beforeend', '<div class="sempty" style="padding:14px 0">Nothing in hand or worn. Equip something from the Pack.</div>');
@@ -176,7 +185,9 @@ function packBlock(ch) {
   /* Something the catalogue has not got: a blank item, opened for editing
      straight away so there is never an unnamed row to hunt for. */
   head.querySelector('[data-gear=custom]').addEventListener('click', () => {
-    const it = addToPack(ch, { name: 'New item', category: 'Custom' }, 1, id);
+    /* Always a fresh row: addToPack would stack it onto an untouched "New item". */
+    const it = { name: 'New item', category: 'Custom', equipped: false, id: id() };
+    (ch.equipment ||= []).push(it);
     editing = it.id;
     onChanged(ch);
   });
@@ -314,12 +325,63 @@ function gearEditor(it) {
           <textarea data-gf="description" rows="2">${esc(it.description ?? '')}</textarea>
         </label>
       </div>
+      ${historyLines(it).length ? `<div class="gehist"><b>History</b>
+        <ul>${historyLines(it).map(l => `<li>${esc(l)}</li>`).join('')}</ul></div>` : ''}
       <div class="gehint">Checks are a comma-separated list; the attack tray offers
         them and lets any other be chosen. Armour, bulk and the check bonus feed
         the sheet's totals.</div>
       <button class="tbbtn gedrop" data-act="drop"
         title="Take it off this character. There is no party inventory to drop it into yet.">Remove this item</button>
     </div>`;
+}
+
+/* ---- giving: the same question the phone asks ---- */
+
+/** Who it can go to: the party inventory, or anybody else in the room. Only
+    with a live room, because the pile and gifts are the room's. */
+function giveBox(it) {
+  const a = window.__arc;
+  if (!session.room || !a?.db) {
+    return `<div class="givebox"><p class="gehint">Join a room to give items to your party.</p></div>`;
+  }
+  const have = qtyOf(it);
+  const others = inTheRoom().filter(p => p.uid !== a.uid);
+  return `
+    <div class="givebox">
+      ${have > 1 ? `<label>How many <input type="number" min="1" max="${have}" value="${have}" data-gq></label>` : ''}
+      <button class="tbbtn" data-gt="party" title="Anyone can take it">Party Inventory</button>
+      ${others.map(p => `<button class="tbbtn" data-gt="player" data-uid="${esc(p.uid)}"
+        data-name="${esc(p.name)}" title="They are asked before it lands">${esc(p.name)}</button>`).join('')}
+      <button class="tbbtn" data-gt="off" title="Never mind">Cancel</button>
+    </div>
+    <div class="gehint">The item leaves your sheet once it is sent.</div>`;
+}
+
+function wireGiveBox(row, ch, it) {
+  row.querySelectorAll('[data-gt]').forEach(b => b.addEventListener('click', () => {
+    const t = b.dataset.gt;
+    if (t === 'off') { giving = null; return onChanged(ch); }
+    const have = qtyOf(it);
+    const n = Math.min(have, Math.max(1, Math.floor(+row.querySelector('[data-gq]')?.value) || have));
+    giveAway(ch, it, t === 'party' ? { kind: 'party' } : { kind: 'player', uid: b.dataset.uid, name: b.dataset.name }, n);
+  }));
+}
+
+async function giveAway(ch, it, target, n) {
+  const a = window.__arc;
+  const me = ch.name || 'A player';
+  const ok = target.kind === 'party'
+    ? await addToPile(it, n, { via: 'party', fromName: me, fromUid: a?.uid || '', toName: 'the party' })
+    : await giveTo(target.uid, it, me, { count: n, toName: target.name });
+  if (!ok) return;                      // loot.js has already said why
+  const r = detach(ch, it, n, { name: me });
+  equipSaid = r.said;
+  if (r.swap && fightOn()) addMsg({ type: 'sys', text: r.swap, time: now() });
+  const where = target.kind === 'party' ? 'the party inventory' : target.name;
+  addMsg({ type: 'sys', text: `${me} gave ${it.name}${n > 1 ? ` x${n}` : ''} to ${where}.`, time: now() });
+  giving = null;
+  toast(`${it.name}${n > 1 ? ` x${n}` : ''} given to ${where}`);
+  onChanged(ch);
 }
 
 function wireGearEditor(row, ch, it) {
@@ -374,6 +436,7 @@ function gearRow(ch, it, index = 0, section = 'pack') {
           <span class="gearicon" aria-hidden="true">${KIND_ICON[kind]}</span>
           <b>${esc(it.name)}</b>${qty > 1 ? ` <span class="qtyx" title="Quantity">×${qty}</span>` : ''}
           ${it.category ? `<span class="feattag">${esc(it.category)}</span>` : ''}
+          ${fromLabel(it) ? `<span class="feattag fromtag" title="Where this came from. See History in the item's editor.">${esc(fromLabel(it))}</span>` : ''}
           ${section === 'pack' ? `<span class="qtyctl">
             <button data-act="qtydn" title="One fewer" aria-label="One fewer">&minus;</button>
             <button data-act="qtyup" title="One more" aria-label="One more">+</button></span>` : ''}
@@ -389,8 +452,17 @@ function gearRow(ch, it, index = 0, section = 'pack') {
   )}
       ${canEquip ? `<button class="tbbtn eqbtn" data-act="equip"
         title="${it.equipped === true ? 'Put it back in the Pack' : 'Take it in hand or put it on. Whatever is in the way goes back to the Pack.'}">${it.equipped === true ? 'Unequip' : 'Equip'}</button>` : ''}
+      <button class="tbbtn eqbtn" data-act="give"
+        title="Give it to another player or to the party inventory. An equipped item is put away first.">Give</button>
     </div>
+    ${giving === it.id ? giveBox(it) : ''}
     ${editing === it.id ? gearEditor(it) : ''}`;
+
+  if (giving === it.id) wireGiveBox(row, ch, it);
+  row.querySelector('[data-act=give]').addEventListener('click', () => {
+    giving = giving === it.id ? null : it.id;
+    onChanged(ch);
+  });
 
   if (editing === it.id) wireGearEditor(row, ch, it);
   row.querySelector('[data-act=edit]').addEventListener('click', () => {
@@ -400,6 +472,7 @@ function gearRow(ch, it, index = 0, section = 'pack') {
 
   row.querySelector('[data-act=fav]')?.addEventListener('click', () => {
     if (it.fav) delete it.fav; else it.fav = true;
+    equipSaid = '';
     onChanged(ch);
   });
   row.querySelector('[data-act=equip]')?.addEventListener('click', () => changeEquipped(ch, it, it.equipped !== true));

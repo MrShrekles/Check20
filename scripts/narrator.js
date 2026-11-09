@@ -753,29 +753,6 @@ async function removeLootItem(id) {
 
 let awardItemId = null;
 
-// Normalised to what the player sheet's equipmentFromPayload() reads back.
-// Firestore rejects undefined, so every field gets a concrete fallback.
-function lootToGiftPayload(item) {
-    return {
-        name:        item.name        || 'Item',
-        desc:        item.desc        || '',
-        category:    item.category    || 'gear',
-        notes:       item.notes       || '',
-        flavor:      item.flavor      || '',
-        damage:      item.damage      || '',
-        damageType:  item.damageType  || '',
-        range:       item.range       || '',
-        check:       item.check       || '',
-        properties:  item.properties  || '',
-        attackBonus: item.attackBonus || 0,
-        critRange:   item.critRange   || 20,
-        armorRating: item.armorRating || 0,
-        moveMod:     item.moveMod     || 0,
-        lowlightMod: item.lowlightMod || 0,
-        bulk:        item.bulk ?? 1,
-    };
-}
-
 function openAwardDialog(id) {
     const dlg  = document.getElementById('award-item-dialog');
     const list = document.getElementById('award-target-list');
@@ -821,7 +798,9 @@ async function awardItemTo(uid, playerName) {
     const item = fbLoot.find(x => x.id === id);
     if (!item) return closeAwardDialog();
 
-    const payload = lootToGiftPayload(item);
+    // A grant from the Narrator is marked as one, whatever the item's earlier history.
+    const payload = window.Check20.transferPayload(item, 1,
+        { via: 'narrator', fromName: 'the Narrator', fromUid: arc.uid || '', toName: playerName });
 
     try {
         await arc.setDoc(arc.doc(arc.db, 'rooms', currentRoomCode, 'gifts', crypto.randomUUID()), {
@@ -3458,7 +3437,7 @@ function renderGenGodList() {
                     <span class="gen-mon-group">${words.slice(0, 3).join(' · ')}</span>
                 </div>
                 <div class="gen-mon-stats">
-                    <span>Rank <strong>${g.rank ?? '-'}</strong></span>
+                    <span>${typeof godTier === 'function' && godTier(g.rank) ? godTier(g.rank).name + ' &middot; ' : ''}Rank <strong>${g.rank ?? '-'}</strong></span>
                 </div>
                 <div class="gen-mon-card-btns">
                     <button class="gen-mon-toggle" data-cid="${cid}">▾</button>
@@ -3509,7 +3488,7 @@ function renderGenGodList() {
             const words = (g.words || '').split(',').map(w => w.trim()).filter(Boolean);
             postToSharedChat({
                 type: 'feature', name: g.name,
-                tags: [`Rank ${g.rank ?? '-'}`, ...(g.location ? [g.location] : []), ...words.slice(0, 3)],
+                tags: [...(typeof godTier === 'function' && godTier(g.rank) ? [godTier(g.rank).name] : []), `Rank ${g.rank ?? '-'}`, ...(g.location ? [g.location] : []), ...words.slice(0, 3)],
                 desc: g.desc || '',
                 time: chatTimestamp(), diceRolls: [],
             });

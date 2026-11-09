@@ -17,6 +17,7 @@
 import { esc, detemplate } from './dom.js';
 import { get, load } from './data.js';
 import { id as newId } from './state.js';
+import { addStartingKit } from '../../scripts/check20/inventory.js';
 import {
   CHECKS, ALL_CHECKS, checkLabel, woundsMax, manaMax, movement, lowLight,
   makeCharacter, TOKEN_COLORS,
@@ -554,7 +555,10 @@ function reviewStep(ch) {
 
 function finish(ch) {
   const extra = ch.draft.extraEquip.split('\n').map(s => s.trim()).filter(Boolean);
-  ch.equipment = [...classKit(ch.classKey), ...extra.map(n => resolveItem(n))];
+  /* Through the shared kit rule, so the table starts a character the way the
+     phone does: stacked by addToPack, then worn and wielded within the limits. */
+  ch.equipment = [];
+  addStartingKit(ch, [...classKit(ch.classKey), ...extra.map(n => resolveItem(n))], newId);
   ch.level = 1;
   ch.name = ch.name.trim();
   // Start at full wounds, mana and armour: zeroed pools refill on reconcile.
