@@ -7319,3 +7319,40 @@ button.prog-badge {
 .inv-take-qty {
     width: 3.2rem;
 }
+
+/* ============ the Narrator's read-only sheet view ============
+   Drawn by scripts/check20/sheetview.js, shared by the table and the phone.
+   The same rules sit in companion/styles/active-sheet.css (the Narrator page
+   loads that one). Tokens only, so the light theme follows. */
+
+.c20-sv-body { max-height: 62vh; overflow-y: auto }
+.c20-sv { display: flex; flex-direction: column; gap: var(--space-3); color: var(--text); font-size: calc(13px * var(--fs)) }
+.c20-sv-head h3 { margin: 0; font-family: var(--font-head); color: var(--gold-bright); font-size: calc(17px * var(--fs)) }
+.c20-sv-head p { margin: 2px 0 0; color: var(--text-muted) }
+.c20-sv-asof { font-size: calc(11px * var(--fs)); color: var(--text-faint) }
+.c20-sv-sec h4 { margin: 0 0 var(--space-1); font-size: calc(11px * var(--fs)); letter-spacing: 1px; text-transform: uppercase; color: var(--teal-text) }
+.c20-sv-sec h4 small { color: var(--text-faint); letter-spacing: 0 }
+.c20-sv-vitals { display: grid; grid-template-columns: auto 1fr auto 1fr; gap: 2px var(--space-3) }
+.c20-sv-vk { color: var(--text-muted) }
+.c20-sv-vv { font-weight: 700 }
+.c20-sv-conds, .c20-sv-checks { display: flex; flex-wrap: wrap; gap: var(--space-1); margin-top: var(--space-2) }
+.c20-sv-checks { margin-top: 0 }
+.c20-sv-check, .c20-sv-cond, .c20-sv-tag, .c20-sv-badge {
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-pill);
+  padding: 1px 8px;
+  background: var(--surface-2)
+}
+.c20-sv-check b { color: var(--gold-mid) }
+.c20-sv-cond { border-color: var(--warn); color: var(--warn) }
+.c20-sv-badge { border-color: var(--gold); color: var(--gold-mid) }
+.c20-sv-tag { color: var(--teal-text) }
+.c20-sv-list, .c20-sv-hist { list-style: none; margin: 0; padding: 0 }
+.c20-sv-item { padding: 5px 0; border-bottom: 1px solid var(--line); display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px var(--space-2) }
+.c20-sv-iname { font-weight: 700 }
+.c20-sv-qty { color: var(--text-muted) }
+.c20-sv-fav { color: var(--gold-bright) }
+.c20-sv-detail { flex-basis: 100%; color: var(--text-muted); font-size: calc(12px * var(--fs)) }
+.c20-sv-hist { flex-basis: 100%; color: var(--text-muted); font-size: calc(11.5px * var(--fs)); padding-left: var(--space-3) }
+.c20-sv-none { margin: 0; color: var(--text-faint) }
+.c20-sv-bar { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2) }

@@ -39,6 +39,7 @@
     <script type="module" src="../scripts/firebase.js"></script>
     <script src="../scripts/arc-vocab.js" defer></script>
     <script src="../scripts/auth-gate.js" defer></script>
+    <script src="../scripts/god-tiers.js" defer></script>
     <script src="../scripts/narrator.js" defer></script>
 </head>
 
@@ -878,6 +879,21 @@
             <button class="nar-dialog-action" id="btn-ped-archive" type="button">Archive Character</button>
             <button class="nar-dialog-action nar-dialog-action--danger" id="btn-ped-remove" type="button">Remove from Party</button>
             <button class="nar-dialog-action nar-dialog-action--cancel" id="btn-ped-cancel" type="button">Cancel</button>
+        </div>
+    </dialog>
+
+    <!-- A player's sheet, read-only: one read when opened, one per Refresh -->
+    <dialog id="sheet-view-dialog" class="arc-modal rooms-dialog" style="--modal-w:520px">
+        <div class="arc-modal-inner rooms-dialog-inner">
+            <div class="rooms-head">
+                <span class="rooms-kicker">Player sheet</span>
+                <button class="icon-btn" id="sheet-view-close" type="button" aria-label="Close">&#10005;</button>
+            </div>
+            <div class="c20-sv-body" id="sheet-view-body"></div>
+            <div class="rooms-actions">
+                <button class="room-btn" id="sheet-view-refresh" type="button">Refresh</button>
+                <button class="room-btn" id="sheet-view-done" type="button">Done</button>
+            </div>
         </div>
     </dialog>
 

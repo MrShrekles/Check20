@@ -305,6 +305,7 @@ document.getElementById('btn-leave-session')?.addEventListener('click', async ()
     if (room && arc?.db && arc?.uid) {
         try {
             await arc.deleteDoc(arc.doc(arc.db, 'rooms', room, 'players', arc.uid));
+            try { await arc.deleteDoc(arc.doc(arc.db, 'rooms', room, 'sheets', arc.uid)); } catch {}
 
             // Departure announcement
             const active     = (() => { try { return JSON.parse(localStorage.getItem('arc-active-sheet') || 'null'); } catch { return null; } })();

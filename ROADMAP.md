@@ -57,6 +57,13 @@ Design picks below were settled with the Narrator on 2026-11-09.
 - [x] **Success glow** (confirmed): each degree of success makes the roll card a little more
   visible, a soft glow that grows per degree. In the light theme, stronger ink and border instead
   of glow. CSS only, on the shared `c20-` cards, held still under `prefers-reduced-motion`.
+- [x] Give from the VTT sheet, Take from the party pile with a count, and item history (`from`, ten-hop
+  `history`, badge on the row) in both apps. Built 2026-11-09, not yet checked by hand; notes in gaslight/docs/notes/B11b.md
+- [x] The Narrator can view a player's sheet (read-only copy at `rooms/{CODE}/sheets/{uid}`, opened on demand,
+  received items first). Built 2026-11-09, not yet checked by hand; notes in gaslight/docs/notes/narrator-sheet-view.md
+- [ ] Inventory and sheet view follow-ups: Narrator's pile Give hands over a count; Narrator pile entries read
+  "from the Narrator"; full class feature and spell lists in the sheet view; sheet copies cleared when a
+  session ends; the VTT has no Leave path
 - [ ] **Paper sheet printout** (asked 2026-11-09): print the active character from the VTT as a clean
   paper sheet (print stylesheet, light ink, no app chrome). Look at reusing the website's `charsheet.html`.
   Paper play is a first-class way to play, so rules that only work digitally are avoided: a shield
@@ -95,6 +102,7 @@ Design picks below were settled with the Narrator on 2026-11-09.
 - [ ] Per-field merge for player write-back (only vitals go back today); cloud create for a character made at the table
 - [ ] Character picker in the lobby (stale `charId`)
 - [ ] Firestore rules Stage 2: exercise the `journal` block, retire the catch-all
+  - Add `sheets/{uid}` (owner writes, Narrator reads) and verify the sender on gifts so an item's `from` cannot be forged. Until then both are honour-system.
 - [ ] G4 Player-to-player trade (blocked on D10)
 - [ ] G6.4 A phone opening an invite is offered the Companion
 

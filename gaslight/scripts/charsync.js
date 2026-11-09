@@ -48,6 +48,7 @@ import { renameTokensEverywhere } from './order.js';
 import {
   toCanonical, copyVitals, vitalsPrint, cloudRecord, playerSummary,
 } from '../../scripts/check20/shape.js';
+import { sheetPublisher } from '../../scripts/check20/sheetview.js';
 
 const arc = () => window.__arc;
 const DEBOUNCE_MS = 3000;
@@ -97,7 +98,27 @@ export async function startCharSync() {
   }, err => console.warn('[gaslight] your character could not be followed:', err));
 }
 
+/* The read-only copy the Narrator can open: written only when it changed, ten
+   seconds after the last change, and once on the first look in a room. */
+let sheetPub = null;
+let sheetRoom = '';
+function publishSheetCopy(ch) {
+  const a = arc();
+  const room = session.room;
+  if (!room) return;
+  if (!sheetPub || sheetRoom !== room) {
+    sheetRoom = room;
+    sheetPub = sheetPublisher({
+      write: snap => a.setDoc(a.doc(a.db, 'rooms', room, 'sheets', a.uid), { ...snap, updatedAt: a.serverTimestamp() }),
+    });
+    sheetPub.publishNow(ch);
+    return;
+  }
+  sheetPub.note(ch);
+}
+
 export function stopCharSync() {
+  sheetPub?.reset(); sheetPub = null;
   unsub?.();
   unsub = null; latest = null; charId = null;
   clearTimeout(timer);
@@ -150,6 +171,7 @@ export function publishMyCharacter({ force = false } = {}) {
   if (!usable()) return;
   const ch = mine();
   if (!ch || ch.draft) return;
+  try { publishSheetCopy(ch); } catch (err) { console.warn('[gaslight] sheet copy:', err); }
   const vitalsMoved = latest && vitalsPrint(ch) !== lastVitals;
   const due = Date.now() - lastSummaryAt >= LIVENESS_MS;
   const summaryMoved = summaryPrint(ch) !== lastSummary;

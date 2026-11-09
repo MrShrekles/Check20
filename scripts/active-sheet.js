@@ -2793,6 +2793,7 @@ document.addEventListener('arc:firebase-ready', () => {
         const arc = window.__arc;
         if (arc?.db && arc?.uid) {
             try { await arc.deleteDoc(arc.doc(arc.db, 'rooms', room, 'players', arc.uid)); } catch {}
+            try { _sheetPub?.reset(); await arc.deleteDoc(arc.doc(arc.db, 'rooms', room, 'sheets', arc.uid)); } catch {}
         }
         localStorage.removeItem('arc-room');
         closeSettings();
@@ -3456,6 +3457,28 @@ let _lastPresence = '';
 let _lastPresenceAt = 0;
 const LIVENESS_MS = 5 * 60 * 1000;
 
+// The read-only copy of this sheet the Narrator can open (check20/sheetview.js).
+// The publisher decides: only a changed sheet is written, ten seconds after the
+// last change, and once on the first sync in a room. Nobody listens to it.
+let _sheetPub = null;
+let _sheetRoom = '';
+function publishSheetCopy(arc, room) {
+    try {
+        const C = C20();
+        if (!C.sheetPublisher) return;
+        if (!_sheetPub || _sheetRoom !== room) {
+            _sheetRoom = room;
+            _sheetPub = C.sheetPublisher({
+                write: snap => arc.setDoc(arc.doc(arc.db, 'rooms', room, 'sheets', arc.uid),
+                    { ...snap, updatedAt: arc.serverTimestamp() }),
+            });
+            _sheetPub.publishNow(phoneSave());
+            return;
+        }
+        _sheetPub.note(phoneSave());
+    } catch (e) { console.warn('[ARC] sheet copy failed:', e); }
+}
+
 async function syncToRoom({ force = false } = {}) {
     const arc  = window.__arc;
     const room = localStorage.getItem('arc-room');
@@ -3467,6 +3490,8 @@ async function syncToRoom({ force = false } = {}) {
            table on another device loads the same one (G2.2). */
         const body = C20().playerSummary(phoneSave(),
             { charId: localStorage.getItem('arc-active-save-id') || '' });
+
+        publishSheetCopy(arc, room);
 
         /* The fingerprint is of what was SAID, not of the timestamp - which is
            the whole trick, since a server timestamp differs every time and

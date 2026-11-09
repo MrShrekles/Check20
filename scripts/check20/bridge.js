@@ -24,6 +24,7 @@ import * as shape from './shape.js';
 import * as cards from './cards.js';
 import * as tray from './tray.js';
 import * as inventory from './inventory.js';
+import * as sheetview from './sheetview.js';
 
-window.Check20 = Object.freeze({ ...dice, ...rules, ...detect, ...character, ...shape, ...cards, ...tray, ...inventory });
+window.Check20 = Object.freeze({ ...dice, ...rules, ...detect, ...character, ...shape, ...cards, ...tray, ...inventory, ...sheetview });
 document.dispatchEvent(new CustomEvent('check20-ready'));

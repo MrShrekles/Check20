@@ -212,7 +212,7 @@ function renderParty() {
                 <span class="prow-stat prow-stat--xp">${xpVal}</span>
                 <button class="prow-edit-btn" data-id="${row.id}" data-name="${row.name}" data-source="${row.source}" aria-label="Edit ${row.name}">⋮</button>
             </div>
-            <div class="prow-detail" hidden><div class="prow-detail-grid">${details}</div></div>
+            <div class="prow-detail" hidden><div class="prow-detail-grid">${details}</div>${row.source === 'firebase' ? `<button class="room-btn prow-sheet-btn" data-sheet-uid="${row.id}" type="button">View sheet</button>` : ''}</div>
         </div>`;
     }).join('');
 
@@ -224,6 +224,9 @@ function renderParty() {
             detail.hidden = !detail.hidden;
             prow.classList.toggle('prow--open', !detail.hidden);
         });
+    });
+    el.querySelectorAll('[data-sheet-uid]').forEach(btn => {
+        btn.addEventListener('click', () => openSheetView(btn.dataset.sheetUid));
     });
     el.querySelectorAll('.prow-edit-btn').forEach(btn => {
         btn.addEventListener('click', () => {
@@ -263,6 +266,46 @@ document.getElementById('btn-add-player')?.addEventListener('click', function() 
     document.getElementById('pp-gold').value       = '0';
 
     saveNar(); renderParty(); closeForm(this);
+});
+
+// ── PLAYER SHEET VIEW ─────────────────────────────────────────────────────────
+// A player's app writes a read-only copy of their sheet to rooms/{CODE}/sheets/{uid}.
+// Opening it is one getDoc; Refresh is another. There is no listener on purpose.
+
+let viewingSheetUid = null;
+
+async function loadSheetView() {
+    const body = document.getElementById('sheet-view-body');
+    const arc  = window.__arc;
+    if (!body || !viewingSheetUid) return;
+    if (!arc?.db || !currentRoomCode || !window.Check20?.sheetHtml) {
+        body.innerHTML = '<p class="empty-hint">There is no room to read from.</p>';
+        return;
+    }
+    body.innerHTML = '<p class="empty-hint">Loading...</p>';
+    try {
+        const snap = await arc.getDoc(arc.doc(arc.db, 'rooms', currentRoomCode, 'sheets', viewingSheetUid));
+        body.innerHTML = snap.exists()
+            ? window.Check20.sheetHtml(snap.data())
+            : '<p class="empty-hint">No copy of this sheet yet. It appears once their app has published it.</p>';
+    } catch (e) {
+        body.innerHTML = '<p class="empty-hint">The sheet could not be read.</p>';
+        console.error('[ARC] sheet view failed:', e);
+    }
+}
+
+function openSheetView(uid) {
+    viewingSheetUid = uid;
+    document.getElementById('sheet-view-dialog')?.showModal();
+    loadSheetView();
+}
+
+document.getElementById('sheet-view-refresh')?.addEventListener('click', loadSheetView);
+['sheet-view-close', 'sheet-view-done'].forEach(id => {
+    document.getElementById(id)?.addEventListener('click', () => {
+        viewingSheetUid = null;
+        document.getElementById('sheet-view-dialog')?.close();
+    });
 });
 
 // ── PLAYER EDIT DIALOG ────────────────────────────────────────────────────────
