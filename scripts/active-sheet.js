@@ -406,6 +406,7 @@ async function loadClassData() {
         mountPlayPanel();
         mountInventoryPanel();
         mountBioPanel();
+        mountFeaturesPanel();
     } catch (e) { console.warn('Could not load class data', e); }
 }
 
@@ -1567,6 +1568,7 @@ function setFeatTab(target) {
     document.querySelectorAll('.feat-tab-content').forEach(c =>
         c.classList.toggle('is-active', c.id === `feat-tab-${target}`));
     if (target === 'class') renderSpeciesView();
+    else closeFeaturePicker();
     if (target === 'spells') renderSpellsPanel();
     if (state.char) state.char.featTab = target;
 }
@@ -2769,10 +2771,11 @@ function companionHost() {
         layout: 'touch',
         room: hostRoom,
         give: hostGive,
-        // Optional members (S6, Bio). Choosing a species stays this page's
-        // own modal until S8; the colour preview is applyTheme's path; Print
+        // Optional members (S6, Bio). Change takes the player to the Features
+        // tab with the shared species drill open (S8: the table's card chooser,
+        // not the old modal); the colour preview is applyTheme's path; Print
         // sheet hands over the save as the old Bio link did.
-        pickSpecies: () => openSpeciesPicker(),
+        pickSpecies: () => showSpeciesDrill(),
         previewAccent: pair => C20().applyAccentVars(document.documentElement, pair),
         printSheet: () => {
             saveState();
@@ -2905,6 +2908,53 @@ function mountPlayPanel() {
     for (const child of tab.children) if (child !== el) child.hidden = true;
     const resources = document.getElementById('res-editor')?.closest('.section');
     if (resources) resources.hidden = true;
+}
+
+// ── FEATURES: THE SHARED SECTION (one-sheet S8) ──────────────────────────────
+// Identity (species, class, path, talent), the feature cards and Other Gains
+// are scripts/check20/sheet/sections/features.js, the same section the table
+// draws: the table's read-before-you-pick card chooser on both apps, sized for
+// touch here. Mounted at the top of Features > Class once the class data is in.
+// The old Class & Path (its three selects), the species view, the step cards
+// and the Other Gains block are hidden, not removed (S12 retires them), and so
+// is the species modal: Bio's Change now opens the chooser's species drill.
+// Choosing a class, path, talent or species is identity.js's rules, then this
+// page's hostChanged (Mana, class resource, armor, save, redraw).
+// Notes: gaslight/docs/notes/one-sheet-s8.md.
+let _featMount = null;
+
+function mountFeaturesPanel() {
+    if (_featMount || !window.Check20Sheet?.sections?.().includes('features')) return;
+    const tab = document.getElementById('feat-tab-class');
+    if (!tab) return;
+    const el = document.createElement('div');
+    el.id = 'features-mount';
+    tab.prepend(el);
+    try {
+        _featMount = mountSheetSection('features', el);
+    } catch (e) {
+        console.warn('[ARC] the shared Features did not mount; keeping the old one:', e.message || e);
+        el.remove();
+        return;
+    }
+    for (const child of tab.children) if (child !== el) child.hidden = true;
+}
+
+// Bio's Change: the Features tab, the species drill from its start.
+function showSpeciesDrill() {
+    setActivePanel('actions');
+    setFeatTab('class');
+    window.Check20Sheet?.features?.openSpeciesDrill?.();
+    _featMount?.redraw();
+    document.getElementById('features-mount')?.scrollIntoView?.({ block: 'start' });
+}
+
+// Leaving the Features tab closes an open chooser, as the table's does.
+function closeFeaturePicker() {
+    const f = window.Check20Sheet?.features;
+    if (!f?.pickerOpen?.()) return;
+    f.resetFeaturePicker();
+    _featMount?.redraw();
 }
 
 // The shared rules read a character's class text (Mana, the casting check,
@@ -4207,6 +4257,7 @@ function setActivePanel(key) {
         if (notif) notif.hidden = true;
         return;
     }
+    if (key !== 'actions') closeFeaturePicker();
     Object.entries(els.panels).forEach(([k, el]) => el?.classList.toggle('is-active', k === key));
     els.navBtns.forEach(b => b.classList.toggle('is-active', b.dataset.nav === key));
     // play-tab-bio sits outside panel-play in the DOM; manually sync its visibility

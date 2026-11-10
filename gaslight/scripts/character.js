@@ -16,13 +16,14 @@
    from the phone, and feature edits. */
 
 import {
-  CHECK_KEYS, stepKey,
+  CHECK_KEYS,
 } from '../../scripts/check20/rules.js';
 import {
   woundsMax, manaMax, manaKnown, classResGain, recalcGear,
 } from '../../scripts/check20/character.js';
 import { SHAPE, toCanonical, pruneDurations } from '../../scripts/check20/shape.js';
 import { readStatLines } from '../../scripts/check20/inventory.js';
+import { grantOpeningSteps } from '../../scripts/check20/identity.js';
 
 /* Feature edits are part of the one character shape (G0.3), so they live
    with it in scripts/check20/shape.js and the phone uses the same code. */
@@ -245,16 +246,9 @@ export function fromActiveSheet(saved, { id, color, stepsOf, classFeatures } = {
    progression.js already imports features.js. `stepKey` and `isFreeStep`
    themselves are shared, in scripts/check20/rules.js. */
 
-/** Mark the opening step of whichever path and talent the character has.
-    Safe to call repeatedly; it is how a character chosen before this existed
-    picks the step up. */
-export function grantOpeningSteps(ch) {
-  if (!ch) return ch;
-  const prog = ch.progression ||= {};
-  if (ch.pathName) (prog.pathChecked ||= {})[stepKey(ch.pathName, 0)] = true;
-  if (ch.talentName) (prog.talentChecked ||= {})[stepKey(ch.talentName, 0)] = true;
-  return ch;
-}
+/* grantOpeningSteps moved to scripts/check20/identity.js (one-sheet S8): choosing a path or
+   talent grants it there. Re-exported for the table, and imported for makeCharacter below. */
+export { grantOpeningSteps };
 
 /* What a step grants (+1 check, +1 Mana or +1 Class Resource, D12) is shared:
    allGains, checkGain, manaGain, classResGain, unassignedSteps, checkAtCap and

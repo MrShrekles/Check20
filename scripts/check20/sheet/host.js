@@ -61,9 +61,9 @@
    Optional members (S6). checkHost does not ask for them; a section that
    uses one checks for it and leaves its control out when it is missing.
 
-     pickSpecies(ch)           open the app's own species picker. Choosing a
-                               species is not shared yet (S8); each app opens
-                               the picker it has. Bio's Change button.
+     pickSpecies(ch)           take the player to the shared Features chooser
+                               with the species drill open (S8: the same card
+                               chooser on both apps). Bio's Change button.
      previewAccent(pair)       show a colour pair { a1, a2 } while a colour
                                picker is dragged, before it is saved.
      printSheet(ch)            hand the character to the paper sheet

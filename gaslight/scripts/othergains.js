@@ -9,25 +9,14 @@
 
 import { esc } from './dom.js';
 import { bindDragReorder } from './reorder.js';
+import { addOtherGain, removeOtherGain, MAX_GAIN_LEN } from '../../scripts/check20/othergains.js';
 
-const MAX_LEN = 160;
+/* The pure part (add, remove) moved to scripts/check20/othergains.js in one-sheet S8; the
+   Features section draws Other Gains on both apps. This block is the table's Progression
+   panel's Custom Gains. */
+export { addOtherGain, removeOtherGain };
 
-/** Add one gain; returns false when there is nothing to add. Pure. */
-export function addOtherGain(ch, text) {
-  const t = String(text ?? '').trim().slice(0, MAX_LEN);
-  if (!t) return false;
-  const p = ch.progression ||= {};
-  (p.otherGains = Array.isArray(p.otherGains) ? p.otherGains : []).push(t);
-  return true;
-}
-
-/** Remove the gain at index i; returns false when there is none. Pure. */
-export function removeOtherGain(ch, i) {
-  const list = ch.progression?.otherGains;
-  if (!Array.isArray(list) || i < 0 || i >= list.length) return false;
-  list.splice(i, 1);
-  return true;
-}
+const MAX_LEN = MAX_GAIN_LEN;
 
 /**
  * The block, as an `.sblock`. `title` is 'Other Gains' or 'Custom Gains'.

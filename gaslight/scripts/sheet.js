@@ -303,7 +303,7 @@ export function initSheet() {
   });
 
   // The features panel re-renders through the same funnel as every other edit.
-  initFeatures(changed);
+  initFeatures(changed, c => tableHost(c, changed));
   initGear(changed);
   initSpells(changed);
   initProgression(changed);

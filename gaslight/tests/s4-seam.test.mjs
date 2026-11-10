@@ -209,7 +209,9 @@ const SPECIES_MAP = { 0: { name: 'Human' }, 1: { name: 'Vozian' } };
 
 /* ---- mount ---- */
 {
-  is(sections(), [], 'nothing registered in this stage');
+  /* Importing a table module that mounts a section registers it (S8: features.js does), so
+     what is there already is noted, and the fake is checked against it. */
+  const already = sections();
   let renders = 0, cleanups = 0;
   registerSection('fake', {
     render(host, el) {
@@ -218,7 +220,7 @@ const SPECIES_MAP = { 0: { name: 'Human' }, 1: { name: 'Vozian' } };
       return () => { cleanups++; };
     },
   });
-  is(sections(), ['fake'], 'a registered section is listed');
+  is(sections(), [...already, 'fake'], 'a registered section is listed');
   throws(() => registerSection('fake', { render() { } }), /already registered/, 'a name registers once');
   throws(() => registerSection('nope', {}), /render\(host, el\) is missing/, 'a section needs render');
   const host = nullHost({ name: 'Mara' });
@@ -232,7 +234,7 @@ const SPECIES_MAP = { 0: { name: 'Human' }, 1: { name: 'Vozian' } };
   m.redraw();
   m.unmount();
   is([renders, cleanups], [2, 2], 'after unmount, redraw and unmount do nothing');
-  throws(() => mountSection('missing', {}, host), /"missing" is not registered \(known: fake\)/, 'an unknown name throws, naming the known ones');
+  throws(() => mountSection('missing', {}, host), new RegExp('"missing" is not registered \\(known: ' + [...already, 'fake'].join(', ') + '\\)'), 'an unknown name throws, naming the known ones');
   throws(() => mountSection('fake', {}, { ...nullHost(), give: undefined }), /give\(\) is missing/, 'a bad host throws, naming the missing member');
   throws(() => mountSection('fake', {}, { ...nullHost(), layout: 'phone' }), /layout must be/, 'a bad layout throws');
   throws(() => mountSection('fake', null, nullHost()), /no element/, 'no element throws');

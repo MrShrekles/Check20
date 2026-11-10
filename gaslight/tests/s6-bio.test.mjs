@@ -202,7 +202,8 @@ is(bio.bioValue('name', null), '', 'null is empty');
   ok(read('companion/active-sheet.html').includes('../styles/sheet/bio.css'), 'and the Companion');
   const as = read('scripts/active-sheet.js');
   ok(as.includes("mountSheetSection('bio'"), 'the Companion mounts it');
-  ok(/pickSpecies: \(\) => openSpeciesPicker\(\)/.test(as), 'with its own species modal');
+  /* S8: Change opens the shared chooser's species drill, not the old modal. */
+  ok(/pickSpecies: \(\) => showSpeciesDrill\(\)/.test(as), 'with the shared species drill');
   ok(read('gaslight/scripts/bio.js').includes("mountSection('bio'"), 'the table mounts it');
   const css = read('styles/sheet/bio.css');
   ok(!/#[0-9a-fA-F]{3,8}\b/.test(css), 'the stylesheet has no raw colours');

@@ -174,7 +174,7 @@ Next, in order:
 | S6 | [x] Bio **Done 2026-11-10**, not yet checked by hand; notes: gaslight/docs/notes/one-sheet-s6.md | [routine] |
 | S6b | [x] Fix what the hand check of 2026-11-10 found (list below, parts A then B). Do this before S7. **Done 2026-11-10**, not yet checked by hand; notes: gaslight/docs/notes/one-sheet-s6b.md | [hard] |
 | S7 | [x] Play (the two roll trays are the risk) **Done 2026-11-10**, not yet checked by hand; notes: gaslight/docs/notes/one-sheet-s7.md | [hard] |
-| S8 | Features (the picker is the risk) | [hard] |
+| S8 | [x] Features (the picker is the risk) **Done 2026-11-10**, not yet checked by hand; notes: gaslight/docs/notes/one-sheet-s8.md | [hard] |
 | S9 | Spells, then Progression. Also: a **Spellcasting check** block in Spells on both apps, showing which check this character casts with (default Spirit; each mage path names its own, detected from the class text as D13 already does), where that came from, and the override; and **"Magic" means the spellcasting check** (ruled 2026-11-10): "Magic -1" or "Magic +1" on gear adjusts whichever check the character casts with, in the shared recalcGear/parseCheckMods (scripts/check20/character.js), on both apps, with a test. | [routine] |
 | S10 | Rules as one shared data model; one Rules in the VTT | [routine] |
 | S11 | Quick bar, VTT only (was batch 2). Not on the Companion: the Narrator ruled it out for the phone on 2026-11-09. Pins still save with the character. | [hard] |

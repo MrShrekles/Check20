@@ -59,11 +59,15 @@ import './sheet/sections/inventory.js';
 import './sheet/sections/bio.js';
 /* S7: Play. */
 import './sheet/sections/play.js';
+/* S8: Features. Its picker state is module-level, so the page reaches it as
+   window.Check20Sheet.features (openSpeciesDrill, resetFeaturePicker). */
+import * as featuresSection from './sheet/sections/features.js';
 
 window.Check20Sheet = Object.freeze({
   registerSection, mountSection, sections,
   checkHost, HOST_FUNCTIONS, HOST_OPTIONAL, LAYOUTS,
   redrawKeepingFocus, focusKey, focusSelector, matchFocus,
+  features: featuresSection,
   ...html, ...rowcard, ...reorder, ...origins, ...formulas, ...lookups,
 });
 window.Check20 = Object.freeze({ ...dice, ...rules, ...detect, ...character, ...shape, ...cards, ...tray, ...inventory, ...sheetview, ...featurelist, ...invite, ...accent, ...durations, ...charmerge, ...narratorset, ...lookups });
