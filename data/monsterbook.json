@@ -369,7 +369,16 @@
       "damage": "1",
       "damage_type": "Psychic"
     },
-    "features": [],
+    "features": [
+      {
+        "name": "Lungless",
+        "type": "Passive",
+        "range": "",
+        "effect": "Immune to the coughing condition",
+        "duration": "",
+        "damage": ""
+      }
+    ],
     "art": "",
     "silver": true
   },
@@ -2876,6 +2885,14 @@
         "effect": "When you are reduced to 0 HP, you do not leave a corpse. You explode into a pile of white sand and splinters; all creatures within reach must make  a Physical check or be Knocked Prone.",
         "duration": "",
         "damage": ""
+      },
+      {
+        "name": "Lungless",
+        "type": "Passive",
+        "range": "",
+        "effect": "Immune to the coughing condition",
+        "duration": "",
+        "damage": ""
       }
     ],
     "art": ""
@@ -3382,6 +3399,14 @@
         "type": "Action",
         "range": "Self",
         "effect": "As an action remove the intangible condition until the end of your next turn. This happens automatically when your true name is called for the first time by a creature",
+        "duration": "",
+        "damage": ""
+      },
+      {
+        "name": "Lungless",
+        "type": "Passive",
+        "range": "",
+        "effect": "Immune to the coughing condition",
         "duration": "",
         "damage": ""
       }
