@@ -171,9 +171,21 @@
    sets --char-a1 and --char-a2 on the rail and adds .accented; a character
    made at the table has neither and keeps the teal and gold above.
 
-   Words in an accent are mixed toward --text, so any pick a player makes
-   stays readable: a dark colour lifts on dark, a pale one sinks on parchment.
-   62% is the companion's own mix (--accent-text). */
+   Words in an accent use --char-a1-text / --char-a2-text: the pick with only
+   its lightness moved until it reaches 4.5:1 on the theme's worst surface
+   (scripts/check20/accent.js computes the -dark and -light values; this picks
+   one with the same [data-theme] switch tokens.css uses). Fills and borders
+   keep the raw pick. */
+.accented {
+  --char-a1-text: var(--char-a1-text-dark);
+  --char-a2-text: var(--char-a2-text-dark)
+}
+
+:root[data-theme="light"] .accented {
+  --char-a1-text: var(--char-a1-text-light);
+  --char-a2-text: var(--char-a2-text-light)
+}
+
 .edgerail.accented .edgepanel {
   border-color: color-mix(in srgb, var(--char-a1) 70%, var(--teal));
   box-shadow: var(--shadow-panel), inset 0 3px 0 var(--char-a1)
@@ -184,7 +196,11 @@
 }
 
 .edgerail.accented .edgepanelhead .sectionname {
-  color: color-mix(in srgb, var(--char-a2) 62%, var(--text))
+  color: var(--char-a2-text)
+}
+
+.edgerail.accented .sblock > h4 {
+  color: var(--char-a2-text)
 }
 
 .edgerail.accented .edgetab {
@@ -654,7 +670,7 @@
 .scond {
   font-size: calc(11px * var(--fs));
   padding: 3px 9px;
-  border-radius: 11px;
+  border-radius: var(--radius-pill);
   border: 1px solid var(--teal);
   background: var(--bg);
   color: var(--cream)
@@ -1353,6 +1369,44 @@
   color: var(--cream)
 }
 
+/* The Colours block in Bio: preset swatches, two colour inputs, a reset. */
+.colpresets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-bottom: var(--space-2)
+}
+
+.colpreset {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 2px solid var(--line);
+  padding: 0;
+  cursor: pointer
+}
+
+.colpreset:hover,
+.colpreset:focus-visible {
+  border-color: var(--text)
+}
+
+.colrow {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-2)
+}
+
+.colrow input[type="color"] {
+  width: 44px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  cursor: pointer
+}
+
 .bionotes {
   width: 100%;
   min-height: 110px;
@@ -2039,7 +2093,7 @@
   background: var(--surface);
   border: 1px solid var(--teal);
   border-left: 2px solid var(--gold);
-  border-radius: 5px;
+  border-radius: var(--radius-sm);
   resize: vertical
 }
 
@@ -2057,7 +2111,7 @@
   background: var(--bg);
   border: 1px solid var(--teal-deep);
   border-left: 2px solid var(--gold);
-  border-radius: 5px
+  border-radius: var(--radius-sm)
 }
 
 /* ── conditions on a card ──────────────────────────────────────────
@@ -2154,7 +2208,7 @@
   color: var(--text-soft);
   background: var(--bg);
   border: 1px solid var(--edge);
-  border-radius: 5px
+  border-radius: var(--radius-sm)
 }
 
 .condhits {
@@ -3045,7 +3099,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border-radius: 11px;
+  border-radius: var(--radius-pill);
   font-family: var(--font-mono);
   font-size: calc(12px * var(--fs));
   color: var(--bg);
@@ -4580,7 +4634,7 @@
   color: var(--text-soft);
   background: var(--surface);
   border: 1px solid var(--edge);
-  border-radius: 5px
+  border-radius: var(--radius-sm)
 }
 
 .scresrow input[type=text] {

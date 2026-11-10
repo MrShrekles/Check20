@@ -22,9 +22,12 @@
 
    Pure apart from the timers the publisher is handed. */
 
-import { toCanonical } from './shape.js';
-import { ALL_CHECKS, capCheck } from './rules.js';
-import { equippedOf, packOf, qtyOf, cleanFrom, cleanHistory, fromLabel, historyLines } from './inventory.js';
+import { toCanonical, withOverride, speciesFeatureKey, speciesSubKey } from './shape.js';
+import { ALL_CHECKS, capCheck, stepKey, isFreeStep, gainText } from './rules.js';
+import { equippedOf, packOf, qtyOf, cleanFrom, cleanHistory, fromLabel, historyLines, equippedGroups, handsAvailable } from './inventory.js';
+import { checkTotal } from './character.js';
+import { classFeatureList, speciesFeatureList } from './featurelist.js';
+import { spellcastingSources, detectCastingCheck } from './detect.js';
 import { escHtml } from './cards.js';
 
 export const SHEET_VERSION = 1;
@@ -69,8 +72,16 @@ function itemOut(it) {
 /**
  * The read-only copy of a character, either shape. No timestamp: the writer
  * adds `updatedAt`, and the fingerprint is of exactly this.
+ *
+ * `{ full: true, data }` adds one more key, `full`, for the paper sheet: whole
+ * feature text, the favourite spells with their detail, progression steps, bio,
+ * recovery, contacts. It is for the owner's own print and is never written to a
+ * room, so it carries the private notes the wire copy leaves out. Without the
+ * option the result is exactly what it always was. `data` is what the page has
+ * loaded: { classes, classOpt, species, spells } (classes.json's `classes`,
+ * class-new.json's `classes`, species.json's `species`, spells.json).
  */
-export function sheetSnapshot(o) {
+export function sheetSnapshot(o, opts = {}) {
   const ch = toCanonical(o) || toCanonical({ shape: 1 });
   const r = ch.res;
 
@@ -97,7 +108,7 @@ export function sheetSnapshot(o) {
     .map(s => str(isObj(s) ? s.name : s, NAME_MAX)).filter(Boolean).slice(0, MAX_SPELLS)
     .map(name => ({ name, summary: '' }));
 
-  return {
+  const snap = {
     v: SHEET_VERSION,
     name: str(ch.name || 'Player', NAME_MAX),
     species: str(ch.species, NAME_MAX),
@@ -118,6 +129,126 @@ export function sheetSnapshot(o) {
     equipment: (Array.isArray(ch.equipment) ? ch.equipment : []).slice(0, MAX_ITEMS).map(itemOut),
     features,
     spells,
+  };
+  return opts.full ? { ...snap, full: fullOf(ch, opts.data || {}) } : snap;
+}
+
+/* ---- the paper sheet's extras ---- */
+
+/** XP a bought step costs (the VTT's progression.js has the same number). */
+const STEP_COST = 20;
+const FULL_TEXT = 1200;
+const textOf = d => (Array.isArray(d) ? d.join(' ') : String(d ?? ''));
+const arr = v => (Array.isArray(v) ? v : []);
+const entryIn = (data, classKey, name) =>
+  (name && arr(data.classOpt?.[classKey]).find(e => e?.name === name)) || null;
+
+function fullOf(ch, data) {
+  const key = ch.classKey;
+  const prog = ch.progression || {};
+  const pathE = entryIn(data, key, ch.pathName);
+  const talentE = entryIn(data, key, ch.talentName);
+  const spEntry = ch.species ? arr(data.species).find(s => s?.name === ch.species) || null : null;
+  const classRaw = arr(data.classes).find(c => String(c?.name).toLowerCase() === key)?.features || null;
+  const heldAt = (n, i) => !!(prog.pathChecked?.[stepKey(n, i)] || prog.talentChecked?.[stepKey(n, i)]);
+
+  /* Features: species, then class, then the path's and talent's steps held. */
+  const cards = [];
+  const addCard = c => {
+    const f = withOverride(ch, c);
+    cards.push({
+      tag: c.tag, name: str(f.name, NAME_MAX), effect: str(f.effect, FULL_TEXT), action: str(f.action, 40),
+      check: str(f.check, 40), range: str(f.range, 40), damage: str(f.damage, 40),
+      damageType: str(f.damageType, 40), duration: str(f.duration, 60),
+    });
+  };
+  let speciesCards = speciesFeatureList(spEntry);
+  if (!speciesCards.length) {
+    if (isObj(ch.speciesFeature) && ch.speciesFeature.name) speciesCards.push({
+      key: speciesFeatureKey(ch.species), name: ch.speciesFeature.name, effect: ch.speciesFeature.effect || ch.speciesFeature.desc || '', tag: 'Species' });
+    if (isObj(ch.speciesSubFeature) && ch.speciesSubFeature.name) speciesCards.push({
+      key: speciesSubKey(ch.species), name: ch.speciesSubFeature.name, effect: ch.speciesSubFeature.effect || ch.speciesSubFeature.desc || '', tag: 'Species' });
+  }
+  speciesCards.forEach(addCard);
+  classFeatureList(key, classRaw).forEach(addCard);
+  for (const [entry, kind, tag, name] of [[pathE, 'path', 'Path', ch.pathName], [talentE, 'talent', 'Talent', ch.talentName]]) {
+    if (!name) continue;
+    const steps = arr(entry?.[kind]?.steps);
+    let any = false;
+    steps.forEach((s, i) => {
+      if (!(isFreeStep(i) || heldAt(entry.name, i))) return;
+      any = true;
+      addCard({ key: stepKey(entry.name, i), name: s.name, effect: textOf(s.description), action: s.action, check: s.check,
+        range: s.range, damage: s.damage, damageType: s.damageType, duration: s.duration, tag });
+    });
+    if (!any) addCard({ name, effect: textOf(entry?.desc), tag });
+  }
+
+  /* Progression: every step of the path and the talent, held or not. */
+  const stepsOfEntry = (entry, kind, name, store) => ({
+    name: str(name, NAME_MAX),
+    steps: arr(entry?.[kind]?.steps).map((s, i) => {
+      const k = stepKey(entry.name, i);
+      const gain = prog.gains?.[k];
+      return {
+        i, name: str(s.name, NAME_MAX), action: str(s.action, 40), summary: str(textOf(s.description), LINE_MAX),
+        held: !!store?.[k], free: isFreeStep(i), gain: gain ? gainText(gain, ch.res?.classRes?.label) : '',
+      };
+    }),
+  });
+  const paid = store => Object.entries(store || {}).filter(([k, on]) => on && !isFreeStep(+k.slice(k.lastIndexOf(':') + 1))).length;
+  const xp = num(prog.xp);
+  const spent = (paid(prog.pathChecked) + paid(prog.talentChecked)) * STEP_COST;
+
+  /* Spells: the favourites, with what the spell list says about each. */
+  const cast = detectCastingCheck(spellcastingSources({
+    className: key, classFeatures: classRaw || [], path: pathE, talent: talentE, held: heldAt,
+  }))?.label || 'Spirit';
+  const spellList = (Array.isArray(ch.favoriteSpells) ? ch.favoriteSpells : [])
+    .map(s => str(isObj(s) ? s.name : s, NAME_MAX)).filter(Boolean).slice(0, MAX_SPELLS)
+    .map(name => {
+      const sp = arr(data.spells).find(x => x?.name === name);
+      const costs = arr(sp?.effects).map(e => num(e.cost));
+      const lo = costs.length ? Math.min(...costs) : 0, hi = costs.length ? Math.max(...costs) : 0;
+      const first = arr(sp?.effects)[0];
+      return {
+        name, origin: str(sp?.origin, 40), cast,
+        cost: !sp ? '' : lo === hi ? String(lo) : `${lo} to ${hi}`,
+        effect: first ? str(`${first.intent}: ${first.effect}`, 150) : '', fav: true,
+      };
+    });
+
+  const gear = it => ({ ...itemOut(it), range: str(it?.range, 40), damageType: str(it?.damageType, 40) });
+  const r = ch.recovery || {};
+  return {
+    checks: ALL_CHECKS.map(c => {
+      const mod = num(ch.checks?.[c.key]?.mod), total = checkTotal(ch, c.key);
+      return { key: c.key, label: c.label, total, bonus: total - mod };
+    }),
+    theme: { a1: str(ch.theme?.a1, 20), a2: str(ch.theme?.a2, 20) },
+    bio: {
+      name: str(ch.name, NAME_MAX), species: str(ch.species, NAME_MAX),
+      option: str([ch.speciesLineage, ch.speciesOption].filter(Boolean).join(' / '), NAME_MAX),
+      size: str(ch.size, 40), age: str(ch.age, 40), diet: str(ch.diet, 60), language: str(ch.language, 80),
+      motivation: str(ch.motivation, 200), trinket: str(ch.trinket, 200), wealth: num(ch.wealth ?? ch.gold),
+      notes: str(ch.notes, 4000),
+    },
+    identity: { class: str(key, 40), path: str(ch.pathName, NAME_MAX), talent: str(ch.talentName, NAME_MAX) },
+    features: cards,
+    gear: {
+      hands: handsAvailable(ch),
+      equipped: equippedGroups(ch).map(([label, items]) => [label, items.slice(0, MAX_ITEMS).map(gear)]),
+      pack: packOf(ch).slice(0, MAX_ITEMS).map(gear),
+    },
+    spellList,
+    progression: {
+      xp, spent, available: xp - spent,
+      path: stepsOfEntry(pathE, 'path', ch.pathName, prog.pathChecked),
+      talent: stepsOfEntry(talentE, 'talent', ch.talentName, prog.talentChecked),
+      customGains: arr(prog.otherGains).map(g => str(g, 160)).filter(Boolean).slice(0, 60),
+    },
+    recovery: { poUses: num(r.poUses ?? r.poUsesMax) || 2, pressOnUsed: num(r.pressOnUsed), longRestUsed: r.longRestUsed === true },
+    npcs: arr(ch.npcs).slice(0, 40).map(n => ({ name: str(n?.name, NAME_MAX), loyalty: num(n?.loyalty), notes: str(n?.notes, LINE_MAX) })),
   };
 }
 

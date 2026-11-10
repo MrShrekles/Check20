@@ -52,11 +52,12 @@
     --accent2:     #b8860b;
     --accent2-dim: rgba(184, 134, 11, 0.18);
     --accent2-mid: rgba(184, 134, 11, 0.38);
-    /* An accent used for WORDS. A player can pick any colour, so text in it
-       is mixed toward --text: a dark pick lifts on dark, a pale one sinks on
-       parchment, and both stay readable. */
-    --accent-text:  color-mix(in srgb, var(--accent) 62%, var(--text));
-    --accent2-text: color-mix(in srgb, var(--accent2) 62%, var(--text));
+    /* An accent used for WORDS. A player can pick any colour, so applyTheme()
+       (via scripts/check20/accent.js) also sets -text-dark and -text-light:
+       the pick with its lightness moved until it reads at 4.5:1 in that
+       theme. Until a pick is applied, the old mix toward --text stands in. */
+    --accent-text:  var(--accent-text-dark, color-mix(in srgb, var(--accent) 62%, var(--text)));
+    --accent2-text: var(--accent2-text-dark, color-mix(in srgb, var(--accent2) 62%, var(--text)));
 
     /* ── Legacy names ────────────────────────────
        What this file called the palette before tokens.css. Every rule here
@@ -490,7 +491,7 @@ body[data-page-title="Active-Sheet"] #site-header {
 .ghost-btn {
     height: 38px;
     padding: 0 12px;
-    border-radius: 12px;
+    border-radius: var(--radius-touch);
     border: 1px solid var(--line);
     background: transparent;
     color: var(--text);
@@ -853,7 +854,7 @@ body[data-page-title="Active-Sheet"] #site-header {
 .primary-btn {
     width: 100%;
     min-height: 52px;
-    border-radius: 16px;
+    border-radius: var(--radius-touch);
     border: 1px solid var(--accent-mid);
     background: var(--accent-dim);
     color: var(--accent-text);
@@ -3927,6 +3928,27 @@ button.prog-badge {
 .handout-popup-dismiss:active { background: var(--gold-glow); }
 
 /* ── THEME HUE SLIDERS ──────────────────────────────────────── */
+
+:root[data-theme="light"] {
+    --accent-text:  var(--accent-text-light, color-mix(in srgb, var(--accent) 62%, var(--text)));
+    --accent2-text: var(--accent2-text-light, color-mix(in srgb, var(--accent2) 62%, var(--text)));
+}
+
+.theme-presets {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 4px;
+}
+.theme-preset {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: 2px solid var(--line);
+    padding: 0;
+    cursor: pointer;
+}
+.theme-preset:active { border-color: var(--text); }
 
 .theme-slider-row {
     display: flex;

@@ -4,6 +4,8 @@
 
 import { esc } from './dom.js';
 import { speciesEntry } from './features.js';
+import { applyAccent } from './theme.js';
+import { PRESETS, DEFAULTS, normalisePair } from '../../scripts/check20/accent.js';
 
 const FIELDS = [
   ['age', 'Age', 'text'],
@@ -21,7 +23,9 @@ export function initBio(changedCallback) { onChanged = changedCallback; }
 export function renderBioPanel(ch) {
   const frag = document.createDocumentFragment();
   frag.appendChild(detailsBlock(ch));
+  frag.appendChild(coloursBlock(ch));
   frag.appendChild(notesBlock(ch));
+  frag.appendChild(printBlock(ch));
   const lore = speciesLore(ch);
   if (lore) frag.appendChild(lore);
   return frag;
@@ -50,6 +54,54 @@ function detailsBlock(ch) {
     ch[key] = i.type === 'number' ? (+i.value || 0) : i.value;
     onChanged(ch);
   }));
+  return el;
+}
+
+/* The character's two colours, the same choice the companion has: presets, a
+   free colour for each, and a reset. They are written to ch.theme { a1, a2 }
+   and saved through onChanged like any other field, so they sync to the cloud
+   character and reach the phone. What the pair means (fills, readable text in
+   both themes) is scripts/check20/accent.js, not decided here. */
+function coloursBlock(ch) {
+  const el = block('Colours');
+  const pair = normalisePair(ch.theme) || DEFAULTS;
+  el.insertAdjacentHTML('beforeend', `
+    <div class="colpresets">${PRESETS.map(p => `
+      <button type="button" class="colpreset" data-a1="${p.a1}" data-a2="${p.a2}" title="${esc(p.name)}" aria-label="${esc(p.name)}"
+        style="background:linear-gradient(135deg, ${p.a1} 50%, ${p.a2} 50%)"></button>`).join('')}</div>
+    <div class="colrow">
+      <label class="biofield"><span>Primary</span><input type="color" data-col="a1" value="${pair.a1}"></label>
+      <label class="biofield"><span>Secondary</span><input type="color" data-col="a2" value="${pair.a2}"></label>
+      <button type="button" class="tbbtn" data-col-reset>Reset</button>
+    </div>`);
+
+  const save = (a1, a2) => { ch.theme = { a1, a2 }; onChanged(ch); };
+  const read = () => ({ a1: el.querySelector('[data-col="a1"]').value, a2: el.querySelector('[data-col="a2"]').value });
+  el.querySelectorAll('[data-col]').forEach(i => {
+    // Preview on the rail while dragging; save when the choice is made.
+    i.addEventListener('input', () => applyAccent(document.getElementById('edgeRail'), read()));
+    i.addEventListener('change', () => { const c = read(); save(c.a1, c.a2); });
+  });
+  el.querySelectorAll('.colpreset').forEach(b =>
+    b.addEventListener('click', () => save(b.dataset.a1, b.dataset.a2)));
+  el.querySelector('[data-col-reset]').addEventListener('click', () => save(DEFAULTS.a1, DEFAULTS.a2));
+  return el;
+}
+
+/* "Print sheet": hands this character to the paper sheet (charsheet.html) the
+   same way the phone does, by leaving a copy under one localStorage key, and
+   opens it. A character in the table is not in localStorage otherwise. */
+function printBlock(ch) {
+  const el = document.createElement('div');
+  el.className = 'sblock';
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.textContent = 'Print sheet';
+  b.addEventListener('click', () => {
+    try { localStorage.setItem('arc-print-handoff', JSON.stringify(ch)); } catch { /* private mode: the sheet opens on what it can find */ }
+    window.open('../charsheet.html?from=handoff', '_blank', 'noopener');
+  });
+  el.appendChild(b);
   return el;
 }
 

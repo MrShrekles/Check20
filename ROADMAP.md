@@ -138,6 +138,49 @@ Design picks below were settled with the Narrator on 2026-11-09.
 - [ ] Loyalty bands written once; `isFreeStep` for second opening steps; converge `dmg-table` cards
 - [ ] Remove the 11 finished agent worktrees under `.claude/worktrees`
 
+### One sheet across the VTT, the Companion and paper (plan of 2026-11-09)
+
+Goal: the character sheet carries the same information and behaves the same on all three. Function
+first; the look may differ between pointer and touch, but blends toward one style. The player's
+custom colours stay and work in both apps.
+
+Direction: the VTT's sheet modules become the one sheet, moved into `scripts/check20/sheet/` one
+section at a time and mounted by both apps. The Companion keeps its own navigation and touch
+layout and is the master for content. Paper is drawn from the same shared code.
+
+Section map for all three: **Play** (Checks, Health, Conditions, Recovery), **Features** (species,
+class, path, talent, Resources, Other Gains), **Inventory** (Equipped, Pack), **Spells**,
+**Progression** (Experience, Path, Talent, Custom Gains), **Bio** (Name, Species, details, Wealth,
+Notes, species lore, colours), **Rules**. The room side (Chat, Journal, Party) stays each app's own;
+only the cards and Loyalty & NPCs are shared. Level and Specialization are gone everywhere.
+
+Done 2026-11-09, not yet checked by hand:
+- [x] Stage 0: the field register (80 fields, `scripts/check20/sheet/fields.js`), the coverage test,
+  the host contract (`host.js`) and the audit. Notes: gaslight/docs/notes/one-sheet-stage0.md
+- [x] Paper sheet rebuilt on the shared code: filled and blank, reference pages from the data files,
+  Print sheet in both apps' Bio, one-time import of old paper saves. Notes: gaslight/docs/notes/paper-sheet.md
+- [x] Character colours: picker in the VTT's Bio, eight presets in both apps, one shared rule with a
+  readability clamp (`scripts/check20/accent.js`). Notes: gaslight/docs/notes/character-colours.md
+
+Next, in order:
+
+| # | Stage | Tag |
+|---|---|---|
+| S1 | Close the gap list. VTT gains: Other Gains, Custom Gains, Loyalty & NPCs, Press On and Long Rest descriptions, an item's move bonus. Companion gains: Movement and Low Light readouts, Heal, condition durations, a Wealth field, species lore. Fix the Narrator view's check totals (they leave out step grants). One spelling for Armour. | [routine] |
+| S2 | Table changes reach the phone: per-field merge for player write-back, so inventory, colours and edits made at the table are not lost (was batch 15) | [hard] |
+| S3 | Compare the two armour and bulk recalculations (`reconcile` and `recalcArmorBonuses`) and make them one | [hard] |
+| S4 | Preparation: pull the shared lookups out of the VTT's features code, the Companion mount seam through the bridge, and a redraw that does not drop keyboard focus on a phone | [hard] |
+| S5 | Inventory mounted in the Companion (pilot) | [hard] |
+| S6 | Bio | [routine] |
+| S7 | Play (the two roll trays are the risk) | [hard] |
+| S8 | Features (the picker is the risk) | [hard] |
+| S9 | Spells, then Progression | [routine] |
+| S10 | Rules as one shared data model; one Rules in the VTT | [routine] |
+| S11 | Quick bar on the shared sheet (was batch 2); on the phone it is a Pinned strip at the top of Play | [hard] |
+| S12 | Retire the Companion's old sheet code and CSS; turn the coverage gaps into failing tests | [routine] |
+
+This replaces batches 2, 8, 8b, 11c and 15 in the table below.
+
 ### Rulings still owed (full text in gaslight/ROADMAP.md, section 5)
 
 D4 lighting and Observation. D7 chat log size. D8 diagonal cost. D9 token art home. D10 trade.

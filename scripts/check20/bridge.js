@@ -27,6 +27,7 @@ import * as inventory from './inventory.js';
 import * as sheetview from './sheetview.js';
 import * as featurelist from './featurelist.js';
 import * as invite from './invite.js';
+import * as accent from './accent.js';
 
-window.Check20 = Object.freeze({ ...dice, ...rules, ...detect, ...character, ...shape, ...cards, ...tray, ...inventory, ...sheetview, ...featurelist, ...invite });
+window.Check20 = Object.freeze({ ...dice, ...rules, ...detect, ...character, ...shape, ...cards, ...tray, ...inventory, ...sheetview, ...featurelist, ...invite, ...accent });
 document.dispatchEvent(new CustomEvent('check20-ready'));

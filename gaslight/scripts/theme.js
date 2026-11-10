@@ -9,7 +9,10 @@
    than in the saved table. table.html and index.html set data-theme from an
    inline script in <head>, before first paint, so there is no flash. */
 
+import { normalisePair, applyAccentVars } from '../../scripts/check20/accent.js';
+
 const KEY = 'gaslight.theme';
+const CHAR_VARS = { a1: '--char-a1', a2: '--char-a2' };
 
 /* ---- text size ----
 
@@ -57,31 +60,18 @@ export function applyTextSize(v) {
    table has no pair and keeps the table's own teal and gold.
 
    Only #rrggbb is accepted: the values land in a style attribute. Text drawn
-   in an accent is mixed toward --text in the CSS, the way the companion does
-   it, so a dark pick stays readable on dark and a pale one on parchment. */
+   in an accent uses --char-aN-text, which the CSS picks from the
+   -text-dark / -text-light pair accent.js computes (4.5:1 in each theme). */
 
-const ACCENT_DEFAULTS = { a1: '#4c6e6e', a2: '#b8860b' };   // the companion's own
-const hex6 = c => (typeof c === 'string' && /^#[0-9a-f]{6}$/i.test(c.trim()) ? c.trim() : null);
-
-/** The pair a character carries, or null when it has none. */
-export function accentPair(theme) {
-  const a1 = hex6(theme?.a1 || theme?.accent), a2 = hex6(theme?.a2);
-  if (!a1 && !a2) return null;
-  return { a1: a1 || ACCENT_DEFAULTS.a1, a2: a2 || ACCENT_DEFAULTS.a2 };
-}
+/** The pair a character carries, or null when it has none. The logic lives in
+    scripts/check20/accent.js, shared with the companion. */
+export const accentPair = normalisePair;
 
 /** Tint `el` (the sheet rail) with a character's pair, or clear it. */
 export function applyAccent(el, theme) {
   if (!el) return;
-  const pair = accentPair(theme);
-  el.classList.toggle('accented', !!pair);
-  if (pair) {
-    el.style.setProperty('--char-a1', pair.a1);
-    el.style.setProperty('--char-a2', pair.a2);
-  } else {
-    el.style.removeProperty('--char-a1');
-    el.style.removeProperty('--char-a2');
-  }
+  const vars = applyAccentVars(el, theme, CHAR_VARS);
+  el.classList.toggle('accented', !!vars);
 }
 
 const MAPS = {

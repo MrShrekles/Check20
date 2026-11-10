@@ -41,7 +41,7 @@ const bareUses = css => [...css.matchAll(/var\(\s*--([\w-]+)\s*\)/g)].map(m => m
 
 /* Set from scripts, or inline in markup, rather than in a stylesheet. */
 const RUNTIME = {
-  gaslight: ['side-w', 'opt-accent', 'jdepth', 'char-a1', 'char-a2', 'cat', 'tb', 'kind', 'side'],
+  gaslight: ['side-w', 'opt-accent', 'jdepth', 'char-a1', 'char-a2', 'char-a1-text-dark', 'char-a1-text-light', 'char-a2-text-dark', 'char-a2-text-light', 'cat', 'tb', 'kind', 'side'],
   companion: ['ench-col', 'i', 'modal-w', 'left-w', 'hp-ok', 'hp-warn', 'hp-crit'],
 };
 

@@ -6,6 +6,7 @@
 import { esc } from './dom.js';
 import { activeCharacter, onRailRender, placeToken } from './sheet.js';
 import { conditionColor } from './conditions.js';
+import { applyAccent } from './theme.js';
 
 let chip = null;
 
@@ -13,6 +14,7 @@ function draw() {
   if (!chip) return;
   const ch = activeCharacter();
   chip.hidden = !ch;
+  applyAccent(chip, ch?.theme);
   if (!ch) { chip.innerHTML = ''; return; }
   const pips = (ch.conditions || []).map(name =>
     `<span class="chippip" title="${esc(name)}" style="background:${conditionColor(name)}"></span>`).join('');

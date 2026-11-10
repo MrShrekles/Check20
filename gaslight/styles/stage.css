@@ -1078,6 +1078,16 @@ canvas.tool-erase {
   display: none
 }
 
+/* The character's own pair (theme.js applyAccent sets it on the chip too):
+   the border in the first colour, the name in the second, clamped for text. */
+.charchip.accented {
+  border-color: var(--char-a1)
+}
+
+.charchip.accented .chipname {
+  color: var(--char-a2-text)
+}
+
 .edgerail:has(.edgepanel:not([hidden])) ~ .charchip {
   right: calc(min(470px, 46vw) + 56px)
 }

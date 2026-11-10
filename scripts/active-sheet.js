@@ -1233,14 +1233,9 @@ function applyTheme() {
     const t  = state.char.theme || {};
     const a1 = t.a1 || t.accent || DEFAULT_A1;
     const a2 = t.a2 || DEFAULT_A2;
-    const c1 = hexToRgb(a1), c2 = hexToRgb(a2);
-    const root = document.documentElement;
-    root.style.setProperty('--accent',      a1);
-    root.style.setProperty('--accent-dim',  `rgba(${c1.r},${c1.g},${c1.b},0.18)`);
-    root.style.setProperty('--accent-mid',  `rgba(${c1.r},${c1.g},${c1.b},0.38)`);
-    root.style.setProperty('--accent2',     a2);
-    root.style.setProperty('--accent2-dim', `rgba(${c2.r},${c2.g},${c2.b},0.18)`);
-    root.style.setProperty('--accent2-mid', `rgba(${c2.r},${c2.g},${c2.b},0.38)`);
+    // One shared rule for what a pair means (scripts/check20/accent.js): the
+    // raw colours, their fills, and text colours clamped to 4.5:1 per theme.
+    C20().applyAccentVars(document.documentElement, { a1, a2 });
 }
 
 function buildThemeSliders(a1, a2) {
@@ -1259,8 +1254,13 @@ function buildThemeSliders(a1, a2) {
             <input type="range" class="hue-slider" id="lit-${key}" min="0" max="100" value="${sl.l}" />
             <span class="hue-preview" id="prev-${key}" style="background:${hex}"></span>
         </div>`;
+    const presets = C20().PRESETS.map(p => `
+        <button type="button" class="theme-preset" data-a1="${p.a1}" data-a2="${p.a2}" title="${p.name}" aria-label="${p.name}"
+            style="background:linear-gradient(135deg, ${p.a1} 50%, ${p.a2} 50%)"></button>`).join('');
     return `
-        <div class="wm-label">Primary</div>
+        <div class="wm-label">Presets</div>
+        <div class="theme-presets">${presets}</div>
+        <div class="wm-label u-mt-12">Primary</div>
         ${row('a1', a1, sl1)}
         <div class="wm-label u-mt-12">Secondary</div>
         ${row('a2', a2, sl2)}
@@ -1282,6 +1282,15 @@ function wireThemeSliders(getA1, getA2, onSave) {
             document.getElementById(`${prefix}-${key}`)?.addEventListener('input', () => updateColor(key));
         });
     });
+    document.querySelectorAll('#theme-swatches .theme-preset').forEach(btn => btn.addEventListener('click', () => {
+        const { a1, a2 } = btn.dataset;
+        onSave(a1, a2);
+        const container = document.getElementById('theme-swatches');
+        if (container) {
+            container.innerHTML = buildThemeSliders(a1, a2);
+            wireThemeSliders(() => state.char.theme?.a1 || DEFAULT_A1, () => state.char.theme?.a2 || DEFAULT_A2, onSave);
+        }
+    }));
     document.getElementById('btn-reset-theme')?.addEventListener('click', () => {
         onSave(DEFAULT_A1, DEFAULT_A2);
         const container = document.getElementById('theme-swatches');
