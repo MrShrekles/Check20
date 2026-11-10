@@ -106,8 +106,8 @@ Design picks below were settled with the Narrator on 2026-11-09.
   room. Skip the lobby, guest join with a name prompt, pick or make a character after. Short
   `/j/CODE` redirect in `netlify.toml`.
 - [ ] Max players per room: stress test plan below; not built
-- [ ] Per-field merge for player write-back (only vitals go back today); cloud create for a character made at the table
-- [ ] Character picker in the lobby (stale `charId`)
+- [x] Per-field merge for player write-back; cloud create for a character made at the table (S2, 2026-11-10)
+- [x] Character picker (stale `charId`): in the table's Bio, "Your account" (S2, 2026-11-10)
 - [ ] Firestore rules Stage 2: exercise the `journal` block, retire the catch-all
   - Add `sheets/{uid}` (owner writes, Narrator reads) and verify the sender on gifts so an item's `from` cannot be forged. Until then both are honour-system.
 - [ ] G4 Player-to-player trade (blocked on D10)
@@ -167,7 +167,7 @@ Next, in order:
 | # | Stage | Tag |
 |---|---|---|
 | S1 | [x] Close the gap list. VTT gains: Other Gains, Custom Gains, Loyalty & NPCs, Press On and Long Rest descriptions, an item's move bonus. Companion gains: Movement and Low Light readouts, Heal, condition durations, a Wealth field, species lore. Fix the Narrator view's check totals (they leave out step grants). Spell it **Armor** everywhere, never Armour: UI text, labels, paper, docs (code identifiers may stay). **Done 2026-11-10**, not yet checked by hand; notes: gaslight/docs/notes/one-sheet-s1.md | [routine] |
-| S2 | **Live two-way character sync.** Any change to a character, made in the VTT or the Companion, shows in the other within a couple of seconds, including with both open at once: inventory, colours, features, bio, notes, not only vitals. Per-field merge with a per-field timestamp so two edits to different fields both survive; one listener on the player's own cloud character per app; writes debounced. Covers the character picker and cloud create for a character made at the table (was batch 15). | [hard] |
+| S2 | [x] **Live two-way character sync.** Any change to a character, made in the VTT or the Companion, shows in the other within a couple of seconds, including with both open at once: inventory, colours, features, bio, notes, not only vitals. Per-field merge with a per-field timestamp so two edits to different fields both survive; one listener on the player's own cloud character per app; writes debounced. Covers the character picker and cloud create for a character made at the table (was batch 15). **Done 2026-11-10**, not yet checked by hand; notes: gaslight/docs/notes/one-sheet-s2.md | [hard] |
 | S3 | Compare the two armor and bulk recalculations (`reconcile` and `recalcArmorBonuses`) and make them one | [hard] |
 | S4 | Preparation: pull the shared lookups out of the VTT's features code, the Companion mount seam through the bridge, and a redraw that does not drop keyboard focus on a phone | [hard] |
 | S5 | Inventory mounted in the Companion (pilot) | [hard] |
@@ -234,7 +234,7 @@ this is the small half of D4).
 | "Ask before rolling" switch | Yes | No |
 | Class feature list and edits | Carried, not shown | Yes |
 | Character colour picker | No, colours arrive from the Companion | Yes |
-| Cloud create for a new character | No (local plus room summary) | Yes |
+| Cloud create for a new character | Yes, on its first save (S2) | Yes |
 | Installable, works offline (service worker) | No | Yes |
 | Push notifications | No | Planned (Phase 5) |
 | Shared rules, roll tray, roll cards, chat, loot, gifts, polls, handouts | Yes | Yes |
@@ -323,7 +323,7 @@ shared/
 | 12 | G3.2 Targeting | [hard] | |
 | 13 | Stress test tooling and a measured player cap | [routine] | go-ahead |
 | 14 | Leftovers: G3.7, one Rules, image To back / To front, undo gaps, durations from chips and on the Companion | [routine] | |
-| 15 | Player write-back per-field merge, character picker, cloud create | [hard] | |
+| 15 | Player write-back per-field merge, character picker, cloud create | [hard] | done in S2, 2026-11-10 |
 | 16 | Firestore rules Stage 2 (emulator run, retire the catch-all) | [hard] | health ruling |
 | 17 | G6.3 README split, dead CSS sweep, worktree cleanup, Forge data fixes | [routine] | |
 | Later | G3.3 token art (D9), trade (D10), per-token sight from Observation and token settings (D4), chat log policy (D7), lamp flicker | | rulings |

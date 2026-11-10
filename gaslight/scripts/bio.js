@@ -6,6 +6,8 @@ import { esc } from './dom.js';
 import { speciesEntry } from './features.js';
 import { applyAccent } from './theme.js';
 import { npcsBlock } from './npcs.js';
+import { accountBlock } from './charpick.js';
+import { isPlayerMode, PLAYER_CHAR_ID } from './session.js';
 import { speciesLoreParts } from '../../scripts/check20/featurelist.js';
 import { PRESETS, DEFAULTS, normalisePair } from '../../scripts/check20/accent.js';
 
@@ -28,6 +30,9 @@ export function renderBioPanel(ch) {
   frag.appendChild(coloursBlock(ch));
   frag.appendChild(notesBlock(ch));
   frag.appendChild(npcsBlock(ch, onChanged));
+  // Only for the player's own character: the Narrator's party has no account here.
+  const acct = isPlayerMode() && ch.id === PLAYER_CHAR_ID ? accountBlock() : null;
+  if (acct) frag.appendChild(acct);
   frag.appendChild(printBlock(ch));
   const lore = speciesLore(ch);
   if (lore) frag.appendChild(lore);

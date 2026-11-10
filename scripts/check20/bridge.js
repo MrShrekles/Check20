@@ -32,6 +32,7 @@ import * as accent from './accent.js';
    Companion's load path relies on. */
 import { setDuration, dropDuration, roundsLeft, tickDurations, expiryLine } from './durations.js';
 const durations = { setDuration, dropDuration, roundsLeft, tickDurations, expiryLine };
+import * as charmerge from './charmerge.js';
 
-window.Check20 = Object.freeze({ ...dice, ...rules, ...detect, ...character, ...shape, ...cards, ...tray, ...inventory, ...sheetview, ...featurelist, ...invite, ...accent, ...durations });
+window.Check20 = Object.freeze({ ...dice, ...rules, ...detect, ...character, ...shape, ...cards, ...tray, ...inventory, ...sheetview, ...featurelist, ...invite, ...accent, ...durations, ...charmerge });
 document.dispatchEvent(new CustomEvent('check20-ready'));

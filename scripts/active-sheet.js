@@ -2460,29 +2460,59 @@ function pushedAt() { return Number(localStorage.getItem(PUSHED_AT_KEY) || 0); }
 // shape) is assumed to be.
 function cloudDirty() { const at = localSavedAt(); return !at || at > pushedAt(); }
 
-// ── CLOUD SAVE ────────────────────────────────────────────────────────────────
-// Deliberately NOT on every saveState - that fires on every HP tick and would
-// burn the free tier's daily write budget in an afternoon. At most one write
-// per two minutes while something is changing, plus a push when the page is
-// backgrounded, covers the player who plays for three hours and never thinks
-// to tap Save. Only a change made HERE is pushed: since the table writes to
-// the same character (G2.2), pushing an unchanged copy could undo its write.
+// ── CLOUD SAVE, LIVE (one-sheet S2) ───────────────────────────────────────────
+// Every edit made here is stamped per unit (scripts/check20/charmerge.js) in
+// saveState, and pushed 1.5 seconds after the last one: the table sees it
+// within a couple of seconds. A push is never this copy alone but its merge
+// with the newest cloud copy the listener holds, unit by unit, newer stamp
+// winning, so a table edit made meanwhile is not undone. One write per burst
+// of edits, not per tap.
+//
+// What counts as an edit: a save within EDIT_WINDOW of a tap or a key. The
+// page also saves when it loads, when the class data arrives and converts the
+// step keys, and when a cloud copy is adopted; those rewrite values without
+// anybody changing anything, and stamping them would let a stale copy beat a
+// newer edit at the table. They move the baseline instead.
 
-const CLOUD_SAVE_INTERVAL = 120000;   // 2 minutes
+const CLOUD_SAVE_INTERVAL = 120000;   // the old-shape fallback: 2 minutes
+const LIVE_PUSH_MS = 1500;
+const EDIT_WINDOW = 5000;
 let _lastCloudSave = 0;
 let _cloudTimer = null;
+let _livePushTimer = null;
+let _latestRemote = null;   // the newest cloud copy seen, canonical
+let _lastTouch = 0;
+['pointerdown', 'keydown', 'input', 'change'].forEach(t =>
+    document.addEventListener(t, () => { _lastTouch = Date.now(); }, true));
 
-function pushCharacterToCloud() {
+// `force`: the live path, which already knows the cloud lacks something
+// (a stamped edit, or a merge that kept a newer unit of ours).
+function pushCharacterToCloud(force = false) {
     if (!window.ArcCloud?.available()) return;
     const id  = localStorage.getItem('arc-active-save-id');
-    const raw = localStorage.getItem(STORAGE_KEY);
+    let raw = localStorage.getItem(STORAGE_KEY);
     if (!id || !raw) return;            // unsaved character has no slot to sync to
-    if (!cloudDirty()) return;
+    if (!force && !cloudDirty()) return;
     _lastCloudSave = Date.now();
     const at = localSavedAt() || Date.now();
+    const C = C20();
+    let parsed = null;
+    try { parsed = JSON.parse(raw); } catch { parsed = null; }
+    if (parsed?.shape === 1 && C?.mergeChars) {
+        const m = C.mergeChars(parsed, _latestRemote);
+        // The newest copy had something not yet applied here: take it first.
+        if (m.tookRemote.length) adoptMerged(m.merged);
+        raw = JSON.stringify(C.withoutLocal(m.merged));
+        _latestRemote = m.merged;
+    }
     window.ArcCloud.push(id, raw, at, { device: WRITER }).then(r => {
         if (r?.ok) localStorage.setItem(PUSHED_AT_KEY, String(at));
     });
+}
+
+function scheduleLivePush() {
+    clearTimeout(_livePushTimer);
+    _livePushTimer = setTimeout(() => { _livePushTimer = null; pushCharacterToCloud(true); }, LIVE_PUSH_MS);
 }
 
 // A trailing push, so the last change in a burst is not left waiting for the
@@ -2498,11 +2528,11 @@ document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'hidden') pushCharacterToCloud();
 });
 
-// ── THE CLOUD CHARACTER, LIVE (G2.2) ──────────────────────────────────────────
-// The table writes wounds, armor, conditions, Mana and the class resource
-// back to this character. Listening to our own document costs one read when
-// it starts and one per change somebody else makes; our own writes come back
-// as local echoes, which are skipped.
+// ── THE CLOUD CHARACTER, LIVE (G2.2, S2) ──────────────────────────────────────
+// The table writes any change to this character (S2), merged the same way.
+// Listening to our own document costs one read when it starts and one per
+// change somebody else makes; our own writes come back as local echoes,
+// which are skipped.
 let _charUnsub = null;
 
 function followCloudCharacter() {
@@ -2513,47 +2543,86 @@ function followCloudCharacter() {
     _charUnsub = a.onSnapshot(a.doc(a.db, 'users', a.uid, 'characters', id), snap => {
         if (snap.metadata?.hasPendingWrites || !snap.exists()) return;
         const d = snap.data() || {};
-        if (d.device === WRITER) return;
         // A copy from before G2.2 carries no writer, and its time cannot be
         // trusted against a local save that may have none either. Only what
         // a table or another sheet wrote since is taken live; Home's download
         // still offers the old ones, and asks first.
         if (!d.device) return;
-        const at = Number(d.savedAt) || 0;
-        if (at <= pushedAt() && at <= localSavedAt()) return;   // nothing we have not seen
         let parsed = null;
         try { parsed = JSON.parse(d.data || 'null'); } catch { return; }
-        const canon = C20().toCanonical(parsed, shapeData());
+        const C = C20();
+        const canon = C.toCanonical(parsed, shapeData());
         if (!canon) return;
-        if (!cloudDirty()) adoptCloud(canon, at, true);
-        // Changed here as well: keep our changes and take only its vitals,
-        // and only if they are newer than our last change.
-        else if (at > localSavedAt()) adoptCloud(canon, at, false);
+        canon.savedAt = Number(d.savedAt) || 0;
+        _latestRemote = canon;
+        if (d.device === WRITER) return;
+        if (!C.mergeChars || (!_canonBase && !classDataLoaded())) return;   // not settled yet
+        // Unit by unit, newer stamp winning: an edit on each side both survive.
+        const m = C.mergeChars(currentCanonical(), canon);
+        if (m.tookRemote.length) adoptMerged(m.merged);
+        if (m.keptLocal.length) scheduleLivePush();
+        else localStorage.setItem(PUSHED_AT_KEY, String(Math.max(pushedAt(), canon.savedAt)));
     }, err => console.warn('[ARC] cloud character listener:', err?.code || err));
 }
 
-function adoptCloud(canon, at, whole) {
+// Keys on `char` that are this page's own, never removed by a cloud copy.
+const KEEP_CHAR = new Set(['featTab']);
+
+// A merged copy becomes this page's state. Saved without stamping: what this
+// page holds after the redraw is the new baseline, not an edit.
+function adoptMerged(merged) {
     const C = C20();
-    let next;
-    if (whole) { next = canon; next.chat = state.chat.slice(0, 50); }
-    else { next = currentCanonical(); C.copyVitals(canon, next); }
-    _adopting = whole;
-    _adoptSavedAt = at;
+    const next = JSON.parse(JSON.stringify(merged));
+    next.chat = state.chat.slice(0, 50);
+    // applySave merges `char` with Object.assign, so a field the other app
+    // removed (a cleared colour, say) would survive it. Remove it first.
+    const { save } = C.phoneFromCanonical(next, shapeData());
+    const keep = save?.char || {};
+    for (const k of Object.keys(state.char)) if (!(k in keep) && !KEEP_CHAR.has(k)) delete state.char[k];
+    _adopting = true;
+    _adoptSavedAt = Number(merged.savedAt) || Date.now();
     try {
         applyCanonical(next);
         saveState();
-        if (whole) localStorage.setItem(PUSHED_AT_KEY, String(at));
         rerenderSheet();
     } finally { _adopting = false; }
 }
 
 // Everything that shows the character, after it changed underneath the page.
+// The field being typed in keeps its text and caret: the player's own edit
+// is saved (and stamped) when they leave it, as it would have been anyway.
 function rerenderSheet() {
+    const f = document.activeElement;
+    const typing = f?.id && /^(INPUT|TEXTAREA)$/.test(f.tagName)
+        ? { id: f.id, v: f.value, s: f.selectionStart, e: f.selectionEnd } : null;
     for (const fn of [syncUI, syncBioInputs, syncTopbar, renderConditions, syncConditionsBar,
         renderQuickChecks, renderEquipment, renderInventory, renderSpeciesView, renderClassView,
-        renderProgression, renderOtherGains, applyTheme, updateXpDisplay]) {
+        renderProgression, renderOtherGains, applyTheme, updateXpDisplay, syncRecoveryInputs,
+        syncRecoveryUI, renderCustomResEditorList, renderSpellsPanel]) {
         try { fn(); } catch (e) { console.warn('[ARC] redraw after a cloud change:', e); }
     }
+    if (typing) {
+        const el = document.getElementById(typing.id);
+        if (el) {
+            el.value = typing.v;
+            if (document.activeElement !== el) el.focus();
+            try { el.setSelectionRange(typing.s, typing.e); } catch { /* not a text field */ }
+        }
+    }
+}
+
+// The Press On and Long Rest settings, from state (bindRecovery fills them
+// once on load; a cloud copy can change them later).
+function syncRecoveryInputs() {
+    const setInput = (id, val) => { const el = document.getElementById(id); if (el) el.value = val; };
+    setInput('po-uses-max', state.char.poUsesMax ?? 2);
+    setInput('po-resource', state.char.poResource ?? 1);
+    setInput('po-mana', state.char.poMana ?? 1);
+    setInput('po-armor', state.char.poArmor ?? 'd6');
+    setInput('po-healing', state.char.poHealing ?? 'd6');
+    // Empty means the sheet's default wording, which lives in the HTML.
+    if (state.char.poDesc) setInput('po-desc', state.char.poDesc);
+    if (state.char.lrDesc) setInput('lr-desc', state.char.lrDesc);
 }
 
 
@@ -2565,13 +2634,20 @@ function saveState() {
             localStorage.setItem(STORAGE_KEY, JSON.stringify(phoneSave()));
         } else {
             const canon = currentCanonical();
+            // An edit: stamp the units that changed since the last save (S2).
+            const C = C20();
+            const isEdit = !_adopting && !!_canonBase && Date.now() - _lastTouch < EDIT_WINDOW;
+            const changed = isEdit && C?.stampChanges ? C.stampChanges(_canonBase, canon) : [];
+            if (changed.length) state.char.stamps = { ...canon.stamps };
             canon.savedAt = _adopting ? _adoptSavedAt : Date.now();
             localStorage.setItem(STORAGE_KEY, JSON.stringify(canon));
             _canonBase = canon;
+            if (changed.length) scheduleLivePush();
         }
     } catch (_) { }
     debouncedRoomSync();
-    if (!_adopting) throttledCloudSave();
+    // The old shape (before the class data converts it) keeps the slow push.
+    if (!_adopting && !_canonBase) throttledCloudSave();
 }
 
 
