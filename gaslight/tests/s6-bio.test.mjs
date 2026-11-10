@@ -54,8 +54,7 @@ ok(sections().includes('bio'), 'Bio is registered as \'bio\'');
 ok(sections().includes('bio') && !sections().includes('Bio'), 'by that name only');
 
 /* ---- fields and order ---- */
-is(bio.BIO_FIELDS.map(f => f[0]), ['age', 'size', 'diet', 'language', 'motivation', 'trinket', 'wealth'], 'the Details fields, in order');
-is(bio.BIO_FIELDS.find(f => f[0] === 'wealth')[2], 'number', 'Wealth is a number');
+is(bio.BIO_FIELDS.map(f => f[0]), ['age', 'size', 'diet', 'language', 'motivation', 'trinket'], 'the Details fields, in order (Wealth moved to Inventory, S6b B5)');
 is(bio.BIO_ORDER, ['name', 'species', 'details', 'colours', 'notes', 'npcs', 'lore', 'print'], 'the blocks, top to bottom');
 
 /* ---- wealth and text ---- */
@@ -147,7 +146,7 @@ is(bio.bioValue('name', null), '', 'null is empty');
   ok(el.innerHTML.includes('Ada &lt;b&gt;'), 'the name, escaped');
   ok(!el.innerHTML.includes('data-bio-act="species"'), 'no Change button without pickSpecies');
   ok(!el.innerHTML.includes('data-bio-act="print"'), 'no Print sheet without printSheet');
-  ok(el.innerHTML.includes('data-bio="wealth"') && el.innerHTML.includes('data-npc-new'), 'Wealth and the new-contact stepper');
+  ok(!el.innerHTML.includes('data-bio="wealth"') && el.innerHTML.includes('data-npc-new'), 'no Wealth (S6b B5), and the new-contact stepper');
   ok(el.innerHTML.indexOf('data-bio="name"') < el.innerHTML.indexOf('data-bio="age"')
     && el.innerHTML.indexOf('data-col="a1"') < el.innerHTML.indexOf('data-bio="notes"')
     && el.innerHTML.indexOf('data-bio="notes"') < el.innerHTML.indexOf('npclist')

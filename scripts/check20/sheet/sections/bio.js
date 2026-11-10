@@ -48,7 +48,7 @@ export const BIO_FIELDS = [
   ['language', 'Language', 'text'],
   ['motivation', 'Motivation', 'text'],
   ['trinket', 'Trinket', 'text'],
-  ['wealth', 'Wealth', 'number'],
+  // Wealth moved to the top of Inventory, beside Armor and Wounds (S6b B5).
 ];
 
 /** The blocks, top to bottom. */

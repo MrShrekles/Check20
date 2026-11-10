@@ -231,6 +231,22 @@ export const sameStack = (a, b) => !!a && !!b
   && Object.keys(b).every(k => SAME_IGNORE.has(k) || k in a)
   && fromKey(a) === fromKey(b);
 
+/* ---- the party pile (S6b B4) ---- */
+
+/* A pile entry's own bookkeeping: how many, when it was added, its document. */
+const PILE_IGNORE = new Set(['amount', 'addedAt', 'id', 'sentAt']);
+const pileView = x => Object.fromEntries(Object.entries(x || {}).filter(([k]) => !PILE_IGNORE.has(k)));
+
+/**
+ * The pile entry a payload stacks onto, or null. Identical in every value but
+ * the count, the time and the id (sameStack: history apart, `from` by who and
+ * how). Two that differ in anything stay apart: one may be cursed.
+ */
+export function pileMatch(pile, payload) {
+  const want = pileView(payload);
+  return (Array.isArray(pile) ? pile : []).find(x => x && sameStack(pileView(x), want)) || null;
+}
+
 /** Send one equipped item back to the Pack, merging into a matching stack. */
 function putBack(ch, it) {
   const list_ = list(ch);

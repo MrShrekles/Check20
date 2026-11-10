@@ -28,7 +28,7 @@
 import { state } from './state.js';
 import { toast } from './dom.js';
 import { session, isPlayerMode } from './session.js';
-import { transferPayload, entryFromPayload } from '../../scripts/check20/inventory.js';
+import { transferPayload, entryFromPayload, pileMatch } from '../../scripts/check20/inventory.js';
 
 const arc = () => window.__arc;
 const ready = () => !!(arc()?.db && session.room);
@@ -139,9 +139,9 @@ export async function addToPile(item, count, meta) {
   if (!ready()) return false;
   const a = arc();
   const p = toPayload(item, count, meta);
-  const mark = f => (f ? `${f.name}|${f.via}` : '');
-  const same = pile.find(x => String(x.name).toLowerCase() === p.name.toLowerCase()
-    && String(x.desc || '') === p.desc && mark(x.from) === mark(p.from));
+  /* Identical in every value, the shared rule both apps use (S6b B4). It was
+     name, description and giver, so a cursed copy stacked onto a clean one. */
+  const same = pileMatch(pile, p);
   try {
     if (same) {
       await a.updateDoc(a.doc(a.db, 'rooms', session.room, 'loot', same.id),

@@ -138,7 +138,7 @@ const ROWS = [
   ['bio.language', 'bio', 'Language', 'language', 'text', T, T, T, T, ['"language"|\'language\'', 'char-language']],
   ['bio.motivation', 'bio', 'Motivation', 'motivation', 'text', T, T, T, T, ['"motivation"|\'motivation\'', 'char-motivation']],
   ['bio.trinket', 'bio', 'Trinket', 'trinket', 'text', T, T, T, T, ['"trinket"|\'trinket\'', 'char-trinket']],
-  ['bio.wealth', 'bio', 'Wealth', 'wealth', 'number', T, T, T, T, ['"wealth"|\'wealth\'', 'char-wealth']],
+  ['bio.wealth', 'inventory', 'Wealth', 'wealth', 'number', T, T, T, T, ['"wealth"|\'wealth\'|data-wealth', 'char-wealth|data-wealth']],
   ['bio.notes', 'bio', 'Notes', 'notes', 'text', T, T, T, T, ['bionotes', 'char-notes']],
   ['bio.lore', 'bio', 'Species Lore', 'species', 'derived', false, T, T, T, ['speciesLore', 'lorepart|speciesLore']],
   ['bio.accent1', 'bio', 'Accent Colour 1', 'theme.a1', 'colour', T, T, T, T, ['theme\\.a1|ch\\.theme = \\{ a1', 'theme\\.a1']],

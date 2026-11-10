@@ -20,7 +20,7 @@
 
 import { toCanonical, shapeOf } from './check20/shape.js';
 import { fromOldSheet, isOldSheet } from './check20/sheet/oldsheet.js';
-import { paperHtml } from './check20/sheet/paper.js';
+import { paperHtml, defaultOff, refIds } from './check20/sheet/paper.js';
 
 const $ = id => document.getElementById(id);
 const read = k => { try { return localStorage.getItem(k); } catch { return null; } };
@@ -29,7 +29,10 @@ const getJson = async f => {
   try { const r = await fetch(`data/${f}`); return r.ok ? await r.json() : null; } catch { return null; }
 };
 
-const state = { data: {}, refs: {}, source: null, ch: null, blank: true, old: false, off: new Set(['npcs']) };
+/* `off` starts as the paper's own defaults the first time the groups are
+   known (S6b B7: Spells, Progression, Loyalty & NPCs). References are one
+   box, `withRefs`, off by default. */
+const state = { data: {}, refs: {}, source: null, ch: null, blank: true, old: false, off: null, withRefs: false };
 
 /* ---- data the sheet reads ---- */
 
@@ -85,7 +88,10 @@ function findSources() {
 /* ---- drawing ---- */
 
 function render() {
-  const r = paperHtml(state.blank ? null : state.ch, { blank: state.blank, data: state.data, refs: state.refs, off: [...state.off] });
+  const draw = off => paperHtml(state.blank ? null : state.ch, { blank: state.blank, data: state.data, refs: state.refs, off });
+  if (!state.off) state.off = new Set(defaultOff(draw([]).groups).filter(id => !id.startsWith('ref-')));
+  const all = draw([]).groups;
+  const r = draw([...state.off, ...(state.withRefs ? [] : refIds(all))]);
   const sheet = $('ps-sheet');
   sheet.innerHTML = r.html;
   sheet.setAttribute('style', r.style);
@@ -99,13 +105,23 @@ function buildPageToggles(groups) {
   const box = $('ps-pages');
   box.querySelectorAll('label').forEach(l => l.remove());
   for (const g of groups) {
-    if (!g.optional) continue;
+    if (!g.optional || g.ref) continue;
     const label = document.createElement('label');
     const cb = document.createElement('input');
     cb.type = 'checkbox';
     cb.checked = !state.off.has(g.id);
     cb.addEventListener('change', () => { if (cb.checked) state.off.delete(g.id); else state.off.add(g.id); render(); });
     label.append(cb, document.createTextNode(` ${g.title}`));
+    box.appendChild(label);
+  }
+  // One box for the rules reference pages (Conditions, Damage tables, Actions).
+  if (groups.some(g => g.ref)) {
+    const label = document.createElement('label');
+    const cb = document.createElement('input');
+    cb.type = 'checkbox';
+    cb.checked = state.withRefs;
+    cb.addEventListener('change', () => { state.withRefs = cb.checked; render(); });
+    label.append(cb, document.createTextNode(' Include references'));
     box.appendChild(label);
   }
 }

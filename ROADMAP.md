@@ -172,7 +172,7 @@ Next, in order:
 | S4 | [x] Preparation: pull the shared lookups out of the VTT's features code, the Companion mount seam through the bridge, and a redraw that does not drop keyboard focus on a phone **Done 2026-11-10**, not yet checked by hand; notes: gaslight/docs/notes/one-sheet-s4.md | [hard] |
 | S5 | [x] Inventory mounted in the Companion (pilot) **Done 2026-11-10**, not yet checked by hand; notes: gaslight/docs/notes/one-sheet-s5.md | [hard] |
 | S6 | [x] Bio **Done 2026-11-10**, not yet checked by hand; notes: gaslight/docs/notes/one-sheet-s6.md | [routine] |
-| S6b | Fix what the hand check of 2026-11-10 found (list below, parts A then B). Do this before S7 | [hard] |
+| S6b | [x] Fix what the hand check of 2026-11-10 found (list below, parts A then B). Do this before S7. **Done 2026-11-10**, not yet checked by hand; notes: gaslight/docs/notes/one-sheet-s6b.md | [hard] |
 | S7 | Play (the two roll trays are the risk) | [hard] |
 | S8 | Features (the picker is the risk) | [hard] |
 | S9 | Spells, then Progression. Also: a **Spellcasting check** block in Spells on both apps, showing which check this character casts with (default Spirit; each mage path names its own, detected from the class text as D13 already does), where that came from, and the override; and **"Magic" means the spellcasting check** (ruled 2026-11-10): "Magic -1" or "Magic +1" on gear adjusts whichever check the character casts with, in the shared recalcGear/parseCheckMods (scripts/check20/character.js), on both apps, with a test. | [routine] |
@@ -208,13 +208,13 @@ The user tested with one character (Gormak Tellvine) open on the Companion and t
 
 **Part B: changes the user asked for. Same on the VTT and the Companion.**
 
-- [ ] B1. "Add gear" and "Custom" move to the top of Inventory, where they are seen first.
-- [ ] B2. Adding gear gives a clear sign it worked (a toast and a brief highlight on the new row).
-- [ ] B3. "Custom" opens a window to fill in straight away, instead of adding a blank row to scroll to and open.
-- [ ] B4. The party pile stacks identical items. Items that differ in any value stay apart (one may be cursed). Use `sameStack`.
-- [ ] B5. A small Armor and Wounds readout at the top of Inventory, so a gear change shows its effect without leaving the page. Wealth moves from Bio to sit beside it.
-- [ ] B6. Equipping, unequipping and swapping always post a chat line, not only during a fight. Group several quick changes into one line.
-- [ ] B7. The paper sheet prints far fewer pages (it is 10 now; aim for 2). Reference material prints only when a "Include references" box is ticked, off by default.
+- [x] B1. "Add gear" and "Custom" move to the top of Inventory, where they are seen first.
+- [x] B2. Adding gear gives a clear sign it worked (a toast and a brief highlight on the new row).
+- [x] B3. "Custom" opens a window to fill in straight away, instead of adding a blank row to scroll to and open.
+- [x] B4. The party pile stacks identical items. Items that differ in any value stay apart (one may be cursed). Use `sameStack`.
+- [x] B5. A small Armor and Wounds readout at the top of Inventory, so a gear change shows its effect without leaving the page. Wealth moves from Bio to sit beside it.
+- [x] B6. Equipping, unequipping and swapping always post a chat line, not only during a fight. Group several quick changes into one line.
+- [x] B7. The paper sheet prints far fewer pages (it is 10 now; aim for 2). Reference material prints only when a "Include references" box is ticked, off by default.
 
 **Not in S6b, noted so it is not lost:** the user finds the Companion and the VTT still look and are laid out very differently. S7 to S10 make the content and behaviour the same; they do not by themselves make the two look alike. After S12, the style pass batch must cover the shared sheet in both apps, and the user should be shown it.
 

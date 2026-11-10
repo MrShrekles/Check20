@@ -92,7 +92,7 @@ const ch = () => ({
   is(m.inventory.armour[0].armor, '3', 'armor rating');
   is(m.inventory.pack.find(r => r && r.qty === '3').name, 'Rope', 'pack count');
   is(m.inventory.pack.find(r => r && r.from).from, 'from Mara', 'gift shows who it came from');
-  is(m.inventory.pack.length >= 14, true, 'pack padded with writing rows');
+  is(m.inventory.pack.length >= 10, true, 'pack padded with writing rows (10 since S6b B7)');
   is(m.spells[0].fav, true, 'favourite marked');
   is(m.accent, { a1: '#aa3322', a2: '' }, 'a bad accent colour is dropped');
   const html = paperHtml(ch(), { data, refs });

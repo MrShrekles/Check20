@@ -13,6 +13,10 @@ import { recalcGear, equipMoveBonus, phoneGearView, checkTotal } from '../../scr
 import { detectNoArmorPenalty, spellcastingSources } from '../../scripts/check20/detect.js';
 import { sheetSnapshot, sheetHtml, sheetModel } from '../../scripts/check20/sheetview.js';
 import { makeCharacter } from '../scripts/character.js';
+import * as bio from '../../scripts/check20/sheet/sections/bio.js';
+import { paperHtml, defaultOff, refIds } from '../../scripts/check20/sheet/paper.js';
+import { mountSection } from '../../scripts/check20/sheet/mount.js';
+import { nullHost } from '../../scripts/check20/sheet/host.js';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
@@ -201,6 +205,147 @@ const ok = (cond, what) => is(!!cond, true, what);
   ok(as.includes('C.recalcGear(C.phoneGearView(state), { noArmorPenalty: noArmorPenalty() })'), 'the Companion asks its class text');
   ok(spellcastingSources({ className: 'tank', classFeatures: [{ name: 'Heavy', description: [tank[0].text] }] }).length === 1,
     'from the same sources as Mana');
+}
+
+/* ======== Part B ======== */
+
+/* A stand-in element: enough for the section to draw into and take clicks. */
+function fakeEl() {
+  const on = {};
+  const classes = new Set();
+  const el = {
+    innerHTML: '', classList: { add: c => classes.add(c), contains: c => classes.has(c) },
+    addEventListener: (t, f) => { (on[t] ||= []).push(f); }, removeEventListener: () => {},
+    querySelector: () => null, querySelectorAll: () => [],
+    fire(type, target) { for (const f of on[type] || []) f({ type, target, key: target.key }); },
+  };
+  return el;
+}
+/* A target whose closest() answers for the selectors a click on it matches. */
+const target = (map, extra = {}) => ({
+  closest: sel => { for (const [k, v] of Object.entries(map)) if (sel.split(',').some(x => x.includes(k))) return v; return null; },
+  matches: sel => !!extra.matches?.(sel), ...extra,
+});
+const btn = dataset => ({ dataset });
+
+/* ---- B1, B5: the top of Inventory ---- */
+{
+  const ch = makeCharacter({ id: 'v' });
+  ch.res.armor = { current: 3, max: 5, bonus: 0 };
+  ch.res.hp = { current: 6, max: 9, bonus: 0 };
+  ch.wealth = 12;
+  is(inv.invVitals(ch), { armor: { cur: 3, max: 5 }, wounds: { cur: 6, max: 9 }, wealth: 12 }, 'the readout');
+  is(inv.invVitals({}).wealth, 0, 'nothing is 0');
+  const host = nullHost(ch);
+  host.data = () => ({});
+  const el = fakeEl();
+  mountSection('inventory', el, host);
+  const top = el.innerHTML.indexOf('invtop'), eq = el.innerHTML.indexOf('<h4>Equipped');
+  ok(top >= 0 && top < eq, 'the top block comes before Equipped');
+  ok(el.innerHTML.slice(0, eq).includes('data-gear="add"') && el.innerHTML.slice(0, eq).includes('data-gear="custom"'),
+    'Add gear and Custom are at the top');
+  ok(!el.innerHTML.slice(eq).includes('data-gear="add"'), 'and no longer in the Pack');
+  ok(el.innerHTML.includes('data-wealth') && el.innerHTML.includes('value="12"'), 'Wealth sits beside Armor and Wounds');
+  ok(!bio.BIO_FIELDS.some(f => f[0] === 'wealth'), 'and has left Bio');
+  el.fire('change', target({}, { matches: s => s === '[data-wealth]', value: '-3' }));
+  is(ch.wealth, 0, 'Wealth saves, never below 0');
+}
+
+/* ---- B2, B3: adding gear and the Custom window ---- */
+{
+  const ch = makeCharacter({ id: 'c' });
+  ch.equipment = [];
+  const host = nullHost(ch);
+  host.data = () => ({});
+  const toasts = [];
+  host.toast = t => toasts.push(t);
+  const el = fakeEl();
+  const m = mountSection('inventory', el, host);
+  el.fire('click', target({ '[data-gear]': btn({ gear: 'custom' }) }));
+  ok(el.innerHTML.includes('data-custom-form') && el.innerHTML.includes('Add to Pack'), 'Custom opens a window');
+  is(ch.equipment.length, 0, 'and adds nothing yet');
+  ok(!el.innerHTML.includes('Remove this item'), 'the window has no Remove');
+  el.fire('click', target({ '[data-custom]': btn({ custom: 'add' }) }));
+  is([ch.equipment.length, toasts.at(-1)], [0, 'Give it a name first.'], 'a nameless item is not added');
+  const form = { dataset: {} };
+  el.fire('change', target({ '[data-custom-form]': form }, { matches: s => s === '[data-gf]', dataset: { gf: 'name' }, value: 'Lucky coin' }));
+  el.fire('change', target({ '[data-custom-form]': form }, { matches: s => s === '[data-gf]', dataset: { gf: 'damage' }, value: '1d4' }));
+  el.fire('click', target({ '[data-custom]': btn({ custom: 'add' }) }));
+  is([ch.equipment.length, ch.equipment[0]?.name, ch.equipment[0]?.damage], [1, 'Lucky coin', '1d4'], 'Add puts it in the Pack');
+  is(toasts.at(-1), 'Lucky coin added to the Pack', 'with a toast');
+  m.redraw();   // the real hosts redraw on changed(); nullHost only records it
+  ok(el.innerHTML.includes('is-new'), 'and the new row is highlighted');
+  ok(!el.innerHTML.includes('data-custom-form'), 'the window closes');
+  el.fire('click', target({ '[data-gear]': btn({ gear: 'custom' }) }));
+  el.fire('keydown', { key: 'Escape', closest: () => null, matches: () => false });
+  ok(!el.innerHTML.includes('data-custom-form'), 'Escape closes it');
+}
+
+/* ---- B4: the party pile stacks what is identical ---- */
+{
+  const base = invRules.transferPayload({ name: 'Dagger', damage: '1d4' }, 1, { via: 'party', fromName: 'Gormak', at: 1 });
+  const pile = [{ ...base, id: 'p1', amount: 2, addedAt: 5 }];
+  const again = invRules.transferPayload({ name: 'Dagger', damage: '1d4' }, 1, { via: 'party', fromName: 'Gormak', at: 99 });
+  is(invRules.pileMatch(pile, again)?.id, 'p1', 'an identical item stacks, whatever its count and time');
+  const cursed = invRules.transferPayload({ name: 'Dagger', damage: '1d4', notes: 'Cursed' }, 1, { via: 'party', fromName: 'Gormak' });
+  is(invRules.pileMatch(pile, cursed), null, 'one that differs in any value stays apart');
+  const other = invRules.transferPayload({ name: 'Dagger', damage: '1d4' }, 1, { via: 'party', fromName: 'Ada' });
+  is(invRules.pileMatch(pile, other), null, 'as does one from someone else');
+  is(invRules.pileMatch(null, base), null, 'no pile, no match');
+  ok(read('gaslight/scripts/loot.js').includes('const same = pileMatch(pile, p);'), 'the table stacks by it');
+  ok(read('scripts/active-sheet.js').includes('C20().pileMatch?.(_pile, entry)'), 'and so does the Companion');
+}
+
+/* ---- B6: one chat line for a burst of equipment changes ---- */
+{
+  const E = (name, on, weapon = false) => ({ name, on, weapon });
+  is(inv.equipLine('Gormak', [E('Leather', true)]), 'Gormak equips Leather', 'equip');
+  is(inv.equipLine('Gormak', [E('Leather', false)]), 'Gormak puts away Leather', 'unequip');
+  is(inv.equipLine('Gormak', [E('Mace', true, true), E('Dagger', false, true)], true),
+    'Gormak equips Mace and puts away Dagger (Off-Action)', 'a swap in a fight is an Off-Action');
+  is(inv.equipLine('Gormak', [E('Mace', true, true), E('Dagger', false, true)], false),
+    'Gormak equips Mace and puts away Dagger', 'not outside one');
+  is(inv.equipLine('G', [E('A', true), E('B', true), E('C', true)]), 'G equips A, B and C', 'a list');
+  is(inv.equipLine('G', [E('A', true), E('A', false)]), null, 'on and off again says nothing');
+  is(inv.equipLine('', [E('A', true)]), 'Someone equips A', 'no name');
+
+  const ch = makeCharacter({ id: 'e', name: 'Gormak' });
+  ch.equipment = [{ name: 'Leather', category: 'armor', armor: 2, equipped: false, id: 'l' },
+    { name: 'Mace', category: 'weapon', check: 'Strength', damage: '1d6', equipped: false, id: 'm' }];
+  const host = nullHost(ch);
+  host.data = () => ({});
+  const said = [];
+  host.say = m => said.push(m);
+  host.inFight = () => false;
+  const el = fakeEl();
+  mountSection('inventory', el, host);
+  const row = key => ({ dataset: { key } });
+  const keyOf = it => inv.rowKey(it, ch.equipment.indexOf(it));
+  el.fire('click', target({ '[data-act]': btn({ act: 'equip' }), '[data-key]': row(keyOf(ch.equipment[0])) }));
+  el.fire('click', target({ '[data-act]': btn({ act: 'equip' }), '[data-key]': row(keyOf(ch.equipment[1])) }));
+  is(said.length, 0, 'nothing is posted while the burst goes on');
+  is(inv.flushEquipLine(), 'Gormak equips Leather and Mace', 'then one line for both');
+  is(said.map(m => [m.type, m.text]), [['sys', 'Gormak equips Leather and Mace']], 'posted once, outside a fight too');
+  is(inv.flushEquipLine(), null, 'and not again');
+}
+
+/* ---- B7: the paper sheet, two sides by default ---- */
+{
+  const refs = { conditions: [{ name: 'Dazed', category: 'Cognition', effect: 'x', duration: 'y' }],
+    damage: { types: { Fire: { category: 'Elemental', entries: ['a'] } } }, actions: [{ name: 'Dash', desc: 'Move' }] };
+  const r = paperHtml(makeCharacter({ id: 'p', name: 'Gormak' }), { refs });
+  const off = defaultOff(r.groups);
+  is(off.filter(id => !id.startsWith('ref-')), ['spells', 'progression', 'npcs'], 'Spells, Progression and NPCs are off by default');
+  is(refIds(r.groups), ['ref-conditions', 'ref-damage', 'ref-actions'], 'the references are one set');
+  ok(refIds(r.groups).every(id => off.includes(id)), 'and off by default');
+  const page = paperHtml(makeCharacter({ id: 'p' }), { refs, off }).html;
+  is((page.match(/class="ps-group/g) || []).length, 2, 'by default two groups print');
+  ok((page.match(/ps-core/g) || []).length === 2, 'the two core sides');
+  const more = paperHtml(makeCharacter({ id: 'p' }), { refs, off: [] }).html;
+  ok(/data-group="spells"[^>]*/.test(more) && more.includes('ps-flow'), 'a page ticked on flows after them');
+  const pageJs = read('scripts/charsheet-page.js');
+  ok(pageJs.includes("' Include references'") && pageJs.includes('withRefs: false'), 'one "Include references" box, off');
+  ok(/\.ps-group\.ps-flow \{ break-before: auto/.test(read('styles/charsheet.css')), 'no forced page break for the extras');
 }
 
 console.log(`\n  ${pass} passed, ${fail} failed\n`);

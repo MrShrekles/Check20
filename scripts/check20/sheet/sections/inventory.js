@@ -34,8 +34,49 @@ import {
 import { bulkStatus, isArmor, checkTotal } from '../../character.js';
 import { checkKey, checkLabel } from '../../rules.js';
 import { disadvantageFrom } from '../../tray.js';
+import { wealthOf } from './bio.js';
 
 /* ---- the model: pure ---- */
+
+/** The readout at the top (S6b B5): armor, wounds and wealth, as numbers. */
+export function invVitals(ch) {
+  const r = ch?.res || {};
+  const n = v => Math.max(0, Math.round(+v || 0));
+  return {
+    armor: { cur: n(r.armor?.current), max: n(r.armor?.max) },
+    wounds: { cur: n(r.hp?.current), max: n(r.hp?.max) },
+    wealth: wealthOf(ch?.wealth ?? ch?.gold),
+  };
+}
+
+const andList = xs => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`);
+
+/**
+ * One chat line for a burst of equipment changes (S6b B6). `events` are
+ * { name, on, weapon } in the order they happened; something put on and taken
+ * off again inside the burst cancels out. A weapon change in a fight is an
+ * Off-Action, and the line says so. Null when nothing is left to say.
+ */
+export function equipLine(who, events, fight = false) {
+  const net = new Map();
+  for (const ev of events || []) {
+    if (!ev?.name) continue;
+    const was = net.get(ev.name) || { n: 0, weapon: false };
+    net.set(ev.name, { n: was.n + (ev.on ? 1 : -1), weapon: was.weapon || !!ev.weapon });
+  }
+  const label = (name, n) => (Math.abs(n) > 1 ? `${name} x${Math.abs(n)}` : name);
+  const on = [...net].filter(([, v]) => v.n > 0);
+  const off = [...net].filter(([, v]) => v.n < 0);
+  if (!on.length && !off.length) return null;
+  const parts = [];
+  if (on.length) parts.push(`equips ${andList(on.map(([k, v]) => label(k, v.n)))}`);
+  if (off.length) parts.push(`puts away ${andList(off.map(([k, v]) => label(k, v.n)))}`);
+  const weapon = [...on, ...off].some(([, v]) => v.weapon);
+  return `${who || 'Someone'} ${parts.join(' and ')}${fight && weapon ? ' (Off-Action)' : ''}`;
+}
+
+/** How long a burst of equipment changes waits before its one chat line. */
+export const EQUIP_LINE_MS = 3000;
 
 /** The data files the section reads. */
 export const INVENTORY_DATA = ['weapons', 'armor', 'items', 'damage'];
@@ -286,7 +327,39 @@ export function giveFromBox(host, it, { gt, uid = '', name = '', count } = {}) {
 /* What is open: per page, not per character, and never saved. The table
    draws the section again on every change, so it lives here, not in the
    mount. */
-const ui = { browsing: false, source: 'weapons', search: '', editing: null, giving: null, said: '' };
+const ui = {
+  browsing: false, source: 'weapons', search: '', editing: null, giving: null, said: '',
+  // S6b: the Custom window's item (not on the character until Add), the row
+  // just added (highlighted briefly), and what the catalogue last added.
+  custom: null, customFocus: false, flash: null, added: null,
+};
+
+/** A row added a moment ago is drawn highlighted (S6b B2). */
+const FLASH_MS = 2500;
+const flashing = key => !!ui.flash && ui.flash.key === key && Date.now() < ui.flash.until;
+
+/* The equip line waiting to be posted (S6b B6), per page. */
+const pendingLine = { host: null, who: '', events: [], timer: null };
+
+/** Post the waiting equip line now (a timer does it after EQUIP_LINE_MS). */
+export function flushEquipLine() {
+  const p = pendingLine;
+  if (p.timer) { clearTimeout(p.timer); p.timer = null; }
+  const events = p.events.splice(0);
+  if (!p.host || !events.length) return null;
+  const text = equipLine(p.who, events, !!p.host.inFight?.());
+  if (text) p.host.say({ type: 'sys', text });
+  return text;
+}
+
+function queueEquipLine(host, who, events) {
+  if (pendingLine.host && pendingLine.host !== host) flushEquipLine();
+  pendingLine.host = host;
+  pendingLine.who = who;
+  pendingLine.events.push(...events);
+  if (pendingLine.timer) clearTimeout(pendingLine.timer);
+  pendingLine.timer = setTimeout(flushEquipLine, EQUIP_LINE_MS);
+}
 
 /** Closes the catalogue and clears its search (a new character, a new tab),
     as the table's resetGearBrowser always has. */
@@ -315,12 +388,12 @@ function selectFor(key, value, groups) {
     </select>`;
 }
 
-function editorHtml(it, damageTypes) {
+function editorHtml(it, damageTypes, { draft = false } = {}) {
   const f = (key, label, hint = '', wide = false, value = it[key]) => `
     <label class="${wide ? 'wide' : ''}">${label}
       <input type="text" data-gf="${key}" value="${esc(value ?? '')}" ${hint ? `placeholder="${esc(hint)}"` : ''}>
     </label>`;
-  const hist = historyLines(it);
+  const hist = draft ? [] : historyLines(it);
   return `
     <div class="geareditor">
       <div class="gefields">
@@ -350,9 +423,26 @@ function editorHtml(it, damageTypes) {
         them and lets any other be chosen. The attack bonus is added to whichever is
         rolled. Armor, bulk, the check bonus and the move and Low Light bonuses feed
         the sheet's totals: kit while carried, gear that can be equipped only while it is.</div>
-      <button class="tbbtn gedrop" data-act="drop"
-        title="Take it off this character.">Remove this item</button>
+      ${draft ? '' : `<button class="tbbtn gedrop" data-act="drop"
+        title="Take it off this character.">Remove this item</button>`}
     </div>`;
+}
+
+/* The Custom window (S6b B3): the editor's fields for a new item, added to
+   the Pack only when Add is pressed. */
+function customHtml(damageTypes) {
+  if (!ui.custom) return '';
+  return `
+  <div class="invdialog-back" data-custom="back">
+    <div class="invdialog" role="dialog" aria-modal="true" aria-label="Custom item" data-custom-form>
+      <div class="pickerhead"><h4>Custom item</h4>
+        <button type="button" class="tbbtn" data-custom="cancel">Cancel</button></div>
+      ${editorHtml(ui.custom, damageTypes, { draft: true })}
+      <div class="invdialog-acts">
+        <button type="button" class="tbbtn invdialog-add" data-custom="add">Add to Pack</button>
+      </div>
+    </div>
+  </div>`;
 }
 
 function giveHtml(host, it) {
@@ -377,7 +467,7 @@ function rowHtml(host, ch, it, index, section, damageTypes) {
   const a = rowActions(it, section);
   const from = fromLabel(it);
   return `
-  <div class="gearrow kind-${kind}" data-drag-idx="${index}" data-key="${esc(key)}">
+  <div class="gearrow kind-${kind}${flashing(key) ? ' is-new' : ''}" data-drag-idx="${index}" data-key="${esc(key)}">
     <div class="actcard">
       <div class="actbody">
         <div class="gearmain">
@@ -412,6 +502,25 @@ function rowHtml(host, ch, it, index, section, damageTypes) {
   </div>`;
 }
 
+/* Top of Inventory (S6b B1, B5): what a gear change does, at a glance, and
+   the two ways to add gear, seen first. */
+function topHtml(ch) {
+  const v = invVitals(ch);
+  return `
+  <div class="sblock invtop">
+    <div class="invvitals">
+      <span class="invstat" title="Armor now and at most"><span class="invlbl">Armor</span><b>${v.armor.cur}</b><span class="invmax">/ ${v.armor.max}</span></span>
+      <span class="invstat" title="Wounds now and at most"><span class="invlbl">Wounds</span><b>${v.wounds.cur}</b><span class="invmax">/ ${v.wounds.max}</span></span>
+      <label class="invstat invwealth"><span class="invlbl">Wealth</span>
+        <input type="number" min="0" inputmode="numeric" data-wealth value="${v.wealth}"></label>
+    </div>
+    <div class="invadd">
+      <button type="button" class="tbbtn" data-gear="add">+ Add gear</button>
+      <button type="button" class="tbbtn" data-gear="custom" title="Something the catalogue does not have">+ Custom</button>
+    </div>
+  </div>`;
+}
+
 function equippedHtml(host, ch, damageTypes) {
   const groups = equippedGroups(ch);
   const list = ch.equipment || [];
@@ -442,8 +551,6 @@ function packHtml(host, ch, damageTypes) {
       </span>
       ${bulk.exhausted ? '<span class="bulkwarn">Over twice your Strength check: Pinned and Exhaustion</span>'
       : bulk.over ? '<span class="bulkwarn">Over your Strength check: Pinned</span>' : ''}
-      <button type="button" class="tbbtn" data-gear="add">+ Add gear</button>
-      <button type="button" class="tbbtn" data-gear="custom" title="Something the catalogue does not have">+ Custom</button>
     </div>
     <div class="gearlist" data-pack>
       ${packed.length ? packed.map(it => rowHtml(host, ch, it, list.indexOf(it), 'pack', damageTypes)).join('')
@@ -465,9 +572,12 @@ function browserHtml() {
 
 function resultsHtml(found) {
   if (!found.hits.length) return '<div class="sempty gearnone">Nothing matches.</div>';
-  return found.hits.map((x, i) => `<button type="button" class="pickopt" data-pick="${i}" title="${esc(x.description || '')}">
+  return found.hits.map((x, i) => {
+    const added = ui.added && ui.added.name === x.name && Date.now() < ui.added.until;
+    return `<button type="button" class="pickopt${added ? ' is-new' : ''}" data-pick="${i}" title="${esc(x.description || '')}">
       <span class="pickname">${esc(x.name)}</span>
-      <span class="picksub">${esc(browseSub(x))}</span></button>`).join('')
+      <span class="picksub">${added ? esc(`Added: ${ui.added.qty > 1 ? `x${ui.added.qty} ` : ''}in the Pack`) : esc(browseSub(x))}</span></button>`;
+  }).join('')
     + (found.more ? `<div class="sempty gearnone">${found.more} more. Narrow the search.</div>` : '');
 }
 
@@ -529,7 +639,11 @@ function mountInto(host, el) {
       return;
     }
     const types = damageTypes();
-    el.innerHTML = equippedHtml(host, ch, types) + packHtml(host, ch, types);
+    el.innerHTML = topHtml(ch) + equippedHtml(host, ch, types) + packHtml(host, ch, types) + customHtml(types);
+    if (ui.custom && ui.customFocus) {
+      ui.customFocus = false;
+      el.querySelector('[data-custom-form] [data-gf="name"]')?.focus();
+    }
     const pack = el.querySelector('[data-pack]');
     if (pack) {
       bindDragReorder(pack, ch.equipment || [], commit,
@@ -538,12 +652,26 @@ function mountInto(host, el) {
   };
   const repaint = () => redrawKeepingFocus(el, draw);
 
+  /* Every equip, unequip and swap says so in chat, a burst as one line
+     (S6b B6). It used to be only a weapon swap during a fight. */
+  const told = (it, on, displaced = []) => queueEquipLine(host, ch.name || 'Unnamed', [
+    { name: it.name, on, weapon: slotOf(it) === 'weapon' },
+    ...displaced.map(d => ({ name: d.name, on: false, weapon: slotOf(d) === 'weapon' })),
+  ]);
   const changeEquipped = (it, on) => {
     const r = (on ? equip : unequip)(ch, it, { name: ch.name || 'Unnamed' });
     if (!r.ok) return;
     ui.said = r.said;
-    if (r.swap && host.inFight()) host.say({ type: 'sys', text: r.swap });
+    told(r.item || it, on, r.displaced || []);
     commit();
+  };
+
+  /* A clear sign it worked (S6b B2): a toast, and the row highlighted when
+     it is next seen. */
+  const added = (held, name) => {
+    const list = ch.equipment || [];
+    ui.flash = { key: rowKey(held, list.indexOf(held)), until: Date.now() + FLASH_MS };
+    host.toast(qtyOf(held) > 1 ? `${name} x${qtyOf(held)} in the Pack` : `${name} added to the Pack`);
   };
 
   /* The box closes as the gift goes: the host says if it did not. */
@@ -564,12 +692,30 @@ function mountInto(host, el) {
       if (g === 'add') { ui.browsing = true; return repaint(); }
       if (g === 'back') { ui.browsing = false; return repaint(); }
       if (g === 'custom') {
-        // Always a fresh row: addToPack would stack it onto an untouched "New item".
-        const it = { name: 'New item', category: 'Custom', equipped: false, id: newItemId() };
-        (ch.equipment ||= []).push(it);
-        ui.editing = rowKey(it, ch.equipment.length - 1);
+        // A window to fill in at once (S6b B3); nothing is added until Add.
+        ui.custom = { name: '', category: 'Custom' };
+        ui.customFocus = true;
+        return repaint();
+      }
+    }
+    const cu = t.closest('[data-custom]');
+    if (cu && ui.custom) {
+      const c = cu.dataset.custom;
+      if (c === 'back' && t !== cu) return;   // a click inside the window, not on the dimmed page
+      if (c === 'cancel' || c === 'back') { ui.custom = null; return repaint(); }
+      if (c === 'add') {
+        const name = String(ui.custom.name || '').trim();
+        if (!name) {
+          host.toast('Give it a name first.');
+          el.querySelector('[data-custom-form] [data-gf="name"]')?.focus();
+          return;
+        }
+        const held = addToPack(ch, { ...ui.custom, name }, 1, newItemId);
+        ui.custom = null;
+        added(held, name);
         return commit();
       }
+      return;
     }
     const src = t.closest('[data-src]');
     if (src) { ui.source = src.dataset.src; return repaint(); }
@@ -578,7 +724,8 @@ function mountInto(host, el) {
       const x = found.hits[+pick.dataset.pick];
       if (!x) return;
       const held = addToPack(ch, x, 1, newItemId);
-      host.toast(qtyOf(held) > 1 ? `${x.name} x${qtyOf(held)} in the Pack` : `${x.name} added to the Pack`);
+      ui.added = { name: x.name, qty: qtyOf(held), until: Date.now() + FLASH_MS };
+      added(held, x.name);
       return commit();
     }
 
@@ -612,8 +759,19 @@ function mountInto(host, el) {
     if (t.matches('[data-hands]')) {
       const r = setHands(ch, t.value, { name: ch.name || 'Unnamed' });
       ui.said = r.said || '';
-      if (r.swap && host.inFight()) host.say({ type: 'sys', text: r.swap });
+      if (r.displaced?.length) {
+        queueEquipLine(host, ch.name || 'Unnamed', r.displaced.map(d => ({ name: d.name, on: false, weapon: true })));
+      }
       return commit();
+    }
+    if (t.matches('[data-wealth]')) {
+      ch.wealth = wealthOf(t.value);
+      t.value = ch.wealth;
+      return host.changed(ch, 'bio.wealth');
+    }
+    if (t.matches('[data-gf]') && t.closest('[data-custom-form]')) {
+      if (ui.custom) applyField(ui.custom, t.dataset.gf, t.value);
+      return;
     }
     if (t.matches('[data-gf]')) {
       const it = itemByKey(ch, t.closest('[data-key]')?.dataset.key);
@@ -623,6 +781,10 @@ function mountInto(host, el) {
       ui.editing = rowKey(it, (ch.equipment || []).indexOf(it));
       return commit();
     }
+  };
+
+  const onKey = e => {
+    if (e.key === 'Escape' && ui.custom) { ui.custom = null; repaint(); }
   };
 
   const onInput = e => {
@@ -635,10 +797,12 @@ function mountInto(host, el) {
   el.addEventListener('click', onClick);
   el.addEventListener('change', onChange);
   el.addEventListener('input', onInput);
+  el.addEventListener('keydown', onKey);
   return () => {
     el.removeEventListener('click', onClick);
     el.removeEventListener('change', onChange);
     el.removeEventListener('input', onInput);
+    el.removeEventListener('keydown', onKey);
   };
 }
 

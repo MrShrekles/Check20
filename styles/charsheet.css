@@ -136,6 +136,24 @@ body.ps-body { background: var(--bg); margin: 0; }
     break-before: page; page-break-before: always;
   }
   .ps-group:first-child { break-before: auto; page-break-before: auto; }
+  /* Two sides by default (S6b B7): only the core pages force a break; a page
+     ticked on flows after them, and everything is a little tighter. */
+  .ps-group.ps-flow { break-before: auto; page-break-before: auto; margin-top: 4mm; }
+  .ps-page { font-size: 8.5pt; }
+  .ps-head h1 { font-size: 14pt; margin-bottom: 1mm; }
+  .ps-ident { margin-bottom: 2mm; }
+  .ps-sec { margin-bottom: 2mm; }
+  .ps-sec > h2 { font-size: 10pt; margin-bottom: 1mm; }
+  .ps-sec h3, .ps-group h3 { margin: 1.2mm 0 .6mm; font-size: 9pt; }
+  .ps-table td, .ps-table tbody th { height: 5.5mm; font-size: 8.5pt; }
+  .ps-val { min-height: 5mm; }
+  .ps-feature { margin-bottom: 1.2mm; padding: .6mm 1.5mm; }
+  .ps-feature p { font-size: 8pt; }
+  .ps-features { margin-bottom: 2mm; }
+  .ps-conds { columns: 3; }
+  .ps-conds li { font-size: 8.5pt; margin-bottom: .3mm; }
+  .ps-lines i, .ps-gains li { height: 5mm; min-height: 5mm; }
+  .ps-tall { min-height: 28mm; }
   .ps-sec, .ps-feature, .ps-card, .ps-table tr, .ps-meter, .ps-recovery > div { break-inside: avoid; page-break-inside: avoid; }
   .ps-sec > h2, .ps-group h3, .ps-table caption { break-after: avoid; }
   .ps-label, .ps-hint, .ps-of, .ps-fmeta, .ps-card p, .ps-table th, .ps-empty { color: #333; }

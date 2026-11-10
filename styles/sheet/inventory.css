@@ -661,3 +661,153 @@
 .c20-inv--touch .droplinerow[hidden] {
   display: none
 }
+
+/* ============ S6b: the top of Inventory, added rows, the Custom window ============ */
+
+/* Armor, Wounds and Wealth, then the two ways to add gear (B1, B5). */
+.invtop {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2)
+}
+
+.invvitals {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2)
+}
+
+.invstat {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  padding: 3px 8px;
+  background: var(--bg);
+  border: 1px solid var(--teal-deep);
+  border-radius: var(--radius-sm)
+}
+
+.invlbl {
+  font-size: calc(11px * var(--fs));
+  text-transform: uppercase;
+  letter-spacing: .05em;
+  color: var(--text-muted)
+}
+
+.invstat b {
+  color: var(--cream)
+}
+
+.invmax {
+  color: var(--text-soft)
+}
+
+.invwealth input {
+  width: 5.5em;
+  padding: 1px 4px;
+  color: var(--cream);
+  background: var(--surface);
+  border: 1px solid var(--teal-deep);
+  border-radius: var(--radius-sm)
+}
+
+.invadd {
+  display: flex;
+  gap: var(--space-2)
+}
+
+/* Something just added (B2): a brief gold glow that fades. */
+@keyframes c20-inv-added {
+  from { border-color: var(--gold-bright); box-shadow: 0 0 0 2px color-mix(in srgb, var(--gold) 45%, transparent) }
+  to { border-color: var(--teal-deep); box-shadow: 0 0 0 0 transparent }
+}
+
+.gearrow.is-new,
+.pickopt.is-new {
+  animation: c20-inv-added 2.2s ease-out
+}
+
+.pickopt.is-new .picksub {
+  color: var(--gold-bright)
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gearrow.is-new,
+  .pickopt.is-new {
+    animation: none;
+    border-color: var(--gold)
+  }
+}
+
+/* The Custom window (B3): over the page, the editor's fields, Add. */
+.invdialog-back {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-3);
+  background: color-mix(in srgb, var(--bg) 70%, transparent)
+}
+
+.invdialog {
+  width: min(560px, 100%);
+  max-height: calc(100vh - 2 * var(--space-3));
+  overflow: auto;
+  padding: var(--space-3);
+  background: var(--surface-2);
+  border: 1px solid var(--teal);
+  border-radius: var(--radius-pointer);
+  box-shadow: var(--shadow-lg)
+}
+
+.invdialog .geareditor {
+  margin-top: var(--space-2)
+}
+
+.invdialog-acts {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: var(--space-2)
+}
+
+.invdialog-add {
+  color: var(--gold-bright);
+  border-color: var(--gold-deep)
+}
+
+/* Bigger for a thumb on the Companion. */
+.c20-inv--touch .invstat {
+  padding: 6px 10px;
+  font-size: calc(15px * var(--fs))
+}
+
+.c20-inv--touch .invlbl {
+  font-size: calc(11px * var(--fs))
+}
+
+.c20-inv--touch .invwealth input {
+  min-height: 34px;
+  font-size: calc(15px * var(--fs))
+}
+
+.c20-inv--touch .invadd {
+  width: 100%
+}
+
+.c20-inv--touch .invadd .tbbtn {
+  flex: 1 1 0;
+  min-height: 44px
+}
+
+.c20-inv--touch .invdialog {
+  border-radius: var(--radius-touch)
+}
+
+.c20-inv--touch .invdialog-add {
+  min-height: 44px;
+  width: 100%
+}

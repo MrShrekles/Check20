@@ -3155,7 +3155,10 @@ document.addEventListener('arc:firebase-ready', () => {
     // Listen to loot
     _lootUnsub = arc.onSnapshot(
         arc.collection(arc.db, 'rooms', room, 'loot'),
-        snap => renderPlayerLoot(snap.docs.map(d => ({ id: d.id, ...d.data() }))),
+        snap => {
+            _pile = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+            renderPlayerLoot(_pile);
+        },
     );
 
     // Listen for items other players send directly to us
@@ -3386,7 +3389,23 @@ document.getElementById('player-next-turn-btn')?.addEventListener('click', async
 
 // ── GIVING ITEMS (player → player, player → party inventory) ──────────────────
 
-let roomPlayers = [];       // kept fresh by the players listener, used by the give dialog
+let roomPlayers = [];
+// The party pile as last seen, so an identical item stacks onto its entry
+// (S6b B4, the shared pileMatch) instead of becoming a second one.
+let _pile = [];
+
+// Into the party pile: onto an identical entry's count, else a new entry.
+async function putInPile(arc, room, entry) {
+    const same = C20().pileMatch?.(_pile, entry);
+    if (same) {
+        await arc.updateDoc(arc.doc(arc.db, 'rooms', room, 'loot', same.id),
+            { amount: (+same.amount || 1) + Math.max(1, +entry.amount || 1) });
+        return;
+    }
+    await arc.setDoc(arc.doc(arc.db, 'rooms', room, 'loot', crypto.randomUUID()), {
+        ...entry, addedAt: arc.serverTimestamp(),
+    });
+}       // kept fresh by the players listener, used by the give dialog
 let giveItemRef = null;     // the actual item object, so an incoming gift can't shift an index
 
 // What goes on the wire for a gift or a pile entry, and how it lands, is one
@@ -3462,9 +3481,7 @@ async function sendItemAway(item, count, target) {
 
     try {
         if (target.kind === 'party') {
-            await arc.setDoc(arc.doc(arc.db, 'rooms', room, 'loot', crypto.randomUUID()), {
-                ...payload, addedAt: arc.serverTimestamp(),
-            });
+            await putInPile(arc, room, payload);
         } else {
             await arc.setDoc(arc.doc(arc.db, 'rooms', room, 'gifts', crypto.randomUUID()), {
                 ...payload,
@@ -3578,9 +3595,7 @@ async function askNextGift(room) {
     if (choice === 'leave') {
         const { toUid, fromUid, fromName, sentAt, ...item } = p;
         try {
-            await arc.setDoc(arc.doc(arc.db, 'rooms', room, 'loot', crypto.randomUUID()), {
-                ...item, amount: Math.max(1, +p.amount || 1), addedAt: arc.serverTimestamp(),
-            });
+            await putInPile(arc, room, { ...item, amount: Math.max(1, +p.amount || 1) });
         } catch (e) {
             // Not into the pile, so not out of the gifts either: it asks again next load.
             console.error('[ARC] gift to loot failed:', e);

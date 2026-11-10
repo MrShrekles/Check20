@@ -98,7 +98,7 @@ export function paperModel(ch, { blank = false, data = {} } = {}) {
     inventory: {
       hands: blank ? '' : String(f.gear.hands),
       weapons: rows('Weapons', 4), armour: rows('Armor', 2), shield: rows('Shield', 1), fashion: rows('Fashion', 2),
-      pack: pad(blank ? [] : f.gear.pack.map(itemRow), 14),
+      pack: pad(blank ? [] : f.gear.pack.map(itemRow), 10),
     },
     spells: pad(blank ? [] : f.spellList, 12),
     progression: {
@@ -206,8 +206,10 @@ export function paperGroups(m) {
   return [
     { id: 'play', title: 'Play and Features', html: play },
     { id: 'inventory', title: 'Inventory and Bio', html: inv + bio },
-    { id: 'spells', title: 'Spells', html: spells, optional: true },
-    { id: 'progression', title: 'Progression', html: progression, optional: true },
+    /* Off by default (S6b B7): the sheet is the two sides above. Ticking one
+       adds it after them, without a forced page break. */
+    { id: 'spells', title: 'Spells', html: spells, optional: true, off: true },
+    { id: 'progression', title: 'Progression', html: progression, optional: true, off: true },
     { id: 'npcs', title: 'Loyalty & NPCs', html: npcs, optional: true, off: true },
   ];
 }
@@ -231,7 +233,7 @@ export function referenceGroups(d = {}) {
 
   const conds = arr(d.conditions);
   if (conds.length) {
-    out.push({ id: 'ref-conditions', title: 'Conditions', optional: true, html: sec('Conditions',
+    out.push({ id: 'ref-conditions', ref: true, off: true, title: 'Conditions', optional: true, html: sec('Conditions',
       groupBy(conds, c => c.category).map(([cat, list]) => `<h3>${e(cat)}</h3>`
         + table(['Condition', 'Effect', 'Duration'], list.map(c => `<tr>${cell(c.name, 'ps-strong')}${cell(c.effect)}${cell(c.duration)}</tr>`), 'ps-ref')).join('')) });
   }
@@ -241,7 +243,7 @@ export function referenceGroups(d = {}) {
   if (pairs.length) {
     const cats = groupBy(pairs, ([, t]) => t.category);
     cats.sort((a, b) => (DAMAGE_ORDER.indexOf(a[0]) + 1 || 99) - (DAMAGE_ORDER.indexOf(b[0]) + 1 || 99));
-    out.push({ id: 'ref-damage', title: 'Damage tables', optional: true, html: sec('Damage tables',
+    out.push({ id: 'ref-damage', ref: true, off: true, title: 'Damage tables', optional: true, html: sec('Damage tables',
       (d.damage?.rule ? `<p class="ps-hint">${e(d.damage.rule)}</p>` : '')
       + cats.map(([cat, list]) => `<h3>${e(cat)}</h3><div class="ps-cards">${list.map(([name, t]) =>
         `<div class="ps-card"><b>${e(name)}</b>${t.desc ? `<p>${e(t.desc)}</p>` : ''}<ol>${arr(t.entries).map(x => `<li>${e(x)}</li>`).join('')}</ol></div>`).join('')}</div>`).join('')) });
@@ -255,18 +257,26 @@ export function referenceGroups(d = {}) {
     acts = arr(d.glossary).filter(g => g.type === 'action').map(g => ({ group: g.category || 'Other', name: g.term, desc: g.definition || '' }));
   }
   if (acts.length) {
-    out.push({ id: 'ref-actions', title: 'Actions', optional: true, html: sec('Actions',
+    out.push({ id: 'ref-actions', ref: true, off: true, title: 'Actions', optional: true, html: sec('Actions',
       groupBy(acts, a => a.group).map(([g, list]) => `<h3>${e(g)}</h3>`
         + table(['Action', 'What it does'], list.map(a => `<tr>${cell(a.name, 'ps-strong')}${cell(a.desc)}</tr>`), 'ps-ref')).join('')) });
   }
   return out;
 }
 
-/** Wrap groups as printed pages. Groups switched off are left out of the markup. */
+/** Wrap groups as printed pages. Groups switched off are left out of the markup.
+    The two core sides each start a page; anything ticked on flows after them
+    (S6b B7: ten pages had become the default). */
 export function pagesHtml(groups, { off = [] } = {}) {
   return groups.filter(g => !off.includes(g.id)).map(g =>
-    `<div class="ps-group${g.id.startsWith('ref-') ? ' ps-ref-group' : ''}" data-group="${e(g.id)}">${g.html}</div>`).join('');
+    `<div class="ps-group${g.optional ? ' ps-flow' : ' ps-core'}${g.id.startsWith('ref-') ? ' ps-ref-group' : ''}" data-group="${e(g.id)}">${g.html}</div>`).join('');
 }
+
+/** The pages left out until asked for: every group marked `off`. */
+export const defaultOff = groups => (groups || []).filter(g => g.off).map(g => g.id);
+
+/** The rules reference pages, which one "Include references" box covers. */
+export const refIds = groups => (groups || []).filter(g => g.ref).map(g => g.id);
 
 /** The root element's inline style: the character's accents, if they are real colours. */
 export function accentStyle(m) {
