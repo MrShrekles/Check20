@@ -166,8 +166,8 @@ Next, in order:
 
 | # | Stage | Tag |
 |---|---|---|
-| S1 | Close the gap list. VTT gains: Other Gains, Custom Gains, Loyalty & NPCs, Press On and Long Rest descriptions, an item's move bonus. Companion gains: Movement and Low Light readouts, Heal, condition durations, a Wealth field, species lore. Fix the Narrator view's check totals (they leave out step grants). One spelling for Armour. | [routine] |
-| S2 | Table changes reach the phone: per-field merge for player write-back, so inventory, colours and edits made at the table are not lost (was batch 15) | [hard] |
+| S1 | Close the gap list. VTT gains: Other Gains, Custom Gains, Loyalty & NPCs, Press On and Long Rest descriptions, an item's move bonus. Companion gains: Movement and Low Light readouts, Heal, condition durations, a Wealth field, species lore. Fix the Narrator view's check totals (they leave out step grants). Spell it **Armor** everywhere, never Armour: UI text, labels, paper, docs (code identifiers may stay). | [routine] |
+| S2 | **Live two-way character sync.** Any change to a character, made in the VTT or the Companion, shows in the other within a couple of seconds, including with both open at once: inventory, colours, features, bio, notes, not only vitals. Per-field merge with a per-field timestamp so two edits to different fields both survive; one listener on the player's own cloud character per app; writes debounced. Covers the character picker and cloud create for a character made at the table (was batch 15). | [hard] |
 | S3 | Compare the two armour and bulk recalculations (`reconcile` and `recalcArmorBonuses`) and make them one | [hard] |
 | S4 | Preparation: pull the shared lookups out of the VTT's features code, the Companion mount seam through the bridge, and a redraw that does not drop keyboard focus on a phone | [hard] |
 | S5 | Inventory mounted in the Companion (pilot) | [hard] |
@@ -176,10 +176,39 @@ Next, in order:
 | S8 | Features (the picker is the risk) | [hard] |
 | S9 | Spells, then Progression | [routine] |
 | S10 | Rules as one shared data model; one Rules in the VTT | [routine] |
-| S11 | Quick bar on the shared sheet (was batch 2); on the phone it is a Pinned strip at the top of Play | [hard] |
+| S11 | Quick bar, VTT only (was batch 2). Not on the Companion: the Narrator ruled it out for the phone on 2026-11-09. Pins still save with the character. | [hard] |
 | S12 | Retire the Companion's old sheet code and CSS; turn the coverage gaps into failing tests | [routine] |
+| S13 | **Table mood.** The Narrator sets a colour scheme for the whole table to fit the scene (a spooky forest, a flame prison, an ice castle): a few presets plus custom, stored on the room so the VTT and every Companion pick it up, optionally per scene alongside the scene's existing colour wash. It tints the app's frame and backdrop; a player's own character colours stay theirs on their sheet. Readable in light and dark through the same clamp as `accent.js`. Players can switch it off for themselves. | [routine] |
 
 This replaces batches 2, 8, 8b, 11c and 15 in the table below.
+
+Decisions of 2026-11-09 that later sessions must keep:
+- A character's colours are that character's theme and follow it between the VTT and the Companion (needs S2).
+- Colours do not tint roll cards or anything in chat that other players see.
+- Every sheet change happens on both ends. However someone wants to play, including both apps open at once, it works.
+- The quick bar is for the VTT only.
+- Small gaps are closed on best judgement, without asking.
+- Smoke test by the Narrator on 2026-11-09: everything built that day loads and runs. Not yet tried: making a new
+  character, and each system end to end. The click lists in gaslight/docs/notes/ are still open.
+
+#### How to run a stage (for any model or agent picking this up)
+
+Start a fresh session with "do stage S<n> from ROADMAP.md". Then:
+1. Read this section, the stage's row, and gaslight/docs/notes/one-sheet-stage0.md (gap table, host contract,
+   per-section plan). Grep, do not read whole: gaslight/README.md (5,200 lines) and scripts/active-sheet.js (5,300).
+2. Logic is written once in `scripts/check20/` and both apps call it. The Companion is a classic script and reaches
+   shared code as `window.Check20` through `scripts/check20/bridge.js`. Never write the same rule twice.
+3. Keep each file's line endings (most are CRLF; check with `file`). Bash heredocs with quotes fail on this machine:
+   write helper scripts as .py files and run them.
+4. CSS colours only through the variables in `styles/tokens.css`; raw hex and the old names fail a test.
+5. Words: Narrator (never GM), Companion, Off-Action, Armor, ft. No em dashes in UI text or docs.
+6. Anything the Companion loads: add new shared files to PRECACHE in `companion/service-worker.js` and bump its cache version.
+7. Verify with `cd gaslight && npm run verify` (19 test files on 2026-11-09) and `node --check` on each classic script
+   touched. Add tests for every new pure function. No browser runs are expected; write a short check-by-hand list instead.
+8. Write build notes to gaslight/docs/notes/<stage>.md, tick the stage here with the date, and commit on `auth-accounts`
+   with a plain sentence as the subject. Do not push, do not edit `firestore.rules` or the Firebase console, do not touch `_archive/`.
+9. Tags: [routine] stages suit a cheaper model. [hard] stages want a top model, or a cheaper one working from a spec a
+   top model wrote. One stage per session; parallel agents only on stages that touch different files.
 
 ### Rulings still owed (full text in gaslight/ROADMAP.md, section 5)
 
