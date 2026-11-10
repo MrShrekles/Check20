@@ -57,6 +57,8 @@ import * as formulas from './sheet/formulas.js';
 import './sheet/sections/inventory.js';
 /* S6: Bio. */
 import './sheet/sections/bio.js';
+/* S7: Play. */
+import './sheet/sections/play.js';
 
 window.Check20Sheet = Object.freeze({
   registerSection, mountSection, sections,

@@ -21,158 +21,32 @@
 
 import { esc, toast } from './dom.js';
 import { rollFormula } from './dice.js';
-import { checkTotal, woundsMax, manaMax, reconcile } from './character.js';
+import { reconcile } from './character.js';
 import { allConditions } from './conditions.js';
 import { postNote } from './chat.js';
-import { pressOnGains, conditionsCleared } from '../../scripts/check20/rules.js';
 
-const DEFAULTS = {
-  poUses: 2,        // times a day
-  poResource: 1,    // class resource regained
-  poMana: 1,        // mana recovered
-  poArmor: 'd6',    // armor repaired, plus Crafting
-  poHeal: 'd6',     // wounds healed, plus Survival
-};
+import {
+  recoveryOf, pressOnLeft, resetDay, PO_TEXT, LR_TEXT,
+  pressOn as sharedPressOn, longRest as sharedLongRest,
+} from '../../scripts/check20/recovery.js';
 
-/* The rule as the Companion words it, shown when the player has written no
-   description of their own (recovery.poDesc / recovery.lrDesc, which the
-   Companion edits too and the shape carries both ways). */
-const PO_TEXT = 'Remove all conditions and effects lasting for 1 minute or less. '
-  + 'This option can be used twice per day, but not consecutively without engaging in another combat.';
-const LR_TEXT = 'A long rest requires 10 hours of uninterrupted downtime, fully restoring all wounds, '
-  + 'recharging class resources, repairing all Armor to at least half, and removing any conditions '
-  + 'that last one day or less. Once per day, somewhere safe.';
+/* The rules moved to scripts/check20/recovery.js in one-sheet S7; these keep
+   the table's names, read the durations from the loaded conditions and keep
+   the character reconciled, as before. */
+export { recoveryOf, pressOnLeft, resetDay };
 
+const durationOf = name => allConditions().find(c => c.name === name)?.duration || '';
 
-/* Which recovery shifts which condition is the shared rule now
-   (CONDITION_CLEARED_BY in scripts/check20/rules.js), so the phone's Long Rest
-   clears what this one does. The written durations it is read from are
-   data/conditions.json's. */
-function clearConditions(ch, tier) {
-  const durationOf = name => allConditions().find(c => c.name === name)?.duration || '';
-  const { gone, keep } = conditionsCleared(ch.conditions || [], tier, durationOf);
-  ch.conditions = keep;
-  return gone;
-}
-
-/** The character's recovery settings, defaults filled in on first read. */
-export function recoveryOf(ch) {
-  const r = ch.recovery ||= {};
-  for (const [k, v] of Object.entries(DEFAULTS)) if (r[k] === undefined) r[k] = v;
-  r.pressOnUsed ||= 0;
-  r.longRestUsed = !!r.longRestUsed;
-
-  return r;
-}
-
-export const pressOnLeft = ch => {
-  const r = recoveryOf(ch);
-  return Math.max(0, (r.poUses || 0) - (r.pressOnUsed || 0));
-};
-
-/* A bare "d6" is one die; the roller wants a count. */
-const normalise = f => (/^\d/.test(String(f).trim()) ? String(f).trim() : '1' + String(f).trim());
-
-/**
- * Spend one use of Press On.
- * @returns {{gains: string[]}|null} null when there is nothing left to spend.
- */
 export function pressOn(ch) {
-  const r = recoveryOf(ch);
-  if (pressOnLeft(ch) <= 0) return null;
-
-  const gains = [];
-  const res = ch.res;
-
-  if (r.poResource > 0 && res.classRes.max > 0) {
-    const before = res.classRes.current;
-    res.classRes.current = Math.min(res.classRes.max, before + r.poResource);
-    if (res.classRes.current > before) {
-      gains.push(`${res.classRes.current - before} ${res.classRes.label || 'Resource'}`);
-    }
-  }
-
-  if (r.poMana > 0) {
-    const mm = manaMax(ch);
-    const before = res.mana.current;
-    res.mana.current = Math.min(mm, before + r.poMana);
-    if (res.mana.current > before) gains.push(`${res.mana.current - before} Mana`);
-  }
-
-  /* Repair is the roll plus Crafting, healing the roll plus Survival; the
-     arithmetic is the shared pressOnGains(), so the phone comes to the same. */
-  const rolled = f => (String(f || '').trim() ? (rollFormula(normalise(f))?.total || 0) : null);
-  const po = pressOnGains({
-    repairRoll: res.armor.max > 0 ? rolled(r.poArmor) : null, crafting: checkTotal(ch, 'cra'),
-    healRoll: rolled(r.poHeal), survival: checkTotal(ch, 'sur'),
-  });
-
-  if (String(r.poArmor || '').trim() && res.armor.max > 0) {
-    const before = res.armor.current;
-    res.armor.current = Math.min(res.armor.max, before + po.repair);
-    if (res.armor.current > before) gains.push(`${res.armor.current - before} Armor repaired`);
-  }
-
-  if (String(r.poHeal || '').trim()) {
-    const amount = po.heal;
-    const before = ch.res.hp.current;
-    ch.res.hp.current = Math.min(woundsMax(ch), before + amount);
-    if (ch.res.hp.current > before) gains.push(`${ch.res.hp.current - before} Wounds`);
-  }
-
-  // Healing above zero is no longer Injured.
-  if (ch.res.hp.current > 0) {
-    const i = (ch.conditions || []).indexOf('Injured');
-    if (i >= 0) ch.conditions.splice(i, 1);
-  }
-
-  const gone = clearConditions(ch, 'press');
-  if (gone.length) gains.push('Cleared ' + gone.join(', '));
-
-  r.pressOnUsed += 1;
-
-  reconcile(ch);
-  return { gains };
+  const out = sharedPressOn(ch, { durationOf, roll: f => rollFormula(f)?.total || 0 });
+  if (out) reconcile(ch);
+  return out;
 }
 
-/**
- * A long rest: everything to full, armor to at least half, conditions gone.
- * @returns {{gains: string[]}|null} null if one has already been taken today.
- */
 export function longRest(ch) {
-  const r = recoveryOf(ch);
-  if (r.longRestUsed) return null;
-
-  const res = ch.res;
-  res.hp.current = woundsMax(ch);
-  res.mana.current = manaMax(ch);
-  res.classRes.current = res.classRes.max;
-  res.armor.current = Math.max(res.armor.current, Math.ceil(res.armor.max / 2));
-
-  // Wounds are full, and healing is what ends Injured — which the table
-  // otherwise keeps, since no rest is written as clearing it.
-  const injured = (ch.conditions || []).indexOf('Injured');
-  const healedOut = injured >= 0 && res.hp.current > 0;
-  if (healedOut) ch.conditions.splice(injured, 1);
-
-  const gone = clearConditions(ch, 'rest');
-  if (healedOut) gone.unshift('Injured');
-  const left = (ch.conditions || []).length;
-
-  r.longRestUsed = true;
-
-  reconcile(ch);
-
-  return {
-    gains: [
-      'Wounds full',
-      'Mana full',
-      `${res.classRes.label || 'Resource'} full`,
-      `Armor to ${res.armor.current}`,
-      gone.length ? 'Cleared ' + gone.join(', ') : 'No conditions to clear',
-      left ? 'Still carrying ' + ch.conditions.join(', ') : null,
-    ].filter(Boolean),
-  };
+  const out = sharedLongRest(ch, { durationOf });
+  if (out) reconcile(ch);
+  return out;
 }
 
 /* ---- what used to be here ----
@@ -196,12 +70,6 @@ export function longRest(ch) {
    hang anything later that genuinely wants to know a fight ended. */
 export function markCombatEnded() { }
 
-/** A new day: Press On and the Long Rest are available again. */
-export function resetDay(ch) {
-  const r = recoveryOf(ch);
-  r.pressOnUsed = 0;
-  r.longRestUsed = false;
-}
 
 /** Say what happened in the chat log, the way a roll does. */
 export function postRecovery(ch, title, gains) {

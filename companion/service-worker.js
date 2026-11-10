@@ -2,7 +2,7 @@
 // every cache whose key differs, so a bump is what clears stale entries; without
 // it, newly added files have no cached copy to fall back on when the network is
 // flaky - which is exactly how the enchanted generator died on mobile.
-const CACHE = 'arc20-v61';
+const CACHE = 'arc20-v62';
 
 // Everything network-first during active development.
 // When data is stable, data/*.json can be moved back to cache-first for offline use.
@@ -29,6 +29,7 @@ const PRECACHE = [
     // The shared Inventory section's look (one-sheet S5).
     '../styles/sheet/inventory.css',
     '../styles/sheet/bio.css',
+    '../styles/sheet/play.css',
 
     // Scripts
     '../scripts/home.js',
@@ -57,6 +58,8 @@ const PRECACHE = [
     '../scripts/check20/accent.js',
     '../scripts/check20/durations.js',
     '../scripts/check20/charmerge.js',
+    '../scripts/check20/resources.js',
+    '../scripts/check20/recovery.js',
     '../scripts/check20/loyalty.js',
     '../scripts/check20/narratorset.js',
     // The shared sheet's mount seam and helpers (one-sheet S4), set by the
@@ -73,6 +76,7 @@ const PRECACHE = [
     // The shared sections (S5: Inventory, S6: Bio), registered by the bridge.
     '../scripts/check20/sheet/sections/inventory.js',
     '../scripts/check20/sheet/sections/bio.js',
+    '../scripts/check20/sheet/sections/play.js',
 
     // Firebase SDK is vendored so the worker can cache it - a gstatic copy is
     // cross-origin and gets skipped, which would break auth offline.

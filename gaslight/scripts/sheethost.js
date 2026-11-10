@@ -37,7 +37,10 @@ export function tableHost(ch, changed = () => { }) {
        already notices the edit, so it is not called; the section calls
        changed() again, plainly, when the field is left. */
     changed: (c = ch, what) => (what === 'text' ? undefined : changed(c, what)),
-    roll: (spec, opts) => askRoll(spec, opts || {}, rollCheck),
+    roll: (spec, opts) => askRoll(spec, opts || {}, r => {
+      const msg = rollCheck(r);
+      opts?.rolled?.(msg);   // S7: what a roll's total buys (Recover Mana)
+    }),
     rollDice: ({ label = '', formula = '' } = {}) => rollDice({ charName: ch.name || '', label, formula }),
     say(entry) {
       if (!entry || typeof entry !== 'object') return;
@@ -48,6 +51,8 @@ export function tableHost(ch, changed = () => { }) {
     data: name => get(name) ?? null,
     load: (...names) => load(...names),
     inFight: fightOn,
+    // The turn order counts condition rounds (initiative.js), so Play has no Round passed here.
+    countsRounds: () => true,
     isNarrator: () => !isPlayerMode(),
     layout: 'pointer',
     room() {

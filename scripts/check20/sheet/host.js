@@ -34,6 +34,9 @@
                                (desc, costNote, warn, checks, ...). The host
                                shows its "ask before rolling" tray if it has
                                one, then rolls and posts. Returns nothing.
+                               `opts.rolled(msg)`, when given, is called with
+                               the posted roll once the dice have landed
+                               (S7: Recover Mana needs the total).
      rollDice({label, formula})  a raw NdM+K roll, posted.
      say(entry)                post to the chat. `entry` is a chat message
                                without its time ({type: 'note', label, text,
@@ -65,6 +68,10 @@
                                picker is dragged, before it is saved.
      printSheet(ch)            hand the character to the paper sheet
                                (charsheet.html) as the app always has.
+     countsRounds()            true when the app counts condition rounds
+                               itself (the table's turn order does). Play
+                               shows its own Round passed button only where
+                               this is missing or false (S7).
 
    Deliberately not here, because a section does not need them: the map, the
    token and its card, initiative, the roster, the rail and which section is
@@ -81,7 +88,7 @@ export const HOST_FUNCTIONS = [
 export const LAYOUTS = ['pointer', 'touch'];
 
 /** Members a host may have; checkHost does not require them. */
-export const HOST_OPTIONAL = ['pickSpecies', 'previewAccent', 'printSheet'];
+export const HOST_OPTIONAL = ['pickSpecies', 'previewAccent', 'printSheet', 'countsRounds'];
 
 /**
  * Throws, naming every member that is missing or the wrong kind. Returns the

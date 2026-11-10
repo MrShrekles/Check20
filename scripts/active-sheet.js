@@ -402,6 +402,8 @@ async function loadClassData() {
             recalcArmorBonuses();
         }
         probeSheetHost();
+        registerClassSources();
+        mountPlayPanel();
         mountInventoryPanel();
         mountBioPanel();
     } catch (e) { console.warn('Could not load class data', e); }
@@ -2614,7 +2616,7 @@ function hostChanged(ch, what) {
     applyCanonical(rest);
     _canonBase = before;
     saveState();
-    if (what !== 'text') { recalcArmorBonuses(); calcDerived(); }
+    if (what !== 'text') { recalcArmorBonuses(); calcDerived(); calcManaMax(); }
     refreshHostChar(ch);
     _hostChar = ch;
     // A Name typed in Bio shows in the topbar as it is typed (S6).
@@ -2751,8 +2753,11 @@ function companionHost() {
         // on the roll and the card offers its table. A Mana cost is dropped:
         // nothing here would take the Mana (Spells, S9, routes that).
         roll: (spec, opts) => {
-            const { spend: _noSpend, ...rest } = opts || {};
-            openTray(spec || {}, rest, out => postTrayRoll(out));
+            const { spend: _noSpend, rolled, ...rest } = opts || {};
+            openTray(spec || {}, rest, out => {
+                const msg = postTrayRoll(out);
+                rolled?.(msg);   // S7: Recover Mana takes the total
+            });
         },
         rollDice: hostRollDice,
         say: hostSay,
@@ -2872,6 +2877,42 @@ function mountBioPanel() {
     for (const child of tab.children) if (child !== el) child.hidden = true;
     const colours = document.getElementById('theme-swatches')?.closest('.settings-section');
     if (colours) colours.hidden = true;
+}
+
+// ── PLAY: THE SHARED SECTION (one-sheet S7) ──────────────────────────────────
+// Checks, Health (with Mana, the class resource and your own resources, which
+// lived under Features > Resources here), Recovery and Conditions are
+// scripts/check20/sheet/sections/play.js, the same section the table draws.
+// Mounted at the top of the Play tab once the class data is in; the old
+// blocks and Features > Resources are hidden, not removed (S12 retires them).
+// The topbar's Initiative stays this page's own.
+let _playMount = null;
+
+function mountPlayPanel() {
+    if (_playMount || !window.Check20Sheet?.sections?.().includes('play')) return;
+    const tab = document.getElementById('play-tab-play');
+    if (!tab) return;
+    const el = document.createElement('div');
+    el.id = 'play-mount';
+    tab.prepend(el);
+    try {
+        _playMount = mountSheetSection('play', el);
+    } catch (e) {
+        console.warn('[ARC] the shared Play did not mount; keeping the old one:', e.message || e);
+        el.remove();
+        return;
+    }
+    for (const child of tab.children) if (child !== el) child.hidden = true;
+    const resources = document.getElementById('res-editor')?.closest('.section');
+    if (resources) resources.hidden = true;
+}
+
+// The shared rules read a character's class text (Mana, the casting check,
+// armor without its penalties) through setClassSources, which only the table
+// registered. Null until the class data is in, which the rules read as "not
+// known yet" rather than "says nothing" (S7).
+function registerClassSources() {
+    C20().setClassSources?.(() => (classBaseData.length ? classTextSources() : null));
 }
 
 // Once, when the class data is in: does this page meet the host contract?

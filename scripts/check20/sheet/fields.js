@@ -43,7 +43,9 @@ export const SECTIONS = [
 export const EVIDENCE_FILES = {
   vtt: {
     play: ['gaslight/scripts/sheet.js', 'gaslight/scripts/recovery.js', 'gaslight/scripts/conditions.js',
-      'gaslight/scripts/resources.js', 'gaslight/scripts/spells.js'],
+      'gaslight/scripts/resources.js', 'gaslight/scripts/spells.js',
+      // S7: Play is the shared section, its rules shared too.
+      'scripts/check20/sheet/sections/play.js', 'scripts/check20/recovery.js', 'scripts/check20/resources.js'],
     features: ['gaslight/scripts/features.js', 'gaslight/scripts/resources.js', 'gaslight/scripts/sheet.js'],
     inventory: ['gaslight/scripts/gear.js', 'scripts/check20/sheet/sections/inventory.js', 'gaslight/scripts/sheethost.js'],
     spells: ['gaslight/scripts/spells.js'],

@@ -1,0 +1,587 @@
+/* Play, the shared sheet section's look (one-sheet S7).
+
+   Drawn by scripts/check20/sheet/sections/play.js in both apps and linked
+   from gaslight/table.html and companion/active-sheet.html. The section keeps
+   the table's class names, so on the table its rules are the ones already in
+   gaslight/styles/sheet.css and sidebar.css; the root passes through so the
+   rail lays out as before. The Companion gets its own copy here under the
+   touch root, bigger for a thumb. Colours only through styles/tokens.css. */
+
+.c20-play:not(.c20-play--touch) {
+  display: contents
+}
+
+/* ---- both apps ---- */
+
+.c20-play .woundbar {
+  margin: 9px 2px
+}
+
+.c20-play .derivedrow {
+  margin-top: 9px
+}
+
+.c20-play .cogbtn.on {
+  color: var(--gold-bright);
+  border-color: var(--gold)
+}
+
+.c20-play .condheld {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  font-size: calc(11.5px * var(--fs));
+  color: var(--text-soft);
+  line-height: 1.4
+}
+
+.c20-play .condheld li {
+  margin-bottom: 4px
+}
+
+.c20-play .condheld b {
+  color: var(--text)
+}
+
+.c20-play .condrow {
+  margin-bottom: 8px
+}
+
+.c20-play .conddur {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 3px
+}
+
+.c20-play .condends {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: calc(11px * var(--fs));
+  color: var(--cream)
+}
+
+.c20-play .sblockhead .tbbtn + .tbbtn {
+  margin-left: 6px
+}
+
+.c20-play .condleft {
+  font-family: var(--font-mono);
+  font-size: calc(10.5px * var(--fs));
+  color: var(--rust-text)
+}
+
+/* ---- the Companion: the same pieces, sized for a thumb ---- */
+
+.c20-play--touch {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3)
+}
+
+.c20-play--touch .sblock {
+  background: var(--surface);
+  border: 1px solid var(--teal-deep);
+  border-radius: var(--radius-touch);
+  padding: var(--space-3)
+}
+
+.c20-play--touch .sblock h4 {
+  margin: 0 0 var(--space-2);
+  font-family: var(--font-head);
+  font-size: calc(12px * var(--fs));
+  font-weight: 700;
+  letter-spacing: 2.4px;
+  text-transform: uppercase;
+  color: var(--gold)
+}
+
+.c20-play--touch .sblockhead {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: var(--space-2)
+}
+
+.c20-play--touch .sblockhead h4 {
+  flex: 1;
+  margin-bottom: 0
+}
+
+.c20-play--touch h5 {
+  margin: 0 0 6px;
+  font-family: var(--font-head);
+  font-size: calc(10.5px * var(--fs));
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--gold)
+}
+
+.c20-play--touch .sempty {
+  text-align: center;
+  padding: 14px 8px;
+  font-size: calc(14px * var(--fs));
+  color: var(--cream);
+  opacity: .65
+}
+
+.c20-play--touch .hint {
+  font-size: calc(12px * var(--fs));
+  color: var(--cream);
+  opacity: .8;
+  line-height: 1.4
+}
+
+.c20-play--touch .tbbtn {
+  min-height: 40px;
+  padding: 6px 14px;
+  border: 1px solid var(--teal-soft);
+  border-radius: var(--radius-sm);
+  font-size: calc(13px * var(--fs));
+  letter-spacing: .5px;
+  color: var(--text-soft);
+  background: var(--teal-deep)
+}
+
+.c20-play--touch .tbbtn:active {
+  color: var(--gold-bright);
+  border-color: var(--gold)
+}
+
+.c20-play--touch .tbbtn:disabled {
+  opacity: .45
+}
+
+.c20-play--touch .cogbtn {
+  flex: none;
+  width: 38px;
+  height: 38px;
+  font-size: calc(16px * var(--fs));
+  border-radius: var(--radius-sm);
+  color: var(--cream);
+  background: var(--bg);
+  border: 1px solid var(--edge)
+}
+
+.c20-play--touch .tcstep {
+  width: 36px;
+  height: 36px;
+  flex: none;
+  border: 1px solid var(--teal);
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+  color: var(--gold-bright);
+  font-size: calc(18px * var(--fs));
+  line-height: 1
+}
+
+.c20-play--touch input,
+.c20-play--touch select,
+.c20-play--touch textarea {
+  min-height: 36px;
+  padding: 4px 6px;
+  font-size: calc(15px * var(--fs));
+  color: var(--text-soft);
+  background: var(--surface-2);
+  border: 1px solid var(--edge);
+  border-radius: var(--radius-sm)
+}
+
+/* Checks: one column, the name is the roll button. */
+.c20-play--touch .scheckcols {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-3)
+}
+
+.c20-play--touch .scheck {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 6px;
+  background: var(--bg);
+  border: 1px solid var(--teal-deep);
+  border-radius: var(--radius-sm);
+  padding: 3px 8px 3px 3px
+}
+
+.c20-play--touch .scheck.dis {
+  border-color: var(--rust)
+}
+
+.c20-play--touch .sckroll {
+  flex: 1;
+  min-height: 42px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  font-size: calc(15px * var(--fs));
+  color: var(--text-soft);
+  text-align: left;
+  background: transparent;
+  border: 0;
+  border-radius: var(--radius-sm)
+}
+
+.c20-play--touch .sckroll:active {
+  background: var(--teal);
+  color: var(--gold-bright)
+}
+
+.c20-play--touch .disflag {
+  font-size: calc(10px * var(--fs));
+  letter-spacing: .6px;
+  padding: 1px 5px;
+  border-radius: var(--radius-pointer);
+  background: var(--rust);
+  color: var(--text)
+}
+
+.c20-play--touch .sckparts {
+  display: flex;
+  align-items: center;
+  gap: 4px
+}
+
+.c20-play--touch .sckparts input {
+  width: 46px;
+  text-align: center;
+  font-family: var(--font-mono)
+}
+
+.c20-play--touch .sckparts input[data-bonus] {
+  border-style: dashed
+}
+
+.c20-play--touch .ckarmor {
+  font-family: var(--font-mono);
+  font-size: calc(12px * var(--fs));
+  color: var(--teal-text)
+}
+
+.c20-play--touch .scktotal {
+  width: 38px;
+  text-align: right;
+  font-family: var(--font-mono);
+  font-size: calc(17px * var(--fs));
+  color: var(--gold-bright)
+}
+
+/* Health: tiles two to a row. */
+.c20-play--touch .sresgrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: var(--space-2)
+}
+
+.c20-play--touch .scresgrid {
+  margin-top: var(--space-2)
+}
+
+.c20-play--touch .srestile {
+  background: var(--bg);
+  border: 1px solid var(--teal);
+  border-radius: var(--radius-sm);
+  padding: 8px 6px;
+  text-align: center
+}
+
+.c20-play--touch .srestile .rl {
+  font-size: calc(11px * var(--fs));
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--cream);
+  margin-bottom: 6px
+}
+
+.c20-play--touch .srestile .rv {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  font-family: var(--font-mono)
+}
+
+.c20-play--touch .srestile .rv input {
+  width: 42px;
+  border: none;
+  background: none;
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: calc(18px * var(--fs));
+  padding: 0
+}
+
+.c20-play--touch .srestile .rmax {
+  color: var(--cream);
+  font-size: calc(15px * var(--fs))
+}
+
+.c20-play--touch .srestile .rbonus {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: 6px;
+  letter-spacing: .3px;
+  text-transform: none
+}
+
+.c20-play--touch .srestile .rbonus input {
+  width: 46px;
+  min-height: 30px;
+  font-size: calc(13px * var(--fs))
+}
+
+.c20-play--touch .recoverbtn {
+  min-height: 30px;
+  margin-left: 6px;
+  padding: 2px 8px;
+  font-size: calc(12px * var(--fs));
+  text-transform: none
+}
+
+.c20-play--touch .woundbar {
+  height: 8px;
+  background: var(--bg);
+  border: 1px solid var(--teal-deep);
+  border-radius: var(--radius-sm);
+  overflow: hidden
+}
+
+.c20-play--touch .woundbar i {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, var(--rust), var(--gold))
+}
+
+.c20-play--touch .sdamagerow {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap
+}
+
+.c20-play--touch .sdamagerow label {
+  flex: 1 1 100%;
+  font-size: calc(11px * var(--fs));
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--cream)
+}
+
+.c20-play--touch .sdamagerow input {
+  width: 70px;
+  text-align: center;
+  font-family: var(--font-mono)
+}
+
+.c20-play--touch .sdamagehint {
+  margin-top: 6px;
+  font-size: calc(13px * var(--fs));
+  font-family: var(--font-mono);
+  color: var(--rust-text)
+}
+
+.c20-play--touch .derivedrow {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px
+}
+
+.c20-play--touch .derivedrow span {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 4px;
+  font-size: calc(13px * var(--fs));
+  color: var(--cream);
+  background: var(--bg);
+  border: 1px solid var(--teal-deep);
+  border-radius: var(--radius-sm)
+}
+
+.c20-play--touch .derivedrow b {
+  color: var(--gold-bright);
+  font-family: var(--font-mono)
+}
+
+.c20-play--touch .ssource {
+  margin-top: 8px;
+  font-size: calc(12px * var(--fs));
+  color: var(--cream);
+  opacity: .8;
+  line-height: 1.4
+}
+
+/* The cogs' drawers. */
+.c20-play--touch .smods {
+  margin-bottom: var(--space-2);
+  padding: var(--space-2);
+  background: var(--bg);
+  border: 1px solid var(--teal);
+  border-radius: var(--radius-sm)
+}
+
+.c20-play--touch .smodgrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px
+}
+
+.c20-play--touch .smodgrid label,
+.c20-play--touch .recdesclbl {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: calc(11px * var(--fs));
+  letter-spacing: .8px;
+  text-transform: uppercase;
+  color: var(--cream)
+}
+
+.c20-play--touch .recdesclbl {
+  margin-top: 8px
+}
+
+.c20-play--touch .recdesclbl textarea {
+  text-transform: none;
+  letter-spacing: normal;
+  resize: vertical
+}
+
+.c20-play--touch .smods .hint {
+  margin-top: 8px
+}
+
+.c20-play--touch .scresedit {
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid var(--teal)
+}
+
+.c20-play--touch .scresrow {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 6px
+}
+
+.c20-play--touch .scresrow input[type=text] {
+  flex: 1;
+  min-width: 0
+}
+
+.c20-play--touch .scresrow input[type=number] {
+  width: 60px
+}
+
+.c20-play--touch .scresrow label {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: calc(11px * var(--fs));
+  text-transform: uppercase;
+  color: var(--cream)
+}
+
+/* Recovery. */
+.c20-play--touch .recrow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px
+}
+
+.c20-play--touch .reclbl {
+  flex: none;
+  width: 84px;
+  font-size: calc(11px * var(--fs));
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--cream)
+}
+
+.c20-play--touch .recpips {
+  display: flex;
+  gap: 4px;
+  flex: none
+}
+
+.c20-play--touch .recpip {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 1px solid var(--teal-soft);
+  background: var(--bg)
+}
+
+.c20-play--touch .recpip.on {
+  background: var(--gold);
+  border-color: var(--gold-bright)
+}
+
+.c20-play--touch .recleft,
+.c20-play--touch .recnote {
+  flex: 1;
+  font-size: calc(12px * var(--fs));
+  color: var(--cream);
+  opacity: .85
+}
+
+.c20-play--touch .recleft {
+  font-family: var(--font-mono)
+}
+
+.c20-play--touch .recrow:last-child .tbbtn {
+  flex: 1
+}
+
+.c20-play--touch .recdesc {
+  margin: -2px 0 10px
+}
+
+/* Conditions. */
+.c20-play--touch .scondgroup {
+  margin-bottom: 10px
+}
+
+.c20-play--touch .scondchips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px
+}
+
+.c20-play--touch .scond {
+  min-height: 36px;
+  padding: 4px 12px;
+  font-size: calc(13px * var(--fs));
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--teal);
+  background: var(--bg);
+  color: var(--cream)
+}
+
+.c20-play--touch .scond.on {
+  background: var(--rust);
+  border-color: var(--rust);
+  color: var(--text)
+}
+
+.c20-play--touch .scond.major.on {
+  background: var(--danger-bg-strong);
+  border-color: var(--danger);
+  color: var(--text)
+}
+
+.c20-play--touch .condheld {
+  font-size: calc(13px * var(--fs))
+}
+
+.c20-play--touch .condends input {
+  min-height: 0;
+  width: 20px;
+  height: 20px
+}
