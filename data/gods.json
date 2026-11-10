@@ -12,7 +12,8 @@
     "rank": 0,
     "lineage": "Self",
     "children": "Burnfyre, Undersun, Primus",
-    "origin": "all"
+    "origin": "all",
+    "connections": "Tyrant Lord Breaker"
   },
   {
     "name": "Chronus",
@@ -433,7 +434,8 @@
     "rank": 108,
     "lineage": "",
     "children": "",
-    "origin": "tech"
+    "origin": "tech",
+    "connections": "Brakkus"
   },
   {
     "name": "Maldios (Maldios)",
