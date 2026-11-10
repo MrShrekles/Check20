@@ -50,7 +50,7 @@ const phone = () => ({
     poArmor: 'd6', poHealing: 'd8', poDesc: 'grit teeth', lrDesc: 'sleep',
   },
   resources: {
-    hp: { current: 4, max: 9, bonus: 1 }, armor: { current: 2, max: 3 }, MN: { current: 5, max: 7, flat: 7 },
+    hp: { current: 4, max: 9, bonus: 1 }, armor: { current: 2, max: 3, bonus: 1 }, MN: { current: 5, max: 7, flat: 7 },
     classRes: { current: 1, max: 3, baseMax: 2, label: 'Bones' },
     custom: [{ id: 'a1', label: 'Rage', current: 2, max: 3 }], moveMod: 5, lowlightMod: 0,
   },

@@ -4741,6 +4741,19 @@
   text-transform: none
 }
 
+.srestile .rbonus {
+  margin-left: 6px;
+  letter-spacing: .3px;
+  text-transform: none;
+  color: var(--cream)
+}
+
+.srestile .rbonus input {
+  width: 26px;
+  font-size: calc(10px * var(--fs));
+  border-bottom: 1px solid var(--teal)
+}
+
 .srestile .recoverbtn {
   margin-left: 6px;
   padding: 0 6px;

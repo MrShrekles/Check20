@@ -510,7 +510,7 @@ function healthBlock(ch) {
   wrap.innerHTML = `
     <div class="sresgrid">
       ${resTile('Wounds', 'res.hp.current', ch.res.hp.current, wm, true)}
-      ${resTile('Armor', 'res.armor.current', ch.res.armor.current, ch.res.armor.max, false, 'res.armor.max')}
+      ${resTile('Armor', 'res.armor.current', ch.res.armor.current, ch.res.armor.max, true, null, armorBonusField(ch))}
       ${resTile('Mana', 'res.mana.current', ch.res.mana.current, mm, true, null, canRecoverMana(ch) ? recoverButton(ch) : '')}
       ${resTile(esc(ch.res.classRes.label || 'Class'), 'res.classRes.current', ch.res.classRes.current, ch.res.classRes.max, false, 'res.classRes.baseMax')}
     </div>
@@ -573,6 +573,15 @@ function sourceLine(ch) {
   const mana = m.max ? `Mana ${m.max}: ${partsLine(m.parts)}` : '';
   const cast = `casts on ${checkLabel(c.key)}${c.from ? `, ${c.from}` : ', the default'}`;
   return `<div class="ssource">${esc([mana, cast].filter(Boolean).join(' · '))}</div>`;
+}
+
+/* The armor maximum is worked out from worn armor and shields (recalcGear);
+   what a player or Narrator adds by hand on top (natural armor, a spell, an
+   NPC with no armor listed) is `res.armor.bonus`, edited here. */
+function armorBonusField(ch) {
+  const b = Number.isFinite(ch.res.armor.bonus) ? ch.res.armor.bonus : 0;
+  return ` <label class="rbonus" title="Extra armor on top of what is worn: natural armor, a spell, an NPC's hide">extra
+    <input type="number" data-res="res.armor.bonus" value="${b}" aria-label="Extra armor on top of gear"></label>`;
 }
 
 function resTile(label, path, cur, max, derivedMax, maxPath, extra = '') {

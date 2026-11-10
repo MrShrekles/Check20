@@ -18,8 +18,9 @@
      featureOverrides/<feature key>                 one feature's edits
      name, equipment, theme, conditions, ...        everything else, whole
 
-   Never a unit, because each app works them out for itself (and the two do
-   not always agree yet, see S3): the four maxima (res/hp/max, res/mana/max,
+   Never a unit, because each app works them out for itself, from the same
+   shared rules (armor since S3, from gear plus the synced res/armor/bonus):
+   the four maxima (res/hp/max, res/mana/max,
    res/armor/max, res/classRes/max) and every check's armorBonus. Never a unit
    either, because they belong to one device or one load: LOCAL below.
 

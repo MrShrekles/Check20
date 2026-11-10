@@ -347,6 +347,8 @@ export function transferPayload(item, count, meta = null) {
   };
   if (it.checkBonus) p.checkBonus = text(it.checkBonus);
   if (it.checkPenalty) p.checkPenalty = text(it.checkPenalty);
+  // Armor's catalogue movement penalty (-5 / -10 / -20), read by equipMoveBonus.
+  if (parseFloat(it.movePenalty)) p.movePenalty = parseFloat(it.movePenalty);
   let from = cleanFrom(it.from);
   let history = cleanHistory(it.history);
   if (meta && typeof meta === 'object') {
@@ -374,6 +376,7 @@ export function entryFromPayload(p = {}, shape = 'phone') {
     if (p.attackBonus) entry.attackBonus = p.attackBonus;
     if (p.moveMod) entry.moveMod = p.moveMod;
     if (p.lowlightMod) entry.lowlightMod = p.lowlightMod;
+    if (p.movePenalty) entry.movePenalty = p.movePenalty;
     if (Number.isFinite(+p.bulk)) entry.bulk = +p.bulk;
     if (p.checkBonus) entry.checkBonus = p.checkBonus;
     if (p.checkPenalty) entry.checkPenalty = p.checkPenalty;
@@ -392,6 +395,8 @@ export function entryFromPayload(p = {}, shape = 'phone') {
     }
     if (p.moveMod) entry.moveMod = p.moveMod;
     if (p.lowlightMod) entry.lowlightMod = p.lowlightMod;
+    if (p.movePenalty) entry.movePenalty = p.movePenalty;
+    if (Number.isFinite(+p.bulk)) entry.bulk = +p.bulk; // the Companion's bulk line counts it
     if (p.checkBonus) entry.checkBonus = p.checkBonus;
     if (p.checkPenalty) entry.checkPenalty = p.checkPenalty;
   }

@@ -16,13 +16,12 @@
    from the phone, and feature edits. */
 
 import {
-  ALL_CHECKS, CHECK_KEYS, stepKey,
+  CHECK_KEYS, stepKey,
 } from '../../scripts/check20/rules.js';
 import {
-  checkTotal, woundsMax, manaMax, manaKnown, classResGain,
+  woundsMax, manaMax, manaKnown, classResGain, recalcGear,
 } from '../../scripts/check20/character.js';
 import { SHAPE, toCanonical, pruneDurations } from '../../scripts/check20/shape.js';
-import { activeGear, qtyOf } from '../../scripts/check20/inventory.js';
 
 /* Feature edits are part of the one character shape (G0.3), so they live
    with it in scripts/check20/shape.js and the phone uses the same code. */
@@ -40,6 +39,7 @@ export {
   manaBase, manaInfo, castingCheck, castingSource, spellcastingOf, setClassSources,
   movement, lowLight, applyDamage, heal,
   allGains, checkGain, manaGain, unassignedSteps, checkAtCap, checkPointsTotal,
+  recalcGear, parseCheckMods, isArmor, armorRating, bulkStatus, equipMoveBonus, equipLowlightBonus,
 } from '../../scripts/check20/character.js';
 
 export const TOKEN_COLORS = ['#af8000', '#4c6e6e', '#a45e3b', '#7a9a5e', '#8a6bb5', '#d9b382'];
@@ -70,7 +70,7 @@ export function makeCharacter(seed = {}) {
 
     res: {
       hp: { current: 0, max: 0, bonus: 0 },
-      armor: { current: 0, max: 0 },
+      armor: { current: 0, max: 0, bonus: 0 },
       mana: { current: 0, max: 0 },
       classRes: { current: 0, max: 0, label: 'Resource' },
       custom: [],
@@ -114,7 +114,7 @@ export function reconcile(ch) {
     mana.max = mm;
     mana.current = manaFull ? mm : Math.min(mana.current, mm);
   }
-  ch.res.armor.current = Math.min(ch.res.armor.current, ch.res.armor.max);
+  // Armor's maximum and its clamp are recalcEquipment's (recalcGear), above.
   /* The class resource has a base the narrator sets and a total that includes
      what steps have granted. `baseMax` is captured once, the first time this
      runs, from whatever the character already had — without it, every
@@ -194,75 +194,15 @@ export function loadInto(prev, next) {
 }
 
 /* ---- equipment ----
-   Gear feeds back into the sheet: armor ratings set the armor maximum, and
-   "Stealth +1" style strings on any carried item adjust the matching check.
-   The website parses these the same way, from checkBonus/checkPenalty and,
-   for armor only, free-text notes. */
-
-/** Pull "Stealth +1, Agility-2" out of a string, keyed by check. */
-export function parseCheckMods(text) {
-  const out = {};
-  if (!text) return out;
-  for (const { key, label } of ALL_CHECKS) {
-    const m = String(text).match(new RegExp(label + String.raw`\s*([+-]\d+)`, 'i'));
-    if (m) out[key] = (out[key] || 0) + parseInt(m[1], 10);
-  }
-  return out;
-}
-
-export const isArmor = it => it.category === 'armor' || it.category === 'shield';
-
-/**
- * Total bulk carried, and what it costs.
- *
- * **The limit is the Strength CHECK, not the Strength modifier.** Those are
- * two different numbers: the modifier is what the sheet was written with, and
- * the check is what you actually roll - mod plus any bonus, plus what your
- * armor does to it, plus what progression has added. Carrying is a thing you
- * do with your Strength, so it is the number you would roll that decides it.
- *
- * That has a consequence worth knowing rather than hiding: heavy armor with a
- * Strength penalty on it lowers what you can carry, because it lowered the
- * check. There is no loop - nothing about bulk feeds back into a check.
- */
-export function bulkStatus(ch) {
-  const carried = (ch.equipment || []).reduce((n, e) => n + (+e.bulk || 0) * qtyOf(e), 0);
-  const str = checkTotal(ch, 'str');
-  return {
-    carried,
-    limit: str,
-    over: carried > str,
-    exhausted: carried > str * 2,
-  };
-}
+   Gear feeds back into the sheet: armor and shield ratings make the armor
+   maximum (plus the hand-set `res.armor.bonus`), and "Stealth +1" style
+   strings on worn gear move the matching check. One-sheet S3 made this one
+   rule for both apps: recalcGear(), parseCheckMods(), isArmor() and
+   bulkStatus() live in scripts/check20/character.js and are re-exported
+   above. recalcEquipment keeps its name for the callers here. */
 
 /** Recompute armor rating and per-check armor bonuses from equipment. */
-export function recalcEquipment(ch) {
-  for (const k of CHECK_KEYS) ch.checks[k].armorBonus = 0;
-
-  let totalArmor = 0;
-  // Owning armor (worn or not) is what hands the maximum to the gear; only
-  // what is worn adds to it, and only worn or slotless gear moves checks.
-  const sawArmor = (ch.equipment || []).some(isArmor);
-  for (const it of activeGear(ch)) {
-    if (isArmor(it)) totalArmor += +it.armor || 0;
-    // Structured bonuses apply from anything carried. Free-text notes are
-    // armor-only, so scratch notes on a gear item cannot move checks.
-    const sources = [it.checkBonus, it.checkPenalty];
-    if (isArmor(it)) sources.push(it.notes || '');
-    for (const [key, val] of Object.entries(parseCheckMods(sources.filter(Boolean).join(', ')))) {
-      if (ch.checks[key]) ch.checks[key].armorBonus += val;
-    }
-  }
-
-  // Only let gear drive the armor maximum when the character actually has
-  // armor. NPCs and monsters set it by hand and must keep that value.
-  if (sawArmor) {
-    const blank = ch.res.armor.max === 0 && ch.res.armor.current === 0;
-    ch.res.armor.max = totalArmor;
-    ch.res.armor.current = blank ? totalArmor : Math.min(ch.res.armor.current, totalArmor);
-  }
-}
+export const recalcEquipment = ch => { recalcGear(ch); };
 
 /* Damage and healing are in scripts/check20/character.js, re-exported above. */
 

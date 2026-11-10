@@ -217,57 +217,25 @@ function updateXpDisplay() {
 
 // ── ARMOR CHECK BONUSES ───────────────────────────────────────────────────────
 
-function parseArmorMods(notes) {
-    // Match patterns like "Stealth +1", "Agility -2", "Strength+3" in notes text
-    const result = {};
-    const allChecks = [...state.checks.physical, ...state.checks.mental];
-    allChecks.forEach(chk => {
-        const re = new RegExp(`${chk.label}\\s*([+-]\\d+)`, 'i');
-        const m = notes.match(re);
-        if (m) result[chk.key] = parseInt(m[1], 10);
+// A worn armor row with no rating of its own takes it from the loaded armor
+// catalogue, once, by name. That is filling in data; the arithmetic (which
+// gear counts, rating fallbacks, check bonuses, the maximum) is the shared
+// recalcGear() in scripts/check20/character.js, the same code the table runs.
+function fillArmorRatings() {
+    if (!armorData?.length) return;
+    (state.equipment || []).forEach(item => {
+        if (!C20().isArmor(item) || +item.armorRating || +item.armor) return;
+        const found = armorData.find(a => a.name.toLowerCase() === (item.name || '').toLowerCase());
+        if (found && +found.armor) item.armorRating = +found.armor;
     });
-    return result;
-}
-
-function armorRatingFor(item) {
-    if (item.armorRating) return item.armorRating;
-    // Look up from loaded data and cache it on the item
-    const found = armorData.find(a => a.name.toLowerCase() === (item.name || '').toLowerCase());
-    if (found) { item.armorRating = found.armor || 0; return item.armorRating; }
-    // Fall back: parse "N Armor" from notes
-    const m = (item.notes || '').match(/^(\d+)\s*Armor/i);
-    return m ? parseInt(m[1], 10) : 0;
 }
 
 function recalcArmorBonuses() {
-    const allChecks = [...state.checks.physical, ...state.checks.mental];
-    allChecks.forEach(c => { c.armorBonus = 0; });
-
-    let totalArmor = 0;
-    // Only what is worn counts (plus slotless kit): an unequipped armor piece,
-    // weapon or Fashion item does nothing. inventory.js decides which.
-    C20().activeGear(state).forEach(item => {
-        if (item.category === 'armor') totalArmor += armorRatingFor(item);
-        // Structured checkBonus/checkPenalty apply from any equipped item - a
-        // Silk Scarf's "Stealth +1" counts the same as armor's. Free-text notes
-        // stay armor-only, so a player's scratch notes on a gear item can't
-        // silently move their checks.
-        const sources = [item.checkBonus, item.checkPenalty];
-        if (item.category === 'armor') sources.push(item.notes || '');
-        const mods = parseArmorMods(sources.filter(Boolean).join(', '));
-        Object.entries(mods).forEach(([key, val]) => {
-            const chk = allChecks.find(c => c.key === key);
-            if (chk) chk.armorBonus += val;
-        });
-    });
-
-    // A character that has never had armor set (0/0) fills to full rather than
-    // staying pinned at 0 - same "wasBlank" rule calcDerived() uses for Wounds.
-    const armorWasBlank = state.resources.armor.max === 0 && state.resources.armor.current === 0;
-    state.resources.armor.max = totalArmor;
-    state.resources.armor.current = armorWasBlank
-        ? totalArmor
-        : Math.min(state.resources.armor.current, totalArmor);
+    const C = C20();
+    fillArmorRatings();
+    // phoneGearView maps the phone's own check objects and armor pool into the
+    // table's shape, so recalcGear writes armorBonus and res.armor in place.
+    C.recalcGear(C.phoneGearView(state));
 
     renderQuickChecks();
     saveState();
@@ -2050,12 +2018,14 @@ function itemDetailRows(item) {
         rows.push(row('Attack Bonus', item.attackBonus ? (item.attackBonus > 0 ? '+' + item.attackBonus : item.attackBonus) : ''));
         rows.push(row('Crit Range', item.critRange && item.critRange !== 20 ? item.critRange : ''));
     } else if (cat === 'armor') {
-        rows.push(row('Armor Rating', item.armorRating ? '+' + item.armorRating : ''));
+        const rating = C20().armorRating(item);
+        rows.push(row('Armor Rating', rating ? '+' + rating : ''));
         rows.push(row('Check Penalties', item.notes));
     } else {
         rows.push(row('Notes', item.notes));
     }
-    rows.push(row('Bulk', item.bulk));
+    const qty = C20().qtyOf(item);
+    rows.push(row('Bulk', item.bulk && qty > 1 ? `${item.bulk} each, ${Math.round(item.bulk * qty * 10) / 10} for ${qty}` : item.bulk));
     if (item.moveMod)     rows.push(['Move', (item.moveMod > 0 ? '+' : '') + item.moveMod + ' ft']);
     if (item.lowlightMod) rows.push(['Low Light', (item.lowlightMod > 0 ? '+' : '') + item.lowlightMod + ' ft']);
     return rows.filter(Boolean);
@@ -2131,7 +2101,8 @@ function openItemDetail(idx) {
             }
             const removed = state.equipment.splice(i, 1)[0];
             dlg.close();
-            if (removed?.category === 'armor') recalcArmorBonuses();
+            // Anything worn or slotless may have moved armor or a check (S3).
+            if (removed) recalcArmorBonuses();
             else saveState();
             renderEquipment(); renderInventory(); calcDerived();
         });
@@ -2254,8 +2225,23 @@ function renderEquipment() {
 
 // ── INVENTORY ─────────────────────────────────────────────────────────────────
 
+// Bulk carried against the Strength check, above Equipped and Pack. The rule
+// is the shared bulkStatus(), the same line the table shows on its Pack.
+function renderBulkLine() {
+    const el = document.getElementById('bulk-line');
+    if (!el || !C20()) return;
+    const C = C20();
+    const b = C.bulkStatus(state, checkTotalOf(allChecks().find(c => c.key === 'str')));
+    const fmt = n => String(Math.round(n * 10) / 10);
+    el.className = `bulk-line${b.exhausted ? ' bulk-line--bad' : b.over ? ' bulk-line--warn' : ''}`;
+    el.innerHTML = `Bulk <b>${fmt(b.carried)}</b> / <span title="Your Strength check">${b.limit}</span>`
+        + (b.exhausted ? ' <span class="bulk-warn">Over twice your Strength check: Pinned and Exhaustion</span>'
+            : b.over ? ' <span class="bulk-warn">Over your Strength check: Pinned</span>' : '');
+}
+
 // Pack: everything not equipped, including unequipped weapons and armor.
 function renderInventory() {
+    renderBulkLine();
     const el = document.getElementById('inventory-list');
     if (!el) return;
     const pack = C20().packOf(state);
@@ -3499,7 +3485,7 @@ function renderPlayerLoot(items) {
             const category = item.category || inferEquipCategory(item.name, item.desc);
             C20().receiveTransfer(state, { ...item, category }, { shape: 'phone', via: 'party', count: want, toName: state.char?.name || '' });
             saveState();
-            if (category === 'armor') recalcArmorBonuses();
+            recalcArmorBonuses(); // slotless kit with a check bonus counts at once
             // renderInventory() was missing - claimed gear only appeared after a reload
             renderEquipment(); renderInventory(); calcDerived();
 
@@ -4410,6 +4396,9 @@ function bindAddEquipDrawer() {
 
     let aeCategory   = 'weapon';
     let aeEditIndex  = -1;
+    // The catalogue weapon or armor last picked from search, so fields the
+    // drawer has no input for (movePenalty, bulk) still reach the sheet (S3).
+    let aePicked     = null;
 
     function aeStepVal(id) { return parseInt(document.getElementById(id)?.dataset.val || '0', 10); }
 
@@ -4493,6 +4482,7 @@ function bindAddEquipDrawer() {
     window.openAeDrawerForEdit = openAeDrawerForEdit;
 
     function resetAeForm() {
+        aePicked = null;
         ['ae-w-name','ae-w-damage','ae-w-dmg-type','ae-w-range','ae-w-props','ae-w-check',
          'ae-a-name','ae-a-notes','ae-g-name','ae-g-notes','ae-desc'].forEach(id => {
             const el = document.getElementById(id);
@@ -4587,6 +4577,7 @@ function bindAddEquipDrawer() {
         if (!r) return;
         if (r.kind === 'weapon') {
             setAeCategory('weapon');
+            aePicked = r.data;
             document.getElementById('ae-w-name').value    = r.data.name || '';
             document.getElementById('ae-w-damage').value  = r.data.damage || '';
             document.getElementById('ae-w-dmg-type').value = r.data.damageType || '';
@@ -4595,8 +4586,10 @@ function bindAddEquipDrawer() {
             document.getElementById('ae-w-check').value   = r.data.check ? r.data.check.split(',')[0].trim() : '';
         } else {
             setAeCategory('armor');
+            aePicked = r.data;
             document.getElementById('ae-a-name').value  = r.data.name || '';
-            document.getElementById('ae-a-notes').value = r.data.checkBonus || '';
+            // Bonus and penalty both: Heavy Armor's "Stealth -2" moves the check too.
+            document.getElementById('ae-a-notes').value = [r.data.checkBonus, r.data.checkPenalty].filter(Boolean).join(', ');
             const ratingOut = document.getElementById('ae-a-rating');
             ratingOut.dataset.val = r.data.armor || 0;
             ratingOut.textContent = r.data.armor || 0;
@@ -4683,6 +4676,7 @@ function bindAddEquipDrawer() {
                 notes: [damage, damageType, range].filter(Boolean).join(' · '),
                 flavor: desc,
             };
+            if (aePicked && aePicked.name === name && Number.isFinite(+aePicked.bulk) && aePicked.bulk !== '') entry.bulk = +aePicked.bulk;
             if (moveMod)     entry.moveMod = moveMod;
             if (lowlightMod) entry.lowlightMod = lowlightMod;
             C20().addToPack(state, entry);
@@ -4694,6 +4688,10 @@ function bindAddEquipDrawer() {
             const rating = aeStepVal('ae-a-rating');
             const desc  = document.getElementById('ae-desc')?.value.trim() || '';
             const entry = { name, category: 'armor', equipped: false, notes, armorRating: rating, flavor: desc };
+            if (aePicked && aePicked.name === name) {
+                if (parseFloat(aePicked.movePenalty)) entry.movePenalty = parseFloat(aePicked.movePenalty);
+                if (Number.isFinite(+aePicked.bulk) && aePicked.bulk !== '') entry.bulk = +aePicked.bulk;
+            }
             if (moveMod)     entry.moveMod = moveMod;
             if (lowlightMod) entry.lowlightMod = lowlightMod;
             C20().addToPack(state, entry);
@@ -4746,6 +4744,8 @@ function populateEditor(editorId) {
     if (editorId === 'health-editor') {
         const bonusEl = document.getElementById('hp-bonus-input');
         if (bonusEl) bonusEl.value = state.resources.hp.bonus || 0;
+        const armorBonusEl = document.getElementById('armor-bonus-input');
+        if (armorBonusEl) armorBonusEl.value = Number.isFinite(state.resources.armor?.bonus) ? state.resources.armor.bonus : 0;
         const moveModEl = document.getElementById('move-mod-input');
         const lowlightModEl = document.getElementById('lowlight-mod-input');
         if (moveModEl) moveModEl.value = state.resources.moveMod || 0;
@@ -4773,6 +4773,9 @@ function saveEditor(target) {
     if (target === 'health') {
         const bonusEl = document.getElementById('hp-bonus-input');
         state.resources.hp.bonus = clampNum(bonusEl?.value || '0');
+        // Extra armor on top of gear (S3); the maximum is gear + this.
+        state.resources.armor.bonus = Number(document.getElementById('armor-bonus-input')?.value) || 0;
+        recalcArmorBonuses();
         state.resources.moveMod = Number(document.getElementById('move-mod-input')?.value) || 0;
         state.resources.lowlightMod = Number(document.getElementById('lowlight-mod-input')?.value) || 0;
         calcDerived(); saveState(); syncUI();
@@ -5220,7 +5223,7 @@ function bindProgressionPanel() {
 
         if (action === 'del-equip-yes') {
             const removed = state.equipment.splice(idx, 1)[0];
-            if (removed?.category === 'armor') { recalcArmorBonuses(); renderEquipment(); }
+            if (removed) { recalcArmorBonuses(); renderEquipment(); renderInventory(); }
             else { saveState(); renderEquipment(); renderInventory(); }
             return;
         }
@@ -5403,11 +5406,10 @@ function calcDerived() {
         : Math.min(state.resources.hp.current, wounds);
 
     // 30 ft + 5 per 2 Agility / Observation, plus the manual mod and item bonuses.
-    const worn = C.activeGear(state);
-    const itemMoveBonus = worn.reduce((sum, e) => sum + (e.moveMod || 0), 0);
-    const itemLowlightBonus = worn.reduce((sum, e) => sum + (e.lowlightMod || 0), 0);
-    const speed = C.movementFrom(agi, (state.resources.moveMod || 0) + itemMoveBonus);
-    const lowlight = C.lowLightFrom(obs, (state.resources.lowlightMod || 0) + itemLowlightBonus);
+    // What worn gear adds (moveMod, armor's movePenalty, lowlightMod) is the
+    // shared equipMoveBonus / equipLowlightBonus, the sums movement() uses.
+    const speed = C.movementFrom(agi, (state.resources.moveMod || 0) + C.equipMoveBonus(state));
+    const lowlight = C.lowLightFrom(obs, (state.resources.lowlightMod || 0) + C.equipLowlightBonus(state));
 
     const speedEl = document.getElementById('derived-speed');
     const lowlightEl = document.getElementById('derived-lowlight');
@@ -5459,6 +5461,7 @@ function syncUI() {
     els.hpMax.textContent = state.resources.hp.max;
     els.armorCur.textContent = state.resources.armor.current;
     els.armorMax.textContent = state.resources.armor.max;
+    renderBulkLine(); // the limit is the Strength check, which armor and checks move
     els.MNCur.textContent = state.resources.MN.current;
     els.MNMax.textContent = state.resources.MN.max;
     const spMnCur = document.getElementById('spell-mn-current');

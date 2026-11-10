@@ -15,12 +15,12 @@
    what the tests and an unloaded page both want. */
 
 import {
-  CHECK_KEYS, capCheck, checkLabel, woundsFrom, manaFrom, movementFrom, lowLightFrom,
+  CHECK_KEYS, ALL_CHECKS, capCheck, checkLabel, woundsFrom, manaFrom, movementFrom, lowLightFrom,
   throughArmour, healTo, gainsHeld, checkGainIn, manaGainIn, classResGainIn, unassignedIn,
   CHECK_CAP,
 } from './rules.js';
 import { detectSpellcasting } from './detect.js';
-import { activeGear } from './inventory.js';
+import { activeGear, qtyOf } from './inventory.js';
 
 /* ---- where the class text comes from ---- */
 
@@ -71,7 +71,18 @@ export const unassignedSteps = ch => unassignedIn(ch?.progression);
 
 /* ---- wounds, movement, low light ---- */
 
-const sumEquip = (ch, field) => activeGear(ch).reduce((n, e) => n + (e[field] || 0), 0);
+/* A number off a gear row, which may be a string ("-5" from the catalogue's
+   movePenalty) or empty. */
+const gearNum = v => { const n = parseFloat(v); return Number.isFinite(n) ? n : 0; };
+const sumEquip = (ch, ...fields) => activeGear(ch)
+  .reduce((n, e) => n + fields.reduce((m, f) => m + gearNum(e[f]), 0), 0);
+
+/** Feet that worn gear adds to movement: `moveMod`, plus armor's `movePenalty`
+    (the catalogue's -5 / -10 / -20). Only what counts (activeGear) counts. */
+export const equipMoveBonus = ch => sumEquip(ch, 'moveMod', 'movePenalty');
+
+/** Feet that worn gear adds to low light. */
+export const equipLowlightBonus = ch => sumEquip(ch, 'lowlightMod');
 
 /** Wounds max = Agility + Strength + Survival + manual bonus, floored at 1. */
 export function woundsMax(ch) {
@@ -79,10 +90,125 @@ export function woundsMax(ch) {
 }
 
 /** Base 30 ft, +5 ft per 2 Agility. */
-export const movement = ch => movementFrom(mod(ch, 'agi'), (ch?.moveMod || 0) + sumEquip(ch, 'moveMod'));
+export const movement = ch => movementFrom(mod(ch, 'agi'), (ch?.moveMod || 0) + equipMoveBonus(ch));
 
 /** Base 30 ft, +5 ft per 2 Observation. */
-export const lowLight = ch => lowLightFrom(mod(ch, 'obs'), (ch?.lowlightMod || 0) + sumEquip(ch, 'lowlightMod'));
+export const lowLight = ch => lowLightFrom(mod(ch, 'obs'), (ch?.lowlightMod || 0) + equipLowlightBonus(ch));
+
+/* ---- gear: armor, check bonuses, bulk (one-sheet S3) ----
+
+   Gear feeds back into the sheet: armor and shield ratings make the armor
+   maximum, and "Stealth +1" style strings on worn gear move the matching
+   check. Both apps call recalcGear(); the table on its own character, the
+   Companion through phoneGearView(), so there is one rule and not two. */
+
+/** Pull "Stealth +1, Agility-2" out of a string, keyed by check. Two mentions
+    of one check add up. Words that are not a check ("Magic -1") are ignored. */
+export function parseCheckMods(text) {
+  const out = {};
+  if (!text) return out;
+  for (const { key, label } of ALL_CHECKS) {
+    const re = new RegExp(label + String.raw`\s*([+-]\d+)`, 'gi');
+    for (const m of String(text).matchAll(re)) out[key] = (out[key] || 0) + parseInt(m[1], 10);
+  }
+  return out;
+}
+
+/** Armor and shields both count toward the armor maximum. */
+export const isArmor = it => !!it && (it.category === 'armor' || it.category === 'shield');
+
+/** An armor or shield row's rating: `armor` (the table's and the catalogue's
+    name), else `armorRating` (the phone's), else "N Armor" at the start of the
+    notes. */
+export function armorRating(it) {
+  const a = +it?.armor;
+  if (a) return a;
+  const r = +it?.armorRating;
+  if (r) return r;
+  const m = String(it?.notes || '').match(/^\s*(\d+)\s*Armor/i);
+  return m ? parseInt(m[1], 10) : 0;
+}
+
+/**
+ * Recompute every check's armorBonus and the armor maximum from equipment.
+ *
+ * The maximum is what worn armor and shields give plus `res.armor.bonus`, the
+ * extra a player or Narrator sets by hand (natural armor, a spell, an NPC).
+ * The bonus is synced; the maximum is worked out on each app. A character
+ * saved before the bonus existed gets one, once: an NPC with a hand-set
+ * maximum and no armor keeps that maximum as its bonus; anyone else gets 0.
+ *
+ * A pool that was blank (0 of 0) fills to the new maximum; otherwise current
+ * is kept, clamped to the maximum.
+ *
+ * Takes the table's shape (`ch.checks[key]`, `ch.res.armor`, `ch.equipment`).
+ * @returns {{ gear: number, bonus: number, max: number }}
+ */
+export function recalcGear(ch) {
+  const checks = ch.checks || {};
+  for (const k of CHECK_KEYS) if (checks[k]) checks[k].armorBonus = 0;
+
+  let gear = 0;
+  for (const it of activeGear(ch)) {
+    if (isArmor(it)) gear += armorRating(it);
+    // Structured bonuses apply from anything worn or carried. Free-text notes
+    // are armor-only, so scratch notes on a gear item cannot move checks.
+    const sources = [it.checkBonus, it.checkPenalty];
+    if (isArmor(it)) sources.push(it.notes || '');
+    for (const [key, val] of Object.entries(parseCheckMods(sources.filter(Boolean).join(', ')))) {
+      if (checks[key]) checks[key].armorBonus = (checks[key].armorBonus || 0) + val;
+    }
+  }
+
+  if (!ch.res || typeof ch.res !== 'object') ch.res = {};
+  if (!ch.res.armor || typeof ch.res.armor !== 'object') ch.res.armor = { current: 0, max: 0 };
+  const a = ch.res.armor;
+  if (!Number.isFinite(a.bonus)) {
+    // Owning armor (worn or not) meant the gear set the maximum before; with
+    // none, the maximum was set by hand and becomes the bonus.
+    const owns = (Array.isArray(ch.equipment) ? ch.equipment : []).some(isArmor);
+    a.bonus = !owns && +a.max > 0 ? +a.max : 0;
+  }
+  const max = Math.max(0, gear + a.bonus);
+  const blank = !(+a.max) && !(+a.current);
+  a.max = max;
+  a.current = blank ? max : Math.min(+a.current || 0, max);
+  return { gear, bonus: a.bonus, max };
+}
+
+/**
+ * The phone's state seen in the table's shape, for recalcGear(): `checks` is
+ * a map onto the phone's own check objects and `res.armor` is the phone's own
+ * armor object, so every write lands in place on the phone's state.
+ */
+export function phoneGearView(st) {
+  const s = st || {};
+  const checks = {};
+  for (const c of [...(s.checks?.physical || []), ...(s.checks?.mental || [])]) if (c?.key) checks[c.key] = c;
+  if (!s.resources || typeof s.resources !== 'object') s.resources = {};
+  if (!s.resources.armor || typeof s.resources.armor !== 'object') s.resources.armor = { current: 0, max: 0 };
+  return { checks, res: { armor: s.resources.armor }, equipment: Array.isArray(s.equipment) ? s.equipment : [] };
+}
+
+/**
+ * Total bulk carried, and what it costs.
+ *
+ * Carried counts everything on the sheet, worn or packed, times its quantity.
+ * **The limit is the Strength CHECK, not the Strength modifier**: mod plus
+ * bonus, plus what armor does to it, plus step grants, the number you would
+ * roll. So heavy armor with a Strength penalty lowers what you can carry.
+ * Nothing about bulk feeds back into a check, so there is no loop.
+ *
+ * @param {object} ch  the table's shape, or anything with `.equipment`
+ * @param {number} [strTotal]  the Strength check total, when the caller works
+ *   it out itself (the Companion, whose checks are not in this shape)
+ */
+export function bulkStatus(ch, strTotal) {
+  const carried = (Array.isArray(ch?.equipment) ? ch.equipment : [])
+    .reduce((n, e) => n + gearNum(e?.bulk) * qtyOf(e), 0);
+  const str = Number.isFinite(strTotal) ? strTotal : checkTotal(ch, 'str');
+  return { carried, limit: str, over: carried > str, exhausted: carried > str * 2 };
+}
 
 /* ---- the spellcasting check ----
 
