@@ -170,7 +170,7 @@ Next, in order:
 | S2 | [x] **Live two-way character sync.** Any change to a character, made in the VTT or the Companion, shows in the other within a couple of seconds, including with both open at once: inventory, colours, features, bio, notes, not only vitals. Per-field merge with a per-field timestamp so two edits to different fields both survive; one listener on the player's own cloud character per app; writes debounced. Covers the character picker and cloud create for a character made at the table (was batch 15). **Done 2026-11-10**, not yet checked by hand; notes: gaslight/docs/notes/one-sheet-s2.md | [hard] |
 | S3 | [x] Compare the two armor and bulk recalculations (`reconcile` and `recalcArmorBonuses`) and make them one **Done 2026-11-10**, not yet checked by hand; notes: gaslight/docs/notes/one-sheet-s3.md | [hard] |
 | S4 | [x] Preparation: pull the shared lookups out of the VTT's features code, the Companion mount seam through the bridge, and a redraw that does not drop keyboard focus on a phone **Done 2026-11-10**, not yet checked by hand; notes: gaslight/docs/notes/one-sheet-s4.md | [hard] |
-| S5 | Inventory mounted in the Companion (pilot) | [hard] |
+| S5 | [x] Inventory mounted in the Companion (pilot) **Done 2026-11-10**, not yet checked by hand; notes: gaslight/docs/notes/one-sheet-s5.md | [hard] |
 | S6 | Bio | [routine] |
 | S7 | Play (the two roll trays are the risk) | [hard] |
 | S8 | Features (the picker is the risk) | [hard] |

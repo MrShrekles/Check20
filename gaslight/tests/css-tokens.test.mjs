@@ -30,10 +30,13 @@ function ok(cond, what) {
 }
 
 const tokens = read('styles/tokens.css');
-const gaslightFiles = readdirSync(join(root, 'gaslight/styles')).filter(f => f.endsWith('.css'))
-  .map(f => `gaslight/styles/${f}`);
-const companionFiles = ['active-sheet', 'home', 'create-char', 'narrator', 'chat-toast']
-  .map(f => `companion/styles/${f}.css`);
+/* The shared sheet sections' stylesheets (S5 on) are loaded by both apps. */
+const sharedFiles = readdirSync(join(root, 'styles/sheet')).filter(f => f.endsWith('.css'))
+  .map(f => `styles/sheet/${f}`);
+const gaslightFiles = [...readdirSync(join(root, 'gaslight/styles')).filter(f => f.endsWith('.css'))
+  .map(f => `gaslight/styles/${f}`), ...sharedFiles];
+const companionFiles = [...['active-sheet', 'home', 'create-char', 'narrator', 'chat-toast']
+  .map(f => `companion/styles/${f}.css`), ...sharedFiles];
 
 const defined = css => new Set([...css.matchAll(/(?:^|[;{\s])--([\w-]+)\s*:/g)].map(m => m[1]));
 // var(--x) with no fallback: a missing x is a dropped declaration.

@@ -45,7 +45,7 @@ export const EVIDENCE_FILES = {
     play: ['gaslight/scripts/sheet.js', 'gaslight/scripts/recovery.js', 'gaslight/scripts/conditions.js',
       'gaslight/scripts/resources.js', 'gaslight/scripts/spells.js'],
     features: ['gaslight/scripts/features.js', 'gaslight/scripts/resources.js', 'gaslight/scripts/sheet.js'],
-    inventory: ['gaslight/scripts/gear.js'],
+    inventory: ['gaslight/scripts/gear.js', 'scripts/check20/sheet/sections/inventory.js', 'gaslight/scripts/sheethost.js'],
     spells: ['gaslight/scripts/spells.js'],
     progression: ['gaslight/scripts/progression.js', 'gaslight/scripts/stepgain.js'],
     bio: ['gaslight/scripts/bio.js', 'gaslight/scripts/sheet.js', 'gaslight/scripts/features.js'],

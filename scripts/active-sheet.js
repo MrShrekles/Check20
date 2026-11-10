@@ -391,6 +391,7 @@ async function loadClassData() {
             renderQuickChecks();
         }
         probeSheetHost();
+        mountInventoryPanel();
     } catch (e) { console.warn('Could not load class data', e); }
 }
 
@@ -2144,6 +2145,9 @@ function equipRowHtml(item, i, section) {
 // Equipped: what is in hand and worn, grouped Weapons / Armor / Shield / Fashion,
 // favourites first. The grouping and the order are inventory.js, shared with the table.
 function renderEquipment() {
+    // Inventory is the shared section once mounted (S5): every old caller
+    // (a gift landing, loot claimed, a cloud copy) redraws that instead.
+    if (_invMount) { inventoryStale(); return; }
     const el = document.getElementById('equip-list');
     if (!el) return;
     const handsIn = document.getElementById('hands-input');
@@ -2178,6 +2182,7 @@ function renderBulkLine() {
 
 // Pack: everything not equipped, including unequipped weapons and armor.
 function renderInventory() {
+    if (_invMount) { inventoryStale(); return; }
     renderBulkLine();
     const el = document.getElementById('inventory-list');
     if (!el) return;
@@ -2526,6 +2531,7 @@ function rerenderSheet(keepHeld = false) {
     for (const m of _sheetMounts) {
         try { m.redraw(); } catch (e) { console.warn('[ARC] redraw of a shared sheet section:', e); }
     }
+    _invStaleQueued = false; // renderEquipment above asked; the loop just did it
     if (typing) {
         const el = document.getElementById(typing.id);
         if (el) {
@@ -2585,6 +2591,9 @@ function refreshHostChar(ch) {
 // A section edited `ch`. Into state without moving the baseline (saveState
 // stamps an edit against the copy from before it, S2), then reconciled, saved
 // and redrawn. 'text' is a text field mid-edit: saved, not redrawn.
+// 'equipment' (S5) redraws only the Inventory mount and what gear moves:
+// recalcArmorBonuses redraws the check tiles, the armor pill and the bulk
+// line, calcDerived movement and Low Light. Anything else redraws the page.
 function hostChanged(ch, what) {
     if (!ch || typeof ch !== 'object') return;
     const { chat: _ignored, ...rest } = ch;
@@ -2595,7 +2604,9 @@ function hostChanged(ch, what) {
     if (what !== 'text') { recalcArmorBonuses(); calcDerived(); }
     refreshHostChar(ch);
     _hostChar = ch;
-    if (what !== 'text') rerenderSheet(true);
+    if (what === 'text') return;
+    if (what === 'equipment' && _invMount) { _invStaleQueued = false; _invMount.redraw(); return; }
+    rerenderSheet(true);
 }
 
 // Posting to this page's chat, as every other card here is posted. The shared
@@ -2625,10 +2636,23 @@ function hostRollDice({ label = '', formula = '' } = {}) {
     return msg;
 }
 
-// The phone has no plain toast; the chat toast (chat-watch.js) is the nearest.
+// A plain toast that fades (S5): one line, no button. Styled in
+// companion/styles/active-sheet.css (.sheet-toast).
+let _toastTimer = 0;
 function hostToast(text) {
-    if (typeof showChatToast === 'function') showChatToast(String(text || ''), '', null, 'OK');
-    else console.info('[ARC]', text);
+    let el = document.getElementById('sheet-toast');
+    if (!el) {
+        el = document.createElement('div');
+        el.id = 'sheet-toast';
+        el.className = 'sheet-toast';
+        el.setAttribute('role', 'status');
+        el.setAttribute('aria-live', 'polite');
+        document.body.appendChild(el);
+    }
+    el.textContent = String(text || '');
+    el.classList.add('is-open');
+    clearTimeout(_toastTimer);
+    _toastTimer = setTimeout(() => el.classList.remove('is-open'), 2600);
 }
 
 function hostData(name) {
@@ -2655,8 +2679,8 @@ async function loadItemsData() {
 }
 
 // Each name onto this page's own loader. The loaders log a failure rather
-// than throw, so this resolves either way and data() stays null for a file
-// that did not arrive.
+// than throw, so afterwards any name whose data() is still null rejects the
+// whole load, as the table's does (S5).
 const HOST_LOADERS = {
     'class-new': loadClassData, classes: loadClassData, species: loadSpeciesData,
     weapons: loadWeapons, armor: loadWeapons, damage: loadWeapons,
@@ -2668,7 +2692,10 @@ function hostLoad(...names) {
     return Promise.all([...fns].map(fn => {
         if (!_hostLoading.has(fn)) _hostLoading.set(fn, Promise.resolve(fn()).finally(() => _hostLoading.delete(fn)));
         return _hostLoading.get(fn);
-    })).then(() => undefined);
+    })).then(() => {
+        const missing = names.filter(n => hostData(n) === null);
+        if (missing.length) throw new Error('could not load ' + missing.join(', '));
+    });
 }
 
 function hostRoom() {
@@ -2706,7 +2733,13 @@ function companionHost() {
     return {
         getChar: hostChar,
         changed: hostChanged,
-        roll: (spec, opts) => openTray(spec || {}, opts || {}, out => postTrayRoll(out)),
+        // The phone's own tray, as openWeaponTray opens it: the damage rides
+        // on the roll and the card offers its table. A Mana cost is dropped:
+        // nothing here would take the Mana (Spells, S9, routes that).
+        roll: (spec, opts) => {
+            const { spend: _noSpend, ...rest } = opts || {};
+            openTray(spec || {}, rest, out => postTrayRoll(out));
+        },
         rollDice: hostRollDice,
         say: hostSay,
         toast: hostToast,
@@ -2729,6 +2762,46 @@ function mountSheetSection(name, el) {
         redraw: () => m.redraw(),
         unmount() { _sheetMounts.delete(m); m.unmount(); },
     };
+}
+
+// ── INVENTORY: THE SHARED SECTION (one-sheet S5) ──────────────────────────────
+// The Inventory panel is scripts/check20/sheet/sections/inventory.js, the same
+// section the table draws. Mounted once the class data is in (the character's
+// step maps need it to round-trip); until then, or if the bridge never came,
+// the old Equipped and Pack stay. The old markup is hidden, not removed, and
+// renderEquipment / renderInventory / bindAddEquipDrawer / the weapon modal
+// stay for S12 to retire. Notes: gaslight/docs/notes/one-sheet-s5.md.
+let _invMount = null;
+let _invStaleQueued = false;
+
+// State moved underneath the section (a gift, claimed loot, an old code path):
+// drop the held character and draw it again, once per tick.
+function inventoryStale() {
+    if (_invStaleQueued) return;
+    _invStaleQueued = true;
+    queueMicrotask(() => {
+        if (!_invStaleQueued || !_invMount) return;
+        _invStaleQueued = false;
+        _hostChar = null;
+        _invMount.redraw();
+    });
+}
+
+function mountInventoryPanel() {
+    if (_invMount || !window.Check20Sheet?.sections?.().includes('inventory')) return;
+    const tab = document.getElementById('feat-tab-equip');
+    if (!tab) return;
+    const el = document.createElement('div');
+    el.id = 'inventory-mount';
+    tab.appendChild(el);
+    try {
+        _invMount = mountSheetSection('inventory', el);
+    } catch (e) {
+        console.warn('[ARC] the shared Inventory did not mount; keeping the old one:', e.message || e);
+        el.remove();
+        return;
+    }
+    for (const child of tab.children) if (child !== el) child.hidden = true;
 }
 
 // Once, when the class data is in: does this page meet the host contract?

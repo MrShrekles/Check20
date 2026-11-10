@@ -51,6 +51,9 @@ import * as rowcard from './sheet/rowcard.js';
 import * as reorder from './sheet/reorder.js';
 import * as origins from './sheet/origins.js';
 import * as formulas from './sheet/formulas.js';
+/* The shared sections register themselves by name on import (S5: Inventory),
+   so mountSection('inventory', ...) finds them. */
+import './sheet/sections/inventory.js';
 
 window.Check20Sheet = Object.freeze({
   registerSection, mountSection, sections,

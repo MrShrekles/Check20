@@ -1,0 +1,80 @@
+/* The table as a sheet host (one-sheet S5).
+
+   A shared sheet section (scripts/check20/sheet/sections/) reaches the app
+   only through a host: the contract is scripts/check20/sheet/host.js. This is
+   the table's side of it, one host per character, mapping each member onto
+   what the table already does: the ask-before-rolling tray, the log, toasts,
+   loaded data, the turn order for the fight flag, the room and the loot pile
+   for giving, and the rail's own changed() for redrawing.
+
+   The Companion's side is companionHost() in scripts/active-sheet.js. */
+
+import { toast } from './dom.js';
+import { get, load } from './data.js';
+import { state } from './state.js';
+import { session, isPlayerMode } from './session.js';
+import { inTheRoom } from './sync.js';
+import { addToPile, giveTo } from './loot.js';
+import { rollCheck, postNote, addMsg, now, rollDice } from './chat.js';
+import { askRoll } from './rolltray.js';
+import { detach, qtyOf } from '../../scripts/check20/inventory.js';
+
+/* The room's Firebase handle, set by scripts/firebase.js; none in Node. */
+const arc = () => (typeof window === 'undefined' ? null : window.__arc);
+
+/** A fight is running when the order has combatants. */
+export const fightOn = () => (state.init?.list || []).length > 0;
+
+/**
+ * The host for one character. `changed` is the rail's funnel (sheet.js):
+ * reconcile, redraw the rail, the roster, the token card and the map.
+ */
+export function tableHost(ch, changed = () => { }) {
+  const host = {
+    getChar: () => ch,
+    /* The rail waits while a field is typed in (renderRailWhenFree), so a
+       'text' edit needs nothing more than the funnel's reconcile and save. */
+    changed: (c = ch, what) => changed(c, what),
+    roll: (spec, opts) => askRoll(spec, opts || {}, rollCheck),
+    rollDice: ({ label = '', formula = '' } = {}) => rollDice({ charName: ch.name || '', label, formula }),
+    say(entry) {
+      if (!entry || typeof entry !== 'object') return;
+      if (entry.type === 'note') return postNote(entry);
+      addMsg({ ...entry, time: now() });
+    },
+    toast: text => toast(text),
+    data: name => get(name) ?? null,
+    load: (...names) => load(...names),
+    inFight: fightOn,
+    isNarrator: () => !isPlayerMode(),
+    layout: 'pointer',
+    room() {
+      const a = arc();
+      if (!session.room || !a?.db) return null;
+      return {
+        uid: a.uid || '',
+        peers: inTheRoom().filter(p => p.uid !== a.uid).map(p => ({ uid: p.uid, name: p.name || 'Player' })),
+      };
+    },
+    /* Sent first; off the sheet only once loot.js says it went. */
+    async give(item, count, to = { kind: 'party' }) {
+      const a = arc();
+      if (!session.room || !a?.db) { toast('Join a room to give items to your party.'); return false; }
+      const me = ch.name || 'A player';
+      const have = qtyOf(item);
+      const n = Math.min(have, Math.max(1, Math.floor(+count) || have));
+      const ok = to.kind === 'party'
+        ? await addToPile(item, n, { via: 'party', fromName: me, fromUid: a.uid || '', toName: 'the party' })
+        : await giveTo(to.uid, item, me, { count: n, toName: to.name });
+      if (!ok) return false;                // loot.js has already said why
+      const r = detach(ch, item, n, { name: me });
+      if (r.swap && fightOn()) addMsg({ type: 'sys', text: r.swap, time: now() });
+      const where = to.kind === 'party' ? 'the party inventory' : to.name;
+      addMsg({ type: 'sys', text: `${me} gave ${item.name}${n > 1 ? ` x${n}` : ''} to ${where}.`, time: now() });
+      toast(`${item.name}${n > 1 ? ` x${n}` : ''} given to ${where}`);
+      changed(ch, 'equipment');
+      return true;
+    },
+  };
+  return host;
+}

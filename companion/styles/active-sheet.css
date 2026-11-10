@@ -7457,3 +7457,29 @@ button.prog-badge {
 .c20-sv-hist { flex-basis: 100%; color: var(--text-muted); font-size: calc(11.5px * var(--fs)); padding-left: var(--space-3) }
 .c20-sv-none { margin: 0; color: var(--text-faint) }
 .c20-sv-bar { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2) }
+
+/* A plain toast for the shared sheet's host (one-sheet S5): one line that
+   fades, no button. scripts/active-sheet.js hostToast(). */
+.sheet-toast {
+    position: fixed;
+    left: 50%;
+    bottom: calc(var(--space-6) + env(safe-area-inset-bottom, 0px));
+    z-index: 60;
+    max-width: min(90vw, 420px);
+    padding: var(--space-2) var(--space-4);
+    transform: translate(-50%, 12px);
+    opacity: 0;
+    pointer-events: none;
+    font-size: calc(14px * var(--fs));
+    color: var(--text);
+    background: var(--glass-solid);
+    border: 1px solid var(--teal-soft);
+    border-radius: var(--radius-touch);
+    box-shadow: var(--shadow-lg);
+    transition: opacity .2s, transform .2s;
+}
+
+.sheet-toast.is-open {
+    opacity: 1;
+    transform: translate(-50%, 0);
+}

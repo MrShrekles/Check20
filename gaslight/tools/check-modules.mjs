@@ -44,7 +44,7 @@ import { execFileSync } from 'child_process';
    `../scripts/check20/dice.js` — and an import is resolved against the file
    that makes it, so `../../scripts/check20/rules.js` from `scripts/` and
    `./rules.js` from inside check20/ land on the same file. */
-const DIRS = ['scripts', '../scripts/check20', '../scripts/check20/sheet'];
+const DIRS = ['scripts', '../scripts/check20', '../scripts/check20/sheet', '../scripts/check20/sheet/sections'];
 const files = DIRS.flatMap(d => fs.existsSync(d)
   ? fs.readdirSync(d).filter(f => f.endsWith('.js')).sort().map(f => path.posix.join(d, f))
   : []);

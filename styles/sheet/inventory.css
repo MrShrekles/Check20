@@ -1,0 +1,663 @@
+/* Inventory, the shared sheet section's look (one-sheet S5).
+
+   Drawn by scripts/check20/sheet/sections/inventory.js in both apps and
+   linked from gaslight/table.html and companion/active-sheet.html. The rules
+   first are the table's, moved here from gaslight/styles/sheet.css as they
+   were (the kind colours now tokens); the table's other shared pieces
+   (.sblock, .tbbtn, .rowact, .feattag, .pickopt, .gearsearch, .bulkread,
+   .gefields) stay in sheet.css, which the table loads before this. The
+   Companion gets its own copy of those under the touch root at the end,
+   bigger for a thumb. Colours only through styles/tokens.css. */
+
+.gearrow {
+  background: var(--bg);
+  border: 1px solid var(--teal-deep);
+  border-radius: var(--radius-sm);
+  padding: 6px 9px;
+  margin-bottom: 5px;
+  transition: border-color .12s
+}
+
+.gearrow:hover {
+  border-color: var(--teal)
+}
+
+/* ============ gear panel ============ */
+.gearhead {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 8px
+}
+
+.bulkwarn {
+  flex: 1;
+  font-size: calc(10.5px * var(--fs));
+  color: var(--rust-text)
+}
+
+.gearrow .actcard {
+  align-items: center
+}
+
+.gearrow .gearmain {
+  min-height: 20px
+}
+
+.gearmain {
+  display: flex;
+  align-items: center;
+  gap: 6px
+}
+
+.gearmain b {
+  flex: 1;
+  font-size: calc(12.5px * var(--fs));
+  color: var(--text-soft)
+}
+
+.gearsrc {
+  display: flex;
+  gap: 2px;
+  background: var(--bg);
+  border: 1px solid var(--edge);
+  border-radius: var(--radius-pointer);
+  padding: 2px;
+  margin-bottom: 7px
+}
+
+.gearsrc .tool {
+  flex: 1;
+  justify-content: center;
+  font-size: calc(11px * var(--fs))
+}
+
+.gearsrc .tool.on {
+  background: var(--teal);
+  color: var(--gold-bright);
+  box-shadow: inset 0 0 0 1px var(--teal-soft)
+}
+
+.gearresults {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 4px;
+  max-height: 46vh;
+  overflow-y: auto
+}
+
+/* ── editing a piece of gear ──────────────────────────────────────
+   Gear was spread out of the catalogue and then frozen. A weapon gets
+   enchanted, armor gets dented, a narrator hands over something one of a
+   kind: all of it needs to be changeable after the fact. */
+.geareditor {
+  margin-top: 8px;
+  padding: 9px;
+  background: var(--bg);
+  border: 1px solid var(--teal);
+  border-radius: var(--radius-pointer)
+}
+
+.gehint {
+  margin-top: 8px;
+  font-size: calc(10px * var(--fs));
+  line-height: 1.45;
+  color: var(--cream);
+  opacity: .72
+}
+
+/* ── gear: the player's own order ─────────────────────────────────
+   Dragging rather than HTML5 drag-and-drop, so it works with touch and can
+   be styled. Ported from the companion, which does the same. */
+.gearlist {
+  position: relative
+}
+
+.gearrow .draghandle {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  width: 14px;
+  color: var(--cream);
+  opacity: .35;
+  cursor: grab;
+  touch-action: none
+}
+
+.gearrow:hover .draghandle {
+  opacity: .8
+}
+
+.gearrow .draghandle:active {
+  cursor: grabbing
+}
+
+.gearrow.dragging {
+  opacity: .45
+}
+
+/* The star that puts a weapon on the token card. */
+.pinbtn {
+  flex: none;
+  margin-left: auto;
+  width: 20px;
+  height: 20px;
+  line-height: 1;
+  font-size: calc(13px * var(--fs));
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--cream);
+  opacity: .45;
+  cursor: pointer
+}
+
+.gearrow:hover .pinbtn {
+  opacity: .8
+}
+
+.pinbtn:hover {
+  opacity: 1;
+  color: var(--gold-bright)
+}
+
+.pinbtn.on {
+  opacity: 1;
+  color: var(--gold-bright)
+}
+
+/* Inventory: quantity, the Equip button, and the slot names in Equipped. */
+.qtyx {
+  color: var(--gold-bright);
+  font-size: calc(12px * var(--fs))
+}
+
+.qtyctl {
+  display: inline-flex;
+  gap: var(--space-1);
+  margin-left: auto
+}
+
+.qtyctl+.pinbtn {
+  margin-left: 0
+}
+
+.qtyctl button {
+  width: 20px;
+  height: 20px;
+  line-height: 1;
+  border: 1px solid var(--edge);
+  border-radius: var(--radius-pointer);
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer
+}
+
+.qtyctl button:hover {
+  color: var(--gold-bright);
+  border-color: var(--gold)
+}
+
+.handsctl {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--text-muted);
+  font-size: calc(12px * var(--fs))
+}
+
+.handsctl input {
+  width: 44px
+}
+
+.eqbtn {
+  flex: none;
+  align-self: center;
+  margin-left: var(--space-2)
+}
+
+.gearsub {
+  padding: var(--space-2) 0 var(--space-1);
+  color: var(--text-muted);
+  font-size: calc(11px * var(--fs));
+  text-transform: uppercase;
+  letter-spacing: .08em
+}
+
+/* ── gear, told apart at a glance ─────────────────────────────────
+   Three kinds, three hues, three icons: something you hit with, something you
+   hide behind, and everything else. The hue is a left edge and a tint on the
+   icon rather than a coloured card, because a list of saturated blocks is
+   harder to read than the wall of text it replaced. */
+.gearrow.kind-weapon { --kind: var(--rust) }
+
+.gearrow.kind-armour { --kind: var(--info) }
+
+.gearrow.kind-kit { --kind: var(--gold-mid) }
+
+.gearrow {
+  border-left: 2px solid var(--kind, transparent)
+}
+
+.gearicon {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  color: var(--kind, var(--cream));
+  opacity: .9
+}
+
+.gearicon svg {
+  width: 14px;
+  height: 14px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round
+}
+
+.gearrow .feattag {
+  border-color: color-mix(in srgb, var(--kind, var(--teal-soft)) 55%, transparent);
+  color: color-mix(in srgb, var(--kind, var(--cream)) 65%, var(--text))
+}
+
+/* Where an item came from, what the last Equip put away, and the Give picker. */
+.fromtag {
+  color: var(--gold-bright)
+}
+
+.equipsaid {
+  margin: var(--space-2) 0 0;
+  color: var(--text-muted);
+  font-size: calc(12px * var(--fs))
+}
+
+.givebox {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: 8px;
+  padding: 9px;
+  background: var(--bg);
+  border: 1px solid var(--teal);
+  border-radius: var(--radius-pointer)
+}
+
+.givebox label {
+  color: var(--text-muted);
+  font-size: calc(12px * var(--fs))
+}
+
+.givebox input {
+  width: 52px
+}
+
+.gehist {
+  margin-top: 8px;
+  color: var(--cream);
+  font-size: calc(11px * var(--fs))
+}
+
+.gehist ul {
+  margin: 4px 0 0;
+  padding-left: 16px;
+  opacity: .85
+}
+
+/* ── the section's root, and the table's look kept exactly ───────
+   On the table the root lays out as if it were not there, so the rail spaces
+   Equipped and Pack as it always has. */
+
+.c20-inv:not(.c20-inv--touch) {
+  display: contents
+}
+
+.sempty.gearnone {
+  padding: 14px 0
+}
+
+/* ── the Companion: layout 'touch' ────────────────────────────────
+   The Companion does not load the table's sheet.css, so the table's shared
+   pieces the section draws with (blocks, buttons, row cards, the catalogue)
+   are given here under the touch root, at thumb size: bigger buttons, more
+   room per row. Nothing is hidden by it. */
+
+.c20-inv--touch {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  color: var(--text-soft)
+}
+
+.c20-inv--touch button {
+  font: inherit;
+  cursor: pointer
+}
+
+.c20-inv--touch input,
+.c20-inv--touch select,
+.c20-inv--touch textarea {
+  min-height: 40px;
+  padding: 6px 10px;
+  font: inherit;
+  color: var(--text-soft);
+  background: var(--surface);
+  border: 1px solid var(--edge);
+  border-radius: var(--radius-sm)
+}
+
+.c20-inv--touch input:focus,
+.c20-inv--touch select:focus,
+.c20-inv--touch textarea:focus {
+  outline: none;
+  border-color: var(--focus)
+}
+
+.c20-inv--touch .sblock {
+  background: var(--surface);
+  border: 1px solid var(--teal-deep);
+  border-radius: var(--radius-touch);
+  padding: var(--space-3)
+}
+
+.c20-inv--touch .sblock > h4 {
+  margin: 0 0 var(--space-2);
+  font-family: var(--font-head);
+  font-size: calc(12px * var(--fs));
+  font-weight: 700;
+  letter-spacing: 2.4px;
+  text-transform: uppercase;
+  color: var(--gold)
+}
+
+.c20-inv--touch .sempty {
+  text-align: center;
+  padding: 22px 8px;
+  font-size: calc(14px * var(--fs));
+  color: var(--cream);
+  opacity: .65
+}
+
+.c20-inv--touch .sempty.gearnone {
+  padding: 14px 0
+}
+
+.c20-inv--touch .tbbtn {
+  min-height: 40px;
+  padding: 6px 14px;
+  border: 1px solid var(--teal-soft);
+  border-radius: var(--radius-sm);
+  font-size: calc(13px * var(--fs));
+  letter-spacing: .5px;
+  color: var(--text-soft);
+  background: var(--teal-deep)
+}
+
+.c20-inv--touch .tbbtn:active {
+  color: var(--gold-bright);
+  border-color: var(--gold)
+}
+
+.c20-inv--touch .tool {
+  min-height: 40px;
+  padding: 6px 10px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--cream);
+  font-size: calc(13px * var(--fs));
+  display: flex;
+  align-items: center
+}
+
+.c20-inv--touch .gearsrc .tool.on {
+  background: var(--teal);
+  color: var(--gold-bright);
+  box-shadow: inset 0 0 0 1px var(--teal-soft)
+}
+
+.c20-inv--touch .gearsearch {
+  width: 100%;
+  margin-bottom: var(--space-2)
+}
+
+.c20-inv--touch .gearrow {
+  padding: 10px 12px;
+  margin-bottom: var(--space-2);
+  border-radius: var(--radius-touch)
+}
+
+/* A row is the name and its line first, then the buttons beneath: a phone
+   has not the width for both on one line. */
+.c20-inv--touch .gearrow .actcard {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2)
+}
+
+.c20-inv--touch .actbody {
+  flex: 1 1 100%;
+  min-width: 0
+}
+
+.c20-inv--touch .actside.rowacts {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: var(--space-2)
+}
+
+.c20-inv--touch .rowact {
+  width: 40px;
+  height: 40px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  color: var(--cream);
+  background: var(--teal-deep);
+  border: 1px solid var(--teal);
+  border-radius: 50%
+}
+
+.c20-inv--touch .rowact svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round
+}
+
+.c20-inv--touch .rowact.atk {
+  color: var(--gold-bright);
+  border-color: var(--gold-deep)
+}
+
+.c20-inv--touch .rowmeta {
+  margin: 4px 0 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: calc(12.5px * var(--fs));
+  color: var(--teal-text)
+}
+
+.c20-inv--touch .gearmain b {
+  font-size: calc(15px * var(--fs))
+}
+
+.c20-inv--touch .feattag {
+  flex: none;
+  font-size: calc(10px * var(--fs));
+  letter-spacing: .6px;
+  text-transform: uppercase;
+  padding: 2px 6px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-pointer);
+  background: var(--teal-deep);
+  color: var(--cream)
+}
+
+.c20-inv--touch .draghandle {
+  width: 24px;
+  opacity: .6
+}
+
+.c20-inv--touch .draghandle svg {
+  width: 18px;
+  height: 18px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 2.6;
+  stroke-linecap: round
+}
+
+.c20-inv--touch .pinbtn,
+.c20-inv--touch .qtyctl button {
+  width: 36px;
+  height: 36px;
+  min-height: 36px;
+  padding: 0;
+  font-size: calc(16px * var(--fs))
+}
+
+.c20-inv--touch .pinbtn {
+  opacity: .7
+}
+
+.c20-inv--touch .eqbtn {
+  margin-left: 0
+}
+
+.c20-inv--touch .handsctl {
+  font-size: calc(14px * var(--fs))
+}
+
+.c20-inv--touch .handsctl input {
+  width: 64px
+}
+
+.c20-inv--touch .bulkread {
+  font-size: calc(12px * var(--fs));
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--cream)
+}
+
+.c20-inv--touch .bulkread b {
+  font-family: var(--font-mono);
+  font-size: calc(14px * var(--fs));
+  color: var(--gold-bright)
+}
+
+.c20-inv--touch .bulkread.warn b {
+  color: var(--rust-text)
+}
+
+.c20-inv--touch .bulkread.bad b {
+  color: var(--danger)
+}
+
+.c20-inv--touch .bulkwarn {
+  font-size: calc(12.5px * var(--fs))
+}
+
+.c20-inv--touch .equipsaid,
+.c20-inv--touch .givebox label {
+  font-size: calc(14px * var(--fs))
+}
+
+.c20-inv--touch .gefields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-2)
+}
+
+.c20-inv--touch .gefields label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  font-size: calc(11px * var(--fs));
+  letter-spacing: .9px;
+  text-transform: uppercase;
+  color: var(--cream)
+}
+
+.c20-inv--touch .gefields label.wide {
+  grid-column: 1 / -1
+}
+
+/* 16px or more, so the phone does not zoom into a field it focuses. */
+.c20-inv--touch .gefields input,
+.c20-inv--touch .gefields textarea,
+.c20-inv--touch .gefields select {
+  width: 100%;
+  letter-spacing: 0;
+  text-transform: none;
+  font-size: max(16px, 1em)
+}
+
+.c20-inv--touch .gehint,
+.c20-inv--touch .gehist {
+  font-size: calc(12.5px * var(--fs))
+}
+
+.c20-inv--touch .pickerhead {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-2)
+}
+
+.c20-inv--touch .pickerhead h4 {
+  flex: 1;
+  margin: 0
+}
+
+.c20-inv--touch .pickopt {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-height: 48px;
+  text-align: left;
+  padding: 8px 12px;
+  background: var(--bg);
+  border: 1px solid var(--teal-deep);
+  border-left: 3px solid var(--teal);
+  border-radius: var(--radius-sm);
+  color: var(--text)
+}
+
+.c20-inv--touch .pickname {
+  font-size: calc(15px * var(--fs));
+  color: var(--text)
+}
+
+.c20-inv--touch .picksub {
+  font-size: calc(12px * var(--fs));
+  color: var(--cream);
+  opacity: .75
+}
+
+.c20-inv--touch .droplinerow {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: var(--gold-bright);
+  box-shadow: 0 0 6px var(--gold);
+  pointer-events: none;
+  border-radius: 1px
+}
+
+.c20-inv--touch .droplinerow[hidden] {
+  display: none
+}

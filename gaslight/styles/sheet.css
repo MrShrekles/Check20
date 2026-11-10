@@ -817,8 +817,7 @@
    three buttons for both - so both of these are now one thing with one
    difference: a feature keeps the coloured edge that says whether it has
    been taken. */
-.featcard,
-.gearrow {
+.featcard {
   background: var(--bg);
   border: 1px solid var(--teal-deep);
   border-radius: var(--radius-sm);
@@ -827,8 +826,7 @@
   transition: border-color .12s
 }
 
-.featcard:hover,
-.gearrow:hover {
+.featcard:hover {
   border-color: var(--teal)
 }
 
@@ -966,16 +964,6 @@
   opacity: .75
 }
 
-/* ============ gear panel ============ */
-
-.gearhead {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
-  margin-bottom: 8px
-}
-
 .bulkread {
   font-size: calc(10px * var(--fs));
   letter-spacing: 1px;
@@ -995,12 +983,6 @@
 
 .bulkread.bad b {
   color: var(--danger)
-}
-
-.bulkwarn {
-  flex: 1;
-  font-size: calc(10.5px * var(--fs));
-  color: var(--rust-text)
 }
 
 /* ── the companion's equipment row ──
@@ -1025,14 +1007,12 @@
 
 /* The icons sit beside the lines of text, centred against them, rather than
    aligned to the top of the first one. */
-.gearrow .actcard,
 .featcard .actcard {
   align-items: center
 }
 
 /* One band per row: a name line and a meta line, so six rows are six of the
    same shape rather than six heights. */
-.gearrow .gearmain,
 .featcard .feathead {
   min-height: 20px
 }
@@ -1087,18 +1067,6 @@
   color: var(--teal-text)
 }
 
-.gearmain {
-  display: flex;
-  align-items: center;
-  gap: 6px
-}
-
-.gearmain b {
-  flex: 1;
-  font-size: calc(12.5px * var(--fs));
-  color: var(--text-soft)
-}
-
 .gearacts {
   display: flex;
   gap: 5px;
@@ -1113,39 +1081,9 @@
   margin-left: auto
 }
 
-.gearsrc {
-  display: flex;
-  gap: 2px;
-  background: var(--bg);
-  border: 1px solid var(--edge);
-  border-radius: var(--radius-pointer);
-  padding: 2px;
-  margin-bottom: 7px
-}
-
-.gearsrc .tool {
-  flex: 1;
-  justify-content: center;
-  font-size: calc(11px * var(--fs))
-}
-
-.gearsrc .tool.on {
-  background: var(--teal);
-  color: var(--gold-bright);
-  box-shadow: inset 0 0 0 1px var(--teal-soft)
-}
-
 .gearsearch {
   width: 100%;
   margin-bottom: 7px
-}
-
-.gearresults {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 4px;
-  max-height: 46vh;
-  overflow-y: auto
 }
 
 /* ============ spells panel ============ */
@@ -1732,7 +1670,6 @@
   color: var(--teal-text)
 }
 
-
 /* ---- sub-tabs inside a panel (Features / Gear, Favourites / All, ...) ---- */
 
 .subtabs {
@@ -2055,7 +1992,6 @@
   text-align: center;
   font-family: var(--font-mono)
 }
-
 
 /* A monster token's own wounds: the number this one was given, beside the
    tally. Empty means the narrator is just counting up. */
@@ -3050,19 +2986,6 @@
   border-radius: 0 5px 5px 0
 }
 
-/* ── editing a piece of gear ──────────────────────────────────────
-   Gear was spread out of the catalogue and then frozen. A weapon gets
-   enchanted, armor gets dented, a narrator hands over something one of a
-   kind — all of it needs to be changeable after the fact. */
-
-.geareditor {
-  margin-top: 8px;
-  padding: 9px;
-  background: var(--bg);
-  border: 1px solid var(--teal);
-  border-radius: var(--radius-pointer)
-}
-
 .gefields {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -3107,14 +3030,6 @@
 .gefields textarea:focus {
   outline: none;
   border-color: var(--gold)
-}
-
-.gehint {
-  margin-top: 8px;
-  font-size: calc(10px * var(--fs));
-  line-height: 1.45;
-  color: var(--cream);
-  opacity: .72
 }
 
 /* ── the card for a handful of tokens ─────────────────────────────
@@ -3210,15 +3125,6 @@
   margin-left: 3px
 }
 
-/* ── gear: the player's own order ─────────────────────────────────
-   Dragging rather than HTML5 drag-and-drop, so it works with touch and can
-   be styled. Ported from the companion, which does the same. */
-
-.gearlist {
-  position: relative
-}
-
-.gearrow .draghandle,
 .gainrow .draghandle {
   flex: none;
   display: inline-flex;
@@ -3230,13 +3136,8 @@
   touch-action: none
 }
 
-.gearrow:hover .draghandle,
 .gainrow:hover .draghandle {
   opacity: .8
-}
-
-.gearrow .draghandle:active {
-  cursor: grabbing
 }
 
 .draghandle svg {
@@ -3246,10 +3147,6 @@
   fill: none;
   stroke-width: 2.6;
   stroke-linecap: round
-}
-
-.gearrow.dragging {
-  opacity: .45
 }
 
 .droplinerow {
@@ -3378,131 +3275,6 @@
 .gainadd input:focus {
   outline: none;
   border-color: var(--gold)
-}
-
-/* The star that puts a weapon on the token card. */
-.pinbtn {
-  flex: none;
-  margin-left: auto;
-  width: 20px;
-  height: 20px;
-  line-height: 1;
-  font-size: calc(13px * var(--fs));
-  border: 0;
-  border-radius: var(--radius-sm);
-  background: transparent;
-  color: var(--cream);
-  opacity: .45;
-  cursor: pointer
-}
-
-.gearrow:hover .pinbtn {
-  opacity: .8
-}
-
-.pinbtn:hover {
-  opacity: 1;
-  color: var(--gold-bright)
-}
-
-.pinbtn.on {
-  opacity: 1;
-  color: var(--gold-bright)
-}
-
-/* Inventory: quantity, the Equip button, and the slot names in Equipped. */
-.qtyx {
-  color: var(--gold-bright);
-  font-size: calc(12px * var(--fs))
-}
-
-.qtyctl {
-  display: inline-flex;
-  gap: var(--space-1);
-  margin-left: auto
-}
-
-.qtyctl+.pinbtn {
-  margin-left: 0
-}
-
-.qtyctl button {
-  width: 20px;
-  height: 20px;
-  line-height: 1;
-  border: 1px solid var(--edge);
-  border-radius: var(--radius-pointer);
-  background: transparent;
-  color: var(--text-muted);
-  cursor: pointer
-}
-
-.qtyctl button:hover {
-  color: var(--gold-bright);
-  border-color: var(--gold)
-}
-
-.handsctl {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  color: var(--text-muted);
-  font-size: calc(12px * var(--fs))
-}
-
-.handsctl input {
-  width: 44px
-}
-
-.eqbtn {
-  flex: none;
-  align-self: center;
-  margin-left: var(--space-2)
-}
-
-.gearsub {
-  padding: var(--space-2) 0 var(--space-1);
-  color: var(--text-muted);
-  font-size: calc(11px * var(--fs));
-  text-transform: uppercase;
-  letter-spacing: .08em
-}
-
-/* ── gear, told apart at a glance ─────────────────────────────────
-   Three kinds, three hues, three icons: something you hit with, something you
-   hide behind, and everything else. The hue is a left edge and a tint on the
-   icon rather than a coloured card, because a list of saturated blocks is
-   harder to read than the wall of text it replaced. */
-
-.gearrow.kind-weapon { --kind: #a8564b }
-.gearrow.kind-armour { --kind: #4a7ea0 }
-.gearrow.kind-kit    { --kind: #a8912f }
-
-.gearrow {
-  border-left: 2px solid var(--kind, transparent)
-}
-
-.gearicon {
-  flex: none;
-  display: inline-flex;
-  align-items: center;
-  color: var(--kind, var(--cream));
-  opacity: .9
-}
-
-.gearicon svg {
-  width: 14px;
-  height: 14px;
-  stroke: currentColor;
-  fill: none;
-  stroke-width: 1.7;
-  stroke-linecap: round;
-  stroke-linejoin: round
-}
-
-.gearrow .feattag {
-  border-color: color-mix(in srgb, var(--kind, var(--teal-soft)) 55%, transparent);
-  color: color-mix(in srgb, var(--kind, var(--cream)) 65%, var(--text))
 }
 
 /* Features that can actually be done, rather than only read. */
@@ -3659,7 +3431,6 @@
   border-color: var(--gold)
 }
 
-
 /* ── identity in two columns ──────────────────────────────────────
    Four short facts do not need four full-width rows. */
 
@@ -3749,7 +3520,6 @@
   font-size: calc(12px * var(--fs));
   color: var(--cream)
 }
-
 
 /* ── a stat block's three lists ───────────────────────────────────
    Attacks, features and attributes: every row a line you can read and a
@@ -4041,7 +3811,6 @@
   color: var(--gold-bright)
 }
 
-
 /* ── what the table is costing ────────────────────────────────────
    "How many people can be in a room" has no answer from the architecture,
    so the panel measures a real table instead of guessing. Reads are the
@@ -4113,7 +3882,6 @@
   color: var(--teal-text)
 }
 
-
 /* The reaction picker's own set. One line, because the picker is one row -
    a second row is a palette rather than a shortcut. */
 .setemoji {
@@ -4132,7 +3900,6 @@
   outline: none;
   border-color: var(--gold)
 }
-
 
 /* ── a minion's stat block, pulled off the list ───────────────────
    A monster's token gives you a card; a minion gives you one of these.
@@ -4319,7 +4086,6 @@
 .mcacts .tbbtn {
   width: 100%
 }
-
 
 /* ── a minion read, rather than edited ────────────────────────────
    The companion's stat block is clean because it is a block you READ,
@@ -4656,7 +4422,6 @@
   color: var(--teal-text)
 }
 
-
 /* ── casting from the head ────────────────────────────────────────
    A spell is four spells wearing one name - the same conjuration as a
    splash, a gallon, a wave or a flood - so the button on the head has to
@@ -4822,46 +4587,3 @@
   margin-top: 7px
 }
 
-/* Where an item came from, what the last Equip put away, and the Give picker. */
-.fromtag {
-  color: var(--gold-bright)
-}
-
-.equipsaid {
-  margin: var(--space-2) 0 0;
-  color: var(--text-muted);
-  font-size: calc(12px * var(--fs))
-}
-
-.givebox {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-2);
-  margin-top: 8px;
-  padding: 9px;
-  background: var(--bg);
-  border: 1px solid var(--teal);
-  border-radius: var(--radius-pointer)
-}
-
-.givebox label {
-  color: var(--text-muted);
-  font-size: calc(12px * var(--fs))
-}
-
-.givebox input {
-  width: 52px
-}
-
-.gehist {
-  margin-top: 8px;
-  color: var(--cream);
-  font-size: calc(11px * var(--fs))
-}
-
-.gehist ul {
-  margin: 4px 0 0;
-  padding-left: 16px;
-  opacity: .85
-}
