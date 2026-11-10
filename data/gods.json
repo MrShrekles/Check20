@@ -162,7 +162,7 @@
     "rank": 10,
     "lineage": "Tala, Chronus",
     "children": "Nag Panchami",
-    "origin": "nature"
+    "origin": "nature, divine"
   },
   {
     "name": "Primus, King of Angels",
@@ -207,7 +207,7 @@
     "rank": 16,
     "lineage": "Zuinmuir",
     "children": "Beggar",
-    "origin": "life"
+    "origin": "death"
   },
   {
     "name": "Asmodeus",
@@ -237,7 +237,7 @@
     "rank": 22,
     "lineage": "Exembar",
     "children": "",
-    "origin": "divine"
+    "origin": "divine, tech"
   },
   {
     "name": "Karne, Winter Archfey",
@@ -282,7 +282,7 @@
     "rank": 27,
     "lineage": "Exembar, Vozo",
     "children": "Daruuk The Thorned Prince, Vassago, Behemoth, Pluto",
-    "origin": "chaos"
+    "origin": "chaos, pure"
   },
   {
     "name": "Diabolus",
@@ -324,7 +324,7 @@
     "curseName": "The curse of Nocha",
     "cursePassive": "",
     "location": "Fey, Eclipse, Dreamsea, Prime",
-    "rank": 104,
+    "rank": 112,
     "lineage": "Tala, Jesha",
     "children": "Baset",
     "origin": "nature"
@@ -340,9 +340,9 @@
     "cursePassive": "",
     "location": "Prime",
     "rank": 32,
-    "lineage": "Exembar",
-    "children": "",
-    "origin": "life"
+    "lineage": "Exembar, Tala",
+    "children": "Atropos",
+    "origin": "nature"
   },
   {
     "name": "Vultus",
@@ -429,7 +429,7 @@
     "curseName": "The curse of Tyrant",
     "cursePassive": "",
     "location": "Prime, Dwelfmire",
-    "rank": 117,
+    "rank": 107,
     "lineage": "",
     "children": "",
     "origin": "tech"
@@ -444,7 +444,7 @@
     "curseName": "The curse of Maldios",
     "cursePassive": "",
     "location": "Ordealis",
-    "rank": 110,
+    "rank": 122,
     "lineage": "Atropos",
     "children": "Baset",
     "origin": "vozian"
@@ -459,10 +459,10 @@
     "curseName": "The curse of Caishen",
     "cursePassive": "",
     "location": "Prime, Fey",
-    "rank": 112,
+    "rank": 120,
     "lineage": "Yurmundas",
     "children": "Jera, Bosk",
-    "origin": "divine"
+    "origin": "divine, nature"
   },
   {
     "name": "Temprusk",
@@ -489,7 +489,7 @@
     "curseName": "The curse of Daruuk",
     "cursePassive": "",
     "location": "Ordealis",
-    "rank": 119,
+    "rank": 126,
     "lineage": "Mephisto",
     "children": "",
     "origin": "vozian"
@@ -504,7 +504,7 @@
     "curseName": "The curse of Whisper",
     "cursePassive": "",
     "location": "Eclipse, Prime",
-    "rank": 121,
+    "rank": 128,
     "lineage": "Jesha",
     "children": "",
     "origin": "arcane"
@@ -519,7 +519,7 @@
     "curseName": "The curse of Fenris",
     "cursePassive": "",
     "location": "Fey, Eclipse",
-    "rank": 123,
+    "rank": 133,
     "lineage": "Noh, Ymir",
     "children": "Son Of Fenris",
     "origin": "nature"
@@ -534,7 +534,7 @@
     "curseName": "The curse of Falkaust",
     "cursePassive": "",
     "location": "Ostrio",
-    "rank": 125,
+    "rank": 108,
     "lineage": "",
     "children": "Vicannon, Felsmoke",
     "origin": "crystal"
@@ -549,7 +549,7 @@
     "curseName": "The curse of the Glass Lord",
     "cursePassive": "",
     "location": "Khunfaris",
-    "rank": 163,
+    "rank": 167,
     "lineage": "",
     "children": "",
     "origin": "nature"
@@ -564,7 +564,7 @@
     "curseName": "The curse of the Gold Lord",
     "cursePassive": "",
     "location": "Khunfaris",
-    "rank": 103,
+    "rank": 105,
     "lineage": "",
     "children": "",
     "origin": "nature"
@@ -579,7 +579,7 @@
     "curseName": "The curse of the Ink Lord",
     "cursePassive": "",
     "location": "Khunfaris",
-    "rank": 115,
+    "rank": 106,
     "lineage": "",
     "children": "",
     "origin": "nature"
@@ -594,7 +594,7 @@
     "curseName": "The curse of the Salt Lord",
     "cursePassive": "",
     "location": "Khunfaris",
-    "rank": 168,
+    "rank": 172,
     "lineage": "",
     "children": "",
     "origin": "nature"
@@ -609,7 +609,7 @@
     "curseName": "The curse of the Mirage Lord",
     "cursePassive": "",
     "location": "Khunfaris",
-    "rank": 133,
+    "rank": 140,
     "lineage": "",
     "children": "",
     "origin": "nature"
@@ -624,7 +624,7 @@
     "curseName": "The curse of the Bone Lord",
     "cursePassive": "",
     "location": "Khunfaris, Dry Dead",
-    "rank": 106,
+    "rank": 134,
     "lineage": "",
     "children": "",
     "origin": "nature"
@@ -639,7 +639,7 @@
     "curseName": "The curse of the Ivory Lord",
     "cursePassive": "",
     "location": "Khunfaris",
-    "rank": 127,
+    "rank": 123,
     "lineage": "",
     "children": "",
     "origin": "nature"
@@ -654,7 +654,7 @@
     "curseName": "The curse of the Spice Lord",
     "cursePassive": "",
     "location": "Khunfaris",
-    "rank": 140,
+    "rank": 144,
     "lineage": "",
     "children": "",
     "origin": "nature"
@@ -729,7 +729,7 @@
     "curseName": "The curse of Muninn",
     "cursePassive": "",
     "location": "Eclipse",
-    "rank": 129,
+    "rank": 197,
     "lineage": "Kistar",
     "children": "",
     "origin": "pure"
@@ -744,7 +744,7 @@
     "curseName": "The curse of Lachesis",
     "cursePassive": "",
     "location": "Fey",
-    "rank": 131,
+    "rank": 137,
     "lineage": "Nag Panchami",
     "children": "Baba Yaga",
     "origin": "chrono, nature"
@@ -774,8 +774,8 @@
     "curseName": "The curse of Atropos",
     "cursePassive": "",
     "location": "Ordealis",
-    "rank": 108,
-    "lineage": "Diabolus",
+    "rank": 116,
+    "lineage": "Diabolus, Yeeshnu",
     "children": "Maldios, Magister Loral",
     "origin": "chrono, vozian"
   },
@@ -789,7 +789,7 @@
     "curseName": "The curse of Baset",
     "cursePassive": "",
     "location": "Planeswalker, Fey, Ordealis, Abyss, Celestial, Prime, Prime",
-    "rank": 135,
+    "rank": 142,
     "lineage": "Maldios, Nocha",
     "children": "Clarene",
     "origin": "nature, vozian"
@@ -819,7 +819,7 @@
     "curseName": "The curse of Gash",
     "cursePassive": "",
     "location": "Ordealis",
-    "rank": 138,
+    "rank": 154,
     "lineage": "Diabolus",
     "children": "Orod Goldrot",
     "origin": "tech, vozian"
@@ -834,7 +834,7 @@
     "curseName": "The curse of Skoll",
     "cursePassive": "",
     "location": "Celestia",
-    "rank": 164,
+    "rank": 170,
     "lineage": "Son Of Fenris",
     "children": "Sov",
     "origin": "divine"
@@ -849,7 +849,7 @@
     "curseName": "The curse of Enou",
     "cursePassive": "",
     "location": "Prime",
-    "rank": 143,
+    "rank": 145,
     "lineage": "Dumda",
     "children": "",
     "origin": "life"
@@ -864,7 +864,7 @@
     "curseName": "The curse of Hav",
     "cursePassive": "",
     "location": "Fey",
-    "rank": 146,
+    "rank": 150,
     "lineage": "Tala, Signessen",
     "children": "",
     "origin": "nature"
@@ -879,7 +879,7 @@
     "curseName": "The curse of Pluto",
     "cursePassive": "",
     "location": "Ordealis",
-    "rank": 149,
+    "rank": 156,
     "lineage": "Mephisto",
     "children": "",
     "origin": "vozian"
@@ -894,7 +894,7 @@
     "curseName": "The curse of Sov",
     "cursePassive": "",
     "location": "Kingslands, Ostrio, Prime",
-    "rank": 145,
+    "rank": 151,
     "lineage": "Skoll",
     "children": "Nasius",
     "origin": "nature"
@@ -909,7 +909,7 @@
     "curseName": "The curse of Felsmoke",
     "cursePassive": "",
     "location": "Ostrio, Prime",
-    "rank": 151,
+    "rank": 158,
     "lineage": "Khalas, Falkaust",
     "children": "Moloch",
     "origin": "life"
@@ -924,7 +924,7 @@
     "curseName": "The curse of Beggar",
     "cursePassive": "",
     "location": "Kingslands, Ostrio, Prime",
-    "rank": 197,
+    "rank": 193,
     "lineage": "Undying",
     "children": "",
     "origin": "life"
@@ -939,7 +939,7 @@
     "curseName": "The curse of Vassago",
     "cursePassive": "",
     "location": "Ordealis",
-    "rank": 162,
+    "rank": 165,
     "lineage": "Mephisto",
     "children": "Baphomet",
     "origin": "nature, vozian"
@@ -954,7 +954,7 @@
     "curseName": "The curse of Behemoth",
     "cursePassive": "",
     "location": "Ordealis",
-    "rank": 161,
+    "rank": 163,
     "lineage": "Mephisto",
     "children": "",
     "origin": "nature, vozian"
@@ -969,7 +969,7 @@
     "curseName": "The curse of Jera",
     "cursePassive": "",
     "location": "Fey, Kingslands",
-    "rank": 170,
+    "rank": 174,
     "lineage": "Caishen",
     "children": "Ventress Of Iron",
     "origin": "nature, elemental"
@@ -984,7 +984,7 @@
     "curseName": "The curse of Tuchulcha",
     "cursePassive": "",
     "location": "Ordealis",
-    "rank": 173,
+    "rank": 177,
     "lineage": "Clotho",
     "children": "",
     "origin": "nature, vozian"
@@ -999,7 +999,7 @@
     "curseName": "The curse of Bahamut",
     "cursePassive": "",
     "location": "Prime",
-    "rank": 159,
+    "rank": 160,
     "lineage": "Khalas",
     "children": "",
     "origin": ""
@@ -1014,7 +1014,7 @@
     "curseName": "The curse of Tiamat",
     "cursePassive": "",
     "location": "Ordealis",
-    "rank": 177,
+    "rank": 179,
     "lineage": "Khalas, Vozo",
     "children": "",
     "origin": "dragon, vozian"
@@ -1029,7 +1029,7 @@
     "curseName": "The curse of Baphomet",
     "cursePassive": "",
     "location": "Ordealis",
-    "rank": 179,
+    "rank": 181,
     "lineage": "Vassago",
     "children": "",
     "origin": "nature, vozian"
@@ -1044,7 +1044,7 @@
     "curseName": "The curse of Meris",
     "cursePassive": "",
     "location": "Fey",
-    "rank": 181,
+    "rank": 184,
     "lineage": "Burnfyre",
     "children": "Hyrsam",
     "origin": "nature"
@@ -1059,7 +1059,7 @@
     "curseName": "The curse of Garmr",
     "cursePassive": "",
     "location": "Ordealis",
-    "rank": 183,
+    "rank": 186,
     "lineage": "Son Of Fenris",
     "children": "",
     "origin": "vozian"
@@ -1149,7 +1149,7 @@
     "curseName": "The curse of Son",
     "cursePassive": "",
     "location": "Eclipse",
-    "rank": 194,
+    "rank": 191,
     "lineage": "Fenris",
     "children": "Skoll, Garmr",
     "origin": "life"
@@ -1164,7 +1164,7 @@
     "curseName": "The curse of Johanna",
     "cursePassive": "",
     "location": "Prime, Fey",
-    "rank": 199,
+    "rank": 198,
     "lineage": "Primus",
     "children": "",
     "origin": "chaos"
@@ -1194,7 +1194,7 @@
     "curseName": "The curse of Kistar",
     "cursePassive": "",
     "location": "Realm Of Void",
-    "rank": 198,
+    "rank": 195,
     "lineage": "Self",
     "children": "",
     "origin": "pure"
