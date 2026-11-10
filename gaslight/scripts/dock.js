@@ -245,6 +245,35 @@ function raise(key) {
   if (w && !lay(key).docked) w.el.style.zIndex = String(++zTop);
 }
 
+/* Where a floating window is drawn: its saved spot, pulled back inside the
+   stage so its head stays reachable. A browser window made smaller used to
+   leave a window (the player sheet) out of sight with no way to drag it
+   back. The saved spot is kept, so it returns when there is room again. */
+function onStage(st) {
+  const r = $('stage')?.getBoundingClientRect();
+  if (!r || !r.width || !r.height) return { x: st.x, y: st.y };
+  return {
+    x: Math.max(0, Math.min(r.width - 80, +st.x || 0)),
+    y: Math.max(0, Math.min(r.height - 28, +st.y || 0)),
+  };
+}
+
+let refitQueued = false;
+window.addEventListener('resize', () => {
+  if (refitQueued) return;
+  refitQueued = true;
+  requestAnimationFrame(() => {
+    refitQueued = false;
+    for (const w of wins.values()) {
+      const st = lay(w.key);
+      if (!st.open || st.docked) continue;
+      const at = onStage(st);
+      w.el.style.left = at.x + 'px';
+      w.el.style.top = at.y + 'px';
+    }
+  });
+});
+
 function apply(w) {
   const st = lay(w.key);
   const river = riverEl(sideOf(w.key));
@@ -259,8 +288,9 @@ function apply(w) {
   } else {
     const stage = $('stage');
     if (w.el.parentElement !== stage) stage.appendChild(w.el);
-    w.el.style.left = st.x + 'px';
-    w.el.style.top = st.y + 'px';
+    const at = onStage(st);
+    w.el.style.left = at.x + 'px';
+    w.el.style.top = at.y + 'px';
   }
   syncRiver();
 }

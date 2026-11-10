@@ -348,6 +348,27 @@ const btn = dataset => ({ dataset });
   ok(/\.ps-group\.ps-flow \{ break-before: auto/.test(read('styles/charsheet.css')), 'no forced page break for the extras');
 }
 
+/* ======== follow-up of 2026-11-10 ======== */
+{
+  const as = read('scripts/active-sheet.js');
+  ok(as.includes('_joinedRoom = room;'), 'the Companion remembers the room it joined');
+  ok(/e\.key !== 'arc-room'[\s\S]{0,300}location\.reload\(\)/.test(as), 'and reloads when another tab changes it');
+  ok(as.includes('const room = roomNow();'), 'it sends to the room it reads');
+  ok(as.includes('if (!_chatUnsub && roomNow() === code) listenToSharedChat(code)'), 'a listener that errors starts again');
+  const dock = read('gaslight/scripts/dock.js');
+  ok(dock.includes('function onStage(st)') && dock.includes("window.addEventListener('resize'"), 'floating windows are pulled back inside the stage');
+  ok(/const at = onStage\(st\);\s*w\.el\.style\.left = at\.x/.test(dock), 'when placed, without moving the saved spot');
+  const ch = makeCharacter({ id: 'w' });
+  const host = nullHost(ch); host.data = () => ({});
+  const el = fakeEl();
+  mountSection('inventory', el, host);
+  ok(el.innerHTML.includes('class="invcoin"'), 'a coin beside Wealth');
+  const html = paperHtml(makeCharacter({ id: 'p' })).html;
+  const play = html.slice(html.indexOf('ps-playgrid'), html.indexOf('Features</h2>'));
+  const left = play.slice(0, play.indexOf('Health</h2>'));
+  ok(left.includes('Recovery</h2>') && left.includes('Resources</h2>'), 'paper: Recovery and Resources sit under the checks');
+}
+
 console.log(`\n  ${pass} passed, ${fail} failed\n`);
 for (const f of fails) console.log('  FAIL  ' + f + '\n');
 process.exit(fail ? 1 : 0);

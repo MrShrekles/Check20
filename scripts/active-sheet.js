@@ -2922,6 +2922,21 @@ let _roomUnsub     = null;
 let sharedChatMsgs = [];
 let _chatUnsub     = null;
 
+// The room this page joined and listens to. Sending goes to the same room, so
+// what the phone posts and what it reads can never be two rooms. Every page
+// on this origin shares localStorage: joining a room in another tab (the
+// table, Home) used to leave this page reading the old room's chat while
+// posting to the new one, so its own rolls showed on the table and never
+// here (S6b follow-up). A changed room now reloads this page instead.
+let _joinedRoom = '';
+window.addEventListener('storage', e => {
+    if (e.key !== 'arc-room') return;
+    if ((e.newValue || '') === _joinedRoom) return;   // also: a room joined while this page had none
+    try { saveState(); } catch (_) { }
+    location.reload();
+});
+const roomNow = () => _joinedRoom || localStorage.getItem('arc-room');
+
 // True when the player is already looking at chat - no toast needed then.
 function chatPanelActive() {
     return !!document.getElementById('panel-chat')?.classList.contains('is-active');
@@ -2929,6 +2944,7 @@ function chatPanelActive() {
 
 function listenToSharedChat(code) {
     if (_chatUnsub) _chatUnsub();
+    _chatUnsub = null;
     const arc = window.__arc;
     const q   = arc.query(
         arc.collection(arc.db, 'rooms', code, 'chat'),
@@ -2973,13 +2989,18 @@ function listenToSharedChat(code) {
             showChatToast(last.author || 'New message', chatNotifyBody(last),
                 () => setActivePanel('chat'));
         }
-    }, err => console.error('[ARC] shared chat:', err));
+    }, err => {
+        console.error('[ARC] shared chat:', err);
+        // Started again rather than left frozen on the last messages it had.
+        _chatUnsub = null;
+        setTimeout(() => { if (!_chatUnsub && roomNow() === code) listenToSharedChat(code); }, 5000);
+    });
 }
 
 async function broadcastChatEntry(entry) {
     if (entry.type !== 'msg' && !arcRateLimitOk()) { console.warn('[ARC] rate-limited, not broadcasting:', entry.type); return; }
     const arc  = window.__arc;
-    const room = localStorage.getItem('arc-room');
+    const room = roomNow();
     if (!arc?.db || !arc?.uid || !room) return;
     try {
         // Firestore refuses a field set to undefined, and a custom weapon with
@@ -3087,6 +3108,7 @@ document.addEventListener('arc:firebase-ready', () => {
     }
 
     const arc = window.__arc;
+    _joinedRoom = room;
     const badgeEl = document.getElementById('player-room-badge');
     if (badgeEl) badgeEl.textContent = room;
     document.getElementById('journal-empty').hidden = true;

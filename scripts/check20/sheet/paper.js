@@ -162,8 +162,11 @@ export function paperGroups(m) {
 
   const play = `<header class="ps-head"><h1>${m.name ? e(m.name) : '<span class="ps-blank-name"></span>'}</h1>`
     + `<div class="ps-ident">${field('Species', m.identity.species)}${field('Class', m.identity.class)}${field('Path', m.identity.path)}${field('Talent', m.identity.talent)}</div></header>`
-    + sec('Play', `<div class="ps-playgrid"><div>${checks}</div><div>${sec('Health', health, 'ps-sub')}${sec('Conditions', conds, 'ps-sub')}${sec('Recovery', recovery, 'ps-sub')}</div></div>`)
-    + sec('Features', `<div class="ps-features">${cards}</div><div class="ps-two">${sec('Resources', resources, 'ps-sub')}${sec('Other Gains', other, 'ps-sub')}</div>`);
+    /* The checks are short and Health with Conditions is long, so Recovery
+       and Resources sit under the checks rather than leaving that column
+       empty (S6b follow-up). */
+    + sec('Play', `<div class="ps-playgrid"><div>${checks}${sec('Recovery', recovery, 'ps-sub')}${sec('Resources', resources, 'ps-sub')}</div><div>${sec('Health', health, 'ps-sub')}${sec('Conditions', conds, 'ps-sub')}</div></div>`)
+    + sec('Features', `<div class="ps-features">${cards}</div>${sec('Other Gains', other, 'ps-sub')}`);
 
   const I = m.inventory;
   const w = it => `<tr>${cell(it?.name)}${cell(it?.check)}${cell(it?.damage)}${cell(it?.range)}${cell(it?.properties)}</tr>`;

@@ -504,6 +504,8 @@ function rowHtml(host, ch, it, index, section, damageTypes) {
 
 /* Top of Inventory (S6b B1, B5): what a gear change does, at a glance, and
    the two ways to add gear, seen first. */
+const COIN = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5.5"/><path d="M12 9.5v5"/></svg>';
+
 function topHtml(ch) {
   const v = invVitals(ch);
   return `
@@ -511,7 +513,7 @@ function topHtml(ch) {
     <div class="invvitals">
       <span class="invstat" title="Armor now and at most"><span class="invlbl">Armor</span><b>${v.armor.cur}</b><span class="invmax">/ ${v.armor.max}</span></span>
       <span class="invstat" title="Wounds now and at most"><span class="invlbl">Wounds</span><b>${v.wounds.cur}</b><span class="invmax">/ ${v.wounds.max}</span></span>
-      <label class="invstat invwealth"><span class="invlbl">Wealth</span>
+      <label class="invstat invwealth"><span class="invcoin" aria-hidden="true">${COIN}</span><span class="invlbl">Wealth</span>
         <input type="number" min="0" inputmode="numeric" data-wealth value="${v.wealth}"></label>
     </div>
     <div class="invadd">

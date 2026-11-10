@@ -67,3 +67,16 @@ Also fixed on the way: `gaslight/scripts/chat.js` had a literal backspace charac
 - A Companion player's token on the table shows what their phone last wrote (presence); between writes the table shows its own step at once.
 - Existing duplicate entries in a party pile are left as they are; only new additions stack.
 - B7's page count depends on the length of the character's feature text; a character with many long features can still run to three sides.
+
+## Follow-up of 2026-11-10 (after the first check by hand)
+
+- **A1 again: the phone still showed none of today's chat.** Its Session Chat was frozen on an older room's messages (none of the day's, not even the Narrator's). The phone was not receiving at all; the A1 fix above was real but was the sending half. Cause: every page on one origin shares localStorage, and the Companion attached its chat (and party, loot, gifts) listeners once, to the room `arc-room` named at load, while each send read `arc-room` fresh. Joining a room in another tab (the table's player join, Home) rewrote it, so the phone read one room and posted to another. Fix: the Companion keeps `_joinedRoom` and sends there; a `storage` event that changes `arc-room` (including joining one while the page had none) saves and reloads the page so every listener follows; a chat listener that errors starts again after 5 seconds instead of leaving the chat frozen.
+- **A window lost off-screen.** The table's floating windows (the Player sheet) kept their saved pixel spot when the browser window shrank. `dock.js` now draws a floating window inside the stage (`onStage`) and re-fits open ones on resize; the saved spot is kept, so it returns when there is room.
+- **A coin beside Wealth** (inline SVG in gold tokens; no coin icon existed in assets/icons).
+- **Paper, page 1:** Recovery and Resources sit under the checks, which left that column empty; Other Gains stays under Features.
+- **Printed -2 on the Tank:** the paper reads the Companion's saved check bonuses. They are recalculated when the Companion loads with the A7 code (after the class data loads); open the Companion once, then print.
+- **Give lists no narrator-made characters.** By design so far: Give sends to a player's device, which is asked first. A character the Narrator made (Virgil) has no device behind it. Open question for the user, not built.
+
+Check by hand, added:
+15. Companion in one tab, table in another, same browser: join a room on the table as a player. The Companion reloads into that room; its own rolls and the Narrator's lines show in its Session Chat.
+16. Table: float the Player sheet near the right edge, shrink the browser: it stays reachable; widen it again: back where it was.

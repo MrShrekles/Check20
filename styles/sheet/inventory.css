@@ -700,6 +700,20 @@
   color: var(--cream)
 }
 
+.invcoin {
+  align-self: center;
+  display: inline-flex
+}
+
+.invcoin svg {
+  width: calc(15px * var(--fs));
+  height: calc(15px * var(--fs));
+  fill: color-mix(in srgb, var(--gold) 25%, transparent);
+  stroke: var(--gold-bright);
+  stroke-width: 1.8;
+  stroke-linecap: round
+}
+
 .invmax {
   color: var(--text-soft)
 }
