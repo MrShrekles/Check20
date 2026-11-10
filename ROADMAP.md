@@ -172,6 +172,7 @@ Next, in order:
 | S4 | [x] Preparation: pull the shared lookups out of the VTT's features code, the Companion mount seam through the bridge, and a redraw that does not drop keyboard focus on a phone **Done 2026-11-10**, not yet checked by hand; notes: gaslight/docs/notes/one-sheet-s4.md | [hard] |
 | S5 | [x] Inventory mounted in the Companion (pilot) **Done 2026-11-10**, not yet checked by hand; notes: gaslight/docs/notes/one-sheet-s5.md | [hard] |
 | S6 | [x] Bio **Done 2026-11-10**, not yet checked by hand; notes: gaslight/docs/notes/one-sheet-s6.md | [routine] |
+| S6b | Fix what the hand check of 2026-11-10 found (list below, parts A then B). Do this before S7 | [hard] |
 | S7 | Play (the two roll trays are the risk) | [hard] |
 | S8 | Features (the picker is the risk) | [hard] |
 | S9 | Spells, then Progression. Also: a **Spellcasting check** block in Spells on both apps, showing which check this character casts with (default Spirit; each mage path names its own, detected from the class text as D13 already does), where that came from, and the override; and **"Magic" means the spellcasting check** (ruled 2026-11-10): "Magic -1" or "Magic +1" on gear adjusts whichever check the character casts with, in the shared recalcGear/parseCheckMods (scripts/check20/character.js), on both apps, with a test. | [routine] |
@@ -190,6 +191,32 @@ Decisions of 2026-11-09 that later sessions must keep:
 - Small gaps are closed on best judgement, without asking.
 - Smoke test by the Narrator on 2026-11-09: everything built that day loads and runs. Not yet tried: making a new
   character, and each system end to end. The click lists in gaslight/docs/notes/ are still open.
+
+#### S6b: found by hand on 2026-11-10 (after S1 to S6)
+
+The user tested with one character (Gormak Tellvine) open on the Companion and the table in the same room. Find the cause of each before changing code; several may share one cause. Tick each off here when fixed.
+
+**Part A: faults. Fix before S7, because Play builds on all of them.**
+
+- [ ] A1. Chat reaches the table but not the Companion. Rolls, features and items sent to chat show on the VTT and never appear in the Companion's Session Chat.
+- [ ] A2. A player token placed on the map comes out blank: no health shown, and its values cannot be adjusted.
+- [ ] A3. On the Companion, Armor and Wounds do not refresh when gear is equipped or unequipped. They only caught up after a second swap.
+- [ ] A4. Weapons in the Companion inventory have lost their details. The edit form shows Damage, Type, Checks, Range and Properties empty, with the whole stat line sitting in Notes ("1d4 Piercing; Agility, Strength; Melee; 1 hand, Light; Bulk: 1"). Armor is mostly intact. Parse the stat line into the fields, once, in shared code, for old and new items.
+- [ ] A5. Equipped weapons have no clear attack roll button on the Companion. Likely follows from A4.
+- [ ] A6. The Narrator's view of a player sheet does not show Bio.
+- [ ] A7. Check: the Tank feature "Heavy" says no penalties from wearing armor, yet the sheet shows -2 on Stealth and Survival from Arcane Robes. Fix if the sheet is wrong; ask the user if the rule is unclear.
+
+**Part B: changes the user asked for. Same on the VTT and the Companion.**
+
+- [ ] B1. "Add gear" and "Custom" move to the top of Inventory, where they are seen first.
+- [ ] B2. Adding gear gives a clear sign it worked (a toast and a brief highlight on the new row).
+- [ ] B3. "Custom" opens a window to fill in straight away, instead of adding a blank row to scroll to and open.
+- [ ] B4. The party pile stacks identical items. Items that differ in any value stay apart (one may be cursed). Use `sameStack`.
+- [ ] B5. A small Armor and Wounds readout at the top of Inventory, so a gear change shows its effect without leaving the page. Wealth moves from Bio to sit beside it.
+- [ ] B6. Equipping, unequipping and swapping always post a chat line, not only during a fight. Group several quick changes into one line.
+- [ ] B7. The paper sheet prints far fewer pages (it is 10 now; aim for 2). Reference material prints only when a "Include references" box is ticked, off by default.
+
+**Not in S6b, noted so it is not lost:** the user finds the Companion and the VTT still look and are laid out very differently. S7 to S10 make the content and behaviour the same; they do not by themselves make the two look alike. After S12, the style pass batch must cover the shared sheet in both apps, and the user should be shown it.
 
 #### How to run a stage (for any model or agent picking this up)
 
