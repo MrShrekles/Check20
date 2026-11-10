@@ -86,7 +86,7 @@ Check by hand, added:
 The user opened a new room as Narrator and found the last room's maps, tokens and chat in it. The narrator's table was autosaved under one key (`gaslight.autosave`) whatever the room, so a new room loaded the old table and published it. The chat log came with it, holding the old room's lines: a player's rolls seen "on the table" may have arrived in an earlier room, which hid that the phone and the table were not in the same room.
 
 - The narrator's table is saved per room: `gaslight.autosave.<CODE>` (`session.js` `autosaveKey`); the table with no room keeps `gaslight.autosave`. Decided by the user: each room its own.
-- The old shared table moves once, into the first room opened as Narrator after the change (`autosave.js` `adoptLegacy`, marker `gaslight.autosave.adopted`); every other room starts empty. If that is the wrong room, open it once with `&fresh` in the URL.
+- Every room starts as a fresh table (the user, 2026-11-10). A first version moved the old shared table into the first room opened, which gave the user's new room the last one's scenes; `autosave.js` `undoAdoption` removes that copy once (the room named by `gaslight.autosave.adopted`). The old table stays as the table with no room.
 - Chat: every room line on the table records its room (`m.room`, not written to Firestore). When the table connects, lines from another room, or from before lines said, leave the log; the room's own come back from the server. Local lines (never sent) stay.
 
 Check by hand, added:

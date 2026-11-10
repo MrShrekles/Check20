@@ -374,7 +374,7 @@ const btn = dataset => ({ dataset });
   const sess = read('gaslight/scripts/session.js');
   ok(sess.includes('session.room ? `${LEGACY_AUTOSAVE}.${session.room}` : LEGACY_AUTOSAVE'), "the narrator's table is saved per room");
   const auto = read('gaslight/scripts/autosave.js');
-  ok(auto.includes('function adoptLegacy()') && /adoptLegacy\(\);\s*const raw = read\(KEY\);/.test(auto), 'the old shared table moves once into a room');
+  ok(!auto.includes('adoptLegacy') && /undoAdoption\(\);\s*const raw = read\(KEY\);/.test(auto), 'every room starts fresh: the old table is not moved into one');
   const cs = read('gaslight/scripts/chatsync.js');
   ok(cs.includes("state.chat = state.chat.filter(m => !m.rid || m.room === session.room);"), "another room's lines leave the log");
   ok(cs.includes('m.room = session.room;') && cs.includes('room: session.room,'), 'every room line says its room');
