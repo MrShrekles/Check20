@@ -318,7 +318,7 @@
       {
         "class": "tank",
         "name": "Child of Fenrir",
-        "origin": "nature",
+        "origin": "chaos",
         "desc": "The Child of Fenrir is a path shrouded in the ancient and formidable legacy of the legendary wolf Fenrir. Those who walk this path channel the untamed might and the deep-rooted spirituality of the wolf, embodying a force that is both awe-inspiring and fearsome. As a Child of Fenrir, you are not just a warrior; you are a symbol of primal power and freedom, a living testament to the wild spirit that Fenrir represents. Your presence on the battlefield is more than physical - it is a manifestation of the raw essence of nature’s most revered and mystical predator. This path is a calling for those who resonate with the strength, agility, and spiritual depth of the wolf, transcending species and form to tap into something ancient and powerful at the very core of existence.",
         "path": {
           "steps": [
@@ -453,7 +453,8 @@
               "damage": "",
               "damageType": "",
               "armor": 10,
-              "condition": ""
+              "condition": "",
+              "checkType": "self"
             },
             {
               "step": 10,
@@ -791,7 +792,7 @@
       {
         "class": "tank",
         "name": "Forsaken",
-        "origin": "chaos",
+        "origin": "void",
         "desc": "The Forsaken was once a devout believer in the gods, but their faith was shattered when they were betrayed and abandoned by the very deities they worshiped. This deep betrayal has fueled their desire for revenge and a vow to end the tyranny of the gods. They have vowed to become more powerful than any god and bring justice to the world.",
         "path": {
           "steps": [
@@ -1422,7 +1423,7 @@
       {
         "class": "tank",
         "name": "Plaguebringer",
-        "origin": "life",
+        "origin": "nature",
         "desc": "The Plaguebringer is a master of disease, decay, and the darker aspects of nature. They understand the delicate balance between life and death and can manipulate it to their advantage. This path is perfect for players who enjoy using cunning and strategy over brute force, affecting entire battlefields with debilitating diseases and wielding the fear of contagion as a weapon.",
         "path": {
           "steps": [
@@ -3169,7 +3170,7 @@
       {
         "class": "tank",
         "name": "Savage",
-        "origin": "life",
+        "origin": "malform",
         "desc": "The Savage is a primal force of nature, unshackled by civilization and driven by raw instinct. Whether forged in the untamed wilds or drawn to its feral ways, you embody the essence of the beast. Your combat style is relentless and chaotic, channeling the fury of the wilderness to overwhelm foes and protect what is yours. With every strike, roar, and pounce, the Savage unleashes unbridled power, leaving devastation in their wake",
         "path": {
           "steps": []
@@ -3823,8 +3824,8 @@
               "step": 1,
               "name": "Bloodthrash",
               "action": "Action",
-              "check": "",
-              "checkType": "",
+              "check": "Survival",
+              "checkType": "self",
               "range": "",
               "description": "As an action make a Survival Check then rupture your own blood vessels to project a line of caustic, boiling blood across a short-range dealing 1d6 fluid damage",
               "duration": "",
@@ -3879,15 +3880,15 @@
               "step": 5,
               "name": "Terrormold",
               "action": "Off-Action",
-              "check": "",
-              "checkType": "",
+              "check": "Spirit",
+              "checkType": "enemy",
               "range": "",
               "description": "As an off-action, contort your posture and face into a horrific configuration, forcing all enemies within short range to make a Spirit check or gain the Fear condition",
               "duration": "",
               "damage": "",
               "damageType": "",
               "armor": "",
-              "condition": ""
+              "condition": "Fear"
             },
             {
               "step": 6,
@@ -3911,7 +3912,7 @@
               "checkType": "",
               "range": "",
               "description": "As an action you become Mind Trashed for 1 minute, while mind thrashed you gain advantage on Physical checks but you have the Concussion and Confused conditions. ",
-              "duration": "",
+              "duration": "1 minute",
               "damage": "",
               "damageType": "",
               "armor": "",
@@ -3957,14 +3958,14 @@
               "damage": "",
               "damageType": "",
               "armor": "",
-              "condition": ""
+              "condition": "Death"
             }
           ]
         },
         "talent": {
           "steps": []
         },
-        "draft": true
+        "draft": false
       },
       {
         "class": "tank",
@@ -4013,7 +4014,7 @@
               "damage": "",
               "damageType": "",
               "armor": "",
-              "condition": ""
+              "condition": "Confused, Death"
             },
             {
               "step": 3,
@@ -4033,13 +4034,13 @@
               "step": 4,
               "name": "Dominus Mortis",
               "action": "Resource",
-              "check": "",
-              "checkType": "",
+              "check": "Spirit",
+              "checkType": "enemy",
               "range": "",
               "description": "During a Long Rest, imbue a weapon with Death, you can only have one weapon imbued at a time. It deals an extra 1d6 Eclipse damage and is bound to you, so you can’t be disarmed of it. A creature that tries to take it makes a Spirit check or takes 3d6 Eclipse damage, or half per success.",
               "duration": "",
-              "damage": "",
-              "damageType": "",
+              "damage": "1d6",
+              "damageType": "Eclipse",
               "armor": "",
               "condition": ""
             },
@@ -4089,11 +4090,11 @@
               "step": 8,
               "name": "Dominus Mortis II",
               "action": "Upgrade",
-              "check": "",
+              "check": "Spirit",
               "checkType": "",
               "range": "",
-              "description": "When you kill a creature with Dominus Mortis, you can +1 spirit bonus that resets on a long rest. You deal additional damage equal to your total spirit check.",
-              "duration": "",
+              "description": "When you kill a creature with Dominus Mortis, you can +1 Spirit check bonus that resets on a long rest. You deal additional damage equal to your total spirit check.",
+              "duration": "Until a Long Rest",
               "damage": "",
               "damageType": "",
               "armor": "",
@@ -4132,7 +4133,7 @@
         "talent": {
           "steps": []
         },
-        "draft": true
+        "draft": false
       },
       {
         "class": "tank",
@@ -4156,7 +4157,7 @@
               "damage": "",
               "damageType": "",
               "armor": "",
-              "condition": ""
+              "condition": "Death"
             },
             {
               "step": 1,
@@ -4167,8 +4168,8 @@
               "range": "",
               "description": "When you use revenant, heal for 1d6",
               "duration": "",
-              "damage": "",
-              "damageType": "",
+              "damage": "1d6",
+              "damageType": "Healing",
               "armor": "",
               "condition": ""
             },
@@ -4247,7 +4248,7 @@
               "name": "Revenant Stare",
               "action": "Action",
               "check": "Spirit",
-              "checkType": "",
+              "checkType": "self",
               "range": "Reach",
               "description": "As an action make a spirit check on a creature within reach, on a success deal 1 psychic damage and cause the fear condition",
               "duration": "",
@@ -4288,8 +4289,8 @@
               "step": 10,
               "name": "Deathspeaker",
               "action": "Action",
-              "check": "",
-              "checkType": "",
+              "check": "Spirit",
+              "checkType": "self",
               "range": "",
               "description": "As an action, You can speak with the dead whose souls haven’t yet entered the Ordealis for 1 hour once per day. For souls already on the path, make a spirit check to call them back briefly. Disadvantage if they’ve been gone over a year. Locked if the soul has been altered or destroyed.",
               "duration": "1 hour",
@@ -4300,7 +4301,7 @@
             }
           ]
         },
-        "draft": true
+        "draft": false
       },
       {
         "class": "tank",
@@ -4475,7 +4476,7 @@
       {
         "class": "support",
         "name": "Boneclad",
-        "origin": "life",
+        "origin": "death",
         "desc": "As a Boneclad, you walk a delicate line between life and death, channeling the powers of the afterlife to heal and protect your allies while siphoning strength from the souls of the departed. Your role is to empower your comrades through both restorative necromancy and the tactical manipulation of life force. You bolster your party by weaving between the boundaries of the living and the dead, granting aid in unexpected ways and ensuring that even in death, there is utility. Unlike traditional necromancers, you serve as both a healer and a protector, turning the energies of decay into a force for good.",
         "path": {
           "steps": [
@@ -6232,7 +6233,7 @@
       {
         "class": "support",
         "name": "Lifeweaver",
-        "origin": "life",
+        "origin": "malform",
         "desc": "With hands that can both heal and harm, Lifeweavers are revered for their unique ability to manipulate the very essence of life. Drawing upon the interconnectedness of all beings, they redistribute health, siphon vigor from foes to fortify friends, and bind adversaries in shared fates of suffering. Their presence is a balm to allies and a bane to enemies, embodying the duality of creation and destruction.",
         "path": {
           "steps": []
@@ -8747,8 +8748,8 @@
               "check": "",
               "checkType": "",
               "range": "",
-              "description": "As an action, use 1 inspiration to double your hand pl for one minute.",
-              "duration": "",
+              "description": "As an action, use 1 inspiration to double your hand's PL for one minute.",
+              "duration": "1 minute",
               "damage": "",
               "damageType": "",
               "armor": "",
@@ -8766,11 +8767,11 @@
               "damage": "",
               "damageType": "",
               "armor": "",
-              "condition": ""
+              "condition": "Major"
             }
           ]
         },
-        "draft": true
+        "draft": false
       },
       {
         "class": "support",
@@ -9746,7 +9747,7 @@
       {
         "class": "professional",
         "name": "Luminary",
-        "origin": "life",
+        "origin": "malform",
         "desc": "The Luminary is a living beacon of bioluminescent power and reactive evolution, embodying the raw potential of life itself. Whether inspiring allies with radiant energy, shielding them with adaptive defenses, or disorienting foes with dazzling transformations, the Luminary thrives as a dynamic force on the battlefield. Their ever-changing abilities reflect their connection to the primal forces of nature, adapting to challenges in real-time. Beyond combat, their glowing presence captivates and influences, making them both a formidable protector and an awe-inspiring figure. The Luminary doesn't just survive”they evolve, illuminating the path for others while reshaping the world around them",
         "path": {
           "steps": [
@@ -10067,7 +10068,7 @@
       {
         "class": "professional",
         "name": "Reaper",
-        "origin": "divine",
+        "origin": "death",
         "desc": "The night is heavy with rain. You crouch atop the roof across from a corrupt banker's home, watching through the glass as he swirls fine brandy by the fire. The window sits nearly open. You slip through it and drop into the room without a sound.\nYour blade finds his throat before he knows you were ever there. You notice the other creature in the room, but your work is already done, and you are already gone.\nThey turn. They see the blood pooling across the floor. They scream.\nYou are the angel of death.",
         "path": {
           "steps": [
@@ -10091,7 +10092,7 @@
               "check": "",
               "range": "",
               "description": "Summon a shroud of death as off-action when an attack is hitting you, reducing the damage by half",
-              "duration": "",
+              "duration": "Instant",
               "damage": "",
               "damageType": "",
               "armor": "",
@@ -11493,7 +11494,7 @@
       {
         "class": "professional",
         "name": "Ghostborn",
-        "origin": "life",
+        "origin": "death",
         "desc": "As a Ghostborn, you exist between the mortal and ethereal planes. You have the ability to phase through objects, move unseen and unheard, and are practically a ghost to those around you. However, you are haunted by phantom pains of a body that is no longer yours, making it difficult to fully embrace your ethereal nature",
         "path": {
           "steps": []
@@ -12841,8 +12842,8 @@
               "step": 4,
               "name": "Divine Badge II",
               "action": "Upgrade",
-              "check": "",
-              "checkType": "",
+              "check": "Spirit",
+              "checkType": "self",
               "range": "",
               "description": "Your badge carries the weight of the Throne. As an action once per Press On, show it and make a spirit check to give a command to a creature that can see it. On a success, they answer a question truthfully, hand something over, or stand down. Powerful creatures roll against you",
               "duration": "",
@@ -12902,8 +12903,8 @@
               "range": "",
               "description": "Your safehouse now has a parking garage. Drive into any garage, alley, or carriage house in any city to arrive there, and leave through any garage in a city you’ve visited. \nYour car is armed. Twin machine guns behind the grille deal 4d4! piercing, using the driver’s check. A rear rig lays holy oil on the road behind you, and creatures or vehicles crossing it make a check or lose control. Ignite the oil to create a wall of sacred fire. Creatures take 4d6 fire damage when it enters the fire and again at the end of each turn it stays inside.",
               "duration": "",
-              "damage": "",
-              "damageType": "",
+              "damage": "4d4!",
+              "damageType": "Piercing",
               "armor": "",
               "condition": ""
             },
@@ -12940,7 +12941,7 @@
         "talent": {
           "steps": []
         },
-        "draft": true
+        "draft": false
       },
       {
         "class": "professional",
@@ -13160,7 +13161,7 @@
               "damage": "",
               "damageType": "",
               "armor": "10",
-              "condition": ""
+              "condition": "Death"
             },
             {
               "step": 3,
@@ -13242,9 +13243,9 @@
               "description": "While in Flypaper, you have advantage on grapple checks. When you grab a creature of large size or smaller, it also gains the confused condition. You have a climb speed equal to your movement speed and can climb walls and other vertical surfaces as if they were flat ground. Particles stick in your lungs, so you have the coughing condition while in this form.",
               "duration": "",
               "damage": "",
-              "damageType": "Healing",
+              "damageType": "",
               "armor": "",
-              "condition": "Coughing"
+              "condition": "Coughing, Confused"
             },
             {
               "step": 9,
@@ -13276,7 +13277,7 @@
             }
           ]
         },
-        "draft": true
+        "draft": false
       },
       {
         "class": "professional",
@@ -13928,7 +13929,7 @@
       {
         "class": "merchant",
         "name": "Incantatore",
-        "origin": "life",
+        "origin": "malform",
         "desc": "In the shadows of grandeur and the limelight of intrigue, you've navigated the treacherous waters of ambition and desire. Known to many as the Incantatore, your journey has been one of cunning and allure, a path carved by the sheer force of your presence and the magnetic charm you wield like a blade. Yet, beneath the surface of calculated smiles and strategic flirtations lies a soul weary of the facade, a spirit yearning for authenticity beyond the roles you've played. Your expertise in the art of seduction has always been your weapon and your shield, guiding you through the complexities of human desires, twisting intentions to your will with a mere glance, a whisper",
         "path": {
           "steps": [
@@ -15985,7 +15986,7 @@
       {
         "class": "merchant",
         "name": "Undertaker",
-        "origin": "life",
+        "origin": "death",
         "desc": "The Undertaker is a master of tragic relics and supernatural connections, trading not only in goods but also in memories, spirits, and stories that linger beyond the grave. Their abilities allow them to profit from their unique connection to the afterlife, assisting others in achieving closure or using spectral influence to gather secrets and sway the living.",
         "path": {
           "steps": []
@@ -16606,7 +16607,7 @@
               "action": "Action",
               "check": "",
               "range": "Reach",
-              "description": "As an action, once per long rest, call on the memory of a primordial beast. Name which beast you invoke: the Phoenix erupts in a 10-foot ring of fire around you dealing [[2d6]] fire damage to all enemies in reach and granting you flight speed equal to your movement for 1 minute; the Dragon Turtle sends a shockwave through the ground in a short range line knocking all creatures Prone and Pinned until the end of their next turn; the Storm Whale releases a concussive burst pushing all enemies within short range back 15 feet and giving you and all allies within short range the Invisible  condition until the end of your next turn. You may only invoke each beast once per long rest.",
+              "description": "As an action, once per long rest, call on the memory of a primordial beast. Name which beast you invoke: the Phoenix erupts in a 10-foot ring of fire around you dealing [[2d6]] fire damage to all enemies in reach and granting you flight speed equal to your movement for 1 minute; the Dragon Turtle sends a shockwave through the ground in a short range line knocking all creatures Prone and Pinned until the end of their next turn; the Storm Whale releases a concussive burst pushing all enemies within short range back 15 feet and giving you and all allies within short range the Invisible condition until the end of your next turn. You may only invoke each beast once per long rest.",
               "duration": "1 minute",
               "damage": "2d6",
               "damageType": "Fire",
@@ -19191,7 +19192,7 @@
       {
         "class": "mage",
         "name": "Occultist",
-        "origin": "life",
+        "origin": "death",
         "desc": "Whether it be your life or another’s, you wield it as a power of your own. This can be your blood or the plants and animals around you. After you cast spells, you and things around you have a little less brightness to them",
         "path": {
           "steps": [
@@ -19530,8 +19531,8 @@
               "action": "Action",
               "check": "",
               "range": "",
-              "description": "You have a Forge Workbench that can be summoned and set as an action. You can perform crafting actions on the go, without the need for a physical workshop. This mobile smithy allows for the repair and creation of items anywhere",
-              "duration": "",
+              "description": "You have a Forge Workbench that can be summoned and set as an action and remains until you retrieve it. It cannot be permanently destroyed, it reforms in your inventory after a long rest if destroyed. You can perform crafting actions on the go, without the need for a physical workshop. This mobile smithy allows for the repair and creation of items anywhere",
+              "duration": "Permanent",
               "damage": "",
               "damageType": "",
               "armor": "",
@@ -20610,7 +20611,7 @@
       {
         "class": "mage",
         "name": "Ghostgrifter",
-        "origin": "life",
+        "origin": "death",
         "desc": "Ghostgrifters are sly manipulators of the veil between life and death. They move like whispers, vanish with flair, and cheat fate with uncanny ease. While others fear the dead, Ghostgrifters bargain with them, mimic them, or wear them like costumes. They treat the afterlife like a con”slipping through walls, dodging blades, and leaving behind hollow echoes and false promises. Whether conjuring a second shadow or vanishing mid-blink, a Ghostgrifter never plays fair”and never plays the same trick twice.",
         "path": {
           "steps": []
