@@ -633,3 +633,10 @@ function pathTalentPicker(ch, kind) {
 
 /** Leaving the panel closes any open picker. */
 export function resetFeaturePicker() { picker = null; }
+
+/** Opens the species drill from its start, as Identity's Species row does.
+    Bio's Change button reaches it through sheet.js (one-sheet S6). */
+export function openSpeciesDrill() {
+  picker = 'species';
+  speciesCrumb = { lineage: null, option: null };
+}

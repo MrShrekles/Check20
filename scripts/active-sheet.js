@@ -392,6 +392,7 @@ async function loadClassData() {
         }
         probeSheetHost();
         mountInventoryPanel();
+        mountBioPanel();
     } catch (e) { console.warn('Could not load class data', e); }
 }
 
@@ -2532,6 +2533,7 @@ function rerenderSheet(keepHeld = false) {
         try { m.redraw(); } catch (e) { console.warn('[ARC] redraw of a shared sheet section:', e); }
     }
     _invStaleQueued = false; // renderEquipment above asked; the loop just did it
+    _bioStaleQueued = false; // and syncBioInputs for Bio
     if (typing) {
         const el = document.getElementById(typing.id);
         if (el) {
@@ -2604,7 +2606,8 @@ function hostChanged(ch, what) {
     if (what !== 'text') { recalcArmorBonuses(); calcDerived(); }
     refreshHostChar(ch);
     _hostChar = ch;
-    if (what === 'text') return;
+    // A Name typed in Bio shows in the topbar as it is typed (S6).
+    if (what === 'text') { syncTopbar(); return; }
     if (what === 'equipment' && _invMount) { _invStaleQueued = false; _invMount.redraw(); return; }
     rerenderSheet(true);
 }
@@ -2750,6 +2753,15 @@ function companionHost() {
         layout: 'touch',
         room: hostRoom,
         give: hostGive,
+        // Optional members (S6, Bio). Choosing a species stays this page's
+        // own modal until S8; the colour preview is applyTheme's path; Print
+        // sheet hands over the save as the old Bio link did.
+        pickSpecies: () => openSpeciesPicker(),
+        previewAccent: pair => C20().applyAccentVars(document.documentElement, pair),
+        printSheet: () => {
+            saveState();
+            window.open('../charsheet.html?from=active', '_blank', 'noopener');
+        },
     };
 }
 
@@ -2802,6 +2814,53 @@ function mountInventoryPanel() {
         return;
     }
     for (const child of tab.children) if (child !== el) child.hidden = true;
+}
+
+// ── BIO: THE SHARED SECTION (one-sheet S6) ────────────────────────────────────
+// The Bio tab is scripts/check20/sheet/sections/bio.js, the same section the
+// table draws: Name, Species (Change opens this page's species modal),
+// Details with Wealth, Colours, Notes, Loyalty & NPCs, the species lore and
+// Print sheet. Mounted with the Inventory, once the class data is in. The old
+// Bio, Notes, lore and NPC markup is hidden, not removed (S12 retires it), and
+// syncBioInputs / syncBioDisplay / renderSpeciesLore / renderNpcList now just
+// redraw the mount. Settings' Character Colours is hidden too: Bio has them.
+// Notes: gaslight/docs/notes/one-sheet-s6.md.
+let _bioMount = null;
+let _bioStaleQueued = false;
+
+// State moved underneath (a species chosen in the modal, a cloud copy): drop
+// the held character and draw every mount again, so the Inventory is not left
+// editing the old copy. Once per tick.
+function bioStale() {
+    if (_bioStaleQueued) return;
+    _bioStaleQueued = true;
+    queueMicrotask(() => {
+        if (!_bioStaleQueued || !_bioMount) return;
+        _bioStaleQueued = false;
+        _hostChar = null;
+        for (const m of _sheetMounts) {
+            try { m.redraw(); } catch (e) { console.warn('[ARC] redraw of a shared sheet section:', e); }
+        }
+    });
+}
+
+function mountBioPanel() {
+    if (_bioMount || !window.Check20Sheet?.sections?.().includes('bio')) return;
+    const tab = document.getElementById('play-tab-bio');
+    if (!tab) return;
+    const el = document.createElement('div');
+    el.id = 'bio-mount';
+    tab.appendChild(el);
+    try {
+        _bioMount = mountSheetSection('bio', el);
+    } catch (e) {
+        console.warn('[ARC] the shared Bio did not mount; keeping the old one:', e.message || e);
+        el.remove();
+        return;
+    }
+    for (const child of tab.children) if (child !== el) child.hidden = true;
+    const colours = document.getElementById('theme-swatches')?.closest('.settings-section');
+    if (colours) colours.hidden = true;
 }
 
 // Once, when the class data is in: does this page meet the host contract?
@@ -5124,6 +5183,7 @@ function loyaltyClass(n) {
 }
 
 function renderNpcList() {
+    if (_bioMount) return bioStale();
     const el = document.getElementById('npc-list');
     if (!el) return;
     const npcs = state.char.npcs || [];
@@ -5266,6 +5326,7 @@ function bindBio() {
 }
 
 function syncBioDisplay() {
+    if (_bioMount) return bioStale();
     const txt = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val || '-'; };
     txt('bio-display-name',       state.char.name);
     txt('bio-display-size',       state.char.size);
@@ -5278,6 +5339,7 @@ function syncBioDisplay() {
 }
 
 function syncBioInputs() {
+    if (_bioMount) return bioStale();
     const set = (id, val) => { const el = document.getElementById(id); if (el) el.value = val ?? ''; };
     set('char-name', state.char.name);
     set('char-age', state.char.age);
@@ -5297,6 +5359,7 @@ function syncBioInputs() {
 // Species lore under Bio: read-only prose from species.json, the parts chosen
 // by the shared speciesLoreParts so the table shows the same.
 function renderSpeciesLore() {
+    if (_bioMount) return bioStale();
     const section = document.getElementById('species-lore-section');
     const body = document.getElementById('species-lore-body');
     if (!section || !body) return;

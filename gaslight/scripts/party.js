@@ -112,36 +112,12 @@ export function partyIds(party) {
    trust with NPCs and factions. Starts at 0 (Neutral). Shifts through
    meaningful actions, gifts, and betrayals."
 
-   The bands below are the companion app's, copied exactly rather than
-   reinvented. A number carried from a phone to the laptop has to mean the same
-   thing on both, and a second opinion about where Wary ends would make the two
-   screens disagree about the same creature. */
+   The scale and its bands (the Companion's, copied exactly) are shared with
+   the character's own contacts in Bio: scripts/check20/loyalty.js since
+   one-sheet S6, re-exported here under the names the table imports. */
 
-export const LOYALTY_MIN = -5;
-export const LOYALTY_MAX = 5;
-
-/** A stored value, which may be one of the old names rather than a number. */
-export function loyaltyVal(raw) {
-  if (typeof raw === 'number') return clamp(Math.round(raw), LOYALTY_MIN, LOYALTY_MAX);
-  const MAP = {
-    Hostile: -5, Suspicious: -3, Wary: -1, Neutral: 0,
-    Friendly: 2, Ally: 3, Loyal: 3, Devoted: 5,
-  };
-  return MAP[raw] ?? 0;
-}
-
-export function loyaltyLabel(n) {
-  if (n <= -4) return 'Hostile';
-  if (n <= -2) return 'Suspicious';
-  if (n === -1) return 'Wary';
-  if (n === 0) return 'Neutral';
-  if (n <= 2) return 'Friendly';
-  if (n <= 4) return 'Loyal';
-  return 'Devoted';
-}
-
-/** The band as a class name, so the colour is the companion's too. */
-export const loyaltyBand = n => 'loy-' + loyaltyLabel(n).toLowerCase();
+import { LOYALTY_MIN, LOYALTY_MAX, loyaltyVal } from '../../scripts/check20/loyalty.js';
+export { LOYALTY_MIN, LOYALTY_MAX, loyaltyVal, loyaltyLabel, loyaltyBand } from '../../scripts/check20/loyalty.js';
 
 export function makeContact(seed = {}) {
   return {

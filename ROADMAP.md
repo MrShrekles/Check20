@@ -171,7 +171,7 @@ Next, in order:
 | S3 | [x] Compare the two armor and bulk recalculations (`reconcile` and `recalcArmorBonuses`) and make them one **Done 2026-11-10**, not yet checked by hand; notes: gaslight/docs/notes/one-sheet-s3.md | [hard] |
 | S4 | [x] Preparation: pull the shared lookups out of the VTT's features code, the Companion mount seam through the bridge, and a redraw that does not drop keyboard focus on a phone **Done 2026-11-10**, not yet checked by hand; notes: gaslight/docs/notes/one-sheet-s4.md | [hard] |
 | S5 | [x] Inventory mounted in the Companion (pilot) **Done 2026-11-10**, not yet checked by hand; notes: gaslight/docs/notes/one-sheet-s5.md | [hard] |
-| S6 | Bio | [routine] |
+| S6 | [x] Bio **Done 2026-11-10**, not yet checked by hand; notes: gaslight/docs/notes/one-sheet-s6.md | [routine] |
 | S7 | Play (the two roll trays are the risk) | [hard] |
 | S8 | Features (the picker is the risk) | [hard] |
 | S9 | Spells, then Progression | [routine] |

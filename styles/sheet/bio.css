@@ -1,0 +1,371 @@
+/* Bio, the shared sheet section's look (one-sheet S6).
+
+   Drawn by scripts/check20/sheet/sections/bio.js in both apps and linked
+   from gaslight/table.html and companion/active-sheet.html. The rules first
+   are the table's, moved here from gaslight/styles/sheet.css as they were,
+   plus the Name and Species rows and the new-contact form. The table's
+   shared pieces (.sblock, .tbbtn, .hint, .gainadd, .gaindel, .lorepart, and
+   sidebar.css's .pstep and .loy-*) stay where they are, loaded before this;
+   the Companion gets its own copy under the touch root at the end, bigger
+   for a thumb. Colours only through styles/tokens.css. */
+
+/* ── the section's root: on the table it lays out as if it were not there ── */
+
+.c20-bio:not(.c20-bio--touch) {
+  display: contents
+}
+
+/* ── Name and Species ── */
+
+.bioname {
+  width: 100%
+}
+
+.biospecies {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2)
+}
+
+.biosp {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  font-size: calc(13px * var(--fs));
+  color: var(--text-soft)
+}
+
+.biosp.none {
+  color: var(--text-faint)
+}
+
+.biosp small {
+  font-size: calc(10.5px * var(--fs));
+  color: var(--cream)
+}
+
+/* ── Details ── */
+
+.biogrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 6px
+}
+
+.biofield {
+  display: flex;
+  flex-direction: column;
+  gap: 3px
+}
+
+.biofield.wide {
+  grid-column: 1 / -1
+}
+
+.biofield span {
+  font-size: calc(9.5px * var(--fs));
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--cream)
+}
+
+/* ── Colours: preset swatches, two colour inputs, a reset ── */
+
+.colpresets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-bottom: var(--space-2)
+}
+
+.colpreset {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 2px solid var(--line);
+  padding: 0;
+  cursor: pointer
+}
+
+.colpreset:hover,
+.colpreset:focus-visible {
+  border-color: var(--text)
+}
+
+.colrow {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-2)
+}
+
+.colrow input[type="color"] {
+  width: 44px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  cursor: pointer
+}
+
+/* ── Notes ── */
+
+.bionotes {
+  width: 100%;
+  min-height: 110px;
+  resize: vertical;
+  font-size: calc(12px * var(--fs));
+  line-height: 1.45
+}
+
+/* ── Loyalty & NPCs ── */
+
+.npclist {
+  display: flex;
+  flex-direction: column;
+  gap: 3px
+}
+
+.npcrow {
+  display: flex;
+  align-items: center;
+  gap: 5px
+}
+
+.npcname {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: calc(12px * var(--fs));
+  color: var(--text-soft)
+}
+
+.npcloy {
+  min-width: 92px;
+  text-align: center;
+  font-size: calc(11px * var(--fs))
+}
+
+.npcnote {
+  margin-bottom: 6px;
+  padding: 2px 6px;
+  font-size: calc(11px * var(--fs));
+  color: var(--text-soft);
+  background: transparent;
+  border: 1px solid var(--edge);
+  border-radius: var(--radius-sm)
+}
+
+.npcnote:focus {
+  outline: none;
+  border-color: var(--gold)
+}
+
+/* The new contact: name and Add, then how far they trust you and a note. */
+.npcaddrow {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 6px
+}
+
+.npcaddrow .npcnote {
+  flex: 1;
+  min-width: 0;
+  margin-bottom: 0
+}
+
+/* ── the Companion: layout 'touch' ────────────────────────────────
+   The Companion does not load the table's sheet.css or sidebar.css, so the
+   shared pieces Bio draws with are given here under the touch root, at thumb
+   size. Nothing is hidden by it. */
+
+.c20-bio--touch {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  color: var(--text-soft)
+}
+
+.c20-bio--touch button {
+  font: inherit;
+  cursor: pointer
+}
+
+.c20-bio--touch input:not([type="color"]),
+.c20-bio--touch textarea {
+  min-height: 40px;
+  padding: 6px 10px;
+  font: inherit;
+  color: var(--text-soft);
+  background: var(--surface);
+  border: 1px solid var(--edge);
+  border-radius: var(--radius-sm)
+}
+
+.c20-bio--touch input:focus,
+.c20-bio--touch textarea:focus {
+  outline: none;
+  border-color: var(--focus)
+}
+
+.c20-bio--touch .sblock {
+  background: var(--surface);
+  border: 1px solid var(--teal-deep);
+  border-radius: var(--radius-touch);
+  padding: var(--space-3)
+}
+
+.c20-bio--touch .sblock > h4 {
+  margin: 0 0 var(--space-2);
+  font-family: var(--font-head);
+  font-size: calc(12px * var(--fs));
+  font-weight: 700;
+  letter-spacing: 2.4px;
+  text-transform: uppercase;
+  color: var(--gold)
+}
+
+.c20-bio--touch .hint {
+  margin: 0 0 var(--space-2);
+  font-size: calc(12px * var(--fs));
+  color: var(--text-muted)
+}
+
+.c20-bio--touch .tbbtn {
+  min-height: 40px;
+  padding: 6px 14px;
+  border: 1px solid var(--teal-soft);
+  border-radius: var(--radius-sm);
+  font-size: calc(13px * var(--fs));
+  letter-spacing: .5px;
+  color: var(--text-soft);
+  background: var(--teal-deep)
+}
+
+.c20-bio--touch .tbbtn:active {
+  color: var(--gold-bright);
+  border-color: var(--gold)
+}
+
+.c20-bio--touch .bioprint .tbbtn {
+  width: 100%
+}
+
+.c20-bio--touch .biosp {
+  font-size: calc(15px * var(--fs))
+}
+
+.c20-bio--touch .biosp small {
+  font-size: calc(12px * var(--fs))
+}
+
+.c20-bio--touch .biogrid {
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: var(--space-2)
+}
+
+.c20-bio--touch .biofield span {
+  font-size: calc(11px * var(--fs))
+}
+
+.c20-bio--touch .bionotes {
+  min-height: 140px;
+  font-size: calc(14px * var(--fs))
+}
+
+.c20-bio--touch .colpreset {
+  width: 40px;
+  height: 40px
+}
+
+.c20-bio--touch .colrow input[type="color"] {
+  width: 56px;
+  height: 40px
+}
+
+.c20-bio--touch .npclist {
+  gap: var(--space-1)
+}
+
+.c20-bio--touch .npcrow {
+  gap: var(--space-2)
+}
+
+.c20-bio--touch .npcname {
+  font-size: calc(14px * var(--fs))
+}
+
+.c20-bio--touch .npcloy {
+  font-size: calc(13px * var(--fs))
+}
+
+.c20-bio--touch .npcnote {
+  margin-bottom: var(--space-2);
+  font-size: calc(13px * var(--fs));
+  background: transparent
+}
+
+.c20-bio--touch .pstep {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  font-size: calc(16px * var(--fs));
+  line-height: 1;
+  color: var(--cream);
+  background: var(--teal-deep);
+  border: 1px solid var(--teal);
+  border-radius: var(--radius-sm)
+}
+
+.c20-bio--touch .pstep:disabled {
+  opacity: .3;
+  cursor: default
+}
+
+.c20-bio--touch .gaindel {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  font-size: calc(18px * var(--fs));
+  line-height: 1;
+  color: var(--cream);
+  background: none;
+  border: none;
+  opacity: .7
+}
+
+.c20-bio--touch .gaindel:active {
+  opacity: 1;
+  color: var(--danger)
+}
+
+.c20-bio--touch .gainadd {
+  display: flex;
+  gap: var(--space-2);
+  margin-top: var(--space-2)
+}
+
+.c20-bio--touch .gainadd input {
+  flex: 1;
+  min-width: 0
+}
+
+.c20-bio--touch .npcaddrow {
+  gap: var(--space-2);
+  margin-top: var(--space-2)
+}
+
+/* The loyalty bands, in the Companion's colours. */
+.c20-bio--touch .loy-hostile { color: var(--danger) }
+.c20-bio--touch .loy-suspicious { color: var(--warn) }
+.c20-bio--touch .loy-wary { color: var(--gold-mid) }
+.c20-bio--touch .loy-neutral { color: var(--text-muted) }
+.c20-bio--touch .loy-friendly { color: var(--info) }
+.c20-bio--touch .loy-loyal { color: var(--ok) }
+.c20-bio--touch .loy-devoted { color: var(--arcane) }

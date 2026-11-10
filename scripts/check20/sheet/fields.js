@@ -48,7 +48,7 @@ export const EVIDENCE_FILES = {
     inventory: ['gaslight/scripts/gear.js', 'scripts/check20/sheet/sections/inventory.js', 'gaslight/scripts/sheethost.js'],
     spells: ['gaslight/scripts/spells.js'],
     progression: ['gaslight/scripts/progression.js', 'gaslight/scripts/stepgain.js'],
-    bio: ['gaslight/scripts/bio.js', 'gaslight/scripts/sheet.js', 'gaslight/scripts/features.js'],
+    bio: ['gaslight/scripts/bio.js', 'scripts/check20/sheet/sections/bio.js', 'gaslight/scripts/sheet.js', 'gaslight/scripts/features.js'],
     rules: ['gaslight/scripts/reference.js', 'gaslight/scripts/rulesref.js', 'gaslight/scripts/rulespane.js'],
     room: ['gaslight/scripts/chat.js', 'gaslight/scripts/journal.js', 'gaslight/scripts/roster.js',
       'gaslight/scripts/loot.js', 'gaslight/scripts/partypanel.js', 'gaslight/scripts/sheet.js'],
@@ -164,7 +164,7 @@ const ROWS = [
    files: the VTT shows the character's own Loyalty & NPCs in Bio, not in a
    room panel. */
 const FILES = {
-  'room.npcs': { vtt: ['gaslight/scripts/bio.js', 'gaslight/scripts/npcs.js'] },
+  'room.npcs': { vtt: ['gaslight/scripts/bio.js', 'scripts/check20/sheet/sections/bio.js', 'gaslight/scripts/npcs.js'] },
 };
 
 /* Where a field with no path lives instead. */

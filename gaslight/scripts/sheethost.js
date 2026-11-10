@@ -32,9 +32,11 @@ export const fightOn = () => (state.init?.list || []).length > 0;
 export function tableHost(ch, changed = () => { }) {
   const host = {
     getChar: () => ch,
-    /* The rail waits while a field is typed in (renderRailWhenFree), so a
-       'text' edit needs nothing more than the funnel's reconcile and save. */
-    changed: (c = ch, what) => changed(c, what),
+    /* 'text' is a field mid-edit (S6: Bio saves as the player types). The
+       funnel would redraw the rail under the caret, and the autosave tick
+       already notices the edit, so it is not called; the section calls
+       changed() again, plainly, when the field is left. */
+    changed: (c = ch, what) => (what === 'text' ? undefined : changed(c, what)),
     roll: (spec, opts) => askRoll(spec, opts || {}, rollCheck),
     rollDice: ({ label = '', formula = '' } = {}) => rollDice({ charName: ch.name || '', label, formula }),
     say(entry) {

@@ -44,7 +44,7 @@ const durations = { setDuration, dropDuration, roundsLeft, tickDurations, expiry
 import * as charmerge from './charmerge.js';
 import * as lookups from './sheet/lookups.js';
 import { registerSection, mountSection, sections } from './sheet/mount.js';
-import { checkHost, HOST_FUNCTIONS, LAYOUTS } from './sheet/host.js';
+import { checkHost, HOST_FUNCTIONS, HOST_OPTIONAL, LAYOUTS } from './sheet/host.js';
 import { redrawKeepingFocus, focusKey, focusSelector, matchFocus } from './sheet/redraw.js';
 import * as html from './sheet/html.js';
 import * as rowcard from './sheet/rowcard.js';
@@ -54,10 +54,12 @@ import * as formulas from './sheet/formulas.js';
 /* The shared sections register themselves by name on import (S5: Inventory),
    so mountSection('inventory', ...) finds them. */
 import './sheet/sections/inventory.js';
+/* S6: Bio. */
+import './sheet/sections/bio.js';
 
 window.Check20Sheet = Object.freeze({
   registerSection, mountSection, sections,
-  checkHost, HOST_FUNCTIONS, LAYOUTS,
+  checkHost, HOST_FUNCTIONS, HOST_OPTIONAL, LAYOUTS,
   redrawKeepingFocus, focusKey, focusSelector, matchFocus,
   ...html, ...rowcard, ...reorder, ...origins, ...formulas, ...lookups,
 });

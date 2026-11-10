@@ -225,7 +225,7 @@ const plainOpts = o => ({ ...o, checks: { ...o.checks, why: undefined }, modFor:
 /* ---- wiring ---- */
 {
   const sw = read('companion/service-worker.js');
-  ok(sw.includes("const CACHE = 'arc20-v58'"), 'the Companion cache is bumped');
+  ok(+(sw.match(/const CACHE = 'arc20-v(\d+)'/) || [])[1] >= 58, 'the Companion cache is bumped (v58 or later)');
   for (const f of ['../scripts/check20/sheet/sections/inventory.js', '../styles/sheet/inventory.css']) ok(sw.includes(`'${f}'`), `PRECACHE has ${f}`);
   ok(read('scripts/check20/bridge.js').includes("import './sheet/sections/inventory.js'"), 'the bridge registers the section');
   ok(read('gaslight/table.html').includes('../styles/sheet/inventory.css'), 'the table links the stylesheet');

@@ -25,7 +25,7 @@ import { refreshTokenCard } from './tokencard.js';
 import { recoveryBlock } from './recovery.js';
 import { requestDraw } from './view.js';
 import { placeOrBring } from './placement.js';
-import { renderFeaturesPanel, initFeatures, ensureFeatureData, resetFeaturePicker } from './features.js';
+import { renderFeaturesPanel, initFeatures, ensureFeatureData, resetFeaturePicker, openSpeciesDrill } from './features.js';
 import { renderGearPanel, initGear, ensureGearData, resetGearBrowser } from './gear.js';
 import {
   renderSpellsPanel, initSpells, ensureSpellData, resetSpellBrowser, spellTabs, recoverButton, askRecoverMana,
@@ -686,7 +686,18 @@ export function initSheet() {
   initGear(changed);
   initSpells(changed);
   initProgression(changed);
-  initBio(changed);
+  /* Bio's Change button opens the one species picker the table has: the
+     Features Identity drill (choosing a species is shared in S8). */
+  initBio(changed, {
+    pickSpecies: ch => {
+      resetGearBrowser(); resetSpellBrowser();
+      openSection = 'kit';
+      subTab.kit = 'features';
+      openSpeciesDrill();
+      ensureFeatureData().then(renderRail).catch(() => { });
+      if (ch) refreshSheet(ch); else renderRail();
+    },
+  });
 
   $('edgeRail').addEventListener('click', e => {
     if (e.target.closest('[data-rail=close]')) { openSection = null; return renderRail(); }

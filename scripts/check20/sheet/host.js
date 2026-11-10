@@ -55,6 +55,17 @@
                                { kind: 'player', uid, name }. Resolves true if
                                it was sent (the host has said why if not).
 
+   Optional members (S6). checkHost does not ask for them; a section that
+   uses one checks for it and leaves its control out when it is missing.
+
+     pickSpecies(ch)           open the app's own species picker. Choosing a
+                               species is not shared yet (S8); each app opens
+                               the picker it has. Bio's Change button.
+     previewAccent(pair)       show a colour pair { a1, a2 } while a colour
+                               picker is dragged, before it is saved.
+     printSheet(ch)            hand the character to the paper sheet
+                               (charsheet.html) as the app always has.
+
    Deliberately not here, because a section does not need them: the map, the
    token and its card, initiative, the roster, the rail and which section is
    open, drawing, undo, the player-mode gate. They stay in the app's shell.
@@ -69,6 +80,9 @@ export const HOST_FUNCTIONS = [
 
 export const LAYOUTS = ['pointer', 'touch'];
 
+/** Members a host may have; checkHost does not require them. */
+export const HOST_OPTIONAL = ['pickSpecies', 'previewAccent', 'printSheet'];
+
 /**
  * Throws, naming every member that is missing or the wrong kind. Returns the
  * host so it can be used inline: `const h = checkHost(host)`.
@@ -77,6 +91,7 @@ export function checkHost(host) {
   if (!host || typeof host !== 'object') throw new Error('sheet host: expected an object, got ' + (host === null ? 'null' : typeof host));
   const bad = [];
   for (const k of HOST_FUNCTIONS) if (typeof host[k] !== 'function') bad.push(`${k}() is missing`);
+  for (const k of HOST_OPTIONAL) if (host[k] != null && typeof host[k] !== 'function') bad.push(`${k} must be a function when given`);
   if (!LAYOUTS.includes(host.layout)) bad.push(`layout must be 'pointer' or 'touch', not ${JSON.stringify(host.layout)}`);
   if (bad.length) throw new Error('sheet host: ' + bad.join('; '));
   return host;
