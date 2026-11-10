@@ -108,7 +108,7 @@ is([movementFrom(4), movementFrom(5, 10)], [40, 50], 'movement is 30 ft + 5 per 
 is(lowLightFrom(2), 35, 'low light is 30 ft + 5 per 2 Observation');
 
 is(throughArmour(3, 10, 5), { dmg: 5, armorHit: 3, woundsHit: 2, armor: 0, wounds: 8, downed: false },
-  'armour absorbs first');
+  'armor absorbs first');
 is(throughArmour(0, 2, 9).wounds, 0, 'wounds stop at 0');
 ok(throughArmour(0, 2, 9).downed, 'and that is down');
 is(throughArmour(4, 4, 'x'), null, 'a non-number is not damage');

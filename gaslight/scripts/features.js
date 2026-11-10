@@ -23,6 +23,7 @@ import { disadvantageFor } from './conditions.js';
 import { damageFormulas } from './formulas.js';
 import { askRoll } from './rolltray.js';
 import { rollCheck, rollDice, postNote } from './chat.js';
+import { otherGainsBlock } from './othergains.js';
 
 /* Which picker is open, if any: null | 'species' | 'class' | 'path' | 'talent' */
 let picker = null;
@@ -114,6 +115,7 @@ export function renderFeaturesPanel(ch) {
   frag.appendChild(identityBlock(ch));
   const feats = featuresBlock(ch);
   if (feats) frag.appendChild(feats);
+  frag.appendChild(otherGainsBlock(ch, onChanged, 'Other Gains'));
   return frag;
 }
 

@@ -66,13 +66,13 @@ const ROWS = [
   ['initiative', 'play', 'Initiative', 'checks', 'derived', false, T, T, 'rolled, not recorded', ['data-act="init"', 'js-roll-initiative']],
   ['move.mod', 'play', 'Move Mod', 'moveMod', 'number', T, T, T, T, ['data-mod-f="moveMod"', 'move-mod-input']],
   ['lowlight.mod', 'play', 'Low Light Mod', 'lowlightMod', 'number', T, T, T, T, ['data-mod-f="lowlightMod"', 'lowlight-mod-input']],
-  ['movement', 'play', 'Movement', 'moveMod', 'derived', false, T, T, T, ['movement\\(ch\\)', '\\.movement\\(']],
-  ['lowlight', 'play', 'Low Light', 'lowlightMod', 'derived', false, T, T, T, ['lowLight\\(ch\\)', '\\.lowLight\\(']],
+  ['movement', 'play', 'Movement', 'moveMod', 'derived', false, T, T, T, ['movement\\(ch\\)', '\\.movement\\(|\\.movementFrom\\(']],
+  ['lowlight', 'play', 'Low Light', 'lowlightMod', 'derived', false, T, T, T, ['lowLight\\(ch\\)', '\\.lowLight\\(|\\.lowLightFrom\\(']],
   ['hp.current', 'play', 'Wounds', 'res.hp.current', 'number', T, T, T, T, ['res\\.hp\\.current', 'id="hp-current"']],
   ['hp.bonus', 'play', 'Wound Bonus', 'res.hp.bonus', 'number', T, T, T, T, ['res\\.hp\\.bonus', 'hp-bonus-input']],
   ['hp.max', 'play', 'Wounds Maximum', 'res.hp.max', 'derived', false, T, T, T, ['woundsMax', 'id="hp-max"']],
   ['damage.take', 'play', 'Take Damage', 'res.hp.current', 'derived', false, T, T, 'done by hand', ['sDmgApply', 'take-dmg-input']],
-  ['damage.heal', 'play', 'Heal', 'res.hp.current', 'derived', false, T, T, 'done by hand', ['sHealApply', '\\.heal\\(']],
+  ['damage.heal', 'play', 'Heal', 'res.hp.current', 'derived', false, T, T, 'done by hand', ['sHealApply', '\\.heal\\(|\\.healTo\\(']],
   ['armor.current', 'play', 'Armor', 'res.armor.current', 'number', T, T, T, T, ['res\\.armor\\.current', 'id="armor-current"']],
   ['armor.max', 'play', 'Armor Maximum', 'res.armor.max', 'derived', T, T, T, T, ['res\\.armor\\.max', 'id="armor-max"']],
   ['mana.current', 'play', 'Mana', 'res.mana.current', 'number', T, T, T, T, ['res\\.mana\\.current', 'MN-current']],
@@ -139,8 +139,8 @@ const ROWS = [
   ['bio.wealth', 'bio', 'Wealth', 'wealth', 'number', T, T, T, T, ['"wealth"|\'wealth\'', 'char-wealth']],
   ['bio.notes', 'bio', 'Notes', 'notes', 'text', T, T, T, T, ['bionotes', 'char-notes']],
   ['bio.lore', 'bio', 'Species Lore', 'species', 'derived', false, T, T, T, ['speciesLore', 'lorepart|speciesLore']],
-  ['bio.accent1', 'bio', 'Accent Colour 1', 'theme.a1', 'colour', T, T, T, T, ['theme\\.a1', 'theme\\.a1']],
-  ['bio.accent2', 'bio', 'Accent Colour 2', 'theme.a2', 'colour', T, T, T, T, ['theme\\.a2', 'theme\\.a2']],
+  ['bio.accent1', 'bio', 'Accent Colour 1', 'theme.a1', 'colour', T, T, T, T, ['theme\\.a1|ch\\.theme = \\{ a1', 'theme\\.a1']],
+  ['bio.accent2', 'bio', 'Accent Colour 2', 'theme.a2', 'colour', T, T, T, T, ['theme\\.a2|ch\\.theme = \\{ a1, a2', 'theme\\.a2']],
   ['bio.token', 'bio', 'Token Colour', 'color', 'colour', T, T, 'table only', false, ['data-idf="color"', null]],
 
   // ---- Rules ----
@@ -157,6 +157,13 @@ const ROWS = [
   ['room.pool', 'room', 'Party Inventory', null, 'list', T, T, T, 'apps only', ['addToPile', 'renderPlayerLoot']],
   ['room.npcs', 'room', 'Loyalty & NPCs', 'npcs', 'list', T, T, T, 'apps only', ['npcs', 'renderNpcList']],
 ];
+
+/* Where a field's evidence is searched when it is not its section's usual
+   files: the VTT shows the character's own Loyalty & NPCs in Bio, not in a
+   room panel. */
+const FILES = {
+  'room.npcs': { vtt: ['gaslight/scripts/bio.js', 'gaslight/scripts/npcs.js'] },
+};
 
 /* Where a field with no path lives instead. */
 const ELSEWHERE = {
@@ -177,6 +184,7 @@ export const FIELDS = ROWS.map(([id, section, label, path, kind, editable, vtt, 
     evidence: { vtt: ev?.[0] ?? null, companion: ev?.[1] ?? null },
   };
   if (path === null) f.elsewhere = ELSEWHERE[id] || 'not character data';
+  if (FILES[id]) f.files = FILES[id];
   return f;
 });
 

@@ -768,7 +768,7 @@ is(proseFormulas('deal [[1d8]] only'), [], 'marked dice are left to the marked r
   is(gearKind({ category: 'melee' }), 'weapon', 'melee is a weapon');
   is(gearKind({ category: 'firearm' }), 'weapon', 'and so is a firearm');
   is(gearKind({ category: 'magic' }), 'weapon', 'and a magic one');
-  is(gearKind({ category: 'armor' }), 'armour', 'armor is armour');
+  is(gearKind({ category: 'armor' }), 'armour', 'armor is armor');
   is(gearKind({ category: 'shield' }), 'armour', 'and so is a shield');
   is(gearKind({ category: 'Potions & Salves' }), 'kit', 'a potion is kit');
   is(gearKind({ category: 'Tools & Equipment' }), 'kit', 'so are tools');
@@ -781,7 +781,7 @@ is(proseFormulas('deal [[1d8]] only'), [], 'marked dice are left to the marked r
   is(gearKind({ name: 'Narrator special', check: 'Agility', damage: '1d6' }), 'weapon',
     'a custom thing that rolls and hurts is a weapon');
   is(gearKind({ name: 'Plate of a kind', armor: 4 }), 'armour',
-    'a custom thing with an armour rating is armour');
+    'a custom thing with an armor rating is armor');
   is(gearKind({ name: 'Odd trinket' }), 'kit', 'and anything else is kit');
   is(gearKind({ name: 'Focus', check: 'Intellect' }), 'kit',
     'a check with no damage is not a weapon');
@@ -2519,7 +2519,7 @@ const GLOSS = [
 
    **The limit is the Strength CHECK, not the Strength modifier.** They are two
    different numbers: the modifier is what the sheet was written with, and the
-   check is what you actually roll - mod, plus any bonus, plus what armour does
+   check is what you actually roll - mod, plus any bonus, plus what armor does
    to it, plus what progression has added. Carrying is something you do with
    your Strength, so the number you would roll is the one that decides it.
 
@@ -2539,12 +2539,12 @@ const GLOSS = [
   /* The assertion that matters. A bonus moves the check, so it moves what you
      can carry - which reading the bare modifier did not do. */
   is(carrying(5, { bonus: 3 }, []).limit, 8, 'a bonus to Strength raises what you can carry');
-  is(carrying(5, { armorBonus: 2 }, []).limit, 7, 'and so does armour that helps it');
+  is(carrying(5, { armorBonus: 2 }, []).limit, 7, 'and so does armor that helps it');
 
-  /* And the consequence worth being honest about: armour with a Strength
+  /* And the consequence worth being honest about: armor with a Strength
      penalty on it lowers what you can carry, because it lowered the check. */
   is(carrying(5, { armorBonus: -2 }, []).limit, 3,
-    'armour that penalises Strength lowers it too, which is the same rule read backwards');
+    'armor that penalises Strength lowers it too, which is the same rule read backwards');
 
   // Over, and twice over.
   ok(!carrying(5, {}, [5]).over, 'carrying exactly your Strength is not over it');

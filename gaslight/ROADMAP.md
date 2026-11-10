@@ -171,7 +171,7 @@ otherwise.
 | Custom resources | there | imported, never shown | Shown and editable at the table |
 | Feature edits | `{ desc, hideRoll }` by name | per field by key | One shape, one key (G0.3) |
 | Press On, Long Rest | phone healed without Survival and wiped every condition | table left a rested character Injured | One rule each (`pressOnGains`, `conditionsCleared`) |
-| Wounds, movement, low light, damage through armour | same | same | Shared |
+| Wounds, movement, low light, damage through armor | same | same | Shared |
 | Loyalty bands | the bands | copied from the phone | Still two copies of the same table; not yet moved |
 
 **3. The character: two shapes, one direction.** Closed by G0.3 and G2.2
@@ -272,7 +272,7 @@ on 2026-10-19 and the summary with G2.2 on 2026-10-16.*
 `character.js`, `bridge.js`); the companion reads them as `window.Check20`.
 Every duplicate in `active-sheet.js` — Advantage, check totals, the casting
 check, Mana and its regexes, wounds, movement, low light, damage through
-armour, healing — now calls the shared rule, and the phone asks what a step
+armor, healing — now calls the shared rule, and the phone asks what a step
 grants. Press On, Long Rest and Recover Mana followed with the review fixes
 (2026-10-16). Loyalty bands are still two copies.
 Notes: [docs/notes/G0.2.md](docs/notes/G0.2.md).
@@ -339,7 +339,7 @@ Notes: [docs/notes/G2.1-G2.4.md](docs/notes/G2.1-G2.4.md).
 
 **G2.2 A player's table changes write back** *(D5, after G0.3)*. *Done
 2026-10-16.* `charsync.js`: in player mode and signed in, the table loads and
-follows the cloud character and patches wounds, armour, conditions, Mana and
+follows the cloud character and patches wounds, armor, conditions, Mana and
 the class resource back three seconds after the last change, then the summary.
 The phone follows its own document and pushes only its own changes.
 

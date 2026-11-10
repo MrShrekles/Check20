@@ -5,6 +5,8 @@
 import { esc } from './dom.js';
 import { speciesEntry } from './features.js';
 import { applyAccent } from './theme.js';
+import { npcsBlock } from './npcs.js';
+import { speciesLoreParts } from '../../scripts/check20/featurelist.js';
 import { PRESETS, DEFAULTS, normalisePair } from '../../scripts/check20/accent.js';
 
 const FIELDS = [
@@ -25,6 +27,7 @@ export function renderBioPanel(ch) {
   frag.appendChild(detailsBlock(ch));
   frag.appendChild(coloursBlock(ch));
   frag.appendChild(notesBlock(ch));
+  frag.appendChild(npcsBlock(ch, onChanged));
   frag.appendChild(printBlock(ch));
   const lore = speciesLore(ch);
   if (lore) frag.appendChild(lore);
@@ -120,17 +123,12 @@ function notesBlock(ch) {
    making it another thing to maintain by hand. */
 function speciesLore(ch) {
   const sp = speciesEntry(ch);
-  const d = sp?.description;
-  if (!d) return null;
-  const el = block(`${esc(sp.name)}`);
-  const parts = [
-    ['Physical', d.physical], ['Environment', d.environment],
-    ['Culture', d.culture], ['Lore', d.lore],
-  ].filter(([, v]) => v);
+  const parts = speciesLoreParts(sp);
   if (!parts.length) return null;
+  const el = block(`${esc(sp.name)}`);
 
   const wrap = document.createElement('div');
-  wrap.innerHTML = parts.map(([label, text]) => `
+  wrap.innerHTML = parts.map(({ label, text }) => `
     <details class="lorepart">
       <summary>${label}</summary>
       <p>${esc(text)}</p>

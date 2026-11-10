@@ -262,7 +262,7 @@ is(shape.toCanonical('x'), null, 'a string is not loaded as one');
   is(Object.keys(ch.progression.pathChecked).sort(), ['Boneclad:0', 'Boneclad:1', 'Boneclad:2', 'Boneclad:3'],
     'steps keyed with the entry\'s steps when the table has them');
   ok(Array.isArray(ch.equipment) && ch.equipment.every(e => e.id), 'every gear row gets an id');
-  is(ch.equipment[0].armor, 3, 'armour rated');
+  is(ch.equipment[0].armor, 3, 'armor rated');
 }
 
 {

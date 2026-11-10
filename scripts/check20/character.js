@@ -48,7 +48,7 @@ export function spellcastingOf(ch) {
 const mod = (ch, key) => ch?.checks?.[key]?.mod || 0;
 const bonusOf = (ch, key) => ch?.checks?.[key]?.bonus || 0;
 
-/** mod + manual bonus + armour bonus + step grants, capped at 15: what you roll with. */
+/** mod + manual bonus + armor bonus + step grants, capped at 15: what you roll with. */
 export function checkTotal(ch, key) {
   const c = ch?.checks?.[key];
   if (!c) return 0;
@@ -135,7 +135,7 @@ export const manaKnown = ch =>
 
 /* ---- damage ---- */
 
-/** Armour absorbs first, the remainder cuts into wounds. Returns a summary,
+/** Armor absorbs first, the remainder cuts into wounds. Returns a summary,
     or null if the amount was not a positive number. */
 export function applyDamage(ch, amount) {
   const armor = ch.res.armor, hp = ch.res.hp;

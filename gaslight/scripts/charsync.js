@@ -7,7 +7,7 @@
 
      load     users/{uid}/characters/{id}, through the one shape (G0.3), with
               a listener, so a change made on the phone arrives here
-     write    when wounds, armour, conditions, Mana or the class resource
+     write    when wounds, armor, conditions, Mana or the class resource
               change here, those and only those are patched onto the latest
               cloud copy, a few seconds after the last change
      summary  rooms/{CODE}/players/{uid}, the line the room's party list

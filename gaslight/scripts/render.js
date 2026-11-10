@@ -160,7 +160,7 @@ function hoverLines(it) {
       const ch = state.chars.find(c => c.id === it.charId);
       if (ch?.res?.hp) lines.push(`${ch.res.hp.current}/${woundsMax(ch)} wounds`);
     }
-    if (armour > 0) lines.push(`${armour} armour`);
+    if (armour > 0) lines.push(`${armour} armor`);
   }
 
   const conds = conditionsOf(it);
@@ -192,7 +192,7 @@ function woundFraction(it) {
   return null;
 }
 
-/** Armour on a token: a character's comes off the sheet, anything else carries
+/** Armor on a token: a character's comes off the sheet, anything else carries
     its own, so a narrator can give a monster a plate and see it. */
 function armourOf(it) {
   if (it.charId) {
@@ -892,9 +892,9 @@ function drawItem(it, layer) {
       ctx.restore();
     }
 
-    /* Armour, top right: a shield with the value in it. The ring already says
+    /* Armor, top right: a shield with the value in it. The ring already says
        how hurt something is, so the number that used to sit here was saying it
-       twice. Armour is the thing the ring cannot show. */
+       twice. Armor is the thing the ring cannot show. */
     const armour = armourOf(it);
     if (armour > 0) {
       const bx = p.x + r * .74, by = p.y - ry * .74, br = Math.max(7, 9 * z);

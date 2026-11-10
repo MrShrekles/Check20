@@ -147,9 +147,10 @@
                         <!-- Damage lands on armor first, then wounds - doing that by hand
                              across two pills was the most error-prone thing on the sheet -->
                         <div class="take-dmg-row">
-                            <span class="take-dmg-label">Take Damage</span>
-                            <input class="take-dmg-input" id="take-dmg-input" type="number" inputmode="numeric" min="0" placeholder="0" />
-                            <button class="take-dmg-btn" id="take-dmg-btn" type="button">Apply</button>
+                            <span class="take-dmg-label">Damage or Heal</span>
+                            <input class="take-dmg-input" id="take-dmg-input" type="number" inputmode="numeric" min="0" placeholder="0" aria-label="Amount" />
+                            <button class="take-dmg-btn" id="take-dmg-btn" type="button" title="Armor first, then Wounds">Damage</button>
+                            <button class="take-dmg-btn heal-btn" id="heal-btn" type="button" title="Restore Wounds, up to the maximum">Heal</button>
                         </div>
                         <p class="take-dmg-hint" id="take-dmg-hint" hidden></p>
                     </div>
@@ -235,6 +236,8 @@
                     <div class="chip-row" id="conditions-row" aria-label="Condition chips">
                         <!-- chips injected by JS -->
                     </div>
+                    <!-- Rounds left on each active condition (shared durations.js) -->
+                    <div class="cond-durations" id="cond-durations" hidden></div>
                 </div>
 
             </section>
@@ -406,6 +409,7 @@
                                 <div class="bio-display-item"><span class="bio-display-label">Age</span><span id="bio-display-age">-</span></div>
                                 <div class="bio-display-item"><span class="bio-display-label">Diet</span><span id="bio-display-diet">-</span></div>
                                 <div class="bio-display-item"><span class="bio-display-label">Language</span><span id="bio-display-lang">-</span></div>
+                                <div class="bio-display-item"><span class="bio-display-label">Wealth</span><span id="bio-display-wealth">0</span></div>
                             </div>
                             <div class="bio-display-full"><span class="bio-display-label">Motivation</span><p id="bio-display-motivation">-</p></div>
                             <div class="bio-display-full"><span class="bio-display-label">Trinket</span><p id="bio-display-trinket">-</p></div>
@@ -431,7 +435,10 @@
                                 <label class="field"><span class="field-label">Age</span><input id="char-age" type="text" autocomplete="off" /></label>
                                 <label class="field"><span class="field-label">Diet</span><input id="char-diet" type="text" autocomplete="off" /></label>
                             </div>
-                            <label class="field"><span class="field-label">Language</span><input id="char-language" type="text" autocomplete="off" /></label>
+                            <div class="bio-row">
+                                <label class="field"><span class="field-label">Language</span><input id="char-language" type="text" autocomplete="off" /></label>
+                                <label class="field"><span class="field-label">Wealth</span><input id="char-wealth" type="number" inputmode="numeric" min="0" step="1" /></label>
+                            </div>
                             <label class="field"><span class="field-label">Motivation</span>
                                 <textarea id="char-motivation" rows="3"></textarea>
                             </label>
@@ -453,6 +460,14 @@
                         </div>
                         <textarea class="bio-notes-input" id="char-notes" rows="6"
                             placeholder="Session notes, reminders, secrets…"></textarea>
+                    </div>
+
+                    <!-- Species lore (read-only, from species.json) -->
+                    <div class="section" id="species-lore-section" hidden>
+                        <div class="section-head">
+                            <h2 class="section-title" id="species-lore-title">Species</h2>
+                        </div>
+                        <div id="species-lore-body"></div>
                     </div>
 
                     <!-- Loyalty / NPCs -->

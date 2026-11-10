@@ -460,7 +460,7 @@ function checksBlock(ch) {
         <span class="sckparts">
           <input type="number" data-mod="${key}" value="${c.mod}" title="Check value">
           <input type="number" data-bonus="${key}" value="${c.bonus}" title="Manual bonus">
-          ${c.armorBonus ? `<span class="ckarmor" title="From armour">${fmt(c.armorBonus)}</span>` : ''}
+          ${c.armorBonus ? `<span class="ckarmor" title="From armor">${fmt(c.armorBonus)}</span>` : ''}
         </span>
         <b class="scktotal">${fmt(checkTotal(ch, key))}</b>`;
       col.appendChild(row);
@@ -546,7 +546,7 @@ function healthBlock(ch) {
     const r = applyDamage(ch, wrap.querySelector('#sDmg').value);
     if (!r) return;
     const parts = [];
-    if (r.armorHit) parts.push(`${r.armorHit} to armour`);
+    if (r.armorHit) parts.push(`${r.armorHit} to armor`);
     if (r.woundsHit) parts.push(`${r.woundsHit} to wounds`);
     notes.set(ch.id, `−${r.dmg}: ${parts.join(', ')}${r.downed ? ' — Injured' : ''}`);
     changed(ch);

@@ -563,7 +563,7 @@ function finish(ch) {
   addStartingKit(ch, [...classKit(ch.classKey), ...extra.map(n => resolveItem(n))], newId);
   ch.level = 1;
   ch.name = ch.name.trim();
-  // Start at full wounds, mana and armour: zeroed pools refill on reconcile.
+  // Start at full wounds, mana and armor: zeroed pools refill on reconcile.
   ch.res.hp.current = 0; ch.res.hp.max = 0;
   ch.res.mana.current = 0; ch.res.mana.max = 0;
   ch.res.armor.current = 0; ch.res.armor.max = 0;

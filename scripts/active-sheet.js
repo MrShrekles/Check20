@@ -126,7 +126,7 @@ const state = {
 // scripts/check20/ at the site root, shared with Gaslight, and arrive as
 // window.Check20 through check20/bridge.js (a module, loaded before this file).
 // Advantage, successes, wounds, Mana, the spellcasting check, movement, low
-// light, damage through armour, healing, the 15 cap and step grants are all
+// light, damage through armor, healing, the 15 cap and step grants are all
 // theirs; this file only reads its own state into them and writes back.
 
 const C20 = () => window.Check20;
@@ -151,7 +151,7 @@ function whenCheck20(fn) {
     }, 6000);
 }
 
-// The check total everything rolls with: mod + bonus + armour + step grants,
+// The check total everything rolls with: mod + bonus + armor + step grants,
 // capped at 15 (D12). One place, where the companion had nine copies of the
 // sum without the cap or the grants.
 function checkTotalOf(chk) {
@@ -244,7 +244,7 @@ function recalcArmorBonuses() {
     allChecks.forEach(c => { c.armorBonus = 0; });
 
     let totalArmor = 0;
-    // Only what is worn counts (plus slotless kit): an unequipped armour piece,
+    // Only what is worn counts (plus slotless kit): an unequipped armor piece,
     // weapon or Fashion item does nothing. inventory.js decides which.
     C20().activeGear(state).forEach(item => {
         if (item.category === 'armor') totalArmor += armorRatingFor(item);
@@ -2177,7 +2177,7 @@ function changeEquipped(idx, on) {
     if (!r.ok) return;
     equipSaid = r.said;
     if (r.swap && fightRunning()) pushChat(r.swap, 'msg', true);
-    recalcArmorBonuses(); // saves, and re-derives armour and check bonuses from what is worn
+    recalcArmorBonuses(); // saves, and re-derives armor and check bonuses from what is worn
     renderEquipment(); renderInventory(); calcDerived();
 }
 
@@ -2233,7 +2233,7 @@ function equipRowHtml(item, i, section) {
     </div>`;
 }
 
-// Equipped: what is in hand and worn, grouped Weapons / Armour / Shield / Fashion,
+// Equipped: what is in hand and worn, grouped Weapons / Armor / Shield / Fashion,
 // favourites first. The grouping and the order are inventory.js, shared with the table.
 function renderEquipment() {
     const el = document.getElementById('equip-list');
@@ -2254,7 +2254,7 @@ function renderEquipment() {
 
 // ── INVENTORY ─────────────────────────────────────────────────────────────────
 
-// Pack: everything not equipped, including unequipped weapons and armour.
+// Pack: everything not equipped, including unequipped weapons and armor.
 function renderInventory() {
     const el = document.getElementById('inventory-list');
     if (!el) return;
@@ -2499,7 +2499,7 @@ document.addEventListener('visibilitychange', () => {
 });
 
 // ── THE CLOUD CHARACTER, LIVE (G2.2) ──────────────────────────────────────────
-// The table writes wounds, armour, conditions, Mana and the class resource
+// The table writes wounds, armor, conditions, Mana and the class resource
 // back to this character. Listening to our own document costs one read when
 // it starts and one per change somebody else makes; our own writes come back
 // as local echoes, which are skipped.
@@ -3637,9 +3637,103 @@ function syncConditionsBar() {
     const bar = document.getElementById('conditions-bar');
     if (!bar) return;
     const active = [...state.activeConditions];
-    bar.innerHTML = active.map(c =>
-        `<span class="cond-bar-pill">${c}</span>`
-    ).join('');
+    const left = name => (C20()?.roundsLeft ? C20().roundsLeft(condHolder(), name) : 0);
+    bar.innerHTML = active.map(c => {
+        const n = left(c);
+        return `<span class="cond-bar-pill">${c}${n ? ` · ${n}r` : ''}</span>`;
+    }).join('');
+    renderCondDurations();
+}
+
+/* ── Condition durations ──────────────────────────────────────────────────
+   The table's rule, shared (scripts/check20/durations.js): rounds sit beside
+   the names in char.condRounds / char.condClears, and ride to the table and
+   back in the character. The table counts them down with its turn order; the
+   phone does not, or a fight run at the table would count twice. "Round
+   passed" is for a game with no table. */
+
+// The shared functions take a holder with `conditions` as an array.
+function condHolder() {
+    return { conditions: [...state.activeConditions], condRounds: state.char.condRounds, condClears: state.char.condClears };
+}
+function putCondHolder(h) {
+    for (const f of ['condRounds', 'condClears']) {
+        if (h[f] && Object.keys(h[f]).length) state.char[f] = h[f]; else delete state.char[f];
+    }
+    // In place: other code holds this Set.
+    const keep = new Set(h.conditions);
+    [...state.activeConditions].forEach(c => { if (!keep.has(c)) state.activeConditions.delete(c); });
+    keep.forEach(c => state.activeConditions.add(c));
+}
+
+function renderCondDurations() {
+    const el = document.getElementById('cond-durations');
+    if (!el) return;
+    const C = C20() || {};
+    const active = [...state.activeConditions];
+    if (!C.roundsLeft || !active.length) { el.hidden = true; el.innerHTML = ''; return; }
+    // A duration whose condition was taken off is dropped (the shared prune).
+    const h = condHolder();
+    const before = JSON.stringify([h.condRounds, h.condClears]);
+    const stale = new Set([...Object.keys(h.condRounds || {}), ...Object.keys(h.condClears || {})]);
+    stale.forEach(n => { if (!active.includes(n)) C.dropDuration(h, n); });
+    if (JSON.stringify([h.condRounds, h.condClears]) !== before) putCondHolder(h);
+
+    const anyRounds = active.some(n => C.roundsLeft(h, n));
+    el.hidden = false;
+    el.innerHTML = `
+        <div class="cond-dur-head">
+            <span class="conditions-group-label">Rounds left</span>
+            ${anyRounds ? '<button class="ghost-btn" type="button" data-cond-tick>Round passed</button>' : ''}
+        </div>
+        ${active.map(name => {
+            const n = C.roundsLeft(h, name);
+            const clears = !!h.condClears?.[name];
+            return `
+            <div class="cond-dur-row">
+                <span class="cond-dur-name">${name}</span>
+                <button class="loyalty-adj loyalty-adj--sm" type="button" data-cond-dur="${name}" data-adj="-1" aria-label="One round fewer"${n ? '' : ' disabled'}>−</button>
+                <span class="cond-dur-num">${n ? `${n} round${n === 1 ? '' : 's'}` : 'No limit'}</span>
+                <button class="loyalty-adj loyalty-adj--sm" type="button" data-cond-dur="${name}" data-adj="1" aria-label="One round more">+</button>
+                <label class="cond-dur-clear" title="Take it off when the rounds run out, rather than only saying so">
+                    <input type="checkbox" data-cond-clears="${name}"${clears ? ' checked' : ''}${n ? '' : ' disabled'}> Ends
+                </label>
+            </div>`;
+        }).join('')}`;
+
+    el.querySelectorAll('[data-cond-dur]').forEach(b => b.addEventListener('click', () => {
+        const hh = condHolder();
+        const name = b.dataset.condDur;
+        C.setDuration(hh, name, C.roundsLeft(hh, name) + Number(b.dataset.adj), !!hh.condClears?.[name]);
+        putCondHolder(hh);
+        saveState();
+        syncConditionsBar();
+    }));
+    el.querySelectorAll('[data-cond-clears]').forEach(cb => cb.addEventListener('change', () => {
+        const hh = condHolder();
+        const name = cb.dataset.condClears;
+        C.setDuration(hh, name, C.roundsLeft(hh, name), cb.checked);
+        putCondHolder(hh);
+        saveState();
+        syncConditionsBar();
+    }));
+    el.querySelector('[data-cond-tick]')?.addEventListener('click', () => {
+        const hh = condHolder();
+        const out = C.tickDurations([hh], 1);
+        putCondHolder(hh);
+        out.forEach(o => {
+            state.chat.unshift({
+                type: 'feature', time: chatTimestamp(), charName: state.char.name || '',
+                name: `${o.name} ran out`, tags: [o.cleared ? 'Cleared' : 'Still on'],
+                desc: C.expiryLine(o, state.char.name || 'you'), diceRolls: [],
+            });
+        });
+        if (state.chat.length > 100) state.chat.length = 100;
+        saveState();
+        renderConditions();
+        syncConditionsBar();
+        if (out.length) renderChat();
+    });
 }
 
 function setActivePanel(key) {
@@ -4809,6 +4903,7 @@ function bindBio() {
         state.char.language   = document.getElementById('char-language')?.value.trim() || '';
         state.char.motivation = document.getElementById('char-motivation')?.value.trim() || '';
         state.char.trinket         = document.getElementById('char-trinket')?.value.trim() || '';
+        state.char.wealth     = Math.max(0, Number(document.getElementById('char-wealth')?.value) || 0);
         saveState();
         syncTopbar();
         syncBioDisplay();
@@ -4881,6 +4976,7 @@ function syncBioDisplay() {
     txt('bio-display-lang',       state.char.language);
     txt('bio-display-motivation',       state.char.motivation);
     txt('bio-display-trinket',          state.char.trinket);
+    txt('bio-display-wealth',           String(state.char.wealth || 0));
 }
 
 function syncBioInputs() {
@@ -4892,10 +4988,36 @@ function syncBioInputs() {
     set('char-language', state.char.language);
     set('char-motivation', state.char.motivation);
     set('char-trinket', state.char.trinket);
+    set('char-wealth', state.char.wealth || 0);
     set('char-notes', state.char.notes);
     syncBioDisplay();
     syncSpeciesDisplay();
     renderNpcList();
+    renderSpeciesLore();
+}
+
+// Species lore under Bio: read-only prose from species.json, the parts chosen
+// by the shared speciesLoreParts so the table shows the same.
+function renderSpeciesLore() {
+    const section = document.getElementById('species-lore-section');
+    const body = document.getElementById('species-lore-body');
+    if (!section || !body) return;
+    if (!state.char.species) { section.hidden = true; return; }
+    loadSpeciesData().then(() => {
+        const match = allSpeciesData.find(s => s.name === state.char.species && s.lineage === state.char.speciesLineage)
+            || allSpeciesData.find(s => s.name === state.char.species);
+        const parts = C20()?.speciesLoreParts ? C20().speciesLoreParts(match) : [];
+        section.hidden = !parts.length;
+        if (!parts.length) return;
+        const title = document.getElementById('species-lore-title');
+        if (title) title.textContent = titleCase(match.name) || 'Species';
+        const h = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        body.innerHTML = parts.map(p => `
+            <details class="lorepart">
+                <summary>${h(p.label)}</summary>
+                <p>${h(p.text)}</p>
+            </details>`).join('');
+    });
 }
 
 function syncTopbar() {
@@ -5286,7 +5408,7 @@ function syncUI() {
 function applyDamage(amount) {
     const armor  = state.resources.armor;
     const wounds = state.resources.hp;
-    // The shared rule: armour first, then wounds, neither below 0.
+    // The shared rule: armor first, then wounds, neither below 0.
     const r = C20().throughArmour(armor?.current ?? 0, wounds?.current ?? 0, amount);
     if (!r) return null;
     if (armor)  armor.current  = r.armor;
@@ -5348,6 +5470,48 @@ function bindTakeDamage() {
 
     btn.addEventListener('click', run);
     input.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); run(); } });
+
+    // Heal: the shared healTo (capped at the maximum); healing above 0 ends Injured.
+    document.getElementById('heal-btn')?.addEventListener('click', () => {
+        const res = applyHeal(input.value);
+        if (!res) return;
+        input.value = '';
+        input.blur();
+        if (hint) {
+            hint.textContent = res.healed ? `+${res.healed} Wounds` : 'Already at full Wounds';
+            hint.hidden = false;
+            hint.classList.remove('is-critical');
+            clearTimeout(hint._t);
+            hint._t = setTimeout(() => { hint.hidden = true; }, 6000);
+        }
+        if (!res.healed) return;
+        state.chat.unshift({
+            type: 'feature', time: chatTimestamp(),
+            charName: state.char.name || '',
+            name: `Healed ${res.healed}`,
+            tags: [`Wounds +${res.healed}`],
+            desc: '', diceRolls: [],
+        });
+        if (state.chat.length > 100) state.chat.length = 100;
+        saveState();
+        renderChat();
+    });
+}
+
+function applyHeal(amount) {
+    const wounds = state.resources.hp;
+    if (!wounds) return null;
+    const r = C20().healTo(wounds.current ?? 0, wounds.max ?? 0, amount);
+    if (!r) return null;
+    wounds.current = r.current;
+    if (wounds.current > 0 && state.activeConditions.has('Injured')) {
+        state.activeConditions.delete('Injured');
+        renderConditions();
+        syncConditionsBar();
+    }
+    syncUI();
+    saveState();
+    return { healed: r.healed };
 }
 
 // ── DICE UTILITIES ────────────────────────────────────────────────────────────

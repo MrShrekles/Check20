@@ -47,7 +47,7 @@ function census(items) {
   return bits.join(' · ');
 }
 
-/** Put the same damage through everything selected, armour first where it has any. */
+/** Put the same damage through everything selected, armor first where it has any. */
 function damageAll(items, amount) {
   const n = Math.max(0, Math.round(+amount || 0));
   if (!n) return null;

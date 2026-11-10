@@ -7,7 +7,7 @@
      qty         how many, absent meaning 1
 
    Slots: Hands (ch.hands, default 2; a hefty weapon takes 2, any other weapon
-   takes 1), one Armour, one Shield (no hand), one Fashion. Everything else has
+   takes 1), one Armor, one Shield (no hand), one Fashion. Everything else has
    no slot and lives in the Pack.
 
    Equipping never refuses: what has been equipped longest in the slot goes
@@ -18,7 +18,7 @@ const ARMOUR_CATS = new Set(['armor', 'armour', 'shield']);
 
 const catOf = it => String(it?.category || '').trim().toLowerCase();
 
-/** weapon, armour or kit, from the catalogue category and then from what the
+/** weapon, armor or kit, from the catalogue category and then from what the
     item does. The one definition; the VTT's gear rows import it. */
 export function gearKind(it) {
   const cat = catOf(it);
@@ -77,7 +77,7 @@ export const sortForDisplay = items => items
   .map(x => x.it);
 
 const SLOT_ORDER = ['weapon', 'armour', 'shield', 'fashion'];
-const SLOT_LABEL = { weapon: 'Weapons', armour: 'Armour', shield: 'Shield', fashion: 'Fashion' };
+const SLOT_LABEL = { weapon: 'Weapons', armour: 'Armor', shield: 'Shield', fashion: 'Fashion' };
 
 const isOn = it => it?.equipped === true && isEquippable(it);
 
@@ -97,9 +97,9 @@ export const packOf = ch => sortForDisplay(list(ch).filter(it => !isOn(it)));
 /** Weapons in hand. */
 export const equippedWeapons = ch => equippedOf(ch).filter(it => slotOf(it) === 'weapon');
 
-/** What counts toward armour, move, low light and check bonuses: everything
+/** What counts toward armor, move, low light and check bonuses: everything
     with no slot (kit, as before), plus whatever is equipped. An unequipped
-    weapon, armour piece or Fashion item contributes nothing. */
+    weapon, armor piece or Fashion item contributes nothing. */
 export const activeGear = ch => list(ch).filter(it => !isEquippable(it) || it.equipped === true);
 
 /** Hands in use by what is equipped (a weapon never takes more than all of them). */

@@ -36,3 +36,15 @@ export function speciesFeatureList(sp) {
   });
   return out;
 }
+
+/* Species prose, the read-only lore both sheets show under Bio: the parts of
+   species.json's `description` that are filled in, in the book's order.
+   Returns [] when the species has none. */
+const LORE_PARTS = [['physical', 'Physical'], ['environment', 'Environment'], ['culture', 'Culture'], ['lore', 'Lore']];
+export function speciesLoreParts(sp) {
+  const d = sp?.description;
+  if (!d || typeof d !== 'object') return [];
+  return LORE_PARTS
+    .map(([key, label]) => ({ key, label, text: String(d[key] ?? '').trim() }))
+    .filter(p => p.text);
+}

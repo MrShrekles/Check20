@@ -9,7 +9,7 @@
    Sections, in the apps' words and order:
      Play        Checks, Health, Conditions, Recovery
      Features    species, class, path and talent features; Resources; Other Gains
-     Inventory   Equipped (Weapons, Armour, Shield, Fashion, Hands), Pack
+     Inventory   Equipped (Weapons, Armor, Shield, Fashion, Hands), Pack
      Bio         the description fields and Notes
      Spells      the favourites, marked
      Progression Experience, Path steps, Talent steps, Custom Gains
@@ -97,7 +97,7 @@ export function paperModel(ch, { blank = false, data = {} } = {}) {
     },
     inventory: {
       hands: blank ? '' : String(f.gear.hands),
-      weapons: rows('Weapons', 4), armour: rows('Armour', 2), shield: rows('Shield', 1), fashion: rows('Fashion', 2),
+      weapons: rows('Weapons', 4), armour: rows('Armor', 2), shield: rows('Shield', 1), fashion: rows('Fashion', 2),
       pack: pad(blank ? [] : f.gear.pack.map(itemRow), 14),
     },
     spells: pad(blank ? [] : f.spellList, 12),
@@ -174,7 +174,7 @@ export function paperGroups(m) {
     `<div class="ps-hands"><span class="ps-label">Hands</span>${val(I.hands || '', 'ps-num')}<span class="ps-hint">${I.hands ? '' : 'default 2'}</span></div>`
     + sec('Equipped',
       `<h3>Weapons</h3>${table(['Name', 'Check', 'Damage', 'Range', 'Properties'], I.weapons.map(w), 'ps-weapons')}`
-      + `<h3>Armour</h3>${table(['Name', 'Armor', 'Properties'], I.armour.map(a))}`
+      + `<h3>Armor</h3>${table(['Name', 'Armor', 'Properties'], I.armour.map(a))}`
       + `<h3>Shield</h3>${table(['Name', 'Armor', 'Properties'], I.shield.map(a))}`
       + `<h3>Fashion</h3>${table(['Name', 'Notes'], I.fashion.map(fa))}`, 'ps-sub')
     + sec('Pack', table(['Name', 'Count', 'Notes', 'From'], I.pack.map(p), 'ps-pack'), 'ps-sub'));

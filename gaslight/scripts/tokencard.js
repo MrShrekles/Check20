@@ -1,7 +1,7 @@
 /* Quick actions for a token that is bound to a character.
 
    Clicking such a token with Select opens this card next to it: wounds and
-   armour steppers, damage, conditions at a glance, and a way into the full
+   armor steppers, damage, conditions at a glance, and a way into the full
    sheet. Tokens with no character behind them fall through to the ordinary
    item property popup. */
 

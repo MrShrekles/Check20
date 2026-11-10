@@ -7,7 +7,7 @@
 Each group starts a new printed page. Filled and Blank are the same pages; Blank leaves the values empty.
 
 1. **Play and Features** (one side). Name and identity line. Play: the ten checks (Total, Bonus; Total includes step grants, capped at 15, the same as `checkTotal`), Health (Wounds, Armor, Mana, the class resource under its own label, each "current of max"), Conditions (a box for every condition in `conditions.json`, ticked when held), Recovery (Press On boxes, Long Rest box, Recover Mana tally of six). Features: species, class, path and talent cards with their text, with any edits the character made; Resources (custom, current and max); Other Gains.
-2. **Inventory and Bio** (the other side). Hands (default 2 on Blank), Equipped (Weapons: name, check, damage, range, properties; Armour; Shield; Fashion), Pack (name, count, notes, narrow From column for gifts). Bio: Name, Species, Size, Age, Diet, Language, Motivation, Trinket, Wealth, Notes.
+2. **Inventory and Bio** (the other side). Hands (default 2 on Blank), Equipped (Weapons: name, check, damage, range, properties; Armor; Shield; Fashion), Pack (name, count, notes, narrow From column for gifts). Bio: Name, Species, Size, Age, Diet, Language, Motivation, Trinket, Wealth, Notes.
 3. **Spells** (optional). Fav, name, origin, cost (Mana, a range when intents differ), check (the class text's casting check, else Spirit), a one line effect. The favourites are what a character carries, so a filled sheet lists those; Blank has twelve empty rows.
 4. **Progression** (optional). Experience (total, spent, available), Path steps and Talent steps (taken box, step, action, the +1 it gave), Custom Gains.
 5. **Loyalty & NPCs** (optional, off by default). Name, loyalty (-5 to +5), notes.
@@ -37,7 +37,7 @@ The picker lists those, "Blank sheet", and "Import old sheet..." (a downloaded `
 
 ## Old sheet import
 
-`scripts/check20/sheet/oldsheet.js`, `fromOldSheet(old)`. Carries name, species and option, class, path, talent, the ten checks (mod = old Total minus old Bonus, so the new total equals the old Total), wounds, armour, Mana, class resource, conditions, Press On ticks, weapons, armour, items and Additional equipment, wealth, bio fields, session notes (as Notes) and NPC rows (loyalty 0, faction joined to notes). Drops Level, Specialization, derived Move and Low Light, the old feature detail text and the Ally/Neutral marks. The old weapon table's field names do not match its headings, so `-dmg` is read as Check and `-type` as Damage.
+`scripts/check20/sheet/oldsheet.js`, `fromOldSheet(old)`. Carries name, species and option, class, path, talent, the ten checks (mod = old Total minus old Bonus, so the new total equals the old Total), wounds, armor, Mana, class resource, conditions, Press On ticks, weapons, armor, items and Additional equipment, wealth, bio fields, session notes (as Notes) and NPC rows (loyalty 0, faction joined to notes). Drops Level, Specialization, derived Move and Low Light, the old feature detail text and the Ally/Neutral marks. The old weapon table's field names do not match its headings, so `-dmg` is read as Check and `-type` as Damage.
 
 "Save to this device" is built for converted old sheets: it adds `arc-save-<id>` and an `arc-saves` entry and leaves the open character alone.
 
@@ -54,5 +54,5 @@ The picker lists those, "Blank sheet", and "Import old sheet..." (a downloaded `
 
 ## Findings
 
-- `sheetSnapshot`'s own check `total` is mod + bonus + armour bonus and leaves out step grants, so the Narrator's view can read lower than the apps. The paper's totals come from `checkTotal` instead (in `full.checks`). The wire copy is unchanged here; worth a separate fix.
+- `sheetSnapshot`'s own check `total` is mod + bonus + armor bonus and leaves out step grants, so the Narrator's view can read lower than the apps. The paper's totals come from `checkTotal` instead (in `full.checks`). The wire copy is unchanged here; worth a separate fix.
 - Paper has no field for check Specialization or Level on purpose. The apps' sheets have things paper lacks: dice, the Press On description fields, drag ordering, token colour, journal, party.

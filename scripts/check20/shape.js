@@ -23,7 +23,7 @@
                     classRes { current, max, baseMax?, label }, custom [] }
      moveMod, lowlightMod
      conditions   [names], condRounds? { name: n }, condClears? { name: true }
-     equipment    [items], an armour item's rating in `armor`; each item says
+     equipment    [items], an armor item's rating in `armor`; each item says
                   `equipped` (true or false), and may carry `fav` and `qty`
                   (inventory.js; a save without `equipped` is equipped once, on load)
      featureOverrides { [featureKey]: { name?, effect?, action?, check?,
@@ -163,8 +163,8 @@ function finish(ch) {
   return pruneDurations(ch);
 }
 
-/* ---- armour on a gear row ----
-   The phone calls an armour item's rating `armorRating`; the table, and so
+/* ---- armor on a gear row ----
+   The phone calls an armor item's rating `armorRating`; the table, and so
    this shape, `armor`. Renamed, never both, so a round trip is exact. */
 
 const itemToCanonical = it => {
@@ -531,7 +531,7 @@ export function playerSummary(o, { charId } = {}) {
 
 /* ---- the parts a table player changes in play ----
 
-   G2.2: wounds, armour, conditions, Mana and the class resource. A player at
+   G2.2: wounds, armor, conditions, Mana and the class resource. A player at
    the table changes these and the rest is the phone's to edit, so these are
    what the table writes back — patched onto the latest cloud copy, never a
    whole character that may be minutes stale. */

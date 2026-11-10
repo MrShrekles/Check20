@@ -76,7 +76,7 @@ function write() {
      entry is a change only this tick notices, and the journal compares before
      it writes, so a change anywhere else on the table costs it nothing. */
   publishJournal();
-  /* And a player's own wounds, armour, conditions, Mana and class resource,
+  /* And a player's own wounds, armor, conditions, Mana and class resource,
      back to their cloud character and the room's summary (G2.2). Compared
      before anything is written, so the rest of the table costs nothing. */
   publishMyCharacter();

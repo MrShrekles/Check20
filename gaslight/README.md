@@ -260,7 +260,7 @@ no DOM, run by both apps:
 | Module | Holds |
 |---|---|
 | `dice.js` | `d20`, `fmtMod`, `ADV_SHIFT`, `successCount`, `checkRoll`, `rollFormula` |
-| `rules.js` | the rules on plain numbers: check cap, wounds, Mana's sum (`manaFrom`) and its parts, movement, low light, damage through armour, healing, step grants, the phone's step keys, `pressOnGains`, `conditionsCleared`, `recoverManaTo`, `groupedOrder`, `woundsFromPL` |
+| `rules.js` | the rules on plain numbers: check cap, wounds, Mana's sum (`manaFrom`) and its parts, movement, low light, damage through armor, healing, step grants, the phone's step keys, `pressOnGains`, `conditionsCleared`, `recoverManaTo`, `groupedOrder`, `woundsFromPL` |
 | `detect.js` | Mana and the spellcasting check read out of class text (D13) |
 | `character.js` | the same rules read off the table's character shape, and `setClassSources`, the one hook for the class text |
 | `shape.js` | the one character shape, every older save's converter, the phone adapter, feature keys and overrides, the room summary (`playerSummary`), the vitals and the cloud document |
@@ -392,7 +392,7 @@ A token on the map is one of three things, and for a long time only two of them
 worked.
 
 A **character's token** has the sheet behind it: `charId` points at an entry in
-`state.chars`, and the card reads wounds, armour, gear and every check off it. A
+`state.chars`, and the card reads wounds, armor, gear and every check off it. A
 **book monster's token** has the book behind it: `monster` holds a name in
 `data/monsterbook.json`, and the card reads the power level and the attack slots
 out of the entry. A token that was **neither** had nothing behind it at all. It
@@ -670,7 +670,7 @@ and is not done here.
 
 Crafting in Check20 is a **check** — *"Transform raw materials into tools,
 weapons, or art. Covers repair and tinkering"* — and it appears in the rules as
-the roll that repairs armour on Press On. There are no recipes, no components
+the roll that repairs armor on Press On. There are no recipes, no components
 and no crafting times anywhere in `data/`, and the companion has no crafting
 screen. Building one here would be inventing rules rather than implementing
 them, so it is not built.
@@ -1578,11 +1578,11 @@ to be retyping the item into chat.
 
 Not the Strength modifier. Those are two different numbers: the modifier is what
 the sheet was written with, and the check is what you actually roll - mod, plus
-any bonus, plus what armour does to it, plus what progression has added.
+any bonus, plus what armor does to it, plus what progression has added.
 Carrying is something you do with your Strength, so the number you would roll is
 the one that decides it.
 
-The consequence is worth stating rather than hiding: **armour with a Strength
+The consequence is worth stating rather than hiding: **armor with a Strength
 penalty on it lowers what you can carry**, because it lowered the check. That is
 the same rule read backwards, and it is pinned by a test so nobody later
 "fixes" it. There is no loop - nothing about bulk feeds back into a check.
@@ -2931,7 +2931,7 @@ colliding. A new area gets a new file.
 
 | File | Assertions (2026-10-19) | Pins |
 |---|---|---|
-| `logic.test.mjs` | 4202 | the rules the table promises — wounds, armour, the floor at 0 and Injured, healing, successes, Advantage, dice formulas — and everything DOM-free here: `moveItem`, scenes and their round trip, the encounter shape, folders, keys, ranges, isometric cells |
+| `logic.test.mjs` | 4202 | the rules the table promises — wounds, armor, the floor at 0 and Injured, healing, successes, Advantage, dice formulas — and everything DOM-free here: `moveItem`, scenes and their round trip, the encounter shape, folders, keys, ranges, isometric cells |
 | `rules-core.test.mjs` | 109 | the shared folder: the re-exports are the same functions, Advantage over 4000 rolls, every number rule, the Mana sum and its parts, grants, the phone's step keys, class-text detection against the real `class-new.json` and `classes.json`, Mana while the class text is loading, the bridge, and — reading `active-sheet.js` as text — no plain 2d20, no hand-summed check total, no old regex |
 | `character-shape.test.mjs` | 92 | one character shape: every older save loads, the phone's save survives a trip through the shape and back exactly, step keys for the two-opening-step classes, feature keys and overrides, the room summary, the vitals the table writes back |
 | `cards.test.mjs` | 263 | every message type either app posts, built the way its own code builds it and drawn by both the table's `drawCard` and the phone's `renderChatCard` (in a sandbox), each saying the same total, kept die, successes, damage, target and text; the tray model |
@@ -4009,7 +4009,7 @@ settable in the feature editor. The phone's old `{ desc, hideRoll }` by name
 is moved over as `{ effect, hideRoll }` once the name can be matched.
 
 Gear is told apart by kind rather than read: `gearKind()` sorts everything into
-**weapon** (red), **armour** (blue) or **kit** (gold) from its category, with
+**weapon** (red), **armor** (blue) or **kit** (gold) from its category, with
 what it does as a fallback so a custom item still lands somewhere sensible. All
 216 catalogue entries classify correctly. The hue is a left edge and a tinted
 icon, not a coloured card — a list of saturated blocks is harder to read than
@@ -4023,17 +4023,17 @@ styled, fires inconsistently, and does not work with touch at all.
 
 Gear is editable after the fact. An item is spread out of the catalogue when it
 is added and was then frozen, which is wrong the moment anything happens to it:
-a weapon is enchanted, armour is dented, a narrator hands over something one of
+a weapon is enchanted, armor is dented, a narrator hands over something one of
 a kind. The pencil on a row opens every field the rest of the sheet reads —
 name, damage and type, the comma-separated check list the attack tray offers,
-armour, bulk, range, and the `checkBonus`/`checkPenalty` strings. **+ Custom**
+armor, bulk, range, and the `checkBonus`/`checkPenalty` strings. **+ Custom**
 makes a blank item and opens it, for anything the catalogue has not got.
 
-Edits run through `changed()`, which calls `reconcile()`, so armour ratings and
+Edits run through `changed()`, which calls `reconcile()`, so armor ratings and
 check bonuses are resummed as they are typed.
 
 Gear and species feed back into the rest of the sheet rather than sitting
-inertly: `recalcEquipment()` sets the armour maximum from armour ratings and
+inertly: `recalcEquipment()` sets the armor maximum from armor ratings and
 adds `checkBonus`/`checkPenalty` strings to the matching check, and choosing a
 species fills size, diet and language if they are still blank.
 
@@ -4069,7 +4069,7 @@ res          { hp { current, max, bonus }, armor { current, max },
                classRes { current, max, baseMax?, label }, custom [] }
 moveMod, lowlightMod
 conditions   [names], condRounds? { name: n }, condClears? { name: true }
-equipment    [items], an armour item's rating in `armor`
+equipment    [items], an armor item's rating in `armor`
 featureOverrides { [featureKey]: { name?, effect?, action?, check?, range?,
                    damage?, damageType?, duration?, hideRoll? } }
 progression  { pathChecked { 'Entry:i': true }, talentChecked, gains, otherGains, xp }
@@ -4118,7 +4118,7 @@ Built 2026-10-16 (G2.2). Written, parsed and tested, not observed — and it
 needs two devices to check.
 
 In player mode and signed in, your character at the table is your cloud
-character. Wounds, armour, conditions (with their durations), Mana and the
+character. Wounds, armor, conditions (with their durations), Mana and the
 class resource changed here are patched onto it a few seconds later, and the
 room's summary follows; the phone sees it live if open, or on its next load.
 Only those go back: the table's copy may be minutes old, and writing it whole
@@ -4703,7 +4703,7 @@ it runs at once if `window.Check20` exists, else on `check20-ready`, and after
 half-working sheet.
 
 `dice.js` is the dice. `rules.js` is the rules on plain numbers — check cap,
-wounds, Mana's sum, movement, low light, damage through armour, healing, step
+wounds, Mana's sum, movement, low light, damage through armor, healing, step
 grants, Press On's gains, what a rest clears, Mana recovery, the order's
 grouping — so a caller with any character shape can use them. `character.js`
 is the same rules read off the table's character shape. `detect.js` reads Mana

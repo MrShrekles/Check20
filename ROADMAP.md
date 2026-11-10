@@ -44,11 +44,11 @@ Design picks below were settled with the Narrator on 2026-11-09.
 - [x] Inventory gets its own home on the sheet (gear.js has no party inventory to drop into yet) (tab renamed only, 2026-11-09)
 - [x] **Inventory, proper** (proposed 2026-11-09, built same day, not yet checked by hand; notes in gaslight/docs/notes/B11b.md, both apps, one design): still one `equipment` list in the
   shared shape, with three new fields per item: `equipped`, `fav`, `qty`. Two sections: **Equipped**
-  (weapons in hand, armour worn) and **Pack** (everything else: spare weapons, random items,
+  (weapons in hand, armor worn) and **Pack** (everything else: spare weapons, random items,
   collectables with a count). Swapping a weapon is an Off-Action: counted and announced, never
-  refused. Only equipped weapons show as attack buttons; only worn armour counts. Favourites float to
+  refused. Only equipped weapons show as attack buttons; only worn armor counts. Favourites float to
   the top and are offered first for the quick bar. Today: the Companion splits the list into
-  Equipment (weapons, armour) and Inventory (category `gear`), the VTT shows one Carried list, and
+  Equipment (weapons, armor) and Inventory (category `gear`), the VTT shows one Carried list, and
   neither has equipped, favourites or counts.
 - [ ] **Stances** (rule given): taking a stance is a half action, one stance at a time, and it
   lasts until the start of your next turn. Some class options allow more than one stance or change
@@ -166,9 +166,9 @@ Next, in order:
 
 | # | Stage | Tag |
 |---|---|---|
-| S1 | Close the gap list. VTT gains: Other Gains, Custom Gains, Loyalty & NPCs, Press On and Long Rest descriptions, an item's move bonus. Companion gains: Movement and Low Light readouts, Heal, condition durations, a Wealth field, species lore. Fix the Narrator view's check totals (they leave out step grants). Spell it **Armor** everywhere, never Armour: UI text, labels, paper, docs (code identifiers may stay). | [routine] |
+| S1 | [x] Close the gap list. VTT gains: Other Gains, Custom Gains, Loyalty & NPCs, Press On and Long Rest descriptions, an item's move bonus. Companion gains: Movement and Low Light readouts, Heal, condition durations, a Wealth field, species lore. Fix the Narrator view's check totals (they leave out step grants). Spell it **Armor** everywhere, never Armour: UI text, labels, paper, docs (code identifiers may stay). **Done 2026-11-10**, not yet checked by hand; notes: gaslight/docs/notes/one-sheet-s1.md | [routine] |
 | S2 | **Live two-way character sync.** Any change to a character, made in the VTT or the Companion, shows in the other within a couple of seconds, including with both open at once: inventory, colours, features, bio, notes, not only vitals. Per-field merge with a per-field timestamp so two edits to different fields both survive; one listener on the player's own cloud character per app; writes debounced. Covers the character picker and cloud create for a character made at the table (was batch 15). | [hard] |
-| S3 | Compare the two armour and bulk recalculations (`reconcile` and `recalcArmorBonuses`) and make them one | [hard] |
+| S3 | Compare the two armor and bulk recalculations (`reconcile` and `recalcArmorBonuses`) and make them one | [hard] |
 | S4 | Preparation: pull the shared lookups out of the VTT's features code, the Companion mount seam through the bridge, and a redraw that does not drop keyboard focus on a phone | [hard] |
 | S5 | Inventory mounted in the Companion (pilot) | [hard] |
 | S6 | Bio | [routine] |
@@ -225,7 +225,7 @@ this is the small half of D4).
 |---|---|---|
 | Map, tokens, scenes, lighting | Yes | No |
 | Turn order | Owns it, writes `encounter[]` | Reads it, can end own turn |
-| Conditions with durations and token looks | Yes | Conditions only, no durations |
+| Conditions with durations and token looks | Yes, counts them with the order | Sets and shows rounds; counts only on "Round passed" |
 | Journal | Yes, Narrator or party, synced to the room | Local only, reads no room entries |
 | Monster book, generators | In the table | Separate Narrator page |
 | Undo, ruler, draw tools | Yes | No |

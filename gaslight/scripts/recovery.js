@@ -8,7 +8,7 @@
                  remove every condition lasting a minute or less. Twice a day,
                  and never twice running without a fight in between.
      Long Rest   Ten uninterrupted hours somewhere safe: Wounds full, class
-                 resources recharged, all armour repaired to at least half,
+                 resources recharged, all armor repaired to at least half,
                  and every condition lasting a day or less removed. Once a day.
      Reset Day   puts both back, for the next day.
 
@@ -30,9 +30,18 @@ const DEFAULTS = {
   poUses: 2,        // times a day
   poResource: 1,    // class resource regained
   poMana: 1,        // mana recovered
-  poArmor: 'd6',    // armour repaired, plus Crafting
+  poArmor: 'd6',    // armor repaired, plus Crafting
   poHeal: 'd6',     // wounds healed, plus Survival
 };
+
+/* The rule as the Companion words it, shown when the player has written no
+   description of their own (recovery.poDesc / recovery.lrDesc, which the
+   Companion edits too and the shape carries both ways). */
+const PO_TEXT = 'Remove all conditions and effects lasting for 1 minute or less. '
+  + 'This option can be used twice per day, but not consecutively without engaging in another combat.';
+const LR_TEXT = 'A long rest requires 10 hours of uninterrupted downtime, fully restoring all wounds, '
+  + 'recharging class resources, repairing all Armor to at least half, and removing any conditions '
+  + 'that last one day or less. Once per day, somewhere safe.';
 
 
 /* Which recovery shifts which condition is the shared rule now
@@ -127,7 +136,7 @@ export function pressOn(ch) {
 }
 
 /**
- * A long rest: everything to full, armour to at least half, conditions gone.
+ * A long rest: everything to full, armor to at least half, conditions gone.
  * @returns {{gains: string[]}|null} null if one has already been taken today.
  */
 export function longRest(ch) {
@@ -223,7 +232,13 @@ export function recoveryBlock(ch, changed, block) {
     </div>
     <div class="hint">Repair adds Crafting, healing adds Survival. Leave a field
       empty to skip that part. Press On also clears every condition lasting a
-      minute or less; a long rest clears anything lasting a day or less.</div>`;
+      minute or less; a long rest clears anything lasting a day or less.</div>
+    <label class="recdesclbl">Press On description
+      <textarea data-rec="poDesc" rows="3" placeholder="${esc(PO_TEXT)}">${esc(r.poDesc || '')}</textarea>
+    </label>
+    <label class="recdesclbl">Long Rest description
+      <textarea data-rec="lrDesc" rows="3" placeholder="${esc(LR_TEXT)}">${esc(r.lrDesc || '')}</textarea>
+    </label>`;
 
   el.querySelector('[data-cog]').addEventListener('click', () => { drawer.hidden = !drawer.hidden; });
   drawer.querySelectorAll('[data-rec]').forEach(i => i.addEventListener('change', () => {
@@ -239,14 +254,17 @@ export function recoveryBlock(ch, changed, block) {
         `<i class="recpip${i < left ? ' on' : ''}"></i>`).join('')}</span>
       <span class="recleft">${left}/${r.poUses}</span>
       <button class="tbbtn tb-init" data-rec-act="press"
-        title="Twice a day, and the rules say not back to back — another fight in between"
+        title="${esc(r.poDesc || PO_TEXT)}"
         ${left ? '' : 'disabled'}>Use</button>
     </div>
+    ${r.poDesc ? `<div class="hint recdesc">${esc(r.poDesc)}</div>` : ''}
     <div class="recrow">
       <span class="reclbl">Long Rest</span>
       <span class="recnote">${r.longRestUsed ? 'Taken today' : '10 hours, somewhere safe'}</span>
-      <button class="tbbtn tb-style" data-rec-act="rest" ${r.longRestUsed ? 'disabled' : ''}>Rest</button>
+      <button class="tbbtn tb-style" data-rec-act="rest" title="${esc(r.lrDesc || LR_TEXT)}"
+        ${r.longRestUsed ? 'disabled' : ''}>Rest</button>
     </div>
+    ${r.lrDesc ? `<div class="hint recdesc">${esc(r.lrDesc)}</div>` : ''}
     <div class="recrow">
       <button class="tbbtn" data-rec-act="reset">Reset the day</button>
     </div>`;

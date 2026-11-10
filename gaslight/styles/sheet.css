@@ -2445,6 +2445,40 @@
   margin-top: 7px
 }
 
+/* Press On and Long Rest descriptions (the Companion edits the same text). */
+.recdesclbl {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  margin-top: 8px;
+  font-size: calc(9.5px * var(--fs));
+  letter-spacing: .8px;
+  text-transform: uppercase;
+  color: var(--cream)
+}
+
+.recdesclbl textarea {
+  padding: 4px 6px;
+  font: inherit;
+  font-size: calc(12px * var(--fs));
+  letter-spacing: normal;
+  text-transform: none;
+  color: var(--text-soft);
+  background: var(--surface);
+  border: 1px solid var(--edge);
+  border-radius: var(--radius-sm);
+  resize: vertical
+}
+
+.recdesclbl textarea:focus {
+  outline: none;
+  border-color: var(--gold)
+}
+
+.recdesc {
+  margin: -2px 0 8px
+}
+
 /* ── recovery ─────────────────────────────────────────────────────
    Press On's remaining uses as pips, the long rest as a single state. */
 
@@ -2509,7 +2543,7 @@
 }
 
 /* ── the monster card carries more than a character's ─────────────
-   PL, both checks with steppers, armour, wounds, damage, conditions and
+   PL, both checks with steppers, armor, wounds, damage, conditions and
    up to three attacks. At the character card's 212px the checks row ran
    past the edge. */
 
@@ -3018,7 +3052,7 @@
 
 /* ── editing a piece of gear ──────────────────────────────────────
    Gear was spread out of the catalogue and then frozen. A weapon gets
-   enchanted, armour gets dented, a narrator hands over something one of a
+   enchanted, armor gets dented, a narrator hands over something one of a
    kind — all of it needs to be changeable after the fact. */
 
 .geareditor {
@@ -3184,7 +3218,8 @@
   position: relative
 }
 
-.gearrow .draghandle {
+.gearrow .draghandle,
+.gainrow .draghandle {
   flex: none;
   display: inline-flex;
   align-items: center;
@@ -3195,7 +3230,8 @@
   touch-action: none
 }
 
-.gearrow:hover .draghandle {
+.gearrow:hover .draghandle,
+.gainrow:hover .draghandle {
   opacity: .8
 }
 
@@ -3229,6 +3265,119 @@
 
 .droplinerow[hidden] {
   display: none
+}
+
+/* Other Gains / Custom Gains: one list of plain strings (othergains.js). */
+.gainlist {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 4px
+}
+
+.gainrow {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 6px;
+  background: var(--surface);
+  border: 1px solid var(--edge);
+  border-radius: var(--radius-sm)
+}
+
+.gainrow.dragging {
+  opacity: .45
+}
+
+.gaintext {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-size: calc(12px * var(--fs));
+  color: var(--text-soft)
+}
+
+.gaindel {
+  flex: none;
+  padding: 0 4px;
+  font-size: calc(14px * var(--fs));
+  line-height: 1;
+  color: var(--cream);
+  background: none;
+  border: none;
+  cursor: pointer;
+  opacity: .6
+}
+
+.gaindel:hover {
+  opacity: 1;
+  color: var(--danger)
+}
+
+/* Loyalty & NPCs in Bio (npcs.js); the band colours are sidebar.css's .loy-*. */
+.npclist {
+  display: flex;
+  flex-direction: column;
+  gap: 3px
+}
+
+.npcrow {
+  display: flex;
+  align-items: center;
+  gap: 5px
+}
+
+.npcname {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: calc(12px * var(--fs));
+  color: var(--text-soft)
+}
+
+.npcloy {
+  min-width: 92px;
+  text-align: center;
+  font-size: calc(11px * var(--fs))
+}
+
+.npcnote {
+  margin-bottom: 6px;
+  padding: 2px 6px;
+  font-size: calc(11px * var(--fs));
+  color: var(--text-soft);
+  background: transparent;
+  border: 1px solid var(--edge);
+  border-radius: var(--radius-sm)
+}
+
+.npcnote:focus {
+  outline: none;
+  border-color: var(--gold)
+}
+
+.gainadd {
+  display: flex;
+  gap: 6px;
+  margin-top: 8px
+}
+
+.gainadd input {
+  flex: 1;
+  min-width: 0;
+  padding: 3px 6px;
+  font-size: calc(12px * var(--fs));
+  color: var(--text-soft);
+  background: var(--surface);
+  border: 1px solid var(--edge);
+  border-radius: var(--radius-sm)
+}
+
+.gainadd input:focus {
+  outline: none;
+  border-color: var(--gold)
 }
 
 /* The star that puts a weapon on the token card. */

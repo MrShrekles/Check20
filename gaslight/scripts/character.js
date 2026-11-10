@@ -194,10 +194,10 @@ export function loadInto(prev, next) {
 }
 
 /* ---- equipment ----
-   Gear feeds back into the sheet: armour ratings set the armour maximum, and
+   Gear feeds back into the sheet: armor ratings set the armor maximum, and
    "Stealth +1" style strings on any carried item adjust the matching check.
    The website parses these the same way, from checkBonus/checkPenalty and,
-   for armour only, free-text notes. */
+   for armor only, free-text notes. */
 
 /** Pull "Stealth +1, Agility-2" out of a string, keyed by check. */
 export function parseCheckMods(text) {
@@ -218,10 +218,10 @@ export const isArmor = it => it.category === 'armor' || it.category === 'shield'
  * **The limit is the Strength CHECK, not the Strength modifier.** Those are
  * two different numbers: the modifier is what the sheet was written with, and
  * the check is what you actually roll - mod plus any bonus, plus what your
- * armour does to it, plus what progression has added. Carrying is a thing you
+ * armor does to it, plus what progression has added. Carrying is a thing you
  * do with your Strength, so it is the number you would roll that decides it.
  *
- * That has a consequence worth knowing rather than hiding: heavy armour with a
+ * That has a consequence worth knowing rather than hiding: heavy armor with a
  * Strength penalty on it lowers what you can carry, because it lowered the
  * check. There is no loop - nothing about bulk feeds back into a check.
  */
@@ -236,18 +236,18 @@ export function bulkStatus(ch) {
   };
 }
 
-/** Recompute armour rating and per-check armour bonuses from equipment. */
+/** Recompute armor rating and per-check armor bonuses from equipment. */
 export function recalcEquipment(ch) {
   for (const k of CHECK_KEYS) ch.checks[k].armorBonus = 0;
 
   let totalArmor = 0;
-  // Owning armour (worn or not) is what hands the maximum to the gear; only
+  // Owning armor (worn or not) is what hands the maximum to the gear; only
   // what is worn adds to it, and only worn or slotless gear moves checks.
   const sawArmor = (ch.equipment || []).some(isArmor);
   for (const it of activeGear(ch)) {
     if (isArmor(it)) totalArmor += +it.armor || 0;
     // Structured bonuses apply from anything carried. Free-text notes are
-    // armour-only, so scratch notes on a gear item cannot move checks.
+    // armor-only, so scratch notes on a gear item cannot move checks.
     const sources = [it.checkBonus, it.checkPenalty];
     if (isArmor(it)) sources.push(it.notes || '');
     for (const [key, val] of Object.entries(parseCheckMods(sources.filter(Boolean).join(', ')))) {
@@ -255,8 +255,8 @@ export function recalcEquipment(ch) {
     }
   }
 
-  // Only let gear drive the armour maximum when the character actually has
-  // armour. NPCs and monsters set it by hand and must keep that value.
+  // Only let gear drive the armor maximum when the character actually has
+  // armor. NPCs and monsters set it by hand and must keep that value.
   if (sawArmor) {
     const blank = ch.res.armor.max === 0 && ch.res.armor.current === 0;
     ch.res.armor.max = totalArmor;

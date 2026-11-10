@@ -19,7 +19,7 @@
        monster card does not need: attacks, features and attributes are lists
        the narrator fills in here.
 
-   Wounds, armour, conditions and height already lived on the token and were
+   Wounds, armor, conditions and height already lived on the token and were
    already drawn — the health ring and the hover plate read any token that
    carries them. So this card is mostly a way to reach what the renderer could
    always show. */

@@ -2212,6 +2212,68 @@ button.prog-badge {
     resize: vertical;
 }
 
+/* ── CONDITION DURATIONS (shared durations.js) ─────────────── */
+
+.cond-durations {
+    margin-top: 10px;
+    padding-top: 8px;
+    border-top: 1px solid var(--line);
+}
+.cond-dur-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 6px;
+}
+.cond-dur-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 0;
+}
+.cond-dur-name {
+    flex: 1;
+    min-width: 0;
+    font-size: calc(13px * var(--fs));
+    font-weight: 700;
+    color: var(--text);
+}
+.cond-dur-num {
+    min-width: 72px;
+    text-align: center;
+    font-size: calc(12px * var(--fs));
+    color: var(--text-muted);
+}
+.cond-dur-clear {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: calc(11px * var(--fs));
+    color: var(--text-muted);
+}
+
+/* ── SPECIES LORE (read-only, speciesLoreParts) ─────────────── */
+
+.lorepart {
+    border-top: 1px solid var(--line);
+    padding: 8px 2px;
+}
+.lorepart:first-child { border-top: none; }
+.lorepart summary {
+    cursor: pointer;
+    font-size: calc(12px * var(--fs));
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+}
+.lorepart p {
+    margin: 6px 0 0;
+    font-size: calc(13px * var(--fs));
+    line-height: 1.6;
+    color: var(--text);
+}
+
 /* ── NPC / LOYALTY LIST ─────────────────────────────────────── */
 
 .npc-entry {
@@ -6674,6 +6736,12 @@ button.prog-badge {
     touch-action: manipulation;
 }
 .take-dmg-btn:active { transform: scale(0.97); background: rgba(220, 70, 70, 0.28); }
+.take-dmg-btn.heal-btn {
+    border-color: var(--ok);
+    background: transparent;
+    color: var(--ok);
+}
+.take-dmg-btn.heal-btn:active { background: var(--surface-3); }
 
 .take-dmg-hint {
     margin: 6px 2px 0;

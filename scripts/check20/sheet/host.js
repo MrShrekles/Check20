@@ -22,7 +22,7 @@
                                hint ('res.hp', 'equipment', 'bio.name', ...)
                                the host may use to redraw less; it may be
                                ignored. The host reconciles derived numbers
-                               (armour maximum, Pinned from bulk), saves, and
+                               (armor maximum, Pinned from bulk), saves, and
                                redraws. Called after every edit; never
                                debounced by the section.
      roll(spec, opts)          make a roll. `spec` is what rollCheck takes

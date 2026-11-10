@@ -36,7 +36,7 @@ is(inv.handsOf(sword()), 1, 'a light weapon takes one hand');
 is(inv.handsOf(maul()), 2, '"2 Hand, Hefty" takes two');
 is(inv.handsOf({ ...sword(), properties: '2 hand' }), 2, '"2 hand" in any case takes two');
 is(inv.handsOf({ ...sword(), properties: '', hefty: true }), 2, 'hefty: true takes two');
-is(inv.handsOf(mail()), 0, 'armour takes no hand');
+is(inv.handsOf(mail()), 0, 'armor takes no hand');
 is(inv.slotOf(shield()), 'shield', 'a shield is its own slot');
 is(inv.slotOf(hat()), 'fashion', 'Fashion has a slot');
 is(inv.slotOf(rope), null, 'kit has none');
@@ -93,7 +93,7 @@ is(inv.equip(kit(), { ...rope }).ok, false, 'kit does not equip');
   const m1 = mail('M1'), m2 = mail('M2'), s1 = shield('S1'), s2 = shield('S2'), h1 = hat('H1'), h2 = hat('H2'), w = sword(), mm = maul();
   const ch = kit(m1, m2, s1, s2, h1, h2, w, mm);
   inv.equip(ch, m1); inv.equip(ch, s1); inv.equip(ch, h1); inv.equip(ch, w);
-  is(names(inv.equip(ch, m2).displaced), ['M1'], 'one armour at a time');
+  is(names(inv.equip(ch, m2).displaced), ['M1'], 'one armor at a time');
   is(names(inv.equip(ch, s2).displaced), ['S1'], 'one shield at a time');
   is(names(inv.equip(ch, h2).displaced), ['H1'], 'one Fashion at a time');
   ok(w.equipped === true, 'a shield does not use a hand: the sword stays');
@@ -101,8 +101,8 @@ is(inv.equip(kit(), { ...rope }).ok, false, 'kit does not equip');
   is(names(inv.equippedWeapons(ch)), ['Maul'], 'a hefty weapon displaces the sword');
   ok(s2.equipped === true, 'but not the shield');
   is(inv.equip(ch, m2).displaced.length, 0, 'equipping what is equipped is a no-op');
-  is(inv.unequip(ch, m2).swap, null, 'armour changes say nothing at the table');
-  is(names(inv.equippedGroups(ch).flatMap(([, i]) => i)), ['Maul', 'S2', 'H2'], 'groups run weapons, armour, shield, fashion');
+  is(inv.unequip(ch, m2).swap, null, 'armor changes say nothing at the table');
+  is(names(inv.equippedGroups(ch).flatMap(([, i]) => i)), ['Maul', 'S2', 'H2'], 'groups run weapons, armor, shield, fashion');
 }
 
 /* ---- what counts ---- */
@@ -110,16 +110,16 @@ is(inv.equip(kit(), { ...rope }).ok, false, 'kit does not equip');
 {
   const m1 = mail(), w = sword(), pot = { name: 'Cloak', moveMod: 5 };
   const ch = kit(m1, w, pot);
-  is(names(inv.activeGear(ch)), ['Cloak'], 'unequipped armour and weapons count for nothing; kit still does');
+  is(names(inv.activeGear(ch)), ['Cloak'], 'unequipped armor and weapons count for nothing; kit still does');
   inv.equip(ch, m1);
-  is(names(inv.activeGear(ch)), ['Mail', 'Cloak'], 'worn armour counts');
-  // The table's armour maximum goes through the same helper.
+  is(names(inv.activeGear(ch)), ['Mail', 'Cloak'], 'worn armor counts');
+  // The table's armor maximum goes through the same helper.
   const t = shape.toCanonical({ shape: 1, equipment: [{ ...mail(), equipped: false }] });
   table.recalcEquipment(t);
-  is(t.res.armor.max, 0, 'armour in the Pack gives no armour');
+  is(t.res.armor.max, 0, 'armor in the Pack gives no armor');
   t.equipment[0].equipped = true;
   table.recalcEquipment(t);
-  is(t.res.armor.max, 3, 'worn armour does');
+  is(t.res.armor.max, 3, 'worn armor does');
 }
 
 /* ---- favourites, order, the token card ---- */
@@ -143,7 +143,7 @@ is(inv.equip(kit(), { ...rope }).ok, false, 'kit does not equip');
   const ch = kit(...items());
   inv.autoEquip(ch);
   is(names(inv.equippedWeapons(ch)), ['A', 'B'], 'old save: weapons until the hands are full');
-  is(names(inv.equippedOf(ch)), ['A', 'B', 'M1', 'S1', 'H1'], 'the first armour, shield and Fashion too');
+  is(names(inv.equippedOf(ch)), ['A', 'B', 'M1', 'S1', 'H1'], 'the first armor, shield and Fashion too');
   is(ch.equipment.every(i => typeof i.equipped === 'boolean'), true, 'every item now says which');
   const once = JSON.stringify(ch);
   inv.autoEquip(ch);
@@ -394,7 +394,7 @@ is(inv.equip(kit(), { ...rope }).ok, false, 'kit does not equip');
   inv.addStartingKit(ch, [sword('A'), mail(), mail('Spare'), { name: 'Rope', category: 'gear' }, { name: 'Rope', category: 'gear' }]);
   is(names(inv.equippedOf(ch)), ['A', 'Mail'], 'a starting kit is wielded and worn within the slots');
   is(ch.equipment.filter(i => i.name === 'Rope').map(inv.qtyOf), [2], 'and duplicates stack');
-  is(inv.packOf(ch).some(i => i.name === 'Spare'), true, 'the spare armour waits in the Pack');
+  is(inv.packOf(ch).some(i => i.name === 'Spare'), true, 'the spare armor waits in the Pack');
 }
 
 console.log(`\n  ${pass} passed, ${fail} failed`);

@@ -493,7 +493,7 @@ function act(a, btn, host, p) {
        Recovery block says; here it is the same for everyone, so it is said
        once. Who had already rested is named rather than quietly skipped. */
     const parts = [];
-    if (done.length) parts.push({ label: 'Rested', text: `${names(done)}. Wounds, Mana and resources full; armour to at least half; anything lasting a day or less cleared.` });
+    if (done.length) parts.push({ label: 'Rested', text: `${names(done)}. Wounds, Mana and resources full; armor to at least half; anything lasting a day or less cleared.` });
     if (skipped.length) parts.push({ label: 'Already rested today', text: `${names(skipped)}. Reset the day first if it has turned.` });
     postNote({ label: 'Long Rest', parts, text: parts.map(x => `${x.label}: ${x.text}`).join('\n\n') });
     for (const ch of done) refreshSheet(ch);

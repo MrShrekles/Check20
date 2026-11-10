@@ -13,6 +13,7 @@ import { pathEntry, talentEntry } from './features.js';
 import { originColor } from './origins.js';
 import { stepKey, isFreeStep, grantOpeningSteps, checkPointsTotal, unassignedSteps } from './character.js';
 import { askStepGain, gainLabel } from './stepgain.js';
+import { otherGainsBlock } from './othergains.js';
 
 export const XP_PER_STEP = 20;
 
@@ -42,6 +43,7 @@ export function renderProgressionPanel(ch) {
     el.className = 'sempty';
     el.textContent = 'Choose a class, path and talent on the Features panel first.';
     frag.appendChild(el);
+    frag.appendChild(otherGainsBlock(ch, onChanged, 'Custom Gains'));
     return frag;
   }
   const head = document.createElement('div');
@@ -50,6 +52,7 @@ export function renderProgressionPanel(ch) {
   frag.appendChild(head);
   if (path) frag.appendChild(stepsBlock(ch, path, 'path'));
   if (talent) frag.appendChild(stepsBlock(ch, talent, 'talent'));
+  frag.appendChild(otherGainsBlock(ch, onChanged, 'Custom Gains'));
   return frag;
 }
 

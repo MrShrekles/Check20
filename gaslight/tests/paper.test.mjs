@@ -73,7 +73,7 @@ const ch = () => ({
   ok(full.full.features.some(f => f.tag === 'Path' && f.effect), 'the path\'s opening step carries its text');
   is(full.full.spellList[0].name, spell.name, 'favourite spells list');
   is(full.full.spellList[0].cast, 'Spirit', 'casting check defaults to Spirit');
-  is(full.full.gear.equipped.map(([l]) => l), ['Weapons', 'Armour'], 'equipped groups');
+  is(full.full.gear.equipped.map(([l]) => l), ['Weapons', 'Armor'], 'equipped groups');
   is(full.full.gear.hands, 2, 'hands default 2');
 }
 
@@ -89,7 +89,7 @@ const ch = () => ({
   is(m.play.recovery.pressOn, { uses: 3, used: 1 }, 'press on ticks');
   is(m.inventory.weapons[0].name, 'Sword', 'weapon');
   is(m.inventory.weapons[0].damage, '1d6 Slashing', 'weapon damage with type');
-  is(m.inventory.armour[0].armor, '3', 'armour rating');
+  is(m.inventory.armour[0].armor, '3', 'armor rating');
   is(m.inventory.pack.find(r => r && r.qty === '3').name, 'Rope', 'pack count');
   is(m.inventory.pack.find(r => r && r.from).from, 'from Mara', 'gift shows who it came from');
   is(m.inventory.pack.length >= 14, true, 'pack padded with writing rows');
@@ -167,7 +167,7 @@ const ch = () => ({
   is(c.recovery.pressOnUsed, 1, 'press on tick');
   const axe = c.equipment.find(i => i.name === 'Axe');
   is([axe.check, axe.damage, axe.range, axe.properties, axe.equipped], ['Strength', '1d8', 'Reach', 'Hefty', true], 'weapon columns read by their headings');
-  is(c.equipment.find(i => i.name === 'Chain').armor, 2, 'armour value');
+  is(c.equipment.find(i => i.name === 'Chain').armor, 2, 'armor value');
   is(c.equipment.find(i => i.name === 'Rope').equipped, false, 'items go in the pack');
   ok(c.equipment.some(i => i.name === 'Additional equipment' && i.notes === 'A map'), 'additional equipment is kept');
   is([c.wealth, c.age, c.trinket, c.notes], [75, '40', 'Coin', 'Met Mara'], 'bio');

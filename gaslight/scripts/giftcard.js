@@ -57,7 +57,7 @@ function next() {
 }
 
 function lineOf(g) {
-  return [g.damage, g.damageType, g.range, g.armorRating ? `${g.armorRating} armour` : '']
+  return [g.damage, g.damageType, g.range, g.armorRating ? `${g.armorRating} armor` : '']
     .filter(Boolean).join(' · ');
 }
 

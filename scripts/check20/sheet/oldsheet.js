@@ -8,8 +8,8 @@
    and can be opened in the apps once saved.
 
    What comes across: name, species and option, class, path, talent, the ten
-   checks, wounds, armour, Mana, class resource, conditions, Press On ticks,
-   weapons, armour, items, additional equipment, wealth, the bio fields, the
+   checks, wounds, armor, Mana, class resource, conditions, Press On ticks,
+   weapons, armor, items, additional equipment, wealth, the bio fields, the
    session notes (as Notes) and the NPC rows (as Loyalty & NPCs).
 
    What does not: Level and Specialization (both retired), the derived Move and

@@ -28,6 +28,10 @@ import * as sheetview from './sheetview.js';
 import * as featurelist from './featurelist.js';
 import * as invite from './invite.js';
 import * as accent from './accent.js';
+/* Named, not spread whole: shape.js already exports a pruneDurations that the
+   Companion's load path relies on. */
+import { setDuration, dropDuration, roundsLeft, tickDurations, expiryLine } from './durations.js';
+const durations = { setDuration, dropDuration, roundsLeft, tickDurations, expiryLine };
 
-window.Check20 = Object.freeze({ ...dice, ...rules, ...detect, ...character, ...shape, ...cards, ...tray, ...inventory, ...sheetview, ...featurelist, ...invite, ...accent });
+window.Check20 = Object.freeze({ ...dice, ...rules, ...detect, ...character, ...shape, ...cards, ...tray, ...inventory, ...sheetview, ...featurelist, ...invite, ...accent, ...durations });
 document.dispatchEvent(new CustomEvent('check20-ready'));

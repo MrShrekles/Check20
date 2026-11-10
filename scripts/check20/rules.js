@@ -117,7 +117,7 @@ export const partsLine = parts => (parts || []).map(p => `${p.amount} from ${p.f
 /* ---- damage and healing ---- */
 
 /**
- * Armour absorbs first, the remainder cuts into wounds, and neither goes below
+ * Armor absorbs first, the remainder cuts into wounds, and neither goes below
  * zero. Returns the new numbers rather than changing anything, so each app
  * writes them back into its own shape. Null if the amount was not a positive
  * number.

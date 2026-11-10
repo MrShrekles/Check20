@@ -23,9 +23,9 @@
    Pure apart from the timers the publisher is handed. */
 
 import { toCanonical, withOverride, speciesFeatureKey, speciesSubKey } from './shape.js';
-import { ALL_CHECKS, capCheck, stepKey, isFreeStep, gainText } from './rules.js';
+import { ALL_CHECKS, stepKey, isFreeStep, gainText } from './rules.js';
 import { equippedOf, packOf, qtyOf, cleanFrom, cleanHistory, fromLabel, historyLines, equippedGroups, handsAvailable } from './inventory.js';
-import { checkTotal } from './character.js';
+import { checkTotal, checkGain } from './character.js';
 import { classFeatureList, speciesFeatureList } from './featurelist.js';
 import { spellcastingSources, detectCastingCheck } from './detect.js';
 import { escHtml } from './cards.js';
@@ -88,7 +88,8 @@ export function sheetSnapshot(o, opts = {}) {
   const checks = ALL_CHECKS.map(c => {
     const v = ch.checks?.[c.key] || {};
     const mod = num(v.mod), bonus = num(v.bonus), armorBonus = num(v.armorBonus);
-    return { key: c.key, label: c.label, total: capCheck(mod + bonus + armorBonus), mod, bonus, armorBonus };
+    // The shared total, so step grants count here as on both sheets (S1).
+    return { key: c.key, label: c.label, total: checkTotal(ch, c.key), mod, bonus, armorBonus, gain: checkGain(ch, c.key) };
   });
 
   const features = [];

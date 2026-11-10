@@ -1,6 +1,6 @@
 /* The Gear panel: what the character carries, and what it does to them.
 
-   Armour ratings set the armour maximum and "Stealth +1" strings on anything
+   Armor ratings set the armor maximum and "Stealth +1" strings on anything
    carried move the matching check — both handled by recalcEquipment() in the
    model, so this panel only has to add, remove and roll. What counts is what
    is equipped (scripts/check20/inventory.js): the panel is two blocks,
@@ -43,9 +43,9 @@ export function initGear(changedCallback) { onChanged = changedCallback; }
 export const ensureGearData = () => load('weapons', 'armor', 'items', 'damage');
 export function resetGearBrowser() { browsing = false; search = ''; }
 
-const SOURCES = [['weapons', 'Weapons'], ['armor', 'Armour'], ['items', 'Items']];
+const SOURCES = [['weapons', 'Weapons'], ['armor', 'Armor'], ['items', 'Items']];
 
-/* What kind of thing this is (weapon, armour or kit) is gearKind() in
+/* What kind of thing this is (weapon, armor or kit) is gearKind() in
    scripts/check20/inventory.js, shared with the phone and the slot rules.
    Three families, because three is what a glance can tell apart: something
    you hit with, something you hide behind, and everything else. */
@@ -87,7 +87,7 @@ const KIND_ICON = {
 */
 function sendGear(ch, it) {
   const bits = [
-    isArmor(it) && it.armor ? `${it.armor} armour` : null,
+    isArmor(it) && it.armor ? `${it.armor} armor` : null,
     it.damage ? `${it.damage} ${it.damageType || ''}`.trim() : null,
     it.range || null,
     it.check ? checkLabel(checkKey(it.check)) : null,
@@ -265,7 +265,7 @@ export function attackWith(ch, it) {
 
 /* An item is spread straight out of the catalogue and then never editable
    again, which is wrong the moment anything happens to it: a weapon is
-   enchanted, armour is dented, a narrator hands over something one of a kind.
+   enchanted, armor is dented, a narrator hands over something one of a kind.
    Every field the rest of the sheet reads is here, so what you change is what
    the attack rolls and what `recalcEquipment` sums.
 
@@ -282,7 +282,7 @@ const damageTypes = () => Object.keys(get('damage')?.types || {});
 
 const GEAR_CATEGORIES = [
   ['Weapon', ['melee', 'ranged', 'firearm', 'magic']],
-  ['Armour', ['armor', 'shield']],
+  ['Armor', ['armor', 'shield']],
   ['Kit', ['Tools & Equipment', 'Potions & Salves', 'Food & Drink', 'Fashion',
     'Musical Instruments', 'Communication', 'Miscellaneous', 'Custom']],
 ];
@@ -315,9 +315,11 @@ function gearEditor(it) {
         ${f('damage', 'Damage', '1d6')}
         <label>Type${selectFor('damageType', it.damageType, [['Damage types', damageTypes()]])}</label>
         ${f('check', 'Checks', 'Agility, Luck', true)}
-        ${f('armor', 'Armour', '0')}
+        ${f('armor', 'Armor', '0')}
         ${f('bulk', 'Bulk', '1')}
         ${f('range', 'Range', 'Melee')}
+        ${f('moveMod', 'Move bonus (ft)', '0')}
+        ${f('lowlightMod', 'Low Light bonus (ft)', '0')}
         <label>Category${selectFor('category', it.category, GEAR_CATEGORIES)}</label>
         ${f('checkBonus', 'Check bonus', 'Survival +1', true)}
         ${f('checkPenalty', 'Check penalty', 'Stealth -1', true)}
@@ -328,8 +330,9 @@ function gearEditor(it) {
       ${historyLines(it).length ? `<div class="gehist"><b>History</b>
         <ul>${historyLines(it).map(l => `<li>${esc(l)}</li>`).join('')}</ul></div>` : ''}
       <div class="gehint">Checks are a comma-separated list; the attack tray offers
-        them and lets any other be chosen. Armour, bulk and the check bonus feed
-        the sheet's totals.</div>
+        them and lets any other be chosen. Armor, bulk, the check bonus and the
+        move and Low Light bonuses feed the sheet's totals: kit while carried, gear
+        that can be equipped only while it is.</div>
       <button class="tbbtn gedrop" data-act="drop"
         title="Take it off this character. There is no party inventory to drop it into yet.">Remove this item</button>
     </div>`;
@@ -384,13 +387,17 @@ async function giveAway(ch, it, target, n) {
   onChanged(ch);
 }
 
+/* Read as numbers by everything that sums them (reconcile, movement, lowLight). */
+const NUMERIC_GEAR = new Set(['armor', 'bulk', 'moveMod', 'lowlightMod']);
+const signed = n => (+n > 0 ? '+' : '') + (+n);
+
 function wireGearEditor(row, ch, it) {
   row.querySelectorAll('[data-gf]').forEach(i => i.addEventListener('change', () => {
     const key = i.dataset.gf;
     const raw = i.value.trim();
-    // Armour and bulk are numbers to everything that reads them; the rest are
+    // Armor and bulk are numbers to everything that reads them; the rest are
     // text, and an empty field means the item simply has none.
-    if (key === 'armor' || key === 'bulk') {
+    if (NUMERIC_GEAR.has(key)) {
       if (raw === '') delete it[key]; else it[key] = +raw || 0;
     } else if (raw === '') {
       delete it[key];
@@ -405,10 +412,12 @@ function gearRow(ch, it, index = 0, section = 'pack') {
   const row = document.createElement('div');
   row.className = 'gearrow';
   const tags = [
-    isArmor(it) && it.armor ? `${it.armor} armour` : null,
+    isArmor(it) && it.armor ? `${it.armor} Armor` : null,
     it.damage ? `${it.damage} ${it.damageType || ''}`.trim() : null,
     it.range || null,
     it.bulk ? `bulk ${it.bulk}` : null,
+    +it.moveMod ? `move ${signed(it.moveMod)} ft` : null,
+    +it.lowlightMod ? `low light ${signed(it.lowlightMod)} ft` : null,
     it.checkBonus || null,
     it.checkPenalty || null,
   ].filter(Boolean);
@@ -538,7 +547,7 @@ function browser(ch) {
       const b = document.createElement('button');
       b.className = 'pickopt';
       const bits = [
-        x.category, x.armor ? `${x.armor} armour` : null,
+        x.category, x.armor ? `${x.armor} armor` : null,
         x.damage ? `${x.damage} ${x.damageType || ''}`.trim() : null,
         x.bulk ? `bulk ${x.bulk}` : null, x.checkBonus || null, x.checkPenalty || null,
       ].filter(Boolean);
