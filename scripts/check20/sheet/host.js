@@ -24,7 +24,10 @@
                                ignored. The host reconciles derived numbers
                                (armor maximum, Pinned from bulk), saves, and
                                redraws. Called after every edit; never
-                               debounced by the section.
+                               debounced by the section. `what === 'text'`
+                               means a text field mid-edit: the host saves
+                               and does not redraw, so the keyboard and caret
+                               stay where they are (S4).
      roll(spec, opts)          make a roll. `spec` is what rollCheck takes
                                (charName, label, mod, rollType, conditions,
                                attack, damage, ...). `opts` is trayModel's

@@ -14,7 +14,16 @@
    is not always — an old cached page, a slow module graph — so it also
    dispatches `check20-ready` on document, and a page that needs the rules at
    boot waits for whichever comes first: `window.Check20` already set, or the
-   event. */
+   event.
+
+   One-sheet S4 adds a second global, `window.Check20Sheet`: the pieces a
+   shared sheet section is mounted with (mount.js, host.js, redraw.js) and the
+   helpers sections draw with (html.js, rowcard.js, reorder.js, origins.js,
+   formulas.js, lookups.js), all in scripts/check20/sheet/. It is set before
+   `window.Check20`, so a page that waited for the rules has it too, and
+   `check20-sheet-ready` is dispatched alongside `check20-ready`. The data
+   lookups are on both globals (no name in lookups.js is used by any module
+   spread into Check20; gaslight/tests/s4-seam.test.mjs checks that). */
 
 import * as dice from './dice.js';
 import * as rules from './rules.js';
@@ -33,6 +42,22 @@ import * as accent from './accent.js';
 import { setDuration, dropDuration, roundsLeft, tickDurations, expiryLine } from './durations.js';
 const durations = { setDuration, dropDuration, roundsLeft, tickDurations, expiryLine };
 import * as charmerge from './charmerge.js';
+import * as lookups from './sheet/lookups.js';
+import { registerSection, mountSection, sections } from './sheet/mount.js';
+import { checkHost, HOST_FUNCTIONS, LAYOUTS } from './sheet/host.js';
+import { redrawKeepingFocus, focusKey, focusSelector, matchFocus } from './sheet/redraw.js';
+import * as html from './sheet/html.js';
+import * as rowcard from './sheet/rowcard.js';
+import * as reorder from './sheet/reorder.js';
+import * as origins from './sheet/origins.js';
+import * as formulas from './sheet/formulas.js';
 
-window.Check20 = Object.freeze({ ...dice, ...rules, ...detect, ...character, ...shape, ...cards, ...tray, ...inventory, ...sheetview, ...featurelist, ...invite, ...accent, ...durations, ...charmerge });
+window.Check20Sheet = Object.freeze({
+  registerSection, mountSection, sections,
+  checkHost, HOST_FUNCTIONS, LAYOUTS,
+  redrawKeepingFocus, focusKey, focusSelector, matchFocus,
+  ...html, ...rowcard, ...reorder, ...origins, ...formulas, ...lookups,
+});
+window.Check20 = Object.freeze({ ...dice, ...rules, ...detect, ...character, ...shape, ...cards, ...tray, ...inventory, ...sheetview, ...featurelist, ...invite, ...accent, ...durations, ...charmerge, ...lookups });
 document.dispatchEvent(new CustomEvent('check20-ready'));
+document.dispatchEvent(new CustomEvent('check20-sheet-ready'));

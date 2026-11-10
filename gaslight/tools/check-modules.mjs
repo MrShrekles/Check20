@@ -35,7 +35,8 @@ import os from 'os';
 import { execFileSync } from 'child_process';
 
 /* Two folders since G0.2: this app's own modules, and the Check20 rules the
-   companion app shares, at the site root. Gaslight's dice.js and character.js
+   companion app shares, at the site root (and, since one-sheet S4, the shared
+   sheet in check20/sheet/, which the table imports from). Gaslight's dice.js and character.js
    re-export the shared ones, so a broken shared file breaks this app exactly
    as a broken local one would, and is checked the same way.
 
@@ -43,7 +44,7 @@ import { execFileSync } from 'child_process';
    `../scripts/check20/dice.js` — and an import is resolved against the file
    that makes it, so `../../scripts/check20/rules.js` from `scripts/` and
    `./rules.js` from inside check20/ land on the same file. */
-const DIRS = ['scripts', '../scripts/check20'];
+const DIRS = ['scripts', '../scripts/check20', '../scripts/check20/sheet'];
 const files = DIRS.flatMap(d => fs.existsSync(d)
   ? fs.readdirSync(d).filter(f => f.endsWith('.js')).sort().map(f => path.posix.join(d, f))
   : []);

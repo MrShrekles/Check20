@@ -6,6 +6,8 @@
    Every file is fetched at most once and cached. Call `load(...names)` for the
    ones a feature needs, then read them synchronously with `get(name)`. */
 
+import { speciesListIn, allEntriesIn } from '../../scripts/check20/sheet/lookups.js';
+
 const BASE = '../data/';
 
 /* Files whose top level wraps the useful payload. The loader unwraps them so
@@ -54,11 +56,12 @@ export const get = name => cache.get(name) ?? null;
 
 /* ---- shaped accessors ----
    Thin helpers over the raw files, so callers do not repeat the same
-   normalisation. Each returns [] or null until its file is loaded. */
+   normalisation. Each returns [] or null until its file is loaded. The
+   lookups themselves are in scripts/check20/sheet/lookups.js (one-sheet S4). */
 
 /** species.json is keyed by index; callers want a plain array. */
-export const speciesList = () => Object.values(get('species') || {});
+export const speciesList = () => speciesListIn(get('species'));
 
 /** Path and talent entries for one class key. */
-export const classEntries = key => Object.values(get('class-new')?.[key] || {});
+export const classEntries = key => allEntriesIn(get('class-new'), key);
 

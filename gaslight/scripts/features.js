@@ -11,6 +11,9 @@
 import { $, esc, detemplate, safeColor } from './dom.js';
 import { rowAct, rowActs, rowTags } from './rowcard.js';
 import { get, load, speciesList } from './data.js';
+import {
+  pathsIn, talentsIn, pathEntryIn, talentEntryIn, stepsOfIn, classFeaturesIn, speciesEntryIn,
+} from '../../scripts/check20/sheet/lookups.js';
 import { originColor } from './origins.js';
 import {
   grantOpeningSteps, checkKey, checkLabel, checkTotal,
@@ -37,14 +40,13 @@ export function ensureFeatureData() {
   return load('species', 'class-new', 'classes');
 }
 
-const classEntries = key => Object.values(get('class-new')?.[key] || {}).filter(e => !e.draft);
+/* The lookups are in scripts/check20/sheet/lookups.js (one-sheet S4), shared
+   with the Companion; these pass them the table's data cache. */
+export const pathsFor = key => pathsIn(get('class-new'), key);
+export const talentsFor = key => talentsIn(get('class-new'), key);
 
-export const pathsFor = key => classEntries(key).filter(e => e.path?.steps?.length);
-export const talentsFor = key => classEntries(key).filter(e => e.talent?.steps?.length);
-
-const findEntry = (key, name) => classEntries(key).find(e => e.name === name) || null;
-export const pathEntry = ch => (ch.classKey && ch.pathName) ? findEntry(ch.classKey, ch.pathName) : null;
-export const talentEntry = ch => (ch.classKey && ch.talentName) ? findEntry(ch.classKey, ch.talentName) : null;
+export const pathEntry = ch => pathEntryIn(get('class-new'), ch);
+export const talentEntry = ch => talentEntryIn(get('class-new'), ch);
 
 /* Where the rules read a character's Mana and casting check from (D13): the
    chosen path and talent, and the class's own features in classes.json. The
@@ -77,20 +79,11 @@ setClassSources(ch => {
    an entry's steps, found by name alone since a save may arrive before its
    class is known here, and a class's own features. Null until the data is
    loaded, which shape.js reads as "convert approximately, fix it later". */
-export function stepsOf(name, kind) {
-  const all = get('class-new');
-  if (!all || !name) return null;
-  for (const list of Object.values(all)) {
-    for (const e of Object.values(list || {})) if (e?.name === name) return e?.[kind]?.steps || null;
-  }
-  return null;
-}
+export const stepsOf = (name, kind) => stepsOfIn(get('class-new'), name, kind);
 
-export const classFeaturesOf = key =>
-  (get('classes') || []).find(c => String(c.name).toLowerCase() === key)?.features || null;
+export const classFeaturesOf = key => classFeaturesIn(get('classes'), key);
 
-export const speciesEntry = ch =>
-  ch.species ? speciesList().find(s => s.name === ch.species) || null : null;
+export const speciesEntry = ch => speciesEntryIn(get('species'), ch);
 
 export const CLASS_KEYS = ['tank', 'support', 'professional', 'merchant', 'mage'];
 const titleCase = s => s ? s[0].toUpperCase() + s.slice(1) : '';

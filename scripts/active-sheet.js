@@ -46,10 +46,12 @@ const CHECKS = {
 let CONDITION_GROUPS    = {};
 let CONDITION_EFFECTS   = {};
 let CONDITION_DURATIONS = {};
+let conditionsData = null;   // conditions.json as loaded, for the sheet host's data('conditions')
 
 async function loadConditions() {
     try {
         const data = await (await fetch(DATA_BASE + 'conditions.json')).json();
+        conditionsData = Array.isArray(data) ? data : null;
         CONDITION_GROUPS    = {};
         CONDITION_EFFECTS   = {};
         CONDITION_DURATIONS = {};
@@ -362,6 +364,7 @@ let classOptData = {};
 let weaponsData = [];
 let armorData = [];
 let damageData = {};   // loaded from damage.json - keyed by damage type name
+let damageJson = null; // damage.json whole, for the sheet host's data('damage')
 let spellsData = [];   // loaded from spells.json
 let spellFilter = 'All';
 let spellSearch = '';
@@ -387,6 +390,7 @@ async function loadClassData() {
             // Step grants need the class data to find their steps.
             renderQuickChecks();
         }
+        probeSheetHost();
     } catch (e) { console.warn('Could not load class data', e); }
 }
 
@@ -401,6 +405,7 @@ async function loadWeapons() {
         armorData = await aRes.json();
         const dj = await dRes.json();
         damageData = dj?.types || {};
+        damageJson = dj || null;
         window.damageData = damageData; // chat-cards.js offers a card's damage table only when it is here
         recalcArmorBonuses(); // re-run now that armorData is available for rating lookups
 
@@ -422,10 +427,12 @@ async function loadWeapons() {
     } catch (e) { console.warn('Could not load equipment data', e); }
 }
 
+// Every entry of a class, drafts included. The phone stores the class as its
+// display name ('Mage'); the data is keyed lower-case. The lookup is the shared
+// one (scripts/check20/sheet/lookups.js); this adapter only lower-cases the key
+// and keeps the drafts, which the shared classEntriesIn leaves out.
 function getClassEntries(className) {
-    const key = (className || '').toLowerCase();
-    const entries = classOptData[key];
-    return Array.isArray(entries) ? entries : [];
+    return C20().allEntriesIn(classOptData, (className || '').toLowerCase());
 }
 
 function populateClassSelect() {
@@ -1906,84 +1913,14 @@ function renderProgStep(s, index, type) {
 
 // ── DRAG REORDER ──────────────────────────────────────────────────────────────
 
+// One copy for both apps: scripts/check20/sheet/reorder.js, through the bridge,
+// with this page's class names (.drag-handle, .drag-drop-line,
+// .drag-row--dragging) and the buzz on pick-up and drop. Bound once per
+// container; a redraw only swaps the array and callback.
 function bindDragReorder(container, array, onDrop) {
-    if (!container) return;
-
-    // Bound once per container: a list that re-renders calls this every time, and
-    // each call used to add another listener, moving the item once per call. The
-    // array and callback are read fresh from the container on drop.
-    container._drag = { array, onDrop };
-    if (container._dragBound) return;
-    container._dragBound = true;
-
-    // The drop-line lives inside the container, which a re-render empties, so it
-    // is made on demand.
-    const lineOf = () => {
-        let l = container.querySelector(':scope > .drag-drop-line');
-        if (!l) {
-            l = document.createElement('div');
-            l.className = 'drag-drop-line';
-            l.hidden = true;
-            container.appendChild(l);
-        }
-        return l;
-    };
-
-    function clearState() {
-        container.querySelectorAll('.drag-drop-line').forEach(l => { l.hidden = true; });
-        container.querySelectorAll('.drag-row--dragging').forEach(r => r.classList.remove('drag-row--dragging'));
-    }
-
-    container.addEventListener('pointerdown', e => {
-        if (!e.target.closest('.drag-handle')) return;
-        const dragRow = e.target.closest('[data-drag-idx]');
-        if (!dragRow) return;
-        e.preventDefault();
-
-        if (navigator.vibrate) navigator.vibrate(30);
-
-        const dragFrom = parseInt(dragRow.dataset.dragIdx);
-        dragRow.classList.add('drag-row--dragging');
-        const line = lineOf();
-
-        let dropIdx = -1;
-
-        function onMove(ev) {
-            ev.preventDefault();
-            const el = document.elementFromPoint(ev.clientX, ev.clientY);
-            const target = el?.closest('[data-drag-idx]');
-            if (!target || target === dragRow) { line.hidden = true; dropIdx = -1; return; }
-
-            const rect = target.getBoundingClientRect();
-            const after = ev.clientY > rect.top + rect.height / 2;
-            dropIdx = parseInt(target.dataset.dragIdx) + (after ? 1 : 0);
-            // Clamp to account for removing the dragged item
-            if (dropIdx > dragFrom) dropIdx--;
-
-            // Position line
-            line.hidden = false;
-            const containerRect = container.getBoundingClientRect();
-            line.style.top = `${(after ? rect.bottom : rect.top) - containerRect.top}px`;
-        }
-
-        function onUp(ev) {
-            document.removeEventListener('pointermove', onMove);
-            document.removeEventListener('pointerup', onUp);
-            clearState();
-
-            if (dropIdx >= 0 && dropIdx !== dragFrom) {
-                const live = container._drag;
-                const [moved] = live.array.splice(dragFrom, 1);
-                live.array.splice(dropIdx, 0, moved);
-                if (navigator.vibrate) navigator.vibrate(15);
-                live.onDrop();
-            }
-            dropIdx = -1;
-        }
-
-        document.addEventListener('pointermove', onMove, { passive: false });
-        document.addEventListener('pointerup', onUp);
-    });
+    const S = window.Check20Sheet;
+    if (!S) { console.warn('[ARC] Check20Sheet is not loaded - rows cannot be dragged'); return; }
+    S.bindDragReorder(container, array, onDrop, S.COMPANION_DRAG);
 }
 
 function renderOtherGains() {
@@ -2375,17 +2312,13 @@ const PUSHED_AT_KEY = 'arc-cloud-pushed-at';
 function classDataLoaded() { return Object.keys(classOptData || {}).length > 0; }
 
 // An entry's steps by name, or null while the class data is still loading.
+// The shared lookups (scripts/check20/sheet/lookups.js), the same the table uses.
 function stepsOf(name, kind) {
-    if (!name || !classDataLoaded()) return null;
-    for (const list of Object.values(classOptData)) {
-        for (const e of (Array.isArray(list) ? list : [])) if (e?.name === name) return e?.[kind]?.steps || null;
-    }
-    return null;
+    return C20().stepsOfIn(classDataLoaded() ? classOptData : null, name, kind);
 }
 
 function classFeaturesOf(key) {
-    if (!classBaseData.length) return null;
-    return classBaseData.find(c => String(c.name).toLowerCase() === key)?.features || null;
+    return C20().classFeaturesIn(classBaseData, key);
 }
 
 const shapeData = () => ({ stepsOf, classFeatures: classFeaturesOf });
@@ -2577,7 +2510,10 @@ function adoptMerged(merged) {
 // Everything that shows the character, after it changed underneath the page.
 // The field being typed in keeps its text and caret: the player's own edit
 // is saved (and stamped) when they leave it, as it would have been anyway.
-function rerenderSheet() {
+function rerenderSheet(keepHeld = false) {
+    // The page may have adopted a cloud copy: the shared sections' character
+    // is built again from state the next time one asks (sheet host, S4).
+    if (!keepHeld) _hostChar = null;
     const f = document.activeElement;
     const typing = f?.id && /^(INPUT|TEXTAREA)$/.test(f.tagName)
         ? { id: f.id, v: f.value, s: f.selectionStart, e: f.selectionEnd } : null;
@@ -2586,6 +2522,9 @@ function rerenderSheet() {
         renderProgression, renderOtherGains, applyTheme, updateXpDisplay, syncRecoveryInputs,
         syncRecoveryUI, renderCustomResEditorList, renderSpellsPanel]) {
         try { fn(); } catch (e) { console.warn('[ARC] redraw after a cloud change:', e); }
+    }
+    for (const m of _sheetMounts) {
+        try { m.redraw(); } catch (e) { console.warn('[ARC] redraw of a shared sheet section:', e); }
     }
     if (typing) {
         const el = document.getElementById(typing.id);
@@ -2609,6 +2548,199 @@ function syncRecoveryInputs() {
     // Empty means the sheet's default wording, which lives in the HTML.
     if (state.char.poDesc) setInput('po-desc', state.char.poDesc);
     if (state.char.lrDesc) setInput('lr-desc', state.char.lrDesc);
+}
+
+// ── THE SHARED SHEET'S HOST (one-sheet S4) ────────────────────────────────────
+// What a shared sheet section asks of this page. The contract is
+// scripts/check20/sheet/host.js; sections are mounted through
+// window.Check20Sheet (scripts/check20/bridge.js). Nothing is mounted yet: S5
+// mounts Inventory with mountSheetSection(). Notes:
+// gaslight/docs/notes/one-sheet-s4.md.
+
+// The character the sections edit, in the one shape. Held, because a section
+// edits it in place and canonicalFromPhone makes a new object every call.
+// Dropped by rerenderSheet (a cloud copy was adopted) and built again on the
+// next getChar(). Without `chat`: the chat is this page's, and handing it back
+// through applyCanonical would replace state.chat with an old copy.
+let _hostChar = null;
+const _sheetMounts = new Set();
+
+function hostChar() {
+    if (!_hostChar) {
+        _hostChar = currentCanonical();
+        delete _hostChar.chat;
+    }
+    return _hostChar;
+}
+
+// Derived numbers and stamps, written back into the held character in place,
+// so a section holding it reads what the page now has.
+function refreshHostChar(ch) {
+    const fresh = currentCanonical();
+    delete fresh.chat;
+    for (const k of Object.keys(ch)) if (!(k in fresh)) delete ch[k];
+    Object.assign(ch, fresh);
+}
+
+// A section edited `ch`. Into state without moving the baseline (saveState
+// stamps an edit against the copy from before it, S2), then reconciled, saved
+// and redrawn. 'text' is a text field mid-edit: saved, not redrawn.
+function hostChanged(ch, what) {
+    if (!ch || typeof ch !== 'object') return;
+    const { chat: _ignored, ...rest } = ch;
+    const before = _canonBase;
+    applyCanonical(rest);
+    _canonBase = before;
+    saveState();
+    if (what !== 'text') { recalcArmorBonuses(); calcDerived(); }
+    refreshHostChar(ch);
+    _hostChar = ch;
+    if (what !== 'text') rerenderSheet(true);
+}
+
+// Posting to this page's chat, as every other card here is posted. The shared
+// cards draw the table's 'note' and 'sys' entries too, so a section's entry
+// goes in as it is, with this character's name and the time.
+function hostPost(entry) {
+    state.chat.unshift(entry);
+    if (state.chat.length > 100) state.chat.length = 100;
+    saveState();
+    renderChat();
+}
+
+function hostSay(entry) {
+    if (!entry || typeof entry !== 'object') return;
+    const who = entry.type === 'sys' ? {} : { charName: state.char.name || '' };
+    hostPost({ ...who, ...entry, time: chatTimestamp() });
+}
+
+function hostRollDice({ label = '', formula = '' } = {}) {
+    const r = C20().diceMessage({ charName: state.char.name || '', label, formula });
+    if (!r) {
+        hostSay({ type: 'sys', text: `Could not read "${formula}". Try NdM+K, like 2d6+3.` });
+        return null;
+    }
+    const msg = { ...r, time: chatTimestamp() };
+    hostPost(msg);
+    return msg;
+}
+
+// The phone has no plain toast; the chat toast (chat-watch.js) is the nearest.
+function hostToast(text) {
+    if (typeof showChatToast === 'function') showChatToast(String(text || ''), '', null, 'OK');
+    else console.info('[ARC]', text);
+}
+
+function hostData(name) {
+    const list = a => (Array.isArray(a) && a.length ? a : null);
+    switch (name) {
+        case 'class-new': return classDataLoaded() ? classOptData : null;
+        case 'classes': return list(classBaseData);
+        case 'species': return list(allSpeciesData);
+        case 'weapons': return list(weaponsData);
+        case 'armor': return list(armorData);
+        case 'spells': return list(spellsData);
+        case 'conditions': return list(conditionsData);
+        case 'damage': return damageJson;
+        case 'items': return _itemsData;
+        default: return null;
+    }
+}
+
+let _itemsData = null;
+async function loadItemsData() {
+    if (_itemsData) return;
+    try { _itemsData = await (await fetch(DATA_BASE + 'items.json')).json(); }
+    catch (e) { console.warn('Could not load items', e); }
+}
+
+// Each name onto this page's own loader. The loaders log a failure rather
+// than throw, so this resolves either way and data() stays null for a file
+// that did not arrive.
+const HOST_LOADERS = {
+    'class-new': loadClassData, classes: loadClassData, species: loadSpeciesData,
+    weapons: loadWeapons, armor: loadWeapons, damage: loadWeapons,
+    spells: loadSpells, conditions: loadConditions, items: loadItemsData,
+};
+const _hostLoading = new Map();
+function hostLoad(...names) {
+    const fns = new Set(names.filter(n => hostData(n) === null).map(n => HOST_LOADERS[n]).filter(Boolean));
+    return Promise.all([...fns].map(fn => {
+        if (!_hostLoading.has(fn)) _hostLoading.set(fn, Promise.resolve(fn()).finally(() => _hostLoading.delete(fn)));
+        return _hostLoading.get(fn);
+    })).then(() => undefined);
+}
+
+function hostRoom() {
+    if (!localStorage.getItem('arc-room')) return null;
+    const uid = window.__arc?.uid || '';
+    return {
+        uid,
+        peers: roomPlayers.filter(p => p.id !== uid).map(p => ({ uid: p.id, name: p.name || 'Player' })),
+    };
+}
+
+// Give `count` of `item` (an item of the held character) to the party pile or
+// a player, as the give dialog does: sent first, off the sheet only once the
+// write succeeded, the Off-Action line in a fight, the line in the room chat.
+async function hostGive(item, count, to) {
+    const C = C20();
+    const ch = hostChar();
+    if (!item || !(ch.equipment || []).includes(item)) { hostToast('That item is not on this sheet.'); return false; }
+    if (!localStorage.getItem('arc-room') || !window.__arc?.db) { hostToast('Join a session to give items to your party.'); return false; }
+    const have = C.qtyOf(item);
+    const n = Math.min(have, Math.max(1, Math.floor(+count) || have));
+    const from = state.char?.name || 'Player';
+    const payload = await sendItemAway(item, n, to || { kind: 'party' });
+    if (!payload) { hostToast('The item could not be sent. Try again.'); return false; }
+    const gone = C.detach(ch, item, n, { name: from });
+    equipSaid = gone.said;
+    hostChanged(ch, 'equipment');
+    if (gone.swap && fightRunning()) pushChat(gone.swap, 'msg', true);
+    announceGift(payload, n, to || { kind: 'party' }, from);
+    return true;
+}
+
+/** This page as a sheet host (scripts/check20/sheet/host.js). */
+function companionHost() {
+    return {
+        getChar: hostChar,
+        changed: hostChanged,
+        roll: (spec, opts) => openTray(spec || {}, opts || {}, out => postTrayRoll(out)),
+        rollDice: hostRollDice,
+        say: hostSay,
+        toast: hostToast,
+        data: hostData,
+        load: hostLoad,
+        inFight: () => fightRunning(),
+        isNarrator: () => false,
+        layout: 'touch',
+        room: hostRoom,
+        give: hostGive,
+    };
+}
+
+// Mounts a shared section into `el` and redraws it with the rest of the page
+// (rerenderSheet). For S5 onwards.
+function mountSheetSection(name, el) {
+    const m = window.Check20Sheet.mountSection(name, el, companionHost());
+    _sheetMounts.add(m);
+    return {
+        redraw: () => m.redraw(),
+        unmount() { _sheetMounts.delete(m); m.unmount(); },
+    };
+}
+
+// Once, when the class data is in: does this page meet the host contract?
+// Changes nothing; a warning in the console if it does not.
+let _hostProbed = false;
+function probeSheetHost() {
+    if (_hostProbed) return;
+    _hostProbed = true;
+    try {
+        if (!window.Check20Sheet) throw new Error('window.Check20Sheet is not loaded');
+        window.Check20Sheet.checkHost(companionHost());
+    } catch (e) { console.warn('[ARC] the sheet host is incomplete:', e.message || e); }
 }
 
 
@@ -3168,16 +3300,13 @@ function closeGiveDialog() {
     giveItemRef = null;
 }
 
-async function giveItemTo(target) {
-    const item = giveItemRef;
-    if (!item) return closeGiveDialog();
+// Writes the gift or pile entry for `count` of `item`. Resolves with what was
+// sent, or null (no room, or the write failed). The item is not touched.
+async function sendItemAway(item, count, target) {
+    const arc  = window.__arc;
+    const room = localStorage.getItem('arc-room');
+    if (!arc?.db || !room) return null;
 
-    const arc   = window.__arc;
-    const room  = localStorage.getItem('arc-room');
-    if (!arc?.db || !room) return closeGiveDialog();
-
-    const have    = C20().qtyOf(item);
-    const count   = Math.min(have, Math.max(1, Math.floor(+document.getElementById('give-qty')?.value) || have));
     const from    = state.char?.name || 'Player';
     const payload = C20().transferPayload(
         { ...item, category: item.category || inferEquipCategory(item.name, item.notes) }, count,
@@ -3200,8 +3329,32 @@ async function giveItemTo(target) {
         }
     } catch(e) {
         console.error('[ARC] give item failed:', e);
-        return closeGiveDialog();
+        return null;
     }
+    return payload;
+}
+
+// The line in the room chat that says where it went.
+function announceGift(payload, count, target, from) {
+    broadcastChatEntry({
+        type: 'feature',
+        name: count > 1 ? `${payload.name} ×${count}` : payload.name,
+        tags: [target.kind === 'party' ? `${from} → Party Inventory` : `${from} → ${target.name}`],
+        desc: payload.desc,
+        time: chatTimestamp(),
+        diceRolls: [],
+    });
+}
+
+async function giveItemTo(target) {
+    const item = giveItemRef;
+    if (!item) return closeGiveDialog();
+
+    const have    = C20().qtyOf(item);
+    const count   = Math.min(have, Math.max(1, Math.floor(+document.getElementById('give-qty')?.value) || have));
+    const from    = state.char?.name || 'Player';
+    const payload = await sendItemAway(item, count, target);
+    if (!payload) return closeGiveDialog();
 
     // Only leaves the sheet once the write succeeded
     // (an equipped item is put away first, by the shared rule)
@@ -3211,14 +3364,7 @@ async function giveItemTo(target) {
     saveState();
     recalcArmorBonuses(); renderEquipment(); renderInventory(); calcDerived();
 
-    broadcastChatEntry({
-        type: 'feature',
-        name: count > 1 ? `${payload.name} ×${count}` : payload.name,
-        tags: [target.kind === 'party' ? `${from} → Party Inventory` : `${from} → ${target.name}`],
-        desc: payload.desc,
-        time: chatTimestamp(),
-        diceRolls: [],
-    });
+    announceGift(payload, count, target, from);
 
     closeGiveDialog();
 }
