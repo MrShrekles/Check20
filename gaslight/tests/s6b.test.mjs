@@ -369,6 +369,18 @@ const btn = dataset => ({ dataset });
   ok(left.includes('Recovery</h2>') && left.includes('Resources</h2>'), 'paper: Recovery and Resources sit under the checks');
 }
 
+/* ---- each room its own table and chat (follow-up) ---- */
+{
+  const sess = read('gaslight/scripts/session.js');
+  ok(sess.includes('session.room ? `${LEGACY_AUTOSAVE}.${session.room}` : LEGACY_AUTOSAVE'), "the narrator's table is saved per room");
+  const auto = read('gaslight/scripts/autosave.js');
+  ok(auto.includes('function adoptLegacy()') && /adoptLegacy\(\);\s*const raw = read\(KEY\);/.test(auto), 'the old shared table moves once into a room');
+  const cs = read('gaslight/scripts/chatsync.js');
+  ok(cs.includes("state.chat = state.chat.filter(m => !m.rid || m.room === session.room);"), "another room's lines leave the log");
+  ok(cs.includes('m.room = session.room;') && cs.includes('room: session.room,'), 'every room line says its room');
+  ok(cs.includes('const { local, room: _room, ...rest } = m;'), 'and that is not written to the room');
+}
+
 console.log(`\n  ${pass} passed, ${fail} failed\n`);
 for (const f of fails) console.log('  FAIL  ' + f + '\n');
 process.exit(fail ? 1 : 0);

@@ -80,3 +80,15 @@ Also fixed on the way: `gaslight/scripts/chat.js` had a literal backspace charac
 Check by hand, added:
 15. Companion in one tab, table in another, same browser: join a room on the table as a player. The Companion reloads into that room; its own rolls and the Narrator's lines show in its Session Chat.
 16. Table: float the Player sheet near the right edge, shrink the browser: it stays reachable; widen it again: back where it was.
+
+## Second follow-up: one table for every room
+
+The user opened a new room as Narrator and found the last room's maps, tokens and chat in it. The narrator's table was autosaved under one key (`gaslight.autosave`) whatever the room, so a new room loaded the old table and published it. The chat log came with it, holding the old room's lines: a player's rolls seen "on the table" may have arrived in an earlier room, which hid that the phone and the table were not in the same room.
+
+- The narrator's table is saved per room: `gaslight.autosave.<CODE>` (`session.js` `autosaveKey`); the table with no room keeps `gaslight.autosave`. Decided by the user: each room its own.
+- The old shared table moves once, into the first room opened as Narrator after the change (`autosave.js` `adoptLegacy`, marker `gaslight.autosave.adopted`); every other room starts empty. If that is the wrong room, open it once with `&fresh` in the URL.
+- Chat: every room line on the table records its room (`m.room`, not written to Firestore). When the table connects, lines from another room, or from before lines said, leave the log; the room's own come back from the server. Local lines (never sent) stay.
+
+Check by hand, added:
+17. As Narrator, create a new room: empty map, no tokens, empty chat apart from the room's own. Reopen the old room: its table is back.
+18. Phone and table in the same room (check the code on both): the phone's roll shows in both chats, and the Narrator's line shows on the phone.

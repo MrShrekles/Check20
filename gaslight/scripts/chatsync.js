@@ -62,11 +62,12 @@ export function postToRoom(m) {
   const a = arc();
   const rid = crypto.randomUUID();
   m.rid = rid;
+  m.room = session.room;   // which room's log it belongs to (see startChatSync)
   seen.add(rid);
 
   /* Only what the card needs. `postedAt` is the server's clock, which is the
      only one every device agrees on — `time` is a local string for display. */
-  const { local, ...rest } = m;
+  const { local, room: _room, ...rest } = m;
   /* A message is whatever the card that made it put in, so it can carry an
      undefined field as easily as the board can — and Firestore refuses one. */
   const clean = v => (Array.isArray(v) ? v.map(clean)
@@ -98,6 +99,7 @@ function fromRoom(id, d) {
   return {
     ...d,
     rid: id,
+    room: session.room,
     type: CARD_TYPES.includes(type) ? type : 'msg',
     charName: d.charName || d.author || '',
     text: d.text || '',
@@ -184,6 +186,16 @@ export function stopChatSync() {
 export function startChatSync() {
   if (!ready()) return false;
   stopChatSync();
+
+  /* The table is saved once, not per room, so its log can hold another
+     room's lines: a new room opened showing the last room's chat, and a
+     player's rolls seemed to reach this table from a room they were not in.
+     A line from the room says which room; any from another one, or from
+     before lines said, are dropped here. Lines that never went to a room
+     (no rid) stay. The room's own come back from the server below. */
+  const before = state.chat.length;
+  state.chat = state.chat.filter(m => !m.rid || m.room === session.room);
+  if (state.chat.length !== before) { seen.clear(); paintLog(); }
 
   /* Anything already in the log that came from the room keeps its place, so a
      reconnect does not duplicate the backlog. */

@@ -60,8 +60,13 @@ export const toolAllowed = t => !isPlayerMode() || PLAYER_TOOLS.has(t);
 export const PLAYER_CHAR_ID = 'player';
 
 /** The storage key autosave should use: a player's table is kept apart from
-    the narrator's, which matters most when both are tested in one browser. */
-export const autosaveKey = () => isPlayerMode() ? 'gaslight.player' : 'gaslight.autosave';
+    the narrator's, which matters most when both are tested in one browser.
+    The narrator's is per room (S6b follow-up): one key for every room meant a
+    new room opened with the last room's scenes, tokens and chat, and
+    published them into it. The table with no room keeps the old key. */
+export const LEGACY_AUTOSAVE = 'gaslight.autosave';
+export const autosaveKey = () => (isPlayerMode() ? 'gaslight.player'
+  : session.room ? `${LEGACY_AUTOSAVE}.${session.room}` : LEGACY_AUTOSAVE);
 
 /** Called before the first render. Sets up anything that changes the layout. */
 export function applySessionChrome() {

@@ -10,7 +10,7 @@
      window.gaslight.clearLocal()  from the console */
 
 import { snapshot, applyTable } from './persistence.js';
-import { autosaveKey } from './session.js';
+import { autosaveKey, LEGACY_AUTOSAVE, session, isPlayerMode } from './session.js';
 import { toast } from './dom.js';
 import { publishBoard, syncing } from './sync.js';
 import { publishJournal } from './journalsync.js';
@@ -106,9 +106,25 @@ export function clearLocal() {
 const read = k => { try { return localStorage.getItem(k); } catch { return null; } };
 const put = (k, v) => { try { localStorage.setItem(k, v); return true; } catch { return false; } };
 
+/* Before tables were per room there was one, and it belonged to whichever
+   room the narrator was using. It moves, once, into the first room opened
+   after the change (the one in use); every other room starts empty. The
+   table with no room keeps its copy. */
+const ADOPTED_KEY = LEGACY_AUTOSAVE + '.adopted';
+function adoptLegacy() {
+  if (isPlayerMode() || !session.room || KEY === LEGACY_AUTOSAVE) return null;
+  if (read(KEY) || read(ADOPTED_KEY)) return null;
+  const old = read(LEGACY_AUTOSAVE);
+  put(ADOPTED_KEY, session.room);
+  if (!old) return null;
+  put(KEY, old);
+  return old;
+}
+
 export function restore() {
   if (new URLSearchParams(location.search).has('fresh')) return false;
 
+  adoptLegacy();
   const raw = read(KEY);
   if (raw) {
     /* Before this session writes a single byte, keep the table as it arrived.
