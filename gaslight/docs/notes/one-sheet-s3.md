@@ -35,7 +35,7 @@ The table and the Companion each had their own armor recalculation (`recalcEquip
 
 ## Open question
 
-- "Magic -1" and similar in armor text is not a check name and is ignored on both apps. Does "Magic" mean the spellcasting check? If so, it needs a rule (probably: the character's `castingCheck`); none was invented here.
+- "Magic -1" and similar in armor text is not a check name and is ignored on both apps. Does "Magic" mean the spellcasting check? If so, it needs a rule (probably: the character's `castingCheck`); none was invented here. **Answered 2026-11-10:** yes, "Magic" means the spellcasting check (default Spirit; each mage path names its own). Built in S9.
 
 ## Known limits
 
