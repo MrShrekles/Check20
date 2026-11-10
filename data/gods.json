@@ -117,7 +117,8 @@
     "rank": 2,
     "lineage": "Primordial",
     "children": "Hamsa, Yurmundas, Burnfyre, Nocha, Hpem, Night Mother, Hav, Karne, Noh",
-    "origin": "nature"
+    "origin": "nature",
+    "tree": "Nature"
   },
   {
     "name": "Khalas God-Dragon",
@@ -567,7 +568,8 @@
     "rank": 104,
     "lineage": "",
     "children": "",
-    "origin": "nature"
+    "origin": "nature",
+    "tree": "Insect"
   },
   {
     "name": "The Ink Lord",
@@ -582,7 +584,8 @@
     "rank": 106,
     "lineage": "",
     "children": "",
-    "origin": "nature"
+    "origin": "nature",
+    "tree": "Insect"
   },
   {
     "name": "The Salt Lord",
@@ -762,7 +765,8 @@
     "rank": 100,
     "lineage": "Asmodeus",
     "children": "Tuchulcha",
-    "origin": "chrono, malform"
+    "origin": "chrono, malform",
+    "tree": "Insect"
   },
   {
     "name": "Atropos",
