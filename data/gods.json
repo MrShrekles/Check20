@@ -669,7 +669,7 @@
     "curseName": "The curse of the Blood Lord",
     "cursePassive": "",
     "location": "Khunfaris",
-    "rank": 322,
+    "rank": 324,
     "lineage": "",
     "children": "",
     "origin": "nature"
@@ -684,7 +684,7 @@
     "curseName": "The curse of the Lord of Crime",
     "cursePassive": "",
     "location": "Khunfaris",
-    "rank": 321,
+    "rank": 322,
     "lineage": "",
     "children": "",
     "origin": "nature"
@@ -699,7 +699,7 @@
     "curseName": "The curse of the Lord of Tech",
     "cursePassive": "",
     "location": "Khunfaris",
-    "rank": 323,
+    "rank": 326,
     "lineage": "",
     "children": "",
     "origin": "nature, tech"
@@ -1254,7 +1254,7 @@
     "curseName": "The curse of B",
     "cursePassive": "",
     "location": "Fey, Summer",
-    "rank": 350,
+    "rank": 330,
     "lineage": "Caishen",
     "children": "",
     "origin": "nature"
@@ -1269,7 +1269,7 @@
     "curseName": "The curse of Beinvinger",
     "cursePassive": "",
     "location": "Fey, Winter",
-    "rank": 356,
+    "rank": 340,
     "lineage": "Baba Yaga",
     "children": "",
     "origin": "nature, life"
@@ -1284,7 +1284,7 @@
     "curseName": "The curse of Nasius",
     "cursePassive": "",
     "location": "Fey, Spring",
-    "rank": 363,
+    "rank": 350,
     "lineage": "Sov",
     "children": "",
     "origin": "nature"
@@ -1299,7 +1299,7 @@
     "curseName": "The curse of Orod",
     "cursePassive": "",
     "location": "Ostrio",
-    "rank": 375,
+    "rank": 360,
     "lineage": "Gash",
     "children": "",
     "origin": "vozian"
@@ -1314,7 +1314,7 @@
     "curseName": "The curse of Slytha",
     "cursePassive": "",
     "location": "Ostrio, Prime",
-    "rank": 388,
+    "rank": 370,
     "lineage": "Ianuvarius",
     "children": "",
     "origin": ""
@@ -1329,7 +1329,7 @@
     "curseName": "The curse of Ixiros",
     "cursePassive": "",
     "location": "Ostrio, Prime",
-    "rank": 394,
+    "rank": 380,
     "lineage": "Iunovar",
     "children": "",
     "origin": ""
@@ -1359,7 +1359,7 @@
     "curseName": "The curse of August",
     "cursePassive": "",
     "location": "",
-    "rank": 419,
+    "rank": 420,
     "lineage": "Austriarch",
     "children": "",
     "origin": ""
@@ -1374,7 +1374,7 @@
     "curseName": "The curse of Queldethenarous",
     "cursePassive": "",
     "location": "Ostrio, Prime",
-    "rank": 406,
+    "rank": 390,
     "lineage": "Khalas",
     "children": "",
     "origin": "dragon, arcane"
@@ -1389,7 +1389,7 @@
     "curseName": "The curse of Bonkfyre",
     "cursePassive": "",
     "location": "Ostrio, Prime",
-    "rank": 413,
+    "rank": 410,
     "lineage": "Burnfyre",
     "children": "",
     "origin": "chaos, nature"
@@ -1419,7 +1419,7 @@
     "curseName": "The curse of Caivie",
     "cursePassive": "",
     "location": "Fey",
-    "rank": 431,
+    "rank": 430,
     "lineage": "Beinvinger",
     "children": "",
     "origin": "nature"
@@ -1434,7 +1434,7 @@
     "curseName": "The curse of Huginn",
     "cursePassive": "",
     "location": "All",
-    "rank": 438,
+    "rank": 440,
     "lineage": "Kistar",
     "children": "",
     "origin": "pure"
@@ -1524,7 +1524,7 @@
     "curseName": "",
     "cursePassive": "",
     "location": "Ostrio, Dwelfmire",
-    "rank": 475,
+    "rank": 474,
     "lineage": "Prismadon",
     "children": "",
     "origin": "elemental, dragon"
@@ -1539,7 +1539,7 @@
     "curseName": "The curse of Hyrsam",
     "cursePassive": "",
     "location": "fey",
-    "rank": 481,
+    "rank": 476,
     "lineage": "Meris",
     "children": "",
     "origin": "nature"
@@ -1554,7 +1554,7 @@
     "curseName": "The curse of Principle",
     "cursePassive": "",
     "location": "Ostrio, Prime",
-    "rank": 488,
+    "rank": 500,
     "lineage": "Bhaal",
     "children": "",
     "origin": "chaos"
@@ -1569,7 +1569,7 @@
     "curseName": "The curse of Belial",
     "cursePassive": "",
     "location": "Ordealis",
-    "rank": 494,
+    "rank": 480,
     "lineage": "Tiamat",
     "children": "",
     "origin": "vozian"
@@ -1584,7 +1584,7 @@
     "curseName": "The curse of Guardian",
     "cursePassive": "",
     "location": "Imprisoned",
-    "rank": 500,
+    "rank": 490,
     "lineage": "Chronus",
     "children": "",
     "origin": ""
