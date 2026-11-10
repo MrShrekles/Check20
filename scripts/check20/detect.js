@@ -135,3 +135,16 @@ export function detectCastingCheck(sources) {
 export function detectSpellcasting(sources) {
   return { mana: detectMana(sources), cast: detectCastingCheck(sources) };
 }
+
+/* ---- armor without its penalties (S6b A7) ----
+   The Tank's Heavy ("suffer no penalties from wearing armor") and the
+   Warlord's Armor step say it the same way. Read from the same sources as
+   Mana, so a step counts once it is held. */
+const NO_ARMOR_PENALTY = /\bno penalt(?:y|ies) (?:from|for) (?:wearing )?armou?r\b/i;
+
+/** The first source that frees this character from armor's penalties, or null.
+    @returns {{ from: string } | null} */
+export function detectNoArmorPenalty(sources) {
+  for (const src of sources || []) if (NO_ARMOR_PENALTY.test(src?.text || '')) return { from: src.from };
+  return null;
+}

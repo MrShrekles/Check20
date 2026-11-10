@@ -160,8 +160,11 @@ const plainOpts = o => ({ ...o, checks: { ...o.checks, why: undefined }, modFor:
   ok(!('spend' in r.opts), 'an attack spends nothing');
   const host = nullHost(ch);
   inv.attackWith(host, ch, { name: 'Odd', check: 'Dancing', equipped: true });
-  is(host.calls.filter(c => c[0] === 'toast').map(c => c[1]), ['"Dancing" is not a check'], 'an unreadable check is a toast, not a roll');
-  ok(!host.calls.some(c => c[0] === 'roll'), 'and nothing is rolled');
+  // S6b A5: an unreadable check opens the tray on Agility and asks.
+  ok(!host.calls.some(c => c[0] === 'toast'), 'an unreadable check is not a toast');
+  const odd = host.calls.find(c => c[0] === 'roll');
+  is([odd?.[2]?.checks?.key, odd?.[2]?.checks?.suggested, odd?.[2]?.checks?.whyShort], ['agi', [], 'No check listed'],
+    'it opens the tray on Agility, suggesting nothing');
 
   const lamp = inv.itemRoll(ch, { name: 'Lamp oil', category: 'Potions & Salves', description: 'Burns for [[1d4]] fire' });
   is([lamp.spec.damage?.formula, lamp.opts.checks.key, lamp.opts.damageOnly], ['1d4', null, true], 'an item roll: no check, its dice, damage only offered');

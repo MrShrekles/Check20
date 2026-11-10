@@ -198,13 +198,13 @@ The user tested with one character (Gormak Tellvine) open on the Companion and t
 
 **Part A: faults. Fix before S7, because Play builds on all of them.**
 
-- [ ] A1. Chat reaches the table but not the Companion. Rolls, features and items sent to chat show on the VTT and never appear in the Companion's Session Chat.
-- [ ] A2. A player token placed on the map comes out blank: no health shown, and its values cannot be adjusted.
-- [ ] A3. On the Companion, Armor and Wounds do not refresh when gear is equipped or unequipped. They only caught up after a second swap.
-- [ ] A4. Weapons in the Companion inventory have lost their details. The edit form shows Damage, Type, Checks, Range and Properties empty, with the whole stat line sitting in Notes ("1d4 Piercing; Agility, Strength; Melee; 1 hand, Light; Bulk: 1"). Armor is mostly intact. Parse the stat line into the fields, once, in shared code, for old and new items.
-- [ ] A5. Equipped weapons have no clear attack roll button on the Companion. Likely follows from A4.
-- [ ] A6. The Narrator's view of a player sheet does not show Bio.
-- [ ] A7. Check: the Tank feature "Heavy" says no penalties from wearing armor, yet the sheet shows -2 on Stealth and Survival from Arcane Robes. Fix if the sheet is wrong; ask the user if the rule is unclear.
+- [x] A1. Chat reaches the table but not the Companion. Rolls, features and items sent to chat show on the VTT and never appear in the Companion's Session Chat.
+- [x] A2. A player token placed on the map comes out blank: no health shown, and its values cannot be adjusted.
+- [x] A3. On the Companion, Armor and Wounds do not refresh when gear is equipped or unequipped. They only caught up after a second swap.
+- [x] A4. Weapons in the Companion inventory have lost their details. The edit form shows Damage, Type, Checks, Range and Properties empty, with the whole stat line sitting in Notes ("1d4 Piercing; Agility, Strength; Melee; 1 hand, Light; Bulk: 1"). Armor is mostly intact. Parse the stat line into the fields, once, in shared code, for old and new items.
+- [x] A5. Equipped weapons have no clear attack roll button on the Companion. Likely follows from A4.
+- [x] A6. The Narrator's view of a player sheet does not show Bio.
+- [x] A7. Check: the Tank feature "Heavy" says no penalties from wearing armor, yet the sheet shows -2 on Stealth and Survival from Arcane Robes. Fix if the sheet is wrong; ask the user if the rule is unclear.
 
 **Part B: changes the user asked for. Same on the VTT and the Companion.**
 

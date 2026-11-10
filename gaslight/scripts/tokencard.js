@@ -19,6 +19,9 @@ import { cardActions, attackWith } from './gear.js';
 import { askRoll } from './rolltray.js';
 import { isPlayerMode, PLAYER_CHAR_ID } from './session.js';
 import { noteHTML, wireNote, noteReadable } from './tokennote.js';
+import { presenceOf, stepPlayerVitals, damagePlayerVitals } from './sync.js';
+import { viewPlayerSheet } from './sheetwin.js';
+import { presenceVitals } from '../../scripts/check20/narratorset.js';
 
 let tokenItem = null;
 const condUI = { open: false, query: '' };
@@ -36,8 +39,82 @@ export function refreshTokenCard() {
   if (tokenItem) showTokenCard(tokenItem);
 }
 
+/* A token the Narrator placed for somebody on the Companion (S6b A2): no
+   character on this table, only the summary their phone writes to the room.
+   The card shows that and steps it; the phone applies the change. */
+const roomPlayerOf = it =>
+  (it && !it.charId && it.playerUid && !isPlayerMode() && !state.playerView) ? presenceOf(it.playerUid) : null;
+
+/** Does this token open the quick card (a character, or a Companion player)? */
+export const hasTokenCard = it => !!(characterFor(it) || roomPlayerOf(it));
+
+function showPlayerCard(it, p) {
+  tokenItem = it;
+  const v = presenceVitals(p) || { woundsCur: 0, woundsMax: 0, armor: 0, conditions: [] };
+  const card = $('tokenCard');
+  const note = noteHTML(it, { editable: true, readable: true });
+  card.innerHTML = `
+    <div class="tchead">
+      <span class="rdot" style="background:${safeColor(it.color)}"></span>
+      <b class="tcname">${esc(p.name || it.name || 'Player')}</b>
+      <button class="icobtn" data-tc="close" title="Close">
+        <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <div class="tcrow">
+      <span class="tclbl">Armor</span>
+      <button class="tcstep" data-tc="ar-" title="−1">−</button>
+      <span class="tcval">${v.armor}</span>
+      <button class="tcstep" data-tc="ar+" title="+1">+</button>
+    </div>
+    <div class="tcrow">
+      <span class="tclbl">Wounds</span>
+      <button class="tcstep" data-tc="hp-" title="−1">−</button>
+      <span class="tcval">${v.woundsCur}/${v.woundsMax}</span>
+      <button class="tcstep" data-tc="hp+" title="+1">+</button>
+    </div>
+    <div class="tcrow">
+      <span class="tclbl">Damage</span>
+      <input type="number" min="0" id="tcDmg" class="tcdmg" placeholder="0">
+      <button class="tcstep" data-tc="dmg" title="Apply damage">✓</button>
+    </div>
+    ${v.conditions.length ? `<div class="tcrow"><span class="tclbl">Conditions</span><span class="tcval">${esc(v.conditions.join(', '))}</span></div>` : ''}
+    ${note}
+    <p class="hint">On the Companion: changes here reach their phone.</p>
+    <div class="tcbtns util">
+      <button class="tbbtn tb-book" data-tc="sheet">Sheet</button>
+      <button class="tbbtn tb-style" data-tc="mark" title="Mark, colour and size">Style</button>
+    </div>`;
+
+  wireNote(card, it, requestDraw);
+  anchorCardBeside(card, it, w2s(it.x, drawnY(it)), state.grid.size, state.cam.z);
+  card.classList.add('on');
+
+  card.onclick = e => {
+    const a = e.target.closest('[data-tc]')?.dataset.tc;
+    if (!a) return;
+    const uid = it.playerUid;
+    if (a === 'close') return hideTokenCard();
+    if (a === 'mark') { hideTokenCard(); return showPopFor(it); }
+    if (a === 'sheet') { hideTokenCard(); return viewPlayerSheet(uid, p.name || it.name); }
+    if (a === 'hp-') stepPlayerVitals(uid, 'wounds', -1);
+    if (a === 'hp+') stepPlayerVitals(uid, 'wounds', 1);
+    if (a === 'ar-') stepPlayerVitals(uid, 'armor', -1);
+    if (a === 'ar+') stepPlayerVitals(uid, 'armor', 1);
+    if (a === 'dmg') {
+      const input = card.querySelector('#tcDmg');
+      if (!damagePlayerVitals(uid, input.value)) return;
+      input.value = '';
+    }
+    refreshTokenCard();
+    requestDraw();
+  };
+}
+
 export function showTokenCard(it) {
   const ch = characterFor(it);
+  const rp = ch ? null : roomPlayerOf(it);
+  if (rp) return showPlayerCard(it, rp);
   if (!ch) return hideTokenCard();
   tokenItem = it;
   reconcile(ch);

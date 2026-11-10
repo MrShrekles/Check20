@@ -196,7 +196,7 @@ is(bio.bioValue('name', null), '', 'null is empty');
 /* ---- wiring ---- */
 {
   const sw = read('companion/service-worker.js');
-  ok(sw.includes("const CACHE = 'arc20-v59'"), 'the Companion cache is bumped');
+  ok(+(sw.match(/const CACHE = 'arc20-v(\d+)'/) || [])[1] >= 59, 'the Companion cache is bumped (v59 or later)');
   for (const f of ['../scripts/check20/sheet/sections/bio.js', '../scripts/check20/loyalty.js', '../styles/sheet/bio.css']) ok(sw.includes(`'${f}'`), `PRECACHE has ${f}`);
   ok(read('scripts/check20/bridge.js').includes("import './sheet/sections/bio.js'"), 'the bridge registers the section');
   ok(read('gaslight/table.html').includes('../styles/sheet/bio.css'), 'the table links the stylesheet');

@@ -237,7 +237,7 @@ function recalcArmorBonuses() {
     fillArmorRatings();
     // phoneGearView maps the phone's own check objects and armor pool into the
     // table's shape, so recalcGear writes armorBonus and res.armor in place.
-    C.recalcGear(C.phoneGearView(state));
+    C.recalcGear(C.phoneGearView(state), { noArmorPenalty: noArmorPenalty() });
 
     renderQuickChecks();
     saveState();
@@ -249,18 +249,28 @@ function recalcArmorBonuses() {
 // live here, tightened so "restore +3 Mana" and "give an ally +2 Mana" no
 // longer count as a pool. Opening steps always count; later ones once bought.
 function spellcasting() {
+    return C20().detectSpellcasting(classTextSources());
+}
+
+// The class text that counts for this character: class features, opening
+// steps, and later steps once bought. Mana, the casting check and armor's
+// penalties (S6b A7) are all read from it.
+function classTextSources() {
     const C = C20();
-    if (!state.char.classKey) return C.detectSpellcasting([]);
+    if (!state.char.classKey) return [];
     const entries = getClassEntries(state.char.classKey);
     const held = { ...tableProgression().pathChecked, ...tableProgression().talentChecked };
-    return C.detectSpellcasting(C.spellcastingSources({
+    return C.spellcastingSources({
         className: state.char.classKey,
         classFeatures: classBaseData.find(c => c.name === state.char.classKey)?.features || [],
         path: state.char.pathName ? entries.find(e => e.name === state.char.pathName) : null,
         talent: state.char.talentName ? entries.find(e => e.name === state.char.talentName) : null,
         held: (name, i) => !!held[C.stepKey(name, i)],
-    }));
+    });
 }
+
+// "Suffer no penalties from wearing armor" (the Tank's Heavy), S6b A7.
+const noArmorPenalty = () => !!C20().detectNoArmorPenalty?.(classTextSources());
 
 // The check the class casts on, or null when it names none (Spirit, then).
 function getSpellcastingStat() {
@@ -387,8 +397,9 @@ async function loadClassData() {
             renderClassView();
             renderProgression();
             calcManaMax();
-            // Step grants need the class data to find their steps.
-            renderQuickChecks();
+            // The class text can free this character from armor's penalties
+            // (S6b A7): worked out again now it is here. Draws the check tiles.
+            recalcArmorBonuses();
         }
         probeSheetHost();
         mountInventoryPanel();
@@ -3134,7 +3145,11 @@ document.addEventListener('arc:firebase-ready', () => {
     // Listen to party members
     _partyUnsub = arc.onSnapshot(
         arc.collection(arc.db, 'rooms', room, 'players'),
-        snap => renderPlayerParty(snap.docs.map(d => ({ id: d.id, ...d.data() }))),
+        snap => {
+            const players = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+            takeNarratorSet(players.find(p => p.id === arc.uid), room);
+            renderPlayerParty(players);
+        },
     );
 
     // Listen to loot
@@ -3617,6 +3632,32 @@ function bindGiveDialog() {
     });
 }
 
+// The Narrator stepped this player's wounds or armor, or dealt damage, from
+// the token on their map (S6b A2): written onto our own players document as
+// `narratorSet`, absolute values. Taken once (the last `at` is kept per room),
+// then the summary goes back to the room as usual.
+function takeNarratorSet(mine, room) {
+    const C = C20();
+    if (!mine || !C.pendingSet) return;
+    const KEY = 'arc-narrator-set-at:' + room;
+    const lastAt = Number(localStorage.getItem(KEY)) || 0;
+    const set = C.pendingSet(mine, lastAt);
+    if (!set) return;
+    localStorage.setItem(KEY, String(set.at));
+    const r = state.resources;
+    const out = C.takeSet({
+        wounds: r.hp.current, woundsMax: r.hp.max,
+        armor: r.armor.current, armorMax: r.armor.max,
+    }, set);
+    r.hp.current = out.wounds;
+    r.armor.current = out.armor;
+    if (out.injured === true) state.activeConditions.add('Injured');
+    if (out.injured === false) state.activeConditions.delete('Injured');
+    if (out.injured !== null) { renderConditions(); syncConditionsBar(); }
+    syncUI(); saveState();
+    syncToRoom({ force: true });
+}
+
 function renderPlayerParty(players) {
     roomPlayers = players;
     const el = document.getElementById('player-party-list');
@@ -3909,7 +3950,11 @@ function applySave(d) {
     if (Array.isArray(d.equipment)) state.equipment = d.equipment.filter(e => e?.name?.trim());
     window.Check20?.autoEquip?.(state); // old saves: equipped / fav, once (check20/inventory.js)
     if (d.progression) Object.assign(state.progression, d.progression);
-    if (Array.isArray(d.chat)) state.chat = d.chat;
+    // Refilled in place, never replaced: joining a room hooks this array's
+    // unshift to send each post to the room. A new array (every cloud adopt
+    // since S2) dropped the hook, and the phone's posts stopped reaching the
+    // room chat (S6b A1).
+    if (Array.isArray(d.chat) && d.chat !== state.chat) state.chat.splice(0, state.chat.length, ...d.chat);
 }
 
 // ── DOM CACHE ─────────────────────────────────────────────────────────────────
@@ -4136,12 +4181,11 @@ function rollInitiative() {
     };
     state.chat.unshift(entry);
     if (state.chat.length > 100) state.chat.length = 100;
-    saveState(); renderChat();
-    broadcastChatEntry(entry);
+    saveState(); renderChat();   // the room hook on unshift sends it; a second send posted it twice
     // Land on the initiative list, not the message log - that is what you rolled for
     setActivePanel('chat');
     document.querySelector('.chat-sub-tab[data-chat-sub="initiative"]')?.click();
-    return total;
+    return r.total;
 }
 
 function bindInitiative() {
@@ -5690,7 +5734,7 @@ function calcDerived() {
     // 30 ft + 5 per 2 Agility / Observation, plus the manual mod and item bonuses.
     // What worn gear adds (moveMod, armor's movePenalty, lowlightMod) is the
     // shared equipMoveBonus / equipLowlightBonus, the sums movement() uses.
-    const speed = C.movementFrom(agi, (state.resources.moveMod || 0) + C.equipMoveBonus(state));
+    const speed = C.movementFrom(agi, (state.resources.moveMod || 0) + C.equipMoveBonus(state, { noArmorPenalty: noArmorPenalty() }));
     const lowlight = C.lowLightFrom(obs, (state.resources.lowlightMod || 0) + C.equipLowlightBonus(state));
 
     const speedEl = document.getElementById('derived-speed');

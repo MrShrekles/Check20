@@ -98,7 +98,9 @@ export const isWielded = it => it?.equipped === true && slotOf(it) === 'weapon' 
 
 /** Which buttons a row carries. */
 export function rowActions(it, section = 'pack') {
-  const wielded = isWielded(it);
+  // Any weapon in hand attacks, a check listed or not: the tray asks for one
+  // when it names none (S6b A5).
+  const wielded = it?.equipped === true && slotOf(it) === 'weapon';
   return {
     attack: wielded,
     // The Companion's roll for anything that is not a weapon: a lantern, a
@@ -137,8 +139,9 @@ export function cardActions(ch, max = 3) {
 export function attackRoll(ch, it) {
   const listed = String(it.check || '').split(',').map(x => x.trim()).filter(Boolean);
   const keys = listed.map(checkKey).filter(Boolean);
-  const key = keys[0];
-  if (!key) return { error: `"${it.check || 'nothing'}" is not a check` };
+  /* No readable check (none written, or "Spellcasting" until S9): the tray
+     opens on Agility, suggests nothing and says why (S6b A5). */
+  const key = keys[0] || 'agi';
   const atk = +it.attackBonus || 0;
   const modFor = k => checkTotal(ch, k) + atk;
   const disFor = k => disadvantageFrom(ch?.conditions, k);
@@ -163,8 +166,10 @@ export function attackRoll(ch, it) {
       checks: {
         key,
         suggested: keys,
-        whyShort: `${it.name} lists`,
-        why: keys.length > 1
+        whyShort: keys.length ? `${it.name} lists` : 'No check listed',
+        why: !keys.length
+          ? `${it.name} names no check${listed.length ? ` this sheet can roll (${listed.join(', ')})` : ''}. Pick the one the Narrator calls for.`
+          : keys.length > 1
           ? `${it.name} can be used with ${listed.join(', ')}. Any other check is the Narrator's call.`
           : `${it.name} lists ${listed[0]}. Any other check is the Narrator's call.`,
       },

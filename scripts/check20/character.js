@@ -19,7 +19,7 @@ import {
   throughArmour, healTo, gainsHeld, checkGainIn, manaGainIn, classResGainIn, unassignedIn,
   CHECK_CAP,
 } from './rules.js';
-import { detectSpellcasting } from './detect.js';
+import { detectSpellcasting, detectNoArmorPenalty } from './detect.js';
 import { activeGear, qtyOf } from './inventory.js';
 
 /* ---- where the class text comes from ---- */
@@ -79,7 +79,18 @@ const sumEquip = (ch, ...fields) => activeGear(ch)
 
 /** Feet that worn gear adds to movement: `moveMod`, plus armor's `movePenalty`
     (the catalogue's -5 / -10 / -20). Only what counts (activeGear) counts. */
-export const equipMoveBonus = ch => sumEquip(ch, 'moveMod', 'movePenalty');
+export const equipMoveBonus = (ch, { noArmorPenalty } = {}) => {
+  const free = noArmorPenalty ?? freeOfArmorPenalty(ch);
+  return activeGear(ch).reduce((n, e) => {
+    const pen = gearNum(e.movePenalty);
+    return n + gearNum(e.moveMod) + (free && isArmor(e) && pen < 0 ? 0 : pen);
+  }, 0);
+};
+
+/** Does the class text free this character from armor's penalties (the Tank's
+    Heavy)? From the class text the table registers (setClassSources); the
+    Companion passes `noArmorPenalty` itself. S6b A7. */
+export const freeOfArmorPenalty = ch => !!(ch?.classKey && detectNoArmorPenalty(classSourcesOf(ch) || []));
 
 /** Feet that worn gear adds to low light. */
 export const equipLowlightBonus = ch => sumEquip(ch, 'lowlightMod');
@@ -138,15 +149,21 @@ export function armorRating(it) {
  * saved before the bonus existed gets one, once: an NPC with a hand-set
  * maximum and no armor keeps that maximum as its bonus; anyone else gets 0.
  *
- * A pool that was blank (0 of 0) fills to the new maximum; otherwise current
- * is kept, clamped to the maximum.
+ * A pool that was blank (0 of 0) fills to the new maximum. Otherwise current
+ * moves by as much as the maximum moved, within 0..max: putting armor on adds
+ * its points, taking it off removes them, and damage it took stays taken
+ * across a swap. (S6b A3: current used to be kept and only clamped, so putting
+ * armor on showed no change until the pool had passed through 0 of 0.)
  *
  * Takes the table's shape (`ch.checks[key]`, `ch.res.armor`, `ch.equipment`).
  * @returns {{ gear: number, bonus: number, max: number }}
  */
-export function recalcGear(ch) {
+export function recalcGear(ch, { noArmorPenalty } = {}) {
   const checks = ch.checks || {};
   for (const k of CHECK_KEYS) if (checks[k]) checks[k].armorBonus = 0;
+  // "Suffer no penalties from wearing armor" (S6b A7): armor's minuses are
+  // skipped, its pluses still count.
+  const free = noArmorPenalty ?? freeOfArmorPenalty(ch);
 
   let gear = 0;
   for (const it of activeGear(ch)) {
@@ -156,6 +173,7 @@ export function recalcGear(ch) {
     const sources = [it.checkBonus, it.checkPenalty];
     if (isArmor(it)) sources.push(it.notes || '');
     for (const [key, val] of Object.entries(parseCheckMods(sources.filter(Boolean).join(', ')))) {
+      if (free && isArmor(it) && val < 0) continue;
       if (checks[key]) checks[key].armorBonus = (checks[key].armorBonus || 0) + val;
     }
   }
@@ -170,9 +188,10 @@ export function recalcGear(ch) {
     a.bonus = !owns && +a.max > 0 ? +a.max : 0;
   }
   const max = Math.max(0, gear + a.bonus);
-  const blank = !(+a.max) && !(+a.current);
+  const was = +a.max || 0;
+  const blank = !was && !(+a.current);
   a.max = max;
-  a.current = blank ? max : Math.min(+a.current || 0, max);
+  a.current = blank ? max : Math.max(0, Math.min((+a.current || 0) + (max - was), max));
   return { gear, bonus: a.bonus, max };
 }
 

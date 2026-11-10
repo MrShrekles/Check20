@@ -42,7 +42,7 @@ import { hideStatCard } from './statcard.js';
 import { initLoot } from './loot.js';
 import { offerGift } from './giftcard.js';
 import { renderPartyGroup } from './partypanel.js';
-import { hideTokenCard } from './tokencard.js';
+import { hideTokenCard, refreshTokenCard } from './tokencard.js';
 import { setTokenPlacedHook } from './monsters.js';
 import { showPopFor, setCardBackHook, hidePop } from './props.js';
 import { initInitiative, renderInit, encounterFields, applyRoomTurn, setConditionsHook } from './initiative.js';
@@ -149,7 +149,9 @@ async function boot() {
   // Arriving on a scene moves the camera, and the zoom label has to follow.
   setZoomHook(() => updateZoomLbl());
   // Someone joining or leaving the room shows up in the Party tab.
-  setPresenceHook(() => renderRoster());
+  /* A Companion player's token reads their wounds and armor from the room
+     (S6b A2), so its ring and card follow too. */
+  setPresenceHook(() => { renderRoster(); requestDraw(); refreshTokenCard(); });
   /* A player arriving with no character is put straight into the creator, and
      the rail has to open on it or the wizard is invisible. */
   /* The player's cloud character arrived, or the phone changed it. */

@@ -22,6 +22,7 @@ import {
   woundsMax, manaMax, manaKnown, classResGain, recalcGear,
 } from '../../scripts/check20/character.js';
 import { SHAPE, toCanonical, pruneDurations } from '../../scripts/check20/shape.js';
+import { readStatLines } from '../../scripts/check20/inventory.js';
 
 /* Feature edits are part of the one character shape (G0.3), so they live
    with it in scripts/check20/shape.js and the phone uses the same code. */
@@ -135,6 +136,7 @@ export function migrateCharacter(ch) {
   if (ch && ch.res && ch.checks && ch.checks.agi) {   // already current
     // The table's shape is the canonical one (G0.3); only the marker was missing.
     ch.shape = SHAPE;
+    readStatLines(ch);   // a kit's written stat line into its fields (S6b A4)
     return ch;
   }
   if (!ch) return makeCharacter({});

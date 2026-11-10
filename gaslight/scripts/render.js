@@ -25,6 +25,12 @@ import {
   PRONE, GHOST_ALPHA, GHOST_DASH,
 } from './condfx.js';
 import { noteReadable, hasNote, noteOf, noteLines } from './tokennote.js';
+import { presenceOf } from './sync.js';
+import { presenceVitals } from '../../scripts/check20/narratorset.js';
+
+/* A token placed for a Companion player has no character here, only the
+   summary their phone writes to the room (S6b A2). */
+const roomVitals = it => (!it.charId && it.playerUid ? presenceVitals(presenceOf(it.playerUid)) : null);
 
 /* ---- a token's outline ----
 
@@ -158,7 +164,9 @@ function hoverLines(it) {
       lines.push(`${Math.max(0, it.hpMax - (it.taken || 0))}/${it.hpMax} wounds`);
     } else {
       const ch = state.chars.find(c => c.id === it.charId);
+      const rv = roomVitals(it);
       if (ch?.res?.hp) lines.push(`${ch.res.hp.current}/${woundsMax(ch)} wounds`);
+      else if (rv) lines.push(`${rv.woundsCur}/${rv.woundsMax} wounds`);
     }
     if (armour > 0) lines.push(`${armour} armor`);
   }
@@ -189,6 +197,8 @@ function woundFraction(it) {
       if (max > 0) return Math.max(0, Math.min(max, ch.res.hp.current ?? max)) / max;
     }
   }
+  const rv = roomVitals(it);
+  if (rv && rv.woundsMax > 0) return Math.max(0, Math.min(1, rv.woundsCur / rv.woundsMax));
   return null;
 }
 
@@ -199,6 +209,8 @@ function armourOf(it) {
     const ch = state.chars.find(c => c.id === it.charId);
     return Math.max(0, ch?.res?.armor?.current || 0);
   }
+  const rv = roomVitals(it);
+  if (rv) return rv.armor;
   return Math.max(0, it.armor || 0);
 }
 
@@ -209,6 +221,8 @@ function conditionsOf(it) {
     const ch = state.chars.find(c => c.id === it.charId);
     return ch?.conditions || [];
   }
+  const rv = roomVitals(it);
+  if (rv) return rv.conditions;
   return it.conditions || [];
 }
 
@@ -851,6 +865,9 @@ function drawItem(it, layer) {
         ringMax = woundsMax(ch);
         ringLeft = Math.max(0, Math.min(ringMax, ch.res.hp.current ?? ringMax));
       }
+    } else {
+      const rv = roomVitals(it);
+      if (rv && rv.woundsMax > 0) { ringMax = rv.woundsMax; ringLeft = Math.min(ringMax, rv.woundsCur); }
     }
 
     if (ringMax > 0) {

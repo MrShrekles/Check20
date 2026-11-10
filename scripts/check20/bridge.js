@@ -42,6 +42,7 @@ import * as accent from './accent.js';
 import { setDuration, dropDuration, roundsLeft, tickDurations, expiryLine } from './durations.js';
 const durations = { setDuration, dropDuration, roundsLeft, tickDurations, expiryLine };
 import * as charmerge from './charmerge.js';
+import * as narratorset from './narratorset.js';
 import * as lookups from './sheet/lookups.js';
 import { registerSection, mountSection, sections } from './sheet/mount.js';
 import { checkHost, HOST_FUNCTIONS, HOST_OPTIONAL, LAYOUTS } from './sheet/host.js';
@@ -63,6 +64,6 @@ window.Check20Sheet = Object.freeze({
   redrawKeepingFocus, focusKey, focusSelector, matchFocus,
   ...html, ...rowcard, ...reorder, ...origins, ...formulas, ...lookups,
 });
-window.Check20 = Object.freeze({ ...dice, ...rules, ...detect, ...character, ...shape, ...cards, ...tray, ...inventory, ...sheetview, ...featurelist, ...invite, ...accent, ...durations, ...charmerge, ...lookups });
+window.Check20 = Object.freeze({ ...dice, ...rules, ...detect, ...character, ...shape, ...cards, ...tray, ...inventory, ...sheetview, ...featurelist, ...invite, ...accent, ...durations, ...charmerge, ...narratorset, ...lookups });
 document.dispatchEvent(new CustomEvent('check20-ready'));
 document.dispatchEvent(new CustomEvent('check20-sheet-ready'));

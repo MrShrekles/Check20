@@ -413,7 +413,7 @@ export function initChat() {
       return;
     }
     let m;
-    if (/^\/poll/i.test(v)) {
+    if (/^\/poll\b/i.test(v)) {
       /* The narrator's, as it is on the website. A player asking the table
          something just asks it. */
       const poll = isPlayerMode() ? null : parsePoll(v);

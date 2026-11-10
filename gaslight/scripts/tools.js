@@ -15,7 +15,7 @@ import { pick, pickStack, chooseFromStack, lockedUnder, doorHit } from './hittes
 import { addPing } from './render.js';
 import { showPopFor, hidePop } from './props.js';
 import { closesPoly } from './drawing.js';
-import { showTokenCard, hideTokenCard, characterFor } from './tokencard.js';
+import { showTokenCard, hideTokenCard, characterFor, hasTokenCard } from './tokencard.js';
 import { openSheet } from './sheet.js';
 import { showMonsterCard, hideMonsterCard } from './monstercard.js';
 import { showStatCard, hideStatCard } from './statcard.js';
@@ -102,7 +102,7 @@ export function openCardFor(it) {
   if (!it) return;
   if (it.kind === 'image') { revealWin('map'); return renderIfOpen('map'); }
   if (it.kind !== 'token') return showPopFor(it);
-  if (characterFor(it)) return showTokenCard(it);
+  if (hasTokenCard(it)) return showTokenCard(it);
   if (it.monster) return showMonsterCard(it);
   return showStatCard(it);
 }

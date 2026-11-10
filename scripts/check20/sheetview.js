@@ -29,6 +29,7 @@ import { checkTotal, checkGain } from './character.js';
 import { classFeatureList, speciesFeatureList } from './featurelist.js';
 import { spellcastingSources, detectCastingCheck } from './detect.js';
 import { escHtml } from './cards.js';
+import { loyaltyVal, loyaltyLabel } from './loyalty.js';
 
 export const SHEET_VERSION = 1;
 /** Quiet time after the last change before the copy is written. */
@@ -131,6 +132,23 @@ export function sheetSnapshot(o, opts = {}) {
     features,
     spells,
   };
+  /* Bio for the Narrator (S6b A6): the details and the contacts. The
+     player's own Notes stay off the wire, as before. Only what is filled in,
+     so a sheet with no Bio fingerprints exactly as it did. */
+  const bio = {};
+  for (const [k, max] of [['age', 40], ['size', 40], ['diet', 60], ['language', 80], ['motivation', 200], ['trinket', 200]]) {
+    const v = str(ch[k], max);
+    if (v) bio[k] = v;
+  }
+  if (Object.keys(bio).length) snap.bio = bio;
+  const npcs = (Array.isArray(ch.npcs) ? ch.npcs : []).filter(n => isObj(n) && str(n.name, NAME_MAX)).slice(0, 40)
+    .map(n => {
+      const o = { name: str(n.name, NAME_MAX), loyalty: loyaltyVal(n.loyalty) };
+      const note = str(n.notes, LINE_MAX);
+      if (note) o.notes = note;
+      return o;
+    });
+  if (npcs.length) snap.npcs = npcs;
   return opts.full ? { ...snap, full: fullOf(ch, opts.data || {}) } : snap;
 }
 
@@ -325,8 +343,14 @@ export function sheetModel(doc) {
     pack: only(packOf(ch)),
     features: Array.isArray(d.features) ? d.features : [],
     spells: Array.isArray(d.spells) ? d.spells : [],
+    bio: isObj(d.bio) ? d.bio : {},
+    npcs: Array.isArray(d.npcs) ? d.npcs : [],
   };
 }
+
+/** Bio's details in the order the sheet shows them (S6b A6). */
+export const SHEET_BIO = [['age', 'Age'], ['size', 'Size'], ['diet', 'Diet'], ['language', 'Language'],
+  ['motivation', 'Motivation'], ['trinket', 'Trinket']];
 
 const e = escHtml;
 const cap = s => (s ? s.charAt(0).toUpperCase() + s.slice(1) : '');
@@ -349,6 +373,12 @@ function itemHtml(it, { history = false } = {}) {
 
 const group = (title, n, body, empty) => `<section class="c20-sv-sec"><h4>${e(title)}${n != null ? ` <small>${n}</small>` : ''}</h4>`
   + (body || `<p class="c20-sv-none">${e(empty)}</p>`) + `</section>`;
+
+function bioHtml(m) {
+  const rows = SHEET_BIO.filter(([k]) => m.bio[k]).map(([k, label]) =>
+    `<span class="c20-sv-vk">${e(label)}</span><span class="c20-sv-vv">${e(m.bio[k])}</span>`);
+  return rows.length ? `<div class="c20-sv-vitals">${rows.join('')}</div>` : '';
+}
 
 /** The page, as an HTML string. Read-only: nothing in it is a control. */
 export function sheetHtml(doc) {
@@ -384,5 +414,10 @@ export function sheetHtml(doc) {
     + group('Pack', m.pack.length, list(m.pack), 'The pack is empty.')
     + group('Features', m.features.length, names(m.features), 'None listed.')
     + group('Spells', m.spells.length, names(m.spells), 'No favourite spells.')
+    + group('Bio', null, bioHtml(m), 'Nothing written yet.')
+    + group('Loyalty & NPCs', m.npcs.length, names(m.npcs.map(n => ({
+      name: n.name,
+      summary: [`${loyaltyLabel(loyaltyVal(n.loyalty))} (${loyaltyVal(n.loyalty) > 0 ? '+' : ''}${loyaltyVal(n.loyalty)})`, n.notes].filter(Boolean).join(' · '),
+    }))), 'No contacts.')
     + `</article>`;
 }

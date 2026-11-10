@@ -49,6 +49,7 @@ import { nextFields } from './nextscenes.js';
 import { preloadMaps, stopPreload } from './roommaps.js';
 import { roomTurn } from './encounter.js';
 import { shareableItems } from './tokennote.js';
+import { stepPlayer, damagePlayer, withSet } from '../../scripts/check20/narratorset.js';
 
 const arc = () => window.__arc;
 
@@ -549,6 +550,9 @@ function watchPlayers(a) {
         name: d.name || 'Player',
         woundsCur: d.woundsCur, woundsMax: d.woundsMax,
         mnCur: d.mnCur, mnMax: d.mnMax,
+        /* A token placed for a Companion player reads these (S6b A2). */
+        armor: d.armor,
+        conditions: Array.isArray(d.conditions) ? d.conditions : [],
         /* serverTimestamp() is null in the local echo of a write, so fall
            back rather than sorting everyone to the bottom. */
         seen: d.updatedAt?.toMillis?.() || Date.now(),
@@ -560,6 +564,32 @@ function watchPlayers(a) {
 
 let onPresence = null;
 export const setPresenceHook = fn => { onPresence = fn; };
+
+/** What the room last heard from this player, or null. */
+export const presenceOf = uid => (uid && present.get(uid)) || null;
+
+/**
+ * The Narrator steps a Companion player's wounds or armor from the map
+ * (S6b A2). Written onto their players document, which the phone listens
+ * to and applies (scripts/check20/narratorset.js); shown here at once, so a
+ * second click steps from the first.
+ */
+export const stepPlayerVitals = (uid, which, delta) => sendPlayerSet(uid, p => stepPlayer(p, which, delta));
+/** Damage from the map card: armor absorbs first, as for a table character. */
+export const damagePlayerVitals = (uid, amount) => sendPlayerSet(uid, p => damagePlayer(p, amount));
+
+function sendPlayerSet(uid, make) {
+  if (!ready() || isPlayerMode()) return false;
+  const p = present.get(uid);
+  const patch = make(p);
+  if (!patch) return false;
+  present.set(uid, withSet(p, patch));
+  const a = arc();
+  a.setDoc(a.doc(a.db, 'rooms', session.room, 'players', uid), patch, { merge: true })
+    .catch(err => { console.warn('[gaslight] could not change a player:', err); toast('That change did not reach the player.'); });
+  onPresence?.();
+  return true;
+}
 
 /* ---- the badge ---- */
 

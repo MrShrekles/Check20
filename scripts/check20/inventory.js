@@ -13,6 +13,117 @@
    Equipping never refuses: what has been equipped longest in the slot goes
    back to the Pack to make room, and the result says which. */
 
+import { ALL_CHECKS } from './rules.js';
+
+/* ---- a stat line in the notes (S6b A4) ----
+
+   The class kit in data/classes.json gives each item a written stat line,
+   "1d6 Piercing; Agility, Strength; Melee; 1 hand, Light; Bulk: 1" or
+   "Armor: 5; Bulk: 1; Stealth +1, Agility +1". Both creators kept that line
+   as the item's notes (or description), and the Companion parsed a weapon's
+   only when its old weapon editor opened. The shared editor (S5) shows the
+   fields, so the line is read into them once, here, for every app: by
+   addToPack for new rows and by autoEquip, which every load runs. */
+
+const STAT_RANGES = ['Melee', 'Reach', 'Short', 'Medium', 'Long', 'Visible'];
+const CHECK_WORDS = new Set(ALL_CHECKS.map(c => c.label.toLowerCase()));
+const DICE = /^(\d*d\d+!?(?:\s*[+-]\s*\d*d?\d+!?)*)\s*(.*)$/i;
+const MOD_PART = /^[A-Za-z]+\s*[+-]\d+$/;
+
+const isCheckList = part => {
+  const words = part.split(',').map(w => w.trim().toLowerCase()).filter(Boolean);
+  return words.length > 0 && words.every(w => CHECK_WORDS.has(w));
+};
+const isRange = part => {
+  const words = part.replace(/\brange\b/ig, '').split(',').map(w => w.trim()).filter(Boolean);
+  return words.length > 0 && words.every(w => STAT_RANGES.some(r => r.toLowerCase() === w.toLowerCase()));
+};
+const rangeText = part => part.replace(/\brange\b/ig, '').split(',').map(w => w.trim()).filter(Boolean)
+  .map(w => STAT_RANGES.find(r => r.toLowerCase() === w.toLowerCase())).join(', ');
+
+/**
+ * Read a written stat line into item fields, or null when the text is not one.
+ * A line is one when its first part is a damage roll or "Armor: N". The
+ * first line only; later lines (a feature's rules) are returned as `rest`.
+ * @returns {null | { fields: object, rest: string }}
+ */
+export function readStatLine(text) {
+  const all = String(text || '').trim();
+  if (!all) return null;
+  const nl = all.indexOf('\n');
+  const line = (nl < 0 ? all : all.slice(0, nl)).trim();
+  const after = nl < 0 ? '' : all.slice(nl + 1).trim();
+  const parts = line.split(';').map(p => p.trim()).filter(Boolean);
+  if (!parts.length) return null;
+  const first = parts[0];
+  const isWeapon = DICE.test(first);
+  const isArmour = /^(?:hefty\s*;\s*)?armou?r\s*:?\s*\d+/i.test(first) || /^armou?r\s*:?\s*\d+/i.test(parts[1] || '') && /^hefty$/i.test(first);
+  if (!isWeapon && !isArmour) return null;
+
+  const fields = {};
+  const props = [];
+  const mods = [];
+  const left = [];
+  parts.forEach((part, i) => {
+    let m;
+    if (i === 0 && isWeapon) {
+      m = part.match(DICE);
+      fields.damage = m[1].replace(/\s+/g, '');
+      const type = m[2].replace(/\bdamage\b/i, '').trim();
+      if (type) fields.damageType = type;
+    } else if ((m = part.match(/^armou?r\s*:?\s*(\d+)$/i))) fields.armor = +m[1];
+    else if ((m = part.match(/^bulk\s*:?\s*(\d+)$/i))) fields.bulk = +m[1];
+    else if ((m = part.match(/^move\s*penalty\s*:?\s*(-?\d+)$/i))) fields.movePenalty = -Math.abs(+m[1]);   // the catalogue's sign
+    else if ((m = part.match(/^checks?\s*:\s*(.+)$/i))) fields.check = m[1].trim();
+    else if (isWeapon && !fields.check && isCheckList(part)) fields.check = part;
+    else if (isWeapon && !fields.range && isRange(part)) fields.range = rangeText(part);
+    else if (part.split(',').every(x => MOD_PART.test(x.trim()))) mods.push(part);
+    else if (isWeapon && !props.length) props.push(part);
+    else if (/^hefty$/i.test(part)) props.push('Hefty');
+    else left.push(part);
+  });
+  if (props.length) fields.properties = props.join(', ');
+  // Check modifiers stay written: recalcGear reads them from an armor row's notes.
+  const rest = [left.join('; '), mods.join(', '), after].filter(Boolean).join('\n');
+  return { fields, rest };
+}
+
+/**
+ * An item whose stat line sits in its notes or description, with the line
+ * read into its fields (filled only where empty) and taken out of the text.
+ * Anything else comes back as it was. Pure: a new object when it changed.
+ */
+export function fromStatLine(it) {
+  if (!it || typeof it !== 'object') return it;
+  if (String(it.damage ?? '').trim() || +it.armor > 0 || +it.armorRating > 0) return it;
+  for (const field of ['notes', 'description']) {
+    const r = readStatLine(it[field]);
+    if (!r) continue;
+    const out = { ...it };
+    for (const [k, v] of Object.entries(r.fields)) {
+      const have = out[k];
+      if (have === undefined || have === null || String(have).trim() === '' || (k === 'bulk' && !+have)) out[k] = v;
+    }
+    if (r.rest) out[field] = r.rest; else delete out[field];
+    const cat = catOf(out);
+    if (r.fields.damage && !WEAPON_CATS.has(cat) && !ARMOUR_CATS.has(cat)) out.category = 'weapon';
+    if (r.fields.armor && !ARMOUR_CATS.has(cat)) out.category = /shield/i.test(out.name || '') ? 'shield' : 'armor';
+    return out;
+  }
+  return it;
+}
+
+/** Every row of a character read through fromStatLine, in place. */
+export function readStatLines(ch) {
+  const items = Array.isArray(ch?.equipment) ? ch.equipment : null;
+  if (!items) return ch;
+  for (let i = 0; i < items.length; i++) {
+    const next = fromStatLine(items[i]);
+    if (next !== items[i]) items[i] = next;
+  }
+  return ch;
+}
+
 const WEAPON_CATS = new Set(['weapon', 'melee', 'ranged', 'firearm', 'magic']);
 const ARMOUR_CATS = new Set(['armor', 'armour', 'shield']);
 
@@ -202,6 +313,7 @@ export function unequip(ch, it, { name = '' } = {}) {
  * else it goes to the Pack. `onCard` becomes `fav`. Idempotent.
  */
 export function autoEquip(ch) {
+  readStatLines(ch);   // a kit's written stat line into its fields, once (S6b A4)
   const items = list(ch);
   for (const it of items) {
     if (it && typeof it === 'object' && it.onCard !== undefined) {
@@ -232,6 +344,7 @@ export function autoEquip(ch) {
  * is given. Returns the row that now holds them.
  */
 export function addToPack(ch, item, qty = 1, makeId) {
+  item = fromStatLine(item);
   const n = Math.max(1, Math.floor(+qty) > 1 ? Math.floor(+qty) : qtyOf(item));
   const same = list(ch).find(x => x.equipped !== true && sameStack(x, item));
   if (same) { same.qty = qtyOf(same) + n; return same; }
