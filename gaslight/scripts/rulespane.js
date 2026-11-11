@@ -12,24 +12,41 @@
    is speaking as (`speaker`), so a player rolling a table from here rolls it
    in their own name. */
 
-import { $ } from './dom.js';
+import { $, toast } from './dom.js';
 import { tableHost } from './sheethost.js';
+import { togglePin, MAX_PINS } from '../../scripts/check20/pins.js';
 import { mountSection } from '../../scripts/check20/sheet/mount.js';
 import '../../scripts/check20/sheet/sections/rules.js';
 
 let mount = null;
+/* Set by main.js (S11): whose pins the buttons show and change. */
+let active = () => null;
+let changedFn = () => { };
 
-/** The host the pane mounts with: the table's, with the chat speaker. */
+/** The host the pane mounts with: the table's, with the chat speaker, and
+    pins that go on the character whose sheet is set (S11). */
 export function rulesHost() {
-  const host = tableHost({ name: '' }, () => { });
+  const stub = { name: '' };
+  const host = tableHost(stub, () => { });
+  host.getChar = () => active() || stub;
   host.speaker = () => $('speaker')?.value || '';
+  host.pin = p => {
+    const ch = active();
+    if (!ch) return toast('Set a character first: their pins go on their quick bar.');
+    const r = togglePin(ch, p);
+    if (r === 'full') return toast(`The quick bar holds ${MAX_PINS}. Unpin one first.`);
+    if (r) { toast(r === 'added' ? `${p.label} pinned to the quick bar` : `${p.label} unpinned`); changedFn(ch); }
+  };
   return host;
 }
 
 /** Draw it again: after data the section reads has arrived elsewhere. */
 export function renderRulesPane() { mount?.redraw(); }
 
-export function initRulesPane() {
+/** `opts.activeCharacter()` and `opts.changed(ch)` come from sheet.js. */
+export function initRulesPane(opts = {}) {
+  if (typeof opts.activeCharacter === 'function') active = opts.activeCharacter;
+  if (typeof opts.changed === 'function') changedFn = opts.changed;
   const el = $('rulesMount');
   if (!el || mount) return;
   mount = mountSection('rules', el, rulesHost());

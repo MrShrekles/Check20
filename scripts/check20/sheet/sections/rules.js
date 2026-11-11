@@ -20,6 +20,8 @@
 
 import { registerSection } from '../mount.js';
 import { esc, detemplate } from '../html.js';
+import { qpin } from '../pinbtn.js';
+import { makePin } from '../../pins.js';
 import {
   RULES_VIEWS, TABLE_GROUPS, glossaryHits, glossaryTypes, tablesOf, filterTables, groupTables, tableRoll,
   filterConditions, conditionEffect, rollEffect, actionRows, filterActions, groupRows, rulesCounts,
@@ -63,17 +65,17 @@ function tabsHtml(data) {
     `<button type="button" data-r-view="${k}" class="${k === ui.view ? 'on' : ''}" aria-pressed="${k === ui.view}">${label}${n ? `<b>${n[k]}</b>` : ''}</button>`).join('')}</div>`;
 }
 
-function glossaryHtml(data) {
+function glossaryHtml(data, ch) {
   if (!data.glossary) return waiting('glossary', 'The glossary');
   const hits = glossaryHits(data.glossary, ui.q, ui.type);
   if (!hits.length) return empty('No matching terms.');
   return hits.slice(0, 80).map(g =>
-    `<div class="gcard"><b>${esc(g.term)}</b><span class="gcat">${esc(g.type)} &middot; ${esc(g.category)}</span>
+    `<div class="gcard">${qpin(ch, makePin('rule', g.term, g.term))}<b>${esc(g.term)}</b><span class="gcat">${esc(g.type)} &middot; ${esc(g.category)}</span>
       <p>${esc(g.definition)}</p>${g.duration ? `<div class="gdur">${esc(g.duration)}</div>` : ''}</div>`).join('')
     + (hits.length > 80 ? `<div class="hint">${hits.length - 80} more: search to narrow them.</div>` : '');
 }
 
-function tablesHtml(data) {
+function tablesHtml(data, ch) {
   if (!data.damage) return waiting('damage', 'The damage tables');
   const groups = groupTables(filterTables(tablesOf(data.damage), ui.q), TABLE_GROUPS);
   if (!groups.length) return empty('No table matches.');
@@ -86,6 +88,7 @@ function tablesHtml(data) {
         <summary>
           <span class="reficon">${esc(t.icon || '')}</span>
           <b>${esc(name)}</b>
+          ${qpin(ch, makePin('table', name, `${name} table`))}
           <button type="button" class="tbbtn" data-r-table="${esc(name)}" title="Roll 1d${(t.entries || []).length || 6} on this table, into the chat">Roll</button>
         </summary>
         ${t.desc ? `<p class="refdesc">${esc(t.desc)}</p>` : ''}
@@ -93,7 +96,7 @@ function tablesHtml(data) {
       </details>`).join('')).join('');
 }
 
-function conditionsHtml(data) {
+function conditionsHtml(data, ch) {
   if (!data.conditions) return waiting('conditions', 'The conditions');
   const hits = filterConditions(data.conditions, ui.q);
   if (!hits.length) return empty('No condition matches.');
@@ -101,7 +104,7 @@ function conditionsHtml(data) {
     `<div class="refgroup">${esc(cat)}</div>` + list.map(c => {
       const eff = rollEffect(c.name);
       return `<div class="refcond${MAJOR.has(c.name) ? ' major' : ''}">
-        <div class="refcondhead"><b>${esc(c.name)}</b></div>
+        <div class="refcondhead"><b>${esc(c.name)}</b>${qpin(ch, makePin('condition', c.name, c.name))}</div>
         <p>${esc(detemplate(c.effect || ''))}</p>
         ${eff ? `<div class="refeff">${esc(eff)}</div>` : ''}
         ${c.duration ? `<div class="gdur">${esc(c.duration)}</div>` : ''}
@@ -110,7 +113,7 @@ function conditionsHtml(data) {
     + '<div class="hint">To put a condition on a character, use Conditions in Play.</div>';
 }
 
-function actionsHtml(data, rowsOut) {
+function actionsHtml(data, rowsOut, ch) {
   const { rows, source } = actionRows(data.actions, data.glossary || []);
   if (!rows.length) return data.glossary ? empty('The actions list has not loaded.') : waiting('glossary', 'The actions');
   const hits = filterActions(rows, ui.q);
@@ -120,7 +123,7 @@ function actionsHtml(data, rowsOut) {
       `<div class="refgroup">${esc(group)}</div>` + rs.map(a => {
         rowsOut.push(a);
         return `<div class="srefcard ruleaction">
-          <div class="refcondhead"><b>${esc(a.name)}</b>
+          <div class="refcondhead"><b>${esc(a.name)}</b>${qpin(ch, makePin('action', a.name, a.name))}
             <button type="button" class="tbbtn" data-r-action="${rowsOut.length - 1}" title="Post this to the chat">Send</button></div>
           <p>${esc(detemplate(a.desc))}</p>
         </div>`;
@@ -139,11 +142,12 @@ function render(host, el) {
 
   const listHtml = () => {
     const data = dataOf(host);
+    const ch = host.getChar?.() || null;   // whose pins the buttons show (S11)
     actionList = [];
-    return ui.view === 'tables' ? tablesHtml(data)
-      : ui.view === 'conditions' ? conditionsHtml(data)
-        : ui.view === 'actions' ? actionsHtml(data, actionList)
-          : glossaryHtml(data);
+    return ui.view === 'tables' ? tablesHtml(data, ch)
+      : ui.view === 'conditions' ? conditionsHtml(data, ch)
+        : ui.view === 'actions' ? actionsHtml(data, actionList, ch)
+          : glossaryHtml(data, ch);
   };
   const headHtml = () => {
     const types = glossaryTypes(host.data('glossary'));

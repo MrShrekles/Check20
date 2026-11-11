@@ -22,6 +22,8 @@
    catalogue search, field edits) are exported so Node can test them. */
 
 import { registerSection } from '../mount.js';
+import { qpin } from '../pinbtn.js';
+import { itemPin } from '../../pins.js';
 import { redrawKeepingFocus } from '../redraw.js';
 import { esc } from '../html.js';
 import { rowAct, rowActs, rowTags } from '../rowcard.js';
@@ -483,6 +485,7 @@ function rowHtml(host, ch, it, index, section, damageTypes) {
             <button type="button" data-act="qtyup" title="One more" aria-label="One more">+</button></span>` : ''}
           <button type="button" class="pinbtn${it.fav ? ' on' : ''}" data-act="fav"
             title="${it.fav ? 'Favourite: sorts to the top (a weapon is offered on the token card first)' : 'Make this a favourite'}">${it.fav ? '★' : '☆'}</button>
+          ${qpin(ch, itemPin(it))}
         </div>
         ${rowTags([rowMeta(it)])}
       </div>

@@ -31,6 +31,8 @@
    Notes: gaslight/docs/notes/one-sheet-s8.md. */
 
 import { registerSection } from '../mount.js';
+import { qpin } from '../pinbtn.js';
+import { makePin } from '../../pins.js';
 import { redrawKeepingFocus } from '../redraw.js';
 import { esc, safeColor, detemplate } from '../html.js';
 import { rowAct, rowActs, rowTags } from '../rowcard.js';
@@ -463,6 +465,7 @@ function cardHtml(ch, base, byKey, family = null, isUpgrade = false) {
           ${f.action === 'Passive' ? '<span class="feattag passive">Passive</span>' : ''}
           ${f.tag ? `<span class="feattag">${esc(f.tag)}</span>` : ''}
           ${f.edited ? '<span class="feattag edited" title="Changed for this character">Edited</span>' : ''}
+          ${base.key ? qpin(ch, makePin('feature', base.key, f.name || 'Feature')) : ''}
         </div>
         ${rowTags(tags)}
         ${open

@@ -27,6 +27,8 @@
    (parseCheckMods, recalcGear). Notes: gaslight/docs/notes/one-sheet-s9.md. */
 
 import { registerSection } from '../mount.js';
+import { qpin } from '../pinbtn.js';
+import { spellPin } from '../../pins.js';
 import { redrawKeepingFocus } from '../redraw.js';
 import { esc, safeColor, detemplate } from '../html.js';
 import { rowAct, rowActs } from '../rowcard.js';
@@ -231,6 +233,26 @@ export function spellNote(ch, sp, eff) {
   };
 }
 
+/**
+ * Cast `sp` at tier `eff` through the host: the tray, then the Mana once the
+ * dice land (unless the player cast without it). The quick bar casts a pinned
+ * tier through this too (S11).
+ */
+export function castSpell(host, sp, eff) {
+  const ch = host.getChar();
+  const r = castRollOf(ch, sp, eff);
+  host.roll(r.spec, {
+    ...r.opts,
+    rolled: (_msg, out) => {
+      const c = host.getChar();
+      const spent = spendMana(c, r.cost, out);
+      const line = spendLine(spent);
+      if (line) host.toast(line);
+      if (spent.spent) host.changed(c, 'res.mana');
+    },
+  });
+}
+
 /* ---- drawing ---- */
 
 const block = (title, body, cls = '') => `<div class="sblock${cls ? ' ' + cls : ''}"><h4>${title}</h4>${body}</div>`;
@@ -312,6 +334,7 @@ function tierHtml(ch, sp, eff, i) {
       <span class="tiername">${esc(eff.intent || '')}</span>
       <span class="tiercost${afford ? '' : ' short'}">${cost ? `${cost} MN` : 'free'}${afford ? '' : ` · you have ${have}`}</span>
       <span class="tiermeta">${esc([eff.range, eff.target, eff.duration].filter(Boolean).join(' · '))}</span>
+      ${qpin(ch, spellPin(sp.name, eff.intent || 'Cast'))}
     </div>
     <div class="actcard">
       <div class="actbody"><p>${esc(detemplate(eff.effect))}</p></div>
@@ -415,20 +438,7 @@ function mountInto(host, el) {
     if (box) box.innerHTML = resultsHtml(host.getChar(), list());
   };
 
-  const cast = (sp, eff) => {
-    const ch = host.getChar();
-    const r = castRollOf(ch, sp, eff);
-    host.roll(r.spec, {
-      ...r.opts,
-      rolled: (_msg, out) => {
-        const c = host.getChar();
-        const spent = spendMana(c, r.cost, out);
-        const line = spendLine(spent);
-        if (line) host.toast(line);
-        if (spent.spent) host.changed(c, 'res.mana');
-      },
-    });
-  };
+  const cast = (sp, eff) => castSpell(host, sp, eff);
 
   const onClick = e => {
     const t = e.target;

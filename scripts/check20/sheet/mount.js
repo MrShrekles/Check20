@@ -24,6 +24,7 @@
 
 import { checkHost } from './host.js';
 import { redrawKeepingFocus } from './redraw.js';
+import { pinFromButton } from './pinbtn.js';
 
 const registry = new Map();
 
@@ -54,6 +55,22 @@ export function mountSection(name, el, host) {
 
   let cleanup = null;
   let live = true;
+  /* S11: a host that can pin (the table's quick bar) shows every section's
+     pin buttons and takes their clicks here, before the section's own
+     listeners, so a section only draws the button (pinbtn.js). */
+  const pins = typeof host.pin === 'function';
+  const onPin = e => {
+    const b = e.target?.closest?.('[data-pin]');
+    if (!b) return;
+    e.preventDefault?.();
+    e.stopPropagation?.();
+    const p = pinFromButton(b);
+    if (p) host.pin(p);
+  };
+  if (pins) {
+    el.classList?.add('c20-pins');
+    el.addEventListener?.('click', onPin, true);
+  }
   const tidy = () => {
     const c = cleanup;
     cleanup = null;
@@ -72,6 +89,7 @@ export function mountSection(name, el, host) {
       if (!live) return;
       live = false;
       tidy();
+      if (pins) el.removeEventListener?.('click', onPin, true);
     },
   };
 }

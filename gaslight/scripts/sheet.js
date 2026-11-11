@@ -42,6 +42,9 @@ let openSection = null;
 const subTab = { kit: 'features' };
 
 export const activeCharacter = () => state.chars.find(c => c.id === activeId) || null;
+
+/* The section the Sheet button on the quick bar opens again (S11). */
+let lastSection = 'checks';
 export const activeCharacterId = () => activeId;
 export const openSectionName = () => openSection;
 
@@ -71,6 +74,19 @@ export function clearActiveCharacter() {
     Checks and making them find it. */
 export const openSheet = (ch, section = 'checks') => setActiveCharacter(ch, section);
 export const closeSheet = () => clearActiveCharacter();
+
+/** The quick bar's Sheet button: open the sheet on the section it was last
+    on, or shut it (S11). */
+export function toggleSheet() {
+  if (!activeCharacter()) return;
+  openSection = openSection ? null : (lastSection || 'checks');
+  renderRail();
+}
+
+export const sheetIsOpen = () => !!openSection && !!activeCharacter();
+
+/** The rail's funnel, for the quick bar and the Rules pane (S11). */
+export const sheetChanged = ch => changed(ch);
 
 export function refreshSheet(ch) {
   if (activeId && (!ch || ch.id === activeId)) renderRail();
@@ -136,17 +152,21 @@ function drawRail() {
   const rail = $('edgeRail');
   const panel = $('edgePanel');
   const ch = activeCharacter();
-  rail.hidden = !ch;
+  if (ch && isDraft(ch) && !openSection) openSection = 'checks';
+  if (openSection) lastSection = openSection;
+  /* S11: the sheet opens from the quick bar's Sheet button, so the rail (its
+     tab column too) is there only while a section is open. */
+  const shown = !!ch && !!openSection;
+  rail.hidden = !shown;
   /* The right-hand river stops short of the rail's tab column, and only when
      there is one — otherwise a table with no character set leaves a 46px gap
      down the map for a column that is not there. The river comes before the
      rail in the markup, so CSS cannot see it from there. */
-  document.body.classList.toggle('rail-on', !!ch);
+  document.body.classList.toggle('rail-on', shown);
   if (!ch) return;
   applyAccent(rail, ch.theme);   // the companion's per-character colour pair
   reconcile(ch);
   const creating = isDraft(ch);
-  if (creating && !openSection) openSection = 'checks';
   rail.classList.toggle('creating', creating);
 
   for (const tab of rail.querySelectorAll('.edgetab')) tab.classList.toggle('on', tab.dataset.sec === openSection);

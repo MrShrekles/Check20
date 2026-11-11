@@ -19,6 +19,7 @@ import { rollCheck, postNote, addMsg, now, rollDice } from './chat.js';
 import { askRoll } from './rolltray.js';
 import { detach, qtyOf } from '../../scripts/check20/inventory.js';
 import { glossaryEntries } from './glossary.js';
+import { togglePin, MAX_PINS } from '../../scripts/check20/pins.js';
 
 /* REF_ACTIONS is a top-level `const` in the classic script chat-cards.js:
    it lives in the page's global scope, not on `window`, so it is read by its
@@ -69,6 +70,13 @@ export function tableHost(ch, changed = () => { }) {
       addMsg({ ...entry, time: now() });
     },
     toast: text => toast(text),
+    /* S11: pin to the quick bar. With this member the sections show their
+       pin buttons (scripts/check20/sheet/pinbtn.js). */
+    pin(p) {
+      const r = togglePin(ch, p);
+      if (r === 'full') return toast(`The quick bar holds ${MAX_PINS}. Unpin one first.`);
+      if (r) { toast(r === 'added' ? `${p.label} pinned to the quick bar` : `${p.label} unpinned`); changed(ch, 'pins'); }
+    },
     data: tableData,
     load: (...names) => load(...names),
     inFight: fightOn,

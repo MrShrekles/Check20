@@ -26,6 +26,8 @@
    (durations.js). */
 
 import { registerSection } from '../mount.js';
+import { qpin } from '../pinbtn.js';
+import { makePin } from '../../pins.js';
 import { esc } from '../html.js';
 import { CHECKS, ALL_CHECKS, checkLabel, partsLine } from '../../rules.js';
 import {
@@ -207,6 +209,7 @@ function checksHtml(ch) {
         <button type="button" class="sckroll" data-roll="${key}" title="${dis ? esc(dis) + ' forces Disadvantage. ' : ''}Roll ${checkLabel(key)}">
           ${checkLabel(key)}${dis ? `<span class="disflag" title="${esc(dis)}">DIS</span>` : ''}
         </button>
+        ${qpin(ch, makePin('check', key, checkLabel(key)))}
         <span class="sckparts">
           <input type="number" inputmode="numeric" data-mod="${key}" value="${+c.mod || 0}" title="Check value" aria-label="${checkLabel(key)} value">
           <input type="number" inputmode="numeric" data-bonus="${key}" value="${+c.bonus || 0}" title="Manual bonus" aria-label="${checkLabel(key)} bonus">

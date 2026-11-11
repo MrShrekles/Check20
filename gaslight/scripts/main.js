@@ -17,8 +17,10 @@ import { initRulesPane } from './rulespane.js';
 import { initChat, addMsg, now, renderSpeakers } from './chat.js';
 import { initJournal, renderJournal } from './journal.js';
 import { initRoster, renderRoster } from './roster.js';
-import { initSheet, renderRail } from './sheet.js';
+import { initSheet, renderRail, activeCharacter, sheetChanged, onRailRender } from './sheet.js';
 import { initCharChip } from './charchip.js';
+import { initQuickBar } from './quickbar.js';
+import { renderRulesPane } from './rulespane.js';
 import { initTables } from './tables.js';
 import { chatPostHook } from './chatsync.js';
 import { addPostHook } from './chat.js';
@@ -130,6 +132,7 @@ async function boot() {
   initRoster();
   initSheet();
   initCharChip();
+  initQuickBar();
   initInitiative();
   initTabs();
   initNotify();
@@ -242,7 +245,9 @@ async function boot() {
   /* The Rules tab reads the glossary and the conditions, so it is wired once
      both have had their chance — whether or not either arrived. Each list says
      for itself when its data is missing. */
-  initRulesPane();
+  initRulesPane({ activeCharacter, changed: sheetChanged });
+  // Its pin buttons show the set character's pins (S11).
+  onRailRender(renderRulesPane);
 
   // A table kept in localStorage between reloads. It replays through the same
   // migrations as a loaded file, so it must come after the data is ready.

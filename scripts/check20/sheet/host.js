@@ -72,6 +72,9 @@
                                picker is dragged, before it is saved.
      printSheet(ch)            hand the character to the paper sheet
                                (charsheet.html) as the app always has.
+     pin(pin)                  pin or unpin { kind, id, label } on the quick
+                               bar (S11, the table only). With it, the
+                               sections show their pin buttons (pinbtn.js).
      speaker()                 the name a chat post goes out as when it is
                                not the character's (S10: the table's Rules
                                pane posts as the chat box's speaker).
@@ -95,7 +98,7 @@ export const HOST_FUNCTIONS = [
 export const LAYOUTS = ['pointer', 'touch'];
 
 /** Members a host may have; checkHost does not require them. */
-export const HOST_OPTIONAL = ['pickSpecies', 'previewAccent', 'printSheet', 'countsRounds', 'speaker'];
+export const HOST_OPTIONAL = ['pickSpecies', 'previewAccent', 'printSheet', 'countsRounds', 'speaker', 'pin'];
 
 /**
  * Throws, naming every member that is missing or the wrong kind. Returns the

@@ -1084,6 +1084,11 @@ canvas.tool-erase {
   border-color: var(--char-a1)
 }
 
+/* The quick bar (styles/sheet/pins.css) wears the character's colour too (S11). */
+.quickbar.accented {
+  border-color: var(--char-a1)
+}
+
 .charchip.accented .chipname {
   color: var(--char-a2-text)
 }
