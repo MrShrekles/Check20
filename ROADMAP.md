@@ -31,7 +31,7 @@ None of the G0 to G4 work has been checked in a browser yet (G2.7).
 
 ### Open work
 
-**Read this first.** The "One sheet" stages S1 to S13 are all finished (2026-11-10). They were one part of this plan, not all of it. What is left is every unticked item below. Work it by batch number from the Batches table, in this order: 3, 4, 5 (map), 6, 7 (journal), 11 (stances), 12 (targeting), 14 (leftovers), 9 (style, and it must make the shared sheet look alike on the VTT and the Companion), 16 (Firestore rules), 13 (stress test), 17 (housekeeping). Batch 8 (moving files into `/shared`) is optional tidying and can be skipped. Items marked blocked wait on a ruling from the Narrator and are not part of finishing. Batches 3, 4, 6, 7, 11, 12 and 14 are done (2026-11-10, 2026-11-11); see the Handoff section of the batch plan. Tasks and readiness for every batch after them are in `gaslight/docs/notes/batch-plan.md`; start there with batch 5.
+**Read this first.** The "One sheet" stages S1 to S13 are all finished (2026-11-10). They were one part of this plan, not all of it. What is left is every unticked item below. Work it by batch number from the Batches table, in this order: 3, 4, 5 (map), 6, 7 (journal), 11 (stances), 12 (targeting), 14 (leftovers), 9 (style, and it must make the shared sheet look alike on the VTT and the Companion), 16 (Firestore rules), 13 (stress test), 17 (housekeeping). Batch 8 (moving files into `/shared`) is optional tidying and can be skipped. Items marked blocked wait on a ruling from the Narrator and are not part of finishing. Batches 3, 4, 6, 7, 9 (table and Companion), 11, 12, 14 and 17 are done (2026-11-10, 2026-11-11); see the Handoff section of the batch plan. Tasks and readiness for every batch after them are in `gaslight/docs/notes/batch-plan.md`; start there with batch 5.
 
 Design picks below were settled with the Narrator on 2026-11-09.
 
@@ -130,15 +130,15 @@ Design picks below were settled with the Narrator on 2026-11-09.
 - [ ] Website loads `tokens.css`; `main.css` keeps its old names as aliases, then drops them (batch 9 left this: `main.css` and 17 site pages have the user's uncommitted edits, and `--gold` needs a ruling; alias block ready in gaslight/docs/notes/B9-style.md)
 - [x] Companion loads Playfair Display; `sheet.css` and `sidebar.css` move to `--space-*` (batch 9, 2026-11-11)
 - [ ] One radius scale and one set of status colours across the website, VTT and Companion (batch 9: radius done on VTT and Companion; status colours partly, rest wait on rulings in B9-style.md; website waits on main.css)
-- [ ] Sweep dead CSS (old Companion modals, old-name aliases); light theme check of the generator colours and chat cards
+- [ ] Sweep dead CSS (old Companion modals, old-name aliases); light theme check of the generator colours and chat cards (batch 17: about 960 dead lines swept; old-name aliases wait for the website to load tokens.css; light theme check is by hand)
 
 **Housekeeping**
 - [ ] G2.7 Hand checks, two browsers and two devices (the Narrator's)
-- [ ] G6.1 Data fixes in the Forge: Skeleton and Ice Elemental PL, Summon Dragon's empty Whisper
+- [ ] G6.1 Data fixes in the Forge: Skeleton and Ice Elemental PL, Summon Dragon's empty Whisper (needs the Narrator's numbers; exact fields listed in gaslight/docs/notes/B17-housekeeping.md)
 - [ ] G6.2 Chat log policy (blocked on D7)
-- [ ] G6.3 Split the 5,200-line README into `docs/` per subsystem
-- [ ] Loyalty bands written once; `isFreeStep` for second opening steps; converge `dmg-table` cards
-- [ ] Remove the 11 finished agent worktrees under `.claude/worktrees`
+- [x] G6.3 Split the 5,200-line README into `docs/` per subsystem (batch 17, 2026-11-11)
+- [ ] Loyalty bands written once; `isFreeStep` for second opening steps; converge `dmg-table` cards (batch 17: loyalty and dmg-table done; `isFreeStep` waits on the second opening step ruling)
+- [x] Remove the 11 finished agent worktrees under `.claude/worktrees` (batch 17: all 13 removed; two branches at `ed57d18` kept, deleting them needs `git branch -D`)
 
 ### One sheet across the VTT, the Companion and paper (plan of 2026-11-09)
 
@@ -354,7 +354,7 @@ shared/
 | 14 | Leftovers: G3.7, image To back / To front, undo gaps, durations from chips and on the Companion | [routine] | done 2026-11-11, not yet checked by hand (notes: B14a-map-items.md, B14b-durations-companion.md) |
 | 15 | Player write-back per-field merge, character picker, cloud create | [hard] | done in S2, 2026-11-10 |
 | 16 | Firestore rules Stage 2 (emulator run, retire the catch-all) | [hard] | health ruling |
-| 17 | G6.3 README split, dead CSS sweep, worktree cleanup, Forge data fixes | [routine] | |
+| 17 | G6.3 README split, dead CSS sweep, worktree cleanup, Forge data fixes | [routine] | done 2026-11-11 except the Forge numbers and `isFreeStep` (rulings); notes: gaslight/docs/notes/B17-housekeeping.md |
 | Later | G3.3 token art (D9), trade (D10), per-token sight from Observation and token settings (D4), chat log policy (D7), lamp flicker | | rulings |
 
 ### Stress test approach (proposal, not built)

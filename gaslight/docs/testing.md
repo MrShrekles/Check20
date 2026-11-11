@@ -630,14 +630,6 @@ without a room, then the narrator page, then the table.
 - Monster tokens dropped before 2026-09-22 have no `hpMax`, so no ring. Either
   set a max on the card or run, in the console:
   `gaslight.state.items.forEach(i => { if (i.monster && i.pl && !i.hpMax) { i.hpMax = i.pl * i.pl; i.taken ||= 0; } }); gaslight.requestDraw()`
-- The phone's tray has no "Ask before rolling" off switch; the table's does.
-- The phone has no rename for custom resources (the table can, and the phone
-  keeps the name), and no override for Mana or the casting check (it shows
-  detection only; the table's overrides ride along in the shape).
-- Conditions with a duration are set only from the token cards' picker. The
-  sheet's own chips, the Rules tab and the group card still add open-ended
-  ones, and a condition already on cannot be given a count without taking it
-  off and adding it again.
 - Gaslight does not list class features, so a class-feature edit made on the
   phone (`class:<class>:<feature>`) is carried but not shown here.
 - A character made at the table in player mode is not created in the cloud; it

@@ -138,7 +138,7 @@ sender on gifts, retire the catch-all, run the emulator. This is the only batch 
 Plan is in ROADMAP.md "Stress test approach". Needs the Firestore emulator installed and the
 Narrator's go-ahead for the live Playwright run.
 
-## Batch 17: Housekeeping [routine], Ready
+## Batch 17: Housekeeping [routine], Done 2026-11-11 except rulings (see B17-housekeeping.md)
 
 Tasks: split `gaslight/README.md` into `docs/` per subsystem (G6.3); sweep dead CSS (old Companion
 modals, old-name aliases, after batch 9); remove finished worktrees under `.claude/worktrees`;
@@ -152,8 +152,7 @@ Done today, each with a check-by-hand list in its notes: batches 4, 6, 7, 11, 12
 
 Pick up in this order:
 1. Batch 14 is done and ticked. Small leftovers in B14b's "Left to do" (Narrator's note on the Companion, player note on the hover plate). The ROADMAP "VTT vs Companion" rows for renaming resources and Mana/casting overrides say "No" but both exist since S7/S9; fix them.
-2. Batch 9 (style pass): not started. Runs alone; it touches the shared stylesheets.
-3. Batch 17 (housekeeping): not started; after batch 9. Remove only worktrees under `.claude/worktrees` with no uncommitted or unmerged work (two locked ones from 2026-11-11, `agent-a6a2861fae89aedb7` and `agent-a97284f934e1c2442`, are empty and on an old commit). G6.1: list the Forge values needed, do not guess them. G3.7 (14a): delete the README "Known to be missing" line for the Style dead end once clicked through.
+2. Batches 9 and 17 ran 2026-11-11 (see B9-style.md, B17-housekeeping.md). What is left of them waits on the user: the website's `main.css` (uncommitted user edits) and colour rulings, the Forge numbers (G6.1), the second opening step ruling (`isFreeStep`), and whether to delete two kept branches at `ed57d18`.
 4. Batch 5 (Lamplight) waits on the Narrator's hand check of batch 4. Batch 16 waits on the health ruling; batch 13 on the emulator and the go-ahead.
 
 Agents in one checkout: commit with explicit paths only (`git commit -- <files>`); the user has unrelated staged deletions under `data/.backups` and other uncommitted files that must stay out of commits. Isolated worktrees failed on this machine (drive letter case).
