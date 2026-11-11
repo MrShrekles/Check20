@@ -97,6 +97,7 @@ const MAPS = {
     roomCut: 'rgba(164,94,59,.4)',
     roomCutLine: '#a45e3b',
     label: 'rgba(10,10,10,.85)',
+    arrival: '#7aa6a6',            // --teal-text: the arrival spot's outline (B3)
   },
   light: {
     grid: 'rgba(70,95,90,0.20)',
@@ -120,6 +121,7 @@ const MAPS = {
     roomCut: 'rgba(140,74,43,.3)',
     roomCutLine: '#8c4a2b',
     label: 'rgba(250,245,232,.9)',
+    arrival: '#5c7a72',
   },
 };
 

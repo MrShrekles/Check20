@@ -13,7 +13,8 @@
 
 import { $, esc, toast } from './dom.js';
 import { state, id as newItemId, layerForKind } from './state.js';
-import { view, requestDraw } from './view.js';
+import { requestDraw } from './view.js';
+import { playerSpot, NO_SPOT } from './placement.js';
 import { fromActiveSheet, loadInto } from './character.js';
 import { stepsOf, classFeaturesOf } from './features.js';
 import { newDraft } from './creator.js';
@@ -188,13 +189,16 @@ export function ensurePlayerToken() {
 
   let it = state.items.find(i => i.charId === PLAYER_CHAR_ID);
   if (!it) {
+    /* Where any player's drop goes (B3): the arrival area, or somewhere they
+       can already see. Nowhere yet means no token until there is. */
+    const p = playerSpot();
+    if (!p) { toast(NO_SPOT); return null; }
     const layer = layerForKind('token');
-    const z = state.cam.z || 1;
     it = {
       id: newItemId(), kind: 'token',
       layerId: layer?.id || state.activeLayerId,
-      x: (view.W / 2 - state.cam.x) / z,
-      y: (view.H / 2 - state.cam.y) / z,
+      x: p.x,
+      y: p.y,
       name: ch.name || 'Player',
       color: ch.color || '#4c6e6e',
       size: 1,

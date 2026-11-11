@@ -36,6 +36,7 @@ import { putMap, getMap, deleteMap, mapUsage } from './mapstore.js';
 import { shareMap, unshareMap } from './roommaps.js';
 import { nextButLocal } from './nextscenes.js';
 import { refreshMood } from './mood.js';
+import { syncArrivalControls } from './arrivalspot.js';
 
 /* Set by main.js: the panels that have to be redrawn when the map underneath
    them changes. Scenes cannot import them — layers.js and initiative.js both
@@ -1006,6 +1007,7 @@ export function syncSceneChrome() {
   $('lightToggle')?.classList.toggle('on', state.light.enabled !== false);
   const dim = $('dimRange');
   if (dim) dim.value = Math.round((state.light.dim ?? .55) * 100);
+  syncArrivalControls();   // B3: Clear and Place your tokens need a spot
   renderIfOpen('map');
 }
 

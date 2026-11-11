@@ -47,6 +47,17 @@
   width: 90px
 }
 
+/* A lone button in the bar (B3's arrival controls), sized like the modes. */
+.subbar .subbtn {
+  padding: 3px 8px;
+  font-size: calc(11.5px * var(--fs))
+}
+
+.subbar .subbtn:disabled {
+  opacity: .45;
+  cursor: default
+}
+
 .subbar .hintline {
   font-size: calc(11px * var(--fs));
   color: var(--cream);

@@ -9,6 +9,7 @@ import { draw } from './render.js';
 import { computeLight } from './lighting.js';
 import { initToolbar, setTool, updateZoomLbl, setLayerJumpHook } from './toolbar.js';
 import { initTools, setLayerStepHook } from './tools.js';
+import { initArrival } from './arrivalspot.js';
 import { toggleHotkeys } from './hotkeys.js';
 import { initLayers, renderLayers } from './layers.js';
 import { initProps } from './props.js';
@@ -120,6 +121,7 @@ async function boot() {
 
   initToolbar();
   initTools();
+  initArrival();
   initLayers();
   initProps();
   initChat();

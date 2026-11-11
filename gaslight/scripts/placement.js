@@ -8,13 +8,22 @@
    The rule worth keeping in one place is **one body each**. A character is in
    one place at a time, so placing again brings the token you already have to
    the centre rather than leaving a twin behind. That was written once, in the
-   sheet, and every new way to place a token was a chance to get it wrong. */
+   sheet, and every new way to place a token was a chance to get it wrong.
 
-import { state, id, activeLayer, layerForKind } from './state.js';
+   A player's drop is held to more (B3): it lands in the Narrator's arrival
+   area if the scene has one, and otherwise only somewhere the player can
+   already see. The Narrator's drops are not held to anything. The rules are
+   in arrival.js; this file turns them into world positions. */
+
+import { state, computed, id, activeLayer, layerForKind } from './state.js';
 import { toast } from './dom.js';
 import { view, requestDraw } from './view.js';
-import { s2w, snapCenter } from './geometry.js';
+import { s2w, snapCenter, cellOf, ckey, cellCorners } from './geometry.js';
 import { computeLight } from './lighting.js';
+import { isPlayerMode } from './session.js';
+import { playerDropCell, hasRooms, moveVerdict } from './arrival.js';
+
+export const NO_SPOT = 'No revealed spot to stand in yet. Ask the Narrator.';
 
 /** The snapped centre of the view, in world coordinates. */
 export function centreWorld() {
@@ -22,14 +31,74 @@ export function centreWorld() {
   return snapCenter(c.x, c.y);
 }
 
+/** The middle of a cell in world units, on either grid: halfway across its corners. */
+export function cellMiddle(cx, cy) {
+  const c = cellCorners(cx, cy);
+  return { x: (c[0][0] + c[2][0]) / 2, y: (c[0][1] + c[2][1]) / 2 };
+}
+
+/** The cell a world point is in, as a key. */
+const keyAt = (x, y) => { const c = cellOf(x, y); return ckey(c.cx, c.cy); };
+
 /**
- * Put a new token at the centre of the view.
+ * What a player can see: the lit cells, or null when everything is visible
+ * (lighting off, or a scene with no rooms, where nothing is drawn dark).
+ */
+export function revealedCells(lit = computed.litCells) {
+  return state.light?.enabled && hasRooms(state.light) ? lit : null;
+}
+
+/**
+ * Where a player's token goes, in world units, or null when there is nowhere.
+ * @param {object} [except]  a token already on the map that is being moved,
+ *                           so its own cell does not count as taken
+ */
+export function playerSpot(except = null) {
+  const c = s2w(view.W / 2, view.H / 2);
+  const taken = new Set(state.items
+    .filter(i => i.kind === 'token' && i !== except)
+    .map(i => keyAt(i.x, i.y)));
+  const revealed = revealedCells();
+  const cell = playerDropCell({
+    viewCell: cellOf(c.x, c.y),
+    arrival: state.light?.arrival,
+    revealed,
+    lightOn: !!revealed,
+    taken,
+  });
+  return cell ? cellMiddle(cell.cx, cell.cy) : null;
+}
+
+/** The Narrator drops at the centre of the view; a player where B3 says. */
+const dropPoint = except => (isPlayerMode() ? playerSpot(except) : centreWorld());
+
+/**
+ * Why a player may not move a token from one world point to another, or null
+ * when they may. `lit` is what was lit before the move: the token lights the
+ * room it stands in, so the light after the move would always say yes.
+ */
+export function moveRefusal(from, to, lit = computed.litCells) {
+  const verdict = moveVerdict({
+    from: cellOf(from.x, from.y),
+    to: cellOf(to.x, to.y),
+    light: state.light,
+    revealed: revealedCells(lit),
+  });
+  if (verdict === 'wall') return 'A wall is in the way.';
+  if (verdict === 'dark') return "You can't see there yet.";
+  return null;
+}
+
+/**
+ * Put a new token at the centre of the view (a player: see above).
  * @param {object} fields  everything but the id, layer and position
- * @returns the item, already in `state.items`
+ * @returns the item, already in `state.items`, or null when a player has
+ *          nowhere to stand yet
  */
 export function dropToken(fields = {}) {
+  const p = dropPoint(null);
+  if (!p) { toast(NO_SPOT); return null; }
   const layer = layerForKind('token') || activeLayer();
-  const p = centreWorld();
   const it = {
     id: id(),
     layerId: layer.id,
@@ -45,9 +114,10 @@ export function dropToken(fields = {}) {
   return it;
 }
 
-/** Move a token that already exists to the centre of the view. */
+/** Move a token that already exists to the centre of the view (a player: see above). */
 export function bringToCentre(it) {
-  const p = centreWorld();
+  const p = dropPoint(it);
+  if (!p) { toast(NO_SPOT); return null; }
   it.x = p.x;
   it.y = p.y;
   computeLight();
@@ -61,17 +131,19 @@ export function bringToCentre(it) {
  * @param {(it: object) => boolean} match  how to recognise its token
  * @param {object} fields                  what a new one carries
  * @param {string} [label]                 what to call it in the toast
- * @returns {{ it: object, placed: boolean }}
+ * @returns {{ it: object|null, placed: boolean }}
  */
 export function placeOrBring(match, fields = {}, label = '') {
   const name = label || fields.name || 'Token';
+  const where = isPlayerMode() ? 'on the map' : 'at centre of view';
   const existing = state.items.find(i => i.kind === 'token' && match(i));
   if (existing) {
-    bringToCentre(existing);
-    toast(`${name} brought to centre of view`);
+    if (!bringToCentre(existing)) return { it: existing, placed: false };
+    toast(isPlayerMode() ? `${name} moved` : `${name} brought to centre of view`);
     return { it: existing, placed: false };
   }
   const it = dropToken(fields);
-  toast(`${name} placed at centre of view`);
+  if (!it) return { it: null, placed: false };
+  toast(`${name} placed ${where}`);
   return { it, placed: true };
 }

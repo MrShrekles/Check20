@@ -31,7 +31,7 @@ None of the G0 to G4 work has been checked in a browser yet (G2.7).
 
 ### Open work
 
-**Read this first.** The "One sheet" stages S1 to S13 are all finished (2026-11-10). They were one part of this plan, not all of it. What is left is every unticked item below. Work it by batch number from the Batches table, in this order: 3, 4, 5 (map), 6, 7 (journal), 11 (stances), 12 (targeting), 14 (leftovers), 9 (style, and it must make the shared sheet look alike on the VTT and the Companion), 16 (Firestore rules), 13 (stress test), 17 (housekeeping). Batch 8 (moving files into `/shared`) is optional tidying and can be skipped. Items marked blocked wait on a ruling from the Narrator and are not part of finishing.
+**Read this first.** The "One sheet" stages S1 to S13 are all finished (2026-11-10). They were one part of this plan, not all of it. What is left is every unticked item below. Work it by batch number from the Batches table, in this order: 3, 4, 5 (map), 6, 7 (journal), 11 (stances), 12 (targeting), 14 (leftovers), 9 (style, and it must make the shared sheet look alike on the VTT and the Companion), 16 (Firestore rules), 13 (stress test), 17 (housekeeping). Batch 8 (moving files into `/shared`) is optional tidying and can be skipped. Items marked blocked wait on a ruling from the Narrator and are not part of finishing. Batch 3 is done (2026-11-10). Tasks and readiness for every batch after it are in `gaslight/docs/notes/batch-plan.md`; start there with batch 4.
 
 Design picks below were settled with the Narrator on 2026-11-09.
 
@@ -82,12 +82,12 @@ Design picks below were settled with the Narrator on 2026-11-09.
 - [ ] Companion: rename custom resources, Mana and casting check override, "Ask before rolling" switch
 
 **Map and tokens**
-- [ ] **Arrival** (decided): the Narrator marks an arrival spot per scene. Players' token drops go
+- [x] **Arrival** (decided; built in batch 3, 2026-11-10, not yet checked by hand; notes in gaslight/docs/notes/B3-arrival.md): the Narrator marks an arrival spot per scene. Players' token drops go
   there. The Narrator can call "Place your tokens" when a scene opens, and each player sets their
   own token down inside the arrival area, so the map opens up around them. With no marker set, a
   drop snaps to the nearest revealed cell. A player's drop never lands in a hidden or unrevealed
   area; the Narrator drops anywhere.
-- [ ] Walls block token movement for players; the Narrator can always override
+- [x] Walls block token movement for players; the Narrator can always override (batch 3, 2026-11-10)
 - [ ] **Map stability pass** (decided, replaces room layers and transitions): rooms, walls and
   doors behave the same on square and isometric grids, covered by tests. A small fixed set of
   groups in place of free-form layers: Room (floor, walls), Fixtures (doors, torches, objects),
@@ -337,7 +337,7 @@ shared/
 |---|---|---|---|
 | 1 | Sheet quick wins: remove Level, Inventory tab, active character chip with pips and drop button, success glow | [routine] | built 2026-11-09, not yet checked by hand (notes: gaslight/docs/notes/B1.md) |
 | 2 | Quick bar: pin from any row card, reorder, per character, rolls through the tray, sheet opens from the bar | [hard] | done in S11 |
-| 3 | Arrival: arrival marker, "Place your tokens", nearest revealed cell fallback; walls block player movement | [hard] | |
+| 3 | Arrival: arrival marker, "Place your tokens", nearest revealed cell fallback; walls block player movement | [hard] | done 2026-11-10, not yet checked by hand (notes: gaslight/docs/notes/B3-arrival.md) |
 | 4 | Map stability pass: rooms, walls and doors on square and isometric, the three fixed groups, tests | [hard] | |
 | 5 | Lamplight: line of sight against walls and doors, torches, remembered areas | [hard] | batch 4 |
 | 6 | Journal: Share (three audiences) and Show, rules block for per-player entries | [hard] | |

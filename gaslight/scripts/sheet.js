@@ -259,11 +259,16 @@ function recolourTokens(ch) {
    leaving a twin on the map. That rule now lives in placement.js, where the
    roster and the party's minions can follow it too. Anything that really does
    copy a character is its own feature. */
-export const placeToken = ch => placeOrBring(
-  i => i.charId === ch.id,
-  { charId: ch.id, color: ch.color, name: ch.name || 'Unnamed' },
-  ch.name || 'Token',
-);
+export const placeToken = ch => {
+  const r = placeOrBring(
+    i => i.charId === ch.id,
+    { charId: ch.id, color: ch.color, name: ch.name || 'Unnamed' },
+    ch.name || 'Token',
+  );
+  // A player's own token is theirs to report; the Narrator's map grows it from the move.
+  if (r.it && isPlayerMode() && ch.id === PLAYER_CHAR_ID) publishMyToken();
+  return r;
+};
 
 function rollInitiative(ch) {
   const agi = checkTotal(ch, 'agi');
@@ -290,7 +295,8 @@ export function initSheet() {
          they get one — waiting for the narrator to notice and place it by
          hand is not a welcome. */
       if (isPlayerMode() && ch.id === PLAYER_CHAR_ID) {
-        ensurePlayerToken();
+        // No token means nowhere to stand yet, and ensurePlayerToken has said so.
+        if (!ensurePlayerToken()) return;
         publishMyToken();
         toast(`${ch.name || 'You'} are at the table.`);
         return;

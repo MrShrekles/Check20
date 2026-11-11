@@ -121,11 +121,14 @@
         <button class="tool on" data-rm="add">Add</button>
         <button class="tool" data-rm="cut">Cut</button>
         <button class="tool" data-rm="door">Door</button>
+        <button class="tool" data-rm="arrival" title="Click a cell to set where players arrive. Click its centre again to clear it.">Arrival spot</button>
       </div>
+      <button class="tool subbtn" id="arrivalClearBtn" disabled title="Remove this scene's arrival spot.">Clear</button>
+      <button class="tool subbtn" id="arrivalCallBtn" disabled title="Ask every player to click where they stand in the arrival area.">Place your tokens</button>
       <span class="lbl">Lighting</span>
       <div class="toggle on" id="lightToggle" title="Turn room lighting on or off. Off is best for outdoor scenes."></div>
       <span class="lbl">Narrator dim</span><input type="range" id="dimRange" min="0" max="90" value="55" title="How dark unlit rooms look to you. Players always see full dark.">
-      <span class="hintline">Drag to add or cut room shapes. Overlapping shapes merge into one room. Click a shared wall to place a door. Click doors with Select to open or close them.</span>
+      <span class="hintline">Drag to add or cut room shapes. Overlapping shapes merge into one room. Click a shared wall to place a door. Click doors with Select to open or close them. Arrival spot marks where players land; walls hold their tokens.</span>
     </div>
 
     <!-- ============ MAIN ============ -->
@@ -345,6 +348,11 @@
         <div class="hotkeycard" id="hotkeyCard" hidden></div>
 
         <div class="toast" id="toast"></div>
+        <!-- "Place your tokens" (B3): up on a player's screen until they place or dismiss it -->
+        <div class="arrivalbanner" id="arrivalBanner" role="status" hidden>
+          <span>Place your token in the arrival area</span>
+          <button type="button" data-dismiss title="Dismiss">Dismiss</button>
+        </div>
         <div class="notifytoast" id="notifyToast"></div>
       </div>
 

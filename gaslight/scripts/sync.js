@@ -50,6 +50,7 @@ import { nextFields } from './nextscenes.js';
 import { preloadMaps, stopPreload } from './roommaps.js';
 import { roomTurn } from './encounter.js';
 import { shareableItems } from './tokennote.js';
+import { placeCallFor, takePlaceCall } from './arrivalspot.js';
 import { stepPlayer, damagePlayer, withSet } from '../../scripts/check20/narratorset.js';
 
 const arc = () => window.__arc;
@@ -157,6 +158,9 @@ function boardOf() {
        point at a different creature on each screen. */
     init: state.init,
     groupEnemyTurns: state.settings?.groupEnemyTurns !== false,
+    /* "Place your tokens" (B3): when the Narrator last asked, or 0. The
+       arrival area itself rides in `light`. */
+    placeCall: placeCallFor(state.sceneId),
     name: activeSceneName(),
     at: Date.now(),
   };
@@ -428,6 +432,9 @@ function applyBoard(board) {
     /* Arriving on a scene puts you where the narrator is looking. After that
        the view is yours. */
     if (isPlayerMode()) frameBoard();
+
+    // A new "Place your tokens" puts the banner up (B3).
+    if (isPlayerMode()) takePlaceCall(board.placeCall);
 
     invalidateRooms();
     computeLight();

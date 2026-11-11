@@ -630,6 +630,43 @@ canvas.tool-erase {
   opacity: 1
 }
 
+/* "Place your tokens" (B3): a player's banner, held until they place or dismiss it. */
+.arrivalbanner {
+  position: absolute;
+  left: 50%;
+  top: 16px;
+  transform: translateX(-50%);
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  background: var(--glass);
+  border: 1px dashed var(--teal-text);
+  color: var(--text);
+  font-size: calc(13px * var(--fs));
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-pill);
+  box-shadow: var(--shadow-lg)
+}
+
+.arrivalbanner[hidden] {
+  display: none
+}
+
+.arrivalbanner button {
+  background: var(--surface-2);
+  border: 1px solid var(--edge);
+  color: var(--text-soft);
+  font-size: calc(11.5px * var(--fs));
+  padding: 2px 10px;
+  border-radius: var(--radius-sm);
+  cursor: pointer
+}
+
+.arrivalbanner button:hover {
+  border-color: var(--gold)
+}
+
 /* glossary tooltip */
 .gtip {
   position: fixed;

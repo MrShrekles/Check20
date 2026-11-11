@@ -458,7 +458,8 @@ function placeMinion(m) {
      on the map are two creatures. The block is copied, so wounding one does not
      edit the recipe the party keeps; `minionOf` is only the tally on the row. */
   const it = dropToken({ ...minionToken(m), minionOf: m.id });
-  toast(`${it.name} placed at centre of view`);
+  if (!it) return;   // a player with nowhere to stand yet; dropToken said so
+  toast(`${it.name} placed ${isPlayerMode() ? 'on the map' : 'at centre of view'}`);
   changed(true);
 }
 

@@ -9,6 +9,7 @@ import {
   cellCorners, CELL_NEIGHBOURS, DOOR_EDGE,
 } from './geometry.js';
 import { regionAt, roomCells } from './lighting.js';
+import { arrivalCells, inArrival } from './arrival.js';
 import { mapPalette } from './theme.js';
 import { woundsMax } from './character.js';
 import { conditionStyle } from './conditions.js';
@@ -308,6 +309,8 @@ export function draw() {
 
   drawSceneWash();
   drawDarkness();
+  // Over the dark, so a player can find it before anything there is lit.
+  drawArrival();
 
   drawImageSelection(ctx, w2s, mapPalette());
   // Over the darkness, or a corner clicked in an unlit room could not be seen.
@@ -590,6 +593,35 @@ function drawDarkness() {
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.drawImage(offCv, 0, 0);
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+}
+
+/* The arrival spot (B3): a soft dashed line round the outside of its cells,
+   on both grids. Only the edges whose neighbour is not in the area are drawn,
+   so it reads as one outline rather than a grid of boxes. Screen only: the
+   paper sheet has no map. */
+function drawArrival() {
+  const a = state.light?.arrival;
+  const cells = arrivalCells(a);
+  if (!cells.length) return;
+  const { ctx } = view;
+  ctx.save();
+  ctx.strokeStyle = mapPalette().arrival;
+  ctx.globalAlpha = .75;
+  ctx.lineWidth = 2;
+  ctx.setLineDash([6, 5]);
+  ctx.beginPath();
+  for (const { cx, cy } of cells) {
+    const c = cellCorners(cx, cy);
+    for (let i = 0; i < 4; i++) {
+      const [dx, dy] = CELL_NEIGHBOURS[i];
+      if (inArrival({ cx: cx + dx, cy: cy + dy }, a)) continue;
+      const p = w2s(c[i][0], c[i][1]), q = w2s(c[(i + 1) % 4][0], c[(i + 1) % 4][1]);
+      ctx.moveTo(p.x, p.y);
+      ctx.lineTo(q.x, q.y);
+    }
+  }
+  ctx.stroke();
+  ctx.restore();
 }
 
 function drawItem(it, layer) {

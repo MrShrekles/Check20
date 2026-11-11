@@ -1,7 +1,7 @@
 /* Pointer and keyboard interaction on the canvas: what each tool does on
    press, drag and release. */
 
-import { state, ui, id, activeLayer, layerForKind } from './state.js';
+import { state, ui, computed, id, activeLayer, layerForKind } from './state.js';
 import { $, toast } from './dom.js';
 import { view, requestDraw } from './view.js';
 import {
@@ -33,6 +33,8 @@ import { revealWin, toggleWin, renderIfOpen } from './dock.js';
 import { toolFor, windowFor, historyFor } from './keymap.js';
 import { toggleHotkeys, hideHotkeys, hotkeysOpen } from './hotkeys.js';
 import { publishMyToken, publishSoon } from './sync.js';
+import { moveRefusal } from './placement.js';
+import { arrivalClick, placeCallOpen, placeAtClick } from './arrivalspot.js';
 import {
   remember, undo, redo, positionsOf, moveAction, createAction, removeAction,
   placeAction,
@@ -228,6 +230,10 @@ export function initTools() {
       return;
     }
 
+    /* "Place your tokens" (B3): while the banner is up, a player's next plain
+       click is where they want to stand, and nothing else. */
+    if (placeCallOpen() && e.button === 0 && !e.shiftKey && placeAtClick(w)) return;
+
     /* The ruler.
 
        A drag measures and lets go. A click starts a path that stays open, so
@@ -293,6 +299,9 @@ export function initTools() {
           next,
           // Where everything being dragged started, for undo on release.
           before: positionsOf(inGroup ? ui.sel.group : [it]),
+          /* What was lit when the drag began. A player may only end a move
+             somewhere they could see from where they stood (B3). */
+          lit: computed.litCells,
           group: inGroup
             ? ui.sel.group.filter(g => g !== it).map(g => (normaliseItem(g), { it: g, dx: w.x - g.x, dy: w.y - g.y }))
             : null,
@@ -321,6 +330,11 @@ export function initTools() {
     }
 
     if (state.tool === 'rooms') {
+      // The arrival spot (B3): a click sets it on that cell, or clears it there.
+      if (state.roomMode === 'arrival') {
+        arrivalClick(cellOf(w.x, w.y));
+        return;
+      }
       if (state.roomMode === 'door') {
         const ek = nearestEdge(w.x, w.y);
         if (!ek) { toast('Click closer to a wall edge'); return; }
@@ -604,6 +618,16 @@ export function initTools() {
       }
     }
     else if (drag.mode === 'move') {
+      /* Walls hold a player's token (B3). A refused move goes back where the
+         drag began and is not a move at all: nothing to undo, nothing sent,
+         no card opened as though it were a click. The Narrator is never held. */
+      const why = drag.moved && isPlayerMode() && refusedMove(drag.before, drag.lit);
+      if (why) {
+        putBack(drag.before);
+        toast(why);
+        ui.temp = null; ui.drag = null; requestDraw();
+        return;
+      }
       if (drag.moved && (drag.it.kind === 'token' || drag.it.kind === 'lamp')) computeLight();
       // The whole drag, group and all, is one thing to undo.
       if (drag.moved) keep(moveAction(drag.before, state.items));
@@ -846,6 +870,9 @@ function nudgeSelection(e) {
     if (moveItem(it, it.x + dir[0] * step, it.y + dir[1] * step)) moved = true;
   }
   if (!moved) return true;
+  // The same walls a drag meets (B3); the press is refused whole.
+  const why = isPlayerMode() && refusedMove(before, computed.litCells);
+  if (why) { putBack(before); toast(why); requestDraw(); return true; }
   // One press, one undo — the same as one drag.
   keep(moveAction(before, state.items));
 
@@ -855,6 +882,26 @@ function nudgeSelection(e) {
   publishSoon();
   if (isPlayerMode()) publishMyToken();
   return true;
+}
+
+/* A player's tokens that have moved, checked against walls and what was lit
+   before the move (B3). The first refusal is the answer, or null. */
+function refusedMove(before, lit) {
+  for (const b of before) {
+    const it = state.items.find(i => i.id === b.id);
+    if (!it || it.kind !== 'token') continue;
+    const why = moveRefusal(b, it, lit);
+    if (why) return why;
+  }
+  return null;
+}
+
+/** Everything in `before` back where it was. */
+function putBack(before) {
+  for (const b of before) {
+    const it = state.items.find(i => i.id === b.id);
+    if (it) moveItem(it, b.x, b.y);
+  }
 }
 
 /* ---- map text labels ---- */
