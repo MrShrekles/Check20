@@ -445,27 +445,6 @@ body.mode-player .winbuttons {
    nothing you can do anything about, and signed out is one click from
    working. A player following a room link had no reason to think signing in
    was the answer. */
-.rbsignin {
-  font-size: calc(10px * var(--fs));
-  letter-spacing: .5px;
-  padding: 2px 9px;
-  border-radius: var(--radius-pointer);
-  color: var(--gold-bright);
-  background: var(--teal);
-  border: 1px solid var(--gold-deep);
-  cursor: pointer;
-  white-space: nowrap
-}
-
-.rbsignin:hover:not(:disabled) {
-  border-color: var(--gold-bright);
-  background: var(--teal-soft)
-}
-
-.rbsignin:disabled {
-  opacity: .6;
-  cursor: default
-}
 
 
 /* ── the invite ───────────────────────────────────────────────────

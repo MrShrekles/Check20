@@ -4370,14 +4370,16 @@ function renderNarChat() {
     if (wasAtTop && scroller) scroller.scrollTop = 0;
 }
 
+// One card with every roll, in the shared 'table' shape the table and the
+// Companion post (scripts/check20/rulesref.js tableRoll). It was one d6
+// 'dmg-table' card per roll here; cards.js still draws that old type for
+// messages already in a room's chat (batch 17).
 function rollNarDamageTable(damageType, count) {
-    const table = window.damageData?.[damageType];
-    if (!table) return;
-    for (let i = 0; i < count; i++) {
-        const roll   = Math.ceil(Math.random() * 6);
-        const result = table.entries[roll - 1] || '-';
-        postToSharedChat({ type: 'dmg-table', damageType, roll, result, time: chatTimestamp() });
-    }
+    const msg = window.Check20?.tableRoll?.(window.damageData || {}, damageType, {
+        times: count, charName: 'Narrator', effectOf: r => narCondEffects[r] || '',
+    });
+    if (!msg) return;
+    postToSharedChat({ ...msg, time: chatTimestamp() });
 }
 
 document.getElementById('nar-chat-log')?.addEventListener('click', async e => {

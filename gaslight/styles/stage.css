@@ -208,25 +208,6 @@
    bar, a card and a scroll — so a map you had just dropped was a map you could
    not touch. */
 
-#backdropCard .bdsize {
-  margin-left: auto;
-  font-family: var(--font-mono);
-  font-size: calc(9.5px * var(--fs));
-  color: var(--gold-bright)
-}
-
-#backdropCard .bdhint {
-  padding: 0 9px 8px;
-  font-size: calc(9.5px * var(--fs));
-  line-height: 1.4;
-  color: var(--cream);
-  opacity: .75
-}
-
-#backdropCard .bdhint b {
-  color: var(--gold-bright);
-  opacity: .9
-}
 
 #backdropCard .tbbtn.del:hover {
   color: var(--danger);

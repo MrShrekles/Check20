@@ -45,6 +45,9 @@ export const loyaltyBand = n => 'loy-' + loyaltyLabel(n).toLowerCase();
 /** "+2", "0", "-3". */
 export const loyaltySigned = n => (n > 0 ? '+' : '') + n;
 
+/** A stored value as words: "Friendly (+2)". The paper sheet's line (batch 17). */
+export const loyaltyText = raw => { const v = loyaltyVal(raw); return `${loyaltyLabel(v)} (${loyaltySigned(v)})`; };
+
 /** One step of the new-contact stepper, clamped. */
 export const stepLoyalty = (n, by) => clamp(loyaltyVal(n) + Math.round(+by || 0));
 

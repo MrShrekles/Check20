@@ -29,7 +29,7 @@ import { checkTotal, checkGain } from './character.js';
 import { classFeatureList, speciesFeatureList } from './featurelist.js';
 import { spellcastingSources, detectCastingCheck } from './detect.js';
 import { escHtml } from './cards.js';
-import { loyaltyVal, loyaltyLabel } from './loyalty.js';
+import { loyaltyVal, loyaltyText } from './loyalty.js';
 
 export const SHEET_VERSION = 1;
 /** Quiet time after the last change before the copy is written. */
@@ -417,7 +417,7 @@ export function sheetHtml(doc) {
     + group('Bio', null, bioHtml(m), 'Nothing written yet.')
     + group('Loyalty & NPCs', m.npcs.length, names(m.npcs.map(n => ({
       name: n.name,
-      summary: [`${loyaltyLabel(loyaltyVal(n.loyalty))} (${loyaltyVal(n.loyalty) > 0 ? '+' : ''}${loyaltyVal(n.loyalty)})`, n.notes].filter(Boolean).join(' · '),
+      summary: [loyaltyText(n.loyalty), n.notes].filter(Boolean).join(' · '),
     }))), 'No contacts.')
     + `</article>`;
 }

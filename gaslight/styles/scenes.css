@@ -583,24 +583,9 @@
   background: var(--bg)
 }
 
-.scmapwhere {
-  margin-left: auto;
-  font-size: calc(9px * var(--fs));
-  letter-spacing: .6px;
-  text-transform: uppercase;
-  color: var(--cream);
-  opacity: .7
-}
-
 .schint.warn {
   color: var(--rust-text);
   opacity: 1
-}
-
-.scmapname {
-  font-family: var(--font-mono);
-  font-size: calc(9.5px * var(--fs));
-  color: var(--gold-bright)
 }
 
 .scprog {

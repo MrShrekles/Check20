@@ -278,9 +278,6 @@ body.resizing-side canvas {
   box-shadow: 0 0 8px rgba(255, 215, 0, .3)
 }
 
-.msgtext {
-  white-space: pre-wrap
-}
 
 .chatrow {
   display: flex;
@@ -631,19 +628,7 @@ body.resizing-side canvas {
 }
 
 /* modal */
-.modalback {
-  position: fixed;
-  inset: 0;
-  background: rgba(0, 0, 0, .55);
-  z-index: 50;
-  display: none;
-  align-items: center;
-  justify-content: center
-}
 
-.modalback.on {
-  display: flex
-}
 
 .modal {
   width: 280px;
@@ -1584,36 +1569,6 @@ input.pnote {
   color: var(--text)
 }
 
-.pform {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
-  margin: var(--space-half) 0 var(--space-2);
-  padding: var(--space-2);
-  background: var(--surface);
-  border: 1px solid var(--teal);
-  border-radius: var(--radius-sm)
-}
-
-.pform label {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-half);
-  font-size: calc(9px * var(--fs));
-  letter-spacing: 1px;
-  text-transform: uppercase;
-  color: var(--gold)
-}
-
-.pform input,
-.pform textarea {
-  width: 100%
-}
-
-.pform textarea {
-  resize: vertical;
-  line-height: 1.4
-}
 
 /* ── notes ── */
 
@@ -1793,20 +1748,6 @@ input.pnote {
 /* The minion editor borrows the stat block's three lists from statlists.js,
    so it borrows their styling too (unscoped, in sheet.css). All it adds is
    the room they need inside a form that is already indented. */
-.pstatlists {
-  margin-top: var(--space-half);
-  padding-top: var(--space-1);
-  border-top: 1px solid var(--teal-deep)
-}
-
-.pstatlists .scsec {
-  margin-top: var(--space-1)
-}
-
-/* The party panel is narrower than the card these were written for. */
-.pstatlists .scname {
-  font-size: calc(10px * var(--fs))
-}
 
 
 /* ── reactions, and the flavour that came with them ───────────────
@@ -2155,7 +2096,6 @@ input.pnote {
 }
 
 /* Anything in a card that can be pressed says so under the pointer. */
-.msg .rcbtn,
 .msg .tbbtn {
   transition: background .12s, color .12s, border-color .12s
 }
