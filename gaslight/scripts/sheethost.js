@@ -17,6 +17,7 @@ import { inTheRoom } from './sync.js';
 import { addToPile, giveTo } from './loot.js';
 import { rollCheck, postNote, addMsg, now, rollDice } from './chat.js';
 import { askRoll } from './rolltray.js';
+import { tokenFor } from './targeting.js';
 import { detach, qtyOf } from '../../scripts/check20/inventory.js';
 import { glossaryEntries } from './glossary.js';
 import { togglePin, MAX_PINS } from '../../scripts/check20/pins.js';
@@ -43,6 +44,11 @@ export function tableData(name) {
 /* The room's Firebase handle, set by scripts/firebase.js; none in Node. */
 const arc = () => (typeof window === 'undefined' ? null : window.__arc);
 
+/** B12: an attack or a spell (the sections set `opts.range` on those) gets a
+    target pick in the tray, measured from this character's token. */
+export const aimed = (ch, opts) => (opts.range === undefined ? opts
+  : { ...opts, aim: { range: opts.range, from: () => tokenFor(ch?.id) } });
+
 /** A fight is running when the order has combatants. */
 export const fightOn = () => (state.init?.list || []).length > 0;
 
@@ -58,7 +64,7 @@ export function tableHost(ch, changed = () => { }) {
        already notices the edit, so it is not called; the section calls
        changed() again, plainly, when the field is left. */
     changed: (c = ch, what) => (what === 'text' ? undefined : changed(c, what)),
-    roll: (spec, opts) => askRoll(spec, opts || {}, r => {
+    roll: (spec, opts) => askRoll(spec, aimed(ch, opts || {}), r => {
       const msg = rollCheck(r);
       // S7: what a roll's total buys (Recover Mana); S9: the tray's result
       // too, whose `spend` says whether a cast took its Mana.

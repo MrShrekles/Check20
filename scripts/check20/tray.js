@@ -202,6 +202,8 @@ export function rollMessage(o) {
     note: o.note || o.noteFor?.(r.total) || undefined,
     tags: o.tags?.length ? [...o.tags] : undefined,
     noOutcome: o.noOutcome || undefined,
+    // B12: who the roll is aimed at; both apps' cards show it.
+    target: o.target ? String(o.target) : undefined,
   });
 }
 

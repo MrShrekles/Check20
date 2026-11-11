@@ -145,3 +145,138 @@ export function measureLabel(dist, bands = [], scale = null) {
   const n = Number.isInteger(rounded) ? rounded : Math.round(rounded * 10) / 10;
   return `${n} ${unit} · ${cells} ${cells === 1 ? 'cell' : 'cells'}${band ? ` · ${band}` : ''}`;
 }
+
+/* ---- the ground under an isometric grid (B12) ----
+
+   An isometric cell is drawn as a diamond `g` wide and `g/2` high, with the
+   centre of cell (col, row) at x = (col - row) * g/2, y = (col + row) * g/4
+   (geometry.js). Measured straight across the screen, one cell along a row
+   came out at about 2.8 ft instead of 5. The ground is the square grid the
+   diamonds stand for, so a point is turned back into it before measuring:
+
+       ground x = x + 2y = col * g,   ground y = 2y - x = row * g
+
+   On a square grid the point is already the ground. A third number, the
+   height, is carried through untouched. */
+export function groundPoint(p, iso = false) {
+  if (!iso || !p) return p;
+  const x = +p[0] || 0, y = +p[1] || 0;
+  const g = [x + 2 * y, 2 * y - x];
+  return p.length > 2 ? [...g, p[2]] : g;
+}
+
+/** A path's points, on the ground. */
+export const groundPath = (pts = [], iso = false) => (iso ? pts.map(p => groundPoint(p, true)) : pts);
+
+/* ---- targeting (B12) ----
+
+   How far a target is from the one aiming at it. Centre to centre, in a
+   straight line, the way the ruler measures (diagonals are not counted cell
+   by cell: D8 is an open ruling, so this does what the ruler already does).
+
+   A token bigger than one cell reaches out from its centre: a size 2 token
+   standing next to a size 1 has its centre a cell and a half away, but its
+   edge is touching. So half of every cell past the first, on each token, comes
+   off the distance before the height is added. Never below nothing. */
+
+/**
+ * @param {{x: number, y: number, size?: number, elev?: number}} a  the one aiming
+ * @param {{x: number, y: number, size?: number, elev?: number}} b  the target
+ * @param {{gridSize?: number, per?: number, iso?: boolean}} [opts]
+ * @returns {number} the distance in the scene's own unit, unrounded
+ */
+export function tokenFeet(a, b, { gridSize = 50, per = FEET_PER_CELL, iso = false } = {}) {
+  if (!a || !b) return NaN;
+  const pa = groundPoint([+a.x || 0, +a.y || 0], iso);
+  const pb = groundPoint([+b.x || 0, +b.y || 0], iso);
+  const centre = Math.hypot(pb[0] - pa[0], pb[1] - pa[1]) / gridSize * per;
+  const past = s => Math.max(0, (Number(s) || 1) - 1);
+  const across = Math.max(0, centre - (past(a.size) + past(b.size)) / 2 * per);
+  const up = (Number(b.elev) || 0) - (Number(a.elev) || 0);
+  return up ? Math.hypot(across, up) : across;
+}
+
+/* Words a range can be written in that set no limit a map can check. */
+const OPEN_RANGE = /\b(visible|sight|known|global|unlimited|anywhere|any)\b/i;
+
+/**
+ * What a weapon's or spell's written range reaches, read against the bands.
+ *
+ *   "Short"            50 ft, the band's far end
+ *   "Melee, Short"     the furthest of the two (a thrown weapon)
+ *   "30 ft", "60feet"  as written
+ *   "Touch"            Melee
+ *   "Self"             no target to measure to
+ *   "Visible", "Known" no limit a map can check
+ *
+ * @returns {{text: string, kind: 'ft'|'open'|'self'|'unread'|'none', ft: number|null, band: string}}
+ */
+export function writtenRange(text, bands = []) {
+  const raw = String(text ?? '').trim();
+  const out = { text: raw, kind: 'none', ft: null, band: '' };
+  if (!raw) return out;
+  let best = null, open = false, self = false;
+  for (const part of raw.split(/,|\/|;|\bor\b/i)) {
+    const p = part.trim().replace(/\s*range\s*$/i, '').trim();
+    if (!p) continue;
+    const num = p.match(/(\d+(?:\.\d+)?)\s*(?:ft\b\.?|feet\b|foot\b)/i);
+    let reach = null;
+    if (num) reach = { ft: Number(num[1]), band: '' };
+    else {
+      const name = /^touch(ing)?$/i.test(p) ? 'melee' : p.toLowerCase();
+      const b = bands.find(x => String(x.name).toLowerCase() === name);
+      if (b) reach = { ft: b.max, band: b.name };
+      else if (name === 'melee') reach = { ft: FEET_PER_CELL, band: '' };
+      else if (/^self$/i.test(p)) self = true;
+      else if (OPEN_RANGE.test(p)) open = true;
+    }
+    if (reach && (!best || reach.ft > best.ft)) best = reach;
+  }
+  if (open) return { ...out, kind: 'open' };
+  if (best) return { ...out, kind: 'ft', ft: best.ft, band: best.band };
+  if (self) return { ...out, kind: 'self' };
+  return { ...out, kind: 'unread' };
+}
+
+/**
+ * What the tray says about a target: how far, the band, and whether the
+ * written range reaches. Shown, never refused: `verdict` is 'out' for a
+ * target past the range, and the roll is still offered.
+ *
+ * The distance is rounded to the cell first, as the ruler shows it, and that
+ * rounded number is the one checked: what the player reads is what counts.
+ * Bands and written ranges are in feet, so on a scene measured in anything
+ * else only the distance is given.
+ *
+ * @param {number} dist   from tokenFeet, in the scene's own unit
+ * @param {object} range  from writtenRange
+ * @param {Array} bands
+ * @param {{per: number, unit: string}} [scale]
+ * @returns {{dist: number, band: string, verdict: 'in'|'out'|'open'|'self'|'', head: string, note: string}}
+ */
+export function targetReadout(dist, range, bands = [], scale = null) {
+  const { per, unit } = scale || { per: FEET_PER_CELL, unit: 'ft' };
+  const r = range || { kind: 'none', text: '' };
+  if (!(dist >= 0)) return { dist: NaN, band: '', verdict: '', head: '', note: 'No distance: the one aiming has no token on this map' };
+  const feet = unitIsFeet(unit);
+  const snapped = snapFeet(dist, per);
+  const n = Number.isInteger(snapped) ? snapped : Math.round(snapped * 10) / 10;
+  const band = feet ? bandFor(snapped, bands) : '';
+  const head = `${n} ${unit}${band ? ` · ${band}` : ''}`;
+  let verdict = '', note = '';
+  if (r.kind === 'ft') {
+    const reach = r.band ? `${r.band}, ${r.ft} ft` : `${r.ft} ft`;
+    if (!feet) note = `${r.text} is written in ft; this map is measured in ${unit}`;
+    else {
+      verdict = snapped <= r.ft ? 'in' : 'out';
+      note = verdict === 'in' ? `In range (${reach})` : `Out of range (${reach})`;
+    }
+  } else if (r.kind === 'open') { verdict = 'open'; note = `${r.text}: no set limit`; }
+  else if (r.kind === 'self') { verdict = 'self'; note = 'The range is Self'; }
+  else if (r.kind === 'unread') note = `Range "${r.text}" is not one this can read`;
+  else note = 'No range written';
+  return { dist: snapped, band, verdict, head, note };
+}
+
+/** The tag a roll card carries for its target's distance. */
+export const targetTag = rd => (rd?.head ? `${rd.head}${rd.verdict === 'out' ? ' · out of range' : ''}` : '');

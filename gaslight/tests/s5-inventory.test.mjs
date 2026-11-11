@@ -131,7 +131,8 @@ function oldAttackWith(ch, it, askRoll) {
     disFor: k => disadvantageFrom(ch.conditions, k),
   });
 }
-const plainOpts = o => ({ ...o, checks: { ...o.checks, why: undefined }, modFor: undefined, disFor: undefined });
+/* `range` is new since the old gear.js (B12: the table's target pick reads it). */
+const plainOpts = o => ({ ...o, checks: { ...o.checks, why: undefined }, modFor: undefined, disFor: undefined, range: undefined });
 {
   for (const conditions of [[], ['Blind']]) {
     const ch = hero();
@@ -145,6 +146,7 @@ const plainOpts = o => ({ ...o, checks: { ...o.checks, why: undefined }, modFor:
     ok(call, `the attack goes through host.roll (${conditions.join() || 'no conditions'})`);
     is(call[1], old[0], `the roll spec is the old gear.js one (${conditions.join() || 'no conditions'})`);
     is(plainOpts(call[2]), plainOpts(old[1]), 'and the tray options');
+    is(call[2].range, '', 'plus the written range (none on this rapier)');
     is(['agi', 'lck', 'str'].map(call[2].modFor), ['agi', 'lck', 'str'].map(old[1].modFor), 'the same modifier for every check');
     is(call[2].disFor('agi'), old[1].disFor('agi'), 'and the same forced Disadvantage');
     ok(/Narrator's call/.test(call[2].checks.why), 'the tray says Narrator');

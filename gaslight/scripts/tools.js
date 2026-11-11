@@ -35,6 +35,7 @@ import { toggleHotkeys, hideHotkeys, hotkeysOpen } from './hotkeys.js';
 import { publishMyToken, publishSoon } from './sync.js';
 import { moveRefusal } from './placement.js';
 import { arrivalClick, placeCallOpen, placeAtClick } from './arrivalspot.js';
+import { targetClick } from './targeting.js';
 import {
   remember, undo, redo, positionsOf, moveAction, createAction, removeAction,
   placeAction,
@@ -233,6 +234,9 @@ export function initTools() {
     /* "Place your tokens" (B3): while the banner is up, a player's next plain
        click is where they want to stand, and nothing else. */
     if (placeCallOpen() && e.button === 0 && !e.shiftKey && placeAtClick(w)) return;
+
+    /* A target pick from the roll tray (B12) takes the next plain click. */
+    if (e.button === 0 && !e.shiftKey && targetClick(w)) return;
 
     /* The ruler.
 

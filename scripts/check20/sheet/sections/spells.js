@@ -193,6 +193,8 @@ export function castRollOf(ch, sp, eff) {
       checks: { key: cast, suggested: [cast], whyShort: 'You cast on', why: castWhy(ch) },
       modFor: k => checkTotal(ch, k),
       disFor: k => disadvantageFrom(ch?.conditions, k),
+      // B12: the written range, for a host that can pick a target (the table).
+      range: eff?.range ? String(eff.range) : '',
     },
   };
 }

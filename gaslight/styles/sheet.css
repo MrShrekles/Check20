@@ -2923,6 +2923,55 @@
   border-radius: 0 5px 5px 0
 }
 
+/* B12: what a roll is aimed at, and how far. Out of range is said in the
+   warning colour and never stops the roll. */
+.traytargetbox {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0
+}
+
+.traytargetname {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: calc(12.5px * var(--fs));
+  color: var(--text-soft)
+}
+
+.traytargetname.none {
+  color: var(--text-faint)
+}
+
+.traytargetbox .tbbtn {
+  flex: none;
+  padding: 4px 9px;
+  font-size: calc(11px * var(--fs))
+}
+
+.traytargetnote {
+  margin: -4px 0 9px 68px;
+  font-size: calc(10.5px * var(--fs));
+  line-height: 1.45;
+  color: var(--cream)
+}
+
+.traytargetnote[hidden] {
+  display: none
+}
+
+.traytargetnote.in {
+  color: var(--ok)
+}
+
+.traytargetnote.out {
+  color: var(--rust-text)
+}
+
 .gefields {
   display: grid;
   grid-template-columns: 1fr 1fr;

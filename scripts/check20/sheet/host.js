@@ -40,7 +40,9 @@
                                tray's result `out` (S9: `out.spend === false`
                                when the player cast without Mana).
                                `opts.spend` { cost, optional } is passed to
-                               the tray as it is.
+                               the tray as it is. `opts.range` (B12), set on
+                               attacks and spells, is the written range: a
+                               host with a map offers a target pick.
      rollDice({label, formula})  a raw NdM+K roll, posted.
      say(entry)                post to the chat. `entry` is a chat message
                                without its time ({type: 'note', label, text,

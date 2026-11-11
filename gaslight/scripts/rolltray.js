@@ -21,6 +21,11 @@
    asks the same questions on both screens. This file is only the table's way
    of drawing it: a centred panel, a select for the check, Enter to roll.
 
+   An attack or a spell also gets a Target row (B12): "Pick on map" hides the
+   tray for one click on a token (targeting.js), and the tray comes back with
+   the distance, the band and whether the written range reaches. Out of range
+   is said, never refused. The card names the target.
+
    Enter rolls. Escape cancels. The narrator who wants none of this turns
    "Ask before rolling" off in settings and gets the old behaviour back. */
 
@@ -28,6 +33,9 @@ import { esc } from './dom.js';
 import { state } from './state.js';
 import { checkLabel } from './character.js';
 import { trayModel, trayChoose, trayResult } from '../../scripts/check20/tray.js';
+import { tokenFeet, writtenRange, targetReadout, targetTag, scaleOf } from './ranges.js';
+import { rangeBands } from './ruler.js';
+import { startTargetPick, cancelTargetPick } from './targeting.js';
 
 let el = null;
 let pending = null;
@@ -64,12 +72,99 @@ function commit() {
     // S9: a cast may go without its Mana, as the Companion's always could.
     spend: el.querySelector('[data-tray-spend]') ? el.querySelector('[data-tray-spend]').checked : undefined,
   });
+  // B12: the card names the target, and carries how far it was.
+  const aimed = aimNow();
+  if (aimed) {
+    out.target = aimed.name;
+    const tag = targetTag(aimed.rd);
+    if (tag) out.tags = [...(out.tags || []), tag];
+  }
   const done = pending.done;
   cancel();
   done(out);
 }
 
 const signed = v => `${v >= 0 ? '+' : ''}${v}`;
+
+/* ---- the target (B12) ----
+
+   `opts.aim` is { range, from }: the weapon's or spell's written range, and
+   a function giving the token the roll is made from (or null when that
+   character has none on this map). Read when the tray draws the row, not
+   when it opened, so a token moved since is measured where it stands now. */
+
+const tokenName = it => String(it?.name || '').trim() || 'a token';
+
+/** The picked target, measured now, or null when none is picked. */
+function aimNow() {
+  const t = pending?.target;
+  if (!t) return null;
+  const tgt = state.items.find(i => i.id === t.id) || t;
+  const from = pending.aim?.from?.() || null;
+  const bands = rangeBands();
+  const scale = scaleOf(state);
+  const dist = from
+    ? tokenFeet(from, tgt, { gridSize: state.grid?.size || 50, per: scale.per, iso: state.grid?.type === 'iso' })
+    : NaN;
+  const rd = targetReadout(dist, writtenRange(pending.aim?.range, bands), bands, scale);
+  return { name: tokenName(tgt), rd };
+}
+
+function showTarget() {
+  if (!el) return;
+  const nameEl = el.querySelector('[data-tray-target]');
+  const noteEl = el.querySelector('[data-tray-targetnote]');
+  const clearEl = el.querySelector('[data-tray-unaim]');
+  if (!nameEl || !noteEl) return;
+  const a = aimNow();
+  nameEl.textContent = a ? a.name : 'None';
+  nameEl.classList.toggle('none', !a);
+  if (clearEl) clearEl.hidden = !a;
+  noteEl.hidden = !a;
+  noteEl.classList.remove('in', 'out');
+  if (!a) { noteEl.textContent = ''; return; }
+  noteEl.textContent = [a.rd.head, a.rd.note].filter(Boolean).join(' · ');
+  if (a.rd.verdict === 'in' || a.rd.verdict === 'out') noteEl.classList.add(a.rd.verdict);
+}
+
+function aimRow() {
+  return `
+      <div class="trayrow">
+        <label>Target</label>
+        <div class="traytargetbox">
+          <span class="traytargetname none" data-tray-target>None</span>
+          <button class="icobtn" data-tray-unaim title="No target" hidden>
+            <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>
+          </button>
+          <button class="tbbtn" data-tray-aim title="Click a token on the map. Escape cancels.">Pick on map</button>
+        </div>
+      </div>
+      <div class="traytargetnote" data-tray-targetnote hidden></div>`;
+}
+
+function wireAim() {
+  const pickEl = el.querySelector('[data-tray-aim]');
+  if (!pickEl) return;
+  pickEl.onclick = () => {
+    const mine = pending;
+    if (!mine) return;
+    el.hidden = true;
+    startTargetPick(it => {
+      if (pending !== mine) return;
+      mine.target = it;
+      el.hidden = false;
+      showTarget();
+      el.querySelector('[data-tray-roll]')?.focus();
+    }, () => {
+      if (pending !== mine) return;
+      el.hidden = false;
+    });
+  };
+  el.querySelector('[data-tray-unaim]').onclick = () => {
+    if (pending) pending.target = null;
+    showTarget();
+  };
+}
 
 /**
  * Ask about a roll, then hand the finished shape back.
@@ -87,8 +182,10 @@ export function askRoll(roll, opts, done) {
   if (!state.settings?.askBeforeRoll) return done(roll);
 
   ensure();
+  // A pick still open from an earlier tray is that tray's, not this one's.
+  cancelTargetPick();
   const model = trayModel(roll, opts || {});
-  pending = { roll, done, model };
+  pending = { roll, done, model, aim: opts?.aim || null, target: null };
   const c = model.checks;
 
   el.innerHTML = `
@@ -116,6 +213,7 @@ export function askRoll(roll, opts, done) {
         </select>
       </div>
       ${c.why ? `<div class="traywhy">${esc(c.why)}</div>` : ''}` : ''}
+${pending.aim ? aimRow() : ''}
 
       <div class="trayrow">
         <label>Modifier</label>
@@ -160,6 +258,7 @@ export function askRoll(roll, opts, done) {
 
   el.querySelector('[data-tray-close]').onclick = cancel;
   el.querySelector('[data-tray-roll]').onclick = commit;
+  wireAim();
   el.querySelectorAll('[data-tray-adv]').forEach(b => b.addEventListener('click', () => {
     el.querySelectorAll('[data-tray-adv]').forEach(x => x.classList.remove('on'));
     b.classList.add('on');

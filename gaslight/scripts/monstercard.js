@@ -222,7 +222,11 @@ export function showMonsterCard(it) {
         attack: true,
         damage: { formula: formula || '', type },
         note: atk.effect || atk.description || '',
-      }, { desc: atk.effect || atk.description || '' }, rollCheck);
+      }, {
+        desc: atk.effect || atk.description || '',
+        // B12: aimed from this token. A melee slot with no range written is Melee.
+        aim: { range: atk.range || (slot === 'melee_attack' ? 'Melee' : ''), from: () => it },
+      }, rollCheck);
     }
 
     /* The steppers move the number on the card, not the hidden tally behind

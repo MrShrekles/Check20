@@ -218,6 +218,8 @@ export function attackRoll(ch, it) {
       },
       modFor,
       disFor,
+      // B12: the written range, for a host that can pick a target (the table).
+      range: it.range ? String(it.range) : '',
     },
   };
 }

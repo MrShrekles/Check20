@@ -19,10 +19,10 @@
 
 import { state, ui } from './state.js';
 import { view, requestDraw } from './view.js';
-import { snapCenter } from './geometry.js';
+import { snapCenter, isoGrid } from './geometry.js';
 import { glossaryEntries } from './glossary.js';
 import {
-  parseBands, pathFeet, legFeet, measureLabel, scaleOf, unitIsFeet, heightNote,
+  parseBands, pathFeet, legFeet, measureLabel, scaleOf, unitIsFeet, heightNote, groundPath,
 } from './ranges.js';
 import { pick } from './hittest.js';
 import { movement } from './character.js';
@@ -159,13 +159,15 @@ function drawPath(ctx, pts, { live = false, w2s, palette }) {
 function drawLegLabels(ctx, pts, { w2s, palette }) {
   if (pts.length < 3) return;
   const g = state.grid.size;
+  // B12: an isometric scene is measured on the ground its diamonds stand for.
+  const ground = groundPath(pts, isoGrid());
   ctx.save();
   ctx.font = '600 10px Candara, sans-serif';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   for (let i = 1; i < pts.length; i++) {
     const { per } = scaleOf(state);
-    const ft = Math.round(legFeet(pts[i - 1], pts[i], g, per) / per) * per;
+    const ft = Math.round(legFeet(ground[i - 1], ground[i], g, per) / per) * per;
     if (!ft) continue;
     const a = w2s(pts[i - 1][0], pts[i - 1][1]);
     const b = w2s(pts[i][0], pts[i][1]);
@@ -183,12 +185,13 @@ function drawLegLabels(ctx, pts, { w2s, palette }) {
 function drawTotal(ctx, pts, { w2s, palette, live }) {
   const g = state.grid.size;
   const scale = scaleOf(state);
-  const ft = pathFeet(pts, g, scale.per);
+  const ground = groundPath(pts, isoGrid());
+  const ft = pathFeet(ground, g, scale.per);
   const end = w2s(pts[pts.length - 1][0], pts[pts.length - 1][1]);
   const lines = [measureLabel(ft, rangeBands(), scale)];
   // Only when something in the path is off the ground: the number above
   // already counts the height, and this says how much of it was height.
-  const rise = heightNote(pts, g, scale.per, scale.unit);
+  const rise = heightNote(ground, g, scale.per, scale.unit);
   if (rise) lines.push(rise);
   const note = live ? moveNote(ft) : '';
   if (note) lines.push(note);
