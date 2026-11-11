@@ -108,7 +108,7 @@ body[data-page-title="Active-Sheet"] #site-header {
 .c20-card--recovery {
     background: var(--surface-3);
     border: 1px solid var(--line);
-    border-radius: 12px;
+    border-radius: var(--radius-lg);
     overflow: hidden;
 }
 
@@ -178,6 +178,8 @@ body[data-page-title="Active-Sheet"] #site-header {
 }
 
 .section-title {
+    /* Playfair, as the table's panel titles (batch 9, sheet-parity.md). */
+    font-family: var(--font-head);
     font-size: calc(16px * var(--fs));
     margin: 0;
     color: var(--accent-text);
@@ -188,7 +190,7 @@ body[data-page-title="Active-Sheet"] #site-header {
 .done-btn {
     width: 100%;
     min-height: 38px;
-    border-radius: 12px;
+    border-radius: var(--radius-lg);
     border: 1px solid rgba(70, 100, 100, 0.45);
     background: rgba(70, 100, 100, 0.18);
     color: var(--cream);
@@ -301,7 +303,7 @@ body[data-page-title="Active-Sheet"] #site-header {
 .check-adj {
     height: 36px;
     width: 36px;
-    border-radius: 10px;
+    border-radius: var(--radius-md);
     border: 1px solid var(--line);
     background: var(--surface-3);
     color: var(--text);
@@ -347,7 +349,7 @@ body[data-page-title="Active-Sheet"] #site-header {
     gap: 10px;
     min-height: 52px;
     padding: 8px 10px;
-    border-radius: 12px;
+    border-radius: var(--radius-lg);
     border: 1px solid var(--line);
     background: var(--surface-3);
     margin-bottom: 10px;
@@ -377,7 +379,7 @@ body[data-page-title="Active-Sheet"] #site-header {
 .icon-btn {
     height: 40px;
     width: 40px;
-    border-radius: 12px;
+    border-radius: var(--radius-lg);
     border: 1px solid var(--line);
     background: transparent;
     color: var(--text);
@@ -451,13 +453,13 @@ body[data-page-title="Active-Sheet"] #site-header {
     font-weight: 900;
     letter-spacing: 0.1em;
     padding: 2px 5px;
-    border-radius: 4px;
+    border-radius: var(--radius-xs);
     margin-left: 4px;
     flex-shrink: 0;
     align-self: center;
 }
 .c20-tag--crit   { background: rgba(255,215,0,0.18); color: var(--gold-bright); border: 1px solid rgba(255,215,0,0.4); }
-.c20-tag--fumble { background: rgba(255,68,68,0.15);  color: var(--danger); border: 1px solid rgba(255,68,68,0.4); }
+.c20-tag--fumble { background: rgb(var(--danger-rgb) / 0.15);  color: var(--danger); border: 1px solid rgb(var(--danger-rgb) / 0.4); }
 
 /* Bottom nav */
 .bottom-nav {
@@ -529,7 +531,7 @@ body[data-page-title="Active-Sheet"] #site-header {
     right: -2px;
     width: 9px;
     height: 9px;
-    border-radius: 50%;
+    border-radius: var(--radius-round);
     background: var(--accent2);
     border: 2px solid var(--surface);
     animation: notif-pulse 1.5s ease-in-out infinite;
@@ -549,7 +551,7 @@ body[data-page-title="Active-Sheet"] #site-header {
     gap: 0;
     background: var(--surface-3);
     border: 1px solid var(--line);
-    border-radius: 10px;
+    border-radius: var(--radius-md);
     overflow: hidden;
     height: 40px;
 }
@@ -651,7 +653,7 @@ body[data-page-title="Active-Sheet"] #site-header {
 .roll-label-field input,
 .roll-mod-field input {
     min-height: 40px;
-    border-radius: 10px;
+    border-radius: var(--radius-md);
     border: 1px solid var(--line);
     background: var(--surface);
     color: var(--text);
@@ -671,7 +673,7 @@ body[data-page-title="Active-Sheet"] #site-header {
     gap: 0;
     background: var(--surface-3);
     border: 1px solid var(--line);
-    border-radius: 12px;
+    border-radius: var(--radius-lg);
     overflow: hidden;
     margin-bottom: 10px;
 }
@@ -769,7 +771,7 @@ body[data-page-title="Active-Sheet"] #site-header {
 .npc-add-form .field input,
 .npc-add-form .field select {
     min-height: 36px;
-    border-radius: 10px;
+    border-radius: var(--radius-md);
     border: 1px solid var(--line);
     background: var(--surface);
     color: var(--text);
@@ -782,7 +784,7 @@ body[data-page-title="Active-Sheet"] #site-header {
 
 .form textarea {
     min-height: 52px;
-    border-radius: 10px;
+    border-radius: var(--radius-md);
     border: 1px solid var(--line);
     background: var(--surface);
     color: var(--text);
@@ -841,7 +843,7 @@ body[data-page-title="Active-Sheet"] #site-header {
 .sheet-select {
     width: 100%;
     min-height: 44px;
-    border-radius: 12px;
+    border-radius: var(--radius-lg);
     border: 1px solid var(--line);
     background: var(--surface);
     color: var(--text);
@@ -872,7 +874,7 @@ body[data-page-title="Active-Sheet"] #site-header {
     margin: 10px 0 0;
     background: var(--accent2-dim);
     border-left: 3px solid var(--accent2);
-    border-radius: 0 6px 6px 0;
+    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -947,13 +949,13 @@ body[data-page-title="Active-Sheet"] #site-header {
 
 .step-edit-btn--danger {
     color: var(--danger);
-    border-color: rgba(255, 107, 107, .35);
+    border-color: rgb(var(--danger-rgb) / .35);
 }
 
 .step-card {
     background: var(--surface-3);
     border: 1px solid var(--line);
-    border-radius: 10px;
+    border-radius: var(--radius-md);
     padding: 10px;
     margin-bottom: 6px;
 }
@@ -1213,7 +1215,7 @@ body[data-page-title="Active-Sheet"] #site-header {
 
 .frm-roll-btn--dmg {
     min-height: 40px;
-    border-radius: 12px;
+    border-radius: var(--radius-lg);
     border: 1px solid var(--line);
     background: transparent;
     color: var(--text-muted);
@@ -1234,7 +1236,7 @@ body[data-page-title="Active-Sheet"] #site-header {
     gap: 10px;
     padding: 10px;
     border: 1px solid var(--line);
-    border-radius: 10px;
+    border-radius: var(--radius-md);
     background: var(--surface-3);
     margin-bottom: 6px;
 }
@@ -1290,7 +1292,7 @@ body[data-page-title="Active-Sheet"] #site-header {
 .topbar-settings-btn {
     height: 32px;
     padding: 0 10px;
-    border-radius: 10px;
+    border-radius: var(--radius-md);
     border: 1px solid var(--line);
     background: transparent;
     color: var(--text-muted);
@@ -1352,7 +1354,7 @@ body[data-page-title="Active-Sheet"] #site-header {
 .ref-table-card {
     background: var(--surface-3);
     border: 1px solid var(--line);
-    border-radius: 10px;
+    border-radius: var(--radius-md);
     overflow: hidden;
 }
 
@@ -1517,7 +1519,7 @@ body[data-page-title="Active-Sheet"] #site-header {
 .settings-action-btn {
     width: 100%;
     min-height: 44px;
-    border-radius: 12px;
+    border-radius: var(--radius-lg);
     border: 1px solid var(--line);
     background: var(--surface-3);
     color: var(--text);
@@ -1531,8 +1533,8 @@ body[data-page-title="Active-Sheet"] #site-header {
 
 .settings-action-btn--danger {
     color: var(--danger);
-    border-color: rgba(255,107,107,0.25);
-    background: rgba(255,107,107,0.06);
+    border-color: rgb(var(--danger-rgb) / 0.25);
+    background: rgb(var(--danger-rgb) / 0.06);
 }
 
 .settings-action-btn--reset-theme {
@@ -1570,7 +1572,7 @@ body[data-page-title="Active-Sheet"] #site-header {
     flex: 1;
     min-height: 40px;
     border: 0;
-    border-radius: calc(var(--radius-touch) - 3px);
+    border-radius: calc(var(--radius-touch) - var(--radius-xs));
     background: transparent;
     color: var(--text-muted);
     font: inherit;
@@ -1611,7 +1613,7 @@ body[data-page-title="Active-Sheet"] #site-header {
     gap: 4px;
     background: var(--accent2-dim);
     border: 1px solid var(--accent2-mid);
-    border-radius: 6px;
+    border-radius: var(--radius-sm);
     padding: 2px 8px;
     color: var(--accent2-text);
     font-size: calc(10px * var(--fs));
@@ -1626,7 +1628,7 @@ body[data-page-title="Active-Sheet"] #site-header {
     gap: 4px;
     background: rgba(140, 90, 200, 0.12);
     border: 1px solid rgba(140, 90, 200, 0.35);
-    border-radius: 6px;
+    border-radius: var(--radius-sm);
     padding: 2px 8px;
     color: var(--arcane);
     font-size: calc(10px * var(--fs));
@@ -1667,8 +1669,8 @@ body[data-page-title="Active-Sheet"] #site-header {
 }
 
 .chat-ctx-chip--target {
-    background: rgba(255, 80, 80, 0.08);
-    border-color: rgba(255, 80, 80, 0.3);
+    background: rgb(var(--danger-rgb) / 0.08);
+    border-color: rgb(var(--danger-rgb) / 0.3);
     color: var(--danger);
 }
 
@@ -1725,7 +1727,7 @@ body[data-page-title="Active-Sheet"] #site-header {
     color: var(--accent-text);
     background: var(--accent-dim);
     border: 1px solid var(--accent-mid);
-    border-radius: 6px;
+    border-radius: var(--radius-sm);
     padding: 3px 8px;
 }
 
@@ -1807,7 +1809,7 @@ body[data-page-title="Active-Sheet"] #site-header {
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.05em;
-    border-radius: 4px;
+    border-radius: var(--radius-xs);
     padding: 1px 5px;
     flex-shrink: 0;
 }
@@ -1890,7 +1892,7 @@ body[data-page-title="Active-Sheet"] #site-header {
     font-size: calc(14px * var(--fs));
     cursor: pointer;
     padding: 4px 6px;
-    border-radius: 6px;
+    border-radius: var(--radius-sm);
     line-height: 1;
     color: var(--text-muted);
     flex-shrink: 0;
@@ -2131,7 +2133,7 @@ body[data-page-title="Active-Sheet"] #site-header {
     font-size: calc(14px * var(--fs));
     line-height: 1;
     padding: 4px 6px;
-    border-radius: 6px;
+    border-radius: var(--radius-sm);
     cursor: pointer;
 }
 .item-detail-x:active { background: var(--surface-3); }
@@ -2189,7 +2191,7 @@ body[data-page-title="Active-Sheet"] #site-header {
     padding: 9px 6px;
     background: var(--surface-3);
     border: 1px solid var(--line);
-    border-radius: 10px;
+    border-radius: var(--radius-md);
     color: var(--text);
     font: inherit;
     font-size: calc(13px * var(--fs));
@@ -2248,7 +2250,7 @@ body[data-page-title="Active-Sheet"] #site-header {
     padding: 10px 12px;
     background: var(--surface-3);
     border: 1px solid var(--line);
-    border-radius: 10px;
+    border-radius: var(--radius-md);
     color: var(--text);
     font: inherit;
     text-align: left;
@@ -2265,7 +2267,7 @@ body[data-page-title="Active-Sheet"] #site-header {
     width: 100%;
     background: none;
     border: 1px solid var(--line);
-    border-radius: 10px;
+    border-radius: var(--radius-md);
     color: var(--text-muted);
     font: inherit;
     cursor: pointer;
@@ -2296,7 +2298,7 @@ body[data-page-title="Active-Sheet"] #site-header {
     font-size: calc(15px * var(--fs));
     line-height: 1;
     padding: 4px 6px;
-    border-radius: 6px;
+    border-radius: var(--radius-sm);
     cursor: pointer;
 }
 .handout-popup-x:active { background: var(--surface-3); }
@@ -2324,7 +2326,7 @@ body[data-page-title="Active-Sheet"] #site-header {
     width: 100%;
     background: var(--gold-dim);
     border: 1px solid var(--gold-mid);
-    border-radius: 10px;
+    border-radius: var(--radius-md);
     color: var(--gold-mid);
     font: inherit;
     font-weight: 700;
@@ -2349,7 +2351,7 @@ body[data-page-title="Active-Sheet"] #site-header {
 .theme-preset {
     width: 36px;
     height: 36px;
-    border-radius: 50%;
+    border-radius: var(--radius-round);
     border: 2px solid var(--line);
     padding: 0;
     cursor: pointer;
@@ -2366,7 +2368,7 @@ body[data-page-title="Active-Sheet"] #site-header {
 .hue-slider {
     flex: 1;
     height: 20px;
-    border-radius: 10px;
+    border-radius: var(--radius-md);
     -webkit-appearance: none;
     appearance: none;
     background: linear-gradient(to right,
@@ -2385,7 +2387,7 @@ body[data-page-title="Active-Sheet"] #site-header {
     appearance: none;
     width: 24px;
     height: 24px;
-    border-radius: 50%;
+    border-radius: var(--radius-round);
     background: white;
     border: 2px solid rgba(0,0,0,0.25);
     box-shadow: 0 1px 5px rgba(0,0,0,0.5);
@@ -2395,7 +2397,7 @@ body[data-page-title="Active-Sheet"] #site-header {
 .hue-slider::-moz-range-thumb {
     width: 24px;
     height: 24px;
-    border-radius: 50%;
+    border-radius: var(--radius-round);
     background: white;
     border: 2px solid rgba(0,0,0,0.25);
     box-shadow: 0 1px 5px rgba(0,0,0,0.5);
@@ -2406,7 +2408,7 @@ body[data-page-title="Active-Sheet"] #site-header {
 .hue-preview {
     width: 28px;
     height: 28px;
-    border-radius: 50%;
+    border-radius: var(--radius-round);
     border: 2px solid rgb(var(--ink-rgb) / 0.15);
     flex-shrink: 0;
     display: block;
@@ -2441,7 +2443,7 @@ body[data-page-title="Active-Sheet"] #site-header {
     padding: 8px;
     background: var(--surface-2);
     border: 1px solid var(--line);
-    border-radius: 12px;
+    border-radius: var(--radius-lg);
     margin-bottom: 6px;
 }
 
@@ -2452,7 +2454,7 @@ body[data-page-title="Active-Sheet"] #site-header {
     line-height: 1;
     padding: 4px;
     cursor: pointer;
-    border-radius: 6px;
+    border-radius: var(--radius-sm);
     transition: background 0.1s;
 }
 .emoji-pick:active { background: var(--accent-dim); }
@@ -2475,7 +2477,7 @@ body[data-page-title="Active-Sheet"] #site-header {
     line-height: 1;
     padding: 2px 5px;
     cursor: pointer;
-    border-radius: 4px;
+    border-radius: var(--radius-xs);
     opacity: 0;
     transition: opacity 0.15s;
     z-index: 2;
@@ -2506,7 +2508,7 @@ body[data-page-title="Active-Sheet"] #site-header {
 .chat-undo-btn {
     background: none;
     border: 1px solid rgba(70,100,100,0.35);
-    border-radius: 4px;
+    border-radius: var(--radius-xs);
     color: var(--teal-text);
     font-size: calc(11px * var(--fs));
     padding: 1px 7px;
@@ -2563,7 +2565,7 @@ body[data-page-title="Active-Sheet"] #site-header {
     height: 40px;
     background: var(--surface-3);
     border: 1px solid var(--line);
-    border-radius: 10px;
+    border-radius: var(--radius-md);
     color: var(--text);
     font-size: calc(14px * var(--fs));
     font-family: inherit;
@@ -2688,7 +2690,7 @@ body[data-page-title="Active-Sheet"] #site-header {
 .spell-card {
     background: var(--surface-3);
     border: 1px solid var(--line);
-    border-radius: 12px;
+    border-radius: var(--radius-lg);
     overflow: hidden;
 }
 
@@ -2877,7 +2879,7 @@ body[data-page-title="Active-Sheet"] #site-header {
     background: var(--surface-3);
     border: 1px solid var(--line);
     border-left: 3px solid var(--accent);
-    border-radius: 12px;
+    border-radius: var(--radius-lg);
     padding: 12px 14px 10px;
     transition: background 0.12s, border-color 0.12s;
 }
@@ -2885,14 +2887,14 @@ body[data-page-title="Active-Sheet"] #site-header {
 .c20-card:hover { background: rgba(70,100,100,0.10); border-color: rgba(70,100,100,0.5); }
 
 .c20-card.is-adv { border-left-color: #60e090; }
-.c20-card.is-dis { border-left-color: #ff9060; }
+.c20-card.is-dis { border-left-color: var(--warn); }
 
 .c20-conds {
     margin-top: 8px;
     padding: 5px 10px;
     background: rgba(180,30,30,0.12);
     border: 1px solid rgba(220,70,70,0.2);
-    border-radius: 7px;
+    border-radius: var(--radius-pointer);
     font-size: calc(11px * var(--fs));
     color: var(--danger);
     text-align: center;
@@ -2903,7 +2905,7 @@ body[data-page-title="Active-Sheet"] #site-header {
     background: var(--surface-3);
     border: 1px solid var(--line);
     border-left: 3px solid var(--accent2);
-    border-radius: 12px;
+    border-radius: var(--radius-lg);
     padding: 12px 14px 10px;
     transition: background 0.12s, border-color 0.12s;
 }
@@ -2962,7 +2964,7 @@ body[data-page-title="Active-Sheet"] #site-header {
     padding: 8px 12px;
     background: rgba(80,160,220,0.1);
     border: 1px solid rgba(80,160,220,0.35);
-    border-radius: 10px;
+    border-radius: var(--radius-md);
 }
 
 .c20-call-label { font-size: calc(12px * var(--fs)); font-weight: 800; color: var(--info); letter-spacing: 0.06em; flex: 1; }
@@ -2986,7 +2988,7 @@ body[data-page-title="Active-Sheet"] #site-header {
     font-size: calc(11px * var(--fs)); font-weight: 800; color: var(--accent2-text);
     text-transform: uppercase; letter-spacing: 0.06em;
     background: var(--accent2-dim, rgb(var(--ink-rgb) / 0.08));
-    padding: 3px 8px; border-radius: 6px;
+    padding: 3px 8px; border-radius: var(--radius-sm);
 }
 
 .c20-turn-who  { font-weight: 800; color: var(--text); font-size: calc(16px * var(--fs)); flex: 1; }
@@ -2997,7 +2999,7 @@ body[data-page-title="Active-Sheet"] #site-header {
     width: 100%;
     margin: 6px 0 2px;
     min-height: 36px;
-    border-radius: 10px;
+    border-radius: var(--radius-md);
     border: 1px solid var(--accent2-mid);
     background: var(--accent2-dim);
     color: var(--accent2-text);
@@ -3017,7 +3019,7 @@ body[data-page-title="Active-Sheet"] #site-header {
     padding: 8px 12px;
     background: rgba(70,100,100,0.06);
     border: 1px solid transparent;
-    border-radius: 10px;
+    border-radius: var(--radius-md);
     font-size: calc(14px * var(--fs));
     transition: background 0.12s;
 }
@@ -3108,7 +3110,7 @@ body[data-page-title="Active-Sheet"] #site-header {
     width: 80px;
     height: 4px;
     background: rgb(var(--ink-rgb) / 0.1);
-    border-radius: 2px;
+    border-radius: var(--radius-xs);
     overflow: hidden;
     flex-shrink: 0;
 }
@@ -3117,7 +3119,7 @@ body[data-page-title="Active-Sheet"] #site-header {
     display: block;
     height: 100%;
     background: var(--gold-mid);
-    border-radius: 2px;
+    border-radius: var(--radius-xs);
     transition: width 0.3s ease;
 }
 
@@ -3154,7 +3156,7 @@ body[data-page-title="Active-Sheet"] #site-header {
     display: block;
     width: 5px;
     height: 5px;
-    border-radius: 50%;
+    border-radius: var(--radius-round);
     background: var(--text-muted);
     animation: typing-bounce 1.2s ease-in-out infinite;
 }
@@ -3186,7 +3188,7 @@ body[data-page-title="Active-Sheet"] #site-header {
     font-family: "Courier New", monospace;
     font-size: 0.85em;
     background: rgba(70, 100, 100, 0.25);
-    border-radius: 3px;
+    border-radius: var(--radius-xs);
     padding: 1px 4px;
 }
 
@@ -3452,7 +3454,7 @@ body[data-page-title="Active-Sheet"] #site-header {
 .c20-card--dice {
     background: var(--surface-3);
     border: 1px solid var(--line);
-    border-radius: 12px;
+    border-radius: var(--radius-lg);
     padding: 10px 12px;
 }
 
@@ -3525,7 +3527,7 @@ body[data-page-title="Active-Sheet"] #site-header {
     flex: 1;
     min-width: 0;
     min-height: 44px;
-    border-radius: 12px;
+    border-radius: var(--radius-lg);
     border: 1px solid var(--line);
     background: var(--surface);
     color: var(--text);
@@ -3537,7 +3539,7 @@ body[data-page-title="Active-Sheet"] #site-header {
 .chat-send-btn {
     min-height: 44px;
     padding: 0 16px;
-    border-radius: 12px;
+    border-radius: var(--radius-lg);
     border: 1px solid var(--line);
     background: rgba(70, 100, 100, 0.22);
     color: var(--cream);
@@ -3591,7 +3593,7 @@ body[data-page-title="Active-Sheet"] #site-header {
     justify-content: center;
     width: 26px;
     height: 26px;
-    border-radius: 50%;
+    border-radius: var(--radius-round);
     border: 1px dashed var(--line);
     background: transparent;
     color: var(--text-faint);
@@ -3610,7 +3612,7 @@ body[data-page-title="Active-Sheet"] #site-header {
     padding: 6px 8px;
     background: var(--surface-2);
     border: 1px solid var(--line);
-    border-radius: 10px;
+    border-radius: var(--radius-md);
     max-width: 100%;
 }
 .reaction-picker[hidden] { display: none; }
@@ -3620,7 +3622,7 @@ body[data-page-title="Active-Sheet"] #site-header {
     border: none;
     cursor: pointer;
     padding: 2px;
-    border-radius: 6px;
+    border-radius: var(--radius-sm);
     touch-action: manipulation;
     line-height: 1;
     transition: transform 0.1s;
@@ -3635,7 +3637,7 @@ body[data-page-title="Active-Sheet"] #site-header {
     justify-content: center;
     width: 26px;
     height: 26px;
-    border-radius: 50%;
+    border-radius: var(--radius-round);
     border: 1px dashed var(--line);
     background: transparent;
     font-size: calc(13px * var(--fs));
@@ -3656,7 +3658,7 @@ body[data-page-title="Active-Sheet"] #site-header {
     padding: 6px 8px;
     background: var(--surface-2);
     border: 1px solid var(--line);
-    border-radius: 10px;
+    border-radius: var(--radius-md);
     max-width: 100%;
 }
 .report-reason-picker[hidden] { display: none; }
@@ -3681,9 +3683,9 @@ body[data-page-title="Active-Sheet"] #site-header {
     font-weight: 700;
     text-align: center;
     color: var(--danger);
-    background: rgba(255,107,107,0.08);
-    border: 1px solid rgba(255,107,107,0.3);
-    border-radius: 10px;
+    background: rgb(var(--danger-rgb) / 0.08);
+    border: 1px solid rgb(var(--danger-rgb) / 0.3);
+    border-radius: var(--radius-md);
     padding: 6px 10px;
     margin: 0 0 6px;
 }
@@ -3701,7 +3703,7 @@ body[data-page-title="Active-Sheet"] #site-header {
     border: 1px solid var(--line);
     background: var(--surface-3);
     color: var(--text-muted);
-    border-radius: 9px;
+    border-radius: var(--radius-pointer);
     padding: 6px 10px;
     font-size: calc(12px * var(--fs));
     font-weight: 700;
@@ -3731,7 +3733,7 @@ body[data-page-title="Active-Sheet"] #site-header {
 .drawer-conditions {
     background: rgba(180, 30, 30, 0.12);
     border: 1px solid rgba(220, 70, 70, 0.3);
-    border-radius: 10px;
+    border-radius: var(--radius-md);
     padding: 8px 10px;
     margin: 8px 0 0;
 }
@@ -3799,7 +3801,7 @@ body[data-page-title="Active-Sheet"] #site-header {
 .step-action-btn {
     height: 28px;
     width: 28px;
-    border-radius: 7px;
+    border-radius: var(--radius-pointer);
     border: 1px solid var(--line);
     background: var(--surface-2);
     color: var(--text);
@@ -3826,7 +3828,7 @@ body[data-page-title="Active-Sheet"] #site-header {
 
 .equip-type-btn {
     min-height: 36px;
-    border-radius: 10px;
+    border-radius: var(--radius-md);
     border: 1px solid var(--line);
     background: var(--surface-3);
     color: var(--text-muted);
@@ -3857,7 +3859,7 @@ body[data-page-title="Active-Sheet"] #site-header {
 .drag-row--dragging {
     opacity: 0.45;
     box-shadow: 0 6px 20px rgba(0,0,0,0.4);
-    border-radius: 10px;
+    border-radius: var(--radius-md);
     z-index: 10;
 }
 
@@ -3870,7 +3872,7 @@ body[data-page-title="Active-Sheet"] #site-header {
     left: 8px;
     right: 8px;
     height: 2px;
-    border-radius: 2px;
+    border-radius: var(--radius-xs);
     background: var(--accent);
     pointer-events: none;
     z-index: 20;
@@ -3884,7 +3886,7 @@ body[data-page-title="Active-Sheet"] #site-header {
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.05em;
-    border-radius: 4px;
+    border-radius: var(--radius-xs);
     padding: 1px 5px;
     margin-left: 4px;
     vertical-align: middle;
@@ -3910,7 +3912,7 @@ body[data-page-title="Active-Sheet"] #site-header {
         background: #111;
         color: var(--text);
         border: 1px solid rgba(70, 100, 100, 0.5);
-        border-radius: 7px;
+        border-radius: var(--radius-pointer);
         padding: 5px 9px;
         font-size: calc(12px * var(--fs));
         font-weight: 600;
@@ -4206,7 +4208,7 @@ body[data-page-title="Active-Sheet"] #site-header {
 }
 
 .enc-turn-bar {
-    border-radius: 10px; padding: 8px 12px; font-size: calc(13px * var(--fs)); font-weight: 700;
+    border-radius: var(--radius-md); padding: 8px 12px; font-size: calc(13px * var(--fs)); font-weight: 700;
     color: var(--text); margin-bottom: 10px; text-align: center;
     transition: background 0.2s, border-color 0.2s;
 }
@@ -4220,13 +4222,13 @@ body[data-page-title="Active-Sheet"] #site-header {
 .enc-card {
     background: var(--surface-3, var(--surface-2));
     border: 1px solid var(--line, rgba(70,100,100,0.3));
-    border-radius: 12px; padding: 10px 12px 8px; margin-bottom: 8px;
+    border-radius: var(--radius-lg); padding: 10px 12px 8px; margin-bottom: 8px;
 }
 .enc-card--active { border-color: var(--accent-mid); background: var(--accent-dim); }
 .enc-card--player   { border-color: rgba(80,160,220,0.35); }
 .enc-card--event    { border-color: rgba(201,162,39,0.35); }
 .enc-card--npc      { border-color: rgba(155,114,207,0.35); }
-.enc-card--targeted { border-color: rgba(255,80,80,0.5); background: rgba(255,80,80,0.06); }
+.enc-card--targeted { border-color: rgba(255,80,80,0.5); background: rgb(var(--danger-rgb) / 0.06); }
 .enc-card--clickable { cursor: pointer; }
 .enc-card--defeated { opacity: 0.5; }
 .enc-card--defeated .enc-name { text-decoration: line-through; }
@@ -4335,7 +4337,7 @@ body[data-page-title="Active-Sheet"] #site-header {
     gap: 5px;
     min-width: 0;
     padding: 9px 8px 10px;
-    border-radius: 11px;
+    border-radius: var(--radius-md);
     border: 1px solid transparent;
     background: rgb(var(--ink-rgb) / 0.028);
 }
@@ -4435,7 +4437,7 @@ body[data-page-title="Active-Sheet"] #site-header {
     min-width: 22px;
     height: 22px;
     padding: 0 5px;
-    border-radius: 6px;
+    border-radius: var(--radius-sm);
     border: 1px solid var(--line);
     background: rgb(var(--ink-rgb) / 0.06);
     font-size: calc(12px * var(--fs));
@@ -4456,7 +4458,7 @@ body[data-page-title="Active-Sheet"] #site-header {
     font-size: calc(13px * var(--fs));
 }
 .c20-die--d20.is-nat20 { background: rgba(255, 215, 0, 0.32); color: var(--gold-bright); }
-.c20-die--d20.is-nat1  { background: rgba(255, 68, 68, 0.28);  color: var(--danger); }
+.c20-die--d20.is-nat1  { background: rgb(var(--danger-rgb) / 0.28);  color: var(--danger); }
 
 .c20-stat--dmg .c20-die {
     border-color: var(--accent2-mid);
@@ -4586,7 +4588,7 @@ body[data-page-title="Active-Sheet"] #site-header {
 }
 .c20-card.is-fumble {
     border-left-color: #ff4444;
-    background: linear-gradient(180deg, rgba(255, 68, 68, 0.09), rgba(0, 0, 0, 0) 55%), var(--surface-3);
+    background: linear-gradient(180deg, rgb(var(--danger-rgb) / 0.09), rgba(0, 0, 0, 0) 55%), var(--surface-3);
 }
 
 /* ── Motion: make it feel thrown ─────────────────────────────────── */
@@ -4857,7 +4859,7 @@ body[data-page-title="Active-Sheet"] #site-header {
     margin-top: 8px;
     padding: 8px 10px;
     border-left: 2px solid var(--accent2-mid);
-    border-radius: 0 8px 8px 0;
+    border-radius: 0 var(--radius-pointer) var(--radius-pointer) 0;
     background: rgb(var(--ink-rgb) / 0.025);
     max-height: 420px;
     overflow-y: auto;
@@ -4929,7 +4931,7 @@ body[data-page-title="Active-Sheet"] #site-header {
 .enc-threat-pip {
     width: 6px;
     height: 10px;
-    border-radius: 2px;
+    border-radius: var(--radius-xs);
     border: 1px solid rgba(224, 96, 64, 0.55);
     background: transparent;
 }
@@ -5087,7 +5089,7 @@ body[data-page-title="Active-Sheet"] #site-header {
 .c20-card--dice {
     background: var(--surface-3);
     border: 1px solid var(--line);
-    border-radius: 12px;
+    border-radius: var(--radius-lg);
     padding: 10px 12px;
 }
 .c20-card--note     { border-left: 3px solid var(--accent2); }
@@ -5166,7 +5168,7 @@ body[data-page-title="Active-Sheet"] #site-header {
 .c20-btn {
     min-height: 34px;
     padding: 5px 12px;
-    border-radius: 10px;
+    border-radius: var(--radius-md);
     border: 1px solid var(--accent2-mid);
     background: var(--accent2-dim);
     color: var(--accent2-text);
@@ -5215,7 +5217,7 @@ body[data-page-title="Active-Sheet"] #site-header {
     width: 11px;
     height: 11px;
     flex: none;
-    border-radius: 50%;
+    border-radius: var(--radius-round);
     border: 1px solid rgb(var(--ink-rgb) / 0.4);
 }
 .c20-turn-word {
@@ -5302,7 +5304,7 @@ body[data-page-title="Active-Sheet"] #site-header {
 .tray-warn {
     margin-bottom: 10px;
     padding: 8px 10px;
-    border-radius: 10px;
+    border-radius: var(--radius-md);
     border: 1px solid rgba(220, 70, 70, 0.35);
     background: rgba(180, 30, 30, 0.12);
     font-size: calc(12px * var(--fs));
@@ -5324,7 +5326,7 @@ body[data-page-title="Active-Sheet"] #site-header {
     margin-top: 6px;
     min-height: 38px;
     padding: 6px 10px;
-    border-radius: 9px;
+    border-radius: var(--radius-pointer);
     border: 1px solid var(--line);
     background: var(--surface-3);
     color: var(--text);

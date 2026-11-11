@@ -3,7 +3,8 @@
 
    Imported first by the Gaslight table (gaslight/*.html) and by the companion
    (companion/*.html), so the two cannot drift. The website's own main.css has
-   older names for the same palette; it does not load this file yet.
+   older names for the same palette; it does not load this file yet (batch 9
+   left it: main.css had uncommitted edits, see gaslight/docs/notes/B9-style.md).
 
    Two themes. Dark is the standard; light is a parchment palette applied by
    data-theme="light" on <html>. Every colour below is redefined for light, so
@@ -66,6 +67,11 @@
   --ok: #7fd17f;
   --info: #8fbde0;
   --arcane: #b88ae0;
+  /* The same four as channels, for washes: rgb(var(--danger-rgb) / .12). */
+  --danger-rgb: 255 122 122;
+  --warn-rgb: 255 144 96;
+  --ok-rgb: 127 209 127;
+  --info-rgb: 143 189 224;
 
   /* ---- lines and focus ---- */
   --line: rgba(70, 100, 100, .35);         /* teal hairline between rows */
@@ -84,12 +90,20 @@
   --ink-shadow: 1px 1px 1px black;        /* the faint letterpress on dark */
 
   /* ---- shape ---- */
-  --radius-touch: 14px;       /* thumb-sized: the companion's cards and sheets */
-  --radius-pointer: 8px;      /* pointer-sized: the table's panels and cards */
+  /* One radius scale for the table, the companion and (once main.css points
+     here) the website. Smallest first. A corner off the scale is either 0,
+     or a shape bigger than a card (the stage's 17 to 20px bars). */
+  --radius-xs: 3px;           /* ticks, swatches, small badges */
   --radius-sm: 5px;           /* inputs, chips */
+  --radius-pointer: 8px;      /* pointer-sized: the table's panels and cards */
+  --radius-md: 10px;          /* the companion's rows and buttons */
+  --radius-lg: 12px;          /* the companion's cards */
+  --radius-touch: 14px;       /* thumb-sized: the companion's sheets */
   --radius-pill: 999px;
+  --radius-round: 50%;        /* dots, avatars */
 
-  /* ---- spacing: a 4px scale ---- */
+  /* ---- spacing: a 4px scale, with a 2px half step for dense rows ---- */
+  --space-half: 2px;
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;
@@ -145,6 +159,10 @@
   --ok: #2e6b2e;
   --info: #2a5f8a;
   --arcane: #6b3d99;
+  --danger-rgb: 160 36 36;
+  --warn-rgb: 154 68 24;
+  --ok-rgb: 46 107 46;
+  --info-rgb: 42 95 138;
 
   --line: rgba(70, 95, 90, .32);
   --line-strong: rgba(70, 95, 90, .55);

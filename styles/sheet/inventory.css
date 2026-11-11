@@ -462,7 +462,7 @@
   color: var(--cream);
   background: var(--teal-deep);
   border: 1px solid var(--teal);
-  border-radius: 50%
+  border-radius: var(--radius-round)
 }
 
 .c20-inv--touch .rowact svg {
@@ -655,7 +655,7 @@
   background: var(--gold-bright);
   box-shadow: 0 0 6px var(--gold);
   pointer-events: none;
-  border-radius: 1px
+  border-radius: var(--radius-xs)
 }
 
 .c20-inv--touch .droplinerow[hidden] {

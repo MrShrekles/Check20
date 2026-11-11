@@ -135,7 +135,7 @@ button, input, select, textarea, a {
 .wiz-next {
     width: 100%;
     min-height: 52px;
-    border-radius: 12px;
+    border-radius: var(--radius-lg);
     border: 1px solid var(--teal-soft);
     background: var(--teal);
     color: var(--gold-mid);
@@ -169,7 +169,7 @@ button, input, select, textarea, a {
     text-align: left;
     border: 1px solid rgba(70, 100, 100, 0.38);
     background: var(--surface-2);
-    border-radius: 12px;
+    border-radius: var(--radius-lg);
     padding: 14px;
     cursor: pointer;
     touch-action: manipulation;
@@ -226,7 +226,7 @@ button, input, select, textarea, a {
 .wiz-select {
     width: 100%;
     min-height: 46px;
-    border-radius: 10px;
+    border-radius: var(--radius-md);
     border: 1px solid rgba(70, 100, 100, 0.45);
     background: var(--surface-2);
     color: var(--text);
@@ -245,7 +245,7 @@ button, input, select, textarea, a {
 .wiz-input {
     width: 100%;
     min-height: 52px;
-    border-radius: 12px;
+    border-radius: var(--radius-lg);
     border: 1px solid rgba(70, 100, 100, 0.45);
     background: var(--surface-2);
     color: var(--text);
@@ -290,7 +290,7 @@ button, input, select, textarea, a {
 .preview-feat {
     background: var(--teal-deep);
     border: 1px solid rgba(70, 100, 100, 0.40);
-    border-radius: 10px;
+    border-radius: var(--radius-md);
     padding: 10px 12px;
     font-size: calc(13px * var(--fs));
     color: var(--text-muted);
@@ -304,7 +304,7 @@ button, input, select, textarea, a {
 .prog-details {
     background: var(--teal-deep);
     border: 1px solid rgba(70, 100, 100, 0.40);
-    border-radius: 10px;
+    border-radius: var(--radius-md);
     overflow: hidden;
 }
 
@@ -438,7 +438,7 @@ button, input, select, textarea, a {
     text-align: left;
     border: 1px solid rgba(70, 100, 100, 0.38);
     background: var(--surface-2);
-    border-radius: 10px;
+    border-radius: var(--radius-md);
     padding: 12px 14px;
     cursor: pointer;
     touch-action: manipulation;
@@ -481,7 +481,7 @@ button, input, select, textarea, a {
     text-align: left;
     border: 1px solid rgba(70, 100, 100, 0.38);
     background: var(--surface-2);
-    border-radius: 10px;
+    border-radius: var(--radius-md);
     padding: 0 0 8px;
     overflow: hidden;
     cursor: pointer;
@@ -547,7 +547,7 @@ button, input, select, textarea, a {
 .species-detail {
     border: 1px solid rgba(70, 100, 100, 0.45);
     background: var(--teal-deep);
-    border-radius: 12px;
+    border-radius: var(--radius-lg);
     padding: 0 0 14px;
     margin-top: 4px;
     overflow: hidden;
@@ -606,7 +606,7 @@ button, input, select, textarea, a {
 .species-detail-feat {
     background: rgba(70, 100, 100, 0.12);
     border: 1px solid rgba(70, 100, 100, 0.35);
-    border-radius: 10px;
+    border-radius: var(--radius-md);
     padding: 10px;
     margin-bottom: 6px;
 }
@@ -646,7 +646,7 @@ button, input, select, textarea, a {
     gap: 10px;
     background: var(--teal-deep);
     border: 1px solid rgba(70, 100, 100, 0.45);
-    border-radius: 12px;
+    border-radius: var(--radius-lg);
     padding: 10px 14px;
     margin-bottom: 12px;
 }
@@ -691,7 +691,7 @@ button, input, select, textarea, a {
 
 #build-guide {
     border: 1px solid rgba(70, 100, 100, 0.35);
-    border-radius: 12px;
+    border-radius: var(--radius-lg);
     overflow: hidden;
     margin-top: 14px;
 }
@@ -771,7 +771,7 @@ details[open] .guide-feat-summary { background: rgba(70, 100, 100, 0.08); }
     font-weight: 700;
     color: var(--gold-mid);
     background: rgba(47, 79, 79, 0.45);
-    border-radius: 6px;
+    border-radius: var(--radius-sm);
     padding: 2px 7px;
     display: inline-flex;
     align-items: center;
@@ -861,7 +861,7 @@ details[open] .guide-feat-summary { background: rgba(70, 100, 100, 0.08); }
 .guide-prog-type { font-size: calc(10px * var(--fs)); color: var(--text-muted); }
 .guide-prog-check {
     font-size: calc(10px * var(--fs)); font-weight: 700; color: var(--gold-mid);
-    background: rgba(47, 79, 79, 0.45); border-radius: 4px; padding: 1px 5px;
+    background: rgba(47, 79, 79, 0.45); border-radius: var(--radius-xs); padding: 1px 5px;
 }
 
 .stat-stepper {
@@ -873,7 +873,7 @@ details[open] .guide-feat-summary { background: rgba(70, 100, 100, 0.08); }
 .stat-adj {
     height: 28px;
     width: 28px;
-    border-radius: 7px;
+    border-radius: var(--radius-pointer);
     border: 1px solid rgba(70, 100, 100, 0.45);
     background: var(--surface-2);
     color: var(--text);
@@ -908,7 +908,7 @@ details[open] .guide-feat-summary { background: rgba(70, 100, 100, 0.08); }
 .detail-block {
     background: var(--surface-2);
     border: 1px solid rgba(70, 100, 100, 0.35);
-    border-radius: 12px;
+    border-radius: var(--radius-lg);
     padding: 14px;
     margin-bottom: 10px;
 }
@@ -960,7 +960,7 @@ details[open] .guide-feat-summary { background: rgba(70, 100, 100, 0.08); }
     min-height: 52px;
     padding: 0 16px;
     font-size: calc(18px * var(--fs));
-    border-radius: 12px;
+    border-radius: var(--radius-lg);
 }
 
 .name-style-seg {
@@ -1096,7 +1096,7 @@ details[open] .guide-feat-summary { background: rgba(70, 100, 100, 0.08); }
     padding: 8px 10px;
     border: 1px solid var(--gold-mid, goldenrod);
     border-right: 0;
-    border-radius: 10px 0 0 10px;
+    border-radius: var(--radius-md) 0 0 var(--radius-md);
     background: var(--surface-2, #282828);
     color: var(--gold-mid, goldenrod);
     font: inherit;
@@ -1123,7 +1123,7 @@ details[open] .guide-feat-summary { background: rgba(70, 100, 100, 0.08); }
     opacity: 0;
     background: var(--surface-2, #282828);
     border: 1px solid var(--gold-mid, goldenrod);
-    border-radius: 0 0 0 10px;
+    border-radius: 0 0 0 var(--radius-md);
     transition: width 0.18s ease, opacity 0.18s ease;
 }
 .wiz-picks.is-open .wiz-picks-body {
@@ -1143,7 +1143,7 @@ details[open] .guide-feat-summary { background: rgba(70, 100, 100, 0.08); }
     margin-bottom: 3px;
     border: 0;
     border-left: 2px solid var(--gold-mid, goldenrod);
-    border-radius: 0 6px 6px 0;
+    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
     background: rgb(var(--ink-rgb) / 0.03);
     color: inherit;
     font: inherit;

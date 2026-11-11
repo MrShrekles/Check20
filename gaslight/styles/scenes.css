@@ -149,7 +149,7 @@
   position: relative;
   height: 46px;
   overflow: hidden;
-  border-radius: calc(var(--radius-pointer) - 1px) calc(var(--radius-pointer) - 1px) 0 0;
+  border-radius: calc(var(--radius-pointer) - var(--radius-xs)) calc(var(--radius-pointer) - var(--radius-xs)) 0 0;
   background: var(--bg);
   display: flex;
   align-items: center;
@@ -193,7 +193,7 @@
   line-height: 14px;
   color: var(--bg);
   background: var(--gold-bright);
-  border-radius: 7px;
+  border-radius: var(--radius-pointer);
   pointer-events: none
 }
 
@@ -327,7 +327,7 @@
   overflow: hidden;
   text-overflow: ellipsis;
   outline: none;
-  border-radius: 3px
+  border-radius: var(--radius-xs)
 }
 
 .scfoldname:focus {
@@ -386,7 +386,7 @@
   top: 8px;
   bottom: 8px;
   width: 2px;
-  border-radius: 1px;
+  border-radius: var(--radius-xs);
   background: var(--gold-deep)
 }
 
@@ -503,14 +503,14 @@
   color: var(--cream);
   background: var(--bg);
   border: 1px solid var(--teal-soft);
-  border-radius: 10px;
+  border-radius: var(--radius-md);
   cursor: pointer
 }
 
 .sctint span {
   width: 10px;
   height: 10px;
-  border-radius: 50%;
+  border-radius: var(--radius-round);
   border: 1px solid var(--teal-soft)
 }
 
@@ -605,7 +605,7 @@
 
 .scprog {
   height: 4px;
-  border-radius: 2px;
+  border-radius: var(--radius-xs);
   background: var(--teal-deep);
   overflow: hidden
 }

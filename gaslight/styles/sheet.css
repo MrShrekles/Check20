@@ -24,7 +24,7 @@
 .edgetabs {
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: var(--space-1);
   flex: none
 }
 
@@ -86,10 +86,10 @@
   border-radius: var(--radius-pointer) 0 0 var(--radius-pointer);
   box-shadow: var(--shadow-panel);
   backdrop-filter: blur(5px);
-  padding: 10px;
+  padding: var(--space-2);
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: var(--space-2);
   transform-origin: right center;
   animation: edgeslide .16s ease-out
 }
@@ -115,15 +115,15 @@
 .edgepanelhead {
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding-bottom: 7px;
+  gap: var(--space-2);
+  padding-bottom: var(--space-2);
   border-bottom: 1px solid var(--teal)
 }
 
 .edgepanelhead .sheetdot {
   width: 12px;
   height: 12px;
-  border-radius: 50%;
+  border-radius: var(--radius-round);
   border: 1px solid rgba(0, 0, 0, .6);
   flex: none
 }
@@ -225,7 +225,7 @@
   background: var(--surface);
   border: 1px solid var(--teal-deep);
   border-radius: var(--radius-pointer);
-  padding: 9px
+  padding: var(--space-2)
 }
 
 .sblock > h4 {
@@ -235,12 +235,12 @@
   letter-spacing: 2.4px;
   text-transform: uppercase;
   color: var(--gold);
-  margin-bottom: 7px
+  margin-bottom: var(--space-2)
 }
 
 .sempty {
   text-align: center;
-  padding: 22px 8px;
+  padding: var(--space-5) var(--space-2);
   font-size: calc(12px * var(--fs));
   color: var(--cream);
   opacity: .65
@@ -252,8 +252,8 @@
   display: grid;
   grid-template-columns: 13px 1fr auto;
   align-items: center;
-  gap: 8px;
-  padding: 7px 9px;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-2);
   border-bottom: 1px solid var(--edge);
   cursor: pointer
 }
@@ -265,7 +265,7 @@
 .rosterrow .rdot {
   width: 13px;
   height: 13px;
-  border-radius: 50%;
+  border-radius: var(--radius-round);
   border: 1px solid rgba(0, 0, 0, .6)
 }
 
@@ -296,7 +296,7 @@
   grid-column: 2 / -1;
   display: flex;
   align-items: center;
-  gap: 6px
+  gap: var(--space-1)
 }
 
 .rosterrow .rbar {
@@ -304,7 +304,7 @@
   height: 5px;
   background: var(--bg);
   border: 1px solid var(--teal-deep);
-  border-radius: 3px;
+  border-radius: var(--radius-xs);
   overflow: hidden
 }
 
@@ -317,14 +317,14 @@
 
 .rosterrow .rconds {
   display: flex;
-  gap: 3px
+  gap: var(--space-half)
 }
 
 .cpip {
   font-size: calc(8.5px * var(--fs));
   letter-spacing: .4px;
   text-transform: uppercase;
-  padding: 1px 5px;
+  padding: var(--space-half) var(--space-1);
   border-radius: var(--radius-pointer);
   background: var(--bg);
   border: 1px solid var(--rust);
@@ -349,7 +349,7 @@
   border-radius: var(--radius-pointer);
   box-shadow: var(--shadow-lg);
   backdrop-filter: blur(4px);
-  padding: 9px
+  padding: var(--space-2)
 }
 
 .tokencard.on {
@@ -359,14 +359,14 @@
 .tokencard .tchead {
   display: flex;
   align-items: center;
-  gap: 7px;
-  margin-bottom: 8px
+  gap: var(--space-2);
+  margin-bottom: var(--space-2)
 }
 
 .tokencard .tchead .rdot {
   width: 11px;
   height: 11px;
-  border-radius: 50%;
+  border-radius: var(--radius-round);
   flex: none
 }
 
@@ -383,8 +383,8 @@
 .tcrow {
   display: flex;
   align-items: center;
-  gap: 5px;
-  margin-bottom: 5px
+  gap: var(--space-1);
+  margin-bottom: var(--space-1)
 }
 
 .tcrow .tclbl {
@@ -422,8 +422,8 @@
 
 .tcbtns {
   display: flex;
-  gap: 5px;
-  margin-top: 8px
+  gap: var(--space-1);
+  margin-top: var(--space-2)
 }
 
 .tcbtns .tbbtn {
@@ -434,11 +434,11 @@
 /* The second row: what you do *to* a token rather than with it. Quieter than
    the attacks above it, so a crowded card still reads at a glance. */
 .tcbtns.util {
-  margin-top: 5px
+  margin-top: var(--space-1)
 }
 
 .tcbtns.util .tbbtn {
-  padding: 3px 8px;
+  padding: var(--space-half) var(--space-2);
   font-size: calc(10px * var(--fs));
   opacity: .82
 }
@@ -451,7 +451,7 @@
 .sidrow {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--space-1);
   flex-wrap: wrap
 }
 
@@ -464,14 +464,14 @@
   width: 34px;
   flex: none;
   height: 26px;
-  padding: 1px
+  padding: var(--space-half)
 }
 
 /* ---- sheet: checks ---- */
 .scheckcols {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 9px
+  gap: var(--space-2)
 }
 
 @media (max-width: 1100px) {
@@ -486,19 +486,19 @@
   letter-spacing: 2px;
   text-transform: uppercase;
   color: var(--gold);
-  margin-bottom: 5px;
+  margin-bottom: var(--space-1);
   text-align: center
 }
 
 .scheck {
   display: flex;
   align-items: center;
-  gap: 5px;
-  margin-bottom: 4px;
+  gap: var(--space-1);
+  margin-bottom: var(--space-1);
   background: var(--bg);
   border: 1px solid var(--teal-deep);
   border-radius: var(--radius-sm);
-  padding: 2px 5px 2px 2px
+  padding: var(--space-half) var(--space-1) var(--space-half) var(--space-half)
 }
 
 .scheck.dis {
@@ -509,8 +509,8 @@
   flex: 1;
   display: flex;
   align-items: center;
-  gap: 5px;
-  padding: 3px 6px;
+  gap: var(--space-1);
+  padding: var(--space-half) var(--space-1);
   font-size: calc(12px * var(--fs));
   color: var(--text-soft);
   text-align: left;
@@ -525,7 +525,7 @@
 .disflag {
   font-size: calc(8px * var(--fs));
   letter-spacing: .6px;
-  padding: 1px 4px;
+  padding: var(--space-half) var(--space-1);
   border-radius: var(--radius-pointer);
   background: var(--rust);
   color: var(--text)
@@ -534,7 +534,7 @@
 .sckparts {
   display: flex;
   align-items: center;
-  gap: 3px
+  gap: var(--space-half)
 }
 
 .sckparts input {
@@ -542,7 +542,7 @@
   text-align: center;
   font-family: var(--font-mono);
   font-size: calc(11px * var(--fs));
-  padding: 1px 2px
+  padding: var(--space-half) var(--space-half)
 }
 
 .sckparts input[data-bonus] {
@@ -568,14 +568,14 @@
 .sresgrid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
-  gap: 6px
+  gap: var(--space-1)
 }
 
 .srestile {
   background: var(--bg);
   border: 1px solid var(--teal);
   border-radius: var(--radius-sm);
-  padding: 5px 4px;
+  padding: var(--space-1) var(--space-1);
   text-align: center
 }
 
@@ -584,14 +584,14 @@
   letter-spacing: 1px;
   text-transform: uppercase;
   color: var(--cream);
-  margin-bottom: 3px
+  margin-bottom: var(--space-half)
 }
 
 .srestile .rv {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 2px;
+  gap: var(--space-half);
   font-family: var(--font-mono)
 }
 
@@ -613,7 +613,7 @@
 .sdamagerow {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--space-1);
   flex-wrap: wrap
 }
 
@@ -633,7 +633,7 @@
 /* Where Mana and the casting check came from: read out of the class text, or
    typed under the cog. Quiet, because it is an answer, not a control. */
 .ssource {
-  margin-top: 7px;
+  margin-top: var(--space-2);
   font-size: calc(10.5px * var(--fs));
   color: var(--cream);
   opacity: .8;
@@ -641,7 +641,7 @@
 }
 
 .sdamagehint {
-  margin-top: 6px;
+  margin-top: var(--space-1);
   font-size: calc(11px * var(--fs));
   font-family: var(--font-mono);
   color: var(--rust-text)
@@ -649,7 +649,7 @@
 
 /* ---- sheet: conditions ---- */
 .scondgroup {
-  margin-bottom: 9px
+  margin-bottom: var(--space-2)
 }
 
 .scondgroup h5 {
@@ -658,18 +658,18 @@
   letter-spacing: 2px;
   text-transform: uppercase;
   color: var(--gold);
-  margin-bottom: 5px
+  margin-bottom: var(--space-1)
 }
 
 .scondchips {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px
+  gap: var(--space-1)
 }
 
 .scond {
   font-size: calc(11px * var(--fs));
-  padding: 3px 9px;
+  padding: var(--space-half) var(--space-2);
   border-radius: var(--radius-pill);
   border: 1px solid var(--teal);
   background: var(--bg);
@@ -705,8 +705,8 @@
   border: 1px solid var(--teal-deep);
   border-left: 2px solid var(--rust);
   border-radius: var(--radius-sm);
-  padding: 7px 9px;
-  margin-bottom: 6px
+  padding: var(--space-2) var(--space-2);
+  margin-bottom: var(--space-1)
 }
 
 .srefcard b {
@@ -718,7 +718,7 @@
 .srefcard p {
   font-size: calc(11.5px * var(--fs));
   color: var(--text-soft);
-  margin-top: 3px
+  margin-top: var(--space-half)
 }
 
 /* ============ features panel ============ */
@@ -727,7 +727,7 @@
 .opip {
   width: 8px;
   height: 8px;
-  border-radius: 50%;
+  border-radius: var(--radius-round);
   flex: none;
   box-shadow: 0 0 0 1px rgba(0, 0, 0, .55)
 }
@@ -735,16 +735,16 @@
 .idlist {
   display: flex;
   flex-direction: column;
-  gap: 5px
+  gap: var(--space-1)
 }
 
 .idrow {
   display: flex;
   align-items: center;
-  gap: 7px;
+  gap: var(--space-2);
   width: 100%;
   text-align: left;
-  padding: 6px 8px;
+  padding: var(--space-1) var(--space-2);
   background: var(--bg);
   border: 1px solid var(--teal-deep);
   border-radius: var(--radius-sm);
@@ -795,8 +795,8 @@
 .featgrouphead {
   display: flex;
   align-items: center;
-  gap: 6px;
-  margin: 10px 0 6px;
+  gap: var(--space-1);
+  margin: var(--space-2) 0 var(--space-1);
   font-family: var(--font-head);
   font-size: calc(12px * var(--fs));
   color: var(--gold-bright)
@@ -821,8 +821,8 @@
   background: var(--bg);
   border: 1px solid var(--teal-deep);
   border-radius: var(--radius-sm);
-  padding: 6px 9px;
-  margin-bottom: 5px;
+  padding: var(--space-1) var(--space-2);
+  margin-bottom: var(--space-1);
   transition: border-color .12s
 }
 
@@ -841,7 +841,7 @@
 .feathead {
   display: flex;
   align-items: center;
-  gap: 6px
+  gap: var(--space-1)
 }
 
 .feathead b {
@@ -857,7 +857,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  border-radius: 3px;
+  border-radius: var(--radius-xs);
   background: var(--teal-deep);
   border: 1px solid var(--teal);
   font-family: var(--font-mono);
@@ -870,7 +870,7 @@
   font-size: calc(8.5px * var(--fs));
   letter-spacing: .6px;
   text-transform: uppercase;
-  padding: 1px 5px;
+  padding: var(--space-half) var(--space-1);
   border-radius: var(--radius-pointer);
   background: var(--teal-deep);
   color: var(--cream)
@@ -884,8 +884,8 @@
 .feattags {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px;
-  margin-top: 4px
+  gap: var(--space-1);
+  margin-top: var(--space-1)
 }
 
 .feattags span {
@@ -895,7 +895,7 @@
 }
 
 .featcard p {
-  margin-top: 4px;
+  margin-top: var(--space-1);
   font-size: calc(11.5px * var(--fs));
   line-height: 1.4;
   color: var(--text-soft);
@@ -907,8 +907,8 @@
 .pickerhead {
   display: flex;
   align-items: center;
-  gap: 8px;
-  margin-bottom: 9px
+  gap: var(--space-2);
+  margin-bottom: var(--space-2)
 }
 
 .pickerhead h4 {
@@ -924,16 +924,16 @@
 .pickgrid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
-  gap: 5px
+  gap: var(--space-1)
 }
 
 .pickopt {
   --opt-accent: var(--teal);
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: var(--space-half);
   text-align: left;
-  padding: 7px 9px;
+  padding: var(--space-2) var(--space-2);
   background: var(--bg);
   border: 1px solid var(--teal-deep);
   border-left: 3px solid var(--opt-accent);
@@ -1002,7 +1002,7 @@
   width: auto;
   flex-direction: row;
   align-items: center;
-  gap: 4px
+  gap: var(--space-1)
 }
 
 /* The icons sit beside the lines of text, centred against them, rather than
@@ -1028,7 +1028,7 @@
   color: var(--cream);
   background: var(--teal-deep);
   border: 1px solid var(--teal);
-  border-radius: 50%;
+  border-radius: var(--radius-round);
   cursor: pointer;
   transition: background .12s, color .12s, border-color .12s
 }
@@ -1059,7 +1059,7 @@
    that wrapped, so a crossbow was four lines tall while a potion was two and a
    list of six had six different heights. A row should be a band. */
 .rowmeta {
-  margin-top: 3px;
+  margin-top: var(--space-half);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -1069,12 +1069,12 @@
 
 .gearacts {
   display: flex;
-  gap: 5px;
-  margin-top: 6px
+  gap: var(--space-1);
+  margin-top: var(--space-1)
 }
 
 .gearacts .tbbtn {
-  padding: 2px 9px
+  padding: var(--space-half) var(--space-2)
 }
 
 .gearacts .icobtn {
@@ -1083,15 +1083,15 @@
 
 .gearsearch {
   width: 100%;
-  margin-bottom: 7px
+  margin-bottom: var(--space-2)
 }
 
 /* ============ spells panel ============ */
 
 .spellfilters {
   display: flex;
-  gap: 6px;
-  margin-bottom: 7px
+  gap: var(--space-1);
+  margin-bottom: var(--space-2)
 }
 
 .spellfilters .gearsearch {
@@ -1103,15 +1103,15 @@
   background: var(--bg);
   border: 1px solid var(--teal-deep);
   border-radius: var(--radius-sm);
-  padding: 7px 9px;
-  margin-bottom: 6px
+  padding: var(--space-2) var(--space-2);
+  margin-bottom: var(--space-1)
 }
 
 .spellhead {
   display: flex;
   align-items: center;
-  gap: 6px;
-  margin-bottom: 5px
+  gap: var(--space-1);
+  margin-bottom: var(--space-1)
 }
 
 .spellhead b {
@@ -1127,16 +1127,16 @@
    buttons. */
 .spelltier {
   border-top: 1px solid var(--teal-deep);
-  padding: 6px 0 2px
+  padding: var(--space-1) 0 var(--space-half)
 }
 
 .spelltier .actcard {
   align-items: center;
-  gap: 8px
+  gap: var(--space-2)
 }
 
 .spelltier .actbody p {
-  margin: 2px 0 0
+  margin: var(--space-half) 0 0
 }
 
 /* Not enough Mana to cast it. The button is still there and still works -
@@ -1154,7 +1154,7 @@
 .tierhead {
   display: flex;
   align-items: baseline;
-  gap: 7px
+  gap: var(--space-2)
 }
 
 .tiername {
@@ -1176,7 +1176,7 @@
 }
 
 .spelltier p {
-  margin: 4px 0;
+  margin: var(--space-1) 0;
   font-size: calc(11.5px * var(--fs));
   line-height: 1.4;
   color: var(--text-soft);
@@ -1188,7 +1188,7 @@
 .xprow {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--space-2);
   flex-wrap: wrap
 }
 
@@ -1228,13 +1228,13 @@
 
 .progstep {
   display: flex;
-  gap: 8px;
+  gap: var(--space-2);
   align-items: flex-start;
   background: var(--bg);
   border: 1px solid var(--teal-deep);
   border-radius: var(--radius-sm);
-  padding: 6px 8px;
-  margin-bottom: 5px
+  padding: var(--space-1) var(--space-2);
+  margin-bottom: var(--space-1)
 }
 
 .progstep.on {
@@ -1275,11 +1275,11 @@
 .progbody b {
   font-size: calc(12.5px * var(--fs));
   color: var(--text-soft);
-  margin-right: 5px
+  margin-right: var(--space-1)
 }
 
 .progbody p {
-  margin-top: 4px;
+  margin-top: var(--space-1);
   font-size: calc(11.5px * var(--fs));
   line-height: 1.4;
   color: var(--text-soft);
@@ -1292,7 +1292,7 @@
 
 .lorepart {
   border-top: 1px solid var(--teal-deep);
-  padding: 5px 0
+  padding: var(--space-1) 0
 }
 
 .lorepart summary {
@@ -1304,7 +1304,7 @@
 }
 
 .lorepart p {
-  margin-top: 5px;
+  margin-top: var(--space-1);
   font-size: calc(11.5px * var(--fs));
   line-height: 1.5;
   color: var(--text-soft);
@@ -1317,15 +1317,15 @@
 .wizsteps {
   display: grid;
   grid-template-columns: repeat(6, 1fr);
-  gap: 3px
+  gap: var(--space-half)
 }
 
 .wizstep {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 3px;
-  padding: 5px 2px;
+  gap: var(--space-half);
+  padding: var(--space-1) var(--space-half);
   font-size: calc(9px * var(--fs));
   letter-spacing: .5px;
   text-transform: uppercase;
@@ -1342,7 +1342,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  border-radius: 50%;
+  border-radius: var(--radius-round);
   border: 1px solid var(--teal);
   font-family: var(--font-mono);
   font-size: calc(10px * var(--fs))
@@ -1375,20 +1375,20 @@
 .wizbody {
   display: flex;
   flex-direction: column;
-  gap: 10px
+  gap: var(--space-2)
 }
 
 .wizerr {
   font-size: calc(12px * var(--fs));
   color: var(--danger);
-  padding: 0 2px
+  padding: 0 var(--space-half)
 }
 
 .wiznav {
   display: flex;
   align-items: center;
-  gap: 6px;
-  padding-top: 8px;
+  gap: var(--space-1);
+  padding-top: var(--space-2);
   border-top: 1px solid var(--teal)
 }
 
@@ -1399,7 +1399,7 @@
 }
 
 .wizprose {
-  margin: 7px 0;
+  margin: var(--space-2) 0;
   font-size: calc(12px * var(--fs));
   line-height: 1.5;
   color: var(--text-soft);
@@ -1407,7 +1407,7 @@
 }
 
 .wizkit {
-  margin-top: 5px;
+  margin-top: var(--space-1);
   font-size: calc(11.5px * var(--fs));
   color: var(--text-soft)
 }
@@ -1417,7 +1417,7 @@
   letter-spacing: 1px;
   text-transform: uppercase;
   color: var(--cream);
-  margin-right: 6px
+  margin-right: var(--space-1)
 }
 
 .wizskip {
@@ -1425,7 +1425,7 @@
   color: var(--cream);
   opacity: .8;
   text-align: left;
-  padding: 2px
+  padding: var(--space-half)
 }
 
 .wizskip:hover {
@@ -1434,7 +1434,7 @@
 }
 
 .wizsteplist {
-  margin-top: 6px
+  margin-top: var(--space-1)
 }
 
 .wizsteplist summary {
@@ -1443,13 +1443,13 @@
   letter-spacing: 1.2px;
   text-transform: uppercase;
   color: var(--gold);
-  margin-bottom: 5px
+  margin-bottom: var(--space-1)
 }
 
 .wizcrumb {
   font-size: calc(11.5px * var(--fs));
   color: var(--cream);
-  margin-bottom: 7px
+  margin-bottom: var(--space-2)
 }
 
 .wizcrumb:hover {
@@ -1461,7 +1461,7 @@
 .wizpoints {
   font-size: calc(12px * var(--fs));
   color: var(--cream);
-  margin-bottom: 8px
+  margin-bottom: var(--space-2)
 }
 
 .wizpoints b {
@@ -1490,14 +1490,14 @@
 .wantflag {
   font-family: var(--font-mono);
   font-size: calc(9px * var(--fs));
-  padding: 0 5px;
+  padding: 0 var(--space-1);
   border-radius: var(--radius-pointer);
   background: var(--gold-deep);
   color: var(--gold-bright)
 }
 
 .guidehead {
-  margin: 8px 0 4px;
+  margin: var(--space-2) 0 var(--space-1);
   font-size: calc(9.5px * var(--fs));
   letter-spacing: 1.2px;
   text-transform: uppercase;
@@ -1511,8 +1511,8 @@
 .guiderow {
   display: flex;
   align-items: baseline;
-  gap: 6px;
-  padding: 3px 0;
+  gap: var(--space-1);
+  padding: var(--space-half) 0;
   border-bottom: 1px solid var(--teal-deep);
   font-size: calc(11.5px * var(--fs));
   color: var(--text-soft)
@@ -1537,12 +1537,12 @@
 .wizfields {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-  gap: 8px
+  gap: var(--space-2)
 }
 
 .wizfields label {
   display: grid;
-  gap: 3px;
+  gap: var(--space-half);
   font-size: calc(9.5px * var(--fs));
   letter-spacing: 1px;
   text-transform: uppercase;
@@ -1569,7 +1569,7 @@
 
 .wizinline {
   display: flex;
-  gap: 5px;
+  gap: var(--space-1);
   align-items: center
 }
 
@@ -1580,8 +1580,8 @@
 
 .reviewrow {
   display: flex;
-  gap: 10px;
-  padding: 4px 0;
+  gap: var(--space-2);
+  padding: var(--space-1) 0;
   border-bottom: 1px solid var(--teal-deep);
   font-size: calc(12px * var(--fs))
 }
@@ -1593,7 +1593,7 @@
   letter-spacing: 1px;
   text-transform: uppercase;
   color: var(--cream);
-  padding-top: 2px
+  padding-top: var(--space-half)
 }
 
 .reviewrow b {
@@ -1611,17 +1611,17 @@
 
 .subtabs {
   display: flex;
-  gap: 2px;
+  gap: var(--space-half);
   background: var(--bg);
   border: 1px solid var(--edge);
   border-radius: var(--radius-pointer);
-  padding: 2px;
+  padding: var(--space-half);
   flex: none
 }
 
 .subtabs button {
   flex: 1;
-  padding: 5px 6px;
+  padding: var(--space-1) var(--space-1);
   border-radius: var(--radius-sm);
   transition: color .12s, background .12s;
   font-size: calc(11.5px * var(--fs));
@@ -1645,7 +1645,7 @@
   font-size: calc(10px * var(--fs));
   font-weight: 400;
   color: var(--teal-text);
-  margin-left: 4px
+  margin-left: var(--space-1)
 }
 
 .subtabs button.on b {
@@ -1657,7 +1657,7 @@
 .manaline {
   display: flex;
   align-items: center;
-  padding: 0 2px
+  padding: 0 var(--space-half)
 }
 
 .spellcard.collapsible .spellhead {
@@ -1666,7 +1666,7 @@
 }
 
 .spellcard.collapsible.open .spellhead {
-  margin-bottom: 5px
+  margin-bottom: var(--space-1)
 }
 
 .spellcard.collapsible:hover {
@@ -1736,11 +1736,11 @@
   line-height: 1.45;
   color: var(--cream);
   font-style: italic;
-  padding: 0 2px
+  padding: 0 var(--space-half)
 }
 
 .refgroup {
-  margin: 4px 0 -4px;
+  margin: var(--space-1) 0 calc(var(--space-1) * -1);
   font-family: var(--font-head);
   font-size: calc(10px * var(--fs));
   font-weight: 700;
@@ -1753,13 +1753,13 @@
   background: var(--bg);
   border: 1px solid var(--teal-deep);
   border-radius: var(--radius-sm);
-  padding: 5px 8px
+  padding: var(--space-1) var(--space-2)
 }
 
 .reftable summary {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--space-2);
   cursor: pointer;
   list-style: none
 }
@@ -1784,22 +1784,22 @@
 }
 
 .refdesc {
-  margin: 5px 0 3px;
+  margin: var(--space-1) 0 var(--space-half);
   font-size: calc(11px * var(--fs));
   color: var(--text-soft);
   opacity: .85
 }
 
 .reftable ol {
-  margin: 4px 0 2px 22px;
+  margin: var(--space-1) 0 var(--space-half) var(--space-5);
   font-size: calc(11.5px * var(--fs));
   color: var(--text-soft);
   columns: 2;
-  column-gap: 16px
+  column-gap: var(--space-4)
 }
 
 .reftable li {
-  padding: 1px 0
+  padding: var(--space-half) 0
 }
 
 .reftable li::marker {
@@ -1812,7 +1812,7 @@
   border: 1px solid var(--teal-deep);
   border-left: 2px solid var(--teal);
   border-radius: var(--radius-sm);
-  padding: 6px 9px
+  padding: var(--space-1) var(--space-2)
 }
 
 .refcond.on {
@@ -1827,7 +1827,7 @@
 .refcondhead {
   display: flex;
   align-items: center;
-  gap: 6px
+  gap: var(--space-1)
 }
 
 .refcondhead b {
@@ -1838,18 +1838,18 @@
 }
 
 .refcondhead .tbbtn {
-  padding: 2px 9px
+  padding: var(--space-half) var(--space-2)
 }
 
 .refcond p {
-  margin-top: 3px;
+  margin-top: var(--space-half);
   font-size: calc(11.5px * var(--fs));
   line-height: 1.4;
   color: var(--text-soft)
 }
 
 .refeff {
-  margin-top: 3px;
+  margin-top: var(--space-half);
   font-size: calc(10.5px * var(--fs));
   color: var(--rust-text)
 }
@@ -1863,14 +1863,14 @@
   letter-spacing: 2.4px;
   text-transform: uppercase;
   color: var(--gold);
-  margin: 2px 0 -4px
+  margin: var(--space-half) 0 calc(var(--space-1) * -1)
 }
 
 .unlockhead {
   display: flex;
   align-items: center;
-  gap: 7px;
-  margin-bottom: 7px
+  gap: var(--space-2);
+  margin-bottom: var(--space-2)
 }
 
 .unlockhead h4 {
@@ -1896,12 +1896,12 @@
 }
 
 .unlockgroup {
-  margin-bottom: 6px
+  margin-bottom: var(--space-1)
 }
 
 .unlockgroup summary {
   cursor: pointer;
-  padding: 3px 0;
+  padding: var(--space-half) 0;
   font-size: calc(9.5px * var(--fs));
   letter-spacing: 1.4px;
   text-transform: uppercase;
@@ -1951,14 +1951,14 @@
    shape in plain text, so the two read as the same thing. */
 
 .tcnote {
-  margin-top: 8px
+  margin-top: var(--space-2)
 }
 
 .tcnote textarea {
   display: block;
   width: 100%;
   min-height: 34px;
-  padding: 4px 6px;
+  padding: var(--space-1) var(--space-1);
   font: inherit;
   font-size: calc(11px * var(--fs));
   line-height: 1.4;
@@ -1979,7 +1979,7 @@
 .tcpnote input {
   display: block;
   width: 100%;
-  padding: 4px 6px;
+  padding: var(--space-1) var(--space-1);
   font: inherit;
   font-size: calc(11px * var(--fs));
   color: var(--text);
@@ -1995,7 +1995,7 @@
 }
 
 .tcnote.ro {
-  padding: 5px 7px;
+  padding: var(--space-1) var(--space-2);
   font-size: calc(11px * var(--fs));
   line-height: 1.45;
   color: var(--cream);
@@ -2011,15 +2011,15 @@
    now as removable pips, then a search over everything else. */
 
 .condbox {
-  margin-top: 8px;
+  margin-top: var(--space-2);
   border-top: 1px solid var(--teal);
-  padding-top: 7px
+  padding-top: var(--space-2)
 }
 
 .condrow {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px;
+  gap: var(--space-1);
   align-items: center
 }
 
@@ -2040,10 +2040,10 @@
 }
 
 .condadd {
-  margin-top: 6px;
+  margin-top: var(--space-1);
   width: 100%;
   font-size: calc(11px * var(--fs));
-  padding: 3px 8px;
+  padding: var(--space-half) var(--space-2);
   opacity: .85
 }
 
@@ -2053,15 +2053,15 @@
 
 .condsearch {
   display: flex;
-  gap: 4px;
+  gap: var(--space-1);
   align-items: center;
-  margin-top: 6px
+  margin-top: var(--space-1)
 }
 
 .condsearch input {
   flex: 1;
   min-width: 0;
-  padding: 3px 7px;
+  padding: var(--space-half) var(--space-2);
   font-size: calc(12px * var(--fs));
   color: var(--text-soft);
   background: var(--bg);
@@ -2079,9 +2079,9 @@
 .condtimer {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px 10px;
+  gap: var(--space-1) var(--space-2);
   align-items: center;
-  margin-top: 5px;
+  margin-top: var(--space-1);
   font-size: calc(11px * var(--fs));
   color: var(--text);
   opacity: .9
@@ -2090,12 +2090,12 @@
 .condtimer label {
   display: inline-flex;
   align-items: center;
-  gap: 4px
+  gap: var(--space-1)
 }
 
 .condtimer input[type=number] {
   width: 3.4em;
-  padding: 2px 4px;
+  padding: var(--space-half) var(--space-1);
   font-size: calc(11px * var(--fs));
   color: var(--text-soft);
   background: var(--bg);
@@ -2106,15 +2106,15 @@
 .condhits {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px;
-  margin-top: 6px;
+  gap: var(--space-1);
+  margin-top: var(--space-1);
   max-height: 148px;
   overflow-y: auto
 }
 
 .condhit {
   font-size: calc(11px * var(--fs));
-  padding: 3px 7px;
+  padding: var(--space-half) var(--space-2);
   border-radius: var(--radius-pill);
   color: var(--text-soft);
   background: var(--bg);
@@ -2156,8 +2156,8 @@
 .condcat {
   display: flex;
   align-items: center;
-  gap: 5px;
-  margin: 7px 0 3px;
+  gap: var(--space-1);
+  margin: var(--space-2) 0 var(--space-half);
   font-size: calc(9px * var(--fs));
   font-weight: 700;
   letter-spacing: 1.8px;
@@ -2168,13 +2168,13 @@
 .condcatdot {
   width: 7px;
   height: 7px;
-  border-radius: 50%;
+  border-radius: var(--radius-round);
   flex: none;
   background: var(--cat, var(--cream))
 }
 
 .condlist {
-  margin-top: 4px;
+  margin-top: var(--space-1);
   max-height: 190px;
   overflow-y: auto
 }
@@ -2226,8 +2226,8 @@
 
 .tcname {
   border-radius: var(--radius-sm);
-  padding: 1px 4px;
-  margin: -1px -4px;
+  padding: var(--space-half) var(--space-1);
+  margin: calc(var(--space-half) * -1) calc(var(--space-1) * -1);
   outline: none;
   cursor: text;
   border: 1px solid transparent
@@ -2248,13 +2248,13 @@
   width: 16px;
   height: 16px;
   font-size: calc(11px * var(--fs));
-  border-radius: 3px
+  border-radius: var(--radius-xs)
 }
 
 .mcchecks span {
   display: inline-flex;
   align-items: center;
-  gap: 3px
+  gap: var(--space-half)
 }
 
 /* ── a block's setup drawer ───────────────────────────────────────
@@ -2264,8 +2264,8 @@
 .sblockhead {
   display: flex;
   align-items: center;
-  gap: 8px;
-  margin-bottom: 7px
+  gap: var(--space-2);
+  margin-bottom: var(--space-2)
 }
 
 .sblockhead h4 {
@@ -2292,8 +2292,8 @@
 }
 
 .smods {
-  margin-bottom: 9px;
-  padding: 8px;
+  margin-bottom: var(--space-2);
+  padding: var(--space-2);
   background: var(--bg);
   border: 1px solid var(--teal);
   border-radius: var(--radius-pointer)
@@ -2306,13 +2306,13 @@
 .smodgrid {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 7px
+  gap: var(--space-2)
 }
 
 .smodgrid label {
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: var(--space-half);
   font-size: calc(9.5px * var(--fs));
   letter-spacing: .8px;
   text-transform: uppercase;
@@ -2320,7 +2320,7 @@
 }
 
 .smodgrid input {
-  padding: 3px 6px;
+  padding: var(--space-half) var(--space-1);
   font-size: calc(12px * var(--fs));
   color: var(--text-soft);
   background: var(--surface);
@@ -2334,15 +2334,15 @@
 }
 
 .smods .hint {
-  margin-top: 7px
+  margin-top: var(--space-2)
 }
 
 /* Press On and Long Rest descriptions (the Companion edits the same text). */
 .recdesclbl {
   display: flex;
   flex-direction: column;
-  gap: 3px;
-  margin-top: 8px;
+  gap: var(--space-half);
+  margin-top: var(--space-2);
   font-size: calc(9.5px * var(--fs));
   letter-spacing: .8px;
   text-transform: uppercase;
@@ -2350,7 +2350,7 @@
 }
 
 .recdesclbl textarea {
-  padding: 4px 6px;
+  padding: var(--space-1) var(--space-1);
   font: inherit;
   font-size: calc(12px * var(--fs));
   letter-spacing: normal;
@@ -2368,7 +2368,7 @@
 }
 
 .recdesc {
-  margin: -2px 0 8px
+  margin: calc(var(--space-half) * -1) 0 var(--space-2)
 }
 
 /* ── recovery ─────────────────────────────────────────────────────
@@ -2377,8 +2377,8 @@
 .recrow {
   display: flex;
   align-items: center;
-  gap: 7px;
-  margin-bottom: 6px
+  gap: var(--space-2);
+  margin-bottom: var(--space-1)
 }
 
 .recrow:last-child {
@@ -2396,14 +2396,14 @@
 
 .recpips {
   display: flex;
-  gap: 3px;
+  gap: var(--space-half);
   flex: none
 }
 
 .recpip {
   width: 8px;
   height: 8px;
-  border-radius: 50%;
+  border-radius: var(--radius-round);
   border: 1px solid var(--teal-soft);
   background: var(--bg)
 }
@@ -2457,7 +2457,7 @@
 #statCard .mcchecks {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 4px 6px;
+  gap: var(--space-1) var(--space-1);
   align-items: center
 }
 
@@ -2466,9 +2466,9 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 3px;
+  gap: var(--space-half);
   min-width: 0;
-  padding: 2px 4px;
+  padding: var(--space-half) var(--space-1);
   background: var(--bg);
   border: 1px solid var(--teal-deep);
   border-radius: var(--radius-sm)
@@ -2506,7 +2506,7 @@
 
 .featlocked > summary {
   cursor: pointer;
-  padding: 5px 8px;
+  padding: var(--space-1) var(--space-2);
   border-radius: var(--radius-sm);
   font-size: calc(10px * var(--fs));
   letter-spacing: 1.4px;
@@ -2531,7 +2531,7 @@
 }
 
 .featlocked {
-  margin-bottom: 7px
+  margin-bottom: var(--space-2)
 }
 
 .featlocked > summary {
@@ -2566,7 +2566,7 @@
   width: min(400px, 94vw);
   max-height: 88vh;
   overflow-y: auto;
-  padding: 14px;
+  padding: var(--space-3);
   background: var(--glass-solid);
   border: 1px solid var(--gold);
   border-radius: var(--radius-pointer);
@@ -2576,8 +2576,8 @@
 .gainhead {
   display: flex;
   align-items: center;
-  gap: 8px;
-  margin-bottom: 4px
+  gap: var(--space-2);
+  margin-bottom: var(--space-1)
 }
 
 .gainhead h4 {
@@ -2591,18 +2591,18 @@
   font-size: calc(11.5px * var(--fs));
   color: var(--cream);
   opacity: .8;
-  margin-bottom: 11px
+  margin-bottom: var(--space-3)
 }
 
 .gainsection {
-  margin-bottom: 12px
+  margin-bottom: var(--space-3)
 }
 
 .gainlabel {
   display: flex;
   align-items: baseline;
-  gap: 7px;
-  margin-bottom: 6px;
+  gap: var(--space-2);
+  margin-bottom: var(--space-1);
   font-size: calc(9.5px * var(--fs));
   letter-spacing: 1.6px;
   text-transform: uppercase;
@@ -2622,15 +2622,15 @@
 .gainchecks {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 4px
+  gap: var(--space-1)
 }
 
 .gaincheck {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 6px;
-  padding: 6px 9px;
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-2);
   border-radius: var(--radius-sm);
   color: var(--text-soft);
   background: var(--bg);
@@ -2658,14 +2658,14 @@
 .gainothers {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 5px
+  gap: var(--space-1)
 }
 
 .gainother {
   display: flex;
   flex-direction: column;
-  gap: 2px;
-  padding: 8px 9px;
+  gap: var(--space-half);
+  padding: var(--space-2) var(--space-2);
   border-radius: var(--radius-pointer);
   color: var(--text-soft);
   background: var(--bg);
@@ -2738,7 +2738,7 @@
 
 .traybox {
   width: min(360px, 94vw);
-  padding: 14px;
+  padding: var(--space-3);
   background: var(--glass-solid);
   border: 1px solid var(--gold);
   border-radius: var(--radius-pointer);
@@ -2748,8 +2748,8 @@
 .trayhead {
   display: flex;
   align-items: center;
-  gap: 8px;
-  margin-bottom: 6px
+  gap: var(--space-2);
+  margin-bottom: var(--space-1)
 }
 
 .trayhead h4 {
@@ -2764,7 +2764,7 @@
   font-size: calc(10.5px * var(--fs));
   color: var(--cream);
   opacity: .8;
-  margin-bottom: 7px
+  margin-bottom: var(--space-2)
 }
 
 .traydesc {
@@ -2773,9 +2773,9 @@
   color: var(--text-soft);
   background: var(--bg);
   border-left: 2px solid var(--teal-soft);
-  border-radius: 0 5px 5px 0;
-  padding: 6px 8px;
-  margin-bottom: 10px;
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  padding: var(--space-1) var(--space-2);
+  margin-bottom: var(--space-2);
   max-height: 128px;
   overflow-y: auto
 }
@@ -2783,8 +2783,8 @@
 .trayrow {
   display: flex;
   align-items: center;
-  gap: 6px;
-  margin-bottom: 8px
+  gap: var(--space-1);
+  margin-bottom: var(--space-2)
 }
 
 .trayrow > label {
@@ -2822,7 +2822,7 @@
 }
 
 .trayrow input {
-  padding: 4px 7px;
+  padding: var(--space-1) var(--space-2);
   font-family: var(--font-mono);
   font-size: calc(12.5px * var(--fs));
   color: var(--text-soft);
@@ -2839,12 +2839,12 @@
 .trayadv {
   display: flex;
   flex: 1;
-  gap: 3px
+  gap: var(--space-half)
 }
 
 .trayadv button {
   flex: 1;
-  padding: 5px 4px;
+  padding: var(--space-1) var(--space-1);
   font-size: calc(10.5px * var(--fs));
   border-radius: var(--radius-sm);
   color: var(--cream);
@@ -2864,23 +2864,23 @@
 }
 
 .trayforced {
-  margin: -3px 0 9px;
-  padding: 5px 8px;
+  margin: calc(var(--space-half) * -1) 0 var(--space-2);
+  padding: var(--space-1) var(--space-2);
   font-size: calc(10.5px * var(--fs));
   color: var(--cream);
   background: var(--bg);
   border-left: 2px solid var(--rust, #a45e3b);
-  border-radius: 0 5px 5px 0
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0
 }
 
 .trayacts .tbbtn {
   width: 100%;
-  padding: 7px;
+  padding: var(--space-2);
   font-size: calc(13px * var(--fs))
 }
 
 .trayhint {
-  margin-top: 6px;
+  margin-top: var(--space-1);
   text-align: center;
   font-size: calc(9.5px * var(--fs));
   letter-spacing: .6px;
@@ -2890,7 +2890,7 @@
 
 /* Why a roll is using the check it is using. */
 .traywhy {
-  margin: -4px 0 9px 68px;
+  margin: calc(var(--space-1) * -1) 0 var(--space-2) 68px;
   font-size: calc(10.5px * var(--fs));
   line-height: 1.45;
   color: var(--cream);
@@ -2900,7 +2900,7 @@
 .trayrow select {
   flex: 1;
   min-width: 0;
-  padding: 4px 7px;
+  padding: var(--space-1) var(--space-2);
   font-size: calc(12.5px * var(--fs));
   color: var(--text-soft);
   background: var(--bg);
@@ -2932,14 +2932,14 @@
 }
 
 .traywarn {
-  margin-bottom: 9px;
-  padding: 6px 8px;
+  margin-bottom: var(--space-2);
+  padding: var(--space-1) var(--space-2);
   font-size: calc(11px * var(--fs));
   line-height: 1.45;
   color: var(--text-soft);
   background: rgba(164, 94, 59, .14);
   border-left: 2px solid var(--rust, #a45e3b);
-  border-radius: 0 5px 5px 0
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0
 }
 
 /* B12: what a roll is aimed at, and how far. Out of range is said in the
@@ -2948,7 +2948,7 @@
   flex: 1;
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--space-1);
   min-width: 0
 }
 
@@ -2968,12 +2968,12 @@
 
 .traytargetbox .tbbtn {
   flex: none;
-  padding: 4px 9px;
+  padding: var(--space-1) var(--space-2);
   font-size: calc(11px * var(--fs))
 }
 
 .traytargetnote {
-  margin: -4px 0 9px 68px;
+  margin: calc(var(--space-1) * -1) 0 var(--space-2) 68px;
   font-size: calc(10.5px * var(--fs));
   line-height: 1.45;
   color: var(--cream)
@@ -2994,13 +2994,13 @@
 .gefields {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 7px
+  gap: var(--space-2)
 }
 
 .gefields label {
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: var(--space-half);
   min-width: 0;
   font-size: calc(9.5px * var(--fs));
   letter-spacing: .9px;
@@ -3015,7 +3015,7 @@
 .gefields input,
 .gefields textarea {
   width: 100%;
-  padding: 4px 7px;
+  padding: var(--space-1) var(--space-2);
   font-size: calc(12px * var(--fs));
   font-family: inherit;
   letter-spacing: 0;
@@ -3049,7 +3049,7 @@
   flex: none;
   min-width: 22px;
   height: 22px;
-  padding: 0 5px;
+  padding: 0 var(--space-1);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -3064,14 +3064,14 @@
 .gnotes {
   display: flex;
   flex-direction: column;
-  gap: 3px;
-  margin: 0 0 8px;
+  gap: var(--space-half);
+  margin: 0 0 var(--space-2);
   font-size: calc(11px * var(--fs));
   color: var(--cream)
 }
 
 .gnote {
-  padding: 2px 6px;
+  padding: var(--space-half) var(--space-1);
   border-left: 2px solid var(--teal);
   white-space: pre-wrap
 }
@@ -3081,7 +3081,7 @@
 }
 
 .gcensus {
-  margin: -3px 0 7px;
+  margin: calc(var(--space-half) * -1) 0 var(--space-2);
   font-size: calc(10.5px * var(--fs));
   color: var(--cream);
   opacity: .8
@@ -3091,14 +3091,14 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 3px;
-  margin-bottom: 8px
+  gap: var(--space-half);
+  margin-bottom: var(--space-2)
 }
 
 .gdot {
   width: 11px;
   height: 11px;
-  border-radius: 50%;
+  border-radius: var(--radius-round);
   border: 1px solid rgba(0, 0, 0, .55)
 }
 
@@ -3112,7 +3112,7 @@
 #groupCard select {
   flex: 1;
   min-width: 0;
-  padding: 3px 6px;
+  padding: var(--space-half) var(--space-1);
   font-size: calc(11.5px * var(--fs));
   color: var(--text-soft);
   background: var(--bg);
@@ -3147,7 +3147,7 @@
   font-family: var(--font-mono);
   font-size: calc(10px * var(--fs));
   opacity: .8;
-  margin-left: 3px
+  margin-left: var(--space-half)
 }
 
 .gainrow .draghandle {
@@ -3182,7 +3182,7 @@
   background: var(--gold-bright);
   box-shadow: 0 0 6px var(--gold);
   pointer-events: none;
-  border-radius: 1px
+  border-radius: var(--radius-xs)
 }
 
 .droplinerow[hidden] {
@@ -3194,14 +3194,14 @@
   position: relative;
   display: flex;
   flex-direction: column;
-  gap: 4px
+  gap: var(--space-1)
 }
 
 .gainrow {
   display: flex;
   align-items: center;
-  gap: 7px;
-  padding: 4px 6px;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-1);
   background: var(--surface);
   border: 1px solid var(--edge);
   border-radius: var(--radius-sm)
@@ -3221,7 +3221,7 @@
 
 .gaindel {
   flex: none;
-  padding: 0 4px;
+  padding: 0 var(--space-1);
   font-size: calc(14px * var(--fs));
   line-height: 1;
   color: var(--cream);
@@ -3238,14 +3238,14 @@
 
 .gainadd {
   display: flex;
-  gap: 6px;
-  margin-top: 8px
+  gap: var(--space-1);
+  margin-top: var(--space-2)
 }
 
 .gainadd input {
   flex: 1;
   min-width: 0;
-  padding: 3px 6px;
+  padding: var(--space-half) var(--space-1);
   font-size: calc(12px * var(--fs));
   color: var(--text-soft);
   background: var(--surface);
@@ -3275,7 +3275,7 @@
 /* The written wording shows through as a placeholder, so an empty field is
    visibly "unchanged" rather than "blank". */
 .fehint {
-  margin-top: 8px;
+  margin-top: var(--space-2);
   font-size: calc(10px * var(--fs));
   line-height: 1.5;
   color: var(--cream);
@@ -3298,7 +3298,7 @@
 .actcard {
   display: flex;
   align-items: flex-start;
-  gap: 8px
+  gap: var(--space-2)
 }
 
 .actbody {
@@ -3320,12 +3320,12 @@
   width: 72px;
   display: flex;
   flex-direction: column;
-  gap: 3px
+  gap: var(--space-half)
 }
 
 .actside .tbbtn {
   width: 100%;
-  padding: 3px 6px;
+  padding: var(--space-half) var(--space-1);
   font-size: calc(10.5px * var(--fs));
   text-align: center;
   overflow: hidden;
@@ -3335,7 +3335,7 @@
 
 .actside .tbbtn.small {
   font-size: calc(9.5px * var(--fs));
-  padding: 2px 6px;
+  padding: var(--space-half) var(--space-1);
   opacity: .72
 }
 
@@ -3358,7 +3358,7 @@
 }
 
 .featcard .actbody p {
-  margin-top: 6px
+  margin-top: var(--space-1)
 }
 
 .featcard:not(.open) .actbody:hover .feathead b {
@@ -3394,8 +3394,8 @@
    prose: its own line, mono, boxed, in the gold the other buttons use. */
 .readmore {
   display: block;
-  margin: 5px 0 0;
-  padding: 1px 7px;
+  margin: var(--space-1) 0 0;
+  padding: var(--space-half) var(--space-2);
   font-family: var(--font-mono);
   font-size: calc(9px * var(--fs));
   letter-spacing: 1.1px;
@@ -3418,14 +3418,14 @@
 .idlist.two {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 5px
+  gap: var(--space-1)
 }
 
 .idlist.two .idrow {
   display: grid;
   grid-template-columns: auto auto 1fr;
   align-items: baseline;
-  gap: 5px;
+  gap: var(--space-1);
   text-align: left
 }
 
@@ -3441,7 +3441,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 4px
+  gap: var(--space-1)
 }
 
 .actside .sendbtn svg {
@@ -3458,14 +3458,14 @@
 .carries {
   display: flex;
   flex-wrap: wrap;
-  gap: 3px;
-  margin-top: 6px
+  gap: var(--space-half);
+  margin-top: var(--space-1)
 }
 
 .carries span {
   font-size: calc(9px * var(--fs));
   letter-spacing: .6px;
-  padding: 1px 6px;
+  padding: var(--space-half) var(--space-1);
   border-radius: var(--radius-pointer);
   color: var(--gold-bright);
   background: var(--teal-deep);
@@ -3480,19 +3480,19 @@
   text-transform: uppercase;
   color: var(--cream);
   opacity: .6;
-  margin-right: 2px
+  margin-right: var(--space-half)
 }
 
 /* The upgrades live inside the base card, revealed with it. */
 .featkids {
-  margin-top: 8px;
-  padding-top: 6px;
+  margin-top: var(--space-2);
+  padding-top: var(--space-1);
   border-top: 1px dashed var(--teal)
 }
 
 /* An upgrade sits under its base and reads as part of it. */
 .featcard.upgrade {
-  margin-left: 10px;
+  margin-left: var(--space-2);
   border-left: 2px solid var(--teal);
   background: transparent
 }
@@ -3514,8 +3514,8 @@
    being shared. */
 
 .scempty {
-  margin: 0 0 8px;
-  padding: 7px 8px;
+  margin: 0 0 var(--space-2);
+  padding: var(--space-2) var(--space-2);
   font-size: calc(11px * var(--fs));
   line-height: 1.45;
   color: var(--cream);
@@ -3526,14 +3526,14 @@
 }
 
 .scsec {
-  margin-top: 8px
+  margin-top: var(--space-2)
 }
 
 .schead {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 6px;
+  gap: var(--space-1);
   font-size: calc(10px * var(--fs));
   letter-spacing: 1.3px;
   text-transform: uppercase;
@@ -3567,14 +3567,14 @@
 }
 
 .scnone {
-  margin: 3px 0 0;
+  margin: var(--space-half) 0 0;
   font-size: calc(10px * var(--fs));
   font-style: italic;
   color: var(--teal-text)
 }
 
 .scrow {
-  margin-top: 3px;
+  margin-top: var(--space-half);
   border-radius: var(--radius-sm)
 }
 
@@ -3586,7 +3586,7 @@
 .scline {
   display: flex;
   align-items: stretch;
-  gap: 3px
+  gap: var(--space-half)
 }
 
 /* The name is the row: clicking anywhere along it opens the form, so the
@@ -3600,8 +3600,8 @@
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 2px 6px;
-  padding: 4px 6px;
+  gap: var(--space-half) var(--space-1);
+  padding: var(--space-1) var(--space-1);
   text-align: left;
   font-size: calc(11px * var(--fs));
   color: var(--text);
@@ -3636,7 +3636,7 @@
    something you then have to open. */
 .sltext {
   flex-basis: 100%;
-  margin: 2px 0 0;
+  margin: var(--space-half) 0 0;
   font-size: calc(10px * var(--fs));
   line-height: 1.45;
   font-weight: 400;
@@ -3646,7 +3646,7 @@
 .scacts {
   flex: none;
   display: flex;
-  gap: 3px
+  gap: var(--space-half)
 }
 
 .scname:hover {
@@ -3699,14 +3699,14 @@
 .scform {
   display: flex;
   flex-direction: column;
-  gap: 5px;
-  padding: 6px
+  gap: var(--space-1);
+  padding: var(--space-1)
 }
 
 .scform label {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: var(--space-half);
   font-size: calc(9px * var(--fs));
   letter-spacing: 1px;
   text-transform: uppercase;
@@ -3717,7 +3717,7 @@
 .scform select,
 .scform textarea {
   width: 100%;
-  padding: 4px 6px;
+  padding: var(--space-1) var(--space-1);
   font: inherit;
   font-size: calc(11px * var(--fs));
   color: var(--text);
@@ -3743,9 +3743,9 @@
 .scbook {
   display: flex;
   flex-direction: column;
-  gap: 3px;
-  margin-top: 6px;
-  padding: 6px;
+  gap: var(--space-half);
+  margin-top: var(--space-1);
+  padding: var(--space-1);
   background: var(--bg);
   border: 1px solid var(--teal);
   border-radius: var(--radius-sm)
@@ -3753,7 +3753,7 @@
 
 .scbook input {
   width: 100%;
-  padding: 4px 6px;
+  padding: var(--space-1) var(--space-1);
   font: inherit;
   font-size: calc(11px * var(--fs));
   color: var(--text);
@@ -3771,8 +3771,8 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 6px;
-  padding: 4px 6px;
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-1);
   text-align: left;
   font-size: calc(11px * var(--fs));
   color: var(--text);
@@ -3802,7 +3802,7 @@
 .qlink {
   flex: 1;
   min-width: 0;
-  padding: 4px 6px;
+  padding: var(--space-1) var(--space-1);
   font-family: var(--font-mono);
   font-size: calc(10px * var(--fs));
   color: var(--text);
@@ -3814,8 +3814,8 @@
 .qrow {
   display: flex;
   align-items: center;
-  gap: 8px;
-  margin-top: 7px
+  gap: var(--space-2);
+  margin-top: var(--space-2)
 }
 
 .qlbl {
@@ -3835,7 +3835,7 @@
 }
 
 .qnum small {
-  margin-left: 3px;
+  margin-left: var(--space-half);
   font-size: calc(9px * var(--fs));
   color: var(--teal-text)
 }
@@ -3845,7 +3845,7 @@
   height: 5px;
   background: var(--bg);
   border: 1px solid var(--teal-deep);
-  border-radius: 3px;
+  border-radius: var(--radius-xs);
   overflow: hidden
 }
 
@@ -3857,7 +3857,7 @@
 }
 
 .qhint {
-  margin: 2px 0 0 52px;
+  margin: var(--space-half) 0 0 52px;
   font-size: calc(9px * var(--fs));
   line-height: 1.4;
   color: var(--teal-text)
@@ -3868,7 +3868,7 @@
 .setemoji {
   flex: 1;
   min-width: 0;
-  padding: 4px 7px;
+  padding: var(--space-1) var(--space-2);
   font-size: calc(14px * var(--fs));
   letter-spacing: 2px;
   color: var(--text);
@@ -3915,8 +3915,8 @@
 .mchead {
   display: flex;
   align-items: center;
-  gap: 7px;
-  padding: 7px 8px;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-2);
   background: var(--teal-deep);
   border-bottom: 1px solid var(--teal);
   cursor: grab;
@@ -3941,20 +3941,20 @@
   flex: none;
   width: 11px;
   height: 11px;
-  border-radius: 50%;
+  border-radius: var(--radius-round);
   border: 1px solid rgba(0, 0, 0, .5)
 }
 
 .mcbody {
-  padding: 8px;
+  padding: var(--space-2);
   overflow-y: auto
 }
 
 .mcrow {
   display: flex;
   align-items: center;
-  gap: 6px;
-  margin-bottom: 6px
+  gap: var(--space-1);
+  margin-bottom: var(--space-1)
 }
 
 .mcrow.top {
@@ -3978,7 +3978,7 @@
 .minioncard input,
 .minioncard textarea,
 .minioncard select {
-  padding: 4px 6px;
+  padding: var(--space-1) var(--space-1);
   font: inherit;
   font-size: calc(11px * var(--fs));
   color: var(--text);
@@ -4005,8 +4005,8 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 4px 9px;
-  margin-bottom: 7px;
+  gap: var(--space-1) var(--space-2);
+  margin-bottom: var(--space-2);
   font-size: calc(9px * var(--fs));
   letter-spacing: .6px;
   text-transform: uppercase;
@@ -4014,7 +4014,7 @@
 }
 
 .mcbudget b {
-  margin: 0 2px;
+  margin: 0 var(--space-half);
   font-size: calc(13px * var(--fs));
   color: var(--text)
 }
@@ -4028,7 +4028,7 @@
 .mcstep {
   display: flex;
   align-items: center;
-  gap: 3px
+  gap: var(--space-half)
 }
 
 .mcstep button {
@@ -4054,14 +4054,14 @@
    again after every summon is the sort of thing nobody does twice. */
 
 .mcnote {
-  margin: 0 0 8px;
+  margin: 0 0 var(--space-2);
   font-size: calc(11px * var(--fs));
   line-height: 1.45;
   color: var(--text-soft)
 }
 
 .mcacts {
-  margin-top: 9px
+  margin-top: var(--space-2)
 }
 
 .mcacts .tbbtn {
@@ -4079,7 +4079,7 @@
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 1px
+  gap: var(--space-half)
 }
 
 .mctitle b {
@@ -4114,9 +4114,9 @@
 .mcnums {
   display: flex;
   flex-wrap: wrap;
-  gap: 3px 12px;
-  padding-bottom: 7px;
-  margin-bottom: 8px;
+  gap: var(--space-half) var(--space-3);
+  padding-bottom: var(--space-2);
+  margin-bottom: var(--space-2);
   border-bottom: 1px solid var(--teal);
   font-size: calc(9px * var(--fs));
   letter-spacing: .8px;
@@ -4125,7 +4125,7 @@
 }
 
 .mcnums b {
-  margin-left: 3px;
+  margin-left: var(--space-half);
   font-size: calc(13px * var(--fs));
   color: var(--text)
 }
@@ -4137,15 +4137,15 @@
 .mcatks {
   display: flex;
   flex-direction: column;
-  gap: 2px;
-  margin-bottom: 9px
+  gap: var(--space-half);
+  margin-bottom: var(--space-2)
 }
 
 .mcatk {
   display: flex;
   align-items: center;
-  gap: 6px;
-  padding: 3px 4px;
+  gap: var(--space-1);
+  padding: var(--space-half) var(--space-1);
   border-radius: var(--radius-sm)
 }
 
@@ -4198,8 +4198,8 @@
    Their own words, in their own box, the way the companion prints them. */
 
 .mcfeat {
-  margin-bottom: 6px;
-  padding: 6px 8px;
+  margin-bottom: var(--space-1);
+  padding: var(--space-1) var(--space-2);
   background: var(--bg);
   border: 1px solid var(--teal-deep);
   border-radius: var(--radius-sm)
@@ -4211,7 +4211,7 @@
 }
 
 .mcfeat p {
-  margin: 3px 0 0;
+  margin: var(--space-half) 0 0;
   font-size: calc(10px * var(--fs));
   line-height: 1.45;
   color: var(--text-soft)
@@ -4231,13 +4231,13 @@
   line-height: 1;
   color: var(--bg);
   border: 1px solid rgba(0, 0, 0, .55);
-  border-radius: 50%
+  border-radius: var(--radius-round)
 }
 
 .mcacts {
   display: flex;
-  gap: 6px;
-  margin-top: 10px
+  gap: var(--space-1);
+  margin-top: var(--space-2)
 }
 
 .mcacts .tbbtn {
@@ -4268,8 +4268,8 @@
 .tehead {
   display: flex;
   align-items: center;
-  gap: 7px;
-  padding: 6px 8px;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-2);
   background: var(--teal-deep);
   border-bottom: 1px solid var(--teal);
   cursor: grab;
@@ -4293,7 +4293,7 @@
 /* Back to the token's card, the same way the property panel's button goes. */
 .teback {
   flex: none;
-  padding: 2px 7px;
+  padding: var(--space-half) var(--space-2);
   font-size: calc(10px * var(--fs));
   opacity: .85
 }
@@ -4313,18 +4313,18 @@
   line-height: 1;
   color: var(--bg);
   border: 1px solid rgba(0, 0, 0, .5);
-  border-radius: 50%
+  border-radius: var(--radius-round)
 }
 
 .tebody {
-  padding: 8px
+  padding: var(--space-2)
 }
 
 .terow {
   display: flex;
   align-items: center;
-  gap: 6px;
-  margin-bottom: 7px
+  gap: var(--space-1);
+  margin-bottom: var(--space-2)
 }
 
 .telbl {
@@ -4339,14 +4339,14 @@
   width: 30px;
   height: 24px;
   flex: none;
-  padding: 1px
+  padding: var(--space-half)
 }
 
 .tokenedit input:not([type=color]),
 .tokenedit select {
   flex: 1;
   min-width: 0;
-  padding: 4px 6px;
+  padding: var(--space-1) var(--space-1);
   font: inherit;
   font-size: calc(11px * var(--fs));
   color: var(--text);
@@ -4364,8 +4364,8 @@
 .teglyphs {
   display: flex;
   flex-wrap: wrap;
-  gap: 3px;
-  margin-bottom: 7px
+  gap: var(--space-half);
+  margin-bottom: var(--space-2)
 }
 
 .teg {
@@ -4413,9 +4413,9 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 4px;
-  margin-top: 7px;
-  padding: 6px;
+  gap: var(--space-1);
+  margin-top: var(--space-2);
+  padding: var(--space-1);
   background: var(--surface);
   border: 1px solid var(--gold-deep);
   border-radius: var(--radius-sm)
@@ -4424,8 +4424,8 @@
 .castopt {
   display: flex;
   align-items: baseline;
-  gap: 5px;
-  padding: 3px 8px;
+  gap: var(--space-1);
+  padding: var(--space-half) var(--space-2);
   font: inherit;
   font-size: calc(11px * var(--fs));
   color: var(--text);
@@ -4481,14 +4481,14 @@
    The ⟳ sits in the Mana tile's label, where the phone puts it on its pill:
    small, because the tile's numbers are the thing being read. */
 .recoverbtn {
-  padding: 1px 7px;
+  padding: var(--space-half) var(--space-2);
   font-size: calc(10px * var(--fs));
   letter-spacing: .3px;
   text-transform: none
 }
 
 .srestile .rbonus {
-  margin-left: 6px;
+  margin-left: var(--space-1);
   letter-spacing: .3px;
   text-transform: none;
   color: var(--cream)
@@ -4501,28 +4501,28 @@
 }
 
 .srestile .recoverbtn {
-  margin-left: 6px;
-  padding: 0 6px;
+  margin-left: var(--space-1);
+  padding: 0 var(--space-1);
   font-size: calc(9px * var(--fs));
   vertical-align: 1px
 }
 
 .manaline .recoverbtn {
-  margin-left: 10px
+  margin-left: var(--space-2)
 }
 
 .scresgrid {
-  margin-top: 6px
+  margin-top: var(--space-1)
 }
 
 .scresedit {
-  margin-top: 10px;
-  padding-top: 8px;
+  margin-top: var(--space-2);
+  padding-top: var(--space-2);
   border-top: 1px solid var(--teal)
 }
 
 .scresedit h5 {
-  margin-bottom: 6px;
+  margin-bottom: var(--space-1);
   font-size: calc(9.5px * var(--fs));
   letter-spacing: .8px;
   text-transform: uppercase;
@@ -4532,12 +4532,12 @@
 .scresrow {
   display: flex;
   align-items: center;
-  gap: 6px;
-  margin-bottom: 5px
+  gap: var(--space-1);
+  margin-bottom: var(--space-1)
 }
 
 .scresrow input {
-  padding: 3px 6px;
+  padding: var(--space-half) var(--space-1);
   font-size: calc(12px * var(--fs));
   color: var(--text-soft);
   background: var(--surface);
@@ -4557,7 +4557,7 @@
 .scresrow label {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: var(--space-1);
   font-size: calc(9.5px * var(--fs));
   letter-spacing: .8px;
   text-transform: uppercase;
@@ -4565,6 +4565,6 @@
 }
 
 .scresrow.add {
-  margin-top: 7px
+  margin-top: var(--space-2)
 }
 

@@ -745,7 +745,7 @@ canvas.tool-erase {
 .tcdot {
   width: 10px;
   height: 10px;
-  border-radius: 50%;
+  border-radius: var(--radius-round);
   border: 1px solid rgba(0, 0, 0, .55)
 }
 
@@ -790,7 +790,7 @@ canvas.tool-erase {
   line-height: 1;
   font-size: calc(10px * var(--fs));
   border: 0;
-  border-radius: 3px;
+  border-radius: var(--radius-xs);
   background: transparent;
   color: var(--cream);
   opacity: 0;
@@ -1128,7 +1128,7 @@ canvas.tool-erase {
 .chippip {
   width: 9px;
   height: 9px;
-  border-radius: 50%;
+  border-radius: var(--radius-round);
   border: 1px solid var(--edge)
 }
 

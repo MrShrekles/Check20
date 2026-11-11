@@ -256,7 +256,7 @@ function ok(cond, what) {
   ok(br.includes('clampRounds, timeCondition, roundsOn, durationLabel, durationLabels'), 'and the new duration rules');
   const sw = read('companion/service-worker.js');
   ok(sw.includes("'../scripts/check20/tokennotes.js'"), 'the Companion caches the new file');
-  ok(sw.includes("const CACHE = 'arc20-v71';"), 'with a new cache version');
+  ok(+(sw.match(/const CACHE = 'arc20-v(\d+)'/) || [])[1] >= 71, 'with a new cache version (v71 or later)');
 }
 
 /* ---- report ---- */

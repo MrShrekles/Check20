@@ -93,6 +93,71 @@ for (const f of gaslightFiles.filter(f => !f.endsWith('base.css'))) {
   ok(!used.length, `${f} uses legacy names: ${[...new Set(used)].join(', ')}`);
 }
 
+/* ---- batch 9: the style pass ---- */
+
+const decls = (css, prop) => [...css.matchAll(new RegExp(`(?<![-\\w])(${prop})\\s*:\\s*([^;{}]*)`, 'g'))]
+  .map(m => ({ prop: m[1], value: m[2].trim(), line: css.slice(0, m.index).split('\n').length }));
+
+// Spacing in the table's sheet and sidebar comes from the --space-* scale. A raw px
+// is allowed only above the scale's top (32px): an offset that lines a row up
+// with a fixed-width column, not a gap.
+for (const f of ['gaslight/styles/sheet.css', 'gaslight/styles/sidebar.css']) {
+  const raw = decls(read(f), '(?:padding|margin|gap|row-gap|column-gap|grid-gap)(?:-[a-z-]+)?')
+    .flatMap(d => [...d.value.matchAll(/(?<![\w.-])-?(\d+(?:\.\d+)?)px\b/g)]
+      .filter(m => +m[1] !== 0 && +m[1] <= 32).map(() => `${d.line}: ${d.prop}: ${d.value}`));
+  ok(!raw.length, `${f}: spacing not on the --space-* scale: ${raw.slice(0, 5).join(' | ')}`);
+}
+const space = [...tokens.matchAll(/--space-([\w]+)\s*:\s*(\d+)px/g)].map(m => `${m[1]}=${m[2]}`).join(' ');
+ok(space === 'half=2 1=4 2=8 3=12 4=16 5=24 6=32', `the spacing scale is 2, 4 to 32px: ${space}`);
+
+// One radius scale. tokens.css names it once; no app stylesheet writes its own
+// small corner. Corners above 16px (the stage's bars) are shapes, not steps.
+const radius = [...block(':root').matchAll(/--radius-([\w-]+)\s*:\s*([^;]+);/g)].map(m => `${m[1]}=${m[2].trim()}`).join(' ');
+ok(radius === 'xs=3px sm=5px pointer=8px md=10px lg=12px touch=14px pill=999px round=50%', `the radius scale: ${radius}`);
+const appFiles = [...new Set([...gaslightFiles, ...companionFiles, 'companion/styles/narrator.css', 'companion/styles/moderation.css'])];
+for (const f of appFiles) {
+  const raw = decls(read(f), 'border(?:-[a-z]+-[a-z]+)?-radius')
+    .filter(d => [...d.value.matchAll(/(?<![\w.-])(\d+(?:\.\d+)?)px\b/g)].some(m => +m[1] !== 0 && +m[1] <= 16) || /(?<![\w.])50%/.test(d.value))
+    .map(d => `${d.line}: ${d.value}`);
+  ok(!raw.length, `${f}: corner not on the radius scale: ${raw.slice(0, 5).join(' | ')}`);
+}
+
+// One set of status colours. Each has a dark and a light value and a channel
+// form for washes, and no app stylesheet repeats a status colour's value by hand.
+const darkBlock = block(':root'), lightBlock = block(':root[data-theme="light"]');
+for (const s of ['danger', 'warn', 'ok', 'info']) {
+  for (const [name, b] of [['dark', darkBlock], ['light', lightBlock]]) {
+    ok(new RegExp(`--${s}\\s*:`).test(b) && new RegExp(`--${s}-rgb\\s*:`).test(b), `tokens.css: --${s} and --${s}-rgb in the ${name} theme`);
+  }
+  const hex = (darkBlock.match(new RegExp(`--${s}\\s*:\\s*(#[0-9a-f]{6})`, 'i')) || [])[1];
+  const ch = (darkBlock.match(new RegExp(`--${s}-rgb\\s*:\\s*(\\d+) (\\d+) (\\d+)`)) || []).slice(1);
+  ok(hex && ch.length === 3 && ch.map(Number).join() === [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16)).join(),
+    `--${s}-rgb matches --${s}`);
+  const chRe = new RegExp(`rgba?\\(\\s*${ch.join('\\s*,\\s*')}\\s*[,/)]`);
+  for (const f of appFiles) {
+    const css = read(f);
+    ok(!(hex && css.toLowerCase().includes(hex.toLowerCase())) && !chRe.test(css), `${f} writes --${s}'s value by hand`);
+  }
+}
+
+// The Companion's pages load Playfair Display, as the table's do, for --font-head.
+for (const p of ['active-sheet', 'narrator', 'home', 'create-char', 'moderation']) {
+  ok(read(`companion/${p}.html`).includes('fonts.googleapis.com/css2?family=Playfair+Display'), `companion/${p}.html loads Playfair Display`);
+}
+
+// The website: main.css should load tokens.css and keep its old names as aliases.
+// Not done in batch 9 (main.css had the user's uncommitted edits); this turns into
+// a hard check the moment main.css imports tokens.css.
+const main = read('styles/main.css');
+if (/@import\s+(url\()?['"]?\.?\/?tokens\.css/.test(main)) {
+  const mainRoot = main.slice(main.indexOf(':root'), main.indexOf('}', main.indexOf(':root')));
+  for (const n of ['dark-1', 'dark-2', 'dark-3', 'theme-1', 'theme-2', 'theme-3', 'gold-1', 'gold-2', 'gold-3', 'text-plain', 'text-cream', 'border-radius']) {
+    ok(new RegExp(`--${n}\\s*:\\s*var\\(--`).test(mainRoot), `main.css keeps --${n} as an alias of a token`);
+  }
+} else {
+  console.log('  PENDING  styles/main.css does not load tokens.css yet (batch 9 notes, "Needs a ruling")');
+}
+
 console.log(`\n  ${pass} passed, ${fail} failed\n`);
 for (const f of fails) console.log('  FAIL  ' + f + '\n');
 process.exit(fail ? 1 : 0);

@@ -16,7 +16,7 @@
     padding: 10px 12px;
     background: var(--surface-2, #282828);
     border: 1px solid var(--gold-mid, goldenrod);
-    border-radius: 12px;
+    border-radius: var(--radius-lg);
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
     opacity: 0;
     pointer-events: none;

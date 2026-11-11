@@ -293,7 +293,7 @@
 .c20-pip {
   width: 7px;
   height: 7px;
-  border-radius: 50%;
+  border-radius: var(--radius-round);
   background: var(--gold-bright);
   box-shadow: 0 0 4px rgba(255, 215, 0, .5)
 }
@@ -401,7 +401,7 @@
   color: var(--text-soft);
   background: var(--bg);
   border-left: 2px solid var(--teal-soft);
-  border-radius: 0 5px 5px 0
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0
 }
 
 .c20-card--note .c20-note {
@@ -609,7 +609,7 @@
   width: 11px;
   height: 11px;
   flex: none;
-  border-radius: 50%;
+  border-radius: var(--radius-round);
   border: 1px solid rgba(0, 0, 0, .55)
 }
 
@@ -709,7 +709,7 @@
 .c20-poll-opt:hover { border-color: var(--teal-soft) }
 .c20-poll-opt.is-mine { border-color: var(--gold); background: rgba(175, 128, 0, .1) }
 .c20-poll-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
-.c20-poll-track { height: 5px; border-radius: 3px; background: var(--edge); overflow: hidden }
+.c20-poll-track { height: 5px; border-radius: var(--radius-xs); background: var(--edge); overflow: hidden }
 .c20-poll-fill { display: block; height: 100%; background: var(--gold) }
 .c20-poll-count { text-align: right; color: var(--cream) }
 
@@ -764,7 +764,7 @@
   color: var(--text);
   background: var(--glass-solid);
   border: 1px solid var(--gold);
-  border-radius: 10px;
+  border-radius: var(--radius-md);
   box-shadow: var(--shadow-lg)
 }
 .handout-popup::backdrop { background: rgba(0, 0, 0, .55) }

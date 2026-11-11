@@ -71,7 +71,7 @@
 #gate input[type="password"] {
     width: 220px;
     padding: 10px 14px;
-    border-radius: 8px;
+    border-radius: var(--radius-pointer);
     border: 1px solid var(--line);
     background: var(--surface-2);
     color: var(--text);
@@ -96,7 +96,7 @@
 .mod-section {
     background: var(--surface-2);
     border: 1px solid var(--line);
-    border-radius: 12px;
+    border-radius: var(--radius-lg);
     padding: 14px 16px;
 }
 
@@ -132,7 +132,7 @@
 .mod-card {
     background: var(--surface-3);
     border: 1px solid var(--line);
-    border-radius: 10px;
+    border-radius: var(--radius-md);
     padding: 10px 12px;
     margin-bottom: 8px;
     display: flex;
@@ -170,7 +170,7 @@
 
 .mod-msg-snapshot {
     background: var(--surface);
-    border-radius: 8px;
+    border-radius: var(--radius-pointer);
     padding: 8px 10px;
     font-size: 13px;
 }
@@ -203,7 +203,7 @@
 
 .mod-btn {
     padding: 7px 14px;
-    border-radius: 8px;
+    border-radius: var(--radius-pointer);
     border: 1px solid var(--line);
     background: var(--surface-3);
     color: var(--text);

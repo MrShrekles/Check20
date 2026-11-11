@@ -171,7 +171,7 @@ body[data-page-title="Narrator"] {
     place-items: center;
     width: 28px;
     height: 28px;
-    border-radius: 6px;
+    border-radius: var(--radius-sm);
 }
 
 .prow-edit-btn:active {
@@ -219,7 +219,7 @@ body[data-page-title="Narrator"] {
 
 .minion-card {
     margin-bottom: 6px;
-    border-radius: 10px;
+    border-radius: var(--radius-md);
     background: var(--surface-3);
     border: 1px solid var(--line);
     overflow: hidden;
@@ -323,7 +323,7 @@ details.minion-card[open] .minion-chevron {
     text-transform: uppercase;
     letter-spacing: 0.04em;
     padding: 1px 5px;
-    border-radius: 3px;
+    border-radius: var(--radius-xs);
     opacity: 0.75;
     flex-shrink: 0;
 }
@@ -383,7 +383,7 @@ details.minion-card[open] .minion-chevron {
 .nar-dialog-action {
     width: 100%;
     padding: 14px;
-    border-radius: 12px;
+    border-radius: var(--radius-lg);
     border: 1px solid var(--line);
     background: var(--surface-3);
     color: var(--text);
@@ -457,7 +457,7 @@ body.privacy-mode .prow-name {
     padding: 11px 12px;
     background: rgb(var(--ink-rgb) / 0.04);
     border: 1px solid var(--line);
-    border-radius: 10px;
+    border-radius: var(--radius-md);
     color: var(--text);
     font-size: calc(14px * var(--fs));
     font-family: inherit;
@@ -510,7 +510,7 @@ body.privacy-mode .prow-name {
 .scard {
     background: var(--surface-3);
     border: 1px solid var(--line);
-    border-radius: 10px;
+    border-radius: var(--radius-md);
     padding: 8px 12px;
     display: flex;
     flex-direction: column;
@@ -521,7 +521,7 @@ body.privacy-mode .prow-name {
     background: var(--accent-dim);
     border-left: 3px solid var(--accent-mid);
     padding-left: 10px;
-    border-radius: 12px;
+    border-radius: var(--radius-lg);
 }
 
 .scard--nar-roll {
@@ -680,7 +680,7 @@ body.privacy-mode .prow-name {
 .jrow-view-btn {
     background: none;
     border: 1px solid var(--line);
-    border-radius: 6px;
+    border-radius: var(--radius-sm);
     color: var(--accent-text);
     font-size: calc(11px * var(--fs));
     font-weight: 800;
@@ -736,7 +736,7 @@ body.privacy-mode .prow-name {
 
 .jsess-card {
     border: 1px solid var(--line);
-    border-radius: 10px;
+    border-radius: var(--radius-md);
     overflow: hidden;
     margin-bottom: 8px;
 }
@@ -762,7 +762,7 @@ body.privacy-mode .prow-name {
 
 .jsess-title:focus {
     background: rgb(var(--ink-rgb) / 0.06);
-    border-radius: 4px;
+    border-radius: var(--radius-xs);
     outline: none;
 }
 
@@ -807,7 +807,7 @@ body.privacy-mode .prow-name {
     display: flex;
     background: var(--surface-3);
     border: 1px solid var(--line);
-    border-radius: 10px;
+    border-radius: var(--radius-md);
     overflow: hidden;
     margin-bottom: 10px;
 }
@@ -834,7 +834,7 @@ body.privacy-mode .prow-name {
 .gen-npc-card {
     background: var(--surface-3);
     border: 1px solid var(--line);
-    border-radius: 12px;
+    border-radius: var(--radius-lg);
     margin-bottom: 8px;
     overflow: hidden;
 }
@@ -893,7 +893,7 @@ body.privacy-mode .prow-name {
     text-transform: uppercase;
     letter-spacing: 0.05em;
     padding: 2px 6px;
-    border-radius: 4px;
+    border-radius: var(--radius-xs);
     color: var(--accent2-text);
     background: rgba(128,128,128,0.15);
 }
@@ -915,7 +915,7 @@ body.privacy-mode .prow-name {
 .gen-npc-save, .gen-npc-journal {
     background: none;
     border: 1px solid var(--line);
-    border-radius: 6px;
+    border-radius: var(--radius-sm);
     color: var(--accent-text);
     font-size: calc(11px * var(--fs));
     font-weight: 700;
@@ -928,7 +928,7 @@ body.privacy-mode .prow-name {
 
 .gen-npc-edit {
     flex: 1; min-width: 0;
-    padding: 1px 4px; border-radius: 4px;
+    padding: 1px 4px; border-radius: var(--radius-xs);
     border: 1px solid transparent;
     font-size: calc(12px * var(--fs)); color: var(--text);
     cursor: text; outline: none;
@@ -978,7 +978,7 @@ body.privacy-mode .prow-name {
     min-width: 0;
     background: var(--surface-2);
     border: 1px solid var(--line);
-    border-radius: 6px;
+    border-radius: var(--radius-sm);
     color: var(--text);
     font: inherit;
     font-size: calc(12px * var(--fs));
@@ -1002,7 +1002,7 @@ body.privacy-mode .prow-name {
 .gen-npc-reroll {
     background: none;
     border: 1px solid var(--line);
-    border-radius: 6px;
+    border-radius: var(--radius-sm);
     font-size: calc(11px * var(--fs));
     line-height: 1;
     padding: 5px 6px;
@@ -1030,7 +1030,7 @@ body.privacy-mode .prow-name {
 .gen-quest-card {
     background: var(--surface-3);
     border: 1px solid var(--line);
-    border-radius: 12px;
+    border-radius: var(--radius-lg);
     margin-bottom: 8px;
     overflow: hidden;
     padding: 10px 12px;
@@ -1154,7 +1154,7 @@ body.privacy-mode .prow-name {
     box-sizing: border-box;
     background: var(--surface-3);
     border: 1px solid var(--line);
-    border-radius: 10px;
+    border-radius: var(--radius-md);
     padding: 9px 12px;
     color: var(--text);
     font-size: calc(14px * var(--fs));
@@ -1168,7 +1168,7 @@ body.privacy-mode .prow-name {
 .gen-search-results {
     background: var(--surface-3);
     border: 1px solid var(--line);
-    border-radius: 10px;
+    border-radius: var(--radius-md);
     overflow: hidden;
     margin-bottom: 8px;
 }
@@ -1205,7 +1205,7 @@ body.privacy-mode .prow-name {
 .gen-mon-card {
     background: var(--surface-3);
     border: 1px solid var(--line);
-    border-radius: 12px;
+    border-radius: var(--radius-lg);
     margin-bottom: 8px;
     overflow: hidden;
 }
@@ -1265,7 +1265,7 @@ body.privacy-mode .prow-name {
     font-size: calc(14px * var(--fs));
     cursor: pointer;
     padding: 4px 6px;
-    border-radius: 6px;
+    border-radius: var(--radius-sm);
     line-height: 1;
 }
 
@@ -1461,7 +1461,7 @@ body.privacy-mode .prow-name {
 }
 
 /* NPC cards (Party page) */
-.npc-card { display: block; border-radius: 10px; background: var(--surface-3); margin-bottom: 6px; overflow: hidden; }
+.npc-card { display: block; border-radius: var(--radius-md); background: var(--surface-3); margin-bottom: 6px; overflow: hidden; }
 .npc-card-head {
     display: flex; align-items: center; gap: 8px;
     padding: 10px 10px; list-style: none; cursor: default;
@@ -1511,7 +1511,7 @@ body.privacy-mode .prow-name {
     text-transform: uppercase;
     letter-spacing: 0.06em;
     padding: 2px 5px;
-    border-radius: 4px;
+    border-radius: var(--radius-xs);
     flex-shrink: 0;
 }
 .enc-type-badge--hidden { background: rgba(100,100,100,0.25); color: var(--text-faint); }
@@ -1542,7 +1542,7 @@ body.privacy-mode .prow-name {
     font-style: normal;
     font-weight: 600;
     background: var(--accent-dim);
-    border-radius: 0 0 10px 10px;
+    border-radius: 0 0 var(--radius-md) var(--radius-md);
     padding: 5px 10px;
 }
 
@@ -1550,7 +1550,7 @@ body.privacy-mode .prow-name {
     width: 100%;
     background: var(--surface-3);
     border: 1px solid var(--line);
-    border-radius: 10px;
+    border-radius: var(--radius-md);
     padding: 9px 12px;
     color: var(--text);
     font-size: calc(14px * var(--fs));
@@ -1565,7 +1565,7 @@ body.privacy-mode .prow-name {
 /* ── ENCOUNTER & NPC CARDS ───────────────────────────────────────── */
 
 .enc-turn-bar {
-    border-radius: 10px;
+    border-radius: var(--radius-md);
     padding: 8px 12px;
     font-size: calc(13px * var(--fs));
     font-weight: 700;
@@ -1615,7 +1615,7 @@ body.privacy-mode .prow-name {
 .enc-card {
     background: var(--surface-3);
     border: 1px solid var(--line);
-    border-radius: 12px;
+    border-radius: var(--radius-lg);
     padding: 10px 12px 8px;
     margin-bottom: 8px;
     transition: border-color 0.15s;
@@ -1687,7 +1687,7 @@ body.privacy-mode .prow-name {
 .enc-enemy-row--defeated { opacity: 0.5; }
 .enc-enemy-row--defeated .enc-name { text-decoration: line-through; }
 .enc-init-mini {
-    min-width: 22px; height: 22px; border-radius: 6px;
+    min-width: 22px; height: 22px; border-radius: var(--radius-sm);
     background: rgba(224,85,85,0.15); border: 1px solid rgba(224,85,85,0.35);
     font-size: calc(11px * var(--fs)); font-weight: 800; color: var(--danger);
     display: grid; place-items: center; flex-shrink: 0;
@@ -1697,7 +1697,7 @@ body.privacy-mode .prow-name {
 .enc-note-input {
     width: 100%; font-size: calc(11px * var(--fs)); padding: 3px 6px;
     background: transparent; border: 1px solid transparent;
-    border-radius: 6px; color: var(--text-muted); font-family: inherit;
+    border-radius: var(--radius-sm); color: var(--text-muted); font-family: inherit;
     margin: 2px 0;
 }
 .enc-note-input:focus { border-color: var(--line); background: var(--surface-2); color: var(--text); outline: none; }
@@ -1762,7 +1762,7 @@ body.privacy-mode .prow-name {
 
 .nar-add-form {
     border: 1px solid var(--line);
-    border-radius: 12px;
+    border-radius: var(--radius-lg);
     padding: 10px 12px;
     background: var(--surface-2);
 }
@@ -1919,7 +1919,7 @@ body.privacy-mode .prow-name {
     font-size: calc(11px * var(--fs));
     font-weight: 700;
     padding: 2px 8px;
-    border-radius: 6px;
+    border-radius: var(--radius-sm);
     border: 1px solid var(--accent-mid);
     background: var(--accent-dim);
     color: var(--accent-text);
@@ -2064,7 +2064,7 @@ body.privacy-mode .prow-name {
         font-family: "Courier New", monospace;
         font-size: 0.85em;
         background: rgba(70, 100, 100, 0.25);
-        border-radius: 3px;
+        border-radius: var(--radius-xs);
         padding: 1px 4px;
     }
 
@@ -2130,7 +2130,7 @@ body.privacy-mode .prow-name {
     padding: 10px 12px;
     background: var(--surface-3);
     border: 1px solid var(--line);
-    border-radius: 10px;
+    border-radius: var(--radius-md);
     display: flex;
     flex-direction: column;
     gap: 8px;

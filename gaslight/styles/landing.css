@@ -183,7 +183,7 @@ body.landing {
   padding: 22px 20px;
   background: var(--glass);
   border: 1px solid var(--teal);
-  border-radius: 10px;
+  border-radius: var(--radius-md);
   box-shadow: var(--shadow-lg), inset 3px 0 0 var(--gold-deep);
   transition: border-color .15s, box-shadow .15s, transform .15s
 }
@@ -232,7 +232,7 @@ body.landing {
 .panel2 {
   background: var(--glass);
   border: 1px solid var(--teal);
-  border-radius: 10px;
+  border-radius: var(--radius-md);
   padding: 16px;
   margin-bottom: 14px
 }
@@ -426,7 +426,7 @@ body.landing {
   text-align: center;
   background: var(--glass);
   border: 1px solid var(--gold);
-  border-radius: 12px;
+  border-radius: var(--radius-lg);
   padding: 26px 18px 18px;
   box-shadow: 0 10px 40px rgba(0, 0, 0, .6)
 }

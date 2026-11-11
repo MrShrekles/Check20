@@ -49,3 +49,35 @@ Class features: shared (one function, both apps). Species features: the table no
 4. Phone: save a character with level 3 through Bio; the top bar still shows level 3.
 5. Phone: reload once after the update so the service worker cache arc20-v50 picks up featurelist.js; class view still draws offline.
 6. Table: hover the edge tab; it reads "Features & Inventory".
+
+# Style pass, how the sheet looks (batch 9, 2026-11-11)
+
+Read from the stylesheets, not from a browser. The section bodies (Inventory, Bio, Play, Features, Spells, Progression, Rules, pins) are drawn by the shared files in `styles/sheet/*.css`, which both apps load, so inside a section the two look alike by construction. What differs is the frame each app puts around a section.
+
+## Side by side
+
+| Part | VTT (Gaslight) | Companion | Status |
+|---|---|---|---|
+| Frame | Edge panel on the right of the map, glass background, 8px corners (`--radius-pointer`) | Full-screen panel per tab, `--surface-2` cards with 14px corners (`--radius-touch`) and a 2px accent line on top | Kept: pointer and touch corners are the tokens' rule, not drift |
+| Section title | `h3` in the panel head: Playfair, 14px, bold, `--gold-bright` | `h2.section-title`: was the body font (Candara), 16px, the character's accent colour | Fixed the font: Companion titles now use `--font-head` (Playfair, now loaded). Colour and size listed below |
+| Block heading inside a section | `.sblock > h4`: Playfair, 10px, uppercase, spaced, `--gold` | Shared `styles/sheet/*.css` headings | Alike where the shared files draw them |
+| Block padding | 8px (`--space-2`, was 9 to 10px before batch 9) | 10px on `.section`, 12px on `.card` | Listed: touch targets want more room on a phone |
+| Corners on small parts (chips, badges, dots) | `--radius-xs`, `--radius-sm`, `--radius-round` | Same names since batch 9 | Alike |
+| Rows | 4 to 8px gaps from the `--space-*` scale | 10px gaps, 52px tall rows | Listed: thumb sizing |
+| Status colours (danger, warn, ok, info) | `--danger`, `--warn`, `--ok`, `--info` | Same tokens, plus a set of hand-written reds (see B9-style.md, "Needs a ruling") | Partly alike |
+| Character accent | Edge rail tinted by `--char-a1` | Accent line, borders and titles from `--accent` / `--accent2` | Listed: same colours, used in different places |
+| Fonts | Candara body, Playfair heads | Candara body; Playfair heads now that the pages load it | Alike after batch 9 |
+| Theme and text size | Shared keys `gaslight.theme`, `gaslight.textsize` | Same keys | Alike |
+
+## Fixed in batch 9 (pure CSS)
+
+- The Companion loads Playfair Display, so `--font-head` resolves to the same face in both apps (before, the phone fell back to Georgia).
+- Companion section titles use `--font-head`, matching the table's panel titles.
+- Both apps take corners from one scale (`--radius-xs` to `--radius-touch`, `--radius-round`).
+
+## Left, not pure CSS or a design choice
+
+- Section title colour: table gold, phone the character's accent. Pick one, or keep the accent as the phone's personal touch.
+- Section title size: 14px on the table, 16px on the phone.
+- Frame corners and padding: pointer versus touch sizes, on purpose.
+- The structural differences in the table above this section (Spells as a sub-tab on the phone, Notes placement, Loyalty & NPCs phone only) are markup, not CSS.

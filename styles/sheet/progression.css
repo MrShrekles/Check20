@@ -170,7 +170,7 @@
   margin: var(--space-2) 0;
   background: var(--bg);
   border: 1px solid var(--teal-deep);
-  border-radius: 4px;
+  border-radius: var(--radius-xs);
   overflow: hidden
 }
 
@@ -183,7 +183,7 @@
 .c20-prog--touch .opip {
   width: 10px;
   height: 10px;
-  border-radius: 50%;
+  border-radius: var(--radius-round);
   flex: none;
   box-shadow: 0 0 0 1px var(--bg)
 }
@@ -502,7 +502,7 @@
   height: 2px;
   background: var(--gold-bright);
   pointer-events: none;
-  border-radius: 1px
+  border-radius: var(--radius-xs)
 }
 
 .c20-prog--touch .droplinerow[hidden] {

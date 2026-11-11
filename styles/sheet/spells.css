@@ -126,7 +126,7 @@
 .c20-spells .spellorigin .opip {
   width: 8px;
   height: 8px;
-  border-radius: 50%
+  border-radius: var(--radius-round)
 }
 
 /* The table tray's "Spend Mana": a cast may go without it (S9). */
@@ -336,7 +336,7 @@
 .c20-spells--touch .opip {
   width: 10px;
   height: 10px;
-  border-radius: 50%;
+  border-radius: var(--radius-round);
   flex: none;
   box-shadow: 0 0 0 1px var(--bg)
 }
@@ -406,7 +406,7 @@
   color: var(--cream);
   background: var(--teal-deep);
   border: 1px solid var(--teal);
-  border-radius: 50%
+  border-radius: var(--radius-round)
 }
 
 .c20-spells--touch .rowact svg {
