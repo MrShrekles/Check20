@@ -942,6 +942,43 @@ body.resizing-side canvas {
   border-color: var(--gold, #af8000)
 }
 
+/* Batch 6: who can read an entry, and Show. Laid out like the folder row. */
+.jshare {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 5px 0
+}
+
+.jshare label {
+  flex: none;
+  font-size: calc(9.5px * var(--fs));
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--cream)
+}
+
+.jshare select {
+  flex: 1;
+  min-width: 0;
+  padding: 3px 5px;
+  font-size: calc(12px * var(--fs));
+  color: var(--text-soft);
+  background: var(--bg);
+  border: 1px solid var(--edge);
+  border-radius: var(--radius-sm)
+}
+
+.jshare select:focus {
+  outline: none;
+  border-color: var(--gold)
+}
+
+.jshare .tbbtn[disabled] {
+  opacity: .5;
+  cursor: default
+}
+
 /* ── who is in the room ───────────────────────────────────────────────────
    From the room's own `players` collection — the one the companion app writes
    when someone joins from their phone. Presence and a summary, not a

@@ -1,39 +1,50 @@
 /* Session notes, handouts and lore.
 
-   An entry is the narrator's: title, body, and a Hand out button that reads it
-   into the chat log. Underneath it, anyone at the table can leave a note —
+   An entry is the narrator's: title, body, who it is shared with, and a Show
+   button that pops it up for them. Underneath it, anyone at the table can leave a note —
    what the party made of the thing, who they suspect, what they wrote down.
    Notes are attributed to whoever the chat's speaker box is set to, so a
    player's notes come from their character.
 
    In player mode the entry itself is read-only; the notes are not.
 
-   Every entry is the narrator's unless they mark it for the party (see
-   journalshare.js). A player, and the narrator's own Player view, list only
-   the party's: before this a player in player mode saw every entry on that
-   device, which was a small leak while the journal stayed on one machine and
-   a real one the day it syncs. */
+   Every entry is the narrator's unless they share it with the party or with
+   one player (batch 6; the rule is scripts/check20/journalvis.js). A player
+   lists the party's and their own; the narrator's own Player view lists the
+   party's only, since it is nobody in particular.
+
+   Batch 6 took "Hand out" (send to chat) off entries. Show replaces it: the
+   entry pops up for whoever it is shared with, and the chat gets one line
+   saying so, not the whole text. */
 
 import { state, id } from './state.js';
 import {
   UNFILED, SEP, cleanPath, folderOf, depthOf, leafOf, parentOf,
   isUnder, renamedPath, folderNamesFor, filedIn, filedUnder, MAX_DEPTH,
 } from './folders.js';
-import { $, esc, toast, sendButton } from './dom.js';
+import { $, esc, toast } from './dom.js';
 import { postNote, now } from './chat.js';
 import { isPlayerMode } from './session.js';
 import { chatSyncing, shareHandout, withdrawHandout } from './chatsync.js';
 import {
-  entriesFor, sharedWithParty, toggleVisibility, JOURNAL_NARRATOR,
+  entriesFor, isShared, sharedWithParty, toggleShown, setShare, audienceLabel,
+  showLine, migrateJournal, visibilityOf, playerOf, forPlayer, JOURNAL_NARRATOR, JOURNAL_PARTY,
 } from './journalshare.js';
 import {
   setJournalHook, journalSyncing, roomEntries, roomNotesFor, addRoomNote,
-  removeRoomNote, foldRoomNotes, forgetEntry, publishJournal,
+  removeRoomNote, foldRoomNotes, forgetEntry, publishJournal, showEntry,
 } from './journalsync.js';
+import { inTheRoom } from './sync.js';
 
 /* Player view is a preview of a player's screen, so it hides what a player
    session hides and edits nothing a player could not. */
 const asPlayer = () => isPlayerMode() || !!state.playerView;
+
+/* Who is looking, for the visibility rule. Player view is nobody in
+   particular, so it sees the party's entries and no one player's. */
+const viewer = () => (asPlayer()
+  ? { narrator: false, uid: isPlayerMode() ? (window.__arc?.uid || '') : '' }
+  : { narrator: true, uid: '' });
 
 const noteSvg = '<svg width="12" height="12" viewBox="0 0 24 24" style="stroke:var(--gold);fill:none;stroke-width:1.6"><path d="M5 4h11l3 3v13H5z"/><path d="M9 9h6M9 13h6M9 17h4"/></svg>';
 const delSvg = '<svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V5h6v2M7 7l1 13h8l1-13"/></svg>';
@@ -46,10 +57,27 @@ const shutSvg = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-
    not faded in on hover like the delete: a narrator should be able to see at a
    glance which entries the table can read without pointing at each one. */
 function visButton(j) {
-  const party = sharedWithParty(j);
-  return `<button class="jvis${party ? ' party' : ''}" data-a="vis" aria-pressed="${party}"
-    title="${party ? 'The party can read this. Click to keep it to yourself.' : 'Only you can read this. Click to share it with the party.'}">
-    ${party ? eyeSvg : shutSvg}<span>${party ? 'Party' : 'Narrator'}</span></button>`;
+  const on = isShared(j);
+  const who = sharedWithParty(j) ? 'The party' : audienceLabel(j);
+  return `<button class="jvis${on ? ' party' : ''}" data-a="vis" aria-pressed="${on}"
+    title="${on ? `${esc(who)} can read this. Click to hide it.` : 'Only you can read this. Click to show it again, to whoever it was shared with last.'}">
+    ${on ? eyeSvg : shutSvg}<span>${esc(audienceLabel(j))}</span></button>`;
+}
+
+/* The Share control: Narrator only, the party, or one player. The players are
+   whoever the room has heard from, plus the one it is shared with now if they
+   are not here, so the choice does not vanish when somebody steps away. */
+function shareSelect(j) {
+  const vis = visibilityOf(j);
+  const here = inTheRoom().filter(p => forPlayer(p.uid));
+  const cur = playerOf(vis);
+  if (cur && !here.some(p => p.uid === cur)) here.push({ uid: cur, name: j.shareName || 'One player' });
+  const opt = (v, label) => `<option value="${esc(v)}"${v === vis ? ' selected' : ''}>${esc(label)}</option>`;
+  return `<select data-f="share" title="Who can read this entry">
+      ${opt(JOURNAL_NARRATOR, 'Narrator only')}
+      ${opt(JOURNAL_PARTY, 'The party')}
+      ${here.map(p => opt(forPlayer(p.uid), p.name || 'Player')).join('')}
+    </select>`;
 }
 
 /** Who a note is from: the chat speaker, so players sign as their character. */
@@ -62,7 +90,7 @@ const notesOf = j => (j.notes ||= []);
    players have written on it in the room. Anything else is local only. */
 function notesFor(j) {
   if (j.fromRoom) return j.notes || [];
-  if (!isPlayerMode() && sharedWithParty(j) && journalSyncing()) {
+  if (!isPlayerMode() && isShared(j) && journalSyncing()) {
     return [...notesOf(j), ...roomNotesFor(j.id)].sort((a, b) => (a.at || 0) - (b.at || 0));
   }
   return notesOf(j);
@@ -275,6 +303,8 @@ function focusName(oldHead) {
 export function renderJournal() {
   const list = $('journalList');
   if (!list) return;
+  // Entries saved before batch 6 take today's shape; a no-op after the first.
+  migrateJournal(state.journal);
   const keep = grabFocus(list);
   paintJournal(list);
   if (keep) putFocus(list, keep);
@@ -309,8 +339,8 @@ function putFocus(list, k) {
    party's part of it). A player in a live room: the narrator's party entries
    from the room, and any party entry in their own table that the room does not
    already have. */
-function listed(readOnly) {
-  const own = entriesFor(state.journal, readOnly);
+function listed() {
+  const own = entriesFor(state.journal, viewer());
   if (!isPlayerMode() || !journalSyncing()) return own;
   const room = roomEntries();
   const ids = new Set(room.map(j => j.id));
@@ -326,12 +356,12 @@ function paintJournal(list) {
   const addRow = $('journalAdd')?.closest('.addrow');
   if (addRow) addRow.hidden = readOnly;
 
-  const visible = listed(readOnly);
+  const visible = listed();
   const hits = visible.filter(matches);
 
   if (!visible.length) {
     list.innerHTML = readOnly
-      ? '<div class="hint" style="text-align:center;padding:20px 0">Nothing in the journal has been shared with the party yet.</div>'
+      ? '<div class="hint" style="text-align:center;padding:20px 0">Nothing in the journal has been shared with you yet.</div>'
       : '<div class="hint" style="text-align:center;padding:20px 0">The journal is empty. Session notes, handouts, and lore go here.</div>';
     return;
   }
@@ -522,16 +552,18 @@ function renderEntries(entries, list, readOnly, names, depth = 0) {
         <div class="jfolderpick">
           <label>Folder</label>
           <input data-f="folder" list="jfolders" value="${esc(j.folder || '')}"
-            placeholder="${UNFILED} — or Act One/The Inn" maxlength="80" autocomplete="off">
+            placeholder="${UNFILED}, or Act One/The Inn" maxlength="80" autocomplete="off">
           <datalist id="jfolders">
             ${names.filter(n => n !== UNFILED).map(n => `<option value="${esc(n)}"></option>`).join('')}
           </datalist>
         </div>`}
         <textarea data-f="body" placeholder="Write..." ${readOnly ? 'readonly' : ''}>${esc(j.body)}</textarea>
         ${readOnly ? '' : `
-        <div class="gearacts">
-          ${sendButton('Read this out: it goes to the chat log and the handouts on every phone', 'data-a="hand"', 'Hand out')}
-          ${chatSyncing() ? '<button class="tbbtn" data-a="show" title="Hand it out and open it on every screen at the table">Show everyone</button>' : ''}
+        <div class="jshare">
+          <label>Share</label>
+          ${shareSelect(j)}
+          ${chatSyncing() ? `<button class="tbbtn" data-a="show" ${isShared(j) ? '' : 'disabled'}
+            title="${isShared(j) ? `Pop it up now for ${esc(sharedWithParty(j) ? 'the party' : audienceLabel(j))}, and say so in the chat` : 'Share it first: Show pops it up for whoever it is shared with'}">Show</button>` : ''}
         </div>`}
         <div class="jnotes"></div>
         <div class="jnoteadd">
@@ -542,19 +574,7 @@ function renderEntries(entries, list, readOnly, names, depth = 0) {
 
     c.querySelector('.cardhead').addEventListener('click', e => {
       if (e.target.closest('[data-a=vis]')) {
-        /* Taking it back deletes the room's copy, and the players' notes with
-           it — so the narrator's journal keeps those first. */
-        const kept = sharedWithParty(j) ? foldRoomNotes(j) : 0;
-        const vis = toggleVisibility(j);
-        /* A handout of it is a separate copy, on the phones' Handouts list,
-           and taking the entry back should take that back too. */
-        if (vis === JOURNAL_NARRATOR) withdrawHandout(`journal-${j.id}`);
-        toast(vis === JOURNAL_NARRATOR
-          ? `${j.title || 'That entry'} is yours alone again${kept ? ` — the table's ${kept} note${kept === 1 ? '' : 's'} kept here` : ''}`
-          : `${j.title || 'That entry'} is shared with the party`);
-        // Who can read a thing should change when you say so, not in a few seconds.
-        publishJournal({ now: true });
-        renderJournal();
+        reshare(j, () => toggleShown(j));
         return;
       }
       if (e.target.closest('[data-a=del]')) {
@@ -610,13 +630,11 @@ function renderEntries(entries, list, readOnly, names, depth = 0) {
         if (path) j.folder = path; else delete j.folder;
         renderJournal();
       });
-      const handOut = popup => {
-        if (!j.body?.trim() && !j.title?.trim()) return toast('There is nothing in this entry yet');
-        postNote({ charName: 'Narrator', label: j.title || 'Handout', text: j.body || '' });
-        shareHandout({ id: `journal-${j.id}`, title: j.title || 'Handout', body: j.body || '', popup });
-      };
-      c.querySelector('[data-a=hand]').addEventListener('click', () => handOut(false));
-      c.querySelector('[data-a=show]')?.addEventListener('click', () => handOut(true));
+      c.querySelector('[data-f=share]').addEventListener('change', function () {
+        const name = this.selectedOptions[0]?.textContent || '';
+        reshare(j, () => setShare(j, this.value, name));
+      });
+      c.querySelector('[data-a=show]')?.addEventListener('click', () => show(j));
     }
 
     /* Drag it onto another entry to file them together, onto a folder to join
@@ -628,6 +646,45 @@ function renderEntries(entries, list, readOnly, names, depth = 0) {
     }
     list.appendChild(c);
   });
+}
+
+/**
+ * Change who can read an entry, by the toggle or the Share control.
+ *
+ * Hidden again: the room's copy is deleted, and the players' notes with it,
+ * so the narrator's journal keeps those first. Moved off the party: the
+ * phones' Handouts list is everyone's, so a handout of it is taken back too.
+ */
+function reshare(j, change) {
+  const before = visibilityOf(j);
+  const vis = change();
+  if (vis === before) return renderJournal();
+  const kept = vis === JOURNAL_NARRATOR ? foldRoomNotes(j) : 0;
+  if (vis !== JOURNAL_PARTY) withdrawHandout(`journal-${j.id}`);
+  const title = j.title || 'That entry';
+  toast(vis === JOURNAL_NARRATOR
+    ? `${title} is yours alone again${kept ? `, and the table's ${kept} note${kept === 1 ? '' : 's'} kept here` : ''}`
+    : `${title} is shared with ${vis === JOURNAL_PARTY ? 'the party' : audienceLabel(j)}`);
+  // Who can read a thing should change when you say so, not in a few seconds.
+  publishJournal({ now: true });
+  renderJournal();
+}
+
+/**
+ * Show: pop the entry up now for whoever it is shared with, and leave one
+ * line in the chat. The party's goes through the room's handout popup, which
+ * every phone and table already answers, and onto the Handouts list. One
+ * player's goes on the entry's own room document, which only they can read,
+ * because the room document and the Handouts list are read by everyone.
+ */
+async function show(j) {
+  if (!isShared(j)) return toast('Share it first: Show pops it up for whoever it is shared with');
+  if (!j.body?.trim() && !j.title?.trim()) return toast('There is nothing in this entry yet');
+  const done = sharedWithParty(j)
+    ? await shareHandout({ id: `journal-${j.id}`, title: j.title || 'Handout', body: j.body || '', popup: true })
+    : await showEntry(j);
+  if (!done) return toast('That did not reach the room. Are you still connected?');
+  postNote({ charName: 'Narrator', label: 'Journal', text: showLine(j) });
 }
 
 export function initJournal() {

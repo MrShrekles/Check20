@@ -1,41 +1,27 @@
-/* Who may read a journal entry. No DOM, so the tests check it.
+/* The journal's room copy, as plain functions. No DOM, so the tests check it.
 
-   Every entry is the narrator's until they say otherwise. `visibility` is
-   'narrator' or 'party', and anything else — including no field at all, which
-   is every entry written before this existed — reads as 'narrator'. That
-   default is the point: a table saved last month must not start handing its
-   secrets out because a field it never had is missing.
+   Who may read an entry is decided in scripts/check20/journalvis.js, once,
+   for this app and the Companion: 'narrator', 'party' or 'player:{uid}', and
+   anything else is the Narrator's. This file is what that means for the room:
+   what goes up, what comes down, and what a player may write back. */
 
-   A player, and the narrator's Player view, are shown the party's entries and
-   nothing else. Player view counts because a preview that shows more than a
-   player sees is not previewing anything. */
-
-export const JOURNAL_NARRATOR = 'narrator';
-export const JOURNAL_PARTY = 'party';
-
-/** 'party' only when it says so; everything else is the narrator's. */
-export const visibilityOf = j => (j?.visibility === JOURNAL_PARTY ? JOURNAL_PARTY : JOURNAL_NARRATOR);
-
-export const sharedWithParty = j => visibilityOf(j) === JOURNAL_PARTY;
-
-/** The entries a screen may list. `asPlayer` is player mode or Player view. */
-export const entriesFor = (entries, asPlayer) =>
-  asPlayer ? (entries || []).filter(sharedWithParty) : (entries || []);
-
-/** Flip one entry between the two, and say which it is now. */
-export function toggleVisibility(j) {
-  j.visibility = sharedWithParty(j) ? JOURNAL_NARRATOR : JOURNAL_PARTY;
-  return j.visibility;
-}
+import { visibilityOf, isShared, playerOf, JOURNAL_PARTY } from '../../scripts/check20/journalvis.js';
+export { JOURNAL_NARRATOR, JOURNAL_PARTY, visibilityOf, sharedWithParty, isShared, canSee, entriesFor, migrateEntry, migrateJournal, setShare, toggleShown, audienceLabel, showLine, playerOf, forPlayer, roomQueryValues, showDue } from '../../scripts/check20/journalvis.js';
 
 /* ---- the room's copy ----
 
      rooms/{CODE}/journal/{entryId}
        title, body, folder, order     the narrator's, and only theirs
+       visibility                     'party' or 'player:{uid}' (batch 6)
+       shownAt                        when it was last Shown (batch 6)
        notes: { [uid]: [note, ...] }  each person's own notes, under their uid
 
-   Only party entries are ever written. A narrator entry never leaves the
+   Only shared entries are ever written. A narrator entry never leaves the
    narrator's browser, so there is nothing in the room for a rule to guard.
+   `visibility` is on the document so the rules can say who reads it, and so
+   a player's listener can ask for only what it may read. A document written
+   before batch 6 has none; the narrator's first publish rewrites it, because
+   its payload no longer matches.
 
    Notes are a map keyed by uid rather than one list, because one list with
    several writers is a race: two players adding a note at the same moment
@@ -58,11 +44,11 @@ export function cleanNote(n = {}) {
 }
 
 /**
- * What the narrator's browser writes for one party entry.
+ * What the narrator's browser writes for one shared entry.
  *
- * `order` is the entry's place among the party's entries, so a player's list
- * reads in the order the narrator keeps it. The narrator's own notes go up
- * under their uid; anyone else's are not the narrator's to write here.
+ * `order` is the entry's place in the list (see sharedOrders), so a player's
+ * list reads in the order the narrator keeps it. The narrator's own notes go
+ * up under their uid; anyone else's are not the narrator's to write here.
  */
 export function entryPayload(j, order, uid) {
   const out = {
@@ -70,6 +56,7 @@ export function entryPayload(j, order, uid) {
     body: String(j?.body || ''),
     folder: String(j?.folder || ''),
     order: +order || 0,
+    visibility: visibilityOf(j),
   };
   if (uid) out.notes = { [uid]: (j?.notes || []).map(cleanNote) };
   return out;
@@ -111,7 +98,9 @@ export function roomEntry(id, data = {}, into = {}) {
     body: String(data.body || ''),
     folder: String(data.folder || '') || undefined,
     order: +data.order || 0,
-    visibility: JOURNAL_PARTY,
+    /* A document from before batch 6 has no visibility, and a player only
+       ever received the party's, so that is what it is. */
+    visibility: playerOf(data.visibility) ? visibilityOf(data) : JOURNAL_PARTY,
     notes: flattenNotes(data.notes),
     fromRoom: true,
   });
@@ -124,9 +113,10 @@ export const noteUpdate = (uid, notes) => ({ [`notes.${uid}`]: (notes || []).map
  * The narrator's work for one publish: which entries to write, which to take
  * out of the room.
  *
- * Written: a party entry whose payload differs from what was last sent, or
- * from what the room already holds — so reconnecting to a room that is up to
- * date costs no writes at all.
+ * Written: a shared entry whose payload differs from what was last sent, or
+ * from what the room already holds, so reconnecting to a room that is up to
+ * date costs no writes at all. Changing who it is shared with changes the
+ * payload, so it is a write.
  *
  * Taken out: anything in the room that this table now says is the narrator's,
  * and anything deleted here (`gone`). A document whose id this table has never
@@ -136,10 +126,11 @@ export const noteUpdate = (uid, notes) => ({ [`notes.${uid}`]: (notes || []).map
 export function planJournal(entries, { remote = new Map(), sent = new Map(), gone = new Set(), uid = '' } = {}) {
   const writes = [];
   const deletes = [];
-  const party = (entries || []).filter(sharedWithParty);
+  const shared = (entries || []).filter(isShared);
+  const orders = sharedOrders(shared);
 
-  party.forEach((j, order) => {
-    const payload = entryPayload(j, order, uid);
+  shared.forEach((j, i) => {
+    const payload = entryPayload(j, orders[i], uid);
     const fp = fingerprint(payload);
     const known = sent.get(j.id) ?? (remote.has(j.id) ? fingerprint(payloadOf(remote.get(j.id), uid)) : '');
     if (fp !== known) writes.push({ id: j.id, payload, fp });
@@ -148,9 +139,30 @@ export function planJournal(entries, { remote = new Map(), sent = new Map(), gon
   const local = new Map((entries || []).map(j => [j.id, j]));
   for (const id of new Set([...remote.keys(), ...sent.keys()])) {
     const j = local.get(id);
-    if (j ? !sharedWithParty(j) : gone.has(id) || sent.has(id)) deletes.push(id);
+    if (j ? !isShared(j) : gone.has(id) || sent.has(id)) deletes.push(id);
   }
   return { writes, deletes };
+}
+
+/**
+ * Each shared entry's `order`, in journal order.
+ *
+ * The party's entries count 0, 1, 2, as they always have, so a secret ahead
+ * of one leaves no gap a player could count. An entry for one player sits
+ * just after the party entry before it (that count less one, plus a
+ * thousandth per entry of theirs since), so it lists in the right place for
+ * them and its number says nothing about what anybody else was given.
+ */
+export function sharedOrders(shared) {
+  let party = 0;
+  const since = new Map();
+  return (shared || []).map(j => {
+    const vis = visibilityOf(j);
+    if (vis === JOURNAL_PARTY) { since.clear(); return party++; }
+    const n = (since.get(vis) || 0) + 1;
+    since.set(vis, n);
+    return party - 1 + n / 1000;
+  });
 }
 
 /**

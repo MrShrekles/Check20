@@ -8,7 +8,7 @@
 
 import {
   JOURNAL_NARRATOR, JOURNAL_PARTY, visibilityOf, sharedWithParty, entriesFor,
-  toggleVisibility, cleanNote, entryPayload, flattenNotes, roomEntry, noteUpdate,
+  toggleShown, cleanNote, entryPayload, flattenNotes, roomEntry, noteUpdate,
   planJournal, playerMayUpdate, applyUpdate,
 } from '../scripts/journalshare.js';
 import { nextFields, nextButLocal, toFetch, readsFor } from '../scripts/nextscenes.js';
@@ -48,9 +48,9 @@ function ok(cond, what) {
   ok(entriesFor(journal, false) === journal, 'the narrator\'s list is the journal itself, so edits land on it');
 
   const j = { id: 'x' };
-  is(toggleVisibility(j), JOURNAL_PARTY, 'flipping a missing field shares it');
+  is(toggleShown(j), JOURNAL_PARTY, 'flipping a missing field shares it');
   ok(sharedWithParty(j), 'and it reads as shared');
-  is(toggleVisibility(j), JOURNAL_NARRATOR, 'flipping it again takes it back');
+  is(toggleShown(j), JOURNAL_NARRATOR, 'flipping it again takes it back');
   ok(!sharedWithParty(j), 'and it reads as the narrator\'s');
 }
 
@@ -65,13 +65,14 @@ const hasUndefined = v => v === undefined
 {
   const p = entryPayload({ id: 'i1', visibility: 'party' }, 0, 'nar');
   ok(!hasUndefined(p), 'a bare entry still writes nothing undefined');
-  is(p, { title: '', body: '', folder: '', order: 0, notes: { nar: [] } }, 'a bare entry has every field, concretely');
+  is(p, { title: '', body: '', folder: '', order: 0, visibility: 'party', notes: { nar: [] } }, 'a bare entry has every field, concretely');
 
   const q = entryPayload({
     title: 'The letter', body: 'Burn after reading', folder: 'Act One', open: true, visibility: 'party',
     notes: [{ id: 'n1', who: 'Narrator', text: 'Forged', time: '9:01', extra: 'x' }, { text: 'no id' }],
   }, 3, 'nar');
-  ok(!('open' in q) && !('visibility' in q), 'what the narrator has open is not the room\'s business');
+  ok(!('open' in q), 'what the narrator has open is not the room\'s business');
+  is(q.visibility, 'party', 'who may read it goes up with it (batch 6), so the rules can say so');
   is(Object.keys(q.notes), ['nar'], 'the narrator writes only their own key inside notes');
   is(q.notes.nar[0], { id: 'n1', who: 'Narrator', text: 'Forged', time: '9:01', at: 0 }, 'a note goes up with exactly its five fields');
   ok(!hasUndefined(q), 'and nothing undefined, even for a note with half its fields');

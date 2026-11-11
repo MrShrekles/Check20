@@ -7,8 +7,10 @@
    journalshare.js has the shape and why. firestore.rules says the same thing
    for the server.
 
-   Only entries marked for the party ever leave the narrator's browser. Turning
-   one back deletes its room document, after the narrator's journal has kept a
+   Only entries shared with the party or with one player ever leave the
+   narrator's browser. A player's listener asks only for the party's and their
+   own (batch 6), which is also what the rules let them read. Turning one back
+   deletes its room document, after the narrator's journal has kept a
    copy of the notes players wrote on it, so taking a handout back does not
    lose what the table made of it.
 
@@ -24,7 +26,8 @@
 import { state } from './state.js';
 import { session, isPlayerMode } from './session.js';
 import {
-  planJournal, roomEntry, flattenNotes, noteUpdate, cleanNote,
+  planJournal, roomEntry, flattenNotes, noteUpdate, cleanNote, entryPayload,
+  fingerprint, isShared, roomQueryValues, showDue,
 } from './journalshare.js';
 
 const arc = () => window.__arc;
@@ -44,6 +47,7 @@ const shown = new Map();       // player: id -> the entry their journal lists
 const sent = new Map();        // narrator: id -> fingerprint of what went up
 const gone = new Set();        // narrator: ids deleted here, to take out of the room
 let othersSeen = '';           // narrator: everyone else's notes, last painted
+const popped = new Map();      // player: id -> the last Show popped up for it
 
 let onChange = () => { };
 /** journal.js points this at its own render. A hook, so this sits below it. */
@@ -81,7 +85,10 @@ function apply(snap) {
     }
     const data = ch.doc.data() || {};
     remote.set(id, data);
-    if (player) shown.set(id, roomEntry(id, data, shown.get(id)));
+    if (player) {
+      shown.set(id, roomEntry(id, data, shown.get(id)));
+      popIfShown(id, data);
+    }
   }
 
   if (player) { primed = true; onChange(); return; }
@@ -96,11 +103,26 @@ function apply(snap) {
   if (print !== othersSeen) { othersSeen = print; onChange(); }
 }
 
+/* A Show to this player: the entry pops up in the handout popup the phones
+   and the table already share (chat-cards.js). Party Shows travel on the room
+   document like any handout; this is the one only this player can read. */
+function popIfShown(id, data) {
+  const { key, pop } = showDue(id, data, { seen: popped.get(id) || '', first: !primed });
+  popped.set(id, key);
+  if (pop) globalThis.openHandoutPopup?.(String(data.title || ''), String(data.body || ''));
+}
+
 export function startJournalSync() {
   stopJournalSync();
   if (!ready()) return false;
   const a = arc();
-  unsub = a.onSnapshot(a.collection(a.db, 'rooms', session.room, 'journal'), apply, err => {
+  const all = a.collection(a.db, 'rooms', session.room, 'journal');
+  /* The narrator reads the whole collection. A player asks for the party's
+     entries and their own, by value, so the query is one the per-player rules
+     can allow (B6-rules-proposal.md); a document from before batch 6 has no
+     visibility and reaches them once the narrator's table has rewritten it. */
+  const q = isPlayerMode() ? a.query(all, a.where('visibility', 'in', roomQueryValues(myUid()))) : all;
+  unsub = a.onSnapshot(q, apply, err => {
     console.warn('[gaslight] journal listener:', err);
   });
   return true;
@@ -114,6 +136,7 @@ export function stopJournalSync() {
   remote.clear();
   shown.clear();
   sent.clear();
+  popped.clear();
   othersSeen = '';
   onChange();
 }
@@ -173,6 +196,33 @@ async function flush() {
     }
   } finally {
     flushing = false;
+  }
+}
+
+/**
+ * Show: the Narrator pops a shared entry up for whoever it is shared with.
+ *
+ * The entry goes up with a fresh `shownAt`, whole and merged, so a Show
+ * pressed the moment after sharing does not wait for the publish timer or
+ * land on a document that is not there yet. Readers pop it up when the stamp
+ * is new (popIfShown). Used for an entry shared with one player; a party
+ * Show goes through the room's handout popup, which the phones read today.
+ */
+export async function showEntry(j) {
+  if (isPlayerMode() || !ready() || !j?.id || !isShared(j)) return false;
+  const a = arc();
+  const uid = a.uid;
+  const { writes } = planJournal(state.journal, { uid });
+  const w = writes.find(x => x.id === j.id);
+  const payload = w ? w.payload : entryPayload(j, 0, uid);
+  try {
+    await a.setDoc(a.doc(a.db, 'rooms', session.room, 'journal', j.id),
+      { ...payload, by: uid, at: Date.now(), shownAt: a.serverTimestamp() }, { merge: true });
+    sent.set(j.id, fingerprint(payload));
+    return true;
+  } catch (err) {
+    console.warn('[gaslight] could not show a journal entry:', err);
+    return false;
   }
 }
 
