@@ -10,6 +10,7 @@ import {
 } from './geometry.js';
 import {
   computeLight, addRoomRect, cutRoomRect, nearestEdge, edgeSides, regionAt,
+  invalidateRooms,
 } from './lighting.js';
 import { pick, pickStack, chooseFromStack, lockedUnder, doorHit, itemFree } from './hittest.js';
 import { addPing } from './render.js';
@@ -38,7 +39,7 @@ import { arrivalClick, placeCallOpen, placeAtClick } from './arrivalspot.js';
 import { targetClick } from './targeting.js';
 import {
   remember, undo, redo, positionsOf, moveAction, createAction, removeAction,
-  placeAction,
+  placeAction, lightSnapshot, lightAction,
 } from './undo.js';
 
 /* ---- undo ----
@@ -63,7 +64,7 @@ const keep = action => { if (!isPlayerMode()) remember(action); };
  */
 function stepHistory(which) {
   if (isPlayerMode() || ui.drag || poly) return;
-  const r = (which === 'redo' ? redo : undo)(ui.undo, state.items, state.sceneId);
+  const r = (which === 'redo' ? redo : undo)(ui.undo, state.items, state.sceneId, state.light);
   if (!r) { toast(which === 'redo' ? 'Nothing to redo' : 'Nothing to undo'); return; }
 
   /* Something came off the map: let go of anything still pointing at it, and
@@ -83,6 +84,8 @@ function stepHistory(which) {
     if (ui.align && !alignTarget()) cancelAlign();
     onImagesChanged?.();
   }
+  // Rooms or doors came back (B14a): the parsed room cells are stale.
+  if (r.rooms) invalidateRooms();
   if (r.light) computeLight();
   requestDraw();
   publishSoon();
@@ -348,6 +351,8 @@ export function initTools() {
         if (!ek) { toast('Click closer to a wall edge'); return; }
         const [a, b] = edgeSides(ek);
         if (regionAt(a.x, a.y) === null && regionAt(b.x, b.y) === null) { toast('Doors go on room walls'); return; }
+        // Placing and taking off a door is undoable (B14a); opening one is not.
+        const before = lightSnapshot(state.light);
         if (state.light.doors[ek]) {
           delete state.light.doors[ek];
           toast('Door removed');
@@ -355,6 +360,7 @@ export function initTools() {
           state.light.doors[ek] = { open: false };
           toast('Door placed, closed');
         }
+        keep(lightAction(before, state.light));
         computeLight(); requestDraw(); return;
       }
       const c = cellOf(w.x, w.y);
@@ -685,8 +691,11 @@ export function initTools() {
     }
     else if (drag.mode === 'room') {
       const c1 = drag.c1 || drag.c0;
+      // One rectangle, one undo (B14a); a cut over bare floor records nothing.
+      const before = lightSnapshot(state.light);
       if (state.roomMode === 'cut') cutRoomRect(drag.c0.cx, drag.c0.cy, c1.cx, c1.cy);
       else addRoomRect(drag.c0.cx, drag.c0.cy, c1.cx, c1.cy);
+      keep(lightAction(before, state.light));
     }
     ui.temp = null; ui.drag = null; requestDraw();
   });

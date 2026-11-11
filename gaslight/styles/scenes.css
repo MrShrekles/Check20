@@ -552,6 +552,14 @@
   background: var(--teal)
 }
 
+/* Nothing to do from here: To back on what is already at the back (B14a). */
+.scstep:disabled {
+  opacity: .4;
+  cursor: default;
+  color: var(--cream);
+  border-color: var(--teal-soft)
+}
+
 .scnum {
   width: 58px;
   font-family: var(--font-mono);

@@ -22,6 +22,7 @@ import { s2w, snapCenter, cellOf, ckey, cellCorners } from './geometry.js';
 import { computeLight } from './lighting.js';
 import { isPlayerMode } from './session.js';
 import { playerDropCell, hasRooms, moveVerdict } from './arrival.js';
+import { remember, createAction, moveAction, positionsOf } from './undo.js';
 
 export const NO_SPOT = 'No revealed spot to stand in yet. Ask the Narrator.';
 
@@ -109,6 +110,9 @@ export function dropToken(fields = {}) {
     y: p.y,
   };
   state.items.push(it);
+  /* The Narrator's Ctrl+Z takes it off again (B14a), the same as one laid
+     with the Token tool. A player has no undo (see tools.js). */
+  if (!isPlayerMode()) remember(createAction(state.items, [it]));
   computeLight();
   requestDraw();
   return it;
@@ -118,8 +122,11 @@ export function dropToken(fields = {}) {
 export function bringToCentre(it) {
   const p = dropPoint(it);
   if (!p) { toast(NO_SPOT); return null; }
+  const before = positionsOf([it]);
   it.x = p.x;
   it.y = p.y;
+  // Brought to the middle by mistake goes back where it stood (B14a).
+  if (!isPlayerMode()) remember(moveAction(before, state.items));
   computeLight();
   requestDraw();
   return it;

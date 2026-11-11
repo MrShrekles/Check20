@@ -17,6 +17,8 @@ import { s2w, snapCenter } from './geometry.js';
 import { computeLight } from './lighting.js';
 import { rollCheck, rollDice, postNote } from './chat.js';
 import { originColor } from './origins.js';
+import { remember, createAction } from './undo.js';
+import { isPlayerMode } from './session.js';
 
 let search = '';
 let filters = { group: '', pl: '', env: '' };
@@ -416,6 +418,8 @@ function placeMonsterToken(m) {
     name,
   });
   const placed = state.items[state.items.length - 1];
+  // One Ctrl+Z takes it off again (B14a), as for a token laid by hand.
+  if (!isPlayerMode()) remember(createAction(state.items, [placed]));
   computeLight();
   requestDraw();
   toast(`${name} placed · ${pl * pl} wounds`);

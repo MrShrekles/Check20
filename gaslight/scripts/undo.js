@@ -33,6 +33,12 @@
                                    scene had one map and not image items.
                                    Kept so the tests' and any old caller's
                                    shape still applies; nothing makes it now.
+     order   { id, from, to }      an item moved in the drawing order (To
+                                   back, To front): its index before and after
+     light   { before, after }     the rooms and doors: `state.light`'s cells,
+                                   doors and nextRegion, whole, before and
+                                   after a room was added or cut or a door
+                                   placed or taken off (B14a)
 
    Items are found by `id` when an action is applied, never held by
    reference: a board arriving from the room or a load swaps every object for
@@ -54,7 +60,7 @@
    side, as in every editor: once you have done something else, the future
    you undid is not one you can step back into. */
 
-import { state, ui } from './state.js';
+import { state, ui, groupOf } from './state.js';
 import { moveItem, normaliseItem, placementOf, setPlacement } from './geometry.js';
 
 export const UNDO_LIMIT = 50;
@@ -132,26 +138,27 @@ export const canUndo = (h, scene = null) => !!h && h.scene === scene && h.done.l
 export const canRedo = (h, scene = null) => !!h && h.scene === scene && h.undone.length > 0;
 
 /**
- * Step back one action, on this list of items.
+ * Step back one action, on this list of items (and this scene's `light`, for
+ * the rooms and doors).
  * @returns what changed (see applyAction), or null when there was nothing.
  */
-export function undo(h, items, scene = null) {
+export function undo(h, items, scene = null, light = null) {
   if (!h) return null;
   onScene(h, scene);
   const a = h.done.pop();
   if (!a) return null;
   h.undone.push(a);
-  return applyAction(a, items, true);
+  return applyAction(a, items, true, light);
 }
 
 /** Step forward again. */
-export function redo(h, items, scene = null) {
+export function redo(h, items, scene = null, light = null) {
   if (!h) return null;
   onScene(h, scene);
   const a = h.undone.pop();
   if (!a) return null;
   h.done.push(a);
-  return applyAction(a, items, false);
+  return applyAction(a, items, false, light);
 }
 
 /* ---- making actions ---- */
@@ -233,6 +240,111 @@ export function placeAction(before, it) {
 export const sameMap = (a, b) => !!a && !!b && a.src === b.src
   && (a.key || '') === (b.key || '') && (a.mapId || '') === (b.mapId || '') && (a.url || '') === (b.url || '');
 
+/* ---- the drawing order (B14a) ----
+
+   Within a group, what is drawn later is drawn on top, and the order is the
+   order of `items` (B4). So "To back" puts an item just before the first
+   other item of its group, and "To front" just after the last: the smallest
+   move that does it, which leaves every other group's items where they were.
+   Items of other groups are never stepped over in a way that matters, since
+   a group is drawn whole above or below another. */
+
+/**
+ * Move an item to the back or the front of its group, in place.
+ * @param {object[]} items
+ * @param {object} it            an item in `items`
+ * @param {'back'|'front'} where
+ * @returns {{type:'order', id, from, to}|null}  the action, or null when it
+ *          was already there (or is not on the list)
+ */
+export function restackItem(items, it, where) {
+  const from = items.indexOf(it);
+  if (from < 0) return null;
+  const g = groupOf(it);
+  let to = -1;
+  if (where === 'back') {
+    to = items.findIndex((o, i) => i < from && groupOf(o) === g);
+  } else if (where === 'front') {
+    for (let i = items.length - 1; i > from; i--) if (groupOf(items[i]) === g) { to = i; break; }
+  }
+  if (to < 0) return null;
+  items.splice(from, 1);
+  items.splice(to, 0, it);
+  return { type: 'order', id: it.id, from, to };
+}
+
+/** Whether an item has anything of its group behind it ('back') or in front ('front'). */
+export function canRestack(items, it, where) {
+  const from = (items || []).indexOf(it);
+  if (from < 0) return false;
+  const g = groupOf(it);
+  return where === 'back'
+    ? items.some((o, i) => i < from && groupOf(o) === g)
+    : items.some((o, i) => i > from && groupOf(o) === g);
+}
+
+/* ---- rooms and doors (B14a) ----
+
+   They are not items: they are `state.light.cells` (cell to room id),
+   `state.light.doors` (wall edge to { open }) and `nextRegion`. A room drag
+   can merge regions and a cut drops the doors left floating, so a change is
+   recorded as the whole of the three, before and after, rather than as a
+   list of cells. A map's room plan is some hundreds of short keys; fifty of
+   them is nothing.
+
+   Opening and closing a door with Select is NOT recorded: it is a play act,
+   seen by the players, and the same click puts it back. But it can happen
+   between a recorded change and its undo, so applying one keeps the open or
+   shut of every door that is still there, and takes a fresh copy of the side
+   it leaves, so a redo brings back the door as it was last left too. */
+
+/** The rooms and doors of a scene's `light`, as a copy. */
+export function lightSnapshot(L) {
+  return {
+    cells: { ...(L?.cells || {}) },
+    doors: copy(L?.doors || {}),
+    nextRegion: L?.nextRegion ?? 1,
+  };
+}
+
+function sameKeys(a, b, eq) {
+  const ka = Object.keys(a), kb = Object.keys(b);
+  if (ka.length !== kb.length) return false;
+  for (const k of ka) if (!(k in b) || !eq(a[k], b[k])) return false;
+  return true;
+}
+
+/** Whether two snapshots hold the same rooms and doors. */
+export const sameLight = (a, b) => !!a && !!b && a.nextRegion === b.nextRegion
+  && sameKeys(a.cells, b.cells, (x, y) => x === y)
+  && sameKeys(a.doors, b.doors, (x, y) => !!x?.open === !!y?.open);
+
+/**
+ * Rooms or doors changed: the snapshot taken BEFORE (`lightSnapshot`), and
+ * the scene's `light` as it is now. Null when nothing changed, so a cut over
+ * bare floor or a refused door costs no undo.
+ */
+export function lightAction(before, L) {
+  if (!before || !L) return null;
+  const after = lightSnapshot(L);
+  return sameLight(before, after) ? null : { type: 'light', before, after };
+}
+
+/**
+ * Write a snapshot's rooms and doors into a `light`, in place (its other
+ * fields, `enabled`, `dim`, the arrival spot, are not touched). A door in the
+ * snapshot that is also on the map now keeps the open or shut it has now.
+ */
+export function putLight(L, snap) {
+  const doors = copy(snap.doors || {});
+  for (const k of Object.keys(doors)) {
+    if (L.doors?.[k]) doors[k].open = !!L.doors[k].open;
+  }
+  L.cells = { ...(snap.cells || {}) };
+  L.doors = doors;
+  L.nextRegion = snap.nextRegion ?? 1;
+}
+
 /* ---- applying them ---- */
 
 /* Take these ids off the map, snapshotting each as it was and where. */
@@ -263,20 +375,22 @@ function putBack(items, entries) {
  * Apply an action backwards (undo) or forwards (redo) to a list of items, in
  * place.
  *
- * @returns {{ changed: boolean, light: boolean, removed: string[],
- *             image?: object }}
+ * @returns {{ changed: boolean, light: boolean, rooms: boolean,
+ *             removed: string[], image?: object }}
  *   `light` when a token or lamp moved, arrived or left, since that is what
- *   the light is worked out from. `removed` lists ids no longer on the map,
+ *   the light is worked out from. `rooms` when the rooms or doors changed:
+ *   the caller drops its parsed room cache (and works out the light, which
+ *   `light` is also set for). `removed` lists ids no longer on the map,
  *   so the caller can let go of a selection pointing at them. `image` is the
  *   placement to give the scene's map; this module does not touch the scene,
  *   and the caller should check `sameMap()` first — a map replaced since is
  *   not one this placement belongs to.
  */
-export function applyAction(a, items, back) {
+export function applyAction(a, items, back, light = null) {
   /* `maps` when an image item moved, came or went: the scene's preview, the
      Map window and any align in progress are about images, and the caller
      has to tell them. */
-  const out = { changed: false, light: false, maps: false, removed: [] };
+  const out = { changed: false, light: false, rooms: false, maps: false, removed: [] };
   const lit = it => it && (it.kind === 'token' || it.kind === 'lamp');
   const art = it => it?.kind === 'image';
 
@@ -329,6 +443,29 @@ export function applyAction(a, items, back) {
   if (a.type === 'image') {
     out.image = copy(back ? a.before : a.after);
     out.changed = true;
+    return out;
+  }
+
+  if (a.type === 'order') {
+    const at = items.findIndex(i => i.id === a.id);
+    if (at < 0) return out;          // gone some way this history never saw
+    const want = Math.min(back ? a.from : a.to, items.length - 1);
+    if (at === want) return out;
+    const [it] = items.splice(at, 1);
+    items.splice(want, 0, it);
+    out.changed = true;
+    if (art(it)) out.maps = true;
+    return out;
+  }
+
+  if (a.type === 'light') {
+    if (!light) return out;
+    // The side being left is copied fresh: a door opened since stays open on redo.
+    if (back) a.after = lightSnapshot(light); else a.before = lightSnapshot(light);
+    putLight(light, back ? a.before : a.after);
+    out.changed = true;
+    out.rooms = true;
+    out.light = true;
     return out;
   }
 

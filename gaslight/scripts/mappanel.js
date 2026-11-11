@@ -24,7 +24,7 @@ import {
   imageTaints, imageLayer, startAlign, cancelAlign, alignPoints, alignTarget,
   selectedImage, centreOnView,
 } from './backdrop.js';
-import { remember, placeAction } from './undo.js';
+import { remember, placeAction, restackItem, canRestack } from './undo.js';
 import { prettyBytes } from './mapstore.js';
 import {
   activeScene, setSceneLight, setSceneGrid, setSceneScale, setSceneTint,
@@ -226,6 +226,20 @@ function layerRow(im) {
     </div>`;
 }
 
+/* Under or over the others of its group (B14a): a rug under the cart, a
+   second map over the first. Only within the group; Map art is always under
+   the grid and a prop always over it. Greyed when it is already there. */
+function stackRow(im) {
+  const back = canRestack(state.items, im, 'back');
+  const front = canRestack(state.items, im, 'front');
+  if (!back && !front) return '';
+  return `<div class="mprow">
+      <span class="mplbl">Stack</span>
+      <button class="scstep" data-mp="stack:back"${back ? '' : ' disabled'} title="Under everything else in its group">To back</button>
+      <button class="scstep" data-mp="stack:front"${front ? '' : ' disabled'} title="Over everything else in its group">To front</button>
+    </div>`;
+}
+
 function imageRows(sc, im, list) {
   const L = imageLayer(im);
   const locked = !!L?.locked;
@@ -255,6 +269,7 @@ function imageRows(sc, im, list) {
     </div>
     ${alignRows(sc)}
     ${layerRow(im)}
+    ${stackRow(im)}
     ${im.src === 'local' && session.room ? `<div class="mprow">
       <button class="tbbtn small" data-mp="share">Share with the room</button>
     </div>
@@ -489,6 +504,15 @@ export function renderMapPanel(body) {
       if (im) {
         if (im.narrator) delete im.narrator; else im.narrator = true;
         imagesChanged(); requestDraw(); publishSoon();
+      }
+      return renderMapPanel(body);
+    }
+    // To back / To front within its group (B14a). One Ctrl+Z puts it back.
+    if (kind === 'stack') {
+      const act = im && restackItem(state.items, im, arg);
+      if (act) {
+        remember(act);
+        imagesChanged(); publishSoon();
       }
       return renderMapPanel(body);
     }
