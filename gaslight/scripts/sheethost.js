@@ -39,7 +39,9 @@ export function tableHost(ch, changed = () => { }) {
     changed: (c = ch, what) => (what === 'text' ? undefined : changed(c, what)),
     roll: (spec, opts) => askRoll(spec, opts || {}, r => {
       const msg = rollCheck(r);
-      opts?.rolled?.(msg);   // S7: what a roll's total buys (Recover Mana)
+      // S7: what a roll's total buys (Recover Mana); S9: the tray's result
+      // too, whose `spend` says whether a cast took its Mana.
+      opts?.rolled?.(msg, r);
     }),
     rollDice: ({ label = '', formula = '' } = {}) => rollDice({ charName: ch.name || '', label, formula }),
     say(entry) {

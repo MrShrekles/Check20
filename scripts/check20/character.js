@@ -114,14 +114,19 @@ export const lowLight = ch => lowLightFrom(mod(ch, 'obs'), (ch?.lowlightMod || 0
    Companion through phoneGearView(), so there is one rule and not two. */
 
 /** Pull "Stealth +1, Agility-2" out of a string, keyed by check. Two mentions
-    of one check add up. Words that are not a check ("Magic -1") are ignored. */
-export function parseCheckMods(text) {
+    of one check add up.
+
+    "Magic -1" means the spellcasting check (ruled 2026-11-10): whichever check
+    this character casts with. Given `castKey`, a Magic mod lands on that
+    check; without one it is ignored, as any word that is not a check is. */
+export function parseCheckMods(text, castKey = null) {
   const out = {};
   if (!text) return out;
-  for (const { key, label } of ALL_CHECKS) {
-    const re = new RegExp(label + String.raw`\s*([+-]\d+)`, 'gi');
+  const add = (key, re) => {
     for (const m of String(text).matchAll(re)) out[key] = (out[key] || 0) + parseInt(m[1], 10);
-  }
+  };
+  for (const { key, label } of ALL_CHECKS) add(key, new RegExp(label + String.raw`\s*([+-]\d+)`, 'gi'));
+  if (castKey && CHECK_KEYS.includes(castKey)) add(castKey, /\bMagic\s*([+-]\d+)/gi);
   return out;
 }
 
@@ -158,12 +163,14 @@ export function armorRating(it) {
  * Takes the table's shape (`ch.checks[key]`, `ch.res.armor`, `ch.equipment`).
  * @returns {{ gear: number, bonus: number, max: number }}
  */
-export function recalcGear(ch, { noArmorPenalty } = {}) {
+export function recalcGear(ch, { noArmorPenalty, castKey } = {}) {
   const checks = ch.checks || {};
   for (const k of CHECK_KEYS) if (checks[k]) checks[k].armorBonus = 0;
   // "Suffer no penalties from wearing armor" (S6b A7): armor's minuses are
   // skipped, its pluses still count.
   const free = noArmorPenalty ?? freeOfArmorPenalty(ch);
+  // "Magic -1" on gear moves the check this character casts with (S9).
+  const cast = castKey || castingCheck(ch);
 
   let gear = 0;
   for (const it of activeGear(ch)) {
@@ -172,7 +179,7 @@ export function recalcGear(ch, { noArmorPenalty } = {}) {
     // are armor-only, so scratch notes on a gear item cannot move checks.
     const sources = [it.checkBonus, it.checkPenalty];
     if (isArmor(it)) sources.push(it.notes || '');
-    for (const [key, val] of Object.entries(parseCheckMods(sources.filter(Boolean).join(', ')))) {
+    for (const [key, val] of Object.entries(parseCheckMods(sources.filter(Boolean).join(', '), cast))) {
       if (free && isArmor(it) && val < 0) continue;
       if (checks[key]) checks[key].armorBonus = (checks[key].armorBonus || 0) + val;
     }
@@ -206,7 +213,11 @@ export function phoneGearView(st) {
   for (const c of [...(s.checks?.physical || []), ...(s.checks?.mental || [])]) if (c?.key) checks[c.key] = c;
   if (!s.resources || typeof s.resources !== 'object') s.resources = {};
   if (!s.resources.armor || typeof s.resources.armor !== 'object') s.resources.armor = { current: 0, max: 0 };
-  return { checks, res: { armor: s.resources.armor }, equipment: Array.isArray(s.equipment) ? s.equipment : [] };
+  return {
+    checks, res: { armor: s.resources.armor }, equipment: Array.isArray(s.equipment) ? s.equipment : [],
+    // The override set by hand, so "Magic -1" finds the check it casts with (S9).
+    castingCheck: s.char?.castingCheck || '',
+  };
 }
 
 /**

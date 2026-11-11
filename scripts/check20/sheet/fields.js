@@ -50,8 +50,10 @@ export const EVIDENCE_FILES = {
       // S8: Features is the shared section; its rules are shared too.
       'scripts/check20/sheet/sections/features.js', 'scripts/check20/identity.js', 'scripts/check20/othergains.js'],
     inventory: ['gaslight/scripts/gear.js', 'scripts/check20/sheet/sections/inventory.js', 'gaslight/scripts/sheethost.js'],
-    spells: ['gaslight/scripts/spells.js'],
-    progression: ['gaslight/scripts/progression.js', 'gaslight/scripts/stepgain.js'],
+    // S9: Spells and Progression are shared sections; their rules are shared too.
+    spells: ['gaslight/scripts/spells.js', 'scripts/check20/sheet/sections/spells.js', 'scripts/check20/character.js'],
+    progression: ['gaslight/scripts/progression.js', 'gaslight/scripts/stepgain.js',
+      'scripts/check20/sheet/sections/progression.js', 'scripts/check20/steps.js'],
     bio: ['gaslight/scripts/bio.js', 'scripts/check20/sheet/sections/bio.js', 'gaslight/scripts/sheet.js', 'gaslight/scripts/features.js',
       'scripts/check20/sheet/sections/features.js'],
     rules: ['gaslight/scripts/reference.js', 'gaslight/scripts/rulesref.js', 'gaslight/scripts/rulespane.js'],

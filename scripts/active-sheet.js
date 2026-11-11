@@ -237,7 +237,8 @@ function recalcArmorBonuses() {
     fillArmorRatings();
     // phoneGearView maps the phone's own check objects and armor pool into the
     // table's shape, so recalcGear writes armorBonus and res.armor in place.
-    C.recalcGear(C.phoneGearView(state), { noArmorPenalty: noArmorPenalty() });
+    // "Magic -1" on gear moves the check this character casts with (S9).
+    C.recalcGear(C.phoneGearView(state), { noArmorPenalty: noArmorPenalty(), castKey: getSpellcastingStat() || 'spi' });
 
     renderQuickChecks();
     saveState();
@@ -407,6 +408,8 @@ async function loadClassData() {
         mountInventoryPanel();
         mountBioPanel();
         mountFeaturesPanel();
+        mountSpellsPanel();
+        mountProgressionPanel();
     } catch (e) { console.warn('Could not load class data', e); }
 }
 
@@ -2752,13 +2755,14 @@ function companionHost() {
         getChar: hostChar,
         changed: hostChanged,
         // The phone's own tray, as openWeaponTray opens it: the damage rides
-        // on the roll and the card offers its table. A Mana cost is dropped:
-        // nothing here would take the Mana (Spells, S9, routes that).
+        // on the roll and the card offers its table. A Mana cost goes to the
+        // tray as it is (S9: Spells), and the section takes the Mana in
+        // `rolled`, which gets the tray's result with the posted roll.
         roll: (spec, opts) => {
-            const { spend: _noSpend, rolled, ...rest } = opts || {};
+            const { rolled, ...rest } = opts || {};
             openTray(spec || {}, rest, out => {
                 const msg = postTrayRoll(out);
-                rolled?.(msg);   // S7: Recover Mana takes the total
+                rolled?.(msg, out);   // S7: Recover Mana takes the total
             });
         },
         rollDice: hostRollDice,
@@ -2938,6 +2942,55 @@ function mountFeaturesPanel() {
         return;
     }
     for (const child of tab.children) if (child !== el) child.hidden = true;
+}
+
+// ── SPELLS AND PROGRESSION: THE SHARED SECTIONS (one-sheet S9) ───────────────
+// Features > Spells is scripts/check20/sheet/sections/spells.js and the
+// Progression panel is sections/progression.js, the same sections the table
+// draws: the Spellcasting check block (which check, where from, the
+// override), Mana with Recover, Favourites and All with search, origin and
+// sort, casting through this page's tray (the Mana is a choice, as it always
+// was here); Experience with the quick buttons, the path and talent steps
+// with the grant asked inline under the step, and Custom Gains. Mounted with
+// the others once the class data is in. The old Spells and Progression
+// markup is hidden, not removed (S12 retires renderSpellsPanel,
+// renderSpellFilters, openSpellTray, renderProgression, renderProgStep,
+// askStepGain and the step-gain dialog). Notes: gaslight/docs/notes/one-sheet-s9.md.
+let _spellsMount = null;
+let _progMount = null;
+
+function mountSpellsPanel() {
+    if (_spellsMount || !window.Check20Sheet?.sections?.().includes('spells')) return;
+    const tab = document.getElementById('feat-tab-spells');
+    if (!tab) return;
+    const el = document.createElement('div');
+    el.id = 'spells-mount';
+    tab.prepend(el);
+    try {
+        _spellsMount = mountSheetSection('spells', el);
+    } catch (e) {
+        console.warn('[ARC] the shared Spells did not mount; keeping the old one:', e.message || e);
+        el.remove();
+        return;
+    }
+    for (const child of tab.children) if (child !== el) child.hidden = true;
+}
+
+function mountProgressionPanel() {
+    if (_progMount || !window.Check20Sheet?.sections?.().includes('progression')) return;
+    const panel = document.getElementById('panel-progression');
+    if (!panel) return;
+    const el = document.createElement('div');
+    el.id = 'progression-mount';
+    panel.prepend(el);
+    try {
+        _progMount = mountSheetSection('progression', el);
+    } catch (e) {
+        console.warn('[ARC] the shared Progression did not mount; keeping the old one:', e.message || e);
+        el.remove();
+        return;
+    }
+    for (const child of panel.children) if (child !== el) child.hidden = true;
 }
 
 // Bio's Change: the Features tab, the species drill from its start.

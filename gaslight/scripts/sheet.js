@@ -20,7 +20,7 @@ import { requestDraw } from './view.js';
 import { placeOrBring } from './placement.js';
 import { renderFeaturesPanel, initFeatures, ensureFeatureData, resetFeaturePicker, openSpeciesDrill } from './features.js';
 import { renderGearPanel, initGear, ensureGearData, resetGearBrowser } from './gear.js';
-import { renderSpellsPanel, initSpells, ensureSpellData, resetSpellBrowser, spellTabs } from './spells.js';
+import { renderSpellsPanel, initSpells, ensureSpellData, resetSpellBrowser } from './spells.js';
 import { renderRefPanel, initReference, refTabs } from './reference.js';
 import { ensureTableData } from './tables.js';
 import { renderProgressionPanel, initProgression } from './progression.js';
@@ -41,7 +41,7 @@ let openSection = null;
 
 /* Which inner tab each multi-tab section shows. Kept per session, not per
    character, so switching characters leaves you where you were looking. */
-const subTab = { kit: 'features', spells: 'favorites', ref: 'tables' };
+const subTab = { kit: 'features', ref: 'tables' };
 
 export const activeCharacter = () => state.chars.find(c => c.id === activeId) || null;
 export const activeCharacterId = () => activeId;
@@ -100,13 +100,14 @@ const TABBED = {
     tabs: () => [['features', 'Features'], ['gear', 'Inventory']],
     render: (ch, t) => t === 'gear' ? renderGearPanel(ch) : renderFeaturesPanel(ch),
   },
-  spells: { tabs: ch => spellTabs(ch), render: (ch, t) => renderSpellsPanel(ch, t) },
   ref: { tabs: () => refTabs(), render: (ch, t) => renderRefPanel(ch, t) },
 };
 
 const SECTIONS = {
   checks: renderChecksPanel,
   prog: renderProgressionPanel,
+  // S9: Favourites and All are tabs inside the shared Spells section.
+  spells: renderSpellsPanel,
   bio: renderBioPanel,
 };
 

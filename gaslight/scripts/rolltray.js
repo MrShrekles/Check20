@@ -61,6 +61,8 @@ function commit() {
     rollType: el.querySelector('[data-tray-adv].on')?.dataset.trayAdv || 'flat',
     formula: el.querySelector('[data-tray-dmg]')?.value ?? '',
     type: typeEl ? typeEl.value : undefined,
+    // S9: a cast may go without its Mana, as the Companion's always could.
+    spend: el.querySelector('[data-tray-spend]') ? el.querySelector('[data-tray-spend]').checked : undefined,
   });
   const done = pending.done;
   cancel();
@@ -140,6 +142,12 @@ export function askRoll(roll, opts, done) {
           title="Rolled with the attack. Edit it for a buff or a different weapon.">
         <input type="text" data-tray-dmgtype value="${esc(model.damage.type)}"
           class="traytype" placeholder="type">
+      </div>` : ''}
+
+      ${model.spend?.optional ? `
+      <div class="trayrow trayspend">
+        <label>Mana</label>
+        <div class="trayspendbox"><label><input type="checkbox" data-tray-spend checked> Spend ${model.spend.cost} Mana</label></div>
       </div>` : ''}
 
       <div class="trayacts">

@@ -1,0 +1,532 @@
+/* Progression, the shared sheet section's look (one-sheet S9).
+
+   Drawn by scripts/check20/sheet/sections/progression.js in both apps and
+   linked from gaslight/table.html and companion/active-sheet.html. The
+   section keeps the table's class names, so on the table its rules are the
+   ones already in gaslight/styles/sheet.css and the root passes through. New
+   for both: the XP quick buttons and the grant chooser drawn inline under its
+   step (it was a modal on the table and a dialog on the phone). The Companion
+   gets its own copy of everything under the touch root: one column, larger
+   targets; layout may size a field, never hide one. Colours only through
+   styles/tokens.css. */
+
+.c20-prog:not(.c20-prog--touch) {
+  display: contents
+}
+
+/* ---- both apps ---- */
+
+.c20-prog .xpstepper {
+  margin-bottom: 6px
+}
+
+.c20-prog .xpquick {
+  min-width: 34px;
+  font-family: var(--font-mono)
+}
+
+.c20-prog .xpbar {
+  margin: 8px 2px
+}
+
+.c20-prog .unlockbar {
+  margin: 0 2px 8px
+}
+
+.c20-prog .unlockblock .hint {
+  margin-bottom: 7px
+}
+
+/* The grant chooser, in the list under the step that asks. */
+.c20-prog .gaininline {
+  width: auto;
+  max-height: none;
+  overflow: visible;
+  margin: 2px 0 8px;
+  padding: 10px;
+  background: var(--surface);
+  border: 1px solid var(--gold);
+  border-radius: var(--radius-sm)
+}
+
+/* ---- the Companion: the same pieces, sized for a thumb ---- */
+
+.c20-prog--touch {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3)
+}
+
+.c20-prog--touch .sblock {
+  background: var(--surface);
+  border: 1px solid var(--teal-deep);
+  border-radius: var(--radius-touch);
+  padding: var(--space-3)
+}
+
+.c20-prog--touch .sblock > h4,
+.c20-prog--touch .unlockhead h4 {
+  margin: 0 0 var(--space-2);
+  font-family: var(--font-head);
+  font-size: calc(12px * var(--fs));
+  font-weight: 700;
+  letter-spacing: 2.4px;
+  text-transform: uppercase;
+  color: var(--gold)
+}
+
+.c20-prog--touch .sempty {
+  text-align: center;
+  padding: 14px 8px;
+  font-size: calc(14px * var(--fs));
+  color: var(--cream);
+  opacity: .65
+}
+
+.c20-prog--touch .hint {
+  margin-top: var(--space-2);
+  font-size: calc(12px * var(--fs));
+  color: var(--cream);
+  opacity: .8;
+  line-height: 1.4
+}
+
+.c20-prog--touch .tbbtn {
+  min-height: 40px;
+  padding: 6px 14px;
+  border: 1px solid var(--teal-soft);
+  border-radius: var(--radius-sm);
+  font-size: calc(13px * var(--fs));
+  color: var(--text-soft);
+  background: var(--teal-deep)
+}
+
+.c20-prog--touch .tbbtn:active {
+  color: var(--gold-bright);
+  border-color: var(--gold)
+}
+
+.c20-prog--touch input[type=text],
+.c20-prog--touch input[type=number] {
+  min-height: 44px;
+  padding: 6px 8px;
+  font-size: calc(16px * var(--fs));
+  color: var(--text);
+  background: var(--surface-2);
+  border: 1px solid var(--edge);
+  border-radius: var(--radius-sm)
+}
+
+.c20-prog--touch .xprow {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-2) 14px
+}
+
+.c20-prog--touch .xpstepper {
+  flex-wrap: nowrap;
+  gap: var(--space-2)
+}
+
+.c20-prog--touch .xpstepper input {
+  flex: 1;
+  min-width: 0;
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: calc(20px * var(--fs))
+}
+
+.c20-prog--touch .xpquick {
+  min-width: 48px;
+  min-height: 44px;
+  padding: 0 6px;
+  font-size: calc(15px * var(--fs))
+}
+
+.c20-prog--touch .xpstat {
+  font-size: calc(11.5px * var(--fs));
+  letter-spacing: .8px;
+  text-transform: uppercase;
+  color: var(--cream)
+}
+
+.c20-prog--touch .xpstat b {
+  font-family: var(--font-mono);
+  font-size: calc(17px * var(--fs));
+  color: var(--text)
+}
+
+.c20-prog--touch .xpstat.ready b {
+  color: var(--gold-bright)
+}
+
+.c20-prog--touch .xpstat.over b {
+  color: var(--danger)
+}
+
+.c20-prog--touch .woundbar {
+  height: 8px;
+  margin: var(--space-2) 0;
+  background: var(--bg);
+  border: 1px solid var(--teal-deep);
+  border-radius: 4px;
+  overflow: hidden
+}
+
+.c20-prog--touch .woundbar i {
+  display: block;
+  height: 100%;
+  background: var(--gold)
+}
+
+.c20-prog--touch .opip {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex: none;
+  box-shadow: 0 0 0 1px var(--bg)
+}
+
+.c20-prog--touch .unlockhead {
+  display: flex;
+  align-items: center;
+  gap: 8px
+}
+
+.c20-prog--touch .unlockhead h4 {
+  flex: 1;
+  margin: 0
+}
+
+.c20-prog--touch .unlockcount {
+  font-family: var(--font-mono);
+  font-size: calc(17px * var(--fs));
+  color: var(--gold-bright)
+}
+
+.c20-prog--touch .unlockcount small {
+  font-size: calc(12px * var(--fs));
+  color: var(--teal-text)
+}
+
+.c20-prog--touch .unlockgroup {
+  margin-top: var(--space-2)
+}
+
+.c20-prog--touch .unlockgroup summary {
+  min-height: 40px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: calc(12px * var(--fs));
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+  color: var(--cream);
+  cursor: pointer
+}
+
+.c20-prog--touch .unlockgroup summary b {
+  font-family: var(--font-mono);
+  font-weight: 400;
+  color: var(--teal-text)
+}
+
+.c20-prog--touch .unlockgroup.next summary {
+  color: var(--gold-bright)
+}
+
+.c20-prog--touch .unlockgroup.locked summary {
+  color: var(--teal-text)
+}
+
+.c20-prog--touch .progstep {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  background: var(--bg);
+  border: 1px solid var(--teal-deep);
+  border-radius: var(--radius-sm);
+  padding: 8px 10px;
+  margin-bottom: var(--space-2)
+}
+
+.c20-prog--touch .progstep.on {
+  border-color: var(--gold)
+}
+
+.c20-prog--touch .progstep.locked {
+  opacity: .5
+}
+
+.c20-prog--touch .progtick {
+  width: 44px;
+  height: 44px;
+  flex: none;
+  border: 1px solid var(--teal);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--cream);
+  font-family: var(--font-mono);
+  font-size: calc(16px * var(--fs))
+}
+
+.c20-prog--touch .progstep.on .progtick {
+  background: var(--teal);
+  border-color: var(--gold-bright);
+  color: var(--gold-bright)
+}
+
+.c20-prog--touch .progbody {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px
+}
+
+.c20-prog--touch .progbody b {
+  font-size: calc(15px * var(--fs));
+  color: var(--text-soft)
+}
+
+.c20-prog--touch .progbody p {
+  flex-basis: 100%;
+  margin: 4px 0 0;
+  font-size: calc(14px * var(--fs));
+  line-height: 1.45;
+  color: var(--text-soft)
+}
+
+.c20-prog--touch .feattag {
+  flex: none;
+  font-size: calc(10px * var(--fs));
+  letter-spacing: .6px;
+  text-transform: uppercase;
+  padding: 2px 6px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-pointer);
+  background: var(--teal-deep);
+  color: var(--cream)
+}
+
+.c20-prog--touch .gainchip {
+  min-height: 32px;
+  padding: 4px 10px;
+  font-size: calc(11.5px * var(--fs));
+  border-color: var(--teal-soft);
+  color: var(--gold-bright)
+}
+
+.c20-prog--touch .gainchip.none {
+  border-style: dashed;
+  border-color: var(--danger);
+  color: var(--danger)
+}
+
+/* The grant chooser. */
+.c20-prog--touch .gaininline {
+  padding: var(--space-3);
+  border-radius: var(--radius-touch)
+}
+
+.c20-prog--touch .gainhead {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 4px
+}
+
+.c20-prog--touch .gainhead h4 {
+  flex: 1;
+  margin: 0;
+  font-family: var(--font-head);
+  font-size: calc(17px * var(--fs));
+  color: var(--gold-bright)
+}
+
+.c20-prog--touch .icobtn {
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--cream);
+  background: none;
+  border: 1px solid var(--teal);
+  border-radius: var(--radius-sm)
+}
+
+.c20-prog--touch .icobtn svg {
+  width: 18px;
+  height: 18px;
+  stroke: currentColor;
+  stroke-width: 2;
+  fill: none
+}
+
+.c20-prog--touch .gainlede {
+  margin: 0 0 var(--space-2);
+  font-size: calc(13px * var(--fs));
+  color: var(--cream)
+}
+
+.c20-prog--touch .gainsection {
+  margin-bottom: var(--space-3)
+}
+
+.c20-prog--touch .gainlabel {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-bottom: var(--space-2);
+  font-size: calc(11.5px * var(--fs));
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+  color: var(--gold)
+}
+
+.c20-prog--touch .gaintot {
+  margin-left: auto;
+  font-family: var(--font-mono);
+  font-size: calc(11.5px * var(--fs));
+  text-transform: none;
+  letter-spacing: 0;
+  color: var(--cream)
+}
+
+.c20-prog--touch .gainchecks,
+.c20-prog--touch .gainothers {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-2)
+}
+
+.c20-prog--touch .gaincheck,
+.c20-prog--touch .gainother {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  min-height: 48px;
+  padding: 6px 10px;
+  text-align: left;
+  font-size: calc(14px * var(--fs));
+  color: var(--text-soft);
+  background: var(--bg);
+  border: 1px solid var(--teal);
+  border-radius: var(--radius-sm)
+}
+
+.c20-prog--touch .gainother {
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center
+}
+
+.c20-prog--touch .gainother b {
+  color: var(--gold-bright)
+}
+
+.c20-prog--touch .gcval,
+.c20-prog--touch .gainother span {
+  font-family: var(--font-mono);
+  font-size: calc(12.5px * var(--fs));
+  color: var(--gold-bright)
+}
+
+.c20-prog--touch .gaincheck:disabled,
+.c20-prog--touch .gainother:disabled {
+  opacity: .4
+}
+
+.c20-prog--touch .gainlater {
+  width: 100%
+}
+
+/* Custom Gains: the same list as Features' Other Gains. */
+.c20-prog--touch .gainlist {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2)
+}
+
+.c20-prog--touch .gainrow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 6px 8px;
+  background: var(--surface-2);
+  border: 1px solid var(--edge);
+  border-radius: var(--radius-sm)
+}
+
+.c20-prog--touch .gainrow.dragging {
+  opacity: .45
+}
+
+.c20-prog--touch .gaintext {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-size: calc(14px * var(--fs));
+  color: var(--text-soft)
+}
+
+.c20-prog--touch .draghandle {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  width: 24px;
+  color: var(--cream);
+  opacity: .6;
+  touch-action: none
+}
+
+.c20-prog--touch .draghandle svg {
+  width: 18px;
+  height: 18px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 2.6;
+  stroke-linecap: round
+}
+
+.c20-prog--touch .droplinerow {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: var(--gold-bright);
+  pointer-events: none;
+  border-radius: 1px
+}
+
+.c20-prog--touch .droplinerow[hidden] {
+  display: none
+}
+
+.c20-prog--touch .gaindel {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  font-size: calc(20px * var(--fs));
+  line-height: 1;
+  color: var(--cream);
+  background: none;
+  border: none
+}
+
+.c20-prog--touch .gainadd {
+  display: flex;
+  gap: var(--space-2);
+  margin-top: var(--space-2)
+}
+
+.c20-prog--touch .gainadd input {
+  flex: 1;
+  min-width: 0
+}

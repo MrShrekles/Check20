@@ -34,9 +34,13 @@
                                (desc, costNote, warn, checks, ...). The host
                                shows its "ask before rolling" tray if it has
                                one, then rolls and posts. Returns nothing.
-                               `opts.rolled(msg)`, when given, is called with
-                               the posted roll once the dice have landed
-                               (S7: Recover Mana needs the total).
+                               `opts.rolled(msg, out)`, when given, is called
+                               with the posted roll once the dice have landed
+                               (S7: Recover Mana needs the total), and the
+                               tray's result `out` (S9: `out.spend === false`
+                               when the player cast without Mana).
+                               `opts.spend` { cost, optional } is passed to
+                               the tray as it is.
      rollDice({label, formula})  a raw NdM+K roll, posted.
      say(entry)                post to the chat. `entry` is a chat message
                                without its time ({type: 'note', label, text,

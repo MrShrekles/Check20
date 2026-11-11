@@ -202,7 +202,7 @@ const ok = (cond, what) => is(!!cond, true, what);
   recalcGear(phoneGearView(phone), { noArmorPenalty: true });
   is(phone.checks.physical[0].armorBonus, 0, 'the Companion passes it in');
   const as = read('scripts/active-sheet.js');
-  ok(as.includes('C.recalcGear(C.phoneGearView(state), { noArmorPenalty: noArmorPenalty() })'), 'the Companion asks its class text');
+  ok(as.includes('C.recalcGear(C.phoneGearView(state), { noArmorPenalty: noArmorPenalty(), castKey: '), 'the Companion asks its class text');
   ok(spellcastingSources({ className: 'tank', classFeatures: [{ name: 'Heavy', description: [tank[0].text] }] }).length === 1,
     'from the same sources as Mana');
 }
