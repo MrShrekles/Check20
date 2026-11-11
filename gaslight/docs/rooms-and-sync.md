@@ -543,7 +543,7 @@ key every entry by its own id, so they carry no clobber risk at all.
 | `name`, `welcomeMsg`, `lastActivityAt` | narrator.html, **Gaslight lobby** |
 | `narratorUid`, `status`, `gold`, `provokeLocked` | narrator.html |
 | `typingNar` | narrator.html |
-| `encounter[]` | **Gaslight**, from `encounter.js`, whenever the order changes; narrator.html's `syncEncounter()` only while Gaslight does not own it (below). `hp`/`maxHp` for a `player` only; every other combatant carries `defeated` and nothing else. narrator.html no longer sends `pl` |
+| `encounter[]` | **Gaslight**, from `encounter.js`, whenever the order changes; narrator.html's `syncEncounter()` only while Gaslight does not own it (below). `hp`/`maxHp` for a `player` only; every other combatant carries `defeated` and nothing else. `note` (the Narrator's) only on a token a player has claimed, which the board already carries. narrator.html no longer sends `pl` |
 | `encounterOwner`, `encounterAt` | **Gaslight**, with every change to the order: `'gaslight'` and `Date.now()`. narrator.html skips its own encounter write while the owner is Gaslight, the mark is under **15 minutes** old and the order is not empty. A plain number because `clean()` would flatten a server timestamp, and seconds of clock skew do not matter at 15 minutes |
 | `encounterRound`, `encounterTurnIndex` | **Gaslight**, narrator.html *and* active-sheet — players advance their own turn, and Gaslight reads it back |
 | `characters[]` (cast) | **Gaslight** writes the party's minions, with their wounds read across every scene (`itemsEverywhere()`); narrator.html wrote its NPCs |

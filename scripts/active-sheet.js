@@ -2232,6 +2232,9 @@ function renderEncounterReadonly(data) {
         const conds = (C20()?.durationLabels ? C20().durationLabels(c) : (c.conditions || [])).join(', ');
         const isPlayer = c.type === 'player';
         const myNote = isPlayer && c.name === state.char?.name ? myTokenNote() : '';
+        // The Narrator's note on this player's own token: the table sends it
+        // only on a token a player has claimed (gaslight/scripts/encounter.js).
+        const narNote = isPlayer && c.name === state.char?.name ? String(c.note || '').replace(/\s+/g, ' ').trim() : '';
         const isEvent  = c.type === 'event';
         const isNpc    = c.type === 'npc';
         const isTargeted = playerTarget === c.name;
@@ -2241,6 +2244,7 @@ function renderEncounterReadonly(data) {
                 <div class="enc-mon-info">
                     <span class="enc-name">${c.name}</span>
                     ${conds ? `<span class="enc-readonly-conds">${escHtml(conds)}</span>` : ''}
+                    ${narNote ? `<span class="enc-readonly-note" title="The Narrator's note on your token">&#9998; Narrator: ${escHtml(narNote)}</span>` : ''}
                     ${myNote ? `<span class="enc-readonly-note" title="Your note on your token">&#9998; ${escHtml(myNote)}</span>` : ''}
                 </div>
                 ${isTargeted ? '<span class="enc-readonly-active-tag enc-readonly-active-tag--targeted">🎯</span>' : isActive ? '<span class="enc-readonly-active-tag">▶</span>' : ''}

@@ -24,7 +24,7 @@
 
    No DOM: the rules and the markup are strings, so the tests can reach them. */
 
-import { playerNoteOf, setPlayerNote, PLAYER_NOTE_MAX } from '../../scripts/check20/tokennotes.js';
+import { playerNoteOf, setPlayerNote, PLAYER_NOTE_MAX, noteReadable as noteReadableRule } from '../../scripts/check20/tokennotes.js';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c =>
   ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -128,6 +128,23 @@ export function noteLines(text, width = 38, max = 3) {
     kept[max - 1] = kept[max - 1].replace(/\s*\S*$/, '') + ' …';
     return kept;
   }
+  return out;
+}
+
+/** Does the token carry either note, the Narrator's or the player's? */
+export const hasAnyNote = it => hasNote(it) || !!playerNoteOf(it);
+
+/**
+ * Every note the hover plate shows, as its lines: the Narrator's first, under
+ * a ✎, then the player's own (B14b), under "✎ Player:". The same reading rule
+ * for both, `noteReadable`: the Narrator always, a player on their own token
+ * only. Nothing for a viewer the rule keeps out.
+ */
+export function plateNoteLines(it, asPlayer, ownCharId) {
+  if (!it || !noteReadableRule(it, asPlayer, ownCharId)) return [];
+  const out = [];
+  noteLines(noteOf(it)).forEach((l, i) => out.push(i ? l : `✎ ${l}`));
+  noteLines(playerNoteOf(it), 38, 2).forEach((l, i) => out.push(i ? l : `✎ Player: ${l}`));
   return out;
 }
 

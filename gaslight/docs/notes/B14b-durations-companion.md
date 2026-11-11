@@ -72,3 +72,16 @@ localStorage   arc-token-note:<room>                 the phone's own copy of its
 ## Left to do
 
 Nothing from the spec is half-built. Not done: the Companion does not show the Narrator's note on its own token, and the hover plate on the map does not show the player's note (only the card, the strip and the group card do). The ROADMAP rows for this batch and the stale "VTT vs Companion" rows were not ticked (ROADMAP.md was off limits).
+
+## Follow-ups 2026-11-11
+
+Both items from "Left to do" are done.
+
+- **The hover plate shows the player's note** under the Narrator's, as "✎ Player: ...", by the same rule (`noteReadable`): the Narrator always, a player on their own token only. `plateNoteLines` in `gaslight/scripts/tokennote.js`; `render.js` uses it, and the small note dot on a token now shows for either note.
+- **The Companion shows the Narrator's note on its own token.** The phone does not read the board, so the order on the room document carries it: `encounter[i].note`, set in `gaslight/scripts/encounter.js` only when the entry's token has been claimed by a player (`playerUid`). Those are exactly the notes the board already sends to every phone in the room (`shareableItems`), so nothing new leaves the Narrator's machine; a monster's or an unclaimed token's note never goes. The Companion shows it on the card it already treats as its own ("✎ Narrator: ..."), above the player's own note. Cache `arc20-v73`.
+- Tests: `gaslight/tests/followups-2026-11-11.test.mjs`.
+
+Check by hand:
+
+1. As a player on the table, write "holding the door" on your token, then hover it: the plate ends "✎ Player: holding the door". The Narrator's hover shows it too, under any note of their own; another player's hover shows neither.
+2. Narrator writes "marked by the cult" on a claimed player token: that player's Companion (Initiative panel, with a fight running) shows "✎ Narrator: marked by the cult" on their own card; a second phone shows no note on that card. A note on a monster shows on no phone.

@@ -7,7 +7,9 @@
                                           conditions, condRounds, hidden, defeated }]
                                        (hp and maxHp on a 'player' only;
                                        condRounds { name: rounds left } only
-                                       when a condition is counted, B14b)
+                                       when a condition is counted, B14b;
+                                       note, the Narrator's, only on a
+                                       token a player has claimed)
      rooms/{CODE}.encounterRound       1-based
      rooms/{CODE}.encounterTurnIndex   an index into the companion's GROUPED order
 
@@ -85,6 +87,13 @@ export function toEncounter(init, order, look) {
     } else if (it?.hpMax > 0) {
       out.defeated = (it.taken || 0) >= it.hpMax;
     }
+    /* The Narrator's note on a player's own token (follow-up to B14b), so the
+       Companion can show it on that player's card. Only on a token a player
+       has claimed: the board already carries exactly those notes to every
+       phone in the room (tokennote.js shareableItems), and every other
+       token's note stays on the Narrator's machine. */
+    const note = it?.playerUid ? String(it.note ?? '').trim() : '';
+    if (note) out.note = note;
     if (look.hidden(c)) out.hidden = true;
     return out;
   });

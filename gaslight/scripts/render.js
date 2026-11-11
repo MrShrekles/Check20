@@ -25,7 +25,7 @@ import {
   fxFor, fxMoves, drops, ghostCrawl, condFxEnabled, reducedMotion,
   PRONE, GHOST_ALPHA, GHOST_DASH,
 } from './condfx.js';
-import { noteReadable, hasNote, noteOf, noteLines } from './tokennote.js';
+import { noteReadable, hasAnyNote, plateNoteLines } from './tokennote.js';
 import { presenceOf } from './sync.js';
 import { presenceVitals } from '../../scripts/check20/narratorset.js';
 
@@ -175,12 +175,11 @@ function hoverLines(it) {
   const conds = conditionsOf(it);
   if (conds.length) lines.push(conds.join(', '));
 
-  /* The note, under the same rule as the card: the narrator reads every one,
-     a player only the one on their own token. The plate is a canvas and does
-     not wrap, so it is broken into lines here and cut short after three. */
-  if (hasNote(it) && noteReadable(it, asPlayer, PLAYER_CHAR_ID)) {
-    noteLines(noteOf(it)).forEach((l, i) => lines.push(i ? l : `✎ ${l}`));
-  }
+  /* The notes, under the same rule as the card: the narrator reads every one,
+     a player only the ones on their own token. The Narrator's first, then the
+     player's own (B14b). The plate is a canvas and does not wrap, so they are
+     broken into lines in tokennote.js and cut short. */
+  lines.push(...plateNoteLines(it, asPlayer, PLAYER_CHAR_ID));
   return lines;
 }
 
@@ -987,7 +986,7 @@ function drawItem(it, layer) {
        is something written about this one" and nothing more. The words are on
        the hover plate and the card. Only for whoever may read the note — a dot
        a player can see and never open would be a secret announced. */
-    if (hasNote(it) && noteReadable(it, isPlayerMode() || state.playerView, PLAYER_CHAR_ID)) {
+    if (hasAnyNote(it) && noteReadable(it, isPlayerMode() || state.playerView, PLAYER_CHAR_ID)) {
       const nr = Math.max(2.6, 3.4 * z);
       ctx.beginPath();
       ctx.arc(p.x + r * .98, p.y + ry * .28, nr, 0, 7);
