@@ -254,13 +254,13 @@ this is the small half of D4).
 |---|---|---|
 | Map, tokens, scenes, lighting | Yes | No |
 | Turn order | Owns it, writes `encounter[]` | Reads it, can end own turn |
-| Conditions with durations and token looks | Yes, counts them with the order | Sets and shows rounds; counts only on "Round passed" |
+| Conditions with durations and token looks | Yes, counts them with the order | Sets and shows rounds, and rounds left in the order (batch 14b); counts only on "Round passed" |
 | Journal | Yes, Narrator, party or one player, synced to the room, with a thread | Reads the party's and its own room entries, posts to threads, kept offline (batch 7) |
 | Monster book, generators | In the table | Separate Narrator page |
 | Undo, ruler, draw tools | Yes | No |
-| Mana and casting check override | Yes | Shows detection only |
-| Rename custom resources | Yes | No |
-| "Ask before rolling" switch | Yes | No |
+| Mana and casting check override | Yes | Yes (Health cog, S7; Spellcasting check block, S9) |
+| Rename custom resources | Yes | Yes (S7) |
+| "Ask before rolling" switch | Yes, table setting | Yes, per device in Settings (batch 14b) |
 | Class feature list and edits | Carried, not shown | Yes |
 | Character colour picker | No, colours arrive from the Companion | Yes |
 | Cloud create for a new character | Yes, on its first save (S2) | Yes |
