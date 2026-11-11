@@ -2,9 +2,10 @@
 
    From data/damage.json. The rule: roll 1d6 per extra success beyond the first
    (2 successes = 1 roll, 3 = 2 rolls) on the table matching the damage type.
-   The same roll as rollDamageTable() in scripts/active-sheet.js.
+   The roll itself is tableRoll() in scripts/check20/rulesref.js, which the
+   Companion's rollDamageTable() calls too (S10).
 
-   Tables are rolled from the Reference panel, or from the button an attack card
+   Tables are rolled from the Rules tab (the shared Rules section), or from the button an attack card
    shows when it earns them. */
 
 import { $, toast } from './dom.js';
@@ -13,34 +14,25 @@ import { addMsg, now, addPostHook } from './chat.js';
 import { state } from './state.js';
 import { successCount } from './dice.js';
 import { conditionInfo } from './conditions.js';
+import { tableKey as keyIn, tableRoll } from '../../scripts/check20/rulesref.js';
 
 export const ensureTableData = () => load('damage');
 export const damageTables = () => get('damage')?.types || {};
 export const damageRule = () => get('damage')?.rule || '';
 
-/** Display order of table groups, as the website has it. */
-export const TABLE_GROUPS = ['Physical', 'Elemental', 'Realm', 'Other'];
+/** Display order of table groups, as the website has it (scripts/check20/rulesref.js). */
+export { TABLE_GROUPS } from '../../scripts/check20/rulesref.js';
 
 /** "⚔️ Slashing" or "slashing" -> "Slashing", or null if there is no such table. */
-export function tableKey(type) {
-  const want = String(type || '').replace(/[^A-Za-z]/g, '').toLowerCase();
-  return Object.keys(damageTables()).find(k => k.toLowerCase() === want) || null;
-}
+export const tableKey = type => keyIn(damageTables(), type);
 
 /** Roll a damage table one or more times and post the result. */
 export async function rollDamageTable(type, { times = 1, charName = '' } = {}) {
   try { await ensureTableData(); } catch { return toast('Damage tables could not be loaded'); }
-  const key = tableKey(type);
-  if (!key) return toast(`There is no ${type} table`);
-  const table = damageTables()[key];
-  const entries = table.entries || [];
-  const results = [];
-  for (let i = 0; i < Math.max(1, times); i++) {
-    const roll = 1 + Math.floor(Math.random() * entries.length);
-    const result = entries[roll - 1] || '—';
-    results.push({ roll, sides: entries.length, result, effect: conditionInfo(result)?.effect || '' });
-  }
-  addMsg({ type: 'table', charName, label: `${key} table`, icon: table.icon || '', results, time: now() });
+  // One die the size of the table per roll, the same rule on both apps (S10).
+  const msg = tableRoll(damageTables(), type, { times, charName, effectOf: r => conditionInfo(r)?.effect || '' });
+  if (!msg) return toast(`There is no ${type} table`);
+  addMsg({ ...msg, time: now() });
 }
 
 /* With auto-roll on, an attack that earns its table does not wait to be asked.

@@ -2,7 +2,7 @@
 // every cache whose key differs, so a bump is what clears stale entries; without
 // it, newly added files have no cached copy to fall back on when the network is
 // flaky - which is exactly how the enchanted generator died on mobile.
-const CACHE = 'arc20-v64';
+const CACHE = 'arc20-v65';
 
 // Everything network-first during active development.
 // When data is stable, data/*.json can be moved back to cache-first for offline use.
@@ -33,6 +33,7 @@ const PRECACHE = [
     '../styles/sheet/features.css',
     '../styles/sheet/spells.css',
     '../styles/sheet/progression.css',
+    '../styles/sheet/rules.css',
 
     // Scripts
     '../scripts/home.js',
@@ -86,6 +87,8 @@ const PRECACHE = [
     '../scripts/check20/sheet/sections/spells.js',
     '../scripts/check20/sheet/sections/progression.js',
     '../scripts/check20/steps.js',
+    '../scripts/check20/sheet/sections/rules.js',
+    '../scripts/check20/rulesref.js',
 
     // Firebase SDK is vendored so the worker can cache it - a gstatic copy is
     // cross-origin and gets skipped, which would break auth offline.

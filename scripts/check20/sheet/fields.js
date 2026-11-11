@@ -56,7 +56,8 @@ export const EVIDENCE_FILES = {
       'scripts/check20/sheet/sections/progression.js', 'scripts/check20/steps.js'],
     bio: ['gaslight/scripts/bio.js', 'scripts/check20/sheet/sections/bio.js', 'gaslight/scripts/sheet.js', 'gaslight/scripts/features.js',
       'scripts/check20/sheet/sections/features.js'],
-    rules: ['gaslight/scripts/reference.js', 'gaslight/scripts/rulesref.js', 'gaslight/scripts/rulespane.js'],
+    // S10: Rules is the shared section in the sidebar; its model is shared too.
+    rules: ['gaslight/scripts/rulespane.js', 'scripts/check20/sheet/sections/rules.js', 'scripts/check20/rulesref.js'],
     room: ['gaslight/scripts/chat.js', 'gaslight/scripts/journal.js', 'gaslight/scripts/roster.js',
       'gaslight/scripts/loot.js', 'gaslight/scripts/partypanel.js', 'gaslight/scripts/sheet.js'],
   },
@@ -153,9 +154,9 @@ const ROWS = [
   ['bio.token', 'bio', 'Token Colour', 'color', 'colour', T, T, 'table only', false, ['data-idf="color"', null]],
 
   // ---- Rules ----
-  ['rules.conditions', 'rules', 'Conditions Reference', null, 'derived', false, T, T, T, ['grouped\\(\\)', 'renderRefConditions']],
-  ['rules.damage', 'rules', 'Damage Tables', null, 'derived', false, T, T, T, ['damageTables', 'renderRefTables']],
-  ['rules.actions', 'rules', 'Actions', null, 'derived', false, T, T, T, ['refTabs|glossaryEntries', 'renderRefActions']],
+  ['rules.conditions', 'rules', 'Conditions Reference', null, 'derived', false, T, T, T, ['filterConditions', 'renderRefConditions']],
+  ['rules.damage', 'rules', 'Damage Tables', null, 'derived', false, T, T, T, ['filterTables', 'renderRefTables']],
+  ['rules.actions', 'rules', 'Actions', null, 'derived', false, T, T, T, ['actionRows', 'renderRefActions']],
 
   // ---- Room ----
   ['room.chat', 'room', 'Chat', 'chat', 'list', T, T, T, 'apps only', ['addMsg', 'renderChat']],

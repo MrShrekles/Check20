@@ -72,6 +72,9 @@
                                picker is dragged, before it is saved.
      printSheet(ch)            hand the character to the paper sheet
                                (charsheet.html) as the app always has.
+     speaker()                 the name a chat post goes out as when it is
+                               not the character's (S10: the table's Rules
+                               pane posts as the chat box's speaker).
      countsRounds()            true when the app counts condition rounds
                                itself (the table's turn order does). Play
                                shows its own Round passed button only where
@@ -92,7 +95,7 @@ export const HOST_FUNCTIONS = [
 export const LAYOUTS = ['pointer', 'touch'];
 
 /** Members a host may have; checkHost does not require them. */
-export const HOST_OPTIONAL = ['pickSpecies', 'previewAccent', 'printSheet', 'countsRounds'];
+export const HOST_OPTIONAL = ['pickSpecies', 'previewAccent', 'printSheet', 'countsRounds', 'speaker'];
 
 /**
  * Throws, naming every member that is missing or the wrong kind. Returns the

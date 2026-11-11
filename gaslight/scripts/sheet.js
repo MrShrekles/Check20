@@ -21,8 +21,6 @@ import { placeOrBring } from './placement.js';
 import { renderFeaturesPanel, initFeatures, ensureFeatureData, resetFeaturePicker, openSpeciesDrill } from './features.js';
 import { renderGearPanel, initGear, ensureGearData, resetGearBrowser } from './gear.js';
 import { renderSpellsPanel, initSpells, ensureSpellData, resetSpellBrowser } from './spells.js';
-import { renderRefPanel, initReference, refTabs } from './reference.js';
-import { ensureTableData } from './tables.js';
 import { renderProgressionPanel, initProgression } from './progression.js';
 import { renderBioPanel, initBio } from './bio.js';
 import { renderCreator, initCreator, ensureCreatorData, isDraft } from './creator.js';
@@ -41,7 +39,7 @@ let openSection = null;
 
 /* Which inner tab each multi-tab section shows. Kept per session, not per
    character, so switching characters leaves you where you were looking. */
-const subTab = { kit: 'features', ref: 'tables' };
+const subTab = { kit: 'features' };
 
 export const activeCharacter = () => state.chars.find(c => c.id === activeId) || null;
 export const activeCharacterId = () => activeId;
@@ -91,7 +89,7 @@ function changed(ch) {
 
 const SECTION_NAMES = {
   checks: 'Checks', kit: 'Features & Inventory', spells: 'Spells',
-  prog: 'Progression', bio: 'Bio', ref: 'Rules',
+  prog: 'Progression', bio: 'Bio',
 };
 
 /* Sections with inner tabs: the tab list, and what each tab renders. */
@@ -100,7 +98,6 @@ const TABBED = {
     tabs: () => [['features', 'Features'], ['gear', 'Inventory']],
     render: (ch, t) => t === 'gear' ? renderGearPanel(ch) : renderFeaturesPanel(ch),
   },
-  ref: { tabs: () => refTabs(), render: (ch, t) => renderRefPanel(ch, t) },
 };
 
 const SECTIONS = {
@@ -263,7 +260,6 @@ function rollInitiative(ch) {
 /* ---- wiring ---- */
 
 export function initSheet() {
-  initReference(changed);
   initCreator({
     changed: ch => { renderRail(); renderRoster(); },
     finished: (ch, { blank }) => {
@@ -333,7 +329,6 @@ export function initSheet() {
     const needs = {
       kit: () => Promise.all([ensureFeatureData(), ensureGearData()]),
       spells: ensureSpellData,
-      ref: ensureTableData,
       prog: ensureFeatureData,
       bio: ensureFeatureData,
     }[openSection];

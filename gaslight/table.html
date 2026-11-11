@@ -46,6 +46,7 @@
   <link rel="stylesheet" href="../styles/sheet/features.css">
   <link rel="stylesheet" href="../styles/sheet/spells.css">
   <link rel="stylesheet" href="../styles/sheet/progression.css">
+  <link rel="stylesheet" href="../styles/sheet/rules.css">
   <link rel="stylesheet" href="styles/rollcards.css">
   <link rel="stylesheet" href="styles/narrator.css">
   <link rel="stylesheet" href="styles/dock.css">
@@ -306,7 +307,6 @@
             <button class="edgetab" type="button" data-sec="spells" title="Spells" aria-label="Spells"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20 15 9"/><path d="M16.5 3.2l1.1 2.7 2.7 1.1-2.7 1.1-1.1 2.7-1.1-2.7-2.7-1.1 2.7-1.1z"/></svg></button>
             <button class="edgetab" type="button" data-sec="prog" title="Progression" aria-label="Progression"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V8M10 20V4M16 20v-7M22 20H2"/></svg></button>
             <button class="edgetab" type="button" data-sec="bio" title="Bio" aria-label="Bio"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M4.8 20a7.2 7.2 0 0114.4 0"/></svg></button>
-            <button class="edgetab" type="button" data-sec="ref" title="Rules" aria-label="Rules"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 016.5 3H19v16H6.5A2.5 2.5 0 004 21.5z"/><path d="M4 18.5A2.5 2.5 0 016.5 16H19"/></svg></button>
           </div>
         </div>
 
@@ -419,17 +419,11 @@
 
         <!-- RULES -->
         <section class="tabpane" id="pane-rules">
-          <!-- The glossary, and the phone's Ref panel: damage tables,
-               conditions, actions. One search box for all four; the bar
-               counts the hits in each. See scripts/rulespane.js. -->
-          <div class="subtabs ruletabs" id="ruleTabs"></div>
-          <div class="rulesearch">
-            <input id="ruleSearch" placeholder="Search the glossary">
-            <select id="ruleType">
-              <option value="">All types</option>
-            </select>
-          </div>
-          <div class="listpane" id="ruleList"></div>
+          <!-- The table's one Rules: the shared Rules section (one-sheet
+               S10), the same one the Companion's Rules panel draws. Glossary,
+               damage tables, conditions, actions; one search box for all
+               four. See scripts/rulespane.js. -->
+          <div id="rulesMount"></div>
         </section>
       </aside>
     </div>

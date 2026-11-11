@@ -1,7 +1,10 @@
-/* The Check20 glossary: the Rules tab, and the dotted hover terms that appear
-   anywhere text is rendered. Terms load from data/glossary.json at boot. */
+/* The Check20 glossary: the dotted hover terms that appear anywhere text is
+   rendered. Terms load from data/glossary.json at boot. The Rules tab that
+   listed them is the shared Rules section now (one-sheet S10), which reads
+   the same entries through the sheet host (sheethost.js). */
 
 import { $, esc } from './dom.js';
+import { glossaryHits as hitsIn } from '../../scripts/check20/rulesref.js';
 
 let GLOSSARY = [];
 const byLower = new Map();
@@ -34,37 +37,9 @@ export function linkTerms(escapedText) {
 
 /** Glossary entries matching a search and a type filter. The Rules tab's
     other lists count their own hits; this is the glossary's. */
-export function glossaryHits(q = '', ty = '') {
-  q = String(q).trim().toLowerCase();
-  return GLOSSARY.filter(g =>
-    (!ty || g.type === ty) &&
-    (!q || g.term.toLowerCase().includes(q) || g.definition.toLowerCase().includes(q)));
-}
-
-export function renderRules() {
-  const list = $('ruleList');
-  const hits = glossaryHits($('ruleSearch').value, $('ruleType').value);
-
-  if (!hits.length) {
-    list.innerHTML = '<div class="hint" style="text-align:center;padding:16px 0">No matching terms.</div>';
-    return;
-  }
-  list.innerHTML = hits.slice(0, 80).map(g =>
-    `<div class="gcard"><b>${esc(g.term)}</b><span class="gcat">${esc(g.type)} &middot; ${esc(g.category)}</span>
-      <p>${esc(g.definition)}</p>${g.duration ? `<div class="gdur">${esc(g.duration)}</div>` : ''}</div>`
-  ).join('');
-}
+export const glossaryHits = (q = '', ty = '') => hitsIn(GLOSSARY, q, ty);
 
 export function initGlossary() {
-  const sel = $('ruleType');
-  for (const t of new Set(GLOSSARY.map(g => g.type))) {
-    const o = document.createElement('option');
-    o.value = t; o.textContent = t[0].toUpperCase() + t.slice(1);
-    sel.appendChild(o);
-  }
-  /* The search box and the type filter are wired in rulespane.js, which
-     decides whether the glossary or one of the phone's lists is showing. */
-
   const gtip = $('gtip');
   document.addEventListener('mouseover', e => {
     const el = e.target.closest('.gterm');

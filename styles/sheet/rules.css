@@ -1,0 +1,264 @@
+/* Rules, the shared sheet section's look (one-sheet S10).
+
+   Drawn by scripts/check20/sheet/sections/rules.js in the table's sidebar
+   Rules tab and the Companion's Rules panel, and linked from
+   gaslight/table.html and companion/active-sheet.html. The section keeps the
+   class names the sidebar already had (.ruletabs, .rulesearch, .gcard,
+   .reftable, .refcond, .srefcard), so on the table their rules in
+   gaslight/styles/sidebar.css and sheet.css apply; this only lays the mount
+   out as the pane's column. The Companion gets its own copy under the touch
+   root: larger text and targets; layout may size a field, never hide one.
+   Colours only through styles/tokens.css. */
+
+/* ---- the table: the mount is the pane's column ---- */
+
+.c20-rules:not(.c20-rules--touch) {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0
+}
+
+.c20-rules:not(.c20-rules--touch) .rulelist .refgroup {
+  margin: 6px 0 -2px
+}
+
+.c20-rules:not(.c20-rules--touch) .rulelist .refrule {
+  font-size: calc(11px * var(--fs))
+}
+
+.c20-rules .rulelist .sempty {
+  text-align: center;
+  padding: 16px 0;
+  color: var(--cream);
+  opacity: .7
+}
+
+/* ---- the Companion: the same pieces, sized for a thumb ---- */
+
+.c20-rules--touch {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2)
+}
+
+.c20-rules--touch .subtabs {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--space-1)
+}
+
+.c20-rules--touch .subtabs button {
+  min-height: 44px;
+  padding: 4px 2px;
+  font-size: calc(12px * var(--fs));
+  letter-spacing: .6px;
+  text-transform: uppercase;
+  color: var(--cream);
+  background: var(--surface);
+  border: 1px solid var(--teal-deep);
+  border-radius: var(--radius-sm)
+}
+
+.c20-rules--touch .subtabs button.on {
+  color: var(--gold-bright);
+  border-color: var(--gold)
+}
+
+.c20-rules--touch .subtabs button b {
+  display: block;
+  font-family: var(--font-mono);
+  font-weight: 400;
+  color: var(--teal-text)
+}
+
+.c20-rules--touch .rulesearch {
+  display: flex;
+  gap: var(--space-2)
+}
+
+.c20-rules--touch .rulesearch input,
+.c20-rules--touch .rulesearch select {
+  min-height: 44px;
+  padding: 6px 8px;
+  font-size: calc(15px * var(--fs));
+  color: var(--text-soft);
+  background: var(--surface-2);
+  border: 1px solid var(--edge);
+  border-radius: var(--radius-sm)
+}
+
+.c20-rules--touch .rulesearch input {
+  flex: 1;
+  min-width: 0
+}
+
+.c20-rules--touch .rulesearch select {
+  max-width: 40%
+}
+
+.c20-rules--touch .rulelist {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2)
+}
+
+.c20-rules--touch .sempty {
+  text-align: center;
+  padding: 14px 8px;
+  font-size: calc(14px * var(--fs));
+  color: var(--cream);
+  opacity: .65
+}
+
+.c20-rules--touch .hint {
+  font-size: calc(12.5px * var(--fs));
+  color: var(--cream);
+  opacity: .8;
+  line-height: 1.4
+}
+
+.c20-rules--touch .tbbtn {
+  min-height: 40px;
+  padding: 6px 14px;
+  border: 1px solid var(--teal-soft);
+  border-radius: var(--radius-sm);
+  font-size: calc(13px * var(--fs));
+  color: var(--text-soft);
+  background: var(--teal-deep)
+}
+
+.c20-rules--touch .tbbtn:active {
+  color: var(--gold-bright);
+  border-color: var(--gold)
+}
+
+.c20-rules--touch .refgroup {
+  margin: var(--space-3) 0 0;
+  font-family: var(--font-head);
+  font-size: calc(12px * var(--fs));
+  font-weight: 700;
+  letter-spacing: 2.2px;
+  text-transform: uppercase;
+  color: var(--gold)
+}
+
+.c20-rules--touch .refrule {
+  margin: 0;
+  font-size: calc(13px * var(--fs));
+  line-height: 1.45;
+  color: var(--cream);
+  font-style: italic
+}
+
+.c20-rules--touch .gcard,
+.c20-rules--touch .reftable,
+.c20-rules--touch .refcond,
+.c20-rules--touch .srefcard {
+  background: var(--surface);
+  border: 1px solid var(--teal-deep);
+  border-radius: var(--radius-sm);
+  padding: 8px 10px
+}
+
+.c20-rules--touch .refcond {
+  border-left: 3px solid var(--teal)
+}
+
+.c20-rules--touch .refcond.major {
+  border-left-color: var(--danger)
+}
+
+.c20-rules--touch .gcard b,
+.c20-rules--touch .refcondhead b,
+.c20-rules--touch .srefcard b {
+  font-family: var(--font-head);
+  font-size: calc(15px * var(--fs));
+  color: var(--gold-bright)
+}
+
+.c20-rules--touch .gcat {
+  margin-left: 6px;
+  font-size: calc(10.5px * var(--fs));
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: var(--teal-text)
+}
+
+.c20-rules--touch .gcard p,
+.c20-rules--touch .refcond p,
+.c20-rules--touch .srefcard p {
+  margin: 4px 0 0;
+  font-size: calc(14px * var(--fs));
+  line-height: 1.45;
+  color: var(--text-soft)
+}
+
+.c20-rules--touch .gdur {
+  margin-top: 4px;
+  font-size: calc(12.5px * var(--fs));
+  color: var(--cream);
+  font-style: italic
+}
+
+.c20-rules--touch .refeff {
+  margin-top: 4px;
+  font-size: calc(12.5px * var(--fs));
+  color: var(--gold)
+}
+
+.c20-rules--touch .refcondhead {
+  display: flex;
+  align-items: center;
+  gap: 8px
+}
+
+.c20-rules--touch .refcondhead b {
+  flex: 1
+}
+
+.c20-rules--touch .reftable summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  cursor: pointer;
+  list-style: none
+}
+
+.c20-rules--touch .reftable summary::-webkit-details-marker {
+  display: none
+}
+
+.c20-rules--touch .reftable summary b {
+  flex: 1;
+  font-size: calc(15px * var(--fs));
+  color: var(--text)
+}
+
+.c20-rules--touch .reftable[open] summary b {
+  color: var(--gold-bright)
+}
+
+.c20-rules--touch .reficon {
+  width: 22px;
+  text-align: center
+}
+
+.c20-rules--touch .refdesc {
+  margin: 6px 0 4px;
+  font-size: calc(13px * var(--fs));
+  color: var(--text-soft)
+}
+
+.c20-rules--touch .reftable ol {
+  margin: 4px 0 2px 24px;
+  font-size: calc(14px * var(--fs));
+  line-height: 1.5;
+  color: var(--text-soft)
+}
+
+.c20-rules--touch .reftable li::marker {
+  font-family: var(--font-mono);
+  color: var(--gold)
+}

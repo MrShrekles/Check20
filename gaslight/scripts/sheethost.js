@@ -18,6 +18,25 @@ import { addToPile, giveTo } from './loot.js';
 import { rollCheck, postNote, addMsg, now, rollDice } from './chat.js';
 import { askRoll } from './rolltray.js';
 import { detach, qtyOf } from '../../scripts/check20/inventory.js';
+import { glossaryEntries } from './glossary.js';
+
+/* REF_ACTIONS is a top-level `const` in the classic script chat-cards.js:
+   it lives in the page's global scope, not on `window`, so it is read by its
+   bare name. The guard covers Node and the file not having loaded. */
+const refActions = () => (typeof REF_ACTIONS !== 'undefined' ? REF_ACTIONS : null);   // eslint-disable-line no-undef
+
+/** A data file for a section: the loader's cache, plus two that are not
+    files the loader fetches. 'glossary' is also loaded at boot by glossary.js
+    (for the hover terms), so either copy will do; 'actions' is REF_ACTIONS
+    (S10, the Rules section). */
+export function tableData(name) {
+  if (name === 'actions') return refActions();
+  if (name === 'glossary') {
+    const g = get('glossary') ?? glossaryEntries();
+    return Array.isArray(g) && g.length ? g : null;
+  }
+  return get(name) ?? null;
+}
 
 /* The room's Firebase handle, set by scripts/firebase.js; none in Node. */
 const arc = () => (typeof window === 'undefined' ? null : window.__arc);
@@ -50,7 +69,7 @@ export function tableHost(ch, changed = () => { }) {
       addMsg({ ...entry, time: now() });
     },
     toast: text => toast(text),
-    data: name => get(name) ?? null,
+    data: tableData,
     load: (...names) => load(...names),
     inFight: fightOn,
     // The turn order counts condition rounds (initiative.js), so Play has no Round passed here.

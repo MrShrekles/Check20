@@ -410,6 +410,7 @@ async function loadClassData() {
         mountFeaturesPanel();
         mountSpellsPanel();
         mountProgressionPanel();
+        mountRulesPanel();
     } catch (e) { console.warn('Could not load class data', e); }
 }
 
@@ -2255,24 +2256,15 @@ function pushChatFeature({ name, tags, desc, upgrades }) {
 // fmtSigned / chatTimestamp / rollDiceNotation / autoTableRolls are in
 // chat-cards.js; every card is drawn by its renderChatCard().
 
-function rollDamageTable(damageType) {
-    const table = damageData[damageType];
-    if (!table) return;
-    const roll = Math.ceil(Math.random() * 6);
-    const result = table.entries[roll - 1] || '-';
-    const condEffect = CONDITION_EFFECTS[result];
-    const desc = condEffect ? `${result} - ${condEffect}` : result;
-    state.chat.unshift({
-        type: 'feature', time: chatTimestamp(),
-        charName: state.char.name || '',
-        name: `${table.icon} ${damageType} Table`,
-        tags: [`Roll ${roll}`, table.category],
-        desc,
-        diceRolls: [],
+// One die the size of the table, posted as the shared 'table' card: the same
+// rule as the table's (scripts/check20/rulesref.js tableRoll, S10). It was a
+// d6 posted as a feature card here.
+function rollDamageTable(damageType, { times = 1 } = {}) {
+    const msg = C20().tableRoll?.(damageData, damageType, {
+        times, charName: state.char.name || '', effectOf: r => CONDITION_EFFECTS[r] || '',
     });
-    if (state.chat.length > 100) state.chat.length = 100;
-    saveState();
-    renderChat();
+    if (!msg) return;
+    hostPost({ ...msg, time: chatTimestamp() });
 }
 
 
@@ -2688,8 +2680,19 @@ function hostData(name) {
         case 'conditions': return list(conditionsData);
         case 'damage': return damageJson;
         case 'items': return _itemsData;
+        // S10, the Rules section: the glossary (loaded on demand) and the
+        // actions list chat-cards.js defines for both pages.
+        case 'glossary': return list(_glossaryData);
+        case 'actions': return typeof REF_ACTIONS !== 'undefined' ? REF_ACTIONS : null;
         default: return null;
     }
+}
+
+let _glossaryData = null;
+async function loadGlossaryData() {
+    if (_glossaryData) return;
+    try { _glossaryData = await (await fetch(DATA_BASE + 'glossary.json')).json(); }
+    catch (e) { console.warn('Could not load the glossary', e); }
 }
 
 let _itemsData = null;
@@ -2705,7 +2708,7 @@ async function loadItemsData() {
 const HOST_LOADERS = {
     'class-new': loadClassData, classes: loadClassData, species: loadSpeciesData,
     weapons: loadWeapons, armor: loadWeapons, damage: loadWeapons,
-    spells: loadSpells, conditions: loadConditions, items: loadItemsData,
+    spells: loadSpells, conditions: loadConditions, items: loadItemsData, glossary: loadGlossaryData,
 };
 const _hostLoading = new Map();
 function hostLoad(...names) {
@@ -2987,6 +2990,33 @@ function mountProgressionPanel() {
         _progMount = mountSheetSection('progression', el);
     } catch (e) {
         console.warn('[ARC] the shared Progression did not mount; keeping the old one:', e.message || e);
+        el.remove();
+        return;
+    }
+    for (const child of panel.children) if (child !== el) child.hidden = true;
+}
+
+// ── RULES: THE SHARED SECTION (one-sheet S10) ────────────────────────────────
+// The Rules panel is scripts/check20/sheet/sections/rules.js, the same section
+// the table's sidebar Rules tab draws: the glossary (new here), the damage
+// tables, the conditions and the actions under one search box that counts
+// its hits in each. Rolling a table and sending an action go to the chat
+// through the host. The old Damage Tables / Conditions / Actions tabs are
+// hidden, not removed (S12 retires renderRefPanel and bindRefPanel).
+// Notes: gaslight/docs/notes/one-sheet-s10.md.
+let _rulesMount = null;
+
+function mountRulesPanel() {
+    if (_rulesMount || !window.Check20Sheet?.sections?.().includes('rules')) return;
+    const panel = document.getElementById('panel-ref');
+    if (!panel) return;
+    const el = document.createElement('div');
+    el.id = 'rules-mount';
+    panel.prepend(el);
+    try {
+        _rulesMount = mountSheetSection('rules', el);
+    } catch (e) {
+        console.warn('[ARC] the shared Rules did not mount; keeping the old one:', e.message || e);
         el.remove();
         return;
     }
@@ -4791,7 +4821,7 @@ function bindDrawer() {
         if (tableBtn) {
             const type = tableBtn.dataset.type;
             const rolls = parseInt(tableBtn.dataset.rolls, 10) || 1;
-            for (let i = 0; i < rolls; i++) rollDamageTable(type);
+            rollDamageTable(type, { times: rolls });   // one card with every roll, as the table posts it
             setActivePanel('chat');
         }
         const initBtn = e.target.closest('[data-c20="initiative"]');
