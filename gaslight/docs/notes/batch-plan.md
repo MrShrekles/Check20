@@ -1,7 +1,7 @@
 # Remaining batches: tasks and readiness (written 2026-11-10)
 
 Order (from ROADMAP.md, Open work, "Read this first"): 3, 4, 5, 6, 7, 11, 12, 14, 9, 16, 13, 17.
-Batch 3 is done (see B3-arrival.md). Batch 4 is done (see B4-map-stability.md). Next is batch 5.
+Batch 3 is done (see B3-arrival.md). Batch 4 is done (see B4-map-stability.md). Batch 6 is done (see B6-journal-share.md). Next is batch 5.
 
 How to run one: one session per batch. Give one agent the batch's spec below plus the working rules in
 ROADMAP.md "How to run a stage". Then run `cd gaslight && npm run verify`, tick the batch row and its
@@ -65,7 +65,7 @@ Tasks:
 6. Tests for the line walk on square and iso, door open/closed, radius from Observation,
    remembered set. Notes `docs/notes/B5-lamplight.md`.
 
-## Batch 6: Journal Share and Show [hard], Ready
+## Batch 6: Journal Share and Show [hard], Done 2026-11-11 (see B6-journal-share.md)
 
 Tasks:
 1. Entry visibility: `narrator`, `party`, or `player:{uid}` (Narrator plus one player). One Share

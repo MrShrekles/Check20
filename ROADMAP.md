@@ -31,7 +31,7 @@ None of the G0 to G4 work has been checked in a browser yet (G2.7).
 
 ### Open work
 
-**Read this first.** The "One sheet" stages S1 to S13 are all finished (2026-11-10). They were one part of this plan, not all of it. What is left is every unticked item below. Work it by batch number from the Batches table, in this order: 3, 4, 5 (map), 6, 7 (journal), 11 (stances), 12 (targeting), 14 (leftovers), 9 (style, and it must make the shared sheet look alike on the VTT and the Companion), 16 (Firestore rules), 13 (stress test), 17 (housekeeping). Batch 8 (moving files into `/shared`) is optional tidying and can be skipped. Items marked blocked wait on a ruling from the Narrator and are not part of finishing. Batches 3 and 4 are done (2026-11-10, 2026-11-11). Tasks and readiness for every batch after them are in `gaslight/docs/notes/batch-plan.md`; start there with batch 5.
+**Read this first.** The "One sheet" stages S1 to S13 are all finished (2026-11-10). They were one part of this plan, not all of it. What is left is every unticked item below. Work it by batch number from the Batches table, in this order: 3, 4, 5 (map), 6, 7 (journal), 11 (stances), 12 (targeting), 14 (leftovers), 9 (style, and it must make the shared sheet look alike on the VTT and the Companion), 16 (Firestore rules), 13 (stress test), 17 (housekeeping). Batch 8 (moving files into `/shared`) is optional tidying and can be skipped. Items marked blocked wait on a ruling from the Narrator and are not part of finishing. Batches 3, 4 and 6 are done (2026-11-10, 2026-11-11). Tasks and readiness for every batch after them are in `gaslight/docs/notes/batch-plan.md`; start there with batch 5.
 
 Design picks below were settled with the Narrator on 2026-11-09.
 
@@ -116,9 +116,9 @@ Design picks below were settled with the Narrator on 2026-11-09.
 - [x] G6.4 A phone opening an invite is offered the Companion (built 2026-11-09)
 
 **Journal** (decided: cleaner than Roll20)
-- [ ] **Share** sets who can read a note: Narrator only, everyone, or Narrator + one player. One
+- [x] **Share** (batch 6, 2026-11-11, not yet checked by hand; notes in gaslight/docs/notes/B6-journal-share.md) sets who can read a note: Narrator only, everyone, or Narrator + one player. One
   toggle shows or hides it.
-- [ ] **Show** pops the note up now for whoever it is shared with, and leaves a line in chat.
+- [x] **Show** (batch 6, 2026-11-11) pops the note up now for whoever it is shared with, and leaves a line in chat.
   "Send to chat" comes off journal entries; it stays on monster features, spells and generators.
 - [ ] Players add to a shared note: their own notes on it (exists today) plus a small discussion
   thread under each entry.
@@ -340,7 +340,7 @@ shared/
 | 3 | Arrival: arrival marker, "Place your tokens", nearest revealed cell fallback; walls block player movement | [hard] | done 2026-11-10, not yet checked by hand (notes: gaslight/docs/notes/B3-arrival.md) |
 | 4 | Map stability pass: rooms, walls and doors on square and isometric, the three fixed groups, tests | [hard] | done 2026-11-11, not yet checked by hand (notes: gaslight/docs/notes/B4-map-stability.md) |
 | 5 | Lamplight: line of sight against walls and doors, torches, remembered areas | [hard] | batch 4 |
-| 6 | Journal: Share (three audiences) and Show, rules block for per-player entries | [hard] | |
+| 6 | Journal: Share (three audiences) and Show, rules block for per-player entries | [hard] | done 2026-11-11, not yet checked by hand (notes: gaslight/docs/notes/B6-journal-share.md; rules proposal for batch 16: B6-rules-proposal.md) |
 | 7 | Journal: discussion thread on entries, Companion reads and writes room entries, offline cache | [routine] | batch 6 |
 | 8 | Extract `/shared`: move `scripts/check20/` and tokens, bridge, tests green | [hard] | |
 | 8b | One sheet, drawn once: shared section renderers for both apps | [hard] | done in S4 to S12 |
