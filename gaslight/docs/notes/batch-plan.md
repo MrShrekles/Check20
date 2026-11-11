@@ -1,7 +1,7 @@
 # Remaining batches: tasks and readiness (written 2026-11-10)
 
 Order (from ROADMAP.md, Open work, "Read this first"): 3, 4, 5, 6, 7, 11, 12, 14, 9, 16, 13, 17.
-Batch 3 is done (see B3-arrival.md). Batch 4 is done (see B4-map-stability.md). Batch 6 is done (see B6-journal-share.md). Batch 11 is done (see B11-stances.md). Next is batch 5.
+Batch 3 is done (see B3-arrival.md). Batch 4 is done (see B4-map-stability.md). Batch 6 is done (see B6-journal-share.md). Batch 7 is done (see B7-journal-sync.md). Batch 11 is done (see B11-stances.md). Next is batch 5.
 
 How to run one: one session per batch. Give one agent the batch's spec below plus the working rules in
 ROADMAP.md "How to run a stage". Then run `cd gaslight && npm run verify`, tick the batch row and its
@@ -78,7 +78,7 @@ Tasks:
    (`docs/notes/B6-rules-proposal.md`) only. `firestore.rules` is edited in batch 16, not here.
 4. Tests for the visibility filter (who sees what). Notes `docs/notes/B6-journal-share.md`.
 
-## Batch 7: Journal threads, Companion sync, offline [routine], Needs batch 6
+## Batch 7: Journal threads, Companion sync, offline [routine], Done 2026-11-11 (see B7-journal-sync.md)
 
 Tasks:
 1. A small discussion thread under each shared entry (players and the Narrator post short lines;
