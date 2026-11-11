@@ -1,7 +1,7 @@
 # Remaining batches: tasks and readiness (written 2026-11-10)
 
 Order (from ROADMAP.md, Open work, "Read this first"): 3, 4, 5, 6, 7, 11, 12, 14, 9, 16, 13, 17.
-Batch 3 is done (see B3-arrival.md). Batch 4 is done (see B4-map-stability.md). Batch 6 is done (see B6-journal-share.md). Batch 7 is done (see B7-journal-sync.md). Batch 11 is done (see B11-stances.md). Next is batch 5.
+Batch 3 is done (see B3-arrival.md). Batch 4 is done (see B4-map-stability.md). Batch 6 is done (see B6-journal-share.md). Batch 7 is done (see B7-journal-sync.md). Batch 11 is done (see B11-stances.md). Batch 12 is done (see B12-targeting.md). Next is batch 5.
 
 How to run one: one session per batch. Give one agent the batch's spec below plus the working rules in
 ROADMAP.md "How to run a stage". Then run `cd gaslight && npm run verify`, tick the batch row and its
@@ -103,7 +103,7 @@ Tasks:
 4. Taking one over the cap is counted and announced, never refused (same pattern as weapon swap).
 5. Tests, notes `docs/notes/B11-stances.md`.
 
-## Batch 12: Targeting (G3.2) [hard], Ready
+## Batch 12: Targeting (G3.2) [hard], Done 2026-11-11 (see B12-targeting.md)
 
 Tasks: from an attack or spell row, pick a token on the map; the tray shows the range in ft and the
 range band (`ranges.js`); out of range is shown, never refused. Escape cancels. Tests on the range
