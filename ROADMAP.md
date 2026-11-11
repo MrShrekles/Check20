@@ -31,10 +31,12 @@ None of the G0 to G4 work has been checked in a browser yet (G2.7).
 
 ### Open work
 
+**Read this first.** The "One sheet" stages S1 to S13 are all finished (2026-11-10). They were one part of this plan, not all of it. What is left is every unticked item below. Work it by batch number from the Batches table, in this order: 3, 4, 5 (map), 6, 7 (journal), 11 (stances), 12 (targeting), 14 (leftovers), 9 (style, and it must make the shared sheet look alike on the VTT and the Companion), 16 (Firestore rules), 13 (stress test), 17 (housekeeping). Batch 8 (moving files into `/shared`) is optional tidying and can be skipped. Items marked blocked wait on a ruling from the Narrator and are not part of finishing.
+
 Design picks below were settled with the Narrator on 2026-11-09.
 
 **Character and UI**
-- [ ] **Quick bar** (decided): a bar along the bottom, like a macro bar, that the player fills
+- [x] **Quick bar** (built in S11, VTT only): a bar along the bottom, like a macro bar, that the player fills
   themselves. Anything can be pinned: checks, attacks, special attacks, spells, features, stances,
   gear, and reference entries (a rule, a condition, a damage table). Pin from any row card, drag to
   reorder, saved per character, rolls go through the shared tray. The full sheet opens from one
@@ -67,15 +69,15 @@ Design picks below were settled with the Narrator on 2026-11-09.
 - [x] Sheet parity pass: "Inventory" and "Bio" in both apps, Level off the Companion's Bio, class features
   listed at the table from one shared list (`scripts/check20/featurelist.js`). Built 2026-11-09, not yet
   checked by hand; the side-by-side table of what still differs is in gaslight/docs/notes/sheet-parity.md
-- [ ] **One sheet, drawn once**: each sheet section (checks, health, inventory, features, spells, bio) built
+- [x] **One sheet, drawn once** (built in S4 to S12): each sheet section (checks, health, inventory, features, spells, bio) built
   by shared code and shown in both apps, only the layout differing between phone and desktop. Starts from
   `sheetview.js`. Still separate today: path and talent grouping, species features, where Spells, Notes,
   Wealth, Name and Species sit, and the Companion's Resources, Other Gains and Loyalty sections.
-- [ ] **Paper sheet printout** (asked 2026-11-09): print the active character from the VTT as a clean
+- [x] **Paper sheet printout** (built 2026-11-09, cut to two sides in S6b): print the active character from the VTT as a clean
   paper sheet (print stylesheet, light ink, no app chrome). Look at reusing the website's `charsheet.html`.
   Paper play is a first-class way to play, so rules that only work digitally are avoided: a shield
   takes a slot, not a hand.
-- [ ] One Rules: fold the rail's, the sidebar's and the Companion's into one (G0.4, G0.5)
+- [x] One Rules (built in S10): fold the rail's, the sidebar's and the Companion's into one (G0.4, G0.5)
 - [ ] Durations from the sheet's chips, the Rules tab and the group card; durations visible on the Companion
 - [ ] Companion: rename custom resources, Mana and casting check override, "Ask before rolling" switch
 
@@ -334,22 +336,22 @@ shared/
 | # | Batch | Tag | Waits on |
 |---|---|---|---|
 | 1 | Sheet quick wins: remove Level, Inventory tab, active character chip with pips and drop button, success glow | [routine] | built 2026-11-09, not yet checked by hand (notes: gaslight/docs/notes/B1.md) |
-| 2 | Quick bar: pin from any row card, reorder, per character, rolls through the tray, sheet opens from the bar | [hard] | |
+| 2 | Quick bar: pin from any row card, reorder, per character, rolls through the tray, sheet opens from the bar | [hard] | done in S11 |
 | 3 | Arrival: arrival marker, "Place your tokens", nearest revealed cell fallback; walls block player movement | [hard] | |
 | 4 | Map stability pass: rooms, walls and doors on square and isometric, the three fixed groups, tests | [hard] | |
 | 5 | Lamplight: line of sight against walls and doors, torches, remembered areas | [hard] | batch 4 |
 | 6 | Journal: Share (three audiences) and Show, rules block for per-player entries | [hard] | |
 | 7 | Journal: discussion thread on entries, Companion reads and writes room entries, offline cache | [routine] | batch 6 |
 | 8 | Extract `/shared`: move `scripts/check20/` and tokens, bridge, tests green | [hard] | |
-| 8b | One sheet, drawn once: shared section renderers for both apps | [hard] | batches 2 and 8 |
+| 8b | One sheet, drawn once: shared section renderers for both apps | [hard] | done in S4 to S12 |
 | 9 | Style pass: website loads tokens, one radius scale, Playfair on the Companion, spacing tokens | [routine] | batch 8 |
 | 10 | Join link: `/j/CODE` redirect, straight-in guest join, phone offered the Companion (G6.4) | [routine] | built 2026-11-09, not yet checked by hand |
-| 11 | Stances: one at a time, dropped at turn start, per-character cap, pip and pin | [routine] | batch 2 |
+| 11 | Stances: one at a time, dropped at turn start, per-character cap, pip and pin | [routine] | ready (quick bar is built) |
 | 11b | Inventory, proper: `equipped`, `fav`, `qty` in the shared shape, Equipped and Pack sections in both apps, weapon swap as an Off-Action | [hard] | built 2026-11-09, not yet checked by hand |
-| 11c | Paper sheet printout from the VTT | [routine] | |
+| 11c | Paper sheet printout from the VTT | [routine] | done 2026-11-09 and S6b |
 | 12 | G3.2 Targeting | [hard] | |
 | 13 | Stress test tooling and a measured player cap | [routine] | go-ahead |
-| 14 | Leftovers: G3.7, one Rules, image To back / To front, undo gaps, durations from chips and on the Companion | [routine] | |
+| 14 | Leftovers: G3.7, image To back / To front, undo gaps, durations from chips and on the Companion | [routine] | |
 | 15 | Player write-back per-field merge, character picker, cloud create | [hard] | done in S2, 2026-11-10 |
 | 16 | Firestore rules Stage 2 (emulator run, retire the catch-all) | [hard] | health ruling |
 | 17 | G6.3 README split, dead CSS sweep, worktree cleanup, Forge data fixes | [routine] | |
