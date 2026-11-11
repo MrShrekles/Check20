@@ -86,6 +86,48 @@ export function tickDurations(holders, by = 1) {
   return out;
 }
 
+/* ── Setting and showing them (B14b) ────────────────────────────────────── */
+
+/** A number of rounds as typed into a box: a whole number from 0 to 99. */
+export const clampRounds = v => Math.max(0, Math.min(99, Math.floor(Number(v) || 0)));
+
+/**
+ * Give a condition its rounds when it goes on, or when it is already on.
+ * Blank or 0 rounds leaves an existing count alone, so putting Bleeding on a
+ * crowd with the box empty does not wipe the rounds one of them already had.
+ * Returns true when a count was set.
+ */
+export function timeCondition(holder, name, rounds, clears = false) {
+  const n = clampRounds(rounds);
+  if (!n || !(holder?.conditions || []).includes(name)) return false;
+  setDuration(holder, name, n, clears);
+  return true;
+}
+
+/**
+ * The rounds left on each condition that is on and counted, as the room's
+ * order carries them to the phones: { Bleeding: 3 }, or null when none is.
+ */
+export function roundsOn(holder) {
+  const out = {};
+  for (const name of holder?.conditions || []) {
+    const n = roundsLeft(holder, name);
+    if (n > 0) out[name] = n;
+  }
+  return Object.keys(out).length ? out : null;
+}
+
+/** "Bleeding · 3r", or the bare name when it has no count. */
+export const durationLabel = (name, rounds) => {
+  const n = Math.floor(Number(rounds) || 0);
+  return n > 0 ? `${name} · ${n}r` : String(name);
+};
+
+/** Each condition on a holder (a character, a token or an entry of the
+    room's order) with its rounds, in the holder's own order. */
+export const durationLabels = holder =>
+  (holder?.conditions || []).map(name => durationLabel(name, roundsLeft(holder, name)));
+
 /** The chat line for one condition running out. */
 export function expiryLine({ holder, name, cleared }, who) {
   const whose = who || holder?.name || 'Someone';

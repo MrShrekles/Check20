@@ -757,6 +757,25 @@ canvas.tool-erase {
   text-overflow: ellipsis
 }
 
+/* B14b: the notes on a combatant's token, one short mark, all of them in the
+   hover. Gold when the player's own note leads. */
+.inote {
+  max-width: 14em;
+  padding: 0 5px;
+  font-size: calc(10.5px * var(--fs));
+  color: var(--cream);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  border: 1px solid var(--teal-deep);
+  border-radius: var(--radius-sm)
+}
+
+.inote.mine {
+  color: var(--gold-bright);
+  border-color: var(--gold)
+}
+
 .turncard .iv {
   font-family: var(--font-mono);
   font-size: calc(12px * var(--fs));

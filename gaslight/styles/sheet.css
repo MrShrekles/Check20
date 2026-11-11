@@ -1975,6 +1975,25 @@
   border-color: var(--gold)
 }
 
+/* B14b: the player's own note, one line. */
+.tcpnote input {
+  display: block;
+  width: 100%;
+  padding: 4px 6px;
+  font: inherit;
+  font-size: calc(11px * var(--fs));
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--teal);
+  border-left: 2px solid var(--gold-bright);
+  border-radius: var(--radius-sm)
+}
+
+.tcpnote input:focus {
+  outline: none;
+  border-color: var(--gold)
+}
+
 .tcnote.ro {
   padding: 5px 7px;
   font-size: calc(11px * var(--fs));
@@ -3039,6 +3058,26 @@
   font-size: calc(12px * var(--fs));
   color: var(--bg);
   background: var(--gold-bright)
+}
+
+/* B14b: the notes on the selected tokens. */
+.gnotes {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  margin: 0 0 8px;
+  font-size: calc(11px * var(--fs));
+  color: var(--cream)
+}
+
+.gnote {
+  padding: 2px 6px;
+  border-left: 2px solid var(--teal);
+  white-space: pre-wrap
+}
+
+.gnote.mine {
+  border-left-color: var(--gold-bright)
 }
 
 .gcensus {

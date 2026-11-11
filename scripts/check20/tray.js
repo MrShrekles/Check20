@@ -174,6 +174,32 @@ export function trayResult(model, roll, input = {}) {
   return out;
 }
 
+/* ── "Ask before rolling" (B14b) ─────────────────────────────────────────
+
+   The table has had the switch in its settings since G0.6 (`askBeforeRoll`,
+   on by default); the Companion gets the same switch. Off, a roll goes out as
+   the tray would have sent it with nothing touched: the check the item named,
+   the sheet's modifier, Disadvantage when a condition forces it, the damage as
+   written, and an optional Mana cost spent. On the phone the choice is the
+   device's, as the table mood's is. */
+
+/** The roll the tray would make if the player pressed Roll straight away. */
+export const trayAsIs = (model, roll) =>
+  trayResult(model, roll, { key: model.key, rollType: model.rollType });
+
+export const ASK_ROLL_KEY = 'arc-ask-before-roll';
+
+/** Does this device open the tray before a roll? On unless switched off. */
+export function askBeforeRolling() {
+  try { return !(typeof localStorage !== 'undefined' && localStorage.getItem(ASK_ROLL_KEY) === '0'); }
+  catch { return true; }
+}
+
+export function setAskBeforeRolling(on) {
+  try { if (on) localStorage.removeItem(ASK_ROLL_KEY); else localStorage.setItem(ASK_ROLL_KEY, '0'); }
+  catch { /* storage blocked: the switch is not kept */ }
+}
+
 /* Firestore refuses a field set to undefined, and the phone writes a message
    to the room exactly as it was built. */
 const defined = o => Object.fromEntries(Object.entries(o).filter(([, v]) => v !== undefined));

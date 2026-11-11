@@ -21,6 +21,7 @@ import {
   itemForCombatant, itemsEverywhere, tickDurations, expiryLine, fightSummary,
 } from './order.js';
 import { turnKey, settleStances } from '../../scripts/check20/stances.js';
+import { readableNotes, noteMark } from '../../scripts/check20/tokennotes.js';
 
 /** The item for a combatant, on whichever scene it is. The order is
     table-wide, so a fight left on another page still shows its wounds and
@@ -40,6 +41,15 @@ function dotFor(c, it) {
     if (ch?.color) return ch.color;
   }
   return 'var(--teal-soft)';
+}
+
+/* B14b: the notes on the token, by the token note's reading rule (the
+   Narrator's and the player's own), as one short mark with all of them in the
+   hover. A player sees only the notes on their own token. */
+function notePill(it) {
+  const m = noteMark(readableNotes(it, isPlayerMode() || state.playerView, PLAYER_CHAR_ID));
+  if (!m) return '';
+  return `<span class="inote${m.player ? ' mine' : ''}" title="${esc(m.full)}">&#9998; ${esc(m.short)}</span>`;
 }
 
 /* The same rule the hover plate follows: a player reads their own character
@@ -373,6 +383,7 @@ export function renderInit() {
       <span class="tcorder">${up ? '▸' : i + 1}</span>
       <span class="tcdot" style="background:${esc(dotFor(c, it))}"></span>
       <span class="tcwho">${esc(c.name)}</span>
+      ${notePill(it)}
       ${statusPill(c)}
       <span class="iv">${c.val}</span>
       <button class="x" title="Remove">&#10005;</button>

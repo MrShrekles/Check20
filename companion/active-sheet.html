@@ -159,6 +159,11 @@
                             <span id="player-enc-active-name">-</span>'s turn
                         </div>
                         <button class="done-btn" id="player-next-turn-btn" type="button" hidden>End My Turn</button>
+                        <label class="enc-note-field" id="player-token-note-wrap" hidden>
+                            <span class="enc-note-label">Note on your token</span>
+                            <input type="text" id="player-token-note" maxlength="140" autocomplete="off"
+                                placeholder="Holding the door, out of arrows" />
+                        </label>
                         <div id="player-encounter-list">
                             <p class="empty-hint">No encounter in progress.</p>
                         </div>
@@ -325,6 +330,15 @@
                     <span>Wear the table's mood</span>
                 </label>
                 <p class="settings-hint">The colours the Narrator sets for a scene, on the frame and at the edges of the screen. Off, this device keeps its own; the Gaslight table here follows the same choice.</p>
+            </div>
+
+            <div class="settings-section">
+                <div class="settings-section-title">Rolling</div>
+                <label class="settings-toggle">
+                    <input type="checkbox" id="ask-roll-toggle" checked />
+                    <span>Ask before rolling</span>
+                </label>
+                <p class="settings-hint">On, a roll opens the tray first: the check, a modifier, Advantage, the damage. Off, it rolls straight away as the sheet has it, with Disadvantage when a condition forces it. For this device.</p>
             </div>
 
             <div class="settings-section">

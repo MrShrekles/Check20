@@ -4,8 +4,10 @@
    all read three fields off the room document:
 
      rooms/{CODE}.encounter            [{ id, name, type, initiative, hp, maxHp,
-                                          conditions, hidden, defeated }]
-                                       (hp and maxHp on a 'player' only)
+                                          conditions, condRounds, hidden, defeated }]
+                                       (hp and maxHp on a 'player' only;
+                                       condRounds { name: rounds left } only
+                                       when a condition is counted, B14b)
      rooms/{CODE}.encounterRound       1-based
      rooms/{CODE}.encounterTurnIndex   an index into the companion's GROUPED order
 
@@ -39,6 +41,7 @@
    both apps; it is re-exported here so nothing that imported it moved. */
 
 export { groupedOrder } from '../../scripts/check20/rules.js';
+import { roundsOn } from '../../scripts/check20/durations.js';
 
 /** A stable id for a combatant, so the phone's target survives a re-sort. */
 export const combatantId = (c, i) =>
@@ -68,6 +71,10 @@ export function toEncounter(init, order, look) {
       initiative: Number(c.val) || 0,
       conditions: [...(ch?.conditions || it?.conditions || [])],
     };
+    /* B14b: the rounds left on what is counted, so a phone's order can say
+       "Bleeding · 3r" as the table's pips do. */
+    const rounds = roundsOn(ch?.conditions ? ch : it);
+    if (rounds) out.condRounds = rounds;
     /* Only a character's wounds go up. Everything else sends whether it is
        down and nothing more: every phone reads this list, a player gets no word
        or number for another token's health, and a monster's maxHp is its PL

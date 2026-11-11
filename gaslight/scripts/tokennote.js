@@ -24,6 +24,8 @@
 
    No DOM: the rules and the markup are strings, so the tests can reach them. */
 
+import { playerNoteOf, setPlayerNote, PLAYER_NOTE_MAX } from '../../scripts/check20/tokennotes.js';
+
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c =>
   ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -32,14 +34,11 @@ export const noteOf = it => String(it?.note ?? '').trim();
 
 export const hasNote = it => !!noteOf(it);
 
-/**
- * May whoever is looking read this token's note?
- * @param {object} it
- * @param {boolean} asPlayer  `isPlayerMode() || state.playerView`
- * @param {string} ownCharId  the id a player's own token is bound to
- */
-export const noteReadable = (it, asPlayer, ownCharId) =>
-  !asPlayer || (!!it?.charId && it.charId === ownCharId);
+/* May whoever is looking read this token's note? `noteReadable(it, asPlayer,
+   ownCharId)`, with asPlayer `isPlayerMode() || state.playerView`. Moved to
+   scripts/check20/tokennotes.js in B14b, where the player's own note (B14b)
+   reads by the same rule; re-exported so nothing that imported it moved. */
+export { noteReadable } from '../../scripts/check20/tokennotes.js';
 
 /** Set or clear. An empty note is taken off the item rather than kept as an
     empty string, so a token that never had one looks like one that never did. */
@@ -169,5 +168,47 @@ export function wireNote(root, it, changed) {
   // Escape puts it back, the way the name field does.
   box.addEventListener('keydown', e => {
     if (e.key === 'Escape') { box.value = it.note || ''; box.blur(); e.stopPropagation(); }
+  });
+}
+
+/* ---- the player's own note (B14b) ----
+
+   `it.playerNote`, written by the player whose token it is and nobody else,
+   and read by the rule above. The rules and the trip through the player's
+   moves document are scripts/check20/tokennotes.js. */
+
+/**
+ * The player's note on a token card:
+ *   - the player on their own token: a one-line box
+ *   - the Narrator: the note, read-only, when there is one
+ *   - anyone else: nothing
+ *
+ * @param {object} it
+ * @param {{editable: boolean, readable: boolean}} who
+ */
+export function playerNoteHTML(it, { editable, readable }) {
+  if (!readable) return '';
+  const text = playerNoteOf(it);
+  if (!editable) {
+    return text ? `<div class="tcnote ro tcpnote" title="The player's own note on their token">${esc(text)}</div>` : '';
+  }
+  const hint = 'Your note on your token: the Narrator sees it in the order.';
+  return `<div class="tcnote tcpnote">
+      <input type="text" data-pnote maxlength="${PLAYER_NOTE_MAX}" spellcheck="true"
+        placeholder="${esc(hint)}" title="${esc(hint)}" value="${esc(text)}">
+    </div>`;
+}
+
+/**
+ * Wire the player's box. Commits on change (blur or Enter); `send(text)` is
+ * what tells the room (sync.js publishMyNote).
+ */
+export function wirePlayerNote(root, it, send) {
+  const box = root.querySelector('[data-pnote]');
+  if (!box) return;
+  box.addEventListener('change', () => { if (setPlayerNote(it, box.value)) send(playerNoteOf(it)); });
+  box.addEventListener('keydown', e => {
+    if (e.key === 'Enter') { e.preventDefault(); box.blur(); }
+    if (e.key === 'Escape') { box.value = playerNoteOf(it); box.blur(); e.stopPropagation(); }
   });
 }

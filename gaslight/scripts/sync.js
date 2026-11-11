@@ -10,7 +10,8 @@
 
      rooms/{CODE}                      sceneId       which page is open
      rooms/{CODE}/board/{sceneId}      the board     items, layers, grid, light
-     rooms/{CODE}/moves/{uid}          a player's own token, written by them
+     rooms/{CODE}/moves/{uid}          a player's own token, written by them,
+                                       and their note on it (B14b)
 
    One document per scene rather than one per item. A board is 7KB for sixty
    tokens and 34KB for twenty pencil strokes — nowhere near Firestore's 1MB
@@ -50,6 +51,8 @@ import { nextFields } from './nextscenes.js';
 import { preloadMaps, stopPreload } from './roommaps.js';
 import { roomTurn } from './encounter.js';
 import { shareableItems } from './tokennote.js';
+import { itemsEverywhere } from './order.js';
+import { applyMoveNote, noteMove } from '../../scripts/check20/tokennotes.js';
 import { placeCallFor, takePlaceCall } from './arrivalspot.js';
 import { stepPlayer, damagePlayer, withSet } from '../../scripts/check20/narratorset.js';
 
@@ -471,6 +474,8 @@ export function placeTokenForPlayer(uid, { name = 'Player', color = '' } = {}) {
     return { it: existing, placed: false };
   }
   const it = dropToken({ name, color: color || '#4c6e6e', playerUid: uid });
+  // A note they wrote before they had a token (B14b) goes on it now.
+  applyMoveNote([it], uid, lastMoves.get(uid));
   toast(`${name} placed at centre of view`);
   // The point of placing it is that they can see it.
   publishBoard();
@@ -483,6 +488,8 @@ export function publishMyToken() {
   const it = state.items.find(i => i.charId === PLAYER_CHAR_ID);
   if (!it) return;
   const a = arc();
+  /* Merged, so the player's note (B14b), written by publishMyNote or from the
+     Companion, stays beside the position. */
   a.setDoc(a.doc(a.db, 'rooms', session.room, 'moves', a.uid), clean({
     sceneId: state.sceneId,
     x: it.x, y: it.y,
@@ -490,7 +497,17 @@ export function publishMyToken() {
     color: it.color || '',
     size: it.size || 1,
     at: Date.now(),
-  })).catch(err => console.warn('[gaslight] could not send your token:', err));
+  }), { merge: true }).catch(err => console.warn('[gaslight] could not send your token:', err));
+}
+
+/** A player tells the room their note on their own token (B14b). The note
+    goes in the same document as the position, merged beside it; the Narrator's
+    table puts it on the token and publishes the board. */
+export function publishMyNote(text) {
+  if (!isPlayerMode() || !ready()) return;
+  const a = arc();
+  a.setDoc(a.doc(a.db, 'rooms', session.room, 'moves', a.uid), noteMove(text), { merge: true })
+    .catch(err => console.warn('[gaslight] could not send your note:', err));
 }
 
 /**
@@ -500,8 +517,19 @@ export function publishMyToken() {
  * queued — the player's own document holds the latest position, so switching
  * to that scene picks it up from the next snapshot anyway.
  */
+const lastMoves = new Map();   // uid -> their moves document, as last read
+
 function applyMove(uid, move) {
-  if (!move || move.sceneId !== state.sceneId) return;
+  if (!move) return;
+  lastMoves.set(uid, move);
+  /* The player's note first (B14b): it belongs to their token on every page,
+     and a Companion player's document carries the note and no position. */
+  if (applyMoveNote(itemsEverywhere(state), uid, move)) {
+    requestDraw();
+    onBoard?.();
+    publishBoard();
+  }
+  if (move.sceneId !== state.sceneId) return;
   let it = state.items.find(i => i.playerUid === uid);
 
   applying = true;

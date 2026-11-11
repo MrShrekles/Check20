@@ -7,14 +7,22 @@
 
    So the marquee opens this. It does the things that are tedious one token at
    a time: rolling the whole fight into the order, putting the same damage
-   through six Brutes, marking everyone in a blast radius. */
+   through six Brutes, marking everyone in a blast radius.
+
+   B14b: a condition put on from here can be given rounds, with the same
+   remembered "For [ ] rounds, then take it off" the token cards' picker has
+   (conditions.js pickerTimer), and a condition already on takes the rounds
+   too. The notes on the selected tokens, the Narrator's and each player's own,
+   are listed under the census. */
 
 import { state, ui } from './state.js';
 import { $, esc, toast, safeColor } from './dom.js';
 import { requestDraw, anchorCardBeside } from './view.js';
 import { w2s, itemBounds } from './geometry.js';
 import { applyDamage, reconcile } from './character.js';
-import { allConditions, toggleCondition } from './conditions.js';
+import { allConditions, toggleCondition, pickerTimer } from './conditions.js';
+import { timeCondition, clampRounds } from '../../scripts/check20/durations.js';
+import { readableNotes } from '../../scripts/check20/tokennotes.js';
 import { rollSelectedIntoOrder } from './initiative.js';
 import { addMsg, now } from './chat.js';
 import { isPlayerMode } from './session.js';
@@ -65,16 +73,34 @@ function damageAll(items, amount) {
   return told;
 }
 
-/** Put a condition on everything that can hold one, or take it off everything. */
-function conditionAll(items, name, on) {
+/** Put a condition on everything that can hold one, or take it off everything.
+    Going on, `timing` ({ rounds, clears }) gives it rounds, on those that
+    already had it too. */
+function conditionAll(items, name, on, timing = null) {
   let touched = 0;
   for (const it of items) {
     const holder = charOf(it) || it;
     holder.conditions ||= [];
     const has = holder.conditions.includes(name);
-    if (has !== on) { toggleCondition(holder, name); touched++; }
+    let changed = false;
+    if (has !== on) { toggleCondition(holder, name); changed = true; }
+    if (on && timing && timeCondition(holder, name, timing.rounds, timing.clears)) changed = true;
+    if (changed) touched++;
   }
   return touched;
+}
+
+/* Every note on the selection, with whose token it is on. The group card is
+   the Narrator's alone, so every note reads. */
+function notesHTML(items) {
+  const rows = [];
+  for (const it of items) {
+    for (const n of readableNotes(it, false, '')) {
+      rows.push(`<div class="gnote${n.from === 'player' ? ' mine' : ''}"
+        title="${n.from === 'player' ? "The player's own note" : 'Your note'}"><b>${esc(it.name || 'Token')}</b> ${esc(n.text)}</div>`);
+    }
+  }
+  return rows.length ? `<div class="gnotes">${rows.join('')}</div>` : '';
 }
 
 export function showGroupCard() {
@@ -96,6 +122,7 @@ export function showGroupCard() {
     <div class="gdots">${items.slice(0, 14).map(i =>
       `<span class="gdot" style="background:${safeColor(i.color)}" title="${esc(i.name || '')}"></span>`).join('')}
       ${items.length > 14 ? `<span class="gmore">+${items.length - 14}</span>` : ''}</div>
+    ${notesHTML(items)}
 
     <div class="tcrow">
       <span class="tclbl">Damage</span>
@@ -110,6 +137,11 @@ export function showGroupCard() {
       </select>
       <button class="tcstep" data-gc="cond-on" title="Put it on all of them">+</button>
       <button class="tcstep" data-gc="cond-off" title="Take it off all of them">−</button>
+    </div>
+    <div class="condtimer" title="Counted down by the order's rounds. Blank lasts until taken off.">
+      <label>For <input type="number" min="0" max="99" data-gc-rounds
+        value="${pickerTimer.rounds || ''}" placeholder="–"> rounds</label>
+      <label><input type="checkbox" data-gc-clears${pickerTimer.clears ? ' checked' : ''}> then take it off</label>
     </div>
 
     <div class="tcbtns">
@@ -127,6 +159,15 @@ export function showGroupCard() {
   const cy = boxes.reduce((n, b) => n + b.y + b.h / 2, 0) / (boxes.length || 1);
   anchorCardBeside(card, { x: cx, y: cy, size: 1 }, w2s(cx, cy), state.grid.size, state.cam.z);
   card.classList.add('on');
+
+  /* Read as typed, as the token cards' picker does: the card redraws on every
+     action, and the numbers live in the shared timer, not the box. */
+  card.oninput = e => {
+    if (e.target.matches('[data-gc-rounds]')) pickerTimer.rounds = clampRounds(e.target.value);
+  };
+  card.onchange = e => {
+    if (e.target.matches('[data-gc-clears]')) pickerTimer.clears = e.target.checked;
+  };
 
   card.onclick = e => {
     const a = e.target.closest('[data-gc]')?.dataset.gc;
@@ -155,11 +196,14 @@ export function showGroupCard() {
 
     if (a === 'cond-on' || a === 'cond-off') {
       const name = card.querySelector('[data-gc-cond]').value;
-      const n = conditionAll(live, name, a === 'cond-on');
-      if (!n) return toast(`Nothing changed — they all ${a === 'cond-on' ? 'have' : 'lack'} ${name}`);
+      const going = a === 'cond-on';
+      const rounds = going ? pickerTimer.rounds : 0;
+      const n = conditionAll(live, name, going, rounds ? { rounds, clears: pickerTimer.clears } : null);
+      if (!n) return toast(`Nothing changed: they all ${going ? 'have' : 'lack'} ${name}`);
+      const span = rounds ? ` for ${rounds} round${rounds === 1 ? '' : 's'}${pickerTimer.clears ? ', then it comes off' : ''}` : '';
       addMsg({
         type: 'sys',
-        text: `${name} ${a === 'cond-on' ? 'put on' : 'taken off'} ${n} token${n === 1 ? '' : 's'}.`,
+        text: `${name} ${going ? 'put on' : 'taken off'} ${n} token${n === 1 ? '' : 's'}${span}.`,
         time: now(),
       });
     }

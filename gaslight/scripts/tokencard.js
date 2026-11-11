@@ -18,8 +18,8 @@ import { showPopFor } from './props.js';
 import { cardActions, attackWith } from './gear.js';
 import { askRoll } from './rolltray.js';
 import { isPlayerMode, PLAYER_CHAR_ID } from './session.js';
-import { noteHTML, wireNote, noteReadable } from './tokennote.js';
-import { presenceOf, stepPlayerVitals, damagePlayerVitals } from './sync.js';
+import { noteHTML, wireNote, noteReadable, playerNoteHTML, wirePlayerNote } from './tokennote.js';
+import { presenceOf, stepPlayerVitals, damagePlayerVitals, publishMyNote } from './sync.js';
 import { viewPlayerSheet } from './sheetwin.js';
 import { presenceVitals } from '../../scripts/check20/narratorset.js';
 
@@ -52,7 +52,8 @@ function showPlayerCard(it, p) {
   tokenItem = it;
   const v = presenceVitals(p) || { woundsCur: 0, woundsMax: 0, armor: 0, conditions: [] };
   const card = $('tokenCard');
-  const note = noteHTML(it, { editable: true, readable: true });
+  const note = noteHTML(it, { editable: true, readable: true })
+    + playerNoteHTML(it, { editable: false, readable: true });
   card.innerHTML = `
     <div class="tchead">
       <span class="rdot" style="background:${safeColor(it.color)}"></span>
@@ -131,7 +132,11 @@ export function showTokenCard(it) {
      read-only: their edits would never reach the room, since the narrator's
      board is the one that is published. */
   const asPlayer = isPlayerMode() || state.playerView;
-  const note = noteHTML(it, { editable: !asPlayer, readable: noteReadable(it, asPlayer, PLAYER_CHAR_ID) });
+  const readable = noteReadable(it, asPlayer, PLAYER_CHAR_ID);
+  /* B14b: the player writes a note of their own on their own token; the
+     Narrator reads it here and in the order and the group card. */
+  const note = noteHTML(it, { editable: !asPlayer, readable })
+    + playerNoteHTML(it, { editable: asPlayer && it.charId === PLAYER_CHAR_ID, readable });
 
   card.innerHTML = `
     <div class="tchead">
@@ -199,6 +204,7 @@ export function showTokenCard(it) {
 
   wireConditionPicker(card, ch, condUI, () => syncAfterEdit(ch));
   wireNote(card, it, requestDraw);
+  wirePlayerNote(card, it, text => { publishMyNote(text); requestDraw(); });
 
   anchorCardBeside(card, it, w2s(it.x, drawnY(it)), state.grid.size, state.cam.z);
   card.classList.add('on');

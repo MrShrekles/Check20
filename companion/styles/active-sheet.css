@@ -4260,6 +4260,34 @@ body[data-page-title="Active-Sheet"] #site-header {
 .enc-hp-bar-fill { height: 100%; border-radius: var(--radius-pill); transition: width 0.25s; }
 
 /* ── PLAYER ENCOUNTER READ-ONLY VIEW ──────────────────────────────────────── */
+/* B14b: a player's note on their own token, written here, shown on their card. */
+.enc-note-field {
+    display: block;
+    margin: 8px 0;
+}
+.enc-note-label {
+    display: block;
+    margin-bottom: 4px;
+    font-size: calc(11px * var(--fs));
+    color: var(--text-muted);
+}
+.enc-note-field input {
+    width: 100%;
+    min-height: 44px;
+    padding: 6px 12px;
+    border-radius: var(--radius-touch);
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--text);
+    font-family: inherit;
+    font-size: calc(15px * var(--fs));
+}
+.enc-readonly-note {
+    display: block;
+    margin-top: 2px;
+    font-size: calc(10.5px * var(--fs));
+    color: var(--accent2);
+}
 .enc-readonly-conds {
     font-size: calc(10px * var(--fs));
     color: var(--text-muted);

@@ -7,6 +7,7 @@
 import { get } from './data.js';
 import { CHECK_KEYS } from './character.js';
 import { setDuration, dropDuration, roundsLeft } from './order.js';
+import { clampRounds } from '../../scripts/check20/durations.js';
 import { disadvantageFrom } from '../../scripts/check20/tray.js';
 
 /* Condition name -> the check keys it penalises, or 'all'. Shared with the
@@ -114,6 +115,10 @@ export function toggleCondition(ch, name) {
    saved: tomorrow's first condition starts open-ended. */
 const timer = { rounds: 0, clears: false };
 
+/** The same remembered rounds and tick, for the group card (B14b): a mob
+    handed Slowed from the group card gets what the token cards hand out. */
+export const pickerTimer = timer;
+
 /* ---- picking conditions from a token ----
 
    Both cards need the same thing: the conditions already on something, and a
@@ -206,7 +211,7 @@ export function wireConditionPicker(root, holder, state, onChange) {
      redraw would take the caret out of the box being typed in. */
   const rounds = root.querySelector('[data-cond-rounds]');
   if (rounds) rounds.addEventListener('input', () => {
-    timer.rounds = Math.max(0, Math.min(99, Math.floor(+rounds.value || 0)));
+    timer.rounds = clampRounds(rounds.value);
   });
   const clears = root.querySelector('[data-cond-clears]');
   if (clears) clears.addEventListener('change', () => { timer.clears = clears.checked; });

@@ -39,8 +39,14 @@ import * as invite from './invite.js';
 import * as accent from './accent.js';
 /* Named, not spread whole: shape.js already exports a pruneDurations that the
    Companion's load path relies on. */
-import { setDuration, dropDuration, roundsLeft, tickDurations, expiryLine } from './durations.js';
-const durations = { setDuration, dropDuration, roundsLeft, tickDurations, expiryLine };
+import {
+  setDuration, dropDuration, roundsLeft, tickDurations, expiryLine,
+  clampRounds, timeCondition, roundsOn, durationLabel, durationLabels,
+} from './durations.js';
+const durations = {
+  setDuration, dropDuration, roundsLeft, tickDurations, expiryLine,
+  clampRounds, timeCondition, roundsOn, durationLabel, durationLabels,
+};
 import * as charmerge from './charmerge.js';
 import * as narratorset from './narratorset.js';
 import * as lookups from './sheet/lookups.js';
@@ -72,6 +78,8 @@ import * as rulesref from './rulesref.js';
 import * as mood from './mood.js';
 /* B11: stances (take, leave, the cap, dropped as the holder's turn starts). */
 import * as stances from './stances.js';
+/* B14b: notes on a token (who may read them, the player's own). */
+import * as tokennotes from './tokennotes.js';
 /* B7: the journal's room copy (who may read an entry, the room document, the
    offline copy, the thread). Under its own name, Check20.journal, and not
    spread: visibilityOf, entriesFor and the like are generic names that would
@@ -90,6 +98,6 @@ window.Check20Sheet = Object.freeze({
   progression: progressionSection,
   ...html, ...rowcard, ...reorder, ...origins, ...formulas, ...lookups,
 });
-window.Check20 = Object.freeze({ ...dice, ...rules, ...detect, ...character, ...shape, ...cards, ...tray, ...inventory, ...sheetview, ...featurelist, ...invite, ...accent, ...durations, ...charmerge, ...narratorset, ...lookups, ...rulesref, ...stances, journal, ...mood });
+window.Check20 = Object.freeze({ ...dice, ...rules, ...detect, ...character, ...shape, ...cards, ...tray, ...inventory, ...sheetview, ...featurelist, ...invite, ...accent, ...durations, ...charmerge, ...narratorset, ...lookups, ...rulesref, ...stances, journal, ...tokennotes, ...mood });
 document.dispatchEvent(new CustomEvent('check20-ready'));
 document.dispatchEvent(new CustomEvent('check20-sheet-ready'));

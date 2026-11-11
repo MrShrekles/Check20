@@ -432,6 +432,9 @@ function openTray(roll, opts, done) {
     const C = C20();
     const base = { charName: state.char.name || '', conditions: [...state.activeConditions], ...roll };
     const model = C.trayModel(base, { modFor: trayModFor, disFor: trayDisFor, ...opts });
+    // B14b: "Ask before rolling" off on this device (Settings): the roll goes
+    // out as the tray would have sent it untouched, as at the table.
+    if (C.askBeforeRolling && !C.askBeforeRolling()) return done(C.trayAsIs(model, base));
     _tray = {
         roll: base, model, done,
         input: { extra: 0, formula: model.damage?.formula || '', type: model.damage?.type || '', spend: true },
@@ -756,6 +759,12 @@ function bindSettings() {
             C20().setMoodOff?.(!moodToggle.checked);
             wearRoomMood(_roomMood);
         });
+    }
+    // B14b: the table's "Ask before rolling", for this device.
+    const askToggle = document.getElementById('ask-roll-toggle');
+    if (askToggle) {
+        askToggle.checked = C20().askBeforeRolling?.() !== false;
+        askToggle.addEventListener('change', () => C20().setAskBeforeRolling?.(askToggle.checked));
     }
     document.getElementById('settings-close')?.addEventListener('click', closeSettings);
     document.getElementById('settings-scrim')?.addEventListener('click', closeSettings);
@@ -2109,6 +2118,50 @@ function settleMyStances(data, mine) {
     } catch (e) { console.warn('[ARC] stances not settled:', e); }
 }
 
+// B14b: a player's note on their own token ("holding the door"). The board
+// is the Narrator's; a player writes only their own rooms/{CODE}/moves/{uid},
+// so the note is merged into it (scripts/check20/tokennotes.js noteMove) and
+// the table puts it on the token, in its order strip and its group card. The
+// phone keeps its own copy per room to show on its own card in the order.
+const tokenNoteKey = room => `arc-token-note:${room}`;
+
+function myTokenNote() {
+    const room = localStorage.getItem('arc-room');
+    if (!room) return '';
+    try { return localStorage.getItem(tokenNoteKey(room)) || ''; } catch { return ''; }
+}
+
+function syncTokenNoteField() {
+    const wrap = document.getElementById('player-token-note-wrap');
+    const box = document.getElementById('player-token-note');
+    if (!wrap || !box) return;
+    wrap.hidden = !localStorage.getItem('arc-room');
+    if (document.activeElement !== box) box.value = myTokenNote();
+}
+
+async function sendTokenNote(text) {
+    const arc  = window.__arc;
+    const room = localStorage.getItem('arc-room');
+    const C = C20();
+    if (!room || !C?.noteMove) return;
+    const fields = C.noteMove(text);
+    try { localStorage.setItem(tokenNoteKey(room), fields.playerNote); } catch {}
+    renderEncounterReadonly(_lastEncounterData || {});
+    if (!arc?.db || !arc.uid) return hostToast('Saved here; it reaches the table once you are online');
+    try {
+        await arc.setDoc(arc.doc(arc.db, 'rooms', room, 'moves', arc.uid), fields, { merge: true });
+        hostToast(fields.playerNote ? 'Note sent to the table' : 'Note cleared');
+    } catch (e) {
+        console.warn('[ARC] token note not sent:', e);
+        hostToast('The note did not reach the table');
+    }
+}
+
+document.getElementById('player-token-note')?.addEventListener('change', e => sendTokenNote(e.target.value));
+document.getElementById('player-token-note')?.addEventListener('keydown', e => {
+    if (e.key === 'Enter') { e.preventDefault(); e.target.blur(); }
+});
+
 function renderEncounterReadonly(data) {
     _lastEncounterData = data;
     const listEl  = document.getElementById('player-encounter-list');
@@ -2125,6 +2178,7 @@ function renderEncounterReadonly(data) {
 
     if (roundEl) roundEl.textContent = round;
     if (timeEl)  timeEl.textContent  = encTime(round);
+    syncTokenNoteField();
 
     if (!enc.length) {
         listEl.innerHTML = '<p class="empty-hint">No encounter in progress.</p>';
@@ -2174,8 +2228,10 @@ function renderEncounterReadonly(data) {
         const maxHp = c.maxHp || 1;
         const pct   = maxHp > 0 ? Math.max(0, Math.min(100, Math.round((hp / maxHp) * 100))) : 0;
         const barClr = pct > 60 ? 'var(--hp-ok,#4caf50)' : pct > 25 ? 'var(--hp-warn,#ff9800)' : 'var(--hp-crit,#f44336)';
-        const conds = (c.conditions || []).join(' · ');
+        // B14b: rounds beside a counted condition, "Bleeding · 3r", as the table's pips.
+        const conds = (C20()?.durationLabels ? C20().durationLabels(c) : (c.conditions || [])).join(', ');
         const isPlayer = c.type === 'player';
+        const myNote = isPlayer && c.name === state.char?.name ? myTokenNote() : '';
         const isEvent  = c.type === 'event';
         const isNpc    = c.type === 'npc';
         const isTargeted = playerTarget === c.name;
@@ -2184,7 +2240,8 @@ function renderEncounterReadonly(data) {
                 <span class="enc-init-badge${isPlayer ? ' enc-init-badge--player' : ''}${isNpc ? ' enc-init-badge--npc' : ''}">${c.initiative || 0}</span>
                 <div class="enc-mon-info">
                     <span class="enc-name">${c.name}</span>
-                    ${conds ? `<span class="enc-readonly-conds">${conds}</span>` : ''}
+                    ${conds ? `<span class="enc-readonly-conds">${escHtml(conds)}</span>` : ''}
+                    ${myNote ? `<span class="enc-readonly-note" title="Your note on your token">&#9998; ${escHtml(myNote)}</span>` : ''}
                 </div>
                 ${isTargeted ? '<span class="enc-readonly-active-tag enc-readonly-active-tag--targeted">🎯</span>' : isActive ? '<span class="enc-readonly-active-tag">▶</span>' : ''}
             </div>
