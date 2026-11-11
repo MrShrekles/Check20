@@ -143,6 +143,23 @@ function ok(cond, what) {
   ok(read('gaslight/scripts/journal.js').includes('thread: threadOn(j) ? threadFor(j) : []'), 'the list searches the lines it shows');
 }
 
+/* ---- B17: the creator's and Home's dead CSS ---- */
+{
+  const gone = {
+    'companion/styles/create-char.css': ['.guide-progression', '.guide-prog-', '.extra-equip-', '.review-sub'],
+    'companion/styles/home.css': ['.home-char-label', '.home-soon'],
+  };
+  for (const [file, names] of Object.entries(gone)) {
+    const css = read(file);
+    ok(css.length > 0, `${file} is there`);
+    for (const n of names) ok(!css.includes(n), `${n} is gone from ${file}`);
+    is((css.match(/\{/g) || []).length, (css.match(/\}/g) || []).length, `${file} braces balance`);
+  }
+  const markup = read('companion/create-char.html') + read('scripts/create-char.js') + read('companion/home.html') + read('scripts/home.js');
+  ok(!/guide-prog|extra-equip-(row|info|name|notes|cat)|review-sub|home-soon|home-char-label/.test(markup), 'and nothing in the creator or Home uses them');
+  ok(read('companion/styles/create-char.css').includes('.review-stats') && read('companion/styles/home.css').includes('.home-char-name'), 'their live neighbours stay');
+}
+
 /* ---- report ---- */
 
 console.log(`\n  ${pass} passed, ${fail} failed\n`);

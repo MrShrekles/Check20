@@ -63,15 +63,6 @@ body {
 
 .home-char { text-align: center; }
 
-.home-char-label {
-    font-size: calc(11px * var(--fs));
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    color: var(--text-muted);
-    margin-bottom: 4px;
-}
-
 .home-char-name {
     font-size: calc(22px * var(--fs));
     font-weight: 700;
@@ -477,21 +468,6 @@ body {
     margin-top: 6px;
     min-width: 140px;
     letter-spacing: 0.08em;
-}
-
-/* ── LEGACY ─────────────────────────────────────────────────────── */
-
-.home-soon {
-    font-size: calc(10px * var(--fs));
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-    border: 1px solid currentColor;
-    border-radius: var(--radius-pill);
-    padding: 2px 6px;
-    margin-left: 6px;
-    vertical-align: middle;
-    opacity: 0.7;
 }
 
 /* ── ACCOUNT ──────────────────────────────────────────────────────────────── */

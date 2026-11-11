@@ -843,27 +843,6 @@ details[open] .guide-feat-summary { background: rgba(70, 100, 100, 0.08); }
 
 .guide-sub em { font-style: italic; color: var(--text-muted); }
 
-.guide-progression { margin-top: 8px; }
-.guide-prog-head {
-    font-size: calc(11px * var(--fs)); font-weight: 700; color: var(--text-muted);
-    cursor: pointer; list-style: none; padding: 4px 0;
-}
-.guide-prog-head::-webkit-details-marker { display: none; }
-.guide-prog-list { display: flex; flex-direction: column; gap: 2px; padding-top: 4px; }
-.guide-prog-row {
-    display: flex; align-items: center; gap: 6px;
-    font-size: calc(11px * var(--fs)); padding: 3px 0;
-    border-top: 1px solid rgba(70, 100, 100, 0.2);
-}
-.guide-prog-upgrade { opacity: 0.7; }
-.guide-prog-lvl  { font-size: calc(10px * var(--fs)); color: var(--text-muted); min-width: 24px; }
-.guide-prog-name { flex: 1; font-weight: 600; }
-.guide-prog-type { font-size: calc(10px * var(--fs)); color: var(--text-muted); }
-.guide-prog-check {
-    font-size: calc(10px * var(--fs)); font-weight: 700; color: var(--gold-mid);
-    background: rgba(47, 79, 79, 0.45); border-radius: var(--radius-xs); padding: 1px 5px;
-}
-
 .stat-stepper {
     display: flex;
     align-items: center;
@@ -995,11 +974,6 @@ details[open] .guide-feat-summary { background: rgba(70, 100, 100, 0.08); }
 .name-style-btn:active { transform: scale(0.97); }
 
 .detail-equip-add { display: flex; flex-direction: column; }
-.extra-equip-row  { display: flex; align-items: center; gap: 8px; padding: 6px 0; border-top: 1px solid rgba(70,100,100,0.2); margin-top: 4px; }
-.extra-equip-info { flex: 1; display: flex; flex-direction: column; gap: 1px; }
-.extra-equip-name  { font-size: calc(13px * var(--fs)); font-weight: 700; }
-.extra-equip-notes { font-size: calc(11px * var(--fs)); color: var(--text-muted); }
-.extra-equip-cat   { font-size: calc(10px * var(--fs)); color: var(--teal-text); text-transform: uppercase; letter-spacing: 0.05em; }
 
 .detail-textarea {
     width: 100%;
@@ -1056,12 +1030,6 @@ details[open] .guide-feat-summary { background: rgba(70, 100, 100, 0.08); }
     color: var(--cream);
     min-width: 56px;
     flex-shrink: 0;
-}
-
-.review-sub {
-    font-size: calc(12px * var(--fs));
-    color: var(--text-muted);
-    font-weight: 400;
 }
 
 .review-stats {

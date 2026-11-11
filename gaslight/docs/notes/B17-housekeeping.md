@@ -94,3 +94,19 @@ Not the same entries, for reference: `monsterbase.json` and `monstertype.json` h
 - `cd gaslight && npm run keys`: it reports keys written to `docs/interface.md`. (It writes LF line endings, as it always did.)
 - Narrator page, in a room: roll a damage table twice from the reference grid (2 rolls). One card shows both rolls, with the effect of a condition result, in the Narrator page, at the table and on a phone.
 - A paper sheet with contacts still reads "Friendly (+2)" style lines under Loyalty & NPCs.
+
+## Follow-ups 2026-11-11
+
+The creator's and Home's candidates are swept. Each was looked up as a plain substring in every `.html`, `.js`, `.mjs` and `.json` outside `_archive/`, and for a run-time prefix (`guide-${`, `prog-${`, `equip-${`, `extra-${`, `review-${`, `home-${`): no hits but the CSS itself. `extra-equip` appears only inside the ids `roll-extra-equip` and `detail-extra-equip`, which no removed rule selects.
+
+| File | Removed |
+|---|---|
+| `companion/styles/create-char.css` | `.guide-progression`, `.guide-prog-*` (the old progression list in the class guide), `.extra-equip-*`, `.review-sub` |
+| `companion/styles/home.css` | `.home-char-label`, `.home-soon` and its empty "LEGACY" heading |
+
+Kept: their live neighbours (`.guide-sub`, `.detail-equip-add`, `.review-stats`, `.home-char-name`). `analytics.css` was not in this list and was left. Brace counts checked in the tests (`gaslight/tests/followups-2026-11-11.test.mjs`). The Companion's cache went to `arc20-v73` in the same run (for the token note), so phones pick these up too.
+
+Check by hand:
+
+1. Companion, Create Character: walk every step to Review. The class guide, the extra equipment box and the review card look as before.
+2. Companion Home: the current character block and the account block look as before.
