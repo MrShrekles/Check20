@@ -109,7 +109,7 @@ Tasks: from an attack or spell row, pick a token on the map; the tray shows the 
 range band (`ranges.js`); out of range is shown, never refused. Escape cancels. Tests on the range
 maths, notes `docs/notes/B12-targeting.md`.
 
-## Batch 14: Leftovers [routine], Ready
+## Batch 14: Leftovers [routine], 14a done 2026-11-11 (see B14a-map-items.md); 14b in progress or handed off (see B14b-durations-companion.md)
 
 Tasks: G3.7 confirm the Style dead end is gone (one click); images To back / To front; undo for
 rooms, doors, panel-placed tokens, image move and lock; durations from the sheet's chips, the
@@ -145,6 +145,18 @@ modals, old-name aliases, after batch 9); remove finished worktrees under `.clau
 loyalty bands written once; `isFreeStep` for second opening steps; converge `dmg-table` cards.
 G6.1 Forge data fixes (Skeleton and Ice Elemental PL, Summon Dragon's Whisper) need the Forge app
 and the Narrator's numbers; list them, do not guess values.
+
+## Handoff, 2026-11-11 (usage ran out)
+
+Done today, each with a check-by-hand list in its notes: batches 4, 6, 7, 11, 12, 14a. Nothing pushed; nothing checked in a browser.
+
+Pick up in this order:
+1. Batch 14b: read the "Left to do" section of B14b-durations-companion.md (if it is missing, 14b finished; check `git log`). Finish it, run `npm run verify`, then tick ROADMAP.md (Batch 14 row and the durations, Companion and player-note Open work items, plus G3.7 and the images and undo items from 14a).
+2. Batch 9 (style pass): not started. Runs alone; it touches the shared stylesheets.
+3. Batch 17 (housekeeping): not started; after batch 9. Remove only worktrees under `.claude/worktrees` with no uncommitted or unmerged work (two locked ones from 2026-11-11, `agent-a6a2861fae89aedb7` and `agent-a97284f934e1c2442`, are empty and on an old commit). G6.1: list the Forge values needed, do not guess them. G3.7 (14a): delete the README "Known to be missing" line for the Style dead end once clicked through.
+4. Batch 5 (Lamplight) waits on the Narrator's hand check of batch 4. Batch 16 waits on the health ruling; batch 13 on the emulator and the go-ahead.
+
+Agents in one checkout: commit with explicit paths only (`git commit -- <files>`); the user has unrelated staged deletions under `data/.backups` and other uncommitted files that must stay out of commits. Isolated worktrees failed on this machine (drive letter case).
 
 ## Not part of finishing
 
