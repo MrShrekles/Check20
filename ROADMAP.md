@@ -31,7 +31,7 @@ None of the G0 to G4 work has been checked in a browser yet (G2.7).
 
 ### Open work
 
-**Read this first.** The "One sheet" stages S1 to S13 are all finished (2026-11-10). They were one part of this plan, not all of it. What is left is every unticked item below. Work it by batch number from the Batches table, in this order: 3, 4, 5 (map), 6, 7 (journal), 11 (stances), 12 (targeting), 14 (leftovers), 9 (style, and it must make the shared sheet look alike on the VTT and the Companion), 16 (Firestore rules), 13 (stress test), 17 (housekeeping). Batch 8 (moving files into `/shared`) is optional tidying and can be skipped. Items marked blocked wait on a ruling from the Narrator and are not part of finishing. Batches 3, 4, 6, 7, 11, 12 and 14a are done (2026-11-10, 2026-11-11); see the Handoff section of the batch plan. Tasks and readiness for every batch after them are in `gaslight/docs/notes/batch-plan.md`; start there with batch 5.
+**Read this first.** The "One sheet" stages S1 to S13 are all finished (2026-11-10). They were one part of this plan, not all of it. What is left is every unticked item below. Work it by batch number from the Batches table, in this order: 3, 4, 5 (map), 6, 7 (journal), 11 (stances), 12 (targeting), 14 (leftovers), 9 (style, and it must make the shared sheet look alike on the VTT and the Companion), 16 (Firestore rules), 13 (stress test), 17 (housekeeping). Batch 8 (moving files into `/shared`) is optional tidying and can be skipped. Items marked blocked wait on a ruling from the Narrator and are not part of finishing. Batches 3, 4, 6, 7, 11, 12 and 14 are done (2026-11-10, 2026-11-11); see the Handoff section of the batch plan. Tasks and readiness for every batch after them are in `gaslight/docs/notes/batch-plan.md`; start there with batch 5.
 
 Design picks below were settled with the Narrator on 2026-11-09.
 
@@ -78,7 +78,7 @@ Design picks below were settled with the Narrator on 2026-11-09.
   Paper play is a first-class way to play, so rules that only work digitally are avoided: a shield
   takes a slot, not a hand.
 - [x] One Rules (built in S10): fold the rail's, the sidebar's and the Companion's into one (G0.4, G0.5)
-- [ ] Durations from the sheet's chips, the Rules tab and the group card; durations visible on the Companion
+- [x] Durations from the sheet's chips, the Rules tab and the group card; durations visible on the Companion (batch 14b, 2026-11-11; notes in gaslight/docs/notes/B14b-durations-companion.md)
 - [ ] Companion: rename custom resources, Mana and casting check override, "Ask before rolling" switch
 
 **Map and tokens**
@@ -99,8 +99,8 @@ Design picks below were settled with the Narrator on 2026-11-09.
   cell edges. Sight (ruled 2026-11-09): a character sees 30 ft, plus 5 ft per 2 Observation. Torches are optional: default token sight is the norm, and a placed torch lights 30 ft. Nobody tracks torch fuel or carried light.
 - [x] G3.2 Targeting: pick a token from an attack or spell, range shown in the tray, never refused (batch 12, 2026-11-11, not yet checked by hand; notes in gaslight/docs/notes/B12-targeting.md)
 - [ ] G3.3 Token art (blocked on D9)
-- [ ] G3.7 Confirm the Style dead end is gone (one click)
-- [ ] Images: To back / To front; undo for rooms, doors, panel-placed tokens, image move and lock
+- [x] G3.7 Confirm the Style dead end is gone (one click) (batch 14a: confirmed in code; delete the README "Known to be missing" line once clicked through)
+- [x] Images: To back / To front; undo for rooms, doors, panel-placed tokens, image move and lock (batch 14a, 2026-11-11; lock left out of undo on purpose; notes in gaslight/docs/notes/B14a-map-items.md)
 - [ ] Player note on their own token; note shown in the initiative strip and group card
 
 **Multiplayer**
@@ -351,7 +351,7 @@ shared/
 | 11c | Paper sheet printout from the VTT | [routine] | done 2026-11-09 and S6b |
 | 12 | G3.2 Targeting | [hard] | done 2026-11-11, not yet checked by hand (notes: gaslight/docs/notes/B12-targeting.md) |
 | 13 | Stress test tooling and a measured player cap | [routine] | go-ahead |
-| 14 | Leftovers: G3.7, image To back / To front, undo gaps, durations from chips and on the Companion | [routine] | |
+| 14 | Leftovers: G3.7, image To back / To front, undo gaps, durations from chips and on the Companion | [routine] | done 2026-11-11, not yet checked by hand (notes: B14a-map-items.md, B14b-durations-companion.md) |
 | 15 | Player write-back per-field merge, character picker, cloud create | [hard] | done in S2, 2026-11-10 |
 | 16 | Firestore rules Stage 2 (emulator run, retire the catch-all) | [hard] | health ruling |
 | 17 | G6.3 README split, dead CSS sweep, worktree cleanup, Forge data fixes | [routine] | |
