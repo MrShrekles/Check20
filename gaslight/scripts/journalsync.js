@@ -26,8 +26,9 @@
 import { state } from './state.js';
 import { session, isPlayerMode } from './session.js';
 import {
-  planJournal, roomEntry, flattenNotes, noteUpdate, cleanNote, entryPayload,
-  fingerprint, isShared, roomQueryValues, showDue,
+  planJournal, roomEntry, flattenNotes, cleanNote, entryPayload,
+  fingerprint, isShared, showDue, playerJournalQuery, writeNotes, writeThread,
+  readTombs, addTomb, dropTomb, tombKey, threadLines, mergeThread, addLine, dropLine,
 } from './journalshare.js';
 
 const arc = () => window.__arc;
@@ -40,6 +41,7 @@ const JOURNAL_MS = 2500;
 
 let unsub = null;
 let primed = false;            // the first snapshot has landed
+let heard = false;             // a snapshot from the server, not the local cache, has landed
 let timer = null;
 let flushing = false;
 const remote = new Map();      // id -> the room document's data
@@ -61,6 +63,33 @@ export const roomEntries = () => [...shown.values()].sort((a, b) => a.order - b.
 /** Everyone else's notes on one of the narrator's party entries. */
 export const roomNotesFor = id => flattenNotes(remote.get(id)?.notes, { skipUid: myUid() });
 
+/** The room's thread on one entry, everyone's lines, oldest first (batch 7). */
+export const roomThreadFor = id => threadLines(remote.get(id)?.thread);
+
+/** Is this entry in the room yet, so a line posted on it has somewhere to go? */
+export const inRoom = id => remote.has(id);
+
+/* ---- the narrator's deletions, kept across a reload (batch 7) ----
+
+   An entry deleted while the table is offline comes out of the room when it
+   is back. `gone` alone is memory, so a reload in between used to forget it;
+   the ids now wait in this browser, per room (journalroom.js has the shape). */
+
+function storedTombs() {
+  const key = tombKey(session.room);
+  if (!key) return [];
+  try { return readTombs(localStorage.getItem(key)); } catch { return []; }
+}
+
+function storeTombs(list) {
+  const key = tombKey(session.room);
+  if (!key) return;
+  try {
+    if (list.length) localStorage.setItem(key, JSON.stringify(list));
+    else localStorage.removeItem(key);
+  } catch { /* storage blocked: memory still has them for this session */ }
+}
+
 /* What other people have written, as one string — so the narrator's journal
    repaints when a player adds a note, and not when the narrator's own write
    comes back, which would pull the field out from under their typing. */
@@ -69,13 +98,16 @@ function othersPrint() {
   const out = [];
   for (const [id, d] of remote) {
     const others = Object.entries(d?.notes || {}).filter(([uid]) => uid !== me);
-    if (others.length) out.push([id, others]);
+    // The thread too (batch 7): a player's line repaints the Narrator's card.
+    const talk = Object.entries(d?.thread || {}).filter(([uid]) => uid !== me);
+    if (others.length || talk.length) out.push([id, others, talk]);
   }
   return JSON.stringify(out);
 }
 
 function apply(snap) {
   const player = isPlayerMode();
+  if (!snap.metadata?.fromCache) heard = true;
   for (const ch of snap.docChanges()) {
     const id = ch.doc.id;
     if (ch.type === 'removed') {
@@ -120,8 +152,11 @@ export function startJournalSync() {
   /* The narrator reads the whole collection. A player asks for the party's
      entries and their own, by value, so the query is one the per-player rules
      can allow (B6-rules-proposal.md); a document from before batch 6 has no
-     visibility and reaches them once the narrator's table has rewritten it. */
-  const q = isPlayerMode() ? a.query(all, a.where('visibility', 'in', roomQueryValues(myUid()))) : all;
+     visibility and reaches them once the narrator's table has rewritten it.
+     The player's query is the Companion's too (scripts/check20/journalroom.js). */
+  const q = isPlayerMode() ? playerJournalQuery(a, session.room, myUid()) : all;
+  // Deletions this browser made while away from this room, still owed to it.
+  if (!isPlayerMode()) for (const id of storedTombs()) gone.add(id);
   unsub = a.onSnapshot(q, apply, err => {
     console.warn('[gaslight] journal listener:', err);
   });
@@ -132,6 +167,7 @@ export function stopJournalSync() {
   try { unsub?.(); } catch { /* already gone */ }
   unsub = null;
   primed = false;
+  heard = false;
   clearTimeout(timer);
   remote.clear();
   shown.clear();
@@ -185,14 +221,23 @@ async function flush() {
          because the room had not been heard from. Keep them now, before the
          document they live in goes. */
       const j = state.journal.find(x => x.id === id);
-      if (j) foldRoomNotes(j);
+      if (j) { foldRoomNotes(j); foldRoomThread(j); }
       try {
         await a.deleteDoc(a.doc(a.db, 'rooms', session.room, 'journal', id));
         sent.delete(id);
         gone.delete(id);
+        storeTombs(dropTomb(storedTombs(), id));
       } catch (err) {
         console.warn('[gaslight] could not take a journal entry back:', err);
       }
+    }
+    /* A deletion the room no longer holds is owed nothing: it never got
+       there, or another tab took it out. */
+    if (heard) {
+      // Only on the server's word: an offline snapshot can be empty because it knows nothing yet.
+      const owed = storedTombs();
+      const left = owed.filter(id => remote.has(id) || sent.has(id));
+      if (left.length !== owed.length) storeTombs(left);
     }
   } finally {
     flushing = false;
@@ -230,6 +275,8 @@ export async function showEntry(j) {
 export function forgetEntry(id) {
   if (!id) return;
   gone.add(id);
+  // Kept in this browser too, so a reload before the room hears of it does not forget it.
+  if (!isPlayerMode()) storeTombs(addTomb(storedTombs(), id));
   publishJournal({ now: true });
 }
 
@@ -254,12 +301,52 @@ export function foldRoomNotes(j) {
   return added;
 }
 
-/* ---- notes on a room entry ---- */
+/**
+ * Before an entry goes back to being the narrator's: keep the thread too.
+ *
+ * Same reason as the notes. The lines are kept on the narrator's entry as
+ * `thread` (each with its writer's uid) and shown with the room's when the
+ * entry is shared again; they are not sent back up, since they are other
+ * people's words and only the writer may file a line under their key.
+ */
+export function foldRoomThread(j) {
+  const room = roomThreadFor(j.id);
+  if (!room.length) return 0;
+  const before = (j.thread || []).length;
+  j.thread = mergeThread(j.thread, room);
+  return j.thread.length - before;
+}
 
-const notesRef = id => {
-  const a = arc();
-  return a.doc(a.db, 'rooms', session.room, 'journal', id);
-};
+/* ---- the thread on a room entry (batch 7) ---- */
+
+const myLines = id => remote.get(id)?.thread?.[myUid()] || [];
+
+/** Post a line under this screen's own uid. The narrator and players alike. */
+export async function addThreadLine(id, line) {
+  if (!ready() || !remote.has(id) || !line) return false;
+  try {
+    await writeThread(arc(), session.room, id, myUid(), addLine(myLines(id), line));
+    return true;
+  } catch (err) {
+    console.warn('[gaslight] could not post to the thread:', err);
+    return false;
+  }
+}
+
+/** Take a line off. A player takes only their own; the narrator anyone's. */
+export async function removeThreadLine(id, uid, lineId) {
+  if (!ready() || !remote.has(id) || !uid) return false;
+  if (isPlayerMode() && uid !== myUid()) return false;
+  try {
+    await writeThread(arc(), session.room, id, uid, dropLine(remote.get(id)?.thread?.[uid], lineId));
+    return true;
+  } catch (err) {
+    console.warn('[gaslight] could not remove the line:', err);
+    return false;
+  }
+}
+
+/* ---- notes on a room entry ---- */
 
 /* My notes on one entry, as the room has them. A player only ever writes this
    list back, whole, under their own key. */
@@ -269,7 +356,7 @@ const mine = id => (remote.get(id)?.notes?.[myUid()] || []).map(cleanNote);
 export async function addRoomNote(id, note) {
   if (!ready() || !remote.has(id)) return false;
   try {
-    await arc().updateDoc(notesRef(id), noteUpdate(myUid(), [...mine(id), note]));
+    await writeNotes(arc(), session.room, id, myUid(), [...mine(id), note]);
     return true;
   } catch (err) {
     console.warn('[gaslight] could not add the note:', err);
@@ -286,7 +373,7 @@ export async function removeRoomNote(id, uid, noteId) {
   if (isPlayerMode() && uid !== myUid()) return false;
   const list = (remote.get(id)?.notes?.[uid] || []).map(cleanNote).filter(n => n.id !== noteId);
   try {
-    await arc().updateDoc(notesRef(id), noteUpdate(uid, list));
+    await writeNotes(arc(), session.room, id, uid, list);
     return true;
   } catch (err) {
     console.warn('[gaslight] could not remove the note:', err);

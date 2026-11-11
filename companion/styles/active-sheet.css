@@ -1954,6 +1954,93 @@ body[data-page-title="Active-Sheet"] #site-header {
     font-weight: 700;
 }
 
+/* The room journal (batch 7): the Narrator's shared entries, their notes and
+   the thread. Built on the handout card. */
+
+.rj-tag,
+.rj-count {
+    flex-shrink: 0;
+    font-size: calc(11px * var(--fs));
+    color: var(--gold);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-pill);
+    padding: 1px 7px;
+}
+
+.rj-body {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    margin-bottom: 8px;
+}
+
+.rj-label {
+    margin: 8px 0 4px;
+    font-size: calc(11px * var(--fs));
+    letter-spacing: .5px;
+    text-transform: uppercase;
+    color: var(--teal-text);
+}
+
+.rj-note,
+.rj-line {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    margin-bottom: 4px;
+    overflow-wrap: anywhere;
+}
+
+.rj-note b,
+.rj-line b {
+    flex-shrink: 0;
+    color: var(--text);
+}
+
+.rj-line span { flex: 1; min-width: 0; }
+
+.rj-empty {
+    margin: 0;
+    color: var(--text-faint);
+}
+
+.rj-del {
+    flex-shrink: 0;
+    background: none;
+    border: none;
+    color: var(--text-muted);
+    padding: 2px 6px;
+    cursor: pointer;
+}
+
+.rj-add {
+    display: flex;
+    gap: 6px;
+    margin-top: 8px;
+}
+
+.rj-add input {
+    flex: 1;
+    min-width: 0;
+    padding: 8px 10px;
+    font: inherit;
+    color: var(--text);
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+}
+
+.rj-post {
+    flex-shrink: 0;
+    padding: 8px 14px;
+    font: inherit;
+    font-weight: 700;
+    color: var(--text);
+    background: var(--surface-2);
+    border: 1px solid var(--teal-soft);
+    border-radius: var(--radius-touch);
+    cursor: pointer;
+}
+
 /* Narrator-only: reveal controls + hidden state */
 
 .handout-card--hidden {

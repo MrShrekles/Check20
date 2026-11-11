@@ -2001,6 +2001,9 @@ document.addEventListener('arc:firebase-ready', () => {
         snap => renderPlayerHandouts(snap.docs.map(d => ({ id: d.id, ...d.data() }))),
     );
 
+    // The Narrator's journal entries shared with the party or with me (batch 7).
+    whenCheck20(() => startRoomJournal(room));
+
     // Listen to room doc for gold + emoji reactions
     _roomUnsub = arc.onSnapshot(
         arc.doc(arc.db, 'rooms', room),
@@ -2532,6 +2535,150 @@ function renderPlayerHandouts(items) {
             exp.hidden = !exp.hidden;
             btn.textContent = exp.hidden ? '▾' : '▴';
         });
+    });
+}
+
+// ── ROOM JOURNAL (batch 7) ────────────────────────────────────────────────────
+// The Narrator's journal entries shared with the party or with this player,
+// read and written through window.Check20.journal (scripts/check20/journalvis.js,
+// journalroom.js, journalthread.js): the same rule and the same room shape the
+// table uses, so who may read what is written once. Each entry shows its body,
+// everyone's notes (read here; written at the table) and the thread, where the
+// phone posts short lines under its own uid.
+//
+// Offline: the entries are kept in this browser (journalroom.js, cacheKey) and
+// drawn from there until the room answers. The server's first answer replaces
+// the copy whole, so an entry the Narrator deleted or took back while this
+// phone was away leaves it then.
+let _journalUnsub = null;
+let _journalDocs  = new Map();          // id -> room document data
+const _journalOpen  = new Set();        // ids whose card is open, for this visit
+const _journalShown = new Map();        // id -> the last Show popped for it
+const JR = () => C20()?.journal;
+
+function startRoomJournal(room) {
+    const J = JR(), arc = window.__arc, uid = arc?.uid;
+    if (!J || !arc?.db || !uid || !room) return;
+    const key = J.cacheKey(room, uid);
+    try { _journalDocs = J.unpackCache(localStorage.getItem(key), { room, uid }); } catch (_) { _journalDocs = new Map(); }
+    renderRoomJournal();
+    try { _journalUnsub?.(); } catch (_) { }
+    _journalUnsub = J.listenPlayerJournal(arc, room, uid, {
+        start: _journalDocs,
+        onDocs: (docs, { changes, first, heard }) => {
+            _journalDocs = docs;
+            // Only the server's word is kept: an offline answer may know nothing yet.
+            if (heard) { try { localStorage.setItem(key, J.packCache(docs, { room, uid, at: Date.now() })); } catch (_) { } }
+            // A Show to me alone: pop it when the stamp is new and fresh, never on arrival.
+            for (const ch of changes) {
+                if (ch.type === 'removed') continue;
+                const r = J.showDue(ch.id, ch.data, { seen: _journalShown.get(ch.id) || '', first });
+                _journalShown.set(ch.id, r.key);
+                if (r.pop) {
+                    openHandoutPopup(String(ch.data.title || ''), String(ch.data.body || ''));
+                    ArcNotify.show(ch.data.title || 'Journal', 'The Narrator showed you a journal entry');
+                }
+            }
+            renderRoomJournal();
+        },
+        onError: err => console.warn('[ARC] room journal:', err),
+    });
+}
+
+function renderRoomJournal() {
+    const el = document.getElementById('player-journal-list');
+    const J = JR();
+    if (!el || !J) return;
+    const uid = window.__arc?.uid || '';
+    const me = { narrator: false, uid };
+    const entries = [..._journalDocs]
+        .map(([id, d]) => J.roomEntry(id, d))
+        .filter(e => J.canSee(e, me))
+        .sort((a, b) => a.order - b.order);
+    if (!entries.length) {
+        el.innerHTML = '<p class="empty-hint">Nothing in the journal has been shared with you yet.</p>';
+        return;
+    }
+
+    // A line half-typed survives a snapshot landing.
+    const act = document.activeElement;
+    const typing = act && el.contains(act) && act.dataset.jline ? { id: act.dataset.jline, value: act.value } : null;
+
+    el.innerHTML = entries.map(e => {
+        const open = _journalOpen.has(e.id);
+        const mine = !!J.playerOf(e.visibility);
+        const notes = e.notes.map(n => `
+            <div class="rj-note"><b>${escHtml(n.who)}</b> ${escHtml(n.text)}</div>`).join('');
+        const lines = e.thread.map(l => `
+            <div class="rj-line"><b>${escHtml(l.who)}</b> <span>${escHtml(l.text)}</span>
+                ${J.mayRemoveLine(l, me) ? `<button class="rj-del" type="button" data-jdel="${escHtml(e.id)}" data-lid="${escHtml(l.id)}" aria-label="Remove this line">✕</button>` : ''}
+            </div>`).join('');
+        return `
+        <div class="handout-card rj-card" data-jid="${escHtml(e.id)}">
+            <div class="handout-head">
+                <div class="handout-title">${escHtml(e.title || 'Untitled')}</div>
+                ${mine ? '<span class="rj-tag">For you</span>' : ''}
+                ${e.thread.length ? `<span class="rj-count" title="Lines in the thread">${e.thread.length}</span>` : ''}
+                <button class="handout-toggle" data-jtoggle="${escHtml(e.id)}" type="button" aria-expanded="${open}">${open ? '▴' : '▾'}</button>
+            </div>
+            <div class="handout-body"${open ? '' : ' hidden'}>
+                ${e.body ? `<div class="rj-body">${escHtml(e.body)}</div>` : ''}
+                ${notes ? `<div class="rj-label">Notes</div>${notes}` : ''}
+                <div class="rj-label">Thread</div>
+                <div class="rj-lines">${lines || '<p class="rj-empty">Nobody has said anything yet.</p>'}</div>
+                ${J.mayPost(e, me) ? `
+                <div class="rj-add">
+                    <input type="text" data-jline="${escHtml(e.id)}" maxlength="${J.THREAD_MAX_TEXT}" placeholder="Say something to the table" aria-label="Post to the thread">
+                    <button class="rj-post" type="button" data-jpost="${escHtml(e.id)}">Post</button>
+                </div>` : ''}
+            </div>
+        </div>`;
+    }).join('');
+
+    el.querySelectorAll('[data-jtoggle]').forEach(btn => btn.addEventListener('click', () => {
+        const id = btn.dataset.jtoggle;
+        if (_journalOpen.has(id)) _journalOpen.delete(id); else _journalOpen.add(id);
+        renderRoomJournal();
+    }));
+    el.querySelectorAll('[data-jpost]').forEach(btn => btn.addEventListener('click', () => postJournalLine(btn.dataset.jpost)));
+    el.querySelectorAll('[data-jline]').forEach(inp => inp.addEventListener('keydown', ev => {
+        if (ev.key === 'Enter') postJournalLine(inp.dataset.jline);
+    }));
+    el.querySelectorAll('[data-jdel]').forEach(btn => btn.addEventListener('click', () => removeJournalLine(btn.dataset.jdel, btn.dataset.lid)));
+
+    if (typing) {
+        const inp = [...el.querySelectorAll('[data-jline]')].find(x => x.dataset.jline === typing.id);
+        if (inp) { inp.value = typing.value; inp.focus(); }
+    }
+}
+
+/* A line goes up under my own key only, which is all the rules let a player
+   write. Offline, Firestore holds the write and the snapshot shows it at once;
+   it reaches the room when the phone is back. */
+function postJournalLine(id) {
+    const J = JR(), arc = window.__arc, room = roomNow(), uid = arc?.uid;
+    const inp = [...document.querySelectorAll('#player-journal-list [data-jline]')].find(x => x.dataset.jline === id);
+    if (!J || !arc?.db || !uid || !room || !inp) return;
+    const data = _journalDocs.get(id);
+    if (!data || !J.mayPost(J.roomEntry(id, data), { narrator: false, uid })) return;
+    const text = inp.value;
+    const line = J.makeLine(text, { id: crypto.randomUUID(), who: state.char?.name || 'Player', at: Date.now() });
+    if (!line) return;
+    inp.value = '';
+    _journalOpen.add(id);
+    J.writeThread(arc, room, id, uid, J.addLine(data.thread?.[uid], line)).catch(err => {
+        console.warn('[ARC] journal thread:', err);
+        hostToast('That line did not reach the room.');
+    });
+}
+
+function removeJournalLine(id, lineId) {
+    const J = JR(), arc = window.__arc, room = roomNow(), uid = arc?.uid;
+    const data = _journalDocs.get(id);
+    if (!J || !arc?.db || !uid || !room || !data) return;
+    J.writeThread(arc, room, id, uid, J.dropLine(data.thread?.[uid], lineId)).catch(err => {
+        console.warn('[ARC] journal thread:', err);
+        hostToast('That line could not be removed.');
     });
 }
 

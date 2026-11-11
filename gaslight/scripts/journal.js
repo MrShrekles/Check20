@@ -29,10 +29,12 @@ import { chatSyncing, shareHandout, withdrawHandout } from './chatsync.js';
 import {
   entriesFor, isShared, sharedWithParty, toggleShown, setShare, audienceLabel,
   showLine, migrateJournal, visibilityOf, playerOf, forPlayer, JOURNAL_NARRATOR, JOURNAL_PARTY,
+  mergeThread, makeLine, mayPost, mayRemoveLine, THREAD_MAX_TEXT,
 } from './journalshare.js';
 import {
   setJournalHook, journalSyncing, roomEntries, roomNotesFor, addRoomNote,
   removeRoomNote, foldRoomNotes, forgetEntry, publishJournal, showEntry,
+  roomThreadFor, inRoom, addThreadLine, removeThreadLine, foldRoomThread,
 } from './journalsync.js';
 import { inTheRoom } from './sync.js';
 
@@ -122,6 +124,67 @@ function noteRow(j, n) {
     renderJournal();
   });
   return row;
+}
+
+/* ---- the thread (batch 7) ----
+
+   A shared entry has a short discussion under its notes: lines from anyone
+   who can read it, the Narrator included, in the room's copy. The rule is
+   scripts/check20/journalthread.js, which the Companion uses too. */
+
+/* The lines a card shows. A player's room entry carries the room's. The
+   narrator's own shared entry shows the room's, plus any it kept when the
+   entry was hidden before. Nothing else has a thread. */
+function threadFor(j) {
+  if (j.fromRoom) return j.thread || [];
+  if (!isPlayerMode() && isShared(j) && journalSyncing()) return mergeThread(j.thread, roomThreadFor(j.id));
+  return [];
+}
+
+/* Who is posting: the real person behind this screen, with their uid. The
+   narrator's Player view is nobody, so it posts nothing. */
+const poster = () => (isPlayerMode()
+  ? { narrator: false, uid: myUid() }
+  : { narrator: !state.playerView, uid: state.playerView ? '' : myUid() });
+
+const threadOn = j => (j.fromRoom || (!isPlayerMode() && isShared(j))) && journalSyncing();
+
+function threadRow(j, l) {
+  const row = document.createElement('div');
+  row.className = 'jline';
+  const kept = !l.uid || !inRoom(j.id) || !roomThreadFor(j.id).some(x => x.id === l.id);
+  const canDelete = !kept && mayRemoveLine(l, poster());
+  row.innerHTML = `<b>${esc(l.who || 'Someone')}</b> <span>${esc(l.text)}</span>
+    ${canDelete ? `<button class="icobtn" data-a="delline" title="Remove this line">${xSvg}</button>` : ''}`;
+  row.querySelector('[data-a=delline]')?.addEventListener('click', () => {
+    removeThreadLine(j.id, l.uid, l.id).then(done => {
+      if (!done) toast('That line could not be removed. Are you still connected?');
+    });
+  });
+  return row;
+}
+
+function threadBlock(j, c) {
+  const box = c.querySelector('.jthread');
+  if (!box) return;
+  const lines = threadFor(j);
+  const list = box.querySelector('.jlines');
+  lines.forEach(l => list.appendChild(threadRow(j, l)));
+  const field = box.querySelector('[data-f=line]');
+  if (!field) return;
+  const post = () => {
+    const text = field.value;
+    const line = makeLine(text, { id: id(), who: speaker(), at: Date.now() });
+    if (!line) return;
+    if (!inRoom(j.id)) return toast('The room does not have this entry yet. Try again in a moment.');
+    field.value = '';
+    j.open = true;
+    addThreadLine(j.id, line).then(done => {
+      if (!done) { field.value = text; toast('That line did not reach the room. Are you still connected?'); }
+    });
+  };
+  box.querySelector('[data-a=postline]').addEventListener('click', post);
+  field.addEventListener('keydown', e => { if (e.key === 'Enter') post(); });
 }
 
 /* Folders are a field on the entry, not a container holding it. Entries keep
@@ -330,7 +393,7 @@ function putFocus(list, k) {
   const el = card?.querySelector(`[data-f="${k.f}"]`);
   if (!el) return;
   // A note is not in state until it is sent, so its text has to be put back.
-  if (k.f === 'note') el.value = k.value;
+  if (k.f === 'note' || k.f === 'line') el.value = k.value;
   el.focus();
   try { el.setSelectionRange(k.start, k.end); } catch { /* not a text field */ }
 }
@@ -570,6 +633,16 @@ function renderEntries(entries, list, readOnly, names, depth = 0) {
           <input data-f="note" placeholder="Add a note…" maxlength="400">
           <button class="tbbtn" data-a="addnote">Note</button>
         </div>
+        ${threadOn(j) ? `
+        <div class="jthread">
+          <label>Thread</label>
+          <div class="jlines"></div>
+          ${mayPost(j, poster()) ? `
+          <div class="jlineadd">
+            <input data-f="line" placeholder="Say something to the table…" maxlength="${THREAD_MAX_TEXT}">
+            <button class="tbbtn" data-a="postline">Post</button>
+          </div>` : ''}
+        </div>` : ''}
       </div>`;
 
     c.querySelector('.cardhead').addEventListener('click', e => {
@@ -592,6 +665,7 @@ function renderEntries(entries, list, readOnly, names, depth = 0) {
 
     const notesEl = c.querySelector('.jnotes');
     notes.forEach(n => notesEl.appendChild(noteRow(j, n)));
+    threadBlock(j, c);
 
     const field = c.querySelector('[data-f=note]');
     const addNote = () => {
@@ -660,6 +734,8 @@ function reshare(j, change) {
   const vis = change();
   if (vis === before) return renderJournal();
   const kept = vis === JOURNAL_NARRATOR ? foldRoomNotes(j) : 0;
+  // The thread is kept the same way, and shown again if it is shared again.
+  if (vis === JOURNAL_NARRATOR) foldRoomThread(j);
   if (vis !== JOURNAL_PARTY) withdrawHandout(`journal-${j.id}`);
   const title = j.title || 'That entry';
   toast(vis === JOURNAL_NARRATOR

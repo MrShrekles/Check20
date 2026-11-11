@@ -5,8 +5,13 @@
    anything else is the Narrator's. This file is what that means for the room:
    what goes up, what comes down, and what a player may write back. */
 
-import { visibilityOf, isShared, playerOf, JOURNAL_PARTY } from '../../scripts/check20/journalvis.js';
+import { visibilityOf, isShared, JOURNAL_PARTY } from '../../scripts/check20/journalvis.js';
+import { cleanNote } from '../../scripts/check20/journalroom.js';
 export { JOURNAL_NARRATOR, JOURNAL_PARTY, visibilityOf, sharedWithParty, isShared, canSee, entriesFor, migrateEntry, migrateJournal, setShare, toggleShown, audienceLabel, showLine, playerOf, forPlayer, roomQueryValues, showDue } from '../../scripts/check20/journalvis.js';
+/* Batch 7 moved the room document's reading half to scripts/check20/, so the
+   Companion reads it with the same code. */
+export { cleanNote, flattenNotes, roomEntry, noteUpdate, playerJournalQuery, writeNotes, writeThread, readTombs, addTomb, dropTomb, tombKey } from '../../scripts/check20/journalroom.js';
+export { threadLines, mergeThread, makeLine, addLine, dropLine, mayPost, mayRemoveLine, THREAD_MAX_TEXT } from '../../scripts/check20/journalthread.js';
 
 /* ---- the room's copy ----
 
@@ -15,6 +20,8 @@ export { JOURNAL_NARRATOR, JOURNAL_PARTY, visibilityOf, sharedWithParty, isShare
        visibility                     'party' or 'player:{uid}' (batch 6)
        shownAt                        when it was last Shown (batch 6)
        notes: { [uid]: [note, ...] }  each person's own notes, under their uid
+       thread: { [uid]: [line, ...] } the discussion under it (batch 7;
+                                      scripts/check20/journalthread.js)
 
    Only shared entries are ever written. A narrator entry never leaves the
    narrator's browser, so there is nothing in the room for a rule to guard.
@@ -30,18 +37,6 @@ export { JOURNAL_NARRATOR, JOURNAL_PARTY, visibilityOf, sharedWithParty, isShare
    only thing the rules let them touch, and nobody else's notes are in the
    write at all. The narrator's own notes sit under the narrator's uid on the
    same terms. */
-
-/** A note as it travels: every field concrete, because Firestore refuses
-    `undefined` and one stray key fails the whole write. */
-export function cleanNote(n = {}) {
-  return {
-    id: String(n.id || ''),
-    who: String(n.who || 'Someone'),
-    text: String(n.text || ''),
-    time: String(n.time || ''),
-    at: Number.isFinite(+n.at) ? +n.at : 0,
-  };
-}
 
 /**
  * What the narrator's browser writes for one shared entry.
@@ -68,46 +63,6 @@ export function payloadOf(data, uid) {
 }
 
 export const fingerprint = p => JSON.stringify(p);
-
-/**
- * Every uid's notes on one entry as one list, oldest first.
- *
- * Each note is marked `remote` and carries the uid it was filed under — which
- * is what decides whether this screen may remove it. `skipUid` leaves out the
- * reader's own when their own are already shown from somewhere else.
- */
-export function flattenNotes(map, { skipUid = '' } = {}) {
-  const out = [];
-  for (const [uid, list] of Object.entries(map || {})) {
-    if (uid === skipUid || !Array.isArray(list)) continue;
-    for (const n of list) out.push({ ...cleanNote(n), uid, remote: true });
-  }
-  return out.sort((a, b) => (a.at || 0) - (b.at || 0));
-}
-
-/**
- * A room document, as an entry a player's journal can list.
- *
- * Written into `into` when there is one, so a card a player has opened stays
- * open when the narrator fixes a typo and the snapshot lands.
- */
-export function roomEntry(id, data = {}, into = {}) {
-  return Object.assign(into, {
-    id,
-    title: String(data.title || ''),
-    body: String(data.body || ''),
-    folder: String(data.folder || '') || undefined,
-    order: +data.order || 0,
-    /* A document from before batch 6 has no visibility, and a player only
-       ever received the party's, so that is what it is. */
-    visibility: playerOf(data.visibility) ? visibilityOf(data) : JOURNAL_PARTY,
-    notes: flattenNotes(data.notes),
-    fromRoom: true,
-  });
-}
-
-/** One person's notes, as the field-path update that writes only theirs. */
-export const noteUpdate = (uid, notes) => ({ [`notes.${uid}`]: (notes || []).map(cleanNote) });
 
 /**
  * The narrator's work for one publish: which entries to write, which to take
@@ -169,21 +124,26 @@ export function sharedOrders(shared) {
  * The rule a player's write has to pass, in JavaScript, so the tests can hold
  * the doc shape to it. firestore.rules is the real gate; this is its mirror.
  *
- * A player may change `notes`, and inside it only their own key.
+ * A player may change `notes` and `thread` (batch 7), and inside each only
+ * their own key, which must hold a list.
  */
+const PLAYER_MAPS = ['notes', 'thread'];
 export function playerMayUpdate(before = {}, after = {}, uid) {
   if (!uid) return false;
   const keys = new Set([...Object.keys(before), ...Object.keys(after)]);
   for (const k of keys) {
-    if (k === 'notes') continue;
+    if (PLAYER_MAPS.includes(k)) continue;
     if (JSON.stringify(before[k]) !== JSON.stringify(after[k])) return false;
   }
-  const bn = before.notes || {}, an = after.notes || {};
-  for (const k of new Set([...Object.keys(bn), ...Object.keys(an)])) {
-    if (k === uid) continue;
-    if (JSON.stringify(bn[k]) !== JSON.stringify(an[k])) return false;
+  for (const field of PLAYER_MAPS) {
+    const bn = before[field] || {}, an = after[field] || {};
+    for (const k of new Set([...Object.keys(bn), ...Object.keys(an)])) {
+      if (k === uid) continue;
+      if (JSON.stringify(bn[k]) !== JSON.stringify(an[k])) return false;
+    }
+    if (an[uid] !== undefined && !Array.isArray(an[uid])) return false;
   }
-  return an[uid] === undefined || Array.isArray(an[uid]);
+  return true;
 }
 
 /** A field-path update applied to a plain object, the way Firestore would. */

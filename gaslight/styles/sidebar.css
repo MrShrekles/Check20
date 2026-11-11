@@ -843,6 +843,65 @@ body.resizing-side canvas {
   font-size: calc(11.5px * var(--fs))
 }
 
+/* The thread under a shared entry (batch 7): short lines, one after another,
+   lighter than a note so the two read as different things. */
+.jthread {
+  margin-top: 10px;
+  padding-top: 6px;
+  border-top: 1px dashed var(--teal-soft)
+}
+
+.jthread > label {
+  display: block;
+  margin-bottom: 4px;
+  font-size: calc(9.5px * var(--fs));
+  letter-spacing: .6px;
+  text-transform: uppercase;
+  color: var(--teal-text)
+}
+
+.jlines {
+  display: flex;
+  flex-direction: column;
+  gap: 3px
+}
+
+.jline {
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+  font-size: calc(11.5px * var(--fs));
+  line-height: 1.4;
+  color: var(--text-soft)
+}
+
+.jline b {
+  flex: none;
+  color: var(--gold-bright)
+}
+
+.jline span {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere
+}
+
+.jline .icobtn {
+  flex: none
+}
+
+.jlineadd {
+  display: flex;
+  gap: 5px;
+  margin-top: 6px
+}
+
+.jlineadd input {
+  flex: 1;
+  min-width: 0;
+  font-size: calc(11.5px * var(--fs))
+}
+
 
 /* The log keeps only its recent end in the page; this asks for more of it. */
 .chatmore {

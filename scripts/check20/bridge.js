@@ -72,6 +72,14 @@ import * as rulesref from './rulesref.js';
 import * as mood from './mood.js';
 /* B11: stances (take, leave, the cap, dropped as the holder's turn starts). */
 import * as stances from './stances.js';
+/* B7: the journal's room copy (who may read an entry, the room document, the
+   offline copy, the thread). Under its own name, Check20.journal, and not
+   spread: visibilityOf, entriesFor and the like are generic names that would
+   sit badly among the rules. */
+import * as journalvis from './journalvis.js';
+import * as journalroom from './journalroom.js';
+import * as journalthread from './journalthread.js';
+const journal = Object.freeze({ ...journalvis, ...journalroom, ...journalthread });
 
 window.Check20Sheet = Object.freeze({
   registerSection, mountSection, sections,
@@ -82,6 +90,6 @@ window.Check20Sheet = Object.freeze({
   progression: progressionSection,
   ...html, ...rowcard, ...reorder, ...origins, ...formulas, ...lookups,
 });
-window.Check20 = Object.freeze({ ...dice, ...rules, ...detect, ...character, ...shape, ...cards, ...tray, ...inventory, ...sheetview, ...featurelist, ...invite, ...accent, ...durations, ...charmerge, ...narratorset, ...lookups, ...rulesref, ...stances, ...mood });
+window.Check20 = Object.freeze({ ...dice, ...rules, ...detect, ...character, ...shape, ...cards, ...tray, ...inventory, ...sheetview, ...featurelist, ...invite, ...accent, ...durations, ...charmerge, ...narratorset, ...lookups, ...rulesref, ...stances, journal, ...mood });
 document.dispatchEvent(new CustomEvent('check20-ready'));
 document.dispatchEvent(new CustomEvent('check20-sheet-ready'));
