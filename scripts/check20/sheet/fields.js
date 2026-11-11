@@ -64,6 +64,24 @@ export const EVIDENCE_FILES = {
   companion: ['companion/active-sheet.html', 'scripts/active-sheet.js'],
 };
 
+/* The sheet sections both apps mount (one-sheet S5 to S10). Since S12 the
+   Companion has no sheet code of its own for them, so its evidence for a field
+   in one of these is the shared code: the same regex as the table's, searched
+   in the shared files of that section (the scripts/check20/ entries above)
+   plus the Companion's own page and script. The Room is still each app's
+   own, and so are the rows listed in COMPANION_OWN. */
+export const SHARED_SECTIONS = ['play', 'features', 'inventory', 'spells', 'progression', 'bio', 'rules'];
+
+/* Fields whose Companion evidence is not the table's regex: the topbar's
+   Initiative is the page's own; Give goes through the page's host (the table's
+   regex is its loot code); the shared Bio's Name field is data-bio (the
+   table's regex is its own identity block). */
+const COMPANION_OWN = new Map([
+  ['initiative', null],                 // keep the row's own regex
+  ['item.give', 'hostGive'],
+  ['bio.name', 'data-bio="name"'],
+]);
+
 /* [id, section, label, path, kind, editable, vtt, companion, paper, evidence]
    evidence: [tableRegex, companionRegex]; null means none is looked for.
    Regexes are case sensitive and written as strings. */
@@ -165,14 +183,21 @@ const ROWS = [
   ['room.cast', 'room', 'Cast', null, 'list', T, T, T, 'apps only', ['cast', 'renderPlayerCast']],
   ['room.handouts', 'room', 'Handouts', null, 'list', T, T, T, 'apps only', ['handout', 'renderPlayerHandouts']],
   ['room.pool', 'room', 'Party Inventory', null, 'list', T, T, T, 'apps only', ['addToPile', 'renderPlayerLoot']],
-  ['room.npcs', 'room', 'Loyalty & NPCs', 'npcs', 'list', T, T, T, 'apps only', ['npcs', 'renderNpcList']],
+  ['room.npcs', 'room', 'Loyalty & NPCs', 'npcs', 'list', T, T, T, 'apps only', ['npcs', 'addNpc']],
 ];
 
 /* Where a field's evidence is searched when it is not its section's usual
    files: the VTT shows the character's own Loyalty & NPCs in Bio, not in a
    room panel. */
 const FILES = {
-  'room.npcs': { vtt: ['gaslight/scripts/bio.js', 'scripts/check20/sheet/sections/bio.js', 'gaslight/scripts/npcs.js'] },
+  'room.npcs': {
+    vtt: ['gaslight/scripts/bio.js', 'scripts/check20/sheet/sections/bio.js', 'gaslight/scripts/npcs.js'],
+    companion: ['scripts/active-sheet.js', 'scripts/check20/sheet/sections/bio.js', 'scripts/check20/loyalty.js'],
+  },
+  'resources.custom': {
+    vtt: ['gaslight/scripts/resources.js', 'scripts/check20/resources.js', 'scripts/check20/sheet/sections/play.js'],
+    companion: ['scripts/active-sheet.js', 'scripts/check20/resources.js', 'scripts/check20/sheet/sections/play.js'],
+  },
 };
 
 /* Where a field with no path lives instead. */
@@ -193,6 +218,12 @@ export const FIELDS = ROWS.map(([id, section, label, path, kind, editable, vtt, 
     surfaces: { vtt, companion, paper },
     evidence: { vtt: ev?.[0] ?? null, companion: ev?.[1] ?? null },
   };
+  // A shared section's field: the Companion shows it through the shared code (S12).
+  if (SHARED_SECTIONS.includes(section) && companion === true) {
+    if (!COMPANION_OWN.has(id)) f.evidence.companion = f.evidence.vtt;
+    else if (COMPANION_OWN.get(id)) f.evidence.companion = COMPANION_OWN.get(id);
+    f.sharedOnCompanion = id !== 'initiative';
+  }
   if (path === null) f.elsewhere = ELSEWHERE[id] || 'not character data';
   if (FILES[id]) f.files = FILES[id];
   return f;
@@ -206,7 +237,12 @@ export const fieldsOn = surface => FIELDS.filter(f => f.surfaces[surface] === tr
 /** The files evidence for a field is searched in, on a surface. */
 export function evidenceFiles(f, surface) {
   if (surface === 'vtt') return f.files?.vtt || EVIDENCE_FILES.vtt[f.section] || [];
-  if (surface === 'companion') return f.files?.companion || EVIDENCE_FILES.companion;
+  if (surface === 'companion') {
+    if (f.files?.companion) return f.files.companion;
+    if (!f.sharedOnCompanion) return EVIDENCE_FILES.companion;
+    const shared = (f.files?.vtt || EVIDENCE_FILES.vtt[f.section] || []).filter(p => p.startsWith('scripts/check20/'));
+    return [...EVIDENCE_FILES.companion, ...shared];
+  }
   return [];
 }
 
@@ -214,8 +250,7 @@ export function evidenceFiles(f, surface) {
  * Fields a surface should carry that show no evidence in its source. `read`
  * is given a path relative to the repo root and returns the file's text (or
  * '' if it is missing); keeping the reading out of here keeps this file pure.
- * A later stage turns one section's gaps into a failing test with
- * `coverageGaps('vtt', read).filter(g => g.section === 'inventory')`.
+ * Since S12 any gap fails gaslight/tests/sheet-fields.test.mjs.
  * @returns {{ id: string, section: string, label: string, surface: string, why: string }[]}
  */
 export function coverageGaps(surface, read) {

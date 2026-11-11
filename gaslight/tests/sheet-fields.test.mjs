@@ -151,7 +151,8 @@ for (const k of HOST_FUNCTIONS) {
   ok(m2.includes('null'), 'checkHost rejects null');
 }
 
-/* ---- coverage (reported, never failing) ---- */
+/* ---- coverage: every field each surface should carry shows evidence ----
+   Reported until one-sheet S12; since then a gap fails, on both apps. */
 
 const report = {};
 for (const s of ['vtt', 'companion']) {
@@ -162,6 +163,10 @@ for (const s of ['vtt', 'companion']) {
   for (const g of gaps) console.log(`    gap  ${g.section.padEnd(12)} ${g.label}  (${g.id})`);
 }
 ok(Array.isArray(report.vtt) && Array.isArray(report.companion), 'the gap lists are produced');
+for (const s of ['vtt', 'companion']) {
+  for (const g of report[s]) ok(false, `coverage gap on ${s}: ${g.section} ${g.label} (${g.id}): ${g.why}`);
+  is(report[s].length, 0, `coverage: no gaps on ${s}`);
+}
 
 console.log(`\n  ${pass} passed, ${fail} failed`);
 for (const f of fails) console.log('  FAIL  ' + f);

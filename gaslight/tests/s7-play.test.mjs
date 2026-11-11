@@ -234,7 +234,7 @@ let roll2;
   const as = read('scripts/active-sheet.js');
   ok(as.includes("const { rolled, ...rest } = opts || {};") && as.includes('rolled?.(msg, out);'), 'so does the Companion (S9: with the tray result)');
   ok(as.includes("mountSheetSection('play', el)") && as.includes('mountPlayPanel();'), 'the Companion mounts Play');
-  ok(as.includes("getElementById('res-editor')?.closest('.section')"), 'and hides Features > Resources');
+  ok(!as.includes('res-editor') && !read('companion/active-sheet.html').includes('id="res-editor"'), 'Features > Resources is gone (S12): Play has it');
   ok(as.includes('C20().setClassSources?.('), 'and tells the shared rules its class text');
   ok(/calcDerived\(\); calcManaMax\(\); \}/.test(as), 'a section edit recalculates Mana');
   const sheet = read('gaslight/scripts/sheet.js');

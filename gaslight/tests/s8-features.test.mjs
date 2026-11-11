@@ -420,8 +420,8 @@ function mount(ch, over = {}) {
 
   const as = read('scripts/active-sheet.js');
   ok(as.includes("mountSheetSection('features', el)") && as.includes('mountFeaturesPanel();'), 'the Companion mounts it');
-  ok(/for \(const child of tab\.children\) if \(child !== el\) child\.hidden = true;/.test(as.slice(as.indexOf('function mountFeaturesPanel'))), 'and hides the old Class & Path, species view and Other Gains');
-  ok(html.includes('id="class-select"') && html.includes('id="species-view"') && html.includes('id="other-gains-list"'), 'the old markup is hidden, not deleted (S12)');
+  ok(!html.includes('id="class-select"') && !html.includes('id="species-view"') && !html.includes('id="other-gains-list"'), 'the old Class & Path, species view and Other Gains are gone (S12)');
+  ok(html.includes('id="feat-tab-class"></div>'), 'and the tab is an empty home for the section');
   ok(/pickSpecies: \(\) => showSpeciesDrill\(\)/.test(as), "Bio's Change opens the shared species drill");
   ok(/function showSpeciesDrill\(\) \{\s*setActivePanel\('actions'\);\s*setFeatTab\('class'\);\s*window\.Check20Sheet\?\.features\?\.openSpeciesDrill/.test(as), 'on the Features tab');
   ok(as.includes('closeFeaturePicker()'), 'leaving the tab closes an open chooser');

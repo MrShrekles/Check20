@@ -245,8 +245,12 @@ both('an unknown type', { type: 'mystery', text: 'Still readable' }, ['Still rea
 
 {
   const as = readFileSync(new URL('../../scripts/active-sheet.js', import.meta.url), 'utf8');
-  for (const f of ['openCheckTray', 'openFeatureTray', 'openSpellTray', 'openWeaponTray']) ok(as.includes(`function ${f}(`), `the phone has ${f}`);
-  ok(/function recoverMN\(\)[\s\S]{0,400}openTray\(/.test(as), 'Recover Mana goes through the tray');
+  /* One-sheet S12: the phone's own openCheckTray, openFeatureTray,
+     openSpellTray, openWeaponTray and recoverMN went with its old sheet. Every
+     roll now comes from a shared section through the host, whose roll() opens
+     this page's one tray. */
+  for (const f of ['openCheckTray', 'openFeatureTray', 'openSpellTray', 'openWeaponTray', 'recoverMN']) ok(!as.includes(`function ${f}(`), `the phone's old ${f} is retired`);
+  ok(/roll: \(spec, opts\) => \{[\s\S]{0,200}openTray\(/.test(as), "the host's roll goes through the phone's tray");
   ok(!/render(WeaponAttack|Roll|Feature|Dice)Entry/.test(as), 'the phone has no per-type card renderer left');
   ok(/\.\.\.clean\(entry\)/.test(as), 'a room write drops undefined fields');
   const nar = readFileSync(new URL('../../scripts/narrator.js', import.meta.url), 'utf8');
