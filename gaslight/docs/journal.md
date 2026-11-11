@@ -17,7 +17,8 @@ list.
 
 **Search is the other half, and past a couple of dozen entries it is the bigger
 one.** Folders answer *where did I put it*; search answers *what did I call
-it*. It reads titles, bodies, folder names and the notes underneath. While a
+it*. It reads titles, bodies, folder names, the notes underneath and the
+thread lines shown under a shared entry (their text and who wrote them). While a
 search is running **every folder opens**, because a hit hidden inside a shut
 drawer is a search that looks broken. Escape clears it.
 

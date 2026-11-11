@@ -99,3 +99,13 @@ Two browsers (Narrator, player signed in as someone else) and a phone with the C
 12. Offline: open the journal online once, put the phone in airplane mode, reload. The Journal section still lists the entries. While it is offline, the Narrator deletes one entry and edits another. Turn the network back on: the deleted entry leaves the list and the edit shows.
 13. Post a line while offline: it shows at once; back online, the table receives it (page kept open).
 14. After the update the Companion loads `arc20-v70` (Application tab, Cache Storage) with the three journal files in it.
+
+## Follow-ups 2026-11-11
+
+- **The VTT journal search reads the thread.** A search now matches a thread line's text or its writer's name, as well as the title, body, folder and notes. It searches only the lines the screen shows (`threadOn`), so a kept thread on an entry no longer shared is not found. `journalMatches` in `gaslight/scripts/journalshare.js`; `journal.js` `matches` calls it. The Companion has no journal search, so nothing changed there.
+- Tests: `gaslight/tests/followups-2026-11-11.test.mjs`.
+
+Check by hand:
+
+1. Narrator: on a shared entry, post "Who wrote this?". Type "wrote this" in the journal search: that entry is listed. Type your speaker name: it is listed too.
+2. Hide the entry (Narrator only): the same search no longer finds it by the line.

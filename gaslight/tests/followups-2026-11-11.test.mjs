@@ -14,6 +14,7 @@ import { toEncounter } from '../scripts/encounter.js';
 import { readoutLine, targetReadout, writtenRange, parseBands } from '../scripts/ranges.js';
 import { startTargetPick, cancelTargetPick, pickReadout, targetPicking } from '../scripts/targeting.js';
 import { state } from '../scripts/state.js';
+import { journalMatches } from '../scripts/journalshare.js';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
@@ -123,6 +124,23 @@ function ok(cond, what) {
   ok(render.includes('const aim = pickReadout(it);'), 'the hover plate leads with the readout');
   const tray = read('gaslight/scripts/rolltray.js');
   ok(tray.includes('it => readoutLine(measureTo(it, mine.aim))'), 'the tray hands the pick its measure');
+}
+
+/* ---- B7: the journal search reads the thread ---- */
+{
+  const j = { title: 'The Mill', body: 'Flour and blood.', folder: 'Places' };
+  const thread = [{ id: 'a', who: 'Iri', text: 'Who wrote this?', at: 1 }];
+  const notes = [{ id: 'n', text: 'ask the miller' }];
+  ok(journalMatches(j, ''), 'no query: everything');
+  ok(journalMatches(j, 'mill') && journalMatches(j, 'BLOOD') && journalMatches(j, 'places'), 'title, body and folder, any case');
+  ok(journalMatches(j, 'miller', { notes }), 'a note');
+  ok(journalMatches(j, 'wrote this', { thread }), 'a thread line');
+  ok(journalMatches(j, 'iri', { thread }), 'who wrote a line');
+  ok(!journalMatches(j, 'wrote this'), 'a line the screen does not show is not searched');
+  ok(!journalMatches(j, 'dragon', { notes, thread }), 'no hit, no match');
+  ok(journalMatches(j, '  mill  '), 'the query is trimmed');
+  ok(!journalMatches({}, 'x', { notes: null, thread: null }), 'nothing to read, no match');
+  ok(read('gaslight/scripts/journal.js').includes('thread: threadOn(j) ? threadFor(j) : []'), 'the list searches the lines it shows');
 }
 
 /* ---- report ---- */

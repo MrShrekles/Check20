@@ -13,6 +13,24 @@ export { JOURNAL_NARRATOR, JOURNAL_PARTY, visibilityOf, sharedWithParty, isShare
 export { cleanNote, flattenNotes, roomEntry, noteUpdate, playerJournalQuery, writeNotes, writeThread, readTombs, addTomb, dropTomb, tombKey } from '../../scripts/check20/journalroom.js';
 export { threadLines, mergeThread, makeLine, addLine, dropLine, mayPost, mayRemoveLine, THREAD_MAX_TEXT } from '../../scripts/check20/journalthread.js';
 
+/**
+ * Does an entry match a search? Title, body, folder, the notes and the thread
+ * lines the searcher can see (each line's text and who wrote it). The caller
+ * passes the notes and lines it shows, so a search finds exactly what is on
+ * that screen and nothing it keeps out.
+ * @param {object} j
+ * @param {string} query
+ * @param {{notes?: object[], thread?: object[]}} [seen]
+ */
+export function journalMatches(j, query, { notes = [], thread = [] } = {}) {
+  const q = String(query || '').trim().toLowerCase();
+  if (!q) return true;
+  const has = v => String(v || '').toLowerCase().includes(q);
+  if (has(j?.title) || has(j?.body) || has(j?.folder)) return true;
+  if ((notes || []).some(n => has(n?.text))) return true;
+  return (thread || []).some(l => has(l?.text) || has(l?.who));
+}
+
 /* ---- the room's copy ----
 
      rooms/{CODE}/journal/{entryId}

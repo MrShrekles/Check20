@@ -29,7 +29,7 @@ import { chatSyncing, shareHandout, withdrawHandout } from './chatsync.js';
 import {
   entriesFor, isShared, sharedWithParty, toggleShown, setShare, audienceLabel,
   showLine, migrateJournal, visibilityOf, playerOf, forPlayer, JOURNAL_NARRATOR, JOURNAL_PARTY,
-  mergeThread, makeLine, mayPost, mayRemoveLine, THREAD_MAX_TEXT,
+  mergeThread, makeLine, mayPost, mayRemoveLine, THREAD_MAX_TEXT, journalMatches,
 } from './journalshare.js';
 import {
   setJournalHook, journalSyncing, roomEntries, roomNotesFor, addRoomNote,
@@ -198,14 +198,11 @@ const collapsed = new Set();
    call it", and with thirty entries the second question is the common one. */
 let query = '';
 
-/** Does this entry match what is being looked for? Title, body and notes. */
+/** Does this entry match what is being looked for? Title, body, folder,
+    notes, and the thread lines shown under it (batch 7), only when shown. */
 function matches(j) {
   if (!query) return true;
-  const q = query.toLowerCase();
-  if (String(j.title || '').toLowerCase().includes(q)) return true;
-  if (String(j.body || '').toLowerCase().includes(q)) return true;
-  if (String(j.folder || '').toLowerCase().includes(q)) return true;
-  return notesFor(j).some(n => String(n.text || '').toLowerCase().includes(q));
+  return journalMatches(j, query, { notes: notesFor(j), thread: threadOn(j) ? threadFor(j) : [] });
 }
 
 /* A name no folder is using, for a pair that has just been grouped. */
