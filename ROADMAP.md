@@ -31,7 +31,7 @@ None of the G0 to G4 work has been checked in a browser yet (G2.7).
 
 ### Open work
 
-**Read this first.** The "One sheet" stages S1 to S13 are all finished (2026-11-10). They were one part of this plan, not all of it. What is left is every unticked item below. Work it by batch number from the Batches table, in this order: 3, 4, 5 (map), 6, 7 (journal), 11 (stances), 12 (targeting), 14 (leftovers), 9 (style, and it must make the shared sheet look alike on the VTT and the Companion), 16 (Firestore rules), 13 (stress test), 17 (housekeeping). Batch 8 (moving files into `/shared`) is optional tidying and can be skipped. Items marked blocked wait on a ruling from the Narrator and are not part of finishing. Batches 3, 4 and 6 are done (2026-11-10, 2026-11-11). Tasks and readiness for every batch after them are in `gaslight/docs/notes/batch-plan.md`; start there with batch 5.
+**Read this first.** The "One sheet" stages S1 to S13 are all finished (2026-11-10). They were one part of this plan, not all of it. What is left is every unticked item below. Work it by batch number from the Batches table, in this order: 3, 4, 5 (map), 6, 7 (journal), 11 (stances), 12 (targeting), 14 (leftovers), 9 (style, and it must make the shared sheet look alike on the VTT and the Companion), 16 (Firestore rules), 13 (stress test), 17 (housekeeping). Batch 8 (moving files into `/shared`) is optional tidying and can be skipped. Items marked blocked wait on a ruling from the Narrator and are not part of finishing. Batches 3, 4, 6 and 11 are done (2026-11-10, 2026-11-11). Tasks and readiness for every batch after them are in `gaslight/docs/notes/batch-plan.md`; start there with batch 5.
 
 Design picks below were settled with the Narrator on 2026-11-09.
 
@@ -52,7 +52,7 @@ Design picks below were settled with the Narrator on 2026-11-09.
   the top and are offered first for the quick bar. Today: the Companion splits the list into
   Equipment (weapons, armor) and Inventory (category `gear`), the VTT shows one Carried list, and
   neither has equipped, favourites or counts.
-- [ ] **Stances** (rule given): taking a stance is a half action, one stance at a time, and it
+- [x] **Stances** (rule given; built in batch 11, 2026-11-11, not yet checked by hand; notes in gaslight/docs/notes/B11-stances.md): taking a stance is a half action, one stance at a time, and it
   lasts until the start of your next turn. Some class options allow more than one stance or change
   how they behave, so the cap is a number on the character (default 1) with an override. The order
   drops a stance when that character's turn starts. Shown as a pip on the chip; pinnable.
@@ -346,7 +346,7 @@ shared/
 | 8b | One sheet, drawn once: shared section renderers for both apps | [hard] | done in S4 to S12 |
 | 9 | Style pass: website loads tokens, one radius scale, Playfair on the Companion, spacing tokens | [routine] | batch 8 |
 | 10 | Join link: `/j/CODE` redirect, straight-in guest join, phone offered the Companion (G6.4) | [routine] | built 2026-11-09, not yet checked by hand |
-| 11 | Stances: one at a time, dropped at turn start, per-character cap, pip and pin | [routine] | ready (quick bar is built) |
+| 11 | Stances: one at a time, dropped at turn start, per-character cap, pip and pin | [routine] | done 2026-11-11, not yet checked by hand (notes: gaslight/docs/notes/B11-stances.md) |
 | 11b | Inventory, proper: `equipped`, `fav`, `qty` in the shared shape, Equipped and Pack sections in both apps, weapon swap as an Off-Action | [hard] | built 2026-11-09, not yet checked by hand |
 | 11c | Paper sheet printout from the VTT | [routine] | done 2026-11-09 and S6b |
 | 12 | G3.2 Targeting | [hard] | |
