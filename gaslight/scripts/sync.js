@@ -36,6 +36,7 @@
 import {
   state, ui, id, setUid, peekUid, migrateScene, makeScene, layerForKind, SCENE_FIELDS,
 } from './state.js';
+import { currentMood, takeRoomMood } from './mood.js';
 import { $, toast } from './dom.js';
 import { view, requestDraw } from './view.js';
 import { normaliseItem, itemBounds } from './geometry.js';
@@ -220,6 +221,8 @@ async function write() {
   /* Only when it changed: every field on the room document is a read for
      every phone listening to it, and a token drag changes nothing here. */
   const roomFields = { sceneId: state.sceneId, sceneName: activeSceneName() };
+  // The table mood (S13): every Companion and player's table in the room wears it.
+  roomFields.mood = currentMood() || null;
   const enc = encounterOf?.();
   const encJson = enc ? JSON.stringify(enc) : '';
   if (enc && encJson !== lastEncounter) {
@@ -673,6 +676,7 @@ export function startSync() {
          time; anything already in this browser costs nothing. */
       if (!snap.exists() || snap.data()?.status === 'closed') stopPreload();
       else preloadMaps(snap.data()?.nextMapIds);
+      takeRoomMood(snap.data()?.mood);   // the Narrator's table mood (S13)
 
       const id = snap.data()?.sceneId;
       if (!id || id === following) return;

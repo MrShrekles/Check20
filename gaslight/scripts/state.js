@@ -87,6 +87,7 @@ export const SETTING_DEFAULTS = {
   autoRollAt: 2,           // ...once an attack earns this many successes
   askBeforeRoll: true,     // open the tray before a roll: modifier, Advantage, damage
   groupEnemyTurns: true,   // the opposition acts as one turn, not one each
+  mood: null,              // the table's mood (S13): { key, a1, a2 }, or none
 };
 
 export const state = {
@@ -253,6 +254,8 @@ export function migrateScene(d, fallbackName, normalise = x => x, fixLayers = ()
   sc.folder = typeof d.folder === 'string' ? d.folder.trim() : '';
   // Only a real true marks it: a file that never had the field is not "next".
   if (d.next === true) sc.next = true;
+  // The scene's own table mood (S13), checked where it is worn (check20/mood.js).
+  if (d.mood && typeof d.mood === 'object') sc.mood = { ...d.mood };
 
   /* The rest is what a file can be wrong about, rather than merely missing.
 

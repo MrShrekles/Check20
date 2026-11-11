@@ -31,8 +31,8 @@ function ok(cond, what) {
 
 const tokens = read('styles/tokens.css');
 /* The shared sheet sections' stylesheets (S5 on) are loaded by both apps. */
-const sharedFiles = readdirSync(join(root, 'styles/sheet')).filter(f => f.endsWith('.css'))
-  .map(f => `styles/sheet/${f}`);
+const sharedFiles = [...readdirSync(join(root, 'styles/sheet')).filter(f => f.endsWith('.css'))
+  .map(f => `styles/sheet/${f}`), 'styles/mood.css'];   // S13: the table mood, both apps
 const gaslightFiles = [...readdirSync(join(root, 'gaslight/styles')).filter(f => f.endsWith('.css'))
   .map(f => `gaslight/styles/${f}`), ...sharedFiles];
 const companionFiles = [...['active-sheet', 'home', 'create-char', 'narrator', 'chat-toast']
@@ -42,10 +42,12 @@ const defined = css => new Set([...css.matchAll(/(?:^|[;{\s])--([\w-]+)\s*:/g)].
 // var(--x) with no fallback: a missing x is a dropped declaration.
 const bareUses = css => [...css.matchAll(/var\(\s*--([\w-]+)\s*\)/g)].map(m => m[1]);
 
-/* Set from scripts, or inline in markup, rather than in a stylesheet. */
+/* Set from scripts, or inline in markup, rather than in a stylesheet. The
+   table mood's (S13) are set on <html> by scripts/check20/mood.js. */
+const MOOD_VARS = ['mood-veil', ...['mood-a1', 'mood-a2'].flatMap(s => ['', '-dim', '-mid', '-text-dark', '-text-light'].map(x => s + x))];
 const RUNTIME = {
-  gaslight: ['side-w', 'opt-accent', 'jdepth', 'char-a1', 'char-a2', 'char-a1-text-dark', 'char-a1-text-light', 'char-a2-text-dark', 'char-a2-text-light', 'cat', 'tb', 'kind', 'side'],
-  companion: ['ench-col', 'i', 'modal-w', 'left-w', 'hp-ok', 'hp-warn', 'hp-crit'],
+  gaslight: ['side-w', 'opt-accent', 'jdepth', 'char-a1', 'char-a2', 'char-a1-text-dark', 'char-a1-text-light', 'char-a2-text-dark', 'char-a2-text-light', 'cat', 'tb', 'kind', 'side', ...MOOD_VARS],
+  companion: ['ench-col', 'i', 'modal-w', 'left-w', 'hp-ok', 'hp-warn', 'hp-crit', ...MOOD_VARS],
 };
 
 function checkApp(name, files) {

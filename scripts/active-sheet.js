@@ -736,8 +736,27 @@ function setTheme(a1, a2) {
     saveState();
 }
 
+// ── TABLE MOOD (one-sheet S13) ────────────────────────────────────────────────
+// The Narrator's colours for the scene, from the room document's `mood`: the
+// frame and the edges of the screen (styles/mood.css). The character's own
+// colours stay on their sheet. Each player can switch it off for this device
+// (the same switch as the Gaslight table here). scripts/check20/mood.js.
+let _roomMood = null;
+function wearRoomMood(m) {
+    _roomMood = m || null;
+    C20().applyMoodVars?.(document.documentElement, _roomMood);
+}
+
 function bindSettings() {
     document.getElementById('btn-settings')?.addEventListener('click', openSettings);
+    const moodToggle = document.getElementById('mood-on-toggle');
+    if (moodToggle) {
+        moodToggle.checked = !C20().moodOff?.();
+        moodToggle.addEventListener('change', () => {
+            C20().setMoodOff?.(!moodToggle.checked);
+            wearRoomMood(_roomMood);
+        });
+    }
     document.getElementById('settings-close')?.addEventListener('click', closeSettings);
     document.getElementById('settings-scrim')?.addEventListener('click', closeSettings);
 
@@ -1995,6 +2014,9 @@ document.addEventListener('arc:firebase-ready', () => {
             }
 
             maybeShowHandoutPopup(data.handoutPopup);
+
+            // The Narrator's table mood (S13).
+            wearRoomMood(data.mood);
 
             // Narrator can pull the provoke button when the table gets silly
             const locked = !!data.provokeLocked;

@@ -35,6 +35,9 @@ import {
   placementOf, setPlacement,
 } from './geometry.js';
 import { requestDraw } from './view.js';
+import { MOODS, normaliseMood, moodName } from '../../scripts/check20/mood.js';
+import { tableMood, sceneMood, currentMood, setTableMood, setSceneMood } from './mood.js';
+import { publishSoon } from './sync.js';
 
 /* ---- which image ----
 
@@ -366,6 +369,47 @@ function lightBlock(sc) {
     : 'No darkness, and no rooms to build. Right for an outdoor scene.'}</div>`);
 }
 
+/* ---- mood (S13) ----
+
+   The colours the whole table wears for a scene: the frame and the edges of
+   every screen in the room, the table's and each Companion's. Set for the
+   whole table, or for this scene only (which wins while it is open). */
+let moodScope = 'table';
+
+function moodBlock(sc) {
+  const own = sceneMood();
+  const cur = moodScope === 'scene' ? own : tableMood();
+  const custom = cur?.key === 'custom' ? cur : null;
+  const chip = (key, label, a1) => `
+    <button class="sctint${(cur?.key || 'none') === key ? ' on' : ''}" data-mp="mood:${key}" title="${esc(label)}">
+      <span style="background:${a1 ? safeColor(a1) : 'transparent'};opacity:${a1 ? 1 : .2}"></span>${esc(label)}</button>`;
+  return block('Mood', `
+    <div class="mprow">
+      <button class="sctint${moodScope === 'table' ? ' on' : ''}" data-mp="moodscope:table">Whole table</button>
+      <button class="sctint${moodScope === 'scene' ? ' on' : ''}" data-mp="moodscope:scene">${esc(sc.name)} only</button>
+    </div>
+    <div class="mprow">
+      ${chip('none', moodScope === 'scene' ? 'As the table' : 'None', '')}
+      ${MOODS.map(m => chip(m.key, m.name, m.a1)).join('')}
+      ${chip('custom', 'Custom', custom?.a1 || '')}
+    </div>
+    ${custom ? `<div class="mprow">
+      <span class="mplbl">Colours</span>
+      <input type="color" data-mp-moodc="a1" value="${safeColor(custom.a1)}" title="The frame">
+      <input type="color" data-mp-moodc="a2" value="${safeColor(custom.a2)}" title="The glow and its words">
+    </div>` : ''}
+    <div class="mphint">Now: <b class="moodname">${esc(moodName(currentMood()))}</b>${own ? ', this scene\u2019s own' : ''}.
+      It tints the frame and the edges of the screen for everyone in the room,
+      here and on the Companion. Character colours and roll cards keep their
+      own. Each player can switch it off in their settings.</div>`);
+}
+
+/* Set the mood for the scope being edited, and tell the room. */
+function putMood(m) {
+  if (moodScope === 'scene') setSceneMood(m); else setTableMood(m);
+  publishSoon();
+}
+
 function washBlock(sc) {
   const tint = sc.tint || DEFAULT_TINT();
   return block('Colour', `
@@ -397,7 +441,8 @@ export function renderMapPanel(body) {
     ${gridBlock(sc)}
     ${scaleBlock(sc)}
     ${lightBlock(sc)}
-    ${washBlock(sc)}`;
+    ${washBlock(sc)}
+    ${moodBlock(sc)}`;
   body.scrollTop = keep;
 
   if (body.dataset.wired) return;
@@ -463,6 +508,27 @@ export function renderMapPanel(body) {
       const [color, amount] = arg.split('|');
       return setSceneTint(scene, color, +amount);
     }
+    if (kind === 'moodscope') { moodScope = arg === 'scene' ? 'scene' : 'table'; return renderMapPanel(body); }
+    if (kind === 'mood') {
+      const was = moodScope === 'scene' ? sceneMood() : tableMood();
+      putMood(arg === 'none' ? null
+        : arg === 'custom' ? { key: 'custom', a1: was?.a1 || MOODS[0].a1, a2: was?.a2 || MOODS[0].a2 }
+          : { key: arg });
+      return renderMapPanel(body);
+    }
+  });
+
+  /* A custom mood's colours: worn as they are dragged, told to the room when
+     the picker is let go. */
+  body.addEventListener('input', e => {
+    const c = e.target.closest?.('[data-mp-moodc]');
+    if (!c) return;
+    const was = (moodScope === 'scene' ? sceneMood() : tableMood()) || { key: 'custom', a1: MOODS[0].a1, a2: MOODS[0].a2 };
+    const next = normaliseMood({ ...was, key: 'custom', [c.dataset.mpMoodc]: c.value });
+    if (moodScope === 'scene') setSceneMood(next); else setTableMood(next);
+  });
+  body.addEventListener('change', e => {
+    if (e.target.closest?.('[data-mp-moodc]')) { publishSoon(); renderMapPanel(body); }
   });
 
   /* The stepped rows carry their value in their own attribute rather than in

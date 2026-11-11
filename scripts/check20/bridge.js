@@ -68,6 +68,8 @@ import * as progressionSection from './sheet/sections/progression.js';
 /* S10: Rules, and its model (on Check20 too, for the Companion's table roll). */
 import './sheet/sections/rules.js';
 import * as rulesref from './rulesref.js';
+/* S13: the table mood, worn from the room document. */
+import * as mood from './mood.js';
 
 window.Check20Sheet = Object.freeze({
   registerSection, mountSection, sections,
@@ -78,6 +80,6 @@ window.Check20Sheet = Object.freeze({
   progression: progressionSection,
   ...html, ...rowcard, ...reorder, ...origins, ...formulas, ...lookups,
 });
-window.Check20 = Object.freeze({ ...dice, ...rules, ...detect, ...character, ...shape, ...cards, ...tray, ...inventory, ...sheetview, ...featurelist, ...invite, ...accent, ...durations, ...charmerge, ...narratorset, ...lookups, ...rulesref });
+window.Check20 = Object.freeze({ ...dice, ...rules, ...detect, ...character, ...shape, ...cards, ...tray, ...inventory, ...sheetview, ...featurelist, ...invite, ...accent, ...durations, ...charmerge, ...narratorset, ...lookups, ...rulesref, ...mood });
 document.dispatchEvent(new CustomEvent('check20-ready'));
 document.dispatchEvent(new CustomEvent('check20-sheet-ready'));

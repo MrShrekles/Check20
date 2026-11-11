@@ -35,6 +35,7 @@ import { fitToCells, normaliseItem } from './geometry.js';
 import { putMap, getMap, deleteMap, mapUsage } from './mapstore.js';
 import { shareMap, unshareMap } from './roommaps.js';
 import { nextButLocal } from './nextscenes.js';
+import { refreshMood } from './mood.js';
 
 /* Set by main.js: the panels that have to be redrawn when the map underneath
    them changes. Scenes cannot import them — layers.js and initiative.js both
@@ -414,6 +415,8 @@ function settingsPanel(sc) {
 }
 
 export function renderSceneBar() {
+  // A scene with its own mood wears it while it is open (S13).
+  refreshMood();
   const bar = $('sceneBar');
   if (!bar) return;
 

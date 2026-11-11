@@ -20,6 +20,7 @@ import { initRoster, renderRoster } from './roster.js';
 import { initSheet, renderRail, activeCharacter, sheetChanged, onRailRender } from './sheet.js';
 import { initCharChip } from './charchip.js';
 import { initQuickBar } from './quickbar.js';
+import { refreshMood } from './mood.js';
 import { renderRulesPane } from './rulespane.js';
 import { initTables } from './tables.js';
 import { chatPostHook } from './chatsync.js';
@@ -253,6 +254,7 @@ async function boot() {
   // migrations as a loaded file, so it must come after the data is ready.
   // Applying one re-renders every panel itself.
   const restored = restore();
+  refreshMood();   // the table's mood, or the open scene's (S13)
 
   renderSceneBar();
   if (!restored) {

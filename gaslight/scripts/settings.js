@@ -28,6 +28,8 @@ import {
 import { isPlayerMode } from './session.js';
 import { saveTable, loadTable } from './persistence.js';
 import { requestDraw } from './view.js';
+import { moodOff, setMoodOff } from '../../scripts/check20/mood.js';
+import { refreshMood } from './mood.js';
 import {
   condFxEnabled, setCondFxEnabled, reducedMotion, onReducedMotionChange,
 } from './condfx.js';
@@ -77,6 +79,13 @@ function appearanceGroup() {
         turn to a dashed ghost. Off, the pips under a token carry its conditions
         on their own.${reducedMotion()
     ? ' Your system asks for less motion, so they are drawn holding still.' : ''}</p>
+      <label class="setcheck">
+        <input type="checkbox" data-moodon ${moodOff() ? '' : 'checked'}>
+        <span>Wear the table's mood</span>
+      </label>
+      <p class="sethint">The colours the Narrator sets for a scene, on the frame
+        and at the edges of the screen. Off, this browser keeps its own; the
+        Companion on this device follows the same choice.</p>
       <p class="sethint">All of these are yours alone, kept in this browser.</p>
     </div>`;
 }
@@ -238,6 +247,10 @@ function render() {
 
   /* Per screen, like the theme: a narrator who finds the drops distracting
      should not be switching them off for the whole table. */
+  pop.querySelector('[data-moodon]')?.addEventListener('change', e => {
+    setMoodOff(!e.target.checked);
+    refreshMood();
+  });
   pop.querySelector('[data-condfx]')?.addEventListener('change', e => {
     setCondFxEnabled(e.target.checked);
     requestDraw();
