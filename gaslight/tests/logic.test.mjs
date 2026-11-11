@@ -339,16 +339,16 @@ ok(!isFree(1) && !isFree(5), 'nothing else is');
 }
 
 
-/* ---- layer typing ----
+/* ---- layer typing (B4: three fixed groups) ----
 
-   Tokens on token layers, drawings anywhere else, and a tool lands on the
-   topmost layer that will take what it makes. */
+   Tokens in Tokens, map art in Room, everything else in Fixtures. The kind
+   decides; nothing is picked. */
 
 const { layerAccepts, layerTypeFor, layerForKind, TOOL_LAYER, state: vttState } =
   await import('../scripts/state.js');
 
 is(layerTypeFor('token'), 'token', 'a token wants a token layer');
-is(layerTypeFor('lamp'), 'token', 'so does a lamp');
+is(layerTypeFor('lamp'), 'draw', 'a lamp is a fixture');
 is(layerTypeFor('stroke'), 'draw', 'a stroke wants a drawing layer');
 is(layerTypeFor('text'), 'draw', 'so does a label');
 
@@ -358,8 +358,9 @@ is(layerTypeFor('text'), 'draw', 'so does a label');
   ok(!layerAccepts(tok, 'stroke'), 'and refuses a drawing');
   ok(layerAccepts(draw, 'stroke'), 'a drawing layer takes a drawing');
   ok(!layerAccepts(draw, 'token'), 'and refuses a token');
-  ok(layerAccepts(map, 'stroke'), 'the map layer counts as a drawing layer');
-  ok(!layerAccepts(map, 'lamp'), 'but never takes a lamp');
+  ok(!layerAccepts(map, 'stroke'), 'Room takes no drawing');
+  ok(layerAccepts(map, 'image'), 'only map art');
+  ok(!layerAccepts(map, 'lamp'), 'and never a lamp');
   ok(!layerAccepts(null, 'token'), 'no layer takes nothing');
 }
 
@@ -372,19 +373,15 @@ is(layerTypeFor('text'), 'draw', 'so does a label');
 }
 
 {
-  // Two drawing layers: the higher one wins, because layers paint bottom-up.
-  const before = vttState.layers.slice();
-  vttState.layers.push({ id: 'zz', name: 'Over', type: 'draw', visible: true, locked: false });
-  is(layerForKind('stroke').id, 'zz', 'the topmost drawing layer wins');
-  vttState.layers[vttState.layers.length - 1].locked = true;
-  ok(layerForKind('stroke').id !== 'zz', 'a locked layer is skipped');
-  vttState.layers[vttState.layers.length - 1].locked = false;
-  vttState.layers[vttState.layers.length - 1].visible = false;
-  ok(layerForKind('stroke').id !== 'zz', 'a hidden layer is skipped');
-  vttState.layers.length = 0;
-  vttState.layers.push(...before);
+  // One group a kind, locked or hidden or not: there is nothing to choose between.
+  const F = vttState.layers.find(l => l.type === 'draw');
+  F.locked = true;
+  is(layerForKind('stroke').id, 'g-fixtures', 'a locked Fixtures group is still where a drawing belongs');
+  F.locked = false;
+  is(vttState.layers.map(l => l.id), ['g-room', 'g-fixtures', 'g-tokens'], 'the groups have fixed ids');
 }
 
+is(TOOL_LAYER.lamp, 'draw', 'the Lamp tool works on Fixtures');
 is(TOOL_LAYER.token, 'token', 'the Token tool works on token layers');
 is(TOOL_LAYER.draw, 'draw', 'the Draw tool works on drawing layers');
 is(TOOL_LAYER.rooms, 'map', 'the Rooms tool works on the map');
@@ -1282,7 +1279,7 @@ const GLOSS = [
      the bottom, in exactly the place and size it was saved with. */
   const art = back.items.find(i => i.kind === 'image');
   is(art && [art.src, art.key, art.w, art.h, art.x, art.y, art.scale, art.layerId],
-    ['local', 'm123', 2048, 1536, -40, -30, .5, 'l1'],
+    ['local', 'm123', 2048, 1536, -40, -30, .5, 'g-room'],
     'the battlemap comes back — it did not, and every reload lost it');
   is(back.items[0], art, 'under everything else on its layer, where it was always drawn');
   ok(!('image' in back), 'and the scene no longer carries the old field');
@@ -1321,7 +1318,7 @@ const GLOSS = [
   is(back.scale, { per: 5, unit: 'ft' }, 'and measures in Check20 feet');
   is(back.items.filter(i => i.kind === 'image').length, 0, 'and has no map');
   is(back.grid, { show: true, size: 50, ink: '', weight: 1, type: 'square' }, 'on a default grid');
-  is(back.activeLayerId, 'l1', 'with its topmost layer active');
+  is(back.activeLayerId, 'g-tokens', 'with Tokens active, whatever the file said (B4)');
   for (const k of SCENE_FIELDS) ok(back[k] !== undefined, `even bare, it has ${k}`);
 
   // A half-written grid gains the field it is missing rather than losing the one it has.
@@ -2573,31 +2570,35 @@ const GLOSS = [
   state.grid = { show: true, size: 50, ink: '', weight: 1 };
   state.cam = { x: 0, y: 0, z: 1 };
   state.playerView = false;
-  const L = (id, extra = {}) => ({ id, name: id, type: 'token', visible: true, locked: false, opacity: 1, narrator: false, ...extra });
-  state.layers = [L('low'), L('high')];
-  const below = { id: 'a', kind: 'token', layerId: 'low', x: 100, y: 100, size: 1 };
-  const above = { id: 'b', kind: 'token', layerId: 'high', x: 100, y: 100, size: 1 };
+  /* B4: one group a kind. A hidden group hides its items, and a Narrator-only
+     item answers the Narrator and not the players' view. */
+  const { makeDefaultLayers } = await import('../scripts/state.js');
+  state.layers = makeDefaultLayers();
+  const below = { id: 'a', kind: 'token', layerId: 'g-tokens', x: 100, y: 100, size: 1 };
+  const above = { id: 'b', kind: 'token', layerId: 'g-tokens', x: 100, y: 100, size: 1 };
   state.items = [below, above];
-  state.activeLayerId = 'high';
 
-  is(hitTest(100, 100, null), above, 'with both layers showing, the top one is picked');
-  state.layers[1].visible = false;
-  is(hitTest(100, 100, null), below, 'hide the top layer and the click reaches what is under it');
-  is(hitTest(100, 100, 'high'), null, 'and asking for the hidden layer by name finds nothing');
-  is(pick(100, 100), below, 'pick falls through from a hidden active layer');
-  state.layers[0].visible = false;
-  is(pick(100, 100), null, 'with nothing showing, nothing is picked');
-
-  state.layers = [L('low'), L('high', { narrator: true })];
-  is(hitTest(100, 100, null), above, 'a narrator-only layer answers the narrator');
+  is(hitTest(100, 100, null), above, 'the later item is picked');
+  above.narrator = true;
+  is(hitTest(100, 100, null), above, 'a Narrator-only item answers the Narrator');
   state.playerView = true;
   is(hitTest(100, 100, null), below, 'and not player view, which does not draw it');
-  ok(!layerShown(state.layers[1]), 'layerShown agrees with the renderer about a narrator layer in player view');
-  ok(!layerShown(undefined), 'an item whose layer is gone is not drawn, so it is not shown');
+  is(pick(100, 100), below, 'pick agrees');
+  state.playerView = false;
+  state.layers[2].visible = false;
+  is(pick(100, 100), null, 'with the Tokens group hidden, nothing is picked');
+  is(hitTest(100, 100, 'g-tokens'), null, 'and asking for it by name finds nothing');
+  state.layers[2].visible = true;
+
+  state.layers[2].narrator = true;
+  state.playerView = true;
+  ok(!layerShown(state.layers[2]), 'layerShown agrees with the renderer about a narrator group in player view');
+  ok(!layerShown(undefined), 'a missing group is not drawn, so it is not shown');
+  state.playerView = false;
 
   state.items = [{ id: 'c', kind: 'token', layerId: 'nowhere', x: 100, y: 100, size: 1 }];
-  state.playerView = false;
-  is(hitTest(100, 100, null), null, 'an item on a layer that no longer exists cannot be clicked');
+  state.layers = makeDefaultLayers();
+  is(hitTest(100, 100, null)?.id, 'c', 'a stale layer id never makes an item unclickable: its kind finds its group');
 
   Object.assign(state, saved);
 }

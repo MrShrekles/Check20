@@ -307,11 +307,6 @@ canvas.tool-erase {
   background: rgb(var(--ink-rgb) / .04)
 }
 
-.lrow.active {
-  background: rgba(47, 79, 79, .45);
-  box-shadow: inset 2px 0 0 var(--gold-bright)
-}
-
 .lrow .lname {
   flex: 1;
   font-size: calc(12.5px * var(--fs));
@@ -366,51 +361,16 @@ canvas.tool-erase {
   stroke-linejoin: round
 }
 
-.nartag {
-  font-size: calc(8px * var(--fs));
-  letter-spacing: 1px;
-  padding: 1px 4px;
-  border-radius: 3px;
-  border: 1px solid var(--rust);
-  color: var(--rust-text);
-  flex: none;
-  cursor: pointer;
-  opacity: .4;
-  text-transform: uppercase
+.layerhint {
+  padding: 6px 9px 8px;
+  margin: 0
 }
 
-.nartag.lit {
-  opacity: 1;
-  background: rgba(164, 94, 59, .2);
-  color: var(--rust-text)
-}
-
-.layerfoot {
+.popnar {
   display: flex;
   align-items: center;
-  gap: 6px;
-  padding: 6px 9px;
-  border-top: 1px solid var(--teal)
-}
-
-.layerfoot input[type=range] {
-  flex: 1;
-  accent-color: var(--gold);
-  height: 14px
-}
-
-.opv {
-  font-family: var(--font-mono);
-  font-size: calc(10px * var(--fs));
-  color: var(--cream);
-  width: 34px;
-  text-align: right
-}
-
-.layerops {
-  display: flex;
-  gap: 2px;
-  padding: 0 9px 7px
+  gap: 5px;
+  cursor: pointer
 }
 
 /* initiative */

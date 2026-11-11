@@ -1,7 +1,7 @@
 /* Pointer and keyboard interaction on the canvas: what each tool does on
    press, drag and release. */
 
-import { state, ui, computed, id, activeLayer, layerForKind } from './state.js';
+import { state, ui, computed, id, activeLayer, layerForKind, groupLayer, groupLayerOf, TOOL_LAYER } from './state.js';
 import { $, toast } from './dom.js';
 import { view, requestDraw } from './view.js';
 import {
@@ -11,7 +11,7 @@ import {
 import {
   computeLight, addRoomRect, cutRoomRect, nearestEdge, edgeSides, regionAt,
 } from './lighting.js';
-import { pick, pickStack, chooseFromStack, lockedUnder, doorHit } from './hittest.js';
+import { pick, pickStack, chooseFromStack, lockedUnder, doorHit, itemFree } from './hittest.js';
 import { addPing } from './render.js';
 import { showPopFor, hidePop } from './props.js';
 import { closesPoly } from './drawing.js';
@@ -335,6 +335,10 @@ export function initTools() {
         arrivalClick(cellOf(w.x, w.y));
         return;
       }
+      /* Doors are fixtures and the floor and walls are the Room (B4): a
+         locked group is not edited, the same as a locked group's items. */
+      const roomGroup = groupLayer(state.roomMode === 'door' ? 'draw' : 'map');
+      if (roomGroup?.locked) { toast(`${roomGroup.name} is locked. Unlock it in Layers.`); return; }
       if (state.roomMode === 'door') {
         const ek = nearestEdge(w.x, w.y);
         if (!ek) { toast('Click closer to a wall edge'); return; }
@@ -363,7 +367,9 @@ export function initTools() {
       requestDraw(); return;
     }
 
-    if (L.locked) { toast(`Layer "${L.name}" is locked`); return; }
+    /* The group this tool puts things in (B4). Locked, it takes nothing new. */
+    const toolGroup = TOOL_LAYER[state.tool] && groupLayer(TOOL_LAYER[state.tool]);
+    if (toolGroup?.locked) { toast(`${toolGroup.name} is locked. Unlock it in Layers.`); return; }
 
     if (state.tool === 'token') {
       /* Drop one and go back to Select. Placing a token is nearly always a
@@ -445,8 +451,8 @@ export function initTools() {
       /* A locked layer refuses the eraser for the same reason it refuses a
          drag: locking the map layer is how a narrator draws over it without
          wrecking it, and an eraser that ignored the lock deleted it anyway. */
-      const itLayer = it && state.layers.find(l => l.id === it.layerId);
-      if (itLayer?.locked) { toast(`Layer "${itLayer.name}" is locked`); return; }
+      const itLayer = it && groupLayerOf(it);
+      if (itLayer?.locked) { toast(`${itLayer.name} is locked. Unlock it in Layers.`); return; }
       if (it) {
         keep(removeAction(state.items, [it]));
         state.items = state.items.filter(i => i !== it);
@@ -566,9 +572,7 @@ export function initTools() {
              is a box over the map, not a box round it, and a map swept into a
              group would be dragged along with them. */
           if (isArt(i)) return false;
-          const L = state.layers.find(l => l.id === i.layerId);
-          if (!L || !L.visible || L.locked) return false;
-          if (L.narrator && state.playerView) return false;
+          if (!itemFree(i)) return false;
           /* A token's x,y is its centre; a drawing's is an anchor that may
              sit anywhere along it. Measure both from the middle of what is
              actually drawn. */
@@ -592,7 +596,7 @@ export function initTools() {
            and its layer is locked, that is the one "why did my click find
            nothing" left, so it is said rather than discovered. */
         const L = lockedUnder(drag.x0, drag.y0);
-        if (L) toast(`"${L.name}" is locked. Unlock it in Layers to pick that up.`);
+        if (L) toast(`${L.name} is locked. Unlock it in Layers to pick that up.`);
       }
       ui.temp = null; ui.drag = null; requestDraw();
       return;
@@ -759,14 +763,13 @@ export function initTools() {
     // clears what has already been pinned or drawn.
     if (e.key === 'Enter' && poly) { endPoly(); return; }
     if (e.key === 'Enter' && ui.measure) { endMeasure(); return; }
-    // Select every token on the visible, unlocked layers.
+    // Select everything in the shown, unlocked groups.
     if ((e.key === 'a' || e.key === 'A') && (e.ctrlKey || e.metaKey) && !isPlayerMode()) {
       e.preventDefault();
       ui.sel.group = state.items.filter(i => {
         // Not the maps, for the reason the marquee leaves them out.
         if (isArt(i)) return false;
-        const L = state.layers.find(l => l.id === i.layerId);
-        return L && L.visible && !L.locked && !(L.narrator && state.playerView);
+        return itemFree(i);
       });
       ui.sel.item = null;
       showGroupCard();
@@ -780,13 +783,6 @@ export function initTools() {
     if (e.key === '?' || (e.key === '/' && e.shiftKey)) {
       e.preventDefault();
       return toggleHotkeys();
-    }
-
-    /* Layer by layer, in the order they are drawn. `[` and `]` are what an
-       editor uses for "the thing behind" and "the thing in front". */
-    if (e.key === '[' || e.key === ']') {
-      e.preventDefault();
-      return stepLayer(e.key === ']' ? 1 : -1);
     }
 
     const w = windowFor(e.key);
@@ -806,24 +802,10 @@ export function initTools() {
   initTextEntry();
 }
 
-/* Through the layers in the order they are drawn. Select no longer cares
-   which layer is live, so this is for choosing where the next new thing lands
-   — a second drawing layer, say — without reaching for the Layers panel in
-   the middle of something. */
-function stepLayer(dir) {
-  const i = state.layers.findIndex(l => l.id === state.activeLayerId);
-  const n = state.layers.length;
-  if (n < 2) return;
-  const L = state.layers[(i + dir + n) % n];
-  state.activeLayerId = L.id;
-  onLayerStep?.(L);
-  toast(`${L.name} · ${L.type}`);
-}
-
-/* layers.js owns its panel and calls back into this module, so it is handed in
-   rather than imported. */
-let onLayerStep = null;
-export const setLayerStepHook = fn => { onLayerStep = fn; };
+/* `[` and `]` used to step through the layers to choose where new things
+   landed. There is nothing to choose now (B4): a thing's kind decides its
+   group. The hook stays so main.js still wires cleanly. */
+export const setLayerStepHook = () => { };
 
 /* ---- the arrow keys ----
 
@@ -853,9 +835,9 @@ function nudgeSelection(e) {
     : ui.sel.item ? [ui.sel.item] : [];
   if (!picked.length) return false;
 
-  // The same rules a drag obeys: your own token only, and not on a locked layer.
+  // The same rules a drag obeys: your own token only, and not in a locked group.
   const movable = picked.filter(it => {
-    const L = state.layers.find(l => l.id === it.layerId);
+    const L = groupLayerOf(it);
     if (!L || L.locked) return false;
     return !isPlayerMode() || it.charId === PLAYER_CHAR_ID;
   });

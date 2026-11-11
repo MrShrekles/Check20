@@ -1,7 +1,7 @@
 /* The floating property panel for a selected item. */
 
 import { state, ui } from './state.js';
-import { $, esc, safeColor } from './dom.js';
+import { $, safeColor } from './dom.js';
 import { view, requestDraw } from './view.js';
 import { w2s, itemBounds } from './geometry.js';
 import { computeLight } from './lighting.js';
@@ -9,6 +9,7 @@ import { showMonster } from './narrator.js';
 import { isPlayerMode } from './session.js';
 import { showTokenEdit, hideTokenEdit, editingToken } from './tokenedit.js';
 import { remember, removeAction } from './undo.js';
+import { publishSoon } from './sync.js';
 
 let popItem = null;
 
@@ -73,8 +74,10 @@ export function showPopFor(it) {
   if (it.kind === 'text') $('popText').value = it.text;
   if (hasColor) $('popColor').value = it.color;
   if (it.width) $('popWidth').value = it.width;
-  $('popLayer').innerHTML = state.layers
-    .map(l => `<option value="${l.id}" ${l.id === it.layerId ? 'selected' : ''}>${esc(l.name)}</option>`).join('');
+  /* No layer to pick (B4): the kind decides the group. What is left to say
+     is whether the players see it, and that is the Narrator's to say. */
+  show($('popNarRow'), !isPlayerMode());
+  $('popNarrator').checked = !!it.narrator;
 
   const b = itemBounds(it) || { x: it.x, y: it.y, w: 0, h: 0 };
   const p = w2s(b.x + b.w, b.y);
@@ -128,7 +131,10 @@ export function initProps() {
   edit('popColor', 'input', (it, el) => { it.color = el.value; });
   edit('popSize', 'change', (it, el) => { it.size = +el.value; });
   edit('popWidth', 'input', (it, el) => { it.width = +el.value; });
-  edit('popLayer', 'change', (it, el) => { it.layerId = el.value; computeLight(); });
+  edit('popNarrator', 'change', (it, el) => {
+    if (el.checked) it.narrator = true; else delete it.narrator;
+    computeLight(); publishSoon();
+  });
 
   $('popBack').onclick = () => {
     const it = popItem;

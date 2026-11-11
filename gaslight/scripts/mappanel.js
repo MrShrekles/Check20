@@ -14,7 +14,7 @@
    This module renders and wires; `scenes.js` owns every change, because it
    owns the saving, the preview and the map store. */
 
-import { state, ui } from './state.js';
+import { state, ui, groupOf, GROUP_ID } from './state.js';
 import { esc, safeColor, toast } from './dom.js';
 import { DEFAULT_TINT, DEFAULT_SCALE } from './state.js';
 import { MAX_MAP_MB, uploadBlocker } from './storage.js';
@@ -213,14 +213,16 @@ function listRows(list, im) {
       share or lock it. The topmost is listed last.</div>`}`;
 }
 
-/* The layers an image may sit on: any that is not for tokens. A rug wants to
-   be over the grid with the drawings; a second battlemap under it. */
+/* Where an image sits (B4). Not a layer to pick: a map is Room, under the
+   grid; a prop (a rug, a cart) is a Fixture, over it. And whether the players
+   see it at all. */
 function layerRow(im) {
-  const homes = state.layers.filter(l => l.type !== 'token');
-  if (homes.length < 2) return '';
+  const prop = groupOf(im) === 'draw';
   return `<div class="mprow">
-      <span class="mplbl">Layer</span>
-      ${homes.map(l => `<button class="scstep${l.id === im.layerId ? ' on' : ''}" data-mp="layer:${esc(l.id)}">${esc(l.name)}</button>`).join('')}
+      <span class="mplbl">Sits</span>
+      <button class="scstep${prop ? '' : ' on'}" data-mp="layer:map" title="Map art, in the Room group, under the grid">Map</button>
+      <button class="scstep${prop ? ' on' : ''}" data-mp="layer:draw" title="A prop, with the Fixtures, over the grid">Prop</button>
+      <button class="scstep${im.narrator ? ' on' : ''}" data-mp="narrator" title="Hidden from the players">Narrator only</button>
     </div>`;
 }
 
@@ -265,11 +267,11 @@ function imageRows(sc, im, list) {
       <button class="tbbtn small del" data-mp="remove">Take it off</button>
     </div>
     <div class="mphint">${locked
-    ? `Its layer, <b>${esc(L?.name || 'Map')}</b>, is locked, so nothing on it
-       answers the pointer — draw over it freely. Unlock it here or in Layers.`
+    ? `Its group, <b>${esc(L?.name || 'Room')}</b>, is locked, so nothing in it
+       answers the pointer. Draw over it freely. Unlock it here or in Layers.`
     : `Drag it to move it, drag a corner to resize. Lock it once it is placed
-       and it stops being picked up while you draw. Lock is the layer's, so it
-       holds every map on <b>${esc(L?.name || 'Map')}</b>.`}</div>
+       and it stops being picked up while you draw. Lock is the group's, so it
+       holds everything in <b>${esc(L?.name || 'Room')}</b>.`}</div>
     ${im.src === 'local' ? `<div class="mphint">Kept in this browser. It is not in
       the saved table and it does not follow the file to another machine.</div>` : ''}
     ${imageTaints(im) ? `<div class="mphint warn">That host does not allow this page
@@ -473,14 +475,22 @@ export function renderMapPanel(body) {
       if (L) { L.locked = !L.locked; requestDraw(); }
       return renderMapPanel(body);
     }
-    /* Moved to another layer: a rug onto Drawings, over the grid, or back. Not
-       one for undo — like a layer's lock, it is a setting, not a placement. */
+    /* Map or prop: under the grid in Room, or over it with the Fixtures. Not
+       one for undo; like a group's lock, it is a setting, not a placement. */
     if (kind === 'layer') {
-      if (im && state.layers.some(l => l.id === arg && l.type !== 'token')) {
-        im.layerId = arg;
+      if (im && (arg === 'map' || arg === 'draw')) {
+        if (arg === 'draw') im.prop = true; else delete im.prop;
+        im.layerId = GROUP_ID[groupOf(im)];
         imagesChanged();
       }
       return;
+    }
+    if (kind === 'narrator') {
+      if (im) {
+        if (im.narrator) delete im.narrator; else im.narrator = true;
+        imagesChanged(); requestDraw(); publishSoon();
+      }
+      return renderMapPanel(body);
     }
     if (kind === 'zoom') return placeMap(im, it => zoomBackdrop(it, +arg));
     if (kind === 'fit') return placeMap(im, it => fitToCells(it, +arg));

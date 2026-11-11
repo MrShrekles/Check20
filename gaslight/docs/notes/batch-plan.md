@@ -1,7 +1,7 @@
 # Remaining batches: tasks and readiness (written 2026-11-10)
 
 Order (from ROADMAP.md, Open work, "Read this first"): 3, 4, 5, 6, 7, 11, 12, 14, 9, 16, 13, 17.
-Batch 3 is done (see B3-arrival.md). This file picks up at batch 4.
+Batch 3 is done (see B3-arrival.md). Batch 4 is done (see B4-map-stability.md). Next is batch 5.
 
 How to run one: one session per batch. Give one agent the batch's spec below plus the working rules in
 ROADMAP.md "How to run a stage". Then run `cd gaslight && npm run verify`, tick the batch row and its
@@ -14,7 +14,7 @@ on a ruling from the Narrator.
 
 ---
 
-## Batch 4: Map stability pass [hard], Ready
+## Batch 4: Map stability pass [hard], Done 2026-11-11
 
 What the code is today: free-form layers (`state.layers`, types map, draw, token, narrator) with a
 panel in `scripts/layers.js` to add, delete, rename, reorder and hide them. `state.js` has
@@ -43,7 +43,7 @@ Tasks:
 
 Open work items it ticks: "Map stability pass".
 
-## Batch 5: Lamplight [hard], Needs batch 4
+## Batch 5: Lamplight [hard], Ready (batch 4 done)
 
 Rulings already given: a character sees 30 ft plus 5 ft per 2 Observation; a placed torch lights
 30 ft and is optional; nobody tracks fuel or carried light. Per-token sight settings stay in

@@ -60,16 +60,14 @@ function table() {
   is(pick(100, 100), brute, 'pick, for the ruler and the hover, agrees');
 }
 
-/* Within a tier, what is drawn on top wins: the higher layer, then the later item. */
+/* Within a tier, what is drawn on top wins: the later item (B4: one group a tier). */
 {
   table();
-  const L = (id, type) => ({ id, name: id, type, visible: true, locked: false, opacity: 1, narrator: false });
-  state.layers = [L('map', 'map'), L('d1', 'draw'), L('d2', 'draw'), L('tok', 'token')];
-  const low = { id: 'low', kind: 'shape', layerId: 'd1', x: 0, y: 0, w: 100, h: 100 };
-  const high = { id: 'high', kind: 'shape', layerId: 'd2', x: 0, y: 0, w: 100, h: 100 };
-  const later = { id: 'later', kind: 'shape', layerId: 'd1', x: 0, y: 0, w: 100, h: 100 };
+  const low = { id: 'low', kind: 'shape', layerId: 'draw', x: 0, y: 0, w: 100, h: 100 };
+  const high = { id: 'high', kind: 'shape', layerId: 'draw', x: 0, y: 0, w: 100, h: 100 };
+  const later = { id: 'later', kind: 'shape', layerId: 'draw', x: 0, y: 0, w: 100, h: 100 };
   state.items = [high, low, later];
-  is(ids(pickStack(50, 50)), ['high', 'later', 'low'], 'the higher layer first, then the later item on the same layer');
+  is(ids(pickStack(50, 50)), ['later', 'low', 'high'], 'the later item in the same group first');
 }
 
 /* ---- hidden and locked ---- */
@@ -183,7 +181,7 @@ const drawLayer = (id = 'l2') => ({ id, name: 'Drawings', type: 'draw', visible:
       `in exactly the place and at exactly the size it had (${name})`);
     is([art.src, art.key, art.mapId, art.url, art.path], [image.src, image.key, image.mapId, image.url, image.path],
       `with its source intact (${name}) — the bug that deleted shared maps on arrival`);
-    is(art.layerId, 'l1', `on the map layer (${name})`);
+    is(art.layerId, 'g-room', `in the Room group (${name})`);
     is(sc.items.length, 2, `and nothing else lost (${name})`);
     ok(itemIsSane(art), `and sane (${name})`);
   }
@@ -194,10 +192,10 @@ const drawLayer = (id = 'l2') => ({ id, name: 'Drawings', type: 'draw', visible:
   is(twice.items.filter(i => i.kind === 'image').length, 1, 'the same old board read twice makes one map, not two');
   is(once.items[0].id, twice.items[0].id, 'with the same id both times');
 
-  // A scene that lost its map layer gets one back, at the bottom.
+  // A scene that lost its map layer still comes out with all three groups (B4).
   const bare = migrateScene({ id: 'sc2', layers: [drawLayer()], items: [], image: sources.local }, 'x');
-  is(bare.layers.map(l => l.type), ['map', 'draw'], 'a scene with no map layer gains one, under the rest');
-  is(bare.items[0].layerId, bare.layers[0].id, 'and the map sits on it');
+  is(bare.layers.map(l => l.type), ['map', 'draw', 'token'], 'a scene with no map layer gets the three groups, Room under the rest');
+  is(bare.items[0].layerId, bare.layers[0].id, 'and the map sits in Room');
 
   // What is not a map is not migrated, field or item.
   is(imagesIn(migrateScene({ ...base, image: {} }, 'x').items).length, 0, 'an image naming no source is not a map');
@@ -220,24 +218,18 @@ const drawLayer = (id = 'l2') => ({ id, name: 'Drawings', type: 'draw', visible:
   is(imageItemFrom({ src: 'url', url: 'u', w: 1, h: 1 }, 'z', 'l1').scale, 1, 'a map saved with no scale gets 1, which is what it was drawn at');
 }
 
-/* ---- where a new image lands ---- */
+/* ---- where a new image lands (B4: the Room group, always) ---- */
 {
   table();
-  const L = (id, type, extra = {}) => ({ id, name: id, type, visible: true, locked: false, opacity: 1, narrator: false, ...extra });
-  state.layers = [L('m1', 'map'), L('m2', 'map'), L('d', 'draw'), L('t', 'token')];
-  state.activeLayerId = 't';
-  is(layerForKind('image').id, 'm2', 'on the topmost map layer, whatever layer the tokens left active');
-  state.activeLayerId = 'm1';
-  is(layerForKind('image').id, 'm1', 'unless a map layer is active: the active layer decides where new things land');
-  state.activeLayerId = 'd';
-  is(layerForKind('image').id, 'm2', 'a drawing layer being active does not pull a battlemap over the grid');
-  state.layers[1].locked = true;
-  is(layerForKind('image').id, 'm1', 'a locked map layer is passed over for an open one');
+  state.activeLayerId = 'tok';
+  is(layerForKind('image').id, 'map', 'in Room, whatever was active');
+  state.activeLayerId = 'draw';
+  is(layerForKind('image').id, 'map', 'an active Fixtures group does not pull a battlemap over the grid');
   state.layers[0].locked = true;
-  is(layerForKind('image').id, 'm2', 'and with every map layer locked it still goes under the grid');
-  state.layers = [L('d', 'draw'), L('t', 'token')];
-  is(layerForKind('image').id, 'd', 'with no map layer at all, anywhere a drawing could go');
-  is(layerForKind('stroke').id, 'd', 'drawings are unchanged');
+  is(layerForKind('image').id, 'map', 'and with Room locked it still goes under the grid');
+  is(layerForKind('stroke').id, 'draw', 'a drawing goes in Fixtures');
+  is(layerForKind('lamp').id, 'draw', 'and so does a lamp');
+  is(layerForKind('token').id, 'tok', 'a token in Tokens');
 }
 
 /* ---- an image is an item to the geometry ---- */

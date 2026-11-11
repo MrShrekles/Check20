@@ -169,7 +169,7 @@ Dependencies run one way, top to bottom. Nothing imports a module below it.
 | `condfx.js` | what a condition looks like on the token: one table keyed by condition name, the drops' maths, and the viewer's switch and reduced-motion — no DOM |
 | `tokennote.js` | a note on a token: who may read it, what leaves the narrator's machine (`shareableItems()`, which also keeps hidden layers off the board), the plate's line-breaking and the card's box — no DOM |
 | `props.js` | the floating item property panel |
-| `layers.js` | layers panel, new-layer modal |
+| `layers.js` | the three groups panel (Room, Fixtures, Tokens): show/hide and lock (B4) |
 | `folders.js` | folder paths: cleaning, nesting, renaming — no DOM, so the tests check it |
 | `keymap.js` | every key, in one table — no DOM, so the tests check it |
 | `hotkeys.js` | the `?` card, built from that table |

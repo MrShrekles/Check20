@@ -257,6 +257,7 @@ function hiddenFromTable(c) {
   // A token on another page is judged by that page's layers, not this one's.
   const layers = onThisPage(it) ? state.layers
     : (state.scenes.find(sc => sc.items?.includes(it))?.layers || []);
+  if (it.narrator) return true;   // Narrator-only (B4)
   const L = layers.find(l => l.id === it.layerId);
   return !L || !L.visible || !!L.narrator;
 }

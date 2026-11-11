@@ -6,12 +6,30 @@ export const id = () => 'i' + (uid++);
 export const peekUid = () => uid;
 export const setUid = n => { uid = n; };
 
+/* ---- the three groups (B4) ----
+
+   A map has exactly three groups, painted bottom to top:
+
+     Room      type 'map'    map art, the room floor and its walls
+     Fixtures  type 'draw'   doors, lamps and torches, props, drawings, labels
+     Tokens    type 'token'  tokens
+
+   They still travel as `layers` in saves and on the board, so every reader
+   that walks `state.layers` keeps working, but nobody adds, deletes, renames
+   or reorders them, and nobody picks one: `groupOf(item)` decides from what
+   the item is. The ids are fixed, so the same group is the same id on every
+   screen and in every scene. What a free-form layer used to say that the
+   group cannot - "players never see this" - is now a flag on the item,
+   `narrator: true`. */
+export const GROUPS = [
+  { id: 'g-room', name: 'Room', type: 'map' },
+  { id: 'g-fixtures', name: 'Fixtures', type: 'draw' },
+  { id: 'g-tokens', name: 'Tokens', type: 'token' },
+];
+export const GROUP_ID = { map: 'g-room', draw: 'g-fixtures', token: 'g-tokens' };
+
 export function makeDefaultLayers() {
-  return [
-    { id: id(), name: 'Map', type: 'map', visible: true, locked: false, opacity: 1, narrator: false },
-    { id: id(), name: 'Drawings', type: 'draw', visible: true, locked: false, opacity: 1, narrator: false },
-    { id: id(), name: 'Tokens', type: 'token', visible: true, locked: false, opacity: 1, narrator: false },
-  ];
+  return GROUPS.map(G => ({ ...G, visible: true, locked: false, opacity: 1, narrator: false }));
 }
 
 /* ---- scenes ----
@@ -163,68 +181,108 @@ export function indexLayers() {
 export const layerById = lid => layerIndex.get(lid) ?? state.layers.find(l => l.id === lid);
 export const activeLayer = () => state.layers.find(l => l.id === state.activeLayerId);
 
-/* ---- what belongs on which layer ----
+/* ---- which group an item is in ----
 
-   Three kinds of layer, and a rule that keeps them apart:
+   Decided by what the item is, never chosen:
 
-     map     rooms and backdrop art
-     draw    pencil, lines, shapes, labels
-     token   tokens and lamps
+     Room      map art (an image)
+     Fixtures  lamps and torches, props, pencil, lines, shapes, labels
+     Tokens    tokens
 
-   A token has no business on the map layer and a pencil line has none on the
-   token layer: they sort differently, they light differently, and mixing them
-   is how a drawing ends up under a token nobody can pick. The old types
-   (narrator, objects, text, custom) are all drawing layers as far as this is
-   concerned, so nothing saved before this stops working. */
+   Doors sit with the fixtures too, but they live in `state.light`, not in the
+   items. An image is map art unless it is marked `prop`: a rug or a cart that
+   stands over the grid with the fixtures rather than under it. */
 
-export const TOKEN_KINDS = new Set(['token', 'lamp']);
+export const TOKEN_KINDS = new Set(['token']);
 
-/** The layer type an item of this kind wants. An image is map art first: it
-    goes anywhere a drawing can, but a battlemap belongs under the grid. */
+/** The group type ('map', 'draw' or 'token') an item of this kind is in. */
 export const layerTypeFor = kind =>
-  (TOKEN_KINDS.has(kind) ? 'token' : kind === 'image' ? 'map' : 'draw');
+  (kind === 'token' ? 'token' : kind === 'image' ? 'map' : 'draw');
 
-/** Whether this layer will take this kind of item. */
-export function layerAccepts(layer, kind) {
-  if (!layer) return false;
-  return TOKEN_KINDS.has(kind) ? layer.type === 'token' : layer.type !== 'token';
-}
+/** The group type of this item: its kind, and for an image whether it is a prop. */
+export const groupOf = it => (it?.kind === 'image' && it.prop ? 'draw' : layerTypeFor(it?.kind));
 
-/**
- * The layer a new item of this kind should land on: the topmost visible,
- * unlocked layer that will take it. Layers are painted bottom to top, so the
- * last match in the list is the highest one.
- *
- * Falls back to any layer that would take it, then to the active layer, so
- * this can never leave the caller with nowhere to put something.
- */
+/** Whether this group takes this kind of item. */
+export const layerAccepts = (layer, kind) => !!layer && layer.type === layerTypeFor(kind);
+
+/** The group layer of a type, in a scene's layer list. */
+export const groupLayer = (type, layers = state.layers) =>
+  (layers || []).find(l => l && l.type === type) || null;
+
+/** The group an item is in, found from what the item is rather than from its
+    stored `layerId`, so an item can never be lost to a stale id. */
+export const groupLayerOf = (it, layers = state.layers) => groupLayer(groupOf(it), layers);
+
+/** The group a new item of this kind lands on. There is only ever one. */
 export function layerForKind(kind) {
-  /* An image wants a map layer: the active one if the narrator has chosen
-     one, else the topmost that can be worked on, else any — a map dropped
-     while the Map layer is locked still belongs under the grid, not floating
-     over the drawings. The Map window says it is locked. Only with no map
-     layer at all does it fall to the rule everything else follows. */
-  if (kind === 'image') {
-    const maps = state.layers.filter(l => l.type === 'map');
-    const act = activeLayer();
-    if (act?.type === 'map' && act.visible && !act.locked) return act;
-    const open = maps.filter(l => l.visible && !l.locked);
-    if (open.length) return open[open.length - 1];
-    if (maps.length) return maps[maps.length - 1];
-  }
-  const ok = l => layerAccepts(l, kind);
-  const usable = state.layers.filter(l => ok(l) && l.visible && !l.locked);
-  if (usable.length) return usable[usable.length - 1];
-  const any = state.layers.filter(ok);
-  if (any.length) return any[any.length - 1];
-  return activeLayer() || state.layers[state.layers.length - 1] || null;
+  return groupLayer(layerTypeFor(kind)) || state.layers[state.layers.length - 1] || null;
 }
 
-/** The layer type a tool works on, or null for tools that touch no layer. */
+/** The group type a tool works on, or null for tools that touch none. */
 export const TOOL_LAYER = {
-  token: 'token', lamp: 'token',
+  token: 'token', lamp: 'draw',
   draw: 'draw', rooms: 'map',
 };
+
+/* ---- bringing any layer list to the three groups ----
+
+   Old saves, old boards and a Narrator on an older build all carry free-form
+   layers: any number, any names, some of them Narrator-only. Every item moves
+   to the group its kind says. What its old layer said about who may see it is
+   kept on the item:
+
+     - a Narrator-only layer (the flag, the old 'narrator' type, or `gmOnly`)
+       makes `narrator: true`, hidden in player view;
+     - a hidden layer does too, so nothing a Narrator had out of sight turns up
+       on a player's screen because the layer it sat on is gone;
+     - an image on a layer that was not a map layer was a prop, painted over
+       the grid, and it stays one (`prop: true`).
+
+   A group takes its lock from the first old layer of its type that everyone
+   could see (a locked Map stays locked) and starts shown. Opacity is not
+   carried: there is no control for it any more.
+
+   Safe to run again on what it returns: three groups in, the same three out,
+   and the items only move if one sits in the wrong group. */
+const GROUP_IDS = new Set(GROUPS.map(G => G.id));
+const oldType = t => (t === 'map' || t === 'token' ? t : 'draw');
+const oldHidden = L => !!(L.narrator || L.gmOnly || L.type === 'narrator' || L.visible === false);
+
+export function fixLayers(layers, items) {
+  const list = (Array.isArray(layers) ? layers : []).filter(L => L && typeof L === 'object');
+  const byId = new Map(list.map(L => [L.id, L]));
+
+  const outLayers = GROUPS.map(G => {
+    const own = byId.get(G.id);
+    if (own) return { ...G, visible: own.visible !== false, locked: !!own.locked, opacity: 1, narrator: false };
+    const src = list.find(L => !GROUP_IDS.has(L.id) && oldType(L.type) === G.type && !oldHidden(L));
+    return { ...G, visible: true, locked: !!src?.locked, opacity: 1, narrator: false };
+  });
+
+  const outItems = (Array.isArray(items) ? items : []).map(it => {
+    if (!it || typeof it !== 'object') return it;
+    let x = it;
+    const was = byId.get(it.layerId);
+    if (was && !GROUP_IDS.has(was.id)) {
+      const hide = oldHidden(was) && !x.narrator;
+      const prop = x.kind === 'image' && oldType(was.type) !== 'map' && !x.prop;
+      if (hide || prop) {
+        x = { ...x };
+        if (hide) x.narrator = true;
+        if (prop) x.prop = true;
+      }
+    }
+    const lid = GROUP_ID[groupOf(x)];
+    return x.layerId === lid ? x : { ...x, layerId: lid };
+  });
+
+  return { layers: outLayers, items: outItems };
+}
+
+/** Whether a layer list is already the three groups, in order. */
+export const isGrouped = layers =>
+  Array.isArray(layers) && layers.length === GROUPS.length
+  && GROUPS.every((G, i) => layers[i]?.id === G.id && layers[i]?.type === G.type);
 
 /* ---- reading a scene back out of a file ----
 
@@ -241,9 +299,9 @@ export const TOOL_LAYER = {
 
    `normalise` is passed in rather than imported: geometry.js imports this
    file, so importing it back would be a cycle. */
-export function migrateScene(d, fallbackName, normalise = x => x, fixLayers = () => { }) {
+export function migrateScene(d, fallbackName, normalise = x => x, prepLayers = () => { }) {
   if (!d?.layers || !d?.items) throw new Error('a scene with no map');
-  fixLayers(d.layers);
+  prepLayers(d.layers);
 
   const sc = makeScene(d.name || fallbackName);
 
@@ -299,6 +357,13 @@ export function migrateScene(d, fallbackName, normalise = x => x, fixLayers = ()
       sc.items.unshift(normalise(imageItemFrom(im, itemId, L.id)));
     }
   }
+
+  /* Last, so the old image above is moved with everything else: whatever
+     layers the file had, the scene leaves here with the three groups (B4). */
+  const fixed = fixLayers(sc.layers, sc.items);
+  sc.layers = fixed.layers;
+  sc.items = fixed.items;
+  sc.activeLayerId = GROUP_ID.token;
 
   return sc;
 }

@@ -22,12 +22,12 @@
    URL, and the frame that asks for one that is not ready gets nothing and a
    repaint when it lands, rather than a stall. */
 
-import { state, ui, layerById } from './state.js';
+import { state, ui, groupOf, groupLayerOf } from './state.js';
 import { view, requestDraw } from './view.js';
 import { getMap } from './mapstore.js';
 import { fetchRoomMap } from './roommaps.js';
 import { backdropRect } from './geometry.js';
-import { layerShown } from './hittest.js';
+import { layerShown, itemFree } from './hittest.js';
 
 /* url -> HTMLImageElement. An entry exists as soon as the load starts, so a
    map on screen is fetched once however many frames ask for it. */
@@ -173,14 +173,16 @@ export function drawMapImages(ctx, w2s, onScreen = () => true) {
     ctx.save();
     ctx.globalAlpha = L.opacity ?? 1;
     for (const it of state.items) {
-      if (it.kind === 'image' && it.layerId === L.id && onScreen(it)) drawImageItem(ctx, it, w2s);
+      if (it.kind !== 'image' || groupOf(it) !== 'map' || !onScreen(it)) continue;
+      if (it.narrator && state.playerView) continue;
+      drawImageItem(ctx, it, w2s);
     }
     ctx.restore();
   }
 }
 
 /** Whether the layer loop should leave this item to drawMapImages. */
-export const paintedUnderGrid = (it, L) => it.kind === 'image' && L?.type === 'map';
+export const paintedUnderGrid = (it, L) => it.kind === 'image' && L?.type === 'map' && groupOf(it) === 'map';
 
 /* ---- the one in hand ----
 
@@ -198,12 +200,11 @@ export function selectedImage() {
 }
 
 /** The layer an image sits on. */
-export const imageLayer = it => (it ? layerById(it.layerId) || null : null);
+export const imageLayer = it => (it ? groupLayerOf(it) : null);
 
 /** Whether the hand may move or resize this image right now. */
 export function imageGrabbable(it) {
-  const L = imageLayer(it);
-  return !!L && layerShown(L) && !L.locked;
+  return itemFree(it);
 }
 
 /* The four corners, in screen space, for the resize handles. Corners rather

@@ -3,8 +3,8 @@
    A room is a set of grid cells sharing a region id. Light floods freely
    inside a region and crosses into another region only through an open door. */
 
-import { state, computed, indexLayers, layerById } from './state.js';
-import { cellOf, ckey, cellEdgeMid } from './geometry.js';
+import { state, computed, groupLayerOf } from './state.js';
+import { cellOf, ckey, cellEdgeMid, cellCorners } from './geometry.js';
 
 /** dir is 'e' (edge to cx+1) or 's' (edge to cy+1). */
 export const edgeKey = (cx, cy, dir) => cx + ',' + cy + ',' + dir;
@@ -70,7 +70,6 @@ export function cleanDoors() {
   }
 }
 
-/** The cell edge nearest a world point, or null if the click was too central. */
 /**
  * The edge nearest a world point, or null if none is near enough.
  *
@@ -83,7 +82,6 @@ export function cleanDoors() {
  * placed from either side is the same door.
  */
 export function nearestEdge(wx, wy) {
-  const g = state.grid.size;
   const { cx, cy } = cellOf(wx, wy);
 
   /* Edge index -> the key that names it. 0 and 3 belong to the neighbour, as
@@ -95,13 +93,21 @@ export function nearestEdge(wx, wy) {
     edgeKey(cx - 1, cy, 'e'),
   ];
 
-  let best = null;
+  /* "Too central" is measured against the cell's own size. It was a flat
+     0.35 of the grid size, which on a square is 70% of the way from an edge
+     to the middle - and on a diamond, whose edge middles are only 0.28 of the
+     grid size from its centre, is further than the middle itself, so a click
+     dead in the centre of an iso cell still placed a door (B4). */
+  const corners = cellCorners(cx, cy);
+  const mid = corners.reduce((a, p) => ({ x: a.x + p[0] / 4, y: a.y + p[1] / 4 }), { x: 0, y: 0 });
+  let best = null, reach = 0;
   for (let i = 0; i < 4; i++) {
     const m = cellEdgeMid(cx, cy, i);
     const d = Math.hypot(wx - m.x, wy - m.y);
+    reach = Math.max(reach, Math.hypot(m.x - mid.x, m.y - mid.y));
     if (!best || d < best.d) best = { d, k: keys[i] };
   }
-  return best && best.d < g * .35 ? best.k : null;
+  return best && best.d < reach * .7 ? best.k : null;
 }
 
 export function edgeSides(k) {
@@ -118,14 +124,15 @@ export function computeLight() {
   const L = state.light;
   if (!L.enabled) return;
 
-  // seeds: tokens on visible non-narrator token layers, plus lamps anywhere visible
-  indexLayers();
+  /* Seeds: tokens and lamps in a shown group. A Narrator-only one lights
+     nothing, or the light would tell the players it is there. */
   const seeds = [];
   for (const it of state.items) {
-    const lay = layerById(it.layerId);
-    if (!lay || !lay.visible || lay.narrator) continue;
-    if (it.kind === 'token' && lay.type === 'token') seeds.push(it);
-    if (it.kind === 'lamp') seeds.push(it);
+    if (it.kind !== 'token' && it.kind !== 'lamp') continue;
+    if (it.narrator) continue;
+    const lay = groupLayerOf(it);
+    if (!lay || !lay.visible) continue;
+    seeds.push(it);
   }
 
   const openDoor = k => L.doors[k] && L.doors[k].open;

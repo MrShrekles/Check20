@@ -67,7 +67,7 @@
 
       <div class="spacer"></div>
 
-      <div class="tb-ctl" title="Preview the table as players see it: Narrator layers hidden, darkness at full strength">
+      <div class="tb-ctl" title="Preview the table as players see it: Narrator-only items hidden, darkness at full strength">
         Player view <div class="toggle" id="pvToggle"></div>
       </div>
       <div class="tb-ctl">
@@ -165,7 +165,7 @@
             </svg><span class="foldcaret">&#9656;</span>
           </button>
           <div class="toolgroup build" id="buildTools">
-            <button class="tool" data-tool="token" title="Click the map to place a token on the active layer (T)">
+            <button class="tool" data-tool="token" title="Click the map to place a token (T)">
               <svg viewBox="0 0 24 24">
                 <circle cx="12" cy="12" r="8" />
                 <circle cx="12" cy="12" r="3" />
@@ -225,28 +225,12 @@
           </div>
         </div>
 
-        <!-- layers: a window -->
+        <!-- layers: a window. Three fixed groups, show/hide and lock (B4). -->
         <div class="layers" id="layersPanel" hidden>
           <div class="gwinbody layerbody">
             <div class="layerlist" id="layerList"></div>
-            <div class="layerfoot">
-              <input type="range" id="layerOpacity" min="0" max="100" value="100" title="Active layer opacity">
-              <span class="opv" id="opv">100%</span>
-            </div>
-            <div class="layerops">
-              <button class="icobtn" id="layerAdd" title="New layer"><svg viewBox="0 0 24 24">
-                  <path d="M12 5v14M5 12h14" />
-                </svg></button>
-              <button class="icobtn" id="layerUp" title="Move layer up"><svg viewBox="0 0 24 24">
-                  <path d="M12 19V5M5 12l7-7 7 7" />
-                </svg></button>
-              <button class="icobtn" id="layerDown" title="Move layer down"><svg viewBox="0 0 24 24">
-                  <path d="M12 5v14M5 12l7 7 7-7" />
-                </svg></button>
-              <button class="icobtn" id="layerDel" title="Delete layer"><svg viewBox="0 0 24 24">
-                  <path d="M4 7h16M9 7V5h6v2M7 7l1 13h8l1-13" />
-                </svg></button>
-            </div>
+            <div class="hint layerhint">What a thing is decides its group. Mark one item
+              Narrator only from its panel to hide it from the players.</div>
           </div>
         </div>
 
@@ -279,7 +263,8 @@
             </select>
           </div>
           <div class="frow" id="popWidthRow"><label>Width</label><input type="range" id="popWidth" min="1" max="10" value="3"></div>
-          <div class="frow"><label>Layer</label><select id="popLayer"></select></div>
+          <div class="frow" id="popNarRow"><label class="popnar"><input type="checkbox" id="popNarrator">
+              Narrator only</label><span class="hint">Hidden from the players.</span></div>
           <div class="frow" id="popStatRow"><button class="tbbtn" id="popStat" type="button">Stat block</button></div>
           <button class="tbbtn del" id="popDel">Delete item</button>
         </div>
@@ -439,24 +424,6 @@
     </div>
   </div>
 
-  <!-- new layer modal -->
-  <div class="modalback" id="layerModal">
-    <div class="modal">
-      <h4>New Layer</h4>
-      <div class="frow"><label>Name</label><input id="nlName" placeholder="Layer name"></div>
-      <div class="frow"><label>Type</label><select id="nlType">
-          <option value="draw">Drawing</option>
-          <option value="token">Tokens</option>
-          <option value="map">Map</option>
-          <option value="narrator">Narrator</option>
-        </select></div>
-      <div class="hint" id="nlHint">Narrator layers are hidden from players.</div>
-      <div class="cbtns">
-        <button class="tbbtn" id="nlCancel">Cancel</button>
-        <button class="tbbtn" id="nlCreate">Create</button>
-      </div>
-    </div>
-  </div>
 
   <div class="gtip" id="gtip"></div>
 

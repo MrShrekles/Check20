@@ -85,7 +85,9 @@ export function shareableItems(items = [], layers = null, inOrder = null) {
   const seen = layers && new Set(layers.filter(L => L && L.visible && !L.narrator).map(L => L.id));
   const out = [];
   for (const it of items || []) {
-    if (seen && it && !it.playerUid && !seen.has(it.layerId)) {
+    /* A Narrator-only item (B4) is held back the same way a hidden group's
+       items are, layers or no layers. */
+    if (it && !it.playerUid && (it.narrator || (seen && !seen.has(it.layerId)))) {
       // Only a token takes a turn; a map or a drawing never needs a marker.
       if (it.kind === 'token' && inOrder?.has(it.id)) out.push(orderMarker(it));
       continue;
@@ -100,6 +102,8 @@ export function shareableItems(items = [], layers = null, inOrder = null) {
 /** What the order needs of a token the table cannot see, and nothing else. */
 const orderMarker = it => ({
   id: it.id, kind: it.kind, layerId: it.layerId,
+  // Still Narrator-only on the far side, or it would be drawn there (B4).
+  ...(it.narrator ? { narrator: true } : {}),
   ...(it.charId ? { charId: it.charId } : {}),
   ...(it.monster || it.stat ? { foe: true } : {}),
 });

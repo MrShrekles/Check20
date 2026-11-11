@@ -1,8 +1,9 @@
 /* Picking: which item or door sits under a world point. */
 
-import { state } from './state.js';
+import { state, groupOf, groupLayerOf } from './state.js';
 import {
   distToSeg, itemBounds, drawnY, discY, discR, standRadii, tokenLift, backdropRect,
+  cellCorners, DOOR_EDGE,
 } from './geometry.js';
 import { pointInPoly, hasFill } from './drawing.js';
 
@@ -14,6 +15,20 @@ import { pointInPoly, hasFill } from './drawing.js';
 export function layerShown(L) {
   if (!L || !L.visible) return false;
   return !(L.narrator && state.playerView);
+}
+
+/* The same question for one item (B4): its group is shown, and it is not a
+   Narrator-only item on a screen showing the players' view. The group comes
+   from what the item is, not from its stored layer id. */
+export function itemShown(it, layers = state.layers) {
+  if (!it) return false;
+  if (it.narrator && state.playerView) return false;
+  return layerShown(groupLayerOf(it, layers));
+}
+
+/** Shown, and in a group that is not locked: what a hand may take. */
+export function itemFree(it, layers = state.layers) {
+  return itemShown(it, layers) && !groupLayerOf(it, layers)?.locked;
 }
 
 /** Whether this one item is under the point, as it is drawn. */
@@ -84,15 +99,14 @@ export function hitsItem(it, wx, wy) {
 }
 
 /** Topmost item at the point, searched back to front. layerId narrows the
-    search to one layer; null searches all of them. Only what is drawn can be
+    search to one group; null searches all of them. Only what is drawn can be
     hit. */
 export function hitTest(wx, wy, layerId) {
   const items = state.items;
-  const shown = new Map(state.layers.map(L => [L.id, layerShown(L)]));
   for (let i = items.length - 1; i >= 0; i--) {
     const it = items[i];
-    if (layerId && it.layerId !== layerId) continue;
-    if (!shown.get(it.layerId)) continue;
+    if (layerId && groupLayerOf(it)?.id !== layerId) continue;
+    if (!itemShown(it)) continue;
     if (hitsItem(it, wx, wy)) return it;
   }
   return null;
@@ -112,9 +126,12 @@ export function hitTest(wx, wy, layerId) {
    A token standing on a drawing standing on a map is what you meant three
    times out of four, and the fourth is what cycling is for. */
 
-/** Which tier of the precedence an item is in: lower wins. */
-export const pickTier = it =>
-  (it.kind === 'token' || it.kind === 'lamp' ? 0 : it.kind === 'image' ? 2 : 1);
+/** Which tier of the precedence an item is in: lower wins. Tokens, then
+    Fixtures (lamps, props, drawings), then Room (map art). The group comes
+    from what the item is (B4), so no item is ever out of reach for sitting
+    in the "wrong" one. */
+const TIER = { token: 0, draw: 1, map: 2 };
+export const pickTier = it => TIER[groupOf(it)] ?? 1;
 
 /**
  * Everything under the point that a click could take, best first.
@@ -126,18 +143,15 @@ export const pickTier = it =>
  * `allow` narrows it further: a player's is "my own token".
  */
 export function pickStack(wx, wy, { allow = null, locked = false } = {}) {
-  const order = new Map(state.layers.map((L, i) => [L.id, i]));
-  const byId = new Map(state.layers.map(L => [L.id, L]));
   const found = [];
   state.items.forEach((it, i) => {
-    const L = byId.get(it.layerId);
-    if (!layerShown(L)) return;
-    if (L.locked && !locked) return;
+    if (!itemShown(it)) return;
+    if (!locked && groupLayerOf(it)?.locked) return;
     if (allow && !allow(it)) return;
     if (!hitsItem(it, wx, wy)) return;
-    found.push({ it, tier: pickTier(it), layer: order.get(it.layerId), i });
+    found.push({ it, tier: pickTier(it), i });
   });
-  found.sort((a, b) => a.tier - b.tier || b.layer - a.layer || b.i - a.i);
+  found.sort((a, b) => a.tier - b.tier || b.i - a.i);
   return found.map(f => f.it);
 }
 
@@ -173,19 +187,34 @@ export function chooseFromStack(stack, current, { alt = false, again = false } =
  * survives selecting across layers, and it is worth saying out loud.
  */
 export function lockedUnder(wx, wy) {
-  const hit = pickStack(wx, wy, { locked: true })
-    .find(it => state.layers.find(L => L.id === it.layerId)?.locked);
-  return hit ? state.layers.find(L => L.id === hit.layerId) : null;
+  const hit = pickStack(wx, wy, { locked: true }).find(it => groupLayerOf(it)?.locked);
+  return hit ? groupLayerOf(hit) : null;
 }
 
+/** The middle of a door's edge, in world units, on either grid. */
+export function doorMid(k) {
+  const [cx, cy, dir] = String(k).split(',');
+  const i = DOOR_EDGE[dir] ?? 1;
+  const c = cellCorners(+cx, +cy);
+  const a = c[i], b = c[(i + 1) % 4];
+  return { x: (a[0] + b[0]) / 2, y: (a[1] + b[1]) / 2 };
+}
+
+/* The door under the point, measured from the middle of its edge. It used to
+   work the middle out as a square would (x * g + g / 2), so on an isometric
+   scene a click on a drawn door missed it and a click on empty floor could
+   open one (B4). `cellCorners` answers for both shapes. Doors are fixtures:
+   with the Fixtures group hidden or locked, none answers. */
 export function doorHit(wx, wy) {
+  const F = state.layers.find(L => L.type === 'draw');
+  if (F && (!layerShown(F) || F.locked)) return null;
   const g = state.grid.size;
   const tol = Math.max(10 / state.cam.z, g * .2);
+  let best = null;
   for (const k of Object.keys(state.light.doors)) {
-    const [cx, cy, dir] = k.split(','); const x = +cx, y = +cy;
-    const mx = dir === 'e' ? (x + 1) * g : x * g + g / 2;
-    const my = dir === 'e' ? y * g + g / 2 : (y + 1) * g;
-    if (Math.hypot(wx - mx, wy - my) < tol) return k;
+    const m = doorMid(k);
+    const d = Math.hypot(wx - m.x, wy - m.y);
+    if (d < tol && (!best || d < best.d)) best = { d, k };
   }
-  return null;
+  return best ? best.k : null;
 }

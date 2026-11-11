@@ -1,6 +1,6 @@
 /* Top bar, contextual sub bars and zoom. */
 
-import { state, TOOL_LAYER, layerForKind } from './state.js';
+import { state } from './state.js';
 import { $, toast } from './dom.js';
 import { view, requestDraw } from './view.js';
 import { s2w } from './geometry.js';
@@ -60,26 +60,12 @@ export function setTool(t) {
      so the rail never shows Select while the map is in erase mode. */
   if (BUILD_TOOLS.has(t)) openBuildFold(true);
   $('buildBtn')?.classList.toggle('on', BUILD_TOOLS.has(t));
-
-  /* A tool selects the layer it works on: the topmost visible, unlocked one
-     of the right type. Picking Token and drawing a token onto the map layer
-     was only ever an accident waiting to happen. Select and Pan touch no
-     layer, so they leave the choice alone. */
-  const want = TOOL_LAYER[t];
-  if (!want) return;
-  const kind = want === 'token' ? 'token' : 'stroke';
-  const target = layerForKind(kind);
-  if (target && target.id !== state.activeLayerId) {
-    state.activeLayerId = target.id;
-    onLayerJump?.(target);
-  }
 }
 
-/* The layers panel repaints itself when a tool moves the selection. Set by
-   layers.js, which owns that panel; toolbar.js must not import it, since the
-   panel's own buttons call back into the toolbar. */
-let onLayerJump = null;
-export const setLayerJumpHook = fn => { onLayerJump = fn; };
+/* A tool used to choose the layer it worked on, and told the panel. A thing's
+   kind decides its group now (B4), so there is nothing to tell. Kept so
+   main.js still wires cleanly. */
+export const setLayerJumpHook = () => { };
 
 export function updateZoomLbl() {
   $('zoomReset').textContent = Math.round(state.cam.z * 100) + '%';

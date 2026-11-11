@@ -754,14 +754,13 @@ export function imagesChanged() {
 /**
  * Put an image on a scene, as an item, and select it.
  *
- * It lands on a map layer (`layerForKind('image')`): the active one if a map
- * layer is active, which is how a narrator with two map layers chooses, and
- * otherwise the topmost that can be worked on. On top of what is already
- * there, so a second map or a rug dropped on the first is seen.
+ * It lands in the Room group (B4), on top of what is already there, so a
+ * second map or a rug dropped on the first is seen. The Map window makes it a
+ * prop.
  */
 export function addImage(sc, im) {
   const live = sc.id === state.sceneId;
-  const L = live ? layerForKind('image') : sc.layers.find(l => l.type === 'map') || sc.layers[0];
+  const L = sc.layers.find(l => l.type === 'map') || layerForKind('image');
   const it = { ...im, id: newId(), layerId: L.id, kind: 'image' };
   normaliseItem(it);
   itemsOf(sc).push(it);

@@ -1,7 +1,7 @@
 /* Everything that paints the canvas. draw() is the only entry point; call it
    through requestDraw() so repaints coalesce to one per frame. */
 
-import { state, ui, computed, indexLayers } from './state.js';
+import { state, ui, computed, indexLayers, groupLayer, groupOf } from './state.js';
 import { view, requestDraw, animate, clock } from './view.js';
 import {
   w2s, s2w, itemBounds, lum, drawnY, discY, discR, standRadii, tokenLift,
@@ -293,13 +293,16 @@ export function draw() {
      A wall is scenery. Something standing in front of it is in front of it. */
   drawWallsAndDoors();
 
-  // layers bottom to top
+  /* The groups bottom to top: Room, Fixtures, Tokens. Which group an item is
+     in comes from what it is (B4), and a Narrator-only item is left out of
+     the players' view. */
   for (const L of state.layers) {
     if (!L.visible) continue;
     if (L.narrator && state.playerView) continue;
-    ctx.globalAlpha = L.opacity;
+    ctx.globalAlpha = L.opacity ?? 1;
     for (const it of state.items) {
-      if (it.layerId !== L.id) continue;
+      if (groupOf(it) !== L.type) continue;
+      if (it.narrator && state.playerView) continue;
       if (!onScreen(it)) continue;
       if (paintedUnderGrid(it, L)) continue;
       drawItem(it, L);
@@ -439,7 +442,15 @@ function cellPath(ctx, cx, cy) {
   return p0;
 }
 
+/* Rooms belong to the Room group and doors to Fixtures (B4). Hiding a group
+   hides the drawing only: the walls still hold and the light still floods. */
+const groupHidden = type => {
+  const G = groupLayer(type);
+  return !!G && (!G.visible || (G.narrator && state.playerView));
+};
+
 function drawRoomsBase() {
+  if (groupHidden('map')) return;
   const { ctx, W, H } = view;
   const g = state.grid.size, z = state.cam.z, s = g * z;
   const cells = roomCells();
@@ -461,9 +472,9 @@ function drawRoomsBase() {
 function drawWallsAndDoors() {
   const { ctx, W, H } = view;
   const L = state.light, g = state.grid.size, z = state.cam.z, s = g * z;
-  const cells = roomCells();
+  const cells = groupHidden('map') ? [] : roomCells();
   const P = mapPalette();
-  const doorKeys = Object.keys(L.doors);
+  const doorKeys = groupHidden('draw') ? [] : Object.keys(L.doors);
   if (!cells.length && !doorKeys.length) return;
   ctx.save();
   ctx.strokeStyle = mapPalette().wall;
@@ -627,7 +638,8 @@ function drawArrival() {
 function drawItem(it, layer) {
   const { ctx } = view;
   const z = state.cam.z, g = state.grid.size;
-  const narratorMark = layer.narrator && !state.playerView;
+  // Dashed: the Narrator can see it and the players cannot.
+  const narratorMark = (it.narrator || layer.narrator) && !state.playerView;
   const P = mapPalette();
 
   // An image off the map layers: a prop, painted with its layer.
