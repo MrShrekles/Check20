@@ -2,7 +2,8 @@
 
    A pin is something on the sheet a player wants one click away: a check, an
    item (a weapon attacks, anything else is read out), a spell at one tier, a
-   feature, a damage table, a condition, a glossary rule or an action. It is
+   feature, a damage table, a condition, a glossary rule, an action or a
+   stance (B11). It is
    kept on the character, `ch.pins`, an array in the player's own order, so it
    travels with the character between the table and the Companion (the
    Companion keeps it and shows no bar: the quick bar is the table's only,
@@ -12,12 +13,12 @@
 
    `id` finds the thing again when the pin is used: a check's key, an item's
    id (else its name), "Spell|Intent", a feature's key, a table's, a
-   condition's, a rule's or an action's name. `label` is what the bar shows,
+   condition's, a rule's, an action's or a stance's name. `label` is what the bar shows,
    and what it says when the thing is gone.
 
    Pure: no DOM. */
 
-export const PIN_KINDS = ['check', 'item', 'spell', 'feature', 'table', 'condition', 'rule', 'action'];
+export const PIN_KINDS = ['check', 'item', 'spell', 'feature', 'table', 'condition', 'rule', 'action', 'stance'];
 export const MAX_PINS = 24;
 
 /** A pin, or null when it is not one. */
@@ -90,5 +91,5 @@ export function itemForPin(ch, id) {
 /** The short tag a pin shows for its kind. */
 export const PIN_TAG = {
   check: 'Check', item: 'Item', spell: 'Spell', feature: 'Feature',
-  table: 'Table', condition: 'Condition', rule: 'Rule', action: 'Action',
+  table: 'Table', condition: 'Condition', rule: 'Rule', action: 'Action', stance: 'Stance',
 };

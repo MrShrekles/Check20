@@ -82,6 +82,11 @@
                                itself (the table's turn order does). Play
                                shows its own Round passed button only where
                                this is missing or false (S7).
+     turnKey()                 the turn running, `${round}:${turn}` from the
+                               order, or '' with no fight (B11: a stance is
+                               stamped with it, so the order can drop it as
+                               the holder's next turn starts). Missing reads
+                               as ''.
 
    Deliberately not here, because a section does not need them: the map, the
    token and its card, initiative, the roster, the rail and which section is
@@ -98,7 +103,7 @@ export const HOST_FUNCTIONS = [
 export const LAYOUTS = ['pointer', 'touch'];
 
 /** Members a host may have; checkHost does not require them. */
-export const HOST_OPTIONAL = ['pickSpecies', 'previewAccent', 'printSheet', 'countsRounds', 'speaker', 'pin'];
+export const HOST_OPTIONAL = ['pickSpecies', 'previewAccent', 'printSheet', 'countsRounds', 'speaker', 'pin', 'turnKey'];
 
 /**
  * Throws, naming every member that is missing or the wrong kind. Returns the

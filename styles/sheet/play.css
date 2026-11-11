@@ -585,3 +585,39 @@
   width: 20px;
   height: 20px
 }
+
+/* ---- Stance (B11), both apps ---- */
+
+.c20-play .sstance {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px
+}
+
+.c20-play .scond[data-stance].on {
+  background: var(--teal-deep);
+  border-color: var(--gold);
+  color: var(--gold-bright)
+}
+
+.c20-play .stancecount {
+  margin-left: auto;
+  font-family: var(--font-mono);
+  font-size: calc(11px * var(--fs));
+  color: var(--text-soft)
+}
+
+.c20-play .stancecount.over {
+  color: var(--warn)
+}
+
+.c20-play .stanceby {
+  display: flex;
+  gap: 6px;
+  margin-top: 8px
+}
+
+.c20-play .stanceby input {
+  flex: 1;
+  min-width: 0
+}

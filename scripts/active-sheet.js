@@ -1424,6 +1424,9 @@ function companionHost() {
         // tab with the shared species drill open (S8: the table's card chooser,
         // not the old modal); the colour preview is applyTheme's path; Print
         // sheet hands over the save as the old Bio link did.
+        // B11: the turn a stance is taken in, read off the room's order, so a
+        // stance can be dropped as this character's next turn starts.
+        turnKey: () => companionTurnKey(_lastEncounterData),
         pickSpecies: () => showSpeciesDrill(),
         previewAccent: pair => C20().applyAccentVars(document.documentElement, pair),
         printSheet: () => {
@@ -2081,6 +2084,28 @@ function buildPlayerTargetPanel() {
     });
 }
 
+// B11: a stance lasts until the start of your next turn. The room's order is
+// read on every snapshot; settleStances (scripts/check20/stances.js) drops only
+// what was taken before the turn that is running, so reading it twice does
+// nothing more. With no fight, a stance taken in one ends with it.
+function companionTurnKey(data) {
+    const C = C20();
+    if (!C?.turnKey || !(data?.encounter || []).length) return '';
+    return C.turnKey(data.encounterRound || 1, data.encounterTurnIndex ?? 0);
+}
+
+function settleMyStances(data, mine) {
+    const C = C20();
+    if (!C?.settleStances || !state.char) return;
+    try {
+        const ch = hostChar();
+        const r = C.settleStances(ch, companionTurnKey(data), { mine, who: state.char.name || 'Someone' });
+        if (!r.dropped.length) return;
+        hostToast(r.line);
+        hostChanged(ch, 'stances');
+    } catch (e) { console.warn('[ARC] stances not settled:', e); }
+}
+
 function renderEncounterReadonly(data) {
     _lastEncounterData = data;
     const listEl  = document.getElementById('player-encounter-list');
@@ -2102,6 +2127,7 @@ function renderEncounterReadonly(data) {
         listEl.innerHTML = '<p class="empty-hint">No encounter in progress.</p>';
         if (turnBar) turnBar.hidden = true;
         if (nextBtn) nextBtn.hidden = true;
+        settleMyStances(data, false);
         return;
     }
 
@@ -2122,6 +2148,7 @@ function renderEncounterReadonly(data) {
 
     const myTurn = active?.type === 'player' && active.name === state.char?.name;
     if (nextBtn) nextBtn.hidden = !myTurn;
+    settleMyStances(data, myTurn);
 
     // The same test groupedTurnOrder() uses to build the group: a 'foe' takes
     // its own turn, so it must not light up with the opposition's.

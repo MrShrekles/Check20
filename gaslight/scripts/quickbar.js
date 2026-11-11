@@ -5,7 +5,8 @@
    last on, or shuts it; the sheet no longer sits open in the rail), then the
    player's pins in their order. Pressing a pin does what its row does on the
    sheet (scripts/check20/sheet/quickbar.js usePin): rolls go through the
-   tray. Drag a pin to move it; the cross unpins it. Pins are pinned from the
+   tray. A stance pin (B11) takes the stance, or leaves it, and is lit while
+   it is held. Drag a pin to move it; the cross unpins it. Pins are pinned from the
    pin button on any row of the sheet or the Rules tab, and are kept on the
    character (`ch.pins`), so they follow it to another device. The Companion
    keeps them and shows no bar (ruled 2026-11-09).
@@ -39,12 +40,12 @@ function draw() {
     <div class="qbpins" role="toolbar" aria-label="Quick bar">
       ${items.length ? items.map((m, i) => `
         <div class="qbpin kind-${m.pin.kind}${m.on ? ' on' : ''}" draggable="true" data-qb-i="${i}">
-          <button type="button" class="qbuse" data-qb="use" title="${esc(`${m.tag}: ${m.label}`)}"${m.pin.kind === 'condition' ? ` aria-pressed="${m.on}"` : ''}>
+          <button type="button" class="qbuse" data-qb="use" title="${esc(`${m.tag}: ${m.label}`)}"${m.pin.kind === 'condition' || m.pin.kind === 'stance' ? ` aria-pressed="${m.on}"` : ''}>
             <small>${esc(m.tag)}</small><b>${esc(m.label)}</b>${m.sub ? `<i>${esc(m.sub)}</i>` : ''}
           </button>
           <button type="button" class="qbx" data-qb="unpin" title="Unpin ${esc(m.label)}" aria-label="Unpin ${esc(m.label)}">&times;</button>
         </div>`).join('')
-    : '<span class="qbempty">Pin checks, attacks, spells, features and rules here from the pin on any row of the sheet.</span>'}
+    : '<span class="qbempty">Pin checks, attacks, spells, features, stances and rules here from the pin on any row of the sheet.</span>'}
     </div>`;
 }
 

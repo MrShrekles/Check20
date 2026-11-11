@@ -13,6 +13,7 @@
      condition  put it on the character, or take it off
      rule       read the glossary entry out to the table
      action     send the action to the chat
+     stance     take it (a Half-Action, said in the chat), or leave it (B11)
 
    A pin whose thing has gone (an item given away, a path changed) says so
    and does nothing. Data a pin needs and the page has not loaded is loaded
@@ -23,7 +24,8 @@ import { pinsOf, itemForPin, spellPinParts, PIN_TAG } from '../pins.js';
 import { tableRoll, tablesOf, conditionEffect, actionRows } from '../rulesref.js';
 import { checkTotal } from '../character.js';
 import { withOverride } from '../shape.js';
-import { checkRollOf, toggleCondition } from './sections/play.js';
+import { checkRollOf, toggleCondition, useStance } from './sections/play.js';
+import { hasStance } from '../stances.js';
 import { attackWith, weaponsOf, sendEntry } from './sections/inventory.js';
 import { castSpell, spellList, spellTiers } from './sections/spells.js';
 import { featureModel, featureRoll, featureDamage, featureNote, FEATURES_DATA } from './sections/features.js';
@@ -37,7 +39,7 @@ const fmt = n => (n >= 0 ? '+' : '') + n;
 
 /**
  * What the bar shows for each pin: { pin, label, tag, sub, on }. `sub` is a
- * check's total; `on` is a condition the character has.
+ * check's total; `on` is a condition the character has, or a stance held.
  */
 export function barModel(ch) {
   return pinsOf(ch).map(pin => ({
@@ -45,7 +47,8 @@ export function barModel(ch) {
     label: pin.label,
     tag: PIN_TAG[pin.kind] || '',
     sub: pin.kind === 'check' && CHECK_KEYS.includes(pin.id) ? fmt(checkTotal(ch, pin.id)) : '',
-    on: pin.kind === 'condition' && (ch?.conditions || []).includes(pin.id),
+    on: (pin.kind === 'condition' && (ch?.conditions || []).includes(pin.id))
+      || (pin.kind === 'stance' && hasStance(ch, pin.id)),
   }));
 }
 
@@ -120,6 +123,10 @@ export async function usePin(host, pin) {
       host.toast(`${pin.id} ${on ? 'put on' : 'taken off'} ${ch.name || 'this character'}`);
       host.changed(ch, 'conditions');
       return 'toggled';
+    }
+    case 'stance': {
+      /* Any name is a stance a character may take, so a stance pin is never gone. */
+      return useStance(host, ch, pin.id) ? 'toggled' : 'failed';
     }
     case 'rule': {
       const g = (host.data('glossary') || []).find(x => x.term === pin.id);

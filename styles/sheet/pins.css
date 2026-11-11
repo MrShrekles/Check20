@@ -189,6 +189,11 @@
   border-color: var(--danger)
 }
 
+/* A stance held (B11) is a choice, not harm: gold, not the condition red. */
+.qbpin.kind-stance.on .qbuse {
+  border-color: var(--gold)
+}
+
 .qbx {
   position: absolute;
   top: 1px;

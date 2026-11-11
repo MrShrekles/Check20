@@ -20,6 +20,7 @@ import { askRoll } from './rolltray.js';
 import { detach, qtyOf } from '../../scripts/check20/inventory.js';
 import { glossaryEntries } from './glossary.js';
 import { togglePin, MAX_PINS } from '../../scripts/check20/pins.js';
+import { turnKey } from '../../scripts/check20/stances.js';
 
 /* REF_ACTIONS is a top-level `const` in the classic script chat-cards.js:
    it lives in the page's global scope, not on `window`, so it is read by its
@@ -82,6 +83,8 @@ export function tableHost(ch, changed = () => { }) {
     inFight: fightOn,
     // The turn order counts condition rounds (initiative.js), so Play has no Round passed here.
     countsRounds: () => true,
+    // B11: the turn a stance is taken in, so the order drops it at the holder's next turn.
+    turnKey: () => turnKey(state.init?.round, state.init?.turn, fightOn()),
     isNarrator: () => !isPlayerMode(),
     layout: 'pointer',
     room() {

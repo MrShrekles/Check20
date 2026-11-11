@@ -20,6 +20,7 @@ import { toEncounter, turnFromRoom } from './encounter.js';
 import {
   itemForCombatant, itemsEverywhere, tickDurations, expiryLine, fightSummary,
 } from './order.js';
+import { turnKey, settleStances } from '../../scripts/check20/stances.js';
 
 /** The item for a combatant, on whichever scene it is. The order is
     table-wide, so a fight left on another page still shows its wounds and
@@ -157,6 +158,38 @@ function countDown(rounds) {
   if (chars.length) onConditionsChanged(chars);
 }
 
+/* ---- stances (B11) ----
+
+   A stance lasts until the start of its holder's next turn. Every path that
+   moves the turn (Next, a turn ended on a phone, a board arriving, an order
+   rolled or cleared) ends by drawing the order, so this runs from renderInit
+   rather than from each of them. settleStances (scripts/check20/stances.js)
+   drops only what was taken in an earlier turn, so running it on every draw
+   does nothing the second time, and never takes a stance taken in the turn
+   that is running.
+
+   With no order, a stance taken in a fight ends with it, but only on the
+   Narrator's table: a player's order arrives with the board, and before it
+   does the order looks empty when the fight is not over. The line goes to
+   the chat from the Narrator's table only, as a countdown's does. */
+function settleStanceTurn() {
+  const fighting = state.init.list.length > 0;
+  if (!fighting && isPlayerMode()) return;
+  const at = turnKey(state.init.round, state.init.turn, fighting);
+  const entry = fighting ? playOrder()[state.init.turn] : null;
+  // A player's own token carries PLAYER_CHAR_ID on their board, whatever the order says.
+  const up = new Set((entry?.members || []).flatMap(c => [c.charId, itemFor(c)?.charId]).filter(Boolean));
+  const touched = [];
+  for (const ch of state.chars) {
+    const r = settleStances(ch, at, { mine: up.has(ch.id), who: ch.name || 'Someone' });
+    if (!r.dropped.length) continue;
+    touched.push(ch);
+    if (!isPlayerMode()) addMsg({ type: 'sys', text: r.line, time: now() });
+  }
+  // After this draw: the hook redraws the rail, which may draw the order again.
+  if (touched.length) queueMicrotask(() => onConditionsChanged(touched));
+}
+
 /* ---- the end of a fight ----
 
    Posted when the order is cleared, and only if there was an order to clear.
@@ -289,6 +322,7 @@ export function applyRoomTurn(data, last) {
 }
 
 export function renderInit() {
+  settleStanceTurn();
   const wrap = $('initChips');
   wrap.innerHTML = '';
 

@@ -23,7 +23,14 @@
    The rules are shared: check totals, wounds and Mana (character.js), damage
    and healing, recovery (recovery.js), Mana recovery and your own resources
    (resources.js), condition Disadvantage (tray.js), durations
-   (durations.js). */
+   (durations.js), stances (stances.js).
+
+   B11 adds Stance, above Conditions: the stances to take (the action list's
+   own, plus any typed in by name), each pinnable, and a cog with the cap.
+   Taking one says so in the chat as a Half-Action; over the cap it is taken
+   all the same and the line counts it (useStance). The turn a stance is
+   taken in comes from the host's optional turnKey(), so the order can drop
+   it as the holder's next turn starts. */
 
 import { registerSection } from '../mount.js';
 import { qpin } from '../pinbtn.js';
@@ -36,6 +43,10 @@ import {
 } from '../../character.js';
 import { disadvantageFrom } from '../../tray.js';
 import { roundsLeft, dropDuration, setDuration, tickDurations, expiryLine } from '../../durations.js';
+import { actionRows } from '../../rulesref.js';
+import {
+  stanceOptions, stanceNames, stanceCap, setStanceCap, toggleStance, takeStance, STANCE_CAP_MAX,
+} from '../../stances.js';
 import {
   manaRecovery, recoverMana, recoveryNote, canRecoverMana, customResources, addCustomResource,
   stepCustomResource, setCustomResource, editCustomResource, removeCustomResource,
@@ -73,6 +84,26 @@ export function toggleCondition(ch, name) {
   if (i >= 0) { ch.conditions.splice(i, 1); dropDuration(ch, name); return false; }
   ch.conditions.push(name);
   return true;
+}
+
+/**
+ * Take a stance, or leave one held, through a host: the sheet's chips and a
+ * quick bar pin both come here. Taking one is said in the chat as a
+ * Half-Action; over the cap it is taken anyway and the line and a toast say
+ * how far over. Returns what toggleStance returned, or null.
+ */
+export function useStance(host, ch, name, { take = false } = {}) {
+  const opts = { who: ch?.name || 'Someone', at: host.turnKey?.() || '' };
+  const r = take ? { taken: true, ...takeStance(ch, name, opts) } : toggleStance(ch, name, opts);
+  if (!r.ok) return null;
+  if (r.taken) {
+    host.say({ type: 'sys', text: r.line });
+    host.toast(r.over ? `Over the stance cap: ${r.count} held, cap ${r.cap}` : `${String(name).trim()} taken`);
+  } else {
+    host.toast(`${String(name).trim()} left`);
+  }
+  host.changed(ch, 'stances');
+  return r;
 }
 
 /** A condition's written duration, from the loaded data. */
@@ -188,10 +219,10 @@ export function fieldValue(path, raw, type = 'number') {
 
 /* ---- what is open: per page, never saved ---- */
 
-const ui = { health: false, rec: false, note: new Map() };
+const ui = { health: false, rec: false, stance: false, note: new Map() };
 
 /** Close the cogs (a new character, a new tab). */
-export function resetPlayUi() { ui.health = false; ui.rec = false; ui.note.clear(); }
+export function resetPlayUi() { ui.health = false; ui.rec = false; ui.stance = false; ui.note.clear(); }
 
 /* ---- drawing ---- */
 
@@ -385,6 +416,37 @@ function recoveryHtml(ch) {
   </div>`;
 }
 
+/* Stance (B11): a chip per stance, on when held, each with its pin; a box to
+   take one by name (a class stance such as Shimmer Stance); the cap in a cog. */
+function stanceBlock(host, ch) {
+  const opts = stanceOptions(actionRows(host.data('actions'), host.data('glossary') || []).rows, ch);
+  const held = new Set(stanceNames(ch));
+  const cap = stanceCap(ch);
+  const over = held.size > cap;
+  const chips = opts.map(o => `
+      <span class="sstance"><button type="button" class="scond${held.has(o.name) ? ' on' : ''}" data-stance="${esc(o.name)}"
+        aria-pressed="${held.has(o.name)}" title="${esc(o.desc || o.name)}">${esc(o.name)}</button>${qpin(ch, makePin('stance', o.name, o.name))}</span>`).join('');
+  const drawer = ui.stance ? `
+    <div class="smods">
+      <div class="smodgrid">
+        <label>Stances at once <input type="number" inputmode="numeric" min="1" max="${STANCE_CAP_MAX}" data-stance-cap value="${cap}"></label>
+      </div>
+      <div class="hint">One by default. Taking one more than this is allowed and said in the chat.</div>
+    </div>` : '';
+  return `
+  <div class="sblock c20-play-stances">
+    <div class="sblockhead"><h4>Stance</h4><span class="stancecount${over ? ' over' : ''}" title="Held, and how many may be held at once">${held.size}/${cap}</span>${cog('stance', 'How many stances this character may hold at once', ui.stance)}</div>
+    ${drawer}
+    <div class="scondchips">${chips}
+    </div>
+    <div class="stanceby">
+      <input type="text" data-stance-new placeholder="Another stance, by name" aria-label="Another stance, by name">
+      <button type="button" class="tbbtn" data-act="stance-take">Take</button>
+    </div>
+    <div class="hint">A Half-Action. It lasts until the start of your next turn.</div>
+  </div>`;
+}
+
 /* The chips, and under them what each condition on the character does and
    for how long, which a phone cannot show as a hover. */
 function conditionsBlock(host, ch) {
@@ -445,7 +507,7 @@ function render(host, el) {
   }
 
   const draw = () => {
-    el.innerHTML = checksHtml(ch) + healthHtml(ch) + recoveryHtml(ch) + conditionsBlock(host, ch);
+    el.innerHTML = checksHtml(ch) + healthHtml(ch) + recoveryHtml(ch) + stanceBlock(host, ch) + conditionsBlock(host, ch);
   };
   const changed = what => host.changed(ch, what);
   const noteKey = ch.id || ch.name || '';
@@ -472,6 +534,7 @@ function render(host, el) {
       return changed(path);
     }
     if (t.dataset.cond) { toggleCondition(ch, t.dataset.cond); return changed('conditions'); }
+    if (t.dataset.stance) { useStance(host, ch, t.dataset.stance); return; }
     if (t.dataset.condDur) {
       const name = t.dataset.condDur;
       setDuration(ch, name, roundsLeft(ch, name) + +t.dataset.adj, !!ch.condClears?.[name]);
@@ -504,6 +567,7 @@ function render(host, el) {
         for (const o of tickDurations([ch], 1)) host.say({ type: 'sys', text: expiryLine(o, ch.name || 'you') });
         return changed('conditions');
       }
+      case 'stance-take': return takeTyped();
       case 'clear-conds':
         for (const name of [...(ch.conditions || [])]) toggleCondition(ch, name);
         return changed('conditions');
@@ -523,6 +587,13 @@ function render(host, el) {
         return changed('recovery');
       default:
     }
+  };
+
+  /* A stance typed in by name: taken, never toggled off by a second Take. */
+  const takeTyped = () => {
+    const box = el.querySelector('[data-stance-new]');
+    if (!String(box?.value || '').trim()) { box?.focus(); return host.toast('Name the stance first'); }
+    useStance(host, ch, box.value, { take: true });
   };
 
   /* No name, nothing to add: said rather than a button that seems to do nothing. */
@@ -548,6 +619,7 @@ function render(host, el) {
       r[t.dataset.rec] = t.type === 'number' ? Math.max(0, +t.value || 0) : t.value.trim();
       return changed('recovery');
     }
+    if (t.hasAttribute('data-stance-cap')) { setStanceCap(ch, t.value); return changed('stances'); }
     if (t.dataset.condEnds) {
       const name = t.dataset.condEnds;
       setDuration(ch, name, roundsLeft(ch, name), t.checked);
@@ -562,6 +634,7 @@ function render(host, el) {
   const onKey = e => {
     if (e.key !== 'Enter') return;
     if (e.target.matches('[data-cres-new-label], [data-cres-new-max]')) { e.preventDefault(); addResource(); }
+    if (e.target.matches('[data-stance-new]')) { e.preventDefault(); takeTyped(); }
     if (e.target.matches('[data-dmg]')) { e.preventDefault(); el.querySelector('[data-act="dmg"]')?.click(); }
     if (e.target.matches('[data-heal]')) { e.preventDefault(); el.querySelector('[data-act="heal"]')?.click(); }
   };

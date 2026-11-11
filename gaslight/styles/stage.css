@@ -1112,3 +1112,19 @@ canvas.tool-erase {
   border-radius: 50%;
   border: 1px solid var(--edge)
 }
+
+/* The stance held (B11): a small gold pill beside the condition pips. */
+.chipstance {
+  padding: 0 5px;
+  font-size: calc(10px * var(--fs));
+  line-height: 14px;
+  white-space: nowrap;
+  color: var(--gold-bright);
+  border: 1px solid var(--gold);
+  border-radius: var(--radius-pill)
+}
+
+.chipstance.over {
+  color: var(--warn);
+  border-color: var(--warn)
+}
