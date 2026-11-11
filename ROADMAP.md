@@ -127,9 +127,9 @@ Design picks below were settled with the Narrator on 2026-11-09.
 
 **Style and shared code**
 - [ ] `/shared` module (tree below)
-- [ ] Website loads `tokens.css`; `main.css` keeps its old names as aliases, then drops them
-- [ ] Companion loads Playfair Display; `sheet.css` and `sidebar.css` move to `--space-*`
-- [ ] One radius scale and one set of status colours across the website, VTT and Companion
+- [ ] Website loads `tokens.css`; `main.css` keeps its old names as aliases, then drops them (batch 9 left this: `main.css` and 17 site pages have the user's uncommitted edits, and `--gold` needs a ruling; alias block ready in gaslight/docs/notes/B9-style.md)
+- [x] Companion loads Playfair Display; `sheet.css` and `sidebar.css` move to `--space-*` (batch 9, 2026-11-11)
+- [ ] One radius scale and one set of status colours across the website, VTT and Companion (batch 9: radius done on VTT and Companion; status colours partly, rest wait on rulings in B9-style.md; website waits on main.css)
 - [ ] Sweep dead CSS (old Companion modals, old-name aliases); light theme check of the generator colours and chat cards
 
 **Housekeeping**
@@ -277,7 +277,7 @@ this is the small half of D4).
 | Light theme | None | Yes |
 | Fonts | Candara body, Playfair Display heads | Same stack; the Companion does not load Playfair |
 | Radius | `--border-radius: 10px` | 8px pointer, 14px touch, 5px inputs |
-| Spacing | `--padding: .5vw`, literals | `--space-1` to `--space-6` (4 to 32px); `sheet.css` and `sidebar.css` still literal |
+| Spacing | `--padding: .5vw`, literals | `--space-half`, `--space-1` to `--space-6` (2 to 32px); `sheet.css` and `sidebar.css` on the scale since batch 9 |
 | Status colours | `red`, `pink`, `rgb(255,100,100)` | `--danger`, `--warn`, `--ok`, `--info` at AA contrast |
 | Components | Deco header and rail, codex rows | Glass panels, dock windows, shared `c20-` cards |
 | Focus ring | None defined | `--focus` gold ring |
@@ -344,7 +344,7 @@ shared/
 | 7 | Journal: discussion thread on entries, Companion reads and writes room entries, offline cache | [routine] | done 2026-11-11, not yet checked by hand (notes: gaslight/docs/notes/B7-journal-sync.md) |
 | 8 | Extract `/shared`: move `scripts/check20/` and tokens, bridge, tests green | [hard] | |
 | 8b | One sheet, drawn once: shared section renderers for both apps | [hard] | done in S4 to S12 |
-| 9 | Style pass: website loads tokens, one radius scale, Playfair on the Companion, spacing tokens | [routine] | batch 8 |
+| 9 | Style pass: website loads tokens, one radius scale, Playfair on the Companion, spacing tokens | [routine] | VTT and Companion done 2026-11-11; website half waits on the user's main.css edits and colour rulings (notes: gaslight/docs/notes/B9-style.md) |
 | 10 | Join link: `/j/CODE` redirect, straight-in guest join, phone offered the Companion (G6.4) | [routine] | built 2026-11-09, not yet checked by hand |
 | 11 | Stances: one at a time, dropped at turn start, per-character cap, pip and pin | [routine] | done 2026-11-11, not yet checked by hand (notes: gaslight/docs/notes/B11-stances.md) |
 | 11b | Inventory, proper: `equipped`, `fav`, `qty` in the shared shape, Equipped and Pack sections in both apps, weapon swap as an Off-Action | [hard] | built 2026-11-09, not yet checked by hand |

@@ -119,7 +119,7 @@ resources, Mana and casting check override, "Ask before rolling" switch (logic s
 This batch is wide: split into 14a (VTT map items) and 14b (durations and Companion) if one
 session cannot hold it.
 
-## Batch 9: Style pass [routine], Ready (batch 8 skipped)
+## Batch 9: Style pass [routine], VTT and Companion done 2026-11-11; website half and some status colours wait (see B9-style.md)
 
 Tasks: website loads `styles/tokens.css`, `main.css` keeps old names as aliases; Companion loads
 Playfair Display; `sheet.css` and `sidebar.css` move to `--space-*`; one radius scale and one set
