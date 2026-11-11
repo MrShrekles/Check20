@@ -33,7 +33,7 @@ import { esc } from './dom.js';
 import { state } from './state.js';
 import { checkLabel } from './character.js';
 import { trayModel, trayChoose, trayResult } from '../../scripts/check20/tray.js';
-import { tokenFeet, writtenRange, targetReadout, targetTag, scaleOf } from './ranges.js';
+import { tokenFeet, writtenRange, targetReadout, targetTag, scaleOf, readoutLine } from './ranges.js';
 import { rangeBands } from './ruler.js';
 import { startTargetPick, cancelTargetPick } from './targeting.js';
 
@@ -95,19 +95,23 @@ const signed = v => `${v >= 0 ? '+' : ''}${v}`;
 
 const tokenName = it => String(it?.name || '').trim() || 'a token';
 
-/** The picked target, measured now, or null when none is picked. */
-function aimNow() {
-  const t = pending?.target;
-  if (!t) return null;
-  const tgt = state.items.find(i => i.id === t.id) || t;
-  const from = pending.aim?.from?.() || null;
+/** A token measured from the one aiming, now: the readout targetReadout gives. */
+function measureTo(tgt, aim) {
+  const from = aim?.from?.() || null;
   const bands = rangeBands();
   const scale = scaleOf(state);
   const dist = from
     ? tokenFeet(from, tgt, { gridSize: state.grid?.size || 50, per: scale.per, iso: state.grid?.type === 'iso' })
     : NaN;
-  const rd = targetReadout(dist, writtenRange(pending.aim?.range, bands), bands, scale);
-  return { name: tokenName(tgt), rd };
+  return targetReadout(dist, writtenRange(aim?.range, bands), bands, scale);
+}
+
+/** The picked target, measured now, or null when none is picked. */
+function aimNow() {
+  const t = pending?.target;
+  if (!t) return null;
+  const tgt = state.items.find(i => i.id === t.id) || t;
+  return { name: tokenName(tgt), rd: measureTo(tgt, pending.aim) };
 }
 
 function showTarget() {
@@ -123,7 +127,7 @@ function showTarget() {
   noteEl.hidden = !a;
   noteEl.classList.remove('in', 'out');
   if (!a) { noteEl.textContent = ''; return; }
-  noteEl.textContent = [a.rd.head, a.rd.note].filter(Boolean).join(' · ');
+  noteEl.textContent = readoutLine(a.rd);
   if (a.rd.verdict === 'in' || a.rd.verdict === 'out') noteEl.classList.add(a.rd.verdict);
 }
 
@@ -158,7 +162,7 @@ function wireAim() {
     }, () => {
       if (pending !== mine) return;
       el.hidden = false;
-    });
+    }, it => readoutLine(measureTo(it, mine.aim)));
   };
   el.querySelector('[data-tray-unaim]').onclick = () => {
     if (pending) pending.target = null;

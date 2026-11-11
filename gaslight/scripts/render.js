@@ -27,6 +27,7 @@ import {
 } from './condfx.js';
 import { noteReadable, hasAnyNote, plateNoteLines } from './tokennote.js';
 import { presenceOf } from './sync.js';
+import { pickReadout } from './targeting.js';
 import { presenceVitals } from '../../scripts/check20/narratorset.js';
 
 /* A token placed for a Companion player has no character here, only the
@@ -152,6 +153,10 @@ function currentTurn() {
 /** The lines a hover plate shows, longest first so the box can be sized. */
 function hoverLines(it) {
   const lines = [];
+  /* While a target pick is open (B12), the token under the pointer says first
+     what the tray would say if it were clicked: distance, band, verdict. */
+  const aim = pickReadout(it);
+  if (aim) lines.push(`◎ ${aim}`);
   /* Two ways to be looking at this as a player: a real player session, and a
      narrator with Player view on. The second is a preview, so it has to hide
      exactly what the first hides or it is not previewing anything. */

@@ -278,5 +278,8 @@ export function targetReadout(dist, range, bands = [], scale = null) {
   return { dist: snapped, band, verdict, head, note };
 }
 
+/** The readout as one line, the way the tray says it: "35 ft · Short · In range (Short, 50 ft)". */
+export const readoutLine = rd => [rd?.head, rd?.note].filter(Boolean).join(' · ');
+
 /** The tag a roll card carries for its target's distance. */
 export const targetTag = rd => (rd?.head ? `${rd.head}${rd.verdict === 'out' ? ' · out of range' : ''}` : '');

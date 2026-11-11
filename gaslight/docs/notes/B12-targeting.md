@@ -71,3 +71,16 @@ The range maths stays in `gaslight/scripts/` rather than `scripts/check20/`: it 
 9. As a player in a room: a Narrator-only token cannot be picked (the click says to click a token you can see). With lighting on, a token in an unlit room cannot be picked; one in the lit area can. The Narrator can pick both.
 10. Monster card (Narrator): a melee attack, pick a player token next to it: `5 ft · Melee · In range (Melee, 5 ft)`.
 11. Turn "Ask before rolling" off: attacks roll straight away, with no target, as before.
+
+## Follow-ups 2026-11-11
+
+The live readout while picking is done (the "no live line" choice above no longer holds).
+
+- While a pick is open, the hover plate on the token under the pointer leads with "◎" and the line the tray would show if it were clicked: `35 ft · Short · In range (Short, 50 ft)`. Only on a token this screen may pick (`targetable`, the same rule as the click); nothing on a lamp, a Narrator-only token in Player view, or an unlit one in the dark.
+- No new maths: the tray hands the pick a readout (`startTargetPick(done, cancel, readout)`), which measures with the same `tokenFeet` and `targetReadout` the tray uses after the click; `readoutLine` in `ranges.js` joins head and note once for both. `pickReadout(it)` in `targeting.js`; drawn by `hoverLines` in `render.js`.
+- Tests: `gaslight/tests/followups-2026-11-11.test.mjs`.
+
+Check by hand:
+
+1. Attack with a Short weapon, Pick on map, then move the pointer over the Orc 7 cells away without clicking: the plate reads "◎ 35 ft · Short · In range (Short, 50 ft)". Over a token 12 cells away: "60 ft · Medium · Out of range ...". Click: the tray says the same.
+2. Press Escape: hovering the Orc shows its plain plate again, with no ◎ line.

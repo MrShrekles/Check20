@@ -90,14 +90,26 @@ export const targetPicking = () => !!picking;
 
 /**
  * Start a pick. `done(token)` gets the token clicked; `cancel()` runs on
- * Escape or when a new pick replaces this one.
+ * Escape or when a new pick replaces this one. `readout(token)`, if given, is
+ * the line the hover plate shows on a token under the pointer while the pick
+ * is open (the tray's distance and band, measured now).
  */
-export function startTargetPick(done, cancel) {
+export function startTargetPick(done, cancel, readout = null) {
   cancelTargetPick();
   keys();
-  picking = { done, cancel };
+  picking = { done, cancel, readout };
   if (view.cv) view.cv.style.cursor = 'crosshair';
   toast('Click a token to target it. Escape cancels.');
+}
+
+/**
+ * The live line for the token under the pointer while a pick is open: what
+ * the tray would say if it were clicked. '' when no pick is open, the pick
+ * gave no readout, or this screen may not pick that token.
+ */
+export function pickReadout(it) {
+  if (!picking?.readout || !it || !targetable(it, seeing())) return '';
+  try { return String(picking.readout(it) || ''); } catch { return ''; }
 }
 
 /** Escape: the pick ends, nothing chosen. False when there was no pick. */

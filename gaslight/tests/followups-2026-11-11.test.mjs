@@ -11,6 +11,9 @@
 
 import { plateNoteLines, hasAnyNote } from '../scripts/tokennote.js';
 import { toEncounter } from '../scripts/encounter.js';
+import { readoutLine, targetReadout, writtenRange, parseBands } from '../scripts/ranges.js';
+import { startTargetPick, cancelTargetPick, pickReadout, targetPicking } from '../scripts/targeting.js';
+import { state } from '../scripts/state.js';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
@@ -80,6 +83,46 @@ function ok(cond, what) {
   ok(as.includes('Narrator: ${escHtml(narNote)}'), 'and shows it, escaped');
   ok(/const CACHE = 'arc20-v(\d+)'/.test(read('companion/service-worker.js')) &&
      Number(read('companion/service-worker.js').match(/arc20-v(\d+)/)[1]) >= 73, 'the Companion cache is bumped');
+}
+
+/* ---- B12: the live readout while picking ---- */
+{
+  const band = (term, definition) => ({ term, category: 'Range', definition });
+  const bands = parseBands([
+    band('Melee', 'Within 5ft'), band('Reach', 'Within 10ft'), band('Short Range', '10-50ft'),
+    band('Medium Range', '50-200ft'), band('Long Range', '200-1000ft'),
+  ]);
+  const rd = targetReadout(35, writtenRange('Short', bands), bands);
+  is(readoutLine(rd), [rd.head, rd.note].filter(Boolean).join(' · '), 'one line, the way the tray says it');
+  ok(readoutLine(rd).startsWith('35 ft') && readoutLine(rd).includes('In range'), 'distance first, then the verdict');
+  is(readoutLine(targetReadout(NaN, null, bands)), 'No distance: the one aiming has no token on this map', 'no aimer: the note alone');
+  is(readoutLine(null), '', 'nothing, nothing');
+
+  const tokLayer = (state.layers || []).find(L => L.type === 'token')?.id;
+  const orc = { id: 'o', kind: 'token', name: 'Orc', x: 0, y: 0, size: 1, layerId: tokLayer };
+  const lamp = { id: 'l', kind: 'lamp', x: 0, y: 0, layerId: tokLayer };
+  is(pickReadout(orc), '', 'no pick open: no readout');
+  // startTargetPick toasts, which needs a page; the pick is open before that.
+  try { startTargetPick(() => {}, () => {}, it => `R ${it.name}`); } catch { /* no document here */ }
+  ok(targetPicking(), 'a pick is open');
+  is(pickReadout(orc), 'R Orc', "a token under the pointer gets the pick's line");
+  is(pickReadout(lamp), '', 'a lamp is not a target, so no line');
+  is(pickReadout({ ...orc, narrator: true }), 'R Orc', 'the Narrator sees one on a Narrator-only token');
+  state.playerView = true;
+  is(pickReadout({ ...orc, narrator: true }), '', 'Player view: no line on what a player cannot pick');
+  state.playerView = false;
+  cancelTargetPick();
+  try { startTargetPick(() => {}, () => {}); } catch { /* as above */ }
+  is(pickReadout(orc), '', 'a pick with no readout says nothing');
+  try { startTargetPick(() => {}, () => {}, () => { throw new Error('x'); }); } catch { /* as above */ }
+  is(pickReadout(orc), '', 'a readout that throws says nothing');
+  cancelTargetPick();
+  ok(!targetPicking(), 'the pick closes');
+
+  const render = read('gaslight/scripts/render.js');
+  ok(render.includes('const aim = pickReadout(it);'), 'the hover plate leads with the readout');
+  const tray = read('gaslight/scripts/rolltray.js');
+  ok(tray.includes('it => readoutLine(measureTo(it, mine.aim))'), 'the tray hands the pick its measure');
 }
 
 /* ---- report ---- */
