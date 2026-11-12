@@ -232,6 +232,13 @@ function fakeRoot() {
   ok(/popLock'\)\.onclick[\s\S]*?setItemLocked\(it, !itemLocked\(it\)\)/.test(props), 'the panel locks and unlocks');
   ok(/show\(\$\('popOrderRow'\), !isPlayerMode\(\)/.test(props) && /show\(\$\('popLockRow'\), !isPlayerMode\(\)\)/.test(props),
     'both rows are the Narrator\'s only');
+  const tools = read('gaslight/scripts/tools.js');
+  ok(tools.includes('const why = it && lockReason(it);'), 'the eraser refuses a locked item, and says why');
+  ok(tools.includes('if (!L || L.locked || itemLocked(it)) return false;'), 'the arrow keys leave a locked item where it is');
+  ok(tools.includes('ui.sel.group.filter(i => !itemLocked(i))') && tools.includes('ui.sel.item && !itemLocked(ui.sel.item)'),
+    'the Delete key leaves a locked item');
+  ok(/const held = lockedItemAt\(drag\.x0, drag\.y0\);\s*if \(held\) \{[^}]*openCardFor\(held\)/.test(tools),
+    'a click on a locked item opens its card or panel, where Unlock is');
   const html = read('gaslight/table.html');
   for (const id of ['popOrderRow', 'popToBack', 'popToFront', 'popLockRow', 'popLock', 'popLockHint']) {
     ok(html.includes(`id="${id}"`), `the panel has #${id}`);

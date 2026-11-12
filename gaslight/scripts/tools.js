@@ -12,7 +12,8 @@ import {
   computeLight, addRoomRect, cutRoomRect, nearestEdge, edgeSides, regionAt,
   invalidateRooms,
 } from './lighting.js';
-import { pick, pickStack, chooseFromStack, lockedUnder, doorHit, itemFree } from './hittest.js';
+import { pick, pickStack, chooseFromStack, lockedUnder, doorHit, itemFree, lockReason, lockedItemAt } from './hittest.js';
+import { itemLocked } from './itemflags.js';
 import { addPing } from './render.js';
 import { showPopFor, hidePop } from './props.js';
 import { closesPoly } from './drawing.js';
@@ -466,8 +467,9 @@ export function initTools() {
       /* A locked layer refuses the eraser for the same reason it refuses a
          drag: locking the map layer is how a narrator draws over it without
          wrecking it, and an eraser that ignored the lock deleted it anyway. */
-      const itLayer = it && groupLayerOf(it);
-      if (itLayer?.locked) { toast(`${itLayer.name} is locked. Unlock it in Layers.`); return; }
+      // A locked item (fix-table-ui) refuses it too.
+      const why = it && lockReason(it);
+      if (why) { toast(why); return; }
       if (it) {
         keep(removeAction(state.items, [it]));
         state.items = state.items.filter(i => i !== it);
@@ -610,7 +612,11 @@ export function initTools() {
         /* A click that found nothing it may take. Where something IS there
            and its layer is locked, that is the one "why did my click find
            nothing" left, so it is said rather than discovered. */
-        const L = lockedUnder(drag.x0, drag.y0);
+        /* A locked item (fix-table-ui) opens as a click on it would: its
+           card or panel is where Unlock is. It is selected, not dragged. */
+        const held = lockedItemAt(drag.x0, drag.y0);
+        if (held) { ui.sel.item = held; ui.sel.group = []; openCardFor(held); }
+        const L = !held && lockedUnder(drag.x0, drag.y0);
         if (L) toast(`${L.name} is locked. Unlock it in Layers to pick that up.`);
       }
       ui.temp = null; ui.drag = null; requestDraw();
@@ -746,8 +752,10 @@ export function initTools() {
     const hist = historyFor(e);
     if (hist) { e.preventDefault(); stepHistory(hist); return; }
     if ((e.key === 'Delete' || e.key === 'Backspace') && (ui.sel.item || ui.sel.group.length)) {
-      const gone = new Set(ui.sel.group);
-      if (ui.sel.item) gone.add(ui.sel.item);
+      // A locked item stays (fix-table-ui); its panel's Delete still takes it.
+      const gone = new Set(ui.sel.group.filter(i => !itemLocked(i)));
+      if (ui.sel.item && !itemLocked(ui.sel.item)) gone.add(ui.sel.item);
+      if (!gone.size) { toast(lockReason(ui.sel.item || ui.sel.group[0])); return; }
       keep(removeAction(state.items, [...gone]));
       state.items = state.items.filter(i => !gone.has(i));
       ui.sel.item = null; ui.sel.group = [];
@@ -856,7 +864,7 @@ function nudgeSelection(e) {
   // The same rules a drag obeys: your own token only, and not in a locked group.
   const movable = picked.filter(it => {
     const L = groupLayerOf(it);
-    if (!L || L.locked) return false;
+    if (!L || L.locked || itemLocked(it)) return false;
     return !isPlayerMode() || it.charId === PLAYER_CHAR_ID;
   });
   if (!movable.length) return false;
