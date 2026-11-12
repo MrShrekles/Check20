@@ -16,21 +16,6 @@ body[data-page-title="Curses & Diseases"] {
     background-attachment: fixed;
 }
 
-/* ── Search input sizing (species.css targets #species-search specifically) ── */
-.species-toolbar-main #curse-search {
-    flex: 1 1 140px;
-    min-width: 0;
-    font-size: .85rem;
-    padding: .3rem .6rem;
-}
-
-#curse-count {
-    font-size: .78rem;
-    color: var(--text-muted, #888);
-    white-space: nowrap;
-    flex-shrink: 0;
-}
-
 .curse-no-results {
     padding: 2rem;
     text-align: center;

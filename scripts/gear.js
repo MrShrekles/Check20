@@ -590,7 +590,7 @@ function buildEnchantedRow(it, term) {
         </span>`;
 
     const artHTML = it.image
-        ? `<img src="${it.image}" class="codex-art" alt="${it.name}" onerror="this.parentElement.remove()">`
+        ? `<img src="${it.image}" class="codex-art" loading="lazy" decoding="async" alt="${it.name}" onerror="this.parentElement.remove()">`
         : '';
 
     const detailHTML = `

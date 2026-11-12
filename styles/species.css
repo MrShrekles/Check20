@@ -214,13 +214,13 @@
     font-weight: 400;
 }
 
-/* ===== STICKY HEADER ===== */
+/* ===== STICKY HEADER =====
+   Layout only. Buttons, fields, labels and counts get their look from the
+   shared .codex-toolbar skin in codex-ui.css. */
 .species-sticky-header {
     position: sticky;
-    top: 0;
+    top: var(--site-header-h, 0px);
     z-index: 20;
-    background: var(--bg-1);
-    border-bottom: var(--bd-1);
 }
 
 /* ===== TOOLBAR MAIN ROW ===== */
@@ -230,83 +230,35 @@
     align-items: center;
     padding: .4rem .75rem;
     flex-wrap: wrap;
-    border-bottom: 1px solid rgba(255,255,255,.05);
+    border-bottom: 1px solid;
 }
 
-.species-toolbar-main #species-search {
+/* shared by species, vehicles, curses and the class codex: any search box,
+   sort select or result count in this toolbar */
+.species-toolbar-main input[type="search"] {
     flex: 1 1 140px;
     min-width: 0;
-    font-size: .85rem;
-    padding: .3rem .6rem;
 }
 
-.species-toolbar-main #species-sort {
+.species-toolbar-main select {
     width: auto;
     min-width: 0;
-    font-size: .85rem;
-    padding: .3rem .55rem;
     flex-shrink: 0;
 }
 
-#species-count {
-    font-size: .78rem;
-    color: var(--text-muted, #888);
+.species-toolbar-main [id$="-count"] {
     white-space: nowrap;
     flex-shrink: 0;
 }
 
-/* ===== FILTER TOGGLE BUTTON ===== */
-.species-filter-toggle {
-    display: flex;
-    align-items: center;
-    gap: .35rem;
-    padding: .28rem .65rem;
-    font-size: .75rem;
-    font-weight: 600;
-    letter-spacing: .07em;
-    text-transform: uppercase;
-    background: transparent;
-    border: 1px solid var(--gold-1);
-    color: var(--text-muted, #888);
-    border-radius: var(--border-radius);
-    cursor: pointer;
-    transition: background .15s, color .15s;
-    white-space: nowrap;
-    font-family: inherit;
-    box-shadow: none;
-    transform: none !important;
-}
-
-/* Suppress global button bloat on all toolbar controls */
-.species-toolbar-main button,
-.species-filter-actions button,
-.size-btn {
-    font-size: inherit;
-    padding: inherit;
-    box-shadow: none;
-    transform: none !important;
-}
-
-.species-filter-toggle:hover,
-.species-filter-toggle.open {
-    background: var(--bg-2);
-    color: var(--text-cream);
-}
-
+/* ===== FILTER TOGGLE: pip + chevron ===== */
 .filter-pip {
     width: 6px;
     height: 6px;
     border-radius: 50%;
-    background: currentColor;
     opacity: .4;
     transition: background .2s, opacity .2s, box-shadow .2s;
     flex-shrink: 0;
-}
-
-.species-filter-toggle.has-filters .filter-pip {
-    background: #e8a050;
-    opacity: 1;
-    box-shadow: 0 0 5px #e8a050;
 }
 
 .filter-chevron {
@@ -328,47 +280,13 @@
     align-items: center;
     gap: .3rem;
     padding: .4rem .75rem;
-    background: none;
-    border-radius: 0;
     margin-top: 0;
-}
-
-#lineage-tabs .tab {
-    width: auto;
-    flex-shrink: 0;
-    padding: .3rem .75rem;
-    border-radius: 999px;
-    border: var(--bd-1);
-    background: transparent;
-    color: var(--text-cream);
-    font-size: .875rem;
-    box-shadow: none;
-    cursor: pointer;
-    opacity: .65;
-    transition: opacity .15s, background .15s;
-    text-transform: capitalize;
-    transform: none !important;
-}
-
-#lineage-tabs .tab:hover {
-    opacity: .9;
-    background: var(--bg-2);
-}
-
-#lineage-tabs .tab.active {
-    opacity: 1;
-    background: var(--gold-1);
-    color: var(--text-gold);
-    border-color: var(--gold-2);
-    font-weight: 600;
 }
 
 /* ===== COLLAPSIBLE FILTER PANEL ===== */
 .species-filter-panel {
     display: none;
     padding: .5rem .75rem .6rem;
-    background: var(--bg-2);
-    border-bottom: var(--bd-1);
 }
 
 .species-filter-panel.open {
@@ -383,48 +301,12 @@
     flex-wrap: wrap;
 }
 
-.species-filter-actions button {
-    padding: .25rem .65rem;
-    font-size: .8rem;
-    background: var(--bg-1);
-    border: 1px solid var(--gold-1);
-    color: var(--text-cream);
-    border-radius: var(--border-radius);
-}
-
 /* ===== OPTION FILTERS ===== */
 .filter-group {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: .2rem;
-}
-
-.filter-group h4 {
-    margin: 0 .4rem 0 0;
-    font-size: .7rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: .08em;
-    color: var(--text-muted, #888);
-    white-space: nowrap;
-}
-
-.toggle-btn {
-    padding: .25rem .5rem;
-    border-radius: 999px;
-    border: var(--bd-1);
-    margin: .2rem;
-    font-size: .85rem;
-}
-
-.toggle-btn.active {
-    opacity: 1;
-}
-
-.toggle-btn.dim {
-    opacity: .35;
-    filter: saturate(.2);
 }
 
 /* ===== CARDS / GRID ===== */
@@ -470,33 +352,7 @@
     display: flex;
     align-items: center;
     gap: .4rem;
-    font-size: .8rem;
-    color: var(--text-muted, #888);
     margin-left: auto;
-}
-.size-btns {
-    display: flex;
-    gap: 2px;
-}
-.size-btn {
-    padding: 2px 8px;
-    font-size: .75rem;
-    font-weight: 600;
-    background: transparent;
-    border: 1px solid var(--gold-1, #c8922a);
-    color: var(--text-muted, #888);
-    border-radius: var(--border-radius);
-    cursor: pointer;
-    transition: background .1s, color .1s;
-}
-.size-btn:hover {
-    background: var(--bg-2);
-    color: var(--text-cream);
-}
-.size-btn.active {
-    background: var(--gold-1, #c8922a);
-    color: var(--dark-1, #111);
-    border-color: var(--gold-2);
 }
 
 .god-ref {
@@ -686,13 +542,6 @@ h2 {
     background: rgba(255, 179, 122, .12);
     box-shadow: inset 0 0 0 1px rgba(255, 179, 122, .15);
 }
-
-.pill-type {
-    color: #d0ff9a;
-    background: rgba(208, 255, 154, .12);
-    box-shadow: inset 0 0 0 1px rgba(208, 255, 154, .15);
-}
-
 .pill-check {
     color: #ffd97a;
     background: rgba(255, 217, 122, .12);

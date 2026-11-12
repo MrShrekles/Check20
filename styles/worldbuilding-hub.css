@@ -487,6 +487,35 @@
 .hub-ref ul { padding-left: 1.1em; margin: 4px 0; }
 .hub-ref li { margin-bottom: 3px; line-height: 1.45; }
 
+/* ── 7b. NPC card species picker ──────────────────────────────────────────── */
+.npc-species-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    margin: 8px 0 4px;
+}
+.npc-species-controls .gen-select {
+    flex: 1 1 140px;
+    min-width: 0;
+    padding: 6px 26px 6px 10px;
+    font-size: .76rem;
+}
+.npc-species-reroll {
+    width: 32px;
+    margin: 0;
+    padding: 6px 0;
+    font-size: .8rem;
+    line-height: 1;
+    color: var(--cream);
+    background: var(--surface-sunk);
+    border: 1px solid var(--hairline);
+    border-radius: 9px;
+    box-shadow: none;
+    cursor: pointer;
+}
+.npc-species-reroll:hover { border-color: rgba(255, 215, 0, .4); }
+
 /* ── 8. Mobile ────────────────────────────────────────────────────────────── */
 @media (max-width: 750px) {
     .wb-main { gap: 12px; }

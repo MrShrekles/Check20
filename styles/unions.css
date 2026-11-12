@@ -5,10 +5,8 @@
 /* ── Sticky toolbar ── */
 .unions-sticky-header {
     position: sticky;
-    top: 0;
+    top: var(--site-header-h, 0px);
     z-index: 20;
-    background: var(--dark-1, #0d0d0d);
-    border-bottom: 1px solid rgba(255,255,255,.07);
 }
 
 .unions-toolbar {
@@ -25,23 +23,12 @@
     max-width: 320px;
 }
 
-.unions-toolbar select {
-    font-size: .8rem;
-}
-
 .unions-actions {
     display: flex;
     gap: .3rem;
 }
 
-.unions-actions button {
-    font-size: .75rem;
-    padding: 3px 10px;
-}
-
 .unions-count {
-    font-size: .75rem;
-    color: var(--text-muted, #888);
     white-space: nowrap;
 }
 

@@ -18,7 +18,7 @@ const ArcNotify = (() => {
         if (document.hasFocus()) return;
         const n = new Notification(title, {
             body,
-            icon: '/active-sheet/icons/arc-icon-192.png',
+            icon: '/assets/icons/check20-app.png',
             tag:  'arc-chat',   // replaces previous notification instead of stacking
             renotify: true,
         });

@@ -68,7 +68,7 @@
     // Sign-in only ever executes on home.html. Redirect reloads the page, and
     // reloading active-sheet.html mid-session would drop a player out of a fight.
     function onHomePage() {
-        return /(^|\/)home\.html$/.test(location.pathname) || location.pathname.endsWith('/active-sheet/');
+        return /(^|\/)home\.html$/.test(location.pathname) || location.pathname.endsWith('/companion/');
     }
 
     function sendToSignIn(reason) {

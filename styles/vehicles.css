@@ -16,21 +16,6 @@ body[data-page-title="Vehicles"] {
     background-attachment: fixed;
 }
 
-/* ── Search input sizing (species.css targets #species-search specifically) ── */
-.species-toolbar-main #vehicle-search {
-    flex: 1 1 140px;
-    min-width: 0;
-    font-size: .85rem;
-    padding: .3rem .6rem;
-}
-
-#vehicle-count {
-    font-size: .78rem;
-    color: var(--text-muted, #888);
-    white-space: nowrap;
-    flex-shrink: 0;
-}
-
 .vehicle-no-results {
     padding: 2rem;
     text-align: center;

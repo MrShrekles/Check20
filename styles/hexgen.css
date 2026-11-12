@@ -29,8 +29,6 @@
 .hex-result-card { border-radius: var(--border-radius); box-shadow: var(--box-shadow); border-top: 3px solid var(--gold); background-color: var(--medium); }
 .hex-card-inner  { padding: 10px 12px; display: flex; flex-direction: column; gap: 5px; height: 100%; }
 .void-card       { opacity: .5; border-top-color: #555; }
-.hex-single-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 10px; }
-
 /* Card header */
 .hex-terrain-label { font-size: .65rem; color: var(--cream); text-transform: uppercase; letter-spacing: .1em; opacity: .7; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 .hex-num           { background: var(--theme-dark); color: var(--cream); padding: 1px 6px; border-radius: 10px; font-size: .6rem; }

@@ -4,7 +4,7 @@
 // gstatic. The service worker only caches same-origin requests, so a CDN copy
 // could never be cached and auth would be unavailable offline. The vendored
 // bundles are the stock 12.13.0 files with their one cross-origin import
-// rewritten to './firebase-app.js'. To upgrade: re-download all three and redo
+// rewritten to './firebase-app.js'. To upgrade: re-download all four and redo
 // that rewrite.
 
 import { initializeApp } from './vendor/firebase/firebase-app.js';
@@ -19,6 +19,10 @@ import {
     GoogleAuthProvider, linkWithPopup, signInWithPopup,
     signInWithRedirect, getRedirectResult, signOut, updateProfile, deleteUser,
 } from './vendor/firebase/firebase-auth.js';
+import {
+    getStorage, ref as storageRef, uploadBytesResumable,
+    getDownloadURL, deleteObject, listAll, getMetadata,
+} from './vendor/firebase/firebase-storage.js';
 
 const firebaseConfig = {
     apiKey:            'AIzaSyDbM6Dc8KEnRgWuK2owVhMXAY87aZNBIDA',
@@ -29,9 +33,10 @@ const firebaseConfig = {
     appId:             '1:906281015894:web:838a990002ffb93a8a79f7',
 };
 
-const app  = initializeApp(firebaseConfig);
-const db   = getFirestore(app);
-const auth = getAuth(app);
+const app     = initializeApp(firebaseConfig);
+const db      = getFirestore(app);
+const auth    = getAuth(app);
+const storage = getStorage(app);
 
 // Expose db + Firestore helpers immediately (uid filled in after auth resolves)
 window.__arc = {
@@ -41,6 +46,11 @@ window.__arc = {
     auth, GoogleAuthProvider, linkWithPopup, signInWithPopup,
     signInWithRedirect, getRedirectResult, signInAnonymously, signOut,
     onAuthStateChanged, updateProfile, deleteUser,
+
+    // Storage: battlemaps and token art. Firestore holds the URL, never the
+    // bytes — a document is capped at 1MB and a map is many times that.
+    storage, storageRef, uploadBytesResumable, getDownloadURL, deleteObject,
+    listAll, getMetadata,
 
     // A real account, not a leftover anonymous session. Anything that touches
     // other people (rooms, chat, cloud saves) gates on this; solo play does not.

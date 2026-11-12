@@ -64,17 +64,61 @@ async function loadMonsterBook() {
     }
 }
 
+// ── Monster types grouped by origin ──────────────────────────────────────────
+// A type (Undead, Brute...) mixes monsters of several origins, so each type is
+// filed under the origin most of its monsters share. Ties go to whichever
+// origin comes first in the canonical order (ORIGINS_ALL in origin-colors.js).
+let groupOriginMap = new Map();
+
+function originRank(key) {
+    const i = ORIGINS_ALL.indexOf(key);
+    return i === -1 ? ORIGINS_ALL.length + 1 : i;
+}
+
+function buildGroupOrigins() {
+    const tally = new Map();
+    bookData.forEach(m => {
+        if (!m._group) return;
+        const o = originClass(m.origin);
+        if (!tally.has(m._group)) tally.set(m._group, new Map());
+        const t = tally.get(m._group);
+        t.set(o, (t.get(o) || 0) + 1);
+    });
+    groupOriginMap = new Map();
+    tally.forEach((counts, group) => {
+        const best = [...counts.entries()]
+            .sort((a, b) => b[1] - a[1] || originRank(a[0]) - originRank(b[0]))[0][0];
+        groupOriginMap.set(group, best);
+    });
+}
+
+const groupOrigin = group => groupOriginMap.get(group) || "none";
+
+// origin first, then type name; "Other" last
+function compareGroups(a, b) {
+    if (a === "Other") return 1;
+    if (b === "Other") return -1;
+    return originRank(groupOrigin(a)) - originRank(groupOrigin(b)) || a.localeCompare(b);
+}
+
 function populateBookFilters() {
     const uniq = key => [...new Set(bookData.map(m => m[key]).filter(Boolean))].sort();
+    buildGroupOrigins();
 
-    // Group pills
+    // Group pills, clustered under their origin
     const pillContainer = document.getElementById("filterBookGroup");
     if (pillContainer) {
-        const groups = uniq("_group");
-        pillContainer.innerHTML = ["", ...groups].map(g =>
-            `<button class="group-pill${activeGroupFilter === g ? " active" : ""}" data-group="${g}">
-                ${g || "All"}
-            </button>`
+        const pill = g => `<button class="group-pill${activeGroupFilter === g ? " active" : ""}" data-group="${g}">${g || "All"}</button>`;
+        const byOrigin = new Map();
+        uniq("_group").sort(compareGroups).forEach(g => {
+            const o = groupOrigin(g);
+            if (!byOrigin.has(o)) byOrigin.set(o, []);
+            byOrigin.get(o).push(g);
+        });
+        pillContainer.innerHTML = pill("") + [...byOrigin].map(([o, groups]) =>
+            `<div class="book-origin-group" style="--pill-accent: var(--origin-${o})" title="${originLabel(o)}">
+                <span class="book-origin-label">${originLabel(o)}</span>${groups.map(pill).join("")}
+            </div>`
         ).join("");
         pillContainer.querySelectorAll(".group-pill").forEach(btn => {
             btn.addEventListener("click", () => {
@@ -160,11 +204,7 @@ function renderBook() {
         groups.get(key).push(m);
     });
 
-    const sortedKeys = [...groups.keys()].sort((a, b) => {
-        if (a === "Other") return 1;
-        if (b === "Other") return -1;
-        return a.localeCompare(b);
-    });
+    const sortedKeys = [...groups.keys()].sort(compareGroups);
 
     out.innerHTML = "";
 
@@ -198,7 +238,7 @@ function groupAccentColor(group) {
 function createBookRow(m) {
     const row = document.createElement("div");
     row.className = "spell-row";
-    const accent = groupAccentColor(m._group);
+    const accent = m.origin ? originColor(m.origin) : groupAccentColor(m._group);
     if (accent) row.style.setProperty('--row-accent', accent);
 
     // ── Collapsed head ──

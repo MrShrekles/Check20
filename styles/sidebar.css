@@ -567,7 +567,7 @@ table.condition th {
     padding: .6rem;
     overflow-wrap: break-word;
     position: sticky;
-    top: 0;
+    top: var(--site-header-h, 0px);
     background: var(--dark-1);
     z-index: 1;
 }

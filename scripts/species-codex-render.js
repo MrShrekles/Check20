@@ -159,7 +159,7 @@ function renderSpeciesRow(s) {
             ${regionLabel ? `<span class="spell-row-cost">${escapeHTML(regionLabel)}</span>` : ''}
         </div>
         <div class="spell-row-detail">
-            <img src="${cover}" class="species-row-cover cover" alt="${escapeHTML(s.name)}"
+            <img src="${cover}" class="species-row-cover cover" loading="lazy" decoding="async" alt="${escapeHTML(s.name)}"
                  data-slug="${escapeHTML(s.slug)}"
                  onerror="this.src=''; this.style.display='none'">
             ${metaItems ? `<div class="species-row-meta">${metaItems}</div>` : ''}

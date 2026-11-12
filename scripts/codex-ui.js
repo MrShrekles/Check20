@@ -1,6 +1,6 @@
 // ─── Shared Codex UI - size buttons for expandable-row pages ─────────────────
 // Usage: call initCodexSize() in DOMContentLoaded on any page that has
-//   #codex-size-btns and loads codex-ui.css (which owns the --codex-* variables).
+//   one or more .codex-size-btns pickers (kept in sync) and loads codex-ui.css (which owns the --codex-* variables).
 
 const CODEX_SIZE = {
     small:  { '--codex-min': '220px', '--codex-name-size': '0.8rem',  '--codex-tag-size': '0.58rem', '--codex-cost-size': '0.68rem', '--codex-intent-size': '0.74rem', '--codex-effect-size': '0.76rem', '--codex-meta-size': '0.63rem', '--codex-row-pad': '.35rem .5rem',  '--codex-lh': '1.45', '--codex-icon-size': '14px', '--codex-arrow-size': '0.55rem' },
@@ -14,7 +14,7 @@ function applyCodexSize(key) {
 }
 
 function initCodexSize() {
-    const btns = document.querySelectorAll('#codex-size-btns .codex-size-btn');
+    const btns = document.querySelectorAll('.codex-size-btns .codex-size-btn');
     if (!btns.length) return;
     const saved = localStorage.getItem('codex_card_size') || 'medium';
     applyCodexSize(saved);
@@ -23,7 +23,7 @@ function initCodexSize() {
         const s = b.dataset.size;
         applyCodexSize(s);
         localStorage.setItem('codex_card_size', s);
-        btns.forEach(x => x.classList.toggle('active', x === b));
+        btns.forEach(x => x.classList.toggle('active', x.dataset.size === s));
     }));
 }
 

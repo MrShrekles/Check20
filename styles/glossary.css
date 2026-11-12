@@ -5,7 +5,7 @@
 /* ── Toolbar ── */
 .gloss-toolbar {
     position: sticky;
-    top: 0;
+    top: var(--site-header-h, 0px);
     z-index: 50;
     background: var(--dark-1);
     border-bottom: 1px solid var(--theme-2);
@@ -157,16 +157,6 @@
     align-self: flex-start;
     opacity: .9;
 }
-
-.gloss-category {
-    font-size: 0.6rem;
-    text-transform: uppercase;
-    letter-spacing: 0.09em;
-    color: var(--text-cream);
-    opacity: .45;
-    line-height: 1;
-}
-
 .gloss-def {
     font-size: 0.78rem;
     color: var(--text-cream);

@@ -5,17 +5,13 @@
 /* ── Toolbar ── */
 .craft-toolbar {
     position: sticky;
-    top: 0;
+    top: var(--site-header-h, 0px);
     z-index: 20;
     display: flex;
     align-items: center;
     gap: .5rem;
     padding: .45rem var(--padding, 1rem);
-    background: var(--dark-1, #0d0d0d);
-    border-bottom: 1px solid rgba(255,255,255,.07);
 }
-
-.craft-toolbar button { font-size: .75rem; padding: 3px 10px; }
 
 /* ── Grid ── */
 .craft-grid {

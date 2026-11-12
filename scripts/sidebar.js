@@ -6,19 +6,23 @@ if (!document.querySelector('link[href*="sidebar.css"]')) {
   document.head.appendChild(link);
 }
 
-document.addEventListener("DOMContentLoaded", () => {
+// Download starts now, not at DOMContentLoaded (see header.js).
+const sidebarHtml = fetch("components/sidebar.html").then(res => res.text());
+
+const insertSidebar = () => {
   const target = document.getElementById("sidebar-placeholder");
   if (!target) return;
 
-  fetch("components/sidebar.html")
-    .then(res => res.text())
+  sidebarHtml
     .then(html => {
       target.innerHTML = html;
       initSidebar();
       loadSidebarConditions();
     })
     .catch(err => console.error("Failed to load sidebar:", err));
-});
+};
+if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", insertSidebar);
+else insertSidebar();
 
 function initSidebar() {
   const sidebar     = document.getElementById("sidebar");

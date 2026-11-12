@@ -113,22 +113,6 @@ ul.transmission strong {
   color: var(--cream);
   font-style: oblique;
 }
-
-#intent-list {
-  font-size: 90%;
-  margin: 0;
-  padding: 0;
-}
-
-#intent-list h5 {
-  line-height: 0;
-}
-
-#intent-list li {
-  margin: 0;
-  padding: 0;
-}
-
 .spell-tags .origin {
   background-color: var(--theme-1);
 }
@@ -172,37 +156,6 @@ ul.transmission strong {
   gap: 0.3rem;
 }
 
-#sort-toggles button,
-#intent-toggles button {
-  padding: 0.25rem 0.7rem;
-  background: transparent;
-  color: var(--text-cream);
-  border: 1px solid var(--theme-2);
-  border-radius: 999px;
-  cursor: pointer;
-  font-size: 0.75rem;
-  font-weight: bold;
-  text-transform: uppercase;
-  letter-spacing: 0.03em;
-  transition: background 0.15s, border-color 0.15s, color 0.15s;
-  box-shadow: none;
-  transform: none !important;
-}
-
-#sort-toggles button:hover,
-#intent-toggles button:hover {
-  background: var(--green-2);
-  border-color: var(--green-3);
-  color: var(--white);
-}
-
-#sort-toggles button.active,
-#intent-toggles button.active {
-  background: var(--gold-1);
-  border-color: var(--gold-2);
-  color: var(--text-gold);
-}
-
 /* Expand / Collapse / Clear */
 .spellbook-actions {
   display: flex;
@@ -211,34 +164,7 @@ ul.transmission strong {
   flex-wrap: wrap;
 }
 
-.spellbook-actions button {
-  padding: 0.25rem 0.7rem;
-  background: var(--dark-2);
-  color: var(--text-cream);
-  border: 1px solid var(--green-3);
-  border-radius: var(--border-radius);
-  cursor: pointer;
-  font-size: 0.75rem;
-  font-weight: bold;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  transition: background 0.15s, color 0.15s;
-  box-shadow: none;
-  transform: none !important;
-}
-
-.spellbook-actions button:hover {
-  background: var(--green-2);
-  color: var(--white);
-}
-
-#spellbook-clear {
-  border-color: var(--theme-2);
-}
-
 .spell-count {
-  font-size: 0.78rem;
-  color: var(--text-muted, #888);
   white-space: nowrap;
   flex-shrink: 0;
 }
@@ -268,47 +194,11 @@ main {
   .spellcard {
     width: 100%;
   }
-
-  #intent-spellcasting {
-    background-position-y: top;
-    background-position-x: right;
-  }
 }
 
 /* ── Main Tab Navigation ─────────────────────────────────────────── */
 #spell-tabs {
-  display: flex;
   width: 100%;
-  margin: 0;
-  position: sticky;
-  top: 0;
-  z-index: 10;
-}
-
-.tab-btn {
-  flex: 1;
-  padding: 0.85rem 1rem;
-  background: var(--theme-1);
-  border: none;
-  border-bottom: 3px solid transparent;
-  cursor: pointer;
-  font-size: 1rem;
-  font-weight: bold;
-  color: var(--cream);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  transition: background 0.2s, color 0.2s, border-color 0.2s;
-}
-
-.tab-btn:hover {
-  background: var(--green-1);
-  color: var(--white);
-}
-
-.tab-btn.active {
-  background: var(--green-2);
-  color: var(--gold);
-  border-bottom-color: var(--gold);
 }
 
 .tab-content {
@@ -322,10 +212,8 @@ main {
 /* ── Spellbook Sticky Toolbar ────────────────────────────────────── */
 #spellbook-toolbar {
   position: sticky;
-  top: 50px;
+  top: var(--site-header-h, 0px);
   z-index: 9;
-  background: var(--dark-1);
-  border-bottom: 2px solid var(--green-3);
   display: flex;
   flex-direction: column;
 }
@@ -340,47 +228,13 @@ main {
   border-bottom: 1px solid rgba(255, 255, 255, .05);
 }
 
-.spellbook-filter-toggle {
-  display: flex;
-  align-items: center;
-  gap: .35rem;
-  padding: .28rem .65rem;
-  font-size: .75rem;
-  font-weight: 600;
-  letter-spacing: .07em;
-  text-transform: uppercase;
-  background: transparent;
-  border: 1px solid var(--green-3);
-  color: var(--text-muted, #888);
-  border-radius: var(--border-radius);
-  cursor: pointer;
-  transition: background .15s, color .15s;
-  white-space: nowrap;
-  font-family: inherit;
-  box-shadow: none;
-  transform: none !important;
-}
-
-.spellbook-filter-toggle:hover,
-.spellbook-filter-toggle.open {
-  background: var(--green-1);
-  color: var(--text-cream);
-}
-
 .spellbook-filter-toggle .filter-pip {
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: currentColor;
   opacity: .4;
   transition: background .2s, opacity .2s, box-shadow .2s;
   flex-shrink: 0;
-}
-
-.spellbook-filter-toggle.has-filters .filter-pip {
-  background: #e8a050;
-  opacity: 1;
-  box-shadow: 0 0 5px #e8a050;
 }
 
 .spellbook-filter-toggle .filter-chevron {
@@ -397,8 +251,6 @@ main {
 .spellbook-toolbar-main #spell-search {
   flex: 1 1 140px;
   min-width: 0;
-  font-size: .85rem;
-  padding: .3rem .6rem;
 }
 
 /* ── Origin pill tabs (always visible, primary filter) ─────────────── */
@@ -410,47 +262,13 @@ main {
   gap: .3rem;
   margin-top: 0;
   padding: .4rem .75rem;
-  background: var(--theme-1);
-  border-radius: 0;
   border-bottom: 1px solid rgba(143, 191, 143, 0.2);
-}
-
-.origin-tab {
-  padding: .7rem;
-  border-radius: 999px;
-  border: 1px solid var(--green-3);
-  background: transparent;
-  color: var(--text-cream);
-  font-size: .75rem;
-  font-weight: bold;
-  letter-spacing: .05em;
-  text-transform: uppercase;
-  box-shadow: none;
-  cursor: pointer;
-  opacity: .7;
-  transition: opacity .15s, background .15s;
-  white-space: nowrap;
-  transform: none !important;
-}
-
-.origin-tab:hover {
-  opacity: .95;
-  background: var(--green-2);
-  color: var(--white);
-}
-
-.origin-tab.active {
-  opacity: 1;
-  background: var(--gold-1);
-  color: var(--text-gold);
-  border-color: var(--gold-2);
 }
 
 /* ── Collapsible filter panel: Sort / Intent / actions ─────────────── */
 .spellbook-filter-panel {
   display: none;
   padding: .6rem .75rem .7rem;
-  background: var(--dark-2);
   border-bottom: 1px solid var(--green-3);
 }
 
@@ -458,46 +276,13 @@ main {
   display: block;
 }
 
-.control-label {
-  font-size: 0.68rem;
-  font-weight: bold;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: var(--green-3);
-  flex-shrink: 0;
-}
-
 /* ── Actions row: Clear / Expand / Collapse, always visible below origins ── */
 .spellbook-actions-row {
   padding: .4rem .75rem;
-  background: var(--theme-1);
   border-bottom: 1px solid rgba(143, 191, 143, 0.2);
 }
 
 /* ── Spell Builder ───────────────────────────────────────────────── */
-#spell-builder {
-  margin-top: 2rem;
-}
-
-.builder-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 2rem;
-  align-items: start;
-}
-
-@media (max-width: 768px) {
-  .builder-grid {
-    grid-template-columns: 1fr;
-  }
-}
-
-.builder-inputs {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0.75rem;
-}
-
 .builder-field {
   display: flex;
   flex-direction: column;
@@ -604,10 +389,6 @@ main {
     transform: translateY(0);
   }
 }
-
-/* ═══════════════════════════════════════════
-   SPELLCRAFT TAB
-   ═══════════════════════════════════════════ */
 
 /* Rules Panel */
 .craft-rules-panel {

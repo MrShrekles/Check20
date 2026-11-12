@@ -5,40 +5,6 @@
    the sticky toolbar all come from the shared codex layers.
    ═══════════════════════════════════════════════════════════ */
 
-/* ── Toolbar sort select ── */
-.species-toolbar-main #class-sort {
-    width: auto;
-    min-width: 0;
-    flex-shrink: 0;
-    font-size: .85rem;
-    padding: .3rem .55rem;
-}
-
-.species-toolbar-main #class-search {
-    flex: 1 1 160px;
-    min-width: 0;
-    font-size: .85rem;
-    padding: .3rem .6rem;
-}
-
-#class-count {
-    font-size: .78rem;
-    color: var(--text-muted, #888);
-    white-space: nowrap;
-    flex-shrink: 0;
-}
-
-/* ── Origin filter pills carry their canonical colour ── */
-.toggle-btn.origin-pill {
-    border-left: 4px solid var(--pill-accent, #999);
-    text-transform: capitalize;
-}
-
-.toggle-btn.origin-pill.active {
-    background: color-mix(in srgb, var(--pill-accent, #999) 28%, transparent);
-    border-color: var(--pill-accent, #999);
-}
-
 /* ── Path / Talent / Core chip in the row head ── */
 .class-kind-chip {
     font-size: var(--codex-tag-size, .65rem);

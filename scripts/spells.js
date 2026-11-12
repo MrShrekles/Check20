@@ -207,7 +207,7 @@ function buildOriginTabs(spells) {
   nav.innerHTML =
     `<button class="origin-tab active" data-origin="all">All</button>` +
     list.map(o =>
-      `<button class="origin-tab" data-origin="${o}">${originLabel(o)}</button>`
+      `<button class="origin-tab" data-origin="${o}" style="--pill-accent: var(--origin-${o})">${originLabel(o)}</button>`
     ).join('');
 }
 
@@ -401,7 +401,7 @@ function renderSpells() {
       const detail = document.createElement('div');
       detail.className = 'spell-row-detail';
       const artHTML = spell.image
-          ? `<div class="codex-art-wrap"><img src="${spell.image}" class="codex-art" alt="${spell.name}" onerror="this.parentElement.remove()"></div>`
+          ? `<div class="codex-art-wrap"><img src="${spell.image}" class="codex-art" loading="lazy" decoding="async" alt="${spell.name}" onerror="this.parentElement.remove()"></div>`
           : '';
       detail.innerHTML = artHTML + visibleEffects.map(e => {
         const meta = [

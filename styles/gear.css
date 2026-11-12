@@ -3,43 +3,26 @@
    Inherits spell-row, spell-grid, spell-group-header from spells.css
    ═══════════════════════════════════════════════════════════ */
 
-/* ── Tab bar ── */
-#gear-tabs {
-    display: flex;
-    gap: 4px;
-    padding: 0.75rem var(--padding) 0;
-    border-bottom: 2px solid var(--theme-2);
-}
+/* ── Tab bar: styled by .deco-tabrow in styles/header.css ── */
 
-#gear-tabs .tab-btn {
-    padding: 0.45rem 1.2rem;
-    background: var(--dark-2);
-    color: var(--text-cream);
-    border: 1px solid var(--theme-2);
-    border-bottom: none;
-    border-radius: 6px 6px 0 0;
-    cursor: pointer;
-    font-size: 0.88rem;
-    font-weight: bold;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-    transition: background .15s, color .15s;
-}
-
-#gear-tabs .tab-btn:hover  { background: var(--theme-1); color: var(--gold); }
-#gear-tabs .tab-btn.active { background: var(--theme-2); color: var(--gold); border-color: var(--gold); }
-
-/* ── Toolbar (matches spellbook-toolbar pattern) ── */
+/* ── Toolbar ──
+   Desktop: one compact strip of segmented controls under the tabs.
+   Phones (toolbar-mobile.css): the Filters toggle collapses it.
+   Buttons, labels and counts are styled by the shared .codex-toolbar
+   skin in codex-ui.css; this file only lays the strip out. */
 .gear-toolbar {
     position: sticky;
-    top: 0;
+    top: var(--site-header-h, 0px);
     z-index: 50;
-    background: var(--dark-1);
-    border-bottom: 1px solid var(--theme-2);
-    padding: 0.3rem var(--padding);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 14px;
+    padding: 8px 12px;
 }
 
 .toolbar-header-row {
+    order: 2;
     display: flex;
     align-items: center;
     gap: 0.6rem;
@@ -50,143 +33,68 @@
     align-items: center;
     justify-content: space-between;
     flex: 1;
-    background: none;
-    border: none;
-    color: var(--text-cream);
-    cursor: pointer;
-    font-size: 0.8rem;
-    padding: 0.3rem 0;
     gap: 0.5rem;
 }
 
 .toolbar-toggle-left  { display: flex; align-items: center; gap: 0.4rem; }
-.toolbar-toggle-pip   { width: 6px; height: 6px; border-radius: 50%; background: var(--gold); }
-.toolbar-toggle-chevron { font-size: 0.65rem; color: var(--gold); }
-
-/* ── Properties reference toggle (lives in the toolbar header, not its own row) ── */
-.toolbar-ref-toggle {
-    flex-shrink: 0;
-    padding: 0.28rem 0.7rem;
-    font-size: 0.72rem;
-    background: var(--dark-2);
-    color: var(--text-cream);
-    border: 1px solid var(--theme-3);
-    border-radius: 3px;
-    cursor: pointer;
-    white-space: nowrap;
-    transition: background .12s, color .12s, border-color .12s;
-}
-
-.toolbar-ref-toggle:hover,
-.toolbar-ref-toggle[aria-expanded="true"] {
-    background: var(--theme-2);
-    color: var(--gold);
-    border-color: var(--gold);
-}
+.toolbar-toggle-pip   { width: 6px; height: 6px; border-radius: 50%; }
+.toolbar-toggle-chevron { font-size: 0.65rem; }
 
 .gear-toolbar .toolbar-collapsible {
+    order: 1;
+    flex: 1 1 auto;
     display: none;
-    flex-direction: column;
-    gap: 0.4rem;
-    padding: 0.4rem 0 0.2rem;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 14px;
 }
 
 .gear-toolbar .toolbar-collapsible.open { display: flex; }
 
-/* ── Category tab row ── */
-.gear-filter-row {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 4px;
-}
+/* the rarity and sort rows used to be stacked lines; now they flow inline */
+.gear-rarity-row,
+.gear-sort-row { display: contents; }
 
-.gear-tab {
-    padding: 0.3rem 0.8rem;
-    font-size: 0.75rem;
-    font-weight: bold;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    background: var(--dark-2);
-    color: var(--text-cream);
-    border: 1px solid var(--theme-2);
-    border-radius: 3px;
-    cursor: pointer;
-    transition: background .12s, color .12s, border-color .12s;
-}
-
-.gear-tab:hover         { background: var(--theme-1); color: var(--gold); border-color: var(--gold); }
-.gear-tab.active        { background: var(--theme-2); color: var(--gold); border-color: var(--gold); }
-
-/* ── Rarity row (its own line, clearly separated from sort/actions) ── */
-.gear-rarity-row {
-    padding-top: 0.35rem;
-    border-top: 1px solid rgba(255,255,255,.06);
-}
-
-/* ── Sort + actions row ── */
-.gear-sort-row {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.75rem;
-    align-items: center;
-    padding-top: 0.35rem;
-    border-top: 1px solid rgba(255,255,255,.06);
-}
-
+.gear-filter-row,
 .gear-filter-chips,
-.gear-sort-toggles {
+.gear-sort-toggles,
+.gear-size-toggles {
     display: flex;
     flex-wrap: wrap;
-    gap: 4px;
     align-items: center;
 }
 
-.gear-filter-chips button,
-.gear-sort-toggles button {
-    padding: 0.25rem 0.6rem;
-    font-size: 0.72rem;
-    background: var(--dark-2);
-    color: var(--text-cream);
-    border: 1px solid var(--theme-3);
-    border-radius: 3px;
-    cursor: pointer;
-    transition: background .12s, color .12s;
+/* thin gold divider between groups */
+.gear-filter-chips,
+.gear-sort-toggles,
+.gear-size-toggles {
+    padding-left: 14px;
+    border-left: 1px solid var(--deco-gold-lo, #6b5222);
 }
 
-.gear-filter-chips button:hover,
-.gear-sort-toggles button:hover { background: var(--theme-2); color: var(--gold); }
-
-.gear-filter-chips button.active,
-.gear-sort-toggles button.active { background: var(--theme-2); color: var(--gold); border-color: var(--gold); }
-
-.control-label {
-    font-size: 0.68rem;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    color: var(--text-cream);
-    opacity: .6;
-    flex-shrink: 0;
+.gear-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-left: auto;
 }
 
-.gear-actions { display: flex; align-items: center; gap: 0.4rem; margin-left: auto; }
+.gear-toolbar .gear-ref-inline { order: 3; flex-basis: 100%; }
 
-.gear-actions button {
-    padding: 0.25rem 0.65rem;
-    font-size: 0.72rem;
-    background: var(--dark-2);
-    color: var(--text-cream);
-    border: 1px solid var(--theme-3);
-    border-radius: 3px;
-    cursor: pointer;
+@media (min-width: 681px) {
+    /* no need for a Filters toggle on desktop: the strip is always shown */
+    .gear-toolbar .toolbar-toggle-btn { display: none; }
+    .gear-toolbar .toolbar-collapsible { display: flex; }
 }
 
-.gear-actions button:hover { background: var(--theme-2); color: var(--gold); }
-
-.gear-count {
-    font-size: 0.72rem;
-    color: var(--gold);
-    white-space: nowrap;
-    font-family: monospace;
+@media (max-width: 680px) {
+    .toolbar-header-row { order: 0; flex-basis: 100%; }
+    .gear-toolbar .toolbar-collapsible { flex-basis: 100%; }
+    .gear-toolbar .toolbar-collapsible.open { display: flex; }
+    .gear-filter-chips,
+    .gear-sort-toggles,
+    .gear-size-toggles { padding-left: 0; border-left: 0; }
+    .gear-actions { margin-left: 0; }
 }
 
 /* ── Properties reference panel (toggled from the toolbar header) ── */
@@ -312,15 +220,6 @@
     gap: 0.4rem 1rem;
     margin-bottom: 0.5rem;
 }
-
-.gear-stat {
-    font-size: 0.75rem;
-    color: var(--text-cream);
-    white-space: nowrap;
-}
-
-.gear-stat strong { color: var(--gold); }
-
 .gear-desc {
     font-size: 0.82rem;
     color: var(--white);
