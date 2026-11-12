@@ -171,6 +171,30 @@ Pick up in this order:
 
 Agents in one checkout: commit with explicit paths only (`git commit -- <files>`); the user has unrelated staged deletions under `data/.backups` and other uncommitted files that must stay out of commits. Isolated worktrees failed on this machine (drive letter case).
 
+## To do from the 2026-11-12 hand check (user's list, not started)
+
+Hand checks are complete as far as the user wants to go; niche ones (14a, 14b, stances) are left to bug reports in play.
+
+**Important**
+- Replace "Fumble" with "Critical Failure" (or "Fail+" where space is short) everywhere: roll cards, chat, tags, docs, code labels shown to users. The user has never used the word Fumble.
+
+**Bugs**
+- Fixtures and props should draw above the darkness where they are seen (a prop over a dark cell showed a dark box around it). Decide with the B5 rule: objects in never-seen cells stay hidden for players.
+- A player's thread is missing some of their own posted entries. Check whether it is the one-profile test (same uid in both windows) or a real bug (B7 thread merge, newest 40 per writer).
+- Stance pip on the character chip did not show when a stance was taken (B11).
+- The Narrator should be able to delete any thread entry (B7 says it can: confirm the x shows for the Narrator on every line, VTT and Companion).
+
+**Features**
+- Marquee select, then filter the selection to tokens only.
+- Token editor: drop an image onto a token, with sizing (token art; ties to D9 token art home).
+- Companion in a room: show the room code and the live or offline state (and an Invite button), like the table's header.
+- Map batch mode: drop many images at once and each becomes its own map (scene).
+- Companion mini map tab: the map as far as your token can see, or a whole-map preview; needs the Companion's navigation tightened first.
+- Journal sharing as buttons: Share all, a pip per player to toggle each, Share none to clear, like the eye toggle.
+
+**Style preference (batch 9 follow-up)**
+- Keep the UI tight overall, but give rolls and attack cards room: they are the important moments, and spacing them breaks up the form-like, list feel. Do not make everything a dense list.
+
 ## Not part of finishing
 
 Batch 8 (`/shared` move, optional), G3.3 token art (D9), trade (D10), chat log policy (D7), G2.7
