@@ -435,6 +435,97 @@ function squareProjector(o, rot) {
   return (lu, lv) => ({ x: o.sx + (lu * c - lv * s) * o.cell, y: o.sy + (lu * s + lv * c) * o.cell });
 }
 
+/* ---- a drawing marked "Stands up" (B19) ----
+
+   On an isometric map the Narrator may stand a drawn shape up: a rectangle
+   or an ellipse becomes a block or a drum, a line a wall piece, a pencil
+   stroke or a polygon a run of wall (a polygon gets a lid). It is solid, in
+   the drawing's own colour with the palette's shades on its sides, because
+   its whole point is to hide what is behind it. */
+
+/**
+ * @param {CanvasRenderingContext2D} ctx
+ * @param {object} it      a shape, ellipse, line or stroke
+ * @param {{ w2s: Function, z: number, H: number, P: object, color: string,
+ *           mark?: string|null }} o   H: how high, in world units
+ */
+export function drawTallDrawing(ctx, it, o) {
+  const { P, w2s, z } = o;
+  const up = o.H * z;
+  const ink = Math.max(.8, z);
+  const lift = p => ({ x: p.x, y: p.y - up });
+  const face = (pts, shade) => {
+    polyPath(ctx, pts);
+    ctx.fillStyle = o.color; ctx.fill();
+    ctx.fillStyle = shade; ctx.fill();
+    ctx.strokeStyle = P.fixInk; ctx.lineWidth = ink; ctx.stroke();
+  };
+  const walls = segs => {
+    // Back to front, so a near wall covers a far one.
+    for (const [a, b] of [...segs].sort((s, t) => (s[0].y + s[1].y) - (t[0].y + t[1].y))) {
+      face([a, b, lift(b), lift(a)], (b.x - a.x) * (b.y - a.y) > 0 ? P.fixShade : P.fixShadeSoft);
+    }
+  };
+  ctx.save();
+  if (it.kind === 'shape') {
+    const a = w2s(it.x, it.y), w = it.w * z, h = it.h * z;
+    face([{ x: a.x, y: a.y + h }, { x: a.x + w, y: a.y + h }, { x: a.x + w, y: a.y + h - up }, { x: a.x, y: a.y + h - up }], P.fixShadeSoft);
+    face([{ x: a.x, y: a.y - up }, { x: a.x + w, y: a.y - up }, { x: a.x + w, y: a.y + h - up }, { x: a.x, y: a.y + h - up }], P.fixClear);
+  } else if (it.kind === 'ellipse') {
+    const c = w2s(it.x + it.w / 2, it.y + it.h / 2);
+    const rx = Math.abs(it.w / 2) * z, ry = Math.abs(it.h / 2) * z;
+    ctx.beginPath();
+    ctx.ellipse(c.x, c.y, rx, ry, 0, 0, Math.PI);
+    ctx.lineTo(c.x - rx, c.y - up);
+    ctx.lineTo(c.x + rx, c.y - up);
+    ctx.closePath();
+    ctx.fillStyle = o.color; ctx.fill();
+    const gr = ctx.createLinearGradient(c.x - rx, 0, c.x + rx, 0);
+    gr.addColorStop(0, P.fixShade);
+    gr.addColorStop(.5, P.fixClear);
+    gr.addColorStop(1, P.fixShadeSoft);
+    ctx.fillStyle = gr; ctx.fill();
+    ctx.strokeStyle = P.fixInk; ctx.lineWidth = ink; ctx.stroke();
+    ctx.beginPath();
+    ctx.ellipse(c.x, c.y - up, rx, ry, 0, 0, TAU);
+    ctx.fillStyle = o.color; ctx.fill(); ctx.stroke();
+  } else if (it.kind === 'line') {
+    walls([[w2s(it.x, it.y), w2s(it.x2, it.y2)]]);
+  } else if (it.kind === 'stroke' && it.pts?.length > 1) {
+    const pts = it.pts.map(p => w2s(p[0], p[1]));
+    const segs = [];
+    for (let i = 0; i < pts.length - 1; i++) segs.push([pts[i], pts[i + 1]]);
+    if (it.closed) segs.push([pts[pts.length - 1], pts[0]]);
+    walls(segs);
+    if (it.closed && pts.length > 2) face(pts.map(lift), P.fixClear);
+  }
+  ctx.restore();
+  if (o.mark) {
+    const b = tallBox(it, w2s, up);
+    if (b) {
+      ctx.save();
+      ctx.setLineDash([5, 4]);
+      ctx.strokeStyle = o.mark;
+      ctx.lineWidth = 1.2;
+      ctx.strokeRect(b.x - 3, b.y - 3, b.w + 6, b.h + 6);
+      ctx.restore();
+    }
+  }
+}
+
+/* The screen box round a standing drawing, for the Narrator-only dashes. */
+function tallBox(it, w2s, up) {
+  let pts;
+  if (it.kind === 'shape' || it.kind === 'ellipse') pts = [[it.x, it.y], [it.x + it.w, it.y + it.h]];
+  else if (it.kind === 'line') pts = [[it.x, it.y], [it.x2, it.y2]];
+  else pts = it.pts || [];
+  if (!pts.length) return null;
+  const s = pts.map(p => w2s(p[0], p[1]));
+  const xs = s.map(p => p.x), ys = s.map(p => p.y);
+  const x = Math.min(...xs), y = Math.min(...ys) - up;
+  return { x, y, w: Math.max(...xs) - x, h: Math.max(...ys) - y };
+}
+
 /**
  * A palette button's picture: the standing look, fitted to a square canvas
  * `size` CSS pixels across, so a pillar reads as a pillar at icon size.

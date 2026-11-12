@@ -3,7 +3,7 @@
 import { state, ui } from './state.js';
 import { $, safeColor } from './dom.js';
 import { view, requestDraw } from './view.js';
-import { w2s, itemBounds } from './geometry.js';
+import { w2s, itemBounds, isoGrid } from './geometry.js';
 import { computeLight } from './lighting.js';
 import { showMonster } from './narrator.js';
 import { isPlayerMode } from './session.js';
@@ -11,6 +11,7 @@ import { showTokenEdit, hideTokenEdit, editingToken } from './tokenedit.js';
 import { remember, removeAction, restackItem, canRestack, fixtureAction } from './undo.js';
 import { publishSoon } from './sync.js';
 import { setNarratorOnly, setItemLocked, itemLocked } from './itemflags.js';
+import { canStand } from './depth.js';
 import { fixtureLike, fixtureShape, fixtureSpec, fixturePose, reshapeFixture, turnPatch, affectsLight } from './fixtures.js';
 
 let popItem = null;
@@ -76,6 +77,10 @@ export function showPopFor(it) {
   show($('popSize'), false);
   show($('popSizeLbl'), false);
   show($('popWidthRow'), ['shape', 'ellipse', 'line', 'stroke'].includes(it.kind));
+  /* "Stands up" (B19): a drawing on an isometric map, the Narrator's. Square
+     maps have no height, so the box is not offered there. */
+  show($('popTallRow'), !isPlayerMode() && isoGrid() && canStand(it));
+  $('popTall').checked = it.tall === true;
   // Footprint and turn (B18), the Narrator's.
   const fix = it.kind === 'fixture' && !isPlayerMode();
   show($('popFixRow'), fix);
@@ -164,6 +169,11 @@ export function initProps() {
   edit('popColor', 'input', (it, el) => { it.color = el.value; });
   edit('popSize', 'change', (it, el) => { it.size = +el.value; });
   edit('popWidth', 'input', (it, el) => { it.width = +el.value; });
+  // A setting like Narrator only, so not in the history; it repaints and goes to the board.
+  edit('popTall', 'change', (it, el) => {
+    if (el.checked) it.tall = true; else delete it.tall;
+    publishSoon();
+  });
   edit('popNarrator', 'change', (it, el) => {
     if (setNarratorOnly(it, el.checked)) narratorOnlyChanged();
   });

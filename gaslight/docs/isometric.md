@@ -88,8 +88,8 @@ Something standing in front of it is in front of it.
 
 Roll20 has an isometric grid, and it is **a grid type, not a camera
 projection** — which is the whole reason this was cheap. The map stays flat,
-tokens stay circles, nothing is skewed and nothing is depth-sorted. Only the
-lattice changes.
+tokens stay circles, nothing is skewed, and until B19 nothing was depth-sorted
+(see **Standing objects** below). Only the lattice changes.
 
 That distinction is worth holding on to: **the isometric part of an isometric
 map is the art.** A projection would have meant rewriting `w2s`/`s2w`, turning
@@ -197,6 +197,26 @@ identity, saved rooms and doors are untouched — only where the lines are
 painted moved. If it looks wrong, the revert is the `offset` in
 `isoLineRange()` and the two `+ r.offset` in `drawIsoGrid()`; the align maths
 does not depend on how lines are painted.
+
+### Standing objects
+
+Built in B19 (see `docs/notes/B19-iso-standing.md`). On an iso map a tall
+thing stands up from the floor and hides a token behind it: pillars, statues,
+bookshelves and torches on their stands (B18 fixtures, `tall` in `FIXTURES`),
+and any rectangle, ellipse, line or pencil stroke the Narrator marks
+**Stands up** in its panel (`tall: true`, iso only), which is drawn as a solid
+block in its own colour.
+
+`scripts/depth.js` holds the rule. `paintOrder()` paints the Room group, then
+the flat Fixtures (rugs, trapdoors, unmarked drawings, props), then the tokens
+and everything standing **together**, back to front by where each stands on
+the ground: smaller ground y first, ties left first, a token after an object
+at the very same spot. A token sorts by its ground point, not where a flying
+one is drawn; a fixture by the middle of its footprint; a drawing by the
+middle of its box. `pickOrder()` gives clicks the same answer: tokens and
+standing things are one tier, nearest the front first, so where a pillar in
+front covers a token's disc the pillar takes the click. Groups keep their
+show/hide and lock; only the order mixes. Square maps are unchanged.
 
 ## Off the ground
 

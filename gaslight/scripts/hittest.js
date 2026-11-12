@@ -3,11 +3,12 @@
 import { state, groupOf, groupLayerOf } from './state.js';
 import {
   distToSeg, itemBounds, drawnY, discY, discR, standRadii, tokenLift, backdropRect,
-  cellCorners, DOOR_EDGE,
+  cellCorners, DOOR_EDGE, isoGrid,
 } from './geometry.js';
 import { pointInPoly, hasFill } from './drawing.js';
 import { itemLocked } from './itemflags.js';
 import { fixtureHit } from './fixtures.js';
+import { standsUp, pickOrder, TALL_DRAWING } from './depth.js';
 
 /* Whether a layer's items are on screen for whoever is looking. The same two
    tests the renderer's layer loop makes, and they have to stay the same two:
@@ -45,9 +46,35 @@ export function lockReason(it, layers = state.layers) {
   return '';
 }
 
+/**
+ * Whether a point is on a drawing standing up on an iso map (B19), as it is
+ * drawn: a block or drum from its box up, a wall piece over a line or each
+ * leg of a stroke, a lid over a polygon. Solid: a click anywhere on it finds it.
+ */
+export function hitsTall(it, wx, wy) {
+  const H = TALL_DRAWING * state.grid.size;
+  const quad = (a, b) => [[a[0], a[1]], [b[0], b[1]], [b[0], b[1] - H], [a[0], a[1] - H]];
+  if (it.kind === 'shape' || it.kind === 'ellipse') {
+    const b = itemBounds(it);
+    return wx >= b.x && wx <= b.x + b.w && wy >= b.y - H && wy <= b.y + b.h;
+  }
+  if (it.kind === 'line') return pointInPoly(wx, wy, quad([it.x, it.y], [it.x2, it.y2]));
+  if (it.kind === 'stroke' && it.pts?.length > 1) {
+    const pts = it.pts;
+    for (let i = 0; i < pts.length - 1; i++) if (pointInPoly(wx, wy, quad(pts[i], pts[i + 1]))) return true;
+    if (it.closed && pts.length > 2) {
+      if (pointInPoly(wx, wy, quad(pts[pts.length - 1], pts[0]))) return true;
+      if (pointInPoly(wx, wy, pts.map(p => [p[0], p[1] - H]))) return true;
+    }
+  }
+  return false;
+}
+
 /** Whether this one item is under the point, as it is drawn. */
 export function hitsItem(it, wx, wy) {
   const tol = Math.max(6 / state.cam.z, 4);
+  // A fixture stands by its own rule (fixtureHit, below); a drawing marked to stand up here.
+  if (it.kind !== 'fixture' && standsUp(it, isoGrid()) && hitsTall(it, wx, wy)) return true;
   if (it.kind === 'token') {
     /* Tested where it is drawn, not where it stands: a flying token is above
        its own square and an isometric one is lifted off its mark on the
@@ -165,8 +192,10 @@ export function pickStack(wx, wy, { allow = null, locked = false } = {}) {
     if (!hitsItem(it, wx, wy)) return;
     found.push({ it, tier: pickTier(it), i });
   });
-  found.sort((a, b) => a.tier - b.tier || b.i - a.i);
-  return found.map(f => f.it);
+  /* Square: the tier, then the one drawn last. Iso (B19): tokens and what
+     stands up are one tier in the painter's order, so a pillar in front of a
+     token takes the click where it covers the token's disc. */
+  return pickOrder(found, { iso: isoGrid(), boundsOf: itemBounds });
 }
 
 /** The best thing under the point on any visible layer, locked or not. What

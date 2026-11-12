@@ -32,7 +32,8 @@ import { presenceOf } from './sync.js';
 import { pickReadout } from './targeting.js';
 import { presenceVitals } from '../../scripts/check20/narratorset.js';
 import { fixtureLike, footprintCorners, standHeight } from './fixtures.js';
-import { drawFixture } from './fixtureart.js';
+import { drawFixture, drawTallDrawing } from './fixtureart.js';
+import { paintOrder, standsUp, TALL_DRAWING } from './depth.js';
 
 /* A token placed for a Companion player has no character here, only the
    summary their phone writes to the room (S6b A2). */
@@ -308,21 +309,20 @@ export function draw() {
 
   /* The groups bottom to top: Room, Fixtures, Tokens. Which group an item is
      in comes from what it is (B4), and a Narrator-only item is left out of
-     the players' view. */
-  for (const L of state.layers) {
-    if (!L.visible) continue;
-    if (L.narrator && state.playerView) continue;
+     the players' view. On an isometric map what stands up (pillars,
+     statues, drawings marked "Stands up") is painted with the tokens in one
+     order by where each stands on the ground, so one in front covers one
+     behind (B19, depth.js). */
+  for (const { it, layer: L } of paintOrder(state.items, state.layers,
+    { iso: isoGrid(), playerView: state.playerView, boundsOf: itemBounds })) {
+    if (it.narrator && state.playerView) continue;
+    if (!onScreen(it)) continue;
+    if (dark && hiddenInDark(it)) continue;
+    if (paintedUnderGrid(it, L)) continue;
     ctx.globalAlpha = L.opacity ?? 1;
-    for (const it of state.items) {
-      if (groupOf(it) !== L.type) continue;
-      if (it.narrator && state.playerView) continue;
-      if (!onScreen(it)) continue;
-      if (dark && hiddenInDark(it)) continue;
-      if (paintedUnderGrid(it, L)) continue;
-      drawItem(it, L);
-    }
-    ctx.globalAlpha = 1;
+    drawItem(it, L);
   }
+  ctx.globalAlpha = 1;
 
   drawSceneWash();
   drawDarkness();
@@ -446,6 +446,8 @@ function onScreen(it) {
     const b = itemBounds(it);
     if (!b) return true;
     ({ x, y, w, h } = b);
+    // A drawing standing up (B19) reaches above its box.
+    if (standsUp(it, isoGrid()) && it.kind !== 'fixture') { const up = TALL_DRAWING * g; y -= up; h += up; }
   }
   const a = w2s(x, y);
   const m = 80;
@@ -728,6 +730,14 @@ function drawItem(it, layer) {
 
   // An image off the map layers: a prop, painted with its layer.
   if (it.kind === 'image') return drawImageItem(ctx, it, w2s);
+
+  /* A drawing marked "Stands up" on an isometric map (B19): a solid block in
+     its own colour, painted in depth order with the tokens. */
+  if (it.kind !== 'fixture' && standsUp(it, isoGrid())) {
+    return drawTallDrawing(ctx, it, {
+      w2s, z, H: TALL_DRAWING * g, P, color: safeColor(it.color), mark: narratorMark ? P.narrator : null,
+    });
+  }
 
   if (it.kind === 'shape') {
     const p = w2s(it.x, it.y);

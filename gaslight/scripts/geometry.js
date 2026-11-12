@@ -400,8 +400,9 @@ export const isAloft = it => !!(Number(it?.elev) || 0);
 /* ---- isometric ----
 
    Roll20 has this and it is not what it sounds like. It is not a camera
-   projection: the map stays flat, tokens stay circles, nothing is skewed and
-   nothing is depth-sorted. **Only the lattice changes** — the grid is drawn as
+   projection: the map stays flat, tokens stay circles and nothing is
+   skewed. (Since B19 tall objects are painted with the tokens in depth order:
+   depth.js.) **Only the lattice changes** — the grid is drawn as
    diamonds and things snap to their centres. That is a fraction of the work of
    a real isometric view, and it is all anyone actually needs, because the
    isometric part of an isometric map is the art.
