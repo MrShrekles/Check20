@@ -141,6 +141,16 @@
       <span class="hintline">Drag to add or cut room shapes. Overlapping shapes merge into one room. Wall draws walls along cell edges. Click any wall to place a door. Click doors with Select to open or close them. Arrival spot marks where players land; walls hold their tokens.</span>
     </div>
 
+    <!-- B18: the Place tool's palette. Buttons are built by toolbar.js, each
+         with the object's own picture. -->
+    <div class="subbar" id="sub-place">
+      <span class="lbl">Place</span>
+      <div class="subgroup fxpalette" id="fixturePalette"></div>
+      <button class="tool subbtn" id="placeImageBtn" type="button"
+        title="Put one of your own pictures on the map as a prop, over the grid with the other objects.">Your image</button>
+      <span class="hintline" id="placeHint">Click the map to place the chosen object.</span>
+    </div>
+
     <!-- ============ MAIN ============ -->
     <div class="main">
       <!-- the narrator's tools, down the left edge -->
@@ -169,7 +179,7 @@
              builder, and five live buttons made it look like they were. -->
         <div class="toolfold" id="buildFold">
           <button class="foldbtn" id="buildBtn" type="button" aria-expanded="false"
-            aria-controls="buildTools" title="Building tools: tokens, drawing, rooms, lamps, erase">
+            aria-controls="buildTools" title="Building tools: tokens, drawing, rooms, objects, erase">
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="M12 5v14M5 12h14" />
             </svg><span class="foldcaret">&#9656;</span>
@@ -189,11 +199,11 @@
                 <rect x="3" y="4" width="12" height="10" />
                 <rect x="10" y="10" width="11" height="10" />
               </svg><span>Rooms</span></button>
-            <button class="tool" data-tool="lamp" title="Place a lamp: keeps its room lit even with no token inside (L)">
+            <button class="tool" data-tool="place" title="Place objects: torches and lamps (they light 30 ft), chests, tables, pillars and more, or your own image (L)">
               <svg viewBox="0 0 24 24">
-                <circle cx="12" cy="12" r="4" />
-                <path d="M12 3v3M12 18v3M3 12h3M18 12h3M6 6l2 2M16 16l2 2M18 6l-2 2M8 16l-2 2" />
-              </svg><span>Lamp</span></button>
+                <path d="M5 10h14v9H5z" />
+                <path d="M5 10l2-4h10l2 4M12 13v3" />
+              </svg><span>Place</span></button>
             <button class="tool" data-tool="erase" title="Click an item to delete it (E)">
               <svg viewBox="0 0 24 24">
                 <path d="M18 13L11 20H7l-4-4L14 5z" />
@@ -273,6 +283,12 @@
             </select>
           </div>
           <div class="frow" id="popWidthRow"><label>Width</label><input type="range" id="popWidth" min="1" max="10" value="3"></div>
+          <!-- B18: a placed object's footprint in cells, and a quarter turn. -->
+          <div class="frow" id="popFixRow"><label>Cells</label>
+            <select id="popFixW" title="Cells across"><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option></select>
+            <span class="hint">by</span>
+            <select id="popFixH" title="Cells deep"><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option></select>
+            <button class="tbbtn" id="popTurn" type="button" title="A quarter turn clockwise">Turn</button></div>
           <div class="frow" id="popNarRow"><label class="popnar"><input type="checkbox" id="popNarrator">
               Narrator only</label><span class="hint">Hidden from the players.</span></div>
           <!-- fix-table-ui: draw order within its group, and a lock. Narrator only. -->

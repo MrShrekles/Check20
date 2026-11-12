@@ -7,6 +7,7 @@ import {
 } from './geometry.js';
 import { pointInPoly, hasFill } from './drawing.js';
 import { itemLocked } from './itemflags.js';
+import { fixtureHit } from './fixtures.js';
 
 /* Whether a layer's items are on screen for whoever is looking. The same two
    tests the renderer's layer loop makes, and they have to stay the same two:
@@ -66,10 +67,9 @@ export function hitsItem(it, wx, wy) {
     }
     return false;
   }
-  if (it.kind === 'lamp') {
-    const r = Math.max(12 / state.cam.z, 10);
-    return (wx - it.x) ** 2 + (wy - it.y) ** 2 <= r * r;
-  }
+  /* A fixture (B18), and an old lamp drawn as one: its footprint, and on an
+     iso map what stands up from it. */
+  if (it.kind === 'fixture' || it.kind === 'lamp') return fixtureHit(it, wx, wy, state.grid);
   if (it.kind === 'shape') {
     return wx >= it.x - tol && wx <= it.x + it.w + tol && wy >= it.y - tol && wy <= it.y + it.h + tol;
   }

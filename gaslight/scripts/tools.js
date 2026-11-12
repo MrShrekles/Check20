@@ -40,6 +40,9 @@ import { moveRefusal } from './placement.js';
 import { arrivalClick, placeCallOpen, placeAtClick } from './arrivalspot.js';
 import { targetClick } from './targeting.js';
 import {
+  makeFixture, fixtureLike, affectsLight, footprintSize, snapFixture, fixtureName,
+} from './fixtures.js';
+import {
   remember, undo, redo, positionsOf, moveAction, createAction, removeAction,
   placeAction, lightSnapshot, lightAction,
 } from './undo.js';
@@ -209,6 +212,7 @@ const handAllows = () => (isPlayerMode() ? it => it.charId === PLAYER_CHAR_ID : 
 /* A short name for whatever a step down landed on, for the toast. */
 function nameOf(it) {
   if (it.name) return it.name;
+  if (it.kind === 'fixture') return fixtureName(it);
   return {
     token: 'a token', lamp: 'a lamp', stroke: it.closed ? 'a polygon' : 'a drawing',
     line: it.arrow ? 'an arrow' : 'a line', shape: 'a shape', ellipse: 'an ellipse',
@@ -275,13 +279,18 @@ export function initTools() {
       return;
     }
 
-    if (state.tool === 'select') {
+    /* The Place tool (B18) over an object already down picks it up, as
+       Select would, so a room can be furnished and arranged without
+       switching tools. Anywhere else it places the chosen object. */
+    const grabbing = state.tool === 'place' && !e.altKey && fixtureLike(pickStack(w.x, w.y)[0]);
+
+    if (state.tool === 'select' || grabbing) {
       /* Doors first: click a door to open or close it. The Narrator's table
          only. A player's click opened it on their screen alone, nobody else
          saw it, and the open door was a gap in the walls that hold their
          token until the next board, which might not come for a long time.
          Their click goes on to their own token, or says who opens doors. */
-      const dk = doorHit(w.x, w.y);
+      const dk = !grabbing && doorHit(w.x, w.y);
       if (dk && !isPlayerMode()) {
         const d = state.light.doors[dk];
         d.open = !d.open;
@@ -432,12 +441,16 @@ export function initTools() {
       return;
     }
 
-    if (state.tool === 'lamp') {
-      const p = snapCenter(w.x, w.y);
-      const lamp = { id: id(), layerId: (layerForKind('lamp') || L).id, kind: 'lamp', x: p.x, y: p.y };
-      state.items.push(lamp);
-      keep(createAction(state.items, [lamp]));
-      computeLight(); requestDraw();
+    /* Place (B18): drop the object chosen in the palette, lined up with the
+       cells, and select it. The tool stays, for furnishing a room in a run;
+       a click on an object already down picks it up instead (above). */
+    if (state.tool === 'place') {
+      const it = makeFixture(state.placeFixture, w.x, w.y, state.grid, id(), (layerForKind('fixture') || L).id);
+      state.items.push(it);
+      keep(createAction(state.items, [it]));
+      ui.sel.item = it; ui.sel.group = [];
+      if (affectsLight(it)) computeLight();
+      requestDraw();
       return;
     }
 
@@ -564,6 +577,10 @@ export function initTools() {
       let nx = w.x - drag.dx, ny = w.y - drag.dy;
       if ((drag.it.kind === 'token' || drag.it.kind === 'lamp') && state.grid.show) {
         const p = snapCenter(nx, ny); nx = p.x; ny = p.y;
+      } else if (drag.it.kind === 'fixture' && state.grid.show) {
+        // A fixture (B18) lands lined up with the cells its footprint covers.
+        const { fw, fh } = footprintSize(drag.it);
+        const p = snapFixture(nx, ny, fw, fh, state.grid); nx = p.x; ny = p.y;
       }
       // One implementation for every kind, and it refuses a bad destination.
       if (moveItem(drag.it, nx, ny)) drag.moved = true;
@@ -630,7 +647,7 @@ export function initTools() {
           /* A token's x,y is its centre; a drawing's is an anchor that may
              sit anywhere along it. Measure both from the middle of what is
              actually drawn. */
-          const b = i.kind === 'token' || i.kind === 'lamp' ? null : itemBounds(i);
+          const b = i.kind === 'token' || fixtureLike(i) ? null : itemBounds(i);
           const cx = b ? b.x + b.w / 2 : i.x;
           const cy = b ? b.y + b.h / 2 : i.y;
           return cx >= x0 && cx <= x1 && cy >= y0 && cy <= y1;
@@ -690,7 +707,7 @@ export function initTools() {
         ui.temp = null; ui.drag = null; requestDraw();
         return;
       }
-      if (drag.moved && (drag.it.kind === 'token' || drag.it.kind === 'lamp')) computeLight();
+      if (drag.moved && (affectsLight(drag.it) || drag.group?.some(m => affectsLight(m.it)))) computeLight();
       // The whole drag, group and all, is one thing to undo.
       if (drag.moved) keep(moveAction(drag.before, state.items));
       // A map that moved changes the scene's preview and the Map window.
@@ -925,7 +942,7 @@ function nudgeSelection(e) {
   // One press, one undo — the same as one drag.
   keep(moveAction(before, state.items));
 
-  if (movable.some(it => it.kind === 'token' || it.kind === 'lamp')) computeLight();
+  if (movable.some(affectsLight)) computeLight();
   if (movable.some(isArt)) onImagesChanged?.();
   requestDraw();
   publishSoon();

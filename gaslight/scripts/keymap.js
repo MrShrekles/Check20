@@ -8,7 +8,8 @@
    ── The scheme ───────────────────────────────────────────────────────────
 
    First letter of the thing, wherever the letter is free. `S`elect, `P`an,
-   `R`uler, `T`oken, `D`raw, `L`amp, `E`rase, `M`ap.
+   `R`uler, `T`oken, `D`raw, `L` place (it was Lamp; lamps are on the
+   Place palette now, B18), `E`rase, `M`ap.
 
    Two collisions and how they went:
 
@@ -28,7 +29,7 @@
    the reference reads as one key per row rather than a list of synonyms. */
 export const TOOL_KEYS = {
   s: 'select', p: 'pan', r: 'ruler',
-  t: 'token', d: 'draw', b: 'rooms', l: 'lamp', e: 'erase',
+  t: 'token', d: 'draw', b: 'rooms', l: 'place', e: 'erase',
   // Kept: these were the keys before, and V is every editor's Select.
   v: 'select', h: 'pan',
 };
@@ -70,7 +71,7 @@ export const HOTKEYS = [
     ['T', 'Token'],
     ['D', 'Draw'],
     ['B', 'Build rooms and doors'],
-    ['L', 'Lamp'],
+    ['L', 'Place objects: torches, lamps, furniture, your own image'],
     ['E', 'Erase'],
   ]],
   ['Panels', [

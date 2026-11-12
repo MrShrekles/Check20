@@ -106,3 +106,24 @@
 #fillStrength {
   width: 70px
 }
+
+/* ── the Place palette (B18) ──────────────────────────────────────
+   One button per object, the object's own picture over its name. The
+   pictures are canvases drawn by fixtureart.js in the map palette. */
+
+.fxpalette {
+  flex-wrap: wrap
+}
+
+.fxpalette .fxbtn {
+  flex-direction: column;
+  gap: var(--space-half);
+  padding: var(--space-half) var(--space-1);
+  font-size: calc(10px * var(--fs))
+}
+
+.fxpalette .fxbtn canvas {
+  width: 30px;
+  height: 30px;
+  display: block
+}

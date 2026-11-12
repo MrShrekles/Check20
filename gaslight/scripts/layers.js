@@ -14,7 +14,7 @@ const lockSvg = '<svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="
 
 const WHAT = {
   map: 'Map art, room floor and walls',
-  draw: 'Doors, lamps, props, drawings, labels',
+  draw: 'Doors, objects, lamps and torches, props, drawings, labels',
   token: 'Tokens',
 };
 

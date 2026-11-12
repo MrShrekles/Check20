@@ -129,6 +129,7 @@ export const state = {
   tool: 'select',
   drawMode: 'pencil',
   roomMode: 'add',
+  placeFixture: 'torch',        // what the Place tool drops (B18)
   snap: true,
   light: {
     enabled: true,
@@ -237,7 +238,7 @@ export function layerForKind(kind) {
 
 /** The group type a tool works on, or null for tools that touch none. */
 export const TOOL_LAYER = {
-  token: 'token', lamp: 'draw',
+  token: 'token', lamp: 'draw', place: 'draw',
   draw: 'draw', rooms: 'map',
 };
 

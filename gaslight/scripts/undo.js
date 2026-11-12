@@ -62,6 +62,7 @@
 
 import { state, ui, groupOf } from './state.js';
 import { moveItem, normaliseItem, placementOf, setPlacement } from './geometry.js';
+import { affectsLight, fixturePose } from './fixtures.js';
 
 export const UNDO_LIMIT = 50;
 
@@ -236,6 +237,17 @@ export function placeAction(before, it) {
   return same ? null : { type: 'place', id: it.id, before: { ...before }, after };
 }
 
+/**
+ * A fixture turned or resized (B18): its pose (`fixturePose`) taken BEFORE
+ * the change, and the item after. Null when nothing changed.
+ */
+export function fixtureAction(before, it) {
+  if (!before || !it?.id) return null;
+  const after = fixturePose(it);
+  const same = Object.keys(after).every(k => before[k] === after[k]);
+  return same ? null : { type: 'fixture', id: it.id, before: { ...before }, after };
+}
+
 /** Whether two image references are the same map, wherever it is placed. */
 export const sameMap = (a, b) => !!a && !!b && a.src === b.src
   && (a.key || '') === (b.key || '') && (a.mapId || '') === (b.mapId || '') && (a.url || '') === (b.url || '');
@@ -395,7 +407,8 @@ export function applyAction(a, items, back, light = null) {
      Map window and any align in progress are about images, and the caller
      has to tell them. */
   const out = { changed: false, light: false, rooms: false, maps: false, removed: [] };
-  const lit = it => it && (it.kind === 'token' || it.kind === 'lamp');
+  // A token, a lamp or a torch (B18): what the light is worked out from.
+  const lit = it => !!it && affectsLight(it);
   const art = it => it?.kind === 'image';
 
   if (a.type === 'move') {
@@ -441,6 +454,15 @@ export function applyAction(a, items, back, light = null) {
         out.maps = put.some(art);
       }
     }
+    return out;
+  }
+
+  if (a.type === 'fixture') {
+    const it = byId(items, a.id);
+    if (!it) return out;
+    Object.assign(it, back ? a.before : a.after);
+    out.changed = true;
+    out.light = lit(it);
     return out;
   }
 

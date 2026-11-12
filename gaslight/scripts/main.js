@@ -7,7 +7,7 @@ import { itemsEverywhere } from './order.js';
 import { initView, setRenderer, requestDraw } from './view.js';
 import { draw } from './render.js';
 import { computeLight } from './lighting.js';
-import { initToolbar, setTool, updateZoomLbl, setLayerJumpHook } from './toolbar.js';
+import { initToolbar, setTool, updateZoomLbl, setLayerJumpHook, drawPalette } from './toolbar.js';
 import { initTools, setLayerStepHook } from './tools.js';
 import { initArrival } from './arrivalspot.js';
 import { toggleHotkeys } from './hotkeys.js';
@@ -115,7 +115,8 @@ function wireWindows() {
 
 async function boot() {
   applySessionChrome();
-  initTheme(() => requestDraw());   // the map has its own palette per theme
+  // The map has its own palette per theme, and so do the Place palette's pictures (B18).
+  initTheme(() => { requestDraw(); drawPalette(); });
   setRenderer(draw);
   initView();
 

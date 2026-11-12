@@ -8,9 +8,10 @@ import { computeLight } from './lighting.js';
 import { showMonster } from './narrator.js';
 import { isPlayerMode } from './session.js';
 import { showTokenEdit, hideTokenEdit, editingToken } from './tokenedit.js';
-import { remember, removeAction, restackItem, canRestack } from './undo.js';
+import { remember, removeAction, restackItem, canRestack, fixtureAction } from './undo.js';
 import { publishSoon } from './sync.js';
 import { setNarratorOnly, setItemLocked, itemLocked } from './itemflags.js';
+import { fixtureLike, fixtureShape, fixtureSpec, fixturePose, reshapeFixture, turnPatch, affectsLight } from './fixtures.js';
 
 let popItem = null;
 
@@ -45,9 +46,12 @@ export function showPopFor(it) {
   popItem = it;
   const show = (el, on) => { el.style.display = on ? '' : 'none'; };
   const isToken = it.kind === 'token';
-  const hasColor = it.kind !== 'lamp';
+  // A placed object (B18) wears the map palette's colours, not one of its own.
+  const hasColor = !fixtureLike(it);
 
-  $('popTitle').textContent = TITLES[it.kind] || 'Item';
+  $('popTitle').textContent = it.kind === 'fixture'
+    ? (fixtureSpec(fixtureShape(it).type)?.label || 'Object')
+    : TITLES[it.kind] || 'Item';
   /* Style is a detour from a card, so it needs a way back. Every token has a
      card behind it now — a character's sheet, a monster's book entry, or its
      own block — and a shape or a lamp still has nowhere to return to. */
@@ -72,6 +76,14 @@ export function showPopFor(it) {
   show($('popSize'), false);
   show($('popSizeLbl'), false);
   show($('popWidthRow'), ['shape', 'ellipse', 'line', 'stroke'].includes(it.kind));
+  // Footprint and turn (B18), the Narrator's.
+  const fix = it.kind === 'fixture' && !isPlayerMode();
+  show($('popFixRow'), fix);
+  if (fix) {
+    const s = fixtureShape(it);
+    $('popFixW').value = String(s.w);
+    $('popFixH').value = String(s.h);
+  }
 
   if (isToken) {
     $('popName').value = it.name;
@@ -166,6 +178,22 @@ export function initProps() {
     publishSoon(); requestDraw();
     showPopFor(popItem);
   };
+  /* A fixture's footprint and turn (B18): one Ctrl+Z each, and it stays
+     lined up with the cells round where it was. */
+  const reshape = patch => {
+    if (!popItem || popItem.kind !== 'fixture' || isPlayerMode()) return;
+    const it = popItem;
+    const before = fixturePose(it);
+    if (!reshapeFixture(it, patch, state.grid)) return;
+    remember(fixtureAction(before, it));
+    if (affectsLight(it)) computeLight();
+    publishSoon(); requestDraw();
+    showPopFor(it);
+  };
+  $('popFixW').onchange = function () { reshape({ w: +this.value }); };
+  $('popFixH').onchange = function () { reshape({ h: +this.value }); };
+  $('popTurn').onclick = () => { if (popItem) reshape(turnPatch(popItem)); };
+
   $('popToBack').onclick = () => restack('back');
   $('popToFront').onclick = () => restack('front');
 

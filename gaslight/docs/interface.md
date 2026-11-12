@@ -149,7 +149,7 @@ the map for a column that was not there.
   corners off. The pill is the frame; the lit half only fills it.
 - **The building tools are behind a hammer**, not a plus. A plus says “add one
   more of whatever is here”; these are the tools that build the map.
-- **The building tools fold away.** Token, Draw, Rooms, Lamp and Erase live
+- **The building tools fold away.** Token, Draw, Rooms, Place and Erase live
   behind one button, because a narrator running a fight is not reaching for the
   room builder and five live buttons made it look like they were. The fold
   opens itself when a build tool is chosen by its keyboard shortcut, and its
@@ -207,7 +207,7 @@ and how they went:
 | `T` | Token |
 | `D` | Draw |
 | `B` | Build rooms and doors |
-| `L` | Lamp |
+| `L` | Place objects: torches, lamps, furniture, your own image |
 | `E` | Erase |
 
 **Panels**
@@ -227,7 +227,6 @@ and how they went:
 | `Shift + arrows` | Nudge a tenth of a cell |
 | `Delete` | Remove the selection |
 | `Ctrl + A` | Select everything you may move |
-| `[  ]` | Previous or next layer |
 
 **Changing your mind**
 

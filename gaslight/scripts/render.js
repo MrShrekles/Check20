@@ -31,6 +31,8 @@ import { noteReadable, hasAnyNote, plateNoteLines } from './tokennote.js';
 import { presenceOf } from './sync.js';
 import { pickReadout } from './targeting.js';
 import { presenceVitals } from '../../scripts/check20/narratorset.js';
+import { fixtureLike, footprintCorners, standHeight } from './fixtures.js';
+import { drawFixture } from './fixtureart.js';
 
 /* A token placed for a Companion player has no character here, only the
    summary their phone writes to the room (S6b A2). */
@@ -356,11 +358,11 @@ const cellVisible = k => computed.litCells.has(k);
 /** A cell the party can see now or has seen: its floor, walls and fixtures are drawn. */
 const cellShown = k => computed.litCells.has(k) || (!!darkSeen && !!darkSeen[k]);
 
-/* The cell an item stands in: a token's or lamp's middle, otherwise the
-   middle of what is drawn. */
+/* The cell an item stands in: a token's, lamp's or fixture's middle on the
+   floor, otherwise the middle of what is drawn. */
 function itemKey(it) {
   let x = it.x, y = it.y;
-  if (it.kind !== 'token' && it.kind !== 'lamp') {
+  if (it.kind !== 'token' && !fixtureLike(it)) {
     const b = itemBounds(it);
     if (b) { x = b.x + b.w / 2; y = b.y + b.h / 2; }
   }
@@ -440,7 +442,6 @@ function onScreen(it) {
   const z = state.cam.z, g = state.grid.size;
   let x, y, w, h;
   if (it.kind === 'token') { const r = it.size * g / 2; x = it.x - r; y = it.y - r; w = h = r * 2; }
-  else if (it.kind === 'lamp') { x = it.x - 16; y = it.y - 16; w = h = 32; }
   else {
     const b = itemBounds(it);
     if (!b) return true;
@@ -1131,18 +1132,14 @@ function drawItem(it, layer) {
     // tokenArc, is drawn round.
     bodyShape(null);
   }
-  else if (it.kind === 'lamp') {
-    if (state.playerView) return;
-    const p = w2s(it.x, it.y), r = 7 * Math.max(.6, z);
-    ctx.strokeStyle = P.accent; ctx.lineWidth = 1.5;
-    ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, 7); ctx.stroke();
-    for (let a = 0; a < 8; a++) {
-      const ang = a * Math.PI / 4;
-      ctx.beginPath();
-      ctx.moveTo(p.x + Math.cos(ang) * (r + 2), p.y + Math.sin(ang) * (r + 2));
-      ctx.lineTo(p.x + Math.cos(ang) * (r + 6), p.y + Math.sin(ang) * (r + 6));
-      ctx.stroke();
-    }
+  /* A placed object (B18), and an old lamp drawn as a lamp object. Players
+     see them too now: a lamp or a torch is a thing in the room, not only the
+     Narrator's mark for where light comes from. In a player's dark it is
+     left out like any fixture (hiddenInDark), and a Narrator-only one never
+     reaches them. */
+  else if (fixtureLike(it)) {
+    const p = w2s(it.x, it.y);
+    drawFixture(ctx, it, { sx: p.x, sy: p.y, cell: g * z, iso: isoGrid(), P, mark: narratorMark ? P.narrator : null });
   }
 }
 
@@ -1208,15 +1205,27 @@ function drawSelection(it) {
   ctx.save();
   ctx.strokeStyle = mapPalette().accent; ctx.setLineDash([4, 3]); ctx.lineWidth = 1.5;
   const box = itemBounds(it);
-  if (it.kind === 'token' || it.kind === 'lamp') {
+  if (it.kind === 'token') {
     // Selected where it is drawn, not where it stands: a flying token is above
     // its own square, and so is an isometric one lifted off its shadow.
-    const p = w2s(it.x, it.kind === 'token' ? discY(it) : drawnY(it));
-    const r = it.kind === 'token' ? discR(it) * z + 4 : 12 * z + 4;
+    const p = w2s(it.x, discY(it));
+    const r = discR(it) * z + 4;
     ctx.beginPath();
     // A prone token's selection lies down with it.
-    if (it.kind === 'token') { bodyShape(fxOf(it)); tokenArc(ctx, p.x, p.y, r); bodyShape(null); }
-    else ctx.arc(p.x, p.y, r, 0, 7);
+    bodyShape(fxOf(it)); tokenArc(ctx, p.x, p.y, r); bodyShape(null);
+    ctx.stroke();
+  } else if (fixtureLike(it)) {
+    /* Its footprint on the floor, and on an iso map the box it stands up in. */
+    const foot = footprintCorners(it, state.grid).map(q => w2s(q.x, q.y));
+    const up = standHeight(it, state.grid) * z;
+    ctx.beginPath();
+    for (const lift of up ? [0, up] : [0]) {
+      foot.forEach((q, i) => (i ? ctx.lineTo(q.x, q.y - lift) : ctx.moveTo(q.x, q.y - lift)));
+      ctx.closePath();
+    }
+    if (up) {
+      for (const q of [foot[1], foot[3]]) { ctx.moveTo(q.x, q.y); ctx.lineTo(q.x, q.y - up); }
+    }
     ctx.stroke();
   } else if (box) {
     const a = w2s(box.x, box.y);

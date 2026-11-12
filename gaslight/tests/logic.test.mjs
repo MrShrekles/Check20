@@ -1443,7 +1443,7 @@ const GLOSS = [
   const clash = Object.keys(TOOL_KEYS).filter(k => k in WINDOW_KEYS);
   is(clash, [], 'no key is both a tool and a window');
 
-  const TOOLS = ['select', 'pan', 'ruler', 'token', 'draw', 'rooms', 'lamp', 'erase'];
+  const TOOLS = ['select', 'pan', 'ruler', 'token', 'draw', 'rooms', 'place', 'erase'];
   for (const [k, t] of Object.entries(TOOL_KEYS)) {
     ok(TOOLS.includes(t), `${k} is bound to a tool that exists (${t})`);
   }

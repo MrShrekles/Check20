@@ -6,6 +6,7 @@
 import { state, computed, groupLayerOf } from './state.js';
 import { cellOf, ckey, cellEdgeMid, cellCorners } from './geometry.js';
 import { edgeKey, stepBlocked, hasStructure } from './walls.js';
+import { givesLight } from './fixtures.js';
 import {
   lightMode, feetToCells, visibleCells, rememberSeen, BASE_SIGHT_FT, LAMP_FT,
 } from './sight.js';
@@ -167,11 +168,12 @@ export function computeLight() {
   const L = state.light;
   if (!L.enabled) { finishLight(L); return; }
 
-  /* Seeds: tokens and lamps in a shown group. A Narrator-only one lights
+  /* Seeds: tokens, and lamps and torches (an old lamp item or a fixture
+     that gives light, B18), in a shown group. A Narrator-only one lights
      nothing, or the light would tell the players it is there. */
   const seeds = [];
   for (const it of state.items) {
-    if (it.kind !== 'token' && it.kind !== 'lamp') continue;
+    if (it.kind !== 'token' && !givesLight(it)) continue;
     if (it.narrator) continue;
     const lay = groupLayerOf(it);
     if (!lay || !lay.visible) continue;
@@ -187,7 +189,7 @@ export function computeLight() {
       const viewers = [], lamps = [];
       for (const s of seeds) {
         const { cx, cy } = cellOf(s.x, s.y);
-        if (s.kind === 'lamp') lamps.push({ cx, cy });
+        if (s.kind !== 'token') lamps.push({ cx, cy });
         else if (!isFoe(s)) viewers.push({ cx, cy, r: feetToCells(sightFeet(s), per) });
       }
       for (const k of visibleCells(L, viewers, lamps, feetToCells(LAMP_FT, per))) lit.add(k);

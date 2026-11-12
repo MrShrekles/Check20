@@ -16,7 +16,7 @@
 
 import {
   state, ui, computed, id as newId, makeScene, SCENE_FIELDS,
-  DEFAULT_TINT, imagesIn, layerForKind,
+  DEFAULT_TINT, imagesIn, layerForKind, groupOf,
 } from './state.js';
 import { $, esc, toast, safeColor } from './dom.js';
 import { view, requestDraw } from './view.js';
@@ -757,11 +757,13 @@ export function imagesChanged() {
  *
  * It lands in the Room group (B4), on top of what is already there, so a
  * second map or a rug dropped on the first is seen. The Map window makes it a
- * prop.
+ * prop. One that arrives with `prop: true` (the Place palette's "Your image",
+ * B18) lands in Fixtures, over the grid.
  */
 export function addImage(sc, im) {
   const live = sc.id === state.sceneId;
-  const L = sc.layers.find(l => l.type === 'map') || layerForKind('image');
+  const type = groupOf({ kind: 'image', prop: !!im.prop });
+  const L = sc.layers.find(l => l.type === type) || layerForKind('image');
   const it = { ...im, id: newId(), layerId: L.id, kind: 'image' };
   normaliseItem(it);
   itemsOf(sc).push(it);
@@ -865,6 +867,10 @@ function forgetBytes(im) {
    then adjust. */
 const place = info => centreOnView(fitToCells({ ...info, x: 0, y: 0, scale: 1 }, 40));
 
+/* A prop (B18) is a thing in the room, not the room: two cells across, under
+   the middle of the view, over the grid with the Fixtures. */
+const placeProp = info => ({ ...centreOnView(fitToCells({ ...info, x: 0, y: 0, scale: 1 }, 2)), prop: true });
+
 /**
  * Put a map on a scene from a file.
  *
@@ -873,7 +879,8 @@ const place = info => centreOnView(fitToCells({ ...info, x: 0, y: 0, scale: 1 },
  * slices it into the room for everyone. `cloud` uploads it to Storage, which
  * needs Blaze.
  */
-export async function putMapOnScene(sc, file, where = null) {
+export async function putMapOnScene(sc, file, where = null, { prop = false } = {}) {
+  const put = prop ? placeProp : place;
   /* In a room, a dropped map is shared. Making that a second button was
      wrong: a narrator who drops a battlemap on the table has already said
      what they want, and "why can't they see it" is not a question the tool
@@ -898,7 +905,7 @@ export async function putMapOnScene(sc, file, where = null) {
       const info = await uploadSceneImage(file, sc.id, pct => {
         if (fill) fill.style.width = pct + '%';
       });
-      addImage(sc, place({ src: 'cloud', ...info, bytes: file.size, name }));
+      addImage(sc, put({ src: 'cloud', ...info, bytes: file.size, name }));
       toast('Map uploaded. Size and nudge are in the Map window.');
       return;
     }
@@ -908,14 +915,16 @@ export async function putMapOnScene(sc, file, where = null) {
       const { mapId } = await shareMap(file, { w, h, name }, pct => {
         if (fill) fill.style.width = pct + '%';
       });
-      addImage(sc, place({ src: 'room', mapId, w, h, bytes: file.size, name }));
+      addImage(sc, put({ src: 'room', mapId, w, h, bytes: file.size, name }));
       toast('Map shared. Everyone at the table gets it once and keeps it.');
       return;
     }
 
     const key = await putMap(file, { name, w, h });
-    addImage(sc, place({ src: 'local', key, w, h, bytes: file.size, name }));
-    toast('Map placed. It is in this browser only — share it to let the table see it.');
+    addImage(sc, put({ src: 'local', key, w, h, bytes: file.size, name }));
+    toast(prop
+      ? 'Prop placed. It is in this browser only: share it from the Map window to let the table see it.'
+      : 'Map placed. It is in this browser only — share it to let the table see it.');
   } catch (err) {
     reportUploadError(err);
   } finally {
@@ -963,13 +972,14 @@ export async function shareImage(it) {
   }
 }
 
-export function pickMap(sc, where) {
+/* `opts.prop` (B18): the image is a prop, placed small over the grid. */
+export function pickMap(sc, where, opts = {}) {
   const input = document.createElement('input');
   input.type = 'file';
   input.accept = 'image/png,image/jpeg,image/webp,image/gif';
   input.addEventListener('change', () => {
     const f = input.files?.[0];
-    if (f) putMapOnScene(sc, f, where);
+    if (f) putMapOnScene(sc, f, where, opts);
   });
   input.click();
 }

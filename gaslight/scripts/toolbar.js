@@ -6,14 +6,17 @@ import { view, requestDraw } from './view.js';
 import { s2w } from './geometry.js';
 import { computeLight, forgetSeen } from './lighting.js';
 import { publishSoon } from './sync.js';
-import { syncSightModes } from './scenes.js';
+import { syncSightModes, pickMap, activeScene } from './scenes.js';
+import { FIXTURES, fixtureSpec } from './fixtures.js';
+import { drawFixtureIcon } from './fixtureart.js';
+import { mapPalette } from './theme.js';
 import { toolAllowed } from './session.js';
 import { cancelPoly } from './tools.js';
 import { renderRoster } from './roster.js';
 
 /* The tools that put something on the map. They live in a fold, because a
    narrator running a fight is not reaching for the room builder. */
-const BUILD_TOOLS = new Set(['token', 'draw', 'rooms', 'lamp', 'erase']);
+const BUILD_TOOLS = new Set(['token', 'draw', 'rooms', 'place', 'erase']);
 
 /* The palette. Deliberately a short row: a long one is a colour picker with
    extra steps, and the picker beside it is already that. */
@@ -57,6 +60,8 @@ export function setTool(t) {
   view.cv.className = 'tool-' + t;
   $('sub-draw').classList.toggle('on', t === 'draw');
   $('sub-rooms').classList.toggle('on', t === 'rooms');
+  $('sub-place')?.classList.toggle('on', t === 'place');
+  if (t === 'place') drawPalette();
 
   /* A build tool chosen by its keyboard shortcut opens the fold that holds it,
      so the rail never shows Select while the map is in erase mode. */
@@ -93,7 +98,54 @@ function openBuildFold(on) {
   try { localStorage.setItem(FOLD_KEY, on ? 'open' : 'closed'); } catch { /* no store */ }
 }
 
+/* ---- the Place palette (B18) ----
+
+   One button per object, each with the object's own picture drawn by the
+   same code the map uses, in the map palette's colours. Redrawn when the
+   theme changes and whenever the tool is picked, so it always matches. */
+
+export function drawPalette() {
+  const P = mapPalette();
+  for (const c of document.querySelectorAll('#fixturePalette canvas[data-fx]')) {
+    drawFixtureIcon(c, c.dataset.fx, P, 30);
+  }
+}
+
+function syncPalette() {
+  for (const b of document.querySelectorAll('#fixturePalette [data-fx]')) {
+    if (b.tagName === 'BUTTON') b.classList.toggle('on', b.dataset.fx === state.placeFixture);
+  }
+  const spec = fixtureSpec(state.placeFixture);
+  const el = $('placeHint');
+  if (el && spec) {
+    el.textContent = `${spec.label}: click the map to place it${spec.light ? '. It lights 30 ft' : ''}. `
+      + 'Click an object already down to move it. Turn, size and Narrator only are in its panel.';
+  }
+}
+
+function initPalette() {
+  const pal = $('fixturePalette');
+  if (!pal) return;
+  pal.innerHTML = FIXTURES.map(f => `<button type="button" class="tool fxbtn" data-fx="${f.type}"
+    title="${f.label}${f.light ? ': lights 30 ft' : ''}"><canvas data-fx="${f.type}" aria-hidden="true"></canvas>
+    <span>${f.label}</span></button>`).join('');
+  pal.addEventListener('click', e => {
+    const b = e.target.closest('button[data-fx]');
+    if (!b) return;
+    state.placeFixture = b.dataset.fx;
+    syncPalette();
+  });
+  // The Narrator's own picture, as a prop over the grid (B4 `prop`), through the map image path.
+  $('placeImageBtn')?.addEventListener('click', () => {
+    const sc = activeScene();
+    if (sc) pickMap(sc, null, { prop: true });
+  });
+  syncPalette();
+  drawPalette();
+}
+
 export function initToolbar() {
+  initPalette();
   /* One handler for the whole rail: the pointer pair and the build fold are
      two containers now, and a third would otherwise need a third binding. */
   $('toolRail').addEventListener('click', e => {

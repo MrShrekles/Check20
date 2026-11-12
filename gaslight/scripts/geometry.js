@@ -1,6 +1,7 @@
 /* Coordinate maths. World units are pixels at zoom 1; one grid cell is 5 ft. */
 
 import { state } from './state.js';
+import { fixtureBounds } from './fixtures.js';
 
 export const w2s = (x, y) => ({ x: x * state.cam.z + state.cam.x, y: y * state.cam.z + state.cam.y });
 export const s2w = (x, y) => ({ x: (x - state.cam.x) / state.cam.z, y: (y - state.cam.y) / state.cam.z });
@@ -46,6 +47,8 @@ export function itemBounds(it) {
   if (it.kind === 'stroke') return strokeBounds(it);
   if (it.kind === 'text') return { x: it.x, y: it.y - (it.size || 16) * .7, w: (it.text || '').length * (it.size || 16) * .55, h: (it.size || 16) * 1.4 };
   if (it.kind === 'image') return backdropRect(it);
+  // A fixture (B18), and an old lamp read as one: its footprint, and on iso what stands on it.
+  if (it.kind === 'fixture' || it.kind === 'lamp') return fixtureBounds(it, state.grid);
   return null;
 }
 

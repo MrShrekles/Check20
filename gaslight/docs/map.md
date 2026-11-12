@@ -24,6 +24,28 @@ Each scene has a lighting mode (B5, see `docs/notes/B5-lamplight.md`):
 The Narrator sees what is not visible under `light.dim`. A player sees it fully
 black, or dimmed where it has been seen, and nothing in it is drawn.
 
+## Objects on the map (fixtures)
+
+Built in B18 (see `docs/notes/B18-fixtures.md`). The **Place** tool (`L`, in
+the build fold) has a palette of objects: torch, lamp, chest, table, barrel,
+crate, pillar, statue, trapdoor, arch, bed and bookshelf. Click the map to put
+the chosen one down, lined up with the cells; click one already down to move
+it. **Your image** on the same bar puts one of the Narrator's own pictures on
+the map as a prop (an image item with `prop: true`, over the grid).
+
+Each object is an item `{ kind: 'fixture', fixture, x, y, w, h, rot }`: `x, y`
+the middle of its footprint, `w` by `h` cells before turning, `rot` a quarter
+turn at a time. `scripts/fixtures.js` is what an object is (pure: footprint,
+snapping, picking, light); `scripts/fixtureart.js` draws it, from above on a
+square map and standing on an isometric one, in the map palette's colours.
+Objects are in the Fixtures group. Their panel has the footprint, Turn, Stack,
+Lock and Narrator only; placing, moving, taking off, turning and resizing are
+all undoable.
+
+Lamps and torches are objects the players see, and they light 30 ft by the
+lamp rule above. An old `kind: 'lamp'` item is drawn as a lamp object and
+still lights.
+
 ## Moving things on the map
 
 One rule: **`moveItem()` in `geometry.js` is the only code that writes an

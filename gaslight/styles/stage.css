@@ -252,7 +252,7 @@ canvas.tool-pan {
 }
 
 canvas.tool-token,
-canvas.tool-lamp {
+canvas.tool-place {
   cursor: copy
 }
 

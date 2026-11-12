@@ -44,7 +44,7 @@ export function snapshot() {
   syncActiveScene();
   return {
     ...state,
-    tool: undefined, drawMode: undefined, roomMode: undefined,
+    tool: undefined, drawMode: undefined, roomMode: undefined, placeFixture: undefined,
     chat: savedChat(),
   };
 }
