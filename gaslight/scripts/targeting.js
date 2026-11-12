@@ -19,7 +19,7 @@ import { toast } from './dom.js';
 import { view } from './view.js';
 import { cellOf, ckey } from './geometry.js';
 import { itemShown, pickStack } from './hittest.js';
-import { roomCells } from './lighting.js';
+import { hasStructure } from './walls.js';
 import { isPlayerMode } from './session.js';
 
 /**
@@ -40,7 +40,7 @@ const cellKeyOf = it => { const c = cellOf(+it.x || 0, +it.y || 0); return ckey(
 /** The rules for this screen, right now. */
 function seeing() {
   const asPlayer = isPlayerMode() || !!state.playerView;
-  const dark = !!state.light?.enabled && roomCells().length > 0;
+  const dark = !!state.light?.enabled && hasStructure(state.light);   // rooms or drawn walls (B5)
   return { asPlayer, lit: asPlayer && dark ? (computed.litCells || new Set()) : null, keyOf: cellKeyOf };
 }
 
