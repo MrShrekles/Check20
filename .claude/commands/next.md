@@ -1,0 +1,14 @@
+---
+description: Do the top open item in ROADMAP.md, verify, tick it, commit
+---
+
+Do the next piece of work from ROADMAP.md. $ARGUMENTS
+
+1. Read ROADMAP.md. Pick the first open `[ ]` item in section 1.1, or the item named above if one was given. Skip anything marked `[B]` or `[P]`, and anything that needs a ruling from section 1.3; say what you skipped and why.
+2. Read `.claude/brain/pitfalls.md`. Open only the notes file the item points to, not the archive.
+3. Find the cause before changing code. Put shared logic in `scripts/check20/`. Add tests for new pure functions.
+4. Run `cd gaslight && npm run verify`. If it fails after one fix attempt, stop and report.
+5. Tick the item in ROADMAP.md in place. If the work needs more than a line of explanation, write a notes file under `gaslight/docs/notes/` with a short check-by-hand list.
+6. Add a line to `.claude/brain/log.md` if you learned something a later session would have to rediscover.
+7. Commit everything with a plain sentence as the subject. Do not push.
+8. Report in a few plain lines: what changed, what to check by hand, what is next.
