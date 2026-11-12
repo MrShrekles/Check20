@@ -241,7 +241,7 @@ Start a fresh session with "do stage S<n> from ROADMAP.md". Then:
 
 ### Rulings given 2026-11-12 (hand check)
 
-Walls: a Wall tool along cell edges, doors on any wall (batch 5). Dark rooms: fully black for players until lit or seen (batch 5). Fixtures: lamps visible to players, an object palette with a Place tool, own images as props (batch 18). Iso: tall objects stand up and hide tokens behind them (batch 19). Details in gaslight/docs/notes/batch-plan.md.
+Walls: a Wall tool along cell edges, doors on any wall (batch 5). Dark rooms: fully black for players until lit or seen (batch 5). Fixtures: lamps visible to players, an object palette with a Place tool, own images as props (batch 18, done 2026-11-12, not yet checked by hand; B18-fixtures.md). Iso: tall objects stand up and hide tokens behind them (batch 19, done 2026-11-12, not yet checked by hand; B19-iso-standing.md). Details in gaslight/docs/notes/batch-plan.md.
 
 ### Rulings still owed (full text in gaslight/ROADMAP.md, section 5)
 
