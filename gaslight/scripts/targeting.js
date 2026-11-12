@@ -80,9 +80,22 @@ function keys() {
   }, true);
 }
 
+/* The map is the focus while a pick is open: a class on the page hides the
+   windows and cards over the map and dims the edges (styles/stage.css,
+   "target pick"). Only the class changes, never a window's own state, so
+   taking it off puts every window back exactly as it was. */
+export const PICK_CLASS = 'target-picking';
+
+/** Put the pick's focus class on `root` (the page body) or take it off. */
+export function pickFocus(on, root = typeof document === 'undefined' ? null : document.body) {
+  root?.classList?.toggle(PICK_CLASS, !!on);
+  return !!root?.classList;
+}
+
 function end() {
   picking = null;
   if (view.cv) view.cv.style.cursor = '';
+  pickFocus(false);
 }
 
 /** Whether the next map click is a target pick. */
@@ -99,6 +112,7 @@ export function startTargetPick(done, cancel, readout = null) {
   keys();
   picking = { done, cancel, readout };
   if (view.cv) view.cv.style.cursor = 'crosshair';
+  pickFocus(true);
   toast('Click a token to target it. Escape cancels.');
 }
 

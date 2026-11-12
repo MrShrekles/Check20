@@ -29,7 +29,8 @@ import { $, esc, safeColor, toast } from './dom.js';
 import { requestDraw, anchorCardBeside } from './view.js';
 import { w2s, drawnY } from './geometry.js';
 import { conditionPickerHTML, wireConditionPicker } from './conditions.js';
-import { showPopFor } from './props.js';
+import { showPopFor, narratorOnlyChanged } from './props.js';
+import { narratorOnlyHTML, wireNarratorOnly } from './itemflags.js';
 import { addCombatant, renderInit } from './initiative.js';
 import { d20 } from './dice.js';
 import { revealWin } from './dock.js';
@@ -117,7 +118,8 @@ export function showStatCard(it) {
       <span class="tcval${it.elev ? ' aloft' : ''}">${it.elev ? `${it.elev > 0 ? '+' : ''}${it.elev}` : 'ground'}</span>
       <button class="tcstep" data-sc="fly+" title="Up">+</button>
     </div>
-    ${noteHTML(it, { editable: !asPlayer, readable: noteReadable(it, asPlayer, PLAYER_CHAR_ID) })}`;
+    ${noteHTML(it, { editable: !asPlayer, readable: noteReadable(it, asPlayer, PLAYER_CHAR_ID) })}
+    ${narratorOnlyHTML(it, !asPlayer)}`;
 
   card.innerHTML = `
     <div class="tchead">
@@ -219,6 +221,7 @@ function wireCard(card, it, stat) {
   });
 
   wireNote(card, it, requestDraw);
+  wireNarratorOnly(card, it, narratorOnlyChanged);
 
   if (stat) {
     // Conditions live on the token itself: two of these take their own.

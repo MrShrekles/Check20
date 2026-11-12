@@ -1039,6 +1039,25 @@ canvas.tool-erase {
   stroke-linecap: round
 }
 
+/* The quick bar (styles/sheet/pins.css) shares the bottom edge with this
+   button. The button has a set width, scaled with the text, so the bar can
+   start just past it: neither covers the other at any window or text size.
+   The text cannot push the button wider than the room the bar leaves. */
+.stage {
+  --keys-w: calc(30px + 44px * var(--fs))
+}
+
+.keysbtn {
+  width: var(--keys-w);
+  justify-content: center;
+  white-space: nowrap;
+  overflow: hidden
+}
+
+.stage > .quickbar {
+  left: calc(10px + var(--keys-w) + var(--space-2))
+}
+
 /* The river ends above it rather than running underneath. */
 .river {
   bottom: 44px
@@ -1127,4 +1146,38 @@ canvas.tool-erase {
 .chipstance.over {
   color: var(--warn);
   border-color: var(--warn)
+}
+
+/* ---- target pick (B12, fix-table-ui) ----
+   While "Pick on map" is open (targeting.js puts .target-picking on the body)
+   the map is the focus: every window and card over it is hidden and the edges
+   are dimmed and do not take clicks. Visibility, not display, so nothing
+   moves and every window comes back exactly where it was when the pick ends.
+   The toast stays, as it says how to cancel. */
+body.target-picking .gwin,
+body.target-picking .pop,
+body.target-picking .tokencard,
+body.target-picking .minioncards,
+body.target-picking .tokenedit,
+body.target-picking .giftdlg,
+body.target-picking .textentry,
+body.target-picking .hotkeycard,
+body.target-picking .settingspop,
+body.target-picking .edgepanel {
+  visibility: hidden !important
+}
+
+body.target-picking .topbar,
+body.target-picking .subbar,
+body.target-picking .toolrail,
+body.target-picking .scenebar,
+body.target-picking .sidegrip,
+body.target-picking .side,
+body.target-picking .edgetabs,
+body.target-picking .quickbar,
+body.target-picking .charchip,
+body.target-picking .keysbtn {
+  opacity: .3;
+  pointer-events: none;
+  transition: opacity .15s
 }

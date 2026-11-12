@@ -10,8 +10,15 @@ import { isPlayerMode } from './session.js';
 import { showTokenEdit, hideTokenEdit, editingToken } from './tokenedit.js';
 import { remember, removeAction } from './undo.js';
 import { publishSoon } from './sync.js';
+import { setNarratorOnly } from './itemflags.js';
 
 let popItem = null;
+
+/** After an item's Narrator-only box changed, here or on a token card: it
+    lights or stops lighting, and the board goes out without it (B4). */
+export function narratorOnlyChanged() {
+  computeLight(); publishSoon(); requestDraw();
+}
 
 /** Reopen the card a token came from. main.js points this at the two cards;
     props.js must not import them, since they already import it. */
@@ -132,8 +139,7 @@ export function initProps() {
   edit('popSize', 'change', (it, el) => { it.size = +el.value; });
   edit('popWidth', 'input', (it, el) => { it.width = +el.value; });
   edit('popNarrator', 'change', (it, el) => {
-    if (el.checked) it.narrator = true; else delete it.narrator;
-    computeLight(); publishSoon();
+    if (setNarratorOnly(it, el.checked)) narratorOnlyChanged();
   });
 
   $('popBack').onclick = () => {

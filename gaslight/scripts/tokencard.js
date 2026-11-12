@@ -14,7 +14,8 @@ import { disadvantageFor, conditionPickerHTML, wireConditionPicker } from './con
 import { rollCheck } from './chat.js';
 import { openSheet, refreshSheet } from './sheet.js';
 import { renderRoster } from './roster.js';
-import { showPopFor } from './props.js';
+import { showPopFor, narratorOnlyChanged } from './props.js';
+import { narratorOnlyHTML, wireNarratorOnly } from './itemflags.js';
 import { cardActions, attackWith } from './gear.js';
 import { askRoll } from './rolltray.js';
 import { isPlayerMode, PLAYER_CHAR_ID } from './session.js';
@@ -180,6 +181,7 @@ export function showTokenCard(it) {
       <button class="tbbtn tb-init" data-tc="check" title="Roll any check, with the tray">Check</button>
       ${spellCount ? `<button class="tbbtn tb-book" data-tc="go:spells">Spells <b>${spellCount}</b></button>` : ''}
     </div>
+    ${narratorOnlyHTML(it, !asPlayer)}
     <div class="tcbtns util">
       <button class="tbbtn" data-tc="go:kit" title="Features and gear">Kit</button>
       <button class="tbbtn tb-book" data-tc="sheet">Sheet</button>
@@ -205,6 +207,7 @@ export function showTokenCard(it) {
   wireConditionPicker(card, ch, condUI, () => syncAfterEdit(ch));
   wireNote(card, it, requestDraw);
   wirePlayerNote(card, it, text => { publishMyNote(text); requestDraw(); });
+  wireNarratorOnly(card, it, narratorOnlyChanged);
 
   anchorCardBeside(card, it, w2s(it.x, drawnY(it)), state.grid.size, state.cam.z);
   card.classList.add('on');

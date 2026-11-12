@@ -21,7 +21,8 @@ import {
 import { showMonster } from './narrator.js';
 import { isPlayerMode } from './session.js';
 import { conditionPickerHTML, wireConditionPicker } from './conditions.js';
-import { showPopFor } from './props.js';
+import { showPopFor, narratorOnlyChanged } from './props.js';
+import { narratorOnlyHTML, wireNarratorOnly } from './itemflags.js';
 import { addCombatant, renderInit } from './initiative.js';
 import { d20 } from './dice.js';
 import { revealWin } from './dock.js';
@@ -135,6 +136,7 @@ export function showMonsterCard(it) {
       ${attacks.map(([slot, label]) =>
         `<button class="tbbtn tb-atk" data-mc="atk:${slot}">${esc(m[slot].name || label)}</button>`).join('')}
     </div>` : ''}
+    ${narratorOnlyHTML(it, true)}
     <div class="tcbtns util">
       <button class="tbbtn tb-init" data-mc="init">Initiative</button>
       <button class="tbbtn tb-book" data-mc="book">Stat block</button>
@@ -149,6 +151,8 @@ export function showMonsterCard(it) {
   wireConditionPicker(card, it, condUI, () => { requestDraw(); refreshMonsterCard(); });
   // The card only ever opens for the narrator, so the note is always theirs to write.
   wireNote(card, it, requestDraw);
+  // The card only opens for the Narrator outside Player view (above).
+  wireNarratorOnly(card, it, narratorOnlyChanged);
 
   /* Rename in place. The card is rebuilt on every change, so committing on
      blur rather than on input keeps the caret where the narrator put it. */

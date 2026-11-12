@@ -933,7 +933,7 @@
   flex-direction: column;
   gap: var(--space-half);
   text-align: left;
-  padding: var(--space-2) var(--space-2);
+  padding: var(--space-1) var(--space-2);
   background: var(--bg);
   border: 1px solid var(--teal-deep);
   border-left: 3px solid var(--opt-accent);
@@ -1378,6 +1378,21 @@
   gap: var(--space-2)
 }
 
+/* The steps, Back and Next stay at the top of the panel however far a step
+   scrolls (fix-creation). The negative offset covers the panel's own padding. */
+.wizhead {
+  position: sticky;
+  top: calc(-1 * var(--space-2));
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin: 0 calc(-1 * var(--space-2));
+  padding: var(--space-1) var(--space-2) var(--space-2);
+  background: var(--glass-solid);
+  border-bottom: 1px solid var(--teal)
+}
+
 .wizerr {
   font-size: calc(12px * var(--fs));
   color: var(--danger);
@@ -1387,9 +1402,7 @@
 .wiznav {
   display: flex;
   align-items: center;
-  gap: var(--space-1);
-  padding-top: var(--space-2);
-  border-top: 1px solid var(--teal)
+  gap: var(--space-1)
 }
 
 .wiznav .wizgo {
@@ -1444,6 +1457,18 @@
   text-transform: uppercase;
   color: var(--gold);
   margin-bottom: var(--space-1)
+}
+
+/* The chosen species' picture, above its details. */
+.wizart {
+  display: block;
+  width: 100%;
+  max-height: 220px;
+  object-fit: cover;
+  object-position: top center;
+  margin: var(--space-1) 0 var(--space-2);
+  border: 1px solid var(--teal-deep);
+  border-radius: var(--radius-sm)
 }
 
 .wizcrumb {
@@ -1942,6 +1967,22 @@
 
 .tcnote {
   margin-top: var(--space-2)
+}
+
+/* The Narrator-only box on a token card (fix-table-ui): the same setting as
+   the Style panel's, one click from the card. */
+.tcnar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin-top: var(--space-2);
+  font-size: calc(11px * var(--fs));
+  color: var(--text-soft);
+  cursor: pointer
+}
+
+.tcnar:has(input:checked) {
+  color: var(--gold-bright)
 }
 
 .tcnote textarea {
