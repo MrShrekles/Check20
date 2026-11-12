@@ -93,7 +93,7 @@ Design picks below were settled with the Narrator on 2026-11-09.
   groups in place of free-form layers: Room (floor, walls), Fixtures (doors, torches, objects),
   Tokens. Things sort into their group by kind, so nobody picks a layer and nothing is unclickable
   for being on the wrong one. No floors, no linked scenes, no room transitions.
-- [ ] **Lamplight** (decided, working name for line of sight): a party token sees what its lines
+- [x] **Lamplight** (built in batch 5, 2026-11-12, with the Wall tool and black dark rooms; not yet checked by hand; notes in gaslight/docs/notes/B5-lamplight.md) (decided, working name for line of sight): a party token sees what its lines
   of sight reach, stopped by room walls and closed doors. Torches and lamps are light sources.
   What the party has seen stays revealed, dimmed. Simple flat rooms keep this cheap: walls are
   cell edges. Sight (ruled 2026-11-09): a character sees 30 ft, plus 5 ft per 2 Observation. Torches are optional: default token sight is the norm, and a placed torch lights 30 ft. Nobody tracks torch fuel or carried light.
@@ -343,7 +343,7 @@ shared/
 | 2 | Quick bar: pin from any row card, reorder, per character, rolls through the tray, sheet opens from the bar | [hard] | done in S11 |
 | 3 | Arrival: arrival marker, "Place your tokens", nearest revealed cell fallback; walls block player movement | [hard] | done, checked by hand 2026-11-12 (notes: gaslight/docs/notes/B3-arrival.md) |
 | 4 | Map stability pass: rooms, walls and doors on square and isometric, the three fixed groups, tests | [hard] | done, checked by hand 2026-11-12 (notes: gaslight/docs/notes/B4-map-stability.md) |
-| 5 | Lamplight: line of sight against walls and doors, torches, remembered areas | [hard] | batch 4 |
+| 5 | Lamplight: line of sight against walls and doors, torches, remembered areas | [hard] | done 2026-11-12 with the Wall tool, not yet checked by hand (notes: gaslight/docs/notes/B5-lamplight.md) |
 | 6 | Journal: Share (three audiences) and Show, rules block for per-player entries | [hard] | done, checked by hand 2026-11-12 (notes: gaslight/docs/notes/B6-journal-share.md; rules proposal for batch 16: B6-rules-proposal.md) |
 | 7 | Journal: discussion thread on entries, Companion reads and writes room entries, offline cache | [routine] | done, checked by hand 2026-11-12 (notes: gaslight/docs/notes/B7-journal-sync.md) |
 | 8 | Extract `/shared`: move `scripts/check20/` and tokens, bridge, tests green | [hard] | |

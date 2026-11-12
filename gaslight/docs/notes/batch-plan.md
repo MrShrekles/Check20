@@ -43,7 +43,7 @@ Tasks:
 
 Open work items it ticks: "Map stability pass".
 
-## Batch 5: Lamplight [hard], Ready (batch 4 checked by hand 2026-11-12; waits on the wall and darkness answers from that check)
+## Batch 5: Lamplight [hard], Done 2026-11-12 with the Wall tool and black dark rooms (see B5-lamplight.md)
 
 Rulings already given: a character sees 30 ft plus 5 ft per 2 Observation; a placed torch lights
 30 ft and is optional; nobody tracks fuel or carried light. Per-token sight settings stay in
