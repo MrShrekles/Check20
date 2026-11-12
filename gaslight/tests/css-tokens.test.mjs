@@ -32,7 +32,8 @@ function ok(cond, what) {
 const tokens = read('styles/tokens.css');
 /* The shared sheet sections' stylesheets (S5 on) are loaded by both apps. */
 const sharedFiles = [...readdirSync(join(root, 'styles/sheet')).filter(f => f.endsWith('.css'))
-  .map(f => `styles/sheet/${f}`), 'styles/mood.css'];   // S13: the table mood, both apps
+  .map(f => `styles/sheet/${f}`), 'styles/mood.css',   // S13: the table mood, both apps
+  'styles/chat.css'];   // the one chat look, both apps (chat-style.test.mjs)
 const gaslightFiles = [...readdirSync(join(root, 'gaslight/styles')).filter(f => f.endsWith('.css'))
   .map(f => `gaslight/styles/${f}`), ...sharedFiles];
 const companionFiles = [...['active-sheet', 'home', 'create-char', 'narrator', 'chat-toast']

@@ -59,6 +59,22 @@
   --text-muted: rgba(220, 205, 185, .72);
   --text-faint: #8a8a8a;      /* placeholders, disabled — still 5:1 on --glass */
 
+  /* ---- chat: one soft look for the table's log and the Companion's ----
+     Off-white on a soft teal-grey, never white on black. Read by
+     styles/chat.css; every word pair is checked for AA by
+     gaslight/tests/chat-style.test.mjs in both themes. */
+  --chat-bubble: #1c2121;     /* a plain message */
+  --chat-bubble-hover: #232a2a;
+  --chat-card: #202525;       /* a roll card */
+  --chat-note: #1a1f1f;       /* the words a card carries */
+  --chat-rule: rgba(122, 166, 166, .2);         /* soft card edge */
+  --chat-rule-strong: rgba(122, 166, 166, .38);
+  --chat-text: #e4dccd;
+  --chat-text-soft: #b5ab98;
+  --chat-who: #dcc07a;
+  --chat-nar: #d9b382;
+  --chat-time: #9c9384;
+
   /* ---- states ---- */
   --danger: #ff7a7a;
   --danger-bg: #5a1616;
@@ -115,6 +131,10 @@
   --font-body: 'Candara', 'Gill Sans', 'Optima', 'Segoe UI', system-ui, sans-serif;
   --font-head: 'Playfair Display', Georgia, serif;
   --font-mono: ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  /* The chat's reading face: Atkinson Hyperlegible, made for low vision and
+     easy on dyslexic readers. Loaded from Google Fonts by the pages with a
+     chat; offline it falls back to a clean sans. */
+  --font-read: 'Atkinson Hyperlegible', Verdana, Tahoma, sans-serif;
   --fs: 1;                    /* text size: .9 / 1 / 1.12 / 1.26 */
 
   --ease: cubic-bezier(.2, .7, .2, 1);
@@ -151,6 +171,18 @@
   --text-soft: #3a3020;
   --text-muted: rgba(58, 44, 24, .74);
   --text-faint: #675c4b;
+
+  --chat-bubble: #ece2c9;
+  --chat-bubble-hover: #e4d9bd;
+  --chat-card: #f7f0df;
+  --chat-note: #f1e8d4;
+  --chat-rule: rgba(70, 95, 90, .2);
+  --chat-rule-strong: rgba(70, 95, 90, .36);
+  --chat-text: #2e271b;
+  --chat-text-soft: #54493a;
+  --chat-who: #6b4f08;
+  --chat-nar: #6b5a3c;
+  --chat-time: #62584a;
 
   --danger: #a02424;
   --danger-bg: #f0cfcf;
