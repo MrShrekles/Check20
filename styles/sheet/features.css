@@ -15,16 +15,47 @@
 
 /* ---- both apps: the chooser reads before it picks ---- */
 
-.c20-feat .picktext {
+/* Two lines of text under each card (the full text is on hover); it applies
+   to the table's creator too, which draws the same cards outside the section. */
+.picktext {
   display: -webkit-box;
-  -webkit-line-clamp: 4;
+  -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
-  margin-top: 3px;
-  font-size: calc(10.5px * var(--fs));
-  line-height: 1.35;
+  margin-top: var(--space-half);
+  font-size: calc(10px * var(--fs));
+  line-height: 1.3;
   color: var(--text-soft);
   opacity: .85
+}
+
+/* A species card: its picture at the side, the words beside it
+   (scripts/check20/speciesart.js finds the file; one that fails is removed). */
+.pickgrid:has(.hasart) {
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr))
+}
+
+.pickopt.hasart {
+  flex-direction: row;
+  align-items: flex-start;
+  gap: var(--space-2)
+}
+
+.pickart {
+  flex: none;
+  width: 52px;
+  height: 52px;
+  object-fit: cover;
+  object-position: top center;
+  border-radius: var(--radius-xs);
+  background: var(--surface-2)
+}
+
+.pickwords {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-half);
+  min-width: 0
 }
 
 .c20-feat .pickcrumb {
@@ -192,13 +223,21 @@
   gap: var(--space-2)
 }
 
+/* Wide enough for two cards side by side (a tablet, a wide phone held flat). */
+@media (min-width: 560px) {
+  .c20-feat--touch .pickgrid,
+  .c20-feat--touch .pickgrid:has(.hasart) {
+    grid-template-columns: 1fr 1fr
+  }
+}
+
 .c20-feat--touch .pickopt {
   --opt-accent: var(--teal);
   display: flex;
   flex-direction: column;
   gap: 3px;
-  min-height: 52px;
-  padding: 10px 12px;
+  min-height: 44px;
+  padding: var(--space-2) var(--space-3);
   text-align: left;
   background: var(--bg);
   border: 1px solid var(--teal-deep);
@@ -230,9 +269,21 @@
 }
 
 .c20-feat--touch .picktext {
-  -webkit-line-clamp: 6;
-  font-size: calc(13px * var(--fs));
-  line-height: 1.4
+  -webkit-line-clamp: 3;
+  font-size: calc(12.5px * var(--fs));
+  line-height: 1.35
+}
+
+.c20-feat--touch .pickopt.hasart {
+  flex-direction: row;
+  align-items: flex-start;
+  gap: var(--space-3)
+}
+
+.c20-feat--touch .pickart {
+  width: 64px;
+  height: 64px;
+  border-radius: var(--radius-sm)
 }
 
 /* Feature cards: the head opens it, three round buttons at the end. */

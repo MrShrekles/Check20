@@ -27,6 +27,8 @@ import {
 } from './features.js';
 import { originColor } from './origins.js';
 import { EXTRA_EQUIPMENT, TRINKETS } from './creation-lists.js';
+import { speciesArt } from '../../scripts/check20/speciesart.js';
+import { artImgHtml } from '../../scripts/check20/sheet/sections/features.js';
 
 export const STEPS = ['class', 'path', 'species', 'stats', 'details', 'review'];
 const LABELS = {
@@ -127,7 +129,19 @@ export function renderCreator(ch) {
   }
 
   const d = ch.draft;
-  frag.appendChild(stepper(ch));
+  /* The steps, Back and Next, and what stops Next, stay pinned to the top of
+     the panel (sticky), so they are always in reach however long the step. */
+  const head = document.createElement('div');
+  head.className = 'wizhead';
+  head.appendChild(stepper(ch));
+  head.appendChild(nav(ch));
+  if (d.error) {
+    const err = document.createElement('div');
+    err.className = 'wizerr';
+    err.textContent = d.error;
+    head.appendChild(err);
+  }
+  frag.appendChild(head);
 
   const body = document.createElement('div');
   body.className = 'wizbody';
@@ -135,14 +149,6 @@ export function renderCreator(ch) {
   const render = { class: classStep, path: pathStep, species: speciesStep, stats: statsStep, details: detailsStep, review: reviewStep }[step];
   body.appendChild(render(ch));
   frag.appendChild(body);
-
-  if (d.error) {
-    const err = document.createElement('div');
-    err.className = 'wizerr';
-    err.textContent = d.error;
-    frag.appendChild(err);
-  }
-  frag.appendChild(nav(ch));
   return frag;
 }
 
@@ -313,6 +319,7 @@ function speciesStep(ch) {
   if (sp) {
     const card = block(esc(sp.name), ` <span class="opip" style="background:${originColor(sp.origin)};display:inline-block;margin-left:6px"></span>`);
     card.insertAdjacentHTML('beforeend', `
+      ${artImgHtml(speciesArt(sp.name), 'wizart')}
       <div class="wizkit"><span>Lineage</span>${esc(sp.lineage)} · ${esc(sp.option)}</div>
       <div class="wizkit"><span>Size</span>${esc(sp.size || '—')} ft · <span>Diet</span>${esc(sp.diet || '—')}</div>
       <div class="wizkit"><span>Language</span>${esc(sp.language || '—')}</div>

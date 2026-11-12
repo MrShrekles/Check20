@@ -2,7 +2,7 @@
 // every cache whose key differs, so a bump is what clears stale entries; without
 // it, newly added files have no cached copy to fall back on when the network is
 // flaky - which is exactly how the enchanted generator died on mobile.
-const CACHE = 'arc20-v73';
+const CACHE = 'arc20-v74';
 
 // Everything network-first during active development.
 // When data is stable, data/*.json can be moved back to cache-first for offline use.
@@ -85,6 +85,8 @@ const PRECACHE = [
     '../scripts/check20/sheet/sections/play.js',
     '../scripts/check20/sheet/sections/features.js',
     '../scripts/check20/identity.js',
+    // Species art is not precached (large): it loads on demand. This is the lookup.
+    '../scripts/check20/speciesart.js',
     '../scripts/check20/othergains.js',
     '../scripts/check20/sheet/sections/spells.js',
     '../scripts/check20/sheet/sections/progression.js',

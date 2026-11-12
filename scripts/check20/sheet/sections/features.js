@@ -52,6 +52,7 @@ import {
   CLASS_KEYS, titleCase, grantOpeningSteps, chooseClass, choosePath, chooseTalent, applySpecies,
   giveStartingKit, groupFamilies, shortName, firstLine,
 } from '../../identity.js';
+import { speciesArt } from '../../speciesart.js';
 
 /** The data files the section reads. */
 export const FEATURES_DATA = ['species', 'class-new', 'classes'];
@@ -158,6 +159,7 @@ export function speciesLevel(allSpecies, crumb, selected) {
       name: s.name, sub: s.feature_name || '', origin: s.origin,
       selected: s.name === selected,
       text: detemplate(s.feature_effect || ''),
+      art: speciesArt(s.name),
       pick: { kind: 'species', value: s.name },
     })),
   };
@@ -383,16 +385,24 @@ const idRowsHtml = (data, ch) => identityRows(data, ch).map(([kind, label, value
 const identityHtml = (data, ch) => `
   <div class="sblock"><h4>Identity</h4><div class="idlist two">${idRowsHtml(data, ch)}</div></div>`;
 
-/** The option cards of a picker, as one markup for both apps (and the table's creator). */
+/** A picture that fails to load (no file for this species yet) takes itself away. */
+export const artImgHtml = (src, cls) => src
+  ? `<img class="${cls}" src="${esc(src)}" alt="" loading="lazy" decoding="async" onerror="this.remove()">`
+  : '';
+
+/** The option cards of a picker, as one markup for both apps (and the table's creator).
+    An item with `art` (a species) shows its picture at the card's side. */
 export function optionGridHtml(items) {
   return `<div class="pickgrid">${items.map((it, i) => {
     const text = detemplate(it.text ?? it.title ?? '');
-    return `<button class="pickopt${it.selected ? ' on' : ''}" data-opt="${i}"
-      ${it.origin ? `style="--opt-accent:${safeColor(originColor(it.origin))}"` : ''}
-      ${text ? `title="${esc(text)}"` : ''}>
+    const words = `
       <span class="pickname">${esc(it.name)}</span>
       ${it.sub ? `<span class="picksub">${esc(it.sub)}</span>` : ''}
-      ${text ? `<span class="picktext">${esc(firstLine(text, 200))}</span>` : ''}
+      ${text ? `<span class="picktext">${esc(firstLine(text, 140))}</span>` : ''}`;
+    return `<button class="pickopt${it.selected ? ' on' : ''}${it.art ? ' hasart' : ''}" data-opt="${i}"
+      ${it.origin ? `style="--opt-accent:${safeColor(originColor(it.origin))}"` : ''}
+      ${text ? `title="${esc(text)}"` : ''}>
+      ${it.art ? `${artImgHtml(it.art, 'pickart')}<span class="pickwords">${words}</span>` : words}
     </button>`;
   }).join('')}</div>`;
 }
