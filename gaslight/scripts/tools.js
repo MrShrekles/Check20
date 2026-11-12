@@ -267,9 +267,13 @@ export function initTools() {
     }
 
     if (state.tool === 'select') {
-      // doors first: click a door to open or close it
+      /* Doors first: click a door to open or close it. The Narrator's table
+         only. A player's click opened it on their screen alone, nobody else
+         saw it, and the open door was a gap in the walls that hold their
+         token until the next board, which might not come for a long time.
+         Their click goes on to their own token, or says who opens doors. */
       const dk = doorHit(w.x, w.y);
-      if (dk) {
+      if (dk && !isPlayerMode()) {
         const d = state.light.doors[dk];
         d.open = !d.open;
         computeLight(); requestDraw();
@@ -329,6 +333,7 @@ export function initTools() {
       ui.sel.group = [];
       if (hadArt) renderIfOpen('map');
       if (isPlayerMode()) {
+        if (dk) toast('Only the Narrator opens and closes doors.');
         ui.drag = { mode: 'pan', sx, sy, cx: state.cam.x, cy: state.cam.y };
       } else {
         ui.drag = { mode: 'marquee', x0: w.x, y0: w.y, x1: w.x, y1: w.y, add: e.ctrlKey || e.metaKey };

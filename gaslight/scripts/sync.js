@@ -54,6 +54,9 @@ import { shareableItems } from './tokennote.js';
 import { itemsEverywhere } from './order.js';
 import { applyMoveNote, noteMove } from '../../scripts/check20/tokennotes.js';
 import { placeCallFor, takePlaceCall } from './arrivalspot.js';
+import {
+  moveStamp, ownToken, bindOwn, takesMove, stampNarratorMoves, rememberAt, settleOwn,
+} from './movesync.js';
 import { stepPlayer, damagePlayer, withSet } from '../../scripts/check20/narratorset.js';
 
 const arc = () => window.__arc;
@@ -199,6 +202,11 @@ async function write() {
      and the mark would never reach the players. */
   publishNext(a);
 
+  /* A player's token the Narrator moved since the last look gets a new stamp,
+     so the player's browser takes the move and a stale moves document cannot
+     undo it (movesync.js). */
+  stampNarratorMoves(state.items, knownAt, Date.now());
+
   const board = boardOf();
   const json = JSON.stringify(board);
 
@@ -285,7 +293,11 @@ function publishNext(a) {
    The handshake is: a player announces where their token is, the narrator
    materialises it on the board, and it comes back to everyone on the next
    publish. From then on it is the narrator's token — one object, one truth —
-   and the player only ever moves it. */
+   and the player only ever moves it.
+
+   Both may move it. Whichever move is more recent wins on both screens, by the
+   stamp each move carries (movesync.js): `movedAt` on the token, `at` on the
+   moves document. */
 
 const myUid = () => arc()?.uid || '';
 
@@ -363,12 +375,17 @@ function followScene(sceneId, name = 'Scene') {
   for (const k of SCENE_FIELDS) state[k] = sc[k];
 }
 
+/* The Narrator's record of where each player's token last stood in a board or
+   a move, so a token that stands anywhere else was moved on this screen. */
+const knownAt = new Map();
+
 /**
  * Write the narrator's board over this browser's open scene.
  *
- * A player's own token is the one thing they are the authority on, so their
- * position survives the write: taking the narrator's copy would drag the token
- * back under their hand every time a snapshot landed mid-move.
+ * A player's own token takes the board's place unless this browser holds a
+ * newer move of it (movesync.js settleOwn). It used to keep its own place
+ * always, so a Narrator's move of it never reached this screen. A drag in
+ * progress keeps the pointer's place and carries on.
  */
 function applyBoard(board) {
   /* A board with no layers or no items is not one the reader can make sense
@@ -382,6 +399,12 @@ function applyBoard(board) {
   try {
     const uid = myUid();
     const before = state.items.find(i => i.charId === PLAYER_CHAR_ID) || null;
+    /* A board landing while the player drags their own token used to end the
+       drag on the spot: the release never ran, so the wall check never ran,
+       and the token stayed wherever the pointer had got to. The drag is
+       carried over onto the board's copy of the token instead. */
+    const drag = ui.drag;
+    const dragging = isPlayerMode() && drag?.mode === 'move' && !!before && drag.it === before;
     const sc = migrateScene({ ...board, id: state.sceneId, name: board.name },
       board.name || 'Scene', normaliseItem);
 
@@ -409,13 +432,24 @@ function applyBoard(board) {
     }
 
     if (isPlayerMode() && uid) {
-      const mine = state.items.find(i => i.playerUid === uid);
+      /* The narrator's copy of my token is my token. Binding it to the local
+         character is what makes the sheet, the hover plate and "you may only
+         move your own" work — all of which key off charId. Exactly one is
+         bound (movesync.js bindOwn). */
+      const mine = bindOwn(state.items, uid, before?.id, PLAYER_CHAR_ID);
       if (mine) {
-        /* The narrator's copy of my token is my token. Binding it to the local
-           character is what makes the sheet, the hover plate and "you may only
-           move your own" work — all of which key off charId. */
-        mine.charId = PLAYER_CHAR_ID;
-        if (before) { mine.x = before.x; mine.y = before.y; }
+        /* Where it stands: the board's place, which is how a Narrator's move
+           reaches this screen, unless this browser has a newer move the board
+           has not caught up with. Mid-drag, the pointer's place. */
+        const at = dragging
+          ? { x: before.x, y: before.y, movedAt: before.movedAt || 0 }
+          : settleOwn(before, mine);
+        mine.x = at.x; mine.y = at.y;
+        if (at.movedAt) mine.movedAt = at.movedAt;
+        if (dragging) {
+          drag.it = mine;
+          drag.before = drag.before.map(b => (b.id === before.id ? { ...b, id: mine.id } : b));
+        }
       } else if (before) {
         /* The narrator has never heard of me. Keep the token I had and say
            where it is; the next board will carry it for everyone. */
@@ -426,6 +460,7 @@ function applyBoard(board) {
 
     // Anything pointing at an item is pointing at an item that is gone.
     ui.sel.item = null; ui.sel.group = []; ui.hover = null; ui.drag = null;
+    if (dragging) { ui.drag = drag; ui.sel.item = drag.it; }
 
     const used = state.items.concat(state.layers).map(x => +String(x.id).slice(1) || 0);
     // The party arrives on the board too, and its ids come from this counter.
@@ -473,7 +508,10 @@ export function placeTokenForPlayer(uid, { name = 'Player', color = '' } = {}) {
     publishBoard();
     return { it: existing, placed: false };
   }
-  const it = dropToken({ name, color: color || '#4c6e6e', playerUid: uid });
+  /* Stamped, so a moves document they left on this scene in an earlier
+     session does not pull the new token over to where they stood then. */
+  const it = dropToken({ name, color: color || '#4c6e6e', playerUid: uid,
+    movedAt: moveStamp(Date.now(), lastMoves.get(uid)?.at) });
   // A note they wrote before they had a token (B14b) goes on it now.
   applyMoveNote([it], uid, lastMoves.get(uid));
   toast(`${name} placed at centre of view`);
@@ -488,15 +526,20 @@ export function publishMyToken() {
   const it = state.items.find(i => i.charId === PLAYER_CHAR_ID);
   if (!it) return;
   const a = arc();
+  /* This move's stamp: later than any move of this token seen here, the
+     Narrator's included, so the Narrator's table takes it (movesync.js). */
+  it.movedAt = moveStamp(Date.now(), it.movedAt);
   /* Merged, so the player's note (B14b), written by publishMyNote or from the
-     Companion, stays beside the position. */
+     Companion, stays beside the position. `itemId` says which token, for an
+     account with more than one on the map. */
   a.setDoc(a.doc(a.db, 'rooms', session.room, 'moves', a.uid), clean({
     sceneId: state.sceneId,
     x: it.x, y: it.y,
     name: it.name || '',
     color: it.color || '',
     size: it.size || 1,
-    at: Date.now(),
+    itemId: String(it.id || ''),
+    at: it.movedAt,
   }), { merge: true }).catch(err => console.warn('[gaslight] could not send your token:', err));
 }
 
@@ -530,7 +573,15 @@ function applyMove(uid, move) {
     publishBoard();
   }
   if (move.sceneId !== state.sceneId) return;
-  let it = state.items.find(i => i.playerUid === uid);
+  /* A move the Narrator made here and has not published yet is stamped now,
+     so it is weighed against this one rather than lost to it. */
+  stampNarratorMoves(state.items, knownAt, Date.now());
+  let it = ownToken(state.items, uid, move.itemId);
+  /* Only a move newer than the token's last one. This document is read again
+     on every change to it (a note), on a reload and whenever the listener
+     starts over, and each of those used to put the token back where the
+     player last had it, over the Narrator's move. */
+  if (!takesMove(it, move)) return;
 
   applying = true;
   try {
@@ -545,13 +596,15 @@ function applyMove(uid, move) {
         color: move.color || '#4c6e6e',
         size: move.size || 1,
         playerUid: uid,
+        movedAt: Number(move.at) || 0,
       };
       state.items.push(it);
       toast(`${it.name} joined the map`);
     } else {
-      if (it.x === move.x && it.y === move.y) return;
       it.x = move.x; it.y = move.y;
+      it.movedAt = Number(move.at) || 0;
     }
+    rememberAt(knownAt, it);
     computeLight();
     requestDraw();
     onBoard?.();

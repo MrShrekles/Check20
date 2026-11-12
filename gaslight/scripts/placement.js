@@ -122,6 +122,12 @@ export function dropToken(fields = {}) {
 export function bringToCentre(it) {
   const p = dropPoint(it);
   if (!p) { toast(NO_SPOT); return null; }
+  /* A player's token already on the map is held to the walls here too. "Place
+     token" on the sheet brought it to the lit cell nearest the middle of the
+     view, which could be another room behind a closed door: pan there, press
+     it, and the token walked through the wall. */
+  const why = isPlayerMode() && moveRefusal(it, p);
+  if (why) { toast(`${why} Your token stays where it is.`); return null; }
   const before = positionsOf([it]);
   it.x = p.x;
   it.y = p.y;
