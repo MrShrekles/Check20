@@ -239,6 +239,10 @@ Start a fresh session with "do stage S<n> from ROADMAP.md". Then:
 9. Tags: [routine] stages suit a cheaper model. [hard] stages want a top model, or a cheaper one working from a spec a
    top model wrote. One stage per session; parallel agents only on stages that touch different files.
 
+### Rulings given 2026-11-12 (hand check)
+
+Walls: a Wall tool along cell edges, doors on any wall (batch 5). Dark rooms: fully black for players until lit or seen (batch 5). Fixtures: lamps visible to players, an object palette with a Place tool, own images as props (batch 18). Iso: tall objects stand up and hide tokens behind them (batch 19). Details in gaslight/docs/notes/batch-plan.md.
+
 ### Rulings still owed (full text in gaslight/ROADMAP.md, section 5)
 
 D4 lighting and Observation. D7 chat log size. D8 diagonal cost. D9 token art home. D10 trade.

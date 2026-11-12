@@ -65,6 +65,20 @@ Tasks:
 6. Tests for the line walk on square and iso, door open/closed, radius from Observation,
    remembered set. Notes `docs/notes/B5-lamplight.md`.
 
+Rulings from the 2026-11-12 hand check (apply to batch 5):
+- Walls: a **Wall tool** draws walls along cell edges, inside or between rooms; doors go on any wall (a drawn wall or a room edge). Rooms still merge when drawn over each other. Stored in `state.light` beside the cells and doors (e.g. `walls: { edgeKey: true }`), saved and synced; `wallBetween`, the light flood and the line walk all treat a drawn wall like a room edge, and a door on it opens it. Undoable like rooms (B14a `light` action). Must work on square and iso (`cellCorners`, `DOOR_EDGE`).
+- Darkness: unlit and never-seen rooms are **fully black** for players (today they show dim). With task 3, seen-but-not-lit draws dimmed.
+- Build after the movement and sync fix (fix-movement-sync.md) lands, since both touch `tools.js`, `lighting.js` and `arrival.js`.
+
+## Batch 18: Fixtures [hard], Ready (rulings 2026-11-12)
+
+Rulings: lamps and torches are **visible to players** as objects (not only a light source for the Narrator); an **object palette** of placeable fixtures (torch, lamp, chest, table, barrel, pillar, statue, trapdoor, more as art allows) with a Place tool; the Narrator can drop **their own images as props** (image items with `prop: true`, B4) from the palette too. Fixtures go in the Fixtures group; per-item Narrator only applies. Decide where the palette's art comes from (drawn SVG/canvas glyphs first; the user's own images via the existing map image path).
+
+## Batch 19: Standing objects on isometric maps [hard], Ready (ruling 2026-11-12)
+
+Ruling: on an iso map, a tall object (pillar, wall piece, statue, a drawn shape marked tall) **stands up from the floor and hides tokens behind it**: draw Fixtures and Tokens together in one depth order by ground y (painter's order), so a token behind a pillar is covered and one in front covers it. Tokens and fixtures keep their groups for show/hide and lock; only the paint order mixes. Square maps unchanged.
+
+
 ## Batch 6: Journal Share and Show [hard], Done 2026-11-11 (see B6-journal-share.md)
 
 Tasks:
