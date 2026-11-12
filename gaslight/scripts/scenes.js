@@ -37,6 +37,7 @@ import { shareMap, unshareMap } from './roommaps.js';
 import { nextButLocal } from './nextscenes.js';
 import { refreshMood } from './mood.js';
 import { syncArrivalControls } from './arrivalspot.js';
+import { lightMode } from './sight.js';
 
 /* Set by main.js: the panels that have to be redrawn when the map underneath
    them changes. Scenes cannot import them — layers.js and initiative.js both
@@ -1007,7 +1008,17 @@ export function syncSceneChrome() {
   const dim = $('dimRange');
   if (dim) dim.value = Math.round((state.light.dim ?? .55) * 100);
   syncArrivalControls();   // B3: Clear and Place your tokens need a spot
+  syncSightModes();        // B5: line of sight or rooms only
   renderIfOpen('map');
+}
+
+/** The open scene's lighting mode on its two buttons (B5). Forget seen only means something by line of sight. */
+export function syncSightModes() {
+  const mode = lightMode(state.light);
+  document.querySelectorAll('#sightModes [data-sight]')
+    .forEach(b => b.classList.toggle('on', b.dataset.sight === mode));
+  const forget = $('forgetSeenBtn');
+  if (forget) forget.disabled = mode !== 'sight';
 }
 
 /* ---- dropping a map on the map ----

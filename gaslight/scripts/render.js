@@ -6,9 +6,11 @@ import { view, requestDraw, animate, clock } from './view.js';
 import {
   w2s, s2w, itemBounds, lum, drawnY, discY, discR, standRadii, tokenLift,
   isAloft, isoGrid, isoLineRange,
-  cellCorners, CELL_NEIGHBOURS, DOOR_EDGE,
+  cellCorners, CELL_NEIGHBOURS, DOOR_EDGE, cellOf, ckey,
 } from './geometry.js';
-import { regionAt, roomCells, wallEdges } from './lighting.js';
+import { regionAt, roomCells, wallEdges, playerDark } from './lighting.js';
+import { lightMode } from './sight.js';
+import { hasStructure } from './walls.js';
 import { arrivalCells, inArrival } from './arrival.js';
 import { mapPalette } from './theme.js';
 import { woundsMax } from './character.js';
@@ -258,6 +260,11 @@ export function draw() {
   ctx.clearRect(0, 0, W, H);
   const g = state.grid.size, z = state.cam.z, gz = g * z;
   indexLayers();
+  /* A player's screen (or the Narrator's Player view) with something to be
+     dark with: what the party cannot see is not drawn at all (B5), not only
+     covered, so nothing shows through or past the edge of the black. */
+  dark = playerDark();
+  darkSeen = dark && lightMode(state.light) === 'sight' ? (state.light.seen || {}) : null;
 
   /* Map art goes under the grid, which is how every table reads one: the
      images on map layers are painted here, and the layer loop below skips
@@ -308,6 +315,7 @@ export function draw() {
       if (groupOf(it) !== L.type) continue;
       if (it.narrator && state.playerView) continue;
       if (!onScreen(it)) continue;
+      if (dark && hiddenInDark(it)) continue;
       if (paintedUnderGrid(it, L)) continue;
       drawItem(it, L);
     }
@@ -322,8 +330,9 @@ export function draw() {
   drawImageSelection(ctx, w2s, mapPalette());
   // Over the darkness, or a corner clicked in an unlit room could not be seen.
   drawAlignMarks(ctx, w2s, mapPalette());
-  for (const it of ui.sel.group) drawSelection(it);
-  if (ui.sel.item && !ui.sel.group.includes(ui.sel.item)) drawSelection(ui.sel.item);
+  // Over the darkness, so a selection in the dark would give it away (B5).
+  for (const it of ui.sel.group) if (!(dark && hiddenInDark(it))) drawSelection(it);
+  if (ui.sel.item && !ui.sel.group.includes(ui.sel.item) && !(dark && hiddenInDark(ui.sel.item))) drawSelection(ui.sel.item);
   if (ui.temp) drawTemp();
 
   drawPings();
@@ -334,6 +343,42 @@ export function draw() {
 
   // Hold the frame loop only while something on screen is actually moving.
   wantAnimation(pulsing);
+}
+
+/* This frame's darkness (B5): `dark` when what the party cannot see is left
+   out, and `darkSeen` the remembered cells when the scene is by line of
+   sight (null for rooms only, where nothing is remembered). */
+let dark = false;
+let darkSeen = null;
+
+/** A cell the party can see now. */
+const cellVisible = k => computed.litCells.has(k);
+/** A cell the party can see now or has seen: its floor, walls and fixtures are drawn. */
+const cellShown = k => computed.litCells.has(k) || (!!darkSeen && !!darkSeen[k]);
+
+/* The cell an item stands in: a token's or lamp's middle, otherwise the
+   middle of what is drawn. */
+function itemKey(it) {
+  let x = it.x, y = it.y;
+  if (it.kind !== 'token' && it.kind !== 'lamp') {
+    const b = itemBounds(it);
+    if (b) { x = b.x + b.w / 2; y = b.y + b.h / 2; }
+  }
+  const c = cellOf(+x || 0, +y || 0);
+  return ckey(c.cx, c.cy);
+}
+
+/** An edge (a drawn wall or a door) the party has seen from either side. */
+const edgeShown = (cx, cy, dir) =>
+  cellShown(ckey(cx, cy)) || cellShown(dir === 'e' ? ckey(cx + 1, cy) : ckey(cx, cy + 1));
+
+/* For a player in the dark: a token is drawn only where the party sees it
+   now (their own always), anything else only where it has been seen. Map art
+   is the floor of the world and lies under the black. */
+function hiddenInDark(it) {
+  if (it.kind === 'token') return it.charId !== PLAYER_CHAR_ID && !cellVisible(itemKey(it));
+  if (groupOf(it) === 'map') return false;
+  return !cellShown(itemKey(it));
 }
 
 /* Set by drawItem when it paints something that pulses; read at the end of
@@ -461,7 +506,8 @@ function drawRoomsBase() {
   if (!cells.length) return;
   ctx.fillStyle = mapPalette().room;
   ctx.beginPath();
-  for (const [cx, cy] of cells) {
+  for (const [cx, cy, , k] of cells) {
+    if (dark && !cellShown(k)) continue;
     const c = cellCorners(cx, cy);
     const p = w2s(c[0][0], c[0][1]);
     if (p.x > W + s || p.y > H + s || p.x + s < -s || p.y + s < -s) continue;
@@ -487,16 +533,20 @@ function drawWallsAndDoors() {
   ctx.lineWidth = Math.max(1.5, 3 * z);
   ctx.lineCap = 'square';
   ctx.beginPath();
-  for (const [cx, cy, r] of cells) {
+  for (const [cx, cy, r, k] of cells) {
     const c = cellCorners(cx, cy);
     const p = w2s(c[0][0], c[0][1]);
     if (p.x > W + s || p.y > H + s || p.x + s < -s || p.y + s < -s) continue;
+    /* In a player's dark (B5), a wall is drawn when the cell on either side
+       of it has been seen: from inside, or from outside looking at it. */
+    const here = !dark || cellShown(k);
     /* A wall stands wherever the cell beyond an edge is not the same room.
        Edge `i` is always the one shared with CELL_NEIGHBOURS[i], for a square
        and a diamond alike, so this is the same four tests either way. */
     for (let i = 0; i < 4; i++) {
       const [dx, dy] = CELL_NEIGHBOURS[i];
       if (regionAt(cx + dx, cy + dy) === r) continue;
+      if (!here && !cellShown(ckey(cx + dx, cy + dy))) continue;
       const a = w2s(c[i][0], c[i][1]);
       const b = w2s(c[(i + 1) % 4][0], c[(i + 1) % 4][1]);
       ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y);
@@ -508,6 +558,7 @@ function drawWallsAndDoors() {
     const c = cellCorners(cx, cy);
     const p = w2s(c[0][0], c[0][1]);
     if (p.x > W + s || p.y > H + s || p.x + s < -s || p.y + s < -s) continue;
+    if (dark && !edgeShown(cx, cy, dir)) continue;
     const i = DOOR_EDGE[dir] ?? 1;
     const a = w2s(c[i][0], c[i][1]);
     const b = w2s(c[(i + 1) % 4][0], c[(i + 1) % 4][1]);
@@ -518,6 +569,7 @@ function drawWallsAndDoors() {
   for (const k of doorKeys) {
     const d = L.doors[k];
     const [cx, cy, dir] = k.split(','); const x = +cx, y = +cy;
+    if (dark && !edgeShown(x, y, dir)) continue;
     const i = DOOR_EDGE[dir] ?? 1;
     const c = cellCorners(x, y);
     const ea = w2s(c[i][0], c[i][1]);
@@ -584,24 +636,41 @@ function drawDarkness() {
   const { ctx, offCv, offCtx: o, W, H, DPR } = view;
   const L = state.light;
   if (!L.enabled) return;
-  if (!roomCells().length) return;
-  const g = state.grid.size, z = state.cam.z, s = g * z;
+  // Rooms or drawn walls (B5): with neither there is nothing to be dark with.
+  if (!hasStructure(L)) return;
   const P = mapPalette();
-  const alpha = state.playerView ? P.fogAlphaPlayer : L.dim;
+  /* A player: fully black where never seen (B5 ruling), and by line of sight
+     the remembered cells at fogAlphaSeen. The Narrator: the old dim. */
+  const alpha = state.playerView ? (P.fogAlphaPlayer ?? 1) : L.dim;
   if (alpha <= 0) return;
   o.setTransform(DPR, 0, 0, DPR, 0, 0);
   o.clearRect(0, 0, W, H);
   o.globalCompositeOperation = 'source-over';
   o.globalAlpha = alpha;
-  o.fillStyle = P.fog;
+  o.fillStyle = state.playerView ? (P.fogPlayer || P.fog) : P.fog;
   o.fillRect(0, 0, W, H);
-  o.globalAlpha = 1;
   o.globalCompositeOperation = 'destination-out';
   o.fillStyle = '#000';
+  /* Seen but not visible: cut part way, so `fogAlphaSeen` of the black stays.
+     One path for all of them, filled once, so the seams do not cut twice. */
+  if (state.playerView && computed.seenOnly.length) {
+    o.globalAlpha = 1 - (P.fogAlphaSeen ?? .6) / alpha;
+    cutCells(o, computed.seenOnly);
+  }
+  o.globalAlpha = 1;
+  cutCells(o, computed.litList);
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.drawImage(offCv, 0, 0);
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+}
+
+/* Cut these cells out of the darkness, as one path filled once. The list is
+   parsed when the light is worked out, not here. */
+function cutCells(o, list) {
+  const { W, H } = view;
+  const s = state.grid.size * state.cam.z;
   o.beginPath();
-  for (const k of computed.litCells) {
-    const c = k.indexOf(',');
-    const cx = +k.slice(0, c), cy = +k.slice(c + 1);
+  for (const [cx, cy] of list) {
     const corners = cellCorners(cx, cy);
     const first = w2s(corners[0][0], corners[0][1]);
     if (first.x > W + s || first.y > H + s || first.x + s < -s || first.y + s < -s) continue;
@@ -618,9 +687,6 @@ function drawDarkness() {
     o.closePath();
   }
   o.fill();
-  ctx.setTransform(1, 0, 0, 1, 0, 0);
-  ctx.drawImage(offCv, 0, 0);
-  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
 }
 
 /* The arrival spot (B3): a soft dashed line round the outside of its cells,

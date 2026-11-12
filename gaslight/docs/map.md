@@ -6,10 +6,23 @@ such as **One look** is a section heading; the README's index says which file ho
 ## How the lighting works
 
 A room is a set of grid cells sharing a region id; overlapping rooms merge.
-`computeLight()` flood-fills from every token on a visible non-narrator token
-layer plus every lamp. Light spreads freely inside a region and crosses into a
-neighbouring region only through an **open** door. Unlit cells get a darkness
-overlay — `light.dim` for the narrator, a hard 0.97 in Player view.
+A wall is any edge between two regions (outside counts as one) or an edge drawn
+with the Rooms tool's Wall mode (`light.walls`); an **open** door on either opens
+it. `scripts/walls.js` holds that rule for everything that asks it.
+
+Each scene has a lighting mode (B5, see `docs/notes/B5-lamplight.md`):
+
+- **Line of sight** (`light.mode: 'sight'`, every new scene): each party token
+  sees 30 ft plus 5 ft per 2 Observation along straight lines that cross no wall
+  or shut door (`scripts/sight.js`); a lamp lights 30 ft the same way. What the
+  party has seen is remembered in `light.seen`.
+- **Rooms only** (no `mode`, every scene saved before B5): `computeLight()`
+  flood-fills from every token and lamp in a shown group. Light spreads freely
+  inside a region and crosses into a neighbouring region only through an open
+  door.
+
+The Narrator sees what is not visible under `light.dim`. A player sees it fully
+black, or dimmed where it has been seen, and nothing in it is drawn.
 
 ## Moving things on the map
 

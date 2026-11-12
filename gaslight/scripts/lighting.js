@@ -27,7 +27,8 @@ export function roomCells() {
     const out = [];
     for (const k in state.light.cells) {
       const c = k.indexOf(',');
-      out.push([+k.slice(0, c), +k.slice(c + 1), state.light.cells[k]]);
+      // The key rides along so a player's darkness test needs no string work per frame.
+      out.push([+k.slice(0, c), +k.slice(c + 1), state.light.cells[k], k]);
     }
     computed.rooms = out;
     const walls = [];
@@ -239,17 +240,6 @@ export function forgetSeen() {
   computeLight();
 }
 
-/**
- * Is a cell dark for this screen? Only a player's (or the Narrator's Player
- * view) with lighting on and something to be dark with. 'black' never seen
- * (or, rooms only, not lit), 'dim' seen but not visible now, '' visible.
- */
-export function darkness(k) {
-  if (!playerDark()) return '';
-  if (computed.litCells.has(k)) return '';
-  if (lightMode(state.light) === 'sight' && state.light.seen?.[k]) return 'dim';
-  return 'black';
-}
-
-/** True when this screen hides what the party cannot see. */
+/** True when this screen hides what the party cannot see (B5): a player's,
+    or the Narrator's Player view, with lighting on and rooms or walls. */
 export const playerDark = () => !!state.playerView && !!state.light?.enabled && hasStructure(state.light);

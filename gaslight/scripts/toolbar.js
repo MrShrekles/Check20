@@ -4,7 +4,9 @@ import { state } from './state.js';
 import { $, toast } from './dom.js';
 import { view, requestDraw } from './view.js';
 import { s2w } from './geometry.js';
-import { computeLight } from './lighting.js';
+import { computeLight, forgetSeen } from './lighting.js';
+import { publishSoon } from './sync.js';
+import { syncSightModes } from './scenes.js';
 import { toolAllowed } from './session.js';
 import { cancelPoly } from './tools.js';
 import { renderRoster } from './roster.js';
@@ -149,6 +151,21 @@ export function initToolbar() {
     state.light.enabled = !state.light.enabled;
     this.classList.toggle('on', state.light.enabled);
     computeLight(); requestDraw();
+  });
+  /* Line of sight or rooms only (B5), per scene. A scene saved before line
+     of sight has no mode and stays rooms only until it is switched here. */
+  $('sightModes').addEventListener('click', e => {
+    const b = e.target.closest('[data-sight]'); if (!b) return;
+    state.light.mode = b.dataset.sight === 'sight' ? 'sight' : 'rooms';
+    syncSightModes();
+    computeLight(); requestDraw(); publishSoon();
+    toast(state.light.mode === 'sight'
+      ? 'Line of sight: tokens see 30 ft plus 5 ft per 2 Observation'
+      : 'Rooms only: a token lights its whole room');
+  });
+  $('forgetSeenBtn').addEventListener('click', () => {
+    forgetSeen(); requestDraw(); publishSoon();
+    toast('The party forgets what it has seen here');
   });
   $('dimRange').addEventListener('input', function () {
     state.light.dim = +this.value / 100; requestDraw();

@@ -83,7 +83,11 @@ const MAPS = {
     doorShut: '#af8000',
     doorMark: '#ffd700',
     fog: '#04070a',
-    fogAlphaPlayer: .97,
+    /* A player's dark (B5 ruling): never seen is fully black, seen but not
+       visible now is the same black at fogAlphaSeen. */
+    fogPlayer: '#04070a',
+    fogAlphaPlayer: 1,
+    fogAlphaSeen: .62,
     tokenEdge: 'rgba(10,10,10,.85)',
     tokenInner: 'rgba(255,250,240,.35)',
     tokenInk: '#0a0a0a',
@@ -107,7 +111,9 @@ const MAPS = {
     doorShut: '#8a6a00',
     doorMark: '#7a5c00',
     fog: '#404b50',
-    fogAlphaPlayer: .9,
+    fogPlayer: '#0b0e10',
+    fogAlphaPlayer: 1,
+    fogAlphaSeen: .6,
     tokenEdge: 'rgba(40,32,20,.75)',
     tokenInner: 'rgba(255,255,255,.45)',
     tokenInk: '#241d12',

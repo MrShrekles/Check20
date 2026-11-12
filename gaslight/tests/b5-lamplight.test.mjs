@@ -10,6 +10,7 @@
 import { state, computed, makeDefaultLayers, makeScene, migrateScene, DEFAULT_LIGHT } from '../scripts/state.js';
 import {
   addRoomRect, nearestEdge, computeLight, invalidateRooms, edgeKey, cleanDoors, wallEdges, sightFeet,
+  forgetSeen, playerDark,
 } from '../scripts/lighting.js';
 import {
   lineClear, sightCells, visibleCells, rememberSeen, revealedSet, feetToCells, lightMode,
@@ -18,7 +19,7 @@ import {
   edgeBetween, edgeCells, isEdgeKey, stepBlocked, hasWalls, hasStructure, doorFits, setWall,
 } from '../scripts/walls.js';
 import { cellCorners } from '../scripts/geometry.js';
-import { reachable, wallBetween } from '../scripts/arrival.js';
+import { reachable, wallBetween, moveVerdict, playerDropCell } from '../scripts/arrival.js';
 import { lightSnapshot, lightAction, putLight, sameLight } from '../scripts/undo.js';
 
 let pass = 0, fail = 0;
@@ -337,6 +338,54 @@ function buildSight(type) {
   state.light.mode = 'sight';
   computeLight();
   is(computed.litCells.size, 7, 'switched to line of sight: 30 ft of it');
+}
+
+/* ==== 7. Forget seen, and whose screen is dark ==== */
+{
+  fresh('square');
+  addRoomRect(0, 0, 20, 0);
+  state.light.mode = 'sight';
+  const t = { id: 't', kind: 'token', layerId: 'g-tokens', ...middle(0, 0), size: 1 };
+  state.items = [t];
+  computeLight();
+  Object.assign(t, middle(14, 0));
+  computeLight();
+  is([computed.litCells.size, Object.keys(state.light.seen).length, computed.seenOnly.length], [13, 20, 7],
+    'jumped down the hall: 13 visible, 20 seen (cell 7 never was), 7 remembered only');
+  is(computed.litList.length, computed.litCells.size, 'the visible cells are parsed for the renderer');
+  forgetSeen();
+  is([Object.keys(state.light.seen).sort(), computed.seenOnly.length],
+    [[...computed.litCells].sort(), 0], 'Forget seen keeps only what is visible now');
+
+  state.playerView = false;
+  is(playerDark(), false, 'the Narrator\'s own view is never black');
+  state.playerView = true;
+  is(playerDark(), true, 'a player\'s view, or Player view, is');
+  state.light.enabled = false;
+  is(playerDark(), false, 'not with lighting off');
+  computeLight();
+  is([computed.litCells.size, computed.seenOnly.length], [0, 0], 'and lighting off works out nothing');
+  state.light.enabled = true;
+  fresh('square');
+  state.playerView = true;
+  is(playerDark(), false, 'and not on a map with no rooms and no walls');
+  state.playerView = false;
+}
+
+/* ==== 8. B3: a player's move and drop by line of sight ==== */
+{
+  // A 10-cell hall; a player at 0 sees 0..6. A move to 5 is fine, to 9 is dark.
+  const light = { mode: 'sight', cells: {}, doors: {}, walls: {}, seen: { '8,0': 1 } };
+  for (let x = 0; x < 10; x++) light.cells[`${x},0`] = 'r1';
+  const vis = sightCells(light, 0, 0, 6);
+  is(moveVerdict({ from: { cx: 0, cy: 0 }, to: { cx: 5, cy: 0 }, light, revealed: vis }), 'ok', 'a move within sight is fine');
+  is(moveVerdict({ from: { cx: 0, cy: 0 }, to: { cx: 9, cy: 0 }, light, revealed: vis }), 'dark', 'a move past it is not');
+  is(moveVerdict({ from: { cx: 0, cy: 0 }, to: { cx: 8, cy: 0 }, light, revealed: vis }), 'dark',
+    'a remembered cell is not visible: moves are held to what is seen now');
+  const drop = revealedSet(light, vis);
+  ok(drop.has('8,0') && drop.has('3,0') && !drop.has('9,0'), 'a drop may land on what is visible or remembered');
+  is(playerDropCell({ viewCell: { cx: 9, cy: 0 }, revealed: drop, lightOn: true }), { cx: 8, cy: 0 },
+    'the nearest such cell to the middle of the view');
 }
 
 /* ---- report ---- */
