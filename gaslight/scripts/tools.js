@@ -9,9 +9,10 @@ import {
   invalidateBounds, placementOf, setPlacement,
 } from './geometry.js';
 import {
-  computeLight, addRoomRect, cutRoomRect, nearestEdge, edgeSides, regionAt,
+  computeLight, addRoomRect, cutRoomRect, nearestEdge, edgeKey, cleanDoors,
   invalidateRooms,
 } from './lighting.js';
+import { setWall, doorFits } from './walls.js';
 import { pick, pickStack, chooseFromStack, lockedUnder, doorHit, itemFree, lockReason, lockedItemAt } from './hittest.js';
 import { itemLocked } from './itemflags.js';
 import { addPing } from './render.js';
@@ -57,6 +58,13 @@ import {
    to everyone as though it were a fresh move. Not offering it is the safe
    answer; dragging the token back is one gesture. */
 const keep = action => { if (!isPlayerMode()) remember(action); };
+
+/* A drawn wall came or went (B5): the parsed walls are stale, a door left on
+   an edge that is now no wall at all goes, and the light follows. */
+function wallChanged(changed) {
+  if (!changed) return;
+  invalidateRooms(); cleanDoors(); computeLight(); requestDraw();
+}
 
 /**
  * Step the history one way. Refused mid-drag and mid-polygon, where the
@@ -355,8 +363,8 @@ export function initTools() {
       if (state.roomMode === 'door') {
         const ek = nearestEdge(w.x, w.y);
         if (!ek) { toast('Click closer to a wall edge'); return; }
-        const [a, b] = edgeSides(ek);
-        if (regionAt(a.x, a.y) === null && regionAt(b.x, b.y) === null) { toast('Doors go on room walls'); return; }
+        // On any wall: a room edge or one drawn with the Wall tool (B5).
+        if (!doorFits(state.light, ek)) { toast('Doors go on walls. Draw one with Wall, or use a room edge.'); return; }
         // Placing and taking off a door is undoable (B14a); opening one is not.
         const before = lightSnapshot(state.light);
         if (state.light.doors[ek]) {
@@ -368,6 +376,23 @@ export function initTools() {
         }
         keep(lightAction(before, state.light));
         computeLight(); requestDraw(); return;
+      }
+      /* Wall (B5): click an edge to add or take off a drawn wall; drag to
+         carry on along the same line. The first edge decides both what the
+         drag does (adds if it had no wall, takes off if it had one) and the
+         line it runs along, so a hand that wanders still draws one straight
+         run, and a fast drag fills every edge it skipped. */
+      if (state.roomMode === 'wall') {
+        const ek = nearestEdge(w.x, w.y);
+        if (!ek) { toast('Click closer to a cell edge'); return; }
+        const [x, y, dir] = ek.split(',');
+        const on = !state.light.walls?.[ek];
+        ui.drag = {
+          mode: 'wall', on, dir, before: lightSnapshot(state.light),
+          line: dir === 'e' ? +x : +y, at: dir === 'e' ? +y : +x,
+        };
+        wallChanged(setWall(state.light, ek, on));
+        return;
       }
       const c = cellOf(w.x, w.y);
       ui.drag = { mode: 'room', c0: c };
@@ -568,6 +593,18 @@ export function initTools() {
       ui.temp.c0y = Math.min(drag.c0.cy, c.cy); ui.temp.c1y = Math.max(drag.c0.cy, c.cy);
       drag.c1 = c;
     }
+    else if (drag.mode === 'wall') {
+      const c = cellOf(w.x, w.y);
+      const to = drag.dir === 'e' ? c.cy : c.cx;
+      let changed = false;
+      for (let p = drag.at; p !== to;) {
+        p += to > p ? 1 : -1;
+        const k = drag.dir === 'e' ? edgeKey(drag.line, p, 'e') : edgeKey(p, drag.line, 's');
+        changed = setWall(state.light, k, drag.on) || changed;
+      }
+      drag.at = to;
+      wallChanged(changed);
+    }
     requestDraw();
   });
 
@@ -707,6 +744,10 @@ export function initTools() {
       if (state.roomMode === 'cut') cutRoomRect(drag.c0.cx, drag.c0.cy, c1.cx, c1.cy);
       else addRoomRect(drag.c0.cx, drag.c0.cy, c1.cx, c1.cy);
       keep(lightAction(before, state.light));
+    }
+    else if (drag.mode === 'wall') {
+      // The whole run is one undo (B14a); a run that changed nothing, none.
+      keep(lightAction(drag.before, state.light));
     }
     ui.temp = null; ui.drag = null; requestDraw();
   });

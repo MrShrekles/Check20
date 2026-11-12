@@ -5,9 +5,11 @@
 
 import { state, computed, groupLayerOf } from './state.js';
 import { cellOf, ckey, cellEdgeMid, cellCorners } from './geometry.js';
+import { edgeKey, stepBlocked } from './walls.js';
 
-/** dir is 'e' (edge to cx+1) or 's' (edge to cy+1). */
-export const edgeKey = (cx, cy, dir) => cx + ',' + cy + ',' + dir;
+/* The edge key lives in walls.js since B5 (drawn walls use it too); it is
+   passed on from here so the modules that always imported it here still do. */
+export { edgeKey };
 
 export const regionAt = (cx, cy) => state.light.cells[ckey(cx, cy)] ?? null;
 
@@ -24,9 +26,21 @@ export function roomCells() {
       out.push([+k.slice(0, c), +k.slice(c + 1), state.light.cells[k]]);
     }
     computed.rooms = out;
+    const walls = [];
+    for (const k in state.light.walls || {}) {
+      const [x, y, dir] = k.split(',');
+      walls.push([+x, +y, dir]);
+    }
+    computed.walls = walls;
     computed.roomsDirty = false;
   }
   return computed.rooms;
+}
+
+/** The drawn walls (B5), parsed: [cx, cy, 'e'|'s']. Same cache as the rooms. */
+export function wallEdges() {
+  roomCells();
+  return computed.walls || [];
 }
 
 export function addRoomRect(c0x, c0y, c1x, c1y) {
@@ -58,10 +72,12 @@ export function cutRoomRect(c0x, c0y, c1x, c1y) {
   invalidateRooms(); cleanDoors(); computeLight();
 }
 
-/** Drop doors left floating after their rooms were cut away. */
+/** Drop doors left floating after their rooms were cut away. A door on a
+    drawn wall (B5) stays: the wall is still there to hold it. */
 export function cleanDoors() {
   const L = state.light;
   for (const k of Object.keys(L.doors)) {
+    if (L.walls?.[k]) continue;
     const [cx, cy, dir] = k.split(',');
     const x = +cx, y = +cy;
     const a = regionAt(x, y);
@@ -135,7 +151,6 @@ export function computeLight() {
     seeds.push(it);
   }
 
-  const openDoor = k => L.doors[k] && L.doors[k].open;
   for (const s of seeds) {
     const { cx, cy } = cellOf(s.x, s.y);
     if (regionAt(cx, cy) === null) continue;
@@ -145,17 +160,13 @@ export function computeLight() {
     while (q.length) {
       const [x, y] = q.pop();
       lit.add(ckey(x, y));
-      const here = regionAt(x, y);
-      const nb = [
-        [x + 1, y, edgeKey(x, y, 'e')], [x - 1, y, edgeKey(x - 1, y, 'e')],
-        [x, y + 1, edgeKey(x, y, 's')], [x, y - 1, edgeKey(x, y - 1, 's')],
-      ];
-      for (const [nx, ny, ek] of nb) {
+      /* A room edge or a drawn wall stops the flood unless an open door
+         sits on it (walls.js). Outside is never lit. */
+      for (const [nx, ny] of [[x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]]) {
         const nk = ckey(nx, ny);
         if (seen.has(nk)) continue;
-        const nr = regionAt(nx, ny);
-        if (nr === null) continue;
-        if (nr !== here && !openDoor(ek)) continue;
+        if (regionAt(nx, ny) === null) continue;
+        if (stepBlocked(L, x, y, nx, ny)) continue;
         seen.add(nk); q.push([nx, ny]);
       }
     }

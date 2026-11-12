@@ -8,7 +8,7 @@ import {
   isAloft, isoGrid, isoLineRange,
   cellCorners, CELL_NEIGHBOURS, DOOR_EDGE,
 } from './geometry.js';
-import { regionAt, roomCells } from './lighting.js';
+import { regionAt, roomCells, wallEdges } from './lighting.js';
 import { arrivalCells, inArrival } from './arrival.js';
 import { mapPalette } from './theme.js';
 import { woundsMax } from './character.js';
@@ -479,7 +479,9 @@ function drawWallsAndDoors() {
   const cells = groupHidden('map') ? [] : roomCells();
   const P = mapPalette();
   const doorKeys = groupHidden('draw') ? [] : Object.keys(L.doors);
-  if (!cells.length && !doorKeys.length) return;
+  // Drawn walls (B5) are part of the Room, like the room edges.
+  const drawn = groupHidden('map') ? [] : wallEdges();
+  if (!cells.length && !doorKeys.length && !drawn.length) return;
   ctx.save();
   ctx.strokeStyle = mapPalette().wall;
   ctx.lineWidth = Math.max(1.5, 3 * z);
@@ -499,6 +501,17 @@ function drawWallsAndDoors() {
       const b = w2s(c[(i + 1) % 4][0], c[(i + 1) % 4][1]);
       ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y);
     }
+  }
+  /* A drawn wall is the edge its key names, drawn the way a door finds its
+     edge (DOOR_EDGE), so it lies along the cell on either grid. */
+  for (const [cx, cy, dir] of drawn) {
+    const c = cellCorners(cx, cy);
+    const p = w2s(c[0][0], c[0][1]);
+    if (p.x > W + s || p.y > H + s || p.x + s < -s || p.y + s < -s) continue;
+    const i = DOOR_EDGE[dir] ?? 1;
+    const a = w2s(c[i][0], c[i][1]);
+    const b = w2s(c[(i + 1) % 4][0], c[(i + 1) % 4][1]);
+    ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y);
   }
   ctx.stroke();
 

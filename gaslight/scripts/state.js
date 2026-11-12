@@ -54,7 +54,9 @@ export const SCENE_FIELDS = [
   'items', 'layers', 'activeLayerId', 'grid', 'cam', 'light', 'tint', 'scale',
 ];
 
-export const DEFAULT_LIGHT = () => ({ enabled: true, dim: .55, cells: {}, doors: {}, nextRegion: 1 });
+/* `walls` (B5) holds the edges the Narrator drew with the Wall tool, keyed
+   like doors (`edgeKey`), each `true`. An old scene has none: `{}`. */
+export const DEFAULT_LIGHT = () => ({ enabled: true, dim: .55, cells: {}, doors: {}, walls: {}, nextRegion: 1 });
 
 /** No wash at all until a narrator asks for one: amount 0 skips the pass. */
 export const DEFAULT_TINT = () => ({ color: '#20304a', amount: 0 });
@@ -124,6 +126,7 @@ export const state = {
     dim: .55,                   // narrator-side darkness for unlit rooms
     cells: {},                  // "x,y" -> regionId
     doors: {},                  // edgeKey -> {open}
+    walls: {},                  // edgeKey -> true, drawn with the Wall tool (B5)
     nextRegion: 1,
   },
   tint: DEFAULT_TINT(),
@@ -168,6 +171,7 @@ export const ui = {
 export const computed = {
   litCells: new Set(),   // "x,y" keys reachable by a light source
   rooms: [],             // [cx, cy, regionId] parsed from light.cells
+  walls: [],             // [cx, cy, 'e'|'s'] parsed from light.walls (B5)
   roomsDirty: true,
 };
 

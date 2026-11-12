@@ -286,7 +286,8 @@ export function canRestack(items, it, where) {
 /* ---- rooms and doors (B14a) ----
 
    They are not items: they are `state.light.cells` (cell to room id),
-   `state.light.doors` (wall edge to { open }) and `nextRegion`. A room drag
+   `state.light.doors` (wall edge to { open }), `nextRegion`, and since B5
+   `state.light.walls` (drawn wall edge to true). A room drag
    can merge regions and a cut drops the doors left floating, so a change is
    recorded as the whole of the three, before and after, rather than as a
    list of cells. A map's room plan is some hundreds of short keys; fifty of
@@ -298,10 +299,11 @@ export function canRestack(items, it, where) {
    shut of every door that is still there, and takes a fresh copy of the side
    it leaves, so a redo brings back the door as it was last left too. */
 
-/** The rooms and doors of a scene's `light`, as a copy. */
+/** The rooms, drawn walls (B5) and doors of a scene's `light`, as a copy. */
 export function lightSnapshot(L) {
   return {
     cells: { ...(L?.cells || {}) },
+    walls: { ...(L?.walls || {}) },
     doors: copy(L?.doors || {}),
     nextRegion: L?.nextRegion ?? 1,
   };
@@ -317,6 +319,7 @@ function sameKeys(a, b, eq) {
 /** Whether two snapshots hold the same rooms and doors. */
 export const sameLight = (a, b) => !!a && !!b && a.nextRegion === b.nextRegion
   && sameKeys(a.cells, b.cells, (x, y) => x === y)
+  && sameKeys(a.walls || {}, b.walls || {}, (x, y) => !!x === !!y)
   && sameKeys(a.doors, b.doors, (x, y) => !!x?.open === !!y?.open);
 
 /**
@@ -341,6 +344,7 @@ export function putLight(L, snap) {
     if (L.doors?.[k]) doors[k].open = !!L.doors[k].open;
   }
   L.cells = { ...(snap.cells || {}) };
+  L.walls = { ...(snap.walls || {}) };
   L.doors = doors;
   L.nextRegion = snap.nextRegion ?? 1;
 }

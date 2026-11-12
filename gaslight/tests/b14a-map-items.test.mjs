@@ -124,10 +124,10 @@ const groupIds = (items, g) => items.filter(i => groupOf(i) === g).map(i => i.id
 {
   const L = { enabled: true, dim: 0.5, cells: { '0,0': 'r1', '1,0': 'r1' }, doors: { '0,0,e': { open: true } }, nextRegion: 2 };
   const s = lightSnapshot(L);
-  is(s, { cells: { '0,0': 'r1', '1,0': 'r1' }, doors: { '0,0,e': { open: true } }, nextRegion: 2 }, 'cells, doors and nextRegion, nothing else');
+  is(s, { cells: { '0,0': 'r1', '1,0': 'r1' }, walls: {}, doors: { '0,0,e': { open: true } }, nextRegion: 2 }, 'cells, drawn walls (B5), doors and nextRegion, nothing else');
   L.cells['5,5'] = 'r9'; L.doors['0,0,e'].open = false;
   ok(!('5,5' in s.cells) && s.doors['0,0,e'].open === true, 'a copy: later edits do not reach it');
-  is(lightSnapshot(null), { cells: {}, doors: {}, nextRegion: 1 }, 'no light: empty rooms');
+  is(lightSnapshot(null), { cells: {}, walls: {}, doors: {}, nextRegion: 1 }, 'no light: empty rooms');
 
   const a = { cells: { '0,0': 'r1' }, doors: { k: { open: false } }, nextRegion: 2 };
   ok(sameLight(a, JSON.parse(JSON.stringify(a))), 'same rooms and doors: same');

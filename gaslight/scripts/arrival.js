@@ -16,7 +16,7 @@
    `light` object (`cells`, `doors`, and since B3 `arrival`). */
 
 import { ckey } from './geometry.js';
-import { edgeKey } from './lighting.js';
+import { stepBlocked } from './walls.js';
 
 const regionOf = (light, c) => light?.cells?.[ckey(c.cx, c.cy)] ?? null;
 
@@ -31,28 +31,32 @@ export const hasRooms = light => !!light?.cells && Object.keys(light.cells).leng
 /**
  * Is there a wall between two neighbouring cells?
  *
- * Same region (both outside included): no. Different regions: yes, unless the
- * edge they share holds an open door. Cells of different regions that are not
- * neighbours have no single step between them, so that is a wall as well.
+ * Same region (both outside included): no, unless the Narrator drew a wall on
+ * that edge (B5). Different regions: yes. Either way an open door on the edge
+ * opens it. Cells of different regions that are not neighbours have no single
+ * step between them, so that is a wall as well. The rule is walls.js's
+ * `stepBlocked`, shared with the light and the line of sight.
  */
 export function wallBetween(a, b, light) {
-  if (regionOf(light, a) === regionOf(light, b)) return false;
-  let ek;
-  if (b.cy === a.cy && b.cx === a.cx + 1) ek = edgeKey(a.cx, a.cy, 'e');
-  else if (b.cy === a.cy && a.cx === b.cx + 1) ek = edgeKey(b.cx, b.cy, 'e');
-  else if (b.cx === a.cx && b.cy === a.cy + 1) ek = edgeKey(a.cx, a.cy, 's');
-  else if (b.cx === a.cx && a.cy === b.cy + 1) ek = edgeKey(b.cx, b.cy, 's');
-  else return true;
-  return !light?.doors?.[ek]?.open;
+  return stepBlocked(light, a.cx, a.cy, b.cx, b.cy);
 }
 
-/** The rooms' bounding box in cells, or null when there are no rooms. */
+/** The bounding box in cells of the rooms and drawn walls, or null when there are none. */
 function roomBox(light) {
   let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
-  for (const k in light?.cells || {}) {
-    const { cx, cy } = parseKey(k);
+  const take = (cx, cy) => {
     if (cx < x0) x0 = cx; if (cx > x1) x1 = cx;
     if (cy < y0) y0 = cy; if (cy > y1) y1 = cy;
+  };
+  for (const k in light?.cells || {}) {
+    const { cx, cy } = parseKey(k);
+    take(cx, cy);
+  }
+  // A drawn wall's edge touches its own cell and the one past it.
+  for (const k in light?.walls || {}) {
+    const [x, y, dir] = k.split(',');
+    take(+x, +y);
+    take(dir === 'e' ? +x + 1 : +x, dir === 's' ? +y + 1 : +y);
   }
   return x0 === Infinity ? null : { x0, y0, x1, y1 };
 }
