@@ -1074,6 +1074,27 @@ canvas.tool-erase {
   left: calc(10px + var(--keys-w) + var(--space-2))
 }
 
+/* Never thinner than the Sheet button, and the hint stays on one line: a bar
+   squeezed to nothing wrapped its hint a word a line and grew a column tall
+   over the character chip. */
+.stage > .quickbar {
+  min-width: 140px
+}
+
+.stage > .quickbar .qbempty {
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis
+}
+
+/* With the sheet's panel open there is no room for the bar beside the chip,
+   so it rides one row above it, stopping where the chip does. */
+.stage > .edgerail:has(.edgepanel:not([hidden])) ~ .quickbar {
+  right: calc(min(470px, 46vw) + 56px);
+  bottom: calc(10px + 44px)
+}
+
 /* The river ends above it rather than running underneath. */
 .river {
   bottom: 44px
