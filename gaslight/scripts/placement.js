@@ -21,7 +21,9 @@ import { view, requestDraw } from './view.js';
 import { s2w, snapCenter, cellOf, ckey, cellCorners } from './geometry.js';
 import { computeLight } from './lighting.js';
 import { isPlayerMode } from './session.js';
-import { playerDropCell, hasRooms, moveVerdict } from './arrival.js';
+import { playerDropCell, moveVerdict } from './arrival.js';
+import { hasStructure } from './walls.js';
+import { revealedSet } from './sight.js';
 import { remember, createAction, moveAction, positionsOf } from './undo.js';
 
 export const NO_SPOT = 'No revealed spot to stand in yet. Ask the Narrator.';
@@ -42,11 +44,22 @@ export function cellMiddle(cx, cy) {
 const keyAt = (x, y) => { const c = cellOf(x, y); return ckey(c.cx, c.cy); };
 
 /**
- * What a player can see: the lit cells, or null when everything is visible
- * (lighting off, or a scene with no rooms, where nothing is drawn dark).
+ * What a player can see: the visible cells (line of sight, or the lit rooms
+ * when the scene is rooms only), or null when everything is visible (lighting
+ * off, or a scene with no rooms and no drawn walls, where nothing is drawn
+ * dark). A move is held to this (B3, B5).
  */
 export function revealedCells(lit = computed.litCells) {
-  return state.light?.enabled && hasRooms(state.light) ? lit : null;
+  return state.light?.enabled && hasStructure(state.light) ? lit : null;
+}
+
+/**
+ * Where a player may drop a token: by line of sight, what is visible now or
+ * has been seen (B5); rooms only, what is lit. Null when everything is.
+ */
+export function dropCells(lit = computed.litCells) {
+  const r = revealedCells(lit);
+  return r && revealedSet(state.light, r);
 }
 
 /**
@@ -59,7 +72,7 @@ export function playerSpot(except = null) {
   const taken = new Set(state.items
     .filter(i => i.kind === 'token' && i !== except)
     .map(i => keyAt(i.x, i.y)));
-  const revealed = revealedCells();
+  const revealed = dropCells();
   const cell = playerDropCell({
     viewCell: cellOf(c.x, c.y),
     arrival: state.light?.arrival,

@@ -7,10 +7,13 @@
  * world points a click would use, and the answers compared.
  */
 
-import { state, computed, makeDefaultLayers, migrateScene, DEFAULT_LIGHT } from '../scripts/state.js';
+import { state, computed, makeDefaultLayers, makeScene, migrateScene, DEFAULT_LIGHT } from '../scripts/state.js';
 import {
-  addRoomRect, nearestEdge, computeLight, invalidateRooms, edgeKey, cleanDoors, wallEdges,
+  addRoomRect, nearestEdge, computeLight, invalidateRooms, edgeKey, cleanDoors, wallEdges, sightFeet,
 } from '../scripts/lighting.js';
+import {
+  lineClear, sightCells, visibleCells, rememberSeen, revealedSet, feetToCells, lightMode,
+} from '../scripts/sight.js';
 import {
   edgeBetween, edgeCells, isEdgeKey, stepBlocked, hasWalls, hasStructure, doorFits, setWall,
 } from '../scripts/walls.js';
@@ -169,6 +172,171 @@ function buildWalls(type) {
   ok(!sameLight(lightSnapshot({ walls: { '1,1,e': true } }), lightSnapshot({})), 'a wall makes two snapshots differ');
   const sc = migrateScene({ name: 'Old', layers: makeDefaultLayers(), items: [], light: { enabled: true, cells: {}, doors: {} } }, 'Old');
   is(sc.light.walls, {}, 'an old scene reads with walls: {}');
+}
+
+/* ==== 4. the line walk on its own ==== */
+{
+  const open = { cells: {}, doors: {}, walls: {} };
+  ok(lineClear(open, 0, 0, 7, 3) && lineClear(open, 0, 0, -4, -9) && lineClear(open, 2, 2, 2, 2),
+    'open ground: every line is clear, a cell sees itself');
+
+  // A wall along x = 2|3 from y = -5 to 5.
+  const W = { cells: {}, doors: {}, walls: {} };
+  for (let y = -5; y <= 5; y++) setWall(W, edgeKey(2, y, 'e'), true);
+  is([lineClear(W, 0, 0, 2, 0), lineClear(W, 0, 0, 3, 0), lineClear(W, 0, 0, 5, 2), lineClear(W, 0, 0, 0, 5)],
+    [true, false, false, true], 'a drawn wall cuts the lines that cross it and no others');
+  W.doors[edgeKey(2, 0, 'e')] = { open: false };
+  is(lineClear(W, 0, 0, 4, 0), false, 'a shut door on it holds');
+  W.doors[edgeKey(2, 0, 'e')].open = true;
+  is([lineClear(W, 0, 0, 4, 0), lineClear(W, 0, 0, 5, 3)], [true, false], 'an open door lets a line through, not a line past it');
+
+  // Corners: an L of two walls meeting at the corner between (0,0),(1,0),(0,1),(1,1).
+  const C = { cells: {}, doors: {}, walls: { '0,0,e': true, '0,1,s': true } };
+  is(lineClear(C, 0, 0, 1, 1), true, 'one way round the corner is open: seen');
+  const C2 = { cells: {}, doors: {}, walls: { '0,0,e': true, '0,1,e': true } };
+  is(lineClear(C2, 0, 0, 1, 1), false, 'a straight wall through the corner: not seen past it');
+  is(lineClear(C2, 1, 1, 0, 0), false, 'and not from the other side either');
+
+  // Symmetry over a room with walls and a door.
+  const R = { cells: {}, doors: { '3,2,e': { open: true } }, walls: {} };
+  for (let x = 0; x <= 6; x++) for (let y = 0; y <= 5; y++) R.cells[`${x},${y}`] = x <= 3 ? 'a' : 'b';
+  setWall(R, '1,1,s', true); setWall(R, '2,1,s', true); setWall(R, '5,3,e', true);
+  let same = true;
+  for (let a = 0; a < 42; a++) for (let b = 0; b < 42; b++) {
+    const ax = a % 7, ay = Math.floor(a / 7), bx = b % 7, by = Math.floor(b / 7);
+    if (lineClear(R, ax, ay, bx, by) !== lineClear(R, bx, by, ax, ay)) same = false;
+  }
+  ok(same, 'a line is clear one way exactly when it is clear the other way');
+
+  is(sightCells(open, 0, 0, 1).size, 5, 'radius 1: the cell and its four neighbours');
+  is(sightCells(open, 0, 0, 6).size, 113, 'radius 6 (30 ft at 5 ft a cell): 113 cells, a disc');
+  is([feetToCells(30, 5), feetToCells(40, 5), feetToCells(30, 10), feetToCells(30, 0), feetToCells(0, 5)],
+    [6, 8, 3, 6, 1], 'feet to cells by the scale; a bad scale is 5 ft; never under one cell');
+  is([lightMode({ mode: 'sight' }), lightMode({}), lightMode(null), lightMode({ mode: 'x' })],
+    ['sight', 'rooms', 'rooms', 'rooms'], 'no mode reads as rooms only');
+
+  const lamps = visibleCells(W, [{ cx: 0, cy: 0, r: 1 }], [{ cx: 0, cy: 8 }], 6);
+  ok(lamps.has('0,8') && lamps.has('1,7'), 'a lit cell far past a viewer\'s radius is seen down a clear line');
+  ok(!lamps.has('4,8'), 'a lit cell behind the wall is not');
+  is(visibleCells(open, [], [{ cx: 0, cy: 0 }], 6).size, 0, 'a lamp with nobody looking shows nothing');
+
+  const seen = {};
+  is(rememberSeen(seen, new Set(['1,1', '2,2'])), 2, 'two new cells remembered');
+  is(rememberSeen(seen, new Set(['2,2', '3,3'])), 1, 'only the new one counts the second time');
+  is(Object.keys(seen).sort(), ['1,1', '2,2', '3,3'], 'the remembered set keeps them all');
+  is([...revealedSet({ mode: 'sight', seen }, new Set(['9,9']))].sort(), ['1,1', '2,2', '3,3', '9,9'],
+    'line of sight: a player drops on what is visible or seen');
+  is([...revealedSet({ seen }, new Set(['9,9']))], ['9,9'], 'rooms only: on what is lit');
+}
+
+/* ==== 5. the same map by line of sight, square and isometric ==== */
+
+function buildSight(type) {
+  fresh(type);
+  const log = {};
+  // Two rooms, 0..4 and 5..9 by 0..4, door at (4,2)|(5,2); a drawn wall in the west room at x 1|2, y 0..1.
+  addRoomRect(0, 0, 4, 4);
+  addRoomRect(5, 0, 9, 4);
+  state.light.doors[edgeAt(4, 2, 1)] = { open: false };
+  setWall(state.light, edgeAt(1, 0, 1), true);
+  setWall(state.light, edgeAt(1, 1, 1), true);
+  invalidateRooms();
+  state.light.mode = 'sight';
+
+  const tok = { id: 't', kind: 'token', layerId: 'g-tokens', ...middle(0, 0), size: 1 };
+  state.items = [tok];
+  computeLight();
+  log.behindWall = computed.litCells.has('2,0');
+  log.besideWall = computed.litCells.has('1,0') && computed.litCells.has('0,4');
+  log.otherRoom = computed.litCells.has('5,2');
+  log.outside = computed.litCells.has('0,-1') || computed.litCells.has('-1,0');
+  log.seenAfterFirst = Object.keys(state.light.seen).length === computed.litCells.size;
+
+  // Move to (3,2) by the door: shut, nothing east; open, a line through it.
+  Object.assign(tok, middle(3, 2));
+  computeLight();
+  log.shut = computed.litCells.has('6,2');
+  state.light.doors[edgeAt(4, 2, 1)].open = true;
+  computeLight();
+  log.open = computed.litCells.has('6,2') && computed.litCells.has('8,2');
+  log.openNotAround = computed.litCells.has('6,0');
+  log.remembered = !!state.light.seen['2,0'] && !!state.light.seen['6,2'];
+  log.seenOnlyHasStart = computed.seenOnly.some(([x, y]) => x === 0 && y === 0) === !computed.litCells.has('0,0');
+
+  // Radius: 30 ft is 6 cells; 4 Observation is 40 ft, 8 cells.
+  fresh(type);
+  state.light.mode = 'sight';
+  setWall(state.light, '50,50,e', true);   // something to be dark with
+  const far = { id: 'f', kind: 'token', layerId: 'g-tokens', ...middle(0, 0), size: 1 };
+  state.items = [far];
+  computeLight();
+  log.r30 = [computed.litCells.has('6,0'), computed.litCells.has('7,0')];
+  state.chars = [{ id: 'c1', name: 'Eyes', checks: { obs: { mod: 4 } } }];
+  far.charId = 'c1';
+  computeLight();
+  log.r40 = [sightFeet(far), computed.litCells.has('8,0'), computed.litCells.has('9,0')];
+  state.scale = { per: 10, unit: 'ft' };
+  computeLight();
+  log.r40at10 = [computed.litCells.has('4,0'), computed.litCells.has('5,0')];
+  state.scale = { per: 5, unit: 'ft' };
+  far.narrator = true; computeLight(); log.narratorSees = computed.litCells.size;
+  delete far.narrator;
+  far.monster = 'Brute'; computeLight(); log.foeSees = computed.litCells.size;
+  delete far.monster;
+
+  // A lamp 12 cells off lights its spot; the token sees it past its own 8.
+  state.items = [far, { id: 'l', kind: 'lamp', layerId: 'g-fixtures', ...middle(12, 0) }];
+  computeLight();
+  log.lampSeen = computed.litCells.has('12,0') && computed.litCells.has('14,0');
+  log.lampFar = computed.litCells.has('19,0');
+  state.items[1].narrator = true; computeLight();
+  log.narratorLamp = computed.litCells.has('12,0');
+
+  // No rooms and no walls: nothing is worked out, nothing remembered.
+  fresh(type);
+  state.light.mode = 'sight';
+  state.items = [{ id: 't', kind: 'token', layerId: 'g-tokens', ...middle(0, 0), size: 1 }];
+  computeLight();
+  log.plain = [computed.litCells.size, Object.keys(state.light.seen).length];
+  return log;
+}
+
+{
+  const sq = buildSight('square');
+  const iso = buildSight('iso');
+  is([sq.behindWall, sq.besideWall, sq.otherRoom, sq.outside], [false, true, false, false],
+    'square: the drawn wall shades the cell behind it; the room wall stops the rest');
+  ok(sq.seenAfterFirst, 'what is visible is remembered');
+  is([sq.shut, sq.open, sq.openNotAround], [false, true, false], 'square: a shut door stops sight; open, a line goes through it');
+  ok(sq.remembered, 'cells seen from both places are remembered');
+  ok(sq.seenOnlyHasStart, 'remembered but not visible is listed for the dim pass');
+  is(sq.r30, [true, false], 'no character: 30 ft, 6 cells');
+  is(sq.r40, [40, true, false], '4 Observation: 40 ft, 8 cells');
+  is(sq.r40at10, [true, false], 'at 10 ft a cell, 40 ft is 4 cells');
+  is([sq.narratorSees, sq.foeSees], [0, 0], 'a Narrator-only token and a monster give the party no sight');
+  is([sq.lampSeen, sq.lampFar, sq.narratorLamp], [true, false, false],
+    'a lamp\'s light is seen past the token\'s own radius, not past its own 30 ft; a Narrator-only lamp lights nothing');
+  is(sq.plain, [0, 0], 'no rooms and no walls: nothing dark, nothing remembered');
+  for (const k of Object.keys(sq)) is(iso[k], sq[k], `iso matches square: ${k}`);
+}
+
+/* ==== 6. old and new scenes ==== */
+{
+  const old = migrateScene({ name: 'Old', layers: makeDefaultLayers(), items: [], light: { enabled: true, cells: { '0,0': 'r1' }, doors: {} } }, 'Old');
+  is([old.light.mode, lightMode(old.light), old.light.seen], [undefined, 'rooms', {}], 'an old scene stays rooms only, with nothing seen');
+  is(lightMode(makeScene('New').light), 'sight', 'a new scene sees by line of sight');
+  const back = migrateScene({ name: 'B', layers: makeDefaultLayers(), items: [], light: { mode: 'sight', seen: { '1,1': 1 }, cells: {}, doors: {} } }, 'B');
+  is([back.light.mode, back.light.seen], ['sight', { '1,1': 1 }], 'the mode and the remembered cells survive a save');
+
+  // Rooms only keeps the old flood: the whole room, whatever the distance.
+  fresh('square');
+  addRoomRect(0, 0, 20, 0);
+  state.items = [{ id: 't', kind: 'token', layerId: 'g-tokens', ...middle(0, 0), size: 1 }];
+  computeLight();
+  is([computed.litCells.size, Object.keys(state.light.seen).length], [21, 0], 'rooms only: the room floods, nothing is remembered');
+  state.light.mode = 'sight';
+  computeLight();
+  is(computed.litCells.size, 7, 'switched to line of sight: 30 ft of it');
 }
 
 /* ---- report ---- */

@@ -5,7 +5,11 @@
 
 import { state, computed, groupLayerOf } from './state.js';
 import { cellOf, ckey, cellEdgeMid, cellCorners } from './geometry.js';
-import { edgeKey, stepBlocked } from './walls.js';
+import { edgeKey, stepBlocked, hasStructure } from './walls.js';
+import {
+  lightMode, feetToCells, visibleCells, rememberSeen, BASE_SIGHT_FT, LAMP_FT,
+} from './sight.js';
+import { lowLight } from '../../scripts/check20/character.js';
 
 /* The edge key lives in walls.js since B5 (drawn walls use it too); it is
    passed on from here so the modules that always imported it here still do. */
@@ -134,11 +138,33 @@ export function edgeSides(k) {
     : [{ x, y }, { x, y: y + 1 }];
 }
 
+/* A foe's eyes are not the party's: a monster, a token with a stat block, or
+   the bare `foe` marker a player's board carries for one. Its sight would
+   show the players what it sees. */
+const isFoe = it => !!(it.monster || it.stat || it.foe);
+
+/** How far this token sees, in ft: its character's low light (30 ft plus 5 per 2 Observation), or 30. */
+export function sightFeet(it) {
+  const ch = it?.charId ? state.chars?.find(c => c.id === it.charId) : null;
+  return ch ? lowLight(ch) : BASE_SIGHT_FT;
+}
+
+/**
+ * What can be seen right now, worked out once per change (a token or lamp
+ * moved, a door or wall changed, a board arrived), never per frame.
+ *
+ * `computed.litCells` is the visible set either way: by line of sight
+ * (B5, `light.mode === 'sight'`) or by the old room flood (rooms only, every
+ * scene saved before B5). Line of sight also adds what is visible to the
+ * scene's remembered cells, `light.seen`, which are saved and go out on the
+ * board with the rest of `light`.
+ */
 export function computeLight() {
   const lit = new Set();
   computed.litCells = lit;
+  computed.seenOnly = [];
   const L = state.light;
-  if (!L.enabled) return;
+  if (!L.enabled) { finishLight(L); return; }
 
   /* Seeds: tokens and lamps in a shown group. A Narrator-only one lights
      nothing, or the light would tell the players it is there. */
@@ -149,6 +175,26 @@ export function computeLight() {
     const lay = groupLayerOf(it);
     if (!lay || !lay.visible) continue;
     seeds.push(it);
+  }
+
+  if (lightMode(L) === 'sight') {
+    /* Nothing to be dark with no rooms and no walls: the map is drawn plain
+       (as it always was) and nothing is remembered, or a whole open field
+       would pile up in `seen`. */
+    if (hasStructure(L)) {
+      const per = state.scale?.per;
+      const viewers = [], lamps = [];
+      for (const s of seeds) {
+        const { cx, cy } = cellOf(s.x, s.y);
+        if (s.kind === 'lamp') lamps.push({ cx, cy });
+        else if (!isFoe(s)) viewers.push({ cx, cy, r: feetToCells(sightFeet(s), per) });
+      }
+      for (const k of visibleCells(L, viewers, lamps, feetToCells(LAMP_FT, per))) lit.add(k);
+      if (!L.seen || typeof L.seen !== 'object') L.seen = {};
+      rememberSeen(L.seen, lit);
+    }
+    finishLight(L);
+    return;
   }
 
   for (const s of seeds) {
@@ -171,4 +217,39 @@ export function computeLight() {
       }
     }
   }
+  finishLight(L);
 }
+
+/* The parsed lists the renderer walks, made here so a frame does no string
+   work: the visible cells, and (line of sight) the remembered ones that are
+   not visible now. */
+function finishLight(L) {
+  const parse = k => { const i = k.indexOf(','); return [+k.slice(0, i), +k.slice(i + 1)]; };
+  computed.litList = [...computed.litCells].map(parse);
+  const seenOnly = [];
+  if (L.enabled && lightMode(L) === 'sight') {
+    for (const k in L.seen || {}) if (!computed.litCells.has(k)) seenOnly.push(parse(k));
+  }
+  computed.seenOnly = seenOnly;
+}
+
+/** The Narrator's "Forget seen": the party's memory of this scene is wiped. */
+export function forgetSeen() {
+  state.light.seen = {};
+  computeLight();
+}
+
+/**
+ * Is a cell dark for this screen? Only a player's (or the Narrator's Player
+ * view) with lighting on and something to be dark with. 'black' never seen
+ * (or, rooms only, not lit), 'dim' seen but not visible now, '' visible.
+ */
+export function darkness(k) {
+  if (!playerDark()) return '';
+  if (computed.litCells.has(k)) return '';
+  if (lightMode(state.light) === 'sight' && state.light.seen?.[k]) return 'dim';
+  return 'black';
+}
+
+/** True when this screen hides what the party cannot see. */
+export const playerDark = () => !!state.playerView && !!state.light?.enabled && hasStructure(state.light);

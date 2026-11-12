@@ -55,8 +55,17 @@ export const SCENE_FIELDS = [
 ];
 
 /* `walls` (B5) holds the edges the Narrator drew with the Wall tool, keyed
-   like doors (`edgeKey`), each `true`. An old scene has none: `{}`. */
-export const DEFAULT_LIGHT = () => ({ enabled: true, dim: .55, cells: {}, doors: {}, walls: {}, nextRegion: 1 });
+   like doors (`edgeKey`), each `true`. An old scene has none: `{}`.
+   `seen` (B5) is what the party has seen by line of sight, "cx,cy" to 1.
+
+   `mode` is NOT here on purpose. A scene read from a save or a board is this
+   default with the file's `light` over it, and a scene saved before B5 has no
+   mode, so it must come out with none, which reads as 'rooms' (the old room
+   flood) and looks the same as it did. New scenes get 'sight' in makeScene. */
+export const DEFAULT_LIGHT = () => ({ enabled: true, dim: .55, cells: {}, doors: {}, walls: {}, seen: {}, nextRegion: 1 });
+
+/** A new scene's lighting: line of sight (B5). */
+export const NEW_LIGHT = () => ({ ...DEFAULT_LIGHT(), mode: 'sight' });
 
 /** No wash at all until a narrator asks for one: amount 0 skips the pass. */
 export const DEFAULT_TINT = () => ({ color: '#20304a', amount: 0 });
@@ -86,7 +95,7 @@ export function makeScene(name = 'New scene') {
        things snap to, and nothing else — see the note in geometry.js. */
     grid: { show: true, size: 50, ink: '', weight: 1, type: 'square' },
     cam: { x: 0, y: 0, z: 1 },
-    light: DEFAULT_LIGHT(),
+    light: NEW_LIGHT(),
     tint: DEFAULT_TINT(),
     scale: DEFAULT_SCALE(),
     /* No `image` field. A battlemap is an item, `kind: 'image'`, on a map
@@ -127,7 +136,9 @@ export const state = {
     cells: {},                  // "x,y" -> regionId
     doors: {},                  // edgeKey -> {open}
     walls: {},                  // edgeKey -> true, drawn with the Wall tool (B5)
+    seen: {},                   // "x,y" -> 1, what the party has seen (B5)
     nextRegion: 1,
+    mode: 'sight',              // a brand new table sees by line of sight (B5)
   },
   tint: DEFAULT_TINT(),
   scenes: [],                   // filled at boot from the live fields
@@ -169,7 +180,9 @@ export const ui = {
 
 /* Derived caches, never saved. */
 export const computed = {
-  litCells: new Set(),   // "x,y" keys reachable by a light source
+  litCells: new Set(),   // "x,y" keys visible now: line of sight, or the room flood
+  litList: [],           // the same, parsed: [cx, cy]
+  seenOnly: [],          // remembered but not visible now (line of sight), parsed
   rooms: [],             // [cx, cy, regionId] parsed from light.cells
   walls: [],             // [cx, cy, 'e'|'s'] parsed from light.walls (B5)
   roomsDirty: true,
