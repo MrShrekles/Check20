@@ -6,6 +6,7 @@ import {
   cellCorners, DOOR_EDGE,
 } from './geometry.js';
 import { pointInPoly, hasFill } from './drawing.js';
+import { itemLocked } from './itemflags.js';
 
 /* Whether a layer's items are on screen for whoever is looking. The same two
    tests the renderer's layer loop makes, and they have to stay the same two:
@@ -26,9 +27,21 @@ export function itemShown(it, layers = state.layers) {
   return layerShown(groupLayerOf(it, layers));
 }
 
-/** Shown, and in a group that is not locked: what a hand may take. */
+/** Shown, in a group that is not locked, and not locked itself
+    (fix-table-ui): what a hand may take. */
 export function itemFree(it, layers = state.layers) {
-  return itemShown(it, layers) && !groupLayerOf(it, layers)?.locked;
+  return itemShown(it, layers) && !groupLayerOf(it, layers)?.locked && !itemLocked(it);
+}
+
+/**
+ * Why the hand may not take `it`, for a toast, or '' when it may. The group's
+ * lock is named first: unlocking the item would not free it.
+ */
+export function lockReason(it, layers = state.layers) {
+  const L = it && groupLayerOf(it, layers);
+  if (L?.locked) return `${L.name} is locked. Unlock it in Layers.`;
+  if (itemLocked(it)) return 'That is locked. Open it and press Unlock to move or erase it.';
+  return '';
 }
 
 /** Whether this one item is under the point, as it is drawn. */
@@ -139,14 +152,15 @@ export const pickTier = it => TIER[groupOf(it)] ?? 1;
  * Tokens, then drawings, then images; within a tier, the one drawn on top —
  * the higher layer, then the later item. Hidden layers never answer, and
  * locked ones only when `locked` says so (the ruler wants a locked token as a
- * place to measure from, the hand does not want it as a thing to drag).
+ * place to measure from, the hand does not want it as a thing to drag). A
+ * locked item (`it.locked`, fix-table-ui) is passed over the same way.
  * `allow` narrows it further: a player's is "my own token".
  */
 export function pickStack(wx, wy, { allow = null, locked = false } = {}) {
   const found = [];
   state.items.forEach((it, i) => {
     if (!itemShown(it)) return;
-    if (!locked && groupLayerOf(it)?.locked) return;
+    if (!locked && (groupLayerOf(it)?.locked || itemLocked(it))) return;
     if (allow && !allow(it)) return;
     if (!hitsItem(it, wx, wy)) return;
     found.push({ it, tier: pickTier(it), i });
@@ -189,6 +203,16 @@ export function chooseFromStack(stack, current, { alt = false, again = false } =
 export function lockedUnder(wx, wy) {
   const hit = pickStack(wx, wy, { locked: true }).find(it => groupLayerOf(it)?.locked);
   return hit ? groupLayerOf(hit) : null;
+}
+
+/**
+ * A locked item (fix-table-ui) under the point, in a group that is not
+ * locked: what a click that found nothing to take was aimed at. The click
+ * opens its card or panel, which is where Unlock is. Null when there is none.
+ */
+export function lockedItemAt(wx, wy) {
+  return pickStack(wx, wy, { locked: true })
+    .find(it => itemLocked(it) && !groupLayerOf(it)?.locked) || null;
 }
 
 /** The middle of a door's edge, in world units, on either grid. */

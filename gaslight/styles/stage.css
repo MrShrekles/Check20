@@ -535,6 +535,22 @@ canvas.tool-erase {
   background: rgba(164, 94, 59, .2)
 }
 
+/* Stack and Lock (fix-table-ui). A button with nowhere to go is greyed; a
+   locked item's button is lit, and says Unlock. */
+.pop .tbbtn:disabled {
+  opacity: .4;
+  cursor: default
+}
+
+.pop .tbbtn.lit {
+  border-color: var(--gold);
+  color: var(--gold-bright)
+}
+
+#popLockHint {
+  font-size: calc(10px * var(--fs))
+}
+
 /* text entry overlay */
 .textentry {
   position: absolute;

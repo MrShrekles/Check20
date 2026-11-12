@@ -265,6 +265,12 @@
           <div class="frow" id="popWidthRow"><label>Width</label><input type="range" id="popWidth" min="1" max="10" value="3"></div>
           <div class="frow" id="popNarRow"><label class="popnar"><input type="checkbox" id="popNarrator">
               Narrator only</label><span class="hint">Hidden from the players.</span></div>
+          <!-- fix-table-ui: draw order within its group, and a lock. Narrator only. -->
+          <div class="frow" id="popOrderRow"><label>Stack</label>
+            <button class="tbbtn" id="popToBack" type="button" title="Under everything else in its group">To back</button>
+            <button class="tbbtn" id="popToFront" type="button" title="Over everything else in its group">To front</button></div>
+          <div class="frow" id="popLockRow"><button class="tbbtn" id="popLock" type="button">Lock</button>
+            <span class="hint" id="popLockHint"></span></div>
           <div class="frow" id="popStatRow"><button class="tbbtn" id="popStat" type="button">Stat block</button></div>
           <button class="tbbtn del" id="popDel">Delete item</button>
         </div>

@@ -8,9 +8,9 @@ import { computeLight } from './lighting.js';
 import { showMonster } from './narrator.js';
 import { isPlayerMode } from './session.js';
 import { showTokenEdit, hideTokenEdit, editingToken } from './tokenedit.js';
-import { remember, removeAction } from './undo.js';
+import { remember, removeAction, restackItem, canRestack } from './undo.js';
 import { publishSoon } from './sync.js';
-import { setNarratorOnly } from './itemflags.js';
+import { setNarratorOnly, setItemLocked, itemLocked } from './itemflags.js';
 
 let popItem = null;
 
@@ -85,6 +85,20 @@ export function showPopFor(it) {
      is whether the players see it, and that is the Narrator's to say. */
   show($('popNarRow'), !isPlayerMode());
   $('popNarrator').checked = !!it.narrator;
+  /* Draw order within its group and the lock (fix-table-ui), the Narrator's.
+     The row is left out when nothing else is in the group; a button with
+     nowhere to go is greyed, as the Map window's are (B14a). */
+  const back = canRestack(state.items, it, 'back'), front = canRestack(state.items, it, 'front');
+  show($('popOrderRow'), !isPlayerMode() && (back || front));
+  $('popToBack').disabled = !back;
+  $('popToFront').disabled = !front;
+  const locked = itemLocked(it);
+  show($('popLockRow'), !isPlayerMode());
+  $('popLock').textContent = locked ? 'Unlock' : 'Lock';
+  $('popLock').classList.toggle('lit', locked);
+  $('popLockHint').textContent = locked
+    ? 'Locked: it cannot be dragged, nudged or erased.'
+    : 'Hold it in place.';
 
   const b = itemBounds(it) || { x: it.x, y: it.y, w: 0, h: 0 };
   const p = w2s(b.x + b.w, b.y);
@@ -141,6 +155,31 @@ export function initProps() {
   edit('popNarrator', 'change', (it, el) => {
     if (setNarratorOnly(it, el.checked)) narratorOnlyChanged();
   });
+
+  /* To back and To front, one Ctrl+Z each: the same `order` action the Map
+     window's Stack row records for an image (B14a). */
+  const restack = where => {
+    if (!popItem || isPlayerMode()) return;
+    const act = restackItem(state.items, popItem, where);
+    if (!act) return;
+    remember(act);
+    publishSoon(); requestDraw();
+    showPopFor(popItem);
+  };
+  $('popToBack').onclick = () => restack('back');
+  $('popToFront').onclick = () => restack('front');
+
+  /* The lock is a setting, like Narrator only, so it is not in the history:
+     Ctrl+Z after locking steps back the move made before it. */
+  $('popLock').onclick = () => {
+    if (!popItem || isPlayerMode()) return;
+    const it = popItem;
+    if (!setItemLocked(it, !itemLocked(it))) return;
+    // A locked thing is not dragged along with a selected group either.
+    if (itemLocked(it)) ui.sel.group = ui.sel.group.filter(i => i !== it);
+    publishSoon(); requestDraw();
+    showPopFor(it);
+  };
 
   $('popBack').onclick = () => {
     const it = popItem;

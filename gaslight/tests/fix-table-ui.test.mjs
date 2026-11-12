@@ -17,6 +17,9 @@ import { dirname, join } from 'node:path';
 import {
   setNarratorOnly, narratorOnlyHTML, wireNarratorOnly, setItemLocked, itemLocked,
 } from '../scripts/itemflags.js';
+import { state, makeDefaultLayers } from '../scripts/state.js';
+import { pickStack, pick, itemFree, lockReason, lockedItemAt } from '../scripts/hittest.js';
+import { restackItem, canRestack } from '../scripts/undo.js';
 import {
   pickFocus, PICK_CLASS, startTargetPick, cancelTargetPick, targetPicking,
 } from '../scripts/targeting.js';
@@ -162,6 +165,77 @@ function fakeRoot() {
   ok(setItemLocked(it, false) && !('locked' in it), 'unlocked, no flag left');
   ok(!itemLocked({ locked: 'yes' }), 'only true counts');
   ok(!setItemLocked(null, true), 'no item: nothing');
+}
+
+/* ==== 4b. what a locked item means to the hand ==== */
+{
+  state.layers = makeDefaultLayers();
+  state.grid = { show: true, size: 50, ink: '', weight: 1, type: 'square' };
+  state.cam = { x: 0, y: 0, z: 1 };
+  state.playerView = false;
+  const rect = { id: 'r', kind: 'shape', x: 0, y: 0, w: 100, h: 100, layerId: 'g-fixtures' };
+  const tok = { id: 't', kind: 'token', x: 50, y: 50, size: 1, layerId: 'g-tokens' };
+  state.items = [rect, tok];
+
+  is(pickStack(50, 50).map(i => i.id), ['t', 'r'], 'unlocked: the token, then the shape under it');
+  rect.locked = true;
+  is(pickStack(50, 50).map(i => i.id), ['t'], 'a locked shape is passed over by the hand');
+  is(pickStack(50, 50, { locked: true }).map(i => i.id), ['t', 'r'], 'and still found when locked ones are asked for (ruler, hover, pick)');
+  is(pick(50, 50)?.id, 't', 'the hover still reads the top one');
+  ok(!itemFree(rect) && itemFree(tok), 'not free: the marquee and Ctrl+A leave it out');
+  is(lockReason(rect), 'That is locked. Open it and press Unlock to move or erase it.', 'the eraser and the arrows say why');
+  is(lockReason(tok), '', 'nothing to say about a free one');
+  is(lockedItemAt(10, 10)?.id, 'r', 'a click beside the token, on the locked shape, finds it to open');
+  is(lockedItemAt(500, 500), null, 'and empty floor finds nothing');
+
+  tok.locked = true;
+  is(pickStack(50, 50), [], 'a locked token cannot be picked up either');
+  is(lockedItemAt(50, 50)?.id, 't', 'the click reaches the locked token first, as tokens come first');
+  delete tok.locked;
+
+  // A locked group says so first: unlocking the item would not free it.
+  state.layers.find(L => L.id === 'g-fixtures').locked = true;
+  ok(lockReason(rect).includes('is locked. Unlock it in Layers.'), 'the group lock is named before the item lock');
+  is(lockedItemAt(10, 10), null, 'a locked item in a locked group is the group\'s to explain');
+  state.layers.find(L => L.id === 'g-fixtures').locked = false;
+  delete rect.locked;
+  ok(itemFree(rect), 'unlocked: free again');
+
+  // Narrator only still decides what a player sees, locked or not.
+  rect.locked = true; rect.narrator = true;
+  state.playerView = true;
+  is(lockedItemAt(10, 10), null, 'Player view: a Narrator-only locked item is not there to open');
+  state.playerView = false;
+  delete rect.narrator; delete rect.locked;
+}
+
+/* ==== 4c. To back and To front from the Style panel ==== */
+{
+  const a = { id: 'a', kind: 'shape', layerId: 'g-fixtures' };
+  const t1 = { id: 't1', kind: 'token', layerId: 'g-tokens' };
+  const b = { id: 'b', kind: 'line', layerId: 'g-fixtures' };
+  const t2 = { id: 't2', kind: 'token', layerId: 'g-tokens' };
+  const c = { id: 'c', kind: 'text', layerId: 'g-fixtures' };
+  const items = [a, t1, b, t2, c];
+  ok(canRestack(items, b, 'back') && canRestack(items, b, 'front'), 'a line between two drawings can go either way');
+  const act = restackItem(items, c, 'back');
+  is(items.map(i => i.id), ['c', 'a', 't1', 'b', 't2'], 'text to the back: under the shape, tokens keep their places');
+  is(act, { type: 'order', id: 'c', from: 4, to: 0 }, 'the same undoable order action the Map window records');
+  restackItem(items, t1, 'front');
+  is(items.filter(i => i.kind === 'token').map(i => i.id), ['t2', 't1'], 'a token goes to the front of the tokens only');
+  ok(!canRestack(items, t1, 'front'), 'already at the front: To front is greyed');
+  ok(!canRestack([a], a, 'back') && !canRestack([a], a, 'front'), 'alone in its group: no Stack row');
+
+  const props = read('gaslight/scripts/props.js');
+  ok(props.includes("const act = restackItem(state.items, popItem, where);") && props.includes('remember(act);'),
+    'the panel restacks through the shared helper and remembers it');
+  ok(/popLock'\)\.onclick[\s\S]*?setItemLocked\(it, !itemLocked\(it\)\)/.test(props), 'the panel locks and unlocks');
+  ok(/show\(\$\('popOrderRow'\), !isPlayerMode\(\)/.test(props) && /show\(\$\('popLockRow'\), !isPlayerMode\(\)\)/.test(props),
+    'both rows are the Narrator\'s only');
+  const html = read('gaslight/table.html');
+  for (const id of ['popOrderRow', 'popToBack', 'popToFront', 'popLockRow', 'popLock', 'popLockHint']) {
+    ok(html.includes(`id="${id}"`), `the panel has #${id}`);
+  }
 }
 
 /* ---- report ---- */
