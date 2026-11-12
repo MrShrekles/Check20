@@ -43,7 +43,7 @@ Tasks:
 
 Open work items it ticks: "Map stability pass".
 
-## Batch 5: Lamplight [hard], Ready (batch 4 done)
+## Batch 5: Lamplight [hard], Ready (batch 4 checked by hand 2026-11-12; waits on the wall and darkness answers from that check)
 
 Rulings already given: a character sees 30 ft plus 5 ft per 2 Observation; a placed torch lights
 30 ft and is optional; nobody tracks fuel or carried light. Per-token sight settings stay in
@@ -153,7 +153,7 @@ Done today, each with a check-by-hand list in its notes: batches 4, 6, 7, 11, 12
 Pick up in this order:
 1. Batch 14 is done and ticked. Small leftovers in B14b's "Left to do" (Narrator's note on the Companion, player note on the hover plate). The ROADMAP "VTT vs Companion" rows for renaming resources and Mana/casting overrides say "No" but both exist since S7/S9; fix them.
 2. Batches 9 and 17 ran 2026-11-11 (see B9-style.md, B17-housekeeping.md). What is left of them waits on the user: the website's `main.css` (uncommitted user edits) and colour rulings, the Forge numbers (G6.1), the second opening step ruling (`isFreeStep`), and whether to delete two kept branches at `ed57d18`.
-4. Batch 5 (Lamplight) waits on the Narrator's hand check of batch 4. Batch 16 waits on the health ruling; batch 13 on the emulator and the go-ahead.
+4. Batches 3, 4, 6, 7, 11 and 12 were checked by hand 2026-11-12; 14a onward still need it. Batch 5 (Lamplight) is unblocked. Batch 16 waits on the health ruling; batch 13 on the emulator and the go-ahead.
 
 Agents in one checkout: commit with explicit paths only (`git commit -- <files>`); the user has unrelated staged deletions under `data/.backups` and other uncommitted files that must stay out of commits. Isolated worktrees failed on this machine (drive letter case).
 

@@ -52,7 +52,7 @@ Design picks below were settled with the Narrator on 2026-11-09.
   the top and are offered first for the quick bar. Today: the Companion splits the list into
   Equipment (weapons, armor) and Inventory (category `gear`), the VTT shows one Carried list, and
   neither has equipped, favourites or counts.
-- [x] **Stances** (rule given; built in batch 11, 2026-11-11, not yet checked by hand; notes in gaslight/docs/notes/B11-stances.md): taking a stance is a half action, one stance at a time, and it
+- [x] **Stances** (rule given; built in batch 11, checked by hand 2026-11-12; notes in gaslight/docs/notes/B11-stances.md): taking a stance is a half action, one stance at a time, and it
   lasts until the start of your next turn. Some class options allow more than one stance or change
   how they behave, so the cap is a number on the character (default 1) with an override. The order
   drops a stance when that character's turn starts. Shown as a pip on the chip; pinnable.
@@ -82,13 +82,13 @@ Design picks below were settled with the Narrator on 2026-11-09.
 - [ ] Companion: rename custom resources, Mana and casting check override, "Ask before rolling" switch
 
 **Map and tokens**
-- [x] **Arrival** (decided; built in batch 3, 2026-11-10, not yet checked by hand; notes in gaslight/docs/notes/B3-arrival.md): the Narrator marks an arrival spot per scene. Players' token drops go
+- [x] **Arrival** (decided; built in batch 3, checked by hand 2026-11-12; notes in gaslight/docs/notes/B3-arrival.md): the Narrator marks an arrival spot per scene. Players' token drops go
   there. The Narrator can call "Place your tokens" when a scene opens, and each player sets their
   own token down inside the arrival area, so the map opens up around them. With no marker set, a
   drop snaps to the nearest revealed cell. A player's drop never lands in a hidden or unrevealed
   area; the Narrator drops anywhere.
 - [x] Walls block token movement for players; the Narrator can always override (batch 3, 2026-11-10)
-- [x] **Map stability pass** (decided; built in batch 4, 2026-11-11, not yet checked by hand; notes in gaslight/docs/notes/B4-map-stability.md): rooms, walls and
+- [x] **Map stability pass** (decided; built in batch 4, checked by hand 2026-11-12; notes in gaslight/docs/notes/B4-map-stability.md): rooms, walls and
   doors behave the same on square and isometric grids, covered by tests. A small fixed set of
   groups in place of free-form layers: Room (floor, walls), Fixtures (doors, torches, objects),
   Tokens. Things sort into their group by kind, so nobody picks a layer and nothing is unclickable
@@ -97,7 +97,7 @@ Design picks below were settled with the Narrator on 2026-11-09.
   of sight reach, stopped by room walls and closed doors. Torches and lamps are light sources.
   What the party has seen stays revealed, dimmed. Simple flat rooms keep this cheap: walls are
   cell edges. Sight (ruled 2026-11-09): a character sees 30 ft, plus 5 ft per 2 Observation. Torches are optional: default token sight is the norm, and a placed torch lights 30 ft. Nobody tracks torch fuel or carried light.
-- [x] G3.2 Targeting: pick a token from an attack or spell, range shown in the tray, never refused (batch 12, 2026-11-11, not yet checked by hand; notes in gaslight/docs/notes/B12-targeting.md)
+- [x] G3.2 Targeting: pick a token from an attack or spell, range shown in the tray, never refused (batch 12, checked by hand 2026-11-12; notes in gaslight/docs/notes/B12-targeting.md)
 - [ ] G3.3 Token art (blocked on D9)
 - [x] G3.7 Confirm the Style dead end is gone (one click) (batch 14a: confirmed in code; delete the README "Known to be missing" line once clicked through)
 - [x] Images: To back / To front; undo for rooms, doors, panel-placed tokens, image move and lock (batch 14a, 2026-11-11; lock left out of undo on purpose; notes in gaslight/docs/notes/B14a-map-items.md)
@@ -116,11 +116,11 @@ Design picks below were settled with the Narrator on 2026-11-09.
 - [x] G6.4 A phone opening an invite is offered the Companion (built 2026-11-09)
 
 **Journal** (decided: cleaner than Roll20)
-- [x] **Share** (batch 6, 2026-11-11, not yet checked by hand; notes in gaslight/docs/notes/B6-journal-share.md) sets who can read a note: Narrator only, everyone, or Narrator + one player. One
+- [x] **Share** (batch 6, checked by hand 2026-11-12; notes in gaslight/docs/notes/B6-journal-share.md) sets who can read a note: Narrator only, everyone, or Narrator + one player. One
   toggle shows or hides it.
 - [x] **Show** (batch 6, 2026-11-11) pops the note up now for whoever it is shared with, and leaves a line in chat.
   "Send to chat" comes off journal entries; it stays on monster features, spells and generators.
-- [x] (batch 7, 2026-11-11, not yet checked by hand; notes in gaslight/docs/notes/B7-journal-sync.md) Players add to a shared note: their own notes on it (exists today) plus a small discussion
+- [x] (batch 7, checked by hand 2026-11-12; notes in gaslight/docs/notes/B7-journal-sync.md) Players add to a shared note: their own notes on it (exists today) plus a small discussion
   thread under each entry.
 - [x] (batch 7) Sync: the Companion reads and writes `rooms/{CODE}/journal` (today it reads none of it)
 - [x] (batch 7) Offline: a player's room entries are cached; an entry deleted offline is cleared from the room
@@ -337,19 +337,19 @@ shared/
 |---|---|---|---|
 | 1 | Sheet quick wins: remove Level, Inventory tab, active character chip with pips and drop button, success glow | [routine] | built 2026-11-09, not yet checked by hand (notes: gaslight/docs/notes/B1.md) |
 | 2 | Quick bar: pin from any row card, reorder, per character, rolls through the tray, sheet opens from the bar | [hard] | done in S11 |
-| 3 | Arrival: arrival marker, "Place your tokens", nearest revealed cell fallback; walls block player movement | [hard] | done 2026-11-10, not yet checked by hand (notes: gaslight/docs/notes/B3-arrival.md) |
-| 4 | Map stability pass: rooms, walls and doors on square and isometric, the three fixed groups, tests | [hard] | done 2026-11-11, not yet checked by hand (notes: gaslight/docs/notes/B4-map-stability.md) |
+| 3 | Arrival: arrival marker, "Place your tokens", nearest revealed cell fallback; walls block player movement | [hard] | done, checked by hand 2026-11-12 (notes: gaslight/docs/notes/B3-arrival.md) |
+| 4 | Map stability pass: rooms, walls and doors on square and isometric, the three fixed groups, tests | [hard] | done, checked by hand 2026-11-12 (notes: gaslight/docs/notes/B4-map-stability.md) |
 | 5 | Lamplight: line of sight against walls and doors, torches, remembered areas | [hard] | batch 4 |
-| 6 | Journal: Share (three audiences) and Show, rules block for per-player entries | [hard] | done 2026-11-11, not yet checked by hand (notes: gaslight/docs/notes/B6-journal-share.md; rules proposal for batch 16: B6-rules-proposal.md) |
-| 7 | Journal: discussion thread on entries, Companion reads and writes room entries, offline cache | [routine] | done 2026-11-11, not yet checked by hand (notes: gaslight/docs/notes/B7-journal-sync.md) |
+| 6 | Journal: Share (three audiences) and Show, rules block for per-player entries | [hard] | done, checked by hand 2026-11-12 (notes: gaslight/docs/notes/B6-journal-share.md; rules proposal for batch 16: B6-rules-proposal.md) |
+| 7 | Journal: discussion thread on entries, Companion reads and writes room entries, offline cache | [routine] | done, checked by hand 2026-11-12 (notes: gaslight/docs/notes/B7-journal-sync.md) |
 | 8 | Extract `/shared`: move `scripts/check20/` and tokens, bridge, tests green | [hard] | |
 | 8b | One sheet, drawn once: shared section renderers for both apps | [hard] | done in S4 to S12 |
 | 9 | Style pass: website loads tokens, one radius scale, Playfair on the Companion, spacing tokens | [routine] | VTT and Companion done 2026-11-11; website half waits on the user's main.css edits and colour rulings (notes: gaslight/docs/notes/B9-style.md) |
 | 10 | Join link: `/j/CODE` redirect, straight-in guest join, phone offered the Companion (G6.4) | [routine] | built 2026-11-09, not yet checked by hand |
-| 11 | Stances: one at a time, dropped at turn start, per-character cap, pip and pin | [routine] | done 2026-11-11, not yet checked by hand (notes: gaslight/docs/notes/B11-stances.md) |
+| 11 | Stances: one at a time, dropped at turn start, per-character cap, pip and pin | [routine] | done, checked by hand 2026-11-12 (notes: gaslight/docs/notes/B11-stances.md) |
 | 11b | Inventory, proper: `equipped`, `fav`, `qty` in the shared shape, Equipped and Pack sections in both apps, weapon swap as an Off-Action | [hard] | built 2026-11-09, not yet checked by hand |
 | 11c | Paper sheet printout from the VTT | [routine] | done 2026-11-09 and S6b |
-| 12 | G3.2 Targeting | [hard] | done 2026-11-11, not yet checked by hand (notes: gaslight/docs/notes/B12-targeting.md) |
+| 12 | G3.2 Targeting | [hard] | done, checked by hand 2026-11-12 (notes: gaslight/docs/notes/B12-targeting.md) |
 | 13 | Stress test tooling and a measured player cap | [routine] | go-ahead |
 | 14 | Leftovers: G3.7, image To back / To front, undo gaps, durations from chips and on the Companion | [routine] | done 2026-11-11, not yet checked by hand (notes: B14a-map-items.md, B14b-durations-companion.md) |
 | 15 | Player write-back per-field merge, character picker, cloud create | [hard] | done in S2, 2026-11-10 |
