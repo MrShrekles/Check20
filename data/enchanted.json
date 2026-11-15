@@ -78,7 +78,7 @@
   {
     "name": "Phoenix Feather Amulet",
     "type": "Amulet",
-    "origin": "Death",
+    "origin": "Elemental",
     "Damage, Armor": "",
     "check": "Spirit",
     "description": "A golden torque suspending a still‑smoldering scarlet feather; faint embers drift around it.",
