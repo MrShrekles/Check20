@@ -78,7 +78,7 @@
   {
     "name": "Phoenix Feather Amulet",
     "type": "Amulet",
-    "origin": "Life",
+    "origin": "Death",
     "Damage, Armor": "",
     "check": "Spirit",
     "description": "A golden torque suspending a still‑smoldering scarlet feather; faint embers drift around it.",
@@ -101,7 +101,7 @@
   {
     "name": "Eclipse Cloak",
     "type": "Armor",
-    "origin": "Life",
+    "origin": "Death",
     "Damage, Armor": "",
     "check": "Stealth",
     "description": "A dark cloak stitched with eclipse-thread, light-absorbing and frayed.",
@@ -204,7 +204,7 @@
   {
     "name": "Ethereal Bandolier",
     "type": "Fashion",
-    "origin": "Life",
+    "origin": "Death",
     "Damage, Armor": "",
     "check": "",
     "description": "The bandolier only appears to others in darkness under Eclipse light",
@@ -276,7 +276,7 @@
   {
     "name": "Harbinger’s Horn",
     "type": "Item",
-    "origin": "Life",
+    "origin": "Death",
     "Damage, Armor": "",
     "check": "Spirit",
     "description": "Ebony hunting horn carved with necromantic motifs, a skeleton hand curls around the horn.",
@@ -525,7 +525,7 @@
   {
     "name": "Jawbone Knuckles",
     "type": "Weapon",
-    "origin": "Life",
+    "origin": "Death",
     "Damage, Armor": "1d4 Impact + 2 Eclipse",
     "check": "Agility, Spirit, Strength",
     "description": "Hardened jawbones bound in copper wire, taken from a serial killer and etched with binding glyphs.",
@@ -551,7 +551,7 @@
   {
     "name": "Skeletal Dagger",
     "type": "Weapon",
-    "origin": "Life",
+    "origin": "Death",
     "Damage, Armor": "1d4 Slashing or Piercing + 2 Eclipse",
     "check": "Agility, Spirit, Strength",
     "description": "A jagged dagger carved from a humanoid spine, bound with eclipse twine and dripping faint mist.",
@@ -578,7 +578,7 @@
   {
     "name": "Soulkeeper Blade",
     "type": "Weapon",
-    "origin": "Life",
+    "origin": "Death",
     "Damage, Armor": "1d6",
     "check": "Strength",
     "description": "Ebony steel whose channels trap wisps of violet light.",

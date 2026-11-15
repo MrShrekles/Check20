@@ -314,7 +314,7 @@
   {
     "name": "Ouija Board",
     "category": "Miscellaneous",
-    "origin": "Life",
+    "origin": "Death",
     "description": "A lacquered board of letters with a heart-shaped planchette.",
     "effect": "Make a Spirit check to either commune with spirits in the area, or trick another creature into thinking you are.",
     "checkBonus": "",
@@ -758,7 +758,7 @@
   {
     "name": "Skellephone",
     "category": "Communication",
-    "origin": "Life",
+    "origin": "Death",
     "description": "A small skeletal hand bound with a lingering spirit, wired into a shared hub.",
     "effect": "Speak into the palm and it is heard by every other Skellephone on the same hub.",
     "checkBonus": "",
@@ -962,7 +962,7 @@
   {
     "name": "Elixir of Rebirth",
     "category": "Potions & Salves",
-    "origin": "Life",
+    "origin": "Death",
     "description": "Sealed in blown glass with a wax stamp no living guild still uses.",
     "effect": "When you would take the Death condition, drink as a reaction. Instead drop to 1 wound and remove the Injured condition.",
     "checkBonus": "",
@@ -1010,7 +1010,7 @@
   {
     "name": "Common Healing Potion",
     "category": "Potions & Salves",
-    "origin": "Life",
+    "origin": "Malform",
     "description": "A vial with a bright green liquid. Some say its sour and others sweet.",
     "effect": "Receive 1d6 healing",
     "checkBonus": "",
@@ -1022,7 +1022,7 @@
   {
     "name": "Uncommon Healing Potion",
     "category": "Potions & Salves",
-    "origin": "Life",
+    "origin": "Malform",
     "description": "A large vial with a bright green liquid. Some say its sour and others sweet.",
     "effect": "Receive 2d6 healing",
     "checkBonus": "",
@@ -1034,7 +1034,7 @@
   {
     "name": "Rare Healing Potion",
     "category": "Potions & Salves",
-    "origin": "Life",
+    "origin": "Malform",
     "description": "A glass bottle with a bright green liquid. Some say its sour and others sweet.",
     "effect": "Receive 4d6 healing",
     "checkBonus": "",
@@ -1046,7 +1046,7 @@
   {
     "name": "Very Rare Healing Potion",
     "category": "Potions & Salves",
-    "origin": "Life",
+    "origin": "Malform",
     "description": "A large glass bottle with a bright green liquid. Some say its sour and others sweet.",
     "effect": "Receive 20 healing",
     "checkBonus": "",
@@ -1058,7 +1058,7 @@
   {
     "name": "Legendary Healing Potion",
     "category": "Potions & Salves",
-    "origin": "Life",
+    "origin": "Malform",
     "description": "A massive glass bottle with a bright green liquid. Some say its sour and others sweet.",
     "effect": "Receive 40 healing",
     "checkBonus": "",

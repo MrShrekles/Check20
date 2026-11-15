@@ -342,7 +342,7 @@
   {
     "name": "Gravedigger's Shovel",
     "category": "magic",
-    "origin": "Life",
+    "origin": "Death",
     "check": "Agility, Spirit, Strength",
     "range": "Melee",
     "damage": "1d6",
@@ -372,7 +372,7 @@
   {
     "name": "Soul Jar Mace",
     "category": "magic",
-    "origin": "Life",
+    "origin": "Death",
     "check": "Agility, Spirit, Strength",
     "range": "Melee",
     "damage": "1d6",
@@ -1416,7 +1416,7 @@
   {
     "name": "Shadowblade",
     "category": "magic",
-    "origin": "Life",
+    "origin": "Death",
     "check": "Agility, Strength",
     "range": "Melee",
     "damage": "1d6",
@@ -1472,7 +1472,7 @@
   {
     "name": "Rot-hate Cudgel",
     "category": "magic",
-    "origin": "Life",
+    "origin": "Malform",
     "check": "Agility, Strength",
     "range": "Melee",
     "damage": "1d6",
