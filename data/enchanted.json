@@ -639,7 +639,7 @@
   {
     "name": "Featherwhip",
     "type": "Weapon",
-    "origin": "Pure",
+    "origin": "Chaos",
     "Damage, Armor": "",
     "check": "Influence",
     "actionType": "Action",
