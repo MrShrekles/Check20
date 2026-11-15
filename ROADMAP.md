@@ -21,7 +21,7 @@ Important
 - [x] Replace "Fumble" (2026-11-15): internal value and classes now `critfail`, tag reads "Fail+", toast says "critical failure", goblin name "Fumble" is "Bungle". Forge Roll20 ROADMAP (own repo) untouched.
 
 Bugs
-- [ ] Fixtures and props draw above the darkness where seen (a prop over a dark cell showed a dark box). Objects in never-seen cells stay hidden for players (B5 rule).
+- [x] Fixtures and props draw above the darkness where seen (2026-11-15, `render.js`: for a player in the dark, Fixtures and Tokens paint after the black). Check: prop in a remembered cell shows clear; prop in a never-seen cell stays hidden; iso pillars still in front of tokens.
 - [ ] A player's thread misses some of their own posts. Check first: one-profile test (same uid in both windows) or real bug (B7 thread merge, newest 40 per writer).
 - [ ] Stance pip on the character chip did not show (B11).
 - [ ] Narrator can delete any thread line: confirm the x shows on every line, VTT and Companion (B7 says yes).

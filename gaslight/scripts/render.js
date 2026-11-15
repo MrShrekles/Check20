@@ -312,20 +312,32 @@ export function draw() {
      the players' view. On an isometric map what stands up (pillars,
      statues, drawings marked "Stands up") is painted with the tokens in one
      order by where each stands on the ground, so one in front covers one
-     behind (B19, depth.js). */
+     behind (B19, depth.js).
+
+     A player in the dark: the Room group goes under the black, and Fixtures
+     and Tokens over it, in the same order. Anything still drawn there has
+     been seen (hiddenInDark left out the rest), so a prop in a remembered
+     cell shows as itself, not as a dark box. Tokens are only drawn where
+     visible, which is clear of the black, so they look the same. */
+  const over = [];
   for (const { it, layer: L } of paintOrder(state.items, state.layers,
     { iso: isoGrid(), playerView: state.playerView, boundsOf: itemBounds })) {
     if (it.narrator && state.playerView) continue;
     if (!onScreen(it)) continue;
     if (dark && hiddenInDark(it)) continue;
     if (paintedUnderGrid(it, L)) continue;
+    if (dark && L.type !== 'map') { over.push([it, L]); continue; }
     ctx.globalAlpha = L.opacity ?? 1;
     drawItem(it, L);
   }
   ctx.globalAlpha = 1;
 
-  drawSceneWash();
+  // The wash tints what is over the black too; multiply leaves the black black.
+  if (!dark) drawSceneWash();
   drawDarkness();
+  for (const [it, L] of over) { ctx.globalAlpha = L.opacity ?? 1; drawItem(it, L); }
+  ctx.globalAlpha = 1;
+  if (dark) drawSceneWash();
   // Over the dark, so a player can find it before anything there is lit.
   drawArrival();
 
