@@ -172,7 +172,7 @@ Pages
 
 Performance (from `docs/plans/PERF-ROADMAP.md`, 2026-10-22; P2 to P5, P9, P11, P14 done)
 - [ ] P1 Resize and re-encode images: tracked images about 199 MB, 71 over 1 MB. One-off script, web copies capped at 1200 px. Biggest win.
-- [ ] P6 Add `defer` to render-blocking scripts (`codex-ui.js`, `spells.js`, `gear.js`, `monsterbook.js`, `gods.js` and others), keeping order.
+- [x] P6 (2026-11-15): every head script on crafting, enchanted, gear, gods, monster, reference, spellcasting, unions and worldbuilding is deferred; the ones that blocked moved to the front so they still run first, in the same order. Check: each page loads and filters work; worldbuilding generators roll.
 - [P] P7 Netlify cache headers (needs a sit-down; pairs with P1 content hashes).
 - [ ] P8 Prebuilt search index: sidebar search downloads 9 data files (about 1.9 MB); write `data/search-index.json` instead.
 - [ ] P10 Service worker for the rulebook (after P7).

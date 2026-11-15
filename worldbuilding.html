@@ -13,17 +13,17 @@
     <!-- last, so it wins over the per-#id button sizing in monster.css -->
     <link rel="stylesheet" href="styles/worldbuilding-hub.css">
     <link rel="icon" href="/assets/icons/favicon.png" type="image/png">
+    <!-- generators - load order matters: npcGenerator defines rarityWeight, hexgen uses hexRarityWeight -->
+    <script src="scripts/npcGenerator.js" defer></script>
+    <script src="scripts/businessGenerator.js" defer></script>
+    <script src="scripts/hexgen.js" defer></script>
+    <script src="scripts/medicine.js" defer></script>
     <script src="scripts/sidebar.js" defer></script>
     <script src="scripts/almanac.js" defer></script>
     <script src="scripts/header.js" defer></script>
     <script src="scripts/tooltips.js" defer></script>
-    <!-- generators - load order matters: npcGenerator defines rarityWeight, hexgen uses hexRarityWeight -->
-    <script src="scripts/npcGenerator.js"></script>
-    <script src="scripts/businessGenerator.js"></script>
-    <script src="scripts/hexgen.js"></script>
     <script src="scripts/arc-vocab.js" defer></script>
     <script src="scripts/worldgen.js" defer></script>
-    <script src="scripts/medicine.js"></script>
     <script src="scripts/hub-arrange.js" defer></script>
     <script src="scripts/footer.js" defer></script>
 </head>
