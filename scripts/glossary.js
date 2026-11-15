@@ -84,7 +84,7 @@ function render() {
                 || (e.category  || '').toLowerCase().includes(q);
             return matchType && matchQ;
         })
-        .sort((a, b) => (a.category || '').localeCompare(b.category || '') || a.term.localeCompare(b.term));
+        ;   // no sort: data/glossary.json is kept in display order (sections, then entries)
 
     document.getElementById('gloss-count').textContent = `${list.length} entr${list.length === 1 ? 'y' : 'ies'}`;
     container.innerHTML = '';

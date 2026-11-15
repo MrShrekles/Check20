@@ -42,27 +42,44 @@ Features
 - [ ] Batch 9, website half: website loads `styles/tokens.css`, `main.css` keeps old names as aliases then drops them. Waits on the user's uncommitted `main.css` edits and [B] colours. Alias block ready in N/B9-style.md.
 - [ ] One radius scale and one status colour set on the website too (VTT and Companion done). [B] colours.
 - [ ] Sweep old-name CSS aliases (after the website loads tokens).
-- [B] Batch 16, Firestore rules Stage 2: exercise the `journal` block (N/B6-rules-proposal.md), add `sheets/{uid}` (owner writes, Narrator reads), verify gift sender, retire the catch-all, emulator run. Only batch allowed to edit `firestore.rules`. Waits: token health ruling.
+- [ ] Batch 16, Firestore rules Stage 2: exercise the `journal` block (N/B6-rules-proposal.md), add `sheets/{uid}` (owner writes, Narrator reads), verify gift sender, retire the catch-all, emulator run. Only batch allowed to edit `firestore.rules`. Health ruling given (R10); build R10 first.
 - [B] Batch 13, stress test and player cap (plan in the archive). Waits: Firestore emulator and go-ahead. Working guess: fine at 8 players, warn at 12.
-- [B] `isFreeStep` for second opening steps (`scripts/check20/rules.js:311`). Waits: second opening step cost.
 - [B] G6.1 Forge data: Skeleton and Ice Elemental PL, Summon Dragon's empty Whisper. Fields in N/B17-housekeeping.md. Waits: numbers.
-- [B] G3.3 token art (D9). G4 player trade (D10). G6.2 chat log policy (D7). Per-token sight settings (D4).
+- Token art, trade, chat log and sight are ruled: see R14, R13, R12, R9 in 1.3.
 - [P] Batch 8, `/shared` folder move (optional; tree in the archive). See section 7 if the folder restructure goes ahead.
 - [P] Lamp flicker.
 
-### 1.3 Rulings owed (the user decides; nobody else)
+### 1.3 Rulings
 
-Full text of the D items: `gaslight/ROADMAP.md` section 5.
-- D4 lighting and Observation (large half; sight and torch range are answered). D7 chat log size. D8 diagonal cost. D9 token art home. D10 trade.
-- May a player's browser receive other tokens' health (blocks batch 16).
-- Second opening step cost (blocks `isFreeStep`).
-- Class Mana replaces or adds to Spirit/2. Merchant Mana drops by 3. Custom resources on a Long Rest. Rests.
-- Phone roll behaviour. PL 0 monster has 1 wound. Narrator notes on party entries.
-- Batch 9 colours: website `--gold` #daa520 vs tokens #af8000; Companion reds; HP bar tokens; near-miss greens and blues (N/B9-style.md).
-- Batch 13: install the Firestore emulator, go-ahead for the live run.
-- G6.1 Forge numbers (above).
-- Delete branches `worktree-agent-a6a2861fae89aedb7` and `worktree-agent-a97284f934e1c2442`? Both at `ed57d18`, needs `git branch -D`.
-- Seven species images that match no species (N/fix-creation.md).
+Still owed (the user decides; nobody else)
+- Summon Dragon's Whisper effect text (user will write it; a placeholder is fine until then).
+- Seven species images that match no species: list them, then ignore for now.
+- Glossary questions from 2026-11-15: keep or drop Demoralize and Morale Check; does Bolster belong in the glossary; is Reach a property or just a range; drop the Tech property (and does every item need a property); "Drink Something" (Off-Action) against Administer a Potion (Half-Action for yourself).
+- Full text of older D items: `gaslight/ROADMAP.md` section 5.
+
+Given 2026-11-15 (each is now open work unless marked done)
+- [ ] R1 Steps: every step costs 20 XP. Bannerlord, Boneclad and Demonologist have two step-0 features and get both at creation. Fix `isFreeStep` (`scripts/check20/rules.js:311`) to read the row's own `step` value, not its index.
+- [x] R2 Mana: every 2 Spirit gives +1 max Mana; class Mana adds to it (as built).
+- [ ] R3 Merchant: has 3 Merchant Tokens, not a Mana pool; "restore +3 Mana" is one thing a token buys. Check the detector does not count it as Mana (the earlier drop by 3 was right) and that tokens show as the class resource, regain 1 on a Long Rest.
+- [ ] R4 Diagonals: Pathfinder style, alternating 5 ft then 10 ft. Ruler, movement and range all use it. Optional per-scene dropdown (5/10 default, 5 flat, true distance).
+- [x] R5 PL 0 monster has 1 wound (as built).
+- [x] R6 Long Rest clears Injured (as built).
+- [ ] R7 Resources: a place on the sheet to edit what each resource regains on a Press On and on a Long Rest (class options change these). Covers custom resources too.
+- [ ] R8 Provoke: an Off-Action; triggers on a missed attack and when an enemy willingly moves out of melee range. Advantage is d20+4 and d20, take the higher; the tray offers Normal, Advantage, Disadvantage and nothing else. Check the tray and the Provoke offer match.
+- [ ] R9 Sight in the dark stops at the token's low-light distance (30 ft plus 5 ft per 2 Observation); the outer half of that distance draws dimmed.
+- [ ] R10 Token health: players see the health of other players' tokens and friendly minions, and conditions on every token. A "Show health to players" box in token settings covers the rest. Enemy health stays out of the player's browser unless ticked. Unblocks batch 16.
+- [ ] R11 Journal: the Narrator's notes on a shared entry go to players (as built). Add a second, hidden box on each entry that only the Narrator sees and that never syncs to players.
+- [ ] R12 Chat log: screens show the last 200 to 400 messages. The full log is kept apart and can be downloaded from Settings.
+- [x] R13 Trade: Give covers it. No separate trade. D10 closed.
+- [ ] R14 Token art lives in token settings. Add an image gallery (like Roll20's): every uploaded file with its size, and a purge option to free space. D9 closed.
+- [ ] R15 Undo has minor issues: fix on best judgement, adjust later.
+- [ ] R16 Colours: the website's `--gold` (goldenrod #daa520) keeps the name; the apps' darker gold takes another name. Then the website can load `styles/tokens.css` (batch 9 website half).
+- [ ] R17 Companion reds fold into `--danger` (one deeper red allowed for critical failure and down). R19 Advantage green and the ally and NPC blues fold into the status colours. R20 website pure red and pink become `--danger` and a tint of it.
+- [x] R18 HP bar keeps its strong green, orange and red.
+- [ ] R21 Delete branches `worktree-agent-a6a2861fae89aedb7` and `worktree-agent-a97284f934e1c2442` (`git branch -D`; approved).
+- [P] R22 Stress test (batch 13): not now.
+- [ ] R23 A monster's two checks always sum to its PL. Skeleton and Ice Elemental (PL 6, checks 6 and 6) are errors: fix in `data/monsterbook.json`, and add a Forge QC check for the sum. Which side to change (PL 12, or checks 3 and 3) is not ruled: ask, or flag in the Forge.
+- [ ] Glossary follow-up (2026-11-15 edits are in `data/glossary.json`): the same rules text also lives in `reference.html`, `components/sidebar.html` and `scripts/chat-cards.js` (Grab or Hold is now Seize, Surprise Turn is now Stealth Approach, Demoralize is an Action, Reaction removed, sizes changed, Loud and Surprise properties removed). Bring those in line, or better, draw them from the glossary.
 
 ### 1.4 Done
 
