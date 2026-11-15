@@ -36,7 +36,6 @@ body.ps-body { background: var(--bg); margin: 0; }
 .ps-bar button:focus-visible, .ps-bar select:focus-visible { outline: 2px solid var(--focus); }
 .ps-pages { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); flex: 1 1 100%; }
 .ps-note { flex: 1 1 100%; color: var(--text-muted); margin: 0; font-size: 9pt; }
-.ps-off { display: none !important; }
 
 /* ---- a printed page ---- */
 .ps-group {
@@ -115,8 +114,6 @@ body.ps-body { background: var(--bg); margin: 0; }
 .ps-card p { margin: 0 0 1mm; color: var(--text-muted); font-size: 8pt; }
 .ps-card ol { margin: 0; padding-left: 5mm; }
 
-.ps-empty { color: var(--text-muted); }
-
 @media (max-width: 640px) {
   .ps-playgrid, .ps-two, .ps-bio { grid-template-columns: 1fr; }
   .ps-ident { grid-template-columns: 1fr 1fr; }
@@ -156,7 +153,7 @@ body.ps-body { background: var(--bg); margin: 0; }
   .ps-tall { min-height: 28mm; }
   .ps-sec, .ps-feature, .ps-card, .ps-table tr, .ps-meter, .ps-recovery > div { break-inside: avoid; page-break-inside: avoid; }
   .ps-sec > h2, .ps-group h3, .ps-table caption { break-after: avoid; }
-  .ps-label, .ps-hint, .ps-of, .ps-fmeta, .ps-card p, .ps-table th, .ps-empty { color: #333; }
+  .ps-label, .ps-hint, .ps-of, .ps-fmeta, .ps-card p, .ps-table th { color: #333; }
   .ps-val, .ps-meter .ps-val, .ps-checks .ps-val, .ps-hands .ps-val, .ps-box, .ps-feature, .ps-card, .ps-tick { border-color: #000; }
   .ps-table th, .ps-table td, .ps-table tbody th, .ps-lines i, .ps-gains li { border-bottom-color: #555; }
   .ps-tick { background: #fff; color: #000; }

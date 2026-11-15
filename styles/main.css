@@ -652,15 +652,6 @@ em {
     justify-content: flex-start;
 }
 
-#sort-select {
-    padding: var(--padding);
-    border-radius: var(--border-radius);
-    border: 1px solid var(--gold);
-    background-color: var(--medium);
-    color: var(--white);
-    font-size: 1rem;
-}
-
 strong {
     font-weight: bold;
     color: var(--cream);
@@ -694,18 +685,6 @@ button:hover {
 }
 
 /* Table Styling */
-#item-table {
-    width: 100%;
-    border-collapse: collapse;
-    margin-top: 20px;
-}
-
-#item-table th,
-#item-table td {
-    padding: var(--padding);
-    text-align: left;
-    border: 1px solid #ddd;
-}
 
 .faint {
     color: var(--theme);
@@ -856,118 +835,22 @@ a {
 }
 
 /* Search Bar Styling */
-#search-input {
-    width: 80%;
-    max-width: 500px;
-    padding: var(--padding);
-    border: 2px solid var(--gold);
-    border-radius: var(--border-radius);
-    background-color: var(--medium);
-    color: var(--white);
-    font-size: 1rem;
-}
 .thanks {
     text-align: center;
 }
 
 /* === Donate Button === */
-.donate-button {
-    background: var(--theme);
-    color: var(--white);
-    font-size: 2rem;
-    font-family: sans-serif;
-    text-transform: uppercase;
-    letter-spacing: 10px;
-    box-shadow: var(--box-shadow);
-}
-
-.donate-button:hover {
-    background: var(--theme-hover);
-    box-shadow: var(--box-hover);
-}
-
-.donate-button:active {
-    background: var(--theme-dark);
-}
 
 /* === Item Card Elements === */
-.item-card img {
-    width: 100%;
-    height: auto;
-    border-radius: 6px;
-    margin: 0.5rem 0;
-}
 
 /* === Layout: Grid Wrappers === */
-.monster-grid,
-.item-cards {
+.monster-grid {
     display: flex;
     flex-wrap: wrap;
-}
-
-.item-title {
-    font-size: 1.1rem;
-    margin: 0;
-}
-
-.item-type {
-    font-size: 0.85rem;
-    color: var(--gold);
 }
 
 .item-desc {
     margin: 0.25rem 0 0.5rem;
-}
-
-.item-stats {
-    font-size: 0.85rem;
-    background: var(--theme-alt);
-    padding: 2px 4px;
-    border-radius: 4px;
-    margin-bottom: 0.4rem;
-    text-align: center;
-}
-
-.item-stats .sep {
-    color: var(--gold);
-}
-
-.item-text {
-    padding: var(--padding);
-    background: var(--theme-alt);
-    border: 1px solid var(--gold);
-    color: var(--white);
-    border-radius: var(--border-radius);
-    margin: 0;
-}
-
-.item-tag {
-    background: var(--theme-alt);
-    color: var(--gold);
-    padding: 0.5rem;
-    border-radius: 6px;
-    font-size: 0.85rem;
-    display: inline-block;
-    margin: 5px;
-}
-#tag-filters {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 4px;
-}
-
-.tag-chip {
-    background: var(--theme-alt);
-    color: var(--gold);
-    padding: 5px;
-    margin: 5px;
-    border-radius: var(--border-radius);
-    cursor: pointer;
-}
-
-.tag-chip.active {
-    background: var(--gold);
-    color: var(--theme-dark);
 }
 
 .hidden {

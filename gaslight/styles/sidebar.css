@@ -168,42 +168,6 @@ body.resizing-side canvas {
   font-size: calc(12px * var(--fs))
 }
 
-.rollcard {
-  margin-top: var(--space-half);
-  background: var(--bg);
-  border: 1px solid var(--teal);
-  border-left: 3px solid var(--gold);
-  border-radius: var(--radius-sm);
-  padding: var(--space-1) var(--space-2)
-}
-
-.rollcard .formula {
-  font-size: calc(11.5px * var(--fs));
-  color: var(--cream)
-}
-
-.rollcard .dice {
-  font-family: var(--font-mono);
-  font-size: calc(11px * var(--fs));
-  margin: var(--space-half) 0;
-  color: var(--text-soft)
-}
-
-.rollcard .total {
-  font-family: var(--font-mono);
-  font-size: calc(18px * var(--fs));
-  font-weight: 600;
-  color: var(--gold-bright)
-}
-
-.rollcard .total.crit {
-  color: var(--ok)
-}
-
-.rollcard .total.critfail {
-  color: var(--danger)
-}
-
 .chatctl {
   border-top: 1px solid var(--teal);
   padding: var(--space-2);
@@ -277,7 +241,6 @@ body.resizing-side canvas {
 .checkrow .go:hover {
   box-shadow: 0 0 8px rgba(255, 215, 0, .3)
 }
-
 
 .chatrow {
   display: flex;
@@ -451,69 +414,6 @@ body.resizing-side canvas {
   border: 1px solid rgb(var(--ink-rgb) / .3)
 }
 
-.checkcols {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: var(--space-2)
-}
-
-.checkcol h5 {
-  font-family: var(--font-head);
-  font-size: calc(9.5px * var(--fs));
-  letter-spacing: 2px;
-  text-transform: uppercase;
-  color: var(--gold);
-  margin-bottom: var(--space-1);
-  text-align: center
-}
-
-.ckrow {
-  display: flex;
-  align-items: center;
-  gap: var(--space-1);
-  margin-bottom: var(--space-1);
-  background: var(--bg);
-  border: 1px solid var(--teal-deep);
-  border-radius: var(--radius-sm);
-  padding: var(--space-half) var(--space-half) var(--space-half) var(--space-half);
-  transition: border-color .12s, background .12s
-}
-
-.ckrow:hover {
-  border-color: var(--teal-soft)
-}
-
-.ckrow .ckname {
-  flex: 1;
-  font-size: calc(11.5px * var(--fs));
-  color: var(--text-soft);
-  cursor: pointer;
-  border-radius: var(--radius-xs);
-  padding: var(--space-half) var(--space-1);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis
-}
-
-.ckrow .ckname:hover {
-  background: var(--teal);
-  color: var(--gold-bright)
-}
-
-.ckrow input {
-  width: 38px;
-  text-align: center;
-  font-family: var(--font-mono);
-  font-size: calc(12px * var(--fs));
-  padding: var(--space-half) var(--space-half)
-}
-
-.resgrid {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: var(--space-1)
-}
-
 .res {
   background: var(--bg);
   border: 1px solid var(--teal);
@@ -568,16 +468,6 @@ body.resizing-side canvas {
   transition: .2s
 }
 
-.cbtns {
-  display: flex;
-  gap: var(--space-1)
-}
-
-.cbtns .tbbtn {
-  flex: 1;
-  text-align: center
-}
-
 /* rules tab */
 .rulesearch {
   padding: var(--space-2);
@@ -628,7 +518,6 @@ body.resizing-side canvas {
 }
 
 /* modal */
-
 
 .modal {
   width: 280px;
@@ -717,7 +606,6 @@ body.resizing-side canvas {
   text-align: center;
   text-shadow: none
 }
-
 
 /* ============ journal notes ============
    The entry is the narrator's; the notes under it belong to the table. */
@@ -886,7 +774,6 @@ body.resizing-side canvas {
   min-width: 0;
   font-size: calc(11.5px * var(--fs))
 }
-
 
 /* The log keeps only its recent end in the page; this asks for more of it. */
 .chatmore {
@@ -1272,7 +1159,6 @@ body.resizing-side canvas {
   background: var(--surface)
 }
 
-
 /* ── the party, as a group ────────────────────────────────────────
    Above this the roster says who is here. This says what they own between
    them: loot, loyalty, minions and the notes anyone may read. Five
@@ -1595,7 +1481,6 @@ input.pnote {
   color: var(--text)
 }
 
-
 /* ── notes ── */
 
 .pnotes {
@@ -1642,7 +1527,6 @@ input.pnote {
   color: var(--bg);
   background: var(--gold)
 }
-
 
 /* ── somebody sent you something ──────────────────────────────────
    The companion applies a gift the moment it arrives. This side asks,
@@ -1770,11 +1654,9 @@ input.pnote {
   border-radius: 0 var(--radius-sm) var(--radius-sm) 0
 }
 
-
 /* The minion editor borrows the stat block's three lists from statlists.js,
    so it borrows their styling too (unscoped, in sheet.css). All it adds is
    the room they need inside a form that is already indented. */
-
 
 /* ── reactions, and the flavour that came with them ───────────────
    Borrowed from the companion app, which has had all of this for a while
@@ -2054,7 +1936,6 @@ input.pnote {
   100% { transform: perspective(300px) rotateY(720deg) scale(1) }
 }
 
-
 /* ── the log answers the pointer ───────────────────────────────────
    The controls on a message - the delete, the +, the animation row -
    were all hiding until hover, and hovering gave them nothing to appear
@@ -2147,7 +2028,6 @@ input.pnote {
   background: var(--teal);
   border-radius: var(--radius-xs)
 }
-
 
 /* ── minions, in the Party tab ────────────────────────────────────
    The list lives where somebody looks for it. One line per creature, its
@@ -2253,7 +2133,6 @@ input.pnote {
   color: var(--cream)
 }
 
-
 /* ── borrowing a minion out of the book ───────────────────────────
    A minion is a creature with a stat block and the book already holds 99
    of them, so writing a bonded rat from nothing is work nobody needs to
@@ -2354,16 +2233,6 @@ input.pnote {
 
 .rulesearch select[hidden] {
   display: none
-}
-
-#ruleList .refgroup {
-  margin: var(--space-1) 0 calc(var(--space-half) * -1)
-}
-
-#ruleList .refrule {
-  font-size: calc(11px * var(--fs));
-  color: var(--cream);
-  font-style: italic
 }
 
 .ruleaction {

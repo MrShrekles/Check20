@@ -11,13 +11,6 @@
 }
 
 /* Workspace: 2-col grid, panels are direct children */
-#gen-workspace {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 10px;
-    margin-bottom: 10px;
-    align-items: start;
-}
 
 /* Panel slot wraps each gen-panel - this is the grid item */
 .panel-slot { min-width: 0; }
@@ -66,7 +59,6 @@
 .gen-panel-summary { gap: 0; }
 
 @media (max-width: 750px) {
-    #gen-workspace { grid-template-columns: 1fr; }
     .panel-slot.panel-full { grid-column: 1; }
 
     /* Single-column outputs on mobile */
@@ -118,40 +110,10 @@
 .gen-panel details li            { margin-bottom: 3px; line-height: 1.4; }
 
 /* ── Controls row ──────────────────────────────────────────── */
-.gen-controls {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 5px;
-    align-items: center;
-}
 
 /* Generic pairing for related controls (e.g. primary action + Clear,
    or a pair of filter selects). Pure flex - no fixed widths/heights,
    so it works for any pair of buttons/selects dropped inside it. */
-.gc-group {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-}
-.gen-controls select {
-    width: auto;
-    background: var(--dark-3);
-    color: var(--white);
-    border: 1px solid var(--theme-2);
-    border-radius: var(--border-radius);
-    padding: 4px 8px;
-    font-size: .85em;
-}
-.gen-controls input[type="number"] {
-    width: 54px;
-    background: var(--dark-3);
-    color: var(--gold);
-    border: 1px solid var(--theme-2);
-    border-radius: var(--border-radius);
-    padding: 4px 6px;
-    text-align: center;
-    font-size: .9em;
-}
 
 /* ── Output containers ─────────────────────────────────────── */
 .gen-output {
@@ -454,21 +416,6 @@
 
 /* All gen-panel "Clear" buttons: visually secondary so they don't
    compete with the primary action button above them in the gc-group. */
-.gen-controls [id^="clear-"] {
-    background: transparent;
-    color: #777;
-    border: 1px solid #3a3a3a;
-    box-shadow: none;
-    font-size: .78em;
-    padding: 3px 10px;
-    transition: color .12s, border-color .12s, background .12s;
-}
-.gen-controls [id^="clear-"]:hover {
-    background: rgba(255,255,255,.04);
-    color: var(--cream);
-    border-color: #666;
-    transform: none;
-}
 
 /* "Clear Board" is a destructive action — subtle red tint to distinguish it */
 #clear-board {

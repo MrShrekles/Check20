@@ -327,16 +327,14 @@ body[data-page-title="Monsters"] .monster-card:hover {
 }
 
 /* ===== Grids ===== */
-.monster-grid,
-.item-cards {
+.monster-grid {
     display: flex;
     flex-wrap: wrap;
     gap: 8px;
 }
 
 /* ===== Cards ===== */
-.monster-card,
-.item-card {
+.monster-card {
     background: var(--theme-dark);
     border-radius: var(--border-radius);
     box-shadow: var(--box-shadow);
@@ -356,13 +354,6 @@ body[data-page-title="Monsters"] .monster-card:hover {
 
 .monster-card p {
     margin: 0.5rem 0;
-}
-
-.item-card {
-    border: 1px solid var(--gold);
-    width: 25vw;
-    min-width: 280px;
-    max-width: 520px;
 }
 
 /* ===== Editable ===== */
@@ -408,8 +399,7 @@ body[data-page-title="Monsters"] .monster-card:hover {
 .copy-npc,
 .btn-copy,
 .delete-monster,
-.btn-remove,
-.donate-button {
+.btn-remove {
     border: none;
     border-radius: var(--border-radius);
     padding: var(--padding);
@@ -439,15 +429,6 @@ body[data-page-title="Monsters"] .monster-card:hover {
     background: #b52b27;
 }
 
-.donate-button {
-    background: var(--gold);
-    color: #1a1a1a;
-}
-
-.donate-button:hover {
-    filter: brightness(108%);
-}
-
 /* ===== Monster section ===== */
 #monster {
     background-image: url('../assets/images/Monsta.png');
@@ -468,10 +449,6 @@ body[data-page-title="Monsters"] .monster-card:hover {
 
 /* ===== Responsive ===== */
 @media (max-width: 690px) {
-    .item-card {
-        width: 100%;
-        min-width: 0;
-    }
 
     .monster-card {
         width: 100%;

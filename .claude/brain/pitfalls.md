@@ -25,3 +25,4 @@ Code
 
 Audit scripts
 - `tools/audit/orphans.py` and `deadcss.py` match by name. A name that appears anywhere counts as used, so they under-report. Grep each hit before deleting.
+- `deadcss.py` misses names built as `prefix${n}` when the prefix does not end in `-` (`c20-s${n}`): those report unused but are not.

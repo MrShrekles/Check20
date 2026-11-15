@@ -152,7 +152,6 @@
   box-shadow: 0 0 6px rgba(255, 215, 0, .2)
 }
 
-
 /* the wordmark is also the way back to the lobby */
 a.wordmark {
   text-decoration: none
@@ -241,9 +240,7 @@ body.mode-player #winMonsters,
 body.mode-player #winGens,
 body.mode-player #winSheet,
 body.mode-player .railrule,
-body.mode-player #saveBtn,
 body.mode-player #loadBtn,
-body.mode-player .tb-ctl:has(#gridToggle),
 body.mode-player .tablename,
 body.mode-player .tb-ctl:has(#pvToggle),
 body.mode-player .scenebar,
@@ -262,14 +259,12 @@ body.mode-player .winbuttons {
   margin-top: 7px
 }
 
-
 /* theme toggle — still on the lobby, where there is no settings menu */
 .themebtn {
   min-width: 30px;
   font-size: calc(14px * var(--fs));
   line-height: 1
 }
-
 
 /* ============ settings menu ============
    The gear sits at the right end of the bar; its panel hangs beneath it. */
@@ -445,7 +440,6 @@ body.mode-player .winbuttons {
    nothing you can do anything about, and signed out is one click from
    working. A player following a room link had no reason to think signing in
    was the answer. */
-
 
 /* ── the invite ───────────────────────────────────────────────────
    Reading six characters out over voice chat and having somebody type

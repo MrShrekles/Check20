@@ -235,7 +235,7 @@ See the clean-up plan given in chat on 2026-11-12. Steps, in order of risk:
 - [x] A. Removed files nothing loads (2026-11-15): 7 scripts, 3 pages incl. hexgen.html, 1 component, scratch css, 2 worksheets, rules backup. Kept companion analytics + moderation pages (ruled).
 - [x] B. Finished plan files moved from the root to `docs/plans/` (2026-11-15). The Forge's `checks/README.md` still points at `../../FORGE-UI-PROPOSAL.md` (own repo, not touched).
 - [ ] C. Unused art in `assets/images` (34 files): art stays (ruled 2026-11-12). Find places to use it; list each image with a suggested page.
-- [ ] D. Unused CSS names (106 of 3,959; mostly the Roll20 export and `companion/styles/active-sheet.css`).
+- [x] D. Unused CSS (2026-11-15): 112 rules trimmed or removed across 10 stylesheets, 680 lines. Left: the Roll20 export (used inside Roll20) and `c20-s1..4` (built as `c20-s${n}`). Check: species, monster, worldbuilding pages and the Companion sheet look the same.
 - [ ] E. Folder restructure: each app owns its scripts and styles; shared code, data and assets stay single. Website pages may move into `website/` (Netlify reconfig is fine, ruled 2026-11-12). Target: `gaslight/`, `companion/`, `website/`, `shek-forge/` each with own `scripts/` and `styles/`; `shared/`, `data/`, `assets/`, `admin/` at the root.
 
 Ruled 2026-11-12: nothing is pushed or published until the current campaign ends. Never touch the `Rulebook Project Clone` folder. Planning only this week.

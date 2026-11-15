@@ -330,7 +330,6 @@ details.minion-card[open] .minion-chevron {
 .char-role-badge--npc    { background: rgba(var(--accent1-rgb, 80,160,180), 0.2); color: var(--accent1, #50a0b4); }
 .char-role-badge--minion { background: rgba(220, 80, 80, 0.18); color: var(--danger); }
 
-
 /* ── PLAYER EDIT DIALOG ───────────────────────────────────────────── */
 
 .nar-dialog {
@@ -498,16 +497,6 @@ body.privacy-mode .prow-name {
     padding-bottom: 4px;
 }
 
-.scard {
-    background: var(--surface-3);
-    border: 1px solid var(--line);
-    border-radius: var(--radius-md);
-    padding: 8px 12px;
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-}
-
 .scard--nar-text {
     background: var(--accent-dim);
     border-left: 3px solid var(--accent-mid);
@@ -520,7 +509,6 @@ body.privacy-mode .prow-name {
     border-left: 3px solid var(--accent2-mid);
     padding-left: 10px;
 }
-
 
 .nar-chat-input {
     flex: 1;
@@ -593,20 +581,6 @@ body.privacy-mode .prow-name {
 
 /* ── JOURNAL ──────────────────────────────────────────────────────── */
 
-.jrow {
-    display: grid;
-    grid-template-columns: 22px 1fr 28px 28px 28px 32px 28px;
-    align-items: center;
-    gap: 4px;
-    padding: 7px 2px;
-}
-
-
-.jrow {
-    border-bottom: 1px solid var(--line);
-}
-
-
 .jrow-view-btn {
     background: none;
     border: 1px solid var(--line);
@@ -619,7 +593,6 @@ body.privacy-mode .prow-name {
 }
 
 .jrow-view-btn:active { background: var(--accent-dim); }
-
 
 /* Quest log */
 
@@ -1089,25 +1062,6 @@ body.privacy-mode .prow-name {
     margin-bottom: 8px;
 }
 
-.gen-search-result {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    width: 100%;
-    padding: 10px 12px;
-    border: none;
-    border-bottom: 1px solid var(--line);
-    background: none;
-    color: var(--text);
-    cursor: pointer;
-    text-align: left;
-    gap: 8px;
-}
-
-.gen-search-result:last-child { border-bottom: none; }
-.gen-search-result:active { background: var(--surface-2); }
-
-
 .gen-mon-card {
     background: var(--surface-3);
     border: 1px solid var(--line);
@@ -1235,7 +1189,6 @@ body.privacy-mode .prow-name {
     font-style: italic;
 }
 
-.gen-mon-section { display: flex; flex-direction: column; }
 .gen-mon-section-label {
     font-size: calc(10px * var(--fs)); font-weight: 700; text-transform: uppercase;
     letter-spacing: 0.08em; color: var(--text-muted);
@@ -1393,7 +1346,6 @@ body.privacy-mode .prow-name {
     margin-right: 4px;
 }
 
-
 /* ── INITIATIVE ───────────────────────────────────────────────────── */
 
 .init-stats-row {
@@ -1414,7 +1366,6 @@ body.privacy-mode .prow-name {
 }
 .enc-type-badge--hidden { background: rgba(100,100,100,0.25); color: var(--text-faint); }
 
-
 .enc-card--player   { border-color: var(--accent-mid); }
 .enc-card--event    { border-color: rgba(201, 162, 39, 0.35); }
 .enc-target-btn.is-on { color: var(--danger); }
@@ -1434,7 +1385,6 @@ body.privacy-mode .prow-name {
     border-radius: 0 0 var(--radius-md) var(--radius-md);
     padding: 5px 10px;
 }
-
 
 /* ── ENCOUNTER & NPC CARDS ───────────────────────────────────────── */
 
@@ -1513,7 +1463,6 @@ body.privacy-mode .prow-name {
 .enc-link-btn   { color: var(--accent-text); font-size: calc(13px * var(--fs)); padding: 2px 4px; }
 
 .enc-name--hidden { color: var(--text-muted); }
-
 
 .enc-hp-bar-track {
     height: 4px;
@@ -1594,7 +1543,6 @@ body.privacy-mode .prow-name {
 .enc-mon-checks--player strong { color: var(--info); }
 .enc-card-ctrl { display: flex; align-items: center; gap: 2px; flex-shrink: 0; }
 
-
 .enc-hp-bar-fill {
     height: 100%;
     background: #e05555;
@@ -1632,7 +1580,6 @@ body.privacy-mode .prow-name {
     border: 1px solid var(--line);
     background: var(--surface-3);
 }
-
 
 /* ── POLL FORM (narrator only) ────────────────────────────────────────── */
 

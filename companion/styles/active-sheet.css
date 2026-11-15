@@ -88,10 +88,6 @@ body[data-page-title="Active-Sheet"] {
     font-family: var(--font-body);
 }
 
-body[data-page-title="Active-Sheet"] #site-header {
-    display: none;
-}
-
 .app {
     min-height: 100dvh;
     padding-top: 0;
@@ -100,8 +96,6 @@ body[data-page-title="Active-Sheet"] #site-header {
 }
 
 /* Resource rows (Health section) */
-
-#custom-res-pills { display: contents; }
 
 /* ── RECOVERY CHAT CARD ──────────────────────────────────── */
 
@@ -220,11 +214,6 @@ body[data-page-title="Active-Sheet"] #site-header {
 .ghost-btn--danger { color: var(--danger); }
 
 /* Chips */
-#conditions-row {
-    display: flex;
-    flex-direction: column;
-    gap: 0;
-}
 
 .chip {
     border: 1px solid var(--line);
@@ -243,13 +232,6 @@ body[data-page-title="Active-Sheet"] #site-header {
 }
 
 /* Check rows (Checks panel) */
-
-.check-mod {
-    font-size: calc(16px * var(--fs));
-    font-weight: 700;
-    min-width: 34px;
-    text-align: center;
-}
 
 /* Lists / cards */
 
@@ -2220,20 +2202,6 @@ body[data-page-title="Active-Sheet"] #site-header {
     flex: 1;
 }
 
-.spell-intent {
-    padding-bottom: 10px;
-    border-bottom: 1px solid var(--line);
-}
-.spell-intent:last-child { border-bottom: 0; padding-bottom: 0; }
-
-.spell-intent-head {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    margin-bottom: 5px;
-    flex-wrap: wrap;
-}
-
 .spell-cost {
     font-size: calc(11px * var(--fs));
     font-weight: 800;
@@ -2256,7 +2224,6 @@ body[data-page-title="Active-Sheet"] #site-header {
     min-height: 80px;
 }
 
-.chat-time,
 .c20-time {
     font-size: calc(10px * var(--fs));
     color: var(--text-muted);
@@ -3260,7 +3227,7 @@ body[data-page-title="Active-Sheet"] #site-header {
     z-index: 10;
 }
 
-#equip-list, #inventory-list, #other-gains-list, #prog-other-gains-list {
+#inventory-list {
     position: relative;
 }
 
@@ -4429,10 +4396,7 @@ body[data-page-title="Active-Sheet"] #site-header {
 
 @media (hover: hover) and (pointer: fine) {
 
-    .quick-btn,
     .chip,
-    .resource-pill,
-    .pill-btn,
     .done-btn,
     .frm-roll-btn,
     .dice-roll-btn {
@@ -4446,8 +4410,6 @@ body[data-page-title="Active-Sheet"] #site-header {
         border-color: var(--accent-mid);
     }
 
-    .resource-pill:hover,
-    .pill-btn:hover,
     .done-btn:hover,
     .frm-roll-btn:hover,
     .dice-roll-btn:hover {
