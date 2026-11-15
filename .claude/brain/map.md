@@ -38,3 +38,4 @@ Big files: grep, do not read whole. `scripts/active-sheet.js` (about 3,500 lines
 | Windows, dock, hotkeys, quick bar | `interface.md` |
 | Tests, what to check by hand | `testing.md` (738 lines; grep it) |
 | Known issues, history | `status.md` |
+- Finished plan files (Forge roadmap and UI proposal, god tiers, perf roadmap): `docs/plans/`.

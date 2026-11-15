@@ -170,7 +170,7 @@ Pages
 - [ ] Downtime: static HTML; merchant content to move to the class page.
 - [ ] Lore: state unknown, may need the codex treatment.
 
-Performance (from PERF-ROADMAP.md, 2026-10-22; P2 to P5, P9, P11, P14 done)
+Performance (from `docs/plans/PERF-ROADMAP.md`, 2026-10-22; P2 to P5, P9, P11, P14 done)
 - [ ] P1 Resize and re-encode images: tracked images about 199 MB, 71 over 1 MB. One-off script, web copies capped at 1200 px. Biggest win.
 - [ ] P6 Add `defer` to render-blocking scripts (`codex-ui.js`, `spells.js`, `gear.js`, `monsterbook.js`, `gods.js` and others), keeping order.
 - [P] P7 Netlify cache headers (needs a sit-down; pairs with P1 content hashes).
@@ -199,7 +199,7 @@ Accepted, not changing: `admins/{uid}` self-create has no server-side passcode c
 
 ## 4. FORGE (`shek-forge/`, own repo)
 
-Done: editors for Species, Class, Enchanted, Spell, Monster, Gear, Curses, Unions, Progression; QC; `checkType`. FORGE-ROADMAP.md: 55 of 55 tasks ticked (2026-10-13). FORGE-UI-PROPOSAL.md: built 2026-10-15 (the Forge code cites it by name). God tiers: built 2026-11-05 (`scripts/god-tiers.js`).
+Done: editors for Species, Class, Enchanted, Spell, Monster, Gear, Curses, Unions, Progression; QC; `checkType`. `docs/plans/FORGE-ROADMAP.md`: 55 of 55 tasks ticked (2026-10-13). `docs/plans/FORGE-UI-PROPOSAL.md`: built 2026-10-15 (the Forge code cites it by name). God tiers: built 2026-11-05 (`scripts/god-tiers.js`).
 
 - [ ] By-eye check of the Forge UI overhaul (never looked at in a browser).
 - [ ] Gods linking (God Ranks pickers, tree field, unlinked badge): built 2026-11-10, uncommitted.
@@ -233,7 +233,7 @@ Blocked on the Notion rework
 
 See the clean-up plan given in chat on 2026-11-12. Steps, in order of risk:
 - [x] A. Removed files nothing loads (2026-11-15): 7 scripts, 3 pages incl. hexgen.html, 1 component, scratch css, 2 worksheets, rules backup. Kept companion analytics + moderation pages (ruled).
-- [ ] B. Move finished plan files out of the root (FORGE-ROADMAP.md, FORGE-UI-PROPOSAL.md, GOD-TIERS-PLAN.md, PERF-ROADMAP.md).
+- [x] B. Finished plan files moved from the root to `docs/plans/` (2026-11-15). The Forge's `checks/README.md` still points at `../../FORGE-UI-PROPOSAL.md` (own repo, not touched).
 - [ ] C. Unused art in `assets/images` (34 files): art stays (ruled 2026-11-12). Find places to use it; list each image with a suggested page.
 - [ ] D. Unused CSS names (106 of 3,959; mostly the Roll20 export and `companion/styles/active-sheet.css`).
 - [ ] E. Folder restructure: each app owns its scripts and styles; shared code, data and assets stay single. Website pages may move into `website/` (Netlify reconfig is fine, ruled 2026-11-12). Target: `gaslight/`, `companion/`, `website/`, `shek-forge/` each with own `scripts/` and `styles/`; `shared/`, `data/`, `assets/`, `admin/` at the root.
