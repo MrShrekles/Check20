@@ -57,7 +57,7 @@
     "term": "Administer a Potion",
     "type": "action",
     "category": "Action",
-    "definition": "Have another creature drink a potion or tonic as an Action. Drinking one yourself is a Half-Action."
+    "definition": "Have another creature drink a potion or tonic as an Action. Drinking one yourself is a Half-Action (see Drink a Potion)."
   },
   {
     "term": "Demoralize",
@@ -70,6 +70,12 @@
     "type": "action",
     "category": "Half-Action",
     "definition": "As a Half-Action, move without triggering Provoke."
+  },
+  {
+    "term": "Drink a Potion",
+    "type": "action",
+    "category": "Half-Action",
+    "definition": "Drink a potion or tonic yourself as a Half-Action. Giving one to another creature is an Action (see Administer a Potion)."
   },
   {
     "term": "Help",
@@ -94,12 +100,6 @@
     "type": "action",
     "category": "Off-Action",
     "definition": "As an Off-Action, make an Agility, Strength, Influence or Stealth check to reduce a check by 4."
-  },
-  {
-    "term": "Drink Something",
-    "type": "action",
-    "category": "Off-Action",
-    "definition": "Drink or hand off a potion as an Off-Action."
   },
   {
     "term": "Press On",
@@ -196,12 +196,6 @@
     "type": "resource",
     "category": "Character",
     "definition": "Magical energy used to cast spells. Every 2 Spirit grants 1 Max Mana. Restored on Press On and Long Rest."
-  },
-  {
-    "term": "Bolster",
-    "type": "resource",
-    "category": "Character",
-    "definition": "A class resource charge used to amplify effects. Spending it triggers stronger outcomes in certain abilities."
   },
   {
     "term": "Bulk",
@@ -707,12 +701,6 @@
     "definition": "You can carry up to 2 Hefty items before becoming Pinned."
   },
   {
-    "term": "Reach",
-    "type": "property",
-    "category": "Weapon",
-    "definition": "Can attack targets up to 10 ft away."
-  },
-  {
     "term": "Thrown",
     "type": "property",
     "category": "Weapon",
@@ -759,11 +747,5 @@
     "type": "property",
     "category": "Weapon",
     "definition": "Loud. Firing it makes a gunshot that breaks stealth and may attract attention or set off the surroundings."
-  },
-  {
-    "term": "Tech",
-    "type": "property",
-    "category": "Weapon",
-    "definition": "Tied to the Tech Origin and may interact with abilities or effects that target Tech items."
   }
 ]

@@ -720,7 +720,7 @@
     "damageType": "Impact",
     "cost": 20,
     "rarity": "uncommon",
-    "properties": "1 Hand, Reach",
+    "properties": "1 Hand",
     "bulk": 1,
     "description": "An extended flail with a long chain and spiked head for wide, swinging blows."
   },
