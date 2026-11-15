@@ -8,6 +8,7 @@
    for messages you did not cause: system lines now, other players later. */
 
 import { $, esc } from './dom.js';
+import { chatLine } from '../../scripts/check20/chatlog.js';
 
 let unread = 0;
 let chatVisible = true;
@@ -30,21 +31,8 @@ export function onTabChange(tab) {
   if (chatVisible) { unread = 0; paintBadge(); }
 }
 
-/** One line describing a message, for the toast. */
-function summarise(m) {
-  const who = m.charName ? `${m.charName}: ` : '';
-  if (m.type === 'roll') {
-    const crit = m.crit === 20 ? ': critical' : m.crit === 1 ? ': critical failure' : '';
-    const n = m.successes ?? 0;
-    const outcome = m.noOutcome ? '' : n ? `: ${n} success${n > 1 ? 'es' : ''}` : ': no success';
-    return `${who}${m.label} ${m.total}${crit}${crit ? '' : outcome}`;
-  }
-  if (m.type === 'dice') return `${who}${m.label} ${m.total}`;
-  if (m.type === 'table') return `${who}${m.label}: ${(m.results || []).map(r => r.result).join(', ')}`;
-  if (m.type === 'note') return `${who}${m.label || 'Handout'}`;
-  if (m.type === 'msg' || m.kind === 'msg') return `${who}${m.text}`;
-  return m.text || '';
-}
+/* One line describing a message, for the toast: the shared chatLine. */
+const summarise = chatLine;
 
 function showToast(text) {
   const el = $('notifyToast');

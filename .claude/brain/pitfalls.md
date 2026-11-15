@@ -4,6 +4,7 @@ Shell and files
 - `sed -i` strips CRLF. Edit with the editor tools or a Python helper that restores the file's line endings.
 - Bash heredocs mangle quotes and backslashes. Write helper scripts to a file, then run them.
 - Check line endings with `file <path>` before a scripted edit.
+- Never `open(p,'wb').write(open(p,'rb').read()...)` in one line: the write opens (and empties) the file first. Read into a variable, then write.
 
 Git and Dropbox
 - A commit may print "unable to write new index file". The commit landed; Dropbox held the lock. Check with `git log -1`.

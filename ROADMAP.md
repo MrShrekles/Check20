@@ -188,7 +188,7 @@ Done: Phase 1 core sheet; 2 rooms; 2B privacy; 3 initiative; 4 rich chat (crit a
 - [ ] Phase 4B: in-session safety signals (X-card, Narrator whisper to a player).
 - [ ] Phase 4C: LFG and room invites (low priority).
 - [ ] Phase 5: push notifications (FCM, opt-in, privacy-safe content).
-- [ ] Phase 6: persistence (multiple rooms, session log export).
+- [ ] Phase 6: persistence (multiple rooms, session log export). Session log export done 2026-11-15 on the table (Save log in the dice tray, shared `check20/chatlog.js`); multiple rooms still open.
 - [ ] Phase 8: visual polish (themes, animated entry, pull-to-refresh).
 - [ ] Per-room spell and ability filtering: part of Campaign Settings Overhaul, not standalone.
 - [ ] Publish `firestore.rules` to the Firebase console (project check20-77406): ban enforcement on room chat, bans and automodStrikes self-write. The user's job.

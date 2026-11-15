@@ -20,7 +20,8 @@ for (const f of files) {
   const out = (r.stdout || '') + (r.stderr || '');
   const summary = out.match(/(\d+) passed, (\d+) failed/);
   console.log(`  ${f.padEnd(28)} ${summary ? summary[0] : '(no summary)'}`);
-  if (r.status !== 0) {
+  // A file that prints no summary ran no checks (an empty file exits 0): that is a failure too.
+  if (r.status !== 0 || !summary) {
     failed++;
     console.log(out.split('\n').filter(l => /FAIL|Error|at /.test(l)).slice(0, 40).join('\n'));
   }

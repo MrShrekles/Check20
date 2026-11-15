@@ -17,7 +17,8 @@ import { rollMessage, diceMessage } from '../../scripts/check20/tray.js';
 import { parsePoll, vote } from './polls.js';
 import { switchTab } from './tabs.js';
 import { notifyMessage } from './notify.js';
-import { isPlayerMode } from './session.js';
+import { isPlayerMode, session } from './session.js';
+import { chatLogText, chatLogFileName } from '../../scripts/check20/chatlog.js';
 import { canSend, banMessage, passesFilter, underRateLimit, initBanNotice, initReports } from './moderation.js';
 import { removeRoomMessage } from './chatsync.js';
 import {
@@ -442,6 +443,21 @@ export function initChat() {
     const open = tools.hidden;
     tools.hidden = !open;
     $('diceToggle').setAttribute('aria-expanded', String(open));
+  });
+
+  /* Save log: the chat as a text file, a record of the session to keep. */
+  $('saveLogBtn')?.addEventListener('click', () => {
+    if (!state.chat.length) return toast('Nothing in the chat to save yet');
+    const day = new Date();
+    const text = chatLogText(state.chat, {
+      title: session.room ? `Session log, room ${session.room}` : 'Session log',
+      date: day.toLocaleDateString(),
+    });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([text], { type: 'text/plain' }));
+    a.download = chatLogFileName(session.room, day);
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   });
 
   $('dicebtns').addEventListener('click', e => {
