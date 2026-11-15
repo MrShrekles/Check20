@@ -20,6 +20,7 @@ Code
 - The Companion is a classic script, not a module. Shared code reaches it only through `scripts/check20/bridge.js`.
 - One browser profile shares localStorage across tabs, so a two-window test with one profile is one user, not two.
 - `gaslight/tools/keys.mjs` writes LF; restore CRLF on the file it writes.
+- After editing a data file the website search reads (spells, weapons, armor, items, species, class-new, enchanted, medicine...), run `node tools/build-search-index.mjs`, or `search-index.test.mjs` fails.
 - The `armour` enum value in code (`gearKind`, `.kind-armour`) stays by design. Only user-facing text says Armor.
 
 Audit scripts

@@ -174,7 +174,7 @@ Performance (from `docs/plans/PERF-ROADMAP.md`, 2026-10-22; P2 to P5, P9, P11, P
 - [ ] P1 Resize and re-encode images: tracked images about 199 MB, 71 over 1 MB. One-off script, web copies capped at 1200 px. Biggest win.
 - [x] P6 (2026-11-15): every head script on crafting, enchanted, gear, gods, monster, reference, spellcasting, unions and worldbuilding is deferred; the ones that blocked moved to the front so they still run first, in the same order. Check: each page loads and filters work; worldbuilding generators roll.
 - [P] P7 Netlify cache headers (needs a sit-down; pairs with P1 content hashes).
-- [ ] P8 Prebuilt search index: sidebar search downloads 9 data files (about 1.9 MB); write `data/search-index.json` instead.
+- [x] P8 (2026-11-15): `data/search-index.json` (779 entries, 378 KB) built by `tools/build-search-index.mjs` from search.js's own SOURCES; the page falls back to the 9 files if it is missing; a test fails while it is stale. Check: index.html search finds a spell, a weapon and a class.
 - [ ] P10 Service worker for the rulebook (after P7).
 - [x] P12 (2026-11-15): only `.box-button` grows on hover now; every button keeps the hover colour.
 - [ ] P13 Lighthouse baseline on index, species, monster, spellcasting.
