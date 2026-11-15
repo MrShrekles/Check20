@@ -7,7 +7,7 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
-import { sheetSnapshot } from '../../scripts/check20/sheetview.js';
+import { sheetSnapshot, sheetDataFrom, sheetPublisher } from '../../scripts/check20/sheetview.js';
 import { paperModel, paperGroups, referenceGroups, paperHtml } from '../../scripts/check20/sheet/paper.js';
 import { fromOldSheet, isOldSheet } from '../../scripts/check20/sheet/oldsheet.js';
 import { shapeOf } from '../../scripts/check20/shape.js';
@@ -62,6 +62,21 @@ const ch = () => ({
 {
   const plain = sheetSnapshot(ch());
   ok(!('full' in plain), 'no full key unless asked');
+  /* The Narrator's copy with the game data: every feature and the spells' detail. */
+  const rich = sheetSnapshot(ch(), { data });
+  ok(!('full' in rich), 'data alone is not the paper sheet');
+  ok(rich.features.length > plain.features.length, 'with the data the copy lists more features than the names the character holds');
+  ok(rich.features.some(f => f.tag === 'Class') || rich.features.length >= sheetSnapshot(ch(), { full: true, data }).full.features.length, 'class features are in it');
+  is(rich.spells[0].name, spell.name, 'the favourite spell is there');
+  ok(rich.spells[0].summary.length > 0, 'with what it costs and does');
+  is(JSON.stringify(sheetSnapshot(ch(), { data: {} })), JSON.stringify(plain), 'empty data is the plain copy');
+  const files = { classes: { classes: data.classes }, 'class-new': { classes: classNew }, species: data.species, spells: data.spells };
+  const d = sheetDataFrom(n => files[n]);
+  ok(d.classes.length === data.classes.length && d.classOpt === classNew && d.spells.length === data.spells.length, 'sheetDataFrom unwraps each file');
+  is(sheetDataFrom(() => { throw new Error('x'); }).classes, [], 'a lookup that throws gives empty lists');
+  let wrote = null;
+  sheetPublisher({ write: s => { wrote = s; }, data: () => data }).publishNow(ch());
+  ok(wrote && wrote.features.length === rich.features.length, 'the publisher writes the fuller copy when given data');
   const full = sheetSnapshot(ch(), { full: true, data });
   const { full: _f, ...rest } = full;
   is(JSON.stringify(rest), JSON.stringify(plain), 'the rest of the snapshot is untouched');

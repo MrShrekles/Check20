@@ -58,7 +58,8 @@ import { stepsOf, classFeaturesOf, ensureFeatureData } from './features.js';
 import { renameTokensEverywhere } from './order.js';
 import { toCanonical, cloudRecord, playerSummary } from '../../scripts/check20/shape.js';
 import { stampChanges, mergeChars, withoutLocal, sameUnits } from '../../scripts/check20/charmerge.js';
-import { sheetPublisher } from '../../scripts/check20/sheetview.js';
+import { sheetPublisher, sheetDataFrom } from '../../scripts/check20/sheetview.js';
+import { get as dataFile } from './data.js';
 
 const arc = () => window.__arc;
 const DEBOUNCE_MS = 1500;
@@ -163,6 +164,7 @@ function publishSheetCopy(ch) {
     sheetRoom = room;
     sheetPub = sheetPublisher({
       write: snap => a.setDoc(a.doc(a.db, 'rooms', room, 'sheets', a.uid), { ...snap, updatedAt: a.serverTimestamp() }),
+      data: () => sheetDataFrom(dataFile),
     });
     sheetPub.publishNow(ch);
     return;

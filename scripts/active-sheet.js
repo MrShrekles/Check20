@@ -2901,6 +2901,7 @@ function publishSheetCopy(arc, room) {
             _sheetPub = C.sheetPublisher({
                 write: snap => arc.setDoc(arc.doc(arc.db, 'rooms', room, 'sheets', arc.uid),
                     { ...snap, updatedAt: arc.serverTimestamp() }),
+                data: () => C.sheetDataFrom ? C.sheetDataFrom(hostData) : null,
             });
             _sheetPub.publishNow(phoneSave());
             return;

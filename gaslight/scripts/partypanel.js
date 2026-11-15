@@ -51,6 +51,13 @@ const open = { loot: true, prog: false, rest: false, loyal: false, minions: fals
    every other change, because a list of names under a row you have stopped
    looking at is just clutter. */
 let givingId = null;
+/* How many the open Give picker hands over: the row's "how many" box as it
+   read when Give was pressed (the picker redraws the row). */
+let givingCount = 1;
+
+/* Put in the pile by the Narrator: it reads "from the Narrator" there and on
+   whoever takes it. Something that already says where it came from keeps that. */
+const NARRATOR_PUT = { via: 'narrator', fromName: 'the Narrator', toName: 'the party' };
 
 /* How much the Award button offers. Remembered within a session, because a
    table that gives 20 a fight gives 20 the next fight too. Null until asked
@@ -399,7 +406,7 @@ function act(a, btn, host, p) {
       desc: field('it-desc')?.value,
       amount: field('it-amt')?.value,
     };
-    if (live) return void addToPile(entry);
+    if (live) return void addToPile(entry, undefined, NARRATOR_PUT);
     p.loot.push(makeLootItem(entry));
     return changed();
   }
@@ -424,6 +431,8 @@ function act(a, btn, host, p) {
 
   if (a === 'award') {
     givingId = givingId === lid ? null : lid;
+    const have = Math.max(1, +(sharedLoot().find(x => x.id === lid)?.amount) || 1);
+    givingCount = Math.min(have, Math.max(1, Math.floor(+btn.parentElement?.querySelector('[data-p="takeqty"]')?.value) || have));
     return changed();
   }
   if (a === 'give-off') { givingId = null; return changed(); }
@@ -431,12 +440,12 @@ function act(a, btn, host, p) {
     const uid = btn.dataset.uid;
     const who = btn.textContent.trim();
     givingId = null;
-    return void takeFromPile(lid).then(got => {
+    return void takeFromPile(lid, givingCount).then(got => {
       if (!got) return changed();
       /* Out of the pile, then offered. If the gift write fails the item would
          be nowhere, so it goes back in rather than evaporating. */
       giveTo(uid, got, 'The narrator', { via: 'narrator', toName: who }).then(sent => {
-        if (sent) toast(`${got.name} offered to ${who}`);
+        if (sent) toast(`${got.name}${got.amount > 1 ? ` x${got.amount}` : ''} offered to ${who}`);
         else addToPile(got);
       });
       changed();
@@ -450,7 +459,7 @@ function act(a, btn, host, p) {
     /* Emptied here first and put back only if a write fails, so a double
        press cannot send the same pile twice. */
     changed();
-    Promise.all(moving.map(x => addToPile(x))).then(oks => {
+    Promise.all(moving.map(x => addToPile(x, undefined, x.from ? null : NARRATOR_PUT))).then(oks => {
       const failed = moving.filter((_, n) => !oks[n]);
       if (failed.length) {
         p.loot.push(...failed);

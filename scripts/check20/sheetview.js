@@ -149,7 +149,40 @@ export function sheetSnapshot(o, opts = {}) {
       return o;
     });
   if (npcs.length) snap.npcs = npcs;
-  return opts.full ? { ...snap, full: fullOf(ch, opts.data || {}) } : snap;
+  if (opts.full) return { ...snap, full: fullOf(ch, opts.data || {}) };
+  /* With the game data loaded, the Narrator's copy lists every feature the
+     character has (species, class, the path's and talent's steps held), not
+     only the ones the character itself names, and each favourite spell with
+     its cost and what it does. Without it, the names as before. */
+  if (opts.data && (arr(opts.data.classes).length || isObj(opts.data.classOpt))) {
+    const f = fullOf(ch, opts.data);
+    if (f.features.length) {
+      snap.features = f.features.filter(c => c.name).slice(0, MAX_FEATURES)
+        .map(c => ({ name: c.name, summary: str(c.effect, LINE_MAX), tag: str(c.tag, 20) }));
+    }
+    snap.spells = f.spellList.map(s => ({
+      name: s.name,
+      summary: str([s.cost ? `${s.cost} Mana` : '', s.effect].filter(Boolean).join(' · '), LINE_MAX),
+    }));
+  }
+  return snap;
+}
+
+/**
+ * The game data a sheet snapshot reads, from an app's own data lookup
+ * (`get(name)`: the table's tableData, the Companion's hostData). Each file
+ * may come as the list itself or wrapped the way its JSON file is.
+ */
+export function sheetDataFrom(get) {
+  const g = name => { try { return typeof get === 'function' ? get(name) : null; } catch { return null; } };
+  const listOf = (v, key) => (Array.isArray(v) ? v : Array.isArray(v?.[key]) ? v[key] : isObj(v) && key === 'spells' ? Object.values(v) : []);
+  const opt = g('class-new');
+  return {
+    classes: listOf(g('classes'), 'classes'),
+    classOpt: isObj(opt?.classes) ? opt.classes : isObj(opt) ? opt : {},
+    species: listOf(g('species'), 'species'),
+    spells: listOf(g('spells'), 'spells'),
+  };
 }
 
 /* ---- the paper sheet's extras ---- */
@@ -282,7 +315,9 @@ export const sheetPrint = snap => JSON.stringify(snap);
  *   reset()   forget what was written (a new room) and drop a waiting write
  * A write that fails is not remembered as written, so the next change retries.
  */
-export function sheetPublisher({ write, delay = SHEET_DEBOUNCE_MS, setT = setTimeout, clearT = clearTimeout } = {}) {
+export function sheetPublisher({ write, data = null, delay = SHEET_DEBOUNCE_MS, setT = setTimeout, clearT = clearTimeout } = {}) {
+  // `data()` gives the game data (sheetDataFrom), so the copy has the full lists.
+  const snapOf = o => sheetSnapshot(o, typeof data === 'function' ? { data: data() } : {});
   let last = '', timer = null, pending = null;
   const cancel = () => { if (timer) clearT(timer); timer = null; pending = null; };
   async function run(snap, print) {
@@ -291,7 +326,7 @@ export function sheetPublisher({ write, delay = SHEET_DEBOUNCE_MS, setT = setTim
   }
   return {
     note(o) {
-      const snap = sheetSnapshot(o), print = sheetPrint(snap);
+      const snap = snapOf(o), print = sheetPrint(snap);
       if (print === last) { cancel(); return false; }
       if (pending === print) return true;
       cancel();
@@ -300,7 +335,7 @@ export function sheetPublisher({ write, delay = SHEET_DEBOUNCE_MS, setT = setTim
       return true;
     },
     async publishNow(o) {
-      const snap = sheetSnapshot(o), print = sheetPrint(snap);
+      const snap = snapOf(o), print = sheetPrint(snap);
       if (print === last) { cancel(); return false; }
       return run(snap, print);
     },
