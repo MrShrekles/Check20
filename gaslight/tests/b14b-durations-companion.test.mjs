@@ -224,6 +224,8 @@ function ok(cond, what) {
   ok(gc.includes('timeCondition(holder, name, timing.rounds, timing.clears)'), 'and times a condition already on');
   ok(gc.includes('notesHTML(items)') && gc.includes("readableNotes(it, false, '')"), 'and lists the notes on the selection');
   ok(!/Nothing changed —/.test(gc), 'no em dash in its toast');
+  ok(gc.includes('data-gc="tokens"') && gc.includes("filter(i => i?.kind === 'token')"), 'the group card filters a mixed selection to tokens only');
+  ok(read('gaslight/scripts/tools.js').includes('setOpenOne(openCardFor)'), 'and one token left opens its own card');
   const cd = read('gaslight/scripts/conditions.js');
   ok(cd.includes('export const pickerTimer = timer;') && cd.includes('timer.rounds = clampRounds(rounds.value);'), 'the picker shares its timer and the clamp');
   const ini = read('gaslight/scripts/initiative.js');

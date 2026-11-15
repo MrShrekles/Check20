@@ -22,7 +22,7 @@ import { showTokenCard, hideTokenCard, characterFor, hasTokenCard } from './toke
 import { openSheet } from './sheet.js';
 import { showMonsterCard, hideMonsterCard } from './monstercard.js';
 import { showStatCard, hideStatCard } from './statcard.js';
-import { showGroupCard, hideGroupCard } from './groupcard.js';
+import { showGroupCard, hideGroupCard, setOpenOne } from './groupcard.js';
 import { setTool, updateZoomLbl } from './toolbar.js';
 import { isPlayerMode, PLAYER_CHAR_ID } from './session.js';
 import {
@@ -124,6 +124,7 @@ export function openCardFor(it) {
   if (it.monster) return showMonsterCard(it);
   return showStatCard(it);
 }
+setOpenOne(openCardFor);
 
 /* ---- the polygon being drawn ----
 

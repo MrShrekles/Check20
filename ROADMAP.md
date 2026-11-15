@@ -27,7 +27,7 @@ Bugs
 - [x] Narrator can delete any thread line (2026-11-15): VTT shows the x on every room line for the Narrator (not on kept lines of an unshared entry, not in Player view); Companion is player-only, own lines. Removal now by arrayRemove (`threadDrop`) so it cannot drop a fresh post.
 
 Features
-- [ ] Marquee select, then filter the selection to tokens only.
+- [x] Marquee select, then filter to tokens only (2026-11-15): marquee existed; group card now has "Tokens only (n)" when the selection is mixed (`groupcard.js`). Check: box a token, a lamp and a drawing; press it; one token left opens its card.
 - [ ] Token editor: drop an image onto a token, with sizing (ties to D9).
 - [ ] Companion in a room: show room code, live or offline state, Invite button (like the table header).
 - [ ] Map batch mode: drop many images, each becomes its own scene.

@@ -35,6 +35,14 @@ export function selection() {
   return [...all];
 }
 
+/* Opening one token's card lives in tools.js, which imports this file, so it
+   is handed in rather than imported back. */
+let openOne = () => { };
+export const setOpenOne = fn => { openOne = fn; };
+
+/** The tokens in a selection, leaving out fixtures, drawings and props. */
+export const tokensOnly = items => (items || []).filter(i => i?.kind === 'token');
+
 export function hideGroupCard() {
   $('groupCard').classList.remove('on');
 }
@@ -109,6 +117,8 @@ export function showGroupCard() {
 
   const card = $('groupCard');
   const conds = allConditions();
+  const tokens = tokensOnly(items).length;
+  const mixed = tokens > 0 && tokens < items.length;
 
   card.innerHTML = `
     <div class="tchead">
@@ -119,6 +129,9 @@ export function showGroupCard() {
       </button>
     </div>
     <div class="gcensus">${esc(census(items))}</div>
+    ${mixed ? `<div class="tcbtns util">
+      <button class="tbbtn" data-gc="tokens" title="Keep only the tokens in the selection; fixtures, drawings and props drop out">Tokens only (${tokens})</button>
+    </div>` : ''}
     <div class="gdots">${items.slice(0, 14).map(i =>
       `<span class="gdot" style="background:${safeColor(i.color)}" title="${esc(i.name || '')}"></span>`).join('')}
       ${items.length > 14 ? `<span class="gmore">+${items.length - 14}</span>` : ''}</div>
@@ -177,6 +190,16 @@ export function showGroupCard() {
     if (a === 'close') {
       ui.sel.item = null; ui.sel.group = [];
       hideGroupCard(); requestDraw();
+      return;
+    }
+
+    if (a === 'tokens') {
+      const keep = tokensOnly(live);
+      ui.sel.group = keep;
+      ui.sel.item = keep.length === 1 ? keep[0] : null;
+      requestDraw();
+      if (keep.length === 1) { hideGroupCard(); openOne(keep[0]); }
+      else showGroupCard();
       return;
     }
 
