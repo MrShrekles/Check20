@@ -4847,3 +4847,47 @@ body[data-page-title="Active-Sheet"] #site-header {
     opacity: 1;
     transform: translate(-50%, 0);
 }
+
+/* -- ROOM STRIP (top bar) --
+   In a room: a pip for live, connecting or offline, the code (tap copies it)
+   and Invite, like the table's header. The name gives way first. */
+.topbar-name { min-width: 0; }
+
+.topbar-room {
+    display: flex;
+    align-items: center;
+    gap: var(--space-1);
+    flex-shrink: 0;
+    margin-left: var(--space-2);
+}
+
+.topbar-room[hidden] { display: none; }
+
+.topbar-room-code,
+.topbar-room-invite {
+    display: flex;
+    align-items: center;
+    gap: var(--space-1);
+    height: 26px;
+    padding: 0 var(--space-2);
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--accent-mid);
+    background: var(--accent-dim);
+    color: var(--accent-text);
+    font: inherit;
+    font-size: calc(11px * var(--fs));
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+.topbar-room-code { font-family: monospace; letter-spacing: 0.08em; }
+
+.room-pip {
+    width: 8px;
+    height: 8px;
+    border-radius: var(--radius-round);
+    background: var(--warn);
+}
+
+.topbar-room[data-state="live"] .room-pip { background: var(--ok); }
+.topbar-room[data-state="offline"] .room-pip { background: var(--danger); }

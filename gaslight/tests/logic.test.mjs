@@ -56,7 +56,7 @@ import {
 import {
   limitFor, usedFraction, perHour, hoursLeft, perScreen, readsIn,
 } from '../scripts/quota.js';
-import { inviteUrl, codeFromSearch, normaliseCode, isValidCode, genRoomCode } from '../scripts/rooms.js';
+import { inviteUrl, codeFromSearch, normaliseCode, isValidCode, genRoomCode, roomLink } from '../scripts/rooms.js';
 
 let pass = 0, fail = 0;
 const fails = [];
@@ -2364,6 +2364,11 @@ const GLOSS = [
     'an address with no folder still works');
   is(inviteUrl('ABC123', here + '#somewhere'), 'https://example.com/j/ABC123',
     'and a fragment is dropped');
+  is(roomLink({ online: false, heard: true, fromCache: false }).state, 'offline', 'no connection is offline, whatever was heard');
+  is(roomLink({ online: true }).state, 'connecting', 'online but not heard from the room yet');
+  is(roomLink({ online: true, heard: true, fromCache: true }).state, 'connecting', 'the phone copy is not live');
+  is(roomLink({ online: true, heard: true, fromCache: false }).label, 'Live', 'the room answered: live');
+  is(roomLink().state, 'connecting', 'nothing known is connecting');
   is(inviteUrl('ABC123', 'https://shek.netlify.app/companion/narrator.html'),
     'https://shek.netlify.app/j/ABC123', 'the Companion Narrator page gets the same link');
 

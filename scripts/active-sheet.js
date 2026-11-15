@@ -1752,6 +1752,55 @@ window.addEventListener('storage', e => {
 });
 const roomNow = () => _joinedRoom || localStorage.getItem('arc-room');
 
+/* The room strip in the top bar: the code (tap copies it), live or offline,
+   and Invite, like the table's header. Live means the room document answered
+   from the server; the phone's own copy, or no connection, is not live. */
+function showRoomStrip(room) {
+    const el = document.getElementById('topbar-room');
+    if (!el || !room) return;
+    const link = { online: navigator.onLine, heard: false, fromCache: true };
+    const paint = () => {
+        const r = C20()?.roomLink?.(link) || { state: link.online ? 'connecting' : 'offline', label: '', title: '' };
+        el.dataset.state = r.state;
+        const code = el.querySelector('[data-room="code"]');
+        code.title = `${r.label ? r.label + '. ' : ''}${r.title ? r.title + '. ' : ''}Tap to copy the room code`;
+        code.setAttribute('aria-label', `Room ${room}, ${r.label || r.state}`);
+    };
+    el.querySelector('[data-room-text]').textContent = room;
+    el.hidden = false;
+    paint();
+    window.addEventListener('online', () => { link.online = true; paint(); });
+    window.addEventListener('offline', () => { link.online = false; paint(); });
+
+    el.addEventListener('click', async e => {
+        const what = e.target.closest('[data-room]')?.dataset.room;
+        if (what === 'code') {
+            try { await navigator.clipboard.writeText(room); hostToast('Room code copied'); }
+            catch (_) { hostToast(`Room ${room}`); }
+        } else if (what === 'invite') {
+            // The table's address, so a local copy builds a working long link too.
+            const url = C20()?.inviteUrl?.(room, new URL('../gaslight/table.html', location.href).href);
+            if (!url) return hostToast(`Room ${room}`);
+            if (navigator.share) {
+                try { await navigator.share({ title: 'Join the room', url }); return; }
+                catch (err) { if (err?.name === 'AbortError') return; }
+            }
+            try { await navigator.clipboard.writeText(url); hostToast('Invite link copied'); }
+            catch (_) { window.prompt('Copy this link:', url); }
+        }
+    });
+
+    const arc = window.__arc;
+    if (!arc?.db) return;
+    try {
+        arc.onSnapshot(arc.doc(arc.db, 'rooms', room), { includeMetadataChanges: true }, snap => {
+            link.heard = true;
+            link.fromCache = !!snap.metadata?.fromCache;
+            paint();
+        }, () => { link.heard = false; paint(); });
+    } catch (_) { /* the strip still shows the code and the browser's word */ }
+}
+
 // True when the player is already looking at chat - no toast needed then.
 function chatPanelActive() {
     return !!document.getElementById('panel-chat')?.classList.contains('is-active');
@@ -1926,6 +1975,7 @@ document.addEventListener('arc:firebase-ready', () => {
     _joinedRoom = room;
     const badgeEl = document.getElementById('player-room-badge');
     if (badgeEl) badgeEl.textContent = room;
+    showRoomStrip(room);
     document.getElementById('journal-empty').hidden = true;
     document.getElementById('journal-session').hidden = false;
 

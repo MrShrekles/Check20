@@ -45,7 +45,7 @@ export function genRoomCode() {
 }
 
 import { normaliseCode } from '../../scripts/check20/invite.js';
-export { normaliseCode, isValidCode, tableUrl, inviteUrl, codeFromSearch } from '../../scripts/check20/invite.js';
+export { normaliseCode, isValidCode, tableUrl, inviteUrl, codeFromSearch, roomLink } from '../../scripts/check20/invite.js';
 
 /** Rooms this account narrates, newest activity first. Closed rooms left out. */
 export async function fetchMyRooms() {

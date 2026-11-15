@@ -37,3 +37,16 @@ export function inviteUrl(code, href) {
   const dir = base.slice(0, base.lastIndexOf('/') + 1);
   return `${dir}${tableUrl(c, 'player')}`;
 }
+
+/**
+ * What a room strip says about the connection (the Companion's top bar).
+ * `online` is the browser's word, `heard` whether the room has answered at
+ * all, `fromCache` whether the newest answer came from the phone's own copy.
+ * Offline still works: rolls and posts wait on the phone and go up later.
+ * @returns {{ state: 'live'|'connecting'|'offline', label: string, title: string }}
+ */
+export function roomLink({ online = true, heard = false, fromCache = true } = {}) {
+  if (!online) return { state: 'offline', label: 'Offline', title: 'No connection. What you do waits on this phone and reaches the room when you are back.' };
+  if (!heard || fromCache) return { state: 'connecting', label: 'Connecting', title: 'Reaching the room' };
+  return { state: 'live', label: 'Live', title: 'Connected to the room' };
+}

@@ -29,7 +29,7 @@ Bugs
 Features
 - [x] Marquee select, then filter to tokens only (2026-11-15): marquee existed; group card now has "Tokens only (n)" when the selection is mixed (`groupcard.js`). Check: box a token, a lamp and a drawing; press it; one token left opens its card.
 - [ ] Token editor: drop an image onto a token, with sizing (ties to D9).
-- [ ] Companion in a room: show room code, live or offline state, Invite button (like the table header).
+- [x] Companion in a room (2026-11-15): top bar strip with a live/connecting/offline pip (`roomLink`, check20/invite.js), the code (tap copies) and Invite (share sheet, else copy). Check: phone in a room, airplane mode turns the pip red; Invite shares a /j/ link; long names still fit.
 - [ ] Map batch mode: drop many images, each becomes its own scene.
 - [ ] Companion mini map tab (what your token sees, or whole-map preview). Needs Companion navigation tightened first.
 - [ ] Journal sharing as buttons: Share all, a pip per player, Share none.
