@@ -23,8 +23,8 @@ Important
 Bugs
 - [x] Fixtures and props draw above the darkness where seen (2026-11-15, `render.js`: for a player in the dark, Fixtures and Tokens paint after the black). Check: prop in a remembered cell shows clear; prop in a never-seen cell stays hidden; iso pillars still in front of tokens.
 - [x] A player's thread misses own posts (2026-11-15): real race. Each post wrote back the list the screen last read, so one uid on two screens (one-profile test, or VTT plus phone) dropped lines. Now `postThread` adds by arrayUnion (`threadAdd`, journalthread.js). Check: post fast from two windows of one profile; every line stays.
-- [ ] Stance pip on the character chip did not show (B11).
-- [ ] Narrator can delete any thread line: confirm the x shows on every line, VTT and Companion (B7 says yes).
+- [ ] Stance pip on the character chip did not show (B11). Code read 2026-11-15 finds no cause: useStance -> host.changed -> renderRail -> charchip draw, stancePip reads ch.stances, CSS fine. Needs one browser look (console: `Check20` stancePip on the active char after taking Guard).
+- [x] Narrator can delete any thread line (2026-11-15): VTT shows the x on every room line for the Narrator (not on kept lines of an unshared entry, not in Player view); Companion is player-only, own lines. Removal now by arrayRemove (`threadDrop`) so it cannot drop a fresh post.
 
 Features
 - [ ] Marquee select, then filter the selection to tokens only.

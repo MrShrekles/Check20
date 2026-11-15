@@ -27,8 +27,8 @@ import { state } from './state.js';
 import { session, isPlayerMode } from './session.js';
 import {
   planJournal, roomEntry, flattenNotes, cleanNote, entryPayload,
-  fingerprint, isShared, showDue, playerJournalQuery, writeNotes, writeThread, postThread,
-  readTombs, addTomb, dropTomb, tombKey, threadLines, mergeThread, dropLine,
+  fingerprint, isShared, showDue, playerJournalQuery, writeNotes, postThread, unpostThread,
+  readTombs, addTomb, dropTomb, tombKey, threadLines, mergeThread,
 } from './journalshare.js';
 
 const arc = () => window.__arc;
@@ -338,7 +338,7 @@ export async function removeThreadLine(id, uid, lineId) {
   if (!ready() || !remote.has(id) || !uid) return false;
   if (isPlayerMode() && uid !== myUid()) return false;
   try {
-    await writeThread(arc(), session.room, id, uid, dropLine(remote.get(id)?.thread?.[uid], lineId));
+    await unpostThread(arc(), session.room, id, uid, remote.get(id)?.thread?.[uid], lineId);
     return true;
   } catch (err) {
     console.warn('[gaslight] could not remove the line:', err);

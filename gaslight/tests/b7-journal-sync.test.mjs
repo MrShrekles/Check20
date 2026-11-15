@@ -14,7 +14,7 @@
 import { readFileSync } from 'node:fs';
 import {
   THREAD_MAX_TEXT, THREAD_KEEP, lineText, cleanLine, makeLine, addLine, dropLine,
-  threadLines, mergeThread, threadUpdate, threadAdd, mayPost, mayRemoveLine,
+  threadLines, mergeThread, threadUpdate, threadAdd, threadDrop, mayPost, mayRemoveLine,
 } from '../../scripts/check20/journalthread.js';
 import {
   cleanNote, flattenNotes, roomEntry, noteUpdate, CACHE_VERSION, cacheKey, plainDoc,
@@ -83,6 +83,10 @@ const PLAYER_VIEW = { narrator: false, uid: '' };
   is(threadAdd('u1', [b], a, null)['thread.u1'].map(l => l.id), ['a', 'b'], 'with no union it writes the list');
   is(threadAdd('u1', [a], a, union)['thread.u1'].length, 1, 'a line already there is not added twice');
   is(threadAdd('u1', [a, b], { id: 'c', text: 'x', at: 30 }, union, 2)['thread.u1'].map(l => l.id), ['b', 'c'], 'at the cap it writes the trimmed list');
+  const rm = (...x) => ({ rm: x });
+  is(threadDrop('u1', [a, b], 'a', rm), { 'thread.u1': { rm: [a] } }, 'a removal takes the line as read, not the whole list');
+  is(threadDrop('u1', [a, b], 'a', null)['thread.u1'].map(l => l.id), ['b'], 'with no remove it writes the list');
+  is(threadDrop('u1', [b], 'a', rm)['thread.u1'], [cleanLine(b)], 'a line not there leaves the list as it is');
 }
 
 /* ---- the thread, as everyone's lines ---- */
@@ -295,7 +299,8 @@ const PLAYER_VIEW = { narrator: false, uid: '' };
 
   const as = read('scripts/active-sheet.js');
   ok(as.includes('J.listenPlayerJournal(arc, room, uid'), 'the Companion listens through the shared code');
-  ok(as.includes('J.writeThread(arc, room, id, uid'), 'and posts through it');
+  ok(as.includes('J.postThread(arc, room, id, uid'), 'and posts through it');
+  ok(as.includes('J.unpostThread(arc, room, id, uid'), 'and removes through it');
   ok(as.includes('J.showDue(ch.id, ch.data'), 'and pops a one-player Show with the shared rule');
   ok(as.includes('J.unpackCache(') && as.includes('J.packCache('), 'and keeps an offline copy');
   ok(!/where\('visibility'/.test(as), 'with no second copy of the visibility query');

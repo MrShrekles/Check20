@@ -126,6 +126,19 @@ export function threadAdd(uid, list, line, union, keep = THREAD_KEEP) {
 }
 
 /**
+ * The update that takes one line off. The line as it was read is removed
+ * with arrayRemove (`remove`), so a line the writer posted since this
+ * screen last read survives. With no `remove`, or a line not found, the
+ * list is written without it.
+ */
+export function threadDrop(uid, list, lineId, remove) {
+  const have = Array.isArray(list) ? list : [];
+  const hit = have.filter(l => l?.id === lineId);
+  if (typeof remove === 'function' && hit.length) return { [`thread.${uid}`]: remove(...hit) };
+  return threadUpdate(uid, dropLine(have, lineId));
+}
+
+/**
  * May this viewer post on this entry? Only on a shared entry (a Narrator-only
  * entry has no room copy to hold a thread), only if they can read it, and
  * only with a uid to file the line under. The Narrator's Player view is

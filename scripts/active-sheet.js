@@ -2737,7 +2737,7 @@ function removeJournalLine(id, lineId) {
     const J = JR(), arc = window.__arc, room = roomNow(), uid = arc?.uid;
     const data = _journalDocs.get(id);
     if (!J || !arc?.db || !uid || !room || !data) return;
-    J.writeThread(arc, room, id, uid, J.dropLine(data.thread?.[uid], lineId)).catch(err => {
+    J.unpostThread(arc, room, id, uid, data.thread?.[uid], lineId).catch(err => {
         console.warn('[ARC] journal thread:', err);
         hostToast('That line could not be removed.');
     });

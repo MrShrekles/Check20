@@ -10,7 +10,7 @@ import { cleanNote } from '../../scripts/check20/journalroom.js';
 export { JOURNAL_NARRATOR, JOURNAL_PARTY, visibilityOf, sharedWithParty, isShared, canSee, entriesFor, migrateEntry, migrateJournal, setShare, toggleShown, audienceLabel, showLine, playerOf, forPlayer, roomQueryValues, showDue } from '../../scripts/check20/journalvis.js';
 /* Batch 7 moved the room document's reading half to scripts/check20/, so the
    Companion reads it with the same code. */
-export { cleanNote, flattenNotes, roomEntry, noteUpdate, playerJournalQuery, writeNotes, writeThread, postThread, readTombs, addTomb, dropTomb, tombKey } from '../../scripts/check20/journalroom.js';
+export { cleanNote, flattenNotes, roomEntry, noteUpdate, playerJournalQuery, writeNotes, writeThread, postThread, unpostThread, readTombs, addTomb, dropTomb, tombKey } from '../../scripts/check20/journalroom.js';
 export { threadLines, mergeThread, makeLine, addLine, dropLine, mayPost, mayRemoveLine, THREAD_MAX_TEXT } from '../../scripts/check20/journalthread.js';
 
 /**
