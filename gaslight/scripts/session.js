@@ -91,6 +91,19 @@ export function applySessionChrome() {
       title="Copy a link that joins this room. Paste it anywhere.">Invite</button>`}
     <span class="rbname" id="rbName"></span>
     <a class="rbleave" href="index.html" title="Back to the lobby">Leave</a>`;
+  /* Leave: a player's read-only sheet copy (rooms/{CODE}/sheets/{uid}) goes
+     with them, as the Companion's Leave does, so the Narrator is not left
+     reading a sheet for somebody who has gone. Then back to the lobby. */
+  badge.querySelector('.rbleave').addEventListener('click', async e => {
+    const a = window.__arc;
+    if (!isPlayerMode() || !a?.db || !a.uid) return;
+    e.preventDefault();
+    const to = e.currentTarget.href || 'index.html';
+    const gone = a.deleteDoc(a.doc(a.db, 'rooms', session.room, 'sheets', a.uid)).catch(() => { });
+    // Never held at the door by a slow connection.
+    await Promise.race([gone, new Promise(r => setTimeout(r, 1500))]);
+    location.href = to;
+  });
   badge.querySelector('.rbcode').onclick = async e => {
     try { await navigator.clipboard.writeText(session.room); toast('Room code copied'); }
     catch { toast(`Room ${session.room}`); }

@@ -36,7 +36,7 @@ Features
 
 ### 1.2 Open: carried over
 
-- [ ] Inventory and sheet view follow-ups: Narrator pile Give hands over a count; pile entries read "from the Narrator"; full class feature and spell lists in the sheet view; sheet copies cleared at session end; VTT has no Leave path.
+- [x] Inventory and sheet view follow-ups (2026-11-15): pile Give hands over the count; Narrator pile entries read "from the Narrator"; sheet view lists every feature and each spell's cost and effect (`sheetDataFrom`); End session and Close room clear sheet copies (narrator.js); VTT Leave deletes the player's copy. Check: give 3 of a stack; open a sheet copy and see class features; end a session and the copies go.
 - [ ] G3.7: click through the Style panel once, then delete the line under "Known to be missing" in `gaslight/docs/testing.md`.
 - [ ] Light theme check of generator colours and chat cards (by hand).
 - [ ] Batch 9, website half: website loads `styles/tokens.css`, `main.css` keeps old names as aliases then drops them. Waits on the user's uncommitted `main.css` edits and [B] colours. Alias block ready in N/B9-style.md.

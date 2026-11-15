@@ -1868,6 +1868,18 @@ document.getElementById('char-edit-dialog')?.addEventListener('click', e => {
 
 // ── END SESSION ───────────────────────────────────────────────────────────────
 
+/* The players' read-only sheet copies (check20/sheetview.js) go with the
+   session: a closed room should not keep a copy of anybody's sheet. */
+async function clearSheetCopies(arc, code) {
+    try {
+        const snap = await arc.getDocs(arc.collection(arc.db, 'rooms', code, 'sheets'));
+        if (snap.empty) return;
+        const batch = arc.writeBatch(arc.db);
+        snap.docs.forEach(d => batch.delete(d.ref));
+        await batch.commit();
+    } catch (e) { console.error('[ARC] clearing sheet copies failed:', e); }
+}
+
 async function endSession() {
     const arc  = window.__arc;
     const code = currentRoomCode;
@@ -1887,6 +1899,7 @@ async function endSession() {
             await batch.commit();
         }
     } catch(e) { console.error('[ARC] endSession failed:', e); }
+    await clearSheetCopies(arc, code);
 
     // Clean up narrator side
     detachRoomListeners();
@@ -5045,6 +5058,7 @@ async function closeRoom(code) {
     try {
         await arc.updateDoc(arc.doc(arc.db, 'rooms', code), { status: 'closed' });
     } catch (e) { console.error('[ARC] closeRoom failed:', e); return; }
+    await clearSheetCopies(arc, code);
 
     // Closing the room you're running tears the live session down too
     if (code === currentRoomCode) {
