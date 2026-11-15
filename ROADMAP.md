@@ -55,7 +55,6 @@ Still owed (the user decides; nobody else)
 - Summon Dragon's Whisper effect text (user will write it; a placeholder is fine until then).
 - Seven species images that match no species: list them, then ignore for now.
 - Glossary: keep or drop Demoralize and Morale Check. Is the glossary a quick reference (recommended) or the full rules? Throw as an Off-Action for a non-Hefty item (weapons, grenades, alchemist fire): idea, not ruled.
-- Item origins: every item gets an origin (the Tech property is gone). Which origin is the standard one: Pure, Elemental, Tech or Arcane? Not ruled.
 - Full text of older D items: `gaslight/ROADMAP.md` section 5.
 
 Given 2026-11-15 (each is now open work unless marked done)
@@ -81,6 +80,8 @@ Given 2026-11-15 (each is now open work unless marked done)
 - [P] R22 Stress test (batch 13): not now.
 - [ ] R23 A monster's two checks always sum to its PL. Skeleton and Ice Elemental (PL 6, checks 6 and 6) are errors: fix in `data/monsterbook.json`, and add a Forge QC check for the sum. Which side to change (PL 12, or checks 3 and 3) is not ruled: ask, or flag in the Forge.
 - [x] Ruled 2026-11-15: Bolster out of the glossary; Reach is a range, not a property; Tech property removed; drinking a potion is a Half-Action, giving one is an Action.
+- [x] Item origins (2026-11-15): every entry in `data/weapons.json`, `armor.json`, `items.json`, `enchanted.json` has an `origin` (Title Case). Standard is Pure; firearms and machines Tech; alchemy Elemental; healing and death magic Life.
+- [ ] Item origins follow-up: show the origin on the gear and enchanted pages (row accent, filter) and on sheet inventory rows; add `origin` to the Forge's weapon, armor, item and enchanted schemas with a QC check for a missing one; vehicles have none yet. User to review the picks marked unsure: Somnolent Sconce (Arcane), Featherwhip (Pure), Hearth-Beacon (Divine), Phoenix Feather Amulet (Life), Sending Stones (Nature), Storm Line (Chaos).
 - [ ] Glossary follow-up (2026-11-15 edits are in `data/glossary.json`): the same rules text also lives in `reference.html`, `components/sidebar.html` and `scripts/chat-cards.js` (Grab or Hold is now Seize, Surprise Turn is now Stealth Approach, Demoralize is an Action, Reaction removed, sizes changed, Loud and Surprise properties removed). Bring those in line, or better, draw them from the glossary.
 
 ### 1.4 Done

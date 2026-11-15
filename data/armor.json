@@ -2,6 +2,7 @@
   {
     "name": "Light Armor",
     "category": "armor",
+    "origin": "Pure",
     "armor": 5,
     "movePenalty": "",
     "checkPenalty": "",
@@ -19,6 +20,7 @@
   {
     "name": "Traveler's Cloak",
     "category": "armor",
+    "origin": "Pure",
     "armor": 7,
     "movePenalty": "",
     "checkPenalty": "",
@@ -34,6 +36,7 @@
   {
     "name": "Scout's Armor",
     "category": "armor",
+    "origin": "Pure",
     "armor": 8,
     "movePenalty": "",
     "checkPenalty": "Magic -1",
@@ -49,6 +52,7 @@
   {
     "name": "Medium Armor",
     "category": "armor",
+    "origin": "Pure",
     "armor": 10,
     "movePenalty": -5,
     "checkPenalty": "Stealth -1, Magic -1",
@@ -64,6 +68,7 @@
   {
     "name": "Arcane Robes",
     "category": "armor",
+    "origin": "Arcane",
     "armor": 15,
     "movePenalty": -10,
     "checkPenalty": "Stealth -2, Survival -2",
@@ -79,6 +84,7 @@
   {
     "name": "Heavy Armor",
     "category": "armor",
+    "origin": "Pure",
     "armor": 20,
     "movePenalty": -20,
     "checkPenalty": "Stealth -4, Magic -4",
@@ -94,6 +100,7 @@
   {
     "name": "Light Shield",
     "category": "shield",
+    "origin": "Pure",
     "armor": 3,
     "movePenalty": "",
     "checkPenalty": "",
@@ -109,6 +116,7 @@
   {
     "name": "Standard Shield",
     "category": "shield",
+    "origin": "Pure",
     "armor": 7,
     "movePenalty": "",
     "checkPenalty": "Stealth -1, Magic -1",
@@ -124,6 +132,7 @@
   {
     "name": "Spellcaster's Shield",
     "category": "shield",
+    "origin": "Arcane",
     "armor": 5,
     "movePenalty": "",
     "checkPenalty": "Stealth -1 ",
@@ -139,6 +148,7 @@
   {
     "name": "Heavy Shield",
     "category": "shield",
+    "origin": "Pure",
     "armor": 10,
     "movePenalty": "",
     "checkPenalty": "Stealth -2, Magic -2",

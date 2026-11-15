@@ -2,6 +2,7 @@
   {
     "name": "Canned Food",
     "category": "Food & Drink",
+    "origin": "Pure",
     "description": "Snack; Non-perishable, in a can.",
     "effect": "As an action once per hour, receive 1 healing",
     "checkBonus": "",
@@ -13,6 +14,7 @@
   {
     "name": "Slice of Bread",
     "category": "Food & Drink",
+    "origin": "Pure",
     "description": "Snack; Freshly baked.",
     "effect": "As an action once per hour, Restore 1 Mana",
     "checkBonus": "",
@@ -24,6 +26,7 @@
   {
     "name": "Fancy Cigars",
     "category": "Miscellaneous",
+    "origin": "Pure",
     "description": "Tightly-rolled tobacco.",
     "effect": "As an action once per hour, Removed charmed, confused or fear condition.",
     "checkBonus": "",
@@ -35,6 +38,7 @@
   {
     "name": "Dried Fruit Mix",
     "category": "Food & Drink",
+    "origin": "Pure",
     "description": "Snack; A nutritious blend of various dried fruits.",
     "effect": "As an action once per hour, advantage to next Mental check",
     "checkBonus": "",
@@ -46,6 +50,7 @@
   {
     "name": "Traveler's Tea Kit",
     "category": "Food & Drink",
+    "origin": "Pure",
     "description": "Meal; Compact set for brewing tea on the go.",
     "effect": "As a 1 hour action up to 3 times per day, Restore 3 Mana",
     "checkBonus": "",
@@ -57,6 +62,7 @@
   {
     "name": "Spiced Nuts",
     "category": "Food & Drink",
+    "origin": "Pure",
     "description": "Snack; A bag of mixed nuts seasoned with exotic spices.",
     "effect": "As an action once per hour, advantage to next Physical check",
     "checkBonus": "",
@@ -68,6 +74,7 @@
   {
     "name": "Preserved Meats",
     "category": "Food & Drink",
+    "origin": "Pure",
     "description": "Snack; Salted and dried meats, good for long journeys.",
     "effect": "As an action once per hour, receive 1 healing",
     "checkBonus": "",
@@ -79,6 +86,7 @@
   {
     "name": "Nice Coffee",
     "category": "Food & Drink",
+    "origin": "Pure",
     "description": "A hot, bracing brew.",
     "effect": "As an action once per hour, Remove the Exhausted condition.",
     "checkBonus": "",
@@ -90,6 +98,7 @@
   {
     "name": "Harmonica",
     "category": "Musical Instruments",
+    "origin": "Pure",
     "description": "Mouth-played instrument.",
     "effect": "",
     "checkBonus": "",
@@ -101,6 +110,7 @@
   {
     "name": "Banjo",
     "category": "Musical Instruments",
+    "origin": "Pure",
     "description": "4/5-stringed, circular frame.",
     "effect": "",
     "checkBonus": "",
@@ -112,6 +122,7 @@
   {
     "name": "Tin Whistle",
     "category": "Musical Instruments",
+    "origin": "Pure",
     "description": "Six-holed woodwind.",
     "effect": "",
     "checkBonus": "",
@@ -123,6 +134,7 @@
   {
     "name": "Sheet Music",
     "category": "Musical Instruments",
+    "origin": "Pure",
     "description": "Printed popular songs.",
     "effect": "",
     "checkBonus": "",
@@ -134,6 +146,7 @@
   {
     "name": "Gramophone Record",
     "category": "Musical Instruments",
+    "origin": "Pure",
     "description": "For gramophones.",
     "effect": "",
     "checkBonus": "",
@@ -145,6 +158,7 @@
   {
     "name": "Travel Guitar",
     "category": "Musical Instruments",
+    "origin": "Pure",
     "description": "Compact, lightweight guitar ideal for traveling.",
     "effect": "",
     "checkBonus": "",
@@ -156,6 +170,7 @@
   {
     "name": "Pan Flute",
     "category": "Musical Instruments",
+    "origin": "Pure",
     "description": "Set of pipes producing melodious sounds.",
     "effect": "",
     "checkBonus": "",
@@ -167,6 +182,7 @@
   {
     "name": "Djembe Drum",
     "category": "Musical Instruments",
+    "origin": "Pure",
     "description": "Hand drum with rich, versatile beats.",
     "effect": "",
     "checkBonus": "",
@@ -178,6 +194,7 @@
   {
     "name": "Accordion",
     "category": "Musical Instruments",
+    "origin": "Pure",
     "description": "Hand-held bellows-driven instrument.",
     "effect": "",
     "checkBonus": "",
@@ -189,6 +206,7 @@
   {
     "name": "Violin",
     "category": "Musical Instruments",
+    "origin": "Pure",
     "description": "Classic stringed instrument with emotional range.",
     "effect": "",
     "checkBonus": "",
@@ -200,6 +218,7 @@
   {
     "name": "Handcuffs",
     "category": "Tools & Equipment",
+    "origin": "Pure",
     "description": "Iron restraints with a small key.",
     "effect": "As an action, apply to a willing creature to give it the Constrained condition.",
     "checkBonus": "",
@@ -211,6 +230,7 @@
   {
     "name": "Shoe Shine Kit",
     "category": "Tools & Equipment",
+    "origin": "Pure",
     "description": "Brush, cloth, and polish.",
     "effect": "Gives a temporary +1 bonus to Influence checks for 1 hour.",
     "checkBonus": "",
@@ -222,6 +242,7 @@
   {
     "name": "Ear Plugs",
     "category": "Tools & Equipment",
+    "origin": "Pure",
     "description": "Muffles noise, good with firearms.",
     "effect": "Take a -4 penalty to Observation while worn.",
     "checkBonus": "",
@@ -233,6 +254,7 @@
   {
     "name": "Multipurpose Tool",
     "category": "Tools & Equipment",
+    "origin": "Pure",
     "description": "Compact tool with multiple functions.",
     "effect": "Grants +1 bonus to Survival checks.",
     "checkBonus": "Survival +1",
@@ -244,6 +266,7 @@
   {
     "name": "Magnifying Glass",
     "category": "Tools & Equipment",
+    "origin": "Pure",
     "description": "Useful for close inspections and starting fires.",
     "effect": "As an action, gain a +2 bonus to Observation.",
     "checkBonus": "",
@@ -255,6 +278,7 @@
   {
     "name": "Sewing Kit",
     "category": "Tools & Equipment",
+    "origin": "Pure",
     "description": "Contains needles, thread, and buttons.",
     "effect": "Gives Advantage on Crafting checks to repair clothing or other cloth based items.",
     "checkBonus": "",
@@ -266,6 +290,7 @@
   {
     "name": "Waterproof Tarp",
     "category": "Tools & Equipment",
+    "origin": "Pure",
     "description": "Durable tarp for shelter and protection.",
     "effect": "",
     "checkBonus": "",
@@ -277,6 +302,7 @@
   {
     "name": "Lock Pick Set",
     "category": "Tools & Equipment",
+    "origin": "Pure",
     "description": "Slim picks and tension wrenches in a leather roll.",
     "effect": "Grants advantage on Stealth checks to unlock locks. On a failure the lockpick is broken.",
     "checkBonus": "",
@@ -288,6 +314,7 @@
   {
     "name": "Ouija Board",
     "category": "Miscellaneous",
+    "origin": "Life",
     "description": "A lacquered board of letters with a heart-shaped planchette.",
     "effect": "Make a Spirit check to either commune with spirits in the area, or trick another creature into thinking you are.",
     "checkBonus": "",
@@ -299,6 +326,7 @@
   {
     "name": "Crystal Ball",
     "category": "Miscellaneous",
+    "origin": "Crystal",
     "description": "A flawless sphere of polished quartz.",
     "effect": "As an action once per day, make a Spirit check to either commune with spirits in the area, or glimpse a vague, distorted vision of a future event.",
     "checkBonus": "",
@@ -310,6 +338,7 @@
   {
     "name": "Opera Glasses",
     "category": "Miscellaneous",
+    "origin": "Pure",
     "description": "Gilded miniature binoculars on a handle.",
     "effect": "Grants +4 bonus to Observation while in a theatre.",
     "checkBonus": "",
@@ -321,6 +350,7 @@
   {
     "name": "Masquerade Mask",
     "category": "Miscellaneous",
+    "origin": "Pure",
     "description": "An ornate mask for balls and secretive gatherings.",
     "effect": "Grants +1 bonus to Influence.",
     "checkBonus": "Influence +1",
@@ -332,6 +362,7 @@
   {
     "name": "Deck of Cards",
     "category": "Miscellaneous",
+    "origin": "Pure",
     "description": "For games.",
     "effect": "",
     "checkBonus": "",
@@ -343,6 +374,7 @@
   {
     "name": "Smoking Pipe",
     "category": "Miscellaneous",
+    "origin": "Pure",
     "description": "Tobacco device.",
     "effect": "",
     "checkBonus": "",
@@ -354,6 +386,7 @@
   {
     "name": "Eyeglasses",
     "category": "Miscellaneous",
+    "origin": "Pure",
     "description": "Wire-framed corrective lenses.",
     "effect": "Grants +4 bonus to Observation if you have a negative from a disability.",
     "checkBonus": "",
@@ -365,6 +398,7 @@
   {
     "name": "Hand Mirror",
     "category": "Miscellaneous",
+    "origin": "Pure",
     "description": "Portable mirror.",
     "effect": "",
     "checkBonus": "",
@@ -376,6 +410,7 @@
   {
     "name": "Umbrella",
     "category": "Miscellaneous",
+    "origin": "Pure",
     "description": "A sturdy canopy on a folding frame.",
     "effect": "While equipped, grants immunity to water and solar damage from the environment.",
     "checkBonus": "",
@@ -387,6 +422,7 @@
   {
     "name": "Lucky Cufflinks",
     "category": "Miscellaneous",
+    "origin": "Pure",
     "description": "Elegant cufflinks said to bring good fortune.",
     "effect": "Grants +1 bonus to Luck.",
     "checkBonus": "Luck +1",
@@ -398,6 +434,7 @@
   {
     "name": "Power Suit and Tie",
     "category": "Fashion",
+    "origin": "Pure",
     "description": "A sleek professional suit symbolizing authority.",
     "effect": "Grants +1 bonus to Influence.",
     "checkBonus": "Influence +1",
@@ -409,6 +446,7 @@
   {
     "name": "Elegant Ball Gown",
     "category": "Fashion",
+    "origin": "Pure",
     "description": "A stunning gown for formal events.",
     "effect": "Grants +1 bonus to Influence.",
     "checkBonus": "Influence +1",
@@ -420,6 +458,7 @@
   {
     "name": "Charm Bracelet",
     "category": "Fashion",
+    "origin": "Pure",
     "description": "A delicate bracelet with captivating charms.",
     "effect": "Grants +1 bonus to Influence.",
     "checkBonus": "Influence +1",
@@ -431,6 +470,7 @@
   {
     "name": "Dapper Fedora",
     "category": "Fashion",
+    "origin": "Pure",
     "description": "A stylish hat adding sophistication.",
     "effect": "Grants +1 bonus to Intellect.",
     "checkBonus": "Intellect +1",
@@ -442,6 +482,7 @@
   {
     "name": "Silk Scarf",
     "category": "Fashion",
+    "origin": "Pure",
     "description": "Aids in blending into crowds.",
     "effect": "Grants +1 bonus to Stealth.",
     "checkBonus": "Stealth +1",
@@ -453,6 +494,7 @@
   {
     "name": "High-Performance Sneakers",
     "category": "Fashion",
+    "origin": "Pure",
     "description": "Designed for comfort and speed.",
     "effect": "Grants +1 bonus to Agility.",
     "checkBonus": "Agility +1",
@@ -464,6 +506,7 @@
   {
     "name": "Mystic's Cloak",
     "category": "Fashion",
+    "origin": "Arcane",
     "description": "Shimmers with otherworldly energy.",
     "effect": "Grants +1 bonus to Spirit.",
     "checkBonus": "Spirit +1",
@@ -475,6 +518,7 @@
   {
     "name": "Explorer's Vest",
     "category": "Fashion",
+    "origin": "Pure",
     "description": "Pockets and compartments for adventurous souls.",
     "effect": "Grants +1 bonus to Survival.",
     "checkBonus": "Survival +1",
@@ -486,6 +530,7 @@
   {
     "name": "Glittering Cocktail Dress",
     "category": "Fashion",
+    "origin": "Pure",
     "description": "Dazzles and captivates in social settings.",
     "effect": "Grants +1 bonus to Influence.",
     "checkBonus": "Influence +1",
@@ -497,6 +542,7 @@
   {
     "name": "Vintage Aviator Jacket",
     "category": "Fashion",
+    "origin": "Pure",
     "description": "Rugged, stylish, reminiscent of daring pilots.",
     "effect": "Grants +1 bonus to Observation.",
     "checkBonus": "Observation +1",
@@ -508,6 +554,7 @@
   {
     "name": "Embroidered Overalls",
     "category": "Fashion",
+    "origin": "Pure",
     "description": "A beautifully crafted garment showcasing artistic skill.",
     "effect": "Grants +1 bonus to Crafting.",
     "checkBonus": "Crafting +1",
@@ -519,6 +566,7 @@
   {
     "name": "Sleek Spy Trench Coat",
     "category": "Fashion",
+    "origin": "Pure",
     "description": "Perfect for concealing identities. Has a built-in hidden pocket.",
     "effect": "Grants +1 bonus to Stealth.",
     "checkBonus": "Stealth +1",
@@ -530,6 +578,7 @@
   {
     "name": "Flamboyant Cape",
     "category": "Fashion",
+    "origin": "Pure",
     "description": "A sweeping cape of vivid silk.",
     "effect": "Flourish: once per day, make a grand entrance with advantage on Influence.",
     "checkBonus": "",
@@ -541,6 +590,7 @@
   {
     "name": "Red Bull Jacket",
     "category": "Fashion",
+    "origin": "Pure",
     "description": "A vibrant red jacket that infuriates bovines.",
     "effect": "Grants +3 bonus to Influence with cloven creatures",
     "checkBonus": "",
@@ -552,6 +602,7 @@
   {
     "name": "Citrus Cloak",
     "category": "Fashion",
+    "origin": "Pure",
     "description": "Infused with a strong citrus scent that cats dislike.",
     "effect": "Repels felines.",
     "checkBonus": "",
@@ -563,6 +614,7 @@
   {
     "name": "Shimmering Merfolk Robe",
     "category": "Fashion",
+    "origin": "Nature",
     "description": "Adorned with scales that glimmer like a mermaid's tail.",
     "effect": "Grants +3 bonus to Influence with aquatic creatures.",
     "checkBonus": "",
@@ -574,6 +626,7 @@
   {
     "name": "Stormcaller's Mantle",
     "category": "Fashion",
+    "origin": "Elemental",
     "description": "Crackles with static energy.",
     "effect": "Attracts lightning in storms.",
     "checkBonus": "",
@@ -585,6 +638,7 @@
   {
     "name": "Vox-Pair",
     "category": "Communication",
+    "origin": "Tech",
     "description": "Matched earpiece and transceiver, molded to fit any ear.",
     "effect": "Press to transmit to any paired unit on the same frequency.",
     "checkBonus": "",
@@ -596,6 +650,7 @@
   {
     "name": "Crystal Relay",
     "category": "Communication",
+    "origin": "Crystal",
     "description": "Backpack receiver paired with handheld crystal blocks.",
     "effect": "Intercepts a given band. The handheld blocks only work in range of the backpack.",
     "checkBonus": "",
@@ -607,6 +662,7 @@
   {
     "name": "Clarion Censor",
     "category": "Communication",
+    "origin": "Divine",
     "description": "A holy feather wrapped in celestial spider silk, sealed in a censer.",
     "effect": "Projects your voice to allies in the same realm only.",
     "checkBonus": "",
@@ -618,6 +674,7 @@
   {
     "name": "Hextell",
     "category": "Communication",
+    "origin": "Vozian",
     "description": "A contracted demon spirit imbued into linked devices.",
     "effect": "Carries messages between linked devices. The spirit remembers everything it carries.",
     "checkBonus": "",
@@ -629,6 +686,7 @@
   {
     "name": "Sending Stones",
     "category": "Communication",
+    "origin": "Nature",
     "description": "A pair of stones bonded to each other.",
     "effect": "Speak to one and the other resonates with your voice nearby.",
     "checkBonus": "",
@@ -640,6 +698,7 @@
   {
     "name": "Wyrmvoice",
     "category": "Communication",
+    "origin": "Dragon",
     "description": "An ethereal dragon spirit bound to a pair of speakers.",
     "effect": "Carries messages between speakers. Fast and far-reaching, but prone to embellishing what it delivers.",
     "checkBonus": "",
@@ -651,6 +710,7 @@
   {
     "name": "Runecaller",
     "category": "Communication",
+    "origin": "Arcane",
     "description": "Linked runes small enough to fit on a coin.",
     "effect": "Transmits sound between the linked runes.",
     "checkBonus": "",
@@ -662,6 +722,7 @@
   {
     "name": "Storm Line",
     "category": "Communication",
+    "origin": "Chaos",
     "description": "An open channel crackling with overlapping voices.",
     "effect": "Broadcasts to every user at once, and every user hears every other user. Some voices come through louder. Luck check to pick out the right message.",
     "checkBonus": "",
@@ -673,6 +734,7 @@
   {
     "name": "Mana Thread",
     "category": "Communication",
+    "origin": "Pure",
     "description": "A length of raw, unshaped mana spun into thread and anchored at each end.",
     "effect": "Speak near one anchor and it is heard at the other.",
     "checkBonus": "",
@@ -684,6 +746,7 @@
   {
     "name": "Echo Line",
     "category": "Communication",
+    "origin": "Chrono",
     "description": "A line that runs forward through time rather than across distance.",
     "effect": "Sends a message across time rather than distance. One-way, delayed, no live conversation.",
     "checkBonus": "",
@@ -695,6 +758,7 @@
   {
     "name": "Skellephone",
     "category": "Communication",
+    "origin": "Life",
     "description": "A small skeletal hand bound with a lingering spirit, wired into a shared hub.",
     "effect": "Speak into the palm and it is heard by every other Skellephone on the same hub.",
     "checkBonus": "",
@@ -706,6 +770,7 @@
   {
     "name": "Windcaller",
     "category": "Communication",
+    "origin": "Elemental",
     "description": "A bound wind and sound elemental pair.",
     "effect": "Carries speech between two points. Weather can distort or drown the signal.",
     "checkBonus": "",
@@ -717,6 +782,7 @@
   {
     "name": "Bitter Root",
     "category": "Food & Drink",
+    "origin": "Pure",
     "description": "A gnarled root chewed raw, sharp and unpleasant but clears the head fast.",
     "effect": "Remove 1 Mental condition",
     "checkBonus": "",
@@ -728,6 +794,7 @@
   {
     "name": "Stewed Vassgo Root",
     "category": "Food & Drink",
+    "origin": "Pure",
     "description": "Meal; A thick root stew",
     "effect": "As a 1 hour action up to 3 times per day, heal 10 Wounds.",
     "checkBonus": "",
@@ -739,6 +806,7 @@
   {
     "name": "Hearthbread",
     "category": "Food & Drink",
+    "origin": "Pure",
     "description": "Meal; A hearty home-baked loaf.",
     "effect": "As a 1 hour action up to 3 times per day, gain +1 to all Mental checks for 1 hour",
     "checkBonus": "",
@@ -750,6 +818,7 @@
   {
     "name": "Ironshell Porridge",
     "category": "Food & Drink",
+    "origin": "Pure",
     "description": "Meal; A dense grain porridge that sits heavy",
     "effect": "As a 1 hour action up to 3 times per day, gain +1 to all Physical checks for 1 hour",
     "checkBonus": "",
@@ -761,6 +830,7 @@
   {
     "name": "Ashfeast",
     "category": "Food & Drink",
+    "origin": "Pure",
     "description": "Banquet; A smoked, charred feast eaten before battle.",
     "effect": "As a 4 hour action once per day, gain the effects of a long rest.",
     "checkBonus": "",
@@ -772,6 +842,7 @@
   {
     "name": "Rain Boots",
     "category": "Fashion",
+    "origin": "Pure",
     "description": "A pair of brightly colored rubber boots",
     "effect": "While worn, you take 2 less damage from fluid damage",
     "checkBonus": "",
@@ -783,6 +854,7 @@
   {
     "name": "Field Salve",
     "category": "Potions & Salves",
+    "origin": "Pure",
     "description": "A tin of gritty green paste that smells of crushed stems.",
     "effect": "As an action, remove the Bleeding condition from yourself or a creature within reach.",
     "checkBonus": "",
@@ -794,6 +866,7 @@
   {
     "name": "Bitterroot Draught",
     "category": "Potions & Salves",
+    "origin": "Pure",
     "description": "Cloudy brown liquid in a stoppered clay bottle. Tastes worse than it smells.",
     "effect": "Removes the Coughing condition.",
     "checkBonus": "",
@@ -805,6 +878,7 @@
   {
     "name": "Waking Salts",
     "category": "Potions & Salves",
+    "origin": "Pure",
     "description": "A pinch of acrid crystals wrapped in waxed paper.",
     "effect": "As an action, wake an Unconscious creature within reach. It returns with 1 wound.",
     "checkBonus": "",
@@ -816,6 +890,7 @@
   {
     "name": "Clearsight Drops",
     "category": "Potions & Salves",
+    "origin": "Pure",
     "description": "A slim dropper of pale liquid that stings on application.",
     "effect": "Removes the Blind condition, and grants +2 to Observation for 1 minute.",
     "checkBonus": "",
@@ -827,6 +902,7 @@
   {
     "name": "Steadying Tonic",
     "category": "Potions & Salves",
+    "origin": "Pure",
     "description": "A heavy, syrupy drink that settles the nerves and the stomach.",
     "effect": "Removes the Fear and Confused conditions.",
     "checkBonus": "",
@@ -838,6 +914,7 @@
   {
     "name": "Ironhide Tonic",
     "category": "Potions & Salves",
+    "origin": "Pure",
     "description": "Flecks of suspended metal swirl when the vial is shaken.",
     "effect": "Gain 30 Armor for 1 minute.",
     "checkBonus": "",
@@ -849,6 +926,7 @@
   {
     "name": "Mana Draught",
     "category": "Potions & Salves",
+    "origin": "Arcane",
     "description": "Faintly luminous, and colder than the room it sits in.",
     "effect": "Once per day, Restores 1d4 Mana.",
     "checkBonus": "",
@@ -860,6 +938,7 @@
   {
     "name": "Bonesetter's Salve",
     "category": "Potions & Salves",
+    "origin": "Pure",
     "description": "A dense grey clay that hardens over a limb as it works.",
     "effect": "Removes the Broken or Dislocation condition and heals 1d6 wounds.",
     "checkBonus": "",
@@ -871,6 +950,7 @@
   {
     "name": "Ghostwalk Philter",
     "category": "Potions & Salves",
+    "origin": "Arcane",
     "description": "The liquid never quite touches the sides of its bottle.",
     "effect": "Gain the Intangible condition for 1 minute.",
     "checkBonus": "",
@@ -882,6 +962,7 @@
   {
     "name": "Elixir of Rebirth",
     "category": "Potions & Salves",
+    "origin": "Life",
     "description": "Sealed in blown glass with a wax stamp no living guild still uses.",
     "effect": "When you would take the Death condition, drink as a reaction. Instead drop to 1 wound and remove the Injured condition.",
     "checkBonus": "",
@@ -893,6 +974,7 @@
   {
     "name": "Silk Rope",
     "category": "Tools & Equipment",
+    "origin": "Arcane",
     "description": "A soft rope that doesn't bunch or bind. Usually a pale color",
     "effect": "As an action tug on the rop and unbind or remove any knots.",
     "checkBonus": "",
@@ -904,6 +986,7 @@
   {
     "name": "Stone CLoak",
     "category": "Fashion",
+    "origin": "Elemental",
     "description": "A long clock that seems to blend with the colors of the enviroment",
     "effect": "As an action become still and blend in with the environment around you like a boulder or pile of clothes.",
     "checkBonus": "",
@@ -915,6 +998,7 @@
   {
     "name": "False Spellbook",
     "category": "Tools & Equipment",
+    "origin": "Arcane",
     "description": "Appears to be a spellbook.",
     "effect": "If a creature reads the spellbook they must make a Spirit check or become confused for 1 hour.",
     "checkBonus": "",
@@ -926,6 +1010,7 @@
   {
     "name": "Common Healing Potion",
     "category": "Potions & Salves",
+    "origin": "Life",
     "description": "A vial with a bright green liquid. Some say its sour and others sweet.",
     "effect": "Receive 1d6 healing",
     "checkBonus": "",
@@ -937,6 +1022,7 @@
   {
     "name": "Uncommon Healing Potion",
     "category": "Potions & Salves",
+    "origin": "Life",
     "description": "A large vial with a bright green liquid. Some say its sour and others sweet.",
     "effect": "Receive 2d6 healing",
     "checkBonus": "",
@@ -948,6 +1034,7 @@
   {
     "name": "Rare Healing Potion",
     "category": "Potions & Salves",
+    "origin": "Life",
     "description": "A glass bottle with a bright green liquid. Some say its sour and others sweet.",
     "effect": "Receive 4d6 healing",
     "checkBonus": "",
@@ -959,6 +1046,7 @@
   {
     "name": "Very Rare Healing Potion",
     "category": "Potions & Salves",
+    "origin": "Life",
     "description": "A large glass bottle with a bright green liquid. Some say its sour and others sweet.",
     "effect": "Receive 20 healing",
     "checkBonus": "",
@@ -970,6 +1058,7 @@
   {
     "name": "Legendary Healing Potion",
     "category": "Potions & Salves",
+    "origin": "Life",
     "description": "A massive glass bottle with a bright green liquid. Some say its sour and others sweet.",
     "effect": "Receive 40 healing",
     "checkBonus": "",
@@ -981,6 +1070,7 @@
   {
     "name": "Pocket Watch",
     "category": "Miscellaneous",
+    "origin": "Pure",
     "description": "A metal watch that tell the time",
     "effect": "",
     "checkBonus": "",
@@ -992,6 +1082,7 @@
   {
     "name": "Borax",
     "category": "Miscellaneous",
+    "origin": "Crystal",
     "description": "Salt and boric acid. a Crystal Origin compound that dissolves in water to create a powerful cleaning solution. Insects and followers of Yeeshnu are repulsed by borax",
     "effect": "",
     "checkBonus": "",

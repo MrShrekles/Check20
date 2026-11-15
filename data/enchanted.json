@@ -2,6 +2,7 @@
   {
     "name": "Jewel of the Deep",
     "type": "Amulet",
+    "origin": "Elemental",
     "Damage, Armor": "",
     "check": "Spirit",
     "description": "A fist‑sized sapphire set in living coral; tiny currents swirl inside.",
@@ -28,6 +29,7 @@
   {
     "name": "Mirror Shard Pendant",
     "type": "Amulet",
+    "origin": "Crystal",
     "Damage, Armor": "",
     "check": "Spirit",
     "description": "A cracked silver pendant clutching a jagged mirror crystal that catches phantom reflections.",
@@ -52,6 +54,7 @@
   {
     "name": "Moonstone Circlet",
     "type": "Amulet",
+    "origin": "Vozian",
     "Damage, Armor": "–",
     "check": "Observation",
     "description": "A thin silver headband set with a black‑veined moonstone that only glimmers for beings able to glimpse the hidden moon-Vozian creatures, demons, goblins, and certain wolf‑cults.",
@@ -75,6 +78,7 @@
   {
     "name": "Phoenix Feather Amulet",
     "type": "Amulet",
+    "origin": "Life",
     "Damage, Armor": "",
     "check": "Spirit",
     "description": "A golden torque suspending a still‑smoldering scarlet feather; faint embers drift around it.",
@@ -97,6 +101,7 @@
   {
     "name": "Eclipse Cloak",
     "type": "Armor",
+    "origin": "Life",
     "Damage, Armor": "",
     "check": "Stealth",
     "description": "A dark cloak stitched with eclipse-thread, light-absorbing and frayed.",
@@ -122,6 +127,7 @@
   {
     "name": "Shapeshifter’s Cloak",
     "type": "Armor",
+    "origin": "Elemental",
     "Damage, Armor": "8 Armor (Light)",
     "check": "Survival",
     "description": "Iridescent mantle threaded with elemental essence; colours ripple with ambient energy.",
@@ -146,6 +152,7 @@
   {
     "name": "Stormcaller Gauntlets",
     "type": "Armor",
+    "origin": "Elemental",
     "Damage, Armor": "1d6 damage, +3 armor",
     "check": "",
     "description": "Polished orichalcum gloves buzzing with static.",
@@ -171,6 +178,7 @@
   {
     "name": "Chimeric Bracers",
     "type": "Armor",
+    "origin": "Nature",
     "Damage, Armor": "",
     "check": "Spirit",
     "description": "Articulated bronze cuffs inlaid with shifting bestial glyphs.",
@@ -196,6 +204,7 @@
   {
     "name": "Ethereal Bandolier",
     "type": "Fashion",
+    "origin": "Life",
     "Damage, Armor": "",
     "check": "",
     "description": "The bandolier only appears to others in darkness under Eclipse light",
@@ -218,6 +227,7 @@
   {
     "name": "Bag of Beasts",
     "type": "Item",
+    "origin": "Nature",
     "Damage, Armor": "",
     "check": "",
     "description": "a large brown leather bag with the face of an animal etched into the side.",
@@ -240,6 +250,7 @@
   {
     "name": "Elemental Prism",
     "type": "Item",
+    "origin": "Elemental",
     "Damage, Armor": "Adds +1d4 chosen element",
     "check": "Intellect",
     "description": "Palm‑sized crystalline tetrahedron refracting raw planar energies.",
@@ -265,6 +276,7 @@
   {
     "name": "Harbinger’s Horn",
     "type": "Item",
+    "origin": "Life",
     "Damage, Armor": "",
     "check": "Spirit",
     "description": "Ebony hunting horn carved with necromantic motifs, a skeleton hand curls around the horn.",
@@ -291,6 +303,7 @@
   {
     "name": "Traveler’s Lantern",
     "type": "Lantern",
+    "origin": "Elemental",
     "Damage, Armor": "1d4+1 fire",
     "check": "Spirit",
     "description": "Copper road‑lamp that absorbs wandering motes.",
@@ -314,6 +327,7 @@
     "name": "Void Lantern",
     "image": "/assets/images/enchanted/void_lantern.png",
     "type": "Lantern",
+    "origin": "Vozian",
     "Damage, Armor": "–",
     "check": "Spirit",
     "description": "Black iron lamp engraved with soul‑binding sigils.",
@@ -339,6 +353,7 @@
     "name": "Hearth‑Beacon",
     "image": "/assets/images/enchanted/hearth_beacon.png",
     "type": "Lantern",
+    "origin": "Divine",
     "Damage, Armor": "",
     "check": "",
     "description": "Brass carriage lantern glowing with homely fire.",
@@ -362,6 +377,7 @@
   {
     "name": "Stellar Reliquary",
     "type": "Lantern",
+    "origin": "Divine",
     "Damage, Armor": "",
     "check": "",
     "description": "Crystal lantern flecked with stardust.",
@@ -384,6 +400,7 @@
   {
     "name": "Crucible Lamp",
     "type": "Lantern",
+    "origin": "Elemental",
     "Damage, Armor": "",
     "check": "",
     "description": "Rotating cage of molten glass.",
@@ -408,6 +425,7 @@
     "name": "Somnolent Sconce",
     "image": "/assets/images/enchanted/Somnolent_Sconce.png",
     "type": "Lantern",
+    "origin": "Arcane",
     "Damage, Armor": "",
     "check": "Spirit",
     "description": "Seashell lantern that hums with dream‑notes.",
@@ -434,6 +452,7 @@
     "name": "Axiom Beacon",
     "image": "/assets/images/enchanted/Axiom_Beacon.png",
     "type": "Lantern",
+    "origin": "Vozian",
     "Damage, Armor": "",
     "check": "",
     "description": "Geometric steel frame humming with runes of law.",
@@ -457,6 +476,7 @@
     "name": "Willowglow Lamp",
     "image": "/assets/images/enchanted/willowglow_lamp.png",
     "type": "Lantern",
+    "origin": "Nature",
     "Damage, Armor": "",
     "check": "",
     "description": "Living‑wood cage sprouting tiny blossoms.",
@@ -479,6 +499,7 @@
   {
     "name": "Elemental Gauntlet",
     "type": "Weapon",
+    "origin": "Elemental",
     "Damage, Armor": "Damage equal to Spirit Check",
     "check": "Spirit",
     "description": "A rune-etched gauntlet that channels unstable elemental force.",
@@ -504,6 +525,7 @@
   {
     "name": "Jawbone Knuckles",
     "type": "Weapon",
+    "origin": "Life",
     "Damage, Armor": "1d4 Impact + 2 Eclipse",
     "check": "Agility, Spirit, Strength",
     "description": "Hardened jawbones bound in copper wire, taken from a serial killer and etched with binding glyphs.",
@@ -529,6 +551,7 @@
   {
     "name": "Skeletal Dagger",
     "type": "Weapon",
+    "origin": "Life",
     "Damage, Armor": "1d4 Slashing or Piercing + 2 Eclipse",
     "check": "Agility, Spirit, Strength",
     "description": "A jagged dagger carved from a humanoid spine, bound with eclipse twine and dripping faint mist.",
@@ -555,6 +578,7 @@
   {
     "name": "Soulkeeper Blade",
     "type": "Weapon",
+    "origin": "Life",
     "Damage, Armor": "1d6",
     "check": "Strength",
     "description": "Ebony steel whose channels trap wisps of violet light.",
@@ -579,6 +603,7 @@
   {
     "name": "Teleport Gun",
     "type": "Tool",
+    "origin": "Tech",
     "Damage, Armor": "",
     "check": "",
     "actionType": "Action",
@@ -596,6 +621,7 @@
   {
     "name": "Harmonic Sword",
     "type": "Weapon",
+    "origin": "Crystal",
     "Damage, Armor": "",
     "check": "Spirit",
     "actionType": "Action",
@@ -613,6 +639,7 @@
   {
     "name": "Featherwhip",
     "type": "Weapon",
+    "origin": "Pure",
     "Damage, Armor": "",
     "check": "Influence",
     "actionType": "Action",
