@@ -220,7 +220,7 @@ Blocked on the Notion rework
 ## 7. REPO CLEAN-UP (proposed 2026-11-12, nothing deleted yet)
 
 See the clean-up plan given in chat on 2026-11-12. Steps, in order of risk:
-- [ ] A. Remove files nothing loads (6 scripts, 2 pages, 1 component, 1 scratch stylesheet, 2 worksheets, 1 rules backup).
+- [x] A. Removed files nothing loads (2026-11-15): 7 scripts, 3 pages incl. hexgen.html, 1 component, scratch css, 2 worksheets, rules backup. Kept companion analytics + moderation pages (ruled).
 - [ ] B. Move finished plan files out of the root (FORGE-ROADMAP.md, FORGE-UI-PROPOSAL.md, GOD-TIERS-PLAN.md, PERF-ROADMAP.md).
 - [ ] C. Unused art in `assets/images` (34 files): art stays (ruled 2026-11-12). Find places to use it; list each image with a suggested page.
 - [ ] D. Unused CSS names (106 of 3,959; mostly the Roll20 export and `companion/styles/active-sheet.css`).

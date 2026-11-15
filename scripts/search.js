@@ -53,7 +53,7 @@ const SEARCH_SOURCES = [
   {
     file:  "data/species.json",
     label: "Species",
-    page:  "species_new.html",
+    page:  "species.html",
     extract: data => (data.species || []).map(d => ({
       name: d.name,
       sub:  d.lineage || "",
