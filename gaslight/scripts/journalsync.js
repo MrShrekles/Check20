@@ -27,8 +27,8 @@ import { state } from './state.js';
 import { session, isPlayerMode } from './session.js';
 import {
   planJournal, roomEntry, flattenNotes, cleanNote, entryPayload,
-  fingerprint, isShared, showDue, playerJournalQuery, writeNotes, writeThread,
-  readTombs, addTomb, dropTomb, tombKey, threadLines, mergeThread, addLine, dropLine,
+  fingerprint, isShared, showDue, playerJournalQuery, writeNotes, writeThread, postThread,
+  readTombs, addTomb, dropTomb, tombKey, threadLines, mergeThread, dropLine,
 } from './journalshare.js';
 
 const arc = () => window.__arc;
@@ -325,7 +325,7 @@ const myLines = id => remote.get(id)?.thread?.[myUid()] || [];
 export async function addThreadLine(id, line) {
   if (!ready() || !remote.has(id) || !line) return false;
   try {
-    await writeThread(arc(), session.room, id, myUid(), addLine(myLines(id), line));
+    await postThread(arc(), session.room, id, myUid(), myLines(id), line);
     return true;
   } catch (err) {
     console.warn('[gaslight] could not post to the thread:', err);

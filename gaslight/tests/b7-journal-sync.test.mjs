@@ -14,7 +14,7 @@
 import { readFileSync } from 'node:fs';
 import {
   THREAD_MAX_TEXT, THREAD_KEEP, lineText, cleanLine, makeLine, addLine, dropLine,
-  threadLines, mergeThread, threadUpdate, mayPost, mayRemoveLine,
+  threadLines, mergeThread, threadUpdate, threadAdd, mayPost, mayRemoveLine,
 } from '../../scripts/check20/journalthread.js';
 import {
   cleanNote, flattenNotes, roomEntry, noteUpdate, CACHE_VERSION, cacheKey, plainDoc,
@@ -78,6 +78,11 @@ const PLAYER_VIEW = { narrator: false, uid: '' };
   is(addLine([a, b], { id: 'c', text: 'x', at: 30 }, 2).map(l => l.id), ['b', 'c'], 'the cap can be given');
   is(dropLine([a, b], 'a').map(l => l.id), ['b'], 'a line comes off by id');
   is(dropLine(undefined, 'a'), [], 'off nothing is nothing');
+  const union = x => ({ union: x });
+  is(threadAdd('u1', [b], a, union), { 'thread.u1': { union: cleanLine(a) } }, 'a post is a union, not the list this screen read');
+  is(threadAdd('u1', [b], a, null)['thread.u1'].map(l => l.id), ['a', 'b'], 'with no union it writes the list');
+  is(threadAdd('u1', [a], a, union)['thread.u1'].length, 1, 'a line already there is not added twice');
+  is(threadAdd('u1', [a, b], { id: 'c', text: 'x', at: 30 }, union, 2)['thread.u1'].map(l => l.id), ['b', 'c'], 'at the cap it writes the trimmed list');
 }
 
 /* ---- the thread, as everyone's lines ---- */

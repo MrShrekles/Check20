@@ -109,6 +109,23 @@ export function mergeThread(kept, room) {
 export const threadUpdate = (uid, list) => ({ [`thread.${uid}`]: (list || []).map(cleanLine) });
 
 /**
+ * The update that posts one line. While the writer has room, the line is
+ * added with Firestore's arrayUnion (`union`), not by writing back the list
+ * this screen last read: one account on two screens (the table and a phone,
+ * or two windows in one browser profile) would otherwise each write the
+ * list without the other's newest line, and that line was lost. At the
+ * cap, or with no `union`, it falls back to the trimmed list.
+ */
+export function threadAdd(uid, list, line, union, keep = THREAD_KEEP) {
+  const add = cleanLine(line);
+  const have = Array.isArray(list) ? list : [];
+  if (typeof union === 'function' && have.length < keep && !have.some(l => l?.id === add.id)) {
+    return { [`thread.${uid}`]: union(add) };
+  }
+  return threadUpdate(uid, addLine(have, add, keep));
+}
+
+/**
  * May this viewer post on this entry? Only on a shared entry (a Narrator-only
  * entry has no room copy to hold a thread), only if they can read it, and
  * only with a uid to file the line under. The Narrator's Player view is

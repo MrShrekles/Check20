@@ -19,7 +19,7 @@
    which is a classic script, hands them the real one. */
 
 import { visibilityOf, playerOf, canSee, roomQueryValues, stampMs, isUid, JOURNAL_PARTY } from './journalvis.js';
-import { threadLines, threadUpdate, cleanLine } from './journalthread.js';
+import { threadLines, threadUpdate, threadAdd, cleanLine } from './journalthread.js';
 
 /* ---- notes, as they were (batch 5 and 6) ---- */
 
@@ -212,6 +212,11 @@ export const writeNotes = (arc, room, id, uid, notes) => arc.updateDoc(journalDo
 
 /** One writer's thread lines on one entry, and nobody else's. */
 export const writeThread = (arc, room, id, uid, lines) => arc.updateDoc(journalDoc(arc, room, id), threadUpdate(uid, lines));
+
+/** Post one line under this writer's key without overwriting lines another
+    screen of theirs just posted (threadAdd). `list` is their lines as read. */
+export const postThread = (arc, room, id, uid, list, line) =>
+  arc.updateDoc(journalDoc(arc, room, id), threadAdd(uid, list, line, arc.arrayUnion));
 
 /**
  * Listen to a player's room entries. `onDocs(docs, info)` is called with the

@@ -2727,7 +2727,7 @@ function postJournalLine(id) {
     if (!line) return;
     inp.value = '';
     _journalOpen.add(id);
-    J.writeThread(arc, room, id, uid, J.addLine(data.thread?.[uid], line)).catch(err => {
+    J.postThread(arc, room, id, uid, data.thread?.[uid], line).catch(err => {
         console.warn('[ARC] journal thread:', err);
         hostToast('That line did not reach the room.');
     });
