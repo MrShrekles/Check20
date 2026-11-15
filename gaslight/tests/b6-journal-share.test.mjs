@@ -13,7 +13,7 @@ import {
   JOURNAL_NARRATOR, JOURNAL_PARTY, PLAYER_PREFIX, isUid, forPlayer, playerOf,
   cleanVisibility, visibilityOf, sharedWithParty, isShared, canSee, entriesFor,
   migrateEntry, migrateJournal, setShare, toggleShown, audienceLabel, showLine,
-  roomQueryValues, stampMs, showDue, SHOW_FRESH_MS,
+  roomQueryValues, stampMs, showDue, SHOW_FRESH_MS, pipInitials,
 } from '../../scripts/check20/journalvis.js';
 import {
   entryPayload, roomEntry, planJournal, sharedOrders, playerMayUpdate, applyUpdate,
@@ -242,6 +242,12 @@ const PLAYER_VIEW = { narrator: false, uid: '' };
   ok(!/sendButton|data-a="hand"|Hand out/.test(src.replace(/\/\*[\s\S]*?\*\//g, '')), 'journal entries no longer have Send to chat');
   ok(/data-a="show"/.test(src) && /data-f="share"/.test(src), 'they have Share and Show');
   ok(!/Show everyone/.test(src), 'the old Show everyone button is gone');
+  ok(/'Share all'/.test(src) && /'Share none'/.test(src) && /'jpip', pipInitials\(p\.name\)/.test(src), 'Share is buttons: Share all, a pip per player, Share none');
+  ok(!/<select data-f="share"/.test(src), 'and no longer a drop-down');
+  is(pipInitials('Norman Mitchell'), 'NM', 'a pip shows first and last initials');
+  is(pipInitials('Ash'), 'AS', 'one name, its first two letters');
+  is(pipInitials('  '), '?', 'no name, a question mark');
+  is(pipInitials('mary ann de la cruz'), 'MC', 'many words, the first and the last');
   ok(/postNote\(\{ charName: 'Narrator', label: 'Journal', text: showLine\(j\) \}\)/.test(src), 'Show leaves the one line from showLine');
 
   const vis = readFileSync(new URL('../../scripts/check20/journalvis.js', import.meta.url), 'utf8');

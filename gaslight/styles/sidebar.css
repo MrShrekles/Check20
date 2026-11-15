@@ -1002,19 +1002,45 @@ body.resizing-side canvas {
   color: var(--cream)
 }
 
-.jshare select {
+.jsharebtns {
   flex: 1;
   min-width: 0;
-  padding: var(--space-half) var(--space-1);
-  font-size: calc(12px * var(--fs));
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1)
+}
+
+.jsharebtns button {
+  font-size: calc(11px * var(--fs));
   color: var(--text-soft);
   background: var(--bg);
   border: 1px solid var(--edge);
-  border-radius: var(--radius-sm)
+  cursor: pointer
 }
 
-.jshare select:focus {
-  outline: none;
+.jsb {
+  padding: var(--space-half) var(--space-2);
+  border-radius: var(--radius-pill)
+}
+
+/* A player's pip: their initials in a dot, their name on hover. */
+.jsharebtns .jpip {
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border-radius: var(--radius-round);
+  font-family: var(--font-mono);
+  font-size: calc(9.5px * var(--fs))
+}
+
+.jsharebtns button:hover {
+  border-color: var(--teal-soft)
+}
+
+.jsharebtns button.on {
+  color: var(--gold-bright);
+  background: var(--teal-deep);
   border-color: var(--gold)
 }
 

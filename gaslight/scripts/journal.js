@@ -29,7 +29,7 @@ import { chatSyncing, shareHandout, withdrawHandout } from './chatsync.js';
 import {
   entriesFor, isShared, sharedWithParty, toggleShown, setShare, audienceLabel,
   showLine, migrateJournal, visibilityOf, playerOf, forPlayer, JOURNAL_NARRATOR, JOURNAL_PARTY,
-  mergeThread, makeLine, mayPost, mayRemoveLine, THREAD_MAX_TEXT, journalMatches,
+  mergeThread, makeLine, mayPost, mayRemoveLine, THREAD_MAX_TEXT, journalMatches, pipInitials,
 } from './journalshare.js';
 import {
   setJournalHook, journalSyncing, roomEntries, roomNotesFor, addRoomNote,
@@ -66,20 +66,23 @@ function visButton(j) {
     ${on ? eyeSvg : shutSvg}<span>${esc(audienceLabel(j))}</span></button>`;
 }
 
-/* The Share control: Narrator only, the party, or one player. The players are
-   whoever the room has heard from, plus the one it is shared with now if they
-   are not here, so the choice does not vanish when somebody steps away. */
-function shareSelect(j) {
+/* The Share buttons: Share all (the party), a pip per player, Share none (the
+   Narrator's alone). One at a time: the lit one is who can read it. The
+   players are whoever the room has heard from, plus the one it is shared with
+   now if they are not here, so the choice does not vanish when somebody steps
+   away. */
+function shareButtons(j) {
   const vis = visibilityOf(j);
   const here = inTheRoom().filter(p => forPlayer(p.uid));
   const cur = playerOf(vis);
   if (cur && !here.some(p => p.uid === cur)) here.push({ uid: cur, name: j.shareName || 'One player' });
-  const opt = (v, label) => `<option value="${esc(v)}"${v === vis ? ' selected' : ''}>${esc(label)}</option>`;
-  return `<select data-f="share" title="Who can read this entry">
-      ${opt(JOURNAL_NARRATOR, 'Narrator only')}
-      ${opt(JOURNAL_PARTY, 'The party')}
-      ${here.map(p => opt(forPlayer(p.uid), p.name || 'Player')).join('')}
-    </select>`;
+  const btn = (v, cls, label, title, name = '') => `<button type="button" class="${cls}${v === vis ? ' on' : ''}" data-share="${esc(v)}"
+      data-name="${esc(name)}" aria-pressed="${v === vis}" title="${esc(title)}">${esc(label)}</button>`;
+  return `<div class="jsharebtns" data-f="share" role="group" aria-label="Who can read this entry">
+      ${btn(JOURNAL_PARTY, 'jsb', 'Share all', 'The whole party can read it')}
+      ${here.map(p => btn(forPlayer(p.uid), 'jpip', pipInitials(p.name), `Only ${p.name || 'this player'} can read it`, p.name || 'Player')).join('')}
+      ${btn(JOURNAL_NARRATOR, 'jsb', 'Share none', 'Only you can read it')}
+    </div>`;
 }
 
 /** Who a note is from: the chat speaker, so players sign as their character. */
@@ -621,7 +624,7 @@ function renderEntries(entries, list, readOnly, names, depth = 0) {
         ${readOnly ? '' : `
         <div class="jshare">
           <label>Share</label>
-          ${shareSelect(j)}
+          ${shareButtons(j)}
           ${chatSyncing() ? `<button class="tbbtn" data-a="show" ${isShared(j) ? '' : 'disabled'}
             title="${isShared(j) ? `Pop it up now for ${esc(sharedWithParty(j) ? 'the party' : audienceLabel(j))}, and say so in the chat` : 'Share it first: Show pops it up for whoever it is shared with'}">Show</button>` : ''}
         </div>`}
@@ -701,9 +704,9 @@ function renderEntries(entries, list, readOnly, names, depth = 0) {
         if (path) j.folder = path; else delete j.folder;
         renderJournal();
       });
-      c.querySelector('[data-f=share]').addEventListener('change', function () {
-        const name = this.selectedOptions[0]?.textContent || '';
-        reshare(j, () => setShare(j, this.value, name));
+      c.querySelector('[data-f=share]').addEventListener('click', e => {
+        const b = e.target.closest('[data-share]');
+        if (b) reshare(j, () => setShare(j, b.dataset.share, b.dataset.name || ''));
       });
       c.querySelector('[data-a=show]')?.addEventListener('click', () => show(j));
     }

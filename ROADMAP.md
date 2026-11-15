@@ -32,7 +32,7 @@ Features
 - [x] Companion in a room (2026-11-15): top bar strip with a live/connecting/offline pip (`roomLink`, check20/invite.js), the code (tap copies) and Invite (share sheet, else copy). Check: phone in a room, airplane mode turns the pip red; Invite shares a /j/ link; long names still fit.
 - [x] Map batch mode (2026-11-15): drop (or pick) several images on the table and each becomes its own scene, named from its file (`mapbatch.js`, `addMapScenes` in scenes.js). One image still goes on the open scene. Check: drop 3 maps alone and in a room; 3 scenes, each with its map centred, first one open.
 - [ ] Companion mini map tab (what your token sees, or whole-map preview). Needs Companion navigation tightened first.
-- [ ] Journal sharing as buttons: Share all, a pip per player, Share none.
+- [x] Journal sharing as buttons (2026-11-15): Share all, a pip per player (initials, name on hover), Share none; one at a time, lit = who reads it. Several chosen players at once would need a new visibility model and rules (batch 16). Check: in a room, each button moves the entry and the toast says so.
 
 ### 1.2 Open: carried over
 

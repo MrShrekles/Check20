@@ -185,3 +185,11 @@ export function showDue(id, data, { seen = '', first = false, now = Date.now() }
   if (key === seen) return { key, pop: false };
   return { key, pop: !first && now - at <= SHOW_FRESH_MS };
 }
+
+/** A player's pip on the Share buttons: up to two initials, '?' for no name. */
+export function pipInitials(name) {
+  const words = String(name || '').trim().split(/\s+/).filter(Boolean);
+  if (!words.length) return '?';
+  const two = words.length > 1 ? words[0][0] + words[words.length - 1][0] : words[0].slice(0, 2);
+  return two.toUpperCase();
+}
