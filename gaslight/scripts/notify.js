@@ -34,9 +34,9 @@ export function onTabChange(tab) {
 function summarise(m) {
   const who = m.charName ? `${m.charName}: ` : '';
   if (m.type === 'roll') {
-    const crit = m.crit === 20 ? ' — critical' : m.crit === 1 ? ' — fumble' : '';
+    const crit = m.crit === 20 ? ': critical' : m.crit === 1 ? ': critical failure' : '';
     const n = m.successes ?? 0;
-    const outcome = m.noOutcome ? '' : n ? ` — ${n} success${n > 1 ? 'es' : ''}` : ' — no success';
+    const outcome = m.noOutcome ? '' : n ? `: ${n} success${n > 1 ? 'es' : ''}` : ': no success';
     return `${who}${m.label} ${m.total}${crit}${crit ? '' : outcome}`;
   }
   if (m.type === 'dice') return `${who}${m.label} ${m.total}`;

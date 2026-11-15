@@ -21,7 +21,7 @@
   box-shadow: 0 0 0 1px rgba(255, 215, 0, .18), 0 0 14px rgba(255, 215, 0, .08)
 }
 
-.c20-card.is-fumble { border-left-color: var(--danger) }
+.c20-card.is-critfail { border-left-color: var(--danger) }
 .c20-card--note { border-left: 2px solid var(--gold) }
 .c20-card--table { border-left-color: var(--rust) }
 .c20-card--recovery { border-left-color: var(--info) }
@@ -75,7 +75,7 @@
   font-weight: 700
 }
 
-.c20-tag--fumble {
+.c20-tag--critfail {
   background: var(--danger-bg);
   color: var(--danger)
 }

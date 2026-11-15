@@ -389,7 +389,7 @@ body[data-page-title="Active-Sheet"] #site-header {
     align-self: center;
 }
 .c20-tag--crit   { background: rgba(255,215,0,0.18); color: var(--gold-bright); border: 1px solid rgba(255,215,0,0.4); }
-.c20-tag--fumble { background: rgb(var(--danger-rgb) / 0.15);  color: var(--danger); border: 1px solid rgb(var(--danger-rgb) / 0.4); }
+.c20-tag--critfail { background: rgb(var(--danger-rgb) / 0.15);  color: var(--danger); border: 1px solid rgb(var(--danger-rgb) / 0.4); }
 
 /* Bottom nav */
 .bottom-nav {
@@ -3974,13 +3974,13 @@ body[data-page-title="Active-Sheet"] #site-header {
     color: var(--accent2-text);
 }
 
-/* ── Crit / fumble card states ───────────────────────────────────── */
+/* ── Crit / critical failure card states ───────────────────────────────────── */
 .c20-card.is-crit {
     border-left-color: #ffd700;
     background: linear-gradient(180deg, rgba(255, 215, 0, 0.09), rgba(0, 0, 0, 0) 55%), var(--surface-3);
     box-shadow: 0 4px 20px -8px rgba(255, 215, 0, 0.4);
 }
-.c20-card.is-fumble {
+.c20-card.is-critfail {
     border-left-color: #ff4444;
     background: linear-gradient(180deg, rgb(var(--danger-rgb) / 0.09), rgba(0, 0, 0, 0) 55%), var(--surface-3);
 }

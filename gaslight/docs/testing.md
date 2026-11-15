@@ -604,7 +604,7 @@ without a room, then the narrator page, then the table.
       no damage type sends to the room (it failed before).
 - [ ] Recover Mana (⟳) on the phone: the tray on the casting check; the card
       says how much came back, with no successes line.
-- [ ] Cards: crit and fumble colours, the struck-through dropped die, success
+- [ ] Cards: crit and critical failure colours, the struck-through dropped die, success
       pips animating on the newest card only, damage ×2 on a natural 20,
       Provoke! posting (a line when the narrator locks it), the damage-table
       button rolling. Long messages fold with Show more; emoji-only messages

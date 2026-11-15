@@ -54,7 +54,7 @@ Every `border-radius` in `gaslight/styles/*.css`, `companion/styles/{active-shee
 ## Needs a ruling
 
 1. **The website's `--gold`.** In `main.css` `--gold` is `goldenrod` (#daa520), which tokens.css calls `--gold-mid`; tokens.css's `--gold` is #af8000 (main.css's `--gold-2`). Once the site loads tokens.css, one of them must win the name. Proposal: main.css stops defining `--gold`, and its rules that mean goldenrod switch to `--gold-mid`. Until then the site cannot load tokens.css without its gold changing, or without the shared components on the site getting goldenrod.
-2. **The Companion's reds.** Besides `--danger` (#ff7a7a) the Companion writes at least five reds by hand: `rgba(180,30,30,...)` and `rgba(220,70,70,...)` (deep red fills and borders on fumbles, the down state, targeted cards; about 20 places), `#e05555` / `rgba(224,85,85,...)` (party HP bar, minion and enemy badges), solid `#ff4444` (fumble card edge), `rgba(255,80,80,.5)`. These are visibly darker or more saturated than `--danger`. Which is the danger red: `--danger` as is, or add a deeper `--danger-strong` for fills?
+2. **The Companion's reds.** Besides `--danger` (#ff7a7a) the Companion writes at least five reds by hand: `rgba(180,30,30,...)` and `rgba(220,70,70,...)` (deep red fills and borders on critical failures, the down state, targeted cards; about 20 places), `#e05555` / `rgba(224,85,85,...)` (party HP bar, minion and enemy badges), solid `#ff4444` (critical failure card edge), `rgba(255,80,80,.5)`. These are visibly darker or more saturated than `--danger`. Which is the danger red: `--danger` as is, or add a deeper `--danger-strong` for fills?
 3. **HP bar colours.** `scripts/active-sheet.js` draws the HP bar from `--hp-ok`, `--hp-warn`, `--hp-crit` with Material fallbacks (#4caf50, #ff9800, #f44336), and nothing defines those three names, so the fallbacks always show. Pointing them at `--ok`, `--warn`, `--danger` would make the bar paler. Yes or no?
 4. **Advantage green and the blues.** `.c20-card.is-adv` edge `#60e090` versus `--ok` (#7fd17f); the Companion's ally and NPC blues `rgba(80,160,220,...)` and `rgba(127,176,216,...)` versus `--info` (#8fbde0); `narrator.css` `rgba(108,200,122,.15)` and `rgba(100,180,220,.15)`. Close but not the same; fold into the tokens or keep?
 5. **The website's radius.** main.css `--border-radius: 10px` matches `--radius-md` exactly, so the alias is `--border-radius: var(--radius-md)` with no change. Its few literals (6px, 4px) would go to `--radius-sm` and `--radius-xs`. Only needs doing, not deciding, once main.css is free.
@@ -74,7 +74,7 @@ Table (VTT), `gaslight/table.html`:
 Companion, `companion/active-sheet.html` (reload twice so `arc20-v72` takes over):
 6. Section titles (Play, Features, Bio and the rest) are in Playfair, not Candara. Headings in the sheet view header were already Playfair-styled and now get the real face.
 7. Cards and rows: corners look the same (10 and 12px kept; 6px became 5px, 4px became 3px, 7px became 8px).
-8. Fumble, targeted and warning tints are about the same on dark; on the parchment theme they are now a dark red wash instead of pink.
+8. Critical failure, targeted and warning tints are about the same on dark; on the parchment theme they are now a dark red wash instead of pink.
 9. The disadvantage edge on a roll card is the same orange.
 10. Offline: the Companion still opens; headings fall back to Georgia.
 

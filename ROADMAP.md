@@ -18,7 +18,7 @@ Branch `auth-accounts`, not pushed. Verify: `cd gaslight && npm run verify` (166
 ### 1.1 Open: to do (user's list from the 2026-11-12 hand check, work this first)
 
 Important
-- [ ] Replace "Fumble" with "Critical Failure" ("Fail+" where short). 22 hits in 13 files: `scripts/check20/cards.js` (5), `companion/styles/active-sheet.css` (3), `gaslight/styles/rollcards.css` (2), `styles/chat.css`, `gaslight/styles/sidebar.css`, `gaslight/scripts/notify.js`, `data/worldbuilding.json`, docs and notes.
+- [x] Replace "Fumble" (2026-11-15): internal value and classes now `critfail`, tag reads "Fail+", toast says "critical failure", goblin name "Fumble" is "Bungle". Forge Roll20 ROADMAP (own repo) untouched.
 
 Bugs
 - [ ] Fixtures and props draw above the darkness where seen (a prop over a dark cell showed a dark box). Objects in never-seen cells stay hidden for players (B5 rule).

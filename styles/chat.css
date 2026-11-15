@@ -165,7 +165,7 @@
 }
 
 :is(.chatlog, .chat-log, .nar-chat-log) .c20-card.is-crit { --chat-edge: var(--gold-mid) }
-:is(.chatlog, .chat-log, .nar-chat-log) .c20-card.is-fumble { --chat-edge: var(--danger) }
+:is(.chatlog, .chat-log, .nar-chat-log) .c20-card.is-critfail { --chat-edge: var(--danger) }
 :is(.chatlog, .chat-log, .nar-chat-log) .c20-card.is-adv { --chat-edge: var(--ok) }
 :is(.chatlog, .chat-log, .nar-chat-log) .c20-card.is-dis { --chat-edge: var(--warn) }
 :is(.chatlog, .chat-log, .nar-chat-log) .c20-card--note { --chat-edge: var(--gold) }

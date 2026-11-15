@@ -218,7 +218,7 @@ function checkPart(m, label, total, mod) {
   const rollType = m.rollType === 'adv' || m.rollType === 'dis' ? m.rollType : 'flat';
   return {
     rollType,
-    crit: kept === 20 ? 'crit' : kept === 1 ? 'fumble' : null,
+    crit: kept === 20 ? 'crit' : kept === 1 ? 'critfail' : null,
     check: { label, total: num(total), kept, dropped, keptAdj, mod: num(mod), rule: RULE_NOTE[rollType] || '' },
   };
 }
@@ -328,7 +328,7 @@ export function cardModel(m, { uid = null } = {}) {
       c.label = m.label && m.label !== m.notation ? m.label : '';
       // A lone d20 thrown from the dice tray still lights a natural 20 or 1.
       const crit = m.crit ?? (c.damage.faces.length === 1 && c.damage.faces[0].sides === 20 ? c.damage.faces[0].face : 0);
-      c.crit = crit === 20 ? 'crit' : crit === 1 ? 'fumble' : null;
+      c.crit = crit === 20 ? 'crit' : crit === 1 ? 'critfail' : null;
       return c;
     }
 
@@ -410,7 +410,7 @@ function legacyRoll(m, c) {
   c.kind = 'dice';
   c.label = String(m.formula || '');
   c.damage = { notation: String(m.detail || ''), total: num(m.total), faces: [], bonus: 0, type: '' };
-  c.crit = m.crit === 20 ? 'crit' : m.crit === 1 ? 'fumble' : null;
+  c.crit = m.crit === 20 ? 'crit' : m.crit === 1 ? 'critfail' : null;
   return c;
 }
 
@@ -449,7 +449,7 @@ function head(c, o, tag = '') {
 
 function critTag(c) {
   if (c.crit === 'crit') return `<span class="c20-tag c20-tag--crit">${c.kind === 'dice' ? 'Natural 20' : 'Critical'}</span>`;
-  if (c.crit === 'fumble') return '<span class="c20-tag c20-tag--fumble">Fumble</span>';
+  if (c.crit === 'critfail') return '<span class="c20-tag c20-tag--critfail">Fail+</span>';
   return '';
 }
 
@@ -555,7 +555,7 @@ const extraDiceHtml = dice => (dice.length
 /** A card model as HTML. `opts` is the app's say in it; see DEFAULTS. */
 export function renderCard(c, opts = {}) {
   const o = { ...DEFAULTS, ...opts };
-  const cardCls = (kind, extra = '') => `c20-card c20-card--${kind}${c.crit === 'crit' ? ' is-crit' : c.crit === 'fumble' ? ' is-fumble' : ''}${c.successes > 0 ? ` c20-s${Math.min(c.successes, 4)}` : ''}${extra}`;
+  const cardCls = (kind, extra = '') => `c20-card c20-card--${kind}${c.crit === 'crit' ? ' is-crit' : c.crit === 'critfail' ? ' is-critfail' : ''}${c.successes > 0 ? ` c20-s${Math.min(c.successes, 4)}` : ''}${extra}`;
 
   switch (c.kind) {
     case 'check':

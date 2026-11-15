@@ -200,7 +200,7 @@ body.resizing-side canvas {
   color: var(--ok)
 }
 
-.rollcard .total.fumble {
+.rollcard .total.critfail {
   color: var(--danger)
 }
 
