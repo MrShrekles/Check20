@@ -176,7 +176,7 @@ Performance (from `docs/plans/PERF-ROADMAP.md`, 2026-10-22; P2 to P5, P9, P11, P
 - [P] P7 Netlify cache headers (needs a sit-down; pairs with P1 content hashes).
 - [ ] P8 Prebuilt search index: sidebar search downloads 9 data files (about 1.9 MB); write `data/search-index.json` instead.
 - [ ] P10 Service worker for the rulebook (after P7).
-- [ ] P12 `main.css` scales every button on hover; scope it.
+- [x] P12 (2026-11-15): only `.box-button` grows on hover now; every button keeps the hover colour.
 - [ ] P13 Lighthouse baseline on index, species, monster, spellcasting.
 
 ---

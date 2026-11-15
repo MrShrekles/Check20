@@ -678,9 +678,13 @@ button {
     transition: background-color 0.3s ease, transform 0.2s ease;
 }
 
-/* Hover Effect */
+/* Hover Effect. Only the box buttons grow: scaling every button on the site
+   shoved its neighbours about and made pages fight it with !important (P12). */
 button:hover {
     background-color: var(--theme-hover);
+}
+
+.box-button:hover {
     transform: scale(1.1);
 }
 
