@@ -195,6 +195,14 @@
   gap: var(--space-3)
 }
 
+/* Wide enough for two: Physical on the left, Mental on the right. A phone
+   keeps one column; two inputs and a total do not fit in half of one. */
+@media (min-width: 560px) {
+  .c20-play--touch .scheckcols {
+    grid-template-columns: 1fr 1fr
+  }
+}
+
 .c20-play--touch .scheck {
   display: flex;
   align-items: center;
