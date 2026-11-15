@@ -10,6 +10,9 @@ Git and Dropbox
 - Isolated agent worktrees fail here (drive-letter case). Work in the main checkout.
 - Two old branches at `ed57d18` are kept on purpose until the user rules (ROADMAP 1.3).
 
+Sessions
+- More than one session may work in this repo at once (seen 2026-11-15). `git add -A` would sweep up the other session's half-done files. Commit your own paths; check `.claude/brain/now.md` to see what else is in flight.
+
 Code
 - Old CSS variable names fail `css-tokens.test.mjs`. Map: dark-1 to bg, dark-2 to surface, dark-3 to edge, theme-1/2/3 to teal-deep/teal/teal-soft, gold-1/2/3 to gold-deep/gold/gold-bright, text-plain to text, text-cream to text-soft.
 - Anything new the Companion loads must go in PRECACHE in `companion/service-worker.js`, with a cache version bump, or it breaks offline.

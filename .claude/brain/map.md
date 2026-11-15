@@ -19,3 +19,22 @@
 | Rooms in Firestore | `rooms/{CODE}/...` |
 
 Big files: grep, do not read whole. `scripts/active-sheet.js` (about 3,500 lines), `data/class-new.json`, `gaslight/styles/sheet.css`, `companion/styles/active-sheet.css`.
+
+## Gaslight docs: open only the one you need (`gaslight/docs/`)
+
+| Working on | Open |
+|---|---|
+| Rooms, walls, doors, light, Lamplight, fixtures, draw tools | `map.md` (776 lines; grep it) |
+| Isometric grids, height, standing objects | `isometric.md` |
+| Tokens, token cards, notes, conditions on tokens | `tokens.md` |
+| Scenes, pre-load, scene switch | `scenes.md` |
+| Turn order, rounds, durations | `encounter.md` |
+| Party roster, loot, gifts, the Narrator's sheet view | `party.md` |
+| Firestore documents, what syncs, autosave, quota | `rooms-and-sync.md` (664 lines; grep it) |
+| Roll tray, roll cards, chat, targeting | `chat-and-rolls.md` |
+| The shared sheet and its sections | `sheet.md` |
+| What the Companion shares and how the bridge works | `companion-bridge.md` |
+| Journal, Share, Show, threads | `journal.md` |
+| Windows, dock, hotkeys, quick bar | `interface.md` |
+| Tests, what to check by hand | `testing.md` (738 lines; grep it) |
+| Known issues, history | `status.md` |

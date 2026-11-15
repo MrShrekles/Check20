@@ -125,18 +125,10 @@ Earlier batch numbers folded elsewhere: 2 = S11, 8b = S4 to S12, 11c = paper she
 
 Website style drift: `main.css` has its own `:root` with two generations of names, no light theme, `--border-radius: 10px`, raw status colours, no focus ring. VTT and Companion use `styles/tokens.css`. Values mostly agree; the drift is naming. Fix = batch 9 website half.
 
-### 1.7 Working rules (any model or agent)
+### 1.7 Working rules
 
-- Words: Narrator (never GM), Companion, Off-Action, Armor (never Armour), ft. Never "Fumble": "Critical Failure" or "Fail+". No em dashes in UI text or docs.
-- Logic lives once in `scripts/check20/`; the Companion reaches it as `window.Check20` through `scripts/check20/bridge.js`. Never write a rule twice.
-- CSS: colours only from `styles/tokens.css` variables; spacing `--space-*`; corners `--radius-*`. Tests enforce it.
-- Companion: anything new it loads goes in PRECACHE in `companion/service-worker.js`, with a cache version bump (now `arc20-v75`).
-- Line endings: keep each file's (most are CRLF; check with `file`). `sed -i` strips CRLF here; use an editor tool or a Python helper. Bash heredocs with quotes fail here; write helper .py files.
-- Git: the user keeps unrelated uncommitted work (staged deletions under `data/.backups`, root `scripts/`, `styles/`, root `.html`, `data/monsterbook.json`, `assets/species/`). Commit with explicit paths only: `git commit -m "..." -- <files>`, after `git diff -- <file>`. Never `git add -A`, stash, reset, `checkout --`, amend, rebase. Do not push.
-- Dropbox: "unable to write new index file" means the commit landed; run `git restore --staged -- <your paths>` only.
-- Off limits: `firestore.rules` (batch 16 only), the Firebase console, `_archive/`.
-- Worktrees fail on this machine (drive-letter case); work in the main checkout.
-- Per job: add tests for new pure functions, run verify, write notes to N/<name>.md with a check-by-hand list, tick the item here, commit with a plain sentence as the subject. No browser runs expected.
+One copy only: `CLAUDE.md` (rules) and `.claude/brain/pitfalls.md` (traps). Work in flight: `.claude/brain/now.md`.
+Per job: tests for new pure functions, run verify, notes in N/<name>.md with a check-by-hand list when the work needs explaining, tick the item here, commit.
 
 ### 1.8 Dropped
 
