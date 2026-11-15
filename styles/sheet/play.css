@@ -292,63 +292,87 @@
 }
 
 .c20-play--touch .srestile {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 4px;
+  min-width: 0;
   background: var(--bg);
   border: 1px solid var(--teal);
   border-radius: var(--radius-sm);
-  padding: 8px 6px;
+  padding: 5px 4px;
   text-align: center
 }
 
 .c20-play--touch .srestile .rl {
-  font-size: calc(11px * var(--fs));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 22px;
+  font-size: calc(10.5px * var(--fs));
   letter-spacing: 1px;
   text-transform: uppercase;
-  color: var(--cream);
-  margin-bottom: 6px
+  color: var(--cream)
 }
 
 .c20-play--touch .srestile .rv {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 4px;
+  gap: 2px;
   font-family: var(--font-mono)
 }
 
+/* Steppers inside a tile are a size down, so an editable maximum still fits. */
+.c20-play--touch .srestile .tcstep {
+  width: 30px;
+  height: 30px;
+  font-size: calc(16px * var(--fs))
+}
+
 .c20-play--touch .srestile .rv input {
-  width: 42px;
+  width: 34px;
+  min-height: 30px;
   border: none;
   background: none;
   text-align: center;
   font-family: var(--font-mono);
-  font-size: calc(18px * var(--fs));
+  font-size: calc(17px * var(--fs));
   padding: 0
+}
+
+/* An editable maximum (the class resource) reads as the maximum, not a box. */
+.c20-play--touch .srestile .rmax + input {
+  color: var(--cream);
+  font-size: calc(14px * var(--fs))
 }
 
 .c20-play--touch .srestile .rmax {
   color: var(--cream);
-  font-size: calc(15px * var(--fs))
+  font-size: calc(14px * var(--fs))
 }
 
 .c20-play--touch .srestile .rbonus {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  margin-left: 6px;
+  gap: 3px;
   letter-spacing: .3px;
-  text-transform: none
+  text-transform: none;
+  color: var(--text-muted)
 }
 
 .c20-play--touch .srestile .rbonus input {
-  width: 46px;
-  min-height: 30px;
-  font-size: calc(13px * var(--fs))
+  width: 34px;
+  min-height: 22px;
+  padding: 0 2px;
+  text-align: center;
+  font-size: calc(12px * var(--fs))
 }
 
 .c20-play--touch .recoverbtn {
-  min-height: 30px;
-  margin-left: 6px;
-  padding: 2px 8px;
+  min-height: 22px;
+  padding: 0 6px;
   font-size: calc(12px * var(--fs));
   text-transform: none
 }
@@ -368,24 +392,35 @@
 }
 
 .c20-play--touch .sdamagerow {
-  display: flex;
+  display: grid;
+  grid-template-columns: auto minmax(44px, 1fr) auto minmax(44px, 1fr) auto;
   align-items: center;
-  gap: 6px;
-  flex-wrap: wrap
+  gap: 4px
 }
 
 .c20-play--touch .sdamagerow label {
-  flex: 1 1 100%;
-  font-size: calc(11px * var(--fs));
+  padding-right: 4px;
+  font-size: calc(10.5px * var(--fs));
   letter-spacing: 1px;
   text-transform: uppercase;
   color: var(--cream)
 }
 
+.c20-play--touch .sdamagerow input,
+.c20-play--touch .sdamagerow .tbbtn {
+  min-height: 34px;
+  height: 34px
+}
+
 .c20-play--touch .sdamagerow input {
-  width: 70px;
+  width: 100%;
+  min-width: 0;
   text-align: center;
   font-family: var(--font-mono)
+}
+
+.c20-play--touch .sdamagerow .tbbtn {
+  padding: 0 12px
 }
 
 .c20-play--touch .sdamagehint {
@@ -406,7 +441,7 @@
   align-items: baseline;
   justify-content: center;
   gap: 6px;
-  padding: 8px 4px;
+  padding: 4px;
   font-size: calc(13px * var(--fs));
   color: var(--cream);
   background: var(--bg);
