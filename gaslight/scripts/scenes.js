@@ -38,6 +38,7 @@ import { nextButLocal } from './nextscenes.js';
 import { refreshMood } from './mood.js';
 import { syncArrivalControls } from './arrivalspot.js';
 import { lightMode } from './sight.js';
+import { batchSceneNames, imageFiles } from './mapbatch.js';
 
 /* Set by main.js: the panels that have to be redrawn when the map underneath
    them changes. Scenes cannot import them — layers.js and initiative.js both
@@ -972,14 +973,42 @@ export async function shareImage(it) {
   }
 }
 
+/**
+ * Map batch mode: several images, each made into its own new scene, named
+ * from its file. One at a time, each scene open while its map goes on, so the
+ * map lands in that scene's view; the first of them is open at the end.
+ */
+export async function addMapScenes(files, where = null) {
+  const list = imageFiles(files);
+  if (!list.length || isPlayerMode()) return [];
+  refreshThumb(true);
+  syncActiveScene();
+  const names = batchSceneNames(list.map(f => f.name), state.scenes.map(s => s.name), state.scenes.length);
+  const made = [];
+  for (let i = 0; i < list.length; i++) {
+    const sc = makeScene(names[i]);
+    state.scenes.push(sc);
+    made.push(sc);
+    switchScene(sc.id);
+    await putMapOnScene(sc, list[i], where);
+    refreshThumb(true);
+  }
+  switchScene(made[0].id);
+  toast(`${made.length} scenes added, one per map`);
+  return made;
+}
+
 /* `opts.prop` (B18): the image is a prop, placed small over the grid. */
 export function pickMap(sc, where, opts = {}) {
   const input = document.createElement('input');
   input.type = 'file';
   input.accept = 'image/png,image/jpeg,image/webp,image/gif';
+  // A map may come as a batch (each its own scene); a prop is one at a time.
+  input.multiple = !opts.prop;
   input.addEventListener('change', () => {
-    const f = input.files?.[0];
-    if (f) putMapOnScene(sc, f, where, opts);
+    const files = imageFiles(input.files);
+    if (files.length > 1) return void addMapScenes(files, where);
+    if (files[0]) putMapOnScene(sc, files[0], where, opts);
   });
   input.click();
 }
@@ -1058,10 +1087,12 @@ export function initMapDrop(stage) {
   stage.addEventListener('drop', e => {
     stage.classList.remove('mapdrop');
     if (isPlayerMode()) return;
-    const file = [...(e.dataTransfer?.files || [])].find(f => f.type.startsWith('image/'));
-    if (!file) return;
+    const files = imageFiles(e.dataTransfer?.files);
+    if (!files.length) return;
     e.preventDefault();
+    // Several at once is batch mode: each map its own scene.
+    if (files.length > 1) return void addMapScenes(files);
     const sc = activeScene();
-    if (sc) putMapOnScene(sc, file);
+    if (sc) putMapOnScene(sc, files[0]);
   });
 }
