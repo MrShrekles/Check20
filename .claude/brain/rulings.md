@@ -1,0 +1,54 @@
+# Rulings on record
+
+What the user has ruled, one line each, with where the rule lives in code. Read this before asking the user a rules question or writing a rule: it may already be settled and built. The user makes rulings; a session only records them here. Open questions are in ROADMAP 1.3 "Still owed".
+
+## Characters
+- Steps: every step costs 20 XP. The opening step (step 0) is free. Bannerlord, Boneclad and Demonologist have two step-0 features and get both at creation. `isFreeStep`, `isFreeKey`, `noteFreeSteps` in `scripts/check20/rules.js`.
+- Each bought step grants one of: +1 to a check (max 15), +1 Mana, +1 Class Resource. `scripts/check20/rules.js`, `steps.js`.
+- Mana: every 2 Spirit gives +1 max Mana; class Mana adds to it. `scripts/check20/character.js` (`manaMax`), `detect.js`.
+- Merchant: 3 Merchant Tokens as the class resource, not a Mana pool. Regain 1 on a Long Rest. "Restore +3 Mana" is one thing a token buys. `chooseClass` in `scripts/check20/identity.js` sets the Long Rest amount.
+- Rest: what a Press On and a Long Rest give each resource is written on the sheet (a number, "full", or nothing), because class options change it. `regained` in `scripts/check20/recovery.js`.
+- Long Rest clears Injured. Press On is twice a day.
+- Sight: 30 ft plus 5 ft per 2 Observation (low light). Movement: 30 ft plus 5 ft per 2 Agility.
+- Stance: a Half-Action, one at a time (cap on the character, default 1), ends at the start of your next turn.
+- Over-cap actions (weapon swap, extra stance) are counted and announced, never refused.
+
+## Rolls and combat
+- Advantage: roll d20+4 and d20, keep the higher. Disadvantage: d20-4 and d20, keep the lower. Three ways to roll and no more: flat, Advantage, Disadvantage. `scripts/check20/dice.js`.
+- Never "Fumble": a 1 is a Critical Failure, tagged Fail+. Code calls it `critfail`.
+- Provoke is an Off-Action. Triggers: a creature misses an attack against you, or willingly moves out of your melee range without Disengaging. `scripts/check20/cards.js` (missed attack), `gaslight/scripts/provoke.js` (movement).
+- Drinking a potion yourself is a Half-Action. Giving one to another creature is an Action.
+- Demoralize is an Action (contested Influence or Intellect; target at half health or less, or PL 6 or lower; Fear on a success).
+- Reach is a range, not a weapon property. There is no Tech property: Tech is an origin.
+- A PL 0 monster has 1 wound. A monster's Physical and Mental checks always sum to its PL.
+- Trade between players is Give. There is no separate trade.
+
+## The map
+- Diagonals: 5 ft, then 10 ft, alternating (default). A scene may choose 5 ft each or true distance. `cellsAcross` in `gaslight/scripts/ranges.js`; the scene keeps it in `scale.diag`.
+- In the dark a token sees to its low-light distance and no further; the outer half of that is dim. A lamp or torch lights 30 ft. No fuel, no carried light. `gaslight/scripts/sight.js`, `lighting.js`.
+- Token health: players see the health of other players' tokens and friendly minions, and conditions on every token. Enemy health stays out of the player's browser unless the Narrator ticks "Show health to players" on that token. `scripts/check20/tokenhealth.js`.
+- Token art lives in token settings; an image gallery shows every stored file with its size and can delete unused ones. Not built: spec S1.
+
+## Journal and chat
+- A shared entry's Narrator notes go to players. Each entry also has a hidden box only the Narrator sees (`j.secret`), never sent to the room. `gaslight/scripts/journal.js`, `journalshare.js`.
+- Chat: a screen shows the last 200 to 400 messages (300 built). The full log is kept apart and can be downloaded from Settings. `scripts/check20/chatlog.js`, `gaslight/scripts/chatarchive.js`.
+
+## Items and origins
+- Every weapon, armor, item and enchanted item has an origin. The standard is Pure. Firearms and machines are Tech. Alchemy is Elemental. No item is Life: healing and flesh are Malform; spirits, bone and Eclipse are Death. Featherwhip is Chaos. Phoenix Feather Amulet is Elemental (a phoenix is an elemental creature).
+- Banishment sends a non-native creature home: Vozian to Ordealis, Divine to Celestia, Death to Eclipse.
+- Sizes: Medium 5 to 9 ft, Large 10 to 19, Giant 20 to 99, Monolithic 100 to 299, Environmental 300 to 2000 and beyond.
+
+## Look and words
+- Narrator (never GM), Companion, Off-Action, Armor (never Armour), ft. No em dashes in UI text or docs.
+- UI is tight overall; rolls and attack cards get room; chat is soft, low contrast and easy to read.
+- The HP bar keeps its strong green, orange and red.
+- Colours: the website's `--gold` (goldenrod) keeps the name and the apps' darker gold is renamed; reds fold into `--danger`; Advantage green and ally and NPC blues fold into the status colours. Not built: spec S3.
+- A character's colours follow it between the VTT and the Companion; they never tint roll cards or shared chat.
+- The glossary is kept in display order in `data/glossary.json`; Bolster and other class resources are not in it.
+
+## How the project runs
+- Nothing is pushed or published until the current campaign ends. Never touch the `Rulebook Project Clone` folder.
+- Art is never deleted or moved out; find a use for it.
+- Paper play is first class: no rule that only works digitally.
+- Every sheet change happens on both the VTT and the Companion; both open at once must work.
+- Small gaps are closed on best judgement, without asking. The stress test (batch 13) is parked.

@@ -137,7 +137,7 @@ Steps: in `scripts/check20/identity.js` `chooseClass`, when the new class is `me
 
 The rule: no em dashes in UI text or docs. About 66 script files still contain one, most of them in code comments (leave comments alone). The job is strings the user can read.
 
-Steps: grep `gaslight/scripts`, `scripts/check20`, `scripts/active-sheet.js`, `scripts/chat-cards.js`, `companion/*.html`, `gaslight/table.html` for the em dash. For each hit decide: inside a comment, skip; inside a string, template, `title=`, `placeholder=` or HTML text, rewrite the sentence with a full stop, colon or comma (do not just swap the character for a hyphen). Run `npm run verify` often: some tests match UI strings exactly, and the test's expected string changes with it.
+Steps: run `python tools/audit/words.py -v` (it lists every em dash inside a string, and every Fumble, GM and Armour; about 476 lines in 43 files on 2026-11-15, most in page HTML and data text). Work one file at a time. For each hit decide: inside a comment, skip; inside a string, template, `title=`, `placeholder=` or HTML text, rewrite the sentence with a full stop, colon or comma (do not just swap the character for a hyphen). Run `npm run verify` often: some tests match UI strings exactly, and the test's expected string changes with it.
 Then add a test to `rulings.test.mjs` that fails on an em dash inside a quoted string in those files, so it stays fixed.
 
 ## S12. Website images (P1). M
@@ -149,7 +149,7 @@ Checks: pages show the same pictures; the network tab shows the small files; `py
 
 ## S13. Steps listed out of order in the class data. S, in the Forge
 
-`data/class-new.json` has six entries whose `step` numbers are not in order in the file (found 2026-11-15): tank path (4 before 3), two support paths (7 after 1; 9 after 5), a professional path (9 before 8), a merchant path (9 after 3). The sheet keys held steps by position in the list, so do not reorder the array: a saved character would then hold the wrong steps. Fix the `step` numbers to match the position instead, after checking with the user that the position is the intended order. Add a test that `step` values never go down within an entry (two zeros at the start are allowed: R1).
+`data/class-new.json` has five paths whose `step` numbers are not in order in the file (found 2026-11-15; `python tools/audit/data.py` lists them): Titanblood (tank, 4 before 3), Tactician (support, 7 after 1), Ashscale (support, 9 after 5), Luminary (professional, 9 before 8), Nightshade (merchant, 9 after 3). The sheet keys held steps by position in the list, so do not reorder the array: a saved character would then hold the wrong steps. Fix the `step` numbers to match the position instead, after checking with the user that the position is the intended order. Add a test that `step` values never go down within an entry (two zeros at the start are allowed: R1).
 
 ---
 

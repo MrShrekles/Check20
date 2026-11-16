@@ -35,3 +35,9 @@ Rules in code (built 2026-11-15, do not write these a second time)
 - What a rest gives a resource: `regained(spec, current, max)` in `scripts/check20/recovery.js`.
 - A journal entry goes to the room field by field (`entryPayload`). Never spread an entry into a room write: `secret` is the Narrator's.
 - `state.chat` is trimmed to its last 300 (`trimLog` in `gaslight/scripts/chat.js`); older lines are in IndexedDB (`chatarchive.js`). Do not keep an index into `state.chat` across a message arriving.
+
+Sync and data
+- A Firestore list that one user can write from two screens loses lines if the write is read-modify-write. Use arrayUnion and arrayRemove (`threadAdd`, `threadDrop` in journalthread.js).
+- `data/glossary.json` is kept in display order; the glossary page does not sort. Add an entry where it should appear.
+- A data edit needs a new `version` in `data/manifest.json` and a Companion cache bump.
+- Some files are CRLF on disk but LF in git (`damage.html`): the first edit shows the whole file as changed. Harmless; check with `git diff --ignore-cr-at-eol --stat`.
