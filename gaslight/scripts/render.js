@@ -672,8 +672,16 @@ function drawDarkness() {
     o.globalAlpha = 1 - (P.fogAlphaSeen ?? .6) / alpha;
     cutCells(o, computed.seenOnly);
   }
+  /* Visible but in the outer half of sight (R9): cut most of the way, so a
+     little of the dark stays. Lighter than a remembered cell, which is not
+     being looked at; darker than a clear one. */
+  const dim = (computed.clearCells && computed.dimList) || [];
+  if (dim.length) {
+    o.globalAlpha = 1 - Math.min(alpha, P.fogAlphaDim ?? .35) / alpha;
+    cutCells(o, dim);
+  }
   o.globalAlpha = 1;
-  cutCells(o, computed.litList);
+  cutCells(o, dim.length ? computed.clearList : computed.litList);
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.drawImage(offCv, 0, 0);
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);

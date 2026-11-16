@@ -8,7 +8,7 @@ import { cellOf, ckey, cellEdgeMid, cellCorners } from './geometry.js';
 import { edgeKey, stepBlocked, hasStructure } from './walls.js';
 import { givesLight } from './fixtures.js';
 import {
-  lightMode, feetToCells, visibleCells, rememberSeen, BASE_SIGHT_FT, LAMP_FT,
+  lightMode, feetToCells, visibleCells, clearCells, rememberSeen, BASE_SIGHT_FT, LAMP_FT,
 } from './sight.js';
 import { lowLight } from '../../scripts/check20/character.js';
 
@@ -164,6 +164,7 @@ export function sightFeet(it) {
 export function computeLight() {
   const lit = new Set();
   computed.litCells = lit;
+  computed.clearCells = null;   // null: everything visible is clear (rooms mode, or no sight worked out)
   computed.seenOnly = [];
   const L = state.light;
   if (!L.enabled) { finishLight(L); return; }
@@ -192,7 +193,10 @@ export function computeLight() {
         if (s.kind !== 'token') lamps.push({ cx, cy });
         else if (!isFoe(s)) viewers.push({ cx, cy, r: feetToCells(sightFeet(s), per) });
       }
-      for (const k of visibleCells(L, viewers, lamps, feetToCells(LAMP_FT, per))) lit.add(k);
+      const lampR = feetToCells(LAMP_FT, per);
+      for (const k of visibleCells(L, viewers, lamps, lampR)) lit.add(k);
+      // The outer half of each token's sight is dim (R9).
+      computed.clearCells = clearCells(L, lit, viewers, lamps, lampR);
       if (!L.seen || typeof L.seen !== 'object') L.seen = {};
       rememberSeen(L.seen, lit);
     }
@@ -229,6 +233,10 @@ export function computeLight() {
 function finishLight(L) {
   const parse = k => { const i = k.indexOf(','); return [+k.slice(0, i), +k.slice(i + 1)]; };
   computed.litList = [...computed.litCells].map(parse);
+  /* Visible but dim, and visible and clear: the two lists the darkness cuts. */
+  const clear = computed.clearCells;
+  computed.dimList = clear ? [...computed.litCells].filter(k => !clear.has(k)).map(parse) : [];
+  computed.clearList = clear ? [...clear].map(parse) : computed.litList;
   const seenOnly = [];
   if (L.enabled && lightMode(L) === 'sight') {
     for (const k in L.seen || {}) if (!computed.litCells.has(k)) seenOnly.push(parse(k));

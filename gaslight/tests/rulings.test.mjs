@@ -107,6 +107,28 @@ const read = p => readFileSync(new URL('../../' + p, import.meta.url), 'utf8');
   ok(/3 Merchant Tokens/.test(merchantText) && /Regain 1 on a long rest/i.test(merchantText), 'the Merchant text still says 3 tokens, 1 back on a long rest');
 }
 
+/* ---- R9: sight stops at the low-light distance, and its outer half is dim ---- */
+{
+  const sight = await import('../scripts/sight.js');
+  const { lowLight } = await import('../../scripts/check20/character.js');
+  is(lowLight({ checks: {} }), 30, 'low light is 30 ft with no Observation');
+  const light = { cells: {}, walls: {}, doors: {} };
+  const viewers = [{ cx: 0, cy: 0, r: sight.feetToCells(30) }];   // 6 cells
+  const vis = sight.visibleCells(light, viewers, [], 6);
+  ok(vis.has('6,0') && !vis.has('7,0'), 'a token sees 30 ft and no further');
+  const clear = sight.clearCells(light, vis, viewers, [], 6);
+  ok(clear.has('3,0') && !clear.has('4,0'), 'the nearer half is clear, the outer half is dim');
+  ok([...clear].every(k => vis.has(k)), 'nothing is clear that is not seen');
+  const lamps = [{ cx: 6, cy: 0 }];
+  const vis2 = sight.visibleCells(light, viewers, lamps, 2);
+  const clear2 = sight.clearCells(light, vis2, viewers, lamps, 2);
+  ok(clear2.has('6,0') && clear2.has('5,0') && !clear2.has('4,1'), 'a lamp makes what it lights clear, and only that');
+  ok(vis2.has('8,0') && clear2.has('8,0'), 'and a lit cell past the edge of sight is seen clearly');
+  const lighting = read('gaslight/scripts/lighting.js');
+  ok(lighting.includes('feetToCells(sightFeet(s), per)') && lighting.includes('return ch ? lowLight(ch) : BASE_SIGHT_FT;'), 'the table feeds each token its own low-light distance');
+  ok(read('gaslight/scripts/render.js').includes('P.fogAlphaDim ?? .35'), 'and the darkness draws the dim cells part cut');
+}
+
 console.log(`\n  ${pass} passed, ${fail} failed\n`);
 for (const f of fails) console.log('  FAIL  ' + f + '\n');
 process.exit(fail ? 1 : 0);

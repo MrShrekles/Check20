@@ -106,6 +106,25 @@ export function visibleCells(light, viewers = [], lamps = [], lampR = 6) {
 }
 
 /**
+ * The part of what is seen that is seen clearly (ruled 2026-11-15, R9).
+ *
+ * A token sees as far as its low-light distance and no further; the outer
+ * half of that is dim. So a visible cell is clear when it is within half the
+ * radius of some viewer whose line reaches it, or when a lamp lights it.
+ * Everything else in `visible` is dim: seen, but drawn darker.
+ *
+ * @returns {Set<string>} the clear cells, a subset of `visible`
+ */
+export function clearCells(light, visible, viewers = [], lamps = [], lampR = 6) {
+  const near = new Set();
+  for (const v of viewers) sightCells(light, v.cx, v.cy, Math.max(1, v.r / 2), near);
+  for (const l of lamps) sightCells(light, l.cx, l.cy, lampR, near);
+  const out = new Set();
+  for (const k of near) if (visible.has(k)) out.add(k);
+  return out;
+}
+
+/**
  * Add what is visible now to what has been seen (`light.seen`, "cx,cy" to 1).
  * Returns how many cells were new.
  */

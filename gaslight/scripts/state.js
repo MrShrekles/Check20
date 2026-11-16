@@ -183,6 +183,9 @@ export const ui = {
 export const computed = {
   litCells: new Set(),   // "x,y" keys visible now: line of sight, or the room flood
   litList: [],           // the same, parsed: [cx, cy]
+  clearCells: null,      // the visible cells seen clearly (R9), or null when all of them are
+  dimList: [],           // visible but in the outer half of sight, parsed
+  clearList: [],         // visible and clear, parsed
   seenOnly: [],          // remembered but not visible now (line of sight), parsed
   rooms: [],             // [cx, cy, regionId] parsed from light.cells
   walls: [],             // [cx, cy, 'e'|'s'] parsed from light.walls (B5)
