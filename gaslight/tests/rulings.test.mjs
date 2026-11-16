@@ -171,6 +171,24 @@ const read = p => readFileSync(new URL('../../' + p, import.meta.url), 'utf8');
   ok(/const narratorOnly = [^;]*!asPlayer\(\)/.test(journal), 'and not in Player view');
 }
 
+/* ---- R12: the screen holds the last 300 messages; the rest go to the full log ---- */
+{
+  const log = await import('../../scripts/check20/chatlog.js');
+  ok(log.CHAT_SHOW >= 200 && log.CHAT_SHOW <= 400 && log.CHAT_MAX <= 400, 'a screen shows between 200 and 400 messages');
+  const chat = Array.from({ length: 400 }, (_, i) => ({ type: 'sys', text: 'm' + i }));
+  is(log.trimChat(chat).length, 0, 'at the ceiling nothing moves');
+  chat.push({ type: 'sys', text: 'm400' });
+  const gone = log.trimChat(chat);
+  is([gone.length, chat.length, gone[0].text, gone.at(-1).text, chat[0].text, chat.at(-1).text],
+    [101, 300, 'm0', 'm100', 'm101', 'm400'], 'past it, the oldest move out in order and the last 300 stay');
+  ok(log.chatLogText([...gone, ...chat]).includes('m0') && log.chatLogText([...gone, ...chat]).includes('m400'), 'the full log is the two put back together');
+  const chatJs = read('gaslight/scripts/chat.js');
+  ok(chatJs.includes('archiveLines(session.room, gone);') && chatJs.includes('trimLog();'), 'the table moves them to the archive as messages arrive');
+  ok(read('gaslight/scripts/settings.js').includes('data-chatlog'), 'Settings has the download');
+  const { tableKey } = await import('../scripts/chatarchive.js');
+  is([tableKey('ABCD'), tableKey(''), tableKey(null)], ['ABCD', 'local', 'local'], 'the archive is kept per room, or as local');
+}
+
 console.log(`\n  ${pass} passed, ${fail} failed\n`);
 for (const f of fails) console.log('  FAIL  ' + f + '\n');
 process.exit(fail ? 1 : 0);

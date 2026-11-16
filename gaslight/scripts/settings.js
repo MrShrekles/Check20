@@ -16,7 +16,7 @@ import { session } from './session.js';
 import { inTheRoom } from './sync.js';
 import { inviteUrl } from './rooms.js';
 import { reactionEmoji, setReactionEmoji, DEFAULT_REACTION_EMOJI } from './reactions.js';
-import { paintLog } from './chat.js';
+import { paintLog, downloadFullLog } from './chat.js';
 import {
   meter, resetMeter, onMeter, limitFor, usedFraction, perHour, hoursLeft,
   perScreen, resetsAt,
@@ -108,6 +108,12 @@ function fileGroup() {
         these are for moving it somewhere else or keeping a copy before
         something drastic. A local map does not travel with the file — the
         scene will open without it on another machine.</p>
+      <div class="setrow">
+        <button class="tbbtn" data-chatlog>Download full chat log</button>
+      </div>
+      <p class="sethint">The chat shows the last 300 messages. Older ones are
+        kept apart in this browser, and this saves every one of them as a
+        text file.</p>
     </div>`;
 }
 
@@ -231,6 +237,8 @@ function render() {
     requestDraw();
     render();
   }));
+
+  pop.querySelector('[data-chatlog]')?.addEventListener('click', () => { setOpen(false); downloadFullLog(); });
 
   pop.querySelectorAll('[data-file]').forEach(b => b.addEventListener('click', () => {
     setOpen(false);

@@ -22,7 +22,7 @@
    rid you generated; when it comes back down, it is already in the log. */
 
 import { state } from './state.js';
-import { paintLog, playAnim } from './chat.js';
+import { paintLog, playAnim, trimLog } from './chat.js';
 import { session } from './session.js';
 import { shouldPlay } from './reactions.js';
 import { CARD_TYPES } from '../../scripts/check20/cards.js';
@@ -169,8 +169,8 @@ function apply(snap) {
 
   /* The first snapshot is the backlog and can be eighty messages; repainting
      once beats eighty appends and eighty scrolls. After that they trickle. */
-  if (!primed) { primed = true; paintLog(); return; }
-  paintLog();
+  if (!primed) { primed = true; if (!trimLog()) paintLog(); return; }
+  if (!trimLog()) paintLog();
 }
 
 /* ---- starting and stopping ---- */

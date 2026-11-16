@@ -44,3 +44,18 @@ export function chatLogFileName(room = '', date = new Date()) {
   const r = String(room || 'table').replace(/[^A-Za-z0-9_-]+/g, '').slice(0, 20) || 'table';
   return `session-${r}-${d}.txt`;
 }
+
+/* How much chat a screen holds (ruled 2026-11-15, R12): the last 300, and
+   never more than 400 before the oldest are moved out to the full log. */
+export const CHAT_SHOW = 300;
+export const CHAT_MAX = 400;
+
+/**
+ * Trim a chat list in place once it passes `max`, down to its last `show`.
+ * @returns {object[]} the messages taken off the front, oldest first ([] when
+ *   nothing was trimmed). The caller puts them in the full log.
+ */
+export function trimChat(chat, show = CHAT_SHOW, max = CHAT_MAX) {
+  if (!Array.isArray(chat) || chat.length <= max) return [];
+  return chat.splice(0, chat.length - show);
+}

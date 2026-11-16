@@ -18,7 +18,8 @@ import { parsePoll, vote } from './polls.js';
 import { switchTab } from './tabs.js';
 import { notifyMessage } from './notify.js';
 import { isPlayerMode, session } from './session.js';
-import { chatLogText, chatLogFileName } from '../../scripts/check20/chatlog.js';
+import { chatLogText, chatLogFileName, trimChat, CHAT_SHOW } from '../../scripts/check20/chatlog.js';
+import { archiveLines, archivedLines } from './chatarchive.js';
 import { canSend, banMessage, passesFilter, underRateLimit, initBanNotice, initReports } from './moderation.js';
 import { removeRoomMessage } from './chatsync.js';
 import {
@@ -43,7 +44,36 @@ export const now = () => new Date().toLocaleTimeString([], { hour: '2-digit', mi
 /* How much of the log is in the page at once. The rest is still in state and
    still saved; it is just not built into the DOM until asked for, because a
    campaign's worth of cards is thousands of elements nobody is looking at. */
-const WINDOW = 150;
+const WINDOW = CHAT_SHOW;
+
+/* The screen keeps the last few hundred messages (R12). What passes the
+   ceiling is moved to the full log (chatarchive.js), not lost: Settings hands
+   the whole of it back as a file. Called wherever messages are added. */
+export function trimLog() {
+  const gone = trimChat(state.chat);
+  if (!gone.length) return false;
+  archiveLines(session.room, gone);
+  paintLog();
+  return true;
+}
+
+/** The whole log as a text file: what was moved out, then what is on screen. */
+export async function downloadFullLog() {
+  const old = await archivedLines(session.room);
+  const all = [...old, ...state.chat];
+  if (!all.length) return toast('Nothing in the chat to save yet');
+  const day = new Date();
+  const text = chatLogText(all, {
+    title: session.room ? `Full chat log, room ${session.room}` : 'Full chat log',
+    date: day.toLocaleDateString(),
+  });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([text], { type: 'text/plain' }));
+  a.download = chatLogFileName(session.room, day).replace(/^session-/, 'chatlog-');
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  toast(`${all.length} messages saved`);
+}
 
 /** Build the log from the last `count` messages, with a way back to the rest. */
 export function paintLog(count = WINDOW) {
@@ -77,6 +107,7 @@ export function addMsg(m) {
   if (['roll', 'dice', 'table', 'note'].includes(m.type)) switchTab('chat');
   notifyMessage(m);
   postHook(m);
+  trimLog();
 }
 
 /* ---- reactions ----
