@@ -541,7 +541,7 @@ function provokeHtml(c, o) {
   if (!c.provoke) return '';
   return o.provokeButton
     ? '<button class="c20-provoke c20-provoke--btn" type="button" data-c20="provoke">⚡ Provoke!</button>'
-    : '<div class="c20-provoke">⚡ Missed — can be Provoked</div>';
+    : '<div class="c20-provoke">⚡ Missed: can be Provoked</div>';
 }
 
 const condsHtml = list => (list.length

@@ -46,6 +46,27 @@ import {
   remember, undo, redo, positionsOf, moveAction, createAction, removeAction,
   placeAction, lightSnapshot, lightAction,
 } from './undo.js';
+import { leftMelee, provokeLine } from './provoke.js';
+import { scaleOf, unitIsFeet } from './ranges.js';
+import { addMsg, now } from './chat.js';
+
+/* A token that walks out of an enemy's melee range in a fight can be Provoked
+   (R8, provoke.js). Said in the chat by whoever made the move; the table
+   decides whether it was willing and whether the mover Disengaged. */
+function sayProvokes(before) {
+  if (!state.init?.list?.length) return;
+  const scale = scaleOf(state);
+  if (!unitIsFeet(scale.unit)) return;
+  const hidden = it => {
+    if (it.narrator) return true;
+    const L = state.layers.find(l => l.id === it.layerId);
+    return !L || !L.visible || !!L.narrator;
+  };
+  const left = leftMelee(before, state.items, {
+    gridSize: state.grid?.size || 50, per: scale.per, iso: state.grid?.type === 'iso', diag: scale.diag, hidden,
+  });
+  for (const pair of left) addMsg({ type: 'sys', text: provokeLine(pair), time: now() });
+}
 
 /* ---- undo ----
 
@@ -711,6 +732,7 @@ export function initTools() {
       if (drag.moved && (affectsLight(drag.it) || drag.group?.some(m => affectsLight(m.it)))) computeLight();
       // The whole drag, group and all, is one thing to undo.
       if (drag.moved) keep(moveAction(drag.before, state.items));
+      if (drag.moved) sayProvokes(drag.before);
       // A map that moved changes the scene's preview and the Map window.
       if (drag.moved && isArt(drag.it)) onImagesChanged?.();
       /* A player owns exactly one thing on this map: where their token is.
@@ -942,6 +964,7 @@ function nudgeSelection(e) {
   if (why) { putBack(before); toast(why); requestDraw(); return true; }
   // One press, one undo — the same as one drag.
   keep(moveAction(before, state.items));
+  sayProvokes(before);
 
   if (movable.some(affectsLight)) computeLight();
   if (movable.some(isArt)) onImagesChanged?.();

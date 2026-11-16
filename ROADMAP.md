@@ -65,7 +65,7 @@ Given 2026-11-15 (each is now open work unless marked done)
 - [x] R5 PL 0 monster has 1 wound (as built).
 - [x] R6 Long Rest clears Injured (as built).
 - [ ] R7 Resources: a place on the sheet to edit what each resource regains on a Press On and on a Long Rest (class options change these). Covers custom resources too.
-- [ ] R8 Provoke: an Off-Action; triggers on a missed attack and when an enemy willingly moves out of melee range. Advantage is d20+4 and d20, take the higher; the tray offers Normal, Advantage, Disadvantage and nothing else. Check the tray and the Provoke offer match.
+- [x] R8 Provoke (built 2026-11-15): Advantage is d20+4 and d20 and the tray offers flat, Advantage, Disadvantage only (as built, now tested). New: in a fight, a token that moves out of an enemy's melee range posts "X left Y's melee range. Y may Provoke (Off-Action) unless X Disengaged." (`gaslight/scripts/provoke.js`; party = player tokens and minions; hidden tokens never named). Check: start a fight, drag a player token away from a monster; one line in chat.
 - [ ] R9 Sight in the dark stops at the token's low-light distance (30 ft plus 5 ft per 2 Observation); the outer half of that distance draws dimmed.
 - [ ] R10 Token health: players see the health of other players' tokens and friendly minions, and conditions on every token. A "Show health to players" box in token settings covers the rest. Enemy health stays out of the player's browser unless ticked. Unblocks batch 16.
 - [ ] R11 Journal: the Narrator's notes on a shared entry go to players (as built). Add a second, hidden box on each entry that only the Narrator sees and that never syncs to players.

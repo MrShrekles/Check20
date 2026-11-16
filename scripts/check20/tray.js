@@ -58,7 +58,7 @@ export function disadvantageFrom(conditions, key) {
 }
 
 /** The words under the Advantage row when a condition decides it. */
-export const forcedLine = name => `${name} forces Disadvantage — change it only if the narrator says so.`;
+export const forcedLine = name => `${name} forces Disadvantage. Change it only if the Narrator says so.`;
 
 /**
  * What a cast costs, said rather than refused. A greyed-out Cast reads as a
