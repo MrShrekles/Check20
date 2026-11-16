@@ -189,6 +189,33 @@ const read = p => readFileSync(new URL('../../' + p, import.meta.url), 'utf8');
   is([tableKey('ABCD'), tableKey(''), tableKey(null)], ['ABCD', 'local', 'local'], 'the archive is kept per room, or as local');
 }
 
+/* ---- R3: choosing Merchant sets what a Long Rest gives back ---- */
+{
+  const id = await import('../../scripts/check20/identity.js');
+  const ch = { progression: {} };
+  id.chooseClass(ch, 'merchant');
+  is(ch.recovery.lrResource, '1', 'a new Merchant regains 1 token on a Long Rest');
+  id.chooseClass(ch, 'tank');
+  is(ch.recovery.lrResource, '', 'leaving Merchant clears it');
+  const own = { progression: {}, recovery: { lrResource: '2' } };
+  id.chooseClass(own, 'merchant');
+  is(own.recovery.lrResource, '2', 'what the player wrote is never overwritten');
+}
+
+/* ---- R23: a monster's two checks sum to its PL ---- */
+{
+  /* Not ruled yet which side is wrong for these two (PL 12, or checks 3 and 3).
+     Empty this list when data/monsterbook.json is fixed. */
+  const OWED = ['Skeleton', 'Ice Elemental'];
+  for (const file of ['data/monsterbook.json', 'data/monsterbase.json']) {
+    const data = JSON.parse(read(file));
+    const list = Array.isArray(data) ? data : Object.values(data).find(Array.isArray) || [];
+    const bad = list.filter(m => m && typeof m.pl === 'number'
+      && (m.check_physical || 0) + (m.check_mental || 0) !== m.pl && !OWED.includes(m.name)).map(m => m.name);
+    is(bad, [], `${file}: physical + mental = PL for every monster`);
+  }
+}
+
 console.log(`\n  ${pass} passed, ${fail} failed\n`);
 for (const f of fails) console.log('  FAIL  ' + f + '\n');
 process.exit(fail ? 1 : 0);

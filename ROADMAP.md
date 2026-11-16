@@ -13,7 +13,7 @@ Names: VTT = `gaslight/`. Companion = `companion/` + `scripts/active-sheet.js`. 
 ## 1. GASLIGHT VTT + COMPANION
 
 Direction (2026-11-09): solid and usable over clever. Flat maps, simple rooms, square and iso both stable. A table, not a map maker.
-Branch `auth-accounts`, not pushed. Verify: `cd gaslight && npm run verify` (166 modules, 49 test files, all pass 2026-11-12).
+Branch `auth-accounts`, not pushed. Verify: `cd gaslight && npm run verify` (171 modules, 53 test files, all pass 2026-11-15).
 
 ### 1.1 Open: to do (user's list from the 2026-11-12 hand check, work this first)
 
@@ -23,15 +23,15 @@ Important
 Bugs
 - [x] Fixtures and props draw above the darkness where seen (2026-11-15, `render.js`: for a player in the dark, Fixtures and Tokens paint after the black). Check: prop in a remembered cell shows clear; prop in a never-seen cell stays hidden; iso pillars still in front of tokens.
 - [x] A player's thread misses own posts (2026-11-15): real race. Each post wrote back the list the screen last read, so one uid on two screens (one-profile test, or VTT plus phone) dropped lines. Now `postThread` adds by arrayUnion (`threadAdd`, journalthread.js). Check: post fast from two windows of one profile; every line stays.
-- [ ] Stance pip on the character chip did not show (B11). Code read 2026-11-15 finds no cause: useStance -> host.changed -> renderRail -> charchip draw, stancePip reads ch.stances, CSS fine. Needs one browser look (console: `Check20` stancePip on the active char after taking Guard).
+- [ ] Stance pip on the character chip did not show (B11). Code read finds no cause; needs one browser look. Spec S8.
 - [x] Narrator can delete any thread line (2026-11-15): VTT shows the x on every room line for the Narrator (not on kept lines of an unshared entry, not in Player view); Companion is player-only, own lines. Removal now by arrayRemove (`threadDrop`) so it cannot drop a fresh post.
 
 Features
 - [x] Marquee select, then filter to tokens only (2026-11-15): marquee existed; group card now has "Tokens only (n)" when the selection is mixed (`groupcard.js`). Check: box a token, a lamp and a drawing; press it; one token left opens its card.
-- [ ] Token editor: drop an image onto a token, with sizing (ties to D9).
+- [ ] Token editor: drop an image onto a token, with sizing. Spec S1 (with R14).
 - [x] Companion in a room (2026-11-15): top bar strip with a live/connecting/offline pip (`roomLink`, check20/invite.js), the code (tap copies) and Invite (share sheet, else copy). Check: phone in a room, airplane mode turns the pip red; Invite shares a /j/ link; long names still fit.
 - [x] Map batch mode (2026-11-15): drop (or pick) several images on the table and each becomes its own scene, named from its file (`mapbatch.js`, `addMapScenes` in scenes.js). One image still goes on the open scene. Check: drop 3 maps alone and in a room; 3 scenes, each with its map centred, first one open.
-- [ ] Companion mini map tab (what your token sees, or whole-map preview). Needs Companion navigation tightened first.
+- [ ] Companion mini map tab. Proposal first, not code. Spec S9.
 - [x] Journal sharing as buttons (2026-11-15): Share all, a pip per player (initials, name on hover), Share none; one at a time, lit = who reads it. Several chosen players at once would need a new visibility model and rules (batch 16). Check: in a room, each button moves the entry and the toast says so.
 
 ### 1.2 Open: carried over
@@ -42,7 +42,7 @@ Features
 - [ ] Batch 9, website half: website loads `styles/tokens.css`, `main.css` keeps old names as aliases then drops them. Waits on the user's uncommitted `main.css` edits and [B] colours. Alias block ready in N/B9-style.md.
 - [ ] One radius scale and one status colour set on the website too (VTT and Companion done). [B] colours.
 - [ ] Sweep old-name CSS aliases (after the website loads tokens).
-- [ ] Batch 16, Firestore rules Stage 2: exercise the `journal` block (N/B6-rules-proposal.md), add `sheets/{uid}` (owner writes, Narrator reads), verify gift sender, retire the catch-all, emulator run. Only batch allowed to edit `firestore.rules`. Health ruling given (R10); build R10 first.
+- [ ] Batch 16, Firestore rules Stage 2: journal block, `sheets/{uid}`, gift sender, retire the catch-all, emulator run. Only batch allowed to edit `firestore.rules`. R10 is built, so this is unblocked. Spec S7.
 - [B] Batch 13, stress test and player cap (plan in the archive). Waits: Firestore emulator and go-ahead. Working guess: fine at 8 players, warn at 12.
 - [B] G6.1 Forge data: Skeleton and Ice Elemental PL, Summon Dragon's empty Whisper. Fields in N/B17-housekeeping.md. Waits: numbers.
 - Token art, trade, chat log and sight are ruled: see R14, R13, R12, R9 in 1.3.
@@ -60,7 +60,7 @@ Still owed (the user decides; nobody else)
 Given 2026-11-15 (each is now open work unless marked done)
 - [x] R1 Steps (built 2026-11-15): every step costs 20 XP; Bannerlord, Boneclad and Demonologist get both step-0 features at creation, free. `noteFreeSteps` in `scripts/check20/rules.js` reads the data's own `step: 0`; both loaders call it. Check: pick Bannerlord, both banners listed, 0 XP spent. Data note: six entries list steps out of order (tank path 4 before 3; support, professional and merchant paths): fix in the Forge.
 - [x] R2 Mana: every 2 Spirit gives +1 max Mana; class Mana adds to it (as built).
-- [x] R3 Merchant (2026-11-15): tokens are the class resource, not Mana (detector tested). Set the sheet's Long Rest resource to 1 (Play, Recovery cog) so a rest gives 1 token, not all three; nothing sets that by itself for a Merchant yet (would need the class text read, like Mana is).
+- [x] R3 Merchant (2026-11-15): tokens are the class resource, not Mana (detector tested). Choosing Merchant sets the sheet's Long Rest resource to 1 (`chooseClass`), so a rest gives 1 token, not all three; a Merchant made before today sets it by hand (Play, Recovery cog).
 - [x] R4 Diagonals (built 2026-11-15): 5 ft then 10 ft by default; the ruler, its movement note and range to a target all count that way (`cellsAcross`, `gaslight/scripts/ranges.js`). Map panel, Distance, Diagonals: 5 then 10, 5 each, or true distance, kept per scene (`scale.diag`). Light and sight radii stay round. Check: ruler two cells diagonally reads 15 ft; switch the scene to true distance and it reads 14.
 - [x] R5 PL 0 monster has 1 wound (as built).
 - [x] R6 Long Rest clears Injured (as built).
@@ -71,17 +71,17 @@ Given 2026-11-15 (each is now open work unless marked done)
 - [x] R11 Journal (built 2026-11-15): each entry has a dashed "Narrator only" box (`j.secret`), shown to the Narrator and hidden in Player view. It is never sent to the room: `entryPayload` copies field by field (tested). Check: write in it on a shared entry, read the entry as a player.
 - [x] R12 Chat log (built 2026-11-15, VTT): the screen and memory hold the last 300 messages (`CHAT_SHOW`, `scripts/check20/chatlog.js`); past 400 the oldest move to this browser's IndexedDB (`gaslight/scripts/chatarchive.js`, per room). Settings, This table: "Download full chat log" saves all of it as text. Not done: the Companion still shows the room's last 60 (raising it costs Firestore reads). Check by eye: the button downloads a file.
 - [x] R13 Trade: Give covers it. No separate trade. D10 closed.
-- [ ] R14 Token art lives in token settings. Add an image gallery (like Roll20's): every uploaded file with its size, and a purge option to free space. D9 closed.
-- [ ] R15 Undo has minor issues: fix on best judgement, adjust later.
-- [ ] R16 Colours: the website's `--gold` (goldenrod #daa520) keeps the name; the apps' darker gold takes another name. Then the website can load `styles/tokens.css` (batch 9 website half).
-- [ ] R17 Companion reds fold into `--danger` (one deeper red allowed for critical failure and down). R19 Advantage green and the ally and NPC blues fold into the status colours. R20 website pure red and pink become `--danger` and a tint of it.
+- [ ] R14 Token art lives in token settings, with an image gallery (every stored file with its size, and delete unused). Covers "drop an image onto a token" in 1.1. Spec S1 in `docs/plans/build-specs.md`. D9 closed.
+- [ ] R15 Undo has minor issues: fix on best judgement. Spec S2.
+- [ ] R16, R17, R19, R20 Colours: the website keeps `--gold` as goldenrod and the apps' dark gold is renamed; reds fold into `--danger`; Advantage green and ally and NPC blues fold into the status colours. Then the website loads `styles/tokens.css` (batch 9 website half). Spec S3.
+- Specs for every open build job: `docs/plans/build-specs.md` (S1 to S13, written 2026-11-15).
 - [x] R18 HP bar keeps its strong green, orange and red.
 - [ ] R21 Delete branches `worktree-agent-a6a2861fae89aedb7` and `worktree-agent-a97284f934e1c2442` (`git branch -D`; approved).
 - [P] R22 Stress test (batch 13): not now.
-- [ ] R23 A monster's two checks always sum to its PL. Skeleton and Ice Elemental (PL 6, checks 6 and 6) are errors: fix in `data/monsterbook.json`, and add a Forge QC check for the sum. Which side to change (PL 12, or checks 3 and 3) is not ruled: ask, or flag in the Forge.
+- [ ] R23 A monster's two checks always sum to its PL: now tested (`gaslight/tests/rulings.test.mjs`), with Skeleton and Ice Elemental (PL 6, checks 6 and 6) on an allow-list until ruled: PL 12, or checks 3 and 3? Then fix `data/monsterbook.json`, empty the allow-list, add the Forge QC check (spec S4).
 - [x] Ruled 2026-11-15: Bolster out of the glossary; Reach is a range, not a property; Tech property removed; drinking a potion is a Half-Action, giving one is an Action.
 - [x] Item origins (2026-11-15): every entry in `data/weapons.json`, `armor.json`, `items.json`, `enchanted.json` has an `origin` (Title Case). Standard is Pure; firearms and machines Tech; alchemy Elemental; no item is Life: healing and flesh are Malform, spirits, bone and Eclipse are Death (2026-11-15; both are still staged origins in `scripts/origin-colors.js`).
-- [ ] Item origins follow-up: show the origin on the gear and enchanted pages (row accent, filter) and on sheet inventory rows; add `origin` to the Forge's weapon, armor, item and enchanted schemas with a QC check for a missing one; vehicles have none yet. User to review the picks marked unsure: Somnolent Sconce (Arcane), Hearth-Beacon (Divine), Elixir of Rebirth (Death), Sending Stones (Nature), Storm Line (Chaos).
+- [ ] Item origins follow-up: show the origin on the gear pages and sheet inventory, Forge schema and QC, vehicles. Spec S5. Unsure picks for the user: Somnolent Sconce (Arcane), Hearth-Beacon (Divine), Elixir of Rebirth (Death), Sending Stones (Nature), Storm Line (Chaos).
 - [x] Glossary follow-up (2026-11-15): `reference.html`, `components/sidebar.html` and `scripts/chat-cards.js` now use the glossary's wording (Seize, Stealth Approach, Demoralize as an Action, Drink a Potion as a Half-Action, Reaction gone, Provoke, Disrupt, Block). Still three hand copies: drawing them from `data/glossary.json` is spec S6 in `docs/plans/build-specs.md`.
 
 ### 1.4 Done

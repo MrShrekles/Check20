@@ -46,6 +46,12 @@ export function grantOpeningSteps(ch) {
     clears both and their step maps. True when the class changed. */
 export function chooseClass(ch, key) {
   if (!ch || !CLASS_KEYS.includes(key) || key === ch.classKey) return false;
+  /* A Merchant regains 1 token on a Long Rest, not all of them (R3). One
+     class, one line: set when it is chosen, cleared when it is left, and
+     never over something the player wrote. */
+  const rec = ch.recovery ||= {};
+  if (key === 'merchant' && !String(rec.lrResource ?? '').trim()) rec.lrResource = '1';
+  else if (ch.classKey === 'merchant' && rec.lrResource === '1') rec.lrResource = '';
   ch.classKey = key;
   ch.pathName = '';
   ch.talentName = '';

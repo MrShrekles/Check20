@@ -1,15 +1,15 @@
 # Pitfalls: traps on this machine and in this repo
 
 Shell and files
-- `sed -i` strips CRLF. Edit with the editor tools or a Python helper that restores the file's line endings.
-- Bash heredocs mangle quotes and backslashes. Write helper scripts to a file, then run them.
+- `sed -i` strips CRLF. Edit with `tools/edit.py` (`sub`, `append`, `tick`): it keeps each file's endings and fails loudly when the text is not found.
+- Some files have mixed endings (`components/sidebar.html`). A helper that "restores CRLF" rewrites the whole file. `tools/edit.py` handles it; after any edit run `git diff --stat` and distrust a small change that shows hundreds of lines.
+- Bash heredocs mangle quotes and backslashes (a `\\n` arrives as a newline). Write helper scripts to a file, then run them.
 - Check line endings with `file <path>` before a scripted edit.
 - Never `open(p,'wb').write(open(p,'rb').read()...)` in one line: the write opens (and empties) the file first. Read into a variable, then write.
 
 Git and Dropbox
 - A commit may print "unable to write new index file". The commit landed; Dropbox held the lock. Check with `git log -1`.
 - Isolated agent worktrees fail here (drive-letter case). Work in the main checkout.
-- Two old branches at `ed57d18` are kept on purpose until the user rules (ROADMAP 1.3).
 
 Sessions
 - More than one session may work in this repo at once (seen 2026-11-15). `git add -A` would sweep up the other session's half-done files. Commit your own paths; check `.claude/brain/now.md` to see what else is in flight.
@@ -27,3 +27,11 @@ Code
 Audit scripts
 - `tools/audit/orphans.py` and `deadcss.py` match by name. A name that appears anywhere counts as used, so they under-report. Grep each hit before deleting.
 - `deadcss.py` misses names built as `prefix${n}` when the prefix does not end in `-` (`c20-s${n}`): those report unused but are not.
+
+Rules in code (built 2026-11-15, do not write these a second time)
+- Free opening steps: `isFreeStep(i, entryName)` and `isFreeKey(key)` in `scripts/check20/rules.js`. Never test `i === 0` yourself: three entries open with two steps.
+- Distance: always pass the scene's way with diagonals, `scaleOf(state).diag`, to `legFeet`, `pathFeet`, `tokenFeet` (`gaslight/scripts/ranges.js`). Left out, they measure the straight line.
+- Who sees a token's health: `scripts/check20/tokenhealth.js`. Ask it; do not test `charId` yourself.
+- What a rest gives a resource: `regained(spec, current, max)` in `scripts/check20/recovery.js`.
+- A journal entry goes to the room field by field (`entryPayload`). Never spread an entry into a room write: `secret` is the Narrator's.
+- `state.chat` is trimmed to its last 300 (`trimLog` in `gaslight/scripts/chat.js`); older lines are in IndexedDB (`chatarchive.js`). Do not keep an index into `state.chat` across a message arriving.

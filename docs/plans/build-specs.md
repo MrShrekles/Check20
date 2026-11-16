@@ -1,0 +1,161 @@
+# Build specs
+
+Written 2026-11-15 for whoever picks up the open roadmap items. One spec per job. Each says where the code is, what to change, how to know it works, and what not to touch. Do the job as written; if the code no longer matches what a spec says, stop and say so instead of guessing.
+
+How to use: pick a spec, write your line in `.claude/brain/now.md`, build it, run `cd gaslight && npm run verify`, tick the roadmap line, commit your own paths, remove your `now.md` line. Add a test block to `gaslight/tests/rulings.test.mjs` for any pure logic (copy the shape of the blocks there). Edit with `tools/edit.py` so line endings stay put.
+
+Sizes: S = under an hour. M = a few hours. L = a day or more.
+
+Order that makes sense: S4, S10, S13, S5, S3, S1, S2, S7, S6, S8, S9, S11, S12.
+
+---
+
+## S1. Token art and the image gallery (R14, and 1.1 "drop an image onto a token"). L
+
+Goal: a token can wear a picture. The Narrator can see every stored image with its size and delete the unused ones.
+
+What exists
+- `gaslight/scripts/mapstore.js`: IndexedDB store for map images. `putMap(blob, meta)` returns a key, `getMap(key)`, `deleteMap(key)`, `listMaps()`, `mapUsage()`, `prettyBytes(n)`. Reuse it. Do not make a second store.
+- `gaslight/scripts/tokenedit.js`: the token settings popup (colour, size, mark, and the "Show health to players" box). Add the art controls here.
+- `gaslight/scripts/render.js`: tokens are drawn as a coloured disc with a mark. Search `discR(` and `tokenArc(` for the disc.
+- `gaslight/scripts/mapbatch.js` and `scenes.js` (`addMapScenes`): how a dropped image file becomes a stored map. Copy its file handling.
+
+Steps
+1. Token field: `it.art = { key, w, h, zoom, dx, dy }`. `key` is a mapstore key. `zoom` (default 1) and `dx`, `dy` (default 0, in token radii) are the sizing the roadmap asks for.
+2. Token settings: a "Picture" row with Choose, Remove, a zoom slider (0.5 to 3), and drag-to-place inside a small preview. Dropping an image file on a selected token on the map does the same as Choose (hook the same drop handler `mapbatch.js` uses; a drop that lands on a token goes to the token, not to a new scene).
+3. Shrink on the way in: draw the file to a canvas at most 256 px on its long side and store that as WebP (fall back to PNG). A token never needs more, and the store is shared with the maps.
+4. Render: when `it.art` is set and its image is loaded, clip to the disc and draw it under the ring, pips and badges. Keep an in-memory cache `Map<key, HTMLImageElement>`; load once, call `requestDraw()` when it arrives. With no image yet, draw the disc as today.
+5. Sync: images live in this browser only (same as local maps today). The key travels on the token; another screen that lacks the image draws the plain disc. Say so in the popup hint. Do not upload to Firebase.
+6. Gallery: Settings, under "This table", a "Stored images" button opening a list from `listMaps()`: thumbnail, name, size (`prettyBytes`), "used by" (count scenes and tokens whose key matches, across `state.scenes`), and Delete. A "Delete unused" button removes every image with no user. Confirm before deleting. Show the total from `mapUsage()`.
+
+Checks: drop a picture on a token, zoom it, reload the page, picture still there. Gallery lists it with a size. Delete unused leaves it alone while a token wears it. `npm run verify` passes.
+Do not: store image bytes on the token or in the autosave; touch `firestore.rules`.
+
+## S2. Undo (R15). M, needs a look in the browser
+
+The user said "undo has minor issues, do what feels right". No bug list exists. Code: `gaslight/scripts/undo.js` (pure history: `remember`, `undo`, `redo`, `moveAction`, `createAction`, `removeAction`, `placeAction`, `lightAction`), called from `tools.js` (`keep(...)`). Tests: `gaslight/tests/undo.test.mjs`.
+
+Steps
+1. Read `undo.js` top to bottom and list every user action in `tools.js`, `props.js`, `groupcard.js`, `walls.js`, `fixtures.js` and `mappanel.js` that changes `state.items` or `state.light`. For each, note whether it calls `keep(...)`.
+2. Likely gaps, check each: token edits in the popup (colour, size, mark), damage and conditions from a card, deleting several items at once, room and wall drawing, door toggles, layer moves, a batch map drop.
+3. Fix only what is plainly a hole: an action that changes the map and cannot be undone, or an undo that leaves the light stale (call `computeLight()` after undoing anything `affectsLight`).
+4. Do not make sheet changes (damage to a character, spent Mana) undoable: the sheet is not the map.
+5. Write the list of what is and is not undoable into `gaslight/docs/interface.md` under a short "Undo covers" heading.
+
+Checks: each fixed action undoes and redoes in the browser. Add one test per fix to `undo.test.mjs`.
+
+## S3. Colours (R16, R17, R19, R20; batch 9 website half). M
+
+Ruled: the website's `--gold` (goldenrod #daa520) keeps the name. The apps' darker gold takes another name. Companion reds fold into `--danger` (one deeper red allowed for critical failure and down). Advantage green and the ally and NPC blues fold into the status colours. Website pure red and pink become `--danger` and a tint of it. The HP bar keeps its strong green, orange and red (R18, done).
+
+Facts
+- `styles/tokens.css`: `--gold: #af8000` (dark gold), `--gold-mid: #daa520` (goldenrod), `--gold-deep`, `--gold-bright`; `--danger #ff7a7a`, `--warn`, `--ok`; a light theme block lower down repeats them.
+- `styles/main.css` (website): `--gold: goldenrod`, `--gold-1..3`, `--red-1: red`, `--red-2`, `--red-3: pink`.
+- Alias block for the website is ready in `gaslight/docs/notes/B9-style.md`. Read it first.
+- The token test: `gaslight/tests/tokens.test.mjs` (colours must come from variables).
+
+Steps
+1. In `tokens.css` rename the dark gold: `--gold` becomes `--gold-dark` (both theme blocks). Then `--gold-mid` becomes `--gold`. Replace across `gaslight/styles/`, `styles/sheet/`, `styles/chat.css`, `styles/mood.css`, `companion/styles/`: every `var(--gold)` to `var(--gold-dark)` first, then every `var(--gold-mid)` to `var(--gold)`. Order matters. Grep for both names in `.js` files too (inline styles).
+2. Website: add `<link rel="stylesheet" href="styles/tokens.css">` before `main.css` on each root page (check `components/` for a shared head first). In `main.css` delete its own `--gold`, map `--gold-1/2/3` to `--gold-deep`, `--gold-dark`, `--gold-bright` as aliases, `--red-1` and `--red-2` to `var(--danger)`, `--red-3` to `rgb(var(--danger-rgb) / .35)`.
+3. Companion: grep `companion/styles/` for hex reds and `red`; replace with `var(--danger)`. Keep one deeper red as `--danger-deep` in `tokens.css` for critical failure and down. Advantage green becomes `var(--ok)`; ally and NPC blues: check `tokens.css` for an info or teal status colour and use it; add `--info` only if nothing fits.
+4. Light theme: every renamed variable exists in the light block too.
+
+Checks: `npm run verify` (token test). Open one page of each app in dark and light and compare by eye with the commit before: gold headings on the website unchanged, app accents unchanged. This one needs the browser.
+Do not: change the HP bar colours; touch `downloads/roll20/`.
+
+## S4. Monster checks sum to PL (R23). S, one ruling missing
+
+Rule: `check_physical + check_mental == pl` for every monster. Today two break it in `data/monsterbook.json`: Skeleton and Ice Elemental (PL 6, checks 6 and 6). `data/monsterbase.json` is clean (185 entries).
+
+Steps
+1. Ask the user which side is right for those two: PL 12, or checks 3 and 3. Do not pick. If no answer, leave the data and do steps 2 and 3.
+2. Add a test block to `gaslight/tests/rulings.test.mjs` that reads both files and fails on any entry where the sum is not the PL, with an allow-list of exactly those two names and a comment that the list must be emptied when ruled.
+3. Forge QC (`shek-forge/`, its own repo): add the same check to the monster QC list. Find how an existing QC rule is written there and copy it.
+4. After the data fix: new `version` in `data/manifest.json`, bump `arc20-vNN` in `companion/service-worker.js`.
+
+## S5. Show item origins (follow-up to 2026-11-15). M
+
+Every entry in `data/weapons.json`, `armor.json`, `items.json`, `enchanted.json` now has `origin` (Title Case: Pure, Tech, Elemental, Arcane, Divine, Nature, Crystal, Vozian, Chrono, Chaos, Dragon, Malform, Death). Nothing shows it yet.
+
+Facts
+- `scripts/origin-colors.js` (classic script, globals): `originClass(name)`, `originColor(name)`, `originLabel(name)`. It lower-cases for you. Malform, Death and Void are "staged" there with fallback colours.
+- Page scripts: `scripts/weapons.js`, `scripts/armor.js`, `scripts/gear.js` (items), `scripts/enchanted-data.js`. Sheet inventory rows: `scripts/check20/sheet/sections/inventory.js`; the shared origin helper for modules is `scripts/check20/sheet/origins.js`.
+
+Steps
+1. Each page script: where a row or card is built, add an origin chip after the name: `<span class="origin-chip" style="--oc: ${originColor(item.origin)}">${originLabel(item.origin)}</span>`. Skip the chip when the origin is Pure (it is the standard, and a chip on every plain sword is noise). One CSS rule for `.origin-chip` in `styles/main.css` using existing spacing and radius variables.
+2. A filter: each page already has filter controls (category or type). Add an Origin select built from the origins present in the data.
+3. Sheet inventory: when an item is added from the data, copy `origin` onto the inventory entry; show the same chip on the row (not for Pure).
+4. Forge (`shek-forge/`): add `origin` to the weapon, armor, item and enchanted schemas as a select of the 15 origin names, and a QC check for a missing or unknown origin.
+5. Vehicles (`data/vehicles.json` if present): no origin yet. Leave, and note it on the roadmap line.
+
+Checks: weapons page shows a Tech chip on a firearm and none on a longsword; the filter narrows the list. `npm run verify`.
+Unsure picks the user may still change: Somnolent Sconce (Arcane), Hearth-Beacon (Divine), Elixir of Rebirth (Death), Sending Stones (Nature), Storm Line (Chaos).
+
+## S6. One copy of the action list. M
+
+The same rules text lives by hand in `reference.html`, `components/sidebar.html` and `scripts/chat-cards.js` (`REF_ACTIONS`), and in `data/glossary.json` (the source the user edits). They were brought in line by hand on 2026-11-15 and will drift again.
+
+Steps
+1. `scripts/chat-cards.js`: build `REF_ACTIONS` from the glossary at load. Fetch `data/glossary.json` (the Companion path is `../data/`; look at how `scripts/active-sheet.js` builds `DATA_BASE`), take entries whose `category` is Action, Half-Action or Off-Action in file order, and use `term` and `definition`. Keep the hand list as the fallback when the fetch fails (offline first run).
+2. `reference.html` and `components/sidebar.html`: replace the three hand lists with empty `<ul data-glossary="Action">` elements filled by a small script (`scripts/glossary-lists.js`) from the same file. Keep the surrounding headings and intro lines.
+3. Add `data/glossary.json` to the Companion's offline list in `companion/service-worker.js` if it is not there, and bump the cache version.
+
+Checks: change one definition in the glossary; all three places show it after a reload. Works offline in the Companion after one online load.
+Open question for the user: is the glossary a quick reference or the full rules? Not ruled. Do not rewrite definitions.
+
+## S7. Firestore rules, Stage 2 (batch 16). L, careful
+
+The only job allowed to edit `firestore.rules`. The health ruling it waited on is built (R10). Read first: `gaslight/docs/notes/B6-rules-proposal.md`, `gaslight/docs/rooms-and-sync.md` (grep for "rules"), and the roadmap line for batch 16.
+
+Scope, from the roadmap: exercise the `journal` block, add `sheets/{uid}` (owner writes, Narrator reads), verify the gift sender, retire the catch-all rule, run it all in the emulator.
+
+Steps
+1. Install and start the Firestore emulator (`firebase emulators:start --only firestore`). If it cannot run on this machine, stop: do not edit rules untested.
+2. Write rule tests first (`@firebase/rules-unit-testing`) under `gaslight/tests/rules/`, one per collection the apps write: board, chat, journal, journal notes and thread, sheets, gifts, moves, encounter fields. Each: the right user may, the wrong user may not.
+3. Then tighten the rules until the tests pass with the catch-all removed.
+4. Never publish. Publishing is the user's job, by hand, in the Firebase console (project check20-77406), and only after the campaign.
+
+Checks: all rule tests pass in the emulator; `npm run verify` passes; a two-window manual session (Narrator and player) still chats, moves, shares a journal entry and gives an item.
+
+## S8. Stance pip on the character chip (1.1 bug B11). S, needs the browser
+
+Code read on 2026-11-15 found no cause: `useStance` then `host.changed` then `renderRail` then the chip's draw; `stancePip` reads `ch.stances`; the CSS is fine. So it needs one look.
+
+Steps: open `gaslight/table.html`, pick a character, take Guard on the Play section. In the console check `Check20`'s stance list for the active character (it should name Guard) and inspect the chip element for the pip node. Either the node is missing (the rail did not redraw: find which `changed(...)` key the stance uses and whether `charchip.js` listens for it) or it is there and hidden (CSS). Fix the one that is true. Files: `gaslight/scripts/charchip.js`, `scripts/check20/stances.js`, `scripts/check20/sheet/sections/play.js`.
+
+## S9. Companion mini map tab. L, design first
+
+Ask: a tab on the phone showing what the player's token sees, or a whole-map preview. The roadmap says Companion navigation needs tightening first. Do not start building. Write a one-page proposal for the user: what the phone already receives (the board document: `gaslight/docs/companion-bridge.md` and `rooms-and-sync.md`), whether map images reach the phone at all (local maps do not leave the Narrator's browser, so a mini map may only have tokens, walls and light), two layouts, and the Firestore read cost. Then wait for a choice.
+
+## S10. Merchant tokens set themselves (R3 follow-up). S
+
+Today a Long Rest gives back all of the class resource unless the sheet's "Long Rest resource" says a number (`recovery.lrResource`, `scripts/check20/recovery.js`). A Merchant should start at 1.
+
+Steps: in `scripts/check20/identity.js` `chooseClass`, when the new class is `merchant` and `ch.recovery?.lrResource` is empty, set it to `'1'`; when changing away from Merchant and it is still `'1'`, clear it. Add a test block in `rulings.test.mjs`. Do not parse the class text for this: one class, one line.
+
+## S11. No em dashes in UI text. M, mechanical
+
+The rule: no em dashes in UI text or docs. About 66 script files still contain one, most of them in code comments (leave comments alone). The job is strings the user can read.
+
+Steps: grep `gaslight/scripts`, `scripts/check20`, `scripts/active-sheet.js`, `scripts/chat-cards.js`, `companion/*.html`, `gaslight/table.html` for the em dash. For each hit decide: inside a comment, skip; inside a string, template, `title=`, `placeholder=` or HTML text, rewrite the sentence with a full stop, colon or comma (do not just swap the character for a hyphen). Run `npm run verify` often: some tests match UI strings exactly, and the test's expected string changes with it.
+Then add a test to `rulings.test.mjs` that fails on an em dash inside a quoted string in those files, so it stays fixed.
+
+## S12. Website images (P1). M
+
+Tracked images are about 199 MB, 71 files over 1 MB. Art is never deleted or moved out.
+
+Steps: write `tools/shrink-images.py` (Pillow) that, for every image under `assets/` over 400 KB, writes a web copy capped at 1200 px on the long side as WebP at quality 82 into `assets/web/` with the same relative path, and prints a table of before and after. Originals stay where they are. Then point the pages at the web copies: grep the site for each original path and swap it (scripts build some paths from data, so check `data/*.json` image fields and the page scripts that read them). Do not run this in the same session as S1.
+Checks: pages show the same pictures; the network tab shows the small files; `python tools/audit/orphans.py` still finds the originals (expected, they are the masters).
+
+## S13. Steps listed out of order in the class data. S, in the Forge
+
+`data/class-new.json` has six entries whose `step` numbers are not in order in the file (found 2026-11-15): tank path (4 before 3), two support paths (7 after 1; 9 after 5), a professional path (9 before 8), a merchant path (9 after 3). The sheet keys held steps by position in the list, so do not reorder the array: a saved character would then hold the wrong steps. Fix the `step` numbers to match the position instead, after checking with the user that the position is the intended order. Add a test that `step` values never go down within an entry (two zeros at the start are allowed: R1).
+
+---
+
+## Notes for whoever builds
+
+- The shared rules are in `scripts/check20/`. If a spec needs a rule both apps use, it goes there, once.
+- New pure logic gets a test. UI wiring gets a one-line `read(...).includes(...)` check at most.
+- A data edit needs a new `version` in `data/manifest.json` and a Companion cache bump (`arc20-vNN`). A change to any script the Companion loads needs the cache bump too.
+- If a job needs a ruling that is not written down, skip the job and say which ruling.

@@ -16,6 +16,9 @@
 | Subsystem docs | `gaslight/docs/*.md` (index in `gaslight/README.md`) |
 | Old plan wording and specs | `gaslight/docs/notes/plan-archive-2026-11-12.md`, `gaslight/ROADMAP.md` |
 | Audit scripts | `tools/audit/` |
+| Edit helper (keeps line endings) | `tools/edit.py` |
+| Specs for the open build jobs | `docs/plans/build-specs.md` |
+| Tests for the 2026-11-15 rulings | `gaslight/tests/rulings.test.mjs` (add new rule tests here) |
 | Rooms in Firestore | `rooms/{CODE}/...` |
 
 Big files: grep, do not read whole. `scripts/active-sheet.js` (about 3,500 lines), `data/class-new.json`, `gaslight/styles/sheet.css`, `companion/styles/active-sheet.css`.

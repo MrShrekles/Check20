@@ -5,8 +5,8 @@ description: Do the top open item in ROADMAP.md, verify, tick it, commit
 Do the next piece of work from ROADMAP.md. $ARGUMENTS
 
 1. Read `.claude/brain/now.md`. If it lists unfinished work with no session on it, finish that first. Otherwise read ROADMAP.md and pick the first open `[ ]` item in section 1.1, or the item named above if one was given. Skip anything marked `[B]` or `[P]`, and anything that needs a ruling from section 1.3; say what you skipped and why.
-2. Write one line in `now.md`: the date, the item, "in progress". Read `.claude/brain/pitfalls.md`. Open only the notes file the item points to, not the archive.
-3. Find the cause before changing code. Put shared logic in `scripts/check20/`. Add tests for new pure functions.
+2. Write one line in `now.md`: the date, the item, "in progress". Read `.claude/brain/pitfalls.md`. If the item names a spec (S1 to S13), open `docs/plans/build-specs.md` and follow that spec's steps. Otherwise open only the notes file the item points to, not the archive.
+3. Find the cause before changing code. Put shared logic in `scripts/check20/`. Add tests for new pure functions (rule tests go in `gaslight/tests/rulings.test.mjs`). Edit with `tools/edit.py`, then check `git diff --stat`.
 4. Run `cd gaslight && npm run verify`. If it fails after one fix attempt, stop and report.
 5. Tick the item in ROADMAP.md in place. If the work needs more than a line of explanation, write a notes file under `gaslight/docs/notes/` with a short check-by-hand list.
 6. Add a line to `.claude/brain/log.md` if you learned something a later session would have to rediscover.
