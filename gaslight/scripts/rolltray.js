@@ -101,7 +101,7 @@ function measureTo(tgt, aim) {
   const bands = rangeBands();
   const scale = scaleOf(state);
   const dist = from
-    ? tokenFeet(from, tgt, { gridSize: state.grid?.size || 50, per: scale.per, iso: state.grid?.type === 'iso' })
+    ? tokenFeet(from, tgt, { gridSize: state.grid?.size || 50, per: scale.per, iso: state.grid?.type === 'iso', diag: scale.diag })
     : NaN;
   return targetReadout(dist, writtenRange(aim?.range, bands), bands, scale);
 }

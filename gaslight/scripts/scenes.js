@@ -18,6 +18,7 @@ import {
   state, ui, computed, id as newId, makeScene, SCENE_FIELDS,
   DEFAULT_TINT, imagesIn, layerForKind, groupOf,
 } from './state.js';
+import { diagOf } from './ranges.js';
 import { $, esc, toast, safeColor } from './dom.js';
 import { view, requestDraw } from './view.js';
 import { computeLight, invalidateRooms } from './lighting.js';
@@ -713,11 +714,12 @@ export function setSceneGrid(sc, patch, { quiet = false } = {}) {
   renderSceneBar();
 }
 
-export function setSceneScale(sc, per, unit) {
+export function setSceneScale(sc, per, unit, diag = sc.scale?.diag) {
   const n = Number(per);
   sc.scale = {
     per: n > 0 ? n : 5,
     unit: String(unit || 'ft').trim() || 'ft',
+    diag: diagOf(diag),
   };
   if (sc.id === state.sceneId) { state.scale = sc.scale; requestDraw(); }
   renderSceneBar();

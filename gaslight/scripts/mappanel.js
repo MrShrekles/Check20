@@ -17,6 +17,7 @@
 import { state, ui, groupOf, GROUP_ID } from './state.js';
 import { esc, safeColor, toast } from './dom.js';
 import { DEFAULT_TINT, DEFAULT_SCALE } from './state.js';
+import { DIAGONALS, DIAG_LABEL, diagOf } from './ranges.js';
 import { MAX_MAP_MB, uploadBlocker } from './storage.js';
 import { MAX_ROOM_MAP_MB } from './roommaps.js';
 import { session } from './session.js';
@@ -353,6 +354,12 @@ function scaleBlock(sc) {
       <input type="text" class="scunit" data-mp-unit value="${esc(sl.unit)}"
         list="mpunits" spellcheck="false" placeholder="ft">
     </div>
+    <div class="mprow">
+      <span class="mplbl">Diagonals</span>
+      <select data-mp-diag>
+        ${DIAGONALS.map(d => `<option value="${d}"${diagOf(sl.diag) === d ? ' selected' : ''}>${DIAG_LABEL[d]}</option>`).join('')}
+      </select>
+    </div>
     <datalist id="mpunits">
       <option value="ft"></option><option value="m"></option>
       <option value="miles"></option><option value="km"></option>
@@ -605,6 +612,9 @@ export function renderMapPanel(body) {
     }
     if (e.target.matches('[data-mp-unit]')) {
       return setSceneScale(scene, scene.scale?.per ?? 5, e.target.value);
+    }
+    if (e.target.matches('[data-mp-diag]')) {
+      return setSceneScale(scene, scene.scale?.per ?? 5, scene.scale?.unit || 'ft', e.target.value);
     }
   });
 }

@@ -166,8 +166,8 @@ function drawLegLabels(ctx, pts, { w2s, palette }) {
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   for (let i = 1; i < pts.length; i++) {
-    const { per } = scaleOf(state);
-    const ft = Math.round(legFeet(ground[i - 1], ground[i], g, per) / per) * per;
+    const { per, diag } = scaleOf(state);
+    const ft = Math.round(legFeet(ground[i - 1], ground[i], g, per, diag) / per) * per;
     if (!ft) continue;
     const a = w2s(pts[i - 1][0], pts[i - 1][1]);
     const b = w2s(pts[i][0], pts[i][1]);
@@ -186,12 +186,12 @@ function drawTotal(ctx, pts, { w2s, palette, live }) {
   const g = state.grid.size;
   const scale = scaleOf(state);
   const ground = groundPath(pts, isoGrid());
-  const ft = pathFeet(ground, g, scale.per);
+  const ft = pathFeet(ground, g, scale.per, scale.diag);
   const end = w2s(pts[pts.length - 1][0], pts[pts.length - 1][1]);
   const lines = [measureLabel(ft, rangeBands(), scale)];
   // Only when something in the path is off the ground: the number above
   // already counts the height, and this says how much of it was height.
-  const rise = heightNote(ground, g, scale.per, scale.unit);
+  const rise = heightNote(ground, g, scale.per, scale.unit, scale.diag);
   if (rise) lines.push(rise);
   const note = live ? moveNote(ft) : '';
   if (note) lines.push(note);

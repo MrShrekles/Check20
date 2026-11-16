@@ -25,7 +25,31 @@ export const FEET_PER_CELL = 5;
 export const scaleOf = scene => ({
   per: Number(scene?.scale?.per) > 0 ? Number(scene.scale.per) : FEET_PER_CELL,
   unit: String(scene?.scale?.unit || 'ft').trim() || 'ft',
+  diag: diagOf(scene?.scale?.diag),
 });
+
+/* How a diagonal is counted (ruled 2026-11-15, R4). A scene picks one:
+
+     'alt'   every second diagonal cell costs two: 5 ft, 10 ft, 5 ft, 10 ft.
+             The default, and what the ruler, movement and range all use.
+     'flat'  a diagonal cell costs the same as a straight one.
+     'true'  the straight line, measured, not counted.
+
+   The functions below take the way as their last argument and measure the
+   straight line when it is left out, so the scene's choice has to be passed:
+   `scaleOf(state).diag`. */
+export const DIAGONALS = ['alt', 'flat', 'true'];
+export const DIAG_LABEL = { alt: '5 ft then 10 ft', flat: '5 ft each', true: 'True distance' };
+export function diagOf(v) { return DIAGONALS.includes(v) ? v : 'alt'; }
+
+/** Cells from one point to another, `dx` and `dy` cells apart, counted the
+    scene's way. Whole cells in, whole cells out for 'alt' and 'flat'. */
+export function cellsAcross(dx, dy, diag = 'true') {
+  const a = Math.abs(dx), b = Math.abs(dy);
+  if (diag === 'flat') return Math.max(a, b);
+  if (diag === 'alt') return Math.max(a, b) + Math.floor(Math.min(a, b) / 2 + 1e-9);
+  return Math.hypot(a, b);
+}
 
 /* The bands are written in feet, so they only mean anything on a scene
    measured in feet. On a world map in miles, "Short range" would be a lie. */
@@ -87,8 +111,8 @@ const heightOf = p => Number(p?.[2]) || 0;
 
 /** Straight-line distance between two world points, in the scene's own unit,
     counting any difference in height between them. */
-export const legFeet = (a, b, gridSize, per = FEET_PER_CELL) => {
-  const across = Math.hypot(b[0] - a[0], b[1] - a[1]) / gridSize * per;
+export const legFeet = (a, b, gridSize, per = FEET_PER_CELL, diag = 'true') => {
+  const across = cellsAcross((b[0] - a[0]) / gridSize, (b[1] - a[1]) / gridSize, diag) * per;
   const up = heightOf(b) - heightOf(a);
   return up ? Math.hypot(across, up) : across;
 };
@@ -97,9 +121,9 @@ export const legFeet = (a, b, gridSize, per = FEET_PER_CELL) => {
  * A path's total, leg by leg. Measuring around a corner is the whole reason
  * for waypoints: a token walking an L does not travel the hypotenuse.
  */
-export function pathFeet(pts = [], gridSize = 50, per = FEET_PER_CELL) {
+export function pathFeet(pts = [], gridSize = 50, per = FEET_PER_CELL, diag = 'true') {
   let total = 0;
-  for (let i = 1; i < pts.length; i++) total += legFeet(pts[i - 1], pts[i], gridSize, per);
+  for (let i = 1; i < pts.length; i++) total += legFeet(pts[i - 1], pts[i], gridSize, per, diag);
   return total;
 }
 
@@ -111,14 +135,14 @@ export function pathFeet(pts = [], gridSize = 50, per = FEET_PER_CELL) {
  * Across is the path walked flat, rounded to the cell like every other
  * distance here; the height is what the tokens say, unrounded.
  */
-export function heightNote(pts = [], gridSize = 50, per = FEET_PER_CELL, unit = 'ft') {
+export function heightNote(pts = [], gridSize = 50, per = FEET_PER_CELL, unit = 'ft', diag = 'true') {
   let up = 0, down = 0;
   for (let i = 1; i < pts.length; i++) {
     const dz = heightOf(pts[i]) - heightOf(pts[i - 1]);
     if (dz > 0) up += dz; else down -= dz;
   }
   if (!up && !down) return '';
-  const across = snapFeet(pathFeet(pts.map(p => [p[0], p[1]]), gridSize, per), per);
+  const across = snapFeet(pathFeet(pts.map(p => [p[0], p[1]]), gridSize, per, diag), per);
   const n = v => Math.round(v * 10) / 10;
   const rise = up && down ? `${n(up)} ${unit} up, ${n(down)} ${unit} down`
     : up ? `${n(up)} ${unit} up` : `${n(down)} ${unit} down`;
@@ -170,9 +194,9 @@ export const groundPath = (pts = [], iso = false) => (iso ? pts.map(p => groundP
 
 /* ---- targeting (B12) ----
 
-   How far a target is from the one aiming at it. Centre to centre, in a
-   straight line, the way the ruler measures (diagonals are not counted cell
-   by cell: D8 is an open ruling, so this does what the ruler already does).
+   How far a target is from the one aiming at it. Centre to centre, counted
+   the way the ruler counts: `diag` is the scene's way with diagonals (R4),
+   the straight line when left out.
 
    A token bigger than one cell reaches out from its centre: a size 2 token
    standing next to a size 1 has its centre a cell and a half away, but its
@@ -182,16 +206,22 @@ export const groundPath = (pts = [], iso = false) => (iso ? pts.map(p => groundP
 /**
  * @param {{x: number, y: number, size?: number, elev?: number}} a  the one aiming
  * @param {{x: number, y: number, size?: number, elev?: number}} b  the target
- * @param {{gridSize?: number, per?: number, iso?: boolean}} [opts]
+ * @param {{gridSize?: number, per?: number, iso?: boolean, diag?: string}} [opts]
  * @returns {number} the distance in the scene's own unit, unrounded
  */
-export function tokenFeet(a, b, { gridSize = 50, per = FEET_PER_CELL, iso = false } = {}) {
+export function tokenFeet(a, b, { gridSize = 50, per = FEET_PER_CELL, iso = false, diag = 'true' } = {}) {
   if (!a || !b) return NaN;
   const pa = groundPoint([+a.x || 0, +a.y || 0], iso);
   const pb = groundPoint([+b.x || 0, +b.y || 0], iso);
-  const centre = Math.hypot(pb[0] - pa[0], pb[1] - pa[1]) / gridSize * per;
   const past = s => Math.max(0, (Number(s) || 1) - 1);
-  const across = Math.max(0, centre - (past(a.size) + past(b.size)) / 2 * per);
+  const off = (past(a.size) + past(b.size)) / 2;      // cells the two bodies cover between the centres
+  const dx = (pb[0] - pa[0]) / gridSize, dy = (pb[1] - pa[1]) / gridSize;
+  /* Counted cell by cell, a big token's reach comes off each axis; measured
+     straight, it comes off the line. */
+  const cells = diag === 'true'
+    ? Math.max(0, Math.hypot(dx, dy) - off)
+    : cellsAcross(Math.max(0, Math.abs(dx) - off), Math.max(0, Math.abs(dy) - off), diag);
+  const across = cells * per;
   const up = (Number(b.elev) || 0) - (Number(a.elev) || 0);
   return up ? Math.hypot(across, up) : across;
 }

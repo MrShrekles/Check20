@@ -1126,6 +1126,25 @@ const GLOSS = [
   is(Math.round(legFeet([0, 0], [150, 200], g)), 25, 'and a diagonal is measured, not counted');
   is(toCells(47), 9, 'feet round to the nearest whole cell');
 
+  /* R4: a scene counts diagonals 5 ft then 10 ft unless it says otherwise. */
+  {
+    const r = await import('../scripts/ranges.js');
+    is(r.scaleOf({}).diag, 'alt', 'the default is 5 then 10');
+    is(r.scaleOf({ scale: { diag: 'nonsense' } }).diag, 'alt', 'and an unknown way falls back to it');
+    is(r.cellsAcross(1, 1, 'alt'), 1, 'the first diagonal is one cell');
+    is(r.cellsAcross(2, 2, 'alt'), 3, 'the second costs two');
+    is(r.cellsAcross(4, 4, 'alt'), 6, 'four diagonals are 30 ft');
+    is(r.cellsAcross(-3, 4, 'alt'), 5, 'three diagonal and one straight is 25 ft');
+    is(r.cellsAcross(3, 4, 'flat'), 4, 'flat counts the longer side');
+    is(r.cellsAcross(3, 4, 'true'), 5, 'true measures the line');
+    is(legFeet([0, 0], [100, 100], g, 5, 'alt'), 15, 'the ruler uses it');
+    is(pathFeet([[0, 0], [50, 50], [100, 100]], g, 5, 'alt'), 10, 'each leg counts its own diagonals');
+    const at = (c, row, more) => ({ x: c * g + g / 2, y: row * g + g / 2, ...more });
+    is(r.tokenFeet(at(0, 0), at(2, 2), { gridSize: g, diag: 'alt' }), 15, 'and so does range to a target');
+    is(r.tokenFeet({ x: g, y: g, size: 2 }, at(2, 2), { gridSize: g, diag: 'alt' }), 5, 'a size 2 token touches the cell at its corner');
+    is(r.tokenFeet(at(0, 0), at(4, 0, { elev: 30 }), { gridSize: g, diag: 'alt' }), Math.hypot(20, 30), 'height still goes on as a triangle');
+  }
+
   /* Waypoints are the whole point of a path: a token walking an L does not
      travel the hypotenuse. */
   const L = [[0, 0], [200, 0], [200, 150]];
@@ -1153,15 +1172,15 @@ const GLOSS = [
    insisted on five would be lying on both. */
 
 {
-  is(scaleOf(null), { per: 5, unit: 'ft' }, 'no scene at all falls back to the Check20 default');
-  is(scaleOf({}), { per: 5, unit: 'ft' }, 'and so does a scene that has never been given one');
-  is(scaleOf({ scale: { per: 10, unit: 'miles' } }), { per: 10, unit: 'miles' },
+  is(scaleOf(null), { per: 5, unit: 'ft', diag: 'alt' }, 'no scene at all falls back to the Check20 default');
+  is(scaleOf({}), { per: 5, unit: 'ft', diag: 'alt' }, 'and so does a scene that has never been given one');
+  is(scaleOf({ scale: { per: 10, unit: 'miles' } }), { per: 10, unit: 'miles', diag: 'alt' },
     'a world map keeps what it was told');
-  is(scaleOf({ scale: { per: 0, unit: 'ft' } }), { per: 5, unit: 'ft' },
+  is(scaleOf({ scale: { per: 0, unit: 'ft' } }), { per: 5, unit: 'ft', diag: 'alt' },
     'nought to the cell is not a scale, so the default stands');
-  is(scaleOf({ scale: { per: -3, unit: 'ft' } }), { per: 5, unit: 'ft' },
+  is(scaleOf({ scale: { per: -3, unit: 'ft' } }), { per: 5, unit: 'ft', diag: 'alt' },
     'and neither is a negative one');
-  is(scaleOf({ scale: { per: 20, unit: '   ' } }), { per: 20, unit: 'ft' },
+  is(scaleOf({ scale: { per: 20, unit: '   ' } }), { per: 20, unit: 'ft', diag: 'alt' },
     'a blank unit falls back rather than rendering an empty word');
 
   ok(unitIsFeet('ft') && unitIsFeet('Feet') && unitIsFeet('FOOT'),
@@ -1304,7 +1323,7 @@ const GLOSS = [
     'the battlemap comes back — it did not, and every reload lost it');
   is(back.items[0], art, 'under everything else on its layer, where it was always drawn');
   ok(!('image' in back), 'and the scene no longer carries the old field');
-  is(back.scale, saved.scale, 'and so does the scene scale');
+  is(back.scale, { ...saved.scale, diag: 'alt' }, 'and so does the scene scale');
   is(back.folder, 'Chapter 2', 'and the folder it was filed in');
 
   is(back.id, 'sc7', 'a scene keeps its id, so the open one is still the open one');
@@ -1336,7 +1355,7 @@ const GLOSS = [
   const back = migrateScene(bare, 'Scene 1');
   is(back.name, 'Scene 1', 'a scene with no name takes the one it is offered');
   is(back.folder, '', 'and is loose');
-  is(back.scale, { per: 5, unit: 'ft' }, 'and measures in Check20 feet');
+  is(back.scale, { per: 5, unit: 'ft', diag: 'alt' }, 'and measures in Check20 feet');
   is(back.items.filter(i => i.kind === 'image').length, 0, 'and has no map');
   is(back.grid, { show: true, size: 50, ink: '', weight: 1, type: 'square' }, 'on a default grid');
   is(back.activeLayerId, 'g-tokens', 'with Tokens active, whatever the file said (B4)');

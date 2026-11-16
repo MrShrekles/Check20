@@ -61,7 +61,7 @@ Given 2026-11-15 (each is now open work unless marked done)
 - [x] R1 Steps (built 2026-11-15): every step costs 20 XP; Bannerlord, Boneclad and Demonologist get both step-0 features at creation, free. `noteFreeSteps` in `scripts/check20/rules.js` reads the data's own `step: 0`; both loaders call it. Check: pick Bannerlord, both banners listed, 0 XP spent. Data note: six entries list steps out of order (tank path 4 before 3; support, professional and merchant paths): fix in the Forge.
 - [x] R2 Mana: every 2 Spirit gives +1 max Mana; class Mana adds to it (as built).
 - [ ] R3 Merchant: has 3 Merchant Tokens, not a Mana pool; "restore +3 Mana" is one thing a token buys. Check the detector does not count it as Mana (the earlier drop by 3 was right) and that tokens show as the class resource, regain 1 on a Long Rest.
-- [ ] R4 Diagonals: Pathfinder style, alternating 5 ft then 10 ft. Ruler, movement and range all use it. Optional per-scene dropdown (5/10 default, 5 flat, true distance).
+- [x] R4 Diagonals (built 2026-11-15): 5 ft then 10 ft by default; the ruler, its movement note and range to a target all count that way (`cellsAcross`, `gaslight/scripts/ranges.js`). Map panel, Distance, Diagonals: 5 then 10, 5 each, or true distance, kept per scene (`scale.diag`). Light and sight radii stay round. Check: ruler two cells diagonally reads 15 ft; switch the scene to true distance and it reads 14.
 - [x] R5 PL 0 monster has 1 wound (as built).
 - [x] R6 Long Rest clears Injured (as built).
 - [ ] R7 Resources: a place on the sheet to edit what each resource regains on a Press On and on a Long Rest (class options change these). Covers custom resources too.

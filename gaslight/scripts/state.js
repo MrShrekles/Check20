@@ -78,7 +78,7 @@ export const DEFAULT_TINT = () => ({ color: '#20304a', amount: 0 });
    lying on both. The unit is free text so it can say whatever the table says
    — ft, m, miles, leagues — and the range bands only apply when it is feet,
    because that is the unit Check20 writes them in. */
-export const DEFAULT_SCALE = () => ({ per: 5, unit: 'ft' });
+export const DEFAULT_SCALE = () => ({ per: 5, unit: 'ft', diag: 'alt' });
 
 export function makeScene(name = 'New scene') {
   const layers = makeDefaultLayers();
