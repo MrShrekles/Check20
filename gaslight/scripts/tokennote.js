@@ -25,6 +25,7 @@
    No DOM: the rules and the markup are strings, so the tests can reach them. */
 
 import { playerNoteOf, setPlayerNote, PLAYER_NOTE_MAX, noteReadable as noteReadableRule } from '../../scripts/check20/tokennotes.js';
+import { forPlayers } from '../../scripts/check20/tokenhealth.js';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c =>
   ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -62,10 +63,11 @@ export function setNote(it, text) {
  * a room for a player (render.js and computeLight skip them the same way), so
  * dropping them changes nothing a player can see.
  *
- * What a VISIBLE token carries — its wounds, its stat block — still goes. Those
- * are hidden on a player's screen, not in the document, and whether to strip
- * them needs a ruling: the hover plate, the order and a player's own minions
- * all read them. See docs/notes/review-fixes.md.
+ * What a VISIBLE token carries: its stat block still goes. Its health goes
+ * only when players may see it (ruled 2026-11-15, R10): the party's own
+ * tokens and minions, and any token the Narrator ticked "Show health to
+ * players" on. For the rest the wounds, damage taken and armor are left out
+ * of the document (scripts/check20/tokenhealth.js forPlayers).
  *
  * One exception each way. A token a player has claimed always goes: it is
  * theirs, and a board without it makes their browser think the narrator has
@@ -91,8 +93,10 @@ export function shareableItems(items = [], layers = null, inOrder = null) {
       if (it.kind === 'token' && inOrder?.has(it.id)) out.push(orderMarker(it));
       continue;
     }
-    if (!it || it.note === undefined || it.playerUid) { out.push(it); continue; }
-    const { note, ...rest } = it;
+    if (!it || it.playerUid) { out.push(it); continue; }
+    const shown = forPlayers(it);            // health a player may not see stays here (R10)
+    if (shown.note === undefined) { out.push(shown); continue; }
+    const { note, ...rest } = shown;
     out.push(rest);
   }
   return out;

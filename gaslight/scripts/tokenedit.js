@@ -18,6 +18,8 @@
 
 import { $, esc, safeColor } from './dom.js';
 import { GLYPHS } from './props.js';
+import { isPlayerMode } from './session.js';
+import { healthToPlayers } from '../../scripts/check20/tokenhealth.js';
 
 let onDone = () => { };
 let target = null;
@@ -82,13 +84,14 @@ export function showTokenEdit(it, { title = 'Token', changed = () => { }, at, ba
       <p class="tehint">A token with no mark wears its initials, which is what
         most of them should do. A mark is for telling six of the same thing
         apart.</p>
+      ${healthBox(it)}
     </div>`;
 
   /* Placed where the caller says, clamped inside the stage. A popup that
      opened half off the edge because the thing it belongs to was near one
      would be worse than not opening. */
   const stage = $('stage');
-  const w = 232, h = 250;
+  const w = 232, h = 290;
   const sx = stage?.clientWidth || 800, sy = stage?.clientHeight || 600;
   el.style.left = Math.max(6, Math.min(sx - w - 6, at?.x ?? sx / 2 - w / 2)) + 'px';
   el.style.top = Math.max(6, Math.min(sy - h - 6, at?.y ?? 90)) + 'px';
@@ -103,6 +106,20 @@ export function showTokenEdit(it, { title = 'Token', changed = () => { }, at, ba
      is one click away from here too, and going back closes this. */
   const backBtn = el.querySelector('[data-te-back]');
   if (backBtn) backBtn.onclick = () => { hideTokenEdit(); back(); };
+}
+
+/* "Show health to players" (R10). The Narrator's, and only on a token whose
+   health players do not already see: a player's token and a minion always
+   show theirs. */
+function healthBox(it) {
+  if (isPlayerMode() || it?.kind !== 'token') return '';
+  if (it.charId || it.playerUid || it.minionOf) {
+    return '<p class="tehint">Players see this token\'s health: it is one of the party\'s.</p>';
+  }
+  return `<label class="terow techeck" title="Players see its health ring, wounds and armor. Off, only you do. Conditions always show.">
+        <input type="checkbox" data-te="showHealth"${healthToPlayers(it) ? ' checked' : ''}>
+        <span>Show health to players</span>
+      </label>`;
 }
 
 function wire(el, it) {
@@ -121,6 +138,10 @@ function wire(el, it) {
      chosen, and repainting under a caret is how a field eats a keystroke. */
   el.querySelector('[data-te="color"]').addEventListener('input', e => {
     it.color = e.target.value;
+    touched();
+  });
+  el.querySelector('[data-te="showHealth"]')?.addEventListener('change', e => {
+    if (e.target.checked) it.showHealth = true; else delete it.showHealth;
     touched();
   });
   el.querySelector('[data-te="size"]').addEventListener('change', e => {

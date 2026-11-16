@@ -28,6 +28,7 @@ import {
   PRONE, GHOST_ALPHA, GHOST_DASH,
 } from './condfx.js';
 import { noteReadable, hasAnyNote, plateNoteLines } from './tokennote.js';
+import { healthReadable } from '../../scripts/check20/tokenhealth.js';
 import { presenceOf } from './sync.js';
 import { pickReadout } from './targeting.js';
 import { presenceVitals } from '../../scripts/check20/narratorset.js';
@@ -166,7 +167,9 @@ function hoverLines(it) {
      narrator with Player view on. The second is a preview, so it has to hide
      exactly what the first hides or it is not previewing anything. */
   const asPlayer = isPlayerMode() || state.playerView;
-  const mine = !asPlayer || it.charId === PLAYER_CHAR_ID;
+  /* Health on the plate (R10): a player reads the party's own, and anything
+     the Narrator has ticked "Show health to players" on. */
+  const mine = !asPlayer || it.charId === PLAYER_CHAR_ID || healthReadable(it, true);
   const frac = woundFraction(it);
   const armour = armourOf(it);
 
@@ -1028,7 +1031,10 @@ function drawItem(it, layer) {
       if (rv && rv.woundsMax > 0) { ringMax = rv.woundsMax; ringLeft = Math.min(ringMax, rv.woundsCur); }
     }
 
-    if (ringMax > 0) {
+    /* Whose health a player may see is one rule (R10, tokenhealth.js), asked
+       here too so the Narrator's Player view previews it. */
+    const healthSeen = healthReadable(it, isPlayerMode() || state.playerView);
+    if (ringMax > 0 && healthSeen) {
       const frac = Math.max(0, Math.min(1, ringLeft / ringMax));
       const rr = r + Math.max(4, 5 * z);
       const lw = Math.max(2, 3.2 * z);
@@ -1070,7 +1076,7 @@ function drawItem(it, layer) {
     /* Armor, top right: a shield with the value in it. The ring already says
        how hurt something is, so the number that used to sit here was saying it
        twice. Armor is the thing the ring cannot show. */
-    const armour = armourOf(it);
+    const armour = healthSeen ? armourOf(it) : 0;
     if (armour > 0) {
       const bx = p.x + r * .74, by = p.y - ry * .74, br = Math.max(7, 9 * z);
       shieldPath(ctx, bx, by, br);

@@ -129,6 +129,36 @@ const read = p => readFileSync(new URL('../../' + p, import.meta.url), 'utf8');
   ok(read('gaslight/scripts/render.js').includes('P.fogAlphaDim ?? .35'), 'and the darkness draws the dim cells part cut');
 }
 
+/* ---- R10: players see the party's health, and an enemy's only when ticked ---- */
+{
+  const th = await import('../../scripts/check20/tokenhealth.js');
+  const { shareableItems } = await import('../scripts/tokennote.js');
+  const tok = (id, more) => ({ id, kind: 'token', layerId: 'g', name: id, hpMax: 9, taken: 4, armor: 2, conditions: ['Prone'], ...more });
+  const foe = tok('foe', { monster: 'Brute', note: 'secret' });
+  const shownFoe = tok('boss', { monster: 'Boss', showHealth: true });
+  const ally = tok('ally', { charId: 'c2' });
+  const claimed = tok('mine', { playerUid: 'u1', charId: 'c1' });
+  const pet = tok('pet', { minionOf: 'm1' });
+
+  is([foe, shownFoe, ally, claimed, pet].map(th.healthToPlayers), [false, true, true, true, true],
+    'health goes to players for the party, its minions and a ticked token; not for an enemy');
+  ok(th.healthReadable(foe, false) && !th.healthReadable(foe, true), 'the Narrator always reads it; a player by the rule');
+
+  const out = shareableItems([foe, shownFoe, ally, claimed, pet], [{ id: 'g', visible: true }], null);
+  const sent = id => out.find(i => i.id === id);
+  ok(!('hpMax' in sent('foe')) && !('taken' in sent('foe')) && !('armor' in sent('foe')), 'an enemy goes to players without its wounds, damage or armor');
+  ok(!('note' in sent('foe')), 'and still without its note');
+  is(sent('foe').conditions, ['Prone'], 'its conditions go: every token shows those');
+  is(sent('foe').monster, 'Brute', 'and it is still known to be a foe');
+  is([sent('boss').hpMax, sent('boss').taken], [9, 4], 'a ticked enemy goes whole');
+  is([sent('ally').taken, sent('mine').taken, sent('pet').taken], [4, 4, 4], 'the party and its minions go whole');
+  is([foe.hpMax, foe.taken, foe.armor, foe.note], [9, 4, 2, 'secret'], 'and the Narrator\'s own copy is untouched');
+
+  const render = read('gaslight/scripts/render.js');
+  ok(render.includes('if (ringMax > 0 && healthSeen)') && render.includes('const armour = healthSeen ? armourOf(it) : 0;'), 'the ring and the armor badge ask the rule, so Player view previews it');
+  ok(read('gaslight/scripts/tokenedit.js').includes('data-te="showHealth"'), 'token settings has the box');
+}
+
 console.log(`\n  ${pass} passed, ${fail} failed\n`);
 for (const f of fails) console.log('  FAIL  ' + f + '\n');
 process.exit(fail ? 1 : 0);

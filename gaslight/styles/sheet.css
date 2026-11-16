@@ -4412,6 +4412,13 @@
   background: var(--teal-deep)
 }
 
+.techeck {
+  gap: var(--space-1);
+  font-size: calc(12px * var(--fs));
+  color: var(--text-soft);
+  cursor: pointer
+}
+
 .tehint {
   margin: 0;
   font-size: calc(9px * var(--fs));
