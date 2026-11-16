@@ -314,6 +314,8 @@ function drawerHtml(ch) {
         <div class="scresrow" data-cres-row="${esc(r.id)}">
           <input type="text" data-cres-label value="${esc(r.label)}" maxlength="18" title="Name" aria-label="Name">
           <label>max <input type="number" inputmode="numeric" min="0" data-cres-max value="${r.max}"></label>
+          <label title="Regained on a Press On: a number, or empty for nothing">Press On <input type="text" class="cresrest" data-cres-po value="${esc(r.po || '')}" maxlength="8" placeholder="0"></label>
+          <label title="Regained on a Long Rest: a number, full, or empty for nothing">Long Rest <input type="text" class="cresrest" data-cres-lr value="${esc(r.lr || '')}" maxlength="8" placeholder="none"></label>
           <button type="button" class="tcstep" data-cres-del title="Remove ${esc(r.label)}">&#10005;</button>
         </div>`).join('')}
       <div class="scresrow add">
@@ -322,8 +324,9 @@ function drawerHtml(ch) {
         <button type="button" class="tbbtn" data-cres-add>+ Add</button>
       </div>
       <div class="hint">Anything that is not Mana or the class resource. A new
-        one starts full. Long Rest leaves these alone: what refills one is the
-        class's rule, so set it back by hand.</div>
+        one starts full. What refills one is the class's rule: write a number
+        or "full" under Press On and Long Rest, or leave them empty and set it
+        back by hand.</div>
     </div>
   </div>`;
 }
@@ -384,6 +387,7 @@ function recoveryHtml(ch) {
         <label>Mana <input type="number" inputmode="numeric" min="0" data-rec="poMana" value="${r.poMana}"></label>
         <label>Repair <input type="text" data-rec="poArmor" value="${esc(r.poArmor)}" placeholder="d6"></label>
         <label>Healing <input type="text" data-rec="poHeal" value="${esc(r.poHeal)}" placeholder="d6"></label>
+        <label title="Class resource regained on a Long Rest: a number, or empty for all of it">Long Rest resource <input type="text" data-rec="lrResource" value="${esc(r.lrResource || '')}" maxlength="8" placeholder="full"></label>
       </div>
       <div class="hint">Repair adds Crafting, healing adds Survival. Leave a field
         empty to skip that part. Press On also clears every condition lasting a
@@ -629,6 +633,8 @@ function render(host, el) {
     const row = t.closest('[data-cres-row]');
     if (row && t.hasAttribute('data-cres-label')) { editCustomResource(ch, row.dataset.cresRow, { label: t.value }); return changed('res.custom'); }
     if (row && t.hasAttribute('data-cres-max')) { editCustomResource(ch, row.dataset.cresRow, { max: t.value }); return changed('res.custom'); }
+    if (row && t.hasAttribute('data-cres-po')) { editCustomResource(ch, row.dataset.cresRow, { po: t.value }); return changed('res.custom'); }
+    if (row && t.hasAttribute('data-cres-lr')) { editCustomResource(ch, row.dataset.cresRow, { lr: t.value }); return changed('res.custom'); }
   };
 
   const onKey = e => {

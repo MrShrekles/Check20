@@ -47,7 +47,7 @@ const phone = () => ({
     wealth: 12, theme: { a1: '#aa3355', a2: '#33aa55' }, notes: 'n', npcs: [{ name: 'Ola', loyalty: 2 }],
     favoriteSpells: ['Spark'], featureOverrides: {},
     pressOnUsed: 1, longRestUsed: true, poUsesMax: 3, poResource: 1, poMana: 2,
-    poArmor: 'd6', poHealing: 'd8', poDesc: 'grit teeth', lrDesc: 'sleep',
+    poArmor: 'd6', poHealing: 'd8', poDesc: 'grit teeth', lrDesc: 'sleep', lrResource: '1',
   },
   resources: {
     hp: { current: 4, max: 9, bonus: 1 }, armor: { current: 2, max: 3, bonus: 1 }, MN: { current: 5, max: 7, flat: 7 },

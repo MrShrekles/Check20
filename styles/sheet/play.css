@@ -524,6 +524,15 @@
   width: 60px
 }
 
+.c20-play--touch .scresrow {
+  flex-wrap: wrap
+}
+
+.c20-play--touch .scresrow input.cresrest {
+  flex: 0 0 4.5em;
+  width: 4.5em
+}
+
 .c20-play--touch .scresrow label {
   display: flex;
   align-items: center;

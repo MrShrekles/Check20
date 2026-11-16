@@ -31,7 +31,7 @@
      progression  { pathChecked { 'Entry:i': true }, talentChecked { … },
                     gains { 'Entry:i': { type, key? } }, otherGains [], xp }
      recovery     { poUses, poResource, poMana, poArmor, poHeal,
-                    pressOnUsed, longRestUsed, poDesc?, lrDesc? }
+                    pressOnUsed, longRestUsed, poDesc?, lrDesc?, lrResource? }
 
    Anything else on a character — the phone's Press On counters, the table's
    token colour — rides along untouched. Neither app has to understand the
@@ -346,6 +346,7 @@ const RECOVERY = [
   ['poUsesMax', 'poUses'], ['poResource', 'poResource'], ['poMana', 'poMana'],
   ['poArmor', 'poArmor'], ['poHealing', 'poHeal'], ['pressOnUsed', 'pressOnUsed'],
   ['longRestUsed', 'longRestUsed'], ['poDesc', 'poDesc'], ['lrDesc', 'lrDesc'],
+  ['lrResource', 'lrResource'],
 ];
 
 /* What the phone keeps at the top of its save rather than in `char`. */

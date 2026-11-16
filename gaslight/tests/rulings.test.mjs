@@ -65,6 +65,48 @@ const read = p => readFileSync(new URL('../../' + p, import.meta.url), 'utf8');
   ok(tray.includes("['adv', 'dis'].includes(input.rollType) ? input.rollType : 'flat'"), 'the tray knows flat, Advantage and Disadvantage, nothing else');
 }
 
+/* ---- R7 and R3: what a rest gives each resource is written on the sheet ---- */
+{
+  const rec = await import('../../scripts/check20/recovery.js');
+  const resrc = await import('../../scripts/check20/resources.js');
+  is([rec.regained('', 1, 3), rec.regained('none', 1, 3), rec.regained('full', 1, 3), rec.regained('1', 1, 3), rec.regained('9', 1, 3), rec.regained('2', 5, 3)],
+    [null, null, 3, 2, 3, 5], 'empty leaves it, full fills it, a number adds up to the maximum and never takes away');
+
+  const fresh = () => ({
+    name: 'Mara', checks: {}, conditions: [],
+    res: { hp: { current: 1, max: 0, bonus: 0 }, armor: { current: 0, max: 0 }, mana: { current: 0, max: 0 },
+      classRes: { current: 0, max: 3, label: 'Merchant Tokens' }, custom: [] },
+  });
+
+  const plain = fresh();
+  const out = rec.longRest(plain);
+  is(plain.res.classRes.current, 3, 'with nothing written, a Long Rest fills the class resource as before');
+  ok(out.gains.includes('Merchant Tokens full'), 'and says so');
+
+  const merchant = fresh();
+  rec.recoveryOf(merchant).lrResource = '1';
+  const got = rec.longRest(merchant);
+  is(merchant.res.classRes.current, 1, 'a Merchant regains 1 token on a Long Rest, not all three (R3)');
+  ok(got.gains.includes('1 Merchant Tokens') && !got.gains.includes('Merchant Tokens full'), 'and the chat line says 1');
+
+  const ch = fresh();
+  const rage = resrc.addCustomResource(ch, 'Rage', 4), ki = resrc.addCustomResource(ch, 'Ki', 5), luck = resrc.addCustomResource(ch, 'Charges', 2);
+  rage.current = 0; ki.current = 0; luck.current = 0;
+  resrc.editCustomResource(ch, rage.id, { po: '1', lr: 'full' });
+  resrc.editCustomResource(ch, ki.id, { lr: '2' });
+  const po = rec.pressOn(ch, { roll: () => 0 });
+  is([rage.current, ki.current, luck.current], [1, 0, 0], 'Press On gives a resource what its row says, and nothing to the others');
+  ok(po.gains.includes('1 Rage'), 'and lists it');
+  const lr = rec.longRest(ch);
+  is([rage.current, ki.current, luck.current], [4, 2, 0], 'Long Rest: full, a number, and left alone');
+  ok(lr.gains.includes('Rage full') && lr.gains.includes('2 Ki'), 'each named in the chat line');
+
+  const play = read('scripts/check20/sheet/sections/play.js');
+  ok(play.includes('data-rec="lrResource"') && play.includes('data-cres-po') && play.includes('data-cres-lr'), 'the Play section has a place to write all three');
+  const merchantText = JSON.parse(read('data/classes.json')).classes.find(c => c.name === 'Merchant').features[0].description;
+  ok(/3 Merchant Tokens/.test(merchantText) && /Regain 1 on a long rest/i.test(merchantText), 'the Merchant text still says 3 tokens, 1 back on a long rest');
+}
+
 console.log(`\n  ${pass} passed, ${fail} failed\n`);
 for (const f of fails) console.log('  FAIL  ' + f + '\n');
 process.exit(fail ? 1 : 0);

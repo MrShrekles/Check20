@@ -21,7 +21,45 @@ export const RECOVERY_DEFAULTS = {
   poMana: 1,        // mana recovered
   poArmor: 'd6',    // armor repaired, plus Crafting
   poHeal: 'd6',     // wounds healed, plus Survival
+  lrResource: '',   // class resource regained on a Long Rest: empty is all of it
 };
+
+/* What a rest gives a resource is the class's rule, and class options change
+   it (ruled 2026-11-15, R7; the Merchant regains 1 token on a Long Rest, not
+   all three, R3). So it is written per resource, as a few words:
+
+     ''  or 'none'   nothing: the rest leaves it alone
+     'full'          back to its maximum
+     a number        that many, up to the maximum
+
+   The class resource keeps its Press On number in `recovery.poResource` and
+   its Long Rest words in `recovery.lrResource` (empty there means full, as it
+   always did). A resource of the player's own keeps both on itself: `po` and
+   `lr`, both empty until the player says otherwise. */
+
+/** What the words give: the new current value, or null for "leave it". */
+export function regained(spec, current, max) {
+  const s = String(spec ?? '').trim().toLowerCase();
+  const cur = +current || 0, top = Math.max(0, +max || 0);
+  if (!s || s === 'none' || s === '0') return null;
+  if (s === 'full' || s === 'all') return Math.max(cur, top);
+  const n = Math.floor(+s);
+  if (!(n > 0)) return null;
+  return Math.max(cur, Math.min(top, cur + n));
+}
+
+/* Apply `spec` to every resource of the player's own; returns the gain lines. */
+function restCustom(ch, which) {
+  const gains = [];
+  for (const r of (Array.isArray(ch.res?.custom) ? ch.res.custom : [])) {
+    const to = regained(r?.[which], r.current, r.max);
+    if (to == null || to <= (+r.current || 0)) continue;
+    gains.push(to >= r.max && which === 'lr' && /^(full|all)$/i.test(String(r.lr).trim())
+      ? `${r.label} full` : `${to - (+r.current || 0)} ${r.label}`);
+    r.current = to;
+  }
+  return gains;
+}
 
 /* The rule as the Companion words it, shown when the player has written no
    description of their own (recovery.poDesc / recovery.lrDesc). */
@@ -78,6 +116,8 @@ export function pressOn(ch, { durationOf, roll } = {}) {
     }
   }
 
+  gains.push(...restCustom(ch, 'po'));
+
   if (r.poMana > 0) {
     const mm = manaMax(ch);
     const before = res.mana.current;
@@ -131,7 +171,15 @@ export function longRest(ch, { durationOf } = {}) {
   const res = ch.res;
   res.hp.current = woundsMax(ch);
   res.mana.current = manaMax(ch);
-  res.classRes.current = res.classRes.max;
+  /* Empty means all of it; a number is that many (the Merchant's 1). */
+  const lrSpec = String(r.lrResource ?? '').trim();
+  const resBefore = +res.classRes.current || 0;
+  const resTo = lrSpec ? regained(lrSpec, resBefore, res.classRes.max) : res.classRes.max;
+  if (resTo != null) res.classRes.current = resTo;
+  const resLabel = res.classRes.label || 'Resource';
+  const resLine = res.classRes.current >= res.classRes.max ? `${resLabel} full`
+    : res.classRes.current > resBefore ? `${res.classRes.current - resBefore} ${resLabel}` : null;
+  const own = restCustom(ch, 'lr');
   res.armor.current = Math.max(res.armor.current, Math.ceil(res.armor.max / 2));
 
   // Wounds are full, and healing is what ends Injured.
@@ -148,7 +196,8 @@ export function longRest(ch, { durationOf } = {}) {
     gains: [
       'Wounds full',
       'Mana full',
-      `${res.classRes.label || 'Resource'} full`,
+      resLine,
+      ...own,
       `Armor to ${res.armor.current}`,
       gone.length ? 'Cleared ' + gone.join(', ') : 'No conditions to clear',
       left ? 'Still carrying ' + ch.conditions.join(', ') : null,

@@ -111,10 +111,14 @@ export function setCustomResource(ch, id, value) {
  * value down with it; a higher one leaves it, since a bigger pool is not a
  * refill. An empty name keeps the old one.
  */
-export function editCustomResource(ch, id, { label, max } = {}) {
+export function editCustomResource(ch, id, { label, max, po, lr } = {}) {
   const r = findCustomResource(ch, id);
   if (!r) return null;
   if (label != null && String(label).trim()) r.label = String(label).trim();
+  /* What a Press On and a Long Rest give it (R7): a number, "full", or empty
+     for nothing. Read by scripts/check20/recovery.js. */
+  if (po != null) r.po = String(po).trim().slice(0, 8);
+  if (lr != null) r.lr = String(lr).trim().slice(0, 8);
   if (max != null) {
     r.max = clampMax(max);
     r.current = Math.min(r.current || 0, r.max);

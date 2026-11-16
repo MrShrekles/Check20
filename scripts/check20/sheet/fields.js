@@ -120,6 +120,7 @@ const ROWS = [
   ['press.desc', 'play', 'Press On Description', 'recovery.poDesc', 'text', T, T, T, T, ['poDesc', 'po-desc']],
   ['rest.used', 'play', 'Long Rest', 'recovery.longRestUsed', 'toggle', T, T, T, T, ['longRestUsed', 'long-rest-1']],
   ['rest.desc', 'play', 'Long Rest Description', 'recovery.lrDesc', 'text', T, T, T, T, ['lrDesc', 'lr-desc']],
+  ['rest.resource', 'play', 'Long Rest Class Resource', 'recovery.lrResource', 'text', T, T, T, T, ['lrResource', 'lrResource']],
 
   // ---- Features ----
   ['class', 'features', 'Class', 'classKey', 'text', T, T, T, T, ['data-pick', 'class-select']],

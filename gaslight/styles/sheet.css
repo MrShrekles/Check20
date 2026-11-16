@@ -4580,6 +4580,15 @@
   color: var(--cream)
 }
 
+.scresrow {
+  flex-wrap: wrap
+}
+
+.scresrow input.cresrest {
+  flex: 0 0 4.5em;
+  width: 4.5em
+}
+
 .scresrow.add {
   margin-top: var(--space-2)
 }
