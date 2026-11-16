@@ -704,6 +704,30 @@ body.resizing-side canvas {
   color: var(--text-soft)
 }
 
+/* The Narrator's hidden box on an entry (R11): set apart from the body so it
+   is never mistaken for what the players read. */
+.jsecret {
+  display: block;
+  margin-top: var(--space-2);
+  padding: var(--space-1);
+  border: 1px dashed var(--edge);
+  border-radius: var(--radius-sm)
+}
+
+.jsecret span {
+  display: block;
+  margin-bottom: var(--space-half);
+  font-size: calc(9.5px * var(--fs));
+  letter-spacing: .8px;
+  text-transform: uppercase;
+  color: var(--cream)
+}
+
+.jsecret textarea {
+  width: 100%;
+  min-height: 0
+}
+
 .jnoteadd {
   display: flex;
   gap: var(--space-1);

@@ -59,6 +59,9 @@ export function journalMatches(j, query, { notes = [], thread = [] } = {}) {
 /**
  * What the narrator's browser writes for one shared entry.
  *
+ * Field by field, never the entry whole: `secret`, the Narrator's hidden box
+ * (R11), must not go, and neither must anything added to an entry later.
+ *
  * `order` is the entry's place in the list (see sharedOrders), so a player's
  * list reads in the order the narrator keeps it. The narrator's own notes go
  * up under their uid; anyone else's are not the narrator's to write here.

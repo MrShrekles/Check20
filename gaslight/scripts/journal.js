@@ -596,6 +596,8 @@ export function initJournalSearch() {
 function renderEntries(entries, list, readOnly, names, depth = 0) {
   entries.forEach(j => {
     const notes = notesFor(j);
+    // The hidden box (R11) is the Narrator's alone, and Player view hides it too.
+    const narratorOnly = !readOnly && !asPlayer();
     const c = document.createElement('div');
     c.className = 'card' + (j.open ? ' open' : '');
     c.dataset.entry = j.id;
@@ -628,6 +630,11 @@ function renderEntries(entries, list, readOnly, names, depth = 0) {
           ${chatSyncing() ? `<button class="tbbtn" data-a="show" ${isShared(j) ? '' : 'disabled'}
             title="${isShared(j) ? `Pop it up now for ${esc(sharedWithParty(j) ? 'the party' : audienceLabel(j))}, and say so in the chat` : 'Share it first: Show pops it up for whoever it is shared with'}">Show</button>` : ''}
         </div>`}
+        ${narratorOnly ? `
+        <label class="jsecret" title="Only you see this. It is never sent to the room, shared or not.">
+          <span>Narrator only</span>
+          <textarea data-f="secret" rows="2" placeholder="Hidden notes: what the entry does not say">${esc(j.secret || '')}</textarea>
+        </label>` : ''}
         <div class="jnotes"></div>
         <div class="jnoteadd">
           <input data-f="note" placeholder="Add a note…" maxlength="400">
@@ -696,6 +703,11 @@ function renderEntries(entries, list, readOnly, names, depth = 0) {
         c.querySelector('.title').textContent = this.value || 'Untitled';
       });
       c.querySelector('[data-f=body]').addEventListener('input', function () { j.body = this.value; });
+      /* The Narrator's hidden box (R11). Kept on the entry as `secret`, which
+         entryPayload (journalshare.js) never copies to the room. */
+      c.querySelector('[data-f=secret]')?.addEventListener('input', function () {
+        if (this.value.trim()) j.secret = this.value; else delete j.secret;
+      });
       // Regroup only once the field is left, so the card is not torn out from
       // under the caret on every keystroke.
       c.querySelector('[data-f=folder]').addEventListener('change', function () {

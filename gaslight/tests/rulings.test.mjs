@@ -159,6 +159,18 @@ const read = p => readFileSync(new URL('../../' + p, import.meta.url), 'utf8');
   ok(read('gaslight/scripts/tokenedit.js').includes('data-te="showHealth"'), 'token settings has the box');
 }
 
+/* ---- R11: a hidden box on each journal entry that only the Narrator sees ---- */
+{
+  const { entryPayload } = await import('../scripts/journalshare.js');
+  const entry = { id: 'j1', title: 'The Inn', body: 'A warm room.', secret: 'The innkeeper is the cultist.', notes: [], visibility: 'party' };
+  const sent = entryPayload(entry, 0, 'narrator-uid');
+  ok(!('secret' in sent) && !JSON.stringify(sent).includes('cultist'), 'the hidden box never goes to the room, even on a shared entry');
+  is(sent.body, 'A warm room.', 'the body still does');
+  const journal = read('gaslight/scripts/journal.js');
+  ok(journal.includes('${narratorOnly ? `') && journal.includes('data-f="secret"'), 'the box is drawn for the Narrator only');
+  ok(/const narratorOnly = [^;]*!asPlayer\(\)/.test(journal), 'and not in Player view');
+}
+
 console.log(`\n  ${pass} passed, ${fail} failed\n`);
 for (const f of fails) console.log('  FAIL  ' + f + '\n');
 process.exit(fail ? 1 : 0);
