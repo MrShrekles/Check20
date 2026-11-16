@@ -7,6 +7,7 @@
    ones a feature needs, then read them synchronously with `get(name)`. */
 
 import { speciesListIn, allEntriesIn } from '../../scripts/check20/sheet/lookups.js';
+import { noteFreeSteps } from '../../scripts/check20/rules.js';
 
 const BASE = '../data/';
 
@@ -35,6 +36,7 @@ function fetchOne(name) {
       const value = UNWRAP[name] ? UNWRAP[name](json) : json;
       cache.set(name, value);
       inflight.delete(name);
+      if (name === 'class-new') noteFreeSteps(value);   // which steps are opening ones (R1)
       return value;
     })
     .catch(err => {

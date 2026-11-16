@@ -307,8 +307,38 @@ export const GAIN_TYPES = ['check', 'mana', 'classRes'];
 export const stepKey = (entryName, i) => `${entryName}:${i}`;
 export const stepIndexOf = key => +String(key).slice(String(key).lastIndexOf(':') + 1);
 
-/** The opening step is the free one: choosing the path gives it. */
-export const isFreeStep = i => i === 0;
+/* The opening step is the free one: choosing the path gives it. A few
+   entries open with two (Bannerlord, Boneclad, Demonologist): the data gives
+   both `step: 0`, and both come at creation (ruled 2026-11-15, R1). Which
+   indexes those are is read out of class-new.json once, when an app loads it
+   (noteFreeSteps); until then only index 0 is known to be free. */
+const FREE = new Map();   // entry name -> [index, ...] of the opening steps past the first
+
+/** Tell the rules which steps are opening ones. `classNew` is class-new.json's
+    `classes`. Safe to call again. */
+export function noteFreeSteps(classNew) {
+  for (const list of Object.values(classNew || {})) {
+    for (const e of Object.values(list || {})) {
+      for (const kind of ['path', 'talent']) {
+        const extra = [];
+        (e?.[kind]?.steps || []).forEach((s, i) => { if (i > 0 && +s?.step === 0) extra.push(i); });
+        if (extra.length) FREE.set(e.name, extra);
+      }
+    }
+  }
+}
+
+/** Every opening index of an entry: 0, and any other step the data marks 0. */
+export const freeIndexes = entryName => [0, ...(FREE.get(entryName) || [])];
+
+/** True for an opening step. Without the entry's name only index 0 is known. */
+export const isFreeStep = (i, entryName) => i === 0 || (FREE.get(entryName) || []).includes(i);
+
+/** The same, from a stored key (`Name:index`). */
+export const isFreeKey = key => {
+  const k = String(key), at = k.lastIndexOf(':');
+  return isFreeStep(+k.slice(at + 1), k.slice(0, at));
+};
 
 const heldOf = prog => ({ ...(prog?.pathChecked || {}), ...(prog?.talentChecked || {}) });
 
@@ -316,7 +346,7 @@ const heldOf = prog => ({ ...(prog?.pathChecked || {}), ...(prog?.talentChecked 
 export function gainsHeld(prog) {
   const held = heldOf(prog);
   return Object.entries(prog?.gains || {})
-    .filter(([key]) => held[key] && !isFreeStep(stepIndexOf(key)))
+    .filter(([key]) => held[key] && !isFreeKey(key))
     .map(([, g]) => g)
     .filter(Boolean);
 }
@@ -330,7 +360,7 @@ export const classResGainIn = prog => gainsHeld(prog).filter(g => g.type === 'cl
 export function unassignedIn(prog) {
   const held = heldOf(prog);
   const gains = prog?.gains || {};
-  return Object.keys(held).filter(k => held[k] && !isFreeStep(stepIndexOf(k)) && !gains[k]);
+  return Object.keys(held).filter(k => held[k] && !isFreeKey(k) && !gains[k]);
 }
 
 /** One line for a stored grant: "+1 Agility", "+1 Mana", "+1 Grit". */

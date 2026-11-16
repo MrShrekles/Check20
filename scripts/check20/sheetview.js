@@ -23,7 +23,7 @@
    Pure apart from the timers the publisher is handed. */
 
 import { toCanonical, withOverride, speciesFeatureKey, speciesSubKey } from './shape.js';
-import { ALL_CHECKS, stepKey, isFreeStep, gainText } from './rules.js';
+import { ALL_CHECKS, stepKey, isFreeStep, isFreeKey, gainText } from './rules.js';
 import { equippedOf, packOf, qtyOf, cleanFrom, cleanHistory, fromLabel, historyLines, equippedGroups, handsAvailable } from './inventory.js';
 import { checkTotal, checkGain } from './character.js';
 import { classFeatureList, speciesFeatureList } from './featurelist.js';
@@ -228,7 +228,7 @@ function fullOf(ch, data) {
     const steps = arr(entry?.[kind]?.steps);
     let any = false;
     steps.forEach((s, i) => {
-      if (!(isFreeStep(i) || heldAt(entry.name, i))) return;
+      if (!(isFreeStep(i, entry.name) || heldAt(entry.name, i))) return;
       any = true;
       addCard({ key: stepKey(entry.name, i), name: s.name, effect: textOf(s.description), action: s.action, check: s.check,
         range: s.range, damage: s.damage, damageType: s.damageType, duration: s.duration, tag });
@@ -244,11 +244,11 @@ function fullOf(ch, data) {
       const gain = prog.gains?.[k];
       return {
         i, name: str(s.name, NAME_MAX), action: str(s.action, 40), summary: str(textOf(s.description), LINE_MAX),
-        held: !!store?.[k], free: isFreeStep(i), gain: gain ? gainText(gain, ch.res?.classRes?.label) : '',
+        held: !!store?.[k], free: isFreeStep(i, entry.name), gain: gain ? gainText(gain, ch.res?.classRes?.label) : '',
       };
     }),
   });
-  const paid = store => Object.entries(store || {}).filter(([k, on]) => on && !isFreeStep(+k.slice(k.lastIndexOf(':') + 1))).length;
+  const paid = store => Object.entries(store || {}).filter(([k, on]) => on && !isFreeKey(k)).length;
   const xp = num(prog.xp);
   const spent = (paid(prog.pathChecked) + paid(prog.talentChecked)) * STEP_COST;
 

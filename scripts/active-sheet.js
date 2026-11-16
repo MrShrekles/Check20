@@ -317,6 +317,7 @@ async function loadClassData() {
         const optJson = await optRes.json();
         classBaseData = baseJson?.classes || [];
         classOptData = optJson?.classes || {};
+        window.Check20?.noteFreeSteps?.(classOptData);   // which steps are opening ones (R1)
         onClassDataForShape();
         if (state.char.classKey) {
             calcManaMax();

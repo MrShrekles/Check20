@@ -315,6 +315,27 @@ const { xpSpent, xpAvailable, isFree, XP_PER_STEP } =
 ok(isFree(0), 'step 0 is the free one');
 ok(!isFree(1) && !isFree(5), 'nothing else is');
 
+/* R1: an entry may open with two steps (both `step: 0` in the data). Both are
+   free and both come with choosing it. */
+{
+  const rules = await import('../../scripts/check20/rules.js');
+  const steps = await import('../../scripts/check20/steps.js');
+  const id = await import('../../scripts/check20/identity.js');
+  const entry = { name: 'Twofold', talent: { steps: [{ step: 0, name: 'A' }, { step: 0, name: 'B' }, { step: 1, name: 'C' }] } };
+  rules.noteFreeSteps({ tank: [entry] });
+  ok(rules.isFreeStep(1, 'Twofold') && !rules.isFreeStep(2, 'Twofold'), 'the second step 0 is free, the next is not');
+  ok(rules.isFreeKey('Twofold:1') && !rules.isFreeKey('Steadfast:1'), 'free by key, and only for that entry');
+  const ch = { talentName: 'Twofold', progression: { xp: 20 } };
+  id.grantOpeningSteps(ch);
+  ok(ch.progression.talentChecked['Twofold:0'] && ch.progression.talentChecked['Twofold:1'], 'both opening steps are granted');
+  is(steps.xpSpent(ch), 0, 'neither costs XP');
+  const rows = steps.stepRows(ch, entry, 'talent');
+  ok(rows[1].free && !rows[1].refundable, 'the second opening step cannot be given back');
+  ok(steps.takeStep(ch, entry, 'talent', 2).ok && steps.xpSpent(ch) === 20, 'the next step costs 20');
+  ch.progression.gains = { 'Twofold:1': { type: 'mana' }, 'Twofold:2': { type: 'mana' } };
+  is(rules.manaGainIn(ch.progression), 1, 'an opening step gives no grant');
+}
+
 {
   const ch = { progression: { xp: 100, pathChecked: {}, talentChecked: {} } };
   ch.progression.pathChecked['Steadfast:0'] = true;

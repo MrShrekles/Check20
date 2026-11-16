@@ -58,7 +58,7 @@ Still owed (the user decides; nobody else)
 - Full text of older D items: `gaslight/ROADMAP.md` section 5.
 
 Given 2026-11-15 (each is now open work unless marked done)
-- [ ] R1 Steps: every step costs 20 XP. Bannerlord, Boneclad and Demonologist have two step-0 features and get both at creation. Fix `isFreeStep` (`scripts/check20/rules.js:311`) to read the row's own `step` value, not its index.
+- [x] R1 Steps (built 2026-11-15): every step costs 20 XP; Bannerlord, Boneclad and Demonologist get both step-0 features at creation, free. `noteFreeSteps` in `scripts/check20/rules.js` reads the data's own `step: 0`; both loaders call it. Check: pick Bannerlord, both banners listed, 0 XP spent. Data note: six entries list steps out of order (tank path 4 before 3; support, professional and merchant paths): fix in the Forge.
 - [x] R2 Mana: every 2 Spirit gives +1 max Mana; class Mana adds to it (as built).
 - [ ] R3 Merchant: has 3 Merchant Tokens, not a Mana pool; "restore +3 Mana" is one thing a token buys. Check the detector does not count it as Mana (the earlier drop by 3 was right) and that tokens show as the class resource, regain 1 on a Long Rest.
 - [ ] R4 Diagonals: Pathfinder style, alternating 5 ft then 10 ft. Ruler, movement and range all use it. Optional per-scene dropdown (5/10 default, 5 flat, true distance).

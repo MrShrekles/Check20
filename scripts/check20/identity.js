@@ -22,7 +22,7 @@
 
    Pure: no DOM, no storage, no network. */
 
-import { stepKey } from './rules.js';
+import { stepKey, freeIndexes } from './rules.js';
 import { addStartingKit } from './inventory.js';
 
 export const CLASS_KEYS = ['tank', 'support', 'professional', 'merchant', 'mage'];
@@ -30,12 +30,13 @@ export const CLASS_KEYS = ['tank', 'support', 'professional', 'merchant', 'mage'
 export const titleCase = s => (s ? s[0].toUpperCase() + s.slice(1) : '');
 
 /** Mark the opening step (step 0) of whichever path and talent the character
-    has: granted, never bought. Safe to call repeatedly. */
+    has: granted, never bought. An entry with two opening steps gets both
+    (R1). Safe to call repeatedly. */
 export function grantOpeningSteps(ch) {
   if (!ch) return ch;
   const prog = ch.progression ||= {};
-  if (ch.pathName) (prog.pathChecked ||= {})[stepKey(ch.pathName, 0)] = true;
-  if (ch.talentName) (prog.talentChecked ||= {})[stepKey(ch.talentName, 0)] = true;
+  if (ch.pathName) for (const i of freeIndexes(ch.pathName)) (prog.pathChecked ||= {})[stepKey(ch.pathName, i)] = true;
+  if (ch.talentName) for (const i of freeIndexes(ch.talentName)) (prog.talentChecked ||= {})[stepKey(ch.talentName, i)] = true;
   return ch;
 }
 

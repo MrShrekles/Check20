@@ -19,21 +19,20 @@
 
    Pure: no DOM. */
 
-import { stepKey, isFreeStep, gainText, ALL_CHECKS, checkLabel, CHECK_CAP } from './rules.js';
+import { stepKey, isFreeStep, isFreeKey, gainText, ALL_CHECKS, checkLabel, CHECK_CAP } from './rules.js';
 import { checkTotal, checkAtCap, manaMax, unassignedSteps } from './character.js';
 import { grantOpeningSteps } from './identity.js';
 
 export const XP_PER_STEP = 20;
 
-/* Step 0 is the path's own: granted, never bought. */
+/* Step 0 is the path's own: granted, never bought. So is a second opening
+   step, where the data has one (rules.js noteFreeSteps). */
 export const isFree = isFreeStep;
-
-const indexOfKey = key => +String(key).slice(String(key).lastIndexOf(':') + 1);
 
 /** XP spent: 20 for every step held past the opening one. */
 export function xpSpent(ch) {
   const paid = store => Object.entries(store || {})
-    .filter(([key, on]) => on && !isFree(indexOfKey(key)))
+    .filter(([key, on]) => on && !isFreeKey(key))
     .length;
   return (paid(ch?.progression?.pathChecked) + paid(ch?.progression?.talentChecked)) * XP_PER_STEP;
 }
@@ -75,8 +74,8 @@ export function stepRows(ch, entry, kind) {
     const state = on ? 'taken' : (!linear || i === 0 || has(i - 1)) ? 'next' : 'locked';
     return {
       step, i, key, state,
-      free: isFree(i),
-      refundable: on && !isFree(i) && (!linear || !has(i + 1)),
+      free: isFree(i, entry.name),
+      refundable: on && !isFree(i, entry.name) && (!linear || !has(i + 1)),
       gain: gains[key] || null,
     };
   });
