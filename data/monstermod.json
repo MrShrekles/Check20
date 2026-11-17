@@ -41,7 +41,7 @@
     "spell": {
       "name": "Frost Breath",
       "damage": "1d6",
-      "type": "Cold"
+      "type": "Ice"
     },
     "spells": [],
     "features": [
@@ -231,7 +231,7 @@
     "spell": {
       "name": "Ruin Curse",
       "damage": "1d6",
-      "type": "Arcane"
+      "type": "Psychic"
     },
     "spells": [],
     "features": [
@@ -348,7 +348,7 @@
     "spell": {
       "name": "Arcane Burst",
       "damage": "1d8",
-      "type": "Arcane"
+      "type": "Psychic"
     },
     "spells": [],
     "features": [
@@ -375,7 +375,7 @@
     "ranged": {
       "name": "Integrated Cannon",
       "damage": "1d8",
-      "type": "Tech"
+      "type": "Impact"
     },
     "spell": null,
     "spells": [],
@@ -404,7 +404,7 @@
     "spell": {
       "name": "Crystal Shard",
       "damage": "1d6+1d4",
-      "type": "Crystal"
+      "type": "Piercing"
     },
     "spells": [],
     "features": [
@@ -460,7 +460,7 @@
     "spell": {
       "name": "Temporal Lash",
       "damage": "1d6",
-      "type": "Chrono"
+      "type": "Psychic"
     },
     "spells": [],
     "features": [
@@ -490,7 +490,7 @@
     "spell": {
       "name": "Chaos Bolt",
       "damage": "1d6+1d6",
-      "type": "Chaos"
+      "type": "Vozian"
     },
     "spells": [],
     "features": [
@@ -608,7 +608,7 @@
     "spell": {
       "name": "Holy Smite",
       "damage": "1d8",
-      "type": "Radiant"
+      "type": "Solar"
     },
     "spells": [],
     "features": [
@@ -636,7 +636,7 @@
     "melee": {
       "name": "Wild Frenzy",
       "damage": "2d6",
-      "type": "Physical"
+      "type": "Slashing"
     },
     "ranged": null,
     "spell": null,

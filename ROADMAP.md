@@ -136,7 +136,7 @@ README phases 5 to 7. WebRTC. Room levels, floors, linked scenes, transitions. F
 Done: codex UI on Species, Spells, Gear, Weapons, Armor, Unions, Curses, Enchanted, Crafting, Conditions, Progression Items, Reference; row accents; `makeCodexImage()`; monster and gear accents. Gods page keeps its own card and tree UI on purpose.
 
 Data
-- [ ] `monstermod.json`: 8 damage types not in `damage.json`'s 17 (Arcane, Cold, Tech, Crystal, Chrono, Chaos, Radiant, Physical). Breaks the damage-table lookup on mod cards.
+- [x] `monstermod.json` damage types (2026-11-17, ruled: the normal types only): Cold to Ice, Radiant to Solar, Chaos to Vozian, Crystal to Piercing, Tech to Impact, Physical to Slashing, Arcane and Chrono to Psychic. `monster-damage.test.mjs` holds both monster files to `damage.json`.
 - [ ] Monsterbase attacks, refinement pass in the Forge: names repeat per body plan (every Predator reads "Rending Bite"); a few mined types are off (Hellknight's Oathbrand came out Acid, should be Vozian).
 - [ ] Magic Items: placeholder in `enchanted.html` progression tab.
 - [ ] 155 species have no image.
