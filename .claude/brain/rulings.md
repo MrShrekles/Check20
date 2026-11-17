@@ -28,6 +28,10 @@ What the user has ruled, one line each, with where the rule lives in code. Read 
 - In the dark a token sees to its low-light distance and no further; the outer half of that is dim. A lamp or torch lights 30 ft. No fuel, no carried light. `gaslight/scripts/sight.js`, `lighting.js`.
 - Token health: players see the health of other players' tokens and friendly minions, and conditions on every token. Enemy health stays out of the player's browser unless the Narrator ticks "Show health to players" on that token. `scripts/check20/tokenhealth.js`.
 - Token art lives in token settings; an image gallery shows every stored file with its size and can delete unused ones. Not built: spec S1.
+- The token art controls get room: a bigger popup, or a panel on the right side of the screen, not squeezed into the small token settings popup (2026-11-17).
+- A held stance shows on the token on the map, not only on the character chip (2026-11-17).
+- The Companion mini map is a late-stage idea; where it fits is not decided (2026-11-17).
+- Monster damage types are the normal damage types in `data/damage.json`; no monster-only types (2026-11-17).
 
 ## Journal and chat
 - A shared entry's Narrator notes go to players. Each entry also has a hidden box only the Narrator sees (`j.secret`), never sent to the room. `gaslight/scripts/journal.js`, `journalshare.js`.

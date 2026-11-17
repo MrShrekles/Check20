@@ -18,11 +18,11 @@ Branch `auth-accounts`, not pushed. Verify: `cd gaslight && npm run verify` (171
 ### 1.1 Open: to do (user's list from the 2026-11-12 hand check, work this first)
 
 Bugs
-- [ ] Stance pip on the character chip did not show (B11). Code read finds no cause; needs one browser look. Spec S8.
+- [x] Stance pip (2026-11-17): the chip pip worked (user's screenshot); what was missing was a mark on the map token. Tokens now wear a gold stance disc on the left edge (first letter, or a count; orange over the cap) and the hover plate names it. `render.js`.
 
 Features
 - [ ] Token editor: drop an image onto a token, with sizing. Spec S1 (with R14).
-- [ ] Companion mini map tab. Proposal first, not code. Spec S9.
+- [P] Companion mini map tab. Late-stage idea (ruled 2026-11-17); where it fits is open. Spec S9.
 
 ### 1.2 Open: carried over
 

@@ -22,7 +22,7 @@ What exists
 
 Steps
 1. Token field: `it.art = { key, w, h, zoom, dx, dy }`. `key` is a mapstore key. `zoom` (default 1) and `dx`, `dy` (default 0, in token radii) are the sizing the roadmap asks for.
-2. Token settings: a "Picture" row with Choose, Remove, a zoom slider (0.5 to 3), and drag-to-place inside a small preview. Dropping an image file on a selected token on the map does the same as Choose (hook the same drop handler `mapbatch.js` uses; a drop that lands on a token goes to the token, not to a new scene).
+2. (Ruled 2026-11-17: the art controls need room. Put them in a larger popup or a panel on the right side of the screen, not inside the small token settings popup; token settings gets a "Picture" button that opens it.) Token settings: a "Picture" row with Choose, Remove, a zoom slider (0.5 to 3), and drag-to-place inside a small preview. Dropping an image file on a selected token on the map does the same as Choose (hook the same drop handler `mapbatch.js` uses; a drop that lands on a token goes to the token, not to a new scene).
 3. Shrink on the way in: draw the file to a canvas at most 256 px on its long side and store that as WebP (fall back to PNG). A token never needs more, and the store is shared with the maps.
 4. Render: when `it.art` is set and its image is loaded, clip to the disc and draw it under the ring, pips and badges. Keep an in-memory cache `Map<key, HTMLImageElement>`; load once, call `requestDraw()` when it arrives. With no image yet, draw the disc as today.
 5. Sync: images live in this browser only (same as local maps today). The key travels on the token; another screen that lacks the image draws the plain disc. Say so in the popup hint. Do not upload to Firebase.

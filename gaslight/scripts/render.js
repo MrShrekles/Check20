@@ -35,6 +35,7 @@ import { presenceVitals } from '../../scripts/check20/narratorset.js';
 import { fixtureLike, footprintCorners, standHeight } from './fixtures.js';
 import { drawFixture, drawTallDrawing } from './fixtureart.js';
 import { paintOrder, standsUp, TALL_DRAWING } from './depth.js';
+import { stancePip } from '../../scripts/check20/stances.js';
 
 /* A token placed for a Companion player has no character here, only the
    summary their phone writes to the room (S6b A2). */
@@ -187,6 +188,8 @@ function hoverLines(it) {
 
   const conds = conditionsOf(it);
   if (conds.length) lines.push(conds.join(', '));
+  const held = it.charId ? stancePip(state.chars.find(c => c.id === it.charId)) : null;
+  if (held) lines.push(`Stance: ${held.title}`);
 
   /* The notes, under the same rule as the card: the narrator reads every one,
      a player only the ones on their own token. The Narrator's first, then the
@@ -1116,6 +1119,27 @@ function drawItem(it, layer) {
       ctx.strokeStyle = 'rgba(8,10,12,.8)';
       ctx.lineWidth = Math.max(1, 1.1 * z);
       ctx.stroke();
+    }
+
+    /* A stance held (B11), on the left edge: a gold disc with the stance's
+       first letter, or how many when there are several, orange when over the
+       cap. The same reading as the character chip (stancePip). */
+    const holder = it.charId ? state.chars.find(c => c.id === it.charId) : null;
+    const st = holder ? stancePip(holder) : null;
+    if (st && z > .35) {
+      const sr = Math.max(6, 7.5 * z);
+      const sx = p.x - r * .98, sy = p.y + ry * .1;
+      ctx.beginPath();
+      ctx.arc(sx, sy, sr, 0, 7);
+      ctx.fillStyle = 'rgba(20,18,12,.94)';
+      ctx.fill();
+      ctx.strokeStyle = st.over ? '#ff9060' : '#d8b048';
+      ctx.lineWidth = Math.max(1.2, 1.5 * z);
+      ctx.stroke();
+      ctx.fillStyle = st.over ? '#ffb090' : '#f0d27a';
+      ctx.font = `700 ${Math.max(7, sr * 1.05)}px Consolas, ui-monospace, monospace`;
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(st.count > 1 ? String(st.count) : st.text.charAt(0).toUpperCase(), sx, sy + 1);
     }
 
     /* Conditions as pips along the bottom edge, so a glance at the token says
