@@ -23,6 +23,10 @@ import { openSheet } from './sheet.js';
 import { showMonsterCard, hideMonsterCard } from './monstercard.js';
 import { showStatCard, hideStatCard } from './statcard.js';
 import { showGroupCard, hideGroupCard, setOpenOne } from './groupcard.js';
+import { copyable, pasteCopies } from './clipboard.js';
+
+/* What Ctrl+C kept, and how many times it has been pasted. */
+let clip = null;
 import { setTool, updateZoomLbl } from './toolbar.js';
 import { isPlayerMode, PLAYER_CHAR_ID } from './session.js';
 import {
@@ -870,6 +874,33 @@ export function initTools() {
     // clears what has already been pinned or drawn.
     if (e.key === 'Enter' && poly) { endPoly(); return; }
     if (e.key === 'Enter' && ui.measure) { endMeasure(); return; }
+    /* Copy and paste (Narrator): Ctrl+C keeps the selected tokens, party and
+       players' tokens left out; Ctrl+V puts fresh copies down one cell to the
+       right, a cell further each time, as one undo. */
+    if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !isPlayerMode() && (e.key === 'c' || e.key === 'C')) {
+      const picked = [...new Set([...ui.sel.group, ui.sel.item].filter(Boolean))].filter(copyable);
+      if (picked.length) {
+        e.preventDefault();
+        clip = { items: picked.map(it => structuredClone(it)), times: 0 };
+        toast(`${picked.length} copied. Ctrl+V puts copies down.`);
+      }
+      return;
+    }
+    if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !isPlayerMode() && (e.key === 'v' || e.key === 'V')) {
+      if (!clip?.items.length) return;
+      e.preventDefault();
+      clip.times++;
+      const g = state.grid.size;
+      const copies = pasteCopies(clip.items, { dx: g * clip.times, dy: 0, newId: id });
+      state.items.push(...copies);
+      remember(createAction(state.items, copies));
+      ui.sel.group = copies.length > 1 ? copies : [];
+      ui.sel.item = copies.length === 1 ? copies[0] : null;
+      if (copies.length > 1) showGroupCard();
+      computeLight(); requestDraw();
+      toast(`${copies.length} pasted`);
+      return;
+    }
     // Select everything in the shown, unlocked groups.
     if ((e.key === 'a' || e.key === 'A') && (e.ctrlKey || e.metaKey) && !isPlayerMode()) {
       e.preventDefault();

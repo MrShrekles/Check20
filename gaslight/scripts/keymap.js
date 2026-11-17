@@ -85,6 +85,7 @@ export const HOTKEYS = [
     ['Shift + arrows', 'Nudge a tenth of a cell', true],
     ['Delete', 'Remove the selection', true],
     ['Ctrl + A', 'Select everything you may move'],
+    ['Ctrl + C, Ctrl + V', 'Copy the selected monsters and tokens, paste fresh copies beside them'],
   ]],
   ['Changing your mind', [
     ['Ctrl + Z', 'Undo a move, a delete, a drawing, or the map\'s place'],
