@@ -431,7 +431,7 @@ body[data-page-title="Monsters"] .monster-card:hover {
 
 /* ===== Monster section ===== */
 #monster {
-    background-image: url('../assets/images/Monsta.png');
+    background-image: url('../assets/web/images/Monsta.webp');
     background-size: 50vw;
     background-repeat: no-repeat;
     background-position: center 200px;

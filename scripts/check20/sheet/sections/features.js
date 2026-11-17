@@ -52,7 +52,7 @@ import {
   CLASS_KEYS, titleCase, grantOpeningSteps, chooseClass, choosePath, chooseTalent, applySpecies,
   giveStartingKit, groupFamilies, shortName, firstLine,
 } from '../../identity.js';
-import { speciesArt } from '../../speciesart.js';
+import { speciesWebArt } from '../../speciesart.js';
 
 /** The data files the section reads. */
 export const FEATURES_DATA = ['species', 'class-new', 'classes'];
@@ -159,7 +159,7 @@ export function speciesLevel(allSpecies, crumb, selected) {
       name: s.name, sub: s.feature_name || '', origin: s.origin,
       selected: s.name === selected,
       text: detemplate(s.feature_effect || ''),
-      art: speciesArt(s.name),
+      art: speciesWebArt(s.name),
       pick: { kind: 'species', value: s.name },
     })),
   };

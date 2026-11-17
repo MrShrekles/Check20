@@ -71,6 +71,17 @@ export function speciesArtFile(name) {
   return BY_KEY.get(key) || `${key}.jpg`;
 }
 
+/** Where the web copies are (spec S12, tools/shrink-images.py): every listed
+    picture has a small WebP of the same name there. */
+export const WEB_DIR = new URL('../../assets/web/species/', import.meta.url).href;
+
+/** The small web copy for a species when its picture is listed; otherwise the
+    original's URL, as speciesArt gives it ('' for no name). */
+export function speciesWebArt(name, base = WEB_DIR) {
+  const listed = BY_KEY.get(artKey(name));
+  return listed ? base + encodeURIComponent(stem(listed) + '.webp') : speciesArt(name);
+}
+
 /** The picture's URL for a species ('' for no name). `base` ends in a slash. */
 export function speciesArt(name, base = ART_DIR) {
   const file = speciesArtFile(name);

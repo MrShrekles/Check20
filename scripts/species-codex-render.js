@@ -115,7 +115,7 @@ function renderSpeciesRow(s) {
 
     const displayName = s.name.replace(/\s*\([^)]*\)/g, '').trim();
     const rarityClass = `rarity-${(s.rarityKey || '').replace(/\s+/g, '-')}`;
-    const cover = s.images?.[0] || `assets/species/${s.slug}.jpg`;
+    const cover = s.images?.[0] || (typeof webImage === 'function' ? webImage(`assets/species/${s.slug}.jpg`) : `assets/species/${s.slug}.jpg`);
 
     const desc = s.description || {};
     const physical     = typeof desc === 'string' ? desc : (desc.physical !== '[TBD]'     ? desc.physical     || '' : '');

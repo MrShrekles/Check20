@@ -533,7 +533,7 @@ function buildSpeciesGrid() {
     document.getElementById('species-grid').innerHTML = visible.map(s => `
         <button class="species-card${s.name === wiz.speciesName ? ' is-sel' : ''}"
                 type="button" data-species="${s.name}">
-            <img class="species-card-img" loading="lazy" decoding="async" src="${IMG_BASE}${slugify(s.name)}.jpg" alt=""
+            <img class="species-card-img" loading="lazy" decoding="async" src="${webImage(`${IMG_BASE}${slugify(s.name)}.jpg`)}" alt=""
                  onerror="this.style.display='none'">
             <div class="species-card-head">
                 <span class="species-name">${titleCase(s.name)}</span>
@@ -551,7 +551,7 @@ function renderSpeciesDetail() {
     if (!s) { detail.hidden = true; return; }
     detail.hidden = false;
     detail.innerHTML = `
-        <img class="species-detail-img" loading="lazy" decoding="async" src="${IMG_BASE}${slugify(s.name)}.jpg" alt="${titleCase(s.name)}"
+        <img class="species-detail-img" loading="lazy" decoding="async" src="${webImage(`${IMG_BASE}${slugify(s.name)}.jpg`)}" alt="${titleCase(s.name)}"
              onerror="this.style.display='none'">
         <div class="species-detail-name">${titleCase(s.name)}</div>
         <p class="species-detail-desc">${(() => {

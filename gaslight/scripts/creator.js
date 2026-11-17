@@ -27,7 +27,7 @@ import {
 } from './features.js';
 import { originColor } from './origins.js';
 import { EXTRA_EQUIPMENT, TRINKETS } from './creation-lists.js';
-import { speciesArt } from '../../scripts/check20/speciesart.js';
+import { speciesWebArt } from '../../scripts/check20/speciesart.js';
 import { artImgHtml } from '../../scripts/check20/sheet/sections/features.js';
 
 export const STEPS = ['class', 'path', 'species', 'stats', 'details', 'review'];
@@ -319,7 +319,7 @@ function speciesStep(ch) {
   if (sp) {
     const card = block(esc(sp.name), ` <span class="opip" style="background:${originColor(sp.origin)};display:inline-block;margin-left:6px"></span>`);
     card.insertAdjacentHTML('beforeend', `
-      ${artImgHtml(speciesArt(sp.name), 'wizart')}
+      ${artImgHtml(speciesWebArt(sp.name), 'wizart')}
       <div class="wizkit"><span>Lineage</span>${esc(sp.lineage)} · ${esc(sp.option)}</div>
       <div class="wizkit"><span>Size</span>${esc(sp.size || '—')} ft · <span>Diet</span>${esc(sp.diet || '—')}</div>
       <div class="wizkit"><span>Language</span>${esc(sp.language || '—')}</div>

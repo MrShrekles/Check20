@@ -90,7 +90,7 @@ function ok(cond, what) {
   const crumb = { lineage: 'Realmsplit', option: null };
   const lv = feat.speciesLevel(SPECIES, crumb, 'Shadowraith');
   is(lv.level, 'species', 'one option: straight to the species');
-  ok(lv.items[0].art.endsWith('/assets/species/Shadowraith.jpg'), 'a species card carries its picture');
+  ok(lv.items[0].art.endsWith('/assets/web/species/Shadowraith.webp'), 'a species card carries its picture (the web copy, S12)');
   ok(lv.items[1].art.endsWith('/assets/species/nobody-yet.jpg'), 'and a missing one its guess');
   const lineages = feat.speciesLevel(SPECIES, { lineage: null, option: null }, '');
   ok(lineages.items.every(i => !i.art), 'lineage cards have no picture');
@@ -118,7 +118,7 @@ function ok(cond, what) {
   ok(headAt > 0 && headAt < bodyAt, 'drawn before the step body');
   ok(/head\.appendChild\(nav\(ch\)\)/.test(cr), 'with Back and Next in it');
   ok(/head\.appendChild\(err\)/.test(cr), 'and what stops Next');
-  ok(cr.includes("artImgHtml(speciesArt(sp.name), 'wizart')"), "the chosen species' details show its picture");
+  ok(cr.includes("artImgHtml(speciesWebArt(sp.name), 'wizart')"), "the chosen species' details show its picture");
   const css = read('gaslight/styles/sheet.css');
   const rule = css.slice(css.indexOf('.wizhead {'), css.indexOf('}', css.indexOf('.wizhead {')));
   ok(rule.includes('position: sticky') && rule.includes('top:'), 'the head is sticky');
