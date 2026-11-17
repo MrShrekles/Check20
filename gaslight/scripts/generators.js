@@ -162,7 +162,7 @@ function rollNPC(opts = {}) {
       ['Wants', want],
       item ? ['Carries', item] : null,
     ].filter(Boolean),
-    text: `${name}, ${species}${trade ? ` (${trade})` : ''}${from ? ` out of ${from}` : ''} — ${role}. Wants: ${want}.${item ? ` Carries ${item}.` : ''}`,
+    text: `${name}, ${species}${trade ? ` (${trade})` : ''}${from ? ` out of ${from}` : ''}: ${role}. Wants: ${want}.${item ? ` Carries ${item}.` : ''}`,
   };
 }
 
@@ -202,9 +202,9 @@ function rollTrap(pl) {
     title: `${lock.name} lock`,
     sub: `PL ${pl} · ${trap.name} trap`,
     tags: [`${pl}d6`, trap.dmg].filter(Boolean),
-    rows: [['Door', door], ['Key', `${lock.key} — ${lock.hint}`], ['Trap', effect]],
+    rows: [['Door', door], ['Key', `${lock.key} (${lock.hint})`], ['Trap', effect]],
     rolls: [`${pl}d6`],
-    text: `${door}. ${lock.name} lock: ${lock.key} — ${lock.hint}. ${trap.name} trap: ${effect}`,
+    text: `${door}. ${lock.name} lock: ${lock.key} (${lock.hint}). ${trap.name} trap: ${effect}`,
   };
 }
 
@@ -242,10 +242,10 @@ function rollGod() {
     rows: [
       g.desc ? ['About', g.desc] : null,
       g.location ? ['Found', g.location] : null,
-      g.blessName ? ['Blessing', [g.blessName, g.blessFeature].filter(Boolean).join(' — ')] : null,
-      g.curseName ? ['Curse', [g.curseName, g.cursePassive].filter(Boolean).join(' — ')] : null,
+      g.blessName ? ['Blessing', [g.blessName, g.blessFeature].filter(Boolean).join(': ')] : null,
+      g.curseName ? ['Curse', [g.curseName, g.cursePassive].filter(Boolean).join(': ')] : null,
     ].filter(Boolean),
-    text: `${g.name}${g.rank ? `, ${g.rank}` : ''} — ${g.words || ''}. ${g.desc || ''}`,
+    text: `${g.name}${g.rank ? `, ${g.rank}` : ''}: ${g.words || ''}. ${g.desc || ''}`,
   };
 }
 

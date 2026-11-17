@@ -335,7 +335,7 @@ function buildWeaponRow(w, term) {
     const propChips = w.properties
         ? w.properties.split(',').map(p => p.trim()).filter(Boolean)
             .map(p => `<span class="wc-prop-chip">${p}</span>`).join('')
-        : '<span class="wc-prop-chip wc-prop-chip--none">—</span>';
+        : '<span class="wc-prop-chip wc-prop-chip--none">-</span>';
 
     const checkChips = w.check
         ? w.check.split(',').map(c => c.trim()).filter(Boolean)
@@ -347,7 +347,7 @@ function buildWeaponRow(w, term) {
             <div class="weapon-card-header">
                 <div class="weapon-card-dmg-block">
                     <span class="wc-label">Damage</span>
-                    <span class="weapon-card-dmg">${highlightText(w.damage || '—', term)}${w.damageType ? ` <em>${w.damageType}</em>` : ''}</span>
+                    <span class="weapon-card-dmg">${highlightText(w.damage || '-', term)}${w.damageType ? ` <em>${w.damageType}</em>` : ''}</span>
                 </div>
                 <div class="weapon-card-quick-stats">
                     ${w.range    ? `<div class="wc-quick-stat"><span class="wc-label">Range</span><span>${w.range}</span></div>` : ''}

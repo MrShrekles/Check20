@@ -1125,7 +1125,7 @@
         "name": "The Collector",
         "type": "Long Rest",
         "range": "",
-        "effect": "After each long rest, if any creature within the region is missing an eye taken by this monster, the GM rolls a Luck check. On a failure, another creature in the party wakes without an eye. No sound, no struggle, no memory. A trail of faint tracks and the smell of something wet leads away from camp.",
+        "effect": "After each long rest, if any creature within the region is missing an eye taken by this monster, the Narrator rolls a Luck check. On a failure, another creature in the party wakes without an eye. No sound, no struggle, no memory. A trail of faint tracks and the smell of something wet leads away from camp.",
         "duration": "",
         "damage": ""
       },

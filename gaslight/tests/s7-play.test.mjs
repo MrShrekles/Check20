@@ -164,7 +164,7 @@ let roll2;
   ch.castingCheck = 'spi'; ch.checks.spi.mod = 4; ch.res.mana = { current: 0, max: 4, bonus: 0, flat: 6 };
   play.askRecoverMana({ ...nullHost(ch), roll: (spec, opts) => { roll2 = { spec, opts }; } }, ch);
   is([roll2.spec.noOutcome, typeof roll2.spec.noteFor, typeof roll2.opts.rolled], [true, 'function', 'function'], 'Recover Mana asks for the total back');
-  is(roll2.spec.noteFor(4), 'Recovered 4 Mana — now 4/6', 'the card says what it bought');
+  is(roll2.spec.noteFor(4), 'Recovered 4 Mana, now 4/6', 'the card says what it bought');
   roll2.opts.rolled({ total: 4 });
   is(ch.res.mana.current, 4, 'and the Mana is recovered');
   roll2.opts.rolled({ total: 99 });

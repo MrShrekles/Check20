@@ -504,7 +504,7 @@ export function rollSelectedIntoOrder() {
   if (!picked.length) {
     toast(ui.sel.group.length || ui.sel.item
       ? 'Those are already in the order, or cannot take a turn'
-      : 'Select some tokens first — drag a box round them');
+      : 'Select some tokens first. Drag a box round them');
     return;
   }
   const added = [];

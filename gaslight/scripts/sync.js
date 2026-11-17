@@ -225,7 +225,7 @@ async function write() {
      which is a failure of the tool rather than of the narrator. */
   if (state.items.some(i => i.kind === 'image' && i.src === 'local') && !nagged.has(state.sceneId)) {
     nagged.add(state.sceneId);
-    toast('This map is in your browser only — the table cannot see it. Share it in the Map window.');
+    toast('This map is in your browser only, so the table cannot see it. Share it in the Map window.');
   }
 
   if (json.length > BOARD_WARN_KB * 1024 && !warned) {
@@ -694,7 +694,7 @@ const SYNC_WORDS = {
   live: ['Live', 'Connected to the room'],
   sending: ['Sending…', 'Publishing the board'],
   following: ['Following', "Showing the narrator's table"],
-  offline: ['Offline', 'Not connected — the table still works, but nobody else sees it'],
+  offline: ['Offline', 'Not connected. The table still works, but nobody else sees it'],
 };
 
 function mark(stateName) {

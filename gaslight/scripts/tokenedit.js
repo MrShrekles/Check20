@@ -82,7 +82,7 @@ export function showTokenEdit(it, { title = 'Token', changed = () => { }, at, ba
       <div class="teglyphs">
         ${['', ...GLYPHS].map(g => `<button type="button" class="teg${g ? '' : ' none'}${g === (it.glyph || '')
       ? ' on' : ''}" data-te-pick="${esc(g)}"
-          title="${g ? 'Use this mark' : 'No mark — fall back to the initials'}">${g || 'AB'}</button>`).join('')}
+          title="${g ? 'Use this mark' : 'No mark: fall back to the initials'}">${g || 'AB'}</button>`).join('')}
       </div>
       <p class="tehint">A token with no mark wears its initials, which is what
         most of them should do. A mark is for telling six of the same thing

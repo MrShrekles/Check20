@@ -527,7 +527,7 @@ function monsterCard(m, { open = false, collapsible = false } = {}) {
       <div class="monattackhead"><span class="monslot">${label}</span><b>${esc(a.name)}</b>
         <input class="dmgedit${damageAdjusted(m, slot) ? ' adj' : ''}" data-dmgedit="${slot}"
           value="${esc(monsterDamage(m, slot))}" spellcheck="false"
-          title="Damage in play. Written ${esc(String(a.damage || '—'))}.">
+          title="Damage in play. Written ${esc(String(a.damage || '-'))}.">
         <span class="monslot">${esc(dmgType)}</span>
         ${checkPicker(m, slot)}
       </div>

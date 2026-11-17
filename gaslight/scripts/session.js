@@ -119,7 +119,7 @@ export function applySessionChrome() {
     const url = inviteUrl(session.room, location.href);
     try {
       await navigator.clipboard.writeText(url);
-      toast('Invite link copied — paste it in Discord');
+      toast('Invite link copied. Paste it in Discord');
     } catch {
       window.prompt('Copy this link:', url);
     }
@@ -178,7 +178,7 @@ export function startPlayerCharacter() {
   try { ch.name ||= localStorage.getItem('arc-join-name') || ''; } catch { /* private mode */ }
   state.chars.unshift(ch);
   onNewCharacter?.(ch);
-  toast('Make your character — six steps, and the table sees you when you finish.');
+  toast('Make your character: six steps, and the table sees you when you finish.');
   return ch;
 }
 

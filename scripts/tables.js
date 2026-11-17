@@ -459,7 +459,7 @@ document.addEventListener("DOMContentLoaded", () => {
             w.properties,
             w.cost != null ? `${w.cost} gp` : ''
           ].filter(Boolean);
-          const result = `${w.name} (${w.rarity}, ${w.category}) — ${details.join(' | ')}`;
+          const result = `${w.name} (${w.rarity}, ${w.category}): ${details.join(' | ')}`;
           selectedWeapon.textContent = result;
           localStorage.setItem('selectedWeapon', result);
         }

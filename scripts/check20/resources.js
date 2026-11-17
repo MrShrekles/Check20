@@ -46,7 +46,7 @@ export function recoverMana(ch, total) {
 /** The line the roll card carries, in the companion's words. */
 export function recoveryNote(r) {
   return r.gained > 0
-    ? `Recovered ${r.gained} Mana — now ${r.after}/${r.max}`
+    ? `Recovered ${r.gained} Mana, now ${r.after}/${r.max}`
     : 'Mana already at maximum.';
 }
 

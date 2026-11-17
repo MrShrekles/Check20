@@ -398,7 +398,7 @@ function settingsPanel(sc) {
       : '<span class="scfolderval">Open it to change</span>'}
       </div>
       <div class="schint">${live
-      ? 'The map, the grid, the lighting, the wash and the scale are in the Map window on the left — where you can see what you are changing.'
+      ? 'The map, the grid, the lighting, the wash and the scale are in the Map window on the left, where you can see what you are changing.'
       : 'A scene is styled while you are looking at it. Click the preview to go there.'}</div>
 
       <div class="scrow">
@@ -409,7 +409,7 @@ function settingsPanel(sc) {
       </div>
       <div class="schint">${nextButLocal(sc, state.sceneId, state.items)
       ? 'This map is in your browser only, so there is nothing for players to fetch. Share it in the Map window first.'
-      : 'Players fetch its map quietly ahead of time — once each, then it is theirs. Unmark it once you are there.'}</div>
+      : 'Players fetch its map quietly ahead of time, once each, then it is theirs. Unmark it once you are there.'}</div>
 
       <div class="scacts">
         <button class="tbbtn small" data-scdup>Duplicate</button>
@@ -929,7 +929,7 @@ export async function putMapOnScene(sc, file, where = null, { prop = false } = {
     addImage(sc, put({ src: 'local', key, w, h, bytes: file.size, name }));
     toast(prop
       ? 'Prop placed. It is in this browser only: share it from the Map window to let the table see it.'
-      : 'Map placed. It is in this browser only — share it to let the table see it.');
+      : 'Map placed. It is in this browser only. Share it to let the table see it.');
   } catch (err) {
     reportUploadError(err);
   } finally {

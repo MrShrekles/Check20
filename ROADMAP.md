@@ -93,6 +93,7 @@ Hand check: user finished 2026-11-12; anything not marked "checked" comes back a
 | 2026-11-12 | B5 Lamplight: line of sight, Wall tool, seen memory, black dark for players | B5-lamplight | no |
 | 2026-11-12 | B18 fixtures: Place palette, lamps visible to players, own images as props | B18-fixtures | no |
 | 2026-11-12 | B19 iso standing objects, depth order with tokens | B19-iso-standing | no |
+| 2026-11-17 | S11 no em dashes in UI text (45 strings rewritten, 2 GM to Narrator in data); `words.test.mjs` guards it; developer docs still have about 400, left | words.test.mjs | no |
 
 Earlier batch numbers folded elsewhere: 2 = S11, 8b = S4 to S12, 11c = paper sheet, 15 = S2.
 

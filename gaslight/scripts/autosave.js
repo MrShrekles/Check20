@@ -136,7 +136,7 @@ export function restore() {
 
     /* Unreadable. Kept, not deleted, so it can be looked at or salvaged. */
     put(BROKEN_KEY, raw);
-    toast('Your table could not be read. Trying the previous one — nothing has been deleted.');
+    toast('Your table could not be read. Trying the previous one. Nothing has been deleted.');
   }
 
   const prev = read(PREV_KEY);

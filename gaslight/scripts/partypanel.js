@@ -417,7 +417,7 @@ function act(a, btn, host, p) {
      recoverable; a party with two of a thing is an argument. */
   if (a === 'take') {
     const ch = state.chars.find(c => c.id === activeCharacterId());
-    if (!ch) return toast('Set a character in the rail first — that is who takes it');
+    if (!ch) return toast('Set a character first. They are the one who takes it');
     const have = Math.max(1, +(sharedLoot().find(x => x.id === lid)?.amount) || 1);
     const want = Math.min(have, Math.max(1, Math.floor(+btn.parentElement?.querySelector('[data-p="takeqty"]')?.value) || have));
     return void takeFromPile(lid, want).then(got => {

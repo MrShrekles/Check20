@@ -89,7 +89,7 @@ const phoneRecover = (cur, max, roll) => ({
   const r = manaRecovery(ch, 12);
   ok(r.full, 'full is reported when Mana is at its maximum');
   is(recoveryNote(r), 'Mana already at maximum.', 'the full note is the phone\'s words');
-  is(recoveryNote(manaRecovery(caster(1), 2)), 'Recovered 2 Mana — now 3/4', 'the note says how much and where it got to');
+  is(recoveryNote(manaRecovery(caster(1), 2)), 'Recovered 2 Mana, now 3/4', 'the note says how much and where it got to');
 }
 
 {

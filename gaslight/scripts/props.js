@@ -155,7 +155,7 @@ export function initProps() {
 
   $('popGlyphs').innerHTML = ['', ...GLYPHS].map(g =>
     `<button type="button" class="glyphbtn${g ? '' : ' none'}" data-glyph="${g}"
-      title="${g ? 'Mark this token' : 'No mark — use the initials'}">${g || 'AB'}</button>`).join('');
+      title="${g ? 'Mark this token' : 'No mark: use the initials'}">${g || 'AB'}</button>`).join('');
 
   $('popGlyphs').addEventListener('click', e => {
     const b = e.target.closest('[data-glyph]');

@@ -64,8 +64,8 @@ export const HOTKEYS = [
   ['Pointer', [
     ['S', 'Select and move', true],
     ['P', 'Pan the map', true],
-    ['R', 'Ruler — measure', true],
-    ['V, H', 'Select, Pan — the old keys, still good', true],
+    ['R', 'Ruler: measure', true],
+    ['V, H', 'Select, Pan: the old keys, still good', true],
   ]],
   ['Building', [
     ['T', 'Token'],

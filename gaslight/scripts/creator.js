@@ -321,8 +321,8 @@ function speciesStep(ch) {
     card.insertAdjacentHTML('beforeend', `
       ${artImgHtml(speciesWebArt(sp.name), 'wizart')}
       <div class="wizkit"><span>Lineage</span>${esc(sp.lineage)} · ${esc(sp.option)}</div>
-      <div class="wizkit"><span>Size</span>${esc(sp.size || '—')} ft · <span>Diet</span>${esc(sp.diet || '—')}</div>
-      <div class="wizkit"><span>Language</span>${esc(sp.language || '—')}</div>
+      <div class="wizkit"><span>Size</span>${esc(sp.size || '-')} ft · <span>Diet</span>${esc(sp.diet || '-')}</div>
+      <div class="wizkit"><span>Language</span>${esc(sp.language || '-')}</div>
       ${sp.feature_name ? `<div class="featcard"><div class="feathead"><b>${esc(sp.feature_name)}</b>
         ${sp.fetCheck ? `<span class="feattag">${esc(sp.fetCheck)}</span>` : ''}</div><p>${esc(detemplate(sp.feature_effect))}</p></div>` : ''}
       ${sp['sub-fet-name'] ? `<div class="featcard"><div class="feathead"><b>${esc(sp['sub-fet-name'])}</b></div>
@@ -422,8 +422,8 @@ function statsStep(ch) {
     const g = block('Build guide');
     const row = s => `<div class="guiderow"><span>${esc(s.name)}</span><small>${esc(s.source || '')}</small><b>${esc(s.check)}</b></div>`;
     g.insertAdjacentHTML('beforeend', `
-      ${yours.length ? `<div class="guidehead">Checks you roll — worth investing in</div>${yours.map(row).join('')}` : ''}
-      ${enemy.length ? `<div class="guidehead enemy">Checks enemies roll against you — no points needed</div>${enemy.map(row).join('')}` : ''}`);
+      ${yours.length ? `<div class="guidehead">Checks you roll: worth investing in</div>${yours.map(row).join('')}` : ''}
+      ${enemy.length ? `<div class="guidehead enemy">Checks enemies roll against you: no points needed</div>${enemy.map(row).join('')}` : ''}`);
     frag.appendChild(g);
   }
   return frag;
@@ -546,7 +546,7 @@ function reviewStep(ch) {
     ['Class', titleCase(ch.classKey)],
     ['Path', ch.pathName], ['Talent', ch.talentName],
     ['Species', [ch.species, ch.speciesOption].filter(Boolean).join(' · ')],
-    ['Stats', stats || '—'],
+    ['Stats', stats || '-'],
     ['Points', `${spent} / ${lim.total} used${spent < lim.total ? ` (${lim.total - spent} unspent)` : ''}`],
     ['Wounds', `${woundsMax(ch)}`], ['Mana', `${manaMax(ch)}`],
     ['Wealth', ch.wealth ? `${ch.wealth}` : ''],

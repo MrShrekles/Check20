@@ -85,7 +85,7 @@ function attackButtons(m) {
     return `<button class="mnatk" data-p="mn.roll:${m.id}:${i}"
       title="Roll ${esc(a.name)}">
       <em>${esc((CHECK_LABEL[a.check] || '').slice(0, 4))}</em>
-      <span>${esc(a.name)}${meta ? ` — ${esc(meta)}` : ''}</span>
+      <span>${esc(a.name)}${meta ? ` (${esc(meta)})` : ''}</span>
       <b>${mod >= 0 ? '+' : ''}${mod}</b>
     </button>`;
   }).join('')}</div>`;
@@ -229,7 +229,7 @@ function readView(m, pl) {
         <div class="mcatk">
           <em>${esc((CHECK_LABEL[a.check] || '').slice(0, 4))}</em>
           <span>${esc(a.name)}${[attackDamage(m.stat, a), a.type].filter(Boolean).length
-    ? ` — ${esc([attackDamage(m.stat, a), a.type].filter(Boolean).join(' '))}` : ''}</span>
+    ? ` (${esc([attackDamage(m.stat, a), a.type].filter(Boolean).join(' '))})` : ''}</span>
           <b>${attackMod(m.stat, a) >= 0 ? '+' : ''}${attackMod(m.stat, a)}</b>
           <button class="mcroll" data-mc="roll:${i}" title="Roll it">&#9654;</button>
         </div>`).join('')}

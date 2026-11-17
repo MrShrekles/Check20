@@ -109,7 +109,7 @@ async function take(g) {
     /* Nobody set in the rail. Rather than refusing the gift or guessing a
        character, it goes where a thing with no owner goes. */
     await addToPile(entry);
-    toast(`${g.name || 'It'} went into the party's loot — nobody is set in the rail`);
+    toast(`${g.name || 'It'} went into the party's loot. Nobody is set as the active character`);
   }
   addMsg({
     type: 'sys',

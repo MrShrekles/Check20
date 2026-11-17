@@ -292,7 +292,7 @@ async function boot() {
       if (!list.length) return console.log('This scene has no map.');
       for (const im of list) {
         const where = {
-          local: 'in THIS BROWSER only — nobody else can see it',
+          local: 'in THIS BROWSER only. Nobody else can see it',
           room: 'shared with the room',
           cloud: 'in cloud storage',
           url: 'a link to someone else\'s host',

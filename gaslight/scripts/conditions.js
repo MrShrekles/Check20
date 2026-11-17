@@ -146,10 +146,10 @@ export function conditionPickerHTML(holder, query = '', open = false) {
     ? on.map(c => {
       const left = roundsLeft(holder, c);
       const when = left
-        ? ` — ${left} round${left === 1 ? '' : 's'} left, then ${holder.condClears?.[c] ? 'it comes off' : 'a reminder'}`
+        ? ` (${left} round${left === 1 ? '' : 's'} left, then ${holder.condClears?.[c] ? 'it comes off' : 'a reminder'})`
         : '';
       return `<button class="cpip cat-${conditionCategory(c).toLowerCase()}" data-cond-off="${esc(c)}"
-        title="${esc(conditionInfo(c)?.effect || c)}${esc(when)} — click to remove">${esc(c)}${left ? ` · ${left}` : ''} ×</button>`;
+        title="${esc(conditionInfo(c)?.effect || c)}${esc(when)}; click to remove">${esc(c)}${left ? ` · ${left}` : ''} ×</button>`;
     }).join('')
     : '<span class="cnone">None</span>';
 

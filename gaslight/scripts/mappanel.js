@@ -131,7 +131,7 @@ function applyAlign(body) {
   if (!res) {
     toast(!(across > 0 || down > 0)
       ? 'Say how many cells lie between the two corners'
-      : 'That would make the map too big or too small to use — check the counts');
+      : 'That would make the map too big or too small to use. Check the counts');
     return;
   }
   cancelAlign();
@@ -384,7 +384,7 @@ function lightBlock(sc) {
   return block('Lighting', `
     <div class="mprow">
       <button class="tbbtn small" data-mp="light">${lit ? 'On' : 'Off'}</button>
-      <span class="mplbl">${lit ? 'Rooms and darkness' : 'Outdoor — no darkness'}</span>
+      <span class="mplbl">${lit ? 'Rooms and darkness' : 'Outdoor: no darkness'}</span>
     </div>
     <div class="mphint">${lit
     ? `Rooms are lit by what is inside them. You see an unlit room dimly, a

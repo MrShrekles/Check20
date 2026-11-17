@@ -105,7 +105,7 @@ export function tableRoll(types, name, { times = 1, charName = '', effectOf = ()
   const results = [];
   for (let i = 0; i < Math.max(1, times); i++) {
     const roll = 1 + Math.floor(rand() * sides);
-    const result = entries[roll - 1] || '—';
+    const result = entries[roll - 1] || '-';
     results.push({ roll, sides, result, effect: effectOf(result) || '' });
   }
   return { type: 'table', charName, label: `${key} table`, icon: table.icon || '', results };
