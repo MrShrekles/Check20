@@ -42,17 +42,26 @@ strip and 40s on the card: the card counts the round that was being played.
 
 ## The sheet
 
-Seven rail sections, each its own module, all reading live from `state.chars`:
+The sheet is a **window** (S14, 2026-11-17), one per character, drawn by
+`scripts/sheet.js` into the window system (`dock.js`). It replaced the rail of
+icon buttons. It docks in the right river or floats, resizes by its corner,
+folds to its head and resource strip, and fades while the map is pressed or
+zoomed (`sheetfade.js`; Settings, Appearance turns that off). A player has one
+window; the Narrator opens one per character. The quick bar's Sheet button, the
+roster and the token card open it; `openSheet(ch, section)` still takes the old
+rail names (`checks`, `kit`, `spells`, `prog`, `bio`), mapped to tabs by
+`scripts/sheettabs.js`.
 
-| Section | Holds |
-|---|---|
-| **Checks** | the ten checks, health (with Recover Mana and your own resources), take-damage, conditions |
-| **Features** | species, class, path, talent, every granted feature — and rolling them |
-| **Gear** | carried equipment, bulk, attack and damage rolls |
-| **Spells** | known spells by intent tier, casting and mana |
-| **Progression** | XP and path/talent steps |
-| **Bio** | age, size, diet, language, motivation, notes, species prose |
-| **Rules** | damage tables, conditions (with Apply) and actions, for this character — called Ref until 2026-10-15 |
+Under the head, **Wounds, Armor, Mana and the class resource** show on every tab
+(read with the shared `woundsMax`, `manaMax`, `hasMana`), then the Companion's
+own tabs, all reading live from `state.chars`:
+
+| Tab | Inner tabs | Holds |
+|---|---|---|
+| **Play** | Play, Bio | the ten checks, health (with Recover Mana and your own resources), take-damage, conditions; age, size, diet, language, motivation, notes, species prose |
+| **Features & Inventory** | Class, Inventory, Spells | species, class, path, talent, every granted feature and rolling them; carried equipment, bulk, attack and damage rolls; known spells by intent tier, casting and mana |
+| **Rules** | | the shared Rules section, for this character: damage tables, conditions and actions |
+| **Progression** | | XP and path/talent steps |
 
 **A feature is not only text.** 298 of the 1544 written path and talent steps
 carry a check and 242 carry damage, so a large part of what a character can do
@@ -315,8 +324,6 @@ glossary's action entries stand in, and the tab says so.
   search, each tab shows how many it matched, and a search opens every table
   it matched. The glossary's type filter goes away on the other three tabs.
 
-The character rail's **Rules** section (it was Reference) is unchanged: the
-per-character version, with Apply on a condition and tables rolled in that
-character's name. Its Actions tab still lists the glossary's action entries
-rather than the phone's, so the rail and the sidebar list actions differently;
-folding the two into one is left.
+The sheet window's **Rules** tab mounts the same shared Rules section as the
+sidebar's pane, for this character: tables rolled in that character's name and
+pins going on their quick bar (`rulesHost(ch)` in `rulespane.js`).

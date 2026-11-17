@@ -1,126 +1,48 @@
-/* ============ character rail ============ */
+/* ============ the character sheet window ============
 
-/* Floats over the map. The container itself never takes the pointer, so the
-   map stays fully live around the tabs and any open panel: you can aim, drag
-   and target with the sheet on screen. */
-.edgerail[hidden] {
-  display: none
+   One window per character (scripts/sheet.js), built on the window system in
+   dock.css: it docks in the right-hand river or floats, folds to its head and
+   the resource strip, and is resized by its corner when it floats. The map
+   stays fully live around it: it fades while the map is pressed or zoomed
+   (scripts/sheetfade.js), and lets the pointer through while it does. */
+
+.stage .gwin.sheetwin:not(.docked) {
+  width: min(440px, 60vw);
+  height: min(640px, calc(100% - 60px));
+  min-width: 340px;
+  min-height: 140px;
+  resize: both
 }
 
-/* A row: the open panel on the left, the tab column on the right. The panel
-   is beside the tabs rather than between them, so the column never splits. */
-.edgerail {
-  position: absolute;
-  top: 10px;
-  right: 0;
-  bottom: 10px;
+.stage .gwin.sheetwin.collapsed:not(.docked) {
+  height: auto !important;
+  min-height: 0;
+  resize: none
+}
+
+/* Docked, it is as tall as its content and the river's own height allows; the
+   body scrolls inside it. */
+.river .gwin.docked.sheetwin,
+.river.wide .gwin.docked.sheetwin {
+  max-height: 100%
+}
+
+.sheetwin {
+  transition: opacity .15s
+}
+
+/* The head: a colour dot, the name, and who they are. */
+.sheetwin .gwinhead h3 {
   display: flex;
-  flex-direction: row;
-  align-items: flex-start;
-  z-index: 20;
-  pointer-events: none
-}
-
-.edgetabs {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
-  flex: none
-}
-
-/* Tabs are icon buttons in the toolbar's own idiom: dark-1 surface, dark-3
-   hairline, currentColor stroke so the glyph tints with state. No rotated text
-   and no backdrop-filter on the tab, both of which softened the lettering. */
-.edgetab {
-  width: 34px;
-  height: 38px;
-  flex: none;
-  pointer-events: auto;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--cream);
-  background: var(--bg);
-  border: 1px solid var(--edge);
-  border-right: none;
-  border-radius: var(--radius-pointer) 0 0 var(--radius-pointer);
-  box-shadow: -5px 3px 14px rgba(0, 0, 0, .5), inset 2px 0 0 var(--gold-deep);
-  transition: color .12s, background .12s, box-shadow .12s
-}
-
-.edgetab svg {
-  width: 17px;
-  height: 17px;
-  stroke: currentColor;
-  fill: none;
-  stroke-width: 1.7;
-  stroke-linecap: round;
-  stroke-linejoin: round
-}
-
-.edgetab:hover {
-  color: var(--gold-bright);
-  background: var(--teal-deep);
-  box-shadow: -5px 3px 14px rgba(0, 0, 0, .55), inset 2px 0 0 var(--gold)
-}
-
-.edgetab.on {
-  color: var(--gold-bright);
-  background: var(--teal);
-  box-shadow: inset 0 0 0 1px var(--teal-soft), inset 3px 0 0 var(--gold-bright),
-    -5px 3px 16px rgba(0, 0, 0, .6)
-}
-
-.edgepanel[hidden] {
-  display: none
-}
-
-.edgepanel {
-  pointer-events: auto;
-  width: min(470px, 46vw);
-  max-height: 100%;
-  overflow-y: auto;
-  background: var(--glass);
-  border: 1px solid var(--teal);
-  border-right: none;
-  border-radius: var(--radius-pointer) 0 0 var(--radius-pointer);
-  box-shadow: var(--shadow-panel);
-  backdrop-filter: blur(5px);
-  padding: var(--space-2);
-  display: flex;
-  flex-direction: column;
+  align-items: baseline;
   gap: var(--space-2);
-  transform-origin: right center;
-  animation: edgeslide .16s ease-out
+  font-size: calc(14px * var(--fs));
+  letter-spacing: .8px;
+  text-transform: none
 }
 
-@keyframes edgeslide {
-  from {
-    opacity: 0;
-    transform: translateX(14px)
-  }
-
-  to {
-    opacity: 1;
-    transform: none
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .edgepanel {
-    animation: none
-  }
-}
-
-.edgepanelhead {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  padding-bottom: var(--space-2);
-  border-bottom: 1px solid var(--teal)
-}
-
-.edgepanelhead .sheetdot {
+.sheetwin .sheetdot {
+  align-self: center;
   width: 12px;
   height: 12px;
   border-radius: var(--radius-round);
@@ -128,48 +50,153 @@
   flex: none
 }
 
-.edgepanelhead .sectionname {
-  font-family: var(--font-head);
-  font-size: calc(10px * var(--fs));
-  font-weight: 700;
-  letter-spacing: 2.2px;
-  text-transform: uppercase;
-  color: var(--gold);
-  flex: none
-}
-
-.edgepanelhead .sep {
-  color: var(--teal-text);
-  flex: none
-}
-
-.edgepanelhead h3 {
-  flex: 1;
-  font-family: var(--font-head);
-  font-size: calc(14px * var(--fs));
-  font-weight: 700;
-  letter-spacing: .8px;
-  color: var(--gold-bright);
-  white-space: nowrap;
+.sheetwin .sheetname {
+  flex: none;
+  max-width: 60%;
   overflow: hidden;
   text-overflow: ellipsis
 }
 
-.edgepanelhead .sheetsub {
-  flex: none;
+.sheetwin .sheetsub {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-family: var(--font-body, inherit);
   font-size: calc(10.5px * var(--fs));
+  font-weight: 400;
+  letter-spacing: 0;
   color: var(--cream);
   opacity: .8
 }
 
+/* Wounds, Armor, Mana and the class resource: on every tab, and what stays
+   when the window is folded. */
+.sheetstrip {
+  flex: none;
+  padding: var(--space-1) var(--space-2) var(--space-2);
+  border-bottom: 1px solid var(--teal)
+}
+
+.sheetstrip[hidden],
+.sheettabs[hidden],
+.sheetsubs[hidden] {
+  display: none
+}
+
+.sstats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-half) var(--space-3)
+}
+
+.sstat {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--space-1);
+  white-space: nowrap
+}
+
+.sstat small {
+  font-size: calc(9.5px * var(--fs));
+  font-weight: 700;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: var(--gold)
+}
+
+.sstat b {
+  font-size: calc(15px * var(--fs));
+  color: var(--text)
+}
+
+.sstat i {
+  font-style: normal;
+  font-size: calc(11px * var(--fs));
+  color: var(--cream)
+}
+
+.sheetstrip .woundbar {
+  margin: var(--space-1) 0 0
+}
+
+/* The Companion's own tabs. */
+.sheetbody {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden
+}
+
+.sheettabs {
+  flex: none;
+  display: flex;
+  border-bottom: 1px solid var(--teal)
+}
+
+.sheettabs button {
+  flex: 1 1 auto;
+  padding: var(--space-2) var(--space-2);
+  font-family: var(--font-head);
+  font-size: calc(10px * var(--fs));
+  font-weight: 700;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--cream);
+  background: none;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  cursor: pointer
+}
+
+.sheettabs button:hover {
+  color: var(--gold-bright);
+  background: var(--teal-deep)
+}
+
+.sheettabs button.on {
+  color: var(--gold-bright);
+  background: var(--teal-deep);
+  border-bottom-color: var(--gold)
+}
+
+.sheetsubs {
+  flex: none;
+  margin: var(--space-2) var(--space-2) 0
+}
+
+.sheetscroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: var(--space-2);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2)
+}
+
+/* While the map is pressed or zoomed the sheet goes faint and lets the pointer
+   through, so a drag can cross it. */
+body.map-busy .sheetwin {
+  opacity: .15;
+  pointer-events: none
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sheetwin {
+    transition: none
+  }
+}
+
+
 /* ---- the character's own colours ----
 
    A character brought over from the companion carries two colours, and the
-   rail wears them the way the phone's sheet does: the first on the chrome
-   (the panel's edge, a rule along its top, the open tab's ring), the second
-   on the labels (the section name, the tab's marker). theme.js applyAccent()
-   sets --char-a1 and --char-a2 on the rail and adds .accented; a character
-   made at the table has neither and keeps the teal and gold above.
+   sheet window wears them the way the phone's sheet does: the first on the
+   chrome (the window's edge, a rule along its top, the open tab's ring), the
+   second on the labels (the block titles, the tab's marker). theme.js
+   applyAccent() sets --char-a1 and --char-a2 on the window and adds
+   .accented; a character made at the table has neither and keeps the teal
+   and gold.
 
    Words in an accent use --char-a1-text / --char-a2-text: the pick with only
    its lightness moved until it reaches 4.5:1 on the theme's worst surface
@@ -186,39 +213,34 @@
   --char-a2-text: var(--char-a2-text-light)
 }
 
-.edgerail.accented .edgepanel {
+.sheetwin.accented {
   border-color: color-mix(in srgb, var(--char-a1) 70%, var(--teal));
-  box-shadow: var(--shadow-panel), inset 0 3px 0 var(--char-a1)
+  box-shadow: var(--shadow-lg), inset 0 3px 0 var(--char-a1)
 }
 
-.edgerail.accented .edgepanelhead {
+.sheetwin.accented .gwinhead,
+.sheetwin.accented .sheetstrip,
+.sheetwin.accented .sheettabs {
   border-bottom-color: color-mix(in srgb, var(--char-a1) 55%, var(--teal))
 }
 
-.edgerail.accented .edgepanelhead .sectionname {
+.sheetwin.accented .sstat small,
+.sheetwin.accented .sblock > h4 {
   color: var(--char-a2-text)
 }
 
-.edgerail.accented .sblock > h4 {
-  color: var(--char-a2-text)
+.sheetwin.accented .sheettabs button.on {
+  border-bottom-color: var(--char-a2)
 }
 
-.edgerail.accented .edgetab {
-  box-shadow: -5px 3px 14px rgba(0, 0, 0, .5), inset 2px 0 0 var(--char-a2)
-}
-
-.edgerail.accented .edgetab.on {
-  box-shadow: inset 0 0 0 1px var(--char-a1), inset 3px 0 0 var(--char-a2),
-    -5px 3px 16px rgba(0, 0, 0, .6)
-}
-
-.edgerail.accented .subtabs button.on {
+.sheetwin.accented .subtabs button.on {
   box-shadow: inset 0 0 0 1px var(--char-a1)
 }
 
-.edgerail.accented .sblock {
+.sheetwin.accented .sblock {
   border-color: color-mix(in srgb, var(--char-a1) 30%, var(--teal-deep))
 }
+
 
 /* A titled block inside a panel. */
 .sblock {

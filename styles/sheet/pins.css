@@ -75,11 +75,6 @@
   display: none
 }
 
-/* The sheet's panel open: the bar stops short of it, as the chip does. */
-.edgerail:has(.edgepanel:not([hidden])) ~ .quickbar {
-  right: calc(min(470px, 46vw) + 380px)
-}
-
 .qbsheet {
   flex: none;
   display: flex;

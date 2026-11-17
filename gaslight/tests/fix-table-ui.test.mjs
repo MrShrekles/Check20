@@ -91,14 +91,14 @@ function fakeRoot() {
   const stage = read('gaslight/styles/stage.css');
   const hideRule = stage.slice(stage.indexOf('body.target-picking .gwin'));
   const hides = hideRule.slice(0, hideRule.indexOf('}'));
-  for (const sel of ['.gwin', '.pop', '.tokencard', '.minioncards', '.tokenedit', '.edgepanel', '.hotkeycard']) {
+  for (const sel of ['.gwin', '.pop', '.tokencard', '.minioncards', '.tokenedit', '.sheetwin', '.hotkeycard']) {
     ok(hides.includes(`body.target-picking ${sel}`), `the pick hides ${sel}`);
   }
   ok(/visibility:\s*hidden/.test(hides) && !/display:\s*none/.test(hides),
     'hidden by visibility, so nothing moves and it comes back where it was');
   const dimRule = stage.slice(stage.indexOf('body.target-picking .topbar'));
   const dims = dimRule.slice(0, dimRule.indexOf('}'));
-  for (const sel of ['.topbar', '.toolrail', '.side', '.quickbar', '.edgetabs']) {
+  for (const sel of ['.topbar', '.toolrail', '.side', '.quickbar']) {
     ok(dims.includes(`body.target-picking ${sel}`), `the pick dims ${sel}`);
   }
   ok(/pointer-events:\s*none/.test(dims), 'the dimmed edges take no clicks while the pick is open');

@@ -41,8 +41,9 @@ export function bioHost(ch) {
     onChanged(c, what);
   });
   if (pickSpecies) host.pickSpecies = c => pickSpecies(c);
-  // Preview on the rail while dragging; the section saves when the choice is made.
-  host.previewAccent = pair => applyAccent(document.getElementById('edgeRail'), pair);
+  // Preview on the character's sheet window while dragging; the section saves when the choice is made.
+  host.previewAccent = pair => applyAccent(
+    [...document.querySelectorAll('.sheetwin')].find(w => w.dataset.char === ch.id), pair);
   host.printSheet = printSheet;
   return host;
 }

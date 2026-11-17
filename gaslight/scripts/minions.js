@@ -174,15 +174,14 @@ function bookHTML() {
    Stacked down and to the LEFT of the last one, so pulling out four in a row
    gives four readable blocks rather than one block four times.
 
-   The gutter clears the character rail's tab column when there is a rail
-   showing, and does not leave a gap for it when there is not - the same `body`
-   class the right-hand river reads, for the same reason. */
+   The gutter is a plain margin from the right edge: the sheet is a window now,
+   not a tab column, so there is nothing to clear. */
 const CARD_W = 268;
 
 function spawnAt(n) {
   const stage = $('stage');
   const w = stage?.clientWidth || 900;
-  const gutter = document.body.classList.contains('rail-on') ? 54 : 16;
+  const gutter = 16;
   const step = (n % 4) * 26;
   return {
     x: Math.max(6, w - CARD_W - gutter - step),

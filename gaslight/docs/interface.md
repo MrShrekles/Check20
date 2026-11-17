@@ -61,7 +61,7 @@ script in its `<head>` before first paint; the companion's controls are drawn
 by `scripts/appearance.js` into any `[data-appearance-controls]`.
 
 A character's own two colours (`theme: { a1, a2 }`, set on the phone) come
-over with the character and tint the sheet rail: the first on the chrome,
+over with the character and tint the sheet window: the first on the chrome,
 the second on the labels, with words in either mixed toward the text colour
 so any pick stays readable. `applyAccent()` in `theme.js` accepts only
 `#rrggbb`, since the value lands in a style attribute; `tests/accent.test.mjs`
@@ -132,11 +132,10 @@ across the map on upgrade.
 plus the same slack, so the catch is identical on both sides without either
 needing to know where it sits on the screen.
 
-The right-hand one stops short of the character rail's tab column, and only when
-there is a rail showing. The river comes before the rail in the markup so CSS
-cannot look back at it; `renderRail` puts a class on the body instead. Without
-the "only when showing" half, a table with no character set left a 46px gap down
-the map for a column that was not there.
+The character's sheet window docks in the right-hand one by default, where the
+old rail of icon buttons was (S14). A window made after start-up (one per
+character) joins through `registerWin` and leaves through `unregisterWin`, and a
+window that asks to be `wide` widens the river it is docked in.
 
 ## The tool rail
 

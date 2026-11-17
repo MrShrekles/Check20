@@ -174,7 +174,7 @@ const DATA = { spells: SPELLS, conditions: CONDITIONS, damage: DAMAGE, glossary:
   ok(qb.includes("data-qb=\"sheet\"") && qb.includes('toggleSheet()') && qb.includes('usePin(tableHost(ch'), 'the bar: a Sheet button, and pins used through the host');
   ok(qb.includes('draggable="true"') && qb.includes('movePin(ch, from, to)') && qb.includes('removePinAt(ch, i)'), 'drag to move, cross to unpin');
   const sheet = read('gaslight/scripts/sheet.js');
-  ok(sheet.includes('export function toggleSheet()') && sheet.includes('const shown = !!ch && !!openSection;') && sheet.includes('rail.hidden = !shown;'), 'the sheet opens from the bar: the rail shows only while a section is open');
+  ok(sheet.includes('export function toggleSheet()') && sheet.includes('toggleWin(w.key)') && sheet.includes('export const sheetIsOpen'), 'the sheet opens from the bar: its window opens and shuts with the button');
   const main = read('gaslight/scripts/main.js');
   ok(main.includes('initQuickBar();') && main.includes('initRulesPane({ activeCharacter, changed: sheetChanged })') && main.includes('onRailRender(renderRulesPane)'), 'main.js starts the bar and gives Rules the set character');
   ok(read('gaslight/scripts/rulespane.js').includes('host.pin = p =>'), 'the Rules tab pins to the set character');

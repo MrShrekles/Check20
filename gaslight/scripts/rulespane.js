@@ -24,14 +24,16 @@ let active = () => null;
 let changedFn = () => { };
 
 /** The host the pane mounts with: the table's, with the chat speaker, and
-    pins that go on the character whose sheet is set (S11). */
-export function rulesHost() {
+    pins that go on the character whose sheet is set (S11), or on `forChar`
+    when a sheet window mounts its own Rules tab (S14). */
+export function rulesHost(forChar = null) {
+  const who = () => forChar || active();
   const stub = { name: '' };
   const host = tableHost(stub, () => { });
-  host.getChar = () => active() || stub;
+  host.getChar = () => who() || stub;
   host.speaker = () => $('speaker')?.value || '';
   host.pin = p => {
-    const ch = active();
+    const ch = who();
     if (!ch) return toast('Set a character first: their pins go on their quick bar.');
     const r = togglePin(ch, p);
     if (r === 'full') return toast(`The quick bar holds ${MAX_PINS}. Unpin one first.`);

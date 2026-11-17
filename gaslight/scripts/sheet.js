@@ -1,15 +1,19 @@
-/* The character rail: vertical tabs down the right edge of the map that
-   expand into panels over it.
+/* The character sheet window (S14).
 
-   The rail deliberately has no scrim and no modal state. Its container passes
-   the pointer straight through, so the map stays fully interactive while a
-   panel is open — you can aim, drag and target with the sheet on screen.
+   It used to be a rail of icon buttons down the right edge of the map. It is
+   now one window of the window system (dock.js) that wears the Companion's own
+   tabs: Play (with Bio), Features & Inventory (Class, Inventory, Spells),
+   Rules and Progression. Wounds, Armor, Mana and the class resource sit in a
+   strip under the head on every tab, and stay when the window is folded.
 
-   One character is "set" at a time, chosen from the roster or from a token. */
+   It never takes the map's pointer away: it floats or docks, and it fades while
+   the map is being used (sheetfade.js). One character is "set" at a time,
+   chosen from the roster or from a token; a player has one window, the
+   Narrator one per character. */
 
 import { state } from './state.js';
 import { $, esc, toast, safeColor } from './dom.js';
-import { checkTotal, reconcile } from './character.js';
+import { checkTotal, reconcile, woundsMax, manaMax } from './character.js';
 import { addMsg, now, renderSpeakers } from './chat.js';
 import { d20, fmtMod } from './dice.js';
 import { renderInit, addCombatant, clampTurn } from './initiative.js';
@@ -24,75 +28,100 @@ import { renderSpellsPanel, initSpells, ensureSpellData, resetSpellBrowser } fro
 import { renderProgressionPanel, initProgression } from './progression.js';
 import { renderBioPanel, initBio } from './bio.js';
 import { renderCreator, initCreator, ensureCreatorData, isDraft } from './creator.js';
-import { revealWin } from './dock.js';
+import {
+  revealWin, registerWin, unregisterWin, setWinTitle, closeWin, toggleWin, isOpen, onWinState,
+} from './dock.js';
 import { applyAccent } from './theme.js';
 import {
   isPlayerMode, PLAYER_CHAR_ID, startPlayerCharacter, ensurePlayerToken,
 } from './session.js';
 import { publishMyToken } from './sync.js';
 import { tableHost } from './sheethost.js';
+import { rulesHost } from './rulespane.js';
+import { TABS, defaultView, cloneView, tabOf, showSection, subOf } from './sheettabs.js';
 import { mountSection } from '../../scripts/check20/sheet/mount.js';
-import { resetPlayUi } from '../../scripts/check20/sheet/sections/play.js';
+import { resetPlayUi, hasMana } from '../../scripts/check20/sheet/sections/play.js';
 
 let activeId = null;
-let openSection = null;
 
-/* Which inner tab each multi-tab section shows. Kept per session, not per
-   character, so switching characters leaves you where you were looking. */
-const subTab = { kit: 'features' };
+/* Where each window is looking (tab and inner tab), by character. A window
+   that has not been looked at yet starts where the last one was, so a sheet
+   opens on the tab you were last using (the quick bar's Sheet button). */
+const views = new Map();
+let lastView = defaultView();
+const viewOf = id => {
+  if (!views.has(id)) views.set(id, cloneView(lastView));
+  return views.get(id);
+};
+
+/* One window per character: id -> { key, el, strip, tabs, subs, scroll }. */
+const sheetWins = new Map();
+const keyOf = id => 'sheet:' + id;
 
 export const activeCharacter = () => state.chars.find(c => c.id === activeId) || null;
-
-/* The section the Sheet button on the quick bar opens again (S11). */
-let lastSection = 'checks';
 export const activeCharacterId = () => activeId;
-export const openSectionName = () => openSection;
+export const openSectionName = () => (sheetIsOpen() ? viewOf(activeId).tab : null);
 
-/** Put a character in the rail, optionally opening a section with it. */
-export function setActiveCharacter(ch, section = 'checks') {
+/** Put a character in a window, optionally on a named section (the old rail
+    names `checks`, `kit`, `spells`, `prog`, `bio` still work). With no section
+    the window stays on the tab it was last on. */
+export function setActiveCharacter(ch, section = null) {
   if (!ch) return;
   if (ch.id !== activeId) { resetFeaturePicker(); resetGearBrowser(); resetSpellBrowser(); resetPlayUi(); }
   activeId = ch.id;
   setNotifyFocus(ch.name);
-  if (section) openSection = section;
+  const w = windowFor(ch);
+  /* A player has the one window; the Narrator keeps as many as they open. */
+  if (isPlayerMode()) for (const [id, o] of sheetWins) if (id !== ch.id) closeWin(o.key);
+  const view = viewOf(ch.id);
+  if (section) showSection(view, section);
+  lastView = cloneView(view);
   if (isDraft(ch)) ensureCreatorData().then(renderRail).catch(() => { });
-  renderRail();
+  loadFor(view);
+  revealWin(w.key);   // opens it, unfolds it, brings it forward, draws it
+  runListeners();
   renderRoster();   // the roster marks which character is set
 }
 
+/** Close every sheet and set nobody. */
 export function clearActiveCharacter() {
   activeId = null;
   setNotifyFocus('');
-  openSection = null;
-  renderRail();
+  for (const w of sheetWins.values()) closeWin(w.key);
+  runListeners();
   renderRoster();
 }
 
 /* Names the roster and token card already use. */
-/** Open a character's rail, on a named section. The token card uses this to
+/** Open a character's sheet, on a named section. The token card uses this to
     jump straight to their kit or their spells rather than dropping everyone on
-    Checks and making them find it. */
-export const openSheet = (ch, section = 'checks') => setActiveCharacter(ch, section);
+    Play and making them find it. */
+export const openSheet = (ch, section = null) => setActiveCharacter(ch, section);
 export const closeSheet = () => clearActiveCharacter();
 
-/** The quick bar's Sheet button: open the sheet on the section it was last
-    on, or shut it (S11). */
+/** The quick bar's Sheet button: open the set character's window on the tab it
+    was last on, or shut it (S11). A folded window is unfolded first. */
 export function toggleSheet() {
-  if (!activeCharacter()) return;
-  openSection = openSection ? null : (lastSection || 'checks');
-  renderRail();
+  const ch = activeCharacter();
+  if (!ch) return;
+  const w = sheetWins.get(ch.id);
+  if (!w || !isOpen(w.key)) return setActiveCharacter(ch);
+  toggleWin(w.key);
 }
 
-export const sheetIsOpen = () => !!openSection && !!activeCharacter();
+export const sheetIsOpen = () => {
+  const w = sheetWins.get(activeId);
+  return !!w && isOpen(w.key) && !!activeCharacter();
+};
 
-/** The rail's funnel, for the quick bar and the Rules pane (S11). */
+/** The sheet's funnel, for the quick bar and the Rules pane (S11). */
 export const sheetChanged = ch => changed(ch);
 
 export function refreshSheet(ch) {
-  if (activeId && (!ch || ch.id === activeId)) renderRail();
+  if (!ch || ch.id === activeId || sheetWins.has(ch.id)) renderRail();
 }
 
-/* Every edit funnels through here so rail, roster, token card and map agree. */
+/* Every edit funnels through here so sheet, roster, token card and map agree. */
 function changed(ch) {
   reconcile(ch);
   renderRail();
@@ -101,107 +130,175 @@ function changed(ch) {
   requestDraw();
 }
 
-/* ---- rail ---- */
-
-const SECTION_NAMES = {
-  checks: 'Checks', kit: 'Features & Inventory', spells: 'Spells',
-  prog: 'Progression', bio: 'Bio',
-};
-
-/* Sections with inner tabs: the tab list, and what each tab renders. */
-const TABBED = {
-  kit: {
-    tabs: () => [['features', 'Features'], ['gear', 'Inventory']],
-    render: (ch, t) => t === 'gear' ? renderGearPanel(ch) : renderFeaturesPanel(ch),
-  },
-};
-
-const SECTIONS = {
-  checks: renderChecksPanel,
-  prog: renderProgressionPanel,
-  // S9: Favourites and All are tabs inside the shared Spells section.
-  spells: renderSpellsPanel,
-  bio: renderBioPanel,
-};
-
-function subTabBar(sec, ch) {
-  const bar = document.createElement('div');
-  bar.className = 'subtabs';
-  bar.innerHTML = TABBED[sec].tabs(ch).map(([k, label]) =>
-    `<button type="button" data-sub="${k}" class="${k === subTab[sec] ? 'on' : ''}">${label}</button>`).join('');
-  bar.addEventListener('click', e => {
-    const b = e.target.closest('[data-sub]');
-    if (!b || b.dataset.sub === subTab[sec]) return;
-    subTab[sec] = b.dataset.sub;
-    resetFeaturePicker(); resetGearBrowser();
-    renderRail();
-  });
-  return bar;
-}
+/* ---- the window ---- */
 
 const railListeners = [];
-/** Run `fn` after every redraw of the rail (active character, name, conditions). */
+/** Run `fn` after every redraw of the sheet (active character, name, conditions). */
 export const onRailRender = fn => { railListeners.push(fn); };
+const runListeners = () => { for (const fn of railListeners) fn(); };
 
 export function renderRail() {
-  drawRail();
-  for (const fn of railListeners) fn();
+  for (const id of [...sheetWins.keys()]) drawWindow(id);
+  runListeners();
 }
 
-function drawRail() {
-  const rail = $('edgeRail');
-  const panel = $('edgePanel');
-  const ch = activeCharacter();
-  if (ch && isDraft(ch) && !openSection) openSection = 'checks';
-  if (openSection) lastSection = openSection;
-  /* S11: the sheet opens from the quick bar's Sheet button, so the rail (its
-     tab column too) is there only while a section is open. */
-  const shown = !!ch && !!openSection;
-  rail.hidden = !shown;
-  /* The right-hand river stops short of the rail's tab column, and only when
-     there is one — otherwise a table with no character set leaves a 46px gap
-     down the map for a column that is not there. The river comes before the
-     rail in the markup, so CSS cannot see it from there. */
-  document.body.classList.toggle('rail-on', shown);
-  if (!ch) return;
-  applyAccent(rail, ch.theme);   // the companion's per-character colour pair
+/* What a tab needs loaded before it can be drawn. */
+function needsFor(view) {
+  const sub = subOf(view);
+  if (view.tab === 'kit') {
+    return sub === 'spells' ? ensureSpellData() : Promise.all([ensureFeatureData(), ensureGearData()]);
+  }
+  if (view.tab === 'prog' || (view.tab === 'play' && sub === 'bio')) return ensureFeatureData();
+  return null;
+}
+function loadFor(view) {
+  const p = needsFor(view);
+  if (p) p.then(renderRail).catch(() => { });
+}
+
+/** The window for a character, made the first time it is asked for. */
+function windowFor(ch) {
+  const old = sheetWins.get(ch.id);
+  if (old) return old;
+  const el = document.createElement('div');
+  el.className = 'sheetwin';
+  el.dataset.char = ch.id;
+  el.hidden = true;
+  el.innerHTML = `
+    <div class="sheetstrip" aria-label="Wounds, Armor and resources"></div>
+    <div class="gwinbody sheetbody">
+      <div class="sheettabs" role="tablist"></div>
+      <div class="subtabs sheetsubs"></div>
+      <div class="sheetscroll"></div>
+    </div>`;
+  const w = {
+    key: keyOf(ch.id), el, id: ch.id,
+    strip: el.querySelector('.sheetstrip'),
+    tabs: el.querySelector('.sheettabs'),
+    subs: el.querySelector('.sheetsubs'),
+    scroll: el.querySelector('.sheetscroll'),
+  };
+  /* A second window opens floating and a little off the first, so two sheets do
+     not land on the same spot; the first docks where the rail used to be. */
+  const n = sheetWins.size;
+  const first = n === 0
+    ? { docked: true, side: 'right' }
+    : { docked: false, side: 'right', x: 120 + 36 * (n % 6), y: 70 + 30 * (n % 6) };
+  sheetWins.set(ch.id, w);
+  registerWin({
+    key: w.key, title: '', el, body: el.querySelector('.sheetbody'),
+    render: () => drawWindow(ch.id), wide: true, resizable: true, first,
+  });
+  $('stage').appendChild(el);
+
+  w.tabs.addEventListener('click', e => {
+    const b = e.target.closest('[data-tab]');
+    if (!b) return;
+    const view = viewOf(ch.id);
+    if (b.dataset.tab === view.tab) return;
+    view.tab = b.dataset.tab;
+    leaveTab(view);
+  });
+  w.subs.addEventListener('click', e => {
+    const b = e.target.closest('[data-sub]');
+    const view = viewOf(ch.id);
+    if (!b || b.dataset.sub === subOf(view)) return;
+    view.sub[view.tab] = b.dataset.sub;
+    leaveTab(view);
+  });
+  return w;
+}
+
+/* A tab or inner tab was chosen: drop the pickers the old place left open,
+   load what the new place reads, draw. */
+function leaveTab(view) {
+  lastView = cloneView(view);
+  resetFeaturePicker(); resetGearBrowser(); resetSpellBrowser();
+  loadFor(view);
+  renderRail();
+}
+
+const subLine = ch => [ch.species, ch.classKey, ch.pathName].filter(Boolean).join(' · ');
+
+function headHtml(ch, creating) {
+  const name = ch.name || (creating ? 'New character' : 'Unnamed');
+  return `<span class="sheetdot" style="background:${safeColor(ch.color)}"></span>
+    <span class="sheetname">${esc(name)}</span>
+    <span class="sheetsub">${esc(creating ? 'Create' : subLine(ch))}</span>`;
+}
+
+/* Wounds, Armor, Mana and the class resource, read with the shared maths the
+   Play section uses (woundsMax, manaMax, hasMana). Numbers only: they are
+   changed in Play. */
+function stripHtml(ch) {
+  const wm = woundsMax(ch), mm = manaMax(ch);
+  const cur = +ch.res.hp.current || 0;
+  const pct = wm > 0 ? Math.max(0, Math.min(100, cur / wm * 100)) : 0;
+  const stat = (label, val, max, cls = '') => `
+    <span class="sstat ${cls}" title="${esc(label)}"><small>${esc(label)}</small><b>${val}</b><i>/ ${max}</i></span>`;
+  const rc = ch.res.classRes;
+  return `
+    <div class="sstats">
+      ${stat('Wounds', cur, wm, 'wounds')}
+      ${stat('Armor', +ch.res.armor.current || 0, ch.res.armor.max)}
+      ${hasMana(ch, mm) ? stat('Mana', +ch.res.mana.current || 0, mm) : ''}
+      ${stat(rc.label || 'Class', +rc.current || 0, rc.max)}
+    </div>
+    <div class="woundbar" aria-hidden="true"><i style="width:${pct}%"></i></div>`;
+}
+
+function drawWindow(id) {
+  const w = sheetWins.get(id);
+  if (!w) return;
+  const ch = state.chars.find(c => c.id === id);
+  if (!ch) { sheetWins.delete(id); views.delete(id); unregisterWin(w.key); return; }
+  if (!isOpen(w.key)) return;
+  const view = viewOf(id);
+  applyAccent(w.el, ch.theme);   // the companion's per-character colour pair
   reconcile(ch);
   const creating = isDraft(ch);
-  rail.classList.toggle('creating', creating);
+  w.el.classList.toggle('creating', creating);
+  setWinTitle(w.key, headHtml(ch, creating));
+  w.strip.hidden = creating;
+  w.tabs.hidden = creating;
+  if (!creating) w.strip.innerHTML = stripHtml(ch);
 
-  for (const tab of rail.querySelectorAll('.edgetab')) tab.classList.toggle('on', tab.dataset.sec === openSection);
+  const tab = tabOf(view.tab);
+  const sub = subOf(view);
+  w.tabs.innerHTML = TABS.map(t => `
+    <button type="button" role="tab" data-tab="${t.key}" class="${t.key === view.tab ? 'on' : ''}"
+      aria-selected="${t.key === view.tab}">${esc(t.label)}</button>`).join('');
+  w.subs.hidden = creating || !tab.subs;
+  w.subs.innerHTML = !creating && tab.subs
+    ? tab.subs.map(([k, label]) => `<button type="button" data-sub="${k}" class="${k === sub ? 'on' : ''}">${esc(label)}</button>`).join('')
+    : '';
 
-  // Keep the scroll position across re-renders of the same section.
-  const keepScroll = panel.dataset.sec === openSection ? panel.scrollTop : 0;
-  panel.hidden = !openSection;
-  panel.innerHTML = '';
-  panel.dataset.sec = openSection || '';
-  if (!openSection) return;
-
-  const sec = openSection;
-  const head = document.createElement('div');
-  head.className = 'edgepanelhead';
-  head.innerHTML = `
-    <span class="sheetdot" style="background:${safeColor(ch.color)}"></span>
-    <span class="sectionname">${esc(creating ? 'Create' : SECTION_NAMES[sec] || sec)}</span>
-    <span class="sep">/</span>
-    <h3>${esc(ch.name || (creating ? 'New character' : 'Unnamed'))}</h3>
-    <span class="sheetsub">${esc([ch.species, ch.classKey, ch.pathName].filter(Boolean).join(' · '))}</span>
-    <button class="icobtn" data-rail="close" title="Close (Esc)">
-      <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>
-    </button>`;
-  panel.appendChild(head);
-
-  if (creating) panel.appendChild(renderCreator(ch));
-  else if (TABBED[sec]) {
-    panel.appendChild(subTabBar(sec, ch));
-    panel.appendChild(TABBED[sec].render(ch, subTab[sec]));
-  } else panel.appendChild(SECTIONS[sec](ch));
-
-  panel.scrollTop = keepScroll;
+  // Keep the scroll position across re-renders of the same place.
+  const at = creating ? 'create' : `${view.tab}:${sub}`;
+  const keepScroll = w.scroll.dataset.at === at ? w.scroll.scrollTop : 0;
+  w.scroll.innerHTML = '';
+  w.scroll.dataset.at = at;
+  w.scroll.appendChild(creating ? renderCreator(ch) : tabContent(ch, view, sub));
+  w.scroll.scrollTop = keepScroll;
 }
 
-/* ---- Checks panel ---- */
+function tabContent(ch, view, sub) {
+  switch (view.tab) {
+    case 'kit':
+      return sub === 'gear' ? renderGearPanel(ch) : sub === 'spells' ? renderSpellsPanel(ch) : renderFeaturesPanel(ch);
+    case 'rules': {
+      const el = document.createElement('div');
+      mountSection('rules', el, rulesHost(ch));
+      return el;
+    }
+    case 'prog':
+      return renderProgressionPanel(ch);
+    default:
+      return sub === 'bio' ? renderBioPanel(ch) : renderChecksPanel(ch);
+  }
+}
+
+/* ---- Play tab ---- */
 
 function renderChecksPanel(ch) {
   const frag = document.createDocumentFragment();
@@ -239,9 +336,7 @@ function identityBlock(ch) {
     ch[i.dataset.idf] = i.value;
     if (i.dataset.idf === 'name') setNotifyFocus(ch.name);
     if (i.dataset.idf === 'color') recolourTokens(ch);
-    const head = i.closest('.edgepanel').querySelector('.edgepanelhead');
-    head.querySelector('h3').textContent = ch.name || 'Unnamed';
-    head.querySelector('.sheetdot').style.background = ch.color;
+    setWinTitle(keyOf(ch.id), headHtml(ch, false));
     renderRoster(); renderSpeakers(); requestDraw();
   }));
   wrap.querySelector('[data-act=place]').addEventListener('click', () => placeToken(ch));
@@ -288,7 +383,7 @@ export function initSheet() {
   initCreator({
     changed: ch => { renderRail(); renderRoster(); },
     finished: (ch, { blank }) => {
-      openSection = 'checks';
+      showSection(viewOf(ch.id), 'play');
       reconcile(ch);
       renderRail(); renderRoster(); renderSpeakers();
       /* A player has no Token tool, so finishing a character is the moment
@@ -335,37 +430,15 @@ export function initSheet() {
   initBio(changed, {
     pickSpecies: ch => {
       resetGearBrowser(); resetSpellBrowser();
-      openSection = 'kit';
-      subTab.kit = 'features';
+      const who = ch || activeCharacter();
+      if (who) { showSection(viewOf(who.id), 'features'); lastView = cloneView(viewOf(who.id)); }
       openSpeciesDrill();
       ensureFeatureData().then(renderRail).catch(() => { });
       if (ch) refreshSheet(ch); else renderRail();
     },
   });
 
-  $('edgeRail').addEventListener('click', e => {
-    if (e.target.closest('[data-rail=close]')) { openSection = null; return renderRail(); }
-    const tab = e.target.closest('.edgetab');
-    if (!tab) return;
-    const sec = tab.dataset.sec;
-    openSection = openSection === sec ? null : sec;
-    resetFeaturePicker(); resetGearBrowser(); resetSpellBrowser();
-    // Load what a section reads before it is first drawn. Progression and Bio
-    // read species and class data too.
-    const needs = {
-      kit: () => Promise.all([ensureFeatureData(), ensureGearData()]),
-      spells: ensureSpellData,
-      prog: ensureFeatureData,
-      bio: ensureFeatureData,
-    }[openSection];
-    if (needs) needs().then(renderRail).catch(() => { });
-    renderRail();
-  });
-
-  window.addEventListener('keydown', e => {
-    if (e.key !== 'Escape' || !openSection) return;
-    if (e.target.closest('.edgepanel')) return;   // fields handle their own Esc
-    openSection = null;
-    renderRail();
-  });
+  /* A window shut, opened or folded from its own head or Esc: the quick bar's
+     Sheet button follows. */
+  onWinState(key => { if (key.startsWith('sheet:')) runListeners(); });
 }

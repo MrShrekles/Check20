@@ -357,7 +357,7 @@ function mount(name, ch, over = {}) {
   ok(read('gaslight/scripts/spells.js').includes("mountSection('spells', el, tableHost(ch, onChanged))"), 'and mounts the section');
   ok(read('gaslight/scripts/progression.js').includes("mountSection('progression', el, tableHost(ch, onChanged))"), 'Progression too');
   const sheet = read('gaslight/scripts/sheet.js');
-  ok(sheet.includes('spells: renderSpellsPanel') && !sheet.includes('spellTabs'), 'the rail has no Spells sub-tabs: they are in the section');
+  ok(sheet.includes('renderSpellsPanel(ch)') && !sheet.includes('spellTabs'), 'the sheet window has no Spells sub-tabs of its own: they are in the section');
   ok(read('gaslight/scripts/rolltray.js').includes('data-tray-spend'), "the table's tray offers Spend Mana");
   ok(/opts\?\.rolled\?\.\(msg, r\)/.test(read('gaslight/scripts/sheethost.js')), 'the table passes the tray result back');
 

@@ -162,14 +162,13 @@ async function boot() {
   /* A player arriving with no character is put straight into the creator, and
      the rail has to open on it or the wizard is invisible. */
   /* The player's cloud character arrived, or the phone changed it. */
-  /* The rail is rebuilt whole, which would take the field a player is typing
+  /* The sheet is rebuilt whole, which would take the field a player is typing
      in out from under them. So while they are in one, it waits until they
      leave it; their edit is saved then, and merged like any other. */
   let railWaiting = false;
   const renderRailWhenFree = () => {
     const f = document.activeElement;
-    const rail = document.getElementById('edgeRail');
-    if (f && rail?.contains(f) && /^(INPUT|TEXTAREA|SELECT)$/.test(f.tagName)) {
+    if (f?.closest?.('.sheetwin') && /^(INPUT|TEXTAREA|SELECT)$/.test(f.tagName)) {
       if (!railWaiting) {
         railWaiting = true;
         f.addEventListener('blur', () => { railWaiting = false; setTimeout(renderRail, 0); }, { once: true });

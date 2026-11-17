@@ -32,22 +32,12 @@
   pointer-events: auto
 }
 
-/* The right-hand one, mirrored. It sits inside the stage, so it stops short
-   of the character rail rather than under it - the rail is the player's own
-   sheet and a window over it would be covering the thing it belongs to. */
+/* The right-hand one, mirrored. The character's sheet window docks here by
+   default, where the rail of icon buttons used to be. */
 .river.right {
   left: auto;
   right: 0;
   padding: 0 4px 0 6px
-}
-
-/* Clear of the character rail's tab column when there is one. Keyed off the
-   body rather than a sibling selector, because the rail comes after the river
-   in the markup and CSS cannot look backwards - and keyed off whether it is
-   SHOWING, so a table with no character set does not leave a 46px gap down the
-   map for a column that is not there. */
-body.rail-on .river.right {
-  right: 46px
 }
 
 /* An empty river is lost map, so it shows nothing at all until a window is

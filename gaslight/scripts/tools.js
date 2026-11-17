@@ -20,6 +20,7 @@ import { showPopFor, hidePop } from './props.js';
 import { closesPoly } from './drawing.js';
 import { showTokenCard, hideTokenCard, characterFor, hasTokenCard } from './tokencard.js';
 import { openSheet } from './sheet.js';
+import { mapPress, mapRelease, mapWheel } from './sheetfade.js';
 import { showMonsterCard, hideMonsterCard } from './monstercard.js';
 import { showStatCard, hideStatCard } from './statcard.js';
 import { showGroupCard, hideGroupCard, setOpenOne } from './groupcard.js';
@@ -256,6 +257,13 @@ const isArt = it => it?.kind === 'image';
 
 export function initTools() {
   const cv = view.cv;
+
+  /* The sheet window fades while the map is pressed or zoomed (S14). Separate
+     listeners, so no early return in the handlers below can skip them. */
+  cv.addEventListener('pointerdown', mapPress);
+  cv.addEventListener('pointerup', mapRelease);
+  cv.addEventListener('pointercancel', mapRelease);
+  cv.addEventListener('wheel', mapWheel, { passive: true });
 
   cv.addEventListener('pointerdown', e => {
     cv.setPointerCapture(e.pointerId);

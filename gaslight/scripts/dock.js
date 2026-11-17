@@ -112,6 +112,56 @@ export function initDock(defs) {
   });
 }
 
+/**
+ * A window made after start-up (the sheet: one per character, so the Narrator
+ * can have several). Same as an initDock entry, but the element is handed in,
+ * it has no button on the rail, and it starts shut.
+ *
+ * @param {object} d  { key, title (html), el, body, render?, ensure?, wide?,
+ *                      resizable?, first? (layout used the first time) }
+ */
+export function registerWin(d) {
+  if (wins.has(d.key)) return wins.get(d.key);
+  if (!layout[d.key]) layout[d.key] = { ...DEFAULTS, ...(d.first || {}) };
+  layout[d.key].open = false;
+  const w = { ...d, noButton: true };
+  wins.set(d.key, w);
+  order.push(d.key);
+  dressWindow(w);
+  if (w.resizable) {
+    /* The corner grip is the browser's own; a release on the window while it
+       floats is the moment to remember the size it was left at. */
+    w.el.addEventListener('pointerup', () => {
+      const st = lay(w.key);
+      if (st.docked || !w.el.style.width) return;
+      st.w = parseInt(w.el.style.width, 10) || 0;
+      st.h = parseInt(w.el.style.height, 10) || 0;
+      saveLayout();
+    });
+  }
+  return w;
+}
+
+/** Take a window away for good (a character that no longer exists). */
+export function unregisterWin(key) {
+  const w = wins.get(key);
+  if (!w) return;
+  wins.delete(key);
+  const i = order.indexOf(key);
+  if (i >= 0) order.splice(i, 1);
+  w.el.remove();
+  syncRiver();
+}
+
+/** Change what a window's head says (html: the caller escapes). */
+export function setWinTitle(key, html) {
+  const h = wins.get(key)?.head?.querySelector('h3');
+  if (h && h.innerHTML !== html) h.innerHTML = html;
+}
+
+/** Is it up and not folded away: showing its whole self. */
+export const isShown = key => !!lay(key).open && !lay(key).collapsed;
+
 /* The head every window gets, whatever is in it. The title drags, the caret
    collapses, the cross closes. */
 function dressWindow(w) {
@@ -121,7 +171,7 @@ function dressWindow(w) {
   head.innerHTML = `
     <span class="gwgrip" aria-hidden="true"></span>
     <h3>${w.title}</h3>
-    <button class="gwbtn" data-gw="fold" title="Collapse to one line">
+    <button class="gwbtn" data-gw="fold" title="${w.noButton ? 'Collapse to the head and the numbers' : 'Collapse to one line'}">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
     </button>
     <button class="gwbtn" data-gw="close" title="Close (Esc)">
@@ -171,6 +221,13 @@ function syncRailButtons() {
 
 /* ---- opening, closing, folding ---- */
 
+/* A window that opens, shuts or folds from its own head, from Esc or from the
+   rail has to be able to tell whoever draws something off its state (the quick
+   bar's Sheet button). */
+const stateHooks = [];
+export const onWinState = fn => { stateHooks.push(fn); };
+const notify = key => { for (const fn of stateHooks) fn(key); };
+
 export const isOpen = key => !!lay(key).open;
 
 export function openWin(key, { fold = null } = {}) {
@@ -184,6 +241,7 @@ export function openWin(key, { fold = null } = {}) {
   render(key);
   apply(w);
   syncRailButtons();
+  notify(key);
 }
 
 export function closeWin(key) {
@@ -193,6 +251,7 @@ export function closeWin(key) {
   saveLayout();
   apply(w);
   syncRailButtons();
+  notify(key);
 }
 
 export function toggleWin(key) {
@@ -202,7 +261,8 @@ export function toggleWin(key) {
   if (lay(key).collapsed) {
     lay(key).collapsed = false;
     saveLayout();
-    return apply(wins.get(key));
+    apply(wins.get(key));
+    return notify(key);
   }
   closeWin(key);
 }
@@ -212,6 +272,7 @@ export function toggleFold(key) {
   st.collapsed = !st.collapsed;
   saveLayout();
   apply(wins.get(key));
+  notify(key);
 }
 
 /** Open a window and put it in front, for a tool that has something to show. */
@@ -284,6 +345,7 @@ function apply(w) {
   if (st.docked && river) {
     // Docked windows are laid out by the river, so they carry no coordinates.
     w.el.style.left = w.el.style.top = w.el.style.zIndex = '';
+    w.el.style.width = w.el.style.height = '';
     if (w.el.parentElement !== river) river.appendChild(w.el);
   } else {
     const stage = $('stage');
@@ -291,6 +353,10 @@ function apply(w) {
     const at = onStage(st);
     w.el.style.left = at.x + 'px';
     w.el.style.top = at.y + 'px';
+    if (w.resizable && st.w) {
+      w.el.style.width = st.w + 'px';
+      w.el.style.height = st.h && !st.collapsed ? st.h + 'px' : '';
+    }
   }
   syncRiver();
 }
@@ -318,7 +384,7 @@ function syncRiver() {
     /* A river holding a browser is as wide as the browser needs. Narrowing the
        book to fit a column of panels made the book unusable to save a strip of
        map that the book was covering anyway. */
-    river.classList.toggle('wide', docked.some(k => WIDE.has(k)));
+    river.classList.toggle('wide', docked.some(k => WIDE.has(k) || wins.get(k).wide));
   }
 }
 

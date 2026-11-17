@@ -13,7 +13,7 @@ Names: VTT = `gaslight/`. Companion = `companion/` + `scripts/active-sheet.js`. 
 ## 1. GASLIGHT VTT + COMPANION
 
 Direction (2026-11-09): solid and usable over clever. Flat maps, simple rooms, square and iso both stable. A table, not a map maker.
-Branch `auth-accounts`, not pushed. Verify: `cd gaslight && npm run verify` (171 modules, 53 test files, all pass 2026-11-15).
+Branch `auth-accounts`, not pushed. Verify: `cd gaslight && npm run verify` (174 modules, 57 test files, all pass 2026-11-17).
 
 ### 1.1 Open: to do (user's list from the 2026-11-12 hand check, work this first)
 
@@ -21,7 +21,7 @@ Bugs
 - [x] Stance pip (2026-11-17): the chip pip worked (user's screenshot); what was missing was a mark on the map token. Tokens now wear a gold stance disc on the left edge (first letter, or a count; orange over the cap) and the hover plate names it. `render.js`.
 
 Features
-- [ ] Sheet window, phase 1 (designed with the user 2026-11-17): the rail of icon buttons becomes one window with the Companion's tabs (Play, Features & Inventory, Rules, Progression, with their inner tabs), Wounds, Armor, Mana and class resource at the top of every tab, collapse, dock or float, fade while the map is used. One window for a player, as many as needed for the Narrator. Design `docs/plans/sheet-window-design.md`; spec S14.
+- [x] Sheet window, phase 1 (built 2026-11-17, notes N/s14-sheet-window.md; the Narrator's read-only View sheet window still has its own frame; designed with the user 2026-11-17): the rail of icon buttons becomes one window with the Companion's tabs (Play, Features & Inventory, Rules, Progression, with their inner tabs), Wounds, Armor, Mana and class resource at the top of every tab, collapse, dock or float, fade while the map is used. One window for a player, as many as needed for the Narrator. Design `docs/plans/sheet-window-design.md`; spec S14.
 - [ ] Sheet window, phase 2: pop the sheet out into its own browser window for a second screen; the roll tray opens centred on the sheet. Spec S14, after phase 1.
 - [ ] Token editor: drop an image onto a token, with sizing. Spec S1 (with R14).
 - [P] Companion mini map tab. Late-stage idea (ruled 2026-11-17); where it fits is open. Spec S9.

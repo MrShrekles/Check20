@@ -30,6 +30,7 @@ import { saveTable, loadTable } from './persistence.js';
 import { requestDraw } from './view.js';
 import { moodOff, setMoodOff } from '../../scripts/check20/mood.js';
 import { refreshMood } from './mood.js';
+import { fadeSheetOn, setFadeSheet } from './sheetfade.js';
 import {
   condFxEnabled, setCondFxEnabled, reducedMotion, onReducedMotionChange,
 } from './condfx.js';
@@ -79,6 +80,13 @@ function appearanceGroup() {
         turn to a dashed ghost. Off, the pips under a token carry its conditions
         on their own.${reducedMotion()
     ? ' Your system asks for less motion, so they are drawn holding still.' : ''}</p>
+      <label class="setcheck">
+        <input type="checkbox" data-fadesheet ${fadeSheetOn() ? 'checked' : ''}>
+        <span>Fade the sheet while using the map</span>
+      </label>
+      <p class="sethint">When you pan, zoom, drag a token or draw, the sheet window
+        goes faint and lets the pointer through, and comes back a moment after
+        you let go. Off, it stays solid.</p>
       <label class="setcheck">
         <input type="checkbox" data-moodon ${moodOff() ? '' : 'checked'}>
         <span>Wear the table's mood</span>
@@ -258,6 +266,9 @@ function render() {
   pop.querySelector('[data-moodon]')?.addEventListener('change', e => {
     setMoodOff(!e.target.checked);
     refreshMood();
+  });
+  pop.querySelector('[data-fadesheet]')?.addEventListener('change', e => {
+    setFadeSheet(e.target.checked);
   });
   pop.querySelector('[data-condfx]')?.addEventListener('change', e => {
     setCondFxEnabled(e.target.checked);

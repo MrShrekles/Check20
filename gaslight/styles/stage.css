@@ -1088,13 +1088,6 @@ canvas.tool-erase {
   text-overflow: ellipsis
 }
 
-/* With the sheet's panel open there is no room for the bar beside the chip,
-   so it rides one row above it, stopping where the chip does. */
-.stage > .edgerail:has(.edgepanel:not([hidden])) ~ .quickbar {
-  right: calc(min(470px, 46vw) + 56px);
-  bottom: calc(10px + 44px)
-}
-
 /* The river ends above it rather than running underneath. */
 .river {
   bottom: 44px
@@ -1107,13 +1100,13 @@ canvas.tool-erase {
 }
 
 /* ---- active character chip ----
-   Bottom right, clear of the rail's 46px tab column (the chip only shows
-   while a character is set, which is exactly when the rail is there). When the
-   rail's panel is open the chip steps left of it. z-index is under windows. */
+   Bottom right (the chip only shows while a character is set). The sheet
+   window docks above it, in the river, which stops 44px short of the bottom.
+   z-index is under windows. */
 
 .charchip {
   position: absolute;
-  right: 56px;
+  right: 10px;
   bottom: 10px;
   z-index: 19;
   display: flex;
@@ -1144,10 +1137,6 @@ canvas.tool-erase {
 
 .charchip.accented .chipname {
   color: var(--char-a2-text)
-}
-
-.edgerail:has(.edgepanel:not([hidden])) ~ .charchip {
-  right: calc(min(470px, 46vw) + 56px)
 }
 
 .chipname {
@@ -1200,7 +1189,7 @@ body.target-picking .giftdlg,
 body.target-picking .textentry,
 body.target-picking .hotkeycard,
 body.target-picking .settingspop,
-body.target-picking .edgepanel {
+body.target-picking .sheetwin {
   visibility: hidden !important
 }
 
@@ -1210,7 +1199,6 @@ body.target-picking .toolrail,
 body.target-picking .scenebar,
 body.target-picking .sidegrip,
 body.target-picking .side,
-body.target-picking .edgetabs,
 body.target-picking .quickbar,
 body.target-picking .charchip,
 body.target-picking .keysbtn {
