@@ -1272,8 +1272,14 @@ body.cards-quiet .pop {
   padding: var(--space-2)
 }
 
+/* The stage gives every canvas the whole stage (the map's own rule above), so
+   this one says it is an ordinary box: a square, in the panel's flow. */
 .tapreview {
+  position: static;
+  inset: auto;
+  display: block;
   width: 100%;
+  height: auto;
   aspect-ratio: 1;
   background: var(--bg);
   border: 1px solid var(--teal-deep);
@@ -1295,6 +1301,15 @@ body.cards-quiet .pop {
 .tarow input[type=range] {
   flex: 1;
   min-width: 0
+}
+
+.taend {
+  justify-content: flex-end
+}
+
+.taok {
+  color: var(--gold-bright);
+  border-color: var(--gold)
 }
 
 .taval {

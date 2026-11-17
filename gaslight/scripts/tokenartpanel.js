@@ -64,6 +64,7 @@ const DISC = 100;        // the disc's radius in the preview
 let el = null;
 let target = null;
 let onChange = () => { };
+let before = null;       // the token's art as it was when the panel opened, for Cancel
 let img = null;          // the decoded picture for the preview
 let imgKey = '';
 let imgUrl = '';
@@ -90,7 +91,7 @@ export function hideTokenArt() {
 export function showTokenArt(it, { changed = () => { } } = {}) {
   if (!it) return;
   ensure();
-  if (target !== it) { img = null; imgKey = ''; }
+  if (target !== it) { img = null; imgKey = ''; before = it.art ? { ...it.art } : null; }
   target = it;
   onChange = changed;
   draw();
@@ -122,6 +123,10 @@ function draw() {
       </div>
       <p class="tehint">Shrunk to ${ART_MAX} px and kept in this browser only. A screen that
         does not have it shows the plain disc.</p>
+      <div class="tarow taend">
+        <button type="button" class="tbbtn" data-ta="cancel" title="Put the picture back the way it was">Cancel</button>
+        <button type="button" class="tbbtn taok" data-ta="done">Done</button>
+      </div>
     </div>`;
   wire();
   loadPreview().then(paint);
@@ -177,7 +182,15 @@ function touched(publish = false) {
 
 function wire() {
   const root = el;
-  root.querySelector('[data-ta="close"]').onclick = hideTokenArt;
+  root.querySelector('[data-ta="close"]').onclick = hideTokenArt;   // the cross keeps what was done
+  root.querySelector('[data-ta="done"]').onclick = hideTokenArt;
+  root.querySelector('[data-ta="cancel"]').onclick = () => {
+    if (target) {
+      if (before) target.art = { ...before }; else delete target.art;
+      touched(true);
+    }
+    hideTokenArt();
+  };
 
   const file = root.querySelector('[data-ta="file"]');
   const take = async f => {
