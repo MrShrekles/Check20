@@ -140,7 +140,7 @@ The rule: no em dashes in UI text or docs. About 66 script files still contain o
 Steps: run `python tools/audit/words.py -v` (it lists every em dash inside a string, and every Fumble, GM and Armour; about 476 lines in 43 files on 2026-11-15, most in page HTML and data text). Work one file at a time. For each hit decide: inside a comment, skip; inside a string, template, `title=`, `placeholder=` or HTML text, rewrite the sentence with a full stop, colon or comma (do not just swap the character for a hyphen). Run `npm run verify` often: some tests match UI strings exactly, and the test's expected string changes with it.
 Then add a test to `rulings.test.mjs` that fails on an em dash inside a quoted string in those files, so it stays fixed.
 
-## S12. Website images (P1). M
+## S12. Website images (P1). M. BUILT 2026-11-17 (see ROADMAP P1)
 
 Tracked images are about 199 MB, 71 files over 1 MB. Art is never deleted or moved out.
 
