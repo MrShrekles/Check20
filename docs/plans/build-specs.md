@@ -6,7 +6,7 @@ How to use: pick a spec, write your line in `.claude/brain/now.md`, build it, ru
 
 Sizes: S = under an hour. M = a few hours. L = a day or more.
 
-Order that makes sense: S14 (the user's next job), then S4, S10, S13, S5, S3, S1, S2, S7, S6, S8, S9, S11, S12.
+Order that makes sense: S14 (the user's next job), S15, then S4, S10, S13, S5, S3, S1, S2, S7, S6, S8, S9, S11, S12.
 
 ---
 
@@ -186,6 +186,23 @@ Phase 2 steps (pop out)
 Phase 2 checks: pop the sheet out, drag it to a second screen, roll an attack (the tray appears centred on the sheet in the popped-out window, the card lands in the table's chat), take damage and see the token ring change on the map, close the window and the sheet is back.
 
 Do not: change what the shared sections draw (the Companion uses them too); touch `firestore.rules`; drop any way the sheet can be opened today.
+
+## S15. Bulk: the limit, bags as capacity, and where it shows. S to M
+
+Ruled 2026-11-17 (`.claude/brain/rulings.md`, Items): the limit is 1 + the Strength check, never below 1; a bag adds to the limit instead of taking bulk off. Do the steps in order, one commit each is fine. Every sheet change shows in both the VTT and the Companion, because both draw `scripts/check20/sheet/sections/inventory.js`.
+
+1. The limit. In `bulkStatus()` (`scripts/check20/character.js`), `limit = Math.max(1, 1 + str)` before bags. Update its comment. Fix the tests that pin the old number: `gaslight/tests/s3-armor.test.mjs` (the bulk block, about line 140) and `gaslight/tests/logic.test.mjs` (about line 2572 and 2600: a character with no checks now has limit 1). Fix the text "Bulk limit = Strength" in `reference.html` (about line 147) to "Bulk limit = 1 + Strength". The glossary already says 1 + Strength.
+2. Bags as capacity.
+   - Data, `data/items.json`: Side Pack, Backpack, Hefty Pack, Demi-bag, Void-bag get `"carry": 2 / 5 / 10 / 20 / 60` and `"bulk": 0`; effect text becomes "Adds N to your Bulk limit." `data/classes.json` kit Backpacks (three, description "Takes 5 off your total Bulk; Bulk: -5") become "Adds 5 to your Bulk limit; Carry: 5". Glossary Bulk entry: replace "A backpack usually takes 5 off your total Bulk" with "A backpack usually adds 5 to your Bulk limit". Bump `version` in `data/manifest.json` and the Companion cache (`arc20-vNN`).
+   - Reading it: in `scripts/check20/inventory.js`, wherever `bulk` is read off a stat line or description (the `bulk\s*:` matches near lines 75 and 117), also read `carry: N` into `it.carry`, and carry it through the two `entry.bulk = ` places (about lines 517 and 536) as `entry.carry`.
+   - The maths, in `bulkStatus()`: an item's carry is `+e.carry`, or, when that is missing and its bulk is negative, `-bulk` (old saves hold a Backpack at bulk -5; no migration needed). A negative bulk never counts toward carried. `carry` counts once per item times its quantity (stacking is still an owed ruling; until then all bags count, as now). Return `{ carried, base, carry, limit: base + carry, over, exhausted }` where `base = Math.max(1, 1 + str)`; Exhausted is still carried over twice the limit.
+   - Tests: replace the two bag lines in `s3-armor.test.mjs` with: a Backpack (carry 5) adds 5 to the limit and does not change carried; an old Backpack at bulk -5 does the same; a `fromStatLine` kit Backpack reads carry 5. Add a block to `gaslight/tests/rulings.test.mjs` for "limit is 1 + Strength, never below 1".
+3. Bulk at the top of Inventory. In `topHtml()` (`scripts/check20/sheet/sections/inventory.js`, about line 513) add an `invstat` after Wounds: label Bulk, `<b>` carried (rounded to one decimal), `invmax` "/ limit"; add class `warn` when over and `bad` when exhausted (reuse the colours of `.bulkread.warn` / `.bulkread.bad` in `gaslight/styles/sheet.css`, about line 989, moving them to the new selector; colours from tokens only). Title: "1 + Strength check (S)" plus " + bags (C)" when C > 0. Move the Pinned / Exhaustion warning line (`bulkwarn`) under the vitals row. In `packHtml()` drop the `gearhead` bulk readout. Check the Companion styles too (grep `invstat` in `companion/` and `styles/`) so the fourth stat fits at phone width; wrap rather than scroll.
+4. Hands under a cog. In `equippedHtml()` put the `<h4>Equipped</h4>` in a row with a cog button at its right, copying `cog()` from `scripts/check20/sheet/sections/play.js` (about line 229: `cogbtn`, `data-cog`, `aria-expanded`). The Hands label and input show only while that cog is open; keep `data-hands` and its handler (about line 766) as they are. Closed by default. The paper sheet (`scripts/check20/sheet/paper.js`) keeps Hands where it is.
+
+Checks: `cd gaslight && npm run verify`. By hand (one look, Companion or VTT): Inventory top reads e.g. "Bulk 7 / 9" for Strength 3 with a Backpack; Hands is gone until the cog is pressed.
+
+Do not: change how bulk feeds anything else (it feeds nothing); rule on bag stacking, wearing, or the Hefty Pack being Hefty (still owed, ROADMAP 1.3).
 
 ---
 
