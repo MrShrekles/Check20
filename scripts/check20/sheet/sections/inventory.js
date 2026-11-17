@@ -517,13 +517,20 @@ const COIN = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx
 
 function topHtml(ch) {
   const v = invVitals(ch);
+  const bulk = bulkStatus(ch);
+  const why = `1 + Strength check (${bulk.base - 1 < 0 ? 0 : bulk.base - 1})${bulk.carry ? ` + bags (${bulk.carry})` : ''}`;
   return `
   <div class="sblock invtop">
+    <div class="invleft">
     <div class="invvitals">
       <span class="invstat" title="Armor now and at most"><span class="invlbl">Armor</span><b>${v.armor.cur}</b><span class="invmax">/ ${v.armor.max}</span></span>
       <span class="invstat" title="Wounds now and at most"><span class="invlbl">Wounds</span><b>${v.wounds.cur}</b><span class="invmax">/ ${v.wounds.max}</span></span>
+      <span class="invstat invbulk${bulk.exhausted ? ' bad' : bulk.over ? ' warn' : ''}" title="Bulk carried and the limit: ${esc(why)}"><span class="invlbl">Bulk</span><b>${Math.round(bulk.carried * 10) / 10}</b><span class="invmax">/ ${bulk.limit}</span></span>
       <label class="invstat invwealth"><span class="invcoin" aria-hidden="true">${COIN}</span><span class="invlbl">Wealth</span>
         <input type="number" min="0" inputmode="numeric" data-wealth value="${v.wealth}"></label>
+    </div>
+    ${bulk.exhausted ? '<div class="bulkwarn">Over twice your Bulk limit: Pinned and Exhaustion</div>'
+    : bulk.over ? '<div class="bulkwarn">Over your Bulk limit: Pinned</div>' : ''}
     </div>
     <div class="invadd">
       <button type="button" class="tbbtn" data-gear="add">+ Add gear</button>
@@ -550,19 +557,11 @@ function equippedHtml(host, ch, damageTypes) {
 }
 
 function packHtml(host, ch, damageTypes) {
-  const bulk = bulkStatus(ch);
   const packed = packOf(ch);
   const list = ch.equipment || [];
   return `
   <div class="sblock">
     <h4>Pack</h4>
-    <div class="gearhead">
-      <span class="bulkread${bulk.exhausted ? ' bad' : bulk.over ? ' warn' : ''}">
-        Bulk <b>${Math.round(bulk.carried * 10) / 10}</b> / <span title="1 + Strength check (${bulk.base - 1 < 0 ? 0 : bulk.base - 1})${bulk.carry ? ` + bags (${bulk.carry})` : ''}">${bulk.limit}</span>
-      </span>
-      ${bulk.exhausted ? '<span class="bulkwarn">Over twice your Bulk limit: Pinned and Exhaustion</span>'
-      : bulk.over ? '<span class="bulkwarn">Over your Bulk limit: Pinned</span>' : ''}
-    </div>
     <div class="gearlist" data-pack>
       ${packed.length ? packed.map(it => rowHtml(host, ch, it, list.indexOf(it), 'pack', damageTypes)).join('')
       : '<div class="sempty gearnone">The Pack is empty.</div>'}

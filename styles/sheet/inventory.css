@@ -23,16 +23,7 @@
 }
 
 /* ============ gear panel ============ */
-.gearhead {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
-  margin-bottom: 8px
-}
-
 .bulkwarn {
-  flex: 1;
   font-size: calc(10.5px * var(--fs));
   color: var(--rust-text)
 }
@@ -544,27 +535,6 @@
   width: 64px
 }
 
-.c20-inv--touch .bulkread {
-  font-size: calc(12px * var(--fs));
-  letter-spacing: 1px;
-  text-transform: uppercase;
-  color: var(--cream)
-}
-
-.c20-inv--touch .bulkread b {
-  font-family: var(--font-mono);
-  font-size: calc(14px * var(--fs));
-  color: var(--gold-bright)
-}
-
-.c20-inv--touch .bulkread.warn b {
-  color: var(--rust-text)
-}
-
-.c20-inv--touch .bulkread.bad b {
-  color: var(--danger)
-}
-
 .c20-inv--touch .bulkwarn {
   font-size: calc(12.5px * var(--fs))
 }
@@ -673,6 +643,14 @@
   gap: var(--space-2)
 }
 
+/* The vitals and, under them, the Bulk warning when there is one. */
+.invleft {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0
+}
+
 .invvitals {
   display: flex;
   flex-wrap: wrap;
@@ -698,6 +676,15 @@
 
 .invstat b {
   color: var(--cream)
+}
+
+/* Bulk: over the limit is Pinned, over twice it is Exhaustion. */
+.invbulk.warn b {
+  color: var(--rust-text)
+}
+
+.invbulk.bad b {
+  color: var(--danger)
 }
 
 .invcoin {

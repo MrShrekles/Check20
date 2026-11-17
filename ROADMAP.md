@@ -24,7 +24,7 @@ Features
 - [x] Sheet window, phase 1 (built 2026-11-17, notes N/s14-sheet-window.md; the Narrator's read-only View sheet window still has its own frame; designed with the user 2026-11-17): the rail of icon buttons becomes one window with the Companion's tabs (Play, Features & Inventory, Rules, Progression, with their inner tabs), Wounds, Armor, Mana and class resource at the top of every tab, collapse, dock or float, fade while the map is used. One window for a player, as many as needed for the Narrator. Design `docs/plans/sheet-window-design.md`; spec S14.
 - [x] Bulk limit is 1 + Strength check, never below 1 (built 2026-11-17, rulings.test.mjs). `bulkStatus()` in `scripts/check20/character.js`, its tests, the reference page line. Spec S15 step 1.
 - [x] Bags add to the Bulk limit instead of taking bulk off (built 2026-11-17, with a Carry field in the item editor): the data is done (bags have `carry`, bulk 0, so bags do nothing until this is built); old saves with negative bulk read as carry. Spec S15 step 2.
-- [ ] Inventory top shows Bulk (carried / limit, with the Pinned and Exhaustion warning) beside Armor, Wounds and Wealth; the Pack header drops it. Spec S15 step 3.
+- [x] (built 2026-11-17) Inventory top shows Bulk (carried / limit, with the Pinned and Exhaustion warning) beside Armor, Wounds and Wealth; the Pack header drops it. Spec S15 step 3.
 - [ ] Hands moves under a cog at the right of the Equipped heading. Spec S15 step 4.
 - [x] Sheet window, phase 2 (built 2026-11-17, notes N/s14-sheet-window.md): pop the sheet out into its own browser window for a second screen; the roll tray opens centred on the sheet. Spec S14, after phase 1.
 - [ ] Token editor: drop an image onto a token, with sizing. Spec S1 (with R14).

@@ -1035,14 +1035,6 @@ body.map-busy .sheetwin {
   color: var(--gold-bright)
 }
 
-.bulkread.warn b {
-  color: var(--rust-text)
-}
-
-.bulkread.bad b {
-  color: var(--danger)
-}
-
 /* ── the companion's equipment row ──
    Name and badge on the first line, everything else on one truncated second
    line, three round buttons at the right end. The whole point is that four of

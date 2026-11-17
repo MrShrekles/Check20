@@ -240,6 +240,9 @@ const plainOpts = o => ({ ...o, checks: { ...o.checks, why: undefined }, modFor:
   ok(!/#[0-9a-fA-F]{3,8}\b/.test(css), 'the stylesheet has no raw colours');
   ok(css.includes('.c20-inv--touch'), 'and a touch variant');
   ok(!read('gaslight/styles/sheet.css').includes('.givebox'), 'the gear rules left sheet.css');
+  const inv = read('scripts/check20/sheet/sections/inventory.js');
+  ok(inv.includes('invstat invbulk') && !inv.includes('gearhead'), 'Bulk sits at the top of Inventory with Armor, Wounds and Wealth, not in the Pack header');
+  ok(css.includes('.invbulk.warn b') && css.includes('.invbulk.bad b'), 'and goes rust over the limit, red over twice it');
 }
 
 console.log(`\n  ${pass} passed, ${fail} failed\n`);
