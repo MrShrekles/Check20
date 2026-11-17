@@ -26,6 +26,7 @@ import { qpin } from '../pinbtn.js';
 import { itemPin } from '../../pins.js';
 import { redrawKeepingFocus } from '../redraw.js';
 import { esc } from '../html.js';
+import { originTag } from '../origins.js';
 import { rowAct, rowActs, rowTags } from '../rowcard.js';
 import { bindDragReorder, TABLE_DRAG } from '../reorder.js';
 import { damageFormulas } from '../formulas.js';
@@ -487,6 +488,7 @@ function rowHtml(host, ch, it, index, section, damageTypes) {
           <span class="gearicon" aria-hidden="true">${KIND_ICON[kind]}</span>
           <b>${esc(it.name)}</b>${qty > 1 ? ` <span class="qtyx" title="Quantity">×${qty}</span>` : ''}
           ${it.category ? `<span class="feattag">${esc(it.category)}</span>` : ''}
+          ${originTag(it.origin)}
           ${from ? `<span class="feattag fromtag" title="Where this came from. See History in the item's editor.">${esc(from)}</span>` : ''}
           ${a.qty ? `<span class="qtyctl">
             <button type="button" data-act="qtydn" title="One fewer" aria-label="One fewer">&minus;</button>

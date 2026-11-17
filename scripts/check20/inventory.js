@@ -482,6 +482,7 @@ export function transferPayload(item, count, meta = null) {
     range: text(it.range),
     check: text(it.check),
     properties: text(it.properties),
+    origin: text(it.origin),
     attackBonus: +it.attackBonus || 0,
     critRange: +it.critRange || 20,
     armorRating: +(it.armorRating ?? it.armor) || 0,
@@ -491,6 +492,7 @@ export function transferPayload(item, count, meta = null) {
     amount,
   };
   if (+it.carry > 0) p.carry = +it.carry;   // a bag: what it adds to the Bulk limit
+  if (!p.origin) delete p.origin;   // most items have none; the wire carries it only when it is there
   if (it.checkBonus) p.checkBonus = text(it.checkBonus);
   if (it.checkPenalty) p.checkPenalty = text(it.checkPenalty);
   // Armor's catalogue movement penalty (-5 / -10 / -20), read by equipMoveBonus.
@@ -517,7 +519,7 @@ export function entryFromPayload(p = {}, shape = 'phone') {
   let entry;
   if (shape === 'table') {
     entry = { name: p.name || 'Item', category: p.category || 'gear', description: p.desc || p.flavor || p.notes || '' };
-    for (const k of ['damage', 'damageType', 'range', 'check', 'properties', 'notes']) if (p[k]) entry[k] = p[k];
+    for (const k of ['damage', 'damageType', 'range', 'check', 'properties', 'notes', 'origin']) if (p[k]) entry[k] = p[k];
     if (p.armorRating) entry.armor = p.armorRating;
     if (p.attackBonus) entry.attackBonus = p.attackBonus;
     if (p.moveMod) entry.moveMod = p.moveMod;
@@ -540,6 +542,7 @@ export function entryFromPayload(p = {}, shape = 'phone') {
     } else if (cat === 'armor') {
       entry.armorRating = p.armorRating || 0;
     }
+    if (p.origin) entry.origin = p.origin;
     if (p.moveMod) entry.moveMod = p.moveMod;
     if (p.lowlightMod) entry.lowlightMod = p.lowlightMod;
     if (p.movePenalty) entry.movePenalty = p.movePenalty;

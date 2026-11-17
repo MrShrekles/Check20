@@ -42,6 +42,7 @@ function renderArmor() {
       <div class="armor-tags">
         <span class="${item.category}">${item.category}</span>
         ${item.hefty === "yes" ? `<span class="hefty">Hefty</span>` : ''}
+        ${originChip(item.origin)}
       </div>
     `;
 

@@ -43,3 +43,24 @@ export function originKey(source) {
 }
 
 export const originColor = source => ORIGIN_COLOR[originKey(source)] || ORIGIN_COLOR.none;
+
+/** An origin as it is printed: Title Case, whatever case the data holds. */
+export function originLabel(source) {
+  const s = String(source || '').trim();
+  return s ? s.charAt(0).toUpperCase() + s.slice(1).toLowerCase() : '';
+}
+
+/**
+ * The small tag on an inventory row (S5): the origin's name on its colour.
+ * Pure, and nothing, draw none: Pure is the standard and a tag on every plain
+ * sword is noise. The two palest origins take dark text (class `light`).
+ */
+export function originTag(source) {
+  const key = originKey(source);
+  if (!String(source || '').trim() || key === 'pure' || key === 'none') return '';
+  const label = escapeText(originLabel(source));
+  const light = key === 'divine' || key === 'all' ? ' light' : '';
+  return `<span class="origintag${light}" style="background:${originColor(source)}" title="Origin: ${label}">${label}</span>`;
+}
+
+const escapeText = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));

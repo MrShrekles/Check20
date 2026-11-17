@@ -262,6 +262,22 @@
 }
 
 /* Where an item came from, what the last Equip put away, and the Give picker. */
+/* The origin of an item (S5): its name on the origin's own colour. */
+.origintag {
+  flex: none;
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-sm);
+  font-size: calc(10px * var(--fs));
+  font-weight: 700;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: white
+}
+
+.origintag.light {
+  color: black
+}
+
 .fromtag {
   color: var(--gold-bright)
 }

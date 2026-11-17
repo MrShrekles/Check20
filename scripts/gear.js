@@ -60,11 +60,33 @@ const ENCHANTED_ICONS = {
 };
 
 const gearState = {
-    weapons:  { data: [], activeCategory: 'all', activeRarities: [], sort: 'category' },
-    armor:    { data: [], activeCategory: 'all', activeHefty: [],    sort: 'name' },
-    items:    { data: [], activeCategory: 'all',                      sort: 'category' },
+    weapons:  { data: [], activeCategory: 'all', activeRarities: [], activeOrigins: [], sort: 'category' },
+    armor:    { data: [], activeCategory: 'all', activeHefty: [],    activeOrigins: [], sort: 'name' },
+    items:    { data: [], activeCategory: 'all',                      activeOrigins: [], sort: 'category' },
     enchanted:{ data: [], activeType: 'all',                          sort: 'name' },
 };
+
+// ─── Origin (S5) ─────────────────────────────────────────────────────────────
+// A chip on each row (not for Pure), and a row of origin buttons on each tab,
+// built from the origins the data actually has. originChip, originsIn and
+// originClass come from scripts/origin-colors.js.
+const matchOrigin = (state, x) => state.activeOrigins.length === 0 || state.activeOrigins.includes(originClass(x.origin));
+
+function buildOriginToggles(tab, containerId, render) {
+    const wrap = document.getElementById(containerId);
+    if (!wrap) return;
+    const state = gearState[tab];
+    wrap.innerHTML = '<span class="control-label">Origin</span>' + originsIn(state.data).map(k =>
+        `<button data-origin="${k}">${originLabel(k)}</button>`).join('');
+    wrap.addEventListener('click', e => {
+        const btn = e.target.closest('[data-origin]');
+        if (!btn) return;
+        btn.classList.toggle('active');
+        const k = btn.dataset.origin, i = state.activeOrigins.indexOf(k);
+        if (i === -1) state.activeOrigins.push(k); else state.activeOrigins.splice(i, 1);
+        render();
+    });
+}
 
 // ─── Damage scoring ───────────────────────────────────────────────────────────
 function parseDamageScore(dmg) {
@@ -264,7 +286,7 @@ function renderWeapons() {
         const matchCat    = activeCategory === 'all' || w.category === activeCategory;
         const matchRarity = activeRarities.length === 0 || activeRarities.includes(normalizeRarity(w.rarity));
         const matchSearch = !term || w.name.toLowerCase().includes(term) || (w.description || '').toLowerCase().includes(term);
-        return matchCat && matchRarity && matchSearch;
+        return matchCat && matchRarity && matchSearch && matchOrigin(gearState.weapons, w);
     });
 
     container.innerHTML = '';
@@ -305,6 +327,7 @@ function buildWeaponRow(w, term) {
         <span class="spell-row-name">${highlightText(w.name, term)}</span>
         <span class="spell-row-tags">
             <span class="gear-tag gear-tag--rarity gear-rarity--${rarityNorm.replace(' ', '-')}">${w.rarity || 'Common'}</span>
+            ${originChip(w.origin)}
         </span>
         ${w.cost != null ? `<span class="spell-row-cost">${w.cost} <span class="gear-gp">gp</span></span>` : ''}
         <span class="gear-dmg-pill">${w.damage || '-'}${w.damageType ? ` <em class="gear-dmg-type">${w.damageType}</em>` : ''}</span>`;
@@ -398,7 +421,7 @@ function renderArmor() {
         const matchCat   = activeCategory === 'all' || a.category === activeCategory;
         const matchHefty = activeHefty.length === 0  || activeHefty.includes((a.hefty || 'no').toLowerCase());
         const matchSearch = !term || a.name.toLowerCase().includes(term) || (a.description || '').toLowerCase().includes(term);
-        return matchCat && matchHefty && matchSearch;
+        return matchCat && matchHefty && matchSearch && matchOrigin(gearState.armor, a);
     });
 
     if (sort === 'name')  list.sort((a, b) => a.name.localeCompare(b.name));
@@ -421,6 +444,7 @@ function buildArmorRow(a, term) {
         <span class="spell-row-name">${highlightText(a.name, term)}</span>
         <span class="spell-row-tags">
             ${a.hefty === 'yes' ? '<span class="gear-tag gear-tag--hefty">Hefty</span>' : ''}
+            ${originChip(a.origin)}
         </span>
         <span class="spell-row-cost">Armor ${a.armor ?? '-'}${a.cost != null ? ` · ${a.cost} <span class="gear-gp">gp</span>` : ''}</span>`;
 
@@ -477,7 +501,7 @@ function renderItems() {
     let list = gearState.items.data.filter(it => {
         const matchCat   = activeCategory === 'all' || it.category === activeCategory;
         const matchSearch = !term || it.name.toLowerCase().includes(term) || (it.description || '').toLowerCase().includes(term);
-        return matchCat && matchSearch;
+        return matchCat && matchSearch && matchOrigin(gearState.items, it);
     });
 
     if (sort === 'name')     list.sort((a, b) => a.name.localeCompare(b.name));
@@ -503,6 +527,7 @@ function buildItemRow(it, term) {
         <span class="spell-row-tags">
             <span class="gear-tag gear-tag--cat">${it.category}</span>
             <span class="gear-tag gear-tag--rarity gear-rarity--${rarityNorm.replace(' ', '-')}">${ARC_VOCAB.rarityLabel(it.rarity)}</span>
+            ${originChip(it.origin)}
         </span>
         <span class="spell-row-cost">${it.cost != null ? `${it.cost} <span class="gear-gp">gp</span>` : '-'}</span>`;
 
@@ -641,6 +666,10 @@ document.addEventListener('DOMContentLoaded', async () => {
     gearState.armor.data     = armor;
     gearState.items.data     = items;
     gearState.enchanted.data = enchanted;
+
+    buildOriginToggles('weapons', 'weapon-origin-toggles', renderWeapons);
+    buildOriginToggles('armor', 'armor-origin-toggles', renderArmor);
+    buildOriginToggles('items', 'item-origin-toggles', renderItems);
 
     renderWeapons();
     renderArmor();
