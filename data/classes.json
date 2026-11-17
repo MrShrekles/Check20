@@ -34,7 +34,7 @@
         },
         {
           "name": "Backpack",
-          "description": "Takes 5 off your total Bulk; Bulk: -5"
+          "description": "Adds 5 to your Bulk limit; Bulk: 0; Carry: 5"
         }
       ]
     },
@@ -70,7 +70,7 @@
         },
         {
           "name": "Backpack",
-          "description": "Takes 5 off your total Bulk; Bulk: -5"
+          "description": "Adds 5 to your Bulk limit; Bulk: 0; Carry: 5"
         }
       ]
     },
@@ -102,7 +102,7 @@
         },
         {
           "name": "Backpack",
-          "description": "Takes 5 off your total Bulk; Bulk: -5"
+          "description": "Adds 5 to your Bulk limit; Bulk: 0; Carry: 5"
         }
       ]
     },
@@ -138,7 +138,7 @@
         },
         {
           "name": "Backpack",
-          "description": "Takes 5 off your total Bulk; Bulk: -5"
+          "description": "Adds 5 to your Bulk limit; Bulk: 0; Carry: 5"
         }
       ]
     },
@@ -170,7 +170,7 @@
         },
         {
           "name": "Backpack",
-          "description": "Takes 5 off your total Bulk; Bulk: -5"
+          "description": "Adds 5 to your Bulk limit; Bulk: 0; Carry: 5"
         }
       ]
     }

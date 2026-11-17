@@ -1096,59 +1096,64 @@
     "category": "Tools & Equipment",
     "origin": "Pure",
     "description": "A small satchel worn at the hip.",
-    "effect": "Takes 2 off your total Bulk.",
+    "effect": "Adds 2 to your Bulk limit.",
     "checkBonus": "",
     "checkPenalty": "",
     "cost": 5,
     "rarity": "common",
-    "bulk": -2
+    "bulk": 0,
+    "carry": 2
   },
   {
     "name": "Backpack",
     "category": "Tools & Equipment",
     "origin": "Pure",
     "description": "A sturdy canvas pack with leather straps.",
-    "effect": "Takes 5 off your total Bulk.",
+    "effect": "Adds 5 to your Bulk limit.",
     "checkBonus": "",
     "checkPenalty": "",
     "cost": 10,
     "rarity": "common",
-    "bulk": -5
+    "bulk": 0,
+    "carry": 5
   },
   {
     "name": "Hefty Pack",
     "category": "Tools & Equipment",
     "origin": "Pure",
     "description": "A tall framed pack built for long hauls.",
-    "effect": "Takes 10 off your total Bulk.",
+    "effect": "Adds 10 to your Bulk limit.",
     "checkBonus": "",
     "checkPenalty": "",
     "cost": 40,
     "rarity": "uncommon",
-    "bulk": -10
+    "bulk": 0,
+    "carry": 10
   },
   {
     "name": "Demi-bag",
     "category": "Tools & Equipment",
     "origin": "Arcane",
     "description": "A plain-looking bag that is far roomier on the inside.",
-    "effect": "Takes 20 off your total Bulk.",
+    "effect": "Adds 20 to your Bulk limit.",
     "checkBonus": "",
     "checkPenalty": "",
     "cost": 200,
     "rarity": "rare",
-    "bulk": -20
+    "bulk": 0,
+    "carry": 20
   },
   {
     "name": "Void-bag",
     "category": "Tools & Equipment",
     "origin": "Arcane",
     "description": "A bag whose mouth opens onto an empty, starless dark.",
-    "effect": "Takes 60 off your total Bulk.",
+    "effect": "Adds 60 to your Bulk limit.",
     "checkBonus": "",
     "checkPenalty": "",
     "cost": 500,
     "rarity": "legendary",
-    "bulk": -60
+    "bulk": 0,
+    "carry": 60
   }
 ]

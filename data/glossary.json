@@ -201,7 +201,7 @@
     "term": "Bulk",
     "type": "resource",
     "category": "Character",
-    "definition": "A creature can carry Bulk equal to 1 plus their Strength check. A backpack usually takes 5 off your total Bulk. Ammunition, gold and other consumables often have no Bulk. Carrying more than your limit causes Pinned; more than double adds Exhaustion."
+    "definition": "A creature can carry Bulk equal to 1 plus their Strength check. A backpack usually adds 5 to your Bulk limit. Ammunition, gold and other consumables often have no Bulk. Carrying more than your limit causes Pinned; more than double adds Exhaustion."
   },
   {
     "term": "Path",
