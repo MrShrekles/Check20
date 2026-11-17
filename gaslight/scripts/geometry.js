@@ -459,8 +459,13 @@ export const tokenLift = it => (isoGrid() ? cellRadius(it) * ISO_LIFT : 0);
 /** Where a token's disc is drawn: its ground point, raised on an iso grid. */
 export const discY = it => drawnY(it) - tokenLift(it);
 
+/* On a square grid the disc is a little smaller than its cell, so the health
+   ring, the corner badges and the hover growth stay inside the cell instead
+   of reaching into the next token (2026-11-17). */
+export const SQUARE_DISC = 0.82;
+
 /** How big the disc is drawn, in world units. */
-export const discR = it => cellRadius(it) * (isoGrid() ? ISO_DISC : 1);
+export const discR = it => cellRadius(it) * (isoGrid() ? ISO_DISC : SQUARE_DISC);
 
 /** The pool on the floor: the cell's bounding box, slightly inset. */
 export const standRadii = it => {
