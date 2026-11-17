@@ -84,7 +84,7 @@ const panel = read('gaslight/scripts/tokenartpanel.js');
 ok(panel.includes('putMap(blob') && panel.includes("kind: 'token'") && !/firebase|upload/i.test(panel.replace(/Nothing is uploaded/g, '')), 'the picture goes in the map store and nowhere else');
 ok(panel.includes('e.stopPropagation()'), 'a drop on the panel does not also make a scene');
 ok(panel.includes('data-ta="done"') && panel.includes('data-ta="cancel"') && panel.includes('before = it.art'), 'the panel has Done and a Cancel that puts the picture back');
-ok(/\.tapreview\s*\{[^}]*position:\s*static[^}]*height:\s*auto/.test(read('gaslight/styles/stage.css')), 'the preview is an ordinary box: the stage's rule for every canvas must not stretch it');
+ok(/\.tapreview\s*\{[^}]*position:\s*static[^}]*height:\s*auto/.test(read('gaslight/styles/stage.css')), 'the preview is an ordinary box: the rule that gives every canvas the whole stage must not stretch it');
 const scenes = read('gaslight/scripts/scenes.js');
 ok(scenes.includes('tokenUnder(e)') && scenes.includes('setTokenArt(tok, files[0])'), 'a picture dropped on a token goes to the token, not a new scene');
 const gal = read('gaslight/scripts/gallery.js');
