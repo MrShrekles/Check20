@@ -96,7 +96,7 @@ export const GEAR_CATEGORIES = [
 ];
 
 /** Read as numbers by everything that sums or rolls them. */
-export const NUMERIC_GEAR = new Set(['armor', 'bulk', 'moveMod', 'lowlightMod', 'attackBonus', 'critRange']);
+export const NUMERIC_GEAR = new Set(['armor', 'bulk', 'carry', 'moveMod', 'lowlightMod', 'attackBonus', 'critRange']);
 
 export const signed = n => (+n > 0 ? '+' : '') + (+n);
 
@@ -126,6 +126,7 @@ export function rowTagList(it) {
     +it.critRange && +it.critRange !== 20 ? `crit ${+it.critRange}+` : null,
     it.range || null,
     it.bulk ? `bulk ${it.bulk}` : null,
+    +it.carry ? `+${+it.carry} Bulk limit` : null,
     +it.moveMod ? `move ${signed(it.moveMod)} ft` : null,
     +it.lowlightMod ? `Low Light ${signed(it.lowlightMod)} ft` : null,
     it.checkBonus || null,
@@ -259,6 +260,7 @@ export function sendEntry(ch, it) {
       .map(s => checkLabel(checkKey(s) || s)).join(', ') : null,
     it.properties && it.properties !== '-' ? it.properties : null,
     it.bulk ? `bulk ${it.bulk}` : null,
+    +it.carry ? `+${+it.carry} Bulk limit` : null,
     it.checkBonus || null,
     it.checkPenalty || null,
   ].filter(Boolean);
@@ -287,7 +289,7 @@ export function browseHits(list, q, max = 60) {
 export const browseSub = x => [
   x.category, x.armor ? `${x.armor} armor` : null,
   x.damage ? `${x.damage} ${x.damageType || ''}`.trim() : null,
-  x.bulk ? `bulk ${x.bulk}` : null, x.checkBonus || null, x.checkPenalty || null,
+  x.bulk ? `bulk ${x.bulk}` : null, x.carry ? `+${x.carry} Bulk limit` : null, x.checkBonus || null, x.checkPenalty || null,
 ].filter(Boolean).join(' · ');
 
 /**
@@ -409,6 +411,7 @@ function editorHtml(it, damageTypes, { draft = false } = {}) {
         ${f('critRange', 'Crit on', '20')}
         ${f('armor', 'Armor', '0', false, it.armor ?? it.armorRating)}
         ${f('bulk', 'Bulk', '1')}
+        ${f('carry', 'Carry (adds to the Bulk limit)', '0')}
         ${f('range', 'Range', 'Melee')}
         ${f('properties', 'Properties', 'Light')}
         ${f('moveMod', 'Move bonus (ft)', '0')}
@@ -426,7 +429,8 @@ function editorHtml(it, damageTypes, { draft = false } = {}) {
       <div class="gehint">Checks are a comma-separated list; the attack tray offers
         them and lets any other be chosen. The attack bonus is added to whichever is
         rolled. Armor, bulk, the check bonus and the move and Low Light bonuses feed
-        the sheet's totals: kit while carried, gear that can be equipped only while it is.</div>
+        the sheet's totals: kit while carried, gear that can be equipped only while it is.
+        Carry is for a bag: it raises your Bulk limit by that much (the bag itself is Bulk 0).</div>
       ${draft ? '' : `<button class="tbbtn gedrop" data-act="drop"
         title="Take it off this character.">Remove this item</button>`}
     </div>`;
@@ -554,10 +558,10 @@ function packHtml(host, ch, damageTypes) {
     <h4>Pack</h4>
     <div class="gearhead">
       <span class="bulkread${bulk.exhausted ? ' bad' : bulk.over ? ' warn' : ''}">
-        Bulk <b>${Math.round(bulk.carried * 10) / 10}</b> / <span title="Your Strength check">${bulk.limit}</span>
+        Bulk <b>${Math.round(bulk.carried * 10) / 10}</b> / <span title="1 + Strength check (${bulk.base - 1 < 0 ? 0 : bulk.base - 1})${bulk.carry ? ` + bags (${bulk.carry})` : ''}">${bulk.limit}</span>
       </span>
-      ${bulk.exhausted ? '<span class="bulkwarn">Over twice your Strength check: Pinned and Exhaustion</span>'
-      : bulk.over ? '<span class="bulkwarn">Over your Strength check: Pinned</span>' : ''}
+      ${bulk.exhausted ? '<span class="bulkwarn">Over twice your Bulk limit: Pinned and Exhaustion</span>'
+      : bulk.over ? '<span class="bulkwarn">Over your Bulk limit: Pinned</span>' : ''}
     </div>
     <div class="gearlist" data-pack>
       ${packed.length ? packed.map(it => rowHtml(host, ch, it, list.indexOf(it), 'pack', damageTypes)).join('')

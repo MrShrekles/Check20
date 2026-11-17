@@ -73,6 +73,7 @@ export function readStatLine(text) {
       if (type) fields.damageType = type;
     } else if ((m = part.match(/^armou?r\s*:?\s*(\d+)$/i))) fields.armor = +m[1];
     else if ((m = part.match(/^bulk\s*:?\s*(-?\d+(?:\.\d+)?)$/i))) fields.bulk = +m[1];
+    else if ((m = part.match(/^carry\s*:?\s*(\d+(?:\.\d+)?)$/i))) fields.carry = +m[1];
     else if ((m = part.match(/^move\s*penalty\s*:?\s*(-?\d+)$/i))) fields.movePenalty = -Math.abs(+m[1]);   // the catalogue's sign
     else if ((m = part.match(/^checks?\s*:\s*(.+)$/i))) fields.check = m[1].trim();
     else if (isWeapon && !fields.check && isCheckList(part)) fields.check = part;
@@ -110,15 +111,22 @@ export function fromStatLine(it) {
     if (r.fields.armor && !ARMOUR_CATS.has(cat)) out.category = /shield/i.test(out.name || '') ? 'shield' : 'armor';
     return out;
   }
-  // Gear with no stat line can still say "Bulk: -5" (a class kit's Backpack
-  // given before the catalogue loaded). The text stays; the number is read.
+  // Gear with no stat line can still say "Bulk: 0; Carry: 5" (a class kit's
+  // Backpack given before the catalogue loaded). The text stays; the numbers are read.
+  let out = it;
   if (it.bulk === undefined || it.bulk === null || String(it.bulk).trim() === '') {
     for (const field of ['notes', 'description']) {
       const m = String(it[field] || '').match(/\bbulk\s*:\s*(-?\d+(?:\.\d+)?)/i);
-      if (m) return { ...it, bulk: +m[1] };
+      if (m) { out = { ...out, bulk: +m[1] }; break; }
     }
   }
-  return it;
+  if (it.carry === undefined || it.carry === null || String(it.carry).trim() === '') {
+    for (const field of ['notes', 'description']) {
+      const m = String(it[field] || '').match(/\bcarry\s*:\s*(\d+(?:\.\d+)?)/i);
+      if (m) { out = { ...out, carry: +m[1] }; break; }
+    }
+  }
+  return out;
 }
 
 /** Every row of a character read through fromStatLine, in place. */
@@ -482,6 +490,7 @@ export function transferPayload(item, count, meta = null) {
     bulk: Number.isFinite(+it.bulk) && it.bulk !== '' && it.bulk !== null ? +it.bulk : 1,
     amount,
   };
+  if (+it.carry > 0) p.carry = +it.carry;   // a bag: what it adds to the Bulk limit
   if (it.checkBonus) p.checkBonus = text(it.checkBonus);
   if (it.checkPenalty) p.checkPenalty = text(it.checkPenalty);
   // Armor's catalogue movement penalty (-5 / -10 / -20), read by equipMoveBonus.
@@ -515,6 +524,7 @@ export function entryFromPayload(p = {}, shape = 'phone') {
     if (p.lowlightMod) entry.lowlightMod = p.lowlightMod;
     if (p.movePenalty) entry.movePenalty = p.movePenalty;
     if (Number.isFinite(+p.bulk)) entry.bulk = +p.bulk;
+    if (+p.carry > 0) entry.carry = +p.carry;
     if (p.checkBonus) entry.checkBonus = p.checkBonus;
     if (p.checkPenalty) entry.checkPenalty = p.checkPenalty;
   } else {
@@ -534,6 +544,7 @@ export function entryFromPayload(p = {}, shape = 'phone') {
     if (p.lowlightMod) entry.lowlightMod = p.lowlightMod;
     if (p.movePenalty) entry.movePenalty = p.movePenalty;
     if (Number.isFinite(+p.bulk)) entry.bulk = +p.bulk; // the Companion's bulk line counts it
+    if (+p.carry > 0) entry.carry = +p.carry;
     if (p.checkBonus) entry.checkBonus = p.checkBonus;
     if (p.checkPenalty) entry.checkPenalty = p.checkPenalty;
   }

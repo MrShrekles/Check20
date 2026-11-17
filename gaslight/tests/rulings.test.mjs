@@ -230,6 +230,18 @@ const read = p => readFileSync(new URL('../../' + p, import.meta.url), 'utf8');
   ok(read('reference.html').includes('Bulk limit = 1 + Strength'), 'the reference page says so');
 }
 
+/* ---- Bulk: a bag adds to the limit instead of taking bulk off (ruled 2026-11-17) ---- */
+{
+  const { bulkStatus } = await import('../../scripts/check20/character.js');
+  const items = JSON.parse(read('data/items.json'));
+  const bags = ['Side Pack', 'Backpack', 'Hefty Pack', 'Demi-bag', 'Void-bag'].map(n => items.find(i => i.name === n));
+  is(bags.map(b => b && b.bulk), [0, 0, 0, 0, 0], 'the five bags have no bulk of their own');
+  is(bags.map(b => b && b.carry), [2, 5, 10, 20, 60], 'and add 2, 5, 10, 20 and 60 to the limit');
+  const kit = bags.map(b => ({ name: b.name, bulk: b.bulk, carry: b.carry }));
+  is(bulkStatus({ equipment: [kit[1]] }, 3).limit, 9, 'Strength 3 with a Backpack carries 9');
+  is(bulkStatus({ equipment: [kit[1], { bulk: 7 }] }, 3).over, false, 'and 7 in it is not over');
+}
+
 console.log(`\n  ${pass} passed, ${fail} failed\n`);
 for (const f of fails) console.log('  FAIL  ' + f + '\n');
 process.exit(fail ? 1 : 0);

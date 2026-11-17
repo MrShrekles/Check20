@@ -224,8 +224,12 @@ export function phoneGearView(st) {
  * Total bulk carried, and what it costs.
  *
  * Carried counts everything on the sheet, worn or packed, times its quantity.
- * A bag has negative bulk (a Backpack is -5), so it takes off the total; the
- * total never goes below 0.
+ * A negative bulk never counts toward it. A bag (Side Pack, Backpack, Hefty
+ * Pack, Demi-bag, Void-bag) has bulk 0 and a `carry` number, and adds that to
+ * the limit instead (ruled 2026-11-17). An old save holds a Backpack at bulk
+ * -5: with no `carry` of its own, a negative bulk reads as carry (no migration).
+ * `carry` counts once per item times its quantity; whether bags stack, or must
+ * be worn, is still owed.
  * **The limit is 1 + the Strength CHECK, never below 1** (ruled 2026-11-17).
  * The check is not the Strength modifier: it is mod plus bonus, plus what
  * armor does to it, plus step grants, the number you would roll. So heavy
@@ -235,13 +239,26 @@ export function phoneGearView(st) {
  * @param {object} ch  the table's shape, or anything with `.equipment`
  * @param {number} [strTotal]  the Strength check total, when the caller works
  *   it out itself (the Companion, whose checks are not in this shape)
+ * @returns {{ carried: number, base: number, carry: number, limit: number,
+ *   over: boolean, exhausted: boolean }}  `base` is 1 + Strength (at least 1),
+ *   `carry` what bags add, `limit` the two together
  */
 export function bulkStatus(ch, strTotal) {
-  const carried = Math.max(0, (Array.isArray(ch?.equipment) ? ch.equipment : [])
-    .reduce((n, e) => n + gearNum(e?.bulk) * qtyOf(e), 0));
+  const items = Array.isArray(ch?.equipment) ? ch.equipment : [];
+  const carried = items.reduce((n, e) => n + Math.max(0, gearNum(e?.bulk)) * qtyOf(e), 0);
+  const carry = items.reduce((n, e) => n + carryOf(e) * qtyOf(e), 0);
   const str = Number.isFinite(strTotal) ? strTotal : checkTotal(ch, 'str');
-  const limit = Math.max(1, 1 + str);
-  return { carried, limit, over: carried > limit, exhausted: carried > limit * 2 };
+  const base = Math.max(1, 1 + str);
+  const limit = base + carry;
+  return { carried, base, carry, limit, over: carried > limit, exhausted: carried > limit * 2 };
+}
+
+/** What one bag adds to the Bulk limit: its `carry`, or an old save's negative bulk. */
+export function carryOf(e) {
+  const c = gearNum(e?.carry);
+  if (c) return Math.max(0, c);
+  const b = gearNum(e?.bulk);
+  return b < 0 ? -b : 0;
 }
 
 /* ---- the spellcasting check ----

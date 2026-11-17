@@ -154,11 +154,19 @@ const worn = it => ({ equipped: true, ...it });
   is(bulkStatus(ch, 5).limit, 6, 'a caller may pass its own Strength total');
   is(bulkStatus({}).carried, 0, 'nothing carried');
   const bag = { equipment: [{ name: 'Sword', bulk: 3 }, { name: 'Armor', bulk: 4 }, { name: 'Backpack', bulk: -5 }] };
-  is(bulkStatus(bag, 5).carried, 2, 'a Backpack (-5) takes off the total');
-  is(bulkStatus({ equipment: [{ name: 'Void-bag', bulk: -60 }, { name: 'Sword', bulk: 3 }] }, 5).carried, 0, 'a bag never takes the total below 0');
-  is(fromStatLine({ name: 'Backpack', category: 'gear', notes: 'Takes 5 off your total Bulk; Bulk: -5' }).bulk, -5,
-    'a kit Backpack given before the catalogue loads still reads its Bulk');
-  is(fromStatLine({ name: 'Backpack', bulk: -5, notes: 'Bulk: -2' }).bulk, -5, 'a bulk already set is kept');
+  const pack = bulkStatus({ equipment: [{ name: 'Sword', bulk: 3 }, { name: 'Armor', bulk: 4 }, { name: 'Backpack', bulk: 0, carry: 5 }] }, 5);
+  is([pack.carried, pack.base, pack.carry, pack.limit], [7, 6, 5, 11], 'a Backpack (carry 5) adds 5 to the limit and does not change what is carried');
+  const old = bulkStatus(bag, 5);
+  is([old.carried, old.carry, old.limit], [7, 5, 11], 'an old save with a Backpack at bulk -5 reads it as carry 5');
+  is(bulkStatus({ equipment: [{ name: 'Void-bag', bulk: 0, carry: 60 }] }, 5).limit, 66, 'a Void-bag adds 60');
+  is(bulkStatus({ equipment: [{ name: 'Backpack', bulk: 0, carry: 5, qty: 2 }] }, 5).limit, 16, 'carry counts once per item, times its quantity');
+  is(bulkStatus({ equipment: [{ name: 'Odd', bulk: -2, carry: 3 }] }, 5).carry, 3, 'a carry number wins over a negative bulk');
+  is(bulkStatus({ equipment: [{ name: 'Odd', bulk: -2 }] }, 5).carried, 0, 'a negative bulk never counts toward what is carried');
+  is(fromStatLine({ name: 'Backpack', category: 'gear', notes: 'Adds 5 to your Bulk limit; Bulk: 0; Carry: 5' }).carry, 5,
+    'a kit Backpack given before the catalogue loads reads its Carry');
+  is(fromStatLine({ name: 'Backpack', category: 'gear', notes: 'Adds 5 to your Bulk limit; Bulk: 0; Carry: 5' }).bulk, 0,
+    'and its Bulk');
+  is(fromStatLine({ name: 'Backpack', bulk: 0, carry: 2, notes: 'Carry: 5' }).carry, 2, 'a carry already set is kept');
 }
 
 /* ---- the Companion: the same rule through phoneGearView ---- */
