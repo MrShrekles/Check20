@@ -21,6 +21,7 @@ import { closesPoly } from './drawing.js';
 import { showTokenCard, hideTokenCard, characterFor, hasTokenCard } from './tokencard.js';
 import { openSheet } from './sheet.js';
 import { mapPress, mapRelease, mapWheel } from './sheetfade.js';
+import { cardsQuiet } from './cardfade.js';
 import { showMonsterCard, hideMonsterCard } from './monstercard.js';
 import { showStatCard, hideStatCard } from './statcard.js';
 import { showGroupCard, hideGroupCard, setOpenOne } from './groupcard.js';
@@ -1004,6 +1005,7 @@ function nudgeSelection(e) {
   // One press, one undo — the same as one drag.
   keep(moveAction(before, state.items));
   sayProvokes(before);
+  cardsQuiet();   // the cards beside the token step aside for three seconds
 
   if (movable.some(affectsLight)) computeLight();
   if (movable.some(isArt)) onImagesChanged?.();

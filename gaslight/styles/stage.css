@@ -1206,3 +1206,24 @@ body.target-picking .keysbtn {
   pointer-events: none;
   transition: opacity .15s
 }
+
+/* An arrow-key move hides the token's cards for three seconds (cardfade.js):
+   gone at once, fading back in. */
+.tokencard,
+.pop {
+  transition: opacity .5s
+}
+
+body.cards-quiet .tokencard,
+body.cards-quiet .pop {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .1s
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tokencard,
+  .pop {
+    transition: none
+  }
+}

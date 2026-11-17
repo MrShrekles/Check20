@@ -235,6 +235,8 @@ function fakeRoot() {
   const tools = read('gaslight/scripts/tools.js');
   ok(tools.includes('const why = it && lockReason(it);'), 'the eraser refuses a locked item, and says why');
   ok(tools.includes('if (!L || L.locked || itemLocked(it)) return false;'), 'the arrow keys leave a locked item where it is');
+  ok(tools.includes('cardsQuiet();') && read('gaslight/scripts/cardfade.js').includes('QUIET_MS = 3000')
+    && /body\.cards-quiet \.tokencard[^{]*\{[^}]*opacity:\s*0/.test(read('gaslight/styles/stage.css')), 'an arrow-key move hides the token cards for three seconds and they fade back');
   ok(tools.includes('ui.sel.group.filter(i => !itemLocked(i))') && tools.includes('ui.sel.item && !itemLocked(ui.sel.item)'),
     'the Delete key leaves a locked item');
   ok(/const held = lockedItemAt\(drag\.x0, drag\.y0\);\s*if \(held\) \{[^}]*openCardFor\(held\)/.test(tools),
