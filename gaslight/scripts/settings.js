@@ -31,6 +31,7 @@ import { requestDraw } from './view.js';
 import { moodOff, setMoodOff } from '../../scripts/check20/mood.js';
 import { refreshMood } from './mood.js';
 import { fadeSheetOn, setFadeSheet } from './sheetfade.js';
+import { openGallery } from './gallery.js';
 import {
   condFxEnabled, setCondFxEnabled, reducedMotion, onReducedMotionChange,
 } from './condfx.js';
@@ -119,6 +120,11 @@ function fileGroup() {
       <div class="setrow">
         <button class="tbbtn" data-chatlog>Download full chat log</button>
       </div>
+      <div class="setrow">
+        <button class="tbbtn" data-gallery>Stored images</button>
+      </div>
+      <p class="sethint">Every map, prop and token picture kept in this browser, with
+        its size and what uses it. Delete the ones you no longer need.</p>
       <p class="sethint">The chat shows the last 300 messages. Older ones are
         kept apart in this browser, and this saves every one of them as a
         text file.</p>
@@ -247,6 +253,7 @@ function render() {
   }));
 
   pop.querySelector('[data-chatlog]')?.addEventListener('click', () => { setOpen(false); downloadFullLog(); });
+  pop.querySelector('[data-gallery]')?.addEventListener('click', () => { setOpen(false); openGallery(); });
 
   pop.querySelectorAll('[data-file]').forEach(b => b.addEventListener('click', () => {
     setOpen(false);

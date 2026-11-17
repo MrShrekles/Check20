@@ -20,6 +20,7 @@ import { $, esc, safeColor } from './dom.js';
 import { GLYPHS } from './props.js';
 import { isPlayerMode } from './session.js';
 import { healthToPlayers } from '../../scripts/check20/tokenhealth.js';
+import { showTokenArt, hideTokenArt, artTarget } from './tokenartpanel.js';
 
 let onDone = () => { };
 let target = null;
@@ -31,6 +32,7 @@ export const editingToken = () => target;
 
 export function hideTokenEdit() {
   target = null;
+  hideTokenArt();
   const el = $('tokenEdit');
   if (el) el.classList.remove('on');
 }
@@ -49,6 +51,7 @@ export function hideTokenEdit() {
 export function showTokenEdit(it, { title = 'Token', changed = () => { }, at, back = null } = {}) {
   const el = $('tokenEdit');
   if (!el || !it) return;
+  if (artTarget() && artTarget() !== it) hideTokenArt();   // its panel belongs to the token it was opened on
   target = it;
   onDone = changed;
 
@@ -84,6 +87,7 @@ export function showTokenEdit(it, { title = 'Token', changed = () => { }, at, ba
       <p class="tehint">A token with no mark wears its initials, which is what
         most of them should do. A mark is for telling six of the same thing
         apart.</p>
+      ${pictureRow(it)}
       ${healthBox(it)}
     </div>`;
 
@@ -91,7 +95,7 @@ export function showTokenEdit(it, { title = 'Token', changed = () => { }, at, ba
      opened half off the edge because the thing it belongs to was near one
      would be worse than not opening. */
   const stage = $('stage');
-  const w = 232, h = 290;
+  const w = 232, h = 330;
   const sx = stage?.clientWidth || 800, sy = stage?.clientHeight || 600;
   el.style.left = Math.max(6, Math.min(sx - w - 6, at?.x ?? sx / 2 - w / 2)) + 'px';
   el.style.top = Math.max(6, Math.min(sy - h - 6, at?.y ?? 90)) + 'px';
@@ -106,6 +110,17 @@ export function showTokenEdit(it, { title = 'Token', changed = () => { }, at, ba
      is one click away from here too, and going back closes this. */
   const backBtn = el.querySelector('[data-te-back]');
   if (backBtn) backBtn.onclick = () => { hideTokenEdit(); back(); };
+}
+
+/* A picture for the token (S1). Its own panel does the work: there is no room
+   in here to place and zoom one. Map tokens only, and the Narrator's. */
+function pictureRow(it) {
+  if (isPlayerMode() || it?.kind !== 'token') return '';
+  return `<div class="terow">
+        <span class="telbl">Picture</span>
+        <button type="button" class="tbbtn" data-te-picture>${it.art ? 'Change...' : 'Choose...'}</button>
+        <span class="tehint">${it.art ? 'set' : 'none'}</span>
+      </div>`;
 }
 
 /* "Show health to players" (R10). The Narrator's, and only on a token whose
@@ -125,6 +140,7 @@ function healthBox(it) {
 function wire(el, it) {
   el.querySelector('[data-te-close]').onclick = hideTokenEdit;
   drag(el.querySelector('[data-te-drag]'), el);
+  el.querySelector('[data-te-picture]')?.addEventListener('click', () => showTokenArt(it, { changed: onDone }));
 
   const dot = el.querySelector('.tedot');
   const touched = () => {

@@ -39,6 +39,8 @@ const failed = new Set();
    read and paints without it; the read finishes and asks for a repaint. */
 const localUrls = new Map();
 const localPending = new Set();
+/* Local keys the store did not have: asked for once, so a token wearing a picture this browser lacks does not read the store every frame. */
+const localMissing = new Set();
 
 /* Hosts that will not send CORS headers. Their images still draw, but the
    canvas they are drawn on cannot be read back, which is what the scene
@@ -69,6 +71,7 @@ export function urlForImage(im) {
 
     const have = localUrls.get(key);
     if (have) return have;
+    if (im.src === 'local' && localMissing.has(key)) return null;
 
     if (!localPending.has(key)) {
       localPending.add(key);
@@ -76,7 +79,7 @@ export function urlForImage(im) {
       get.then(blob => {
         localPending.delete(key);
         // Cleared site data, another machine, or a map the room never had.
-        if (!blob) return;
+        if (!blob) { if (im.src === 'local') localMissing.add(key); return; }
         localUrls.set(key, URL.createObjectURL(blob));
         requestDraw();
       }).catch(() => localPending.delete(key));

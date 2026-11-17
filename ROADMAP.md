@@ -27,7 +27,7 @@ Features
 - [x] (built 2026-11-17) Inventory top shows Bulk (carried / limit, with the Pinned and Exhaustion warning) beside Armor, Wounds and Wealth; the Pack header drops it. Spec S15 step 3.
 - [x] (built 2026-11-17) Hands moves under a cog at the right of the Equipped heading. Spec S15 step 4.
 - [x] Sheet window, phase 2 (built 2026-11-17, notes N/s14-sheet-window.md): pop the sheet out into its own browser window for a second screen; the roll tray opens centred on the sheet. Spec S14, after phase 1.
-- [ ] Token editor: drop an image onto a token, with sizing. Spec S1 (with R14).
+- [x] Token editor: drop an image onto a token, with sizing (built 2026-11-17, notes N/s1-token-art.md). Spec S1 (with R14).
 - [P] Companion mini map tab. Late-stage idea (ruled 2026-11-17); where it fits is open. Spec S9.
 
 ### 1.2 Open: carried over
@@ -58,7 +58,7 @@ Still owed (the user decides; nobody else)
 Settled rulings, with where each lives in code: `.claude/brain/rulings.md`. What was built on 2026-11-15 and how to check it by hand: `docs/plans/hand-check-2026-11-15.md`.
 
 Given 2026-11-15, still to build
-- [ ] R14 Token art lives in token settings, with an image gallery (every stored file with its size, and delete unused). Covers "drop an image onto a token" in 1.1. Spec S1 in `docs/plans/build-specs.md`. D9 closed.
+- [x] (built 2026-11-17) R14 Token art lives in token settings, with an image gallery (every stored file with its size, and delete unused). Covers "drop an image onto a token" in 1.1. Spec S1 in `docs/plans/build-specs.md`. D9 closed.
 - [ ] R15 Undo has minor issues: fix on best judgement. Spec S2.
 - [ ] R16, R17, R19, R20 Colours: the website keeps `--gold` as goldenrod and the apps' dark gold is renamed; reds fold into `--danger`; Advantage green and ally and NPC blues fold into the status colours. Then the website loads `styles/tokens.css` (batch 9 website half). Spec S3.
 - Specs for every open build job: `docs/plans/build-specs.md` (S1 to S13, written 2026-11-15).

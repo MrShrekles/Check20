@@ -55,7 +55,7 @@ const newKey = () => `m${Date.now().toString(36)}${Math.random().toString(36).sl
 /**
  * Keep a map in this browser.
  * @param {Blob} blob
- * @param {{name?: string, w?: number, h?: number}} meta
+ * @param {{name?: string, w?: number, h?: number, kind?: string}} meta
  * @returns {Promise<string>} the key the scene stores
  */
 export async function putMap(blob, meta = {}) {
@@ -76,6 +76,7 @@ export async function putMapAt(key, blob, meta = {}) {
       name: meta.name || '',
       w: meta.w || 0,
       h: meta.h || 0,
+      kind: meta.kind || '',   // 'token' for a token's picture; a map has none
       bytes: blob.size,
       added: Date.now(),
     }));
@@ -114,7 +115,7 @@ export async function listMaps() {
   try {
     const all = await tx('readonly', store => store.getAll());
     return (all || [])
-      .map(({ key, name, w, h, bytes, added }) => ({ key, name, w, h, bytes, added }))
+      .map(({ key, name, w, h, bytes, added, kind }) => ({ key, name, w, h, bytes, added, kind: kind || '' }))
       .sort((a, b) => b.added - a.added);
   } catch {
     return [];

@@ -32,7 +32,9 @@ import { centreOnView, forgetImage, releaseLocal, cancelAlign } from './backdrop
 import {
   clearHistory, remember, createAction, removeAction, imagesHeldBy, setDropHook,
 } from './undo.js';
-import { fitToCells, normaliseItem } from './geometry.js';
+import { fitToCells, normaliseItem, s2w } from './geometry.js';
+import { hitTest } from './hittest.js';
+import { setTokenArt } from './tokenartpanel.js';
 import { putMap, getMap, deleteMap, mapUsage } from './mapstore.js';
 import { shareMap, unshareMap } from './roommaps.js';
 import { nextButLocal } from './nextscenes.js';
@@ -1062,6 +1064,15 @@ export function syncSightModes() {
   if (forget) forget.disabled = mode !== 'sight';
 }
 
+/** The token under a drop, or null. */
+function tokenUnder(e) {
+  const r = view.cv?.getBoundingClientRect();
+  if (!r) return null;
+  const w = s2w(e.clientX - r.left, e.clientY - r.top);
+  const it = hitTest(w.x, w.y, null);
+  return it?.kind === 'token' ? it : null;
+}
+
 /* ---- dropping a map on the map ----
 
    The scene cog has a file picker, but dragging a battlemap onto the table is
@@ -1092,6 +1103,12 @@ export function initMapDrop(stage) {
     const files = imageFiles(e.dataTransfer?.files);
     if (!files.length) return;
     e.preventDefault();
+    /* A picture dropped on a token is that token's (S1), not a new scene. */
+    const tok = tokenUnder(e);
+    if (tok) {
+      setTokenArt(tok, files[0]).then(art => { if (art) toast(`${tok.name || 'The token'} has its picture. Size and place it from its settings.`); });
+      return;
+    }
     // Several at once is batch mode: each map its own scene.
     if (files.length > 1) return void addMapScenes(files);
     const sc = activeScene();

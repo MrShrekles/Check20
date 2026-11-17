@@ -21,8 +21,9 @@ import { currentTurnRefs } from './initiative.js';
 import { safeColor } from './dom.js';
 import { drawMeasures } from './ruler.js';
 import {
-  drawMapImages, drawImageItem, paintedUnderGrid, drawImageSelection, drawAlignMarks,
+  drawMapImages, drawImageItem, paintedUnderGrid, drawImageSelection, drawAlignMarks, urlForImage, imageFor,
 } from './backdrop.js';
+import { artRect } from './tokenart.js';
 import {
   fxFor, fxMoves, drops, ghostCrawl, condFxEnabled, reducedMotion,
   PRONE, GHOST_ALPHA, GHOST_DASH,
@@ -951,6 +952,16 @@ function drawItem(it, layer) {
     if (fx.ghost) ctx.globalAlpha *= GHOST_ALPHA[fx.ghost];
     ctx.beginPath(); tokenArc(ctx, p.x, p.y, r, 0, 7);
     ctx.fillStyle = it.color; ctx.fill();
+    /* Its picture (S1): clipped to the disc, under the ring and everything
+       else. No image yet, or none in this browser, and it is the plain disc. */
+    const artImg = it.art?.key ? imageFor(urlForImage({ src: 'local', key: it.art.key })) : null;
+    if (artImg) {
+      ctx.save();
+      ctx.beginPath(); tokenArc(ctx, p.x, p.y, r, 0, 7); ctx.clip();
+      const q = artRect(it.art, r, artImg.naturalWidth, artImg.naturalHeight);
+      ctx.drawImage(artImg, p.x + q.x, p.y + q.y, q.w, q.h);
+      ctx.restore();
+    }
     ctx.lineWidth = Math.max(1.5, 2 * z);
     ctx.strokeStyle = P.tokenEdge; ctx.stroke();
     ctx.beginPath(); tokenArc(ctx, p.x, p.y, Math.max(1, r - Math.max(2, 3 * z)), 0, 7);
@@ -961,7 +972,7 @@ function drawItem(it, layer) {
     }
     // A token wears its mark if it has one: a shape, an emoji, or its initials.
     const initials = (it.name || '?').trim().split(/\s+/).map(w => w[0]).slice(0, 2).join('').toUpperCase();
-    const mark = String(it.glyph || '').trim() || initials;
+    const mark = artImg ? '' : String(it.glyph || '').trim() || initials;   // a picture replaces the mark
     ctx.fillStyle = lum(it.color) > .55 ? P.tokenInk : P.tokenInkLight;
     ctx.font = `700 ${Math.max(8, r * (it.glyph ? .95 : .75))}px Candara,'Segoe UI Emoji',sans-serif`;
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
