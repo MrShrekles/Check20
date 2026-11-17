@@ -140,7 +140,15 @@ function healthBox(it) {
 function wire(el, it) {
   el.querySelector('[data-te-close]').onclick = hideTokenEdit;
   drag(el.querySelector('[data-te-drag]'), el);
-  el.querySelector('[data-te-picture]')?.addEventListener('click', () => showTokenArt(it, { changed: onDone }));
+  const pic = el.querySelector('[data-te-picture]');
+  pic?.addEventListener('click', () => showTokenArt(it, {
+    changed: () => {
+      // The row follows the panel: "set" and "Change..." once there is a picture.
+      pic.textContent = it.art ? 'Change...' : 'Choose...';
+      if (pic.nextElementSibling) pic.nextElementSibling.textContent = it.art ? 'set' : 'none';
+      onDone();
+    },
+  }));
 
   const dot = el.querySelector('.tedot');
   const touched = () => {

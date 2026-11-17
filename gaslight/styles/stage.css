@@ -1406,3 +1406,8 @@ body.cards-quiet .pop {
   padding: var(--space-3);
   color: var(--text-muted)
 }
+
+/* A picture dragged over a token will go to the token, not become a scene. */
+.stage.mapdrop.droptoken::after {
+  content: "Drop to give this token its picture"
+}

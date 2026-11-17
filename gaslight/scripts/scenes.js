@@ -1090,15 +1090,17 @@ export function initMapDrop(stage) {
     e.preventDefault();
     e.dataTransfer.dropEffect = 'copy';
     stage.classList.add('mapdrop');
+    // Over a token the drop is that token's picture, and the overlay says so.
+    stage.classList.toggle('droptoken', !!tokenUnder(e));
   });
 
   stage.addEventListener('dragleave', e => {
     // Only when the pointer has actually left the stage, not a child of it.
-    if (e.target === stage) stage.classList.remove('mapdrop');
+    if (e.target === stage) stage.classList.remove('mapdrop', 'droptoken');
   });
 
   stage.addEventListener('drop', e => {
-    stage.classList.remove('mapdrop');
+    stage.classList.remove('mapdrop', 'droptoken');
     if (isPlayerMode()) return;
     const files = imageFiles(e.dataTransfer?.files);
     if (!files.length) return;
