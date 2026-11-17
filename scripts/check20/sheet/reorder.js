@@ -80,7 +80,7 @@ export function bindDragReorder(container, array, onDrop, opts = {}) {
   const lineOf = () => {
     let l = [...container.children].find(c => c.classList.contains(o.lineClass));
     if (!l) {
-      l = document.createElement('div');
+      l = container.ownerDocument.createElement('div');
       l.className = o.lineClass;
       l.hidden = true;
       container.appendChild(l);
@@ -102,13 +102,15 @@ export function bindDragReorder(container, array, onDrop, opts = {}) {
     buzz(30);
 
     const from = parseInt(row.dataset.dragIdx, 10);
+    // The document the rows are in: a popped-out sheet has its own (S14).
+    const doc = container.ownerDocument;
     row.classList.add(o.draggingClass);
     const line = lineOf();
     let to = -1;
 
     const onMove = ev => {
       ev.preventDefault();
-      const target = document.elementFromPoint(ev.clientX, ev.clientY)?.closest(o.row);
+      const target = doc.elementFromPoint(ev.clientX, ev.clientY)?.closest(o.row);
       if (!target || target === row) { line.hidden = true; to = -1; return; }
 
       const rect = target.getBoundingClientRect();
@@ -121,8 +123,8 @@ export function bindDragReorder(container, array, onDrop, opts = {}) {
     };
 
     const onUp = () => {
-      document.removeEventListener('pointermove', onMove);
-      document.removeEventListener('pointerup', onUp);
+      doc.removeEventListener('pointermove', onMove);
+      doc.removeEventListener('pointerup', onUp);
       clear();
       const live = container._drag;
       if (moveInPlace(live.array, from, to)) {
@@ -132,7 +134,7 @@ export function bindDragReorder(container, array, onDrop, opts = {}) {
       to = -1;
     };
 
-    document.addEventListener('pointermove', onMove, { passive: false });
-    document.addEventListener('pointerup', onUp);
+    doc.addEventListener('pointermove', onMove, { passive: false });
+    doc.addEventListener('pointerup', onUp);
   });
 }

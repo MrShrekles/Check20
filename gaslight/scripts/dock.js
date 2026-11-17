@@ -107,7 +107,7 @@ export function initDock(defs) {
   window.addEventListener('keydown', e => {
     if (e.key !== 'Escape') return;
     if (e.target.closest?.('input, textarea, select')) return;
-    const top = [...order].reverse().find(k => lay(k).open && !lay(k).collapsed);
+    const top = [...order].reverse().find(k => lay(k).open && !lay(k).collapsed && !wins.get(k).popped);
     if (top) closeWin(top);
   });
 }
@@ -142,6 +142,32 @@ export function registerWin(d) {
   return w;
 }
 
+/**
+ * Put a window into another browser window's document (host = { win, doc }) or,
+ * with null, back where the layout says it lives. The page keeps all the state
+ * and does all the drawing; only the element moves (S14 phase 2).
+ */
+export function setWinPopped(key, host) {
+  const w = wins.get(key);
+  if (!w) return;
+  w.popped = host || null;
+  w.el.classList.toggle('popped', !!host);
+  const b = w.head.querySelector('[data-gw="pop"]');
+  if (b) b.title = host ? 'Bring back to the table' : 'Pop out to its own window';
+  if (host) {
+    host.doc.body.appendChild(w.el);
+    w.el.hidden = false;
+    w.el.style.left = w.el.style.top = w.el.style.zIndex = w.el.style.width = w.el.style.height = '';
+  } else {
+    apply(w);
+  }
+  syncRiver();
+  notify(key);
+}
+
+/** Is it in another window right now. */
+export const isPopped = key => !!wins.get(key)?.popped;
+
 /** Take a window away for good (a character that no longer exists). */
 export function unregisterWin(key) {
   const w = wins.get(key);
@@ -171,6 +197,9 @@ function dressWindow(w) {
   head.innerHTML = `
     <span class="gwgrip" aria-hidden="true"></span>
     <h3>${w.title}</h3>
+    ${w.onPop ? `<button class="gwbtn" data-gw="pop" title="Pop out to its own window">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 01-1 1H5a1 1 0 01-1-1V7a1 1 0 011-1h5"/></svg>
+    </button>` : ''}
     <button class="gwbtn" data-gw="fold" title="${w.noButton ? 'Collapse to the head and the numbers' : 'Collapse to one line'}">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
     </button>
@@ -182,7 +211,10 @@ function dressWindow(w) {
 
   head.addEventListener('click', e => {
     const a = e.target.closest('[data-gw]')?.dataset.gw;
-    if (a === 'close') return closeWin(w.key);
+    /* Popped out, the cross brings the window back rather than shutting it:
+       closing the second window is how it comes home. */
+    if (a === 'close') return w.popped ? w.onPop(w.key) : closeWin(w.key);
+    if (a === 'pop') return w.onPop(w.key);
     if (a === 'fold') return toggleFold(w.key);
     // The head itself folds, the same as the caret: a one-line window is a
     // thing you poke to get back, not a thing you hunt a 4mm target on.
@@ -247,6 +279,7 @@ export function openWin(key, { fold = null } = {}) {
 export function closeWin(key) {
   const w = wins.get(key);
   if (!w) return;
+  if (w.popped) w.onPop(key);
   lay(key).open = false;
   saveLayout();
   apply(w);
@@ -327,7 +360,7 @@ window.addEventListener('resize', () => {
     refitQueued = false;
     for (const w of wins.values()) {
       const st = lay(w.key);
-      if (!st.open || st.docked) continue;
+      if (!st.open || st.docked || w.popped) continue;
       const at = onStage(st);
       w.el.style.left = at.x + 'px';
       w.el.style.top = at.y + 'px';
@@ -337,6 +370,11 @@ window.addEventListener('resize', () => {
 
 function apply(w) {
   const st = lay(w.key);
+  if (w.popped) {
+    w.el.hidden = !st.open;
+    w.el.classList.toggle('collapsed', !!st.collapsed);
+    return syncRiver();
+  }
   const river = riverEl(sideOf(w.key));
   w.el.hidden = !st.open || (w.narratorOnly && isPlayerMode());
   w.el.classList.toggle('collapsed', !!st.collapsed);
@@ -379,7 +417,7 @@ function syncRiver() {
     const river = riverEl(side);
     if (!river) continue;
     const docked = order.filter(k => lay(k).open && lay(k).docked
-      && sideOf(k) === side && !wins.get(k).el.hidden);
+      && sideOf(k) === side && !wins.get(k).el.hidden && !wins.get(k).popped);
     river.classList.toggle('holding', docked.length > 0);
     /* A river holding a browser is as wide as the browser needs. Narrowing the
        book to fit a column of panels made the book unusable to save a strip of
@@ -401,7 +439,7 @@ let drag = null;
 let dragMoved = false;
 
 function startDrag(w, ev) {
-  if (ev.button !== 0 || ev.target.closest('[data-gw]')) return;
+  if (ev.button !== 0 || ev.target.closest('[data-gw]') || w.popped) return;
   const st = lay(w.key);
   const r = w.el.getBoundingClientRect();
   const stageR = $('stage').getBoundingClientRect();

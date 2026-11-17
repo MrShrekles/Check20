@@ -14,6 +14,7 @@ import { accountBlock } from './charpick.js';
 import { isPlayerMode, PLAYER_CHAR_ID } from './session.js';
 import { setNotifyFocus } from './notify.js';
 import { tableHost } from './sheethost.js';
+import { homeOf } from './sheethome.js';
 import { mountSection } from '../../scripts/check20/sheet/mount.js';
 import '../../scripts/check20/sheet/sections/bio.js';
 
@@ -42,8 +43,7 @@ export function bioHost(ch) {
   });
   if (pickSpecies) host.pickSpecies = c => pickSpecies(c);
   // Preview on the character's sheet window while dragging; the section saves when the choice is made.
-  host.previewAccent = pair => applyAccent(
-    [...document.querySelectorAll('.sheetwin')].find(w => w.dataset.char === ch.id), pair);
+  host.previewAccent = pair => applyAccent(homeOf(ch.id), pair);
   host.printSheet = printSheet;
   return host;
 }

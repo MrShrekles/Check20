@@ -21,9 +21,22 @@ export const sendButton = (title = 'Send to chat', attr = 'data-send', label = '
   `<button class="tbbtn sendbtn" ${attr} title="${esc(title)}">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12l16-8-6 16-2.5-6z"/></svg>${esc(label)}</button>`;
 
+/* Other documents that show the table's toasts: a popped-out sheet's (S14). */
+export const toastDocs = new Set();
+
 let toastT;
 export function toast(t) {
-  const el = $('toast');
-  el.textContent = t; el.classList.add('on');
-  clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('on'), 2200);
+  const els = [$('toast')];
+  for (const d of toastDocs) {
+    let e = d.getElementById('toast');
+    if (!e) {
+      e = d.createElement('div');
+      e.id = 'toast';
+      e.className = 'toast';
+      d.body.appendChild(e);
+    }
+    els.push(e);
+  }
+  for (const el of els) { el.textContent = t; el.classList.add('on'); }
+  clearTimeout(toastT); toastT = setTimeout(() => els.forEach(el => el.classList.remove('on')), 2200);
 }

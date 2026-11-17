@@ -82,6 +82,21 @@ ok(tools.includes("cv.addEventListener('pointerdown', mapPress)") && tools.inclu
 ok(/body\.map-busy \.sheetwin\s*\{[^}]*opacity:\s*\.15[^}]*pointer-events:\s*none/.test(css), 'while the map is busy the sheet goes to about 15% and lets the pointer through');
 ok(read('gaslight/scripts/settings.js').includes('data-fadesheet'), 'Settings, Appearance has the fade switch');
 
+/* Phase 2: pop out. The shared sheet code uses the document it is mounted in. */
+const redraw = read('scripts/check20/sheet/redraw.js');
+ok(redraw.includes('root.ownerDocument') && !/\bdocument\.activeElement/.test(redraw), 'keeping focus across a redraw asks the sheet\'s own document');
+const reorder = read('scripts/check20/sheet/reorder.js');
+ok(reorder.includes('container.ownerDocument') && !/\bdocument\.(elementFromPoint|addEventListener|removeEventListener)/.test(reorder), 'drag to reorder uses the sheet\'s own document');
+const tray = read('gaslight/scripts/rolltray.js');
+ok(tray.includes('function ensure(doc = document)') && tray.includes('opts?.home?.ownerDocument'), 'the tray opens in the document the sheet is in');
+ok(read('gaslight/scripts/sheethost.js').includes('home: homeOf(homeId)'), 'the table host tells the tray where the sheet is');
+ok(read('gaslight/scripts/dom.js').includes('toastDocs'), 'toasts reach a popped-out sheet');
+ok(read('gaslight/scripts/glossary.js').includes('export function attachGlossaryTips'), 'hover terms work in a popped-out sheet');
+ok(sheet.includes('window.open(POP_URL') && sheet.includes("window.addEventListener('pagehide'") && sheet.includes('function popIn(id)'), 'the sheet pops out from a click, comes home, and closes with the table');
+ok(read('gaslight/scripts/dock.js').includes('export function setWinPopped') && read('gaslight/scripts/dock.js').includes('data-gw="pop"'), 'the window system has the pop out button and the popped state');
+ok(read('gaslight/sheet-pop.html').includes('<body></body>'), 'the page the second window opens exists');
+ok(/arc20-v(8[5-9]|9\d)/.test(read('companion/service-worker.js')), 'the Companion cache was bumped for the shared sheet code');
+
 console.log(`${pass} passed, ${fail} failed`);
 for (const f of fails) console.log('FAIL: ' + f);
 process.exit(fail ? 1 : 0);

@@ -90,7 +90,10 @@ const NO_VALUE = ['checkbox', 'radio', 'file', 'button', 'submit', 'reset', 'ima
  */
 export function redrawKeepingFocus(root, render) {
   if (typeof document === 'undefined' || !root || typeof root.querySelectorAll !== 'function') return render();
-  const active = document.activeElement;
+  /* The document the sheet is mounted in: the table's, or a popped-out
+     window's (S14 phase 2). */
+  const doc = root.ownerDocument || document;
+  const active = doc.activeElement;
   if (!isField(active) || !root.contains(active)) return render();
 
   const all = fieldsIn(root);
@@ -115,7 +118,7 @@ export function redrawKeepingFocus(root, render) {
   const el = i >= 0 ? after[i] : null;
   if (el) {
     if (keepValue && el.value !== value) el.value = value;
-    if (document.activeElement !== el) {
+    if (doc.activeElement !== el) {
       try { el.focus({ preventScroll: true }); } catch { el.focus(); }
     }
     if (start !== null && end !== null) {

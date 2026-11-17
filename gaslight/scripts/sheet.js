@@ -12,7 +12,7 @@
    Narrator one per character. */
 
 import { state } from './state.js';
-import { $, esc, toast, safeColor } from './dom.js';
+import { $, esc, toast, safeColor, toastDocs } from './dom.js';
 import { checkTotal, reconcile, woundsMax, manaMax } from './character.js';
 import { addMsg, now, renderSpeakers } from './chat.js';
 import { d20, fmtMod } from './dice.js';
@@ -29,8 +29,10 @@ import { renderProgressionPanel, initProgression } from './progression.js';
 import { renderBioPanel, initBio } from './bio.js';
 import { renderCreator, initCreator, ensureCreatorData, isDraft } from './creator.js';
 import {
-  revealWin, registerWin, unregisterWin, setWinTitle, closeWin, toggleWin, isOpen, onWinState,
+  revealWin, registerWin, unregisterWin, setWinTitle, closeWin, toggleWin, isOpen, onWinState, setWinPopped,
 } from './dock.js';
+import { setHome, dropHome } from './sheethome.js';
+import { attachGlossaryTips } from './glossary.js';
 import { applyAccent } from './theme.js';
 import {
   isPlayerMode, PLAYER_CHAR_ID, startPlayerCharacter, ensurePlayerToken,
@@ -188,7 +190,9 @@ function windowFor(ch) {
   registerWin({
     key: w.key, title: '', el, body: el.querySelector('.sheetbody'),
     render: () => drawWindow(ch.id), wide: true, resizable: true, first,
+    onPop: () => togglePop(ch.id),
   });
+  setHome(ch.id, () => el);
   $('stage').appendChild(el);
 
   w.tabs.addEventListener('click', e => {
@@ -207,6 +211,118 @@ function windowFor(ch) {
     leaveTab(view);
   });
   return w;
+}
+
+/* ---- pop out (S14 phase 2) ----
+
+   The sheet can move into its own browser window for a second screen. It is
+   the same live element, moved into that window's document: the table keeps
+   all the state and does all the drawing, rolls still post to the table's
+   chat, and nothing about saving or syncing changes. The tray, tips and toasts
+   the sheet opens follow it (sheethome.js, dom.js toastDocs, glossary.js).
+   Closing that window, or its cross, brings the sheet home. A reload of the
+   table closes it, since a window cannot outlive the page that drew it. */
+
+const POP_URL = new URL('../sheet-pop.html', import.meta.url).href;
+const POP_FEATURES = 'popup=yes,width=560,height=860';
+const ROOT_ATTRS = ['class', 'data-theme', 'style', 'lang'];
+
+const togglePop = id => (sheetWins.get(id)?.pop ? popIn(id) : popOut(id));
+
+/* The theme, the text size and the rest ride on the page's root element. */
+function copyRoot(doc) {
+  const from = document.documentElement, to = doc.documentElement;
+  for (const a of ROOT_ATTRS) {
+    const v = from.getAttribute(a);
+    if (v === null) to.removeAttribute(a); else to.setAttribute(a, v);
+  }
+}
+
+/* The table's stylesheets and fonts, copied in. */
+function prepareDoc(doc, ch) {
+  doc.title = `${ch.name || 'Sheet'} - Check20`;
+  const meta = doc.createElement('meta');
+  meta.name = 'viewport';
+  meta.content = 'width=device-width, initial-scale=1';
+  doc.head.appendChild(meta);
+  for (const n of document.head.querySelectorAll('link[rel="stylesheet"], style')) {
+    if (n.tagName === 'LINK') {
+      const l = doc.createElement('link');
+      l.rel = 'stylesheet';
+      l.href = n.href;   // the resolved address: the new window has the same origin
+      doc.head.appendChild(l);
+    } else doc.head.appendChild(doc.importNode(n, true));
+  }
+  copyRoot(doc);
+  doc.body.className = ('sheetpop ' + document.body.className.replace(/\b(map-busy|target-picking)\b/g, '')).trim();
+}
+
+function popOut(id) {
+  const w = sheetWins.get(id);
+  if (!w || w.pop) return;
+  /* The window opens inside the click that asked for it, which is what lets a
+     popup blocker through. It is filled once its page has loaded. */
+  const win = window.open(POP_URL, `gaslight-sheet-${id}`, POP_FEATURES);
+  if (!win) return toast('The browser blocked the new window. Allow pop-ups for this page, then try again.');
+  const pop = { win, doc: null, ready: false, timer: 0, obs: null };
+  w.pop = pop;
+  const t0 = Date.now();
+  pop.timer = setInterval(() => {
+    if (win.closed) return popIn(id);
+    if (pop.ready) return;
+    let loaded = false;
+    try { loaded = win.document.readyState === 'complete' && win.location.href !== 'about:blank'; } catch { /* still opening */ }
+    if (!loaded) {
+      if (Date.now() - t0 < 4000) return;
+      toast('The sheet window did not open.');
+      return popIn(id);
+    }
+    fillPop(id, pop);
+  }, 60);
+}
+
+function fillPop(id, pop) {
+  const w = sheetWins.get(id);
+  const ch = state.chars.find(c => c.id === id);
+  if (!w || !ch || w.pop !== pop) return popIn(id);
+  const doc = pop.win.document;
+  pop.doc = doc;
+  pop.ready = true;
+  prepareDoc(doc, ch);
+  pop.obs = new MutationObserver(() => copyRoot(doc));
+  pop.obs.observe(document.documentElement, { attributes: true, attributeFilter: ROOT_ATTRS });
+  toastDocs.add(doc);
+  attachGlossaryTips(doc);
+  pop.win.addEventListener('pagehide', () => popIn(id));
+  setWinPopped(w.key, { win: pop.win, doc });
+  drawWindow(id);
+  try { pop.win.focus(); } catch { /* the browser decides */ }
+}
+
+/** Bring the sheet home and close the second window. */
+function popIn(id) {
+  const w = sheetWins.get(id);
+  const pop = w?.pop;
+  if (!pop) return;
+  w.pop = null;
+  clearInterval(pop.timer);
+  pop.obs?.disconnect();
+  if (pop.ready) {
+    toastDocs.delete(pop.doc);
+    setWinPopped(w.key, null);   // back where the layout says it lives
+  }
+  try { if (!pop.win.closed) pop.win.close(); } catch { /* already gone */ }
+}
+
+/** The field being typed in on any sheet, in the table or a popped-out window. */
+export function focusedSheetField() {
+  const docs = [document];
+  for (const w of sheetWins.values()) if (w.pop?.doc) docs.push(w.pop.doc);
+  for (const d of docs) {
+    const f = d.activeElement;
+    if (f?.closest?.('.sheetwin') && /^(INPUT|TEXTAREA|SELECT)$/.test(f.tagName)) return f;
+  }
+  return null;
 }
 
 /* A tab or inner tab was chosen: drop the pickers the old place left open,
@@ -251,7 +367,12 @@ function drawWindow(id) {
   const w = sheetWins.get(id);
   if (!w) return;
   const ch = state.chars.find(c => c.id === id);
-  if (!ch) { sheetWins.delete(id); views.delete(id); unregisterWin(w.key); return; }
+  if (!ch) {
+    popIn(id);
+    sheetWins.delete(id); views.delete(id); dropHome(id);
+    unregisterWin(w.key);
+    return;
+  }
   if (!isOpen(w.key)) return;
   const view = viewOf(id);
   applyAccent(w.el, ch.theme);   // the companion's per-character colour pair
@@ -436,6 +557,13 @@ export function initSheet() {
       ensureFeatureData().then(renderRail).catch(() => { });
       if (ch) refreshSheet(ch); else renderRail();
     },
+  });
+
+  // A popped-out sheet cannot outlive the page that drew it.
+  window.addEventListener('pagehide', () => {
+    for (const w of sheetWins.values()) {
+      try { w.pop?.win.close(); } catch { /* already gone */ }
+    }
   });
 
   /* A window shut, opened or folded from its own head or Esc: the quick bar's

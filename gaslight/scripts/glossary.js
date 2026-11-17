@@ -39,9 +39,10 @@ export function linkTerms(escapedText) {
     other lists count their own hits; this is the glossary's. */
 export const glossaryHits = (q = '', ty = '') => hitsIn(GLOSSARY, q, ty);
 
-export function initGlossary() {
-  const gtip = $('gtip');
-  document.addEventListener('mouseover', e => {
+/** The hover tip, for one document: the table's, or a popped-out sheet's. */
+function wireTips(doc, gtip) {
+  const win = () => doc.defaultView || window;
+  doc.addEventListener('mouseover', e => {
     const el = e.target.closest('.gterm');
     if (!el) { gtip.style.display = 'none'; return; }
     const g = byLower.get(el.dataset.term);
@@ -50,7 +51,20 @@ export function initGlossary() {
       <div>${esc(g.definition)}</div>${g.duration ? `<span class="gdur">${esc(g.duration)}</span>` : ''}`;
     const r = el.getBoundingClientRect();
     gtip.style.display = 'block';
-    gtip.style.left = Math.max(6, Math.min(window.innerWidth - gtip.offsetWidth - 6, r.left)) + 'px';
+    gtip.style.left = Math.max(6, Math.min(win().innerWidth - gtip.offsetWidth - 6, r.left)) + 'px';
     gtip.style.top = Math.max(6, r.top - gtip.offsetHeight - 6) + 'px';
   });
+}
+
+export function initGlossary() {
+  wireTips(document, $('gtip'));
+}
+
+/** Hover terms in another document (a popped-out sheet). */
+export function attachGlossaryTips(doc) {
+  const tip = doc.createElement('div');
+  tip.className = 'gtip';
+  tip.id = 'gtip';
+  doc.body.appendChild(tip);
+  wireTips(doc, tip);
 }

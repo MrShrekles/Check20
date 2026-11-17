@@ -17,6 +17,7 @@ import { inTheRoom } from './sync.js';
 import { addToPile, giveTo } from './loot.js';
 import { rollCheck, postNote, addMsg, now, rollDice } from './chat.js';
 import { askRoll } from './rolltray.js';
+import { homeOf } from './sheethome.js';
 import { tokenFor } from './targeting.js';
 import { detach, qtyOf } from '../../scripts/check20/inventory.js';
 import { glossaryEntries } from './glossary.js';
@@ -56,7 +57,7 @@ export const fightOn = () => (state.init?.list || []).length > 0;
  * The host for one character. `changed` is the rail's funnel (sheet.js):
  * reconcile, redraw the rail, the roster, the token card and the map.
  */
-export function tableHost(ch, changed = () => { }) {
+export function tableHost(ch, changed = () => { }, homeId = ch?.id) {
   const host = {
     getChar: () => ch,
     /* 'text' is a field mid-edit (S6: Bio saves as the player types). The
@@ -64,7 +65,7 @@ export function tableHost(ch, changed = () => { }) {
        already notices the edit, so it is not called; the section calls
        changed() again, plainly, when the field is left. */
     changed: (c = ch, what) => (what === 'text' ? undefined : changed(c, what)),
-    roll: (spec, opts) => askRoll(spec, aimed(ch, opts || {}), r => {
+    roll: (spec, opts) => askRoll(spec, { ...aimed(ch, opts || {}), home: homeOf(homeId) }, r => {
       const msg = rollCheck(r);
       // S7: what a roll's total buys (Recover Mana); S9: the tray's result
       // too, whose `spend` says whether a cast took its Mana.

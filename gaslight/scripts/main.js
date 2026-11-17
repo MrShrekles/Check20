@@ -18,7 +18,7 @@ import { initRulesPane } from './rulespane.js';
 import { initChat, addMsg, now, renderSpeakers } from './chat.js';
 import { initJournal, renderJournal } from './journal.js';
 import { initRoster, renderRoster } from './roster.js';
-import { initSheet, renderRail, activeCharacter, sheetChanged, onRailRender } from './sheet.js';
+import { initSheet, renderRail, activeCharacter, sheetChanged, onRailRender, focusedSheetField } from './sheet.js';
 import { initCharChip } from './charchip.js';
 import { initQuickBar } from './quickbar.js';
 import { refreshMood } from './mood.js';
@@ -167,8 +167,8 @@ async function boot() {
      leave it; their edit is saved then, and merged like any other. */
   let railWaiting = false;
   const renderRailWhenFree = () => {
-    const f = document.activeElement;
-    if (f?.closest?.('.sheetwin') && /^(INPUT|TEXTAREA|SELECT)$/.test(f.tagName)) {
+    const f = focusedSheetField();
+    if (f) {
       if (!railWaiting) {
         railWaiting = true;
         f.addEventListener('blur', () => { railWaiting = false; setTimeout(renderRail, 0); }, { once: true });

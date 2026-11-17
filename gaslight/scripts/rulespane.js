@@ -29,7 +29,7 @@ let changedFn = () => { };
 export function rulesHost(forChar = null) {
   const who = () => forChar || active();
   const stub = { name: '' };
-  const host = tableHost(stub, () => { });
+  const host = tableHost(stub, () => { }, forChar?.id);
   host.getChar = () => who() || stub;
   host.speaker = () => $('speaker')?.value || '';
   host.pin = p => {

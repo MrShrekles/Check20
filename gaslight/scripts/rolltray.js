@@ -40,18 +40,29 @@ import { startTargetPick, cancelTargetPick } from './targeting.js';
 let el = null;
 let pending = null;
 
-function ensure() {
-  if (el) return el;
-  el = document.createElement('div');
-  el.className = 'traymodal';
-  el.hidden = true;
-  document.body.appendChild(el);
-  el.addEventListener('click', e => { if (e.target === el) cancel(); });
-  document.addEventListener('keydown', e => {
-    if (el.hidden) return;
+/* Each document the tray has been shown in listens for its keys once. */
+const keyed = new WeakSet();
+function listenKeys(doc) {
+  if (keyed.has(doc)) return;
+  keyed.add(doc);
+  doc.addEventListener('keydown', e => {
+    if (el.hidden || el.ownerDocument !== doc) return;
     if (e.key === 'Escape') { e.preventDefault(); cancel(); }
     if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); commit(); }
   });
+}
+
+/* The tray is one element. It sits in the document the roll came from: the
+   table's, or the popped-out sheet's, where it centres on the sheet (S14). */
+function ensure(doc = document) {
+  if (!el) {
+    el = doc.createElement('div');
+    el.className = 'traymodal';
+    el.hidden = true;
+    el.addEventListener('click', e => { if (e.target === el) cancel(); });
+  }
+  if (el.ownerDocument !== doc || !el.parentNode) doc.body.appendChild(el);
+  listenKeys(doc);
   return el;
 }
 
@@ -185,7 +196,7 @@ export function askRoll(roll, opts, done) {
   // Turned off in settings: straight through, exactly as before.
   if (!state.settings?.askBeforeRoll) return done(roll);
 
-  ensure();
+  ensure(opts?.home?.ownerDocument || document);
   // A pick still open from an earlier tray is that tray's, not this one's.
   cancelTargetPick();
   const model = trayModel(roll, opts || {});
