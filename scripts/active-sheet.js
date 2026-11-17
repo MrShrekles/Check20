@@ -1090,11 +1090,32 @@ let _lastTouch = 0;
 
 // `force`: the live path, which already knows the cloud lacks something
 // (a stamped edit, or a merge that kept a newer unit of ours).
+/* A character played while signed in belongs to the account, Save pressed or
+   not (2026-11-17): one made and played without ever pressing Save had no
+   slot, so it never left this browser and was missing from the account on any
+   other address or device. It gets the slot Home's Save would give it. */
+function ensureSaveSlot(raw) {
+    let id = localStorage.getItem('arc-active-save-id');
+    if (id || !raw) return id;
+    id = `save_${Date.now()}`;
+    localStorage.setItem(`arc-save-${id}`, raw);
+    localStorage.setItem('arc-active-save-id', id);
+    let saves = [];
+    try { saves = JSON.parse(localStorage.getItem('arc-saves') || '[]'); } catch { saves = []; }
+    const cls = String(state.char?.classKey || '');
+    saves = saves.filter(s => s.id !== id);
+    saves.unshift({ id, name: state.char?.name || 'Unnamed', classKey: cls.charAt(0).toUpperCase() + cls.slice(1), savedAt: Date.now() });
+    localStorage.setItem('arc-saves', JSON.stringify(saves));
+    return id;
+}
+
 function pushCharacterToCloud(force = false) {
     if (!window.ArcCloud?.available()) return;
-    const id  = localStorage.getItem('arc-active-save-id');
     let raw = localStorage.getItem(STORAGE_KEY);
-    if (!id || !raw) return;            // unsaved character has no slot to sync to
+    const hadSlot = !!localStorage.getItem('arc-active-save-id');
+    const id  = ensureSaveSlot(raw);
+    if (!id || !raw) return;
+    if (!hadSlot) force = true;         // a new slot: the account has nothing yet
     if (!force && !cloudDirty()) return;
     _lastCloudSave = Date.now();
     const at = localSavedAt() || Date.now();

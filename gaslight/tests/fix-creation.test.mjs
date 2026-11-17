@@ -119,6 +119,8 @@ function ok(cond, what) {
   ok(/head\.appendChild\(nav\(ch\)\)/.test(cr), 'with Back and Next in it');
   ok(/head\.appendChild\(err\)/.test(cr), 'and what stops Next');
   ok(cr.includes("artImgHtml(speciesWebArt(sp.name), 'wizart')"), "the chosen species' details show its picture");
+  const as = read('scripts/active-sheet.js');
+  ok(as.includes('const id  = ensureSaveSlot(raw);') && as.includes('if (!hadSlot) force = true;'), 'a signed-in character gets its account slot without pressing Save');
   const css = read('gaslight/styles/sheet.css');
   const rule = css.slice(css.indexOf('.wizhead {'), css.indexOf('}', css.indexOf('.wizhead {')));
   ok(rule.includes('position: sticky') && rule.includes('top:'), 'the head is sticky');

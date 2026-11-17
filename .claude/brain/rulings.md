@@ -64,5 +64,6 @@ What the user has ruled, one line each, with where the rule lives in code. Read 
 - Nothing is pushed or published until the current campaign ends. Never touch the `Rulebook Project Clone` folder.
 - Art is never deleted or moved out; find a use for it.
 - Paper play is first class: no rule that only works digitally.
+- A character played while signed in is stored on the account without pressing Save (2026-11-17). `ensureSaveSlot` in `scripts/active-sheet.js`.
 - Every sheet change happens on both the VTT and the Companion; both open at once must work.
 - Small gaps are closed on best judgement, without asking. The stress test (batch 13) is parked.
