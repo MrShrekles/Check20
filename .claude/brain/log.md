@@ -8,3 +8,4 @@ One dated line each, newest at the bottom. Move durable ones into `map.md` or `p
 - 2026-11-15: Half the "open" rulings were already mostly built (sight used low-light distance; Advantage was d20+4). Read the code before planning a ruling as new work.
 - 2026-11-15: A test that compares a whole object (`is(scaleOf(x), {per, unit})`) breaks when a field is added. Expected: update the test's object, do not drop the field.
 - 2026-11-15 audit numbers: 171 modules, 53 test files pass. `words.py` total 476 lines in 43 files. `data.py` 7 breaks (2 monsters, 5 class paths, all owed to the user). Unused CSS names 72 of 3,854. Companion cache arc20-v82.
+- 2026-11-17: An edit to LF `data/monstermod.json` came out CRLF (691-line diff for 9 changes), cause not found. After any data edit run `git diff --stat`; fix with a bytes replace of CRLF to LF.
