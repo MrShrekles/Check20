@@ -34,6 +34,15 @@ What the user has ruled, one line each, with where the rule lives in code. Read 
 - The Companion mini map is a late-stage idea; where it fits is not decided (2026-11-17).
 - Monster damage types are the normal damage types in `data/damage.json`; no monster-only types (2026-11-17).
 
+## The VTT sheet (2026-11-17; design `docs/plans/sheet-window-design.md`, not built: spec S14)
+- The sheet is one window, not a rail of icon buttons. The quick bar stays along the bottom and its Sheet button opens the window.
+- The sheet's tabs are the Companion's: same names, order and inner tabs. The two apps stay very similar, if not the same.
+- Wounds and Armor, then Mana and the class resource, sit at the top of every tab and stay when the window is collapsed.
+- While the map is used the sheet fades; it does not hide.
+- A player has one sheet window. The Narrator can open as many windows as they need.
+- Rolls go to chat. When a click needs the roll tray, the tray opens centred on the sheet, in whichever window the sheet is in.
+- The sheet can be popped out into its own browser window for a second screen.
+
 ## Journal and chat
 - A shared entry's Narrator notes go to players. Each entry also has a hidden box only the Narrator sees (`j.secret`), never sent to the room. `gaslight/scripts/journal.js`, `journalshare.js`.
 - Chat: a screen shows the last 200 to 400 messages (300 built). The full log is kept apart and can be downloaded from Settings. `scripts/check20/chatlog.js`, `gaslight/scripts/chatarchive.js`.

@@ -13,6 +13,8 @@ quoted word inside a comment: read a hit before changing it.
 """
 import io, os, re, sys
 
+sys.stdout.reconfigure(encoding="utf-8")   # the Windows console is cp1252
+
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 SKIP_DIRS = {".git", "node_modules", "_archive", "shek-forge", "downloads", ".backups", "tests", "notes", "__pycache__", ".claude"}
 SKIP_FILES = {"search-index.json", "words.py", "plan-archive-2026-11-12.md"}

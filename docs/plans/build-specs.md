@@ -6,7 +6,7 @@ How to use: pick a spec, write your line in `.claude/brain/now.md`, build it, ru
 
 Sizes: S = under an hour. M = a few hours. L = a day or more.
 
-Order that makes sense: S4, S10, S13, S5, S3, S1, S2, S7, S6, S8, S9, S11, S12.
+Order that makes sense: S14 (the user's next job), then S4, S10, S13, S5, S3, S1, S2, S7, S6, S8, S9, S11, S12.
 
 ---
 
@@ -150,6 +150,42 @@ Checks: pages show the same pictures; the network tab shows the small files; `py
 ## S13. Steps listed out of order in the class data. S, in the Forge
 
 `data/class-new.json` has five paths whose `step` numbers are not in order in the file (found 2026-11-15; `python tools/audit/data.py` lists them): Titanblood (tank, 4 before 3), Tactician (support, 7 after 1), Ashscale (support, 9 after 5), Luminary (professional, 9 before 8), Nightshade (merchant, 9 after 3). The sheet keys held steps by position in the list, so do not reorder the array: a saved character would then hold the wrong steps. Fix the `step` numbers to match the position instead, after checking with the user that the position is the intended order. Add a test that `step` values never go down within an entry (two zeros at the start are allowed: R1).
+
+## S14. The sheet as a window, with the Companion's tabs. Phase 1 M, phase 2 L
+
+Design agreed with the user 2026-11-17: `docs/plans/sheet-window-design.md`. Read it first; it holds every decision. Build phase 1 and commit it before starting phase 2.
+
+What exists
+- `gaslight/scripts/sheet.js`: the rail. `drawRail()` draws the open section into `#edgePanel`; `SECTIONS` and `TABBED` say what each section renders; `openSheet(ch, section)`, `toggleSheet()`, `sheetIsOpen()`, `onRailRender()` are what other modules call. Keep those names working.
+- `gaslight/table.html`: the rail markup, `#edgeRail` with `#edgePanel` and the `.edgetab` buttons.
+- `gaslight/scripts/dock.js`: the window system (`initDock(defs)`, `openWin`, `closeWin`, `toggleWin`, `revealWin`, `render`). Windows are defined in `gaslight/scripts/main.js` (see `winMonsters`, `winSheet`).
+- `gaslight/scripts/sheetwin.js`: the Narrator's read-only View sheet window.
+- Other places that name the rail: `gaslight/scripts/bio.js` (colour preview on `#edgeRail`), `main.js` (a handler on `#edgeRail`), `minions.js` (the `rail-on` body class, for a gutter), `gaslight/tests/fix-table-ui.test.mjs` (`.edgepanel` in a list of selectors). CSS: about 24 rules in `gaslight/styles/sheet.css`, 4 in `stage.css`, 1 in `styles/sheet/pins.css`.
+- Companion nav to copy: `companion/active-sheet.html`, the `nav-btn` row and the inner tab rows (`play-tab`, `feat-tab`).
+
+Phase 1 steps
+1. Tabs: Play (inner Play, Bio), Features & Inventory (inner Class, Inventory, Spells), Rules, Progression. Same names and order as the Companion. Map them onto the existing renderers: Play is today's Checks panel, Bio is `renderBioPanel`, Class is `renderFeaturesPanel`, Inventory is `renderGearPanel`, Spells is `renderSpellsPanel`, Progression is `renderProgressionPanel`, Rules mounts the shared Rules section for this character (the table's own Rules pane stays as it is). Old section names passed to `openSheet` (`checks`, `kit`, `spells`, `prog`, `bio`) keep working by mapping to the new tab and inner tab.
+2. The window: define it in the window system, docking on the right edge by default. Draw the head (colour dot, name, species, class and path, collapse, close; leave a slot for the pop out button), then a resource strip (Wounds, Armor, Mana, the class resource; read them with the shared functions the Play section already uses, never a second copy of the maths), then the tab bar, then the body. Keep the body's scroll position across redraws as `drawRail` does now. Apply the character's accent to the window as the rail does (`applyAccent`).
+3. Collapsed, only the head and the resource strip show.
+4. A player has one window. The Narrator can open one per character: a window per character id, and opening a character's sheet that is already open brings that window forward.
+5. The quick bar's Sheet button opens and closes the active character's window on the tab last used.
+6. Fade: in `gaslight/scripts/tools.js`, on a canvas `pointerdown` add a body class (say `map-busy`); on `pointerup` and `pointercancel` remove it after about 300 ms; a `wheel` sets it and clears it 300 ms after the last wheel event. CSS: sheet windows under `body.map-busy` go to about .15 opacity with `pointer-events: none` and a short transition; `:hover` restores. A setting in Settings, Appearance turns it off (default on), kept per browser like the other appearance settings.
+7. Remove the rail: the markup, its CSS, the `rail-on` class (and the gutter that reads it in `minions.js`), and update the four references listed above. Update the test that lists `.edgepanel` to name the new window's class.
+8. The Narrator's View sheet window (`sheetwin.js`) takes the same head, resource strip and tab bar, read-only. If that grows large, do it as its own commit after the rest of phase 1.
+9. Update `gaslight/docs/sheet.md` (the rail paragraph and the section table) and `gaslight/docs/interface.md` if it describes the rail.
+
+Phase 1 checks: `npm run verify`. By hand: open a sheet from the quick bar, the roster and a token card (each lands on the right tab); drag it off the edge and back; collapse it and read Wounds and Armor; pan the map and the sheet fades, returns on release; as Narrator open two characters' sheets at once; as a player only one opens. Write a check-by-hand list in `gaslight/docs/notes/s14-sheet-window.md`.
+
+Phase 2 steps (pop out)
+1. A pop out button in the head opens a same-origin window (`window.open('', ...)` on the click), copies the table's stylesheet links and fonts into it, and moves the sheet's DOM into its body. The main page keeps all state and does all drawing; nothing about saving or Firestore changes.
+2. Find every use of the main page in the sheet code (`document.`, `window.`, `getElementById`, `$(`) in `scripts/check20/sheet/` and the VTT sheet modules (`sheet.js`, `features.js`, `gear.js`, `spells.js`, `progression.js`, `bio.js`, `creator.js`, `sheethost.js`): about 50. Each uses the document the sheet is mounted in (`el.ownerDocument`, and its `defaultView` for the window).
+3. The roll tray, pickers and toasts the sheet opens appear in the sheet's own window, centred on the sheet. Rolls still post to the table's chat.
+4. Closing the popped-out window puts the sheet back where it was. A popped-out sheet never fades.
+5. Remember per browser whether the sheet was popped out; after a reload, show the sheet docked with the pop out button ready (a window cannot be reopened without a click).
+
+Phase 2 checks: pop the sheet out, drag it to a second screen, roll an attack (the tray appears centred on the sheet in the popped-out window, the card lands in the table's chat), take damage and see the token ring change on the map, close the window and the sheet is back.
+
+Do not: change what the shared sections draw (the Companion uses them too); touch `firestore.rules`; drop any way the sheet can be opened today.
 
 ---
 
