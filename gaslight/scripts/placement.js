@@ -21,7 +21,7 @@ import { view, requestDraw } from './view.js';
 import { s2w, snapCenter, cellOf, ckey, cellCorners } from './geometry.js';
 import { computeLight } from './lighting.js';
 import { isPlayerMode } from './session.js';
-import { playerDropCell, moveVerdict } from './arrival.js';
+import { playerDropCell, moveVerdict, arrivalOf } from './arrival.js';
 import { hasStructure } from './walls.js';
 import { revealedSet } from './sight.js';
 import { remember, createAction, moveAction, positionsOf } from './undo.js';
@@ -86,6 +86,16 @@ export function playerSpot(except = null) {
 /** The Narrator drops at the centre of the view; a player where B3 says. */
 const dropPoint = except => (isPlayerMode() ? playerSpot(except) : centreWorld());
 
+/* A player's token is a party character's or a Companion player's. */
+const partyToken = f => !!(f?.charId || f?.playerUid);
+
+/** Where a new token goes: a player's token goes to the scene's arrival spot
+    whoever places it (the Narrator too), when the scene has one; anything
+    else as dropPoint says. */
+const newTokenPoint = fields => (!isPlayerMode() && partyToken(fields) && arrivalOf(state.light?.arrival)
+  ? playerSpot(null) || centreWorld()
+  : dropPoint(null));
+
 /**
  * Why a player may not move a token from one world point to another, or null
  * when they may. `lit` is what was lit before the move: the token lights the
@@ -110,7 +120,7 @@ export function moveRefusal(from, to, lit = computed.litCells) {
  *          nowhere to stand yet
  */
 export function dropToken(fields = {}) {
-  const p = dropPoint(null);
+  const p = newTokenPoint(fields);
   if (!p) { toast(NO_SPOT); return null; }
   const layer = layerForKind('token') || activeLayer();
   const it = {
