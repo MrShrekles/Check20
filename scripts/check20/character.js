@@ -226,10 +226,11 @@ export function phoneGearView(st) {
  * Carried counts everything on the sheet, worn or packed, times its quantity.
  * A bag has negative bulk (a Backpack is -5), so it takes off the total; the
  * total never goes below 0.
- * **The limit is the Strength CHECK, not the Strength modifier**: mod plus
- * bonus, plus what armor does to it, plus step grants, the number you would
- * roll. So heavy armor with a Strength penalty lowers what you can carry.
- * Nothing about bulk feeds back into a check, so there is no loop.
+ * **The limit is 1 + the Strength CHECK, never below 1** (ruled 2026-11-17).
+ * The check is not the Strength modifier: it is mod plus bonus, plus what
+ * armor does to it, plus step grants, the number you would roll. So heavy
+ * armor with a Strength penalty lowers what you can carry. Nothing about bulk
+ * feeds back into a check, so there is no loop.
  *
  * @param {object} ch  the table's shape, or anything with `.equipment`
  * @param {number} [strTotal]  the Strength check total, when the caller works
@@ -239,7 +240,8 @@ export function bulkStatus(ch, strTotal) {
   const carried = Math.max(0, (Array.isArray(ch?.equipment) ? ch.equipment : [])
     .reduce((n, e) => n + gearNum(e?.bulk) * qtyOf(e), 0));
   const str = Number.isFinite(strTotal) ? strTotal : checkTotal(ch, 'str');
-  return { carried, limit: str, over: carried > str, exhausted: carried > str * 2 };
+  const limit = Math.max(1, 1 + str);
+  return { carried, limit, over: carried > limit, exhausted: carried > limit * 2 };
 }
 
 /* ---- the spellcasting check ----

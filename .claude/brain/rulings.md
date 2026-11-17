@@ -51,7 +51,7 @@ What the user has ruled, one line each, with where the rule lives in code. Read 
 - Every weapon, armor, item and enchanted item has an origin. The standard is Pure. Firearms and machines are Tech. Alchemy is Elemental. No item is Life: healing and flesh are Malform; spirits, bone and Eclipse are Death. Featherwhip is Chaos. Phoenix Feather Amulet is Elemental (a phoenix is an elemental creature).
 - Banishment sends a non-native creature home: Vozian to Ordealis, Divine to Celestia, Death to Eclipse.
 - Sizes: Medium 5 to 9 ft, Large 10 to 19, Giant 20 to 99, Monolithic 100 to 299, Environmental 300 to 2000 and beyond.
-- Bulk limit is 1 + the Strength check, never below 1; bags (Side Pack, Backpack, Hefty Pack, Demi-bag, Void-bag) add to the limit rather than taking bulk off (2026-11-17). Not built yet: spec S15; will live in `bulkStatus()` in `scripts/check20/character.js`. Owed: do bags stack, must one be worn, is the Hefty Pack Hefty.
+- Bulk limit is 1 + the Strength check, never below 1; bags (Side Pack, Backpack, Hefty Pack, Demi-bag, Void-bag) add to the limit rather than taking bulk off (2026-11-17). Limit built 2026-11-17 (S15 step 1); bags not yet (S15 step 2); lives in `bulkStatus()` in `scripts/check20/character.js`. Owed: do bags stack, must one be worn, is the Hefty Pack Hefty.
 
 ## Look and words
 - Narrator (never GM), Companion, Off-Action, Armor (never Armour), ft. No em dashes in UI text or docs.

@@ -2576,28 +2576,31 @@ const GLOSS = [
 
   is(carrying(5, {}, [1, 2]).carried, 3, 'what is carried is the bulk of it added up');
   is(carrying(5, {}, []).carried, 0, 'carrying nothing is nothing');
-  is(carrying(5, {}, [1, 2]).limit, 5, 'and the limit is the Strength check');
+  is(carrying(5, {}, [1, 2]).limit, 6, 'and the limit is 1 + the Strength check');
 
   /* The assertion that matters. A bonus moves the check, so it moves what you
      can carry - which reading the bare modifier did not do. */
-  is(carrying(5, { bonus: 3 }, []).limit, 8, 'a bonus to Strength raises what you can carry');
-  is(carrying(5, { armorBonus: 2 }, []).limit, 7, 'and so does armor that helps it');
+  is(carrying(5, { bonus: 3 }, []).limit, 9, 'a bonus to Strength raises what you can carry');
+  is(carrying(5, { armorBonus: 2 }, []).limit, 8, 'and so does armor that helps it');
 
   /* And the consequence worth being honest about: armor with a Strength
      penalty on it lowers what you can carry, because it lowered the check. */
-  is(carrying(5, { armorBonus: -2 }, []).limit, 3,
+  is(carrying(5, { armorBonus: -2 }, []).limit, 4,
     'armor that penalises Strength lowers it too, which is the same rule read backwards');
 
   // Over, and twice over.
-  ok(!carrying(5, {}, [5]).over, 'carrying exactly your Strength is not over it');
-  ok(carrying(5, {}, [6]).over, 'one more is');
-  ok(!carrying(5, {}, [6]).exhausted, 'but not yet twice over');
-  ok(!carrying(5, {}, [10]).exhausted, 'and neither is exactly twice');
-  ok(carrying(5, {}, [11]).exhausted, 'eleven at Strength 5 is Pinned and Exhaustion');
+  ok(!carrying(5, {}, [6]).over, 'carrying exactly your limit (1 + Strength) is not over it');
+  ok(carrying(5, {}, [7]).over, 'one more is');
+  ok(!carrying(5, {}, [7]).exhausted, 'but not yet twice over');
+  ok(!carrying(5, {}, [12]).exhausted, 'and neither is exactly twice');
+  ok(carrying(5, {}, [13]).exhausted, 'thirteen at Strength 5 is Pinned and Exhaustion');
 
   // A sheet with nothing on it must not throw.
   is(bulkStatus({}).carried, 0, 'a character with no equipment carries nothing');
-  is(bulkStatus({}).limit, 0, 'and one with no checks can carry nothing');
+  is(bulkStatus({}).limit, 1, 'and one with no checks can still carry 1: the limit is never below 1');
+  is(carrying(-3, {}, []).limit, 1, 'a Strength of -3 is still a limit of 1, not -2');
+  is(carrying(-3, {}, [1]).over, false, 'so carrying 1 at Strength -3 is not over');
+  is(carrying(-3, {}, [2]).over, true, 'and 2 is');
   ok(!bulkStatus({}).over, 'carrying nothing with no Strength is not over anything');
 }
 

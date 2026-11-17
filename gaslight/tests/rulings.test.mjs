@@ -216,6 +216,20 @@ const read = p => readFileSync(new URL('../../' + p, import.meta.url), 'utf8');
   }
 }
 
+/* ---- Bulk: the limit is 1 + the Strength check, never below 1 (ruled 2026-11-17) ---- */
+{
+  const { bulkStatus } = await import('../../scripts/check20/character.js');
+  const str = n => ({ checks: { str: { mod: n } } });
+  is(bulkStatus(str(3)).limit, 4, 'Strength 3 carries 4');
+  is(bulkStatus(str(0)).limit, 1, 'Strength 0 carries 1');
+  is(bulkStatus(str(-4)).limit, 1, 'a negative Strength still carries 1');
+  is(bulkStatus({}, 5).limit, 6, 'a caller passing its own Strength total gets 1 + it');
+  is(bulkStatus({ ...str(2), equipment: [{ bulk: 3 }] }).over, false, 'carrying exactly the limit is not over');
+  is(bulkStatus({ ...str(2), equipment: [{ bulk: 4 }] }).over, true, 'one past it is');
+  is(bulkStatus({ ...str(2), equipment: [{ bulk: 7 }] }).exhausted, true, 'past twice the limit is Exhausted');
+  ok(read('reference.html').includes('Bulk limit = 1 + Strength'), 'the reference page says so');
+}
+
 console.log(`\n  ${pass} passed, ${fail} failed\n`);
 for (const f of fails) console.log('  FAIL  ' + f + '\n');
 process.exit(fail ? 1 : 0);
