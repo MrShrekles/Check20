@@ -31,6 +31,10 @@
         {
           "name": "Healing Potion",
           "description": "receive 1d6 healing"
+        },
+        {
+          "name": "Backpack",
+          "description": "Takes 5 off your total Bulk; Bulk: -5"
         }
       ]
     },
@@ -63,6 +67,10 @@
         {
           "name": "Hookblade",
           "description": "1d6 Slashing; Agility, Observation, Stealth, Strength; Melee; 1 Hand, Light; Bulk: 1;\nWhen you hit with a success+ you can choose to grapple the target instead of rolling on the success table"
+        },
+        {
+          "name": "Backpack",
+          "description": "Takes 5 off your total Bulk; Bulk: -5"
         }
       ]
     },
@@ -91,6 +99,10 @@
         {
           "name": "Pistol",
           "description": "1d4! Piercing; Agility, Luck, Observation; Medium; 1 Hand, Light; Bulk: 2"
+        },
+        {
+          "name": "Backpack",
+          "description": "Takes 5 off your total Bulk; Bulk: -5"
         }
       ]
     },
@@ -123,6 +135,10 @@
         {
           "name": "Revolver",
           "description": "1d4! Piercing; Agility, Luck, Observation; Medium; 1 Hand; Bulk: 1"
+        },
+        {
+          "name": "Backpack",
+          "description": "Takes 5 off your total Bulk; Bulk: -5"
         }
       ]
     },
@@ -151,6 +167,10 @@
         {
           "name": "Townsword",
           "description": "1d6 Slashing; Agility, Strength; Melee; 1 hand, Light; Bulk: 2"
+        },
+        {
+          "name": "Backpack",
+          "description": "Takes 5 off your total Bulk; Bulk: -5"
         }
       ]
     }

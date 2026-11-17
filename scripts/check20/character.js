@@ -224,6 +224,8 @@ export function phoneGearView(st) {
  * Total bulk carried, and what it costs.
  *
  * Carried counts everything on the sheet, worn or packed, times its quantity.
+ * A bag has negative bulk (a Backpack is -5), so it takes off the total; the
+ * total never goes below 0.
  * **The limit is the Strength CHECK, not the Strength modifier**: mod plus
  * bonus, plus what armor does to it, plus step grants, the number you would
  * roll. So heavy armor with a Strength penalty lowers what you can carry.
@@ -234,8 +236,8 @@ export function phoneGearView(st) {
  *   it out itself (the Companion, whose checks are not in this shape)
  */
 export function bulkStatus(ch, strTotal) {
-  const carried = (Array.isArray(ch?.equipment) ? ch.equipment : [])
-    .reduce((n, e) => n + gearNum(e?.bulk) * qtyOf(e), 0);
+  const carried = Math.max(0, (Array.isArray(ch?.equipment) ? ch.equipment : [])
+    .reduce((n, e) => n + gearNum(e?.bulk) * qtyOf(e), 0));
   const str = Number.isFinite(strTotal) ? strTotal : checkTotal(ch, 'str');
   return { carried, limit: str, over: carried > str, exhausted: carried > str * 2 };
 }

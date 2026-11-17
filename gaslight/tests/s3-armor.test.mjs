@@ -10,7 +10,7 @@ import {
 } from '../../scripts/check20/character.js';
 import { makeCharacter, reconcile, recalcEquipment } from '../scripts/character.js';
 import * as shape from '../../scripts/check20/shape.js';
-import { transferPayload, entryFromPayload } from '../../scripts/check20/inventory.js';
+import { transferPayload, entryFromPayload, fromStatLine } from '../../scripts/check20/inventory.js';
 import { unitsOf } from '../../scripts/check20/charmerge.js';
 
 let pass = 0, fail = 0;
@@ -153,6 +153,12 @@ const worn = it => ({ equipped: true, ...it });
   is([b.over, b.exhausted], [true, true], 'over 2x Strength is exhausted');
   is(bulkStatus(ch, 5).limit, 5, 'a caller may pass its own Strength total');
   is(bulkStatus({}).carried, 0, 'nothing carried');
+  const bag = { equipment: [{ name: 'Sword', bulk: 3 }, { name: 'Armor', bulk: 4 }, { name: 'Backpack', bulk: -5 }] };
+  is(bulkStatus(bag, 5).carried, 2, 'a Backpack (-5) takes off the total');
+  is(bulkStatus({ equipment: [{ name: 'Void-bag', bulk: -60 }, { name: 'Sword', bulk: 3 }] }, 5).carried, 0, 'a bag never takes the total below 0');
+  is(fromStatLine({ name: 'Backpack', category: 'gear', notes: 'Takes 5 off your total Bulk; Bulk: -5' }).bulk, -5,
+    'a kit Backpack given before the catalogue loads still reads its Bulk');
+  is(fromStatLine({ name: 'Backpack', bulk: -5, notes: 'Bulk: -2' }).bulk, -5, 'a bulk already set is kept');
 }
 
 /* ---- the Companion: the same rule through phoneGearView ---- */

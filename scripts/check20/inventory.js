@@ -72,7 +72,7 @@ export function readStatLine(text) {
       const type = m[2].replace(/\bdamage\b/i, '').trim();
       if (type) fields.damageType = type;
     } else if ((m = part.match(/^armou?r\s*:?\s*(\d+)$/i))) fields.armor = +m[1];
-    else if ((m = part.match(/^bulk\s*:?\s*(\d+)$/i))) fields.bulk = +m[1];
+    else if ((m = part.match(/^bulk\s*:?\s*(-?\d+(?:\.\d+)?)$/i))) fields.bulk = +m[1];
     else if ((m = part.match(/^move\s*penalty\s*:?\s*(-?\d+)$/i))) fields.movePenalty = -Math.abs(+m[1]);   // the catalogue's sign
     else if ((m = part.match(/^checks?\s*:\s*(.+)$/i))) fields.check = m[1].trim();
     else if (isWeapon && !fields.check && isCheckList(part)) fields.check = part;
@@ -109,6 +109,14 @@ export function fromStatLine(it) {
     if (r.fields.damage && !WEAPON_CATS.has(cat) && !ARMOUR_CATS.has(cat)) out.category = 'weapon';
     if (r.fields.armor && !ARMOUR_CATS.has(cat)) out.category = /shield/i.test(out.name || '') ? 'shield' : 'armor';
     return out;
+  }
+  // Gear with no stat line can still say "Bulk: -5" (a class kit's Backpack
+  // given before the catalogue loaded). The text stays; the number is read.
+  if (it.bulk === undefined || it.bulk === null || String(it.bulk).trim() === '') {
+    for (const field of ['notes', 'description']) {
+      const m = String(it[field] || '').match(/\bbulk\s*:\s*(-?\d+(?:\.\d+)?)/i);
+      if (m) return { ...it, bulk: +m[1] };
+    }
   }
   return it;
 }
