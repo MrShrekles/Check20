@@ -25,7 +25,7 @@ Features
 - [x] Bulk limit is 1 + Strength check, never below 1 (built 2026-11-17, rulings.test.mjs). `bulkStatus()` in `scripts/check20/character.js`, its tests, the reference page line. Spec S15 step 1.
 - [x] Bags add to the Bulk limit instead of taking bulk off (built 2026-11-17, with a Carry field in the item editor): the data is done (bags have `carry`, bulk 0, so bags do nothing until this is built); old saves with negative bulk read as carry. Spec S15 step 2.
 - [x] (built 2026-11-17) Inventory top shows Bulk (carried / limit, with the Pinned and Exhaustion warning) beside Armor, Wounds and Wealth; the Pack header drops it. Spec S15 step 3.
-- [ ] Hands moves under a cog at the right of the Equipped heading. Spec S15 step 4.
+- [x] (built 2026-11-17) Hands moves under a cog at the right of the Equipped heading. Spec S15 step 4.
 - [x] Sheet window, phase 2 (built 2026-11-17, notes N/s14-sheet-window.md): pop the sheet out into its own browser window for a second screen; the roll tray opens centred on the sheet. Spec S14, after phase 1.
 - [ ] Token editor: drop an image onto a token, with sizing. Spec S1 (with R14).
 - [P] Companion mini map tab. Late-stage idea (ruled 2026-11-17); where it fits is open. Spec S9.

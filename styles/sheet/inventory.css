@@ -190,6 +190,13 @@
   border-color: var(--gold)
 }
 
+/* The cog beside the Equipped heading. The table's base look is in sheet.css;
+   the Companion's is below, and an open cog is gold in both. */
+.c20-inv .cogbtn.on {
+  color: var(--gold-bright);
+  border-color: var(--gold)
+}
+
 .handsctl {
   display: inline-flex;
   align-items: center;
@@ -525,6 +532,29 @@
 
 .c20-inv--touch .eqbtn {
   margin-left: 0
+}
+
+.c20-inv--touch .sblockhead {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: var(--space-2)
+}
+
+.c20-inv--touch .sblockhead h4 {
+  flex: 1;
+  margin-bottom: 0
+}
+
+.c20-inv--touch .cogbtn {
+  flex: none;
+  width: 38px;
+  height: 38px;
+  font-size: calc(16px * var(--fs));
+  border-radius: var(--radius-sm);
+  color: var(--cream);
+  background: var(--bg);
+  border: 1px solid var(--edge)
 }
 
 .c20-inv--touch .handsctl {

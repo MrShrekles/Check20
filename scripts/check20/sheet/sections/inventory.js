@@ -338,6 +338,8 @@ const ui = {
   // S6b: the Custom window's item (not on the character until Add), the row
   // just added (highlighted briefly), and what the catalogue last added.
   custom: null, customFocus: false, flash: null, added: null,
+  // The Hands cog under the Equipped heading: closed until pressed.
+  hands: false,
 };
 
 /** A row added a moment ago is drawn highlighted (S6b B2). */
@@ -544,8 +546,9 @@ function equippedHtml(host, ch, damageTypes) {
   const list = ch.equipment || [];
   return `
   <div class="sblock">
-    <h4>Equipped</h4>
-    <label class="handsctl">Hands <input type="number" min="1" max="8" step="1" value="${handsAvailable(ch)}" data-hands></label>
+    <div class="sblockhead"><h4>Equipped</h4>
+      <button type="button" class="cogbtn${ui.hands ? ' on' : ''}" data-cog="hands" title="How many hands this character has" aria-expanded="${ui.hands}">⚙</button></div>
+    ${ui.hands ? `<label class="handsctl">Hands <input type="number" min="1" max="8" step="1" value="${handsAvailable(ch)}" data-hands></label>` : ''}
     ${ui.said ? `<p class="equipsaid">${esc(ui.said)}</p>` : ''}
     ${groups.length ? groups.map(([label, items]) => `
       <div class="gearlist">
@@ -696,6 +699,8 @@ function mountInto(host, el) {
 
   const onClick = e => {
     const t = e.target;
+    const cogBtn = t.closest('[data-cog]');
+    if (cogBtn) { ui[cogBtn.dataset.cog] = !ui[cogBtn.dataset.cog]; return repaint(); }
     const gear = t.closest('[data-gear]');
     if (gear) {
       const g = gear.dataset.gear;

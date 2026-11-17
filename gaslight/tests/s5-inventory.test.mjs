@@ -242,6 +242,7 @@ const plainOpts = o => ({ ...o, checks: { ...o.checks, why: undefined }, modFor:
   ok(!read('gaslight/styles/sheet.css').includes('.givebox'), 'the gear rules left sheet.css');
   const inv = read('scripts/check20/sheet/sections/inventory.js');
   ok(inv.includes('invstat invbulk') && !inv.includes('gearhead'), 'Bulk sits at the top of Inventory with Armor, Wounds and Wealth, not in the Pack header');
+  ok(inv.includes('data-cog="hands"') && inv.includes('${ui.hands ? `<label class="handsctl">') && inv.includes('data-hands'), 'Hands is under a cog beside Equipped, closed until pressed, and still saves through data-hands');
   ok(css.includes('.invbulk.warn b') && css.includes('.invbulk.bad b'), 'and goes rust over the limit, red over twice it');
 }
 
