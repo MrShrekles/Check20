@@ -89,6 +89,7 @@ const scenes = read('gaslight/scripts/scenes.js');
 ok(scenes.includes('tokenUnder(e)') && scenes.includes('setTokenArt(tok, files[0])'), 'a picture dropped on a token goes to the token, not a new scene');
 const gal = read('gaslight/scripts/gallery.js');
 ok(gal.includes('listMaps()') && gal.includes('imageUsage(') && gal.includes('confirm('), 'the gallery lists the store with what uses each, and confirms before deleting');
+ok(scenes.includes("window.addEventListener('drop', clearOverlay, true)") && scenes.includes('idle = setTimeout(clearOverlay, 700)'), 'the drop overlay clears on any drop, on Escape, and by itself when the drag stops reporting');
 ok(read('gaslight/scripts/settings.js').includes('data-gallery'), 'Settings has the Stored images button');
 ok(read('gaslight/scripts/mapstore.js').includes("kind: meta.kind || ''"), 'the store remembers which are token pictures');
 

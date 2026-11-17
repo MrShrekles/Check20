@@ -1085,6 +1085,21 @@ export function initMapDrop(stage) {
   const imageIn = dt => [...(dt?.items || [])]
     .some(i => i.kind === 'file' && String(i.type).startsWith('image/'));
 
+  /* The overlay must never stay up. A drag that ends somewhere the stage's own
+     handlers do not hear (dropped on the Picture panel, which keeps the drop
+     for itself; cancelled with Esc; carried off the window) used to leave it
+     stuck. So it clears on any drop anywhere, on Escape, and on its own when
+     the drag has stopped reporting: dragover repeats while a drag is over the
+     page, so a quiet half second means it is over. */
+  let idle = 0;
+  const clearOverlay = () => {
+    clearTimeout(idle);
+    stage.classList.remove('mapdrop', 'droptoken');
+  };
+  window.addEventListener('drop', clearOverlay, true);
+  window.addEventListener('dragend', clearOverlay, true);
+  window.addEventListener('keydown', e => { if (e.key === 'Escape') clearOverlay(); });
+
   stage.addEventListener('dragover', e => {
     if (isPlayerMode() || !imageIn(e.dataTransfer)) return;
     e.preventDefault();
@@ -1092,15 +1107,17 @@ export function initMapDrop(stage) {
     stage.classList.add('mapdrop');
     // Over a token the drop is that token's picture, and the overlay says so.
     stage.classList.toggle('droptoken', !!tokenUnder(e));
+    clearTimeout(idle);
+    idle = setTimeout(clearOverlay, 700);
   });
 
   stage.addEventListener('dragleave', e => {
     // Only when the pointer has actually left the stage, not a child of it.
-    if (e.target === stage) stage.classList.remove('mapdrop', 'droptoken');
+    if (e.target === stage) clearOverlay();
   });
 
   stage.addEventListener('drop', e => {
-    stage.classList.remove('mapdrop', 'droptoken');
+    clearOverlay();
     if (isPlayerMode()) return;
     const files = imageFiles(e.dataTransfer?.files);
     if (!files.length) return;
