@@ -1121,25 +1121,29 @@ function drawItem(it, layer) {
       ctx.stroke();
     }
 
-    /* A stance held (B11), on the left edge: a gold disc with the stance's
-       first letter, or how many when there are several, orange when over the
-       cap. The same reading as the character chip (stancePip). */
+    /* A stance held (B11), top left: a gold diamond, the mirror of the Armor
+       shield top right, with the stance's first letter (or how many, when
+       there are several) in a plain bold face so G never reads as 6. Orange
+       when over the cap. The down mark owns this corner while it shows. The
+       same reading as the character chip (stancePip). */
     const holder = it.charId ? state.chars.find(c => c.id === it.charId) : null;
     const st = holder ? stancePip(holder) : null;
-    if (st && z > .35) {
-      const sr = Math.max(6, 7.5 * z);
-      const sx = p.x - r * .98, sy = p.y + ry * .1;
+    const down = ringMax > 0 && ringLeft <= 0;
+    if (st && !down && z > .35) {
+      const sr = Math.max(7, 9 * z);
+      const sx = p.x - r * .74, sy = p.y - ry * .74;
       ctx.beginPath();
-      ctx.arc(sx, sy, sr, 0, 7);
-      ctx.fillStyle = 'rgba(20,18,12,.94)';
+      ctx.moveTo(sx, sy - sr); ctx.lineTo(sx + sr, sy); ctx.lineTo(sx, sy + sr); ctx.lineTo(sx - sr, sy);
+      ctx.closePath();
+      ctx.fillStyle = 'rgba(52,40,14,.96)';
       ctx.fill();
       ctx.strokeStyle = st.over ? '#ff9060' : '#d8b048';
-      ctx.lineWidth = Math.max(1.2, 1.5 * z);
+      ctx.lineWidth = Math.max(1, 1.2 * z);
       ctx.stroke();
-      ctx.fillStyle = st.over ? '#ffb090' : '#f0d27a';
-      ctx.font = `700 ${Math.max(7, sr * 1.05)}px Consolas, ui-monospace, monospace`;
+      ctx.fillStyle = st.over ? '#ffc0a0' : '#f6dd8a';
+      ctx.font = `800 ${Math.max(7, sr * .95)}px system-ui, 'Segoe UI', Arial, sans-serif`;
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.fillText(st.count > 1 ? String(st.count) : st.text.charAt(0).toUpperCase(), sx, sy + 1);
+      ctx.fillText(st.count > 1 ? String(st.count) : st.text.charAt(0).toUpperCase(), sx, sy + sr * .06);
     }
 
     /* Conditions as pips along the bottom edge, so a glance at the token says
