@@ -165,6 +165,7 @@
 }
 
 .sheetscroll {
+  container: sheetscroll / inline-size;
   flex: 1;
   min-height: 0;
   overflow-y: auto;
@@ -528,7 +529,10 @@ body.map-busy .sheetwin {
   gap: var(--space-2)
 }
 
-@media (max-width: 1100px) {
+/* One column only when the sheet itself is narrow. It used to be the browser
+   window's width, which left a popped-out sheet (a window of its own, under
+   1100px wide) with one long column and a lot of empty space. */
+@container sheetscroll (max-width: 330px) {
   .scheckcols {
     grid-template-columns: 1fr
   }
