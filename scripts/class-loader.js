@@ -20,6 +20,9 @@ document.addEventListener("DOMContentLoaded", async () => {
       let classContent = renderBaseClassInfo(baseClass);
       classContent += renderPathTalentUI(entries);
       contentContainer.innerHTML = classContent;
+      // Long-form extras kept on the page as a <template> (the Merchant's downtime).
+      const extra = document.getElementById(`class-extra-${classType.toLowerCase()}`);
+      if (extra) contentContainer.appendChild(extra.content.cloneNode(true));
 
       setupDropdownHandlers(entries);
 
@@ -28,8 +31,15 @@ document.addEventListener("DOMContentLoaded", async () => {
     tabContainer.appendChild(tab);
   });
 
-  // After appending all tabs
-  tabContainer.querySelector(".tab")?.click();
+  // After appending all tabs: the class a link names (class.html#merchant), or the first.
+  const tabFor = hash => [...tabContainer.querySelectorAll(".tab")]
+    .find(t => t.textContent.toLowerCase() === decodeURIComponent(hash || "").replace(/^#/, "").toLowerCase());
+  (tabFor(location.hash) || tabContainer.querySelector(".tab"))?.click();
+  // The class list at the top links #tank, #merchant...: open that tab and bring it into view.
+  window.addEventListener("hashchange", () => {
+    const tab = tabFor(location.hash);
+    if (tab) { tab.click(); tabContainer.scrollIntoView({ behavior: "smooth", block: "start" }); }
+  });
 });
 
 async function fetchClassData() {

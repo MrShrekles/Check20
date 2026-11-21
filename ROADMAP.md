@@ -150,7 +150,7 @@ Data
 - [ ] 155 species have no image.
 
 Pages
-- [ ] Downtime: static HTML; merchant content to move to the class page.
+- [x] Downtime (2026-11-21): the merchant content (reputation tiers, hooks, quests, party role, activities, guild table) moved unchanged to the class page, a closed box under the Merchant tab (`<template id="class-extra-merchant">`); Downtime keeps a link. `class.html#merchant` (and the class list links) open that tab. Downtime itself is still static HTML.
 - [ ] Lore: state unknown, may need the codex treatment.
 
 Performance (from `docs/plans/PERF-ROADMAP.md`, 2026-10-22; P2 to P5, P9, P11, P14 done)
