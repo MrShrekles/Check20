@@ -3,7 +3,7 @@
   border: 1px solid var(--teal-soft);
   border-radius: var(--radius-md);
   padding: var(--padding);
-  box-shadow: var(--bow-shadow);
+  box-shadow: var(--shadow);
 }
 
 .card-image {
@@ -22,8 +22,7 @@
 
 .card-holder {
   display: grid;
-  grid-template-columns: auto 40vw;
-  grid-auto-flow: dense;
+  grid-template-columns: minmax(0, 1fr);
   padding: var(--padding);
   gap: var(--padding);
 }

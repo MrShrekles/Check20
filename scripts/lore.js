@@ -5,7 +5,16 @@ document.addEventListener("DOMContentLoaded", () => {
     return text.replace(/[\u{1F300}-\u{1FAFF}\u{1F000}-\u{1F9FF}]/gu, '');
   }
 
-  function formatForRoll20(li) {
+  // [[2d6]] in the page shows as a dice badge; the copy turns it back into a roll.
+  document.querySelectorAll(".card-content").forEach(el => {
+    el.innerHTML = el.innerHTML.replace(/\[\[([^\]]+)\]\]/g,
+      (_, roll) => `<span class="dice-expr" data-roll="${roll.trim()}">${roll.trim()}</span>`);
+  });
+
+  function formatForRoll20(item) {
+    const li = item.cloneNode(true);
+    li.querySelectorAll(".lore-copy").forEach(b => b.remove());
+    li.querySelectorAll(".dice-expr[data-roll]").forEach(d => { d.textContent = `[[${d.dataset.roll}]]`; });
     const strong = li.querySelector("strong");
     if (!strong) return null;
 
