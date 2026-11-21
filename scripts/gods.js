@@ -555,7 +555,7 @@
 
     function rankStyle(rank) {
         if (rank === 999) return 'background-color:#000; border-color:#000;';
-        if (rank === 0 || rank == null || isNaN(rank)) return 'background-color:var(--gold-1); border-color:#d4af37;';
+        if (rank === 0 || rank == null || isNaN(rank)) return 'background-color:var(--gold-deep); border-color:#d4af37;';
         const cfg = RANK_COLOR;
         const clamped = clamp(rank, cfg.MIN_RANK, cfg.MAX_RANK);
         const r = (clamped - cfg.MIN_RANK) / (cfg.MAX_RANK - cfg.MIN_RANK || 1);

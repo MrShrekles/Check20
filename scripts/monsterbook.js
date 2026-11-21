@@ -634,7 +634,7 @@ function openCardEdit(card, m) {
         <div class="feature-block" style="margin-bottom:6px">
             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px">
                 <span style="font-size:0.75em;font-weight:bold;letter-spacing:0.1em;text-transform:uppercase;color:var(--gold);opacity:0.7">Features</span>
-                <button class="ce-add-feat" style="font-size:0.78em;background:transparent;border:1px solid var(--theme-3);color:var(--cream,#f0e6cc);border-radius:3px;padding:2px 8px;cursor:pointer">+ Add</button>
+                <button class="ce-add-feat" style="font-size:0.78em;background:transparent;border:1px solid var(--teal-soft);color:var(--cream,#f0e6cc);border-radius:3px;padding:2px 8px;cursor:pointer">+ Add</button>
             </div>
             <ul class="ce-feats-list" style="padding:0;margin:0;list-style:none">
                 ${featList.map(() => featRowHtml()).join("")}
@@ -646,7 +646,7 @@ function openCardEdit(card, m) {
 
         <div style="display:flex;gap:6px">
             <button class="ce-save button">Save</button>
-            <button class="ce-cancel button" style="background:var(--theme-1)">Cancel</button>
+            <button class="ce-cancel button" style="background:var(--teal-deep)">Cancel</button>
         </div>
     `;
 

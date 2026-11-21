@@ -1,9 +1,9 @@
 /* ===== Monster Page - Red Theme ===== */
 body[data-page-title="Monsters"] {
     /* replace teal slate with blood-red slate */
-    --theme-1:  #2a0f0f;
-    --theme-2:  #4a1515;
-    --theme-3:  #6b2c2c;
+    --teal-deep:  #2a0f0f;
+    --teal:  #4a1515;
+    --teal-soft:  #6b2c2c;
     /* replace greens (used for hovers + active tab) with crimson */
     --green-1:  #180808;
     --green-2:  #7b1c1c;
@@ -13,8 +13,8 @@ body[data-page-title="Monsters"] {
     --warm-2:   #991a1a;
     /* page + card backgrounds */
     --dark:     #1a0e0e;
-    --dark-2:   #210f0f;
-    --dark-3:   #3a1a1a;
+    --surface:   #210f0f;
+    --edge:   #3a1a1a;
     /* glow on hover */
     --box-hover: 0 2px 8px rgb(140, 0, 0);
 }
@@ -30,8 +30,8 @@ body[data-page-title="Monsters"] .monster-card:hover {
 /* ===== Roll20 Export Button ===== */
 .btn-roll20-card {
     background: transparent;
-    border: 1px solid var(--gold-2, #af8000);
-    color: var(--gold-3, #ffd700);
+    border: 1px solid var(--gold-dark, #af8000);
+    color: var(--gold-bright, #ffd700);
     padding: 4px 12px;
     border-radius: var(--radius-xs);
     font-size: 0.8rem;
@@ -40,7 +40,7 @@ body[data-page-title="Monsters"] .monster-card:hover {
     transition: background 0.15s, color 0.15s;
 }
 .btn-roll20-card:hover {
-    background: var(--gold-2, #af8000);
+    background: var(--gold-dark, #af8000);
     color: var(--dark, #000);
 }
 
@@ -95,8 +95,8 @@ body[data-page-title="Monsters"] .monster-card:hover {
 }
 
 .mb-seg-pl { background: var(--warm-2);  color: #fff; }
-.mb-seg-ph { background: var(--theme-2); color: #fff; }
-.mb-seg-mt { background: var(--dark-3);  color: #fff; border: 1px solid var(--theme-3); }
+.mb-seg-ph { background: var(--teal); color: #fff; }
+.mb-seg-mt { background: var(--edge);  color: #fff; border: 1px solid var(--teal-soft); }
 
 /* ── Two-line row head ── */
 .mb-row-head {
@@ -145,9 +145,9 @@ body[data-page-title="Monsters"] .monster-card:hover {
 }
 
 .mb-tag-group  { background: var(--warm-2); }
-.mb-tag-origin { background: var(--theme-2); }
-.mb-tag-rarity { background: var(--dark-3); border: 1px solid var(--theme-3); }
-.mb-tag-size   { background: transparent; border: 1px solid var(--theme-3); color: var(--text-cream); }
+.mb-tag-origin { background: var(--teal); }
+.mb-tag-rarity { background: var(--edge); border: 1px solid var(--teal-soft); }
+.mb-tag-size   { background: transparent; border: 1px solid var(--teal-soft); color: var(--text-soft); }
 .mb-tag-silver { background: transparent; border: 1px solid #9aa2ad; color: #c6ced8; }
 
 .mb-custom-badge {
@@ -169,7 +169,7 @@ body[data-page-title="Monsters"] .monster-card:hover {
     flex-wrap: wrap;
     gap: 0.3rem 1rem;
     font-size: 0.78rem;
-    color: var(--text-cream);
+    color: var(--text-soft);
     padding: 0.3rem 0;
     border-bottom: 1px solid rgba(255,255,255,.06);
 }
@@ -189,18 +189,18 @@ body[data-page-title="Monsters"] .monster-card:hover {
 
 .mb-attack {
     font-size: 0.82rem;
-    color: var(--text-cream);
+    color: var(--text-soft);
 }
 
-.mb-attack em { color: var(--warm-3); font-style: normal; }
+.mb-attack em { color: var(--cream); font-style: normal; }
 
 .mb-features { display: flex; flex-direction: column; gap: 0.4rem; }
 
 .mb-feature {
     padding: 0.4rem 0.65rem;
-    background: var(--dark-2);
+    background: var(--surface);
     border-left: 3px solid var(--warm-2);
-    border-radius: 0 var(--border-radius) var(--border-radius) 0;
+    border-radius: 0 var(--radius-md) var(--radius-md) 0;
 }
 
 .mb-feature-head {
@@ -215,7 +215,7 @@ body[data-page-title="Monsters"] .monster-card:hover {
 
 .mb-feature-meta {
     font-size: 0.7rem;
-    color: var(--text-cream);
+    color: var(--text-soft);
     opacity: .65;
     font-style: italic;
 }
@@ -284,15 +284,15 @@ body[data-page-title="Monsters"] .monster-card:hover {
 
 .btn-edit-row {
     background: transparent;
-    border: 1px solid var(--theme-3);
-    color: var(--text-cream);
+    border: 1px solid var(--teal-soft);
+    color: var(--text-soft);
     padding: 3px 8px;
     border-radius: var(--radius-xs);
     font-size: 0.78rem;
     cursor: pointer;
 }
 
-.btn-edit-row:hover { background: var(--theme-2); }
+.btn-edit-row:hover { background: var(--teal); }
 
 /* ===== Generate buttons ===== */
 #generate-npc,
@@ -336,8 +336,8 @@ body[data-page-title="Monsters"] .monster-card:hover {
 /* ===== Cards ===== */
 .monster-card {
     background: var(--theme-dark);
-    border-radius: var(--border-radius);
-    box-shadow: var(--box-shadow);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow);
     padding: var(--padding);
     margin: 5px;
     color: var(--white);
@@ -369,7 +369,7 @@ body[data-page-title="Monsters"] .monster-card:hover {
 .monster-card ul li:focus {
     background: rgba(255, 255, 255, 0.08);
     outline: none;
-    border-radius: var(--border-radius);
+    border-radius: var(--radius-md);
 }
 
 /* ===== Hover ===== */
@@ -401,7 +401,7 @@ body[data-page-title="Monsters"] .monster-card:hover {
 .delete-monster,
 .btn-remove {
     border: none;
-    border-radius: var(--border-radius);
+    border-radius: var(--radius-md);
     padding: var(--padding);
     cursor: pointer;
     transition: background-color 0.2s ease, filter 0.2s ease;
@@ -497,11 +497,11 @@ body[data-page-title="Monsters"] .monster-card:hover {
     flex-wrap: wrap;
     gap: 10px;
     padding: var(--padding);
-    background: var(--theme-1);
-    border: 1px solid var(--theme-3);
-    border-radius: var(--border-radius);
+    background: var(--teal-deep);
+    border: 1px solid var(--teal-soft);
+    border-radius: var(--radius-md);
     font-size: 0.85rem;
-    box-shadow: var(--box-shadow);
+    box-shadow: var(--shadow);
 }
 
 .info-mon span {
@@ -518,7 +518,7 @@ body[data-page-title="Monsters"] .monster-card:hover {
 /* Origin tag: base + colors moved to styles/codex-ui.css (canonical, shared standard) */
 
 .tag-action {
-    background: var(--theme-2);
+    background: var(--teal);
 }
 
 .tag-check {
@@ -549,15 +549,15 @@ body[data-page-title="Monsters"] .monster-card:hover {
 .monster-link {
     color: var(--gold);
     cursor: pointer;
-    border-bottom: 1px dashed var(--gold-2, #af8000);
+    border-bottom: 1px dashed var(--gold-dark, #af8000);
     transition: color 0.15s, border-color 0.15s;
 }
 .monster-link:hover { color: #ffe577; border-color: #ffe577; }
 
 @keyframes monster-ping {
-    0%   { box-shadow: 0 0 0 0 rgba(200,150,0,0.75), var(--box-shadow); }
-    65%  { box-shadow: 0 0 0 14px rgba(200,150,0,0), var(--box-shadow); }
-    100% { box-shadow: 0 0 0 0 rgba(200,150,0,0), var(--box-shadow); }
+    0%   { box-shadow: 0 0 0 0 rgba(200,150,0,0.75), var(--shadow); }
+    65%  { box-shadow: 0 0 0 14px rgba(200,150,0,0), var(--shadow); }
+    100% { box-shadow: 0 0 0 0 rgba(200,150,0,0), var(--shadow); }
 }
 .monster-highlight {
     outline: 2px solid var(--gold);
@@ -572,8 +572,8 @@ body[data-page-title="Monsters"] .monster-card:hover {
     flex-direction: column;
     gap: 3px;
     background: rgba(16, 5, 5, 0.97);
-    border: 1px solid var(--gold-2, #af8000);
-    border-radius: var(--border-radius);
+    border: 1px solid var(--gold-dark, #af8000);
+    border-radius: var(--radius-md);
     padding: 8px 12px;
     min-width: 190px;
     max-width: 260px;
@@ -598,7 +598,7 @@ body[data-page-title="Monsters"] .monster-card:hover {
 .pl-bubble {
     display: inline-flex;
     align-items: stretch;
-    border: 1px solid var(--gold-2, #af8000);
+    border: 1px solid var(--gold-dark, #af8000);
     border-radius: 20px;
     overflow: hidden;
     font-size: 0.78rem;
@@ -624,7 +624,7 @@ body[data-page-title="Monsters"] .monster-card:hover {
 }
 
 .pl-seg-pl {
-    background: var(--theme-2);
+    background: var(--teal);
     color: var(--cream, #f0e6cc);
 }
 .pl-seg-pl strong { color: var(--gold); }
@@ -743,18 +743,18 @@ body[data-page-title="Monsters"] .monster-card:hover {
     max-height: 560px;
     overflow-y: auto;
     scrollbar-width: thin;
-    scrollbar-color: var(--theme-3) transparent;
+    scrollbar-color: var(--teal-soft) transparent;
     outline: 1px solid #4a1515;
     transform: none !important;   /* suppress hover scale */
 }
 .monster-card.editing::-webkit-scrollbar       { width: 5px; }
-.monster-card.editing::-webkit-scrollbar-thumb { background: var(--theme-3); border-radius: var(--radius-xs); }
+.monster-card.editing::-webkit-scrollbar-thumb { background: var(--teal-soft); border-radius: var(--radius-xs); }
 
 .monster-card.editing input,
 .monster-card.editing select,
 .monster-card.editing textarea {
     background: rgba(8, 0, 0, 0.55);
-    border: 1px solid var(--theme-2, #4a1515);
+    border: 1px solid var(--teal, #4a1515);
     color: var(--white);
     border-radius: var(--radius-xs);
     padding: 2px 5px;
@@ -766,7 +766,7 @@ body[data-page-title="Monsters"] .monster-card:hover {
 .monster-card.editing select:focus,
 .monster-card.editing textarea:focus {
     outline: none;
-    border-color: var(--gold-2, #af8000);
+    border-color: var(--gold-dark, #af8000);
 }
 /* Inputs inside the pl-bubble inherit the segment bg, so keep them transparent */
 .monster-card.editing .pl-seg input {

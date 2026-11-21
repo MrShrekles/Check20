@@ -24,7 +24,7 @@
 
 /* ── Progression row detail ── */
 .prog-row-detail {
-    background: var(--dark-2, #1a1a1a);
+    background: var(--surface, #1a1a1a);
     padding: .9rem 1rem 1.1rem 1.4rem;
 }
 
@@ -58,7 +58,7 @@
 .prog-desc {
     font-size: var(--codex-effect-size, .85rem);
     line-height: var(--codex-lh, 1.6);
-    color: var(--text-cream, #e8dfc8);
+    color: var(--text-soft, #e8dfc8);
     margin: 0 0 .75rem;
     font-style: italic;
 }
@@ -69,7 +69,7 @@
     background: rgba(180,140,40,.08);
     border: 1px solid rgba(180,140,40,.2);
     border-left: 3px solid var(--row-accent, var(--gold, #c8922a));
-    border-radius: 0 var(--border-radius, var(--radius-xs)) var(--border-radius, var(--radius-xs)) 0;
+    border-radius: 0 var(--radius-md, var(--radius-xs)) var(--radius-md, var(--radius-xs)) 0;
 }
 
 .prog-initial-head {
@@ -90,7 +90,7 @@
 .prog-initial-name {
     display: block;
     font-size: var(--codex-meta-size, .73rem);
-    color: var(--text-cream, #e8dfc8);
+    color: var(--text-soft, #e8dfc8);
     margin-bottom: .15rem;
 }
 
@@ -106,7 +106,7 @@
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: .12em;
-    color: var(--gold-2, #a87820);
+    color: var(--gold-dark, #a87820);
     margin: .75rem 0 .3rem;
     padding-bottom: .2rem;
     border-bottom: 1px solid rgba(255,255,255,.07);
@@ -150,7 +150,7 @@
     margin-bottom: .08rem;
 }
 
-.prog-step-name { font-weight: 700; color: var(--text-cream, #e8dfc8); }
+.prog-step-name { font-weight: 700; color: var(--text-soft, #e8dfc8); }
 
 .prog-action-tag, .prog-range-tag, .prog-check-tag {
     font-size: .6rem;
@@ -232,7 +232,7 @@
     margin: .75rem var(--padding, 1rem);
     background: var(--enc-bg-2);
     border: 1px solid var(--enc-border);
-    border-radius: var(--border-radius, var(--radius-xs));
+    border-radius: var(--radius-md, var(--radius-xs));
     overflow: hidden;
 }
 
@@ -242,7 +242,7 @@
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: .08em;
-    color: var(--text-cream, #e8dfc8);
+    color: var(--text-soft, #e8dfc8);
     background: var(--enc-bg-2);
     cursor: pointer;
     user-select: none;
@@ -260,7 +260,7 @@
 .enchanted-intro-body p {
     font-size: .83rem;
     line-height: 1.6;
-    color: var(--text-cream, #e8dfc8);
+    color: var(--text-soft, #e8dfc8);
     margin: 0 0 .35rem;
 }
 
@@ -272,7 +272,7 @@
 
 /* ── Row detail ── */
 .enc-row-detail {
-    background: var(--dark-2, #1a1a1a);
+    background: var(--surface, #1a1a1a);
     padding: .75rem 1rem 1rem 1.4rem;
 }
 
@@ -328,7 +328,7 @@
 .enc-desc {
     font-size: var(--codex-effect-size, .85rem);
     line-height: var(--codex-lh, 1.6);
-    color: var(--text-cream, #e8dfc8);
+    color: var(--text-soft, #e8dfc8);
     font-style: italic;
     margin: 0 0 .6rem;
 }
@@ -343,14 +343,14 @@
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: .1em;
-    color: var(--gold-2, #a87820);
+    color: var(--gold-dark, #a87820);
     margin-bottom: .15rem;
 }
 
 .enc-block p {
     font-size: var(--codex-meta-size, .73rem);
     line-height: 1.55;
-    color: var(--text-cream, #e8dfc8);
+    color: var(--text-soft, #e8dfc8);
     margin: 0;
 }
 

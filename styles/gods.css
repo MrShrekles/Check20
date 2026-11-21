@@ -2,7 +2,7 @@
     --dark: #1e1e1e;
     --ink: #eee;
     --theme: #466464;
-    --theme-2: #2b3a3a;
+    --teal: #2b3a3a;
 
     --card-bg: #1d2425;
     --card-bd: #2a3b3d;
@@ -213,7 +213,7 @@ button:hover {
 }
 
 .chip-lineage {
-    background: var(--gold-2);
+    background: var(--gold-dark);
 }
 
 .chip-lineage,

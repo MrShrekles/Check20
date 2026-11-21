@@ -1,9 +1,9 @@
 /* ── Medicine card ─────────────────────────────────────────── */
 .medicine-card {
     background: #061a10;
-    border-radius: var(--border-radius);
+    border-radius: var(--radius-md);
     border-top: 3px solid #44bb88;
-    box-shadow: var(--box-shadow);
+    box-shadow: var(--shadow);
     padding: 10px 12px;
     color: var(--white);
     display: flex;
@@ -32,7 +32,7 @@
 .medicine-meta {
     background: #0d2e1c;
     border: 1px solid #1e5c38;
-    border-radius: var(--border-radius);
+    border-radius: var(--radius-md);
     padding: 4px 8px;
     font-size: .78rem;
     color: #88ddbb;
@@ -93,4 +93,4 @@
 .btn-copy   { color: #44bb88; }
 .btn-copy:hover { color: #88ddbb; }
 .btn-remove { color: #555; }
-.btn-remove:hover { color: var(--red-2); }
+.btn-remove:hover { color: var(--danger); }

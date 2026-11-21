@@ -96,7 +96,7 @@
 .union-desc {
     font-size: var(--codex-effect-size, .85rem);
     line-height: var(--codex-lh, 1.55);
-    color: var(--text-cream, #e8dfc8);
+    color: var(--text-soft, #e8dfc8);
     margin: 0 0 .5rem;
 }
 
@@ -107,7 +107,7 @@
 }
 
 .union-location strong {
-    color: var(--gold-2, #a87820);
+    color: var(--gold-dark, #a87820);
     text-transform: uppercase;
     letter-spacing: .05em;
     font-size: .68rem;
@@ -127,9 +127,9 @@
 }
 
 .union-roll-block {
-    background: var(--dark-2, #1a1a1a);
+    background: var(--surface, #1a1a1a);
     border: 1px solid rgba(255,255,255,.07);
-    border-radius: var(--border-radius, var(--radius-xs));
+    border-radius: var(--radius-md, var(--radius-xs));
     padding: .5rem .65rem;
 }
 
@@ -145,7 +145,7 @@
     padding: 2px 8px;
     background: rgba(255,255,255,.06);
     border: 1px solid rgba(255,255,255,.12);
-    color: var(--text-cream, #e8dfc8);
+    color: var(--text-soft, #e8dfc8);
     border-radius: var(--radius-xs);
     cursor: pointer;
     transition: background .12s;
@@ -157,7 +157,7 @@
 
 .union-roll-result {
     font-size: var(--codex-meta-size, .73rem);
-    color: var(--text-cream, #e8dfc8);
+    color: var(--text-soft, #e8dfc8);
     line-height: 1.45;
     min-height: 1.2rem;
 }
@@ -176,7 +176,7 @@
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: .12em;
-    color: var(--gold-2, #a87820);
+    color: var(--gold-dark, #a87820);
     margin: 0 0 .3rem;
     padding-bottom: .2rem;
     border-bottom: 1px solid rgba(255,255,255,.06);
@@ -201,7 +201,7 @@
 .union-item-name {
     display: inline;
     font-weight: 700;
-    color: var(--text-cream, #e8dfc8);
+    color: var(--text-soft, #e8dfc8);
 }
 
 .union-item-name::after {
@@ -235,7 +235,7 @@
 
 .union-faction-desc {
     font-size: var(--codex-effect-size, .85rem);
-    color: var(--text-cream, #e8dfc8);
+    color: var(--text-soft, #e8dfc8);
     line-height: var(--codex-lh, 1.55);
     margin: 0;
 }

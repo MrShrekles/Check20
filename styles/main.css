@@ -13,8 +13,8 @@
     --cream: #d9b382;
     --rust: #a45e3b;
     --hate: rgb(95, 45, 25);
-    --border-radius: var(--radius-md);
-    --box-shadow: var(--shadow);
+    /* The palette, the text colours, corners and shadow come from tokens.css,
+       loaded first. The old names (--dark-1, --theme-2, --gold-3...) are gone. */
     --box-hover: 0 0 8px 2px black;
     --padding: .5vw;
 
@@ -22,33 +22,13 @@
     --page-width: 850px;
     --page-gap: 3rem;
 
-    /* Old names, kept as aliases of tokens.css (same values). New rules use the token names. */
-    --dark-1: var(--bg);
-    --dark-2: var(--surface);
-    --dark-3: var(--edge);
-    --theme-1: var(--teal-deep);
-    --theme-2: var(--teal);
-    --theme-3: var(--teal-soft);
     /* Warm (earthy/red-brown tones) */
     --warm-1: #5f2d19;
     --warm-2: #8b4a2f;
-    --warm-3: var(--cream);
-    /* Gold (vibrant highlight tones) */
-    --gold-1: var(--gold-deep);
-    --gold-2: var(--gold-dark);
-    --gold-3: var(--gold-bright);
     /* Green (natural, muted) */
     --green-1: #121b12;
     --green-2: #3a5f3a;
     --green-3: #8fbf8f;
-    /* Text */
-    --text-plain: var(--text);
-    --text-gold: var(--gold-bright);
-    --text-cream: var(--text-soft);
-    /* Red: the status colour (R16), and a wash of it where pink was */
-    --red-1: var(--danger);
-    --red-2: var(--danger);
-    --red-3: rgb(var(--danger-rgb) / .35);
 }
 
 *,
@@ -136,9 +116,9 @@ header nav ul li a:hover {
 
 .site-footer {
     margin-top: 3rem;
-    border-top: 1px solid var(--gold-2);
+    border-top: 1px solid var(--gold-dark);
     text-align: center;
-    color: var(--text-cream);
+    color: var(--text-soft);
 }
 
 .site-footer-inner {
@@ -173,7 +153,7 @@ header nav ul li a:hover {
     background: none;
     padding: 0;
     border-radius: 0;
-    color: var(--text-cream);
+    color: var(--text-soft);
     text-decoration: none;
     font-size: .85rem;
     letter-spacing: .04em;
@@ -200,8 +180,8 @@ header nav ul li a:hover {
 /* 🔹 Details (Container for Dropdown) */
 details {
     margin: 0.5rem 0;
-    border-radius: var(--border-radius);
-    box-shadow: var(--box-shadow);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow);
     padding: 0;
     color: var(--white);
     transition: background-color 0.3s ease, box-shadow 0.3s ease;
@@ -217,7 +197,7 @@ summary {
     color: var(--white);
     padding: var(--padding);
     text-align: center;
-    border-radius: var(--border-radius);
+    border-radius: var(--radius-md);
     font-size: 1rem;
     font-weight: bold;
     cursor: pointer;
@@ -234,7 +214,7 @@ summary:hover {
 
 /* 🔹 Keyboard focus indicator (outline is suppressed above) */
 summary:focus-visible {
-    box-shadow: 0 0 0 2px var(--gold), var(--box-shadow);
+    box-shadow: 0 0 0 2px var(--gold), var(--shadow);
 }
 
 /* 🔹 When Open, Change Summary Button Style */
@@ -247,8 +227,8 @@ select {
     background-color: var(--dark);
     color: var(--gold);
     width: 100%;
-    border-radius: var(--border-radius);
-    box-shadow: var(--box-shadow);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow);
     padding: var(--padding);
     border: 2px solid var(--theme);
     font-size: large;
@@ -263,8 +243,8 @@ table {
     width: 100%;
     border-collapse: collapse;
     background-color: #2a2523;
-    border-radius: var(--border-radius);
-    box-shadow: var(--box-shadow);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow);
 }
 
 /* Table Header */
@@ -368,8 +348,8 @@ b {
     text-align: center;
     margin-top: 20px;
     background-color: var(--theme-alt);
-    border-radius: var(--border-radius);
-    box-shadow: var(--box-shadow);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow);
 }
 
 .splash-screen {
@@ -436,15 +416,15 @@ b {
     padding: var(--padding);
     color: var(--white);
     background-color: var(--medium);
-    border-radius: var(--border-radius);
-    box-shadow: var(--box-shadow);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow);
     transition: transform .3s ease, background 0.3s ease;
 }
 
 .flex-item:hover {
     background-color: var(--dark);
     transform: scale(1.01);
-    box-shadow: var(--box-shadow);
+    box-shadow: var(--shadow);
 }
 
 /* ────────────── Labels & Form Elements ────────────── */
@@ -464,15 +444,15 @@ b {
 /* From Uiverse.io by arthur_6104 */
 .box-button {
     cursor: pointer;
-    border: 4px solid var(--theme-1);
-    background-color: var(--dark-3);
+    border: 4px solid var(--teal-deep);
+    background-color: var(--edge);
     padding-bottom: 10px;
     transition: 0.1s ease-in-out;
 }
 
 .button {
-    background-color: var(--dark-3);
-    border: 4px solid var(--theme-3);
+    background-color: var(--edge);
+    border: 4px solid var(--teal-soft);
     padding: 3px 8px;
 }
 
@@ -515,7 +495,7 @@ b {
     background: var(--theme);
     color: var(--white);
     border: none;
-    border-radius: var(--border-radius);
+    border-radius: var(--radius-md);
     font-weight: bold;
     cursor: pointer;
     transition: background 0.3s ease;
@@ -559,16 +539,16 @@ b {
 code {
     background-color: black;
     color: var(--gold);
-    border-radius: var(--border-radius);
+    border-radius: var(--radius-md);
     padding: 3px;
     margin: 3px;
 }
 
 /* Section General Styling */
 section {
-    background-color: var(--theme-2);
-    border-radius: var(--border-radius);
-    box-shadow: var(--box-shadow);
+    background-color: var(--teal);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow);
     color: var(--white);
     transition: filter 0.3s ease;
 }
@@ -615,8 +595,8 @@ em {
     padding: var(--padding);
     background-color: var(--dark);
     color: var(--white);
-    border-radius: var(--border-radius);
-    box-shadow: var(--box-shadow);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow);
     border: 1px solid var(--gold);
 }
 
@@ -662,9 +642,9 @@ button {
     font-size: 1rem;
     padding: var(--padding);
     border: none;
-    border-radius: var(--border-radius);
+    border-radius: var(--radius-md);
     cursor: pointer;
-    box-shadow: var(--box-shadow);
+    box-shadow: var(--shadow);
     transition: background-color 0.3s ease, transform 0.2s ease;
 }
 
@@ -740,7 +720,7 @@ nav {
     display: flex;
     flex-direction: column;
     background-color: var(--theme-dark);
-    border-radius: var(--border-radius);
+    border-radius: var(--radius-md);
     padding: var(--padding);
     margin-top: 5px;
 }
@@ -750,7 +730,7 @@ nav a {
     text-decoration: none;
     color: var(--gold);
     padding: var(--padding);
-    border-radius: var(--border-radius);
+    border-radius: var(--radius-md);
     text-align: center;
     display: block;
     font-size: 1rem;
@@ -781,7 +761,7 @@ a {
 .tabs a {
     text-decoration: none;
     padding: var(--padding);
-    border-radius: var(--border-radius);
+    border-radius: var(--radius-md);
     color: var(--white);
     background-color: var(--theme-dark);
     transition: background-color 0.3s ease;
@@ -821,8 +801,8 @@ a {
 .section-container {
     background-color: var(--theme-dark);
     padding: var(--padding);
-    border-radius: var(--border-radius);
-    box-shadow: var(--box-shadow);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow);
 }
 
 /* Headings */
@@ -865,7 +845,7 @@ a {
     background-position: bottom;
     background-size: 100%;
     /* adjust size as needed */
-    border-radius: var(--border-radius);
+    border-radius: var(--radius-md);
 }
 
 #action {
@@ -877,18 +857,18 @@ a {
     background-position: bottom right;
     background-size: 50%;
     /* adjust size as needed */
-    border-radius: var(--border-radius);
+    border-radius: var(--radius-md);
 }
 
 #dim {
     background: rgba(30, 50, 30, 0.8);
-    border-radius: var(--border-radius);
+    border-radius: var(--radius-md);
     padding: 10px;
 }
 
 #gender {
     width: 115%;
-    border-radius: var(--border-radius);
+    border-radius: var(--radius-md);
     margin: -10px;
 }
 
@@ -901,10 +881,10 @@ a {
 .size-list li {
     margin-bottom: 4px;
     padding: 10px;
-    background: var(--theme-1);
-    border-left: 4px solid var(--warm-3);
-    box-shadow: var(--box-shadow);
-    border-radius: var(--border-radius);
+    background: var(--teal-deep);
+    border-left: 4px solid var(--cream);
+    box-shadow: var(--shadow);
+    border-radius: var(--radius-md);
     transition: background 0.3s ease;
 }
 
@@ -947,7 +927,7 @@ li {
     background: none;
     border: none;
     font-size: 0.8rem;
-    color: var(--theme-3);
+    color: var(--teal-soft);
     cursor: pointer;
     opacity: 0;
     transition: opacity 0.2s ease;
@@ -994,8 +974,8 @@ li:hover .lore-copy {
         display: block;
         width: 100%;
         margin-bottom: 10px;
-        border-radius: var(--border-radius);
-        box-shadow: var(--box-shadow);
+        border-radius: var(--radius-md);
+        box-shadow: var(--shadow);
         padding: var(--padding);
     }
 
@@ -1003,14 +983,14 @@ li:hover .lore-copy {
         display: flex;
         justify-content: space-between;
         width: 90%;
-        border-bottom: 1px solid var(--theme-2);
+        border-bottom: 1px solid var(--teal);
         font-size: 0.9rem;
     }
 
     .responsive-table td::before {
         content: attr(data-label);
         font-weight: bold;
-        color: var(--warm-3);
+        color: var(--cream);
     }
 
     .responsive-table td:first-child {
@@ -1029,7 +1009,7 @@ li:hover .lore-copy {
 /* Origin tag colors moved to styles/codex-ui.css (canonical, shared standard) */
 
 .tag-action {
-    background: var(--theme-2);
+    background: var(--teal);
 }
 
 .tag-check {
@@ -1086,7 +1066,7 @@ li:hover .lore-copy {
     display: flex;
     align-items: center;
     gap: .6rem;
-    background: var(--dark-2, #1a1a1a);
+    background: var(--surface, #1a1a1a);
     border: 1px solid var(--medium, #444);
     border-radius: var(--radius-pointer);
     padding: .6rem 1rem;
@@ -1116,7 +1096,7 @@ li:hover .lore-copy {
 }
 
 #global-search-input::placeholder {
-    color: var(--text-cream, #aaa);
+    color: var(--text-soft, #aaa);
     opacity: .6;
 }
 
@@ -1133,7 +1113,7 @@ li:hover .lore-copy {
     top: calc(100% + 6px);
     left: 1rem;
     right: 1rem;
-    background: var(--dark-1, #141414);
+    background: var(--bg, #141414);
     border: 1px solid var(--medium, #444);
     border-radius: var(--radius-pointer);
     box-shadow: 0 8px 32px rgba(0, 0, 0, .6);
@@ -1156,7 +1136,7 @@ li:hover .lore-copy {
 }
 
 .sr-empty {
-    color: var(--text-cream, #aaa);
+    color: var(--text-soft, #aaa);
     text-align: center;
     padding: 1rem;
     font-style: italic;
@@ -1185,7 +1165,7 @@ li:hover .lore-copy {
 
 .sr-card {
     display: block;
-    background: var(--dark-2, #1a1a1a);
+    background: var(--surface, #1a1a1a);
     border-radius: var(--radius-sm);
     padding: .5rem .65rem;
     text-decoration: none;
@@ -1196,7 +1176,7 @@ li:hover .lore-copy {
 
 .sr-card:hover {
     border-color: var(--gold);
-    background: var(--dark-3, #222);
+    background: var(--edge, #222);
 }
 
 .sr-card-top {
@@ -1227,7 +1207,7 @@ li:hover .lore-copy {
 
 .sr-desc {
     font-size: .76rem;
-    color: var(--text-cream, #aaa);
+    color: var(--text-soft, #aaa);
     margin: .2rem 0 0;
     line-height: 1.35;
 }

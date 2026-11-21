@@ -13,18 +13,6 @@
      moved to the new names; these stay so that a rule written on another
      branch before the rename still resolves after a merge. Do not use them in
      new rules. Remove once nothing greps for them. Map in docs/notes/G0.5.md. */
-  --dark-1: var(--bg);
-  --dark-2: var(--surface);
-  --dark-3: var(--edge);
-  --theme-1: var(--teal-deep);
-  --theme-2: var(--teal);
-  --theme-3: var(--teal-soft);
-  --gold-1: var(--gold-deep);
-  --gold-2: var(--gold-dark);
-  --gold-3: var(--gold-bright);
-  --text-plain: var(--text);
-  --text-cream: var(--text-soft);
-  --red-2: var(--danger);
   --panel: var(--glass);
   --panel-solid: var(--glass-solid);
   --radius: var(--radius-pointer);

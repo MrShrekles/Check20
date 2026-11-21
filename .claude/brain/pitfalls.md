@@ -15,7 +15,7 @@ Sessions
 - More than one session may work in this repo at once (seen 2026-11-15). `git add -A` would sweep up the other session's half-done files. Commit your own paths; check `.claude/brain/now.md` to see what else is in flight.
 
 Code
-- Old CSS variable names fail `css-tokens.test.mjs`. Map: dark-1 to bg, dark-2 to surface, dark-3 to edge, theme-1/2/3 to teal-deep/teal/teal-soft, gold-1/2/3 to gold-deep/gold/gold-bright, text-plain to text, text-cream to text-soft.
+- Old CSS variable names fail `css-tokens.test.mjs`, in the apps and (since 2026-11-21) on the website, where they no longer resolve. A page theme recolours by redefining the token (`--teal`, `--surface`) in its scope (`monster.css`, `gods.css`). Map: dark-1 to bg, dark-2 to surface, dark-3 to edge, theme-1/2/3 to teal-deep/teal/teal-soft, gold-1/2/3 to gold-deep/gold-dark/gold-bright, warm-3 to cream, text-plain to text, text-gold to gold-bright, text-cream to text-soft, border-radius to radius-md, box-shadow to shadow, red-1/2 to danger. Plain --gold is goldenrod.
 - Anything new the Companion loads must go in PRECACHE in `companion/service-worker.js`, with a cache version bump, or it breaks offline.
 - No global `const ORIGIN_COLORS` in any Forge script: `origin-colors.js` loads first and a duplicate breaks the whole Forge.
 - The Companion is a classic script, not a module. Shared code reaches it only through `scripts/check20/bridge.js`.

@@ -316,7 +316,7 @@ function renderWeapons() {
 
 function buildWeaponRow(w, term) {
     const rarityNorm = normalizeRarity(w.rarity);
-    const catColor = WEAPON_CATEGORY_COLORS[w.category] || 'var(--theme-2)';
+    const catColor = WEAPON_CATEGORY_COLORS[w.category] || 'var(--teal)';
     const iconSrc = WEAPON_ICONS[w.category];
     const iconHtml = iconSrc
         ? `<img src="${iconSrc}" class="gear-row-icon" title="${w.category}" alt="${w.category}">`

@@ -26,9 +26,9 @@ body[data-page-title="Vehicles"] {
 /* ── Intro panel ── */
 .vehicle-intro-panel {
     margin: .75rem var(--padding, 1rem);
-    background: var(--dark-2, #1a1a1a);
+    background: var(--surface, #1a1a1a);
     border: 1px solid rgba(255,255,255,.07);
-    border-radius: var(--border-radius, var(--radius-xs));
+    border-radius: var(--radius-md, var(--radius-xs));
 }
 
 .vehicle-intro-panel summary {
@@ -47,7 +47,7 @@ body[data-page-title="Vehicles"] {
     border-top: 1px solid rgba(255,255,255,.06);
     font-size: .83rem;
     line-height: 1.6;
-    color: var(--text-cream, #e8dfc8);
+    color: var(--text-soft, #e8dfc8);
 }
 
 /* ── Subtitle in row head (vehicle-only, species has no equivalent) ── */
@@ -65,7 +65,7 @@ body[data-page-title="Vehicles"] {
 .vehicle-desc {
     font-size: var(--codex-effect-size, .85rem);
     line-height: var(--codex-lh, 1.6);
-    color: var(--text-cream, #e8dfc8);
+    color: var(--text-soft, #e8dfc8);
     margin: 0 0 .75rem;
 }
 
@@ -85,7 +85,7 @@ body[data-page-title="Vehicles"] {
     background: rgba(255,255,255,.04);
     border: 1px solid rgba(255,255,255,.08);
     border-left: 3px solid var(--row-accent, #555);
-    border-radius: 0 var(--border-radius, var(--radius-xs)) var(--border-radius, var(--radius-xs)) 0;
+    border-radius: 0 var(--radius-md, var(--radius-xs)) var(--radius-md, var(--radius-xs)) 0;
 }
 
 .vehicle-stat-label {
@@ -93,12 +93,12 @@ body[data-page-title="Vehicles"] {
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: .08em;
-    color: var(--gold-2, #a87820);
+    color: var(--gold-dark, #a87820);
 }
 
 .vehicle-stat-value {
     font-size: var(--codex-meta-size, .8rem);
-    color: var(--text-cream, #e8dfc8);
+    color: var(--text-soft, #e8dfc8);
 }
 
 /* ── Features ── */
@@ -108,7 +108,7 @@ body[data-page-title="Vehicles"] {
     padding: .35rem .6rem;
     background: rgba(180,140,40,.06);
     border: 1px solid rgba(180,140,40,.18);
-    border-radius: var(--border-radius, var(--radius-xs));
+    border-radius: var(--radius-md, var(--radius-xs));
 }
 
 .vehicle-feature-name {

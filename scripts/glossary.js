@@ -59,7 +59,7 @@ function buildTabs() {
 function makeCard(e, q) {
     const card = document.createElement('div');
     card.className = 'gloss-card';
-    card.style.setProperty('--gc', GLOSS_COLORS[e.type] || 'var(--theme-2)');
+    card.style.setProperty('--gc', GLOSS_COLORS[e.type] || 'var(--teal)');
     card.innerHTML = `
         <div class="gloss-card-head">
             <span class="gloss-term">${glossHL(e.term, q)}</span>

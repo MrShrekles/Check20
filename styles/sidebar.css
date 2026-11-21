@@ -45,12 +45,12 @@ body.sidebar-open #sidebar-strip {
     position: relative;
     width: 40px;
     height: 40px;
-    background: var(--dark-2);
+    background: var(--surface);
     color: var(--white);
     border: none;
-    border-radius: var(--border-radius);
+    border-radius: var(--radius-md);
     cursor: pointer;
-    box-shadow: var(--box-shadow);
+    box-shadow: var(--shadow);
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -113,15 +113,15 @@ body.sidebar-open #sidebar-open {
     left: 48px;
     top: 50%;
     transform: translateY(-50%);
-    background: var(--dark-1);
+    background: var(--bg);
     color: var(--white);
     font-size: .75rem;
     padding: .25rem .55rem;
-    border-radius: var(--border-radius);
+    border-radius: var(--radius-md);
     white-space: nowrap;
     opacity: 0;
     pointer-events: none;
-    box-shadow: var(--box-shadow);
+    box-shadow: var(--shadow);
     transition: opacity .15s ease;
 }
 
@@ -137,9 +137,9 @@ body.sidebar-open #sidebar-open {
     display: flex;
     align-items: center;
     gap: .5rem;
-    background: var(--dark-3);
+    background: var(--edge);
     border: 1px solid var(--medium);
-    border-radius: var(--border-radius);
+    border-radius: var(--radius-md);
     padding: .45rem .7rem;
     margin-bottom: .5rem;
     transition: border-color .2s ease;
@@ -165,7 +165,7 @@ body.sidebar-open #sidebar-open {
 }
 
 #sb-search-input::placeholder {
-    color: var(--text-cream);
+    color: var(--text-soft);
     opacity: .55;
 }
 
@@ -199,8 +199,8 @@ body.sidebar-open #sidebar-open {
 .sb-sr-card {
     display: block;
     padding: .4rem .55rem;
-    background: var(--dark-2);
-    border-radius: var(--border-radius);
+    background: var(--surface);
+    border-radius: var(--radius-md);
     text-decoration: none;
     color: var(--white);
     border: 1px solid transparent;
@@ -210,7 +210,7 @@ body.sidebar-open #sidebar-open {
 
 .sb-sr-card:hover {
     border-color: var(--gold);
-    background: var(--dark-3);
+    background: var(--edge);
 }
 
 .sb-sr-top {
@@ -231,7 +231,7 @@ body.sidebar-open #sidebar-open {
 
 .sb-sr-desc {
     font-size: .75rem;
-    color: var(--text-cream);
+    color: var(--text-soft);
     margin: .15rem 0 0;
     line-height: 1.3;
 }
@@ -245,7 +245,7 @@ body.sidebar-open #sidebar-open {
 
 .sb-no-results {
     font-size: .82rem;
-    color: var(--text-cream);
+    color: var(--text-soft);
     font-style: italic;
     text-align: center;
     padding: .5rem;
@@ -253,7 +253,7 @@ body.sidebar-open #sidebar-open {
 
 mark.sb-highlight {
     background: var(--gold);
-    color: var(--dark-1);
+    color: var(--bg);
     border-radius: var(--radius-xs);
     padding: 0 1px;
 }
@@ -273,11 +273,11 @@ mark.sb-highlight {
     left: calc(-1 * var(--sidebar-shift) - 20px);
     width: var(--sidebar-shift);
     height: 100%;
-    background: var(--dark-1);
+    background: var(--bg);
     color: var(--white);
     padding: var(--padding);
-    box-shadow: var(--box-shadow);
-    border-radius: 0 var(--border-radius) var(--border-radius) 0;
+    box-shadow: var(--shadow);
+    border-radius: 0 var(--radius-md) var(--radius-md) 0;
     transition: left .3s ease;
     z-index: 1000;
     display: flex;
@@ -312,11 +312,11 @@ mark.sb-highlight {
 #sidebar-close {
     background: none;
     border: none;
-    color: var(--text-cream);
+    color: var(--text-soft);
     font-size: 1.1rem;
     cursor: pointer;
     padding: .2rem .45rem;
-    border-radius: var(--border-radius);
+    border-radius: var(--radius-md);
     line-height: 1;
     transition: background .2s ease, color .2s ease;
 }
@@ -348,7 +348,7 @@ mark.sb-highlight {
     background: var(--medium);
     color: var(--white);
     border: none;
-    border-radius: var(--border-radius);
+    border-radius: var(--radius-md);
     cursor: pointer;
     font-size: .82rem;
     text-align: center;
@@ -398,7 +398,7 @@ mark.sb-highlight {
     background: var(--theme);
     border: none;
     padding: 10px;
-    border-radius: var(--border-radius);
+    border-radius: var(--radius-md);
     cursor: pointer;
     color: var(--white);
     transition: background .2s ease, box-shadow .2s ease;
@@ -414,8 +414,8 @@ mark.sb-highlight {
 .roll-history {
     list-style: none;
     padding: var(--padding);
-    background: var(--dark-3);
-    border-radius: var(--border-radius);
+    background: var(--edge);
+    border-radius: var(--radius-md);
 }
 
 .styled-roll {
@@ -423,7 +423,7 @@ mark.sb-highlight {
     margin-bottom: var(--padding);
     background: var(--dark);
     border-left: 4px solid var(--theme);
-    border-radius: var(--border-radius);
+    border-radius: var(--radius-md);
 }
 
 .roll-label     { color: var(--rust); font-weight: bold; margin-right: 4px; }
@@ -483,7 +483,7 @@ mark.sb-highlight {
     font-size: 1.2rem;
     padding: .25rem;
     margin: 0 .5rem;
-    border-radius: var(--border-radius);
+    border-radius: var(--radius-md);
     border: 1px solid var(--medium);
     background: var(--dark);
     color: var(--white);
@@ -496,7 +496,7 @@ mark.sb-highlight {
     background: var(--theme);
     color: var(--white);
     border: none;
-    border-radius: var(--border-radius);
+    border-radius: var(--radius-md);
     cursor: pointer;
     transition: background .2s ease;
 }
@@ -517,8 +517,8 @@ mark.sb-highlight {
 }
 
 .ref-card {
-    background: var(--dark-2);
-    border-radius: var(--border-radius);
+    background: var(--surface);
+    border-radius: var(--radius-md);
     padding: .5rem .65rem;
     border-left: 3px solid var(--theme);
 }
@@ -554,7 +554,7 @@ mark.sb-highlight {
 
 table.condition {
     width: 100%;
-    background-color: var(--dark-1);
+    background-color: var(--bg);
     table-layout: fixed;
 }
 
@@ -568,12 +568,12 @@ table.condition th {
     overflow-wrap: break-word;
     position: sticky;
     top: var(--site-header-h, 0px);
-    background: var(--dark-1);
+    background: var(--bg);
     z-index: 1;
 }
 
 table.condition .category-row {
-    background: var(--dark-1);
+    background: var(--bg);
     font-weight: bold;
     color: var(--gold);
     text-transform: uppercase;
@@ -592,9 +592,9 @@ table.condition .category-row {
 }
 
 .references details {
-    background: var(--dark-2);
+    background: var(--surface);
     border-left: 3px solid var(--theme);
-    border-radius: var(--border-radius);
+    border-radius: var(--radius-md);
     padding: .5rem .65rem;
 }
 
@@ -617,8 +617,8 @@ table.condition .category-row {
     flex: 1 1 30%;
     padding: 4px;
     font-size: .9rem;
-    background: var(--dark-1);
-    border-radius: var(--border-radius);
+    background: var(--bg);
+    border-radius: var(--radius-md);
     box-sizing: border-box;
 }
 
@@ -637,22 +637,22 @@ table.condition .category-row {
     display: flex;
     flex-direction: column;
     gap: .15rem;
-    background: var(--dark-1);
+    background: var(--bg);
     border-left: 3px solid var(--theme);
-    border-radius: var(--border-radius);
+    border-radius: var(--radius-md);
     padding: .4rem .55rem;
     transition: background .2s ease, border-color .2s ease;
 }
 
 .union-list li:hover,
 .union-list li.union-active {
-    background: var(--dark-3);
+    background: var(--edge);
     border-left-color: var(--green-3);
 }
 
 .union-list li.union-opposed {
-    background: var(--dark-3);
-    border-left-color: var(--red-2);
+    background: var(--edge);
+    border-left-color: var(--danger);
 }
 
 .union-name {
@@ -664,9 +664,9 @@ table.condition .category-row {
 
 .union-list li:hover .union-name,
 .union-list li.union-active .union-name { color: var(--green-3); }
-.union-list li.union-opposed .union-name { color: var(--red-2); }
+.union-list li.union-opposed .union-name { color: var(--danger); }
 
-.union-role { font-size: .78rem; color: var(--text-cream); }
+.union-role { font-size: .78rem; color: var(--text-soft); }
 
 .union-opposes {
     font-size: .72rem;
@@ -675,16 +675,16 @@ table.condition .category-row {
     transition: color .2s ease;
 }
 
-.union-list li:hover .union-opposes { color: var(--red-2); }
+.union-list li:hover .union-opposes { color: var(--danger); }
 
 /* ── Compatibility ────────────────────────────────────────── */
 
 .compatibility-group {
     margin-bottom: .75rem;
     padding: .5rem;
-    background: var(--dark-1);
+    background: var(--bg);
     border-left: 4px solid var(--theme);
-    border-radius: var(--border-radius);
+    border-radius: var(--radius-md);
 }
 
 .compatibility-group h4 {
@@ -702,7 +702,7 @@ table.condition .category-row {
 .compatibility-group p,
 .compatibility-group li {
     font-size: .9rem;
-    color: var(--text-cream);
+    color: var(--text-soft);
 }
 
 .realm-list {
@@ -716,9 +716,9 @@ table.condition .category-row {
 
 .realm-list li {
     font-size: .85rem;
-    background: var(--dark-1);
+    background: var(--bg);
     border-left: 3px solid var(--theme);
-    border-radius: var(--border-radius);
+    border-radius: var(--radius-md);
     padding: .4rem .6rem;
 }
 
@@ -727,9 +727,9 @@ table.condition .category-row {
    ───────────────────────────────────────────────────────────── */
 
 .sb-roll-section {
-    background: var(--dark-2);
+    background: var(--surface);
     border-left: 3px solid var(--theme);
-    border-radius: var(--border-radius);
+    border-radius: var(--radius-md);
     padding: .55rem .65rem;
     margin-bottom: .5rem;
     display: flex;
@@ -747,7 +747,7 @@ table.condition .category-row {
 
 .sb-roll-result {
     font-size: .82rem;
-    color: var(--text-cream);
+    color: var(--text-soft);
     font-style: italic;
     min-height: 1.1em;
     margin: 0;
@@ -759,7 +759,7 @@ table.condition .category-row {
     background: var(--theme);
     color: var(--white);
     border: none;
-    border-radius: var(--border-radius);
+    border-radius: var(--radius-md);
     padding: .3rem .8rem;
     cursor: pointer;
     font-size: .85rem;
@@ -775,7 +775,7 @@ table.condition .category-row {
     background: var(--medium);
     color: var(--white);
     border: none;
-    border-radius: var(--border-radius);
+    border-radius: var(--radius-md);
     padding: .2rem .55rem;
     cursor: pointer;
     font-size: .75rem;

@@ -99,7 +99,7 @@
 
 /* ── Properties reference panel (toggled from the toolbar header) ── */
 .gear-ref-inline {
-    border-top: 1px solid var(--theme-2);
+    border-top: 1px solid var(--teal);
     margin-top: 0.35rem;
 }
 
@@ -116,7 +116,7 @@
 
 .gear-ref-item {
     font-size: 0.78rem;
-    color: var(--text-cream);
+    color: var(--text-soft);
     line-height: 1.45;
 }
 
@@ -157,7 +157,7 @@
 /* ── Damage type in row header ── */
 .gear-dmg-type {
     font-size: 0.68rem;
-    color: var(--text-cream);
+    color: var(--text-soft);
     opacity: .7;
     font-style: italic;
     margin-left: 2px;
@@ -170,7 +170,7 @@
     font-size: var(--codex-cost-size, 0.75rem);
     font-family: monospace;
     font-weight: bold;
-    color: var(--red-2);
+    color: var(--danger);
     background: rgb(var(--danger-rgb) / .12);
     border: 1px solid rgb(var(--danger-rgb) / .4);
     border-radius: var(--radius-xs);
@@ -181,7 +181,7 @@
 }
 
 .gear-dmg-pill .gear-dmg-type {
-    color: var(--red-2);
+    color: var(--danger);
     opacity: .75;
 }
 
@@ -196,14 +196,14 @@
     white-space: nowrap;
 }
 
-.gear-tag--cat        { background: var(--theme-2); }
+.gear-tag--cat        { background: var(--teal); }
 .gear-tag--type       { background: var(--warm-2); }
-.gear-tag--check      { background: var(--theme-1); border: 1px solid var(--theme-3); }
+.gear-tag--check      { background: var(--teal-deep); border: 1px solid var(--teal-soft); }
 .gear-tag--hefty      { background: var(--warm-1); }
-.gear-tag--item-tag   { background: var(--dark-3); opacity: .85; }
+.gear-tag--item-tag   { background: var(--edge); opacity: .85; }
 
 /* Rarity colors */
-.gear-rarity--common    { background: var(--dark-3); }
+.gear-rarity--common    { background: var(--edge); }
 .gear-rarity--uncommon  { background: #2a4a2a; }
 .gear-rarity--rare      { background: #1a2a4a; }
 .gear-rarity--very-rare { background: #3a1a4a; }
@@ -229,7 +229,7 @@
 
 .gear-desc--flavor {
     font-style: italic;
-    color: var(--text-cream);
+    color: var(--text-soft);
     opacity: .8;
     font-size: 0.78rem;
     margin-bottom: 0.5rem;
@@ -238,9 +238,9 @@
 .gear-item-section {
     margin: 0.4rem 0;
     padding: 0.45rem 0.7rem;
-    background: var(--dark-2);
-    border-left: 3px solid var(--theme-3);
-    border-radius: 0 var(--border-radius) var(--border-radius) 0;
+    background: var(--surface);
+    border-left: 3px solid var(--teal-soft);
+    border-radius: 0 var(--radius-md) var(--radius-md) 0;
 }
 
 .gear-item-section--upgrade {
@@ -252,7 +252,7 @@
     font-weight: bold;
     text-transform: uppercase;
     letter-spacing: 0.08em;
-    color: var(--theme-3);
+    color: var(--teal-soft);
     display: block;
     margin-bottom: 0.2rem;
 }
@@ -272,8 +272,8 @@
     max-height: 200px;
     width: auto;
     object-fit: contain;
-    border-radius: var(--border-radius);
-    border: 1px solid var(--theme-2);
+    border-radius: var(--radius-md);
+    border: 1px solid var(--teal);
     image-rendering: pixelated;
 }
 
@@ -281,16 +281,16 @@
 .copy-gear {
     padding: 0.28rem 0.7rem;
     font-size: 0.75rem;
-    background: var(--dark-2);
-    color: var(--text-cream);
-    border: 1px solid var(--theme-3);
-    border-radius: var(--border-radius);
+    background: var(--surface);
+    color: var(--text-soft);
+    border: 1px solid var(--teal-soft);
+    border-radius: var(--radius-md);
     cursor: pointer;
     transition: background .15s, color .15s;
 }
 
-.copy-gear:hover  { background: var(--theme-3); color: var(--white); }
-.copy-gear.copied { background: var(--gold); color: var(--dark-2); border-color: var(--gold); }
+.copy-gear:hover  { background: var(--teal-soft); color: var(--white); }
+.copy-gear.copied { background: var(--gold); color: var(--surface); border-color: var(--gold); }
 
 /* ── Gold piece badge ── */
 .gear-gp {
@@ -305,7 +305,7 @@
    WEAPON CARD — expanded detail panel
    ══════════════════════════════════════════════════════════ */
 .weapon-card {
-    --wc-color: var(--theme-2);
+    --wc-color: var(--teal);
     padding: 0.15rem 0;
 }
 
@@ -313,7 +313,7 @@
     display: flex;
     align-items: stretch;
     gap: 0.75rem;
-    background: var(--theme-1);
+    background: var(--teal-deep);
     border-left: 3px solid var(--wc-color);
     border-radius: 0 var(--radius-xs) var(--radius-xs) 0;
     padding: 0.5rem 0.75rem;
@@ -335,7 +335,7 @@
     font-weight: bold;
     text-transform: uppercase;
     letter-spacing: 0.1em;
-    color: var(--text-cream);
+    color: var(--text-soft);
     opacity: .5;
     display: block;
     margin-bottom: 3px;
@@ -355,7 +355,7 @@
     font-size: 0.5em;
     font-weight: normal;
     font-style: italic;
-    color: var(--text-cream);
+    color: var(--text-soft);
     opacity: .65;
     margin-top: 3px;
     letter-spacing: 0.04em;
@@ -411,9 +411,9 @@
     font-size: 0.68rem;
     padding: 2px 7px;
     background: transparent;
-    border: 1px solid var(--theme-2);
+    border: 1px solid var(--teal);
     border-radius: var(--radius-xs);
-    color: var(--text-cream);
+    color: var(--text-soft);
     white-space: nowrap;
     line-height: 1.5;
 }
@@ -427,7 +427,7 @@
     font-size: 0.68rem;
     padding: 2px 8px;
     background: rgba(0, 90, 70, 0.25);
-    border: 1px solid var(--theme-3);
+    border: 1px solid var(--teal-soft);
     border-radius: var(--radius-xs);
     color: var(--white);
     white-space: nowrap;
@@ -453,7 +453,7 @@
 
 .weapon-card-desc {
     font-size: 0.8rem;
-    color: var(--text-cream);
+    color: var(--text-soft);
     line-height: 1.6;
     margin: 0.35rem 0 0;
     padding-top: 0.45rem;
@@ -465,16 +465,16 @@
 /* ── Override spell-row hover/open colors for gear theme ── */
 #tab-weapons .spell-row:hover,
 #tab-armor   .spell-row:hover,
-#tab-items   .spell-row:hover  { background: #0e1e1e; border-color: var(--theme-3); }
+#tab-items   .spell-row:hover  { background: #0e1e1e; border-color: var(--teal-soft); }
 
 #tab-weapons .spell-row.open,
 #tab-armor   .spell-row.open,
-#tab-items   .spell-row.open   { background: #0a1818; border-color: var(--theme-3); }
+#tab-items   .spell-row.open   { background: #0a1818; border-color: var(--teal-soft); }
 
 #tab-weapons .spell-row-detail,
 #tab-armor   .spell-row-detail,
-#tab-items   .spell-row-detail { background: #0a1010; border-top-color: var(--theme-3); }
+#tab-items   .spell-row-detail { background: #0a1010; border-top-color: var(--teal-soft); }
 
 #tab-weapons .spell-row.open .spell-row-arrow,
 #tab-armor   .spell-row.open .spell-row-arrow,
-#tab-items   .spell-row.open .spell-row-arrow { color: var(--theme-3); }
+#tab-items   .spell-row.open .spell-row-arrow { color: var(--teal-soft); }

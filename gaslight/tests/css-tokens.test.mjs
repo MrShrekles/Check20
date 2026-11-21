@@ -147,18 +147,22 @@ for (const p of ['active-sheet', 'narrator', 'home', 'create-char', 'moderation'
 }
 
 // The website: every page that loads main.css loads tokens.css first (spec S3),
-// and main.css keeps its old names only as aliases of tokens.
+// and uses the token names; main.css's old aliases are swept.
+// The old names are gone (swept 2026-11-21): main.css defines none of them, and
+// no website stylesheet, page or script uses them (checked below with the site CSS).
+const OLD_SITE = ['dark-1', 'dark-2', 'dark-3', 'theme-1', 'theme-2', 'theme-3', 'gold-1', 'gold-2', 'gold-3', 'warm-3',
+  'text-plain', 'text-gold', 'text-cream', 'border-radius', 'box-shadow', 'red-1', 'red-2', 'red-3'];
+const oldIn = s => [...new Set([...s.matchAll(/(?:var\(\s*|^\s*)--([\w-]+)/gm)].map(m => m[1]).filter(n => OLD_SITE.includes(n)))];
 const main = read('styles/main.css');
 const sitePages = readdirSync(root).filter(f => f.endsWith('.html') && read(f).includes('href="styles/main.css"'));
 ok(sitePages.length > 20, `the website pages that load main.css: ${sitePages.length}`);
 for (const p of sitePages) {
   const html = read(p), t = html.indexOf('href="styles/tokens.css"');
   ok(t >= 0 && t < html.indexOf('href="styles/main.css"'), `${p} loads tokens.css before main.css`);
+  ok(!oldIn(html).length, `${p} uses old names: ${oldIn(html).join(', ')}`);
 }
 const mainRoot = main.slice(main.indexOf(':root'), main.indexOf('}', main.indexOf(':root')));
-for (const n of ['dark-1', 'dark-2', 'dark-3', 'theme-1', 'theme-2', 'theme-3', 'gold-1', 'gold-2', 'gold-3', 'text-plain', 'text-cream', 'border-radius', 'red-1', 'red-2', 'red-3']) {
-  ok(new RegExp(`--${n}\\s*:\\s*(rgb\\()?var\\(--`).test(mainRoot), `main.css keeps --${n} as an alias of a token`);
-}
+ok(!oldIn(mainRoot).length, `main.css still defines old names: ${oldIn(mainRoot).join(', ')}`);
 // R16: --gold is goldenrod everywhere; the apps' darker gold is --gold-dark.
 ok(!/(?<![\w-])--gold\s*:/.test(mainRoot), 'main.css does not define its own --gold');
 ok(/--gold\s*:\s*#daa520/i.test(darkBlock) && /--gold-dark\s*:\s*#af8000/i.test(darkBlock), 'tokens.css: --gold is goldenrod, --gold-dark is #af8000');
@@ -178,6 +182,7 @@ for (const f of siteCss) {
     .map(d => `${d.line}: ${d.value}`);
   ok(!raw.length, `${f}: corner not on the radius scale: ${raw.slice(0, 5).join(' | ')}`);
   if (f !== 'styles/reference.css') ok(!/#e06060|rgba\(\s*255\s*,\s*100\s*,\s*100\s*,/i.test(css), `${f}: a hand-written danger red (use --danger)`);
+  ok(!oldIn(css).length, `${f} uses old names: ${oldIn(css).join(', ')}`);
 }
 
 console.log(`\n  ${pass} passed, ${fail} failed\n`);

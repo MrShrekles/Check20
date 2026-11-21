@@ -73,9 +73,9 @@
 
 /* ── Generator panel ───────────────────────────────────────── */
 .gen-panel {
-    background: var(--theme-2);
-    border: 1px solid var(--theme-2);
-    border-radius: var(--border-radius);
+    background: var(--teal);
+    border: 1px solid var(--teal);
+    border-radius: var(--radius-md);
     padding: 8px 10px;
     display: flex;
     flex-direction: column;
@@ -88,7 +88,7 @@
     font-size: 1em;
     font-weight: bold;
     color: var(--gold);
-    border-bottom: 1px solid var(--theme-2);
+    border-bottom: 1px solid var(--teal);
     padding-bottom: 4px;
     margin-bottom: 4px;
     letter-spacing: .03em;
@@ -144,7 +144,7 @@
 .gen-output .gen-card { max-width: none; margin: 0; }
 
 /* Quest output recessed background */
-#quest-output { background: var(--dark-2); border-radius: var(--border-radius); padding: 6px; }
+#quest-output { background: var(--surface); border-radius: var(--radius-md); padding: 6px; }
 
 /* Hex overrides inside the shared grid */
 #hex-history > .hex-result-card { max-width: none; width: 100%; }
@@ -172,8 +172,8 @@
 
 /* ── Generator card base ───────────────────────────────────── */
 .gen-card {
-    border-radius: var(--border-radius);
-    box-shadow: var(--box-shadow);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow);
     padding: 10px 12px;
     width: 100%;
     box-sizing: border-box;
@@ -193,13 +193,13 @@
 .gc-tags      { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
 .gc-tag       { display: inline-block; padding: 2px 7px; border-radius: var(--radius-md); font-size: .68rem; font-weight: bold; }
 .gc-delete    { margin-top: 6px; align-self: flex-end; background: transparent; color: #555; border: none; cursor: pointer; font-size: .75rem; padding: 2px 4px; border-radius: var(--radius-xs); }
-.gc-delete:hover { color: var(--red-2); }
+.gc-delete:hover { color: var(--danger); }
 
 /* ── Card themes ───────────────────────────────────────────── */
-.gen-card--quest                { background: var(--warm-0); border-top: 3px solid var(--warm-3); }
-.gen-card--quest .gc-badge      { background: var(--warm-1); color: var(--warm-3); }
+.gen-card--quest                { background: var(--warm-0); border-top: 3px solid var(--cream); }
+.gen-card--quest .gc-badge      { background: var(--warm-1); color: var(--cream); }
 .gen-card--quest .gc-title,
-.gen-card--quest .gc-key        { color: var(--warm-3); }
+.gen-card--quest .gc-key        { color: var(--cream); }
 .gen-card--quest .gc-val        { color: var(--white); }
 .gen-card--quest .gc-divider    { background: var(--warm-1); }
 
@@ -210,10 +210,10 @@
 .gen-card--enchanted .gc-val    { color: var(--white); }
 .gen-card--enchanted .gc-divider{ background: #3d1f66; }
 
-.gen-card--trap                { background: #180606; border-top: 3px solid var(--red-2); }
-.gen-card--trap .gc-badge      { background: #350a0a; color: var(--red-2); }
+.gen-card--trap                { background: #180606; border-top: 3px solid var(--danger); }
+.gen-card--trap .gc-badge      { background: #350a0a; color: var(--danger); }
 .gen-card--trap .gc-title,
-.gen-card--trap .gc-key        { color: var(--red-2); }
+.gen-card--trap .gc-key        { color: var(--danger); }
 .gen-card--trap .gc-val        { color: var(--white); }
 .gen-card--trap .gc-divider    { background: #350a0a; }
 
@@ -227,8 +227,8 @@
 .gen-card--question .gc-badge  { background: #162230; color: #7aafcc; }
 .gen-card--question .gc-title  { color: var(--white); font-size: 1.05rem; font-style: italic; line-height: 1.45; }
 /* Rarity tags shared by enchanted cards */
-.gc-tag--element  { background: var(--theme-1); color: var(--green-3); }
-.gc-tag--common   { background: var(--dark-3);  color: #888; }
+.gc-tag--element  { background: var(--teal-deep); color: var(--green-3); }
+.gc-tag--common   { background: var(--edge);  color: #888; }
 .gc-tag--uncommon { background: #122212;         color: #55aa55; }
 .gc-tag--rare     { background: #0e1a30;         color: #5588cc; }
 .gc-tag--epic     { background: #1a0e2e;         color: #aa55cc; }
@@ -237,17 +237,17 @@
 /* ── Quick Roll strip ──────────────────────────────────────── */
 .qr-btn {
     padding: 4px 11px;
-    background: var(--dark-3);
+    background: var(--edge);
     color: var(--cream);
-    border: 1px solid var(--theme-2);
-    border-radius: var(--border-radius);
+    border: 1px solid var(--teal);
+    border-radius: var(--radius-md);
     font-size: .78em;
     font-family: inherit;
     cursor: pointer;
     letter-spacing: .02em;
     transition: background .12s, color .12s, border-color .12s;
 }
-.qr-btn:hover  { background: var(--theme-2); color: var(--white); }
+.qr-btn:hover  { background: var(--teal); color: var(--white); }
 .qr-btn:active { background: var(--gold); color: #111; border-color: var(--gold); }
 
 /* ── Session Board ─────────────────────────────────────────── */
@@ -274,7 +274,7 @@
 .board-folder.drag-over {
     outline: 2px solid var(--gold);
     outline-offset: 2px;
-    border-radius: var(--border-radius);
+    border-radius: var(--radius-md);
 }
 
 /* ── Session Board folders ──────────────────────────────────── */
@@ -295,9 +295,9 @@
     display: flex;
     align-items: center;
     gap: 6px;
-    background: var(--dark-2, #1d1d1d);
+    background: var(--surface, #1d1d1d);
     border: 1px solid #333;
-    border-radius: var(--border-radius);
+    border-radius: var(--radius-md);
     padding: 10px 12px;
     z-index: 1;
 }
@@ -336,7 +336,7 @@
 .board-folder.is-open {
     grid-column: 1 / -1;
     border: 1px dashed #444;
-    border-radius: var(--border-radius);
+    border-radius: var(--radius-md);
     padding: 8px;
     background: #080808;
 }

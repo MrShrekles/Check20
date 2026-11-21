@@ -3,11 +3,11 @@
   background: linear-gradient(to bottom, var(--green-2), transparent);
   border: 1px solid var(--green-3);
   border-bottom: 0;
-  border-top-left-radius: var(--border-radius);
-  border-top-right-radius: var(--border-radius);
+  border-top-left-radius: var(--radius-md);
+  border-top-right-radius: var(--radius-md);
   border-bottom-left-radius: 0;
   border-bottom-right-radius: 0;
-  box-shadow: var(--box-shadow);
+  box-shadow: var(--shadow);
   position: relative;
   z-index: 1;
   -webkit-mask-image: linear-gradient(to bottom, black 50%, transparent 100%);
@@ -60,10 +60,10 @@
 
 /* Tags and Cost */
 .MN-cost {
-  background: var(--dark-2);
+  background: var(--surface);
   padding: 5px;
   margin: 40px;
-  border-radius: var(--border-radius);
+  border-radius: var(--radius-md);
 }
 
 .spell-tags span {
@@ -71,7 +71,7 @@
   padding: 7px;
   font-size: 0.75rem;
   color: var(--white);
-  border-radius: var(--border-radius);
+  border-radius: var(--radius-md);
   text-transform: uppercase;
   letter-spacing: 0.6px;
   margin-left: 10px;
@@ -91,16 +91,16 @@ ul.manner,
 ul.transmission {
   list-style-type: none;
   padding-left: 0;
-  border: 1px solid var(--theme-3);
-  border-radius: var(--border-radius);
-  box-shadow: 0 0 5px var(--theme-3);
+  border: 1px solid var(--teal-soft);
+  border-radius: var(--radius-md);
+  box-shadow: 0 0 5px var(--teal-soft);
   font-size: 81%;
 }
 
 ul.manner li,
 ul.transmission li {
   padding: 0.5rem 1rem;
-  border-bottom: 1px solid var(--theme-2);
+  border-bottom: 1px solid var(--teal);
 }
 
 ul.manner li:last-child,
@@ -114,7 +114,7 @@ ul.transmission strong {
   font-style: oblique;
 }
 .spell-tags .origin {
-  background-color: var(--theme-1);
+  background-color: var(--teal-deep);
 }
 
 /* Copy Button */
@@ -122,10 +122,10 @@ ul.transmission strong {
   margin-top: auto;
   margin-bottom: 0.5rem;
   padding: 0.5rem;
-  background: var(--dark-2);
-  color: var(--text-cream);
+  background: var(--surface);
+  color: var(--text-soft);
   border: none;
-  border-radius: var(--border-radius);
+  border-radius: var(--radius-md);
   cursor: pointer;
   transition: background 0.2s ease, color 0.2s ease;
 }
@@ -136,14 +136,14 @@ ul.transmission strong {
 
 .copy-spell.copied {
   background: var(--gold);
-  color: var(--dark-2);
+  color: var(--surface);
 }
 
 /* Controls Container */
 .control {
   padding: var(--padding);
   border: 1px solid var(--green-3);
-  border-radius: var(--border-radius);
+  border-radius: var(--radius-md);
   background-color: var(--green-1);
   box-shadow: 0 0 3px var(--green-3);
 }
@@ -310,11 +310,11 @@ main {
 .builder-field input,
 .builder-field select,
 .builder-field textarea {
-  background: var(--dark-2);
+  background: var(--surface);
   border: 1px solid var(--green-3);
   color: var(--white);
   padding: 0.4rem 0.6rem;
-  border-radius: var(--border-radius);
+  border-radius: var(--radius-md);
   font-size: 0.9rem;
   font-family: inherit;
   width: 100%;
@@ -338,7 +338,7 @@ main {
   background: var(--green-2);
   color: var(--cream);
   border: 1px solid var(--green-3);
-  border-radius: var(--border-radius);
+  border-radius: var(--radius-md);
 }
 
 .builder-actions button:hover {
@@ -355,7 +355,7 @@ main {
 .builder-preview {
   min-height: 200px;
   border: 1px dashed var(--green-3);
-  border-radius: var(--border-radius);
+  border-radius: var(--radius-md);
   padding: 1rem;
 }
 
@@ -394,7 +394,7 @@ main {
 .craft-rules-panel {
   background: var(--green-1);
   border: 1px solid var(--green-3);
-  border-radius: var(--border-radius);
+  border-radius: var(--radius-md);
   margin: 1rem var(--padding) 0;
   overflow: hidden;
 }
@@ -427,9 +427,9 @@ main {
 }
 
 .craft-rule {
-  background: var(--dark-2);
+  background: var(--surface);
   border: 1px solid var(--green-3);
-  border-radius: var(--border-radius);
+  border-radius: var(--radius-md);
   padding: 0.65rem 0.85rem;
   font-size: 0.82rem;
 }
@@ -551,7 +551,7 @@ main {
   transform-style: preserve-3d;
   transition: transform 0.45s cubic-bezier(0.4, 0, 0.2, 1),
     box-shadow 0.2s ease;
-  border-radius: var(--border-radius);
+  border-radius: var(--radius-md);
 }
 
 .craft-card:hover .card-inner {
@@ -568,7 +568,7 @@ main {
 .card-back {
   position: absolute;
   inset: 0;
-  border-radius: var(--border-radius);
+  border-radius: var(--radius-md);
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
   display: flex;
@@ -581,18 +581,18 @@ main {
 }
 
 .card-front {
-  background: linear-gradient(160deg, var(--green-2), var(--dark-2));
+  background: linear-gradient(160deg, var(--green-2), var(--surface));
 }
 
 .card-back {
-  background: linear-gradient(160deg, var(--dark-2), var(--green-1));
+  background: linear-gradient(160deg, var(--surface), var(--green-1));
   transform: rotateY(180deg);
   border-color: var(--gold);
 }
 
 .craft-card.selected .card-back {
   border-color: var(--gold);
-  background: linear-gradient(160deg, var(--green-2), var(--dark-2));
+  background: linear-gradient(160deg, var(--green-2), var(--surface));
 }
 
 .card-front h4,
@@ -626,9 +626,9 @@ main {
 /* MN badge on intent cards */
 .MN-badge {
   font-size: 0.7rem;
-  background: var(--dark-2);
+  background: var(--surface);
   border: 1px solid var(--green-3);
-  border-radius: var(--border-radius);
+  border-radius: var(--radius-md);
   padding: 2px 6px;
   color: var(--gold);
   margin-bottom: 0.3rem;
@@ -637,9 +637,9 @@ main {
 
 /* ── Summary Formula ── */
 #craft-summary {
-  background: var(--dark-2);
+  background: var(--surface);
   border: 1px solid var(--green-3);
-  border-radius: var(--border-radius);
+  border-radius: var(--radius-md);
   padding: 0.75rem 1rem;
   margin-bottom: 1rem;
 }
@@ -653,7 +653,7 @@ main {
 
 .sum-pill {
   padding: 0.25rem 0.7rem;
-  border-radius: var(--border-radius);
+  border-radius: var(--radius-md);
   font-size: 0.82rem;
   font-weight: bold;
   letter-spacing: 0.04em;
@@ -670,7 +670,7 @@ main {
 }
 
 .sum-intent {
-  background: var(--theme-1);
+  background: var(--teal-deep);
   color: var(--cream);
 }
 
@@ -738,7 +738,7 @@ main {
 .craft-rules-panel {
   background: var(--green-1);
   border: 1px solid var(--green-3);
-  border-radius: var(--border-radius);
+  border-radius: var(--radius-md);
   margin: 1rem var(--padding) 0;
   overflow: hidden;
 }
@@ -771,9 +771,9 @@ main {
 }
 
 .craft-rule {
-  background: var(--dark-2);
+  background: var(--surface);
   border: 1px solid var(--green-3);
-  border-radius: var(--border-radius);
+  border-radius: var(--radius-md);
   padding: 0.65rem 0.85rem;
   font-size: 0.82rem;
 }
@@ -894,7 +894,7 @@ main {
   position: relative;
   transform-style: preserve-3d;
   transition: transform 0.45s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.2s ease;
-  border-radius: var(--border-radius);
+  border-radius: var(--radius-md);
 }
 
 .craft-card:hover .card-inner {
@@ -911,7 +911,7 @@ main {
 .card-back {
   position: absolute;
   inset: 0;
-  border-radius: var(--border-radius);
+  border-radius: var(--radius-md);
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
   display: flex;
@@ -924,18 +924,18 @@ main {
 }
 
 .card-front {
-  background: linear-gradient(160deg, var(--green-2), var(--dark-2));
+  background: linear-gradient(160deg, var(--green-2), var(--surface));
 }
 
 .card-back {
-  background: linear-gradient(160deg, var(--dark-2), var(--green-1));
+  background: linear-gradient(160deg, var(--surface), var(--green-1));
   transform: rotateY(180deg);
   border-color: var(--gold);
 }
 
 .craft-card.selected .card-back {
   border-color: var(--gold);
-  background: linear-gradient(160deg, var(--green-2), var(--dark-2));
+  background: linear-gradient(160deg, var(--green-2), var(--surface));
 }
 
 .card-front h4,
@@ -968,9 +968,9 @@ main {
 
 .MN-badge {
   font-size: 0.7rem;
-  background: var(--dark-2);
+  background: var(--surface);
   border: 1px solid var(--green-3);
-  border-radius: var(--border-radius);
+  border-radius: var(--radius-md);
   padding: 2px 6px;
   color: var(--gold);
   margin-bottom: 0.3rem;
@@ -979,9 +979,9 @@ main {
 
 /* ── Summary Formula ── */
 #craft-summary {
-  background: var(--dark-2);
+  background: var(--surface);
   border: 1px solid var(--green-3);
-  border-radius: var(--border-radius);
+  border-radius: var(--radius-md);
   padding: 0.75rem 1rem;
   margin-bottom: 1rem;
 }
@@ -995,7 +995,7 @@ main {
 
 .sum-pill {
   padding: 0.25rem 0.7rem;
-  border-radius: var(--border-radius);
+  border-radius: var(--radius-md);
   font-size: 0.82rem;
   font-weight: bold;
   letter-spacing: 0.04em;
@@ -1012,7 +1012,7 @@ main {
 }
 
 .sum-intent {
-  background: var(--theme-1);
+  background: var(--teal-deep);
   color: var(--cream);
 }
 
@@ -1065,10 +1065,10 @@ main {
 /* ── MN Toggle Pills ── */
 .MN-toggle {
   padding: 0.3rem 0.65rem;
-  background: var(--dark-2);
+  background: var(--surface);
   color: var(--cream);
   border: 1px solid var(--green-3);
-  border-radius: var(--border-radius);
+  border-radius: var(--radius-md);
   cursor: pointer;
   font-size: 0.78rem;
   font-weight: bold;
@@ -1111,7 +1111,7 @@ main {
 }
 
 .toggle-locked:hover {
-  background: var(--dark-2);
+  background: var(--surface);
   color: var(--cream);
 }
 
@@ -1123,8 +1123,8 @@ main {
   color: var(--gold);
   font-style: italic;
   padding: 0.2rem 0.5rem;
-  background: var(--dark-2);
-  border-radius: var(--border-radius);
+  background: var(--surface);
+  border-radius: var(--radius-md);
   border: 1px solid var(--green-3);
 }
 
@@ -1133,9 +1133,9 @@ main {
   display: flex;
   align-items: center;
   gap: 1rem;
-  background: var(--dark-2);
+  background: var(--surface);
   border: 2px solid var(--green-3);
-  border-radius: var(--border-radius);
+  border-radius: var(--radius-md);
   padding: 0.75rem 1rem;
   margin: 1rem 0;
   transition: border-color 0.3s;
@@ -1265,11 +1265,11 @@ main {
 
 .builder-field input,
 .builder-field textarea {
-  background: var(--dark-2);
+  background: var(--surface);
   border: 1px solid var(--green-3);
   color: var(--white);
   padding: 0.4rem 0.6rem;
-  border-radius: var(--border-radius);
+  border-radius: var(--radius-md);
   font-size: 0.9rem;
   font-family: inherit;
   width: 100%;
@@ -1292,7 +1292,7 @@ main {
   background: var(--green-2);
   color: var(--cream);
   border: 1px solid var(--green-3);
-  border-radius: var(--border-radius);
+  border-radius: var(--radius-md);
 }
 
 .builder-actions button:hover {
@@ -1308,7 +1308,7 @@ main {
 .builder-preview {
   min-height: 200px;
   border: 1px dashed var(--green-3);
-  border-radius: var(--border-radius);
+  border-radius: var(--radius-md);
   padding: 1rem;
 }
 

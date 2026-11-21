@@ -10,9 +10,9 @@
     gap: 1rem;
     margin-top: 0.75rem;
     padding: 0.6rem 1rem;
-    background: var(--theme-1);
+    background: var(--teal-deep);
     border-left: 3px solid var(--gold);
-    border-radius: var(--border-radius);
+    border-radius: var(--radius-md);
     font-size: 0.9rem;
 }
 
@@ -26,8 +26,8 @@
 /* ===== Individual Cards ===== */
 .damage-card {
     background: var(--theme-dark);
-    border: 1px solid var(--theme-1);
-    border-radius: var(--border-radius);
+    border: 1px solid var(--teal-deep);
+    border-radius: var(--radius-md);
     padding: 14px 16px;
     width: 220px;
     flex-shrink: 0;
@@ -40,7 +40,7 @@
     font-size: 1rem;
     margin: 0 0 4px 0;
     padding-bottom: 6px;
-    border-bottom: 2px solid var(--theme-1);
+    border-bottom: 2px solid var(--teal-deep);
     color: var(--gold);
 }
 

@@ -1,7 +1,7 @@
 .moment-card {
-  background: var(--theme-1);
-  border: 1px solid var(--theme-3);
-  border-radius: var(--border-radius);
+  background: var(--teal-deep);
+  border: 1px solid var(--teal-soft);
+  border-radius: var(--radius-md);
   padding: var(--padding);
   box-shadow: var(--bow-shadow);
 }
