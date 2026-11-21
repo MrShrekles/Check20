@@ -231,7 +231,7 @@ main {
 .spellbook-filter-toggle .filter-pip {
   width: 6px;
   height: 6px;
-  border-radius: 50%;
+  border-radius: var(--radius-round);
   opacity: .4;
   transition: background .2s, opacity .2s, box-shadow .2s;
   flex-shrink: 0;
@@ -490,7 +490,7 @@ main {
   height: 1.8rem;
   background: var(--green-2);
   border: 1px solid var(--green-3);
-  border-radius: 50%;
+  border-radius: var(--radius-round);
   color: var(--gold);
   font-weight: bold;
   font-size: 0.9rem;
@@ -834,7 +834,7 @@ main {
   height: 1.8rem;
   background: var(--green-2);
   border: 1px solid var(--green-3);
-  border-radius: 50%;
+  border-radius: var(--radius-round);
   color: var(--gold);
   font-weight: bold;
   font-size: 0.9rem;
@@ -1150,7 +1150,7 @@ main {
 }
 
 #MN-counter:has(.tier-24) {
-  border-color: var(--red, #e06060);
+  border-color: var(--danger);
 }
 
 .MN-counter-left {
@@ -1193,7 +1193,7 @@ main {
 }
 
 .tier-24 {
-  color: #e06060;
+  color: var(--danger);
 }
 
 .MN-counter-label {

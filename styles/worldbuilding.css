@@ -47,7 +47,7 @@
     color: #666;
     font-size: 1.3em;
     padding: 2px 7px;
-    border-radius: 5px;
+    border-radius: var(--radius-sm);
     flex-shrink: 0;
     margin-left: auto;
     line-height: 1;
@@ -183,7 +183,7 @@
     position: relative;
 }
 .gc-header    { font-size: .63rem; text-transform: uppercase; letter-spacing: .09em; margin-bottom: 2px; }
-.gc-badge     { padding: 1px 7px; border-radius: 10px; font-weight: bold; }
+.gc-badge     { padding: 1px 7px; border-radius: var(--radius-md); font-weight: bold; }
 .gc-title     { font-size: .95rem; font-weight: bold; line-height: 1.25; }
 .gc-divider   { height: 1px; margin: 3px 0; }
 .gc-row       { font-size: .78rem; display: flex; align-items: flex-start; gap: 5px; flex-wrap: wrap; }
@@ -191,8 +191,8 @@
 .gc-val       { font-weight: bold; flex: 1; line-height: 1.35; }
 .gc-val--muted{ font-weight: normal; font-style: italic; opacity: .85; }
 .gc-tags      { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
-.gc-tag       { display: inline-block; padding: 2px 7px; border-radius: 10px; font-size: .68rem; font-weight: bold; }
-.gc-delete    { margin-top: 6px; align-self: flex-end; background: transparent; color: #555; border: none; cursor: pointer; font-size: .75rem; padding: 2px 4px; border-radius: 3px; }
+.gc-tag       { display: inline-block; padding: 2px 7px; border-radius: var(--radius-md); font-size: .68rem; font-weight: bold; }
+.gc-delete    { margin-top: 6px; align-self: flex-end; background: transparent; color: #555; border: none; cursor: pointer; font-size: .75rem; padding: 2px 4px; border-radius: var(--radius-xs); }
 .gc-delete:hover { color: var(--red-2); }
 
 /* ── Card themes ───────────────────────────────────────────── */
@@ -310,12 +310,12 @@
     flex: 1;
     cursor: text;
 }
-.folder-name:focus { outline: 1px dashed var(--gold); border-radius: 2px; }
+.folder-name:focus { outline: 1px dashed var(--gold); border-radius: var(--radius-xs); }
 .folder-count {
     font-size: .68rem;
     opacity: .7;
     background: rgba(255,255,255,.08);
-    border-radius: 10px;
+    border-radius: var(--radius-md);
     padding: 1px 7px;
     flex-shrink: 0;
 }
@@ -326,7 +326,7 @@
     color: #ccc;
     font-size: .65rem;
     padding: 2px 7px;
-    border-radius: 4px;
+    border-radius: var(--radius-xs);
     cursor: pointer;
     white-space: nowrap;
 }
@@ -368,7 +368,7 @@
     cursor: pointer;
     font-size: .78rem;
     padding: 2px 3px;
-    border-radius: 3px;
+    border-radius: var(--radius-xs);
     line-height: 1;
     transition: color .12s;
 }
@@ -382,7 +382,7 @@
     cursor: pointer;
     font-size: .7rem;
     padding: 2px 7px;
-    border-radius: 3px;
+    border-radius: var(--radius-xs);
     font-family: inherit;
     letter-spacing: .02em;
     transition: color .12s, border-color .12s;
@@ -396,7 +396,7 @@
     cursor: pointer;
     font-size: .7rem;
     padding: 2px 7px;
-    border-radius: 3px;
+    border-radius: var(--radius-xs);
     font-family: inherit;
     letter-spacing: .02em;
     transition: color .12s, border-color .12s;
@@ -428,9 +428,9 @@
     transition: color .12s, border-color .12s, background .12s;
 }
 #clear-board:hover {
-    background: rgba(160,40,40,.12);
-    color: #e06060;
-    border-color: #aa3333;
+    background: rgb(var(--danger-rgb) / .12);
+    color: var(--danger);
+    border-color: var(--danger-deep);
     transform: none;
 }
 

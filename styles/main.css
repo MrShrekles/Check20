@@ -488,7 +488,7 @@ b {
     font-size: 16px;
     color: var(--white);
     background: var(--dark);
-    border-radius: 6px;
+    border-radius: var(--radius-sm);
     cursor: pointer;
     transition: background 0.3s ease;
 }
@@ -505,7 +505,7 @@ b {
     background: var(--dark);
     color: var(--white);
     border: 1px solid #555;
-    border-radius: 4px;
+    border-radius: var(--radius-xs);
 }
 
 /* ────────────── Buttons ────────────── */
@@ -1061,7 +1061,7 @@ li:hover .lore-copy {
     background: rgba(180, 140, 40, .12);
     color: var(--gold);
     border: 1px solid rgba(180, 140, 40, .3);
-    border-radius: 3px;
+    border-radius: var(--radius-xs);
     padding: 5px;
     margin: 5px;
     font-family: monospace;
@@ -1088,7 +1088,7 @@ li:hover .lore-copy {
     gap: .6rem;
     background: var(--dark-2, #1a1a1a);
     border: 1px solid var(--medium, #444);
-    border-radius: 8px;
+    border-radius: var(--radius-pointer);
     padding: .6rem 1rem;
     box-shadow: 0 4px 16px rgba(0, 0, 0, .4);
     transition: border-color .2s ease, box-shadow .2s ease;
@@ -1135,7 +1135,7 @@ li:hover .lore-copy {
     right: 1rem;
     background: var(--dark-1, #141414);
     border: 1px solid var(--medium, #444);
-    border-radius: 8px;
+    border-radius: var(--radius-pointer);
     box-shadow: 0 8px 32px rgba(0, 0, 0, .6);
     max-height: 60vh;
     overflow-y: auto;
@@ -1152,7 +1152,7 @@ li:hover .lore-copy {
 
 #global-search-results::-webkit-scrollbar-thumb {
     background: rgba(120, 120, 120, .4);
-    border-radius: 4px;
+    border-radius: var(--radius-xs);
 }
 
 .sr-empty {
@@ -1186,7 +1186,7 @@ li:hover .lore-copy {
 .sr-card {
     display: block;
     background: var(--dark-2, #1a1a1a);
-    border-radius: 6px;
+    border-radius: var(--radius-sm);
     padding: .5rem .65rem;
     text-decoration: none;
     color: var(--white);
@@ -1214,13 +1214,13 @@ li:hover .lore-copy {
 .sr-name mark {
     background: rgba(255, 215, 0, .3);
     color: var(--gold);
-    border-radius: 2px;
+    border-radius: var(--radius-xs);
     padding: 0 1px;
 }
 
 .sr-sub {
     font-size: .7rem;
-    border-radius: 3px;
+    border-radius: var(--radius-xs);
     padding: .1rem .35rem;
     white-space: nowrap;
 }
@@ -1235,7 +1235,7 @@ li:hover .lore-copy {
 .sr-desc mark {
     background: rgba(255, 215, 0, .25);
     color: var(--gold);
-    border-radius: 2px;
+    border-radius: var(--radius-xs);
     padding: 0 1px;
 }
 

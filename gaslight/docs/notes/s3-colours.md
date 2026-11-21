@@ -22,3 +22,12 @@
 2. Website: muted grey text (spell notes, codex hints) is a touch lighter and warmer. Anything that was pure red now reads as the softer danger red.
 3. Table (`gaslight/table.html`), dark and light: accents (topbar, sidebar, sheet headings, roll cards) unchanged.
 4. Companion (reload twice for `arc20-v92`): condition pills, pressed chips and the condition drawer have the same deep red fill; the critical failure card edge is a deeper red than before; the Advantage edge is the standard green; player and ally badges in the encounter tracker are the standard blue. On the light theme the reds are dark red washes, not pink.
+
+## Website radius and status colours (2026-11-21, after S3)
+
+- Every `border-radius` in the website's own stylesheets (`styles/*.css` except tokens, chat, mood, charsheet) names a step of the radius scale, with the batch 9 rounding (ties down): 2 to 4px to `xs` (3px), 6px to `sm` (5px), 8 and 9px to `pointer`, 10px to `md`, 12px to `lg`, 14px to `touch`, 50% to `round`, 999px to `pill`. 117 corners in 25 files; none moved more than 1px except 6px to 5px and 9px to 8px. Left raw: 18, 20 and 40px (shapes).
+- Danger reds: spells' tier-24 colour and counter border, the worldbuilding Clear board hover, the gear price-up tag and the firearm card tint now use `--danger` (and `--danger-deep` for the Clear board border).
+- Kept on purpose: the reference page's outcome ladder (seven graded reds to greens, like the HP bar) and the medicine page's greens (a page theme, not a status).
+- `css-tokens.test.mjs` checks both for every website stylesheet.
+
+Check by hand: on the website, chips, tags and cards keep their shape (2px corners are now 3px, 6px are 5px: barely visible). Spells at tier 24, the gear price tag and firearm cards on the weapons page are the softer danger red.

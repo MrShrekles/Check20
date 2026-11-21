@@ -166,6 +166,20 @@ ok(/--gold-dark\s*:/.test(lightBlock), 'tokens.css: --gold-dark in the light the
 const midLeft = [...appFiles, 'styles/tokens.css'].filter(f => read(f).includes('--gold-mid'));
 ok(!midLeft.length, `--gold-mid is retired: ${midLeft.join(', ')}`);
 
+// The website's own stylesheets use the same radius scale (ties down, as above)
+// and the same danger red. Corners above 16px are shapes; the reference page's
+// outcome ladder and the medicine greens are graded palettes, not status colours.
+const SITE_SKIP = ['tokens.css', 'chat.css', 'mood.css', 'charsheet.css'];
+const siteCss = readdirSync(join(root, 'styles')).filter(f => f.endsWith('.css') && !SITE_SKIP.includes(f)).map(f => `styles/${f}`);
+for (const f of siteCss) {
+  const css = read(f);
+  const raw = decls(css, 'border(?:-[a-z]+-[a-z]+)?-radius')
+    .filter(d => [...d.value.matchAll(/(?<![\w.-])(\d+(?:\.\d+)?)px\b/g)].some(m => +m[1] !== 0 && (+m[1] <= 16 || +m[1] === 999)) || /(?<![\w.])50%/.test(d.value))
+    .map(d => `${d.line}: ${d.value}`);
+  ok(!raw.length, `${f}: corner not on the radius scale: ${raw.slice(0, 5).join(' | ')}`);
+  if (f !== 'styles/reference.css') ok(!/#e06060|rgba\(\s*255\s*,\s*100\s*,\s*100\s*,/i.test(css), `${f}: a hand-written danger red (use --danger)`);
+}
+
 console.log(`\n  ${pass} passed, ${fail} failed\n`);
 for (const f of fails) console.log('  FAIL  ' + f + '\n');
 process.exit(fail ? 1 : 0);

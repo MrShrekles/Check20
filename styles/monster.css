@@ -33,7 +33,7 @@ body[data-page-title="Monsters"] .monster-card:hover {
     border: 1px solid var(--gold-2, #af8000);
     color: var(--gold-3, #ffd700);
     padding: 4px 12px;
-    border-radius: 3px;
+    border-radius: var(--radius-xs);
     font-size: 0.8rem;
     cursor: pointer;
     letter-spacing: 0.06em;
@@ -50,7 +50,7 @@ body[data-page-title="Monsters"] .monster-card:hover {
     border: 1px solid #4a7a6a;
     color: #7ecfb0;
     padding: 4px 12px;
-    border-radius: 3px;
+    border-radius: var(--radius-xs);
     font-size: 0.8rem;
     cursor: pointer;
     letter-spacing: 0.06em;
@@ -89,7 +89,7 @@ body[data-page-title="Monsters"] .monster-card:hover {
     font-size: 0.68rem;
     font-weight: bold;
     padding: 2px 5px;
-    border-radius: 3px;
+    border-radius: var(--radius-xs);
     font-family: monospace;
     letter-spacing: 0.04em;
 }
@@ -138,7 +138,7 @@ body[data-page-title="Monsters"] .monster-card:hover {
 .mb-tag {
     font-size: 0.6rem;
     padding: 2px 5px;
-    border-radius: 3px;
+    border-radius: var(--radius-xs);
     text-transform: uppercase;
     letter-spacing: 0.4px;
     color: #fff;
@@ -287,7 +287,7 @@ body[data-page-title="Monsters"] .monster-card:hover {
     border: 1px solid var(--theme-3);
     color: var(--text-cream);
     padding: 3px 8px;
-    border-radius: 3px;
+    border-radius: var(--radius-xs);
     font-size: 0.78rem;
     cursor: pointer;
 }
@@ -748,7 +748,7 @@ body[data-page-title="Monsters"] .monster-card:hover {
     transform: none !important;   /* suppress hover scale */
 }
 .monster-card.editing::-webkit-scrollbar       { width: 5px; }
-.monster-card.editing::-webkit-scrollbar-thumb { background: var(--theme-3); border-radius: 3px; }
+.monster-card.editing::-webkit-scrollbar-thumb { background: var(--theme-3); border-radius: var(--radius-xs); }
 
 .monster-card.editing input,
 .monster-card.editing select,
@@ -756,7 +756,7 @@ body[data-page-title="Monsters"] .monster-card:hover {
     background: rgba(8, 0, 0, 0.55);
     border: 1px solid var(--theme-2, #4a1515);
     color: var(--white);
-    border-radius: 3px;
+    border-radius: var(--radius-xs);
     padding: 2px 5px;
     font-family: inherit;
     font-size: 0.88em;
@@ -787,7 +787,7 @@ body[data-page-title="Monsters"] .monster-card:hover {
     font-size: 0.9rem;
     cursor: pointer;
     padding: 2px 4px;
-    border-radius: 3px;
+    border-radius: var(--radius-xs);
     line-height: 1;
     opacity: 0.55;
     transition: color 0.15s, background 0.15s, opacity 0.15s;

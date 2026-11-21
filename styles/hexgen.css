@@ -31,7 +31,7 @@
 .void-card       { opacity: .5; border-top-color: #555; }
 /* Card header */
 .hex-terrain-label { font-size: .65rem; color: var(--cream); text-transform: uppercase; letter-spacing: .1em; opacity: .7; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-.hex-num           { background: var(--theme-dark); color: var(--cream); padding: 1px 6px; border-radius: 10px; font-size: .6rem; }
+.hex-num           { background: var(--theme-dark); color: var(--cream); padding: 1px 6px; border-radius: var(--radius-md); font-size: .6rem; }
 .hex-env           { font-weight: bold; }
 .hex-title         { font-size: 1rem; font-weight: bold; color: var(--gold); line-height: 1.2; }
 
@@ -52,14 +52,14 @@
 .hex-mod-row--species { align-items: flex-start; }
 .hex-mod-row--species .mod-key,
 .hex-mod-row--species .mod-val { padding-top: 2px; }
-.hex-tag      { display: inline-block; padding: 2px 7px; border-radius: 10px; font-size: .7rem; font-weight: bold; line-height: 1.4; }
+.hex-tag      { display: inline-block; padding: 2px 7px; border-radius: var(--radius-md); font-size: .7rem; font-weight: bold; line-height: 1.4; }
 .tag-feature  { background: var(--theme-1); color: var(--green-3); }
 .tag-resource { background: var(--gold-1);  color: var(--gold-3); }
 .tag-species  { background: var(--warm-1);  color: var(--cream); }
 .tag-empty    { background: var(--dark-3);  color: #555; font-style: italic; font-weight: normal; }
 
 /* Remove button */
-.delete-hex       { margin-top: auto; align-self: flex-end; background: transparent; color: #555; border: none; cursor: pointer; font-size: .75rem; padding: 2px 4px; border-radius: 3px; }
+.delete-hex       { margin-top: auto; align-self: flex-end; background: transparent; color: #555; border: none; cursor: pointer; font-size: .75rem; padding: 2px 4px; border-radius: var(--radius-xs); }
 .delete-hex:hover { color: var(--red-2); }
 
 /* ── Journey ───────────────────────────────────────────────── */

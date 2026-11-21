@@ -35,7 +35,7 @@ Features
 - [ ] G3.7: click through the Style panel once, then delete the line under "Known to be missing" in `gaslight/docs/testing.md`.
 - [ ] Light theme check of generator colours and chat cards (by hand).
 - [x] Batch 9, website half (built 2026-11-21 with S3, notes N/s3-colours.md):
-- [ ] One radius scale and one status colour set on the website too (VTT and Companion done). Colours are ruled: spec S3.
+- [x] One radius scale and one status colour set on the website too (built 2026-11-21, notes N/s3-colours.md): 117 corners on the scale, the danger reds folded; the reference outcome ladder and medicine greens kept.
 - [ ] Sweep old-name CSS aliases (after the website loads tokens).
 - [ ] Batch 16, Firestore rules Stage 2: journal block, `sheets/{uid}`, gift sender, retire the catch-all, emulator run. Only batch allowed to edit `firestore.rules`. R10 is built, so this is unblocked. Spec S7.
 - [B] Batch 13, stress test and player cap (plan in the archive). Waits: Firestore emulator and go-ahead. Working guess: fine at 8 players, warn at 12.

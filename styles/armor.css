@@ -79,7 +79,7 @@
   background: var(--theme-2);
   color: var(--text-plain);
   border: none;
-  border-radius: 4px;
+  border-radius: var(--radius-xs);
   cursor: pointer;
   padding: 4px 6px;
   transition: background 0.2s ease;

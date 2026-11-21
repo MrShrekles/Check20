@@ -28,7 +28,7 @@ body[data-page-title="Vehicles"] {
     margin: .75rem var(--padding, 1rem);
     background: var(--dark-2, #1a1a1a);
     border: 1px solid rgba(255,255,255,.07);
-    border-radius: var(--border-radius, 4px);
+    border-radius: var(--border-radius, var(--radius-xs));
 }
 
 .vehicle-intro-panel summary {
@@ -85,7 +85,7 @@ body[data-page-title="Vehicles"] {
     background: rgba(255,255,255,.04);
     border: 1px solid rgba(255,255,255,.08);
     border-left: 3px solid var(--row-accent, #555);
-    border-radius: 0 var(--border-radius, 4px) var(--border-radius, 4px) 0;
+    border-radius: 0 var(--border-radius, var(--radius-xs)) var(--border-radius, var(--radius-xs)) 0;
 }
 
 .vehicle-stat-label {
@@ -108,7 +108,7 @@ body[data-page-title="Vehicles"] {
     padding: .35rem .6rem;
     background: rgba(180,140,40,.06);
     border: 1px solid rgba(180,140,40,.18);
-    border-radius: var(--border-radius, 4px);
+    border-radius: var(--border-radius, var(--radius-xs));
 }
 
 .vehicle-feature-name {

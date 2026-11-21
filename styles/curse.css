@@ -28,7 +28,7 @@ body[data-page-title="Curses & Diseases"] {
     margin: .75rem var(--padding, 1rem);
     background: var(--dark-2, #1a1a1a);
     border: 1px solid rgba(255, 255, 255, .07);
-    border-radius: var(--border-radius, 4px);
+    border-radius: var(--border-radius, var(--radius-xs));
 }
 
 .curse-intro-panel summary {
@@ -105,7 +105,7 @@ body[data-page-title="Curses & Diseases"] {
     font-size: var(--codex-meta-size, .73rem);
     background: rgba(255, 255, 255, .04);
     border-left: 3px solid var(--row-accent, #555);
-    border-radius: 0 var(--border-radius, 4px) var(--border-radius, 4px) 0;
+    border-radius: 0 var(--border-radius, var(--radius-xs)) var(--border-radius, var(--radius-xs)) 0;
     padding: .4rem .65rem;
     margin-bottom: .75rem;
     color: var(--text-cream, #e8dfc8);
@@ -176,7 +176,7 @@ body[data-page-title="Curses & Diseases"] {
     font-weight: 700;
     background: rgba(255, 255, 255, .06);
     color: var(--text-muted, #888);
-    border-radius: 50%;
+    border-radius: var(--radius-round);
     border: 1px solid rgba(255, 255, 255, .1);
     margin-top: .15rem;
 }
@@ -202,7 +202,7 @@ body[data-page-title="Curses & Diseases"] {
 .curse-action-tag {
     font-size: .6rem;
     padding: 1px 5px;
-    border-radius: 3px;
+    border-radius: var(--radius-xs);
     background: rgba(255, 255, 255, .07);
     border: 1px solid rgba(255, 255, 255, .12);
     color: var(--text-muted, #888);
@@ -213,7 +213,7 @@ body[data-page-title="Curses & Diseases"] {
 .curse-step-note {
     font-size: .6rem;
     padding: 1px 5px;
-    border-radius: 3px;
+    border-radius: var(--radius-xs);
     background: rgba(180, 140, 40, .1);
     border: 1px solid rgba(180, 140, 40, .25);
     color: var(--gold, #c8922a);
@@ -238,7 +238,7 @@ body[data-page-title="Curses & Diseases"] {
     gap: .65rem;
     align-items: flex-start;
     padding: .55rem .7rem;
-    border-radius: var(--border-radius, 4px);
+    border-radius: var(--border-radius, var(--radius-xs));
     border: 1px solid color-mix(in srgb, var(--row-accent, #888) 35%, transparent);
     background: color-mix(in srgb, var(--row-accent, #888) 8%, transparent);
 }
@@ -262,7 +262,7 @@ body[data-page-title="Curses & Diseases"] {
     justify-content: center;
     font-size: .8rem;
     font-weight: 800;
-    border-radius: 50%;
+    border-radius: var(--radius-round);
     background: color-mix(in srgb, var(--row-accent, #888) 60%, black 15%);
     color: #fff;
     border: 1px solid color-mix(in srgb, var(--row-accent, #888) 85%, white 15%);
@@ -296,7 +296,7 @@ body[data-page-title="Curses & Diseases"] {
     padding: .4rem .65rem;
     background: rgba(180, 140, 40, .08);
     border: 1px solid rgba(180, 140, 40, .2);
-    border-radius: var(--border-radius, 4px);
+    border-radius: var(--border-radius, var(--radius-xs));
     font-size: var(--codex-meta-size, .73rem);
     color: var(--text-cream, #e8dfc8);
     line-height: 1.5;

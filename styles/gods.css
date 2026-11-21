@@ -106,7 +106,7 @@ button {
     background: #222;
     color: #eee;
     border: 1px solid #444;
-    border-radius: 8px;
+    border-radius: var(--radius-pointer);
     padding: 8px;
 }
 
@@ -152,7 +152,7 @@ button:hover {
     overflow: hidden;
     background: var(--card-bg);
     border: 1px solid var(--card-bd);
-    border-radius: 14px;
+    border-radius: var(--radius-touch);
 }
 
 /* Header strip (title left, origin pills right) */
@@ -202,7 +202,7 @@ button:hover {
 .chip {
     padding: 2px 8px;
     font-size: 11px;
-    border-radius: 999px;
+    border-radius: var(--radius-pill);
     background: var(--chip-bg);
     color: var(--chip-ink);
     border: 1px solid var(--chip-bd);
@@ -233,7 +233,7 @@ button:hover {
     padding: 2px 8px;
     font-size: 11px;
     color: #eee;
-    border-radius: 999px;
+    border-radius: var(--radius-pill);
     border: 1px solid rgba(255, 255, 255, .15);
     text-transform: capitalize;
     white-space: nowrap;
@@ -268,7 +268,7 @@ button:hover {
 
 .tools button {
     padding: 6px 10px;
-    border-radius: 8px;
+    border-radius: var(--radius-pointer);
     border: 1px solid #2f4446;
     background: #244044;
     color: #eee;
@@ -394,7 +394,7 @@ button:hover {
     gap: 5px;
     padding: 5px 10px;
     border: 1px solid #2a3b3d;
-    border-radius: 10px;
+    border-radius: var(--radius-md);
     cursor: default;
     max-width: 600px;
     transition: border-color .15s;

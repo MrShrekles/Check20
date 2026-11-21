@@ -11,7 +11,7 @@
     background: var(--dark-2);
     color: var(--white, #fff);
     border: none;
-    border-radius: 4px;
+    border-radius: var(--radius-xs);
     cursor: pointer;
     font-weight: bold;
     transition: background 0.2s ease;
@@ -27,7 +27,7 @@
     background: var(--dark-3, #222);
     padding: 1rem;
     margin-bottom: 1rem;
-    border-radius: 6px;
+    border-radius: var(--radius-sm);
     box-shadow: var(--box-shadow, 0 0 8px rgba(0, 0, 0, 0.3));
 }
 
@@ -50,7 +50,7 @@ select {
     padding: 6px;
     margin-top: 4px;
     border: 1px solid var(--theme-2, #5a9);
-    border-radius: 4px;
+    border-radius: var(--radius-xs);
     width: 100%;
 }
 
@@ -81,7 +81,7 @@ select {
     font-size: 0.75rem;
     font-weight: bold;
     padding: 2px 6px;
-    border-radius: 3px;
+    border-radius: var(--radius-xs);
     margin-right: 4px;
 }
 
@@ -109,7 +109,7 @@ select {
 .feature-block {
     position: relative;
     border: 1px solid var(--theme-2);
-    border-radius: 6px;
+    border-radius: var(--radius-sm);
     background-color: var(--dark-3);
 }
 
@@ -121,7 +121,7 @@ select {
 
 .collapsible-box {
     border: 1px solid var(--theme-2);
-    border-radius: 6px;
+    border-radius: var(--radius-sm);
     background: var(--dark-3);
     margin: 1rem 0;
     overflow: hidden;
@@ -195,7 +195,7 @@ select {
     background: color-mix(in srgb, var(--pill-accent, #666) 22%, var(--dark-3, #222));
     border: 1px solid color-mix(in srgb, var(--pill-accent, #666) 55%, transparent);
     border-left: 4px solid var(--pill-accent, #666);
-    border-radius: var(--border-radius, 4px);
+    border-radius: var(--border-radius, var(--radius-xs));
     box-shadow: none;
     transform: none !important;
     transition: background .15s ease, border-color .15s ease;

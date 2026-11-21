@@ -78,7 +78,7 @@
 .species-origin-tag {
     font-size: var(--codex-tag-size, 0.65rem);
     padding: 2px 6px;
-    border-radius: 3px;
+    border-radius: var(--radius-xs);
     text-transform: uppercase;
     letter-spacing: 0.4px;
     background: var(--dark-1, #0a0a0a);
@@ -203,7 +203,7 @@
 .filter-pip {
     width: 6px;
     height: 6px;
-    border-radius: 50%;
+    border-radius: var(--radius-round);
     opacity: .4;
     transition: background .2s, opacity .2s, box-shadow .2s;
     flex-shrink: 0;
@@ -408,7 +408,7 @@ body.stop-scroll {
     padding: 0 .4em;
     margin-right: .4em;
     border: 1px solid currentColor;
-    border-radius: 999px;
+    border-radius: var(--radius-pill);
     font-size: .75em;
     opacity: .8;
 }
