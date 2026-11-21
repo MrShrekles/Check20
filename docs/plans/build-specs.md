@@ -103,6 +103,8 @@ Steps
 Checks: change one definition in the glossary; all three places show it after a reload. Works offline in the Companion after one online load.
 Open question for the user: is the glossary a quick reference or the full rules? Not ruled. Do not rewrite definitions.
 
+**Stopped 2026-11-21: the code no longer matches this spec.** After the reference.html rebuild (commit bbcc8f5) the four lists disagree on rules, not wording. The glossary lacks Stealth (Action), Disarm, Pick up an Item, Use an Object (Half-Actions), Provoke and Switch Weapons (Off-Actions), so building from it would drop them from three places. Demoralize is an Action in the glossary, reference and chat cards but an Off-Action in the sidebar. Unarmed Strike is a Half-Action in the chat cards but "Action or Off-Action" in the glossary and reference. Waits on the rulings in ROADMAP 1.3 (glossary scope, Demoralize, Unarmed Strike). Once ruled: add the missing entries to the glossary (wording from reference.html), then build as above.
+
 ## S7. Firestore rules, Stage 2 (batch 16). L, careful
 
 The only job allowed to edit `firestore.rules`. The health ruling it waited on is built (R10). Read first: `gaslight/docs/notes/B6-rules-proposal.md`, `gaslight/docs/rooms-and-sync.md` (grep for "rules"), and the roadmap line for batch 16.
