@@ -136,6 +136,12 @@ body.landing {
   background: transparent
 }
 
+/* the way back to the rules site is a link dressed as a button */
+a.lbtn {
+  text-decoration: none;
+  margin-right: 10px
+}
+
 .lbtn.small {
   padding: 4px 10px;
   font-size: calc(12px * var(--fs))
