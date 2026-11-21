@@ -8,6 +8,11 @@
     "test": "node tests/run.mjs",
     "check": "node tools/check-modules.mjs",
     "verify": "npm run check && npm test",
-    "keys": "node tools/keys.mjs --write"
+    "keys": "node tools/keys.mjs --write",
+    "test:rules": "firebase emulators:exec --only firestore --project demo-check20 \"node tests/rules/rules.test.mjs\""
+  },
+  "devDependencies": {
+    "@firebase/rules-unit-testing": "^5.0.2",
+    "firebase": "^12.19.0"
   }
 }

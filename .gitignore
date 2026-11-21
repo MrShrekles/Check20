@@ -30,3 +30,6 @@ data/.backups/
 .claude/worktrees/
 
 __pycache__/
+
+# The Firestore emulator writes this wherever the rules tests run
+firestore-debug.log

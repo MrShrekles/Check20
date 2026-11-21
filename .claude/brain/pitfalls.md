@@ -42,3 +42,4 @@ Sync and data
 - `data/glossary.json` is kept in display order; the glossary page does not sort. Add an entry where it should appear.
 - A data edit needs a new `version` in `data/manifest.json` and a Companion cache bump.
 - Some files are CRLF on disk but LF in git (`damage.html`): the first edit shows the whole file as changed. Harmless; check with `git diff --ignore-cr-at-eol --stat`.
+- `firestore.rules` has no catch-all since batch 16: a new Firestore collection or field a player writes needs a rules block and a check in `gaslight/tests/rules/rules.test.mjs` (`cd gaslight && npm run test:rules`), or it is refused once published. The emulator needs Java 21: `C:\Program Files\Microsoft\jdk-21.0.13.102-hotspot\bin` on PATH (a shell opened before the install does not have it).

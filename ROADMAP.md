@@ -37,7 +37,7 @@ Features
 - [x] Batch 9, website half (built 2026-11-21 with S3, notes N/s3-colours.md):
 - [x] One radius scale and one status colour set on the website too (built 2026-11-21, notes N/s3-colours.md): 117 corners on the scale, the danger reds folded; the reference outcome ladder and medicine greens kept.
 - [x] Sweep old-name CSS aliases (done 2026-11-21): 534 uses on the website moved to the token names, main.css and gaslight base.css drop the aliases; the monster and gods page themes now redefine the tokens in their scope. css-tokens.test.mjs fails on an old name.
-- [ ] Batch 16, Firestore rules Stage 2: journal block, `sheets/{uid}`, gift sender, retire the catch-all, emulator run. Only batch allowed to edit `firestore.rules`. R10 is built, so this is unblocked. Spec S7.
+- [x] Batch 16, Firestore rules Stage 2 (built 2026-11-21, NOT published; notes N/s7-firestore-rules.md; `npm run test:rules`, 102 checks in the emulator):
 - [B] Batch 13, stress test and player cap (plan in the archive). Waits: Firestore emulator and go-ahead. Working guess: fine at 8 players, warn at 12.
 - [B] G6.1 Forge data: Skeleton and Ice Elemental PL, Summon Dragon's empty Whisper. Fields in N/B17-housekeeping.md. Waits: numbers.
 - [P] Batch 8, `/shared` folder move (optional; tree in the archive). See section 7 if the folder restructure goes ahead.
