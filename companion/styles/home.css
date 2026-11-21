@@ -45,7 +45,7 @@ body {
     letter-spacing: 0.08em;
     line-height: 1;
     margin-bottom: 8px;
-    color: var(--gold-mid);
+    color: var(--gold);
     text-transform: uppercase;
     text-shadow: 0 0 24px var(--gold-glow), 1px 1px 2px rgba(0,0,0,0.8);
 }
@@ -101,7 +101,7 @@ body {
 .home-btn--primary {
     background: var(--teal-deep);
     border: 1px solid var(--teal-soft);
-    color: var(--gold-mid);
+    color: var(--gold);
     font-size: calc(17px * var(--fs));
     letter-spacing: 0.05em;
     text-shadow: 0 0 10px var(--gold-glow);
@@ -109,7 +109,7 @@ body {
 
 .home-btn--primary:hover {
     background: var(--teal);
-    border-color: var(--gold-mid);
+    border-color: var(--gold);
 }
 
 .home-btn--ghost {
@@ -143,8 +143,8 @@ body {
 }
 
 .home-btn--confirm-danger {
-    background: #e06060;
-    border-color: #e06060;
+    background: var(--danger);
+    border-color: var(--danger);
 }
 
 .home-btn:disabled {
@@ -204,7 +204,7 @@ body {
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-    color: var(--gold-mid);
+    color: var(--gold);
 }
 
 .home-current-meta {
@@ -304,7 +304,7 @@ body {
     background: rgba(70, 100, 100, 0.18);
 }
 
-.save-btn--del  { color: var(--danger); border-color: rgba(200,80,80,0.35); }
+.save-btn--del  { color: var(--danger); border-color: rgb(var(--danger-rgb) / 0.35); }
 .save-btn:active { transform: scale(0.95); }
 
 .saves-toggle-btn {
@@ -444,7 +444,7 @@ body {
 .home-entry-name {
     font-size: calc(26px * var(--fs));
     font-weight: 800;
-    color: var(--gold-mid, #c9a227);
+    color: var(--gold, #c9a227);
     line-height: 1.15;
     letter-spacing: 0.01em;
 }
@@ -452,7 +452,7 @@ body {
 .home-entry-divider {
     width: 50px;
     height: 1px;
-    background: var(--gold-mid, #c9a227);
+    background: var(--gold, #c9a227);
     opacity: 0.35;
 }
 
@@ -582,7 +582,7 @@ body {
     margin-top: 3px;
     font-size: calc(11px * var(--fs));
     line-height: 1.4;
-    color: var(--gold-mid);
+    color: var(--gold);
 }
 
 .save-link-btn {

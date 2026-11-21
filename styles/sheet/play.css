@@ -23,7 +23,7 @@
 
 .c20-play .cogbtn.on {
   color: var(--gold-bright);
-  border-color: var(--gold)
+  border-color: var(--gold-dark)
 }
 
 .c20-play .condheld {
@@ -94,7 +94,7 @@
   font-weight: 700;
   letter-spacing: 2.4px;
   text-transform: uppercase;
-  color: var(--gold)
+  color: var(--gold-dark)
 }
 
 .c20-play--touch .sblockhead {
@@ -115,7 +115,7 @@
   font-size: calc(10.5px * var(--fs));
   letter-spacing: 2px;
   text-transform: uppercase;
-  color: var(--gold)
+  color: var(--gold-dark)
 }
 
 .c20-play--touch .sempty {
@@ -146,7 +146,7 @@
 
 .c20-play--touch .tbbtn:active {
   color: var(--gold-bright);
-  border-color: var(--gold)
+  border-color: var(--gold-dark)
 }
 
 .c20-play--touch .tbbtn:disabled {
@@ -388,7 +388,7 @@
 .c20-play--touch .woundbar i {
   display: block;
   height: 100%;
-  background: linear-gradient(90deg, var(--rust), var(--gold))
+  background: linear-gradient(90deg, var(--rust), var(--gold-dark))
 }
 
 .c20-play--touch .sdamagerow {
@@ -574,7 +574,7 @@
 }
 
 .c20-play--touch .recpip.on {
-  background: var(--gold);
+  background: var(--gold-dark);
   border-color: var(--gold-bright)
 }
 
@@ -651,7 +651,7 @@
 
 .c20-play .scond[data-stance].on {
   background: var(--teal-deep);
-  border-color: var(--gold);
+  border-color: var(--gold-dark);
   color: var(--gold-bright)
 }
 

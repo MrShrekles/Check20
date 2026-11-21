@@ -93,7 +93,7 @@
   font-weight: 700;
   letter-spacing: 2.4px;
   text-transform: uppercase;
-  color: var(--gold)
+  color: var(--gold-dark)
 }
 
 .c20-feat--touch .sempty {
@@ -124,7 +124,7 @@
 
 .c20-feat--touch .tbbtn:active {
   color: var(--gold-bright);
-  border-color: var(--gold)
+  border-color: var(--gold-dark)
 }
 
 .c20-feat--touch input[type=text],
@@ -317,7 +317,7 @@
 }
 
 .c20-feat--touch .featcard.edited {
-  border-left: 3px solid var(--gold)
+  border-left: 3px solid var(--gold-dark)
 }
 
 .c20-feat--touch .featcard.upgrade {
@@ -356,7 +356,7 @@
 .c20-feat--touch .feathead b::after {
   content: ' \25b8';
   font-size: calc(11px * var(--fs));
-  color: var(--gold);
+  color: var(--gold-dark);
   opacity: .6
 }
 
@@ -376,7 +376,7 @@
   border: 1px solid var(--teal);
   font-family: var(--font-mono);
   font-size: calc(12px * var(--fs));
-  color: var(--gold)
+  color: var(--gold-dark)
 }
 
 .c20-feat--touch .feattag {
@@ -397,7 +397,7 @@
 }
 
 .c20-feat--touch .feattag.edited {
-  border-color: var(--gold);
+  border-color: var(--gold-dark);
   color: var(--gold-bright)
 }
 
@@ -424,7 +424,7 @@
   font-size: calc(11px * var(--fs));
   letter-spacing: 1.1px;
   text-transform: uppercase;
-  color: var(--gold);
+  color: var(--gold-dark);
   background: var(--bg);
   border: 1px solid var(--teal-soft);
   border-radius: var(--radius-pointer)

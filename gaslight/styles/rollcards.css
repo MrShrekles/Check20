@@ -22,7 +22,7 @@
 }
 
 .c20-card.is-critfail { border-left-color: var(--danger) }
-.c20-card--note { border-left: 2px solid var(--gold) }
+.c20-card--note { border-left: 2px solid var(--gold-dark) }
 .c20-card--table { border-left-color: var(--rust) }
 .c20-card--recovery { border-left-color: var(--info) }
 
@@ -163,7 +163,7 @@
 
 /* Damage is the loudest number on an attack card. */
 .c20-stat--dmg .c20-val { color: var(--gold-bright) }
-.c20-stat--dmg.is-crit { border-color: var(--gold) }
+.c20-stat--dmg.is-crit { border-color: var(--gold-dark) }
 .c20-stat--dmg.is-empty { opacity: .6 }
 .c20-stat--solo .c20-val { font-size: calc(20px * var(--fs)) }
 
@@ -211,7 +211,7 @@
 .c20-die sup {
   font-size: calc(8px * var(--fs));
   margin-left: 1px;
-  color: var(--gold)
+  color: var(--gold-dark)
 }
 
 /* the d20 that counted */
@@ -244,7 +244,7 @@
 
 /* a die that rolled its top face */
 .c20-die.is-max {
-  border-color: var(--gold);
+  border-color: var(--gold-dark);
   color: var(--gold-bright)
 }
 
@@ -282,7 +282,7 @@
   text-transform: uppercase
 }
 
-.c20-outcome--ok { color: var(--gold) }
+.c20-outcome--ok { color: var(--gold-dark) }
 .c20-outcome--fail { color: var(--teal-text) }
 
 .c20-pips {
@@ -340,7 +340,7 @@
   padding: 3px 10px;
   font-size: calc(11px * var(--fs));
   border-radius: var(--radius-sm);
-  border: 1px solid var(--gold);
+  border: 1px solid var(--gold-dark);
   background: var(--teal-deep);
   color: var(--gold-bright);
   cursor: pointer
@@ -386,7 +386,7 @@
   color: var(--teal-text)
 }
 
-.c20-chip--dmg { color: var(--gold) }
+.c20-chip--dmg { color: var(--gold-dark) }
 .c20-chip--cost { color: var(--info) }
 
 /* ---- the text a card carries ----
@@ -432,11 +432,11 @@
   font-weight: 700;
   letter-spacing: 1.4px;
   text-transform: uppercase;
-  color: var(--gold)
+  color: var(--gold-dark)
 }
 
 .c20-dice {
-  color: var(--gold);
+  color: var(--gold-dark);
   font-family: var(--font-mono)
 }
 
@@ -660,7 +660,7 @@
   font-weight: 700;
   letter-spacing: 2.2px;
   text-transform: uppercase;
-  color: var(--gold)
+  color: var(--gold-dark)
 }
 
 .c20-round-time {
@@ -677,7 +677,7 @@
 .c20-poll {
   background: var(--bg);
   border: 1px solid var(--teal);
-  border-left: 3px solid var(--gold);
+  border-left: 3px solid var(--gold-dark);
   border-radius: var(--radius-sm);
   padding: 7px 9px
 }
@@ -707,10 +707,10 @@
 }
 
 .c20-poll-opt:hover { border-color: var(--teal-soft) }
-.c20-poll-opt.is-mine { border-color: var(--gold); background: rgba(175, 128, 0, .1) }
+.c20-poll-opt.is-mine { border-color: var(--gold-dark); background: rgba(175, 128, 0, .1) }
 .c20-poll-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
 .c20-poll-track { height: 5px; border-radius: var(--radius-xs); background: var(--edge); overflow: hidden }
-.c20-poll-fill { display: block; height: 100%; background: var(--gold) }
+.c20-poll-fill { display: block; height: 100%; background: var(--gold-dark) }
 .c20-poll-count { text-align: right; color: var(--cream) }
 
 .c20-poll-foot {
@@ -731,7 +731,7 @@
   padding: 8px 14px;
   border-radius: 20px;
   background: var(--glass-solid);
-  border: 1px solid var(--gold);
+  border: 1px solid var(--gold-dark);
   box-shadow: var(--shadow-lg);
   backdrop-filter: blur(4px);
   font-size: calc(12.5px * var(--fs));
@@ -763,7 +763,7 @@
   padding: 0;
   color: var(--text);
   background: var(--glass-solid);
-  border: 1px solid var(--gold);
+  border: 1px solid var(--gold-dark);
   border-radius: var(--radius-md);
   box-shadow: var(--shadow-lg)
 }
@@ -774,7 +774,7 @@
   font-size: calc(10px * var(--fs));
   letter-spacing: .12em;
   text-transform: uppercase;
-  color: var(--gold)
+  color: var(--gold-dark)
 }
 .handout-popup-x, .handout-popup-dismiss {
   font: inherit;
@@ -809,8 +809,8 @@
 .c20-card.c20-s3 { box-shadow: 0 0 12px 1px rgb(var(--gold-rgb) / .45); transition: box-shadow .25s ease-out }
 .c20-card.c20-s4 { box-shadow: 0 0 16px 2px rgb(var(--gold-rgb) / .6); transition: box-shadow .25s ease-out }
 
-:root[data-theme="light"] .c20-card.c20-s1 { box-shadow: none; border-color: var(--gold) }
-:root[data-theme="light"] .c20-card.c20-s2 { box-shadow: none; border-color: var(--gold); border-width: 2px }
+:root[data-theme="light"] .c20-card.c20-s1 { box-shadow: none; border-color: var(--gold-dark) }
+:root[data-theme="light"] .c20-card.c20-s2 { box-shadow: none; border-color: var(--gold-dark); border-width: 2px }
 :root[data-theme="light"] .c20-card.c20-s3 { box-shadow: none; border-color: var(--gold-bright); border-width: 2px }
 :root[data-theme="light"] .c20-card.c20-s4 { box-shadow: none; border-color: var(--gold-bright); border-width: 3px }
 :root[data-theme="light"] .c20-card.c20-s3 .c20-outcome--ok,
@@ -843,9 +843,9 @@
   padding: 1px 8px;
   background: var(--surface-2)
 }
-.c20-sv-check b { color: var(--gold-mid) }
+.c20-sv-check b { color: var(--gold) }
 .c20-sv-cond { border-color: var(--warn); color: var(--warn) }
-.c20-sv-badge { border-color: var(--gold); color: var(--gold-mid) }
+.c20-sv-badge { border-color: var(--gold-dark); color: var(--gold) }
 .c20-sv-tag { color: var(--teal-text) }
 .c20-sv-list, .c20-sv-hist { list-style: none; margin: 0; padding: 0 }
 .c20-sv-item { padding: 5px 0; border-bottom: 1px solid var(--line); display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px var(--space-2) }

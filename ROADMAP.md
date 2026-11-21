@@ -34,7 +34,7 @@ Features
 
 - [ ] G3.7: click through the Style panel once, then delete the line under "Known to be missing" in `gaslight/docs/testing.md`.
 - [ ] Light theme check of generator colours and chat cards (by hand).
-- [ ] Batch 9, website half: website loads `styles/tokens.css`, `main.css` keeps old names as aliases then drops them. Colours are ruled: spec S3. Alias block ready in N/B9-style.md.
+- [x] Batch 9, website half (built 2026-11-21 with S3, notes N/s3-colours.md):
 - [ ] One radius scale and one status colour set on the website too (VTT and Companion done). Colours are ruled: spec S3.
 - [ ] Sweep old-name CSS aliases (after the website loads tokens).
 - [ ] Batch 16, Firestore rules Stage 2: journal block, `sheets/{uid}`, gift sender, retire the catch-all, emulator run. Only batch allowed to edit `firestore.rules`. R10 is built, so this is unblocked. Spec S7.
@@ -60,7 +60,7 @@ Settled rulings, with where each lives in code: `.claude/brain/rulings.md`. What
 Given 2026-11-15, still to build
 - [x] (built 2026-11-17) R14 Token art lives in token settings, with an image gallery (every stored file with its size, and delete unused). Covers "drop an image onto a token" in 1.1. Spec S1 in `docs/plans/build-specs.md`. D9 closed.
 - [ ] R15 Undo has minor issues: fix on best judgement. Spec S2.
-- [ ] R16, R17, R19, R20 Colours: the website keeps `--gold` as goldenrod and the apps' dark gold is renamed; reds fold into `--danger`; Advantage green and ally and NPC blues fold into the status colours. Then the website loads `styles/tokens.css` (batch 9 website half). Spec S3.
+- [x] (built 2026-11-21, notes N/s3-colours.md) R16, R17, R19, R20 Colours:
 - Specs for every open build job: `docs/plans/build-specs.md` (S1 to S13, written 2026-11-15).
 - [P] R22 Stress test (batch 13): not now.
 - [ ] R23 A monster's two checks always sum to its PL: now tested (`gaslight/tests/rulings.test.mjs`), with Skeleton and Ice Elemental (PL 6, checks 6 and 6) on an allow-list until ruled: PL 12, or checks 3 and 3? Then fix `data/monsterbook.json`, empty the allow-list, add the Forge QC check (spec S4).

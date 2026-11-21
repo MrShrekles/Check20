@@ -194,7 +194,7 @@ body.resizing-side canvas {
 
 .dicebtns button:hover {
   color: var(--gold-bright);
-  border-color: var(--gold)
+  border-color: var(--gold-dark)
 }
 
 .checkrow {
@@ -215,7 +215,7 @@ body.resizing-side canvas {
 
 .checkrow .modbtn:hover {
   color: var(--gold-bright);
-  border-color: var(--gold)
+  border-color: var(--gold-dark)
 }
 
 .checkrow input {
@@ -230,7 +230,7 @@ body.resizing-side canvas {
 }
 
 .checkrow .go {
-  border: 1px solid var(--gold);
+  border: 1px solid var(--gold-dark);
   border-radius: var(--radius-sm);
   background: var(--gold-deep);
   color: var(--gold-bright);
@@ -280,7 +280,7 @@ body.resizing-side canvas {
 
 #chatInput:focus {
   outline: none;
-  border-color: var(--gold)
+  border-color: var(--gold-dark)
 }
 
 .dicetoggle {
@@ -299,7 +299,7 @@ body.resizing-side canvas {
 .dicetoggle:hover,
 .dicetoggle[aria-expanded="true"] {
   color: var(--gold-bright);
-  border-color: var(--gold)
+  border-color: var(--gold-dark)
 }
 
 .chattools {
@@ -346,7 +346,7 @@ body.resizing-side canvas {
 
 .addbtn:hover {
   color: var(--gold-bright);
-  border-color: var(--gold)
+  border-color: var(--gold-dark)
 }
 
 .card {
@@ -464,7 +464,7 @@ body.resizing-side canvas {
 .woundbar i {
   display: block;
   height: 100%;
-  background: linear-gradient(90deg, var(--rust), var(--gold));
+  background: linear-gradient(90deg, var(--rust), var(--gold-dark));
   transition: .2s
 }
 
@@ -522,7 +522,7 @@ body.resizing-side canvas {
 .modal {
   width: 280px;
   background: var(--surface);
-  border: 1px solid var(--gold);
+  border: 1px solid var(--gold-dark);
   border-radius: var(--radius-pointer);
   padding: var(--space-3);
   display: flex;
@@ -651,7 +651,7 @@ body.resizing-side canvas {
 
 .jvis.party {
   color: var(--gold-bright);
-  border-color: var(--gold)
+  border-color: var(--gold-dark)
 }
 
 .jvis:hover {
@@ -815,7 +815,7 @@ body.resizing-side canvas {
 
 .chatmore:hover {
   color: var(--gold-bright);
-  border-color: var(--gold)
+  border-color: var(--gold-dark)
 }
 
 /* ── journal folders ───────────────────────────────────────────────
@@ -836,12 +836,12 @@ body.resizing-side canvas {
 }
 
 .jfolder:hover {
-  border-color: var(--gold, #af8000)
+  border-color: var(--gold-dark, #af8000)
 }
 
 .jfcaret {
   font-size: calc(10px * var(--fs));
-  color: var(--gold, #af8000);
+  color: var(--gold-dark, #af8000);
   flex: none;
   width: 9px
 }
@@ -894,7 +894,7 @@ body.resizing-side canvas {
 
 .jfolderpick input:focus {
   outline: none;
-  border-color: var(--gold, #af8000)
+  border-color: var(--gold-dark, #af8000)
 }
 
 /* Batch 6: who can read an entry, and Show. Laid out like the folder row. */
@@ -952,7 +952,7 @@ body.resizing-side canvas {
 .jsharebtns button.on {
   color: var(--gold-bright);
   background: var(--teal-deep);
-  border-color: var(--gold)
+  border-color: var(--gold-dark)
 }
 
 .jshare .tbbtn[disabled] {
@@ -1033,7 +1033,7 @@ body.resizing-side canvas {
 
 /* The list itself takes a drop, which is how an entry comes back out. */
 .listpane.jdrop {
-  outline: 1px dashed var(--gold);
+  outline: 1px dashed var(--gold-dark);
   outline-offset: -3px;
   border-radius: var(--radius-pointer)
 }
@@ -1053,7 +1053,7 @@ body.resizing-side canvas {
 .jfname[contenteditable]:focus {
   color: var(--text);
   background: var(--surface);
-  box-shadow: inset 0 0 0 1px var(--gold)
+  box-shadow: inset 0 0 0 1px var(--gold-dark)
 }
 
 /* Renaming a folder is a mode you enter on purpose.
@@ -1167,7 +1167,7 @@ body.resizing-side canvas {
 
 .jfolder[data-depth="0"] {
   background: var(--teal);
-  border-color: var(--gold)
+  border-color: var(--gold-dark)
 }
 
 .jfolder[data-depth="0"] .jfname {
@@ -1212,7 +1212,7 @@ body.resizing-side canvas {
   font-size: calc(10px * var(--fs));
   letter-spacing: 1.3px;
   text-transform: uppercase;
-  color: var(--gold);
+  color: var(--gold-dark);
   background: var(--teal-deep);
   cursor: pointer;
   list-style: none
@@ -1256,7 +1256,7 @@ body.resizing-side canvas {
   font-size: calc(10px * var(--fs));
   letter-spacing: .8px;
   text-transform: uppercase;
-  color: var(--gold)
+  color: var(--gold-dark)
 }
 
 .prow .pname {
@@ -1324,7 +1324,7 @@ body.resizing-side canvas {
 .psbody input:focus,
 .psbody textarea:focus {
   outline: none;
-  border-color: var(--gold)
+  border-color: var(--gold-dark)
 }
 
 .psbody .pnum {
@@ -1426,7 +1426,7 @@ body.resizing-side canvas {
    this list. */
 .pxp.ready {
   color: var(--bg);
-  background: var(--gold)
+  background: var(--gold-dark)
 }
 
 /* ── loyalty ──
@@ -1549,7 +1549,7 @@ input.pnote {
 
 .rplace:hover {
   color: var(--bg);
-  background: var(--gold)
+  background: var(--gold-dark)
 }
 
 /* ── somebody sent you something ──────────────────────────────────
@@ -1576,7 +1576,7 @@ input.pnote {
 .giftbox {
   padding: var(--space-3);
   background: var(--glass-solid);
-  border: 1px solid var(--gold);
+  border: 1px solid var(--gold-dark);
   border-radius: var(--radius-pointer);
   box-shadow: var(--shadow-lg)
 }
@@ -1593,7 +1593,7 @@ input.pnote {
   font-size: calc(10px * var(--fs));
   letter-spacing: 1.2px;
   text-transform: uppercase;
-  color: var(--gold)
+  color: var(--gold-dark)
 }
 
 /* Three arriving at once is three questions, one at a time. Saying how
@@ -1674,7 +1674,7 @@ input.pnote {
   margin: 0 0 var(--space-1) var(--space-2);
   padding: var(--space-1) var(--space-1);
   background: var(--surface);
-  border-left: 2px solid var(--gold);
+  border-left: 2px solid var(--gold-dark);
   border-radius: 0 var(--radius-sm) var(--radius-sm) 0
 }
 
@@ -1737,7 +1737,7 @@ input.pnote {
 /* Yours is ringed rather than recoloured, so the count stays readable and
    a row of other people's reactions does not light up as if it were. */
 .rchip.mine {
-  border-color: var(--gold);
+  border-color: var(--gold-dark);
   background: var(--teal-deep)
 }
 
@@ -1766,7 +1766,7 @@ input.pnote {
 .radd:hover {
   opacity: 1;
   color: var(--gold-bright);
-  border-color: var(--gold)
+  border-color: var(--gold-dark)
 }
 
 /* Over the log rather than in it, so opening one does not shove every
@@ -1780,7 +1780,7 @@ input.pnote {
   gap: var(--space-half);
   padding: var(--space-1);
   background: var(--glass-solid);
-  border: 1px solid var(--gold);
+  border: 1px solid var(--gold-dark);
   border-radius: var(--radius-pointer);
   box-shadow: var(--shadow-lg)
 }
@@ -1990,7 +1990,7 @@ input.pnote {
    the diamond says is not undone by the pointer. */
 .msg.narrating:hover,
 .msg.narrating:focus-within {
-  border-left-color: var(--gold)
+  border-left-color: var(--gold-dark)
 }
 
 /* ── the time ──
@@ -2022,7 +2022,7 @@ input.pnote {
 }
 
 .msg:hover .c20-card {
-  border-color: var(--gold);
+  border-color: var(--gold-dark);
   box-shadow: 0 2px 10px rgba(0, 0, 0, .35)
 }
 
@@ -2041,7 +2041,7 @@ input.pnote {
 .chatmore:hover {
   color: var(--gold-bright);
   background: var(--teal-deep);
-  border-color: var(--gold)
+  border-color: var(--gold-dark)
 }
 
 /* ── terms ──
@@ -2137,7 +2137,7 @@ input.pnote {
   font-size: calc(8px * var(--fs));
   letter-spacing: .8px;
   text-transform: uppercase;
-  color: var(--gold)
+  color: var(--gold-dark)
 }
 
 .mnatk span {
@@ -2187,7 +2187,7 @@ input.pnote {
 
 .mnbook input:focus {
   outline: none;
-  border-color: var(--gold)
+  border-color: var(--gold-dark)
 }
 
 .mnbookhit {

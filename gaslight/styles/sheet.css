@@ -101,7 +101,7 @@
   font-weight: 700;
   letter-spacing: 1.2px;
   text-transform: uppercase;
-  color: var(--gold)
+  color: var(--gold-dark)
 }
 
 .sstat b {
@@ -156,7 +156,7 @@
 .sheettabs button.on {
   color: var(--gold-bright);
   background: var(--teal-deep);
-  border-bottom-color: var(--gold)
+  border-bottom-color: var(--gold-dark)
 }
 
 .sheetsubs {
@@ -289,7 +289,7 @@ body.map-busy .sheetwin {
   font-weight: 700;
   letter-spacing: 2.4px;
   text-transform: uppercase;
-  color: var(--gold);
+  color: var(--gold-dark);
   margin-bottom: var(--space-2)
 }
 
@@ -366,7 +366,7 @@ body.map-busy .sheetwin {
 .rosterrow .rbar i {
   display: block;
   height: 100%;
-  background: linear-gradient(90deg, var(--rust), var(--gold));
+  background: linear-gradient(90deg, var(--rust), var(--gold-dark));
   transition: width .2s
 }
 
@@ -400,7 +400,7 @@ body.map-busy .sheetwin {
   width: 212px;
   z-index: 25;
   background: var(--glass-solid);
-  border: 1px solid var(--gold);
+  border: 1px solid var(--gold-dark);
   border-radius: var(--radius-pointer);
   box-shadow: var(--shadow-lg);
   backdrop-filter: blur(4px);
@@ -471,7 +471,7 @@ body.map-busy .sheetwin {
 }
 
 .tcstep:hover {
-  border-color: var(--gold);
+  border-color: var(--gold-dark);
   background: var(--teal-deep)
 }
 
@@ -543,7 +543,7 @@ body.map-busy .sheetwin {
   font-size: calc(9.5px * var(--fs));
   letter-spacing: 2px;
   text-transform: uppercase;
-  color: var(--gold);
+  color: var(--gold-dark);
   margin-bottom: var(--space-1);
   text-align: center
 }
@@ -715,7 +715,7 @@ body.map-busy .sheetwin {
   font-size: calc(9px * var(--fs));
   letter-spacing: 2px;
   text-transform: uppercase;
-  color: var(--gold);
+  color: var(--gold-dark);
   margin-bottom: var(--space-1)
 }
 
@@ -920,7 +920,7 @@ body.map-busy .sheetwin {
   border: 1px solid var(--teal);
   font-family: var(--font-mono);
   font-size: calc(10px * var(--fs));
-  color: var(--gold)
+  color: var(--gold-dark)
 }
 
 .feattag {
@@ -976,7 +976,7 @@ body.map-busy .sheetwin {
   font-weight: 700;
   letter-spacing: 2px;
   text-transform: uppercase;
-  color: var(--gold)
+  color: var(--gold-dark)
 }
 
 .pickgrid {
@@ -1096,7 +1096,7 @@ body.map-busy .sheetwin {
 .rowact:hover {
   color: var(--gold-bright);
   background: var(--teal);
-  border-color: var(--gold)
+  border-color: var(--gold-dark)
 }
 
 /* The one that rolls is the one you reach for, so it says so. */
@@ -1215,7 +1215,7 @@ body.map-busy .sheetwin {
 .tiercost {
   font-family: var(--font-mono);
   font-size: calc(10.5px * var(--fs));
-  color: var(--gold)
+  color: var(--gold-dark)
 }
 
 .tiermeta {
@@ -1288,7 +1288,7 @@ body.map-busy .sheetwin {
 }
 
 .progstep.on {
-  border-color: var(--gold)
+  border-color: var(--gold-dark)
 }
 
 .progstep.locked {
@@ -1308,7 +1308,7 @@ body.map-busy .sheetwin {
 }
 
 .progtick:hover:not(:disabled) {
-  border-color: var(--gold);
+  border-color: var(--gold-dark);
   color: var(--gold-bright)
 }
 
@@ -1350,7 +1350,7 @@ body.map-busy .sheetwin {
   font-size: calc(10px * var(--fs));
   letter-spacing: 1.4px;
   text-transform: uppercase;
-  color: var(--gold)
+  color: var(--gold-dark)
 }
 
 .lorepart p {
@@ -1505,7 +1505,7 @@ body.map-busy .sheetwin {
   font-size: calc(10px * var(--fs));
   letter-spacing: 1.2px;
   text-transform: uppercase;
-  color: var(--gold);
+  color: var(--gold-dark);
   margin-bottom: var(--space-1)
 }
 
@@ -1576,7 +1576,7 @@ body.map-busy .sheetwin {
   font-size: calc(9.5px * var(--fs));
   letter-spacing: 1.2px;
   text-transform: uppercase;
-  color: var(--gold)
+  color: var(--gold-dark)
 }
 
 .guidehead.enemy {
@@ -1724,7 +1724,7 @@ body.map-busy .sheetwin {
 }
 
 .subtabs button.on b {
-  color: var(--gold)
+  color: var(--gold-dark)
 }
 
 /* ============ spells: favourites and all ============ */
@@ -1821,7 +1821,7 @@ body.map-busy .sheetwin {
   font-weight: 700;
   letter-spacing: 2.2px;
   text-transform: uppercase;
-  color: var(--gold)
+  color: var(--gold-dark)
 }
 
 .reftable {
@@ -1879,7 +1879,7 @@ body.map-busy .sheetwin {
 
 .reftable li::marker {
   font-family: var(--font-mono);
-  color: var(--gold)
+  color: var(--gold-dark)
 }
 
 .refcond {
@@ -1946,7 +1946,7 @@ body.map-busy .sheetwin {
   font-weight: 700;
   letter-spacing: 2.2px;
   text-transform: uppercase;
-  color: var(--gold)
+  color: var(--gold-dark)
 }
 
 .unlockcount {
@@ -2046,14 +2046,14 @@ body.map-busy .sheetwin {
   color: var(--text);
   background: var(--surface);
   border: 1px solid var(--teal);
-  border-left: 2px solid var(--gold);
+  border-left: 2px solid var(--gold-dark);
   border-radius: var(--radius-sm);
   resize: vertical
 }
 
 .tcnote textarea:focus {
   outline: none;
-  border-color: var(--gold)
+  border-color: var(--gold-dark)
 }
 
 /* B14b: the player's own note, one line. */
@@ -2072,7 +2072,7 @@ body.map-busy .sheetwin {
 
 .tcpnote input:focus {
   outline: none;
-  border-color: var(--gold)
+  border-color: var(--gold-dark)
 }
 
 .tcnote.ro {
@@ -2083,7 +2083,7 @@ body.map-busy .sheetwin {
   white-space: pre-wrap;
   background: var(--bg);
   border: 1px solid var(--teal-deep);
-  border-left: 2px solid var(--gold);
+  border-left: 2px solid var(--gold-dark);
   border-radius: var(--radius-sm)
 }
 
@@ -2152,7 +2152,7 @@ body.map-busy .sheetwin {
 
 .condsearch input:focus {
   outline: none;
-  border-color: var(--gold)
+  border-color: var(--gold-dark)
 }
 
 /* How many rounds a condition added from here lasts. A line, not a form:
@@ -2204,7 +2204,7 @@ body.map-busy .sheetwin {
 }
 
 .condhit:hover {
-  border-color: var(--gold);
+  border-color: var(--gold-dark);
   color: var(--gold-bright)
 }
 
@@ -2265,7 +2265,7 @@ body.map-busy .sheetwin {
 }
 
 .condhit:hover {
-  border-color: var(--cat, var(--gold));
+  border-color: var(--cat, var(--gold-dark));
   color: var(--cat, var(--gold-bright))
 }
 
@@ -2319,7 +2319,7 @@ body.map-busy .sheetwin {
 }
 
 .tcname:focus {
-  border-color: var(--gold);
+  border-color: var(--gold-dark);
   background: var(--bg);
   color: var(--text-soft)
 }
@@ -2369,7 +2369,7 @@ body.map-busy .sheetwin {
 
 .cogbtn:hover {
   color: var(--gold-bright);
-  border-color: var(--gold)
+  border-color: var(--gold-dark)
 }
 
 .smods {
@@ -2411,7 +2411,7 @@ body.map-busy .sheetwin {
 
 .smodgrid input:focus {
   outline: none;
-  border-color: var(--gold)
+  border-color: var(--gold-dark)
 }
 
 .smods .hint {
@@ -2445,7 +2445,7 @@ body.map-busy .sheetwin {
 
 .recdesclbl textarea:focus {
   outline: none;
-  border-color: var(--gold)
+  border-color: var(--gold-dark)
 }
 
 .recdesc {
@@ -2490,7 +2490,7 @@ body.map-busy .sheetwin {
 }
 
 .recpip.on {
-  background: var(--gold);
+  background: var(--gold-dark);
   border-color: var(--gold-bright)
 }
 
@@ -2592,7 +2592,7 @@ body.map-busy .sheetwin {
   font-size: calc(10px * var(--fs));
   letter-spacing: 1.4px;
   text-transform: uppercase;
-  color: var(--gold);
+  color: var(--gold-dark);
   background: var(--bg);
   border: 1px solid var(--teal-deep);
   list-style: none
@@ -2634,7 +2634,7 @@ body.map-busy .sheetwin {
   overflow-y: auto;
   padding: var(--space-3);
   background: var(--glass-solid);
-  border: 1px solid var(--gold);
+  border: 1px solid var(--gold-dark);
   border-radius: var(--radius-pointer);
   box-shadow: var(--shadow-lg)
 }
@@ -2672,7 +2672,7 @@ body.map-busy .sheetwin {
   font-size: calc(9.5px * var(--fs));
   letter-spacing: 1.6px;
   text-transform: uppercase;
-  color: var(--gold)
+  color: var(--gold-dark)
 }
 
 .gaintot {
@@ -2706,7 +2706,7 @@ body.map-busy .sheetwin {
 }
 
 .gaincheck:hover {
-  border-color: var(--gold);
+  border-color: var(--gold-dark);
   background: var(--teal-deep)
 }
 
@@ -2752,7 +2752,7 @@ body.map-busy .sheetwin {
 }
 
 .gainother:hover:not(:disabled) {
-  border-color: var(--gold);
+  border-color: var(--gold-dark);
   background: var(--teal-deep)
 }
 
@@ -2773,7 +2773,7 @@ body.map-busy .sheetwin {
 }
 
 .gainchip:hover {
-  border-color: var(--gold);
+  border-color: var(--gold-dark);
   color: var(--gold-bright)
 }
 
@@ -2806,7 +2806,7 @@ body.map-busy .sheetwin {
   width: min(360px, 94vw);
   padding: var(--space-3);
   background: var(--glass-solid);
-  border: 1px solid var(--gold);
+  border: 1px solid var(--gold-dark);
   border-radius: var(--radius-pointer);
   box-shadow: var(--shadow-lg)
 }
@@ -2899,7 +2899,7 @@ body.map-busy .sheetwin {
 
 .trayrow input:focus {
   outline: none;
-  border-color: var(--gold)
+  border-color: var(--gold-dark)
 }
 
 .trayadv {
@@ -2920,7 +2920,7 @@ body.map-busy .sheetwin {
 }
 
 .trayadv button:hover {
-  border-color: var(--gold)
+  border-color: var(--gold-dark)
 }
 
 .trayadv button.on {
@@ -2976,7 +2976,7 @@ body.map-busy .sheetwin {
 
 .trayrow select:focus {
   outline: none;
-  border-color: var(--gold)
+  border-color: var(--gold-dark)
 }
 
 /* Not enough Mana is a warning, not a locked door: the row dims and says what
@@ -3100,7 +3100,7 @@ body.map-busy .sheetwin {
 .gefields input:focus,
 .gefields textarea:focus {
   outline: none;
-  border-color: var(--gold)
+  border-color: var(--gold-dark)
 }
 
 /* ── the card for a handful of tokens ─────────────────────────────
@@ -3188,7 +3188,7 @@ body.map-busy .sheetwin {
 
 #groupCard select:focus {
   outline: none;
-  border-color: var(--gold)
+  border-color: var(--gold-dark)
 }
 
 /* The character card now offers what the character can actually do, so its
@@ -3246,7 +3246,7 @@ body.map-busy .sheetwin {
   right: 0;
   height: 2px;
   background: var(--gold-bright);
-  box-shadow: 0 0 6px var(--gold);
+  box-shadow: 0 0 6px var(--gold-dark);
   pointer-events: none;
   border-radius: var(--radius-xs)
 }
@@ -3321,7 +3321,7 @@ body.map-busy .sheetwin {
 
 .gainadd input:focus {
   outline: none;
-  border-color: var(--gold)
+  border-color: var(--gold-dark)
 }
 
 /* Features that can actually be done, rather than only read. */
@@ -3330,11 +3330,11 @@ body.map-busy .sheetwin {
    a change to the rulebook. The card says so. */
 
 .featcard.edited {
-  border-left: 2px solid var(--gold)
+  border-left: 2px solid var(--gold-dark)
 }
 
 .feattag.edited {
-  border-color: var(--gold);
+  border-color: var(--gold-dark);
   color: var(--gold-bright)
 }
 
@@ -3434,7 +3434,7 @@ body.map-busy .sheetwin {
 .featcard .feathead b::after {
   content: ' \25b8';
   font-size: calc(9px * var(--fs));
-  color: var(--gold);
+  color: var(--gold-dark);
   opacity: .6
 }
 
@@ -3466,7 +3466,7 @@ body.map-busy .sheetwin {
   font-size: calc(9px * var(--fs));
   letter-spacing: 1.1px;
   text-transform: uppercase;
-  color: var(--gold);
+  color: var(--gold-dark);
   background: var(--bg);
   border: 1px solid var(--teal-soft);
   border-radius: var(--radius-pointer);
@@ -3475,7 +3475,7 @@ body.map-busy .sheetwin {
 
 .readmore:hover {
   color: var(--gold-bright);
-  border-color: var(--gold)
+  border-color: var(--gold-dark)
 }
 
 /* ── identity in two columns ──────────────────────────────────────
@@ -3587,7 +3587,7 @@ body.map-busy .sheetwin {
   color: var(--cream);
   background: var(--bg);
   border: 1px solid var(--teal-deep);
-  border-left: 2px solid var(--gold);
+  border-left: 2px solid var(--gold-dark);
   border-radius: var(--radius-sm)
 }
 
@@ -3603,7 +3603,7 @@ body.map-busy .sheetwin {
   font-size: calc(10px * var(--fs));
   letter-spacing: 1.3px;
   text-transform: uppercase;
-  color: var(--gold)
+  color: var(--gold-dark)
 }
 
 .schead b {
@@ -3691,7 +3691,7 @@ body.map-busy .sheetwin {
   font-size: calc(8px * var(--fs));
   letter-spacing: .8px;
   text-transform: uppercase;
-  color: var(--gold)
+  color: var(--gold-dark)
 }
 
 .slname {
@@ -3776,7 +3776,7 @@ body.map-busy .sheetwin {
   font-size: calc(9px * var(--fs));
   letter-spacing: 1px;
   text-transform: uppercase;
-  color: var(--gold)
+  color: var(--gold-dark)
 }
 
 .scform input,
@@ -3801,7 +3801,7 @@ body.map-busy .sheetwin {
 .scform select:focus,
 .scform textarea:focus {
   outline: none;
-  border-color: var(--gold)
+  border-color: var(--gold-dark)
 }
 
 /* Borrowing a block out of the book. The hits are a short list on purpose:
@@ -3830,7 +3830,7 @@ body.map-busy .sheetwin {
 
 .scbook input:focus {
   outline: none;
-  border-color: var(--gold)
+  border-color: var(--gold-dark)
 }
 
 .scbookhit {
@@ -3890,7 +3890,7 @@ body.map-busy .sheetwin {
   font-size: calc(10px * var(--fs));
   letter-spacing: 1px;
   text-transform: uppercase;
-  color: var(--gold)
+  color: var(--gold-dark)
 }
 
 .qnum {
@@ -3918,7 +3918,7 @@ body.map-busy .sheetwin {
 .qbar i {
   display: block;
   height: 100%;
-  background: linear-gradient(90deg, var(--teal-soft), var(--gold));
+  background: linear-gradient(90deg, var(--teal-soft), var(--gold-dark));
   transition: width .3s
 }
 
@@ -3945,7 +3945,7 @@ body.map-busy .sheetwin {
 
 .setemoji:focus {
   outline: none;
-  border-color: var(--gold)
+  border-color: var(--gold-dark)
 }
 
 /* ── a minion's stat block, pulled off the list ───────────────────
@@ -3972,7 +3972,7 @@ body.map-busy .sheetwin {
   flex-direction: column;
   pointer-events: auto;
   background: var(--glass-solid);
-  border: 1px solid var(--gold);
+  border: 1px solid var(--gold-dark);
   border-radius: var(--radius-pointer);
   box-shadow: var(--shadow-lg);
   overflow: hidden
@@ -4033,7 +4033,7 @@ body.map-busy .sheetwin {
   font-size: calc(9px * var(--fs));
   letter-spacing: 1px;
   text-transform: uppercase;
-  color: var(--gold)
+  color: var(--gold-dark)
 }
 
 .mcwide {
@@ -4062,7 +4062,7 @@ body.map-busy .sheetwin {
 .minioncard textarea:focus,
 .minioncard select:focus {
   outline: none;
-  border-color: var(--gold)
+  border-color: var(--gold-dark)
 }
 
 /* Physical and Mental are two halves of one budget and the budget is PL,
@@ -4076,7 +4076,7 @@ body.map-busy .sheetwin {
   font-size: calc(9px * var(--fs));
   letter-spacing: .6px;
   text-transform: uppercase;
-  color: var(--gold)
+  color: var(--gold-dark)
 }
 
 .mcbudget b {
@@ -4187,7 +4187,7 @@ body.map-busy .sheetwin {
   font-size: calc(9px * var(--fs));
   letter-spacing: .8px;
   text-transform: uppercase;
-  color: var(--gold)
+  color: var(--gold-dark)
 }
 
 .mcnums b {
@@ -4226,7 +4226,7 @@ body.map-busy .sheetwin {
   font-size: calc(8px * var(--fs));
   letter-spacing: .8px;
   text-transform: uppercase;
-  color: var(--gold)
+  color: var(--gold-dark)
 }
 
 .mcatk span {
@@ -4321,7 +4321,7 @@ body.map-busy .sheetwin {
   width: 232px;
   z-index: 40;
   background: var(--glass-solid);
-  border: 1px solid var(--gold);
+  border: 1px solid var(--gold-dark);
   border-radius: var(--radius-pointer);
   box-shadow: var(--shadow-lg);
   overflow: hidden
@@ -4398,7 +4398,7 @@ body.map-busy .sheetwin {
   font-size: calc(9px * var(--fs));
   letter-spacing: 1px;
   text-transform: uppercase;
-  color: var(--gold)
+  color: var(--gold-dark)
 }
 
 .tokenedit input[type=color] {
@@ -4424,7 +4424,7 @@ body.map-busy .sheetwin {
 .tokenedit input:focus,
 .tokenedit select:focus {
   outline: none;
-  border-color: var(--gold)
+  border-color: var(--gold-dark)
 }
 
 .teglyphs {
@@ -4458,7 +4458,7 @@ body.map-busy .sheetwin {
 }
 
 .teg.on {
-  border-color: var(--gold);
+  border-color: var(--gold-dark);
   background: var(--teal-deep)
 }
 
@@ -4510,7 +4510,7 @@ body.map-busy .sheetwin {
 
 .castopt:hover {
   background: var(--teal);
-  border-color: var(--gold)
+  border-color: var(--gold-dark)
 }
 
 .castopt small {

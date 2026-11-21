@@ -45,7 +45,7 @@
   margin: 2px 0 8px;
   padding: 10px;
   background: var(--surface);
-  border: 1px solid var(--gold);
+  border: 1px solid var(--gold-dark);
   border-radius: var(--radius-sm)
 }
 
@@ -72,7 +72,7 @@
   font-weight: 700;
   letter-spacing: 2.4px;
   text-transform: uppercase;
-  color: var(--gold)
+  color: var(--gold-dark)
 }
 
 .c20-prog--touch .sempty {
@@ -103,7 +103,7 @@
 
 .c20-prog--touch .tbbtn:active {
   color: var(--gold-bright);
-  border-color: var(--gold)
+  border-color: var(--gold-dark)
 }
 
 .c20-prog--touch input[type=text],
@@ -177,7 +177,7 @@
 .c20-prog--touch .woundbar i {
   display: block;
   height: 100%;
-  background: var(--gold)
+  background: var(--gold-dark)
 }
 
 .c20-prog--touch .opip {
@@ -252,7 +252,7 @@
 }
 
 .c20-prog--touch .progstep.on {
-  border-color: var(--gold)
+  border-color: var(--gold-dark)
 }
 
 .c20-prog--touch .progstep.locked {
@@ -384,7 +384,7 @@
   font-size: calc(11.5px * var(--fs));
   letter-spacing: 1.4px;
   text-transform: uppercase;
-  color: var(--gold)
+  color: var(--gold-dark)
 }
 
 .c20-prog--touch .gaintot {

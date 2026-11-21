@@ -187,14 +187,14 @@
 
 .qtyctl button:hover {
   color: var(--gold-bright);
-  border-color: var(--gold)
+  border-color: var(--gold-dark)
 }
 
 /* The cog beside the Equipped heading. The table's base look is in sheet.css;
    the Companion's is below, and an open cog is gold in both. */
 .c20-inv .cogbtn.on {
   color: var(--gold-bright);
-  border-color: var(--gold)
+  border-color: var(--gold-dark)
 }
 
 .handsctl {
@@ -232,7 +232,7 @@
 
 .gearrow.kind-armour { --kind: var(--info) }
 
-.gearrow.kind-kit { --kind: var(--gold-mid) }
+.gearrow.kind-kit { --kind: var(--gold) }
 
 .gearrow {
   border-left: 2px solid var(--kind, transparent)
@@ -384,7 +384,7 @@
   font-weight: 700;
   letter-spacing: 2.4px;
   text-transform: uppercase;
-  color: var(--gold)
+  color: var(--gold-dark)
 }
 
 .c20-inv--touch .sempty {
@@ -412,7 +412,7 @@
 
 .c20-inv--touch .tbbtn:active {
   color: var(--gold-bright);
-  border-color: var(--gold)
+  border-color: var(--gold-dark)
 }
 
 .c20-inv--touch .tool {
@@ -669,7 +669,7 @@
   right: 0;
   height: 2px;
   background: var(--gold-bright);
-  box-shadow: 0 0 6px var(--gold);
+  box-shadow: 0 0 6px var(--gold-dark);
   pointer-events: none;
   border-radius: var(--radius-xs)
 }
@@ -741,7 +741,7 @@
 .invcoin svg {
   width: calc(15px * var(--fs));
   height: calc(15px * var(--fs));
-  fill: color-mix(in srgb, var(--gold) 25%, transparent);
+  fill: color-mix(in srgb, var(--gold-dark) 25%, transparent);
   stroke: var(--gold-bright);
   stroke-width: 1.8;
   stroke-linecap: round
@@ -767,7 +767,7 @@
 
 /* Something just added (B2): a brief gold glow that fades. */
 @keyframes c20-inv-added {
-  from { border-color: var(--gold-bright); box-shadow: 0 0 0 2px color-mix(in srgb, var(--gold) 45%, transparent) }
+  from { border-color: var(--gold-bright); box-shadow: 0 0 0 2px color-mix(in srgb, var(--gold-dark) 45%, transparent) }
   to { border-color: var(--teal-deep); box-shadow: 0 0 0 0 transparent }
 }
 
@@ -784,7 +784,7 @@
   .gearrow.is-new,
   .pickopt.is-new {
     animation: none;
-    border-color: var(--gold)
+    border-color: var(--gold-dark)
   }
 }
 

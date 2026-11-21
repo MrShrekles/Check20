@@ -62,7 +62,7 @@
 
 .scfurl:hover {
   color: var(--gold-bright);
-  border-color: var(--gold)
+  border-color: var(--gold-dark)
 }
 
 /* Open, it is a caret you click to get the map back. Shut, it has to say what
@@ -77,7 +77,7 @@
 
 .scfurlcaret {
   font-size: calc(9px * var(--fs));
-  color: var(--gold)
+  color: var(--gold-dark)
 }
 
 /* Ten across and two deep, then it scrolls. A row of thirty cards is not a
@@ -134,7 +134,7 @@
 }
 
 .scenecard:hover {
-  border-color: var(--gold);
+  border-color: var(--gold-dark);
   transform: translateY(1px)
 }
 
@@ -271,7 +271,7 @@
 }
 
 .scfolder:hover {
-  border-color: var(--gold)
+  border-color: var(--gold-dark)
 }
 
 /* The drawer the open scene is in, so a shut folder still says the live page
@@ -298,7 +298,7 @@
 .scfoldicon svg {
   width: 22px;
   height: 22px;
-  stroke: var(--gold);
+  stroke: var(--gold-dark);
   fill: none;
   stroke-width: 1.6;
   stroke-linejoin: round
@@ -348,7 +348,7 @@
   background: var(--teal-deep);
   border-color: var(--gold-deep);
   border-left-width: 3px;
-  border-left-color: var(--gold);
+  border-left-color: var(--gold-dark);
   box-shadow: inset 2px 0 0 rgba(0, 0, 0, .45)
 }
 
@@ -392,7 +392,7 @@
 
 /* An open folder is a drawer that is out, not just a tile you clicked. */
 .scfolder.open {
-  border-color: var(--gold);
+  border-color: var(--gold-dark);
   background: var(--teal-deep)
 }
 
@@ -414,7 +414,7 @@
 
 /* Dropped on the strip itself, a scene comes out of its folder. */
 .scenestrip.dropon {
-  outline: 1px dashed var(--gold);
+  outline: 1px dashed var(--gold-dark);
   outline-offset: 3px;
   border-radius: var(--radius-pointer)
 }
@@ -516,7 +516,7 @@
 
 .sctint:hover {
   color: var(--gold-bright);
-  border-color: var(--gold)
+  border-color: var(--gold-dark)
 }
 
 .sctint.on {
@@ -543,7 +543,7 @@
 
 .scstep:hover {
   color: var(--gold-bright);
-  border-color: var(--gold)
+  border-color: var(--gold-dark)
 }
 
 .scstep.on {
@@ -603,7 +603,7 @@
   display: block;
   width: 0;
   height: 100%;
-  background: var(--gold);
+  background: var(--gold-dark);
   transition: width .15s
 }
 
@@ -646,12 +646,12 @@
 .sceneadd span {
   font-size: calc(17px * var(--fs));
   line-height: 1;
-  color: var(--gold)
+  color: var(--gold-dark)
 }
 
 .sceneadd:hover {
   color: var(--gold-bright);
-  border-color: var(--gold)
+  border-color: var(--gold-dark)
 }
 
 /* The river starts below the bar, so a docked window never sits under a card. */

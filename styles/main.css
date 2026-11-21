@@ -7,14 +7,14 @@
     --theme-hover: rgb(50, 100, 100);
     --theme-alt: rgb(50, 75, 75);
     --theme-dark: rgb(40, 50, 50);
-    --gold: goldenrod;
+    /* --gold (goldenrod) comes from tokens.css, loaded first. */
     --darkgold: darkgoldenrod;
     --white: whitesmoke;
     --cream: #d9b382;
     --rust: #a45e3b;
     --hate: rgb(95, 45, 25);
-    --border-radius: 10px;
-    --box-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
+    --border-radius: var(--radius-md);
+    --box-shadow: var(--shadow);
     --box-hover: 0 0 8px 2px black;
     --padding: .5vw;
 
@@ -22,34 +22,33 @@
     --page-width: 850px;
     --page-gap: 3rem;
 
-    /* Grayscale Desaturated Dark */
-    --dark-1: #0a0a0a;
-    --dark-2: #1e1e1e;
-    --dark-3: #3a3a3a;
-    /* Slate-Teal Theme (Darkslategrey-inspired) */
-    --theme-1: #1b2c2c;
-    --theme-2: #2f4f4f;
-    --theme-3: #4c6e6e;
+    /* Old names, kept as aliases of tokens.css (same values). New rules use the token names. */
+    --dark-1: var(--bg);
+    --dark-2: var(--surface);
+    --dark-3: var(--edge);
+    --theme-1: var(--teal-deep);
+    --theme-2: var(--teal);
+    --theme-3: var(--teal-soft);
     /* Warm (earthy/red-brown tones) */
     --warm-1: #5f2d19;
     --warm-2: #8b4a2f;
-    --warm-3: #d9b382;
+    --warm-3: var(--cream);
     /* Gold (vibrant highlight tones) */
-    --gold-1: #664900;
-    --gold-2: #af8000;
-    --gold-3: #ffd700;
+    --gold-1: var(--gold-deep);
+    --gold-2: var(--gold-dark);
+    --gold-3: var(--gold-bright);
     /* Green (natural, muted) */
     --green-1: #121b12;
     --green-2: #3a5f3a;
     --green-3: #8fbf8f;
     /* Text */
-    --text-plain: #fffaf0;
-    --text-gold: #ffd700;
-    --text-cream: #f0e5c5;
-    /* Red */
-    --red-1: red;
-    --red-2: rgb(255, 100, 100);
-    --red-3: pink;
+    --text-plain: var(--text);
+    --text-gold: var(--gold-bright);
+    --text-cream: var(--text-soft);
+    /* Red: the status colour (R16), and a wash of it where pink was */
+    --red-1: var(--danger);
+    --red-2: var(--danger);
+    --red-3: rgb(var(--danger-rgb) / .35);
 }
 
 *,

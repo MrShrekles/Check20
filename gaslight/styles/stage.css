@@ -116,7 +116,7 @@
   right: 2px;
   bottom: 0;
   font-size: calc(8px * var(--fs));
-  color: var(--gold);
+  color: var(--gold-dark);
   transition: transform .14s
 }
 
@@ -126,7 +126,7 @@
 
 .foldbtn:hover {
   color: var(--gold-bright);
-  border-color: var(--gold)
+  border-color: var(--gold-dark)
 }
 
 /* Lit while one of the tools inside it is the live tool, so a folded rail
@@ -165,7 +165,7 @@
 }
 
 .winbtn:hover {
-  border-color: var(--gold)
+  border-color: var(--gold-dark)
 }
 
 .winbtn.on {
@@ -234,7 +234,7 @@ canvas.tool-select {
   text-transform: uppercase;
   color: var(--gold-bright);
   background: rgba(10, 10, 10, .55);
-  border: 2px dashed var(--gold);
+  border: 2px dashed var(--gold-dark);
   border-radius: var(--radius-pointer);
   pointer-events: none
 }
@@ -389,7 +389,7 @@ canvas.tool-erase {
   font-size: calc(10px * var(--fs));
   letter-spacing: 2px;
   text-transform: uppercase;
-  color: var(--gold);
+  color: var(--gold-dark);
   padding-right: 4px
 }
 
@@ -444,7 +444,7 @@ canvas.tool-erase {
   z-index: 30;
   width: 206px;
   background: var(--surface);
-  border: 1px solid var(--gold);
+  border: 1px solid var(--gold-dark);
   border-radius: var(--radius-pointer);
   box-shadow: 0 10px 30px rgba(0, 0, 0, .65);
   padding: 10px;
@@ -517,7 +517,7 @@ canvas.tool-erase {
 }
 
 .glyphbtn:hover {
-  border-color: var(--gold)
+  border-color: var(--gold-dark)
 }
 
 .glyphbtn.on {
@@ -543,7 +543,7 @@ canvas.tool-erase {
 }
 
 .pop .tbbtn.lit {
-  border-color: var(--gold);
+  border-color: var(--gold-dark);
   color: var(--gold-bright)
 }
 
@@ -560,7 +560,7 @@ canvas.tool-erase {
 
 .textentry input {
   background: var(--bg);
-  border: 1px solid var(--gold);
+  border: 1px solid var(--gold-dark);
   font-size: calc(14px * var(--fs));
   min-width: 140px
 }
@@ -571,7 +571,7 @@ canvas.tool-erase {
   bottom: 16px;
   transform: translateX(-50%);
   background: var(--surface);
-  border: 1px solid var(--gold);
+  border: 1px solid var(--gold-dark);
   color: var(--gold-bright);
   font-size: calc(12px * var(--fs));
   letter-spacing: .5px;
@@ -621,7 +621,7 @@ canvas.tool-erase {
 }
 
 .arrivalbanner button:hover {
-  border-color: var(--gold)
+  border-color: var(--gold-dark)
 }
 
 /* glossary tooltip */
@@ -630,7 +630,7 @@ canvas.tool-erase {
   z-index: 60;
   max-width: 270px;
   background: var(--surface);
-  border: 1px solid var(--gold);
+  border: 1px solid var(--gold-dark);
   border-radius: var(--radius-sm);
   padding: 8px 10px;
   font-size: calc(12px * var(--fs));
@@ -660,7 +660,7 @@ canvas.tool-erase {
 }
 
 .gterm {
-  border-bottom: 1px dotted var(--gold);
+  border-bottom: 1px dotted var(--gold-dark);
   cursor: help
 }
 
@@ -715,7 +715,7 @@ canvas.tool-erase {
 }
 
 .turncard.linked:hover {
-  border-color: var(--gold);
+  border-color: var(--gold-dark);
   background: var(--teal-deep)
 }
 
@@ -770,7 +770,7 @@ canvas.tool-erase {
 
 .inote.mine {
   color: var(--gold-bright);
-  border-color: var(--gold)
+  border-color: var(--gold-dark)
 }
 
 .turncard .iv {
@@ -823,7 +823,7 @@ canvas.tool-erase {
   font-size: calc(9.5px * var(--fs));
   letter-spacing: 1.6px;
   text-transform: uppercase;
-  color: var(--gold)
+  color: var(--gold-dark)
 }
 
 .ielapsed {
@@ -871,7 +871,7 @@ canvas.tool-erase {
 }
 
 .tstate:hover:not(:disabled) {
-  border-color: var(--gold);
+  border-color: var(--gold-dark);
   color: var(--gold-bright)
 }
 
@@ -888,7 +888,7 @@ canvas.tool-erase {
 
 .tstate.end {
   color: var(--gold-bright);
-  border-color: var(--gold)
+  border-color: var(--gold-dark)
 }
 
 .tstate.end:hover {
@@ -1043,7 +1043,7 @@ canvas.tool-erase {
 .keysbtn:hover {
   opacity: 1;
   color: var(--gold-bright);
-  border-color: var(--gold)
+  border-color: var(--gold-dark)
 }
 
 .keysbtn svg {
@@ -1165,7 +1165,7 @@ canvas.tool-erase {
   line-height: 14px;
   white-space: nowrap;
   color: var(--gold-bright);
-  border: 1px solid var(--gold);
+  border: 1px solid var(--gold-dark);
   border-radius: var(--radius-pill)
 }
 
@@ -1239,7 +1239,7 @@ body.cards-quiet .pop {
   z-index: 45;
   display: none;
   background: var(--glass-solid);
-  border: 1px solid var(--gold);
+  border: 1px solid var(--gold-dark);
   border-radius: var(--radius-pointer);
   box-shadow: var(--shadow-lg)
 }
@@ -1309,7 +1309,7 @@ body.cards-quiet .pop {
 
 .taok {
   color: var(--gold-bright);
-  border-color: var(--gold)
+  border-color: var(--gold-dark)
 }
 
 .taval {
@@ -1339,7 +1339,7 @@ body.cards-quiet .pop {
   display: flex;
   flex-direction: column;
   background: var(--glass-solid);
-  border: 1px solid var(--gold);
+  border: 1px solid var(--gold-dark);
   border-radius: var(--radius-pointer);
   box-shadow: var(--shadow-lg)
 }

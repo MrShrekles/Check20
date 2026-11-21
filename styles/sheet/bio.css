@@ -161,7 +161,7 @@
 
 .npcnote:focus {
   outline: none;
-  border-color: var(--gold)
+  border-color: var(--gold-dark)
 }
 
 /* The new contact: name and Add, then how far they trust you and a note. */
@@ -226,7 +226,7 @@
   font-weight: 700;
   letter-spacing: 2.4px;
   text-transform: uppercase;
-  color: var(--gold)
+  color: var(--gold-dark)
 }
 
 .c20-bio--touch .hint {
@@ -248,7 +248,7 @@
 
 .c20-bio--touch .tbbtn:active {
   color: var(--gold-bright);
-  border-color: var(--gold)
+  border-color: var(--gold-dark)
 }
 
 .c20-bio--touch .bioprint .tbbtn {
@@ -364,7 +364,7 @@
 /* The loyalty bands, in the Companion's colours. */
 .c20-bio--touch .loy-hostile { color: var(--danger) }
 .c20-bio--touch .loy-suspicious { color: var(--warn) }
-.c20-bio--touch .loy-wary { color: var(--gold-mid) }
+.c20-bio--touch .loy-wary { color: var(--gold) }
 .c20-bio--touch .loy-neutral { color: var(--text-muted) }
 .c20-bio--touch .loy-friendly { color: var(--info) }
 .c20-bio--touch .loy-loyal { color: var(--ok) }

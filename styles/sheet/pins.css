@@ -107,7 +107,7 @@
 .qbsheet:hover,
 .qbsheet.on {
   color: var(--gold-bright);
-  border-color: var(--gold)
+  border-color: var(--gold-dark)
 }
 
 .qbpins {
@@ -153,7 +153,7 @@
 }
 
 .qbuse:hover {
-  border-color: var(--gold)
+  border-color: var(--gold-dark)
 }
 
 .qbuse small {
@@ -186,7 +186,7 @@
 
 /* A stance held (B11) is a choice, not harm: gold, not the condition red. */
 .qbpin.kind-stance.on .qbuse {
-  border-color: var(--gold)
+  border-color: var(--gold-dark)
 }
 
 .qbx {

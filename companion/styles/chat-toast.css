@@ -15,7 +15,7 @@
     gap: 10px;
     padding: 10px 12px;
     background: var(--surface-2, #282828);
-    border: 1px solid var(--gold-mid, goldenrod);
+    border: 1px solid var(--gold, goldenrod);
     border-radius: var(--radius-lg);
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
     opacity: 0;
@@ -34,7 +34,7 @@
 .chat-toast-title {
     font-size: calc(12px * var(--fs));
     font-weight: 800;
-    color: var(--gold-mid, goldenrod);
+    color: var(--gold, goldenrod);
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -51,9 +51,9 @@
 .chat-toast-view {
     flex-shrink: 0;
     background: var(--gold-dim, rgba(218, 165, 32, 0.15));
-    border: 1px solid var(--gold-mid, goldenrod);
+    border: 1px solid var(--gold, goldenrod);
     border-radius: var(--radius-pill);
-    color: var(--gold-mid, goldenrod);
+    color: var(--gold, goldenrod);
     font: inherit;
     font-size: calc(12px * var(--fs));
     font-weight: 800;

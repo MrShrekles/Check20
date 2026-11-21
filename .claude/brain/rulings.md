@@ -57,7 +57,7 @@ What the user has ruled, one line each, with where the rule lives in code. Read 
 - Narrator (never GM), Companion, Off-Action, Armor (never Armour), ft. No em dashes in UI text or docs.
 - UI is tight overall; rolls and attack cards get room; chat is soft, low contrast and easy to read.
 - The HP bar keeps its strong green, orange and red.
-- Colours: the website's `--gold` (goldenrod) keeps the name and the apps' darker gold is renamed; reds fold into `--danger`; Advantage green and ally and NPC blues fold into the status colours. Not built: spec S3.
+- Colours: the website's `--gold` (goldenrod) keeps the name and the apps' darker gold is renamed; reds fold into `--danger`; Advantage green and ally and NPC blues fold into the status colours. Built 2026-11-21: `styles/tokens.css` (`--gold`, `--gold-dark`, `--danger-deep`), website aliases in `styles/main.css`, notes `gaslight/docs/notes/s3-colours.md`.
 - A character's colours follow it between the VTT and the Companion; they never tint roll cards or shared chat.
 - The glossary is kept in display order in `data/glossary.json`; Bolster and other class resources are not in it.
 

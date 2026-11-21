@@ -146,18 +146,25 @@ for (const p of ['active-sheet', 'narrator', 'home', 'create-char', 'moderation'
   ok(read(`companion/${p}.html`).includes('fonts.googleapis.com/css2?family=Playfair+Display'), `companion/${p}.html loads Playfair Display`);
 }
 
-// The website: main.css should load tokens.css and keep its old names as aliases.
-// Not done in batch 9 (main.css had the user's uncommitted edits); this turns into
-// a hard check the moment main.css imports tokens.css.
+// The website: every page that loads main.css loads tokens.css first (spec S3),
+// and main.css keeps its old names only as aliases of tokens.
 const main = read('styles/main.css');
-if (/@import\s+(url\()?['"]?\.?\/?tokens\.css/.test(main)) {
-  const mainRoot = main.slice(main.indexOf(':root'), main.indexOf('}', main.indexOf(':root')));
-  for (const n of ['dark-1', 'dark-2', 'dark-3', 'theme-1', 'theme-2', 'theme-3', 'gold-1', 'gold-2', 'gold-3', 'text-plain', 'text-cream', 'border-radius']) {
-    ok(new RegExp(`--${n}\\s*:\\s*var\\(--`).test(mainRoot), `main.css keeps --${n} as an alias of a token`);
-  }
-} else {
-  console.log('  PENDING  styles/main.css does not load tokens.css yet (batch 9 notes, "Needs a ruling")');
+const sitePages = readdirSync(root).filter(f => f.endsWith('.html') && read(f).includes('href="styles/main.css"'));
+ok(sitePages.length > 20, `the website pages that load main.css: ${sitePages.length}`);
+for (const p of sitePages) {
+  const html = read(p), t = html.indexOf('href="styles/tokens.css"');
+  ok(t >= 0 && t < html.indexOf('href="styles/main.css"'), `${p} loads tokens.css before main.css`);
 }
+const mainRoot = main.slice(main.indexOf(':root'), main.indexOf('}', main.indexOf(':root')));
+for (const n of ['dark-1', 'dark-2', 'dark-3', 'theme-1', 'theme-2', 'theme-3', 'gold-1', 'gold-2', 'gold-3', 'text-plain', 'text-cream', 'border-radius', 'red-1', 'red-2', 'red-3']) {
+  ok(new RegExp(`--${n}\\s*:\\s*(rgb\\()?var\\(--`).test(mainRoot), `main.css keeps --${n} as an alias of a token`);
+}
+// R16: --gold is goldenrod everywhere; the apps' darker gold is --gold-dark.
+ok(!/(?<![\w-])--gold\s*:/.test(mainRoot), 'main.css does not define its own --gold');
+ok(/--gold\s*:\s*#daa520/i.test(darkBlock) && /--gold-dark\s*:\s*#af8000/i.test(darkBlock), 'tokens.css: --gold is goldenrod, --gold-dark is #af8000');
+ok(/--gold-dark\s*:/.test(lightBlock), 'tokens.css: --gold-dark in the light theme');
+const midLeft = [...appFiles, 'styles/tokens.css'].filter(f => read(f).includes('--gold-mid'));
+ok(!midLeft.length, `--gold-mid is retired: ${midLeft.join(', ')}`);
 
 console.log(`\n  ${pass} passed, ${fail} failed\n`);
 for (const f of fails) console.log('  FAIL  ' + f + '\n');

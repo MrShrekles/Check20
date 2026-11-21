@@ -17,7 +17,7 @@
   font-size: calc(10px * var(--fs));
   letter-spacing: 2px;
   text-transform: uppercase;
-  color: var(--gold)
+  color: var(--gold-dark)
 }
 
 .subgroup {
@@ -43,7 +43,7 @@
 }
 
 .subbar input[type=range] {
-  accent-color: var(--gold);
+  accent-color: var(--gold-dark);
   width: 90px
 }
 

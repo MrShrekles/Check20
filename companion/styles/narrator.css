@@ -182,7 +182,7 @@ body[data-page-title="Narrator"] {
 .prow--expandable:hover { background: rgb(var(--ink-rgb) / 0.03); }
 .prow--open { border-bottom: none; }
 
-.prow-stat--xp { color: var(--gold-mid); }
+.prow-stat--xp { color: var(--gold); }
 
 .prow-detail {
     border-bottom: 1px solid var(--line);
@@ -328,7 +328,7 @@ details.minion-card[open] .minion-chevron {
     flex-shrink: 0;
 }
 .char-role-badge--npc    { background: rgba(var(--accent1-rgb, 80,160,180), 0.2); color: var(--accent1, #50a0b4); }
-.char-role-badge--minion { background: rgba(220, 80, 80, 0.18); color: var(--danger); }
+.char-role-badge--minion { background: rgb(var(--danger-rgb) / 0.18); color: var(--danger); }
 
 /* ── PLAYER EDIT DIALOG ───────────────────────────────────────────── */
 
@@ -390,7 +390,7 @@ details.minion-card[open] .minion-chevron {
 
 .nar-dialog-action--danger {
     color: var(--danger);
-    border-color: rgba(224, 85, 85, 0.3);
+    border-color: rgb(var(--danger-rgb) / 0.3);
 }
 
 .nar-dialog-action--cancel {
@@ -425,7 +425,7 @@ details.minion-card[open] .minion-chevron {
 
 .privacy-btn--active {
     opacity: 1;
-    color: var(--gold-mid);
+    color: var(--gold);
 }
 
 body.privacy-mode .room-badge-code {
@@ -786,14 +786,14 @@ body.privacy-mode .prow-name {
     color: var(--accent2-text);
     background: rgba(128,128,128,0.15);
 }
-.gen-npc-loyalty[data-loyalty="loyal"]        { color: var(--ok); background: rgba(108,200,122,0.15); }
-.gen-npc-loyalty[data-loyalty="friendly"]     { color: var(--info); background: rgba(100,180,220,0.15); }
+.gen-npc-loyalty[data-loyalty="loyal"]        { color: var(--ok); background: rgb(var(--ok-rgb) / 0.15); }
+.gen-npc-loyalty[data-loyalty="friendly"]     { color: var(--info); background: rgb(var(--info-rgb) / 0.15); }
 .gen-npc-loyalty[data-loyalty="neutral"]      { color: var(--text-muted); background: rgba(128,128,128,0.12); }
-.gen-npc-loyalty[data-loyalty="wary"]         { color: var(--gold-mid); background: rgba(212,196,74,0.15); }
+.gen-npc-loyalty[data-loyalty="wary"]         { color: var(--gold); background: rgba(212,196,74,0.15); }
 .gen-npc-loyalty[data-loyalty="suspicious"]   { color: var(--warn); background: rgba(232,144,64,0.15); }
-.gen-npc-loyalty[data-loyalty="hostile"]      { color: var(--danger); background: rgba(224,96,96,0.15); }
+.gen-npc-loyalty[data-loyalty="hostile"]      { color: var(--danger); background: rgb(var(--danger-rgb) / 0.15); }
 .gen-npc-loyalty[data-loyalty="conflicted"]   { color: var(--arcane); background: rgba(176,128,224,0.15); }
-.gen-npc-loyalty[data-loyalty="opportunistic"]{ color: var(--gold-mid); background: rgba(212,168,64,0.15); }
+.gen-npc-loyalty[data-loyalty="opportunistic"]{ color: var(--gold); background: rgba(212,168,64,0.15); }
 
 .gen-npc-btns {
     display: flex;
@@ -1458,7 +1458,7 @@ body.privacy-mode .prow-name {
     color: var(--accent2-text);
     flex-shrink: 0;
 }
-.enc-init-badge--enemy  { background: rgba(224,85,85,0.15); border-color: rgba(224,85,85,0.4); color: var(--danger); }
+.enc-init-badge--enemy  { background: rgb(var(--danger-rgb) / 0.15); border-color: rgb(var(--danger-rgb) / 0.4); color: var(--danger); }
 
 .enc-link-btn   { color: var(--accent-text); font-size: calc(13px * var(--fs)); padding: 2px 4px; }
 
@@ -1476,7 +1476,7 @@ body.privacy-mode .prow-name {
 .enc-group-header {
     display: flex; align-items: center; gap: 8px;
     padding: 8px 10px 6px;
-    border-bottom: 1px solid rgba(224,85,85,0.2);
+    border-bottom: 1px solid rgb(var(--danger-rgb) / 0.2);
 }
 .enc-group-label { font-size: calc(11px * var(--fs)); font-weight: 800; color: var(--danger); text-transform: uppercase; letter-spacing: 0.08em; flex: 1; }
 .enc-group-count { font-size: calc(10px * var(--fs)); color: var(--text-muted); }
@@ -1492,7 +1492,7 @@ body.privacy-mode .prow-name {
 .enc-enemy-row--defeated .enc-name { text-decoration: line-through; }
 .enc-init-mini {
     min-width: 22px; height: 22px; border-radius: var(--radius-sm);
-    background: rgba(224,85,85,0.15); border: 1px solid rgba(224,85,85,0.35);
+    background: rgb(var(--danger-rgb) / 0.15); border: 1px solid rgb(var(--danger-rgb) / 0.35);
     font-size: calc(11px * var(--fs)); font-weight: 800; color: var(--danger);
     display: grid; place-items: center; flex-shrink: 0;
 }
@@ -1515,14 +1515,14 @@ body.privacy-mode .prow-name {
 }
 .enc-cond-summary::-webkit-details-marker { display: none; }
 .enc-cond-count {
-    background: rgba(224,85,85,0.2); color: var(--danger);
+    background: rgb(var(--danger-rgb) / 0.2); color: var(--danger);
     border-radius: var(--radius-pill); padding: 0 5px; font-size: calc(9px * var(--fs));
 }
 .enc-cond-tags { display: flex; flex-wrap: wrap; gap: 4px; padding: 4px 0 2px; }
 .enc-cond-tag  {
     font-size: calc(10px * var(--fs)); padding: 2px 6px; border-radius: var(--radius-pill);
-    background: rgba(224,85,85,0.18); color: var(--danger);
-    cursor: pointer; border: 1px solid rgba(224,85,85,0.35);
+    background: rgb(var(--danger-rgb) / 0.18); color: var(--danger);
+    cursor: pointer; border: 1px solid rgb(var(--danger-rgb) / 0.35);
 }
 .enc-cond-picker { display: flex; flex-wrap: wrap; gap: 4px; padding: 4px 0 2px; }
 .enc-cond-pick {
@@ -1530,7 +1530,7 @@ body.privacy-mode .prow-name {
     background: var(--surface-2); border: 1px solid var(--line);
     color: var(--text-muted); cursor: pointer;
 }
-.enc-cond-pick.is-on { background: rgba(224,85,85,0.18); border-color: rgba(224,85,85,0.4); color: var(--danger); }
+.enc-cond-pick.is-on { background: rgb(var(--danger-rgb) / 0.18); border-color: rgb(var(--danger-rgb) / 0.4); color: var(--danger); }
 
 /* Initiative micro block */
 .enc-enemy-row { display: block; }
@@ -1951,7 +1951,7 @@ body.privacy-mode .prow-name {
 .room-btn:active { background: var(--surface-2); }
 .room-btn--primary { border-color: var(--accent-mid); color: var(--accent-text); }
 .room-btn--primary:active { background: var(--accent-dim); }
-.room-btn--danger { color: var(--danger); border-color: rgba(217, 112, 112, 0.4); }
+.room-btn--danger { color: var(--danger); border-color: rgb(var(--danger-rgb) / 0.4); }
 
 .rooms-actions {
     display: flex;

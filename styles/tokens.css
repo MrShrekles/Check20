@@ -2,9 +2,10 @@
    Check20 design tokens — one file, both apps.
 
    Imported first by the Gaslight table (gaslight/*.html) and by the companion
-   (companion/*.html), so the two cannot drift. The website's own main.css has
-   older names for the same palette; it does not load this file yet (batch 9
-   left it: main.css had uncommitted edits, see gaslight/docs/notes/B9-style.md).
+   (companion/*.html), so the two cannot drift. The website loads it too, just
+   before main.css, whose older names are now aliases of these (spec S3, notes
+   gaslight/docs/notes/s3-colours.md). --gold is goldenrod everywhere; the apps'
+   darker accent gold is --gold-dark.
 
    Two themes. Dark is the standard; light is a parchment palette applied by
    data-theme="light" on <html>. Every colour below is redefined for light, so
@@ -44,8 +45,8 @@
 
   /* ---- gold ---- */
   --gold-deep: #664900;
-  --gold: #af8000;
-  --gold-mid: #daa520;        /* goldenrod: the companion's highlight */
+  --gold-dark: #af8000;        /* the apps' darker accent gold (was --gold) */
+  --gold: #daa520;             /* goldenrod: the website's gold and the companion's highlight */
   --gold-bright: #ffd700;
 
   /* ---- warm ---- */
@@ -79,6 +80,7 @@
   --danger: #ff7a7a;
   --danger-bg: #5a1616;
   --danger-bg-strong: #7a1c1c;
+  --danger-deep: #b41e1e;     /* critical failure, down, condition fills */
   --warn: #ff9060;
   --ok: #7fd17f;
   --info: #8fbde0;
@@ -88,6 +90,7 @@
   --warn-rgb: 255 144 96;
   --ok-rgb: 127 209 127;
   --info-rgb: 143 189 224;
+  --danger-deep-rgb: 180 30 30;
 
   /* ---- lines and focus ---- */
   --line: rgba(70, 100, 100, .35);         /* teal hairline between rows */
@@ -159,8 +162,8 @@
   --teal-text: #4a6861;
 
   --gold-deep: #e2d2a0;
-  --gold: #7d5f0e;
-  --gold-mid: #82620c;
+  --gold-dark: #7d5f0e;
+  --gold: #82620c;
   --gold-bright: #5c4400;
 
   --cream: #6b5a3c;
@@ -187,6 +190,7 @@
   --danger: #a02424;
   --danger-bg: #f0cfcf;
   --danger-bg-strong: #e3b4b4;
+  --danger-deep: #7a1414;
   --warn: #9a4418;
   --ok: #2e6b2e;
   --info: #2a5f8a;
@@ -195,6 +199,7 @@
   --warn-rgb: 154 68 24;
   --ok-rgb: 46 107 46;
   --info-rgb: 42 95 138;
+  --danger-deep-rgb: 122 20 20;
 
   --line: rgba(70, 95, 90, .32);
   --line-strong: rgba(70, 95, 90, .55);

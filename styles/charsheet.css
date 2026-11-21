@@ -8,7 +8,7 @@
    "Print in black and white" switch (.ps-bw) turns that off. */
 
 .ps-page {
-  --ps-a1: var(--gold-mid);
+  --ps-a1: var(--gold);
   --ps-a2: var(--teal-soft);
   max-width: 230mm;
   margin: 0 auto;
@@ -25,14 +25,14 @@ body.ps-body { background: var(--bg); margin: 0; }
   color: var(--text); font: 10pt/1.4 var(--font-body);
   display: flex; flex-wrap: wrap; gap: var(--space-3) var(--space-5); align-items: center;
 }
-.ps-bar h1 { font: 700 14pt var(--font-head); color: var(--gold-mid); margin: 0; flex: 1 1 100%; }
+.ps-bar h1 { font: 700 14pt var(--font-head); color: var(--gold); margin: 0; flex: 1 1 100%; }
 .ps-bar label { display: inline-flex; gap: var(--space-2); align-items: center; }
 .ps-bar select, .ps-bar button, .ps-bar input[type="file"] {
   background: var(--surface-2); color: var(--text); border: 1px solid var(--edge);
   border-radius: var(--radius-sm); padding: var(--space-1) var(--space-2); font: inherit;
 }
 .ps-bar button { cursor: pointer; }
-.ps-bar button.ps-go { background: var(--gold-deep); border-color: var(--gold); font-weight: 700; }
+.ps-bar button.ps-go { background: var(--gold-deep); border-color: var(--gold-dark); font-weight: 700; }
 .ps-bar button:focus-visible, .ps-bar select:focus-visible { outline: 2px solid var(--focus); }
 .ps-pages { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); flex: 1 1 100%; }
 .ps-note { flex: 1 1 100%; color: var(--text-muted); margin: 0; font-size: 9pt; }

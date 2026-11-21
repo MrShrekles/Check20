@@ -53,7 +53,7 @@
 }
 
 .c20-spells .spcastfrom.byhand {
-  color: var(--gold);
+  color: var(--gold-dark);
   opacity: 1
 }
 
@@ -107,7 +107,7 @@
 
 .c20-spells .spellsort button.on {
   color: var(--gold-bright);
-  border-color: var(--gold)
+  border-color: var(--gold-dark)
 }
 
 .c20-spells .spellorigin {
@@ -120,7 +120,7 @@
   font-weight: 700;
   letter-spacing: 2px;
   text-transform: uppercase;
-  color: var(--gold)
+  color: var(--gold-dark)
 }
 
 .c20-spells .spellorigin .opip {
@@ -165,7 +165,7 @@
   font-weight: 700;
   letter-spacing: 2.4px;
   text-transform: uppercase;
-  color: var(--gold)
+  color: var(--gold-dark)
 }
 
 .c20-spells--touch .sempty {
@@ -196,7 +196,7 @@
 
 .c20-spells--touch .tbbtn:active {
   color: var(--gold-bright);
-  border-color: var(--gold)
+  border-color: var(--gold-dark)
 }
 
 .c20-spells--touch select,
@@ -272,7 +272,7 @@
 
 .c20-spells--touch .subtabs button.on {
   color: var(--gold-bright);
-  border-color: var(--gold)
+  border-color: var(--gold-dark)
 }
 
 .c20-spells--touch .subtabs button b {
@@ -496,7 +496,7 @@
 .c20-spells--touch .tiercost {
   font-family: var(--font-mono);
   font-size: calc(12.5px * var(--fs));
-  color: var(--gold)
+  color: var(--gold-dark)
 }
 
 .c20-spells--touch .tiercost.short {

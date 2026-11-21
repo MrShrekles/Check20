@@ -99,12 +99,12 @@
 
 .plbtn:hover {
   color: var(--gold-bright);
-  border-color: var(--gold)
+  border-color: var(--gold-dark)
 }
 
 .plset.adj .monpl {
   color: var(--gold-bright);
-  border-color: var(--gold)
+  border-color: var(--gold-dark)
 }
 
 .plreset {
@@ -197,7 +197,7 @@
 
 .statedit input:focus,
 .dmgedit:focus {
-  border-color: var(--gold);
+  border-color: var(--gold-dark);
   outline: none
 }
 
@@ -316,7 +316,7 @@
 
 .chkpick button.on {
   color: var(--gold-bright);
-  border-color: var(--gold);
+  border-color: var(--gold-dark);
   background: var(--teal)
 }
 
@@ -349,7 +349,7 @@
   font-family: var(--font-mono);
   letter-spacing: 0;
   text-transform: none;
-  color: var(--gold)
+  color: var(--gold-dark)
 }
 
 .speffect p {
@@ -443,7 +443,7 @@
 .gencard {
   background: var(--bg);
   border: 1px solid var(--teal-deep);
-  border-left: 2px solid var(--gold);
+  border-left: 2px solid var(--gold-dark);
   border-radius: var(--radius-sm);
   padding: 7px 9px
 }

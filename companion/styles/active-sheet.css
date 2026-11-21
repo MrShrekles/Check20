@@ -226,8 +226,8 @@ body[data-page-title="Active-Sheet"] {
 }
 
 .chip[aria-pressed="true"] {
-    background: rgba(180, 30, 30, 0.35);
-    border-color: rgba(220, 70, 70, 0.8);
+    background: rgb(var(--danger-deep-rgb) / 0.35);
+    border-color: rgb(var(--danger-rgb) / 0.8);
     color: var(--danger);
 }
 
@@ -340,7 +340,7 @@ body[data-page-title="Active-Sheet"] {
     gap: 4px;
     padding: 5px 12px;
     background: var(--glass-solid);
-    border-top: 1px solid rgba(220, 70, 70, 0.25);
+    border-top: 1px solid rgb(var(--danger-rgb) / 0.25);
     backdrop-filter: blur(8px);
 }
 
@@ -350,11 +350,11 @@ body[data-page-title="Active-Sheet"] {
     font-size: calc(10px * var(--fs));
     font-weight: 700;
     letter-spacing: 0.04em;
-    border: 1px solid rgba(220, 70, 70, 0.45);
+    border: 1px solid rgb(var(--danger-rgb) / 0.45);
     border-radius: var(--radius-pill);
     padding: 2px 8px;
     color: var(--danger);
-    background: rgba(180, 30, 30, 0.2);
+    background: rgb(var(--danger-deep-rgb) / 0.2);
     white-space: nowrap;
 }
 
@@ -1555,7 +1555,7 @@ body[data-page-title="Active-Sheet"] {
 }
 
 .cast-role-badge--npc    { background: rgba(120,120,120,0.2); color: var(--text-muted); }
-.cast-role-badge--minion { background: rgba(180,80,80,0.2);   color: var(--danger); }
+.cast-role-badge--minion { background: rgb(var(--danger-rgb) / 0.2);   color: var(--danger); }
 
 .cast-hp-row {
     display: flex;
@@ -1703,7 +1703,7 @@ body[data-page-title="Active-Sheet"] {
 .rj-count {
     flex-shrink: 0;
     font-size: calc(11px * var(--fs));
-    color: var(--gold);
+    color: var(--gold-dark);
     border: 1px solid var(--line);
     border-radius: var(--radius-pill);
     padding: 1px 7px;
@@ -1805,7 +1805,7 @@ body[data-page-title="Active-Sheet"] {
     letter-spacing: 0.02em;
     color: var(--text-muted);
 }
-.handout-state--shown { color: var(--gold-mid); }
+.handout-state--shown { color: var(--gold); }
 
 .handout-reveal-btn,
 .handout-popup-btn {
@@ -1820,9 +1820,9 @@ body[data-page-title="Active-Sheet"] {
     flex-shrink: 0;
 }
 .handout-popup-btn {
-    border-color: var(--gold-mid);
+    border-color: var(--gold);
     background: var(--gold-dim);
-    color: var(--gold-mid);
+    color: var(--gold);
     font-weight: 700;
 }
 .handout-reveal-btn:active { background: var(--surface-3); }
@@ -1844,7 +1844,7 @@ body[data-page-title="Active-Sheet"] {
     overflow: hidden;
 }
 .arc-modal::backdrop { background: rgba(0, 0, 0, 0.7); }
-.arc-modal--accent { border-color: var(--gold-mid); }
+.arc-modal--accent { border-color: var(--gold); }
 
 .arc-modal-inner {
     display: flex;
@@ -1869,7 +1869,7 @@ body[data-page-title="Active-Sheet"] {
     font-size: calc(10px * var(--fs));
     letter-spacing: 0.18em;
     text-transform: uppercase;
-    color: var(--gold-mid);
+    color: var(--gold);
 }
 
 .give-item-name {
@@ -1940,7 +1940,7 @@ body[data-page-title="Active-Sheet"] {
     font-size: calc(10px * var(--fs));
     letter-spacing: 0.18em;
     text-transform: uppercase;
-    color: var(--gold-mid);
+    color: var(--gold);
 }
 
 .handout-popup-x {
@@ -1977,9 +1977,9 @@ body[data-page-title="Active-Sheet"] {
     padding: 10px;
     width: 100%;
     background: var(--gold-dim);
-    border: 1px solid var(--gold-mid);
+    border: 1px solid var(--gold);
     border-radius: var(--radius-md);
-    color: var(--gold-mid);
+    color: var(--gold);
     font: inherit;
     font-weight: 700;
     cursor: pointer;
@@ -2270,14 +2270,14 @@ body[data-page-title="Active-Sheet"] {
 
 .c20-card:hover { background: rgba(70,100,100,0.10); border-color: rgba(70,100,100,0.5); }
 
-.c20-card.is-adv { border-left-color: #60e090; }
+.c20-card.is-adv { border-left-color: var(--ok); }
 .c20-card.is-dis { border-left-color: var(--warn); }
 
 .c20-conds {
     margin-top: 8px;
     padding: 5px 10px;
-    background: rgba(180,30,30,0.12);
-    border: 1px solid rgba(220,70,70,0.2);
+    background: rgb(var(--danger-deep-rgb) / 0.12);
+    border: 1px solid rgb(var(--danger-rgb) / 0.2);
     border-radius: var(--radius-pointer);
     font-size: calc(11px * var(--fs));
     color: var(--danger);
@@ -2345,15 +2345,15 @@ body[data-page-title="Active-Sheet"] {
 .c20-call {
     display: flex; align-items: center; gap: 8px;
     padding: 8px 12px;
-    background: rgba(80,160,220,0.1);
-    border: 1px solid rgba(80,160,220,0.35);
+    background: rgb(var(--info-rgb) / 0.1);
+    border: 1px solid rgb(var(--info-rgb) / 0.35);
     border-radius: var(--radius-md);
 }
 
 .c20-call-label { font-size: calc(12px * var(--fs)); font-weight: 800; color: var(--info); letter-spacing: 0.06em; flex: 1; }
 .c20-call .c20-btn {
     font-size: calc(11px * var(--fs)); font-weight: 700; padding: 5px 12px;
-    background: rgba(80,160,220,0.2); border: 1px solid rgba(80,160,220,0.5);
+    background: rgb(var(--info-rgb) / 0.2); border: 1px solid rgb(var(--info-rgb) / 0.5);
     border-radius: var(--radius-pointer); color: var(--info); cursor: pointer;
 }
 .c20-call .c20-btn:active { opacity: 0.7; }
@@ -2480,7 +2480,7 @@ body[data-page-title="Active-Sheet"] {
 }
 
 .c20-poll-opt.is-mine {
-    border-color: var(--gold-mid);
+    border-color: var(--gold);
     background: var(--gold-dim);
 }
 
@@ -2501,7 +2501,7 @@ body[data-page-title="Active-Sheet"] {
 .c20-poll-fill {
     display: block;
     height: 100%;
-    background: var(--gold-mid);
+    background: var(--gold);
     border-radius: var(--radius-xs);
     transition: width 0.3s ease;
 }
@@ -2966,7 +2966,7 @@ body[data-page-title="Active-Sheet"] {
     transition: background 0.1s;
 }
 .reaction-chip.is-mine {
-    border-color: var(--gold-mid);
+    border-color: var(--gold);
     background: rgba(200,170,80,0.15);
 }
 .reaction-chip:active { transform: scale(0.95); }
@@ -3114,8 +3114,8 @@ body[data-page-title="Active-Sheet"] {
 /* ── ROLL DRAWER - CONDITIONS DISPLAY ──────────────────────────── */
 
 .drawer-conditions {
-    background: rgba(180, 30, 30, 0.12);
-    border: 1px solid rgba(220, 70, 70, 0.3);
+    background: rgb(var(--danger-deep-rgb) / 0.12);
+    border: 1px solid rgb(var(--danger-rgb) / 0.3);
     border-radius: var(--radius-md);
     padding: 8px 10px;
     margin: 8px 0 0;
@@ -3142,8 +3142,8 @@ body[data-page-title="Active-Sheet"] {
     gap: 8px;
     padding: 4px 8px;
     border-radius: var(--radius-pointer);
-    border: 1px solid rgba(220, 70, 70, 0.25);
-    background: rgba(180, 30, 30, 0.08);
+    border: 1px solid rgb(var(--danger-rgb) / 0.25);
+    background: rgb(var(--danger-deep-rgb) / 0.08);
 }
 
 .drawer-cond-name {
@@ -3256,7 +3256,7 @@ body[data-page-title="Active-Sheet"] {
     vertical-align: middle;
 }
 
-.equip-cat-weapon { background: rgba(180,80,80,0.2); color: var(--danger); }
+.equip-cat-weapon { background: rgb(var(--danger-rgb) / 0.2); color: var(--danger); }
 .equip-cat-armor  { background: rgba(80,120,200,0.2); color: var(--info); }
 .equip-cat-gear   { background: rgba(120,120,120,0.2); color: var(--text-muted); }
 
@@ -3575,8 +3575,8 @@ body[data-page-title="Active-Sheet"] {
 }
 /* "foe" is Gaslight's word for a monster taking its own turn rather than the
    grouped Enemy Turn; it is still the opposition. */
-.enc-turn-bar--enemy, .enc-turn-bar--foe { background: rgba(224,85,85,0.12);  border: 1px solid rgba(224,85,85,0.4);  color: var(--danger); }
-.enc-turn-bar--player { background: rgba(80,160,220,0.12); border: 1px solid rgba(80,160,220,0.4); color: var(--info); }
+.enc-turn-bar--enemy, .enc-turn-bar--foe { background: rgb(var(--danger-rgb) / 0.12);  border: 1px solid rgb(var(--danger-rgb) / 0.4);  color: var(--danger); }
+.enc-turn-bar--player { background: rgb(var(--info-rgb) / 0.12); border: 1px solid rgb(var(--info-rgb) / 0.4); color: var(--info); }
 .enc-turn-bar--npc    { background: rgba(155,114,207,0.12); border: 1px solid rgba(155,114,207,0.4); color: var(--arcane); }
 .enc-turn-bar--event  { background: var(--surface-2);          border: 1px solid var(--line);         color: var(--text-muted); }
 
@@ -3586,10 +3586,10 @@ body[data-page-title="Active-Sheet"] {
     border-radius: var(--radius-lg); padding: 10px 12px 8px; margin-bottom: 8px;
 }
 .enc-card--active { border-color: var(--accent-mid); background: var(--accent-dim); }
-.enc-card--player   { border-color: rgba(80,160,220,0.35); }
+.enc-card--player   { border-color: rgb(var(--info-rgb) / 0.35); }
 .enc-card--event    { border-color: rgba(201,162,39,0.35); }
 .enc-card--npc      { border-color: rgba(155,114,207,0.35); }
-.enc-card--targeted { border-color: rgba(255,80,80,0.5); background: rgb(var(--danger-rgb) / 0.06); }
+.enc-card--targeted { border-color: rgb(var(--danger-rgb) / 0.5); background: rgb(var(--danger-rgb) / 0.06); }
 .enc-card--clickable { cursor: pointer; }
 .enc-card--defeated { opacity: 0.5; }
 .enc-card--defeated .enc-name { text-decoration: line-through; }
@@ -3603,7 +3603,7 @@ body[data-page-title="Active-Sheet"] {
     font-size: calc(12px * var(--fs)); font-weight: 800; display: grid; place-items: center;
     color: var(--accent2-text, var(--accent-text)); flex-shrink: 0;
 }
-.enc-init-badge--player { background: rgba(80,160,220,0.15); border-color: rgba(80,160,220,0.45); color: var(--info); }
+.enc-init-badge--player { background: rgb(var(--info-rgb) / 0.15); border-color: rgb(var(--info-rgb) / 0.45); color: var(--info); }
 .enc-init-badge--npc    { background: rgba(155,114,207,0.15); border-color: rgba(155,114,207,0.4); color: var(--arcane); }
 
 .enc-name {
@@ -3672,7 +3672,7 @@ body[data-page-title="Active-Sheet"] {
     margin-left: auto;
     font-size: calc(13px * var(--fs));
     font-weight: 800;
-    color: var(--gold-mid);
+    color: var(--gold);
     white-space: nowrap;
 }
 
@@ -3756,7 +3756,7 @@ body[data-page-title="Active-Sheet"] {
 .c20-stat--dmg.is-empty { opacity: 0.6; }
 
 .c20-stat--dmg .c20-val {
-    color: var(--gold-mid);                                        /* fallback */
+    color: var(--gold);                                        /* fallback */
     color: color-mix(in srgb, var(--accent2-text) 68%, #ffe9b0);
     text-shadow: 0 0 20px var(--accent2-mid);
 }
@@ -3766,7 +3766,7 @@ body[data-page-title="Active-Sheet"] {
     font-weight: 700;
     letter-spacing: 0.07em;
     text-transform: uppercase;
-    color: var(--gold-mid);
+    color: var(--gold);
     color: color-mix(in srgb, var(--accent2-text) 62%, #ffe9b0);
     opacity: 0.85;
 }
@@ -3866,7 +3866,7 @@ body[data-page-title="Active-Sheet"] {
     letter-spacing: 0.11em;
 }
 .c20-outcome--ok {
-    color: var(--gold-mid);                                        /* fallback */
+    color: var(--gold);                                        /* fallback */
     color: color-mix(in srgb, var(--accent2-text) 58%, #ffe9b0);
 }
 .c20-outcome--fail    { color: var(--text-muted); opacity: 0.75; }
@@ -3906,7 +3906,7 @@ body[data-page-title="Active-Sheet"] {
 .c20-chip--dmg {
     border-color: var(--accent2-mid);
     background: var(--accent2-dim);
-    color: var(--gold-mid);
+    color: var(--gold);
     color: color-mix(in srgb, var(--accent2-text) 60%, #ffe9b0);
 }
 .c20-chip--check {
@@ -3915,8 +3915,8 @@ body[data-page-title="Active-Sheet"] {
     color: var(--text);
 }
 .c20-chip--cost {
-    border-color: rgba(127, 176, 216, 0.38);
-    background: rgba(127, 176, 216, 0.10);
+    border-color: rgb(var(--info-rgb) / 0.38);
+    background: rgb(var(--info-rgb) / 0.10);
     color: var(--info);
 }
 
@@ -3948,7 +3948,7 @@ body[data-page-title="Active-Sheet"] {
     box-shadow: 0 4px 20px -8px rgba(255, 215, 0, 0.4);
 }
 .c20-card.is-critfail {
-    border-left-color: #ff4444;
+    border-left-color: var(--danger-deep);
     background: linear-gradient(180deg, rgb(var(--danger-rgb) / 0.09), rgba(0, 0, 0, 0) 55%), var(--surface-3);
 }
 
@@ -4196,9 +4196,9 @@ body[data-page-title="Active-Sheet"] {
     vertical-align: middle;
 }
 .enc-cond-badge--major {
-    border-color: rgba(224, 85, 85, 0.6);
-    background: rgba(224, 85, 85, 0.18);
-    box-shadow: 0 0 0 1px rgba(224, 85, 85, 0.12);
+    border-color: rgb(var(--danger-rgb) / 0.6);
+    background: rgb(var(--danger-rgb) / 0.18);
+    box-shadow: 0 0 0 1px rgb(var(--danger-rgb) / 0.12);
 }
 
 /* ── INITIATIVE: INLINE STAT BLOCK ────────────────────────────────
@@ -4262,7 +4262,7 @@ body[data-page-title="Active-Sheet"] {
 
 /* Marks a copy whose PL has been tuned away from the book value */
 .enc-mon-checks.is-tuned {
-    color: var(--gold-mid);
+    color: var(--gold);
     color: color-mix(in srgb, var(--accent2-text) 62%, #ffe9b0);
 }
 
@@ -4456,7 +4456,7 @@ body[data-page-title="Active-Sheet"] {
     color: var(--accent2-text);
     white-space: nowrap;
 }
-.c20-who--nar { color: var(--gold-mid); }
+.c20-who--nar { color: var(--gold); }
 
 .c20-body {
     display: grid;
@@ -4590,7 +4590,7 @@ body[data-page-title="Active-Sheet"] {
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.16em;
-    color: var(--gold-mid);
+    color: var(--gold);
 }
 .c20-round-time {
     font-size: calc(10px * var(--fs));
@@ -4649,8 +4649,8 @@ body[data-page-title="Active-Sheet"] {
     margin-bottom: 10px;
     padding: 8px 10px;
     border-radius: var(--radius-md);
-    border: 1px solid rgba(220, 70, 70, 0.35);
-    background: rgba(180, 30, 30, 0.12);
+    border: 1px solid rgb(var(--danger-rgb) / 0.35);
+    background: rgb(var(--danger-deep-rgb) / 0.12);
     font-size: calc(12px * var(--fs));
     line-height: 1.4;
     color: var(--danger);
@@ -4732,8 +4732,8 @@ body[data-page-title="Active-Sheet"] {
 .c20-card.c20-s3 { box-shadow: 0 0 12px 1px rgb(var(--gold-rgb) / .45); transition: box-shadow .25s ease-out }
 .c20-card.c20-s4 { box-shadow: 0 0 16px 2px rgb(var(--gold-rgb) / .6); transition: box-shadow .25s ease-out }
 
-:root[data-theme="light"] .c20-card.c20-s1 { box-shadow: none; border-color: var(--gold) }
-:root[data-theme="light"] .c20-card.c20-s2 { box-shadow: none; border-color: var(--gold); border-width: 2px }
+:root[data-theme="light"] .c20-card.c20-s1 { box-shadow: none; border-color: var(--gold-dark) }
+:root[data-theme="light"] .c20-card.c20-s2 { box-shadow: none; border-color: var(--gold-dark); border-width: 2px }
 :root[data-theme="light"] .c20-card.c20-s3 { box-shadow: none; border-color: var(--gold-bright); border-width: 2px }
 :root[data-theme="light"] .c20-card.c20-s4 { box-shadow: none; border-color: var(--gold-bright); border-width: 3px }
 :root[data-theme="light"] .c20-card.c20-s3 .c20-outcome--ok,
@@ -4770,9 +4770,9 @@ body[data-page-title="Active-Sheet"] {
   padding: 1px 8px;
   background: var(--surface-2)
 }
-.c20-sv-check b { color: var(--gold-mid) }
+.c20-sv-check b { color: var(--gold) }
 .c20-sv-cond { border-color: var(--warn); color: var(--warn) }
-.c20-sv-badge { border-color: var(--gold); color: var(--gold-mid) }
+.c20-sv-badge { border-color: var(--gold-dark); color: var(--gold) }
 .c20-sv-tag { color: var(--teal-text) }
 .c20-sv-list, .c20-sv-hist { list-style: none; margin: 0; padding: 0 }
 .c20-sv-item { padding: 5px 0; border-bottom: 1px solid var(--line); display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px var(--space-2) }

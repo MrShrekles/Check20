@@ -20,7 +20,7 @@
   --theme-2: var(--teal);
   --theme-3: var(--teal-soft);
   --gold-1: var(--gold-deep);
-  --gold-2: var(--gold);
+  --gold-2: var(--gold-dark);
   --gold-3: var(--gold-bright);
   --text-plain: var(--text);
   --text-cream: var(--text-soft);
@@ -91,7 +91,7 @@ textarea {
 input:focus,
 select:focus,
 textarea:focus {
-  border-color: var(--gold)
+  border-color: var(--gold-dark)
 }
 
 input::placeholder,

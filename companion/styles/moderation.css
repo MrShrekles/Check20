@@ -4,7 +4,7 @@
    map in gaslight/docs/notes/G0.5.md has them. This file still used the old
    companion names (--panel, --panel-2, --bg, --muted), which tokens.css no
    longer defines, and --gold, which is now the table's darker gold rather than
-   the goldenrod this page was drawn in (--gold-mid). */
+   the goldenrod this page was drawn in (--gold). */
 
 .mod-header {
     flex-shrink: 0;
@@ -30,7 +30,7 @@
     font-size: 16px;
     font-weight: 800;
     letter-spacing: 0.04em;
-    color: var(--gold-mid);
+    color: var(--gold);
 }
 
 .mod-header-spacer { flex-shrink: 0; width: 40px; }
@@ -58,7 +58,7 @@
 
 #gate h1 {
     font-size: 20px;
-    color: var(--gold-mid);
+    color: var(--gold);
     letter-spacing: 0.04em;
 }
 
@@ -88,7 +88,7 @@
 
 .mod-err {
     font-size: 12px;
-    color: #e06060;
+    color: var(--danger);
 }
 
 /* ── DASHBOARD SECTIONS ─────────────────────────────────────────── */
@@ -151,7 +151,7 @@
 
 .mod-reason {
     font-weight: 700;
-    color: var(--gold-mid);
+    color: var(--gold);
     font-size: 13px;
 }
 
@@ -217,8 +217,8 @@
 .mod-btn:hover    { background: var(--surface-2); }
 .mod-btn:disabled { opacity: 0.5; cursor: default; }
 
-.mod-btn--danger { border-color: rgba(224, 96, 96, 0.4); color: #e06060; }
-.mod-btn--danger:hover { background: rgba(224, 96, 96, 0.1); }
+.mod-btn--danger { border-color: rgb(var(--danger-rgb) / 0.4); color: var(--danger); }
+.mod-btn--danger:hover { background: rgb(var(--danger-rgb) / 0.1); }
 
-.mod-btn--warn { border-color: var(--gold-glow); color: var(--gold-mid); }
+.mod-btn--warn { border-color: var(--gold-glow); color: var(--gold); }
 .mod-btn--warn:hover { background: var(--gold-dim); }

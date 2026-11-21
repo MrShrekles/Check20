@@ -5,7 +5,7 @@
   gap: 10px;
   padding: 6px 12px;
   background: linear-gradient(180deg, var(--teal-deep), var(--surface));
-  border-bottom: 2px solid var(--gold);
+  border-bottom: 2px solid var(--gold-dark);
   box-shadow: var(--shadow);
   flex-wrap: wrap;
   z-index: 20
@@ -42,7 +42,7 @@
 }
 
 .tablename:focus {
-  border-color: var(--gold)
+  border-color: var(--gold-dark)
 }
 
 .toolgroup {
@@ -128,7 +128,7 @@
 }
 
 .toggle.on {
-  background: var(--gold)
+  background: var(--gold-dark)
 }
 
 .toggle.on::after {
@@ -148,7 +148,7 @@
 
 .tbbtn:hover {
   color: var(--gold-bright);
-  border-color: var(--gold);
+  border-color: var(--gold-dark);
   box-shadow: 0 0 6px rgba(255, 215, 0, .2)
 }
 
@@ -196,7 +196,7 @@ a.wordmark:hover {
 }
 
 .rbcode:hover {
-  border-color: var(--gold)
+  border-color: var(--gold-dark)
 }
 
 .rbname {
@@ -296,7 +296,7 @@ body.mode-player .winbuttons {
 }
 
 .setbtn[aria-expanded=true] {
-  border-color: var(--gold);
+  border-color: var(--gold-dark);
   background: var(--teal)
 }
 
@@ -337,7 +337,7 @@ body.mode-player .winbuttons {
   font-weight: 400;
   letter-spacing: 1.6px;
   text-transform: uppercase;
-  color: var(--gold)
+  color: var(--gold-dark)
 }
 
 .setrow {
@@ -382,7 +382,7 @@ body.mode-player .winbuttons {
 }
 
 .setcheck input {
-  accent-color: var(--gold);
+  accent-color: var(--gold-dark);
   width: 15px;
   height: 15px;
   cursor: pointer
@@ -425,7 +425,7 @@ body.mode-player .winbuttons {
 }
 
 .rbsync[data-state="sending"] {
-  color: var(--gold);
+  color: var(--gold-dark);
   border-color: var(--gold-deep)
 }
 
@@ -453,8 +453,8 @@ body.mode-player .winbuttons {
   letter-spacing: 1.2px;
   text-transform: uppercase;
   color: var(--bg);
-  background: var(--gold);
-  border: 1px solid var(--gold);
+  background: var(--gold-dark);
+  border: 1px solid var(--gold-dark);
   border-radius: var(--radius-sm);
   cursor: pointer
 }

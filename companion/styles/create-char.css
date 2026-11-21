@@ -33,7 +33,7 @@ button, input, select, textarea, a {
 
 .wiz-progress-fill {
     height: 100%;
-    background: var(--gold-mid);
+    background: var(--gold);
     box-shadow: 0 0 6px var(--gold-glow);
     transition: width 0.3s ease;
     width: 0%;
@@ -69,7 +69,7 @@ button, input, select, textarea, a {
     font-weight: 800;
     text-align: center;
     flex: 1;
-    color: var(--gold-mid);
+    color: var(--gold);
     letter-spacing: 0.08em;
     text-transform: uppercase;
     text-shadow: 0 0 12px var(--gold-glow);
@@ -138,7 +138,7 @@ button, input, select, textarea, a {
     border-radius: var(--radius-lg);
     border: 1px solid var(--teal-soft);
     background: var(--teal);
-    color: var(--gold-mid);
+    color: var(--gold);
     font-size: calc(17px * var(--fs));
     font-weight: 800;
     font-family: inherit;
@@ -151,7 +151,7 @@ button, input, select, textarea, a {
 
 .wiz-next:hover {
     background: #3a6060;
-    border-color: var(--gold-mid);
+    border-color: var(--gold);
 }
 
 .wiz-next:active { transform: scale(0.98); }
@@ -183,7 +183,7 @@ button, input, select, textarea, a {
 }
 
 .class-card.is-sel {
-    border-color: var(--gold-mid);
+    border-color: var(--gold);
     background: rgba(47, 79, 79, 0.45);
     box-shadow: 0 0 0 1px var(--gold-dim), inset 0 0 20px rgba(47,79,79,0.3);
 }
@@ -197,7 +197,7 @@ button, input, select, textarea, a {
 }
 
 .class-card.is-sel .class-card-name {
-    color: var(--gold-mid);
+    color: var(--gold);
 }
 
 .class-card-desc {
@@ -403,7 +403,7 @@ button, input, select, textarea, a {
     opacity: 0.75;
     margin-top: 1px;
 }
-.prog-feat-meta--stat { opacity: 1; color: var(--gold-mid); }
+.prog-feat-meta--stat { opacity: 1; color: var(--gold); }
 
 .prog-feat-desc {
     font-size: calc(12px * var(--fs));
@@ -452,7 +452,7 @@ button, input, select, textarea, a {
 }
 
 .lineage-card.is-sel {
-    border-color: var(--gold-mid);
+    border-color: var(--gold);
     background: rgba(47, 79, 79, 0.45);
 }
 
@@ -463,7 +463,7 @@ button, input, select, textarea, a {
     margin-bottom: 3px;
 }
 
-.lineage-card.is-sel .lineage-card-name { color: var(--gold-mid); }
+.lineage-card.is-sel .lineage-card-name { color: var(--gold); }
 
 .lineage-card-meta {
     font-size: calc(11px * var(--fs));
@@ -512,7 +512,7 @@ button, input, select, textarea, a {
 }
 
 .species-card.is-sel {
-    border-color: var(--gold-mid);
+    border-color: var(--gold);
     background: rgba(47, 79, 79, 0.45);
 }
 
@@ -529,7 +529,7 @@ button, input, select, textarea, a {
     font-weight: 800;
 }
 
-.species-card.is-sel .species-name { color: var(--gold-mid); }
+.species-card.is-sel .species-name { color: var(--gold); }
 
 .species-rarity {
     font-size: calc(10px * var(--fs));
@@ -578,7 +578,7 @@ button, input, select, textarea, a {
     font-size: calc(17px * var(--fs));
     font-weight: 800;
     margin-bottom: 6px;
-    color: var(--gold-mid);
+    color: var(--gold);
 }
 
 .species-detail-desc {
@@ -663,7 +663,7 @@ button, input, select, textarea, a {
     font-weight: 900;
     min-width: 28px;
     text-align: right;
-    color: var(--gold-mid);
+    color: var(--gold);
     transition: color 0.2s;
     text-shadow: 0 0 10px var(--gold-glow);
 }
@@ -769,7 +769,7 @@ details[open] .guide-feat-summary { background: rgba(70, 100, 100, 0.08); }
 .guide-feat-check {
     font-size: calc(11px * var(--fs));
     font-weight: 700;
-    color: var(--gold-mid);
+    color: var(--gold);
     background: rgba(47, 79, 79, 0.45);
     border-radius: var(--radius-sm);
     padding: 2px 7px;
@@ -1045,11 +1045,11 @@ details[open] .guide-feat-summary { background: rgba(70, 100, 100, 0.08); }
     gap: 6px;
     flex-shrink: 0;
     padding: 8px 10px;
-    border: 1px solid var(--gold-mid, goldenrod);
+    border: 1px solid var(--gold, goldenrod);
     border-right: 0;
     border-radius: var(--radius-md) 0 0 var(--radius-md);
     background: var(--surface-2, #282828);
-    color: var(--gold-mid, goldenrod);
+    color: var(--gold, goldenrod);
     font: inherit;
     font-size: calc(11px * var(--fs));
     font-weight: 800;
@@ -1073,7 +1073,7 @@ details[open] .guide-feat-summary { background: rgba(70, 100, 100, 0.08); }
     overflow: hidden;
     opacity: 0;
     background: var(--surface-2, #282828);
-    border: 1px solid var(--gold-mid, goldenrod);
+    border: 1px solid var(--gold, goldenrod);
     border-radius: 0 0 0 var(--radius-md);
     transition: width 0.18s ease, opacity 0.18s ease;
 }
@@ -1093,7 +1093,7 @@ details[open] .guide-feat-summary { background: rgba(70, 100, 100, 0.08); }
     padding: 5px 7px;
     margin-bottom: 3px;
     border: 0;
-    border-left: 2px solid var(--gold-mid, goldenrod);
+    border-left: 2px solid var(--gold, goldenrod);
     border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
     background: rgb(var(--ink-rgb) / 0.03);
     color: inherit;

@@ -62,7 +62,7 @@
 
 .c20-rules--touch .subtabs button.on {
   color: var(--gold-bright);
-  border-color: var(--gold)
+  border-color: var(--gold-dark)
 }
 
 .c20-rules--touch .subtabs button b {
@@ -130,7 +130,7 @@
 
 .c20-rules--touch .tbbtn:active {
   color: var(--gold-bright);
-  border-color: var(--gold)
+  border-color: var(--gold-dark)
 }
 
 .c20-rules--touch .refgroup {
@@ -140,7 +140,7 @@
   font-weight: 700;
   letter-spacing: 2.2px;
   text-transform: uppercase;
-  color: var(--gold)
+  color: var(--gold-dark)
 }
 
 .c20-rules--touch .refrule {
@@ -204,7 +204,7 @@
 .c20-rules--touch .refeff {
   margin-top: 4px;
   font-size: calc(12.5px * var(--fs));
-  color: var(--gold)
+  color: var(--gold-dark)
 }
 
 .c20-rules--touch .refcondhead {
@@ -260,5 +260,5 @@
 
 .c20-rules--touch .reftable li::marker {
   font-family: var(--font-mono);
-  color: var(--gold)
+  color: var(--gold-dark)
 }
