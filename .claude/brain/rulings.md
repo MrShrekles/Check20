@@ -18,7 +18,9 @@ What the user has ruled, one line each, with where the rule lives in code. Read 
 - Never "Fumble": a 1 is a Critical Failure, tagged Fail+. Code calls it `critfail`.
 - Provoke is an Off-Action. Triggers: a creature misses an attack against you, or willingly moves out of your melee range without Disengaging. `scripts/check20/cards.js` (missed attack), `gaslight/scripts/provoke.js` (movement).
 - Drinking a potion yourself is a Half-Action. Giving one to another creature is an Action.
-- Demoralize is an Action (contested Influence or Intellect; target at half health or less, or PL 6 or lower; Fear on a success).
+- Demoralize is an Off-Action (ruled 2026-11-21; it was an Action) (contested Influence or Intellect; target at half health or less, or PL 6 or lower; Fear on a success). Spec S6 builds the action lists.
+- Unarmed Strike is an Action or an Off-Action, never a Half-Action (2026-11-21).
+- The glossary lists every action the other lists have: Stealth, Disarm, Pick up an Item, Use an Object, Provoke, Switch Weapons (2026-11-21).
 - Reach is a range, not a weapon property. There is no Tech property: Tech is an origin.
 - A PL 0 monster has 1 wound. A monster's Physical and Mental checks always sum to its PL.
 - Trade between players is Give. There is no separate trade.
@@ -64,7 +66,7 @@ What the user has ruled, one line each, with where the rule lives in code. Read 
 - The glossary is kept in display order in `data/glossary.json`; Bolster and other class resources are not in it.
 
 ## How the project runs
-- Nothing is pushed or published until the current campaign ends. Never touch the `Rulebook Project Clone` folder.
+- Nothing is pushed or published until the user says so. No campaign is saved or in progress (2026-11-21), so publishing the Firestore rules loses no data. Never touch the `Rulebook Project Clone` folder.
 - Art is never deleted or moved out; find a use for it.
 - Paper play is first class: no rule that only works digitally.
 - A character played while signed in is stored on the account without pressing Save (2026-11-17). `ensureSaveSlot` in `scripts/active-sheet.js`.

@@ -49,8 +49,7 @@ Still owed (the user decides; nobody else)
 - Skeleton and Ice Elemental (PL 6, checks 6 and 6): PL 12, or checks 3 and 3? (R23; a test holds them on a waiting list.)
 - Five class paths list their steps out of order in `data/class-new.json` (Titanblood, Tactician, Ashscale, Luminary, Nightshade; `python tools/audit/data.py` shows them; spec S13): is the position in the list the intended order?
 - Item origins the user may still change: Somnolent Sconce (Arcane), Hearth-Beacon (Divine), Elixir of Rebirth (Death), Sending Stones (Nature), Storm Line (Chaos).
-- Glossary and the action lists (spec S6 waits on these, found 2026-11-21): is Demoralize an Action (glossary, reference, chat cards) or an Off-Action (sidebar)? Is Unarmed Strike an Action or Off-Action (glossary, reference) or a Half-Action (chat cards)? Should the glossary gain Stealth, Disarm, Pick up an Item, Use an Object, Provoke and Switch Weapons, which the other three lists have?
-- Glossary: keep or drop Demoralize and Morale Check. Is the glossary a quick reference (recommended) or the full rules? Throw as an Off-Action for a non-Hefty item: idea, not ruled.
+- Glossary: keep or drop Morale Check (Demoralize stays, as an Off-Action). Is the glossary a quick reference (recommended) or the full rules? Throw as an Off-Action for a non-Hefty item: idea, not ruled.
 - Bags (added 2026-11-17 as negative bulk, all of them count, total floors at 0): do two bags stack, or only the biggest? Must a bag be worn? Is the Hefty Pack Hefty? (Bulk limit settled 2026-11-17: 1 + Strength check, and bags add to it; spec S15.)
 - Summon Dragon's Whisper effect text (user will write it; a placeholder is fine until then).
 - Seven species images that match no species: list them, then ignore for now.
