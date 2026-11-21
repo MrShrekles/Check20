@@ -50,8 +50,7 @@ Still owed (the user decides; nobody else)
 - Five class paths list their steps out of order in `data/class-new.json` (Titanblood, Tactician, Ashscale, Luminary, Nightshade; `python tools/audit/data.py` shows them; spec S13): is the position in the list the intended order?
 - Item origins the user may still change: Somnolent Sconce (Arcane), Hearth-Beacon (Divine), Elixir of Rebirth (Death), Sending Stones (Nature), Storm Line (Chaos).
 - Glossary and the action lists (spec S6 waits on these, found 2026-11-21): is Demoralize an Action (glossary, reference, chat cards) or an Off-Action (sidebar)? Is Unarmed Strike an Action or Off-Action (glossary, reference) or a Half-Action (chat cards)? Should the glossary gain Stealth, Disarm, Pick up an Item, Use an Object, Provoke and Switch Weapons, which the other three lists have?
-- Glossary: keep or drop Demoralize and Morale Check.
-- Lore page, Eye Knobbler (found 2026-11-21): Gold Cinder Eyes give "Disoriented", which is not a condition (Confused?); its stat block (PL 5, Stealth +8, Spirit +4) breaks the two-checks-sum-to-PL rule (R23). Is the glossary a quick reference (recommended) or the full rules? Throw as an Off-Action for a non-Hefty item: idea, not ruled.
+- Glossary: keep or drop Demoralize and Morale Check. Is the glossary a quick reference (recommended) or the full rules? Throw as an Off-Action for a non-Hefty item: idea, not ruled.
 - Bags (added 2026-11-17 as negative bulk, all of them count, total floors at 0): do two bags stack, or only the biggest? Must a bag be worn? Is the Hefty Pack Hefty? (Bulk limit settled 2026-11-17: 1 + Strength check, and bags add to it; spec S15.)
 - Summon Dragon's Whisper effect text (user will write it; a placeholder is fine until then).
 - Seven species images that match no species: list them, then ignore for now.
@@ -153,7 +152,7 @@ Data
 
 Pages
 - [x] Downtime (2026-11-21): the merchant content (reputation tiers, hooks, quests, party role, activities, guild table) moved unchanged to the class page, a closed box under the Merchant tab (`<template id="class-extra-merchant">`); Downtime keeps a link. `class.html#merchant` (and the class list links) open that tab. Downtime itself is still static HTML.
-- [x] Lore (checked 2026-11-21): two hand-written cards (Eye Knobbler, Demon Orders), too few for the codex treatment. Fixed: the card's shadow (a typo), an empty 40vw column squeezing the card, raw [[2d6]] now a dice badge (the Roll20 copy still writes the roll), two old dashes turned hyphens, game terms capitalised so tooltips fire, Confusion to Confused. Two rules questions moved to 1.3.
+- [x] Lore (checked 2026-11-21): two hand-written cards (Eye Knobbler, Demon Orders), too few for the codex treatment. Fixed: the card's shadow (a typo), an empty 40vw column squeezing the card, raw [[2d6]] now a dice badge (the Roll20 copy still writes the roll), two old dashes turned hyphens, game terms capitalised so tooltips fire, Confusion to Confused. Its rules questions (Disoriented, R23) dropped: the user set the Lore page aside.
 
 Performance (from `docs/plans/PERF-ROADMAP.md`, 2026-10-22; P2 to P5, P9, P11, P14 done)
 - [x] P1 / S12 (2026-11-17): `tools/shrink-images.py` (Pillow) made 141 WebP copies in `assets/web/` (about 206 MB of originals to 5 MB; pixel art kept sharp, the splash at 2000 px). Species pictures (site, Companion creator, VTT and sheets) and the splash, lore, reference and monster images use them; originals untouched. Check: species, index, lore, reference, monster pages and the creators show every picture.
