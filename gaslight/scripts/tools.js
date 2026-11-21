@@ -660,10 +660,19 @@ export function initTools() {
     requestDraw();
   });
 
-  cv.addEventListener('pointerup', e => {
+  /* A drag ends on pointerup, or on pointercancel when the browser takes the
+     pointer away (a touch turned into a scroll, the window lost focus, the
+     pen left the screen). Before R15 a cancel ended nothing: a token or a wall
+     run already changed on the map was never recorded, and the drag stayed
+     open, so Ctrl+Z was refused until the next press. A cancelled drag keeps
+     what the hand already did to the map (a move, a resize, a wall run) and
+     drops what was only a preview (a box, a ruler, a stroke, a room). */
+  const KEEP_ON_CANCEL = new Set(['move', 'imgscale', 'wall']);
+  const endDrag = (e, cancelled = false) => {
     const drag = ui.drag;
     if (!drag) return;
     const temp = ui.temp;
+    if (cancelled && !KEEP_ON_CANCEL.has(drag.mode)) { ui.temp = null; ui.drag = null; requestDraw(); return; }
 
     if (drag.mode === 'marquee') {
       /* Everything on a visible, unlocked layer whose centre falls inside the
@@ -755,7 +764,8 @@ export function initTools() {
       /* A second click on the same spot steps down to what is underneath,
          and says what it landed on: the thing selected may be hidden under
          the one on top of it. */
-      if (!drag.moved && drag.next) {
+      if (cancelled) { /* not a click: no card */ }
+      else if (!drag.moved && drag.next) {
         ui.sel.item = drag.next;
         ui.sel.group = [];
         toast(`Underneath: ${nameOf(drag.next)}`);
@@ -803,7 +813,9 @@ export function initTools() {
       keep(lightAction(drag.before, state.light));
     }
     ui.temp = null; ui.drag = null; requestDraw();
-  });
+  };
+  cv.addEventListener('pointerup', e => endDrag(e));
+  cv.addEventListener('pointercancel', e => endDrag(e, true));
 
   cv.addEventListener('contextmenu', e => e.preventDefault());
 
@@ -945,6 +957,7 @@ export function initTools() {
      having to remember to say so, and a pointer-up that changed nothing costs
      a fingerprint comparison and no write. */
   cv.addEventListener('pointerup', () => publishSoon());
+  cv.addEventListener('pointercancel', () => publishSoon());
 
   initTextEntry();
 }

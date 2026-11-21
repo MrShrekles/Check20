@@ -291,3 +291,23 @@ or Alt-click (see **Layers → Selecting across layers**).
 **Undo and redo** are the **Changing your mind** group, narrator only, so a
 player's `?` card does not list them. `historyFor()` in `keymap.js` reads
 Shift as part of the key, unlike the tools, and Alt leaves it alone.
+
+### Undo covers
+
+The Narrator's last fifty changes to the map, on the open scene (`undo.js`,
+recorded in `tools.js` and the cards). Checked whole on 2026-11-21 (R15).
+
+Undoable: moving anything (one drag, a group, arrow-key nudges); placing a
+token, monster, lamp, fixture, drawing, shape, text label or map, and pasting
+copies; deleting (Delete key, a token's card, the group card, the Map window);
+a map resized, fitted, nudged or aligned; To back and To front; a fixture
+turned or resized; rooms drawn or cut, drawn walls, doors placed or taken off.
+A drag the browser cancels (a touch that turned into a scroll) keeps its
+move or wall run and its undo, as a release does.
+
+Not undoable, on purpose: anything typed or picked in a card or the token
+editor (name, colour, size, mark, Narrator-only, the picture); a door opened
+or shut with Select (a play act the players see; the same click puts it
+back); Map or Prop for an image (a setting); locking a group; deleting a whole
+layer; anything on a sheet (damage, conditions, Mana). A player has no undo:
+their token's move is already the room's.

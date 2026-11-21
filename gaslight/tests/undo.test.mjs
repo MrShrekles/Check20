@@ -15,6 +15,7 @@ import {
 import { moveItem, itemIsSane } from '../scripts/geometry.js';
 import { ui } from '../scripts/state.js';
 import { historyFor, HISTORY_KEYS, HOTKEYS, toolFor, windowFor } from '../scripts/keymap.js';
+import { readFileSync } from 'node:fs';
 
 let pass = 0, fail = 0;
 const fails = [];
@@ -292,6 +293,21 @@ const ids = items => items.map(i => i.id);
   const rows = HOTKEYS.flatMap(([, r]) => r.map(x => x[0]));
   ok(rows.some(r => /Ctrl \+ Z/.test(r)), 'the reference lists undo');
   ok(rows.some(r => /Ctrl \+ Y/.test(r)), 'and redo');
+}
+
+/* ---- a drag the browser cancels (R15) ----
+   pointercancel (a touch turned into a scroll, focus lost mid-drag) ends the
+   drag like a release: a move, a map resize or a wall run already on the map
+   is recorded, and the drag closes so Ctrl+Z works again. Wiring, so read
+   from the source. */
+{
+  const src = readFileSync(new URL('../scripts/tools.js', import.meta.url), 'utf8');
+  ok(/addEventListener\('pointercancel', e => endDrag\(e, true\)\)/.test(src), 'a cancelled drag ends through the same code as a release');
+  ok(/addEventListener\('pointerup', e => endDrag\(e\)\)/.test(src), 'a release ends the drag');
+  const keepSet = (src.match(/KEEP_ON_CANCEL = new Set\(\[([^\]]*)\]/) || [])[1] || '';
+  for (const m of ['move', 'imgscale', 'wall']) ok(keepSet.includes(`'${m}'`), `a cancelled ${m} drag keeps its undo`);
+  for (const m of ['room', 'pencil', 'drawshape', 'marquee']) ok(!keepSet.includes(`'${m}'`), `a cancelled ${m} drag is only a preview, dropped`);
+  ok(/addEventListener\('pointercancel', \(\) => publishSoon\(\)\)/.test(src), 'a cancelled drag is sent to the room too');
 }
 
 console.log(`\n  ${pass} passed, ${fail} failed\n`);

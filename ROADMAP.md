@@ -59,7 +59,7 @@ Settled rulings, with where each lives in code: `.claude/brain/rulings.md`. What
 
 Given 2026-11-15, still to build
 - [x] (built 2026-11-17) R14 Token art lives in token settings, with an image gallery (every stored file with its size, and delete unused). Covers "drop an image onto a token" in 1.1. Spec S1 in `docs/plans/build-specs.md`. D9 closed.
-- [ ] R15 Undo has minor issues: fix on best judgement. Spec S2.
+- [x] R15 Undo (checked 2026-11-21): every map change was already recorded except a drag the browser cancels (touch scroll, focus lost), which kept the change with no undo and blocked Ctrl+Z; now it ends like a release. What is and is not undoable: `gaslight/docs/interface.md`, "Undo covers". Spec S2.
 - [x] (built 2026-11-21, notes N/s3-colours.md) R16, R17, R19, R20 Colours:
 - Specs for every open build job: `docs/plans/build-specs.md` (S1 to S13, written 2026-11-15).
 - [P] R22 Stress test (batch 13): not now.
