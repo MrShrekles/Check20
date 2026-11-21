@@ -606,7 +606,7 @@ const REF_ACTIONS = [
     { name: 'Roleplay',       desc: 'Briefly communicate or give orders without consequence.' },
     { group: 'Special' },
     { name: 'Called Shot',    desc: 'Declare before attacking. Accept a −10 to hit. On success, inflict a condition instead of normal damage.' },
-    { name: 'Finisher',       desc: 'Instantly eliminate a helpless, sleeping, or completely unaware target. Cannot be used on an active or aware opponent.' },
+    { name: 'Finisher',       desc: 'End a creature that is Locked Out, Pinned and Constrained, or has given up. Usually takes an Action and comes with a scene.' },
     { name: 'Stealth Approach', desc: 'If you approach a creature after a Stealth check, you have Advantage on your next check against it and gain an additional Half-Action.' },
 ];
 

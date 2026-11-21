@@ -22,6 +22,8 @@ What the user has ruled, one line each, with where the rule lives in code. Read 
 - Reach is a range, not a weapon property. There is no Tech property: Tech is an origin.
 - A PL 0 monster has 1 wound. A monster's Physical and Mental checks always sum to its PL.
 - Trade between players is Give. There is no separate trade.
+- Prone: ranged attacks against a prone creature have Disadvantage, melee attacks against it have Advantage; standing costs 15 ft (2026-11-21). `data/conditions.json`, `data/glossary.json`.
+- Finisher: only on a creature that is Locked Out, Pinned and Constrained, or has given up (2026-11-21). `data/glossary.json`, Rules panel in `scripts/chat-cards.js`.
 
 ## The map
 - Diagonals: 5 ft, then 10 ft, alternating (default). A scene may choose 5 ft each or true distance. `cellsAcross` in `gaslight/scripts/ranges.js`; the scene keeps it in `scale.diag`.

@@ -399,7 +399,7 @@
     "term": "Prone",
     "type": "condition",
     "category": "Corpus",
-    "definition": "Disadvantage on ranged attacks; advantage for melee attacks against you.",
+    "definition": "Ranged attacks against you have disadvantage; melee attacks against you have advantage.",
     "duration": "Requires 15ft of movement to stand"
   },
   {
@@ -584,7 +584,7 @@
     "term": "Small",
     "type": "size",
     "category": "Size",
-    "definition": "1-4ft. Examples: gnomes, goblins, Klienkin."
+    "definition": "1-4ft. Examples: gnomes, goblins, Kleinkin."
   },
   {
     "term": "Medium",
