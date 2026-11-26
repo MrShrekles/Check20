@@ -11,6 +11,7 @@
 | Forge (data editor) | `shek-forge/` (its own git repo, ignored here) |
 | Art | `assets/species/`, `assets/images/`, `assets/icons/` |
 | Roll20 sheet export | `downloads/roll20/` (leave alone) |
+| Roll20 sheet working files | `roll20/` (out of the Forge 2026-11-25; overhaul parked, ROADMAP 8) |
 | Plan | `ROADMAP.md` |
 | Build notes, one per batch | `gaslight/docs/notes/` |
 | Subsystem docs | `gaslight/docs/*.md` (index in `gaslight/README.md`) |

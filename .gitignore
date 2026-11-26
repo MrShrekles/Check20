@@ -33,3 +33,6 @@ __pycache__/
 
 # The Firestore emulator writes this wherever the rules tests run
 firestore-debug.log
+
+# Editor temp copies (roll20/ has one from May)
+*.tmp.*

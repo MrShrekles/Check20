@@ -6,7 +6,7 @@ Decision history G0 to G4: `gaslight/ROADMAP.md` (history only).
 
 Key: `[ ]` open, `[x]` done, `[B]` blocked on a ruling (see Rulings owed), `[P]` parked.
 Notes path prefix: `N/` = `gaslight/docs/notes/`.
-Names: VTT = `gaslight/`. Companion = `companion/` + `scripts/active-sheet.js`. Website = root pages + `styles/main.css`. Forge = `shek-forge/` (own repo).
+Names: VTT = `gaslight/`. Companion = `companion/` + `scripts/active-sheet.js`. Website = root pages + `styles/main.css`. Forge = `shek-forge/` (own repo). Roll20 = `roll20/`.
 
 ---
 
@@ -29,6 +29,7 @@ Features
 - [x] Sheet window, phase 2 (built 2026-11-17, notes N/s14-sheet-window.md): pop the sheet out into its own browser window for a second screen; the roll tray opens centred on the sheet. Spec S14, after phase 1.
 - [x] Token editor: drop an image onto a token, with sizing (built 2026-11-17, notes N/s1-token-art.md). Spec S1 (with R14).
 - [P] Companion mini map tab. Late-stage idea (ruled 2026-11-17); where it fits is open. Spec S9.
+- [B] Loyalty (2026-11-25): party and contact loyalty per character, loyalty scenes, Rally, Got Your Back, Call in a Favor; scene tables in their own JSON on Worldbuilding, with variables and plain d6 copies. Draft `docs/plans/loyalty-draft.md`, spec S16. Waits: the Loyalty questions in 1.3, then S6.
 
 ### 1.2 Open: carried over
 
@@ -53,6 +54,7 @@ Still owed (the user decides; nobody else)
 - Bags (added 2026-11-17 as negative bulk, all of them count, total floors at 0): do two bags stack, or only the biggest? Must a bag be worn? Is the Hefty Pack Hefty? (Bulk limit settled 2026-11-17: 1 + Strength check, and bags add to it; spec S15.)
 - Summon Dragon's Whisper effect text (user will write it; a placeholder is fine until then).
 - Seven species images that match no species: list them, then ignore for now.
+- Loyalty (draft 2026-11-25, spec S16), recommended answer in brackets: (1) Spending lowers the one number, so a 3-point favor drops a Devoted (+5) contact to Friendly (+2)? [yes, as written] (2) Retire the party panel's shared room tracks, each character keeping their own and the Narrator seeing a grid? [yes; nothing saved to move] (3) Clearing the Air gives Advantage to Help or Rally, but neither rolls: what should it give? [your next Help on them gives +2] (4) A one-on-one scene is one roll by whoever picked the scene, both gain on a success; in a group each roller gains on their own success only? [yes] (5) The NPC generator's loyalty word includes Conflicted and Opportunistic: rename it Disposition? [yes] (6) Party glossary says party members always treat each other as loyal friends, but party loyalty starts at 0: reword to never below Neutral? [yes]
 - Full text of older D items: `gaslight/ROADMAP.md` section 5.
 
 Settled rulings, with where each lives in code: `.claude/brain/rulings.md`. What was built on 2026-11-15 and how to check it by hand: `docs/plans/hand-check-2026-11-15.md`.
@@ -206,7 +208,7 @@ Blocked on the Notion rework
 ## 6. USER'S OWN JOBS (cannot be done by a model)
 
 1. Publish `firestore.rules` to the Firebase console.
-2. Paste the Roll20 sheet into Roll20 and test (statically checked, never run).
+2. Paste the Roll20 sheet into Roll20 and test (statically checked, never run). Parked with section 8.
 3. Copy the working folder to `Rulebook Project Clone` for Netlify, with a service worker cache bump.
 4. The rulings in 1.3.
 
@@ -222,3 +224,12 @@ See the clean-up plan given in chat on 2026-11-12. Steps, in order of risk:
 - [ ] E. Folder restructure: each app owns its scripts and styles; shared code, data and assets stay single. Website pages may move into `website/` (Netlify reconfig is fine, ruled 2026-11-12). Target: `gaslight/`, `companion/`, `website/`, `shek-forge/` each with own `scripts/` and `styles/`; `shared/`, `data/`, `assets/`, `admin/` at the root.
 
 Ruled 2026-11-12: nothing is pushed or published until the current campaign ends. Never touch the `Rulebook Project Clone` folder. Planning only this week.
+
+---
+
+## 8. ROLL20 SHEET (`roll20/`)
+
+Moved out of the Forge 2026-11-25. Working files and the old phase plan: `roll20/README.md`. The website's download, `downloads/roll20/`, is a different build. Parked until the VTT, Companion and print sheet are done (user, 2026-11-25): it needs hand checks inside Roll20.
+
+- [P] Overhaul to current rules: Advantage is d20+4 and d20 (the sheet rolls 2d20kh1), Critical Failure wording, Bulk and bags, Off-Actions, Loyalty, item origins. Then the README's Phase 1 live test in a throwaway Roll20 campaign.
+- [P] When it passes, replace the download copy in `downloads/roll20/` and its links on `downloads.html`.

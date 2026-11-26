@@ -6,7 +6,7 @@ How to use: pick a spec, write your line in `.claude/brain/now.md`, build it, ru
 
 Sizes: S = under an hour. M = a few hours. L = a day or more.
 
-Order that makes sense: S14 (the user's next job), S15, then S4, S10, S13, S5, S3, S1, S2, S7, S6, S8, S9, S11, S12.
+Order that makes sense: S14 (the user's next job), S15, then S4, S10, S13, S5, S3, S1, S2, S7, S6, S8, S9, S11, S12. S16 (Loyalty, 2026-11-25) after S6 and its rulings.
 
 ---
 
@@ -205,6 +205,47 @@ Ruled 2026-11-17 (`.claude/brain/rulings.md`, Items): the limit is 1 + the Stren
 Checks: `cd gaslight && npm run verify`. By hand (one look, Companion or VTT): Inventory top reads e.g. "Bulk 7 / 9" for Strength 3 with a Backpack; Hands is gone until the cog is pressed.
 
 Do not: change how bulk feeds anything else (it feeds nothing); rule on bag stacking, wearing, or the Hefty Pack being Hefty (still owed, ROADMAP 1.3).
+
+---
+
+## S16. Loyalty: party and contacts, scenes, loyalty actions. L, waits on rulings
+
+Source: the user's draft rules, `docs/plans/loyalty-draft.md` (2026-11-25). **Do not start** until the Loyalty questions in ROADMAP 1.3 are answered. Build after S6, so Rally and Got Your Back reach every action list from the glossary with no hand copies.
+
+What exists now, three stores that never meet:
+- On the character: `ch.npcs` [{ name, loyalty, notes }], -5 to +5. Rules in `scripts/check20/loyalty.js`; drawn by the Bio section ("Loyalty & NPCs", `scripts/check20/sheet/sections/bio.js`) in both apps, and the paper sheet (`sheet/paper.js`).
+- On the room: the party's shared tracks `p.loyalty` [{ name, value }] (`gaslight/scripts/party.js`, `partypanel.js`), Narrator-edited, tied to no character.
+- The Narrator's NPC generator gives each NPC a loyalty word (`LOYALTY_TABLE`, `scripts/narrator.js` about line 2920) that includes Conflicted and Opportunistic, which are not on the scale.
+- Text: `reference.html#loyalty` (bands table), glossary Loyalty and Party, the Roll20 sheet's NPC rows (left for ROADMAP section 8).
+
+Steps, one commit each:
+1. Words (after S6). `data/glossary.json`: Loyalty rewritten short from the draft; new entries in display order: Rally and Got Your Back after Help (category Half-Action), Loyalty Scene after Loyalty (Social), Call in a Favor after Loyalty Scene (new category Downtime). `reference.html#loyalty`: rewrite from the draft (party and contacts, gaining, scenes in brief with a link to Worldbuilding, spending, the three actions, favor costs); keep the bands table for NPCs and factions. Manifest version, Companion cache bump, `node tools/build-search-index.mjs`.
+2. `data/loyalty-scenes.json`, its own file:
+   ```
+   { "rules": { "dc": 15, "step": 5 },
+     "tiers": [ { "id": "quick" | "involved" | "group", "name", "text", "success", "failure", "degrees": { "2": "", "3": "" },
+       "scenes": [ { "name", "text",
+         "checks": [ "Luck" ] or [ { "check": "Strength", "note": "holding your drink" } ] or [ { "any": "Physical" } ],
+         "prompts": [], "bonus": "", "twists": [], "bigWin": "",
+         "meet": [ { "text": "A bartender who hears everything", "fill": "" } ],
+         "consequences": [ { "text": "", "fill": "" } ] } ] } ] }
+   ```
+   `text` is always the plain line; the d6 reference tables print it as is. `fill` is optional: the same line with variables, used only by the generator; empty means use `text`. Variables: the four the generators already use (`{person}`, `{location}`, `{object}`, `{conflict}` from `data/worldbuilding.json`), plus `{faction}` (its `affinities`, as the NPC generator does), `{gold}` (scaled by party level like the loot generator) and `{npc}` (a whole NPC card from the NPC generator, starting at +1 loyalty). Write fills for a few lines per table; the rest can come later. The variable fill is written twice today (`scripts/worldgen.js` about line 861, `scripts/almanac.js` about line 18): make it one function first and use it for both and for loyalty. A Forge editor for the file (own repo, `config/schemas/`) can follow; edit the JSON by hand until then.
+3. Worldbuilding page: a Loyalty Scenes pane in the generator hub (copy the Quest pane): pick a tier, roll a scene; a Group event also rolls Who You Meet or Consequences with fills; cards pin to the Session Board. Under the hub, a closed `<details>` "Loyalty scene tables": every tier, scene and d6 table in plain `text`, printable. Defer the script like the others (P6).
+4. Rules, pure, in `scripts/check20/loyalty.js`, tested in `gaslight/tests/rulings.test.mjs`:
+   - Two lists on the character: `ch.party` [{ id, name, loyalty, gained }] (0 to 5) and `ch.npcs` as now plus `kind` (npc or faction) and `gained` (-5 to +5). Minions never appear. Old saves read as contacts, nothing moves.
+   - Once per long rest: `ch.rests` counts long rests and `longRest()` in `scripts/check20/recovery.js` adds 1 (nowhere else). An entry can gain while `gained !== ch.rests`; a gain sets it. Losses are never capped.
+   - `spendLoyalty(entry, n)` refuses more than the entry holds, and never goes under the floor (0 for party).
+   - Degrees come from `successCount()` in `scripts/check20/dice.js`. Do not write 15 or 5 again.
+   - In Sync (2nd degree, Involved): `freeRally` on both party entries, used up by the next Rally.
+5. Sheet, both apps, through the shared sections. Bio's "Loyalty & NPCs" becomes two blocks, Party and Contacts. In a room, Party rows come from the room's player characters (name kept, so paper and offline still read); otherwise typed by hand. Each row: the number, a gained-this-rest mark, Spend. Play gets a compact Loyalty row of party members with Rally and Got Your Back (counted as Half-Actions like any other); each posts a chat card naming the target and what they get. Phase 1 announces only: the target adds +X with the tray's modifier, and nobody's device writes another player's sheet. A Party row's Scene button opens the picker (tier, template, then the check, which the other player picks), rolls, and on a success the card carries Take +1 for each named player, pressed on their own device.
+6. Party panel (VTT, Narrator): per the ruling, retire `p.loyalty` and show a read-only grid of who has what with whom, or keep it as party-wide faction standing.
+7. Paper sheet (`sheet/paper.js`): a party grid (names, boxes 0 to 5) and the contacts list with bands.
+8. Narrator NPC generator: per the ruling, rename its loyalty word to Disposition, or map it onto the scale.
+
+Checks: `cd gaslight && npm run verify`. By hand, one look: a Long Rest lets a party row gain again; Got Your Back for 2 posts a card and takes 2 off that row only; the Worldbuilding pane rolls a Group event and the tables list reads the same lines as the draft.
+
+Do not: edit `firestore.rules` (characters are written whole by their owner, so new character fields need no rule; a new room field would, and that is batch 16's job); write Rally's Off-Action or Got Your Back's bonus onto another player's sheet in phase 1; touch the Roll20 sheet.
 
 ---
 
