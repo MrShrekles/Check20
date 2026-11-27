@@ -32,7 +32,7 @@ Features
 - [B] Loyalty (2026-11-25): party and contact loyalty per character, loyalty scenes, Rally, Got Your Back, Call in a Favor; scene tables in their own JSON on Worldbuilding, with variables and plain d6 copies. Draft `docs/plans/loyalty-draft.md`, spec S16. Waits: the Loyalty questions in 1.3, then S6.
 
 Hand check of 2026-11-27 (user's list)
-- [ ] PRIORITY Companion chat not working again. Code read 2026-11-27: tests pass, the chat rule is open, the send hook survives cloud updates, every writer sets postedAt. Needs the symptom: which way fails (phone to table, table to phone, typed vs rolls), and any console error.
+- [x] PRIORITY Companion chat (fixed 2026-11-27): the phone sent fine but never showed its own posts. The table's chat cleaner rebuilt `serverTimestamp()` into a plain map, so every table message since 2026-09-27 stored a map for `postedAt`; Firestore sorts a map above every timestamp, so they filled the phone's newest 60 in random order. The table now writes the time outside the cleaner, and every reader uses `roomChatQuery()` (scripts/firebase.js), which skips a message with no real time. Old table messages drop off the phone's list. Check: post from the phone; it shows at the top within a second.
 - [x] Sheet tabs: the reading face (Atkinson Hyperlegible) and the Companion's nav icons; icons only when the window is narrow. `sheet.js`, `sheettabs.js`.
 - [x] Movement and Low light: a cog at the right of their row opens the Health drawer at Move mod (the bonuses were already there, under the Health cog).
 - [x] Settings, tool panels and Map panel hints cut to one short line each.

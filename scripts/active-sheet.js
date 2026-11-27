@@ -1832,11 +1832,7 @@ function listenToSharedChat(code) {
     if (_chatUnsub) _chatUnsub();
     _chatUnsub = null;
     const arc = window.__arc;
-    const q   = arc.query(
-        arc.collection(arc.db, 'rooms', code, 'chat'),
-        arc.orderBy('postedAt', 'desc'),
-        arc.limit(60)
-    );
+    const q   = arc.roomChatQuery(code, 60);   // scripts/firebase.js
     // The query keeps only the newest 60, so once a room passes 60 messages
     // snap.docs.length stops growing and a count comparison never fires again -
     // which silently killed the badge, the toast and the OS notification.
@@ -1891,8 +1887,9 @@ async function broadcastChatEntry(entry) {
     try {
         // Firestore refuses a field set to undefined, and a custom weapon with
         // no damage type or range has several; the send failed silently.
+        // Plain objects only, so a Firestore marker is never rebuilt into a map.
         const clean = v => (Array.isArray(v) ? v.map(clean)
-            : v && typeof v === 'object'
+            : v && typeof v === 'object' && [Object.prototype, null].includes(Object.getPrototypeOf(v))
                 ? Object.fromEntries(Object.entries(v).filter(([, x]) => x !== undefined).map(([k, x]) => [k, clean(x)]))
                 : v);
         await arc.setDoc(arc.doc(arc.db, 'rooms', room, 'chat', crypto.randomUUID()), {

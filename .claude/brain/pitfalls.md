@@ -38,6 +38,7 @@ Rules in code (built 2026-11-15, do not write these a second time)
 - `state.chat` is trimmed to its last 300 (`trimLog` in `gaslight/scripts/chat.js`); older lines are in IndexedDB (`chatarchive.js`). Do not keep an index into `state.chat` across a message arriving.
 
 Sync and data
+- Never pass a Firestore marker (`serverTimestamp()`, `arrayUnion()`) through a helper that rebuilds objects (a strip-undefined cleaner): it becomes a plain map and is stored as one. Add markers after cleaning. Room chat is read only through `roomChatQuery()` in `scripts/firebase.js`.
 - A Firestore list that one user can write from two screens loses lines if the write is read-modify-write. Use arrayUnion and arrayRemove (`threadAdd`, `threadDrop` in journalthread.js).
 - `data/glossary.json` is kept in display order; the glossary page does not sort. Add an entry where it should appear.
 - A data edit needs a new `version` in `data/manifest.json` and a Companion cache bump.

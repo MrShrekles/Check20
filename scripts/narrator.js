@@ -4273,11 +4273,7 @@ document.getElementById('btn-gen-hex')?.addEventListener('click', () => {
 function listenToSharedChat(code) {
     if (chatUnsubscribe) chatUnsubscribe();
     const arc = window.__arc;
-    const q   = arc.query(
-        arc.collection(arc.db, 'rooms', code, 'chat'),
-        arc.orderBy('postedAt', 'desc'),
-        arc.limit(60)
-    );
+    const q   = arc.roomChatQuery(code, 60);   // scripts/firebase.js
     // The query keeps only the newest 60, so once a room passes 60 messages
     // snap.docs.length stops growing and a count comparison never fires again -
     // which silently killed the badge, the toast and the OS notification.

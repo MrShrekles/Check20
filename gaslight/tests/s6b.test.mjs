@@ -381,6 +381,30 @@ const btn = dataset => ({ dataset });
   ok(cs.includes('const { local, room: _room, ...rest } = m;'), 'and that is not written to the room');
 }
 
+/* ---- 2026-11-27: the phone's chat buried under the table's ----
+   The table's cleaner rebuilt serverTimestamp() into a plain map, so its
+   messages stored a map for postedAt. A map sorts above every timestamp, so
+   they filled the phone's newest 60 in random order and its own posts never
+   showed. The time is written outside the cleaner, the cleaner leaves
+   non-plain objects alone, and every reader skips a message with no real time. */
+{
+  const cs = read('gaslight/scripts/chatsync.js');
+  const send = cs.slice(cs.indexOf('export function postToRoom'), cs.indexOf('/* ---- incoming ---- */'));
+  const marker = send.indexOf('postedAt: a.serverTimestamp()');
+  ok(marker > send.lastIndexOf('}),'), "the table's postedAt is written after the cleaned part, not inside clean()");
+  ok(send.includes('Object.getPrototypeOf(v)'), "and the table's cleaner only rebuilds plain objects");
+  const plain = v => v && typeof v === 'object' && [Object.prototype, null].includes(Object.getPrototypeOf(v));
+  class Marker { constructor() { this._methodName = 'serverTimestamp'; } }
+  ok(!plain(new Marker()) && plain({ a: 1 }), 'a class instance (a Firestore marker) is not a plain object');
+  ok(read('scripts/active-sheet.js').includes('[Object.prototype, null].includes(Object.getPrototypeOf(v))'), "the phone's cleaner too");
+  const fb = read('scripts/firebase.js');
+  ok(fb.includes("where('postedAt', '>', new Date(0)), orderBy('postedAt', 'desc')"), 'roomChatQuery keeps only messages with a real server time');
+  for (const f of ['scripts/active-sheet.js', 'scripts/chat-watch.js', 'scripts/narrator.js', 'gaslight/scripts/chatsync.js']) {
+    const s = read(f);
+    ok(s.includes('roomChatQuery(') && !s.includes("orderBy('postedAt'"), `${f} reads the room chat through roomChatQuery`);
+  }
+}
+
 console.log(`\n  ${pass} passed, ${fail} failed\n`);
 for (const f of fails) console.log('  FAIL  ' + f + '\n');
 process.exit(fail ? 1 : 0);

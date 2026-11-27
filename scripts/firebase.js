@@ -55,6 +55,18 @@ window.__arc = {
     // A real account, not a leftover anonymous session. Anything that touches
     // other people (rooms, chat, cloud saves) gates on this; solo play does not.
     isSignedIn() { return !!this.user && !this.isAnonymous; },
+
+    // A room's chat, newest first: the one query every reader uses (the
+    // Companion sheet, its chat watcher, its Narrator page, the table).
+    // Only messages with a real server time. Until 2026-11-27 the table's
+    // cleaner flattened the serverTimestamp marker into a plain map, and
+    // Firestore sorts a map above every timestamp, so those filled the newest
+    // 60 in random order and pushed the phone's own posts out. A range filter
+    // matches one type only, so this leaves them out.
+    roomChatQuery(room, n) {
+        return query(collection(db, 'rooms', room, 'chat'),
+            where('postedAt', '>', new Date(0)), orderBy('postedAt', 'desc'), limit(n));
+    },
 };
 
 // ── AUTH BOOTSTRAP ────────────────────────────────────────────────────────────

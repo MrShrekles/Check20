@@ -70,16 +70,26 @@ export function postToRoom(m) {
   const { local, room: _room, ...rest } = m;
   /* A message is whatever the card that made it put in, so it can carry an
      undefined field as easily as the board can — and Firestore refuses one. */
+  /* Plain objects only: anything else (a Firestore marker like
+     serverTimestamp()) passes untouched. */
+  const plain = v => v && typeof v === 'object' && [Object.prototype, null].includes(Object.getPrototypeOf(v));
   const clean = v => (Array.isArray(v) ? v.map(clean)
-    : v && typeof v === 'object'
+    : plain(v)
       ? Object.fromEntries(Object.entries(v).filter(([, x]) => x !== undefined).map(([k, x]) => [k, clean(x)]))
       : v);
-  a.setDoc(a.doc(a.db, 'rooms', session.room, 'chat', rid), clean({
-    ...rest,
-    author: m.charName || (session.mode === 'narrator' ? 'Narrator' : 'Player'),
-    uid: a.uid,
+  a.setDoc(a.doc(a.db, 'rooms', session.room, 'chat', rid), {
+    ...clean({
+      ...rest,
+      author: m.charName || (session.mode === 'narrator' ? 'Narrator' : 'Player'),
+      uid: a.uid,
+    }),
+    /* Outside clean(), always. It used to be inside, and clean() rebuilt the
+       marker into a plain map, so every table message from 2026-09-27 to
+       2026-11-27 was stored with a map for a time. A map sorts above every
+       timestamp, so those buried the phone's own posts (scripts/firebase.js
+       roomChatQuery leaves them out now). */
     postedAt: a.serverTimestamp(),
-  })).catch(err => console.warn('[gaslight] chat send:', err));
+  }).catch(err => console.warn('[gaslight] chat send:', err));
 }
 
 /* ---- incoming ---- */
@@ -202,10 +212,7 @@ export function startChatSync() {
   for (const m of state.chat) if (m.rid) seen.add(m.rid);
 
   const a = arc();
-  const q = a.query(
-    a.collection(a.db, 'rooms', session.room, 'chat'),
-    a.orderBy('postedAt', 'desc'),
-    a.limit(BACKLOG));
+  const q = a.roomChatQuery(session.room, BACKLOG);   // scripts/firebase.js
 
   unsub = a.onSnapshot(q, apply, err => {
     console.warn('[gaslight] chat listener:', err);
