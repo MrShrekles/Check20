@@ -127,25 +127,56 @@
 }
 
 .sheettabs {
+  container: sheettabs / inline-size;
   flex: none;
   display: flex;
   border-bottom: 1px solid var(--teal)
 }
 
+/* The reading face and the Companion's nav pictures: the serif capitals were
+   hard to read at this size (hand check 2026-11-27). */
 .sheettabs button {
   flex: 1 1 auto;
-  padding: var(--space-2) var(--space-2);
-  font-family: var(--font-head);
-  font-size: calc(10px * var(--fs));
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-2);
+  font-family: var(--font-read);
+  font-size: calc(12px * var(--fs));
   font-weight: 700;
-  letter-spacing: 1.2px;
-  text-transform: uppercase;
   white-space: nowrap;
   color: var(--cream);
   background: none;
   border: 0;
   border-bottom: 2px solid transparent;
   cursor: pointer
+}
+
+.sheettabs button span {
+  overflow: hidden;
+  text-overflow: ellipsis
+}
+
+.stabico {
+  flex: none;
+  width: calc(18px * var(--fs));
+  height: calc(18px * var(--fs));
+  object-fit: contain;
+  filter: brightness(.6)
+}
+
+.sheettabs button.on .stabico,
+.sheettabs button:hover .stabico {
+  filter: none
+}
+
+/* Narrow window: the pictures alone, the name on hover. */
+@container sheettabs (max-width: 300px) {
+  .sheettabs button span {
+    display: none
+  }
 }
 
 .sheettabs button:hover {

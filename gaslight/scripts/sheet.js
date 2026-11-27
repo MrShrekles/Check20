@@ -41,6 +41,9 @@ import { publishMyToken } from './sync.js';
 import { tableHost } from './sheethost.js';
 import { rulesHost } from './rulespane.js';
 import { TABS, defaultView, cloneView, tabOf, showSection, subOf } from './sheettabs.js';
+
+// The Companion's nav pictures, found from this file so the table and the popped-out sheet page both reach them.
+const TAB_ICONS = new URL('../../assets/icons/', import.meta.url).href;
 import { mountSection } from '../../scripts/check20/sheet/mount.js';
 import { resetPlayUi, hasMana } from '../../scripts/check20/sheet/sections/play.js';
 
@@ -388,7 +391,8 @@ function drawWindow(id) {
   const sub = subOf(view);
   w.tabs.innerHTML = TABS.map(t => `
     <button type="button" role="tab" data-tab="${t.key}" class="${t.key === view.tab ? 'on' : ''}"
-      aria-selected="${t.key === view.tab}">${esc(t.label)}</button>`).join('');
+      aria-selected="${t.key === view.tab}" title="${esc(t.label)}">${t.icon
+        ? `<img class="stabico" src="${TAB_ICONS}${t.icon}" alt="" aria-hidden="true">` : ''}<span>${esc(t.label)}</span></button>`).join('');
   w.subs.hidden = creating || !tab.subs;
   w.subs.innerHTML = !creating && tab.subs
     ? tab.subs.map(([k, label]) => `<button type="button" data-sub="${k}" class="${k === sub ? 'on' : ''}">${esc(label)}</button>`).join('')

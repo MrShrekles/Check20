@@ -5,11 +5,13 @@
    `bio`) that the roster, the token card and the Bio picker still pass to
    openSheet land on a tab and an inner tab. */
 
+/* `icon` is the Companion's own nav picture for the same tab (assets/icons/),
+   so the two apps show the same symbol (hand check 2026-11-27). */
 export const TABS = [
-  { key: 'play', label: 'Play', subs: [['play', 'Play'], ['bio', 'Bio']] },
-  { key: 'kit', label: 'Features & Inventory', subs: [['features', 'Class'], ['gear', 'Inventory'], ['spells', 'Spells']] },
-  { key: 'rules', label: 'Rules', subs: null },
-  { key: 'prog', label: 'Progression', subs: null },
+  { key: 'play', label: 'Play', icon: 'play.png', subs: [['play', 'Play'], ['bio', 'Bio']] },
+  { key: 'kit', label: 'Features & Inventory', icon: 'features.png', subs: [['features', 'Class'], ['gear', 'Inventory'], ['spells', 'Spells']] },
+  { key: 'rules', label: 'Rules', icon: 'reference.png', subs: null },
+  { key: 'prog', label: 'Progression', icon: 'progression.png', subs: null },
 ];
 
 /* Old and new names for the same place. */

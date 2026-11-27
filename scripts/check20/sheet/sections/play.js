@@ -369,8 +369,9 @@ function healthHtml(ch) {
     </div>
     ${note ? `<div class="sdamagehint">${esc(note)}</div>` : ''}
     <div class="derivedrow">
-      <span title="Base 30 ft, +5 ft per 2 Agility">Movement <b>${movement(ch)} ft</b></span>
-      <span title="Base 30 ft, +5 ft per 2 Observation">Low light <b>${lowLight(ch)} ft</b></span>
+      <span title="Base 30 ft, +5 ft per 2 Agility${ch.moveMod ? `, ${ch.moveMod > 0 ? '+' : ''}${ch.moveMod} ft bonus` : ''}">Movement <b>${movement(ch)} ft</b></span>
+      <span title="Base 30 ft, +5 ft per 2 Observation${ch.lowlightMod ? `, ${ch.lowlightMod > 0 ? '+' : ''}${ch.lowlightMod} ft bonus` : ''}">Low light <b>${lowLight(ch)} ft</b></span>
+      <button type="button" class="cogbtn" data-modjump="moveMod" title="Add a bonus to Movement or Low light">&#9881;</button>
     </div>
     ${src ? `<div class="ssource">${esc(src)}</div>` : ''}
   </div>`;
@@ -532,6 +533,11 @@ function render(host, el) {
     if (!t || !el.contains(t) || t.disabled) return;
     if (t.dataset.roll) { const r = checkRollOf(ch, t.dataset.roll); return host.roll(r.spec, r.opts); }
     if (t.dataset.cog) { ui[t.dataset.cog] = !ui[t.dataset.cog]; return draw(); }
+    if (t.dataset.modjump) {
+      ui.health = true;
+      draw();
+      return el.querySelector(`[data-mod-f="${t.dataset.modjump}"]`)?.focus();
+    }
     if (t.dataset.step) {
       const path = t.dataset.step;
       setPath(ch, path, Math.max(0, (+getPath(ch, path) || 0) + +t.dataset.delta));

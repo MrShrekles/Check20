@@ -557,7 +557,7 @@ body.resizing-side canvas {
 /* derived distances, styled to match the resource tiles above them */
 .derivedrow {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: 1fr 1fr auto;
   gap: var(--space-1)
 }
 
