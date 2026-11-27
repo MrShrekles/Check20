@@ -30,6 +30,12 @@
     "definition": "Make a melee or ranged attack against a creature or object within range."
   },
   {
+    "term": "Stealth",
+    "type": "action",
+    "category": "Action",
+    "definition": "Make a Stealth check. If successful, you are unseen and your next attack has Advantage."
+  },
+  {
     "term": "Unarmed Strike",
     "type": "action",
     "category": "Action",
@@ -60,12 +66,6 @@
     "definition": "Have another creature drink a potion or tonic as an Action. Drinking one yourself is a Half-Action (see Drink a Potion)."
   },
   {
-    "term": "Demoralize",
-    "type": "action",
-    "category": "Action",
-    "definition": "As an Action, target a creature at half health or less, or of PL 6 or lower. Make contested Influence or Intellect checks. If you succeed, the creature takes the Fear condition."
-  },
-  {
     "term": "Disengage",
     "type": "action",
     "category": "Half-Action",
@@ -84,10 +84,34 @@
     "definition": "Give a nearby creature +1 to their next check."
   },
   {
+    "term": "Disarm",
+    "type": "action",
+    "category": "Half-Action",
+    "definition": "Make an opposed Strength or Agility check to disarm a creature."
+  },
+  {
+    "term": "Pick up an Item",
+    "type": "action",
+    "category": "Half-Action",
+    "definition": "Pick up an item within reach."
+  },
+  {
+    "term": "Use an Object",
+    "type": "action",
+    "category": "Half-Action",
+    "definition": "Interact with objects like levers or buttons."
+  },
+  {
     "term": "Stances",
     "type": "action",
     "category": "Half-Action",
     "definition": "Choose a combat stance lasting until your next turn: Advantage Stance (gain advantage on your next attack), Disadvantage Stance (give disadvantage to enemies attacking you or allies within Reach), or Guard Stance (when a creature attacks you, Provoke without using an Off-Action once; on all failed attacks, you may also Provoke at disadvantage)."
+  },
+  {
+    "term": "Provoke",
+    "type": "mechanic",
+    "category": "Off-Action",
+    "definition": "An Off-Action. Triggered when a creature misses an attack against you, or willingly moves out of your melee range without Disengaging. Make a counterattack against it."
   },
   {
     "term": "Block",
@@ -100,6 +124,18 @@
     "type": "action",
     "category": "Off-Action",
     "definition": "As an Off-Action, make an Agility, Strength, Influence or Stealth check to reduce a check by 4."
+  },
+  {
+    "term": "Demoralize",
+    "type": "action",
+    "category": "Off-Action",
+    "definition": "As an Off-Action, target a creature at half health or less, or of PL 6 or lower. Make contested Influence or Intellect checks. If you succeed, the creature takes the Fear condition."
+  },
+  {
+    "term": "Switch Weapons",
+    "type": "action",
+    "category": "Off-Action",
+    "definition": "Drop a weapon and draw another."
   },
   {
     "term": "Press On",
@@ -268,12 +304,6 @@
     "type": "mechanic",
     "category": "Rolls",
     "definition": "As a Free-Action in response to a failed roll, take 4 damage to increase the check by 3, only to bring the total up to 15."
-  },
-  {
-    "term": "Provoke",
-    "type": "mechanic",
-    "category": "Combat",
-    "definition": "An Off-Action. Triggered when a creature misses an attack against you, or willingly moves out of your melee range without Disengaging. Make a counterattack against it."
   },
   {
     "term": "Initiative",

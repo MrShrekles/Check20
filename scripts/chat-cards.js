@@ -578,11 +578,11 @@ function authorBadge(m) {
 const REF_ACTIONS = [
     { group: 'Actions' },
     { name: 'Attack',           desc: 'Make a melee or ranged attack against a creature or object within range.' },
+    { name: 'Unarmed Strike',   desc: 'Action or Off-Action: Make an Agility or Strength check to deal 2 Impact damage.' },
     { name: 'Stealth',          desc: 'Make a Stealth check. On success, you are unseen and your next attack has Advantage. Attacking, casting, or revealing yourself ends Stealth unless a feature says otherwise.' },
     { name: 'Dash',             desc: 'Gain movement equal to your Movement until the end of your turn.' },
     { name: 'Cast a Spell',     desc: 'Requires sound, movement, and a Spellcasting check (usually Spirit). Spend the listed Mana cost.' },
     { name: 'Seize',            desc: 'Grab or hold a creature up to one size larger than you. Make opposed Strength or Agility checks; on a success it takes the Pinned condition.' },
-    { name: 'Demoralize',       desc: 'Target a creature at half health or less, or of PL 6 or lower. Make contested Influence or Intellect checks. If you succeed, it takes the Fear condition.' },
     { name: 'Administer Potion',desc: 'Have another creature drink a potion or tonic. Drinking one yourself is a Half-Action.' },
     { group: 'Half-Actions' },
     { name: 'Disarm',           desc: 'Make an opposed Strength or Agility check to disarm a creature.' },
@@ -591,7 +591,6 @@ const REF_ACTIONS = [
     { name: 'Use an Object',    desc: 'Interact with levers, buttons, or similar objects.' },
     { name: 'Disengage',        desc: 'Move without triggering Provoke.' },
     { name: 'Drink a Potion',   desc: 'Drink a potion or tonic yourself. Giving one to another creature is an Action.' },
-    { name: 'Unarmed Strike',   desc: 'Deals 1 BPorS damage. Can also be taken as an Off-Action.' },
     { group: 'Stances (Half-Action)' },
     { name: 'Advantage Stance',    desc: 'Gain advantage on your next attack.' },
     { name: 'Disadvantage Stance', desc: 'Give disadvantage to enemies attacking you or allies within Reach.' },
@@ -600,6 +599,7 @@ const REF_ACTIONS = [
     { name: 'Provoke',    desc: 'When a creature misses an attack against you, or willingly moves out of your melee range without Disengaging, make a counterattack against it.' },
     { name: 'Disrupt',    desc: 'Make an Agility, Strength, Influence or Stealth check to reduce a check by 4.' },
     { name: 'Block',      desc: 'If you have Armor from a shield, reduce incoming damage by half.' },
+    { name: 'Demoralize',     desc: 'Target a creature at half health or less, or of PL 6 or lower. Make contested Influence or Intellect checks. If you succeed, it takes the Fear condition.' },
     { name: 'Switch Weapons', desc: 'Drop a weapon and draw another as an Off-Action.' },
     { group: 'Non-Actions' },
     { name: 'Stress Push',    desc: 'In response to a failed roll, take 4 damage to increase the check by 3, only to bring the total up to 15.' },
@@ -609,6 +609,35 @@ const REF_ACTIONS = [
     { name: 'Finisher',       desc: 'End a creature that is Locked Out, Pinned and Constrained, or has given up. Usually takes an Action and comes with a scene.' },
     { name: 'Stealth Approach', desc: 'If you approach a creature after a Stealth check, you have Advantage on your next check against it and gain an additional Half-Action.' },
 ];
+
+/* Spec S6: the Actions, Half-Actions and Off-Actions groups come from
+   data/glossary.json, the one copy (the How To Play page and the sidebar fill
+   theirs from it too, scripts/glossary-lists.js). The hand list above is what
+   shows until it loads, or offline on a first run. Stances, Non-Actions and
+   Special have no glossary category and stay as written. Changed in place,
+   because every reader holds this array. */
+const GLOSSARY_GROUPS = [['Actions', 'Action'], ['Half-Actions', 'Half-Action'], ['Off-Actions', 'Off-Action']];
+function refActionsFrom(glossary, hand) {
+    const out = [];
+    let fromGlossary = false;
+    for (const row of hand) {
+        if (row.group) {
+            const g = GLOSSARY_GROUPS.find(([label]) => label === row.group);
+            fromGlossary = !!g;
+            out.push(row);
+            if (g) for (const e of glossary) if (e.category === g[1]) out.push({ name: e.term, desc: e.definition });
+        } else if (!fromGlossary) out.push(row);
+    }
+    return out;
+}
+(() => {
+    const src = document.currentScript?.src;
+    if (!src || typeof fetch !== 'function') return;
+    fetch(new URL('../data/glossary.json', src))
+        .then(r => (r.ok ? r.json() : Promise.reject(r.status)))
+        .then(g => { if (Array.isArray(g)) REF_ACTIONS.splice(0, REF_ACTIONS.length, ...refActionsFrom(g, REF_ACTIONS)); })
+        .catch(() => { /* offline first run: the hand list stands */ });
+})();
 
 // Trigger an emoji animation by chat message ID - called by Firebase reaction listener
 function triggerEmojiReaction(chatMsgId, anim) {

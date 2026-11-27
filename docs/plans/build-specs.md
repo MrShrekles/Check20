@@ -91,7 +91,7 @@ Steps
 Checks: weapons page shows a Tech chip on a firearm and none on a longsword; the filter narrows the list. `npm run verify`.
 Unsure picks the user may still change: Somnolent Sconce (Arcane), Hearth-Beacon (Divine), Elixir of Rebirth (Death), Sending Stones (Nature), Storm Line (Chaos).
 
-## S6. One copy of the action list. M
+## S6. One copy of the action list. M. BUILT 2026-11-27
 
 The same rules text lives by hand in `reference.html`, `components/sidebar.html` and `scripts/chat-cards.js` (`REF_ACTIONS`), and in `data/glossary.json` (the source the user edits). They were brought in line by hand on 2026-11-15 and will drift again.
 

@@ -18,6 +18,7 @@ const insertSidebar = () => {
       target.innerHTML = html;
       initSidebar();
       loadSidebarConditions();
+      fillSidebarActions(target);
     })
     .catch(err => console.error("Failed to load sidebar:", err));
 };
@@ -635,6 +636,16 @@ function initSidebarSearch() {
   } else {
     input.addEventListener("input", () => highlightPageText(input.value.trim()));
   }
+}
+
+/* The Actions, Half-Actions and Off-Actions lists come from the glossary
+   (spec S6, scripts/glossary-lists.js), loaded here on pages that lack it. */
+function fillSidebarActions(root) {
+  if (window.fillGlossaryLists) return window.fillGlossaryLists(root);
+  const s = document.createElement('script');
+  s.src = 'scripts/glossary-lists.js';
+  s.onload = () => window.fillGlossaryLists?.(root);
+  document.head.appendChild(s);
 }
 
 async function loadSidebarConditions() {

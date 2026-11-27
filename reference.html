@@ -11,6 +11,7 @@
     <link rel="icon" href="/assets/icons/favicon.png" type="image/png">
     <script src="scripts/main.js" defer></script>
     <script src="scripts/sidebar.js" defer></script>
+    <script src="scripts/glossary-lists.js" defer></script>
     <script src="scripts/header.js" defer></script>
     <script src="scripts/tooltips.js" defer></script>
     <script src="scripts/reference.js" defer></script>
@@ -300,28 +301,11 @@
             <div class="ref-block" id="actions">
                 <h2>Actions</h2>
                 <p>Actions take only a few seconds and are the main thing you do on your turn.</p>
-                <ul>
-                    <li><strong>Attack:</strong> make a melee or ranged attack against a creature or object within range.</li>
-                    <li><strong>Unarmed Strike:</strong> an Action or Off-Action. Make an Agility or Strength check to deal 2 Impact damage.</li>
-                    <li><strong>Dash:</strong> gain movement equal to your Movement until the end of your turn.</li>
-                    <li><strong>Seize:</strong> grab a creature up to one size larger than you with opposed Strength or Agility checks. On a success it takes the Pinned condition. Seize again on your next turn: on a success you take Pinned and it takes Constrained. It can repeat the check on its turns to escape.</li>
-                    <li><strong>Demoralize:</strong> target a creature at half health or less, or of PL 6 or lower. Make contested Influence or Intellect checks. If you succeed, it takes the Fear condition.</li>
-                    <li><strong>Administer a Potion:</strong> have another creature drink a potion or tonic. Drinking one yourself is a Half-Action.</li>
-                    <li><strong>Stealth:</strong> make a Stealth check. If successful, you are unseen and your next attack has Advantage.</li>
-                    <li><strong>Cast a Spell:</strong> needs full use of your hands and speech, and a spellcasting check (usually Spirit). Spells usually cost Mana. See <a href="spellcasting.html">Spellcasting</a>.</li>
-                </ul>
+                <ul data-glossary="Action"></ul>
 
                 <h3>Half-Actions</h3>
                 <p>Two Half-Actions can be used in place of one full Action.</p>
-                <ul>
-                    <li><strong>Disarm:</strong> make an opposed Strength or Agility check to disarm a creature.</li>
-                    <li><strong>Help:</strong> give a nearby creature +1 to their next check.</li>
-                    <li><strong>Pick up an Item:</strong> pick up an item within reach.</li>
-                    <li><strong>Use an Object:</strong> interact with objects like levers or buttons.</li>
-                    <li><strong>Disengage:</strong> move without triggering Provoke.</li>
-                    <li><strong>Drink a Potion:</strong> drink a potion or tonic yourself. Giving one to another creature is an Action.</li>
-                    <li><strong>Stance:</strong> take a stance until your next turn (below).</li>
-                </ul>
+                <ul data-glossary="Half-Action"></ul>
             </div>
 
             <!-- ══ STANCES AND REACTIONS ══ -->
@@ -337,12 +321,7 @@
 
                 <h3>Off-Actions</h3>
                 <p>Off-Actions do not use your Action or a Half-Action and can be taken off your turn.</p>
-                <ul>
-                    <li><strong>Provoke:</strong> when a creature misses an attack against you, or willingly moves out of your melee range without Disengaging, make a counterattack against it.</li>
-                    <li><strong>Disrupt:</strong> make an Agility, Strength, Influence or Stealth check to reduce a check by 4.</li>
-                    <li><strong>Block:</strong> if you have Armor from a shield, reduce incoming damage by half.</li>
-                    <li><strong>Switch Weapons:</strong> drop a weapon and draw another.</li>
-                </ul>
+                <ul data-glossary="Off-Action"></ul>
 
                 <h3>Free-Actions</h3>
                 <p>Free-Actions do not use any part of your turn, but the Narrator may limit them.</p>

@@ -29,7 +29,7 @@ Features
 - [x] Sheet window, phase 2 (built 2026-11-17, notes N/s14-sheet-window.md): pop the sheet out into its own browser window for a second screen; the roll tray opens centred on the sheet. Spec S14, after phase 1.
 - [x] Token editor: drop an image onto a token, with sizing (built 2026-11-17, notes N/s1-token-art.md). Spec S1 (with R14).
 - [P] Companion mini map tab. Late-stage idea (ruled 2026-11-17); where it fits is open. Spec S9.
-- [B] Loyalty (2026-11-25): party and contact loyalty per character, loyalty scenes, Rally, Got Your Back, Call in a Favor; scene tables in their own JSON on Worldbuilding, with variables and plain d6 copies. Draft `docs/plans/loyalty-draft.md`, spec S16. Waits: the Loyalty questions in 1.3, then S6.
+- [B] Loyalty (2026-11-25): party and contact loyalty per character, loyalty scenes, Rally, Got Your Back, Call in a Favor; scene tables in their own JSON on Worldbuilding, with variables and plain d6 copies. Draft `docs/plans/loyalty-draft.md`, spec S16. Waits: the Loyalty questions in 1.3 (S6 is done).
 
 Hand check of 2026-11-27 (user's list)
 - [x] PRIORITY Companion chat (fixed 2026-11-27): the phone sent fine but never showed its own posts. The table's chat cleaner rebuilt `serverTimestamp()` into a plain map, so every table message since 2026-09-27 stored a map for `postedAt`; Firestore sorts a map above every timestamp, so they filled the phone's newest 60 in random order. The table now writes the time outside the cleaner, and every reader uses `roomChatQuery()` (scripts/firebase.js), which skips a message with no real time. Old table messages drop off the phone's list. Check: post from the phone; it shows at the top within a second.
@@ -48,6 +48,8 @@ Hand check of 2026-11-27 (user's list)
 - [ ] Equipped items on the token card: trial built 2026-11-27, every equipped item two to a row (slot icon, name, damage or Armor); weapons attack, the rest open Inventory. Replaces the three attack buttons. Waits on the user: keep, trim, or revert.
 
 ### 1.2 Open: carried over
+
+- [x] S6 one copy of the action list (built 2026-11-27): the glossary gained Stealth, Disarm, Pick up an Item, Use an Object, Switch Weapons; Provoke and Demoralize moved into its Off-Actions (Demoralize worded as one). The How To Play page and the sidebar fill their Actions, Half-Actions and Off-Actions from it (`scripts/glossary-lists.js`), and the chat's Rules list rebuilds those three groups from it at load (`refActionsFrom`, chat-cards.js; the hand list is the offline fallback). Check: change one glossary definition; How To Play, the sidebar and the Companion Rules tab all show it after a reload. A quick-bar pin on Pick Up Item or Administer Potion may need re-pinning (renamed to the glossary's names).
 
 - [ ] G3.7: click through the Style panel once, then delete the line under "Known to be missing" in `gaslight/docs/testing.md`.
 - [ ] Light theme check of generator colours and chat cards (by hand).

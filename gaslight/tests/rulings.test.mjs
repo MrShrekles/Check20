@@ -26,6 +26,32 @@ const read = p => readFileSync(new URL('../../' + p, import.meta.url), 'utf8');
   is(ft([c(0, 0), c(2, 0)]), 10, 'iso: two steps along a diamond edge are 10 ft');
 }
 
+/* ---- S6: one copy of the action list (rulings of 2026-11-21) ---- */
+{
+  const g = JSON.parse(read('data/glossary.json'));
+  const cat = t => g.find(e => e.term === t)?.category;
+  is(cat('Demoralize'), 'Off-Action', 'Demoralize is an Off-Action');
+  ok(/^As an Off-Action/.test(g.find(e => e.term === 'Demoralize').definition), 'and says so');
+  ok(/Action or Off-Action/.test(g.find(e => e.term === 'Unarmed Strike').definition), 'Unarmed Strike is an Action or Off-Action');
+  is(['Stealth', 'Disarm', 'Pick up an Item', 'Use an Object', 'Provoke', 'Switch Weapons'].map(cat),
+    ['Action', 'Half-Action', 'Half-Action', 'Half-Action', 'Off-Action', 'Off-Action'], 'the six missing actions are in the glossary');
+  for (const [file, n] of [['reference.html', 3], ['components/sidebar.html', 3]]) {
+    const s = read(file);
+    is(['Action', 'Half-Action', 'Off-Action'].filter(c => s.includes(`<ul data-glossary="${c}"></ul>`)).length, n, `${file} fills its three lists from the glossary`);
+    ok(!s.includes('<strong>Disarm:</strong>'), `${file} keeps no hand copy`);
+  }
+  ok(read('reference.html').includes('scripts/glossary-lists.js') && read('scripts/sidebar.js').includes('fillSidebarActions(target)'), 'both pages load the filler');
+  const cc = read('scripts/chat-cards.js');
+  const src = cc.slice(cc.indexOf('const GLOSSARY_GROUPS'), cc.indexOf('(() => {', cc.indexOf('function refActionsFrom')));
+  const refActionsFrom = new Function(`${src}; return refActionsFrom;`)();
+  const hand = [{ group: 'Actions' }, { name: 'Old', desc: 'x' }, { group: 'Stances (Half-Action)' }, { name: 'Guard Stance', desc: 'y' },
+    { group: 'Off-Actions' }, { name: 'Gone', desc: 'z' }];
+  const built = refActionsFrom([{ term: 'Attack', category: 'Action', definition: 'a' }, { term: 'Block', category: 'Off-Action', definition: 'b' }, { term: 'Cover', category: 'Combat', definition: 'c' }], hand);
+  is(built.map(r => r.group || r.name), ['Actions', 'Attack', 'Stances (Half-Action)', 'Guard Stance', 'Off-Actions', 'Block'],
+    "the chat's Rules list takes its action groups from the glossary and keeps the stances");
+  is(refActionsFrom([{ term: 'Attack', category: 'Action', definition: 'a' }], built).filter(r => r.name === 'Attack').length, 1, 'and building twice adds nothing');
+}
+
 /* ---- R8: Provoke when a creature walks out of melee range ---- */
 {
   const { leftMelee, provokeLine } = await import('../scripts/provoke.js');
