@@ -59,42 +59,29 @@ function appearanceGroup() {
               class="${Math.abs(currentTextSize() - v) < .001 ? 'on' : ''}">${label}</button>`).join('')}
         </div>
       </div>
-      <p class="sethint">Scales every word in the app — chat, the sheet, the
-        monster book. Panels keep their width, so a larger size fits fewer
-        words on a line. The map is not affected; use the zoom for that.</p>
+      <p class="sethint">Every word in the app. The map uses zoom.</p>
       <div class="setrow">
         <label>Reactions</label>
         <input class="setemoji" data-emoji value="${esc(reactionEmoji().join(' '))}"
           placeholder="${esc(DEFAULT_REACTION_EMOJI.join(' '))}"
           title="The emoji the + offers on a chat message. Type any you like.">
       </div>
-      <p class="sethint">The eight the <b>+</b> offers on a message. Type your own
-        &mdash; a table that reacts mostly with a rat should have the rat.
-        Anything that is not an emoji is ignored, and emptying it puts the
-        defaults back. Reacting is not limited to these: a reaction from a
-        phone counts here whatever it is.</p>
+      <p class="sethint">The eight on a message's <b>+</b>. Type your own emoji; empty puts the defaults back.</p>
       <label class="setcheck">
         <input type="checkbox" data-condfx ${condFxEnabled() ? 'checked' : ''}>
         <span>Show conditions on the token</span>
       </label>
-      <p class="sethint">Bleeding drips, Prone lies down, Invisible and Intangible
-        turn to a dashed ghost. Off, the pips under a token carry its conditions
-        on their own.${reducedMotion()
-    ? ' Your system asks for less motion, so they are drawn holding still.' : ''}</p>
+      <p class="sethint">Bleeding drips, Prone lies down, Invisible fades. Off: pips only.${reducedMotion() ? ' Held still: your system asks for less motion.' : ''}</p>
       <label class="setcheck">
         <input type="checkbox" data-fadesheet ${fadeSheetOn() ? 'checked' : ''}>
         <span>Fade the sheet while using the map</span>
       </label>
-      <p class="sethint">When you pan, zoom, drag a token or draw, the sheet window
-        goes faint and lets the pointer through, and comes back a moment after
-        you let go. Off, it stays solid.</p>
+      <p class="sethint">While you use the map. Off: it stays solid.</p>
       <label class="setcheck">
         <input type="checkbox" data-moodon ${moodOff() ? '' : 'checked'}>
         <span>Wear the table's mood</span>
       </label>
-      <p class="sethint">The colours the Narrator sets for a scene, on the frame
-        and at the edges of the screen. Off, this browser keeps its own; the
-        Companion on this device follows the same choice.</p>
+      <p class="sethint">The Narrator's scene colours on the frame. Off: your own (the Companion here follows).</p>
       <p class="sethint">All of these are yours alone, kept in this browser.</p>
     </div>`;
 }
@@ -113,21 +100,15 @@ function fileGroup() {
         <button class="tbbtn" data-file="save">Save to a file</button>
         <button class="tbbtn" data-file="load">Load a file</button>
       </div>
-      <p class="sethint">Your table is kept in this browser as you play, so
-        these are for moving it somewhere else or keeping a copy before
-        something drastic. A local map does not travel with the file — the
-        scene will open without it on another machine.</p>
+      <p class="sethint">The table saves itself in this browser. Use these to move it or keep a copy. Local maps stay behind.</p>
       <div class="setrow">
         <button class="tbbtn" data-chatlog>Download full chat log</button>
       </div>
       <div class="setrow">
         <button class="tbbtn" data-gallery>Stored images</button>
       </div>
-      <p class="sethint">Every map, prop and token picture kept in this browser, with
-        its size and what uses it. Delete the ones you no longer need.</p>
-      <p class="sethint">The chat shows the last 300 messages. Older ones are
-        kept apart in this browser, and this saves every one of them as a
-        text file.</p>
+      <p class="sethint">Maps and pictures kept in this browser, with what uses them.</p>
+      <p class="sethint">Every message, as a text file. The chat shows the last 300.</p>
     </div>`;
 }
 
@@ -148,20 +129,15 @@ function rollingGroup() {
         <input type="checkbox" data-set="groupEnemyTurns" ${s.groupEnemyTurns ? 'checked' : ''}>
         <span>The opposition takes one turn</span>
       </label>
-      <p class="sethint">Every monster acts together at the highest of their
-        rolls, the way the companion app runs it, instead of eight separate
-        turns to click through. Off, each one takes its own.</p>
-      <p class="sethint">A tray opens first: the modifier plus anything temporary,
-        Advantage or Disadvantage whatever the sheet says, and the damage, which
-        you can edit for a buff. Enter rolls. Off, a click rolls straight away.</p>
+      <p class="sethint">Monsters share one turn at their best roll. Off: one turn each.</p>
+      <p class="sethint">A tray opens to set modifiers, Advantage and damage. Off: a click rolls at once.</p>
       <div class="setrow${s.autoRollTables ? '' : ' off'}">
         <label>From</label>
         <input type="number" data-set="autoRollAt" min="2" max="6" value="${s.autoRollAt}"
           ${s.autoRollTables ? '' : 'disabled'}>
         <span class="setunit">successes up</span>
       </div>
-      <p class="sethint">A hit rolls one table per success beyond the first. Left off,
-        the card offers a button instead. Set for this table, so it holds for the room.</p>
+      <p class="sethint">One damage table roll per extra success. Off: a button on the card. For the whole room.</p>
     </div>`;
 }
 
@@ -211,18 +187,14 @@ function roomGroup() {
           title="The link that joins this room as a player" data-q="link">
         <button class="tbbtn" data-q="copy">Copy</button>
       </div>
-      <p class="sethint">Anyone with this link joins as a player. It never gives
-        out the build tools, whichever side you copy it from.</p>
+      <p class="sethint">Anyone with this link joins as a player.</p>
 
       <h4>What this table is costing</h4>
-      <p class="sethint">Measured since this tab opened, against the free tier's
-        day. ${screens === 1 ? 'Nobody else is in the room yet.' : `${screens} screens, counting yours.`}
+      <p class="sethint">Since this tab opened.  ${screens === 1 ? 'Nobody else is in the room yet.' : `${screens} screens, counting yours.`}
         Resets about ${esc(resetsAt())}.</p>
       ${meterRow('Reads', m.reads, 'reads', screens, m.elapsedMs)}
       ${meterRow('Writes', m.writes, 'writes', screens, m.elapsedMs)}
-      <p class="sethint">Reads are the ones that grow with people: every screen
-        gets its own copy of every change. Writes are yours alone and do not
-        move when somebody joins.</p>
+      <p class="sethint">Reads grow with each screen in the room. Writes are yours alone.</p>
       <div class="setrow">
         <button class="tbbtn" data-q="reset" title="Count from now, for a measured run">Start again</button>
       </div>

@@ -41,12 +41,12 @@ function syncDrawHint() {
   if (!el) return;
   const filled = $('fillToggle').classList.contains('on');
   if (state.drawMode === 'poly') {
-    el.textContent = 'Polygon: click each corner. Finish on the first point, with a double-click, or with Enter. Escape throws it away.';
+    el.textContent = 'Polygon: click each corner; Enter or the first point finishes, Escape drops it.';
     return;
   }
   el.textContent = filled
-    ? 'Pencil is freeform; everything else snaps while Snap is on. Rect, ellipse and polygon are filled.'
-    : 'Pencil is freeform; everything else snaps while Snap is on. Fill is off, so shapes are outlines.';
+    ? 'Snap on: shapes snap to the grid. Fill is on.'
+    : 'Snap on: shapes snap to the grid. Fill is off: outlines.';
 }
 
 export function setTool(t) {
@@ -118,8 +118,7 @@ function syncPalette() {
   const spec = fixtureSpec(state.placeFixture);
   const el = $('placeHint');
   if (el && spec) {
-    el.textContent = `${spec.label}: click the map to place it${spec.light ? '. It lights 30 ft' : ''}. `
-      + 'Click an object already down to move it. Turn, size and Narrator only are in its panel.';
+    el.textContent = `${spec.label}: click to place${spec.light ? ' (lights 30 ft)' : ''}. Click one to move it.`;
   }
 }
 

@@ -113,12 +113,7 @@ function alignRows(sc) {
       <button class="tbbtn small" data-mp="alignagain">Click again</button>
       ${cancel}
     </div>
-    <div class="mphint">Count the map's cells between the two corners. ${iso
-    ? `On isometric art, <b>across</b> is diamond widths and <b>down</b> is
-       diamond heights: the left and right points of one diamond are 1 across,
-       0 down. One step along a diamond's edge is half of each.`
-    : 'Two corners of one row are some across and 0 down.'}
-      The guess is from where they sit now.</div>`;
+    <div class="mphint">Count the map's cells between the two corners${iso ? ' (across: diamond widths, down: diamond heights)' : ''}.</div>`;
 }
 
 function applyAlign(body) {
@@ -194,8 +189,7 @@ function addRows() {
       <button class="tbbtn small" data-mp="pickroom">Choose and share with the room</button>
     </div>` : ''}
     ${cloud ? '' : '<div class="mprow"><button class="tbbtn small" data-mp="cloud">Upload to the room</button></div>'}
-    <div class="mphint">Or drop one on the table. PNG, JPEG, WebP or GIF, up to
-      ${MAX_MAP_MB}MB. It is kept in this browser — free, offline, no account.${localUsage.count
+    <div class="mphint">Or drop one on the table: PNG, JPEG, WebP or GIF, up to ${MAX_MAP_MB}MB, kept in this browser.${localUsage.count
     ? ` Holding ${localUsage.count} map${localUsage.count === 1 ? '' : 's'}, ${prettyBytes(localUsage.bytes)}.` : ''}</div>
     ${cloud ? `<div class="mphint">${esc(cloud)}</div>` : ''}
     <div class="scprog" hidden><span></span></div>`;
@@ -210,8 +204,7 @@ function listRows(list, im) {
       ${list.map((it, i) => `<button class="tbbtn small${it === im ? ' on' : ''}" data-mp="sel:${esc(it.id)}"
         title="Select it, here and on the table">${esc(imageName(it, i))} · ${cellsOf(it)}</button>`).join('')}
     </div>
-    ${im ? '' : `<div class="mphint">Click one, here or on the table, to size, align,
-      share or lock it. The topmost is listed last.</div>`}`;
+    ${im ? '' : `<div class="mphint">Click one to size, align, share or lock it. Topmost is last.</div>`}`;
 }
 
 /* Where an image sits (B4). Not a layer to pick: a map is Room, under the
@@ -274,22 +267,14 @@ function imageRows(sc, im, list) {
     ${im.src === 'local' && session.room ? `<div class="mprow">
       <button class="tbbtn small" data-mp="share">Share with the room</button>
     </div>
-    <div class="mphint">This map is in your browser only — the table sees the
-      tokens and no map. Sharing slices it into the room at full quality; each
-      player fetches it once and keeps it. Up to ${MAX_ROOM_MAP_MB}MB.</div>` : ''}
-    ${im.src === 'room' ? '<div class="mphint">Shared with the room. Everyone gets it once and keeps it, so it is there next session with nothing to fetch.</div>' : ''}
+    <div class="mphint">Only in your browser: players see no map until you share it (up to ${MAX_ROOM_MAP_MB}MB).</div>` : ''}
+    ${im.src === 'room' ? '<div class="mphint">Shared with the room.</div>' : ''}
     <div class="mprow">
       <button class="tbbtn small${locked ? ' on' : ''}" data-mp="lock">${locked ? 'Locked' : 'Lock it'}</button>
       <button class="tbbtn small del" data-mp="remove">Take it off</button>
     </div>
-    <div class="mphint">${locked
-    ? `Its group, <b>${esc(L?.name || 'Room')}</b>, is locked, so nothing in it
-       answers the pointer. Draw over it freely. Unlock it here or in Layers.`
-    : `Drag it to move it, drag a corner to resize. Lock it once it is placed
-       and it stops being picked up while you draw. Lock is the group's, so it
-       holds everything in <b>${esc(L?.name || 'Room')}</b>.`}</div>
-    ${im.src === 'local' ? `<div class="mphint">Kept in this browser. It is not in
-      the saved table and it does not follow the file to another machine.</div>` : ''}
+    <div class="mphint">${locked ? `Locked with its group, <b>${esc(L?.name || 'Room')}</b>. Unlock here or in Layers.` : `Drag to move, drag a corner to resize. Lock it so drawing does not pick it up.`}</div>
+    ${im.src === 'local' ? `<div class="mphint">Kept in this browser only; not in the saved table.</div>` : ''}
     ${imageTaints(im) ? `<div class="mphint warn">That host does not allow this page
       to read the image back, so this scene's preview has stopped updating. The
       map itself is fine.</div>` : ''}`;
@@ -323,10 +308,7 @@ function gridBlock(sc) {
       <button class="scstep${(g.type || 'square') === 'square' ? ' on' : ''}" data-mp="gridtype:square">Square</button>
       <button class="scstep${g.type === 'iso' ? ' on' : ''}" data-mp="gridtype:iso">Isometric</button>
     </div>
-    ${g.type === 'iso' ? `<div class="mphint">Diamonds, twice as wide as they are
-      tall, for a map drawn in isometric. It is the grid and the snapping that
-      change — the map is not projected, so the isometric part has to come from
-      the art. Rooms and lighting still work in squares.</div>` : ''}
+    ${g.type === 'iso' ? `<div class="mphint">A diamond grid for isometric art. Rooms and lighting stay square.</div>` : ''}
     <div class="mprow">
       <span class="mplbl">Lines</span>
       <input type="color" class="mpcolor" data-mp-gridink
@@ -340,9 +322,7 @@ function gridBlock(sc) {
         value="${pct}" title="How strongly the lines are drawn">
       <span class="mpnum">${pct}%</span>
     </div>
-    <div class="mphint">The grid belongs to the scene — a battlemap and a world
-      map do not want the same lines. Leave it on Theme unless the map's own
-      lines fight it.</div>`);
+    <div class="mphint">Per scene. Leave it on Theme unless it clashes with the map's lines.</div>`);
 }
 
 function scaleBlock(sc) {
@@ -365,9 +345,7 @@ function scaleBlock(sc) {
       <option value="miles"></option><option value="km"></option>
       <option value="leagues"></option><option value="squares"></option>
     </datalist>
-    <div class="mphint">What the ruler measures in. Type any unit \u2014 the list is
-      only the common ones. Check20's range bands are written in feet, so they
-      are only named on a scene measured in feet.</div>`);
+    <div class="mphint">Any unit. Range bands show only in feet.</div>`);
 }
 
 /* On or off, and nothing else.
@@ -386,11 +364,7 @@ function lightBlock(sc) {
       <button class="tbbtn small" data-mp="light">${lit ? 'On' : 'Off'}</button>
       <span class="mplbl">${lit ? 'Rooms and darkness' : 'Outdoor: no darkness'}</span>
     </div>
-    <div class="mphint">${lit
-    ? `Rooms are lit by what is inside them. You see an unlit room dimly, a
-       player sees it black — and that difference is the whole lighting model
-       until sight is worked out per token.`
-    : 'No darkness, and no rooms to build. Right for an outdoor scene.'}</div>`);
+    <div class="mphint">${lit ? `Rooms are lit by what is in them; players see unlit rooms black.` : 'No darkness, no rooms. For outdoor scenes.'}</div>`);
 }
 
 /* ---- mood (S13) ----
@@ -423,9 +397,7 @@ function moodBlock(sc) {
       <input type="color" data-mp-moodc="a2" value="${safeColor(custom.a2)}" title="The glow and its words">
     </div>` : ''}
     <div class="mphint">Now: <b class="moodname">${esc(moodName(currentMood()))}</b>${own ? ', this scene\u2019s own' : ''}.
-      It tints the frame and the edges of the screen for everyone in the room,
-      here and on the Companion. Character colours and roll cards keep their
-      own. Each player can switch it off in their settings.</div>`);
+      Tints the frame for everyone, on the Companion too. Players can turn it off.</div>`);
 }
 
 /* Set the mood for the scope being edited, and tell the room. */
@@ -447,8 +419,7 @@ function washBlock(sc) {
       <span class="mplbl">Wash</span>
       ${steps(WASH_STEPS, tint.amount, 'data-mp-wash')}
     </div>
-    <div class="mphint">A wash over the map, under the darkness. It is scenery,
-      not lighting — it never changes what a player can see.</div>`);
+    <div class="mphint">A colour wash under the darkness. It does not change what players see.</div>`);
 }
 
 /* ---- the window ---- */
