@@ -2035,6 +2035,32 @@ body.map-busy .sheetwin {
   color: var(--gold-bright)
 }
 
+.tcnar:not(:has(input:checked)) {
+  opacity: .55
+}
+
+.tcnar:hover {
+  opacity: 1
+}
+
+/* The note folds shut (hand check 2026-11-27). */
+.tcfold summary {
+  font-size: calc(11px * var(--fs));
+  color: var(--text-soft);
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis
+}
+
+.tcfold summary i {
+  color: var(--cream)
+}
+
+.tcfold[open] summary {
+  margin-bottom: var(--space-1)
+}
+
 .tcnote textarea {
   display: block;
   width: 100%;
@@ -3059,7 +3085,7 @@ body.map-busy .sheetwin {
 
 .gefields {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
   gap: var(--space-2)
 }
 

@@ -38,6 +38,12 @@
   padding: 0
 }
 
+/* The reset above takes away the margin that centres a modal dialog, so the
+   handout and shown journal entries opened top left (2026-11-27). */
+dialog:modal {
+  margin: auto
+}
+
 html,
 body {
   height: 100%

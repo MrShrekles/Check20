@@ -8,6 +8,7 @@ import { computeLight } from './lighting.js';
 import { showMonster } from './narrator.js';
 import { isPlayerMode } from './session.js';
 import { showTokenEdit, hideTokenEdit, editingToken } from './tokenedit.js';
+import { showTokenArt } from './tokenartpanel.js';
 import { remember, removeAction, restackItem, canRestack, fixtureAction } from './undo.js';
 import { publishSoon } from './sync.js';
 import { setNarratorOnly, setItemLocked, itemLocked } from './itemflags.js';
@@ -68,6 +69,8 @@ export function showPopFor(it) {
      of the three things do not apply. */
   show($('popMarkRow'), false);
   show($('popFaceRow'), isToken);
+  // The picture one click from here, not two (hand check 2026-11-27). Map tokens, the Narrator's.
+  show($('popPicBtn'), isToken && !isPlayerMode());
   show($('popStatRow'), !!it.monster && !isPlayerMode());   // the book is the narrator's
   if (it.monster) $('popStat').textContent = `Stat block: ${it.monster}`;
   show($('popGlyphs'), false);
@@ -245,6 +248,12 @@ export function initProps() {
          panel is often low on it), so it carries one of its own. */
       back: backHook && it.kind === 'token' ? () => { hidePop(); backHook(it); } : null,
     });
+  };
+
+  $('popPicBtn').onclick = () => {
+    const it = popItem;
+    if (!it) return;
+    showTokenArt(it, { changed: () => { if (popItem === it) showPopFor(it); requestDraw(); } });
   };
 
   $('popDel').onclick = () => {

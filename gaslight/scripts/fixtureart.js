@@ -458,7 +458,9 @@ export function drawTallDrawing(ctx, it, o) {
     polyPath(ctx, pts);
     ctx.fillStyle = o.color; ctx.fill();
     ctx.fillStyle = shade; ctx.fill();
-    ctx.strokeStyle = P.fixInk; ctx.lineWidth = ink; ctx.stroke();
+    ctx.strokeStyle = P.fixInk; ctx.lineWidth = ink;
+    ctx.lineJoin = 'round'; ctx.lineCap = 'round';   // no hard clipped corners where faces meet (2026-11-27)
+    ctx.stroke();
   };
   const walls = segs => {
     // Back to front, so a near wall covers a far one.

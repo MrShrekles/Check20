@@ -553,7 +553,11 @@ function drawWallsAndDoors() {
   ctx.save();
   ctx.strokeStyle = mapPalette().wall;
   ctx.lineWidth = Math.max(1.5, 3 * z);
-  ctx.lineCap = 'square';
+  /* Square ends fill a square grid's corners. On a diamond they poke out at
+     an angle as hard clipped corners, so iso walls end round (2026-11-27). */
+  const iso = isoGrid();
+  ctx.lineCap = iso ? 'round' : 'square';
+  ctx.lineJoin = iso ? 'round' : 'miter';
   ctx.beginPath();
   for (const [cx, cy, r, k] of cells) {
     const c = cellCorners(cx, cy);

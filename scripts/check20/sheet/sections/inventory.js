@@ -414,11 +414,11 @@ function editorHtml(it, damageTypes, { draft = false } = {}) {
         ${f('critRange', 'Crit on', '20')}
         ${f('armor', 'Armor', '0', false, it.armor ?? it.armorRating)}
         ${f('bulk', 'Bulk', '1')}
-        ${f('carry', 'Carry (adds to the Bulk limit)', '0')}
+        ${f('carry', 'Carry', '0')}
         ${f('range', 'Range', 'Melee')}
         ${f('properties', 'Properties', 'Light')}
-        ${f('moveMod', 'Move bonus (ft)', '0')}
-        ${f('lowlightMod', 'Low Light bonus (ft)', '0')}
+        ${f('moveMod', 'Move ft', '0')}
+        ${f('lowlightMod', 'Low Light ft', '0')}
         <label>Category${selectFor('category', it.category, GEAR_CATEGORIES)}</label>
         ${f('checkBonus', 'Check bonus', 'Survival +1', true)}
         ${f('checkPenalty', 'Check penalty', 'Stealth -1', true)}
@@ -429,11 +429,8 @@ function editorHtml(it, damageTypes, { draft = false } = {}) {
       </div>
       ${hist.length ? `<div class="gehist"><b>History</b>
         <ul>${hist.map(l => `<li>${esc(l)}</li>`).join('')}</ul></div>` : ''}
-      <div class="gehint">Checks are a comma-separated list; the attack tray offers
-        them and lets any other be chosen. The attack bonus is added to whichever is
-        rolled. Armor, bulk, the check bonus and the move and Low Light bonuses feed
-        the sheet's totals: kit while carried, gear that can be equipped only while it is.
-        Carry is for a bag: it raises your Bulk limit by that much (the bag itself is Bulk 0).</div>
+      <div class="gehint">Checks: a comma list. Carry: a bag's addition to the Bulk limit.
+        Bonuses count while carried, or while equipped for gear you equip.</div>
       ${draft ? '' : `<button class="tbbtn gedrop" data-act="drop"
         title="Take it off this character.">Remove this item</button>`}
     </div>`;

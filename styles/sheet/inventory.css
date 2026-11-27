@@ -592,7 +592,7 @@
 
 .c20-inv--touch .gefields {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
   gap: var(--space-2)
 }
 

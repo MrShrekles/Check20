@@ -183,7 +183,6 @@ export function showTokenCard(it) {
     </div>
     ${narratorOnlyHTML(it, !asPlayer)}
     <div class="tcbtns util">
-      <button class="tbbtn" data-tc="go:kit" title="Features and gear">Kit</button>
       <button class="tbbtn tb-book" data-tc="sheet">Sheet</button>
       <button class="tbbtn tb-style" data-tc="mark" title="Mark, colour and size">Style</button>
     </div>`;

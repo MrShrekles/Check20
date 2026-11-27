@@ -170,11 +170,17 @@ export function noteHTML(it, { editable, readable }) {
   const hint = it.playerUid
     ? "A note on this token. Its player can read it."
     : 'A note on this token. Only you can read it.';
-  return `<div class="tcnote">
+  // Folded by default to keep the card tight (hand check 2026-11-27); the
+  // fold shows the first words, and stays open across the card's rebuilds.
+  const first = String(it.note || '').split(/\r?\n/)[0].slice(0, 40);
+  return `<details class="tcnote tcfold"${noteOpen ? ' open' : ''}>
+      <summary>Note${first ? `: <i>${esc(first)}</i>` : ''}</summary>
       <textarea data-note rows="2" spellcheck="true" placeholder="${esc(hint)}"
         title="${esc(hint)}">${esc(it.note || '')}</textarea>
-    </div>`;
+    </details>`;
 }
+
+let noteOpen = false;
 
 /**
  * Wire the box. Commits on change, which is blur: committing per keystroke
@@ -185,6 +191,8 @@ export function noteHTML(it, { editable, readable }) {
 export function wireNote(root, it, changed) {
   const box = root.querySelector('[data-note]');
   if (!box) return;
+  const fold = box.closest('details');
+  fold?.addEventListener('toggle', () => { noteOpen = fold.open; if (fold.open) box.focus(); });
   box.addEventListener('change', () => { setNote(it, box.value); changed(); });
   // Escape puts it back, the way the name field does.
   box.addEventListener('keydown', e => {
