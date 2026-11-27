@@ -12,6 +12,20 @@ const ok = (cond, what) => { if (cond) pass++; else { fail++; fails.push(what); 
 const is = (got, want, what) => ok(JSON.stringify(got) === JSON.stringify(want), `${what} (got ${JSON.stringify(got)})`);
 const read = p => readFileSync(new URL('../../' + p, import.meta.url), 'utf8');
 
+/* ---- R4 on an isometric map (hand check 2026-11-27) ----
+   A diagonal on a diamond grid is the cell touching only at a corner: straight
+   left, right, up or down on screen. Two of them are 15 ft, as on a square
+   grid. Two steps along the diamond edges are a straight line: 10 ft. */
+{
+  const { groundPath, pathFeet } = await import('../scripts/ranges.js');
+  const g = 50, c = (col, row) => [(col - row) * g / 2, (col + row) * g / 4];
+  const ft = pts => pathFeet(groundPath(pts, true), g, 5, 'alt');
+  is(ft([c(0, 0), c(1, -1)]), 5, 'iso: one diagonal (one cell right on screen) is 5 ft');
+  is(ft([c(0, 0), c(2, -2)]), 15, 'iso: two diagonals across the screen are 15 ft');
+  is(ft([c(0, 0), c(2, 2)]), 15, 'iso: two diagonals down the screen are 15 ft');
+  is(ft([c(0, 0), c(2, 0)]), 10, 'iso: two steps along a diamond edge are 10 ft');
+}
+
 /* ---- R8: Provoke when a creature walks out of melee range ---- */
 {
   const { leftMelee, provokeLine } = await import('../scripts/provoke.js');

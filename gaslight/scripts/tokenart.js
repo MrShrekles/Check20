@@ -97,3 +97,40 @@ export function usedByText(u) {
   if (u.tokens) parts.push(`${u.tokens} token${u.tokens === 1 ? '' : 's'}`);
   return parts.join(', ');
 }
+
+/* ---- one look per character, in every scene (hand check 2026-11-27) ----
+
+   Each scene keeps its own tokens, so a picture or a mark put on a player's
+   token stayed in the scene it was put on. A token that stands for a
+   character (`charId`) or a player (`playerUid`) now wears the same look
+   everywhere: the scene being left wins, then any other scene that has one.
+   A monster's token is its own creature in each scene and is left alone. */
+export const LOOK_FIELDS = ['art', 'glyph', 'color'];
+
+const whose = it => (it?.kind !== 'token' ? ''
+  : it.charId ? 'c:' + it.charId : it.playerUid ? 'u:' + it.playerUid : '');
+
+/**
+ * Give each character's token in `items` the look it has in `sources`.
+ * @param {object[]} items      the tokens to update, changed in place
+ * @param {object[][]} sources  item lists, the first that has the token wins
+ * @returns {number} how many fields changed
+ */
+export function carryLooks(items, sources = []) {
+  const look = new Map();
+  for (const list of sources) {
+    for (const s of list || []) { const k = whose(s); if (k && !look.has(k)) look.set(k, s); }
+  }
+  let n = 0;
+  for (const it of items || []) {
+    const s = look.get(whose(it));
+    if (!s || s === it) continue;
+    for (const f of LOOK_FIELDS) {
+      if (JSON.stringify(s[f]) === JSON.stringify(it[f])) continue;
+      if (s[f] === undefined) delete it[f];
+      else it[f] = s[f] && typeof s[f] === 'object' ? { ...s[f] } : s[f];
+      n++;
+    }
+  }
+  return n;
+}

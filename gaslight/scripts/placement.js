@@ -25,6 +25,7 @@ import { playerDropCell, moveVerdict, arrivalOf } from './arrival.js';
 import { hasStructure } from './walls.js';
 import { revealedSet } from './sight.js';
 import { remember, createAction, moveAction, positionsOf } from './undo.js';
+import { carryLooks } from './tokenart.js';
 
 export const NO_SPOT = 'No revealed spot to stand in yet. Ask the Narrator.';
 
@@ -132,6 +133,8 @@ export function dropToken(fields = {}) {
     x: p.x,
     y: p.y,
   };
+  // A character placed here wears the look its token has in the other scenes.
+  carryLooks([it], (state.scenes || []).filter(s => s.id !== state.sceneId).map(s => s.items));
   state.items.push(it);
   /* The Narrator's Ctrl+Z takes it off again (B14a), the same as one laid
      with the Token tool. A player has no undo (see tools.js). */

@@ -10,6 +10,7 @@
 
 import {
   ART_MAX, ZOOM_MIN, ZOOM_MAX, cleanArt, makeArt, fitSize, artRect, imageUsage, unusedKeys, usedByText,
+  carryLooks,
 } from '../scripts/tokenart.js';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -92,6 +93,29 @@ ok(gal.includes('listMaps()') && gal.includes('imageUsage(') && gal.includes('co
 ok(scenes.includes("window.addEventListener('drop', clearOverlay, true)") && scenes.includes('idle = setTimeout(clearOverlay, 700)'), 'the drop overlay clears on any drop, on Escape, and by itself when the drag stops reporting');
 ok(read('gaslight/scripts/settings.js').includes('data-gallery'), 'Settings has the Stored images button');
 ok(read('gaslight/scripts/mapstore.js').includes("kind: meta.kind || ''"), 'the store remembers which are token pictures');
+
+/* One look per character in every scene (hand check 2026-11-27). */
+{
+  const art = { key: 'k1', zoom: 1.5 };
+  const left = [{ kind: 'token', charId: 'c1', art, glyph: '🐺', color: '#aa0000' },
+    { kind: 'token', playerUid: 'u1', glyph: 'P' }, { kind: 'token', name: 'Goblin', glyph: 'G' }];
+  const here = [{ kind: 'token', charId: 'c1', glyph: 'X', color: '#000000' },
+    { kind: 'token', playerUid: 'u1' }, { kind: 'token', name: 'Goblin' }];
+  const n = carryLooks(here, [left]);
+  is([here[0].glyph, here[0].color, here[0].art], ['🐺', '#aa0000', art], "a character's token takes the picture, mark and colour from the scene left");
+  ok(here[0].art !== art, 'as its own copy of the picture settings');
+  is(here[1].glyph, 'P', "a player's token (by uid) too");
+  is(here[2].glyph, undefined, "a monster's token is its own creature in each scene");
+  is(n, 4, 'and the count says what changed');
+  const bare = [{ kind: 'token', charId: 'c1', art: { key: 'old' } }];
+  carryLooks(bare, [[{ kind: 'token', charId: 'c1' }]]);
+  ok(!('art' in bare[0]), 'a picture taken off in one scene comes off in the next');
+  const first = [{ kind: 'token', charId: 'c2' }];
+  carryLooks(first, [[], [{ kind: 'token', charId: 'c2', glyph: 'A' }], [{ kind: 'token', charId: 'c2', glyph: 'B' }]]);
+  is(first[0].glyph, 'A', 'the first source that has the token wins');
+}
+ok(read('gaslight/scripts/scenes.js').includes('carryLooks(state.items, [leaving'), 'switching scene carries the looks');
+ok(read('gaslight/scripts/placement.js').includes('carryLooks([it]'), 'a newly placed character token takes its look');
 
 console.log(`${pass} passed, ${fail} failed`);
 for (const f of fails) console.log('FAIL: ' + f);

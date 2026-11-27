@@ -35,6 +35,7 @@ import {
 import { fitToCells, normaliseItem, s2w } from './geometry.js';
 import { hitTest } from './hittest.js';
 import { setTokenArt } from './tokenartpanel.js';
+import { carryLooks } from './tokenart.js';
 import { putMap, getMap, deleteMap, mapUsage } from './mapstore.js';
 import { shareMap, unshareMap } from './roommaps.js';
 import { nextButLocal } from './nextscenes.js';
@@ -140,9 +141,12 @@ export function switchScene(id) {
   clearHistory(ui.undo);
   cancelAlign();
 
+  const leaving = state.items;
   for (const k of SCENE_FIELDS) state[k] = to[k];
   state.sceneId = to.id;
   if (!state.tint) state.tint = DEFAULT_TINT();
+  // A character's token keeps the picture, mark and colour it had where we came from.
+  carryLooks(state.items, [leaving, ...state.scenes.filter(s => s.id !== to.id).map(s => s.items)]);
 
   invalidateRooms();
   onSceneSwitch();
@@ -989,15 +993,26 @@ export async function addMapScenes(files, where = null) {
   syncActiveScene();
   const names = batchSceneNames(list.map(f => f.name), state.scenes.map(s => s.name), state.scenes.length);
   const made = [];
-  for (let i = 0; i < list.length; i++) {
-    const sc = makeScene(names[i]);
-    state.scenes.push(sc);
-    made.push(sc);
-    switchScene(sc.id);
-    await putMapOnScene(sc, list[i], where);
-    refreshThumb(true);
+  // The scene bar's progress strip, so a big batch shows it is still working (2026-11-27).
+  const bar = $('sceneBar')?.querySelector('.scprog');
+  const fill = bar?.querySelector('span');
+  if (bar) bar.hidden = false;
+  try {
+    for (let i = 0; i < list.length; i++) {
+      toast(`Loading map ${i + 1} of ${list.length}…`);
+      if (fill) fill.style.width = Math.round(i / list.length * 100) + '%';
+      const sc = makeScene(names[i]);
+      state.scenes.push(sc);
+      made.push(sc);
+      switchScene(sc.id);
+      await putMapOnScene(sc, list[i], where);
+      refreshThumb(true);
+    }
+  } finally {
+    if (fill) fill.style.width = '0%';
+    if (bar) bar.hidden = true;
   }
-  switchScene(made[0].id);
+  if (made.length) switchScene(made[0].id);
   toast(`${made.length} scenes added, one per map`);
   return made;
 }
