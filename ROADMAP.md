@@ -45,7 +45,7 @@ Hand check of 2026-11-27 (user's list)
 - [x] Batch map drop: progress strip and "Loading map 2 of 5" toasts (`addMapScenes`).
 - [x] A character's token keeps its picture, mark and colour in every scene (`carryLooks`, tokenart.js; on scene switch and when placed). Monster tokens stay per scene.
 - [x] Journal Show and handouts open centred: the table's `* { margin: 0 }` reset had removed the dialog's centring (`dialog:modal` in base.css).
-- [ ] Equipped items beside the main attack on the token card, or removed: user unsure, waits on a call.
+- [ ] Equipped items on the token card: trial built 2026-11-27, every equipped item two to a row (slot icon, name, damage or Armor); weapons attack, the rest open Inventory. Replaces the three attack buttons. Waits on the user: keep, trim, or revert.
 
 ### 1.2 Open: carried over
 

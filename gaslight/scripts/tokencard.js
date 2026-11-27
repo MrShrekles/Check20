@@ -16,7 +16,9 @@ import { openSheet, refreshSheet } from './sheet.js';
 import { renderRoster } from './roster.js';
 import { showPopFor, narratorOnlyChanged } from './props.js';
 import { narratorOnlyHTML, wireNarratorOnly } from './itemflags.js';
-import { cardActions, attackWith } from './gear.js';
+import { attackWith } from './gear.js';
+import { equippedOf, slotOf } from '../../scripts/check20/inventory.js';
+import { KIND_ICON } from '../../scripts/check20/sheet/sections/inventory.js';
 import { askRoll } from './rolltray.js';
 import { isPlayerMode, PLAYER_CHAR_ID } from './session.js';
 import { noteHTML, wireNote, noteReadable, playerNoteHTML, wirePlayerNote } from './tokennote.js';
@@ -113,6 +115,24 @@ function showPlayerCard(it, p) {
   };
 }
 
+/* ---- equipped, on the card (hand check 2026-11-27) ----
+   Two to a row: the slot's picture (the sheet's own), the name, and its
+   number: damage for a weapon, Armor for armor and a shield. */
+const rollsAttack = e => slotOf(e) === 'weapon' && !!String(e?.check || '').trim();
+
+function equippedHTML(eq) {
+  if (!eq.length) return '';
+  return `<div class="tceq">${eq.map((e, i) => {
+    const slot = slotOf(e);
+    const ar = Number(e.armor ?? e.armorRating) || 0;
+    const stat = slot === 'weapon' ? String(e.damage || '') : ar ? `+${ar}` : '';
+    const icon = KIND_ICON[slot === 'weapon' ? 'weapon' : slot === 'fashion' ? 'kit' : 'armour'];
+    const tip = rollsAttack(e) ? `Attack (${e.check})` : 'Open Inventory';
+    return `<button type="button" class="tceqi${rollsAttack(e) ? ' atk' : ''}${e.fav ? ' fav' : ''}" data-tc="eq:${i}"
+        title="${esc(`${e.name || 'Item'}: ${tip}`)}"><span class="tceqico" aria-hidden="true">${icon}</span><b>${esc(e.name || 'Item')}</b>${stat ? `<small>${esc(stat)}</small>` : ''}</button>`;
+  }).join('')}</div>`;
+}
+
 export function showTokenCard(it) {
   const ch = characterFor(it);
   const rp = ch ? null : roomPlayerOf(it);
@@ -123,11 +143,10 @@ export function showTokenCard(it) {
 
   const card = $('tokenCard');
   const wm = woundsMax(ch);
-  /* What this character can actually do, rather than one arbitrary check.
-     Starred gear if they have starred any, otherwise the first few in their
-     own order — so the card is useful straight away and theirs once they have
-     said what belongs on it. The rest are a click away in Kit. */
-  const weapons = cardActions(ch, 3);
+  /* Everything in hand or worn, starred first in each slot (hand check
+     2026-11-27; it was the first three weapons). A weapon with a check rolls
+     its attack, as before; anything else opens Inventory. */
+  const eq = equippedOf(ch);
   const spellCount = (ch.favoriteSpells || []).length;
   /* The note is the narrator's to write. A player sees it on their own token,
      read-only: their edits would never reach the room, since the narrator's
@@ -173,10 +192,7 @@ export function showTokenCard(it) {
     </div>
     ${conditionPickerHTML(ch, condUI.query, condUI.open)}
     ${note}
-    ${weapons.length ? `<div class="tcbtns">
-      ${weapons.map((w, i) =>
-        `<button class="tbbtn tb-atk" data-tc="atk:${i}" title="${esc(w.check || '')}">${esc(w.name)}</button>`).join('')}
-    </div>` : ''}
+    ${equippedHTML(eq)}
     <div class="tcbtns">
       <button class="tbbtn tb-init" data-tc="check" title="Roll any check, with the tray">Check</button>
       ${spellCount ? `<button class="tbbtn tb-book" data-tc="go:spells">Spells <b>${spellCount}</b></button>` : ''}
@@ -225,8 +241,11 @@ export function showTokenCard(it) {
       hideTokenCard();
       return openSheet(ch);
     }
-    if (a.startsWith('atk:')) {
-      return attackWith(ch, weapons[+a.slice(4)]);
+    if (a.startsWith('eq:')) {
+      const e = eq[+a.slice(3)];
+      if (rollsAttack(e)) return attackWith(ch, e);
+      hideTokenCard();
+      return openSheet(ch, 'gear');
     }
 
     /* Any check, not one the card picked. Agility was only ever there because

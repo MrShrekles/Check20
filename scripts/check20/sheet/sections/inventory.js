@@ -376,7 +376,8 @@ export function resetInventoryUi() {
   ui.browsing = false; ui.search = '';
 }
 
-const KIND_ICON = {
+// Exported so the table's token card wears the same slot pictures as the sheet.
+export const KIND_ICON = {
   weapon: '<svg viewBox="0 0 24 24"><path d="M20 4v4L10 18"/><path d="M16 4h4"/><path d="M7 12.5 11.5 17"/><path d="M8.6 15.4 5 19"/></svg>',
   armour: '<svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.2-3.2 7.6-8 9-4.8-1.4-8-4.8-8-9V6z"/></svg>',
   kit: '<svg viewBox="0 0 24 24"><rect x="4" y="7" width="16" height="13" rx="2"/><path d="M9 7V5a3 3 0 016 0v2"/></svg>',

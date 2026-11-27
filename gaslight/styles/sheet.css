@@ -517,6 +517,76 @@ body.map-busy .sheetwin {
   text-align: center
 }
 
+/* Equipped on the token card (hand check 2026-11-27): two to a row, tight.
+   A weapon that rolls has the attack edge; a starred item a gold name. */
+.tceq {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-1);
+  margin-top: var(--space-2)
+}
+
+.tceqi {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-width: 0;
+  padding: var(--space-1) var(--space-1);
+  font: inherit;
+  font-size: calc(10.5px * var(--fs));
+  text-align: left;
+  color: var(--cream);
+  background: var(--bg);
+  border: 1px solid var(--teal-deep);
+  border-radius: var(--radius-sm);
+  cursor: pointer
+}
+
+.tceqi:hover {
+  border-color: var(--gold-dark)
+}
+
+.tceqi.atk {
+  border-left: 2px solid var(--danger)
+}
+
+.tceqi b {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600
+}
+
+.tceqi.fav b {
+  color: var(--gold-bright)
+}
+
+.tceqi small {
+  flex: none;
+  font-family: var(--font-mono);
+  color: var(--gold-bright)
+}
+
+.tceqico {
+  flex: none;
+  display: flex;
+  color: var(--text-soft)
+}
+
+.tceqi.atk .tceqico {
+  color: var(--danger)
+}
+
+.tceqico svg {
+  width: 13px;
+  height: 13px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8
+}
+
 /* The second row: what you do *to* a token rather than with it. Quieter than
    the attacks above it, so a crowded card still reads at a glance. */
 .tcbtns.util {
