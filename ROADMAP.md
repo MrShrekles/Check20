@@ -31,6 +31,22 @@ Features
 - [P] Companion mini map tab. Late-stage idea (ruled 2026-11-17); where it fits is open. Spec S9.
 - [B] Loyalty (2026-11-25): party and contact loyalty per character, loyalty scenes, Rally, Got Your Back, Call in a Favor; scene tables in their own JSON on Worldbuilding, with variables and plain d6 copies. Draft `docs/plans/loyalty-draft.md`, spec S16. Waits: the Loyalty questions in 1.3, then S6.
 
+Hand check of 2026-11-27 (user's list)
+- [ ] PRIORITY Companion chat not working again. Code read 2026-11-27: tests pass, the chat rule is open, the send hook survives cloud updates, every writer sets postedAt. Needs the symptom: which way fails (phone to table, table to phone, typed vs rolls), and any console error.
+- [x] Sheet tabs: the reading face (Atkinson Hyperlegible) and the Companion's nav icons; icons only when the window is narrow. `sheet.js`, `sheettabs.js`.
+- [x] Movement and Low light: a cog at the right of their row opens the Health drawer at Move mod (the bonuses were already there, under the Health cog).
+- [x] Settings, tool panels and Map panel hints cut to one short line each.
+- [x] Iso walls and standing drawings end round (`render.js`, `fixtureart.js`). Check by eye.
+- [x] Token card: Kit button gone (Sheet opens the same tabs); the note folds shut with its first words showing; Narrator only (Narrator's screen only, as before) is greyed until ticked.
+- [x] Style panel: Picture button beside Edit token.
+- [x] Item editor: short fields three or more across when wide (`.gefields` auto-fill grid), labels and hint shortened.
+- [x] Iso diagonals: not a bug. On a diamond grid a diagonal is the cell touching at a corner (straight left, right, up or down on screen): two are 15 ft. Two steps along diamond edges are a straight line, 10 ft. Pinned in `rulings.test.mjs`.
+- [x] Dotted circle on a token: white dots = pointer over it or pointed at from the order; Narrator-colour dashes hugging the edge = Narrator only; accent dashes = selected. No change.
+- [x] Batch map drop: progress strip and "Loading map 2 of 5" toasts (`addMapScenes`).
+- [x] A character's token keeps its picture, mark and colour in every scene (`carryLooks`, tokenart.js; on scene switch and when placed). Monster tokens stay per scene.
+- [x] Journal Show and handouts open centred: the table's `* { margin: 0 }` reset had removed the dialog's centring (`dialog:modal` in base.css).
+- [ ] Equipped items beside the main attack on the token card, or removed: user unsure, waits on a call.
+
 ### 1.2 Open: carried over
 
 - [ ] G3.7: click through the Style panel once, then delete the line under "Known to be missing" in `gaslight/docs/testing.md`.
