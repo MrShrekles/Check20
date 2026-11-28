@@ -1,6 +1,6 @@
 # Check20 / ARC20 roadmap
 
-Single plan for the repo. Trimmed 2026-11-12. Terse on purpose: one line per item.
+Single plan for the repo. Trimmed 2026-11-12, reviewed 2026-11-28. Terse on purpose: one line per item.
 Old wording, batch specs and stage tables: `gaslight/docs/notes/plan-archive-2026-11-12.md`.
 Decision history G0 to G4: `gaslight/ROADMAP.md` (history only).
 
@@ -13,7 +13,7 @@ Names: VTT = `gaslight/`. Companion = `companion/` + `scripts/active-sheet.js`. 
 ## 1. GASLIGHT VTT + COMPANION
 
 Direction (2026-11-09): solid and usable over clever. Flat maps, simple rooms, square and iso both stable. A table, not a map maker.
-Branch `auth-accounts`, not pushed. Verify: `cd gaslight && npm run verify` (174 modules, 57 test files, all pass 2026-11-17).
+Branch `auth-accounts`, not pushed. Verify: `cd gaslight && npm run verify` (179 modules, 60 test files, all pass 2026-11-28).
 
 ### 1.1 Open: to do (user's list from the 2026-11-12 hand check, work this first)
 
@@ -45,7 +45,15 @@ Hand check of 2026-11-27 (user's list)
 - [x] Batch map drop: progress strip and "Loading map 2 of 5" toasts (`addMapScenes`).
 - [x] A character's token keeps its picture, mark and colour in every scene (`carryLooks`, tokenart.js; on scene switch and when placed). Monster tokens stay per scene.
 - [x] Journal Show and handouts open centred: the table's `* { margin: 0 }` reset had removed the dialog's centring (`dialog:modal` in base.css).
-- [ ] Equipped items on the token card: trial built 2026-11-27, every equipped item two to a row (slot icon, name, damage or Armor); weapons attack, the rest open Inventory. Replaces the three attack buttons. Waits on the user: keep, trim, or revert.
+- [B] Equipped items on the token card: trial built 2026-11-27, every equipped item two to a row (slot icon, name, damage or Armor); weapons attack, the rest open Inventory. Replaces the three attack buttons. Waits on the user: keep, trim, or revert.
+- [x] Token card header (2026-11-28): Narrator only is an eye beside the name (struck and gold when on; also on the monster and plain token cards), a burst icon opens the damage box (Enter applies, Escape shuts), Armor and Wounds side by side. Check by eye.
+- [B] Monster and plain token cards to match the character card: Armor and Wounds side by side, damage as the header icon. Their Wounds row has a max box, so it may need its own layout. Waits on the user's look at the character card.
+
+Model queue (2026-11-28): everything above is done, blocked or the user's. Work these in order; each needs no ruling.
+- [ ] Glossary tips on the filled lists: check that hover tips attach to the Actions, Half-Actions and Off-Actions lists `scripts/glossary-lists.js` fills on reference.html and the sidebar (they are filled after load). If the tip script binds once at load, re-run its binding after filling. Read the code; no browser.
+- [ ] Em dashes in developer docs: about 510 in 26 `.md` files under `gaslight/docs/` and `docs/` (S11 left them). Replace with a colon, comma, full stop or parentheses as the sentence needs. Skip `_archive/`, `gaslight/ROADMAP.md` (history) and `docs/plans/plan-archive*`. One commit per folder.
+- [ ] Monsterbase attacks refinement (section 2): in `data/monsterbase.json`, give repeated attack names (every Predator's "Rending Bite") names that fit each base, and fix mined damage types that clash with the creature (Hellknight's Oathbrand: Acid to Vozian). Damage types only from `data/damage.json` (`monster-damage.test.mjs`). Bump `data/manifest.json`. List every change in N/monsterbase-attacks.md for the user.
+- [ ] Companion Phase 4B (section 3), design only: a one-page proposal in `docs/plans/safety-signals.md` (X-card, Narrator whisper to one player): what exists already in chat and rooms, two layouts, Firestore cost. Do not build; tick when written and say it waits on the user.
 
 ### 1.2 Open: carried over
 
@@ -81,9 +89,9 @@ Given 2026-11-15, still to build
 - [x] (built 2026-11-17) R14 Token art lives in token settings, with an image gallery (every stored file with its size, and delete unused). Covers "drop an image onto a token" in 1.1. Spec S1 in `docs/plans/build-specs.md`. D9 closed.
 - [x] R15 Undo (checked 2026-11-21): every map change was already recorded except a drag the browser cancels (touch scroll, focus lost), which kept the change with no undo and blocked Ctrl+Z; now it ends like a release. What is and is not undoable: `gaslight/docs/interface.md`, "Undo covers". Spec S2.
 - [x] (built 2026-11-21, notes N/s3-colours.md) R16, R17, R19, R20 Colours:
-- Specs for every open build job: `docs/plans/build-specs.md` (S1 to S13, written 2026-11-15).
+- Specs for every open build job: `docs/plans/build-specs.md` (S1 to S16. Built: S1 to S3, S5 to S8, S10 to S12, S14, S15. Wait on rulings: S4, S13, S16. Parked: S9).
 - [P] R22 Stress test (batch 13): not now.
-- [ ] R23 A monster's two checks always sum to its PL: now tested (`gaslight/tests/rulings.test.mjs`), with Skeleton and Ice Elemental (PL 6, checks 6 and 6) on an allow-list until ruled: PL 12, or checks 3 and 3? Then fix `data/monsterbook.json`, empty the allow-list, add the Forge QC check (spec S4).
+- [B] R23 A monster's two checks always sum to its PL: now tested (`gaslight/tests/rulings.test.mjs`), with Skeleton and Ice Elemental (PL 6, checks 6 and 6) on an allow-list until ruled: PL 12, or checks 3 and 3? Then fix `data/monsterbook.json`, empty the allow-list, add the Forge QC check (spec S4).
 - [x] Item origins follow-up (built 2026-11-17, notes N/s5-item-origins.md): shown on the gear pages, the enchanted page and the sheet inventory, with filters. Forge schema and QC (own repo) and vehicles not done. Spec S5. Unsure picks for the user: Somnolent Sconce (Arcane), Hearth-Beacon (Divine), Elixir of Rebirth (Death), Sending Stones (Nature), Storm Line (Chaos).
 
 ### 1.4 Done
