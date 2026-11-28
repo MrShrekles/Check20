@@ -29,12 +29,35 @@ import { presenceVitals } from '../../scripts/check20/narratorset.js';
 let tokenItem = null;
 const condUI = { open: false, query: '' };
 
+/* Damage is an icon in the header that opens a box (hand check 2026-11-28):
+   most hits are a click on a stepper, so a standing damage row was room
+   spent on the rare case. Enter applies, Escape shuts it. */
+let dmgOpen = false;
+const hitBtn = () => `<button class="icobtn tchit${dmgOpen ? ' lit' : ''}" data-tc="hit" title="Damage: type an amount, Armor takes it first">
+        <svg viewBox="0 0 24 24"><path d="M12 2l2.2 5.6L20 6l-3.2 5 4.2 3.6-5.6.6L14.6 21 12 16.4 9.4 21l-.8-5.8L3 14.6 7.2 11 4 6l5.8 1.6z"/></svg>
+      </button>`;
+const dmgRow = () => (dmgOpen ? `<div class="tcrow">
+      <span class="tclbl">Damage</span>
+      <input type="number" min="0" id="tcDmg" class="tcdmg" placeholder="0">
+      <button class="tcstep" data-tc="dmg" title="Apply damage">✓</button>
+    </div>` : '');
+function wireDamageBox(card) {
+  const input = card.querySelector('#tcDmg');
+  if (!input) return;
+  input.focus();
+  input.addEventListener('keydown', ev => {
+    if (ev.key === 'Enter') { ev.preventDefault(); card.querySelector('[data-tc="dmg"]')?.click(); }
+    if (ev.key === 'Escape') { ev.stopPropagation(); dmgOpen = false; refreshTokenCard(); }
+  });
+}
+
 export const characterFor = it =>
   it && it.charId ? state.chars.find(c => c.id === it.charId) || null : null;
 
 export function hideTokenCard() {
   $('tokenCard').classList.remove('on');
   tokenItem = null;
+  dmgOpen = false;
 }
 
 /** Re-render in place if the card is showing. */
@@ -61,27 +84,26 @@ function showPlayerCard(it, p) {
     <div class="tchead">
       <span class="rdot" style="background:${safeColor(it.color)}"></span>
       <b class="tcname">${esc(p.name || it.name || 'Player')}</b>
+      ${hitBtn()}
       <button class="icobtn" data-tc="close" title="Close">
         <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>
       </button>
     </div>
-    <div class="tcrow">
-      <span class="tclbl">Armor</span>
-      <button class="tcstep" data-tc="ar-" title="−1">−</button>
-      <span class="tcval">${v.armor}</span>
-      <button class="tcstep" data-tc="ar+" title="+1">+</button>
+    <div class="tcpair">
+      <div class="tcrow">
+        <span class="tclbl">Armor</span>
+        <button class="tcstep" data-tc="ar-" title="−1">−</button>
+        <span class="tcval">${v.armor}</span>
+        <button class="tcstep" data-tc="ar+" title="+1">+</button>
+      </div>
+      <div class="tcrow">
+        <span class="tclbl">Wounds</span>
+        <button class="tcstep" data-tc="hp-" title="−1">−</button>
+        <span class="tcval">${v.woundsCur}/${v.woundsMax}</span>
+        <button class="tcstep" data-tc="hp+" title="+1">+</button>
+      </div>
     </div>
-    <div class="tcrow">
-      <span class="tclbl">Wounds</span>
-      <button class="tcstep" data-tc="hp-" title="−1">−</button>
-      <span class="tcval">${v.woundsCur}/${v.woundsMax}</span>
-      <button class="tcstep" data-tc="hp+" title="+1">+</button>
-    </div>
-    <div class="tcrow">
-      <span class="tclbl">Damage</span>
-      <input type="number" min="0" id="tcDmg" class="tcdmg" placeholder="0">
-      <button class="tcstep" data-tc="dmg" title="Apply damage">✓</button>
-    </div>
+    ${dmgRow()}
     ${v.conditions.length ? `<div class="tcrow"><span class="tclbl">Conditions</span><span class="tcval">${esc(v.conditions.join(', '))}</span></div>` : ''}
     ${note}
     <p class="hint">On the Companion: changes here reach their phone.</p>
@@ -93,12 +115,14 @@ function showPlayerCard(it, p) {
   wireNote(card, it, requestDraw);
   anchorCardBeside(card, it, w2s(it.x, drawnY(it)), state.grid.size, state.cam.z);
   card.classList.add('on');
+  wireDamageBox(card);
 
   card.onclick = e => {
     const a = e.target.closest('[data-tc]')?.dataset.tc;
     if (!a) return;
     const uid = it.playerUid;
     if (a === 'close') return hideTokenCard();
+    if (a === 'hit') { dmgOpen = !dmgOpen; return refreshTokenCard(); }
     if (a === 'mark') { hideTokenCard(); return showPopFor(it); }
     if (a === 'sheet') { hideTokenCard(); return viewPlayerSheet(uid, p.name || it.name); }
     if (a === 'hp-') stepPlayerVitals(uid, 'wounds', -1);
@@ -109,6 +133,7 @@ function showPlayerCard(it, p) {
       const input = card.querySelector('#tcDmg');
       if (!damagePlayerVitals(uid, input.value)) return;
       input.value = '';
+      dmgOpen = false;
     }
     refreshTokenCard();
     requestDraw();
@@ -134,6 +159,7 @@ function equippedHTML(eq) {
 }
 
 export function showTokenCard(it) {
+  if (it !== tokenItem) dmgOpen = false;
   const ch = characterFor(it);
   const rp = ch ? null : roomPlayerOf(it);
   if (rp) return showPlayerCard(it, rp);
@@ -163,32 +189,32 @@ export function showTokenCard(it) {
       <span class="rdot" style="background:${safeColor(ch.color)}"></span>
       <b class="tcname" data-tc-name contenteditable="true" spellcheck="false"
         title="Click to rename">${esc(ch.name || 'Unnamed')}</b>
+      ${hitBtn()}
+      ${narratorOnlyHTML(it, !asPlayer)}
       <button class="icobtn" data-tc="close" title="Close">
         <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>
       </button>
     </div>
-    <div class="tcrow">
-      <span class="tclbl">Armor</span>
-      <button class="tcstep" data-tc="ar-" title="−1">−</button>
-      <span class="tcval">${ch.res.armor.current}/${ch.res.armor.max}</span>
-      <button class="tcstep" data-tc="ar+" title="+1">+</button>
+    <div class="tcpair">
+      <div class="tcrow">
+        <span class="tclbl">Armor</span>
+        <button class="tcstep" data-tc="ar-" title="−1">−</button>
+        <span class="tcval">${ch.res.armor.current}/${ch.res.armor.max}</span>
+        <button class="tcstep" data-tc="ar+" title="+1">+</button>
+      </div>
+      <div class="tcrow">
+        <span class="tclbl">Wounds</span>
+        <button class="tcstep" data-tc="hp-" title="−1">−</button>
+        <span class="tcval">${ch.res.hp.current}/${wm}</span>
+        <button class="tcstep" data-tc="hp+" title="+1">+</button>
+      </div>
     </div>
-    <div class="tcrow">
-      <span class="tclbl">Wounds</span>
-      <button class="tcstep" data-tc="hp-" title="−1">−</button>
-      <span class="tcval">${ch.res.hp.current}/${wm}</span>
-      <button class="tcstep" data-tc="hp+" title="+1">+</button>
-    </div>
+    ${dmgRow()}
     <div class="tcrow">
       <span class="tclbl">Height</span>
       <button class="tcstep" data-tc="fly-" title="Down">&minus;</button>
       <span class="tcval${it.elev ? ' aloft' : ''}">${it.elev ? `${it.elev > 0 ? '+' : ''}${it.elev}` : 'ground'}</span>
       <button class="tcstep" data-tc="fly+" title="Up">+</button>
-    </div>
-    <div class="tcrow">
-      <span class="tclbl">Damage</span>
-      <input type="number" min="0" id="tcDmg" class="tcdmg" placeholder="0">
-      <button class="tcstep" data-tc="dmg" title="Apply damage">✓</button>
     </div>
     ${conditionPickerHTML(ch, condUI.query, condUI.open)}
     ${note}
@@ -197,7 +223,6 @@ export function showTokenCard(it) {
       <button class="tbbtn tb-init" data-tc="check" title="Roll any check, with the tray">Check</button>
       ${spellCount ? `<button class="tbbtn tb-book" data-tc="go:spells">Spells <b>${spellCount}</b></button>` : ''}
     </div>
-    ${narratorOnlyHTML(it, !asPlayer)}
     <div class="tcbtns util">
       <button class="tbbtn tb-book" data-tc="sheet">Sheet</button>
       <button class="tbbtn tb-style" data-tc="mark" title="Mark, colour and size">Style</button>
@@ -226,11 +251,13 @@ export function showTokenCard(it) {
 
   anchorCardBeside(card, it, w2s(it.x, drawnY(it)), state.grid.size, state.cam.z);
   card.classList.add('on');
+  wireDamageBox(card);
 
   card.onclick = e => {
     const a = e.target.closest('[data-tc]')?.dataset.tc;
     if (!a) return;
     if (a === 'close') return hideTokenCard();
+    if (a === 'hit') { dmgOpen = !dmgOpen; return refreshTokenCard(); }
     // The mark picker lives in the property panel, which a carded token never
     // opens on its own. This is the way in.
     if (a === 'mark') {
@@ -287,6 +314,7 @@ export function showTokenCard(it) {
       const input = card.querySelector('#tcDmg');
       if (!applyDamage(ch, input.value)) return;
       input.value = '';
+      dmgOpen = false;
     }
     syncAfterEdit(ch);
   };

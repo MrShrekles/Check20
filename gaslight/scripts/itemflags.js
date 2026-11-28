@@ -34,20 +34,28 @@ export function setItemLocked(it, on) {
 }
 
 /**
- * The Narrator-only box for a token card, or '' when this screen should not
- * offer it (a player, the Narrator's Player view, or a token a player owns
- * from the Companion, which always reaches its player: tokennote.js).
+ * The Narrator-only switch for a token card's header, or '' when this screen
+ * should not offer it (a player, the Narrator's Player view, or a token a
+ * player owns from the Companion, which always reaches its player:
+ * tokennote.js). An eye: open while the players see it, struck through and
+ * lit while it is the Narrator's only (hand check 2026-11-28).
  */
 export function narratorOnlyHTML(it, show) {
   if (!show || !it || it.playerUid) return '';
-  return `<label class="tcnar" title="Hidden from the players: not drawn on their screens, not sent to them, lights nothing">
-      <input type="checkbox" data-narrator-only${it.narrator === true ? ' checked' : ''}> Narrator only
-    </label>`;
+  const on = it.narrator === true;
+  return `<button type="button" class="icobtn tcnar" data-narrator-only aria-pressed="${on}"
+        title="Narrator only: hidden from the players, not sent to them, lights nothing. Click to switch.">
+        <svg viewBox="0 0 24 24"><path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="2.6"/><path class="tcnarx" d="M4 4l16 16"/></svg>
+      </button>`;
 }
 
-/** Wire the box narratorOnlyHTML drew. `after(it)` runs when it changed. */
+/** Wire the switch narratorOnlyHTML drew. `after(it)` runs when it changed. */
 export function wireNarratorOnly(card, it, after) {
-  const box = card?.querySelector?.('[data-narrator-only]');
-  if (!box) return;
-  box.addEventListener('change', () => { if (setNarratorOnly(it, box.checked)) after?.(it); });
+  const btn = card?.querySelector?.('[data-narrator-only]');
+  if (!btn) return;
+  btn.addEventListener('click', () => {
+    const on = btn.getAttribute('aria-pressed') !== 'true';
+    btn.setAttribute('aria-pressed', String(on));
+    if (setNarratorOnly(it, on)) after?.(it);
+  });
 }

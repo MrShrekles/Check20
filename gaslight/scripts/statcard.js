@@ -118,8 +118,7 @@ export function showStatCard(it) {
       <span class="tcval${it.elev ? ' aloft' : ''}">${it.elev ? `${it.elev > 0 ? '+' : ''}${it.elev}` : 'ground'}</span>
       <button class="tcstep" data-sc="fly+" title="Up">+</button>
     </div>
-    ${noteHTML(it, { editable: !asPlayer, readable: noteReadable(it, asPlayer, PLAYER_CHAR_ID) })}
-    ${narratorOnlyHTML(it, !asPlayer)}`;
+    ${noteHTML(it, { editable: !asPlayer, readable: noteReadable(it, asPlayer, PLAYER_CHAR_ID) })}`;
 
   card.innerHTML = `
     <div class="tchead">
@@ -127,6 +126,7 @@ export function showStatCard(it) {
       <b class="tcname" data-sc-name contenteditable="true" spellcheck="false"
         title="Click to rename this token">${esc(it.name || 'Token')}</b>
       ${stat ? `<span class="mcpl">PL ${pl}</span>` : ''}
+      ${narratorOnlyHTML(it, !asPlayer)}
       <button class="icobtn" data-sc="close" title="Close">
         <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>
       </button>

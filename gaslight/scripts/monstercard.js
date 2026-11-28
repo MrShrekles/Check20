@@ -83,6 +83,7 @@ export function showMonsterCard(it) {
       <b class="tcname" data-mc-name contenteditable="true" spellcheck="false"
         title="Click to rename this token">${esc(it.name || m.name)}</b>
       <span class="mcpl">PL ${pl}</span>
+      ${narratorOnlyHTML(it, true)}
       <button class="icobtn" data-mc="close" title="Close">
         <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>
       </button>
@@ -136,7 +137,6 @@ export function showMonsterCard(it) {
       ${attacks.map(([slot, label]) =>
         `<button class="tbbtn tb-atk" data-mc="atk:${slot}">${esc(m[slot].name || label)}</button>`).join('')}
     </div>` : ''}
-    ${narratorOnlyHTML(it, true)}
     <div class="tcbtns util">
       <button class="tbbtn tb-init" data-mc="init">Initiative</button>
       <button class="tbbtn tb-book" data-mc="book">Stat block</button>

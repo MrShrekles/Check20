@@ -119,25 +119,30 @@ function fakeRoot() {
   ok(!('narrator' in it), 'and leaves no flag behind');
   ok(!setNarratorOnly(null, true), 'no item: nothing');
 
-  ok(narratorOnlyHTML(it, true).includes('data-narrator-only'), 'the Narrator gets the box');
-  ok(!narratorOnlyHTML(it, true).includes('checked'), 'unticked on a shared token');
-  ok(narratorOnlyHTML({ ...it, narrator: true }, true).includes(' checked'), 'ticked on a Narrator-only one');
+  ok(narratorOnlyHTML(it, true).includes('data-narrator-only'), 'the Narrator gets the switch');
+  ok(narratorOnlyHTML(it, true).includes('aria-pressed="false"'), 'off on a shared token');
+  ok(narratorOnlyHTML({ ...it, narrator: true }, true).includes('aria-pressed="true"'), 'on for a Narrator-only one');
   is(narratorOnlyHTML(it, false), '', 'a player, or Player view: no box');
   is(narratorOnlyHTML({ ...it, playerUid: 'u1' }, true), '', "a Companion player's token always reaches them: no box");
   ok(narratorOnlyHTML(it, true).includes('Narrator only'), 'it says what it is');
 
-  // The wiring: a change event sets the flag and calls back once.
+  // The wiring: each click flips the flag and calls back once.
   let handler = null, calls = 0;
-  const box = { checked: false, addEventListener: (ev, fn) => { if (ev === 'change') handler = fn; } };
+  const attrs = { 'aria-pressed': 'false' };
+  const box = {
+    getAttribute: k => attrs[k], setAttribute: (k, v) => { attrs[k] = v; },
+    addEventListener: (ev, fn) => { if (ev === 'click') handler = fn; },
+  };
   const card = { querySelector: s => (s === '[data-narrator-only]' ? box : null) };
   const tok = { id: 'u', kind: 'token' };
   wireNarratorOnly(card, tok, () => calls++);
-  box.checked = true; handler();
-  ok(tok.narrator === true && calls === 1, 'ticked on the card: Narrator only, and the card relights and publishes');
   handler();
-  is(calls, 1, 'a change to the same value does not publish again');
-  box.checked = false; handler();
-  ok(!tok.narrator && calls === 2, 'unticked: shared again');
+  ok(tok.narrator === true && calls === 1 && attrs['aria-pressed'] === 'true',
+    'clicked on the card: Narrator only, the eye shuts, and the card relights and publishes');
+  attrs['aria-pressed'] = 'false'; tok.narrator = true; handler();
+  is(calls, 1, 'a click that lands on the value it already has does not publish again');
+  handler();
+  ok(!tok.narrator && calls === 2, 'clicked again: shared again');
   wireNarratorOnly({ querySelector: () => null }, tok, () => calls++);
   is(calls, 2, "a card with no box (a player's) wires nothing");
 

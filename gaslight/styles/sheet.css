@@ -2120,28 +2120,40 @@ body.map-busy .sheetwin {
   margin-top: var(--space-2)
 }
 
-/* The Narrator-only box on a token card (fix-table-ui): the same setting as
-   the Style panel's, one click from the card. */
+/* The Narrator-only switch in a token card's header (fix-table-ui; an eye
+   since the hand check of 2026-11-28): the same setting as the Style
+   panel's. Open and dim while the players see it; struck and lit when not. */
 .tcnar {
-  display: flex;
-  align-items: center;
-  gap: var(--space-1);
-  margin-top: var(--space-2);
-  font-size: calc(11px * var(--fs));
-  color: var(--text-soft);
-  cursor: pointer
+  opacity: .5
 }
 
-.tcnar:has(input:checked) {
-  color: var(--gold-bright)
+.tcnar .tcnarx {
+  display: none
 }
 
-.tcnar:not(:has(input:checked)) {
-  opacity: .55
-}
-
-.tcnar:hover {
+.tcnar[aria-pressed="true"] {
+  color: var(--gold-bright);
   opacity: 1
+}
+
+.tcnar[aria-pressed="true"] .tcnarx {
+  display: inline
+}
+
+/* Armor and Wounds side by side: the label on top, the stepper under it. */
+.tcpair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-2)
+}
+
+.tcpair .tcrow {
+  flex-wrap: wrap
+}
+
+.tcpair .tclbl {
+  width: 100%;
+  text-align: center
 }
 
 /* The note folds shut (hand check 2026-11-27). */
