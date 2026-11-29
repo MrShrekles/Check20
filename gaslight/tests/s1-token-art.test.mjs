@@ -10,7 +10,7 @@
 
 import {
   ART_MAX, ZOOM_MIN, ZOOM_MAX, cleanArt, makeArt, fitSize, artRect, imageUsage, unusedKeys, usedByText,
-  carryLooks,
+  carryLooks, bookArtSrc, bookArtKey,
 } from '../scripts/tokenart.js';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -27,6 +27,22 @@ const is = (actual, expected, what) => {
   fail++; fails.push(`${what}\n    expected ${e}\n    got      ${a}`);
 };
 const ok = (cond, what) => { if (cond) pass++; else { fail++; fails.push(what); } };
+
+/* ---- a picture from the monster book ---- */
+is(bookArtSrc(''), '', 'no art written is no picture');
+is(bookArtSrc(undefined), '', 'nor a missing field');
+is(bookArtSrc('assets/monsters/ghoul.png'), '../assets/monsters/ghoul.png', 'a site path is reached from the table folder');
+is(bookArtSrc(' /assets\\monsters\\ghoul.png '), '../assets/monsters/ghoul.png', 'a leading slash and backslashes are tidied');
+is(bookArtSrc('./assets/a.png'), '../assets/a.png', 'and a leading ./');
+is(bookArtSrc('../assets/a.png'), '../assets/a.png', 'a path already written from the table is kept');
+is(bookArtSrc('https://example.com/a.png'), 'https://example.com/a.png', 'a web address is kept');
+is(bookArtKey('assets/a.png'), bookArtKey('/assets/a.png'), 'one stored image per picture');
+is(bookArtKey(''), '', 'no picture, no key');
+{
+  const mons = read('gaslight/scripts/monsters.js');
+  ok(/loadBookArt\(m\.art, m\.name\)/.test(mons) && /\.\.\.\(art \? \{ art \} : \{\}\)/.test(mons),
+    'a monster dropped from the book wears its picture');
+}
 
 /* ---- the art on a token ---- */
 is(cleanArt(null), null, 'no art is no art');

@@ -40,6 +40,23 @@ export function fitSize(w, h, max = ART_MAX) {
   return { w: Math.max(1, Math.round(iw * s)), h: Math.max(1, Math.round(ih * s)) };
 }
 
+/* ---- a picture written in the monster book ---- */
+
+/**
+ * The address the table fetches a book monster's `art` from, or '' for none.
+ * A path is written from the site's root ("assets/..."), and the table's page
+ * is one folder down. A web address is kept as it is.
+ */
+export function bookArtSrc(art) {
+  const s = String(art ?? '').trim().replace(/\\/g, '/');
+  if (!s) return '';
+  if (/^(https?:|data:image\/)/i.test(s) || s.startsWith('../')) return s;
+  return '../' + s.replace(/^(\.?\/)+/, '');
+}
+
+/** One stored image per book picture, however many of the monster are placed. */
+export const bookArtKey = art => (bookArtSrc(art) ? 'book:' + bookArtSrc(art) : '');
+
 /**
  * Where a picture is drawn, relative to the token's centre, for a disc of
  * radius `r`. At zoom 1 the picture's SHORT side just covers the disc (so a

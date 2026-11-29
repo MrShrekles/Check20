@@ -13,7 +13,10 @@ Where things are
 
 Not done: undo for setting a picture; pictures on the party's minion cards (the Picture button is for tokens on the map only).
 
+Book pictures (2026-11-28): a monster dropped from the book wears the picture named in its `art` field in `data/monsterbook.json`. Write a path from the site's root, such as `assets/monsters/ghoul.png` (a web address works only if that site lets other pages read the file). `loadBookArt()` in `tokenartpanel.js` shrinks and stores it like a chosen picture, one stored image per path; offline, the stored copy is used. Like any token picture it shows only in this browser: players' screens draw the plain disc.
+
 Check by hand
+- [ ] Fill `art` for one monster in the Forge, drop that monster: its token wears the picture; Ctrl+Z and Ctrl+Y keep it. A wrong path places a plain token and says so.
 - [ ] Select a token, open its settings, press Picture: a panel opens down the right side with a preview. Choose a picture: it shows in the disc and on the map token, under the ring.
 - [ ] Drag inside the preview and the picture slides; the zoom slider and Reset work; the map token follows live.
 - [ ] Drop an image file straight onto a token on the map: it takes the picture and no new scene appears. Drop one on empty map: a scene as before.

@@ -12,10 +12,10 @@
 
 import { $, esc, toast } from './dom.js';
 import { requestDraw } from './view.js';
-import { putMap, getMap } from './mapstore.js';
+import { putMap, putMapAt, getMap } from './mapstore.js';
 import { publishSoon } from './sync.js';
 import {
-  cleanArt, makeArt, fitSize, artRect, ART_MAX, ZOOM_MIN, ZOOM_MAX,
+  cleanArt, makeArt, fitSize, artRect, ART_MAX, ZOOM_MIN, ZOOM_MAX, bookArtSrc, bookArtKey,
 } from './tokenart.js';
 
 /* ---- getting a picture in ---- */
@@ -52,6 +52,30 @@ export async function setTokenArt(it, file) {
     return it.art;
   } catch (err) {
     toast(err?.message || 'That picture could not be used.');
+    return null;
+  }
+}
+
+/**
+ * A monster book picture, stored the way a chosen one is, ready for a new
+ * token to wear. Fetched each time so a changed file shows; offline, the copy
+ * already stored is used. Resolves to the art, or null.
+ */
+export async function loadBookArt(art, name) {
+  const src = bookArtSrc(art);
+  if (!src) return null;
+  const key = bookArtKey(art);
+  try {
+    const res = await fetch(src, { signal: AbortSignal.timeout(5000) });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const { blob, w, h } = await shrinkImage(await res.blob());
+    await putMapAt(key, blob, { name, w, h, kind: 'token' });
+    return makeArt(key, w, h);
+  } catch (err) {
+    const kept = await getMap(key);
+    if (kept) return makeArt(key, kept.w, kept.h);
+    console.warn('[monster art]', src, err);
+    toast(`${name}: its picture could not be loaded.`);
     return null;
   }
 }

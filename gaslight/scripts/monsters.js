@@ -394,7 +394,12 @@ function shadeFor(hex, n) {
   return '#' + [0, 1, 2].map(i => ch(i).toString(16).padStart(2, '0')).join('');
 }
 
-function placeMonsterToken(m) {
+async function placeMonsterToken(m) {
+  /* The book's own picture, if it has one. Fetched first, so the token lands
+     wearing it and undo and redo carry it. */
+  const art = m.art
+    ? await (await import('./tokenartpanel.js')).loadBookArt(m.art, m.name)
+    : null;
   const layer = state.layers.find(l => l.type === 'token') || activeLayer();
   if (!layer) return toast('There is no layer to put it on');
   const centre = s2w(view.W / 2, view.H / 2);
@@ -416,6 +421,7 @@ function placeMonsterToken(m) {
     size: TOKEN_SIZE[String(m.size || '').toLowerCase()] || 1,
     color: shadeFor(originColor(m.origin), already),
     name,
+    ...(art ? { art } : {}),
   });
   const placed = state.items[state.items.length - 1];
   // One Ctrl+Z takes it off again (B14a), as for a token laid by hand.
