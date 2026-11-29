@@ -97,7 +97,7 @@ export const GEAR_CATEGORIES = [
 ];
 
 /** Read as numbers by everything that sums or rolls them. */
-export const NUMERIC_GEAR = new Set(['armor', 'bulk', 'carry', 'moveMod', 'lowlightMod', 'attackBonus', 'critRange']);
+export const NUMERIC_GEAR = new Set(['armor', 'bulk', 'carry', 'heftyCarry', 'moveMod', 'lowlightMod', 'attackBonus', 'critRange']);
 
 export const signed = n => (+n > 0 ? '+' : '') + (+n);
 
@@ -437,6 +437,8 @@ function editorHtml(it, damageTypes, { draft = false } = {}) {
         ${f('armor', 'Armor', '0', false, it.armor ?? it.armorRating)}
         ${f('bulk', 'Bulk', '1')}
         ${f('carry', 'Carry', '0')}
+        ${f('bagType', 'Bag type', 'Back')}
+        ${f('heftyCarry', 'Hefty +', '0')}
         <label>Range${selectFor('range', it.range, [['Range', RANGES]])}</label>
         ${f('properties', 'Properties', 'Light')}
         ${f('moveMod', 'Move ft', '0')}
@@ -451,7 +453,7 @@ function editorHtml(it, damageTypes, { draft = false } = {}) {
       </div>
       ${hist.length ? `<div class="gehist"><b>History</b>
         <ul>${hist.map(l => `<li>${esc(l)}</li>`).join('')}</ul></div>` : ''}
-      <div class="gehint">Carry: a bag's addition to the Bulk limit.
+      <div class="gehint">Carry: a bag's addition to the Bulk limit. Only one bag of each Bag type counts. Hefty +: more Hefty items before Pinned.
         Bonuses count while carried, or while equipped for gear you equip.</div>
       ${draft ? '' : `<button class="tbbtn gedrop" data-act="drop"
         title="Take it off this character.">Remove this item</button>`}
@@ -554,6 +556,7 @@ function topHtml(ch) {
     </div>
     ${bulk.exhausted ? '<div class="bulkwarn">Over twice your Bulk limit: Pinned and Exhaustion</div>'
     : bulk.over ? '<div class="bulkwarn">Over your Bulk limit: Pinned</div>' : ''}
+    ${bulk.heftyOver ? `<div class="bulkwarn">${bulk.hefty} Hefty items, limit ${bulk.heftyLimit}: Pinned</div>` : ''}
     </div>
     <div class="invadd">
       <button type="button" class="tbbtn" data-gear="add">+ Add gear</button>

@@ -87,7 +87,6 @@ Still owed (the user decides; nobody else)
 - Five class paths list their steps out of order in `data/class-new.json` (Titanblood, Tactician, Ashscale, Luminary, Nightshade; `python tools/audit/data.py` shows them; spec S13): is the position in the list the intended order?
 - Item origins the user may still change: Somnolent Sconce (Arcane), Hearth-Beacon (Divine), Elixir of Rebirth (Death), Sending Stones (Nature), Storm Line (Chaos).
 - Glossary: Is the glossary a quick reference (recommended) or the full rules? Throw as an Off-Action for a non-Hefty item: idea, not ruled.
-- Bags (added 2026-11-17 as negative bulk, all of them count, total floors at 0): do two bags stack, or only the biggest? Must a bag be worn? Is the Hefty Pack Hefty? (Bulk limit settled 2026-11-17: 1 + Strength check, and bags add to it; spec S15.)
 - Seven species images that match no species: list them, then ignore for now.
 - Full text of older D items: `gaslight/ROADMAP.md` section 5.
 

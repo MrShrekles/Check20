@@ -228,8 +228,13 @@ export function phoneGearView(st) {
  * Pack, Demi-bag, Void-bag) has bulk 0 and a `carry` number, and adds that to
  * the limit instead (ruled 2026-11-17). An old save holds a Backpack at bulk
  * -5: with no `carry` of its own, a negative bulk reads as carry (no migration).
- * `carry` counts once per item times its quantity; whether bags stack, or must
- * be worn, is still owed.
+ * One bag of each type (ruled 2026-11-28): a bag names its `bagType` (Back,
+ * Side, Magic, or any type added later), and only the biggest of each type
+ * counts, so a Backpack and a Side Pack stack and two Backpacks do not. A bag
+ * with no type counts on its own, times its quantity. Carried is enough; it
+ * need not be equipped.
+ * Hefty: up to 2 Hefty items before Pinned, plus `heftyCarry` from the bags
+ * that count (the Hefty Pack's 1).
  * **The limit is 1 + the Strength CHECK, never below 1** (ruled 2026-11-17).
  * The check is not the Strength modifier: it is mod plus bonus, plus what
  * armor does to it, plus step grants, the number you would roll. So heavy
@@ -240,17 +245,64 @@ export function phoneGearView(st) {
  * @param {number} [strTotal]  the Strength check total, when the caller works
  *   it out itself (the Companion, whose checks are not in this shape)
  * @returns {{ carried: number, base: number, carry: number, limit: number,
- *   over: boolean, exhausted: boolean }}  `base` is 1 + Strength (at least 1),
- *   `carry` what bags add, `limit` the two together
+ *   over: boolean, exhausted: boolean, hefty: number, heftyLimit: number,
+ *   heftyOver: boolean }}  `base` is 1 + Strength (at least 1), `carry` what
+ *   bags add, `limit` the two together
  */
 export function bulkStatus(ch, strTotal) {
   const items = Array.isArray(ch?.equipment) ? ch.equipment : [];
   const carried = items.reduce((n, e) => n + Math.max(0, gearNum(e?.bulk)) * qtyOf(e), 0);
-  const carry = items.reduce((n, e) => n + carryOf(e) * qtyOf(e), 0);
+  const bags = countedBags(items);
+  const carry = bags.reduce((n, [e, q]) => n + carryOf(e) * q, 0);
   const str = Number.isFinite(strTotal) ? strTotal : checkTotal(ch, 'str');
   const base = Math.max(1, 1 + str);
   const limit = base + carry;
-  return { carried, base, carry, limit, over: carried > limit, exhausted: carried > limit * 2 };
+  const hefty = items.reduce((n, e) => n + (isHefty(e) ? qtyOf(e) : 0), 0);
+  const heftyLimit = HEFTY_LIMIT + bags.reduce((n, [e, q]) => n + heftyCarryOf(e) * q, 0);
+  return {
+    carried, base, carry, limit, over: carried > limit, exhausted: carried > limit * 2,
+    hefty, heftyLimit, heftyOver: hefty > heftyLimit,
+  };
+}
+
+/** Hefty items carried before Pinned, with no bag (glossary: Hefty). */
+export const HEFTY_LIMIT = 2;
+
+/* A save made before 2026-11-28 holds its bags without a type or the Hefty
+   Pack's extra; these five read as the catalogue has them now. */
+const OLD_BAGS = {
+  'side pack': ['Side', 0], backpack: ['Back', 0], 'hefty pack': ['Back', 1],
+  'demi-bag': ['Magic', 0], 'void-bag': ['Magic', 0],
+};
+const oldBag = e => OLD_BAGS[String(e?.name || '').trim().toLowerCase()];
+
+/** A bag's type ('' for none): its own `bagType`, or an old save's catalogue bag. */
+export function bagTypeOf(e) {
+  return String(e?.bagType || '').trim() || (carryOf(e) ? oldBag(e)?.[0] || '' : '');
+}
+
+/** How many more Hefty items a bag lets you carry. */
+export function heftyCarryOf(e) {
+  return Math.max(0, gearNum(e?.heftyCarry)) || oldBag(e)?.[1] || 0;
+}
+
+/** Is this item Hefty (its flag, or the word in its properties)? */
+export const isHefty = e => e?.hefty === true || /\bhefty\b/i.test(String(e?.properties || ''));
+
+/** The bags that count, as [bag, times]: the biggest of each type once, and
+    every untyped bag times its quantity. */
+export function countedBags(items) {
+  const best = new Map();
+  const out = [];
+  for (const e of items || []) {
+    if (!carryOf(e) && !heftyCarryOf(e)) continue;
+    const t = bagTypeOf(e).toLowerCase();
+    if (!t) { out.push([e, qtyOf(e)]); continue; }
+    const was = best.get(t);
+    if (!was || carryOf(e) + heftyCarryOf(e) > carryOf(was) + heftyCarryOf(was)) best.set(t, e);
+  }
+  for (const e of best.values()) out.push([e, 1]);
+  return out;
 }
 
 /** What one bag adds to the Bulk limit: its `carry`, or an old save's negative bulk. */

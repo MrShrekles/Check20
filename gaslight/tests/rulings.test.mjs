@@ -280,6 +280,26 @@ const read = p => readFileSync(new URL('../../' + p, import.meta.url), 'utf8');
   const kit = bags.map(b => ({ name: b.name, bulk: b.bulk, carry: b.carry }));
   is(bulkStatus({ equipment: [kit[1]] }, 3).limit, 9, 'Strength 3 with a Backpack carries 9');
   is(bulkStatus({ equipment: [kit[1], { bulk: 7 }] }, 3).over, false, 'and 7 in it is not over');
+
+  // One bag of each type (ruled 2026-11-28).
+  is(bags.map(b => b && b.bagType), ['Side', 'Back', 'Back', 'Magic', 'Magic'], 'each bag names its type in the data');
+  ok(bags.every(b => /You can only have 1 \w+ bag\./.test(b.effect)), 'and says so in its own text');
+  const full = bags.map(b => ({ ...b }));
+  is(bulkStatus({ equipment: [full[0], full[1]] }, 0).carry, 7, 'a Side Pack and a Backpack stack: 2 + 5');
+  is(bulkStatus({ equipment: [full[1], full[1]] }, 0).carry, 5, 'two Backpacks do not: 5');
+  is(bulkStatus({ equipment: [{ ...full[1], qty: 3 }] }, 0).carry, 5, 'nor three in one row');
+  is(bulkStatus({ equipment: [full[1], full[2]] }, 0).carry, 10, 'a Backpack and a Hefty Pack: the bigger, 10');
+  is(bulkStatus({ equipment: [full[0], full[1], full[3]] }, 0).carry, 27, 'one of each type: 2 + 5 + 20');
+  is(bulkStatus({ equipment: [{ name: 'Old sack', carry: 3 }, { name: 'Old sack', carry: 3 }] }, 0).carry, 6, 'a bag with no type counts on its own');
+  is(bulkStatus({ equipment: [{ name: 'Backpack', bulk: -5 }, { name: 'Backpack', carry: 5 }] }, 0).carry, 5, 'an old save\'s Backpack is still a Back bag');
+  // Hefty: 2 before Pinned, 3 with a Hefty Pack.
+  const axe = { name: 'Greataxe', properties: '2 hand, hefty', bulk: 0 };
+  const two = bulkStatus({ equipment: [axe, axe] }, 0);
+  ok(two.hefty === 2 && two.heftyLimit === 2 && !two.heftyOver, 'two Hefty items: at the limit, not Pinned');
+  ok(bulkStatus({ equipment: [axe, axe, axe] }, 0).heftyOver, 'three: Pinned');
+  ok(!bulkStatus({ equipment: [axe, axe, axe, full[2]] }, 0).heftyOver, 'three with a Hefty Pack: fine');
+  ok(!bulkStatus({ equipment: [axe, axe, axe, { name: 'Hefty Pack', carry: 10 }] }, 0).heftyOver, 'an old save\'s Hefty Pack carries one more too');
+  ok(bulkStatus({ equipment: [axe, axe, axe, full[2], full[2]] }, 0).heftyLimit === 3, 'two Hefty Packs still add only 1');
 }
 
 console.log(`\n  ${pass} passed, ${fail} failed\n`);

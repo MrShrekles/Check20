@@ -1096,64 +1096,70 @@
     "category": "Tools & Equipment",
     "origin": "Pure",
     "description": "A small satchel worn at the hip.",
-    "effect": "Adds 2 to your Bulk limit.",
+    "effect": "Adds 2 to your Bulk limit. You can only have 1 Side bag.",
     "checkBonus": "",
     "checkPenalty": "",
     "cost": 5,
     "rarity": "common",
     "bulk": 0,
-    "carry": 2
+    "carry": 2,
+    "bagType": "Side"
   },
   {
     "name": "Backpack",
     "category": "Tools & Equipment",
     "origin": "Pure",
     "description": "A sturdy canvas pack with leather straps.",
-    "effect": "Adds 5 to your Bulk limit.",
+    "effect": "Adds 5 to your Bulk limit. You can only have 1 Back bag.",
     "checkBonus": "",
     "checkPenalty": "",
     "cost": 10,
     "rarity": "common",
     "bulk": 0,
-    "carry": 5
+    "carry": 5,
+    "bagType": "Back"
   },
   {
     "name": "Hefty Pack",
     "category": "Tools & Equipment",
     "origin": "Pure",
     "description": "A tall framed pack built for long hauls.",
-    "effect": "Adds 10 to your Bulk limit.",
+    "effect": "Adds 10 to your Bulk limit, and you can carry 1 more Hefty item. You can only have 1 Back bag.",
     "checkBonus": "",
     "checkPenalty": "",
     "cost": 40,
     "rarity": "uncommon",
     "bulk": 0,
-    "carry": 10
+    "carry": 10,
+    "bagType": "Back",
+    "heftyCarry": 1
   },
   {
     "name": "Demi-bag",
     "category": "Tools & Equipment",
     "origin": "Arcane",
     "description": "A plain-looking bag that is far roomier on the inside.",
-    "effect": "Adds 20 to your Bulk limit.",
+    "effect": "Adds 20 to your Bulk limit. You can only have 1 Magic bag.",
     "checkBonus": "",
     "checkPenalty": "",
     "cost": 200,
     "rarity": "rare",
     "bulk": 0,
-    "carry": 20
+    "carry": 20,
+    "bagType": "Magic"
   },
   {
     "name": "Void-bag",
     "category": "Tools & Equipment",
     "origin": "Arcane",
     "description": "A bag whose mouth opens onto an empty, starless dark.",
-    "effect": "Adds 60 to your Bulk limit.",
+    "effect": "Adds 60 to your Bulk limit. You can only have 1 Magic bag.",
     "checkBonus": "",
     "checkPenalty": "",
     "cost": 500,
     "rarity": "legendary",
     "bulk": 0,
-    "carry": 60
+    "carry": 60,
+    "bagType": "Magic"
   }
 ]

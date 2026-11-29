@@ -740,7 +740,7 @@
     "term": "Hefty",
     "type": "property",
     "category": "Weapon",
-    "definition": "You can carry up to 2 Hefty items before becoming Pinned."
+    "definition": "You can carry up to 2 Hefty items before becoming Pinned. A Hefty Pack lets you carry 1 more."
   },
   {
     "term": "Thrown",

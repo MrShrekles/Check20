@@ -159,7 +159,8 @@ const worn = it => ({ equipped: true, ...it });
   const old = bulkStatus(bag, 5);
   is([old.carried, old.carry, old.limit], [7, 5, 11], 'an old save with a Backpack at bulk -5 reads it as carry 5');
   is(bulkStatus({ equipment: [{ name: 'Void-bag', bulk: 0, carry: 60 }] }, 5).limit, 66, 'a Void-bag adds 60');
-  is(bulkStatus({ equipment: [{ name: 'Backpack', bulk: 0, carry: 5, qty: 2 }] }, 5).limit, 16, 'carry counts once per item, times its quantity');
+  is(bulkStatus({ equipment: [{ name: 'Backpack', bulk: 0, carry: 5, qty: 2 }] }, 5).limit, 11, 'two Backpacks count as one: one bag of each type (ruled 2026-11-28)');
+  is(bulkStatus({ equipment: [{ name: 'Sack', bulk: 0, carry: 5, qty: 2 }] }, 5).limit, 16, 'a bag with no type counts times its quantity');
   is(bulkStatus({ equipment: [{ name: 'Odd', bulk: -2, carry: 3 }] }, 5).carry, 3, 'a carry number wins over a negative bulk');
   is(bulkStatus({ equipment: [{ name: 'Odd', bulk: -2 }] }, 5).carried, 0, 'a negative bulk never counts toward what is carried');
   is(fromStatLine({ name: 'Backpack', category: 'gear', notes: 'Adds 5 to your Bulk limit; Bulk: 0; Carry: 5' }).carry, 5,
