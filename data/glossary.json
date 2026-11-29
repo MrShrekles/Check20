@@ -108,6 +108,18 @@
     "definition": "Choose a combat stance lasting until your next turn: Advantage Stance (gain advantage on your next attack), Disadvantage Stance (give disadvantage to enemies attacking you or allies within Reach), or Guard Stance (when a creature attacks you, Provoke without using an Off-Action once; on all failed attacks, you may also Provoke at disadvantage)."
   },
   {
+    "term": "Rally",
+    "type": "action",
+    "category": "Half-Action",
+    "definition": "Spend 1 loyalty you have with a nearby creature. That creature gains an extra Off-Action this round."
+  },
+  {
+    "term": "Got Your Back",
+    "type": "action",
+    "category": "Half-Action",
+    "definition": "Spend any amount of loyalty you have with a nearby creature. That creature gains a bonus equal to the loyalty spent on their next check."
+  },
+  {
     "term": "Provoke",
     "type": "mechanic",
     "category": "Off-Action",
@@ -681,6 +693,12 @@
     "type": "resource",
     "category": "Social",
     "definition": "A scale from -5 (Hostile) to +5 (Devoted) tracking trust with NPCs and factions. Starts at 0 (Neutral). Shifts through meaningful actions, gifts, and betrayals."
+  },
+  {
+    "term": "Call in a Favor",
+    "type": "action",
+    "category": "Social",
+    "definition": "Downtime. Spend loyalty you have with an NPC or faction to have them do something for you. The Narrator sets the cost based on the risk to them."
   },
   {
     "term": "Downtime",

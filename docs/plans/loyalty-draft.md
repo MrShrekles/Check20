@@ -68,7 +68,7 @@ Degrees: 2nd degree (20+) In Sync, your next Rally on each other costs 0. 3rd de
 **Clearing the Air**: something happened between you that needs saying.
 - Prompts: What did they do that bothered you? What do you need from them going forward?
 - Checks: Influence, Spirit
-- Bonus: Air's cleared. Advantage on your next check to Help or Rally them.
+- Result: each of you gains 1 loyalty with the other on a success, or loses 1 on a failure (ruled 2026-11-28; no Advantage, since Help and Rally do not roll).
 - Twists: It turns into a shouting match the camp overhears. You agree to disagree, but it's tense. They admit something worse.
 
 **The Goal**: talk about something one of you is working toward.
