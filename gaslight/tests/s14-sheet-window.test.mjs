@@ -95,7 +95,7 @@ ok(read('gaslight/scripts/glossary.js').includes('export function attachGlossary
 ok(sheet.includes('window.open(POP_URL') && sheet.includes("window.addEventListener('pagehide'") && sheet.includes('function popIn(id)'), 'the sheet pops out from a click, comes home, and closes with the table');
 ok(read('gaslight/scripts/dock.js').includes('export function setWinPopped') && read('gaslight/scripts/dock.js').includes('data-gw="pop"'), 'the window system has the pop out button and the popped state');
 ok(read('gaslight/sheet-pop.html').includes('<body></body>'), 'the page the second window opens exists');
-ok(/arc20-v(8[5-9]|9\d)/.test(read('companion/service-worker.js')), 'the Companion cache was bumped for the shared sheet code');
+ok(Number(read('companion/service-worker.js').match(/arc20-v(\d+)/)?.[1]) >= 85, 'the Companion cache was bumped for the shared sheet code');
 
 console.log(`${pass} passed, ${fail} failed`);
 for (const f of fails) console.log('FAIL: ' + f);

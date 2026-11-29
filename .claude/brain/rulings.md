@@ -59,6 +59,14 @@ What the user has ruled, one line each, with where the rule lives in code. Read 
 
 - Monster attack names may repeat across monsters (2026-11-28): the same name on the same body plan is familiar and quick for a Narrator. Do not rename for variety. The 2026-11-28 rename (N/monsterbase-attacks.md) stays, but is not a pattern to repeat.
 
+## Loyalty (2026-11-28; draft docs/plans/loyalty-draft.md, spec S16)
+- Spending loyalty lowers the same number: a 3-point favor drops a Devoted (+5) contact to Friendly (+2).
+- The actions, as written by the user, in `data/glossary.json`: Rally (Half-Action, spend 1, the creature gains an extra Off-Action this round), Got Your Back (Half-Action, spend any amount, the creature adds it to their next check), Call in a Favor (Downtime, spend with an NPC or faction; the Narrator sets the cost by the risk to them).
+- Clearing the Air is a scene: each gains 1 loyalty with the other on a success, or loses 1 on a failure.
+- A loyalty scene can be one-on-one or a group. The players set the scene and choose who rolls: one roll for both, or each their own.
+- The NPC generator's loyalty word is renamed Disposition.
+- Party glossary: party loyalty never drops below Neutral.
+
 ## Look and words
 - Narrator (never GM), Companion, Off-Action, Armor (never Armour), ft. No em dashes in UI text or docs.
 - UI is tight overall; rolls and attack cards get room; chat is soft, low contrast and easy to read.
