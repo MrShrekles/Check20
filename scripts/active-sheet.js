@@ -1308,7 +1308,22 @@ function hostPost(entry) {
 function hostSay(entry) {
     if (!entry || typeof entry !== 'object') return;
     const who = entry.type === 'sys' ? {} : { charName: state.char.name || '' };
-    hostPost({ ...who, ...entry, time: chatTimestamp() });
+    const msg = { ...who, ...entry, time: chatTimestamp() };
+    hostPost(msg);
+    // Loyalty lines name another player, so they go to the room too.
+    if (entry.shared) broadcastChatEntry(msg);
+}
+
+// A loyalty scene's "take it": this character's own side of it.
+function takeLoyalty(forName, takes) {
+    const ch = _hostChar || hostChar();
+    const done = C20().loyalty.takeScene(ch, takes, forName, hostRoom());
+    if (!done) {
+        const mine = String(ch?.name || '').trim().toLowerCase() === forName.trim().toLowerCase();
+        return hostToast(mine ? 'You have already taken this scene.' : `${forName} takes this on their own sheet.`);
+    }
+    hostToast(C20().loyalty.takenText(done));
+    hostChanged(ch, 'party');
 }
 
 function hostRollDice({ label = '', formula = '' } = {}) {
@@ -1353,6 +1368,7 @@ function hostData(name) {
         case 'conditions': return list(conditionsData);
         case 'damage': return damageJson;
         case 'items': return _itemsData;
+        case 'loyalty-scenes': return _loyaltyScenes;
         // S10, the Rules section: the glossary (loaded on demand) and the
         // actions list chat-cards.js defines for both pages.
         case 'glossary': return list(_glossaryData);
@@ -1366,6 +1382,13 @@ async function loadGlossaryData() {
     if (_glossaryData) return;
     try { _glossaryData = await (await fetch(DATA_BASE + 'glossary.json')).json(); }
     catch (e) { console.warn('Could not load the glossary', e); }
+}
+
+let _loyaltyScenes = null;
+async function loadLoyaltyScenes() {
+    if (_loyaltyScenes) return;
+    try { _loyaltyScenes = await (await fetch(DATA_BASE + 'loyalty-scenes.json')).json(); }
+    catch (e) { console.warn('Could not load the loyalty scenes', e); }
 }
 
 let _itemsData = null;
@@ -1382,6 +1405,7 @@ const HOST_LOADERS = {
     'class-new': loadClassData, classes: loadClassData, species: loadSpeciesData,
     weapons: loadWeapons, armor: loadWeapons, damage: loadWeapons,
     spells: loadSpells, conditions: loadConditions, items: loadItemsData, glossary: loadGlossaryData,
+    'loyalty-scenes': loadLoyaltyScenes,
 };
 const _hostLoading = new Map();
 function hostLoad(...names) {
@@ -3210,6 +3234,8 @@ function bindDrawer() {
             });
             return;
         }
+        const take = e.target.closest('[data-c20="loytake"]');
+        if (take) { takeLoyalty(take.dataset.for, JSON.parse(take.dataset.take)); return; }
         // Show more is chat-cards.js's own document-wide handler.
         // A formula a table note sent along is rollable here too.
         const formulaBtn = e.target.closest('[data-c20="roll"]');

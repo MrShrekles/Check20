@@ -370,6 +370,15 @@ const read = p => readFileSync(new URL('../../' + p, import.meta.url), 'utf8');
   is(ch.party.length, 2, 'showing a row writes nothing');
   is([L.shiftParty({ loyalty: 5 }, 1), L.shiftParty({ loyalty: 0 }, -1)], [5, 0], 'a party number stays 0 to 5');
   ok(L.backLine('A', 'B', 2, 1).includes('adds +2'), 'Got Your Back says what they get');
+
+  const card = L.sceneEntry({ id: 's1', tier: 'involved', scene: 'The Goal', total: 21, names: ['Bryn', 'Moss'] });
+  is([card.takes.names.length, card.text.includes('2 degrees')], [2, true], 'a success carries a take for each named player');
+  is(L.sceneEntry({ id: 's2', total: 9, names: ['A', 'B'] }).takes, undefined, 'a plain failure carries none');
+  ok(L.sceneEntry({ id: 's3', total: 9, clearing: true, names: ['A', 'B'] }).takes, 'Clearing the Air does either way');
+  const bryn = toCanonical({ shape: 1, name: 'Bryn' });
+  is(L.takeScene(bryn, card.takes, 'Moss'), null, 'nobody takes another\'s');
+  is(L.takeScene(bryn, card.takes, 'Bryn', room), [{ name: 'Moss', change: 1, inSync: true }], 'mine: +1 with the other, and In Sync');
+  is([bryn.party[0].id, L.takeScene(bryn, card.takes, 'bryn')], ['p9', null], 'matched to the room player, and only once');
   const { paperModel, paperGroups } = await import('../../scripts/check20/sheet/paper.js');
   if (paperModel) {
     const page = paperGroups(paperModel(toCanonical({ shape: 1, party: [{ name: 'Ragnar', loyalty: 3 }], npcs: [{ name: 'Spiders', loyalty: 2, kind: 'faction' }] }), {})).find(g => g.id === 'npcs').html;

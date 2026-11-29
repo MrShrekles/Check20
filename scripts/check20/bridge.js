@@ -76,6 +76,7 @@ import './sheet/sections/rules.js';
 import * as rulesref from './rulesref.js';
 /* S13: the table mood, worn from the room document. */
 import * as mood from './mood.js';
+import * as loyalty from './loyalty.js';
 /* B11: stances (take, leave, the cap, dropped as the holder's turn starts). */
 import * as stances from './stances.js';
 /* B14b: notes on a token (who may read them, the player's own). */
@@ -98,6 +99,6 @@ window.Check20Sheet = Object.freeze({
   progression: progressionSection,
   ...html, ...rowcard, ...reorder, ...origins, ...formulas, ...lookups,
 });
-window.Check20 = Object.freeze({ ...dice, ...rules, ...detect, ...character, ...shape, ...cards, ...tray, ...inventory, ...sheetview, ...featurelist, ...invite, ...accent, ...durations, ...charmerge, ...narratorset, ...lookups, ...rulesref, ...stances, journal, ...tokennotes, ...mood });
+window.Check20 = Object.freeze({ ...dice, ...rules, ...detect, ...character, ...shape, ...cards, ...tray, ...inventory, ...sheetview, ...featurelist, ...invite, ...accent, ...durations, ...charmerge, ...narratorset, ...lookups, ...rulesref, ...stances, journal, ...tokennotes, loyalty, ...mood });
 document.dispatchEvent(new CustomEvent('check20-ready'));
 document.dispatchEvent(new CustomEvent('check20-sheet-ready'));

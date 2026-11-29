@@ -2,7 +2,7 @@
 // every cache whose key differs, so a bump is what clears stale entries; without
 // it, newly added files have no cached copy to fall back on when the network is
 // flaky - which is exactly how the enchanted generator died on mobile.
-const CACHE = 'arc20-v107';
+const CACHE = 'arc20-v108';
 
 // Everything network-first during active development.
 // When data is stable, data/*.json can be moved back to cache-first for offline use.
@@ -70,6 +70,8 @@ const PRECACHE = [
     '../scripts/check20/resources.js',
     '../scripts/check20/recovery.js',
     '../scripts/check20/loyalty.js',
+    '../scripts/check20/loyaltyscenes.js',
+    '../scripts/check20/fill.js',
     '../scripts/check20/narratorset.js',
     // The shared sheet's mount seam and helpers (one-sheet S4), set by the
     // bridge as window.Check20Sheet.
@@ -130,6 +132,7 @@ const PRECACHE = [
     '../data/damage.json',
     '../data/progression.json',
     '../data/worldbuilding.json',
+    '../data/loyalty-scenes.json',
 
     // Icons. These are cache-first, but cache-first only helps if the file is
     // already in the cache - offline, an un-warmed icon 503s and renders as a

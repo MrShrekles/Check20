@@ -22,6 +22,7 @@ import { chatLogText, chatLogFileName, trimChat, CHAT_SHOW } from '../../scripts
 import { archiveLines, archivedLines } from './chatarchive.js';
 import { canSend, banMessage, passesFilter, underRateLimit, initBanNotice, initReports } from './moderation.js';
 import { removeRoomMessage } from './chatsync.js';
+import { takeScene, takenText } from '../../scripts/check20/loyalty.js';
 import {
   reactionEmoji, ANIMS, chipsOf, reacted, myUid,
   sendReaction, broadcastAnim,
@@ -240,6 +241,7 @@ export function postNote(o) {
     text: String(o.text || ''),
     tags: o.tags?.length ? [...o.tags] : undefined,
     rolls: o.rolls?.length ? [...o.rolls] : undefined,
+    takes: o.takes || undefined,
     time: now(),
   };
   addMsg(msg);
@@ -308,6 +310,20 @@ function tokenFor(m) {
 function msgOf(el) {
   const at = +el.closest('.msg')?.dataset.i;
   return Number.isInteger(at) && at >= 0 ? state.chat[at] || null : null;
+}
+
+/* A loyalty scene's "take it": the named character's own sheet. A player may
+   only press it for the sheet they have open. */
+async function takeLoyalty(forName, takes) {
+  const { activeCharacterId, refreshSheet } = await import('./sheet.js');
+  const named = state.chars.filter(c => String(c.name || '').trim().toLowerCase() === forName.trim().toLowerCase());
+  const ch = isPlayerMode() ? named.find(c => c.id === activeCharacterId()) : named[0];
+  if (!ch) return toast(`${forName} takes this on their own sheet.`);
+  const done = takeScene(ch, takes, forName);
+  if (!done) return toast(`${forName} has already taken this scene.`);
+  toast(takenText(done));
+  refreshSheet(ch);
+  (await import('./sync.js')).publishSoon();
 }
 
 export function initChat() {
@@ -385,6 +401,8 @@ export function initChat() {
     }
     /* Show more on a long card is chat-cards.js's document-wide handler, which
        this page loads; answering it here too would fold it straight back. */
+    const take = e.target.closest('[data-c20="loytake"]');
+    if (take) return takeLoyalty(take.dataset.for, JSON.parse(take.dataset.take));
     const b = e.target.closest('[data-c20="roll"]');
     if (!b) return;
     rollDice({ charName: b.dataset.who || '', label: b.dataset.label || 'Effect', formula: b.dataset.formula });

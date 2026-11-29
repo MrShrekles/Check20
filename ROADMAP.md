@@ -29,7 +29,7 @@ Features
 - [x] Sheet window, phase 2 (built 2026-11-17, notes N/s14-sheet-window.md): pop the sheet out into its own browser window for a second screen; the roll tray opens centred on the sheet. Spec S14, after phase 1.
 - [x] Token editor: drop an image onto a token, with sizing (built 2026-11-17, notes N/s1-token-art.md). Spec S1 (with R14).
 - [P] Companion mini map tab. Late-stage idea (ruled 2026-11-17); where it fits is open. Spec S9.
-- [ ] Loyalty (2026-11-25; all rulings in, 2026-11-28): party and contact loyalty per character, loyalty scenes, Rally, Got Your Back, Call in a Favor; scene tables in their own JSON on Worldbuilding, with variables and plain d6 copies. Draft `docs/plans/loyalty-draft.md`, spec S16. Rulings in `.claude/brain/rulings.md` (Loyalty); they override the spec where they differ. The three loyalty actions are already in the glossary.
+- [x] Loyalty (built 2026-11-28, notes N/s16-loyalty.md, spec S16): party and contact loyalty on each sheet, loyalty scenes with take-it cards, Rally, Got Your Back, Call in a Favor, scene tables on Worldbuilding, a Narrator grid in the Party panel. Check by hand: the list in the notes.
 
 Hand check of 2026-11-27 (user's list)
 - [x] PRIORITY Companion chat (fixed 2026-11-27): the phone sent fine but never showed its own posts. The table's chat cleaner rebuilt `serverTimestamp()` into a plain map, so every table message since 2026-09-27 stored a map for `postedAt`; Firestore sorts a map above every timestamp, so they filled the phone's newest 60 in random order. The table now writes the time outside the cleaner, and every reader uses `roomChatQuery()` (scripts/firebase.js), which skips a message with no real time. Old table messages drop off the phone's list. Check: post from the phone; it shows at the top within a second.
@@ -98,7 +98,7 @@ Given 2026-11-15, still to build
 - [x] (built 2026-11-17) R14 Token art lives in token settings, with an image gallery (every stored file with its size, and delete unused). Covers "drop an image onto a token" in 1.1. Spec S1 in `docs/plans/build-specs.md`. D9 closed.
 - [x] R15 Undo (checked 2026-11-21): every map change was already recorded except a drag the browser cancels (touch scroll, focus lost), which kept the change with no undo and blocked Ctrl+Z; now it ends like a release. What is and is not undoable: `gaslight/docs/interface.md`, "Undo covers". Spec S2.
 - [x] (built 2026-11-21, notes N/s3-colours.md) R16, R17, R19, R20 Colours:
-- Specs for every open build job: `docs/plans/build-specs.md` (S1 to S16. Built: S1 to S3, S5 to S8, S10 to S12, S14, S15. Wait on rulings: S4, S13, S16. Parked: S9).
+- Specs for every open build job: `docs/plans/build-specs.md` (S1 to S16. Built: S1 to S3, S5 to S8, S10 to S12, S14 to S16. Wait on rulings: S4, S13. Parked: S9).
 - [P] R22 Stress test (batch 13): not now.
 - [B] R23 A monster's two checks always sum to its PL: now tested (`gaslight/tests/rulings.test.mjs`), with Skeleton and Ice Elemental (PL 6, checks 6 and 6) on an allow-list until ruled: PL 12, or checks 3 and 3? Then fix `data/monsterbook.json`, empty the allow-list, add the Forge QC check (spec S4).
 - [x] Item origins follow-up (built 2026-11-17, notes N/s5-item-origins.md): shown on the gear pages, the enchanted page and the sheet inventory, with filters. Forge schema and QC (own repo) and vehicles not done. Spec S5. Unsure picks for the user: Somnolent Sconce (Arcane), Hearth-Beacon (Divine), Elixir of Rebirth (Death), Sending Stones (Nature), Storm Line (Chaos).

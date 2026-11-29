@@ -319,6 +319,7 @@ export function cardModel(m, { uid = null } = {}) {
         ? m.parts.map(p => ({ label: String(p.label || ''), text: String(p.text || '') }))
         : partsOf(m.text);
       c.rolls = (m.rolls || []).filter(Boolean).map(String);
+      if (m.takes?.names?.length) c.takes = m.takes;
       return c;
     }
 
@@ -590,6 +591,8 @@ export function renderCard(c, opts = {}) {
         ${prose(c.parts, o)}
         ${c.rolls.length ? `<div class="c20-rolls">${c.rolls.map(r =>
           `<button class="c20-btn" type="button" data-c20="roll" data-formula="${escHtml(r)}" data-who="${escHtml(c.who)}" data-label="${escHtml(c.label)}">${escHtml(r)}</button>`).join('')}</div>` : ''}
+        ${c.takes ? `<div class="c20-rolls">${c.takes.names.map(n =>
+          `<button class="c20-btn" type="button" data-c20="loytake" data-for="${escHtml(n)}" data-take="${escHtml(JSON.stringify(c.takes))}">${escHtml(n)}: take it</button>`).join('')}</div>` : ''}
       </div>`;
 
     case 'table':

@@ -205,6 +205,49 @@ export const backLine = (who, target, n, left) =>
 export const favorLine = (who, target, n, left) =>
   `${who} calls in a favor from ${target} (Downtime, spent ${n}, ${left} left).`;
 
+/**
+ * What a rolled loyalty scene posts to the chat. A success (or any result of
+ * Clearing the Air) carries `takes`: each named player presses their own on
+ * their own device. Nobody's device writes another player's sheet.
+ */
+export function sceneEntry({ id, tier = 'quick', scene = 'Scene', clearing = false, total = 0, names = [] }) {
+  const degrees = successCount(+total || 0);
+  const who = names.join(', ');
+  const failed = clearing ? 'each loses 1 loyalty with the other.'
+    : tier === 'involved' ? 'the other player picks a twist.'
+      : tier === 'group' ? "roll on the event's Consequences table." : 'nothing changes.';
+  const text = degrees > 0
+    ? `Success on ${total}${degrees > 1 ? ` (${degrees} degrees)` : ''}. ${who}: take it on your own sheet.`
+    : `Failure on ${total}: ${failed}`;
+  return {
+    type: 'note', label: `Loyalty Scene: ${scene}`, text, shared: true,
+    ...(degrees > 0 || clearing ? { takes: { id, tier, clearing, total: +total || 0, names: [...names] } } : {}),
+  };
+}
+
+/**
+ * One named player takes their side of a scene: loyalty with every other
+ * participant, once per scene.
+ * @returns {null | {name: string, change: number, inSync: boolean}[]} null when
+ *   this is not their sheet, or it has already been taken.
+ */
+export function takeScene(ch, takes, forName, room = null) {
+  const same = (a, b) => String(a ?? '').trim().toLowerCase() === String(b ?? '').trim().toLowerCase();
+  if (!ch || !takes?.id || !same(ch.name, forName) || (ch.scenesTaken || []).includes(takes.id)) return null;
+  const out = (takes.names || []).filter(n => !same(n, forName)).map(name => {
+    const peer = room?.peers?.find(p => same(p.name, name));
+    const e = partyMember(ch, { id: peer?.uid, name });
+    const r = sceneResult(ch, e, { total: takes.total, tier: takes.tier, clearing: takes.clearing });
+    return { name, change: r.change, inSync: r.inSync };
+  });
+  ch.scenesTaken = [...(ch.scenesTaken || []), takes.id].slice(-20);
+  return out;
+}
+
+/** What taking a scene did, for a toast. */
+export const takenText = list => list.map(r =>
+  `${r.name} ${r.change > 0 ? '+' + r.change : r.change || 'no change'}${r.inSync ? ', In Sync' : ''}`).join(' · ');
+
 export function removePartyMember(ch, i) {
   if (!Array.isArray(ch.party) || !ch.party[i]) return false;
   ch.party.splice(i, 1);

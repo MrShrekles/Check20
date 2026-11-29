@@ -293,7 +293,7 @@ function render(host, el) {
     const e = partyMember(ch, row);
     if (t.dataset.ptyShift) shiftParty(e, +t.dataset.ptyShift);
     else if (t.hasAttribute('data-pty-gain')) gainLoyalty(ch, e);
-    else if (spendLoyalty(e, 1)) host.say({ type: 'sys', text: `${ch.name || 'Someone'} spends 1 loyalty with ${e.name} (${e.loyalty} left).` });
+    else if (spendLoyalty(e, 1)) host.say({ type: 'sys', shared: true, text: `${ch.name || 'Someone'} spends 1 loyalty with ${e.name} (${e.loyalty} left).` });
     changed('party');
   };
 
@@ -323,7 +323,7 @@ function render(host, el) {
     if (t.dataset.npcSpend) {
       const c = ch.npcs?.[+t.dataset.npcSpend];
       if (!spendLoyalty(c, 1)) return;
-      host.say({ type: 'sys', text: favorLine(ch.name || 'Someone', c.name, 1, c.loyalty) });
+      host.say({ type: 'sys', shared: true, text: favorLine(ch.name || 'Someone', c.name, 1, c.loyalty) });
       return changed('npcs');
     }
   };
