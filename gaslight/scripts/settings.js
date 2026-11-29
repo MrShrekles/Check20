@@ -31,6 +31,7 @@ import { requestDraw } from './view.js';
 import { moodOff, setMoodOff } from '../../scripts/check20/mood.js';
 import { refreshMood } from './mood.js';
 import { fadeSheetOn, setFadeSheet } from './sheetfade.js';
+import { dockSnapOn, setDockSnap } from './dock.js';
 import { openGallery } from './gallery.js';
 import {
   condFxEnabled, setCondFxEnabled, reducedMotion, onReducedMotionChange,
@@ -77,6 +78,11 @@ function appearanceGroup() {
         <span>Fade the sheet while using the map</span>
       </label>
       <p class="sethint">While you use the map. Off: it stays solid.</p>
+      <label class="setcheck">
+        <input type="checkbox" data-docksnap ${dockSnapOn() ? 'checked' : ''}>
+        <span>Snap panels to the sides</span>
+      </label>
+      <p class="sethint">A dragged panel docks at either side. Off: it floats where you drop it.</p>
       <label class="setcheck">
         <input type="checkbox" data-moodon ${moodOff() ? '' : 'checked'}>
         <span>Wear the table's mood</span>
@@ -248,6 +254,9 @@ function render() {
   });
   pop.querySelector('[data-fadesheet]')?.addEventListener('change', e => {
     setFadeSheet(e.target.checked);
+  });
+  pop.querySelector('[data-docksnap]')?.addEventListener('change', e => {
+    setDockSnap(e.target.checked);
   });
   pop.querySelector('[data-condfx]')?.addEventListener('change', e => {
     setCondFxEnabled(e.target.checked);

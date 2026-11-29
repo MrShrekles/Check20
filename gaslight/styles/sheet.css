@@ -2140,6 +2140,18 @@ body.map-busy .sheetwin {
   display: inline
 }
 
+/* The damage box's Apply is red: it takes Armor and Wounds away. */
+.tcstep.tcapply {
+  border-color: var(--danger);
+  background: var(--danger-bg-strong);
+  color: var(--text)
+}
+
+.tcstep.tcapply:hover {
+  border-color: var(--danger);
+  background: var(--danger)
+}
+
 /* Armor and Wounds side by side: the label on top, the stepper under it. */
 .tcpair {
   display: grid;

@@ -35,7 +35,7 @@ import {
   addToPack, bumpQty, setHands, handsAvailable, fromLabel, historyLines,
 } from '../../inventory.js';
 import { bulkStatus, isArmor, checkTotal } from '../../character.js';
-import { checkKey, checkLabel } from '../../rules.js';
+import { checkKey, checkLabel, ALL_CHECKS } from '../../rules.js';
 import { disadvantageFrom } from '../../tray.js';
 import { wealthOf } from './bio.js';
 
@@ -341,7 +341,28 @@ const ui = {
   custom: null, customFocus: false, flash: null, added: null,
   // The Hands cog under the Equipped heading: closed until pressed.
   hands: false,
+  // The editor's Checks list stays open while boxes are ticked.
+  checksOpen: false,
 };
+
+/* The ranges the weapon data uses, in order of reach (hand check 2026-11-28). */
+const RANGES = ['Melee', 'Reach', 'Short', 'Medium', 'Long', 'Melee, Short'];
+
+/** Checks as a dropdown of boxes: a weapon can name several. Values the
+    item has that are not a check (Physical) are kept, ticked. */
+function checksFor(value) {
+  const cur = String(value ?? '').split(',').map(s => s.trim()).filter(Boolean);
+  const has = name => cur.some(c => c.toLowerCase() === name.toLowerCase());
+  const names = ALL_CHECKS.map(c => c.label);
+  const extra = cur.filter(c => !names.some(n => n.toLowerCase() === c.toLowerCase()));
+  return `
+    <details class="gechecks"${ui.checksOpen ? ' open' : ''}>
+      <summary data-gchecks><span>${esc(cur.join(', ') || 'none')}</span></summary>
+      <div class="gechecklist">
+        ${[...names, ...extra].map(n => `<label><input type="checkbox" data-gcheck value="${esc(n)}"${has(n) ? ' checked' : ''}>${esc(n)}</label>`).join('')}
+      </div>
+    </details>`;
+}
 
 /** A row added a moment ago is drawn highlighted (S6b B2). */
 const FLASH_MS = 2500;
@@ -410,13 +431,13 @@ function editorHtml(it, damageTypes, { draft = false } = {}) {
         ${f('name', 'Name', '', true)}
         ${f('damage', 'Damage', '1d6')}
         <label>Type${selectFor('damageType', it.damageType, [['Damage types', damageTypes]])}</label>
-        ${f('check', 'Checks', 'Agility, Luck', true)}
+        <label class="wide">Checks${checksFor(it.check)}</label>
         ${f('attackBonus', 'Attack bonus', '0')}
         ${f('critRange', 'Crit on', '20')}
         ${f('armor', 'Armor', '0', false, it.armor ?? it.armorRating)}
         ${f('bulk', 'Bulk', '1')}
         ${f('carry', 'Carry', '0')}
-        ${f('range', 'Range', 'Melee')}
+        <label>Range${selectFor('range', it.range, [['Range', RANGES]])}</label>
         ${f('properties', 'Properties', 'Light')}
         ${f('moveMod', 'Move ft', '0')}
         ${f('lowlightMod', 'Low Light ft', '0')}
@@ -430,7 +451,7 @@ function editorHtml(it, damageTypes, { draft = false } = {}) {
       </div>
       ${hist.length ? `<div class="gehist"><b>History</b>
         <ul>${hist.map(l => `<li>${esc(l)}</li>`).join('')}</ul></div>` : ''}
-      <div class="gehint">Checks: a comma list. Carry: a bag's addition to the Bulk limit.
+      <div class="gehint">Carry: a bag's addition to the Bulk limit.
         Bonuses count while carried, or while equipped for gear you equip.</div>
       ${draft ? '' : `<button class="tbbtn gedrop" data-act="drop"
         title="Take it off this character.">Remove this item</button>`}
@@ -699,6 +720,9 @@ function mountInto(host, el) {
 
   const onClick = e => {
     const t = e.target;
+    // The Checks list: remember whether it is open across the redraw a tick makes.
+    const chk = t.closest('[data-gchecks]');
+    if (chk) { ui.checksOpen = !chk.parentElement.open; return; }
     const cogBtn = t.closest('[data-cog]');
     if (cogBtn) { ui[cogBtn.dataset.cog] = !ui[cogBtn.dataset.cog]; return repaint(); }
     const gear = t.closest('[data-gear]');
@@ -783,6 +807,21 @@ function mountInto(host, el) {
       ch.wealth = wealthOf(t.value);
       t.value = ch.wealth;
       return host.changed(ch, 'bio.wealth');
+    }
+    if (t.matches('[data-gcheck]')) {
+      const box = t.closest('.gechecks');
+      const val = [...box.querySelectorAll('[data-gcheck]:checked')].map(b => b.value).join(', ');
+      ui.checksOpen = true;
+      if (t.closest('[data-custom-form]')) {
+        if (ui.custom) applyField(ui.custom, 'check', val);
+        box.querySelector('summary span').textContent = val || 'none';
+        return;
+      }
+      const it = itemByKey(ch, t.closest('[data-key]')?.dataset.key);
+      if (!it) return;
+      applyField(it, 'check', val);
+      ui.editing = rowKey(it, (ch.equipment || []).indexOf(it));
+      return commit();
     }
     if (t.matches('[data-gf]') && t.closest('[data-custom-form]')) {
       if (ui.custom) applyField(ui.custom, t.dataset.gf, t.value);

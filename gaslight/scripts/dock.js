@@ -485,6 +485,16 @@ function onDrag(ev) {
 
 const RIVER_CATCH = 26;   // px of slack past a river's inner edge that still docks
 
+/* Snap to the sides (hand check 2026-11-28): off, a dragged window floats
+   wherever it is dropped, even against an edge. Per browser. */
+const SNAP_KEY = 'gaslight.dockSnap';
+export function dockSnapOn() {
+  try { return localStorage.getItem(SNAP_KEY) !== '0'; } catch { return true; }
+}
+export function setDockSnap(on) {
+  try { localStorage.setItem(SNAP_KEY, on ? '1' : '0'); } catch { /* no store */ }
+}
+
 /**
  * Which river the pointer is over, or null for the open map between them.
  *
@@ -493,6 +503,7 @@ const RIVER_CATCH = 26;   // px of slack past a river's inner edge that still do
  * to know where it sits on the screen.
  */
 function riverAt(clientX) {
+  if (!dockSnapOn()) return null;
   for (const side of SIDES) {
     const el = riverEl(side);
     if (!el) continue;

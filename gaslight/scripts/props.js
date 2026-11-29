@@ -103,7 +103,9 @@ export function showPopFor(it) {
   if (it.width) $('popWidth').value = it.width;
   /* No layer to pick (B4): the kind decides the group. What is left to say
      is whether the players see it, and that is the Narrator's to say. */
-  show($('popNarRow'), !isPlayerMode());
+  /* A token's is the eye on its card (hand check 2026-11-28); drawings,
+     text and fixtures have no card, so theirs stays here. */
+  show($('popNarRow'), !isPlayerMode() && !isToken);
   $('popNarrator').checked = !!it.narrator;
   /* Draw order within its group and the lock (fix-table-ui), the Narrator's.
      The row is left out when nothing else is in the group; a button with

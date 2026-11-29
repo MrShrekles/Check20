@@ -70,7 +70,7 @@ function glossaryHtml(data, ch) {
   const hits = glossaryHits(data.glossary, ui.q, ui.type);
   if (!hits.length) return empty('No matching terms.');
   return hits.slice(0, 80).map(g =>
-    `<div class="gcard">${qpin(ch, makePin('rule', g.term, g.term))}<b>${esc(g.term)}</b><span class="gcat">${esc(g.type)} &middot; ${esc(g.category)}</span>
+    `<div class="gcard">${g.category === 'Action Economy' ? '' : qpin(ch, makePin('rule', g.term, g.term))}<b>${esc(g.term)}</b><span class="gcat">${esc(g.type)} &middot; ${esc(g.category)}</span>
       <p>${esc(g.definition)}</p>${g.duration ? `<div class="gdur">${esc(g.duration)}</div>` : ''}</div>`).join('')
     + (hits.length > 80 ? `<div class="hint">${hits.length - 80} more: search to narrow them.</div>` : '');
 }

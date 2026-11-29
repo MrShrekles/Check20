@@ -768,36 +768,58 @@
   box-shadow: var(--shadow-lg)
 }
 .handout-popup::backdrop { background: rgba(0, 0, 0, .55) }
-.handout-popup-inner { display: flex; flex-direction: column; gap: 8px; padding: 14px 16px }
-.handout-popup-head { display: flex; justify-content: space-between; align-items: center }
+/* The same look as the Companion's (hand check 2026-11-28): gold kicker, a
+   rule under the title, a plain x, a full-width gold Close. */
+.handout-popup-inner { display: flex; flex-direction: column; padding: 14px 16px 16px }
+.handout-popup-head { display: flex; align-items: center; gap: 8px }
 .handout-popup-kicker {
+  flex: 1;
   font-size: calc(10px * var(--fs));
-  letter-spacing: .12em;
+  letter-spacing: .18em;
   text-transform: uppercase;
-  color: var(--gold-dark)
+  color: var(--gold)
 }
-.handout-popup-x, .handout-popup-dismiss {
+.handout-popup-x {
   font: inherit;
-  color: var(--text);
-  background: transparent;
-  border: 1px solid var(--teal);
+  font-size: calc(15px * var(--fs));
+  line-height: 1;
+  color: var(--text-muted);
+  background: none;
+  border: 0;
   border-radius: var(--radius-sm);
-  padding: 2px 9px;
+  padding: 4px 6px;
   cursor: pointer
 }
-.handout-popup-dismiss { align-self: flex-end }
+.handout-popup-x:hover { background: var(--surface-3) }
 .handout-popup-title {
-  margin: 0;
+  margin: 6px 0 10px;
   font-family: var(--font-head);
-  font-size: calc(19px * var(--fs));
-  color: var(--text-soft)
+  font-size: calc(18px * var(--fs));
+  font-weight: 700;
+  color: var(--text)
 }
 .handout-popup-body {
   overflow-y: auto;
   max-height: 55vh;
-  line-height: 1.5;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+  font-size: calc(14px * var(--fs));
+  line-height: 1.55;
   white-space: normal
 }
+.handout-popup-dismiss {
+  margin-top: 14px;
+  padding: 10px;
+  width: 100%;
+  font: inherit;
+  font-weight: 700;
+  color: var(--gold);
+  background: rgb(var(--gold-rgb) / .12);
+  border: 1px solid var(--gold);
+  border-radius: var(--radius-md);
+  cursor: pointer
+}
+.handout-popup-dismiss:hover { background: rgb(var(--gold-rgb) / .22) }
 
 /* ---- success glow ----
    c20-s1..c20-s4 on the card (4 means four or more degrees). One success is

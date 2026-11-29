@@ -45,14 +45,24 @@ Hand check of 2026-11-27 (user's list)
 - [x] Batch map drop: progress strip and "Loading map 2 of 5" toasts (`addMapScenes`).
 - [x] A character's token keeps its picture, mark and colour in every scene (`carryLooks`, tokenart.js; on scene switch and when placed). Monster tokens stay per scene.
 - [x] Journal Show and handouts open centred: the table's `* { margin: 0 }` reset had removed the dialog's centring (`dialog:modal` in base.css).
-- [B] Equipped items on the token card: trial built 2026-11-27, every equipped item two to a row (slot icon, name, damage or Armor); weapons attack, the rest open Inventory. Replaces the three attack buttons. Waits on the user: keep, trim, or revert.
+- [x] Equipped items on the token card (settled 2026-11-28: weapons only, Check button gone; the quick bar has the rest): trial built 2026-11-27, every equipped item two to a row (slot icon, name, damage or Armor); weapons attack, the rest open Inventory. Replaces the three attack buttons.
 - [x] Token card header (2026-11-28): Narrator only is an eye beside the name (struck and gold when on; also on the monster and plain token cards), a burst icon opens the damage box (Enter applies, Escape shuts), Armor and Wounds side by side. Check by eye.
 - [B] Monster and plain token cards to match the character card: Armor and Wounds side by side, damage as the header icon. Their Wounds row has a max box, so it may need its own layout. Waits on the user's look at the character card.
+
+Hand check of 2026-11-28 (user's list; 1 to 14 and 17 passed)
+- [x] Damage Apply on the token card is red.
+- [x] Style panel: Narrator only gone for tokens (the eye on the card has it); drawings, text and fixtures keep it there.
+- [x] Item editor: Range is a dropdown (the six ranges the data uses), Checks a dropdown of boxes (several allowed; a value that is not a check, like Physical, is kept).
+- [x] Handout pop-up: the table wears the Companion's look (gold kicker, rule under the title, full-width gold Close), both in the heading face.
+- [x] Settings: "Snap panels to the sides" (`dockSnapOn`, dock.js); off, a dragged panel floats where dropped.
+- [x] Rules tab: the Action Economy glossary entries have no pin.
+- [ ] Still the user's: S6 glossary check (item 15), quick-bar re-pins (16), `docs/plans/hand-check-2026-11-15.md` leftovers (19).
 
 Model queue (2026-11-28): everything above is done, blocked or the user's. Work these in order; each needs no ruling.
 - [ ] Glossary tips on the filled lists: check that hover tips attach to the Actions, Half-Actions and Off-Actions lists `scripts/glossary-lists.js` fills on reference.html and the sidebar (they are filled after load). If the tip script binds once at load, re-run its binding after filling. Read the code; no browser.
 - [ ] Em dashes in developer docs: about 510 in 26 `.md` files under `gaslight/docs/` and `docs/` (S11 left them). Replace with a colon, comma, full stop or parentheses as the sentence needs. Skip `_archive/`, `gaslight/ROADMAP.md` (history) and `docs/plans/plan-archive*`. One commit per folder.
 - [ ] Monsterbase attacks refinement (section 2): in `data/monsterbase.json`, give repeated attack names (every Predator's "Rending Bite") names that fit each base, and fix mined damage types that clash with the creature (Hellknight's Oathbrand: Acid to Vozian). Damage types only from `data/damage.json` (`monster-damage.test.mjs`). Bump `data/manifest.json`. List every change in N/monsterbase-attacks.md for the user.
+- [ ] Monster token art from the book: the Forge monster schema already has an optional `art` field (none filled yet). When a monster from `data/monsterbook.json` is dropped (`gaslight/scripts/monsters.js`), use its `art` as the token picture if set, the way a picture set in the Style panel is stored. Test in `s1-token-art.test.mjs`. The user then fills `art` in the Forge: one permanent place for every room.
 - [ ] Companion Phase 4B (section 3), design only: a one-page proposal in `docs/plans/safety-signals.md` (X-card, Narrator whisper to one player): what exists already in chat and rooms, two layouts, Firestore cost. Do not build; tick when written and say it waits on the user.
 
 ### 1.2 Open: carried over

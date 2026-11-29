@@ -9,9 +9,8 @@ import { state } from './state.js';
 import { $, esc, safeColor } from './dom.js';
 import { requestDraw, anchorCardBeside } from './view.js';
 import { w2s, drawnY } from './geometry.js';
-import { woundsMax, reconcile, applyDamage, checkTotal, checkLabel } from './character.js';
-import { disadvantageFor, conditionPickerHTML, wireConditionPicker } from './conditions.js';
-import { rollCheck } from './chat.js';
+import { woundsMax, reconcile, applyDamage } from './character.js';
+import { conditionPickerHTML, wireConditionPicker } from './conditions.js';
 import { openSheet, refreshSheet } from './sheet.js';
 import { renderRoster } from './roster.js';
 import { showPopFor, narratorOnlyChanged } from './props.js';
@@ -19,7 +18,6 @@ import { narratorOnlyHTML, wireNarratorOnly } from './itemflags.js';
 import { attackWith } from './gear.js';
 import { equippedOf, slotOf } from '../../scripts/check20/inventory.js';
 import { KIND_ICON } from '../../scripts/check20/sheet/sections/inventory.js';
-import { askRoll } from './rolltray.js';
 import { isPlayerMode, PLAYER_CHAR_ID } from './session.js';
 import { noteHTML, wireNote, noteReadable, playerNoteHTML, wirePlayerNote } from './tokennote.js';
 import { presenceOf, stepPlayerVitals, damagePlayerVitals, publishMyNote } from './sync.js';
@@ -39,7 +37,7 @@ const hitBtn = () => `<button class="icobtn tchit${dmgOpen ? ' lit' : ''}" data-
 const dmgRow = () => (dmgOpen ? `<div class="tcrow">
       <span class="tclbl">Damage</span>
       <input type="number" min="0" id="tcDmg" class="tcdmg" placeholder="0">
-      <button class="tcstep" data-tc="dmg" title="Apply damage">✓</button>
+      <button class="tcstep tcapply" data-tc="dmg" title="Apply damage">✓</button>
     </div>` : '');
 function wireDamageBox(card) {
   const input = card.querySelector('#tcDmg');
@@ -169,10 +167,10 @@ export function showTokenCard(it) {
 
   const card = $('tokenCard');
   const wm = woundsMax(ch);
-  /* Everything in hand or worn, starred first in each slot (hand check
-     2026-11-27; it was the first three weapons). A weapon with a check rolls
-     its attack, as before; anything else opens Inventory. */
-  const eq = equippedOf(ch);
+  /* The weapons in hand, starred first (hand check 2026-11-28: armor and the
+     rest added nothing here, the quick bar has them). One with a check rolls
+     its attack; one without opens Inventory. */
+  const eq = equippedOf(ch).filter(e => slotOf(e) === 'weapon');
   const spellCount = (ch.favoriteSpells || []).length;
   /* The note is the narrator's to write. A player sees it on their own token,
      read-only: their edits would never reach the room, since the narrator's
@@ -219,10 +217,9 @@ export function showTokenCard(it) {
     ${conditionPickerHTML(ch, condUI.query, condUI.open)}
     ${note}
     ${equippedHTML(eq)}
-    <div class="tcbtns">
-      <button class="tbbtn tb-init" data-tc="check" title="Roll any check, with the tray">Check</button>
-      ${spellCount ? `<button class="tbbtn tb-book" data-tc="go:spells">Spells <b>${spellCount}</b></button>` : ''}
-    </div>
+    ${spellCount ? `<div class="tcbtns">
+      <button class="tbbtn tb-book" data-tc="go:spells">Spells <b>${spellCount}</b></button>
+    </div>` : ''}
     <div class="tcbtns util">
       <button class="tbbtn tb-book" data-tc="sheet">Sheet</button>
       <button class="tbbtn tb-style" data-tc="mark" title="Mark, colour and size">Style</button>
@@ -273,24 +270,6 @@ export function showTokenCard(it) {
       if (rollsAttack(e)) return attackWith(ch, e);
       hideTokenCard();
       return openSheet(ch, 'gear');
-    }
-
-    /* Any check, not one the card picked. Agility was only ever there because
-       something had to be, and a card that offers one of ten checks is telling
-       the player the other nine do not exist. */
-    if (a === 'check') {
-      const start = 'agi';
-      const dis = disadvantageFor(ch, start);
-      return askRoll({
-        charName: ch.name || 'Unnamed', labelBase: '', label: checkLabel(start),
-        mod: checkTotal(ch, start),
-        rollType: dis ? 'dis' : 'flat', conditions: ch.conditions,
-      }, {
-        forcedBy: dis,
-        checks: { key: start, suggested: [], whyShort: '' },
-        modFor: k => checkTotal(ch, k),
-        disFor: k => disadvantageFor(ch, k),
-      }, rollCheck);
     }
 
     if (a.startsWith('go:')) {
