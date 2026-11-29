@@ -1,0 +1,499 @@
+{
+  "rules": {
+    "dc": 15,
+    "step": 5
+  },
+  "tiers": [
+    {
+      "id": "quick",
+      "name": "Quick Scene",
+      "text": "Two characters, one line. One line of setup, one check, done.",
+      "success": "Both gain +1 loyalty with each other.",
+      "failure": "Nothing changes.",
+      "degrees": {},
+      "scenes": [
+        {
+          "name": "Cards or Dice",
+          "text": "Play a few hands by the fire.",
+          "checks": [
+            "Luck"
+          ]
+        },
+        {
+          "name": "Arm Wrestling",
+          "text": "Settle who's stronger, again.",
+          "checks": [
+            "Strength"
+          ]
+        },
+        {
+          "name": "Sparring",
+          "text": "Trade a few blows to stay sharp.",
+          "checks": [
+            "Agility"
+          ]
+        },
+        {
+          "name": "Fix Gear",
+          "text": "Patch armor or tune a weapon together.",
+          "checks": [
+            "Crafting"
+          ]
+        },
+        {
+          "name": "Cook a Meal",
+          "text": "Make something decent out of trail rations.",
+          "checks": [
+            "Survival"
+          ]
+        },
+        {
+          "name": "Swap Stories",
+          "text": "Trade tall tales from before you met.",
+          "checks": [
+            "Influence"
+          ]
+        },
+        {
+          "name": "Keep Watch",
+          "text": "Take the late shift together.",
+          "checks": [
+            "Observation"
+          ]
+        },
+        {
+          "name": "Puzzle or Chess",
+          "text": "A board game or riddle to pass the time.",
+          "checks": [
+            "Intellect"
+          ]
+        },
+        {
+          "name": "Pull a Prank",
+          "text": "Mess with another party member's stuff.",
+          "checks": [
+            "Stealth"
+          ]
+        },
+        {
+          "name": "Quiet Moment",
+          "text": "Pray, meditate, or just sit with them.",
+          "checks": [
+            "Spirit"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "involved",
+      "name": "Involved Scene",
+      "text": "A short roleplay between two characters about something that happened recently or something they're working toward. Answer the prompts in character, then roll.",
+      "success": "Both gain +1 loyalty with each other.",
+      "failure": "The other player picks a twist.",
+      "degrees": {
+        "2": "In Sync: your next Rally on each other costs 0.",
+        "3": "The scene's bonus triggers."
+      },
+      "scenes": [
+        {
+          "name": "The Debrief",
+          "text": "Talk through what went down today.",
+          "prompts": [
+            "What moment from today are you still thinking about?",
+            "What did they do that you noticed?"
+          ],
+          "checks": [
+            "Observation",
+            "Intellect"
+          ],
+          "bonus": "You spot something you both missed. The Narrator gives a clue or lead.",
+          "twists": [
+            "You remember it differently and argue.",
+            "You realize someone was watching you today.",
+            "One of you made a mistake that's going to come back."
+          ]
+        },
+        {
+          "name": "Clearing the Air",
+          "text": "Something happened between you that needs saying.",
+          "prompts": [
+            "What did they do that bothered you?",
+            "What do you need from them going forward?"
+          ],
+          "checks": [
+            "Influence",
+            "Spirit"
+          ],
+          "bonus": "",
+          "twists": [
+            "It turns into a shouting match the camp overhears.",
+            "You agree to disagree, but it's tense.",
+            "They admit something worse."
+          ],
+          "success": "Each of you gains 1 loyalty with the other.",
+          "failure": "Each of you loses 1 loyalty with the other. The other player picks a twist."
+        },
+        {
+          "name": "The Goal",
+          "text": "Talk about something one of you is working toward.",
+          "prompts": [
+            "What do you want more than anything?",
+            "How can they help you get there?"
+          ],
+          "checks": [
+            "Influence",
+            "Intellect",
+            "Spirit"
+          ],
+          "bonus": "You make a plan. The Narrator works a step toward that goal into the next session.",
+          "twists": [
+            "They think the goal is a bad idea.",
+            "The goal gets more complicated.",
+            "Someone else wants the same thing."
+          ]
+        },
+        {
+          "name": "The Secret",
+          "text": "Share something no one else knows.",
+          "prompts": [
+            "What do you tell them?",
+            "Why them?"
+          ],
+          "checks": [
+            "Spirit",
+            "Influence"
+          ],
+          "bonus": "They keep it. Once, they can step in to cover for you when it matters.",
+          "twists": [
+            "Someone overheard.",
+            "They already knew.",
+            "They share a secret back that changes things."
+          ]
+        },
+        {
+          "name": "Patch Up",
+          "text": "One of you got hurt, and the other's fixing it.",
+          "prompts": [
+            "How'd you get hurt?",
+            "What do you say while they work?"
+          ],
+          "checks": [
+            "Crafting",
+            "Survival",
+            "Spirit"
+          ],
+          "bonus": "Good work. The injured character recovers 1 extra Wound.",
+          "twists": [
+            "It's going to scar.",
+            "The injury came from something worse than it looked.",
+            "Your supplies are running low."
+          ]
+        },
+        {
+          "name": "Teach Me",
+          "text": "Show them something you're good at.",
+          "prompts": [
+            "What are you teaching?",
+            "Where did you learn it?"
+          ],
+          "checks": [
+            {
+              "any": "",
+              "note": "that matches the skill"
+            }
+          ],
+          "bonus": "It sticks. Once, they gain advantage on that check.",
+          "twists": [
+            "Someone gets hurt practicing.",
+            "You find out they were already better than you.",
+            "It reminds you of who taught you, and that isn't good."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "group",
+      "name": "Group Event",
+      "text": "The whole party heads out together. Each player describes what their character gets up to, then rolls a check from the event's list. Consequences stick around and can turn into whole sessions.",
+      "success": "+1 loyalty with every other participant.",
+      "failure": "No loyalty gain. Roll on the event's Consequences table.",
+      "degrees": {
+        "2": "You also meet someone. Roll Who You Meet and gain +1 loyalty with them.",
+        "3": "The event's Big Win triggers for you."
+      },
+      "scenes": [
+        {
+          "name": "Carousing",
+          "text": "A night out at a speakeasy, dance hall, or dive.",
+          "checks": [
+            {
+              "check": "Strength",
+              "note": "holding your drink"
+            },
+            "Influence",
+            "Luck",
+            {
+              "check": "Agility",
+              "note": "dancing"
+            }
+          ],
+          "bigWin": "You walk out with more money than you walked in with.",
+          "meet": [
+            {
+              "text": "A bartender who hears everything",
+              "fill": "A bartender who hears everything, mostly about {conflict}"
+            },
+            {
+              "text": "An off-duty Iron Spider",
+              "fill": ""
+            },
+            {
+              "text": "A singer with a famous patron",
+              "fill": ""
+            },
+            {
+              "text": "A smuggler looking for a crew",
+              "fill": "A smuggler looking for a crew to move {object}"
+            },
+            {
+              "text": "A rich kid slumming it",
+              "fill": ""
+            },
+            {
+              "text": "A retired arcanist with stories",
+              "fill": "{npc}, full of stories"
+            }
+          ],
+          "consequences": [
+            {
+              "text": "You wake up owing someone money",
+              "fill": "You wake up owing {person} {gold} gold"
+            },
+            {
+              "text": "You picked a fight with someone important",
+              "fill": ""
+            },
+            {
+              "text": "You agreed to a job you don't remember",
+              "fill": "You agreed to a job at {location} you don't remember"
+            },
+            {
+              "text": "Something of yours was stolen",
+              "fill": ""
+            },
+            {
+              "text": "You made a promise to a stranger who plans to collect",
+              "fill": ""
+            },
+            {
+              "text": "You woke up with something you shouldn't have",
+              "fill": "You woke up with {object}"
+            }
+          ]
+        },
+        {
+          "name": "The Big Game",
+          "text": "High-stakes cards or dice in a back room.",
+          "checks": [
+            "Luck",
+            {
+              "check": "Observation",
+              "note": "reading tells"
+            },
+            "Intellect",
+            {
+              "check": "Stealth",
+              "note": "cheating"
+            }
+          ],
+          "bigWin": "You win something better than money: a deed, a key, a map, a marker.",
+          "meet": [
+            {
+              "text": "The house dealer",
+              "fill": ""
+            },
+            {
+              "text": "A gangster who respects a good player",
+              "fill": ""
+            },
+            {
+              "text": "A merchant drowning in debt",
+              "fill": "A merchant drowning in {gold} gold of debt"
+            },
+            {
+              "text": "A cop who isn't on duty tonight",
+              "fill": ""
+            },
+            {
+              "text": "A fortune teller who never loses",
+              "fill": "{npc}, a fortune teller who never loses"
+            },
+            {
+              "text": "A noble playing under a fake name",
+              "fill": ""
+            }
+          ],
+          "consequences": [
+            {
+              "text": "You lost something you can't replace",
+              "fill": ""
+            },
+            {
+              "text": "You got caught cheating, or someone thinks you did",
+              "fill": ""
+            },
+            {
+              "text": "You won something that belongs to someone dangerous",
+              "fill": "You won {object}, and it belongs to someone dangerous"
+            },
+            {
+              "text": "You owe the house",
+              "fill": "You owe the house {gold} gold"
+            },
+            {
+              "text": "Someone at the table follows you home",
+              "fill": ""
+            },
+            {
+              "text": "You bet a favor and lost",
+              "fill": "You bet a favor to {person} and lost"
+            }
+          ]
+        },
+        {
+          "name": "Fight Night",
+          "text": "An underground ring, a pit fight, or a brawl someone's taking bets on.",
+          "checks": [
+            "Strength",
+            "Agility",
+            {
+              "check": "Luck",
+              "note": "betting"
+            },
+            {
+              "check": "Influence",
+              "note": "working the crowd"
+            }
+          ],
+          "bigWin": "You make a name. Fighters and gamblers in this town know who you are.",
+          "meet": [
+            {
+              "text": "A fight promoter",
+              "fill": "A fight promoter with {faction} backers"
+            },
+            {
+              "text": "A champion past their prime",
+              "fill": "{npc}, a champion past their prime"
+            },
+            {
+              "text": "A bookie with connections",
+              "fill": ""
+            },
+            {
+              "text": "A medic who works cheap",
+              "fill": ""
+            },
+            {
+              "text": "A rival who wants a rematch",
+              "fill": ""
+            },
+            {
+              "text": "A scout for someone powerful",
+              "fill": ""
+            }
+          ],
+          "consequences": [
+            {
+              "text": "You took an injury that won't heal by morning",
+              "fill": ""
+            },
+            {
+              "text": "You beat someone's favorite and they're not happy",
+              "fill": "You beat the favorite of {person}, who is not happy"
+            },
+            {
+              "text": "You were supposed to throw the fight",
+              "fill": "You were supposed to throw the fight for {gold} gold"
+            },
+            {
+              "text": "Someone recognized you from somewhere you'd rather forget",
+              "fill": ""
+            },
+            {
+              "text": "You signed on for another fight next week",
+              "fill": ""
+            },
+            {
+              "text": "The ring got raided",
+              "fill": ""
+            }
+          ]
+        },
+        {
+          "name": "The Side Job",
+          "text": "A quick paying gig in town: hauling, guarding, collecting, delivering.",
+          "checks": [
+            {
+              "any": "physical"
+            },
+            "Influence",
+            "Observation"
+          ],
+          "bigWin": "The client wants to hire you again, for something bigger.",
+          "meet": [
+            {
+              "text": "A client with deep pockets",
+              "fill": "{npc}, a client with deep pockets"
+            },
+            {
+              "text": "A dock foreman",
+              "fill": ""
+            },
+            {
+              "text": "A fixer who sets up jobs",
+              "fill": "A fixer who sets up jobs out of {location}"
+            },
+            {
+              "text": "A courier who knows the back routes",
+              "fill": ""
+            },
+            {
+              "text": "A shopkeeper being squeezed",
+              "fill": "A shopkeeper being squeezed over {conflict}"
+            },
+            {
+              "text": "A rival crew's lookout",
+              "fill": ""
+            }
+          ],
+          "consequences": [
+            {
+              "text": "The package wasn't what they said",
+              "fill": "The package turned out to be {object}"
+            },
+            {
+              "text": "You didn't get paid",
+              "fill": "You didn't get your {gold} gold"
+            },
+            {
+              "text": "You stepped on a gang's turf",
+              "fill": ""
+            },
+            {
+              "text": "The client got arrested and named you",
+              "fill": ""
+            },
+            {
+              "text": "Something broke and it's on you",
+              "fill": ""
+            },
+            {
+              "text": "You saw something you weren't supposed to",
+              "fill": "At {location} you saw something you weren't supposed to"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

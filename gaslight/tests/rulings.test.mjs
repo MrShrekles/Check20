@@ -302,6 +302,28 @@ const read = p => readFileSync(new URL('../../' + p, import.meta.url), 'utf8');
   ok(bulkStatus({ equipment: [axe, axe, axe, full[2], full[2]] }, 0).heftyLimit === 3, 'two Hefty Packs still add only 1');
 }
 
+/* ---- Loyalty scenes (S16): the data and its one fill ---- */
+{
+  const { fillVars, worldLookups } = await import('../../scripts/check20/fill.js');
+  const { rollScene, checksText, filledLine } = await import('../../scripts/check20/loyaltyscenes.js');
+  is(fillVars('{person} at {location} {nope}', { person: () => 'Ann', location: () => 'the docks' }), 'Ann at the docks {nope}', 'known variables are filled, others stay');
+  is(fillVars('{faction}', worldLookups({ affinities: ['Rogue'] })), 'Rogue', 'a faction is an affinity');
+  is(fillVars('{object}', worldLookups({})), '???', 'an empty list shows as unknown');
+  is(checksText(['Luck', { check: 'Strength', note: 'holding your drink' }, { any: 'physical' }]), 'Luck, Strength (holding your drink), any physical check', 'checks read as words');
+  is(filledLine({ text: 'Plain', fill: '' }), 'Plain', 'no fill, the plain line');
+  const data = JSON.parse(read('data/loyalty-scenes.json'));
+  is(data.tiers.map(t => [t.id, t.scenes.length]), [['quick', 10], ['involved', 6], ['group', 4]], 'the three tiers of the draft');
+  const group = data.tiers[2].scenes;
+  ok(group.every(s => s.meet.length === 6 && s.consequences.length === 6), 'each event has two d6 tables');
+  ok(group.flatMap(s => [...s.meet, ...s.consequences]).every(e => e.text && !e.text.includes('{') && typeof e.fill === 'string'), 'the printed lines hold no variables');
+  const vars = new Set(['person', 'location', 'object', 'conflict', 'faction', 'gold', 'npc']);
+  ok([...JSON.stringify(data).matchAll(/\{(\w+)\}/g)].every(m => vars.has(m[1])), 'every variable written is one the generator fills');
+  const rolled = rollScene(data, 'group', {}, () => 0);
+  is([rolled.scene.name, !!rolled.meet, !!rolled.consequence], ['Carousing', true, true], 'a group event rolls who you meet and a consequence');
+  is(rollScene(data, 'none'), null, 'no such tier, no scene');
+  ok(read('worldbuilding.html').includes('id="loyalty-scenes"'), 'the reference link has somewhere to land');
+}
+
 console.log(`\n  ${pass} passed, ${fail} failed\n`);
 for (const f of fails) console.log('  FAIL  ' + f + '\n');
 process.exit(fail ? 1 : 0);

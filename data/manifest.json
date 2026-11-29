@@ -1,5 +1,5 @@
 {
-  "version": "ffe3eb5f79e97cf2",
+  "version": "fc864a0d3407df7e",
   "generatedAt": "2026-11-28T12:00:00.000Z",
   "files": {
     "armor": "data/armor.json",
@@ -16,6 +16,7 @@
     "hexgen": "data/hexgen.json",
     "items": "data/items.json",
     "loot": "data/loot.json",
+    "loyalty-scenes": "data/loyalty-scenes.json",
     "medicine": "data/medicine.json",
     "monsterbase": "data/monsterbase.json",
     "monsterbook": "data/monsterbook.json",

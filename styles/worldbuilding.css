@@ -223,6 +223,16 @@
 .gen-card--loot .gc-divider    { background: #1e351e; }
 .gen-card--loot .gc-key        { color: #5c9e5c; }
 .gen-card--loot .gc-val        { color: var(--white); }
+.gen-card--loyalty              { background: var(--surface); border-top: 3px solid var(--gold); }
+.gen-card--loyalty .gc-badge    { background: var(--edge); color: var(--gold-bright); }
+.gen-card--loyalty .gc-title,
+.gen-card--loyalty .gc-key      { color: var(--gold-bright); }
+.gen-card--loyalty .gc-val      { color: var(--text); }
+.gen-card--loyalty .gc-divider  { background: var(--edge); }
+.loyalty-tables                 { padding: var(--space-3, 12px); }
+.loyalty-scene-list             { columns: 320px; }
+.loyalty-scene                  { break-inside: avoid; }
+
 .gen-card--question            { background: #0d1218; border-top: 3px solid #7aafcc; }
 .gen-card--question .gc-badge  { background: #162230; color: #7aafcc; }
 .gen-card--question .gc-title  { color: var(--white); font-size: 1.05rem; font-style: italic; line-height: 1.45; }
