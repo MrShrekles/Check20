@@ -11,12 +11,12 @@
       "walk": 30
     },
     "melee": {
-      "name": "Servo Strike",
+      "name": "Coupler Hook",
       "damage": "1d8",
       "type": "Impact"
     },
     "ranged": {
-      "name": "Sentry Bolt",
+      "name": "Signal Flare Bolt",
       "damage": "1d6",
       "type": "Piercing"
     },
@@ -43,12 +43,12 @@
       "walk": 30
     },
     "melee": {
-      "name": "Servo Strike",
+      "name": "Censer Maul",
       "damage": "1d8+1d4",
       "type": "Impact"
     },
     "ranged": {
-      "name": "Sentry Bolt",
+      "name": "Hallowed Rivet",
       "damage": "1d6+1d4",
       "type": "Piercing"
     },
@@ -76,12 +76,12 @@
       "walk": 30
     },
     "melee": {
-      "name": "Thrashing Bite",
+      "name": "Pincer Nip",
       "damage": "1d6",
       "type": "Piercing"
     },
     "ranged": {
-      "name": "Spine Volley",
+      "name": "Pebble Flick",
       "damage": "1d4",
       "type": "Piercing"
     },
@@ -106,12 +106,12 @@
       "walk": 30
     },
     "melee": {
-      "name": "Thrashing Bite",
+      "name": "Crusher Claw",
       "damage": "1d8",
       "type": "Piercing"
     },
     "ranged": {
-      "name": "Spine Volley",
+      "name": "Shell Shard Snap",
       "damage": "1d6",
       "type": "Piercing"
     },
@@ -136,14 +136,14 @@
       "walk": 30
     },
     "melee": {
-      "name": "Thrashing Bite",
+      "name": "Coiling Arms",
       "damage": "1d8",
       "type": "Piercing"
     },
     "ranged": {
-      "name": "Spine Volley",
+      "name": "Ink Jet",
       "damage": "1d6",
-      "type": "Piercing"
+      "type": "Fluid"
     },
     "spell": null,
     "spells": [],
@@ -166,14 +166,14 @@
       "walk": 30
     },
     "melee": {
-      "name": "Thrashing Bite",
+      "name": "Trailing Tendrils",
       "damage": "1d8",
-      "type": "Piercing"
+      "type": "Toxic"
     },
     "ranged": {
-      "name": "Spine Volley",
+      "name": "Stinger Cast",
       "damage": "1d6",
-      "type": "Piercing"
+      "type": "Toxic"
     },
     "spell": null,
     "spells": [],
@@ -196,14 +196,14 @@
       "walk": 30
     },
     "melee": {
-      "name": "Thrashing Bite",
+      "name": "Lunging Jaws",
       "damage": "1d8",
       "type": "Piercing"
     },
     "ranged": {
-      "name": "Spine Volley",
+      "name": "Arcing Jolt",
       "damage": "1d6",
-      "type": "Piercing"
+      "type": "Lightning"
     },
     "spell": null,
     "spells": [],
@@ -227,17 +227,17 @@
       "fly": 40
     },
     "melee": {
-      "name": "Warped Lash",
+      "name": "Flying Slash",
       "damage": "1d6+1d4",
       "type": "Psychic"
     },
     "ranged": {
-      "name": "Mote Barrage",
+      "name": "Hilt Dart",
       "damage": "1d4+1d4",
       "type": "Psychic"
     },
     "spell": {
-      "name": "Unraveling Word",
+      "name": "Steel Whisper",
       "damage": "1d6+1d4",
       "type": "Psychic"
     },
@@ -264,17 +264,17 @@
       "walk": 30
     },
     "melee": {
-      "name": "Warped Lash",
+      "name": "Brim Swat",
       "damage": "1d8",
       "type": "Psychic"
     },
     "ranged": {
-      "name": "Mote Barrage",
+      "name": "Conjured Blade Toss",
       "damage": "1d6",
       "type": "Psychic"
     },
     "spell": {
-      "name": "Unraveling Word",
+      "name": "Battle Counsel",
       "damage": "1d8",
       "type": "Psychic"
     },
@@ -298,17 +298,17 @@
       "walk": 30
     },
     "melee": {
-      "name": "Warped Lash",
+      "name": "Etched Jaws",
       "damage": "1d8",
       "type": "Psychic"
     },
     "ranged": {
-      "name": "Mote Barrage",
+      "name": "Rune Spark",
       "damage": "1d6",
       "type": "Psychic"
     },
     "spell": {
-      "name": "Unraveling Word",
+      "name": "Null Howl",
       "damage": "1d8",
       "type": "Psychic"
     },
@@ -333,13 +333,13 @@
       "fly": 30
     },
     "melee": {
-      "name": "Radiant Strike",
+      "name": "Shackle Lash",
       "damage": "1d8+2d6",
       "type": "Solar"
     },
     "ranged": null,
     "spell": {
-      "name": "Verdict",
+      "name": "Sentence of Bondage",
       "damage": "1d8+2d6",
       "type": "Solar"
     },
@@ -366,13 +366,13 @@
       "fly": 30
     },
     "melee": {
-      "name": "Radiant Strike",
+      "name": "Hourhand Blade",
       "damage": "1d8+2d6",
       "type": "Solar"
     },
     "ranged": null,
     "spell": {
-      "name": "Verdict",
+      "name": "Appointed Moment",
       "damage": "1d8+2d6",
       "type": "Solar"
     },
@@ -399,15 +399,15 @@
       "fly": 15
     },
     "melee": {
-      "name": "Radiant Strike",
+      "name": "Humming Edge",
       "damage": "1d8+2d6",
       "type": "Solar"
     },
     "ranged": null,
     "spell": {
-      "name": "Verdict",
+      "name": "Resounding Decree",
       "damage": "1d8+2d6",
-      "type": "Solar"
+      "type": "Thunder"
     },
     "spells": [],
     "features": [
@@ -433,13 +433,13 @@
       "fly": 30
     },
     "melee": {
-      "name": "Radiant Strike",
+      "name": "Weight of Presence",
       "damage": "1d8+2d6",
       "type": "Solar"
     },
     "ranged": null,
     "spell": {
-      "name": "Verdict",
+      "name": "Balance Rendered",
       "damage": "1d8+2d6",
       "type": "Psychic"
     },
@@ -467,15 +467,15 @@
       "fly": 15
     },
     "melee": {
-      "name": "Radiant Strike",
+      "name": "Soundless Palm",
       "damage": "1d8+2d6",
       "type": "Solar"
     },
     "ranged": null,
     "spell": {
-      "name": "Verdict",
+      "name": "Wordless Ruling",
       "damage": "1d8+2d6",
-      "type": "Thunder"
+      "type": "Psychic"
     },
     "spells": [],
     "features": [
@@ -501,13 +501,13 @@
       "fly": 30
     },
     "melee": {
-      "name": "Radiant Strike",
+      "name": "Tome Strike",
       "damage": "1d8+2d6",
       "type": "Solar"
     },
     "ranged": null,
     "spell": {
-      "name": "Verdict",
+      "name": "Cited Truth",
       "damage": "1d8+2d6",
       "type": "Solar"
     },
@@ -535,13 +535,13 @@
       "fly": 30
     },
     "melee": {
-      "name": "Radiant Strike",
+      "name": "Pale Touch",
       "damage": "1d8+2d6",
       "type": "Solar"
     },
     "ranged": null,
     "spell": {
-      "name": "Verdict",
+      "name": "Collection Notice",
       "damage": "1d8+2d6",
       "type": "Psychic"
     },
@@ -567,13 +567,13 @@
       "walk": 30
     },
     "melee": {
-      "name": "Stuttered Blow",
+      "name": "Hourglass Lance",
       "damage": "1d8+2d6",
       "type": "Eclipse"
     },
     "ranged": null,
     "spell": {
-      "name": "Temporal Lash",
+      "name": "Turned Hour",
       "damage": "1d8+2d6",
       "type": "Eclipse"
     },
@@ -597,13 +597,13 @@
       "walk": 30
     },
     "melee": {
-      "name": "Stuttered Blow",
+      "name": "Echoed Swing",
       "damage": "1d8",
       "type": "Eclipse"
     },
     "ranged": null,
     "spell": {
-      "name": "Temporal Lash",
+      "name": "Rewound Moment",
       "damage": "1d8",
       "type": "Eclipse"
     },
@@ -659,17 +659,17 @@
       "walk": 30
     },
     "melee": {
-      "name": "Facet Rake",
+      "name": "Prism Talon",
       "damage": "1d8",
       "type": "Piercing"
     },
     "ranged": {
-      "name": "Shard Volley",
+      "name": "Splinter Screech",
       "damage": "1d6",
       "type": "Piercing"
     },
     "spell": {
-      "name": "Refraction Beam",
+      "name": "Keening Beam",
       "damage": "1d8",
       "type": "Piercing"
     },
@@ -693,17 +693,17 @@
       "walk": 30
     },
     "melee": {
-      "name": "Facet Rake",
+      "name": "Splinter Claws",
       "damage": "1d8",
       "type": "Piercing"
     },
     "ranged": {
-      "name": "Shard Volley",
+      "name": "Chip Spray",
       "damage": "1d6",
       "type": "Piercing"
     },
     "spell": {
-      "name": "Refraction Beam",
+      "name": "Glint Ray",
       "damage": "1d8",
       "type": "Piercing"
     },
@@ -727,13 +727,13 @@
       "walk": 20
     },
     "melee": {
-      "name": "Rending Claw",
+      "name": "Throttling Fingers",
       "damage": "1d6",
       "type": "Slashing"
     },
     "ranged": null,
     "spell": {
-      "name": "Ordeal",
+      "name": "Clutching Hex",
       "damage": "1d6",
       "type": "Vozian"
     },
@@ -760,13 +760,13 @@
       "walk": 20
     },
     "melee": {
-      "name": "Rending Claw",
+      "name": "Trampling Heel",
       "damage": "1d6",
       "type": "Slashing"
     },
     "ranged": null,
     "spell": {
-      "name": "Ordeal",
+      "name": "Tremor Stomp",
       "damage": "1d6",
       "type": "Impact"
     },
@@ -793,13 +793,13 @@
       "walk": 20
     },
     "melee": {
-      "name": "Rending Claw",
+      "name": "Gnashing Teeth",
       "damage": "1d6",
       "type": "Slashing"
     },
     "ranged": null,
     "spell": {
-      "name": "Ordeal",
+      "name": "Whispered Curse",
       "damage": "1d6",
       "type": "Thunder"
     },
@@ -827,13 +827,13 @@
       "fly": 30
     },
     "melee": {
-      "name": "Rending Claw",
+      "name": "Skull Ram",
       "damage": "1d6",
       "type": "Slashing"
     },
     "ranged": null,
     "spell": {
-      "name": "Ordeal",
+      "name": "Infernal Gaze",
       "damage": "1d6",
       "type": "Fire"
     },
@@ -860,13 +860,13 @@
       "walk": 20
     },
     "melee": {
-      "name": "Rending Claw",
+      "name": "Sinew Smash",
       "damage": "1d6",
       "type": "Slashing"
     },
     "ranged": null,
     "spell": {
-      "name": "Ordeal",
+      "name": "Dragging Slam",
       "damage": "1d6",
       "type": "Impact"
     },
@@ -893,13 +893,13 @@
       "walk": 20
     },
     "melee": {
-      "name": "Rending Claw",
+      "name": "Nerve Needle",
       "damage": "1d6",
       "type": "Slashing"
     },
     "ranged": null,
     "spell": {
-      "name": "Ordeal",
+      "name": "Creeping Tremor",
       "damage": "1d6",
       "type": "Vozian"
     },
@@ -926,13 +926,13 @@
       "walk": 35
     },
     "melee": {
-      "name": "Rending Claw",
+      "name": "Spurred Kick",
       "damage": "1d6",
       "type": "Slashing"
     },
     "ranged": null,
     "spell": {
-      "name": "Ordeal",
+      "name": "Running Malice",
       "damage": "1d6",
       "type": "Vozian"
     },
@@ -959,13 +959,13 @@
       "walk": 0
     },
     "melee": {
-      "name": "Rending Claw",
+      "name": "Snapping Ribs",
       "damage": "1d8",
       "type": "Slashing"
     },
     "ranged": null,
     "spell": {
-      "name": "Ordeal",
+      "name": "Cage of Dread",
       "damage": "1d8",
       "type": "Vozian"
     },
@@ -992,13 +992,13 @@
       "walk": 25
     },
     "melee": {
-      "name": "Rending Claw",
+      "name": "Vertebra Whip",
       "damage": "1d8",
       "type": "Slashing"
     },
     "ranged": null,
     "spell": {
-      "name": "Ordeal",
+      "name": "Pain Injection",
       "damage": "1d8",
       "type": "Psychic"
     },
@@ -1026,13 +1026,13 @@
       "walk": 30
     },
     "melee": {
-      "name": "Rending Claw",
+      "name": "Ashen Talons",
       "damage": "1d8+1d4",
       "type": "Slashing"
     },
     "ranged": null,
     "spell": {
-      "name": "Ordeal",
+      "name": "Pall of Despair",
       "damage": "1d8+1d4",
       "type": "Vozian"
     },
@@ -1060,13 +1060,13 @@
       "walk": 30
     },
     "melee": {
-      "name": "Rending Claw",
+      "name": "Gearfire Claws",
       "damage": "1d8+1d6",
       "type": "Slashing"
     },
     "ranged": null,
     "spell": {
-      "name": "Ordeal",
+      "name": "Broken Clock Blaze",
       "damage": "1d8+1d6",
       "type": "Fire"
     },
@@ -1093,13 +1093,13 @@
       "walk": 30
     },
     "melee": {
-      "name": "Rending Claw",
+      "name": "Ink-Stained Nails",
       "damage": "1d8+1d6",
       "type": "Slashing"
     },
     "ranged": null,
     "spell": {
-      "name": "Ordeal",
+      "name": "Forbidden Footnote",
       "damage": "1d8+1d6",
       "type": "Psychic"
     },
@@ -1125,13 +1125,13 @@
       "walk": 30
     },
     "melee": {
-      "name": "Rending Claw",
+      "name": "Maestro's Baton",
       "damage": "1d8+2d4",
       "type": "Slashing"
     },
     "ranged": null,
     "spell": {
-      "name": "Ordeal",
+      "name": "Silent Orchestra",
       "damage": "1d8+2d4",
       "type": "Thunder"
     },
@@ -1159,13 +1159,13 @@
       "walk": 90
     },
     "melee": {
-      "name": "Rending Claw",
+      "name": "Frostbitten Claws",
       "damage": "2d6+2d4",
       "type": "Slashing"
     },
     "ranged": null,
     "spell": {
-      "name": "Ordeal",
+      "name": "Stillness of the Eye",
       "damage": "2d6+2d4",
       "type": "Ice"
     },
@@ -1193,13 +1193,13 @@
       "swim": 30
     },
     "melee": {
-      "name": "Rending Claw",
+      "name": "Barge Hook",
       "damage": "2d6+2d4",
       "type": "Slashing"
     },
     "ranged": null,
     "spell": {
-      "name": "Ordeal",
+      "name": "Unpaid Toll",
       "damage": "2d6+2d4",
       "type": "Vozian"
     },
@@ -1226,13 +1226,13 @@
       "fly": 45
     },
     "melee": {
-      "name": "Rending Claw",
+      "name": "War-Scarred Claws",
       "damage": "3d6+2d6",
       "type": "Slashing"
     },
     "ranged": null,
     "spell": {
-      "name": "Ordeal",
+      "name": "Molten Torment",
       "damage": "3d6+2d6",
       "type": "Fire"
     },
@@ -1259,13 +1259,13 @@
       "fly": 90
     },
     "melee": {
-      "name": "Rending Claw",
+      "name": "Gilded Talons",
       "damage": "3d6+2d6",
       "type": "Slashing"
     },
     "ranged": null,
     "spell": {
-      "name": "Ordeal",
+      "name": "Weighed and Found Wanting",
       "damage": "3d6+2d6",
       "type": "Vozian"
     },
@@ -1292,13 +1292,13 @@
       "walk": 30
     },
     "melee": {
-      "name": "Rending Claw",
+      "name": "Fog-Veiled Claws",
       "damage": "1d8",
       "type": "Slashing"
     },
     "ranged": null,
     "spell": {
-      "name": "Ordeal",
+      "name": "Desolate Murmur",
       "damage": "1d8",
       "type": "Vozian"
     },
@@ -1352,17 +1352,17 @@
       "swim": 40
     },
     "melee": {
-      "name": "Searing Claw",
+      "name": "Slinking Claws",
       "damage": "2d6+1d4",
       "type": "Slashing"
     },
     "ranged": {
-      "name": "Wing Buffet",
+      "name": "Olive Wing Slap",
       "damage": "1d8+1d4",
       "type": "Piercing"
     },
     "spell": {
-      "name": "Breath Weapon",
+      "name": "Bile Spray",
       "damage": "2d6+1d4",
       "type": "Acid"
     },
@@ -1388,17 +1388,17 @@
       "fly": 40
     },
     "melee": {
-      "name": "Searing Claw",
+      "name": "Smoldering Claws",
       "damage": "2d6+1d4",
       "type": "Slashing"
     },
     "ranged": {
-      "name": "Wing Buffet",
+      "name": "Ember Gust",
       "damage": "1d8+1d4",
       "type": "Piercing"
     },
     "spell": {
-      "name": "Breath Weapon",
+      "name": "Furnace Breath",
       "damage": "2d6+1d4",
       "type": "Fire"
     },
@@ -1427,17 +1427,17 @@
       "climb": 80
     },
     "melee": {
-      "name": "Searing Claw",
+      "name": "Icicle Claws",
       "damage": "2d6+1d4",
       "type": "Slashing"
     },
     "ranged": {
-      "name": "Wing Buffet",
+      "name": "Hail-Flecked Gust",
       "damage": "1d8+1d4",
       "type": "Piercing"
     },
     "spell": {
-      "name": "Breath Weapon",
+      "name": "Rime Breath",
       "damage": "2d6+1d4",
       "type": "Ice"
     },
@@ -1463,19 +1463,19 @@
       "fly": 30
     },
     "melee": {
-      "name": "Searing Claw",
+      "name": "Storm Talons",
       "damage": "3d6+1d4",
       "type": "Slashing"
     },
     "ranged": {
-      "name": "Wing Buffet",
+      "name": "Gale Beat",
       "damage": "2d6+1d4",
       "type": "Piercing"
     },
     "spell": {
-      "name": "Breath Weapon",
+      "name": "Thunderhead Roar",
       "damage": "3d6+1d4",
-      "type": "Elemental"
+      "type": "Thunder"
     },
     "spells": [],
     "features": [
@@ -1502,17 +1502,17 @@
       "swim": 80
     },
     "melee": {
-      "name": "Searing Claw",
+      "name": "Finned Claws",
       "damage": "2d6+1d4",
       "type": "Slashing"
     },
     "ranged": {
-      "name": "Wing Buffet",
+      "name": "Spray Lash",
       "damage": "1d8+1d4",
       "type": "Piercing"
     },
     "spell": {
-      "name": "Breath Weapon",
+      "name": "Torrent Breath",
       "damage": "2d6+1d4",
       "type": "Fluid"
     },
@@ -1540,17 +1540,17 @@
       "fly": 30
     },
     "melee": {
-      "name": "Searing Claw",
+      "name": "Venom-Slick Claws",
       "damage": "3d6+1d4",
       "type": "Slashing"
     },
     "ranged": {
-      "name": "Wing Buffet",
+      "name": "Spine-Tipped Wingbeat",
       "damage": "2d6+1d4",
       "type": "Piercing"
     },
     "spell": {
-      "name": "Breath Weapon",
+      "name": "Noxious Breath",
       "damage": "3d6+1d4",
       "type": "Toxic"
     },
@@ -1579,19 +1579,19 @@
       "fly": 40
     },
     "melee": {
-      "name": "Searing Claw",
+      "name": "Darting Claws",
       "damage": "2d6+1d4",
       "type": "Slashing"
     },
     "ranged": {
-      "name": "Wing Buffet",
+      "name": "Static Wingbeat",
       "damage": "1d8+1d4",
       "type": "Piercing"
     },
     "spell": {
-      "name": "Breath Weapon",
+      "name": "Bolt Breath",
       "damage": "2d6+1d4",
-      "type": "Solar"
+      "type": "Lightning"
     },
     "spells": [],
     "features": [
@@ -1616,17 +1616,17 @@
       "fly": 40
     },
     "melee": {
-      "name": "Searing Claw",
+      "name": "Gilded Claws",
       "damage": "2d6+1d4",
       "type": "Slashing"
     },
     "ranged": {
-      "name": "Wing Buffet",
+      "name": "Dawnlight Wingbeat",
       "damage": "1d8+1d4",
       "type": "Piercing"
     },
     "spell": {
-      "name": "Breath Weapon",
+      "name": "Sunbeam Breath",
       "damage": "2d6+1d4",
       "type": "Solar"
     },
@@ -1653,19 +1653,19 @@
       "fly": 40
     },
     "melee": {
-      "name": "Searing Claw",
+      "name": "Shadowed Claws",
       "damage": "2d6+1d4",
       "type": "Slashing"
     },
     "ranged": {
-      "name": "Wing Buffet",
+      "name": "Hushed Wingbeat",
       "damage": "1d8+1d4",
       "type": "Piercing"
     },
     "spell": {
-      "name": "Breath Weapon",
+      "name": "Smoke Breath",
       "damage": "2d6+1d4",
-      "type": "Nature"
+      "type": "Toxic"
     },
     "spells": [],
     "features": [
@@ -1691,17 +1691,17 @@
       "fly": 40
     },
     "melee": {
-      "name": "Searing Claw",
+      "name": "Mourning Talons",
       "damage": "2d6+1d4",
       "type": "Slashing"
     },
     "ranged": {
-      "name": "Wing Buffet",
+      "name": "Plume Sweep",
       "damage": "1d8+1d4",
       "type": "Piercing"
     },
     "spell": {
-      "name": "Breath Weapon",
+      "name": "Eclipse Dirge",
       "damage": "2d6+1d4",
       "type": "Eclipse"
     },
@@ -1729,17 +1729,17 @@
       "fly": 40
     },
     "melee": {
-      "name": "Searing Claw",
+      "name": "Pearlescent Claws",
       "damage": "2d6+1d4",
       "type": "Slashing"
     },
     "ranged": {
-      "name": "Wing Buffet",
+      "name": "Gleaming Wingbeat",
       "damage": "1d8+1d4",
       "type": "Piercing"
     },
     "spell": {
-      "name": "Breath Weapon",
+      "name": "Haloed Breath",
       "damage": "2d6+1d4",
       "type": "Solar"
     },
@@ -1766,17 +1766,17 @@
       "fly": 30
     },
     "melee": {
-      "name": "Searing Claw",
+      "name": "Shimmering Claws",
       "damage": "3d6+1d4",
       "type": "Slashing"
     },
     "ranged": {
-      "name": "Wing Buffet",
+      "name": "Starlit Wingbeat",
       "damage": "2d6+1d4",
       "type": "Piercing"
     },
     "spell": {
-      "name": "Breath Weapon",
+      "name": "Shifting Flame",
       "damage": "3d6+1d4",
       "type": "Fire"
     },
@@ -1802,19 +1802,19 @@
       "fly": 30
     },
     "melee": {
-      "name": "Searing Claw",
+      "name": "Horned Rake",
       "damage": "3d6+1d4",
       "type": "Slashing"
     },
     "ranged": {
-      "name": "Wing Buffet",
+      "name": "Kaleidoscope Gust",
       "damage": "2d6+1d4",
       "type": "Piercing"
     },
     "spell": {
-      "name": "Breath Weapon",
+      "name": "Vozian Wrath",
       "damage": "3d6+1d4",
-      "type": "Psychic"
+      "type": "Vozian"
     },
     "spells": [],
     "features": [
@@ -1839,17 +1839,17 @@
       "fly": 30
     },
     "melee": {
-      "name": "Searing Claw",
+      "name": "Thorned Claws",
       "damage": "3d6+1d4",
       "type": "Slashing"
     },
     "ranged": {
-      "name": "Wing Buffet",
+      "name": "Spike Scatter",
       "damage": "2d6+1d4",
       "type": "Piercing"
     },
     "spell": {
-      "name": "Breath Weapon",
+      "name": "Barb Spray",
       "damage": "3d6+1d4",
       "type": "Piercing"
     },
@@ -1878,17 +1878,17 @@
       "climb": 25
     },
     "melee": {
-      "name": "Searing Claw",
+      "name": "Bladed Tail Cleave",
       "damage": "4d6+1d4",
       "type": "Slashing"
     },
     "ranged": {
-      "name": "Wing Buffet",
+      "name": "Steel Wingbeat",
       "damage": "3d6+1d4",
       "type": "Piercing"
     },
     "spell": {
-      "name": "Breath Weapon",
+      "name": "Radiant Roar",
       "damage": "4d6+1d4",
       "type": "Solar"
     },
@@ -1917,17 +1917,17 @@
       "climb": 50
     },
     "melee": {
-      "name": "Searing Claw",
+      "name": "Gemstone Claws",
       "damage": "4d6+2d4",
       "type": "Slashing"
     },
     "ranged": {
-      "name": "Wing Buffet",
+      "name": "Prismatic Gust",
       "damage": "3d6+2d4",
       "type": "Piercing"
     },
     "spell": {
-      "name": "Breath Weapon",
+      "name": "Verdant Crystal Breath",
       "damage": "4d6+2d4",
       "type": "Nature"
     },
@@ -1953,17 +1953,17 @@
       "walk": 35
     },
     "melee": {
-      "name": "Searing Claw",
+      "name": "Little Claws",
       "damage": "1d6",
       "type": "Slashing"
     },
     "ranged": {
-      "name": "Wing Buffet",
+      "name": "Flapping Scramble",
       "damage": "1d4",
       "type": "Piercing"
     },
     "spell": {
-      "name": "Breath Weapon",
+      "name": "Startling Shriek",
       "damage": "1d6",
       "type": "Psychic"
     },
@@ -1991,17 +1991,17 @@
       "fly": 17
     },
     "melee": {
-      "name": "Searing Claw",
+      "name": "Scout's Claws",
       "damage": "1d6+1d6",
       "type": "Slashing"
     },
     "ranged": {
-      "name": "Wing Buffet",
+      "name": "Swooping Buffet",
       "damage": "1d4+1d6",
       "type": "Piercing"
     },
     "spell": {
-      "name": "Breath Weapon",
+      "name": "Spark Puff",
       "damage": "1d6+1d6",
       "type": "Fire"
     },
@@ -2028,17 +2028,17 @@
       "walk": 30
     },
     "melee": {
-      "name": "Searing Claw",
+      "name": "Razor-Scale Claws",
       "damage": "1d8",
       "type": "Slashing"
     },
     "ranged": {
-      "name": "Wing Buffet",
+      "name": "Crystal Wing Slice",
       "damage": "1d6",
       "type": "Piercing"
     },
     "spell": {
-      "name": "Breath Weapon",
+      "name": "Shard Breath",
       "damage": "1d8",
       "type": "Piercing"
     },
@@ -2062,17 +2062,17 @@
       "walk": 30
     },
     "melee": {
-      "name": "Searing Claw",
+      "name": "Carrion Claws",
       "damage": "1d8",
       "type": "Slashing"
     },
     "ranged": {
-      "name": "Wing Buffet",
+      "name": "Rancid Wingbeat",
       "damage": "1d6",
       "type": "Piercing"
     },
     "spell": {
-      "name": "Breath Weapon",
+      "name": "Plague Breath",
       "damage": "1d8",
       "type": "Toxic"
     },
@@ -2096,17 +2096,17 @@
       "walk": 30
     },
     "melee": {
-      "name": "Searing Claw",
+      "name": "Ribbon Claws",
       "damage": "1d8",
       "type": "Slashing"
     },
     "ranged": {
-      "name": "Wing Buffet",
+      "name": "Aurora Sweep",
       "damage": "1d6",
       "type": "Piercing"
     },
     "spell": {
-      "name": "Breath Weapon",
+      "name": "Polar Light Breath",
       "damage": "1d8",
       "type": "Solar"
     },
@@ -2130,13 +2130,13 @@
       "walk": 30
     },
     "melee": {
-      "name": "Elemental Slam",
+      "name": "Page Slap",
       "damage": "1d6",
       "type": "Elemental"
     },
     "ranged": null,
     "spell": {
-      "name": "Elemental Blast",
+      "name": "Forgotten Word",
       "damage": "1d6",
       "type": "Elemental"
     },
@@ -2160,13 +2160,13 @@
       "walk": 30
     },
     "melee": {
-      "name": "Elemental Slam",
+      "name": "Gusting Shove",
       "damage": "1d6",
       "type": "Elemental"
     },
     "ranged": null,
     "spell": {
-      "name": "Elemental Blast",
+      "name": "Great Exhale",
       "damage": "1d6",
       "type": "Impact"
     },
@@ -2190,13 +2190,13 @@
       "walk": 30
     },
     "melee": {
-      "name": "Elemental Slam",
+      "name": "Clod Punch",
       "damage": "2d6",
       "type": "Elemental"
     },
     "ranged": null,
     "spell": {
-      "name": "Elemental Blast",
+      "name": "Pebble Spray",
       "damage": "2d6",
       "type": "Elemental"
     },
@@ -2220,13 +2220,13 @@
       "walk": 30
     },
     "melee": {
-      "name": "Elemental Slam",
+      "name": "Heartstring Tug",
       "damage": "1d8",
       "type": "Elemental"
     },
     "ranged": null,
     "spell": {
-      "name": "Elemental Blast",
+      "name": "Wave of Feeling",
       "damage": "1d8",
       "type": "Psychic"
     },
@@ -2250,13 +2250,13 @@
       "walk": 30
     },
     "melee": {
-      "name": "Elemental Slam",
+      "name": "Squelching Slap",
       "damage": "1d6",
       "type": "Elemental"
     },
     "ranged": null,
     "spell": {
-      "name": "Elemental Blast",
+      "name": "Foul Expulsion",
       "damage": "1d6",
       "type": "Toxic"
     },
@@ -2280,13 +2280,13 @@
       "walk": 30
     },
     "melee": {
-      "name": "Elemental Slam",
+      "name": "Leftover Wallop",
       "damage": "1d6",
       "type": "Elemental"
     },
     "ranged": null,
     "spell": {
-      "name": "Elemental Blast",
+      "name": "Rancid Banquet",
       "damage": "1d6",
       "type": "Elemental"
     },
@@ -2310,13 +2310,13 @@
       "walk": 30
     },
     "melee": {
-      "name": "Elemental Slam",
+      "name": "Molten Fist",
       "damage": "2d6",
       "type": "Elemental"
     },
     "ranged": null,
     "spell": {
-      "name": "Elemental Blast",
+      "name": "Lava Gout",
       "damage": "2d6",
       "type": "Fire"
     },
@@ -2340,13 +2340,13 @@
       "walk": 30
     },
     "melee": {
-      "name": "Elemental Slam",
+      "name": "Iron Fist",
       "damage": "2d6",
       "type": "Elemental"
     },
     "ranged": null,
     "spell": {
-      "name": "Elemental Blast",
+      "name": "Shrapnel Storm",
       "damage": "2d6",
       "type": "Elemental"
     },
@@ -2370,13 +2370,13 @@
       "walk": 30
     },
     "melee": {
-      "name": "Elemental Slam",
+      "name": "Slick Smack",
       "damage": "1d8",
       "type": "Elemental"
     },
     "ranged": null,
     "spell": {
-      "name": "Elemental Blast",
+      "name": "Crude Splash",
       "damage": "1d8",
       "type": "Elemental"
     },
@@ -2400,13 +2400,13 @@
       "walk": 30
     },
     "melee": {
-      "name": "Elemental Slam",
+      "name": "Folded Cut",
       "damage": "1d6",
       "type": "Elemental"
     },
     "ranged": null,
     "spell": {
-      "name": "Elemental Blast",
+      "name": "Paper Flurry",
       "damage": "1d6",
       "type": "Elemental"
     },
@@ -2430,13 +2430,13 @@
       "walk": 30
     },
     "melee": {
-      "name": "Elemental Slam",
+      "name": "Searing Arc Fist",
       "damage": "1d8",
       "type": "Elemental"
     },
     "ranged": null,
     "spell": {
-      "name": "Elemental Blast",
+      "name": "Plasma Burst",
       "damage": "1d8",
       "type": "Fire"
     },
@@ -2460,13 +2460,13 @@
       "walk": 30
     },
     "melee": {
-      "name": "Elemental Slam",
+      "name": "Grit Hammer",
       "damage": "2d6",
       "type": "Elemental"
     },
     "ranged": null,
     "spell": {
-      "name": "Elemental Blast",
+      "name": "Scouring Blast",
       "damage": "2d6",
       "type": "Elemental"
     },
@@ -2490,13 +2490,13 @@
       "walk": 30
     },
     "melee": {
-      "name": "Elemental Slam",
+      "name": "Humming Blow",
       "damage": "1d6",
       "type": "Elemental"
     },
     "ranged": null,
     "spell": {
-      "name": "Elemental Blast",
+      "name": "Piercing Note",
       "damage": "1d6",
       "type": "Thunder"
     },
@@ -2520,15 +2520,15 @@
       "walk": 30
     },
     "melee": {
-      "name": "Elemental Slam",
+      "name": "Booming Strike",
       "damage": "1d8",
-      "type": "Elemental"
+      "type": "Thunder"
     },
     "ranged": null,
     "spell": {
-      "name": "Elemental Blast",
+      "name": "Sky Crack",
       "damage": "1d8",
-      "type": "Elemental"
+      "type": "Thunder"
     },
     "spells": [],
     "features": [
@@ -2550,15 +2550,15 @@
       "walk": 30
     },
     "melee": {
-      "name": "Elemental Slam",
+      "name": "Crashing Wave",
       "damage": "1d8",
-      "type": "Elemental"
+      "type": "Fluid"
     },
     "ranged": null,
     "spell": {
-      "name": "Elemental Blast",
+      "name": "Riptide Surge",
       "damage": "1d8",
-      "type": "Elemental"
+      "type": "Fluid"
     },
     "spells": [],
     "features": [
@@ -2580,13 +2580,13 @@
       "walk": 30
     },
     "melee": {
-      "name": "Elemental Slam",
+      "name": "Buffeting Gust",
       "damage": "1d8",
       "type": "Elemental"
     },
     "ranged": null,
     "spell": {
-      "name": "Elemental Blast",
+      "name": "Cutting Gale",
       "damage": "1d8",
       "type": "Elemental"
     },
@@ -2610,13 +2610,13 @@
       "walk": 30
     },
     "melee": {
-      "name": "Elemental Slam",
+      "name": "Cable Whip",
       "damage": "1d6",
       "type": "Elemental"
     },
     "ranged": null,
     "spell": {
-      "name": "Elemental Blast",
+      "name": "Live Current",
       "damage": "1d6",
       "type": "Lightning"
     },
@@ -2670,12 +2670,12 @@
       "walk": 30
     },
     "melee": {
-      "name": "Mandible Bite",
+      "name": "Pinching Fangs",
       "damage": "1d6",
       "type": "Piercing"
     },
     "ranged": {
-      "name": "Spitting Barb",
+      "name": "Dripping Barb",
       "damage": "1d4",
       "type": "Piercing"
     },
@@ -2700,12 +2700,12 @@
       "walk": 30
     },
     "melee": {
-      "name": "Mandible Bite",
+      "name": "Grinding Jaws",
       "damage": "1d8",
       "type": "Piercing"
     },
     "ranged": {
-      "name": "Spitting Barb",
+      "name": "Spat Chaff",
       "damage": "1d6",
       "type": "Piercing"
     },
@@ -2730,12 +2730,12 @@
       "walk": 30
     },
     "melee": {
-      "name": "Mandible Bite",
+      "name": "Horn Pincers",
       "damage": "1d8",
       "type": "Piercing"
     },
     "ranged": {
-      "name": "Spitting Barb",
+      "name": "Beetle Spit",
       "damage": "1d6",
       "type": "Piercing"
     },
@@ -2760,12 +2760,12 @@
       "walk": 30
     },
     "melee": {
-      "name": "Mandible Bite",
+      "name": "Biting Jaws",
       "damage": "1d8",
       "type": "Piercing"
     },
     "ranged": {
-      "name": "Spitting Barb",
+      "name": "Flying Stinger",
       "damage": "1d6",
       "type": "Piercing"
     },
@@ -2790,12 +2790,12 @@
       "walk": 30
     },
     "melee": {
-      "name": "Mandible Bite",
+      "name": "Worker's Mandibles",
       "damage": "1d8",
       "type": "Piercing"
     },
     "ranged": {
-      "name": "Spitting Barb",
+      "name": "Formic Spray",
       "damage": "1d6",
       "type": "Piercing"
     },
@@ -2820,12 +2820,12 @@
       "walk": 30
     },
     "melee": {
-      "name": "Mandible Bite",
+      "name": "Grinding Jaws",
       "damage": "1d8",
       "type": "Piercing"
     },
     "ranged": {
-      "name": "Spitting Barb",
+      "name": "Spat Chaff",
       "damage": "1d6",
       "type": "Piercing"
     },
@@ -2850,19 +2850,19 @@
       "walk": 30
     },
     "melee": {
-      "name": "Greatblade",
+      "name": "Chain-Blade",
       "damage": "2d6+1d4",
       "type": "Slashing"
     },
     "ranged": {
-      "name": "Lance Charge",
+      "name": "Dread Charge",
       "damage": "1d8+1d4",
       "type": "Piercing"
     },
     "spell": {
-      "name": "Oathbrand",
+      "name": "Oath of Dominion",
       "damage": "2d6+1d4",
-      "type": "Acid"
+      "type": "Vozian"
     },
     "spells": [],
     "features": [
@@ -2886,17 +2886,17 @@
       "walk": 30
     },
     "melee": {
-      "name": "Greatblade",
+      "name": "Echoing Greatsword",
       "damage": "1d8",
       "type": "Slashing"
     },
     "ranged": {
-      "name": "Lance Charge",
+      "name": "Phantom Charge",
       "damage": "1d6",
       "type": "Piercing"
     },
     "spell": {
-      "name": "Oathbrand",
+      "name": "Broken Vow",
       "damage": "1d8",
       "type": "Vozian"
     },
@@ -2920,7 +2920,7 @@
       "walk": 30
     },
     "melee": {
-      "name": "Draining Bite",
+      "name": "Latching Maw",
       "damage": "1d8",
       "type": "Toxic"
     },
@@ -2946,9 +2946,9 @@
       "walk": 30
     },
     "melee": {
-      "name": "Draining Bite",
+      "name": "Soul Sip",
       "damage": "1d8",
-      "type": "Toxic"
+      "type": "Eclipse"
     },
     "ranged": null,
     "spell": null,
@@ -2972,13 +2972,13 @@
       "walk": 30
     },
     "melee": {
-      "name": "Withering Touch",
+      "name": "Infernal Grip",
       "damage": "1d8",
       "type": "Eclipse"
     },
     "ranged": null,
     "spell": {
-      "name": "Deathspeak",
+      "name": "Pact of Ruin",
       "damage": "1d8",
       "type": "Vozian"
     },
@@ -3002,13 +3002,13 @@
       "walk": 30
     },
     "melee": {
-      "name": "Withering Touch",
+      "name": "Corpse-Cold Touch",
       "damage": "1d8",
       "type": "Eclipse"
     },
     "ranged": null,
     "spell": {
-      "name": "Deathspeak",
+      "name": "Funeral Chant",
       "damage": "1d8",
       "type": "Eclipse"
     },
@@ -3032,13 +3032,13 @@
       "walk": 30
     },
     "melee": {
-      "name": "Withering Touch",
+      "name": "Unmaking Touch",
       "damage": "1d8",
       "type": "Eclipse"
     },
     "ranged": null,
     "spell": {
-      "name": "Deathspeak",
+      "name": "Babbling Doom",
       "damage": "1d8",
       "type": "Psychic"
     },
@@ -3062,13 +3062,13 @@
       "walk": 30
     },
     "melee": {
-      "name": "Withering Touch",
+      "name": "Cinder Touch",
       "damage": "1d8",
       "type": "Eclipse"
     },
     "ranged": null,
     "spell": {
-      "name": "Deathspeak",
+      "name": "Ember Liturgy",
       "damage": "1d8",
       "type": "Fire"
     },
@@ -3092,12 +3092,12 @@
       "walk": 25
     },
     "melee": {
-      "name": "Crushing Arm",
+      "name": "Riot Arm",
       "damage": "1d8",
       "type": "Impact"
     },
     "ranged": {
-      "name": "Integrated Cannon",
+      "name": "Suppression Round",
       "damage": "1d6",
       "type": "Piercing"
     },
@@ -3124,12 +3124,12 @@
       "walk": 25
     },
     "melee": {
-      "name": "Crushing Arm",
+      "name": "Furnace Ram",
       "damage": "2d6+1d4",
       "type": "Impact"
     },
     "ranged": {
-      "name": "Integrated Cannon",
+      "name": "Rivet Cannon",
       "damage": "1d8+1d4",
       "type": "Piercing"
     },
@@ -3157,13 +3157,13 @@
       "walk": 30
     },
     "melee": {
-      "name": "Snapping Maw",
+      "name": "Mirrored Bite",
       "damage": "1d8+1d6",
       "type": "Acid"
     },
     "ranged": null,
     "spell": {
-      "name": "False Promise",
+      "name": "Backward Vow",
       "damage": "1d8+1d6",
       "type": "Vozian"
     },
@@ -3189,13 +3189,13 @@
       "walk": 30
     },
     "melee": {
-      "name": "Snapping Maw",
+      "name": "Hollow Doorway Bite",
       "damage": "1d8+2d4",
       "type": "Acid"
     },
     "ranged": null,
     "spell": {
-      "name": "False Promise",
+      "name": "Voice From Home",
       "damage": "1d8+2d4",
       "type": "Vozian"
     },
@@ -3222,13 +3222,13 @@
       "walk": 20
     },
     "melee": {
-      "name": "Snapping Maw",
+      "name": "Grasping Gulp",
       "damage": "1d8+2d4",
       "type": "Acid"
     },
     "ranged": null,
     "spell": {
-      "name": "False Promise",
+      "name": "Shapeless Offer",
       "damage": "1d8+2d4",
       "type": "Psychic"
     },
@@ -3255,15 +3255,15 @@
       "walk": 20
     },
     "melee": {
-      "name": "Snapping Maw",
+      "name": "Brim Chomp",
       "damage": "1d4+2d6",
       "type": "Acid"
     },
     "ranged": null,
     "spell": {
-      "name": "False Promise",
+      "name": "Boastful Verdict",
       "damage": "1d4+2d6",
-      "type": "Impact"
+      "type": "Psychic"
     },
     "spells": [],
     "features": [
@@ -3285,13 +3285,13 @@
       "walk": 30
     },
     "melee": {
-      "name": "Snapping Maw",
+      "name": "Slamming Jamb",
       "damage": "1d8",
       "type": "Acid"
     },
     "ranged": null,
     "spell": {
-      "name": "False Promise",
+      "name": "Welcome Inside",
       "damage": "1d8",
       "type": "Psychic"
     },
@@ -3315,13 +3315,13 @@
       "walk": 30
     },
     "melee": {
-      "name": "Snapping Maw",
+      "name": "Lid Snap",
       "damage": "1d8",
       "type": "Acid"
     },
     "ranged": null,
     "spell": {
-      "name": "False Promise",
+      "name": "Glint of Riches",
       "damage": "1d8",
       "type": "Psychic"
     },
@@ -3345,13 +3345,13 @@
       "walk": 30
     },
     "melee": {
-      "name": "Snapping Maw",
+      "name": "Coin Gnash",
       "damage": "1d8",
       "type": "Acid"
     },
     "ranged": null,
     "spell": {
-      "name": "False Promise",
+      "name": "Scattered Fortune",
       "damage": "1d8",
       "type": "Psychic"
     },
@@ -3375,13 +3375,13 @@
       "walk": 30
     },
     "melee": {
-      "name": "Snapping Maw",
+      "name": "Paper Maw",
       "damage": "1d8",
       "type": "Acid"
     },
     "ranged": null,
     "spell": {
-      "name": "False Promise",
+      "name": "Marked Shortcut",
       "damage": "1d8",
       "type": "Psychic"
     },
@@ -3405,13 +3405,13 @@
       "walk": 30
     },
     "melee": {
-      "name": "Snapping Maw",
+      "name": "Fringe Bite",
       "damage": "1d8",
       "type": "Acid"
     },
     "ranged": null,
     "spell": {
-      "name": "False Promise",
+      "name": "Cozy Invitation",
       "damage": "1d8",
       "type": "Psychic"
     },
@@ -3435,13 +3435,13 @@
       "walk": 30
     },
     "melee": {
-      "name": "Snapping Maw",
+      "name": "Speaker Grille Bite",
       "damage": "1d8",
       "type": "Acid"
     },
     "ranged": null,
     "spell": {
-      "name": "False Promise",
+      "name": "False Broadcast",
       "damage": "1d8",
       "type": "Psychic"
     },
@@ -3465,13 +3465,13 @@
       "walk": 30
     },
     "melee": {
-      "name": "Snapping Maw",
+      "name": "Grille Chomp",
       "damage": "1d8",
       "type": "Acid"
     },
     "ranged": null,
     "spell": {
-      "name": "False Promise",
+      "name": "Free Ride",
       "damage": "1d8",
       "type": "Psychic"
     },
@@ -3495,13 +3495,13 @@
       "walk": 30
     },
     "melee": {
-      "name": "Snapping Maw",
+      "name": "Tailgate Swallow",
       "damage": "1d8",
       "type": "Acid"
     },
     "ranged": null,
     "spell": {
-      "name": "False Promise",
+      "name": "Safe Haul",
       "damage": "1d8",
       "type": "Psychic"
     },
@@ -3525,12 +3525,12 @@
       "walk": 30
     },
     "melee": {
-      "name": "Arc Strike",
+      "name": "Severing Arc",
       "damage": "1d8+1d6",
       "type": "Lightning"
     },
     "ranged": {
-      "name": "Coil Discharge",
+      "name": "Suppression Coil",
       "damage": "1d6+1d6",
       "type": "Lightning"
     },
@@ -3557,12 +3557,12 @@
       "walk": 30
     },
     "melee": {
-      "name": "Arc Strike",
+      "name": "Mirror-Edge Spark",
       "damage": "1d8+1d6",
       "type": "Lightning"
     },
     "ranged": {
-      "name": "Coil Discharge",
+      "name": "Recall Discharge",
       "damage": "1d6+1d6",
       "type": "Lightning"
     },
@@ -3589,17 +3589,17 @@
       "walk": 30
     },
     "melee": {
-      "name": "Mythic Blow",
+      "name": "Burning Talons",
       "damage": "1d8",
       "type": "Impact"
     },
     "ranged": {
-      "name": "Hurled Boulder",
+      "name": "Cinder Plume",
       "damage": "1d6",
       "type": "Piercing"
     },
     "spell": {
-      "name": "Old Word",
+      "name": "Song of Renewal",
       "damage": "1d8",
       "type": "Fire"
     },
@@ -3623,17 +3623,17 @@
       "walk": 30
     },
     "melee": {
-      "name": "Mythic Blow",
+      "name": "Antler Sweep",
       "damage": "1d8",
       "type": "Impact"
     },
     "ranged": {
-      "name": "Hurled Boulder",
+      "name": "Thunderstone Hurl",
       "damage": "1d6",
       "type": "Piercing"
     },
     "spell": {
-      "name": "Old Word",
+      "name": "Omen of Fortune",
       "damage": "1d8",
       "type": "Solar"
     },
@@ -3657,17 +3657,17 @@
       "walk": 30
     },
     "melee": {
-      "name": "Mythic Blow",
+      "name": "Crocodile Jaws",
       "damage": "1d8",
       "type": "Impact"
     },
     "ranged": {
-      "name": "Hurled Boulder",
+      "name": "Flung Claw-Stone",
       "damage": "1d6",
       "type": "Piercing"
     },
     "spell": {
-      "name": "Old Word",
+      "name": "Weighing of Hearts",
       "damage": "1d8",
       "type": "Vozian"
     },
@@ -3691,12 +3691,12 @@
       "walk": 30
     },
     "melee": {
-      "name": "Mythic Blow",
+      "name": "Antler Hop",
       "damage": "1d8",
       "type": "Impact"
     },
     "ranged": {
-      "name": "Hurled Boulder",
+      "name": "Kicked Rock",
       "damage": "1d6",
       "type": "Piercing"
     },
@@ -3721,12 +3721,12 @@
       "walk": 30
     },
     "melee": {
-      "name": "Mythic Blow",
+      "name": "Hooked Beak",
       "damage": "1d8",
       "type": "Impact"
     },
     "ranged": {
-      "name": "Hurled Boulder",
+      "name": "Dropped Stone",
       "damage": "1d6",
       "type": "Piercing"
     },
@@ -3751,17 +3751,17 @@
       "walk": 30
     },
     "melee": {
-      "name": "Mythic Blow",
+      "name": "Titan Stomp",
       "damage": "1d8",
       "type": "Impact"
     },
     "ranged": {
-      "name": "Hurled Boulder",
+      "name": "Uprooted Boulder",
       "damage": "1d6",
       "type": "Piercing"
     },
     "spell": {
-      "name": "Old Word",
+      "name": "Earthshaker Bellow",
       "damage": "1d8",
       "type": "Impact"
     },
@@ -3785,17 +3785,17 @@
       "walk": 30
     },
     "melee": {
-      "name": "Mythic Blow",
+      "name": "Crushing Pull",
       "damage": "1d8",
       "type": "Impact"
     },
     "ranged": {
-      "name": "Hurled Boulder",
+      "name": "Orbiting Debris",
       "damage": "1d6",
       "type": "Piercing"
     },
     "spell": {
-      "name": "Old Word",
+      "name": "Law of Descent",
       "damage": "1d8",
       "type": "Impact"
     },
@@ -3819,7 +3819,7 @@
       "walk": 25
     },
     "melee": {
-      "name": "Engulf",
+      "name": "Formless Grasp",
       "damage": "1d6+2d4",
       "type": "Acid"
     },
@@ -3848,7 +3848,7 @@
       "walk": 25
     },
     "melee": {
-      "name": "Engulf",
+      "name": "Shared Embrace",
       "damage": "1d8+2d4",
       "type": "Acid"
     },
@@ -3876,7 +3876,7 @@
       "walk": 25
     },
     "melee": {
-      "name": "Engulf",
+      "name": "Gorging Maw",
       "damage": "2d6+2d4",
       "type": "Acid"
     },
@@ -3904,7 +3904,7 @@
       "walk": 25
     },
     "melee": {
-      "name": "Engulf",
+      "name": "Creeping Cling",
       "damage": "1d8+2d4",
       "type": "Acid"
     },
@@ -3933,7 +3933,7 @@
       "walk": 25
     },
     "melee": {
-      "name": "Engulf",
+      "name": "Slime Smother",
       "damage": "1d6+1d6",
       "type": "Acid"
     },
@@ -3963,9 +3963,9 @@
       "walk": 25
     },
     "melee": {
-      "name": "Engulf",
+      "name": "Coal-Hot Surge",
       "damage": "1d6+1d6",
-      "type": "Acid"
+      "type": "Fire"
     },
     "ranged": null,
     "spell": null,
@@ -3992,7 +3992,7 @@
       "walk": 30
     },
     "melee": {
-      "name": "Engulf",
+      "name": "Mana-Sapping Gulp",
       "damage": "1d8",
       "type": "Acid"
     },
@@ -4018,12 +4018,12 @@
       "walk": 30
     },
     "melee": {
-      "name": "Rending Bite",
+      "name": "Throat Bite",
       "damage": "1d8",
       "type": "Slashing"
     },
     "ranged": {
-      "name": "Pouncing Leap",
+      "name": "Silent Leap",
       "damage": "1d6",
       "type": "Piercing"
     },
@@ -4048,12 +4048,12 @@
       "walk": 30
     },
     "melee": {
-      "name": "Rending Bite",
+      "name": "Crushing Maw",
       "damage": "2d6",
       "type": "Slashing"
     },
     "ranged": {
-      "name": "Pouncing Leap",
+      "name": "Rearing Lunge",
       "damage": "1d8",
       "type": "Piercing"
     },
@@ -4078,12 +4078,12 @@
       "walk": 30
     },
     "melee": {
-      "name": "Rending Bite",
+      "name": "Hamstring Snap",
       "damage": "1d8",
       "type": "Slashing"
     },
     "ranged": {
-      "name": "Pouncing Leap",
+      "name": "Pack Rush",
       "damage": "1d6",
       "type": "Piercing"
     },
@@ -4108,12 +4108,12 @@
       "walk": 30
     },
     "melee": {
-      "name": "Rending Bite",
+      "name": "Tusk Rip",
       "damage": "1d8",
       "type": "Slashing"
     },
     "ranged": {
-      "name": "Pouncing Leap",
+      "name": "Reckless Rush",
       "damage": "1d6",
       "type": "Piercing"
     },
@@ -4138,12 +4138,12 @@
       "walk": 30
     },
     "melee": {
-      "name": "Rending Bite",
+      "name": "Sharp Beak",
       "damage": "1d4",
       "type": "Slashing"
     },
     "ranged": {
-      "name": "Pouncing Leap",
+      "name": "Swooping Peck",
       "damage": "1d4",
       "type": "Piercing"
     },
@@ -4168,12 +4168,12 @@
       "walk": 30
     },
     "melee": {
-      "name": "Rending Bite",
+      "name": "Hooked Talons",
       "damage": "1d4",
       "type": "Slashing"
     },
     "ranged": {
-      "name": "Pouncing Leap",
+      "name": "Stooping Dive",
       "damage": "1d4",
       "type": "Piercing"
     },
@@ -4198,12 +4198,12 @@
       "walk": 30
     },
     "melee": {
-      "name": "Rending Bite",
+      "name": "Neck Bite",
       "damage": "1d8",
       "type": "Slashing"
     },
     "ranged": {
-      "name": "Pouncing Leap",
+      "name": "Branch Ambush",
       "damage": "1d6",
       "type": "Piercing"
     },
@@ -4228,12 +4228,12 @@
       "walk": 30
     },
     "melee": {
-      "name": "Rending Bite",
+      "name": "Vice Jaws",
       "damage": "1d8",
       "type": "Slashing"
     },
     "ranged": {
-      "name": "Pouncing Leap",
+      "name": "Water's Edge Lunge",
       "damage": "1d6",
       "type": "Piercing"
     },
@@ -4258,12 +4258,12 @@
       "walk": 30
     },
     "melee": {
-      "name": "Rending Bite",
+      "name": "Serrated Bite",
       "damage": "1d8",
       "type": "Slashing"
     },
     "ranged": {
-      "name": "Pouncing Leap",
+      "name": "Breaching Strike",
       "damage": "1d6",
       "type": "Piercing"
     },
@@ -4288,12 +4288,12 @@
       "walk": 30
     },
     "melee": {
-      "name": "Rending Bite",
+      "name": "Tearing Beak",
       "damage": "1d8",
       "type": "Slashing"
     },
     "ranged": {
-      "name": "Pouncing Leap",
+      "name": "Plunging Talons",
       "damage": "1d6",
       "type": "Piercing"
     },
@@ -4318,12 +4318,12 @@
       "walk": 30
     },
     "melee": {
-      "name": "Rending Bite",
+      "name": "Venom Fangs",
       "damage": "1d8",
       "type": "Slashing"
     },
     "ranged": {
-      "name": "Pouncing Leap",
+      "name": "Web-Line Pounce",
       "damage": "1d6",
       "type": "Piercing"
     },
@@ -4349,7 +4349,7 @@
       "climb": 20
     },
     "melee": {
-      "name": "Goring Charge",
+      "name": "Shell Bump",
       "damage": "1d8+1d4",
       "type": "Impact"
     },
@@ -4379,7 +4379,7 @@
       "swim": 35
     },
     "melee": {
-      "name": "Goring Charge",
+      "name": "Spiny Bash",
       "damage": "1d8+1d4",
       "type": "Impact"
     },
@@ -4408,7 +4408,7 @@
       "walk": 30
     },
     "melee": {
-      "name": "Goring Charge",
+      "name": "Panicked Shove",
       "damage": "1d6",
       "type": "Impact"
     },
@@ -4434,7 +4434,7 @@
       "walk": 30
     },
     "melee": {
-      "name": "Goring Charge",
+      "name": "Wing Smack",
       "damage": "1d4",
       "type": "Impact"
     },
@@ -4460,7 +4460,7 @@
       "walk": 30
     },
     "melee": {
-      "name": "Goring Charge",
+      "name": "Pecking Bump",
       "damage": "1d4",
       "type": "Impact"
     },
@@ -4486,7 +4486,7 @@
       "walk": 30
     },
     "melee": {
-      "name": "Goring Charge",
+      "name": "Antler Butt",
       "damage": "1d8",
       "type": "Impact"
     },
@@ -4512,7 +4512,7 @@
       "walk": 30
     },
     "melee": {
-      "name": "Goring Charge",
+      "name": "Frantic Kick",
       "damage": "1d8",
       "type": "Impact"
     },
@@ -4538,7 +4538,7 @@
       "walk": 30
     },
     "melee": {
-      "name": "Goring Charge",
+      "name": "Tail Slap",
       "damage": "1d8",
       "type": "Impact"
     },
@@ -4564,7 +4564,7 @@
       "walk": 30
     },
     "melee": {
-      "name": "Goring Charge",
+      "name": "Headbutt",
       "damage": "1d8",
       "type": "Impact"
     },
@@ -4590,7 +4590,7 @@
       "walk": 30
     },
     "melee": {
-      "name": "Goring Charge",
+      "name": "Bill Jab",
       "damage": "1d8",
       "type": "Impact"
     },
@@ -4616,17 +4616,17 @@
       "walk": 30
     },
     "melee": {
-      "name": "Rotting Grasp",
+      "name": "Creeping Red Touch",
       "damage": "1d4",
       "type": "Toxic"
     },
     "ranged": {
-      "name": "Spore Burst",
+      "name": "Crimson Spores",
       "damage": "1d4",
       "type": "Toxic"
     },
     "spell": {
-      "name": "Bloom of Rot",
+      "name": "Infestation",
       "damage": "1d4",
       "type": "Nature"
     },
@@ -4650,17 +4650,17 @@
       "walk": 30
     },
     "melee": {
-      "name": "Rotting Grasp",
+      "name": "Blackened Touch",
       "damage": "1d4",
       "type": "Toxic"
     },
     "ranged": {
-      "name": "Spore Burst",
+      "name": "Deadly Spore Cloud",
       "damage": "1d4",
       "type": "Toxic"
     },
     "spell": {
-      "name": "Bloom of Rot",
+      "name": "Creeping Death",
       "damage": "1d4",
       "type": "Toxic"
     },
@@ -4684,12 +4684,12 @@
       "walk": 30
     },
     "melee": {
-      "name": "Rotting Grasp",
+      "name": "Chalky Touch",
       "damage": "1d4",
       "type": "Toxic"
     },
     "ranged": {
-      "name": "Spore Burst",
+      "name": "Powder Puff",
       "damage": "1d4",
       "type": "Toxic"
     },
@@ -4714,12 +4714,12 @@
       "walk": 30
     },
     "melee": {
-      "name": "Rotting Grasp",
+      "name": "Itching Touch",
       "damage": "1d4",
       "type": "Toxic"
     },
     "ranged": {
-      "name": "Spore Burst",
+      "name": "Wheezing Spores",
       "damage": "1d4",
       "type": "Toxic"
     },
@@ -4744,12 +4744,12 @@
       "walk": 30
     },
     "melee": {
-      "name": "Rotting Grasp",
+      "name": "Damp Smear",
       "damage": "1d8",
       "type": "Toxic"
     },
     "ranged": {
-      "name": "Spore Burst",
+      "name": "Mildew Puff",
       "damage": "1d6",
       "type": "Toxic"
     },
@@ -4774,12 +4774,12 @@
       "walk": 30
     },
     "melee": {
-      "name": "Rotting Grasp",
+      "name": "Glowing Touch",
       "damage": "1d8",
       "type": "Toxic"
     },
     "ranged": {
-      "name": "Spore Burst",
+      "name": "Dizzying Spores",
       "damage": "1d6",
       "type": "Toxic"
     },
@@ -4804,12 +4804,12 @@
       "walk": 30
     },
     "melee": {
-      "name": "Rotting Grasp",
+      "name": "Marrow Rot",
       "damage": "1d8",
       "type": "Toxic"
     },
     "ranged": {
-      "name": "Spore Burst",
+      "name": "Bone Dust Burst",
       "damage": "1d6",
       "type": "Toxic"
     },
@@ -4834,12 +4834,12 @@
       "walk": 30
     },
     "melee": {
-      "name": "Rotting Grasp",
+      "name": "Engulfing Mat",
       "damage": "1d8",
       "type": "Toxic"
     },
     "ranged": {
-      "name": "Spore Burst",
+      "name": "Spore Billow",
       "damage": "1d6",
       "type": "Toxic"
     },
@@ -4865,9 +4865,9 @@
       "climb": 60
     },
     "melee": {
-      "name": "Corroding Touch",
+      "name": "Rusted Saber Fangs",
       "damage": "2d6+1d6",
-      "type": "Acid"
+      "type": "Piercing"
     },
     "ranged": null,
     "spell": null,
@@ -4893,7 +4893,7 @@
       "fly": 35
     },
     "melee": {
-      "name": "Corroding Touch",
+      "name": "Corroding Peck",
       "damage": "1d6+1d6",
       "type": "Acid"
     },
@@ -4922,7 +4922,7 @@
       "climb": 50
     },
     "melee": {
-      "name": "Corroding Touch",
+      "name": "Rust-Jaw Snap",
       "damage": "2d6+1d6",
       "type": "Acid"
     },
@@ -4951,9 +4951,9 @@
       "walk": 40
     },
     "melee": {
-      "name": "Corroding Touch",
+      "name": "Slag Bite",
       "damage": "1d8+2d4",
-      "type": "Acid"
+      "type": "Fire"
     },
     "ranged": null,
     "spell": null,
@@ -5010,17 +5010,17 @@
       "walk": 30
     },
     "melee": {
-      "name": "Raking Talon",
+      "name": "Reaping Talon",
       "damage": "1d8",
       "type": "Slashing"
     },
     "ranged": {
-      "name": "Feather Dart",
+      "name": "Barbed Plume",
       "damage": "1d6",
       "type": "Piercing"
     },
     "spell": {
-      "name": "Luring Song",
+      "name": "Dirge of the Shore",
       "damage": "1d8",
       "type": "Eclipse"
     },
@@ -5044,12 +5044,12 @@
       "walk": 30
     },
     "melee": {
-      "name": "Raking Talon",
+      "name": "Manicured Talons",
       "damage": "1d8",
       "type": "Slashing"
     },
     "ranged": {
-      "name": "Feather Dart",
+      "name": "Plumed Dart",
       "damage": "1d6",
       "type": "Piercing"
     },
@@ -5074,17 +5074,17 @@
       "walk": 30
     },
     "melee": {
-      "name": "Raking Talon",
+      "name": "Clawed Caress",
       "damage": "1d8",
       "type": "Slashing"
     },
     "ranged": {
-      "name": "Feather Dart",
+      "name": "Black Feather Dart",
       "damage": "1d6",
       "type": "Piercing"
     },
     "spell": {
-      "name": "Luring Song",
+      "name": "Whisper of Want",
       "damage": "1d8",
       "type": "Vozian"
     },
@@ -5108,17 +5108,17 @@
       "walk": 30
     },
     "melee": {
-      "name": "Raking Talon",
+      "name": "Shepherd's Talon",
       "damage": "1d8",
       "type": "Slashing"
     },
     "ranged": {
-      "name": "Feather Dart",
+      "name": "Down Feather Dart",
       "damage": "1d6",
       "type": "Piercing"
     },
     "spell": {
-      "name": "Luring Song",
+      "name": "Lullaby of Passing",
       "damage": "1d8",
       "type": "Eclipse"
     },
@@ -5143,13 +5143,13 @@
       "fly": 30
     },
     "melee": {
-      "name": "Grave Claw",
+      "name": "Chilling Passage",
       "damage": "1d8+1d4",
       "type": "Eclipse"
     },
     "ranged": null,
     "spell": {
-      "name": "Grasp of the Dead",
+      "name": "Hollow Wail",
       "damage": "1d8+1d4",
       "type": "Psychic"
     },
@@ -5177,13 +5177,13 @@
       "walk": 25
     },
     "melee": {
-      "name": "Grave Claw",
+      "name": "Bony Rake",
       "damage": "1d8",
       "type": "Eclipse"
     },
     "ranged": null,
     "spell": {
-      "name": "Grasp of the Dead",
+      "name": "Dark Memory",
       "damage": "1d8",
       "type": "Eclipse"
     },
@@ -5209,13 +5209,13 @@
       "walk": 35
     },
     "melee": {
-      "name": "Grave Claw",
+      "name": "Ravenous Claw",
       "damage": "1d8",
       "type": "Eclipse"
     },
     "ranged": null,
     "spell": {
-      "name": "Grasp of the Dead",
+      "name": "Festering Clutch",
       "damage": "1d8",
       "type": "Toxic"
     },
@@ -5241,13 +5241,13 @@
       "walk": 25
     },
     "melee": {
-      "name": "Grave Claw",
+      "name": "Heavy Maul",
       "damage": "1d8",
       "type": "Eclipse"
     },
     "ranged": null,
     "spell": {
-      "name": "Grasp of the Dead",
+      "name": "Relentless Grip",
       "damage": "1d8",
       "type": "Impact"
     },
@@ -5273,13 +5273,13 @@
       "walk": 20
     },
     "melee": {
-      "name": "Grave Claw",
+      "name": "Strangling Fingers",
       "damage": "1d4+1d4",
       "type": "Eclipse"
     },
     "ranged": null,
     "spell": {
-      "name": "Grasp of the Dead",
+      "name": "Chokehold from Beyond",
       "damage": "1d4+1d4",
       "type": "Eclipse"
     },
@@ -5303,13 +5303,13 @@
       "walk": 30
     },
     "melee": {
-      "name": "Grave Claw",
+      "name": "Rotten Heel",
       "damage": "1d4+1d4",
       "type": "Eclipse"
     },
     "ranged": null,
     "spell": {
-      "name": "Grasp of the Dead",
+      "name": "Stamping Dead",
       "damage": "1d4+1d4",
       "type": "Eclipse"
     },
@@ -5333,13 +5333,13 @@
       "walk": 20
     },
     "melee": {
-      "name": "Grave Claw",
+      "name": "Chattering Bite",
       "damage": "1d4+1d4",
       "type": "Eclipse"
     },
     "ranged": null,
     "spell": {
-      "name": "Grasp of the Dead",
+      "name": "Loved One's Whisper",
       "damage": "1d4+1d4",
       "type": "Thunder"
     },
@@ -5364,13 +5364,13 @@
       "fly": 30
     },
     "melee": {
-      "name": "Grave Claw",
+      "name": "Skull Butt",
       "damage": "1d4+1d4",
       "type": "Eclipse"
     },
     "ranged": null,
     "spell": {
-      "name": "Grasp of the Dead",
+      "name": "Corpse-Seeking Gaze",
       "damage": "1d4+1d4",
       "type": "Eclipse"
     },
@@ -5394,13 +5394,13 @@
       "walk": 20
     },
     "melee": {
-      "name": "Grave Claw",
+      "name": "Rusty Weapon Swing",
       "damage": "1d6+1d4",
       "type": "Eclipse"
     },
     "ranged": null,
     "spell": {
-      "name": "Grasp of the Dead",
+      "name": "Raging Clutch",
       "damage": "1d6+1d4",
       "type": "Eclipse"
     },
@@ -5424,13 +5424,13 @@
       "walk": 20
     },
     "melee": {
-      "name": "Grave Claw",
+      "name": "Wriggling Nail",
       "damage": "1d4+1d4",
       "type": "Eclipse"
     },
     "ranged": null,
     "spell": {
-      "name": "Grasp of the Dead",
+      "name": "Chill in the Wound",
       "damage": "1d4+1d4",
       "type": "Ice"
     },
@@ -5454,13 +5454,13 @@
       "walk": 35
     },
     "melee": {
-      "name": "Grave Claw",
+      "name": "Toe-Claw Kick",
       "damage": "1d6+1d4",
       "type": "Eclipse"
     },
     "ranged": null,
     "spell": {
-      "name": "Grasp of the Dead",
+      "name": "Running Dead",
       "damage": "1d6+1d4",
       "type": "Eclipse"
     },
@@ -5484,13 +5484,13 @@
       "walk": 20
     },
     "melee": {
-      "name": "Grave Claw",
+      "name": "Closing Ribs",
       "damage": "1d6+1d4",
       "type": "Eclipse"
     },
     "ranged": null,
     "spell": {
-      "name": "Grasp of the Dead",
+      "name": "Marrow Prison",
       "damage": "1d6+1d4",
       "type": "Eclipse"
     },
@@ -5514,13 +5514,13 @@
       "walk": 30
     },
     "melee": {
-      "name": "Grave Claw",
+      "name": "Coiling Vertebrae",
       "damage": "1d6+1d4",
       "type": "Eclipse"
     },
     "ranged": null,
     "spell": {
-      "name": "Grasp of the Dead",
+      "name": "Bone Whisper",
       "damage": "1d6+1d4",
       "type": "Psychic"
     },
@@ -5544,15 +5544,15 @@
       "walk": 30
     },
     "melee": {
-      "name": "Fangs",
+      "name": "Wretched Fangs",
       "damage": "1d8+1d4",
       "type": "Piercing"
     },
     "ranged": null,
     "spell": {
-      "name": "Mesmerize",
+      "name": "Mournful Gaze",
       "damage": "1d8+1d4",
-      "type": "Solar"
+      "type": "Psychic"
     },
     "spells": [],
     "features": [
@@ -5577,15 +5577,15 @@
       "walk": 30
     },
     "melee": {
-      "name": "Fangs",
+      "name": "Wretched Fangs",
       "damage": "1d8+1d4",
       "type": "Piercing"
     },
     "ranged": null,
     "spell": {
-      "name": "Mesmerize",
+      "name": "Mournful Gaze",
       "damage": "1d8+1d4",
-      "type": "Solar"
+      "type": "Psychic"
     },
     "spells": [],
     "features": [
@@ -5610,15 +5610,15 @@
       "walk": 30
     },
     "melee": {
-      "name": "Fangs",
+      "name": "Wretched Fangs",
       "damage": "1d8+1d6",
       "type": "Piercing"
     },
     "ranged": null,
     "spell": {
-      "name": "Mesmerize",
+      "name": "Mournful Gaze",
       "damage": "1d8+1d6",
-      "type": "Solar"
+      "type": "Psychic"
     },
     "spells": [],
     "features": [
@@ -5642,15 +5642,15 @@
       "walk": 30
     },
     "melee": {
-      "name": "Fangs",
+      "name": "Wretched Fangs",
       "damage": "1d8+1d4",
       "type": "Piercing"
     },
     "ranged": null,
     "spell": {
-      "name": "Mesmerize",
+      "name": "Mournful Gaze",
       "damage": "1d8+1d4",
-      "type": "Solar"
+      "type": "Psychic"
     },
     "spells": [],
     "features": [
@@ -5675,15 +5675,15 @@
       "fly": 40
     },
     "melee": {
-      "name": "Fangs",
+      "name": "Ironjaw Fangs",
       "damage": "1d8+1d6",
       "type": "Piercing"
     },
     "ranged": null,
     "spell": {
-      "name": "Mesmerize",
+      "name": "Commanding Stare",
       "damage": "1d8+1d6",
-      "type": "Piercing"
+      "type": "Psychic"
     },
     "spells": [],
     "features": [
@@ -5709,13 +5709,13 @@
       "fly": 35
     },
     "melee": {
-      "name": "Fangs",
+      "name": "Courtly Fangs",
       "damage": "1d8+1d6",
       "type": "Piercing"
     },
     "ranged": null,
     "spell": {
-      "name": "Mesmerize",
+      "name": "Noble Enthrallment",
       "damage": "1d8+1d6",
       "type": "Psychic"
     },
@@ -5743,13 +5743,13 @@
       "fly": 45
     },
     "melee": {
-      "name": "Fangs",
+      "name": "Essence Kiss",
       "damage": "2d6+2d6",
       "type": "Piercing"
     },
     "ranged": null,
     "spell": {
-      "name": "Mesmerize",
+      "name": "Radiant Adoration",
       "damage": "2d6+2d6",
       "type": "Solar"
     },
@@ -5776,13 +5776,13 @@
       "walk": 35
     },
     "melee": {
-      "name": "Fangs",
+      "name": "Soul Fangs",
       "damage": "1d8+2d4",
       "type": "Piercing"
     },
     "ranged": null,
     "spell": {
-      "name": "Mesmerize",
+      "name": "Hollowing Stare",
       "damage": "1d8+2d4",
       "type": "Eclipse"
     },
@@ -5807,12 +5807,12 @@
       "walk": 30
     },
     "melee": {
-      "name": "Ramming Prow",
+      "name": "Broken Ram",
       "damage": "3d6",
       "type": "Impact"
     },
     "ranged": {
-      "name": "Mounted Gun",
+      "name": "Sputtering Turret",
       "damage": "2d6",
       "type": "Piercing"
     },
@@ -5840,12 +5840,12 @@
       "walk": 30
     },
     "melee": {
-      "name": "Ramming Prow",
+      "name": "Totem Prow",
       "damage": "3d6",
       "type": "Impact"
     },
     "ranged": {
-      "name": "Mounted Gun",
+      "name": "Tribal Cannon",
       "damage": "2d6",
       "type": "Piercing"
     },

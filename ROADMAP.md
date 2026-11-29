@@ -61,7 +61,7 @@ Hand check of 2026-11-28 (user's list; 1 to 14 and 17 passed)
 Model queue (2026-11-28): everything above is done, blocked or the user's. Work these in order; each needs no ruling.
 - [x] Glossary tips on the filled lists (checked 2026-11-28, no change): `tooltips.js` does not bind once; a MutationObserver decorates anything added later, and a fill before it starts is caught by its first whole-page pass, so the How To Play lists get tips. The sidebar never has tips: `#sidebar-placeholder` is skipped as site chrome (since the baseline), for every sidebar list, not just these. Lift that skip only if the user wants tips in the sidebar.
 - [x] Em dashes in developer docs (built 2026-11-28): none left in the `.md` files under `docs/` and `gaslight/docs/` (plan archive skipped); empty table cells became a hyphen. Check: skim one doc, e.g. `gaslight/docs/map.md`.
-- [ ] Monsterbase attacks refinement (section 2): in `data/monsterbase.json`, give repeated attack names (every Predator's "Rending Bite") names that fit each base, and fix mined damage types that clash with the creature (Hellknight's Oathbrand: Acid to Vozian). Damage types only from `data/damage.json` (`monster-damage.test.mjs`). Bump `data/manifest.json`. List every change in N/monsterbase-attacks.md for the user.
+- [x] Monsterbase attacks refinement (built 2026-11-28, notes N/monsterbase-attacks.md): 377 attacks renamed to fit their creature, 25 damage types changed. Check the type table in the notes.
 - [ ] Monster token art from the book: the Forge monster schema already has an optional `art` field (none filled yet). When a monster from `data/monsterbook.json` is dropped (`gaslight/scripts/monsters.js`), use its `art` as the token picture if set, the way a picture set in the Style panel is stored. Test in `s1-token-art.test.mjs`. The user then fills `art` in the Forge: one permanent place for every room.
 - [ ] Companion Phase 4B (section 3), design only: a one-page proposal in `docs/plans/safety-signals.md` (X-card, Narrator whisper to one player): what exists already in chat and rooms, two layouts, Firestore cost. Do not build; tick when written and say it waits on the user.
 
@@ -183,7 +183,7 @@ Done: codex UI on Species, Spells, Gear, Weapons, Armor, Unions, Curses, Enchant
 
 Data
 - [x] `monstermod.json` damage types (2026-11-17, ruled: the normal types only): Cold to Ice, Radiant to Solar, Chaos to Vozian, Crystal to Piercing, Tech to Impact, Physical to Slashing, Arcane and Chrono to Psychic. `monster-damage.test.mjs` holds both monster files to `damage.json`.
-- [ ] Monsterbase attacks, refinement pass in the Forge: names repeat per body plan (every Predator reads "Rending Bite"); a few mined types are off (Hellknight's Oathbrand came out Acid, should be Vozian).
+- [x] Monsterbase attacks, refinement pass (built 2026-11-28 outside the Forge; see 1.1 and N/monsterbase-attacks.md).
 - [ ] Magic Items: placeholder in `enchanted.html` progression tab.
 - [ ] 155 species have no image.
 
