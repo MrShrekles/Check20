@@ -251,6 +251,23 @@ Do not: edit `firestore.rules` (characters are written whole by their owner, so 
 
 ---
 
+## S17. Two menus on a token: the card to play, a right-click menu to set it up. M
+
+Agreed with the user 2026-11-28. The left-click card is for play; how the token looks and who sees it moves to a menu on right-click. No shadow option (the user dropped it).
+
+Steps, one commit each:
+1. Left-click cards (`gaslight/scripts/tokencard.js`, `monstercard.js`, `statcard.js`): take out the Style button, the note, the Height row and the Narrator-only eye. Keep the damage icon, Armor and Wounds, conditions, weapons, Spells, Sheet. When the token has a note, a small note icon sits in the header; hover shows the text, click opens the menu at Note. A ⋯ button in the header opens the menu too, so it can be found.
+2. The menu, new `gaslight/scripts/tokenmenu.js`, one for every token (character, Companion player, monster, plain): a short list at the pointer, closed by any click outside or Escape. Groups: Look (Flip, Style...), Place (Height up and down, Narrator only), Note (the existing note box from `tokennote.js`, unfolded). Style... opens the Style panel as the card's button did (`showPopFor`). Narrator only uses `narratorOnlyHTML`/`wireNarratorOnly` (itemflags.js) as they are.
+3. Opening it (`gaslight/scripts/tools.js`): right button down then up within 4 px opens the menu on the token under the pointer; a right drag still pans (the handler at the `e.button === 2` line). Touch: a long press (500 ms, under 6 px of movement) on a token opens it. The canvas already blocks the browser's own menu.
+4. Flip: `it.flip = true` mirrors the picture left to right (`render.js`, where the art is drawn into the disc: `ctx.scale(-1, 1)` about the token's centre; the ring and the pips do not flip). Add `'flip'` to `LOOK_FIELDS` in `tokenart.js`, so a character's token keeps it in every scene, and to undo like any other token edit. Test in `s1-token-art.test.mjs`.
+5. Players: on their own token the menu has Flip and their own note (`playerNoteHTML`); no Narrator only, no Style unless they had it before. Nothing on anyone else's token.
+
+Checks: `cd gaslight && npm run verify`. By hand: right-click a token opens the menu, right-drag pans; Flip mirrors the picture and survives a scene switch; the note icon shows only when there is a note; a player's menu has no eye.
+
+Do not: change how Intangible or Invisible look (Intangible is half see-through, ruled 2026-11-28, `condfx.js`); add a shadow option.
+
+---
+
 ## Notes for whoever builds
 
 - The shared rules are in `scripts/check20/`. If a spec needs a rule both apps use, it goes there, once.

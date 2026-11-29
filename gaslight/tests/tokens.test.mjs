@@ -80,6 +80,7 @@ const byName = new Map(CONDITIONS.map(c => [c.name, c]));
 
   ok(PRONE.squash > 0 && PRONE.squash < 1, 'prone squashes, it does not flatten to a line');
   ok(GHOST_ALPHA.faint < GHOST_ALPHA.phase, 'Invisible is harder to see than Intangible');
+  is(GHOST_ALPHA.phase, 0.5, 'Intangible is half see-through (user, 2026-11-28)');
   ok(GHOST_ALPHA.faint > 0, 'but never gone — a narrator still has to find it');
   ok(Array.isArray(GHOST_DASH.faint) && Array.isArray(GHOST_DASH.phase), 'each ghost has its dash');
 }

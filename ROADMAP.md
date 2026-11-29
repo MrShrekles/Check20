@@ -58,6 +58,8 @@ Hand check of 2026-11-28 (user's list; 1 to 14 and 17 passed)
 - [x] Rules tab: the Action Economy glossary entries have no pin.
 - [ ] Still the user's: S6 glossary check (item 15), quick-bar re-pins (16), `docs/plans/hand-check-2026-11-15.md` leftovers (19).
 
+- [ ] Two menus on a token (agreed 2026-11-28, spec S17): the left-click card keeps play (Armor, Wounds, damage, conditions, weapons); right-click (or long press, or the card's ⋯) opens a menu with Flip, Style..., Height, Narrator only and the note. A note icon on the card when there is one. Right-drag still pans. No shadow option. Intangible tokens are half see-through (done 2026-11-28, `condfx.js`).
+
 Model queue (2026-11-28): everything above is done, blocked or the user's. Work these in order; each needs no ruling.
 - [x] Glossary tips on the filled lists (checked 2026-11-28, no change): `tooltips.js` does not bind once; a MutationObserver decorates anything added later, and a fill before it starts is caught by its first whole-page pass, so the How To Play lists get tips. The sidebar never has tips: `#sidebar-placeholder` is skipped as site chrome (since the baseline), for every sidebar list, not just these. Lift that skip only if the user wants tips in the sidebar.
 - [x] Em dashes in developer docs (built 2026-11-28): none left in the `.md` files under `docs/` and `gaslight/docs/` (plan archive skipped); empty table cells became a hyphen. Check: skim one doc, e.g. `gaslight/docs/map.md`.

@@ -42,7 +42,7 @@ export const CONDITION_FX = {
 export const PRONE = { squash: 0.62, tilt: -0.22 };
 
 /** How see-through a ghost is. The outline stays at full strength. */
-export const GHOST_ALPHA = { faint: 0.34, phase: 0.55 };
+export const GHOST_ALPHA = { faint: 0.34, phase: 0.5 };   // Intangible: half (user, 2026-11-28)
 
 /** The outline's dash, in screen pixels, per kind of ghost. */
 export const GHOST_DASH = { faint: [3, 4], phase: [7, 4] };
