@@ -57,6 +57,8 @@ What the user has ruled, one line each, with where the rule lives in code. Read 
 - Sizes: Medium 5 to 9 ft, Large 10 to 19, Giant 20 to 99, Monolithic 100 to 299, Environmental 300 to 2000 and beyond.
 - Bulk limit is 1 + the Strength check, never below 1; bags (Side Pack, Backpack, Hefty Pack, Demi-bag, Void-bag) add to the limit rather than taking bulk off (2026-11-17). Limit built 2026-11-17 (S15 step 1); bags built the same day (S15 step 2, `carryOf()`); lives in `bulkStatus()` in `scripts/check20/character.js`. Owed: do bags stack, must one be worn, is the Hefty Pack Hefty.
 
+- Monster attack names may repeat across monsters (2026-11-28): the same name on the same body plan is familiar and quick for a Narrator. Do not rename for variety. The 2026-11-28 rename (N/monsterbase-attacks.md) stays, but is not a pattern to repeat.
+
 ## Look and words
 - Narrator (never GM), Companion, Off-Action, Armor (never Armour), ft. No em dashes in UI text or docs.
 - UI is tight overall; rolls and attack cards get room; chat is soft, low contrast and easy to read.
