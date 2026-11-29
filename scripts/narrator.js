@@ -2917,7 +2917,7 @@ let GEN_WORLD    = null;
 let GEN_SPECIES  = null;
 let worldLoaded  = false;
 
-const LOYALTY_TABLE = ['Loyal', 'Friendly', 'Neutral', 'Wary', 'Suspicious', 'Hostile', 'Conflicted', 'Opportunistic'];
+const DISPOSITION_TABLE = ['Loyal', 'Friendly', 'Neutral', 'Wary', 'Suspicious', 'Hostile', 'Conflicted', 'Opportunistic'];
 
 async function ensureWorld() {
     if (worldLoaded) return;
@@ -2994,7 +2994,7 @@ function generateNpc() {
         religion:   pick(GEN_WORLD.gods),
         item:       pick(GEN_WORLD.signatureItems),
         motivation: pick(GEN_WORLD.motivations),
-        loyalty:    pick(LOYALTY_TABLE),
+        disposition: pick(DISPOSITION_TABLE),
     };
 }
 
@@ -3011,7 +3011,7 @@ function generateLocation() {
 }
 
 function npcToJournalText(n) {
-    return `\n--- NPC: ${n.name} ---\nSpecies: ${n.species}\nFaction: ${n.faction} from ${n.habitat}\nReligion: ${n.religion}\nItem: ${n.item}\nMotivation: ${n.motivation}\nLoyalty: ${n.loyalty}\n`;
+    return `\n--- NPC: ${n.name} ---\nSpecies: ${n.species}\nFaction: ${n.faction} from ${n.habitat}\nReligion: ${n.religion}\nItem: ${n.item}\nMotivation: ${n.motivation}\nDisposition: ${npcDisposition(n)}\n`;
 }
 
 function locationToJournalText(l) {
@@ -3025,7 +3025,7 @@ function saveNpcToJournal(n) {
         pl: '', phys: '', ment: '', hp: '',
         notes:         `${n.species} · ${n.faction}`,
         equipment:     n.item || '',
-        narratorNotes: `${n.motivation} · ${n.loyalty}`,
+        narratorNotes: `${n.motivation} · ${npcDisposition(n)}`,
     });
     saveNar(); renderCharacters();
     setActivePanel('party');
@@ -3042,10 +3042,13 @@ function escAttr(s) {
     return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
 }
 
-// Source table behind each editable NPC field. Loyalty keeps its table order
+// An NPC saved before the word was renamed keeps it under `loyalty`.
+function npcDisposition(n) { return n.disposition ?? n.loyalty ?? ''; }
+
+// Source table behind each editable NPC field. Disposition keeps its table order
 // (Loyal → Hostile); the rest are deduped + sorted so they're scannable.
 function npcFieldPool(field) {
-    if (field === 'loyalty') return LOYALTY_TABLE;
+    if (field === 'disposition') return DISPOSITION_TABLE;
     if (!GEN_WORLD) return [];
     const raw =
         field === 'species'    ? (GEN_SPECIES?.species || []).map(formatSpeciesName) :
@@ -3076,7 +3079,7 @@ function refreshNpcHead(n) {
     card.querySelector('.gen-npc-species').textContent = n.species || '';
     card.querySelector('.gen-npc-faction').textContent = n.faction || '';
     const loy = card.querySelector('.gen-npc-loyalty');
-    if (loy) { loy.textContent = n.loyalty || ''; loy.dataset.loyalty = (n.loyalty || '').toLowerCase(); }
+    if (loy) { loy.textContent = npcDisposition(n); loy.dataset.loyalty = npcDisposition(n).toLowerCase(); }
 }
 
 function renderGenNpcList() {
@@ -3106,12 +3109,14 @@ function renderGenNpcList() {
     const ROWS = [
         ['Species',    'species'],
         ['Faction',    'faction'],
-        ['Loyalty',    'loyalty'],
+        ['Disposition', 'disposition'],
         ['Religion',   'religion'],
         ['From',       'habitat'],
         ['Item',       'item'],
         ['Motivation', 'motivation'],
     ];
+
+    for (const n of nar.genNpcs) n.disposition ??= n.loyalty;
 
     el.innerHTML = nar.genNpcs.map(n => `
         <details class="gen-npc-card" id="gnpc-${n.id}">
@@ -3122,7 +3127,7 @@ function renderGenNpcList() {
                 </div>
                 <div class="gen-npc-tags">
                     <span class="gen-npc-faction">${n.faction}</span>
-                    <span class="gen-npc-loyalty" data-loyalty="${(n.loyalty||'').toLowerCase()}">${n.loyalty}</span>
+                    <span class="gen-npc-loyalty" data-loyalty="${npcDisposition(n).toLowerCase()}">${npcDisposition(n)}</span>
                 </div>
                 <div class="gen-npc-btns">
                     <button class="gen-npc-save" data-npc-id="${n.id}">+ Party</button>
