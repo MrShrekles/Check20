@@ -7,8 +7,8 @@ such as **One look** is a section heading; the README's index says which file ho
 
 Entries group into folders, the same way scenes do: **drag one onto another and
 they become a folder**, drop one on a folder header to join it, drop one on the
-list to take it out. Filing works identically in both places on purpose — a
-narrator should not have to learn it twice — and a folder is a plain string on
+list to take it out. Filing works identically in both places on purpose: a
+narrator should not have to learn it twice, and a folder is a plain string on
 the entry, so it exists exactly as long as something is in it.
 
 Filing two entries together moves the dragged one beside the one it landed on.
@@ -23,7 +23,7 @@ search is running **every folder opens**, because a hit hidden inside a shut
 drawer is a search that looks broken. Escape clears it.
 
 **Drag a folder onto a folder to nest it**, and onto the list to bring it back
-out — the same gesture that files an entry, because nesting should not need
+out: the same gesture that files an entry, because nesting should not need
 somebody to know that a slash means something. Everything under it comes along,
 and the block lands inside its new parent rather than wherever its entries
 happened to sit. A folder cannot go inside its own child, which would cut the
@@ -34,11 +34,11 @@ you type is taken, so a slash typed into the field cannot silently re-file the
 folder somewhere else. Moving is dragging, which is a gesture you can see.
 
 **The path rules live in `folders.js`, with no DOM, and they are tested.** That
-is not tidiness — it is because they went wrong once, in a way worth
+is not tidiness: it is because they went wrong once, in a way worth
 remembering:
 
 > Typing `/` made a level whose name was the empty string. Collapsing that row
-> put `''` into the set of shut folders — and **every top-level folder's parent
+> put `''` into the set of shut folders, and **every top-level folder's parent
 > is `''`**. One blank row, collapsed, hid every folder on the board and
 > everything in them. Nothing was deleted; a refresh brought it all back. It
 > looked exactly like data loss, which is worse than being deleted loudly.
@@ -50,7 +50,7 @@ Paths already saved are cleaned when the table loads, so a journal that caught
 this heals itself.
 
 **Folders nest, with `/` between the levels.** "Act One/The Inn" is The Inn
-inside Act One — the same trick a file path uses and for the same reason: a
+inside Act One: the same trick a file path uses and for the same reason: a
 folder is still one string on the entry, so there is no tree to keep in step,
 no orphan when the last entry leaves a level, and every table saved before
 nesting existed is already a valid one-level path. A level with nothing filed
@@ -60,7 +60,7 @@ shutting one shuts everything under it; and the count on a row is everything
 at or below it.
 
 **Folders sit in the order you put them**, by first appearance rather than
-alphabetically — which alphabetical happens to get right for "Act One, Act Two"
+alphabetically, which alphabetical happens to get right for "Act One, Act Two"
 and badly wrong for "Prologue, Chapter 1, Chapter 2". Drag a folder by its
 header to move the whole block; dropping it on Unfiled sends it to the end,
 since Unfiled is always last.
@@ -72,7 +72,7 @@ the folder.
 
 **A drag never starts from inside a field.** A card carries a title you can
 rename and a body you can type in, and the browser hands a drag begun there to
-the nearest draggable ancestor — so `draggable="false"` on the child is not
+the nearest draggable ancestor, so `draggable="false"` on the child is not
 enough, and the drag has to be refused at its source. The scene strip had the
 same bug for the same reason.
 
@@ -120,8 +120,8 @@ a race: two players add a note at the same moment, each writes back the list
 they read, and one note is gone. With a key each, a player writes
 `notes.<their uid>` by field path. That is the only thing the rules let them
 touch, and nobody else's notes are in the write. The narrator's own notes sit
-under the narrator's uid on the same terms — so they go to the players with the
-entry — and the narrator's entry write is a `setDoc` with `{ merge: true }`
+under the narrator's uid on the same terms, so they go to the players with the
+entry, and the narrator's entry write is a `setDoc` with `{ merge: true }`
 that names only that key. A replace would wipe every player's notes each time
 the narrator fixed a word.
 

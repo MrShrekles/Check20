@@ -8,7 +8,7 @@ such as **One look** is a section heading; the README's index says which file ho
 The Party tab was a roster and nothing else: a row per character, who is hurt,
 who is conditioned, whose token is where. Everything a party holds *jointly*
 had nowhere to live, so it lived in somebody's head or in a notebook beside the
-laptop — the loot they have not split, the gold, who owes them a favour, the
+laptop: the loot they have not split, the gold, who owes them a favour, the
 thing following them around, and what the table agreed last week.
 
 The roster is still at the top. Under it are six collapsible sections, shut by
@@ -16,21 +16,21 @@ default because a sidebar is narrow and only one of them matters at a time.
 
 `state.party` is table-wide, not per scene, and `party.js` owns its shape.
 `state.js` starts it as `null` rather than repeating the literal: the last time
-a shape was written out in two places — `makeScene()` and a hand-listed field
-list — the two drifted apart and every reload dropped the battlemap.
+a shape was written out in two places (`makeScene()` and a hand-listed field
+list), the two drifted apart and every reload dropped the battlemap.
 `theParty()` makes it on first use, which also covers a table saved before any
 of this existed and one saved halfway through.
 
 ### Loot, and the pile that already existed
 
-The first cut of this was a list on the board — `state.party.loot`, written by
+The first cut of this was a list on the board: `state.party.loot`, written by
 the narrator, read by everyone. It worked, and it was **the wrong pile.**
 
 The companion app already had one, and it is not a list. It is a collection,
 `rooms/{CODE}/loot`, that anyone may add to and anyone may claim from, with the
 purse on the room document as `gold`. A phone that joins the room is already
 reading it. So a second pile on the board meant a table could put something
-down in gaslight and never see it on their phones — which is worse than having
+down in gaslight and never see it on their phones, which is worse than having
 no pile at all, because the loot would *look* shared and would not be.
 
 `loot.js` is that collection on this side. The wire format is the companion's,
@@ -52,7 +52,7 @@ nobody can account for is an argument. The companion does it in that order for
 the same reason.
 
 **Take** puts one on the character set in the rail. **Give** hands one to
-somebody in the room — presence, not the roster, because a gift is addressed to
+somebody in the room: presence, not the roster, because a gift is addressed to
 a browser and a character written down in the party list may belong to nobody
 who is here. It leaves the pile first and goes back in if the gift write fails,
 so it is never nowhere.
@@ -69,7 +69,7 @@ if a stranded local pile is sitting there while a room is live it offers to send
 it up rather than quietly showing one list and saving another.
 
 The generator's loot cards grew a **To loot** button. Before it, the only things
-a rolled haul could become were a chat message and a journal entry — both a
+a rolled haul could become were a chat message and a journal entry: both a
 *record* of loot rather than the loot, so the gold got retyped by hand.
 `rollLoot()` now returns `gold` and `loot` as values beside the sentence it
 already wrote, so banking is an addition rather than a parse of prose. Items
@@ -80,12 +80,12 @@ Canned Foods out of three hauls are one line reading 3.
 
 The companion applies a gift the moment the document arrives: onto the sheet, a
 toast, and the gift doc deleted. That is fine most of the time and wrong exactly
-when it matters — an item appearing on your sheet unannounced is a nice surprise
+when it matters: an item appearing on your sheet unannounced is a nice surprise
 when somebody hands you a sword and a bad one when it is cursed, or when the
 narrator misread the room and sent it to the wrong person.
 
 **This side asks.** `giftcard.js` queues incoming gifts and puts one question on
-screen at a time, saying who sent it, what it is, and where it will go — the
+screen at a time, saying who sent it, what it is, and where it will go: the
 character set in the rail, or the party's loot if there is nobody set, so the
 question is never "accept into what".
 
@@ -98,8 +98,8 @@ and is not done here.
 
 ### What there is no crafting system to mirror
 
-Crafting in Check20 is a **check** — *"Transform raw materials into tools,
-weapons, or art. Covers repair and tinkering"* — and it appears in the rules as
+Crafting in Check20 is a **check**: *"Transform raw materials into tools,
+weapons, or art. Covers repair and tinkering"*, and it appears in the rules as
 the roll that repairs armor on Press On. There are no recipes, no components
 and no crafting times anywhere in `data/`, and the companion has no crafting
 screen. Building one here would be inventing rules rather than implementing
@@ -135,10 +135,10 @@ labels are identical a value moved between them means the same thing.
 
 ### Progression
 
-**There is no party XP pool, on purpose.** XP is per character —
+**There is no party XP pool, on purpose.** XP is per character:
 `ch.progression.xp`, 20 to a step, and `progression.js` owns both of those
 numbers. A total on the party would be a second truth about the same thing, and
-the first question anyone asked of it — "has Vex spent hers?" — could only be
+the first question anyone asked of it ("has Vex spent hers?") could only be
 answered by the sheets.
 
 So the section does the group *action* and then reports. One award goes to every
@@ -153,9 +153,9 @@ Built 2026-10-15 (G4). Written, parsed and tested, not observed.
 
 The Party tab has a **Rest** section under Progression, with **Long Rest
 all** and **Reset the day**. Like Award XP, it runs the same per-character
-function the sheet's Recovery block runs — `longRest()` and `resetDay()` in
+function the sheet's Recovery block runs: `longRest()` and `resetDay()` in
 `recovery.js`, handed to `restParty()` in `party.js` rather than imported
-there, so `party.js` stays loadable by the tests — once for each finished
+there, so `party.js` stays loadable by the tests, once for each finished
 character. Drafts are skipped.
 
 One line goes to the chat, not one per character. Someone who has already had
@@ -174,7 +174,7 @@ A minion is a stat block the party owns, so it **is** a stat block: the same
 PL here for the same reason they are there, and placing one on the map is a copy
 rather than a conversion.
 
-**Wounds are PL squared** — the companion's rule, shown live as it builds one
+**Wounds are PL squared**: the companion's rule, shown live as it builds one
 ("HP: 9 (PL² = 3×3)"). It is derived, never stored, so a minion raised to PL 4
 cannot keep the 9 wounds it had at PL 3 because somebody forgot to retype it.
 
@@ -302,7 +302,7 @@ creature opened" suggests an id, which is why the fix is in two halves:
 - `partyIds()` puts the party's minions, loot and loyalty tracks into the scan,
   in both `applyTable` and the board's apply, so it cannot happen again.
 - `freshenIds()` runs from `theParty()` on every load, so a table saved while
-  the counter did not know about the party **mends itself by being opened** —
+  the counter did not know about the party **mends itself by being opened**,
   rather than the narrator having to delete everything and start again, which is
   what it took.
 
@@ -355,7 +355,7 @@ What the table agreed, where anyone can read it.
 
 Party data rides to the room on the board, so a player sees the loot, the
 loyalty tracks, the minions and the notes. That is the point of calling it
-Party. **The journal is where a narrator keeps what the table may not read** —
+Party. **The journal is where a narrator keeps what the table may not read**:
 writing a secret into a panel named after everyone would be putting it on
 everyone's screen.
 
@@ -368,13 +368,13 @@ the numbers themselves are the reason to share it.
 Two different things that both belong in the Party tab.
 
 **The narrator's party travels with the board.** `chars` rides in the board
-document — table-wide data in a per-scene document, which is strictly the
+document: table-wide data in a per-scene document, which is strictly the
 wrong shape, but it changes when the board changes, it is small beside the
 items, and one document means one listener and no chance of a player seeing
 tokens with no characters behind them. A player's own character is never
 overwritten: theirs is read from their own sheet and is the one they may edit.
 
-**Who is connected comes from `rooms/{CODE}/players/{uid}`** — the companion
+**Who is connected comes from `rooms/{CODE}/players/{uid}`**: the companion
 app's collection, written when somebody joins from their phone. Gaslight had
 never read it, which is why a narrator could not see who had arrived. It is
 presence and a summary, not a character; the character itself lives on their
@@ -383,7 +383,7 @@ and whose token has not been placed yet, and it says so.
 
 **A player does not see another character's numbers.** The hover plate already
 refuses another token's wounds, on the grounds that how hurt the Brute is is
-the narrator's to tell them — and a roster printing the same numbers in a list
+the narrator's to tell them, and a roster printing the same numbers in a list
 would have made that refusal decorative. So a player sees who is at the table,
 their colour and their conditions, and their own numbers only. The narrator
 sees everything, and `state.playerView` counts as a player so the preview stays

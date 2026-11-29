@@ -41,7 +41,7 @@ connection is in.
 ## Joining by link
 
 The join flow was: read six characters out over voice chat, and have everybody
-type them into a lobby. Every step of that is a chance to mishear a letter —
+type them into a lobby. Every step of that is a chance to mishear a letter,
 which is why the code alphabet has no `O`, `I`, `0` or `1`, and that is a
 workaround rather than a fix.
 
@@ -62,7 +62,7 @@ Two things it is careful about:
 - **It drops the query string before swapping the filename**, or a narrator
   sharing from inside their own table would send a link with two rooms in it.
 
-The clipboard can fail — it needs a secure context and permission — so a refusal
+The clipboard can fail: it needs a secure context and permission, so a refusal
 falls back to putting the link on screen to be copied by hand, rather than
 losing it with a shrug.
 
@@ -79,8 +79,8 @@ offered to players; the link is what finally makes it the common path.
 
 ## How many people can be in a room
 
-There is no cap in the app, and Firestore's own limit — a million concurrent
-listeners on a database — is not a number this will ever meet. So the question
+There is no cap in the app, and Firestore's own limit (a million concurrent
+listeners on a database) is not a number this will ever meet. So the question
 is really "what does it cost", and that has no answer from the architecture
 diagram: it depends on how much the narrator moves things, how much the party
 talks, and how many screens are reading it.
@@ -90,7 +90,7 @@ opened, the rate, how much of today's free allowance is left at that rate, and
 the share per screen. `quota.js` wraps `window.__arc` once at boot rather than
 calling a counter at each of the dozen places that read or write, because a
 counter sprinkled through call sites undercounts the moment somebody adds a
-thirteenth — and a meter that undercounts is worse than no meter.
+thirteenth, and a meter that undercounts is worse than no meter.
 
 Newer costs are written beside the features that spend them: a signed-in
 player's character and the journal under **Firebase rooms → What a signed-in
@@ -102,9 +102,9 @@ player costs**, and pre-loading under **Scenes → Up next**.
 |---|---|---|
 | The narrator changes the board | 1 | 1 per player |
 | Somebody sends a chat message | 1 | 1 per screen |
-| A player moves their own token | 1 | 1 (the narrator) — then a board publish |
+| A player moves their own token | 1 | 1 (the narrator), then a board publish |
 | Somebody adds a reaction | 1 | 1 per screen |
-| Somebody joins | — | ~100 (the chat backlog, the board, the pile) |
+| Somebody joins | - | ~100 (the chat backlog, the board, the pile) |
 
 **Reads scale with people. Writes do not.** Every listener gets its own copy of
 every change, so one more screen is one more read per change, while the writes
@@ -114,8 +114,8 @@ figure in the panel is what you multiply.
 ### The arithmetic, for a sense of scale
 
 A four-hour session with five players, guessing generously at a busy fight:
-roughly 1,800 writes and 9,000–10,000 reads. Against the free tier's day —
-50,000 reads, 20,000 writes — that is about **five such sessions a day**, and
+roughly 1,800 writes and 9,000–10,000 reads. Against the free tier's day:
+50,000 reads, 20,000 writes: that is about **five such sessions a day**, and
 reads run out first.
 
 Doubling the party roughly doubles the reads. Twenty people at one table is
@@ -131,7 +131,7 @@ after ten minutes.
 The estimate above is of *play*, and play is not the biggest line.
 
 `scripts/active-sheet.js` keeps a **presence heartbeat**: every 60 seconds it
-writes the whole player document — name, wounds, mana, gold, XP, class — with a
+writes the whole player document (name, wounds, mana, gold, XP, class) with a
 fresh `serverTimestamp()`, whether or not a single field has changed. Because
 the timestamp always differs, every beat is a genuine document change, and
 every genuine change is delivered to every screen listening on
@@ -172,7 +172,7 @@ about 12, and the reads that followed every one of those go with them.
 0. **The presence heartbeat**, now that it writes only on a real change. It
    cost the same whether the table was playing or idle, and was the one thing
    on this list that went away by changing a rule rather than a budget.
-1. **Daily reads**, as above — and note the quota is one budget for the whole
+1. **Daily reads**, as above: and note the quota is one budget for the whole
    Firebase project, shared by every room, not an allowance per table. Two
    tables running at once draw from the same 50,000.
 2. **The board document's 1 MiB cap.** Items, layers, characters and the
@@ -201,7 +201,7 @@ has been open and a rate says what the table costs.
 here because the opposite used to be true: `restore()` responded to an
 unreadable table by dropping it, reasoning that a stored table you cannot read
 is worse than none. It is not. A parse error, a half-written value, a schema
-the reader has not caught up with — all recoverable, and none of them survive
+the reader has not caught up with: all recoverable, and none of them survive
 being thrown away. It cost a narrator nineteen scenes.
 
 Three keys now, and one extra write per session:
@@ -217,7 +217,7 @@ is the failure the two-second autosave otherwise makes permanent within two
 seconds: a session that goes wrong can always get back to how it started.
 
 On a failure the table is moved to `.broken`, `.prev` is tried, and the
-narrator is told — including that nothing has been deleted. From the console:
+narrator is told, including that nothing has been deleted. From the console:
 
     gaslight.stored()     what survived, and how big
     gaslight.recover()    try the unreadable copy again, printing the real error
@@ -237,7 +237,7 @@ carries `scenes[]`; anything older is one map at the top level and becomes a
 one-page table, so neither is a special case downstream. `migrateScene()` runs
 per page either way: layers gain `type`/`narrator`, strokes gain their anchor,
 v1 `light` items are dropped, and the id ceiling is computed across **every**
-scene — or a new item on page one could be handed an id page three is already
+scene: or a new item on page one could be handed an id page three is already
 using. D&D-style characters still become Check20 shells.
 
 ## Next: a shared room, without a bill
@@ -249,7 +249,7 @@ deferred. Kept for the reasoning.
 **Decided 2026-09-27: free is the requirement, not the preference.** *"Not
 paying is always better, especially in the long run."* So Blaze billing is off
 the table as a dependency. `storage.js` and `storage.rules` stay written and
-idle — an option for someone else's deployment, never a thing this one needs.
+idle: an option for someone else's deployment, never a thing this one needs.
 
 Two things are already settled and should not be reopened:
 
@@ -273,21 +273,21 @@ cheaper and is the thing that survives whichever transport wins.*
 
 **2. Scene sync.** A map cannot reach a player until the scene does. The
 field-ownership table under **Firebase rooms** has map state marked *"new;
-needs its own subcollection"* and that is still the gap. Everything else —
-chat, encounter, players — already syncs; scenes are the missing row.
+needs its own subcollection"* and that is still the gap. Everything else
+(chat, encounter, players) already syncs; scenes are the missing row.
 
 *Nothing about maps is testable at a table until this exists, so it comes
 before either transport.*
 
 **3. Chunked Firestore, full quality.** A document caps at 1MB and base64
 inflates by a third, so a 3MB map is five or six documents under
-`rooms/{code}/maps/{sceneId}/`. **No downscaling** — chunking carries full
+`rooms/{code}/maps/{sceneId}/`. **No downscaling**: chunking carries full
 quality, in pieces. Spark allows 1GiB stored, 10GiB/month egress and 50K reads
 a day; six chunks read by five players is thirty reads. `firestore.rules`
 already governs that path, so there is no new rules file and no new product.
 
 *Cost: nothing. Limit: about 340 maps at 3MB before the 1GiB runs out, and a
-few seconds to load one the first time — which step 1 makes a once-ever cost.*
+few seconds to load one the first time, which step 1 makes a once-ever cost.*
 
 **4. Pre-load the next scene.** With 1 and 3, a scene's map is already in the
 player's browser before the narrator switches to it, and the switch is
@@ -297,8 +297,8 @@ it is why step 3 does not need to be fast.
 **5. WebRTC, if and when 3 runs out.** The narrator as host, a data channel per
 player, signalled through Firestore. Free at any scale and any quality, and the
 right end state for a system that never wants a bill. Two honest catches:
-**TURN** — about one connection in six fails NAT traversal and needs relaying,
-which is the one part that costs money or a server — and the narrator must be
+**TURN**: about one connection in six fails NAT traversal and needs relaying,
+which is the one part that costs money or a server; and the narrator must be
 online, though step 1 means a drop is survivable.
 
 *Do not start here.* It is the hardest part, and 1 through 4 make it optional
@@ -309,17 +309,17 @@ rather than urgent.
 At one table: free, full quality, works offline for the narrator, survives a
 dropped connection. At ten tables: still free. Past about forty tables the
 1GiB of Firestore storage is the wall, and that is when step 5 stops being
-optional — or when a map gets a "shared by link" path that keeps big art out
+optional, or when a map gets a "shared by link" path that keeps big art out
 of the database entirely.
 
 ## The lobby
 
 `index.html`. Two doors:
 
-- **Narrator** — create a room (name, welcome message, a six-character code
+- **Narrator**: create a room (name, welcome message, a six-character code
   to hand out), edit a room's name and welcome, or resume one. Entering opens
   `table.html?room=CODE&mode=narrator` with a room badge in the top bar.
-- **Player** — enter a code, see the room's name and welcome message, then
+- **Player**: enter a code, see the room's name and welcome message, then
   choose **Open the table** (`table.html?room=CODE&mode=player`) or **Open my
   sheet** (active-sheet, or character creation if there is no character yet).
 
@@ -340,7 +340,7 @@ initiative status pills both do; when you add the next thing a player should
 not see, add it to both.
 
 **A player makes their own character, here.** Following a link to a table used
-to end in a toast saying to go and use a different app — a dead end at the
+to end in a toast saying to go and use a different app: a dead end at the
 exact moment somebody is trying to join a game. Gaslight has had the whole
 six-step creator all along; it was simply never offered to a player.
 
@@ -350,7 +350,7 @@ character to its token, keeps an incoming board from replacing it, and tells
 button goes away once they have it rather than refusing when pressed.
 
 **Finishing it gives them a token.** A player has Select, Pan and Ruler and no
-Token tool, so they cannot place one — and waiting for the narrator to notice
+Token tool, so they cannot place one, and waiting for the narrator to notice
 and do it by hand is not a welcome. One appears in the middle of what they are
 looking at and is announced to the room; the narrator's map grows its own copy
 from the move that follows, and from then on there is one token and one truth.
@@ -377,25 +377,25 @@ Gaslight looked multiplayer while being a single-player tool.
 **One document per scene, not one per item.** A board is 7KB for sixty tokens
 and 34KB for twenty pencil strokes, nowhere near Firestore's 1MB cap; one
 document means one listener, one write, and no chance of a player seeing half
-an update. Heavy drawing is what would eventually push past it — 200 strokes is
-343KB — so the narrator is warned at 700KB rather than having a write fail
+an update. Heavy drawing is what would eventually push past it (200 strokes is
+343KB), so the narrator is warned at 700KB rather than having a write fail
 somewhere nobody is looking.
 
 **The narrator owns the board; a player writes one thing.** Where their own
 token is. That asymmetry is the entire conflict-resolution story, and it is
 deliberate: two writers on one document needs merge rules, and a table does not
-need them — the narrator is the authority, which is what a narrator is.
+need them: the narrator is the authority, which is what a narrator is.
 
 **`playerUid` on a token is the whole link.** The narrator matches a move to a
 token by it; a player recognises their own token in an incoming board by it.
 The handshake: a player says where their token is, the narrator materialises it
 on the board, and it comes back to everyone on the next publish. From then on
 there is one object and one truth, and the player only moves it. A player the
-narrator has never seen gets a token rather than having their move dropped —
+narrator has never seen gets a token rather than having their move dropped:
 someone who joins should appear.
 
 **The turn order travels.** A fight is the main event of a table, and `init`
-was the narrator's private note — a player could see every token and had no
+was the narrator's private note: a player could see every token and had no
 idea when to act. `groupEnemyTurns` rides along with it, because `init.turn`
 indexes the *played* order, which is shorter than the list when the opposition
 acts as one: sending the index without the setting that decides its meaning
@@ -403,7 +403,7 @@ would point at a different creature on each screen.
 
 **A player gets a real scene to follow into.** The narrator's scene ids mean
 nothing in a player's own table, and the first version set `state.sceneId` to
-one of them directly — so `activeScene()` fell through to `state.scenes[0]` and
+one of them directly, so `activeScene()` fell through to `state.scenes[0]` and
 the autosave then wrote the narrator's board into the player's own first scene
 and quietly overwrote it. `followScene()` makes an entry with that id, filed
 under a folder called *The narrator*, and the player's own pages are left
@@ -411,24 +411,24 @@ alone.
 
 **The badge says whether any of it is connected**: Live, Sending, Following or
 Offline, beside the room code. Without it a failed sync looks exactly like a
-quiet table — which is the worst way for this to fail, because you find out
+quiet table, which is the worst way for this to fail, because you find out
 when a player says "I can't see anything" twenty minutes in.
 
 **Signed out is not offline.** The table used to say `offline` to both, which
-told a player nothing and offered them nothing — and a player following a room
+told a player nothing and offered them nothing: and a player following a room
 link has no reason to guess that signing in is the answer. Firebase failing to
 load is offline; being signed out gets a **Sign in to join** button in the room
 badge that signs in where you stand and reconnects on `arc:auth-changed`,
 without a reload that would lose what is already on the map.
 
-**Arriving frames what is on the board** — by its contents, never by copying
+**Arriving frames what is on the board**: by its contents, never by copying
 the narrator's camera.
 
 This took two goes and the second reason is the interesting one. First the
 board carried no camera at all, so a player reset to world origin on an
 infinite canvas while the map sat thousands of pixels away: a board that had
 arrived and applied perfectly looked exactly like sync being broken. Then the
-board carried the narrator's camera — and that was still wrong, because **a
+board carried the narrator's camera, and that was still wrong, because **a
 camera is a screen offset**. The same one shows a different part of the world
 in a different-sized window, and a player's window is rarely the narrator's.
 Copied into a window a third as wide it showed the leftmost third of the
@@ -436,12 +436,12 @@ narrator's view, which was the empty canvas beside the map.
 
 Framing the content is viewport-independent: whatever the board holds ends up
 on screen, at whatever size it takes. Once per scene, then the view is the
-player's — one that snapped back every time the narrator panned would be
+player's: one that snapped back every time the narrator panned would be
 unusable.
 
 **Two guards worth knowing about:**
 
-- `applying` — writing a snapshot into `state` is itself a change, and a
+- `applying`: writing a snapshot into `state` is itself a change, and a
   change is what triggers a publish. Without the flag a narrator's write would
   echo off a player and come back.
 - A player's own position survives an incoming board. Taking the narrator's
@@ -451,7 +451,7 @@ unusable.
 **How fast the table sees a change, and how that went wrong.**
 
 Publishing originally hung off the autosave alone, on the reasoning that it is
-the one place already knowing "something is different" — so no handler has to
+the one place already knowing "something is different", so no handler has to
 remember to announce itself. That reasoning was right and the result was
 unusable: the autosave **doubles its interval while nothing changes**, up to
 sixteen seconds. That is exactly right for saving to localStorage and exactly
@@ -461,14 +461,14 @@ quiet stretch took **16.45 seconds** to reach the table.
 Two things fix it, and the split matters:
 
 - **A `pointerup` listener on the canvas calls `publishSoon()`.** Letting go of
-  the pointer is the moment a change is finished, whatever the change was — a
+  the pointer is the moment a change is finished, whatever the change was: a
   token dragged, a line drawn, a room cut, a door opened. One listener
   registered after the main handler catches every branch without any of them
   having to say so, and a pointer-up that changed nothing costs one fingerprint
   comparison and no write. **~450ms.**
 - **The autosave stops backing off while a room is live.** It stays at two
-  seconds, which caps how stale anything the pointer misses — a keyboard
-  delete, a card edit — can get. **≤2.45s.**
+  seconds, which caps how stale anything the pointer misses (a keyboard
+  delete, a card edit) can get. **≤2.45s.**
 
 | | before | after |
 |---|---|---|
@@ -478,8 +478,8 @@ Two things fix it, and the split matters:
 | switch scene | immediate | immediate |
 
 **A map reaches the players by being sliced into Firestore.** See **Sharing a
-map** below. A map left `local` still reaches nobody — that is what `local`
-means — but there is now a button that changes it.
+map** below. A map left `local` still reaches nobody: that is what `local`
+means, but there is now a button that changes it.
 
 ### What a player's browser is sent
 
@@ -496,17 +496,17 @@ player downloads whole. `shareableItems(items, layers, inOrder)` in
   player's browser decides the narrator has never heard of them and
   republishes it. And a hidden **token** that is in the turn order goes as a
   bare marker `{ id, kind, layerId, charId?, foe? }`, because a player's
-  screen works the order out from the tokens — which foes act as one group,
-  and which are `???` — and with the token gone the grouping came out
+  screen works the order out from the tokens: which foes act as one group,
+  and which are `???`, and with the token gone the grouping came out
   different there, the turn index pointed at somebody else, and the hidden one
   showed its name. `isEnemy()` in `initiative.js` reads `foe` for this.
 
 The turn card for a hidden combatant is posted as `???` with a plain grey dot,
 since the token's colour would point at it; the narrator's own toast still
 names it. A visible token's `hpMax`, `taken` and stat block are still in the
-board — see **Known weak points**; that one needs a ruling.
+board; see **Known weak points**; that one needs a ruling.
 
-**Not built yet** — tracked in [ROADMAP.md](../ROADMAP.md):
+**Not built yet**: tracked in [ROADMAP.md](../ROADMAP.md):
 
 - A player switching scenes follows the narrator; they cannot wander.
 
@@ -521,7 +521,7 @@ share an origin. That means loading `../scripts/firebase.js` gives this app the
 *same* signed-in session and the same Firestore project with no extra login. `window.__arc` exposes `db` and the Firestore helpers, and fires
 `arc:firebase-ready` / `arc:auth-changed`.
 
-Rooms require a real account — `__arc.isSignedIn()` excludes anonymous
+Rooms require a real account: `__arc.isSignedIn()` excludes anonymous
 sessions. Solo play must keep working signed out.
 
 ### Why several apps can write one room
@@ -545,7 +545,7 @@ key every entry by its own id, so they carry no clobber risk at all.
 | `typingNar` | narrator.html |
 | `encounter[]` | **Gaslight**, from `encounter.js`, whenever the order changes; narrator.html's `syncEncounter()` only while Gaslight does not own it (below). `hp`/`maxHp` for a `player` only; every other combatant carries `defeated` and nothing else. `note` (the Narrator's) only on a token a player has claimed, which the board already carries. narrator.html no longer sends `pl` |
 | `encounterOwner`, `encounterAt` | **Gaslight**, with every change to the order: `'gaslight'` and `Date.now()`. narrator.html skips its own encounter write while the owner is Gaslight, the mark is under **15 minutes** old and the order is not empty. A plain number because `clean()` would flatten a server timestamp, and seconds of clock skew do not matter at 15 minutes |
-| `encounterRound`, `encounterTurnIndex` | **Gaslight**, narrator.html *and* active-sheet — players advance their own turn, and Gaslight reads it back |
+| `encounterRound`, `encounterTurnIndex` | **Gaslight**, narrator.html *and* active-sheet: players advance their own turn, and Gaslight reads it back |
 | `characters[]` (cast) | **Gaslight** writes the party's minions, with their wounds read across every scene (`itemsEverywhere()`); narrator.html wrote its NPCs |
 | `handoutPopup` | narrator.html, **Gaslight** (Show everyone) |
 | `nextSceneIds`, `nextMapIds` | **Gaslight** narrator, only when the marked list changes (see **Scenes → Up next**) |
@@ -564,7 +564,7 @@ Gaslight reads everything and writes only its own rows.
 **The journal's rule**, in `firestore.rules` inside `match /rooms/{roomCode}`,
 next to `board`, `maps` and `moves`: any signed-in account reads; only the
 narrator creates and deletes; the narrator updates anything, and a player only
-`notes`, and inside it only their own key, which must be a list — exactly the
+`notes`, and inside it only their own key, which must be a list: exactly the
 field-path write `noteUpdate()` makes. `playerMayUpdate()` in
 `journalshare.js` mirrors the rule in JavaScript so the tests hold the
 document's shape to it. **Not enforced yet, in practice**: the catch-all
@@ -617,12 +617,12 @@ screen; joining reads every party entry once.
 ### Knock-on for Phase 3b
 
 If player characters arrive from `players/{uid}`, the creation wizard only ever
-needs to build NPCs and monsters — players build their own in `create-char`.
+needs to build NPCs and monsters; players build their own in `create-char`.
 Scope 3b once this phase is settled.
 
 ## A player's table changes go home
 
-Built 2026-10-16 (G2.2). Written, parsed and tested, not observed — and it
+Built 2026-10-16 (G2.2). Written, parsed and tested, not observed, and it
 needs two devices to check.
 
 In player mode and signed in, your character at the table is your cloud

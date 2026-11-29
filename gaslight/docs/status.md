@@ -13,7 +13,7 @@ Phases 0–4 (foundations, checks, roll cards, the sheet, the narrator's tools),
 6.5 (scenes and windows) and most of 5, 6 and 7 are built. What was left of
 them is in ROADMAP.md as G1–G5.
 
-### The animation loop — done, and how to use it
+### The animation loop: done, and how to use it
 
 `view.js` has one rAF loop that runs only while something wants it:
 
@@ -36,14 +36,14 @@ map breathing together.
 ## The two open questions, answered
 
 *More than one image* (raised 2026-09-27) and *layers are in the way* (raised
-2026-09-26) were decided on 2026-10-16 — D1 = B, D2 = an image is an item, D3 =
-narrator-only stays per layer — and built as G1.4 and G1.5. What they became is
+2026-09-26) were decided on 2026-10-16: D1 = B, D2 = an image is an item, D3 =
+narrator-only stays per layer, and built as G1.4 and G1.5. What they became is
 **Layers → Selecting across layers** and **Maps → Images on the map**; the
 options that were weighed are in git history and in ROADMAP.md. Token art, the
 third thing asked about, is still separate (D9, G3.3).
 
-What was here next — "Where today left it", the 2026-09-23 backlog, Phase 6b,
-Phase 7 and **Waiting on Firebase** — is in [ROADMAP.md](../ROADMAP.md), with
+What was here next ("Where today left it", the 2026-09-23 backlog, Phase 6b,
+Phase 7 and **Waiting on Firebase**) is in [ROADMAP.md](../ROADMAP.md), with
 each item marked done or carried forward.
 
 ## Known weak points
@@ -68,7 +68,7 @@ document, and the turn order blanking on another scene (G2.3).
   view counts as one of them**: a preview that shows more than a player sees is
   not previewing anything, so every one of these checks
   `isPlayerMode() || state.playerView`. The hover plate shows a player their
-  own character's numbers and **no other token's health at all** — not the
+  own character's numbers and **no other token's health at all**: not the
   number and not a word for it, because how hurt the Brute is is the
   narrator's to tell them. The initiative turn cards follow the same rule, and
   so does the room: `toEncounter()` sends `hp`/`maxHp` for a `player` only, and
@@ -80,13 +80,13 @@ document, and the turn order blanking on another scene (G2.3).
   and hiding the words while showing the dots would only be coy.
 - **The chat log has no ceiling in memory.** `state.chat` only grows, and
   joining the room made that worse: every message anyone sends lands in it and
-  the backlog is re-imported on every load. The **save** is capped — a message
+  the backlog is re-imported on every load. The **save** is capped: a message
   with `rid` is on the server, so only this browser's own lines and a tail of
   two hundred room lines are written to localStorage. The two costs it caused
   are handled: the log builds only its last 150 messages into the page, with a
   button for the rest (`paintLog()` in `chat.js`), and autosave backs off to
   one check every 16 seconds while nothing changes. What is left is the size of
-  the saved file itself, which needs a policy — archive, cap or leave it (D7).
+  the saved file itself, which needs a policy: archive, cap or leave it (D7).
 - **`$()` memoises by id.** Anything fetched that way must live in the page's
   own markup, never inside an `innerHTML` a module rebuilds, or the cache hands
   back a node that is no longer in the document. One instance of this was fixed
@@ -147,7 +147,7 @@ since `data/` is read-only to this app:
   `detemplate()` in `dom.js` shows them as plain text on the sheet.
 - Monster text is written against the creature's power level: "[[5 * PL]]
   armor". `resolvePL()` in `monsters.js` works those out per monster, leaving
-  dice rollable — "[[1d6 + PL]]" at PL 3 becomes "1d6 + 3". It evaluates the
+  dice rollable: "[[1d6 + PL]]" at PL 3 becomes "1d6 + 3". It evaluates the
   arithmetic itself rather than using `eval`, and leaves anything it cannot
   read ("[[equal to foo]]") as written.
 - `spells.json`: **Summon Dragon** has a Whisper effect with an empty `effect`

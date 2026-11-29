@@ -6,8 +6,8 @@ such as **One look** is a section heading; the README's index says which file ho
 ## The order, and who is in it
 
 `state.init.list` is one entry per combatant, sorted by roll. **What gets played
-can be shorter.** With **The opposition takes one turn** on — the default, and
-how the companion runs it — every monster acts together at the best roll any of
+can be shorter.** With **The opposition takes one turn** on (the default, and
+how the companion runs it), every monster acts together at the best roll any of
 them made, because eight Brutes is one decision rather than eight turns to
 click through.
 
@@ -23,7 +23,7 @@ opposition can lead the order or bring up the rear.
 
 The renderer asks `currentTurnRefs()` once a frame for everyone acting, which
 is why the whole opposition glows together on their turn. The grouped card
-offers only **End turn** — there is no single "them" to go prone or take cover,
+offers only **End turn**: there is no single "them" to go prone or take cover,
 and no one token to bring the view to.
 
 The grouping itself is `groupedOrder()` in `scripts/check20/rules.js`, shared
@@ -33,8 +33,8 @@ counts as the opposition, and so does a hidden token sent as a bare marker
 with `foe` (see **What a player's browser is sent**), so a player's screen
 groups the same way the narrator's does.
 
-The order finds its tokens on any scene (D6) — see **Scenes → Known
-consequences** — and clearing it posts the end-of-fight card (see **Counting a
+The order finds its tokens on any scene (D6), see **Scenes → Known
+consequences**, and clearing it posts the end-of-fight card (see **Counting a
 rule, versus enforcing one**).
 
 ## Conditions that count down
@@ -46,8 +46,8 @@ picker has one more line under its search: *For [ ] rounds*, and a tick box,
 *then take it off*. Blank is what it always did: the condition stays until
 somebody takes it off.
 
-A number is counted down by the order. Every new round — Next wrapping to the
-top, or a phone ending the last turn so that the room's round goes up — takes
+A number is counted down by the order. Every new round (Next wrapping to the
+top, or a phone ending the last turn so that the room's round goes up) takes
 one off every condition with a duration, on every character and every token on
 every page. A phone that wraps two rounds at once counts two. When one runs
 out, the chat says so.

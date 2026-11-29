@@ -136,7 +136,7 @@ not the editor, and the editor was the dead end: it had a close button and
 nothing else; it is clamped inside the stage and opens below the panel, so with
 the panel low on the stage it was pushed up over **← Card**; and a click on the
 map (or Escape) closed the panel but **not** the editor, whose next edit then
-called `showPopFor(null)` — a TypeError, so that edit's repaint never happened
+called `showPopFor(null)`: a TypeError, so that edit's repaint never happened
 either. Fixed three ways: the editor carries its own **← Card** when it was
 opened from a token's panel (it closes itself and the panel and calls
 `openCardFor()`); `hidePop()` closes the editor when it is editing the panel's
@@ -159,7 +159,7 @@ switch (`items` is a `SCENE_FIELD`) and reaches the room with the board.
 Nothing new was plumbed: autosave notices the table changed and publishes, the
 same as a moved token.
 
-All three cards have the box — the character card, the monster card and the
+All three cards have the box: the character card, the monster card and the
 stat card, with or without a block, since a crate can be the one with the key
 in it. It commits on blur rather than per keystroke, and it does not rebuild
 the card when it does, so the click on a button below that caused the blur
@@ -169,7 +169,7 @@ still lands. Emptying it takes `note` off the item rather than leaving `""`.
 the note on the Brute is the narrator's business, and a note on a player's
 token is usually something they ought to know. It follows the same rule as the
 hover plate's wounds, and **Player view counts as a player**, so a narrator can
-check what the table sees. A player gets their own note read-only — their
+check what the table sees. A player gets their own note read-only: their
 edits would never reach the room, because the narrator's board is the one that
 is published. Letting a player write one would need the same kind of
 player-to-narrator channel a move uses (`moves/{uid}`).
@@ -179,7 +179,7 @@ and every player downloads all of it, so a note hidden by the renderer would
 still be sitting in every player's devtools. `shareableItems()` (in
 `tokennote.js`) takes the note off every token no player has claimed before
 the board is published. A claimed token (`playerUid`) keeps its note, since
-its player may read it. The narrator's own items are never touched — the
+its player may read it. The narrator's own items are never touched: the
 function copies only the ones it changes. It also keeps hidden layers off the
 board; see **What a player's browser is sent**.
 
@@ -193,7 +193,7 @@ does not appear in the initiative strip or the group card.
 ## Putting somebody on the map
 
 Only the narrator places tokens. Before this they could do it from exactly one
-place — inside an open character sheet — which is three clicks away from the
+place: inside an open character sheet: which is three clicks away from the
 list that tells you who has no token yet.
 
 **And somebody who joined from the companion app could not be placed at all.**
@@ -201,7 +201,7 @@ A player in gaslight's own player view places their own token and the narrator's
 board materialises it from the move that follows. The phone does no such thing:
 it writes a name and a wound count into the room's `players` collection and
 never touches `moves`. So the roster showed a row marked "no token" and there
-was nothing to press. Not awkward — impossible.
+was nothing to press. Not awkward, impossible.
 
 Every roster row now carries the button, including the ones that are only
 presence. `placeTokenForPlayer()` in `sync.js` sets `playerUid`, which is the
@@ -218,8 +218,8 @@ other thing a narrator wants from this list, and it used to be on the sheet
 only.
 
 That rule was written once, in `sheet.js`, and every new way to place a token
-was a fresh chance to get it wrong. It now lives in `placement.js` —
-`centreWorld()`, `dropToken()`, `bringToCentre()`, `placeOrBring()` — which the
+was a fresh chance to get it wrong. It now lives in `placement.js`
+(`centreWorld()`, `dropToken()`, `bringToCentre()`, `placeOrBring()`), which the
 sheet, the roster and the party's minions all go through. A token goes on a
 token layer whatever the layers panel has selected, and it lands snapped at the
 middle of what the narrator is looking at.
@@ -251,7 +251,7 @@ a condition there, so a look cannot be given to a condition the rules do not
 have.
 
 **Burning is not in it.** The roadmap asked for Burning to flicker, but Check20
-has no Burning condition — fire is a damage type in `damage.json`. Inventing
+has no Burning condition: fire is a damage type in `damage.json`. Inventing
 one would put it in the picker, in Press On and on the phone. The day the data
 grows one, it is a line in the table and a flicker in the renderer.
 

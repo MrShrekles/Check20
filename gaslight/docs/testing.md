@@ -6,7 +6,7 @@ such as **One look** is a section heading; the README's index says which file ho
 ## Testing
 
 Some of this is now automated. The rest is yours, and the list is deliberately
-short — it is the things that are quick to check and easy to get wrong, not
+short: it is the things that are quick to check and easy to get wrong, not
 every feature in the app.
 
 ### What `npm run check` catches
@@ -23,7 +23,7 @@ Three passes, and each was added the day a bug got past the ones before it.
    link time with every handler unwired.
 3. **Is every cross-module name a file uses actually imported?** `w2s(...)` was
    called in `tools.js` and never imported there. That parses, it links, and it
-   throws a ReferenceError on the first `pointerdown` — so every click in the
+   throws a ReferenceError on the first `pointerdown`, so every click in the
    app stopped working, with nothing in the console until someone clicked.
    Neither pass above sees it, because nothing is *missing*; a name is simply
    not there. So every name any module exports is known project-wide, and a
@@ -32,7 +32,7 @@ Three passes, and each was added the day a bug got past the ones before it.
 Pass 3 needs to know what is code and what is not, and the first version used
 regexes for that. It was not up to it: a template literal with a nested
 template in its `${}` leaked its contents, and `/^[+-]?\d+$/` looked like a
-division followed by an identifier — both of which showed up as "uses `$`
+division followed by an identifier, both of which showed up as "uses `$`
 without importing it". A checker that cries wolf gets muted, so it is a
 character scanner now, with a mode stack for nested templates.
 
@@ -45,7 +45,7 @@ npm test          # every tests/*.test.mjs, each in its own process
 npm run keys      # prints keymap.js into the Hotkeys list below
 ```
 
-No dependencies — it is all plain Node, so there is nothing to install.
+No dependencies: it is all plain Node, so there is nothing to install.
 
 `npm run check` walks `scripts/` and `../scripts/check20/`, names files by
 their path, resolves `./` and `../` imports against the importing file, checks
@@ -62,8 +62,8 @@ colliding. A new area gets a new file.
 
 | File | Assertions (2026-10-19) | Pins |
 |---|---|---|
-| `logic.test.mjs` | 4202 | the rules the table promises — wounds, armor, the floor at 0 and Injured, healing, successes, Advantage, dice formulas — and everything DOM-free here: `moveItem`, scenes and their round trip, the encounter shape, folders, keys, ranges, isometric cells |
-| `rules-core.test.mjs` | 109 | the shared folder: the re-exports are the same functions, Advantage over 4000 rolls, every number rule, the Mana sum and its parts, grants, the phone's step keys, class-text detection against the real `class-new.json` and `classes.json`, Mana while the class text is loading, the bridge, and — reading `active-sheet.js` as text — no plain 2d20, no hand-summed check total, no old regex |
+| `logic.test.mjs` | 4202 | the rules the table promises: wounds, armor, the floor at 0 and Injured, healing, successes, Advantage, dice formulas: and everything DOM-free here: `moveItem`, scenes and their round trip, the encounter shape, folders, keys, ranges, isometric cells |
+| `rules-core.test.mjs` | 109 | the shared folder: the re-exports are the same functions, Advantage over 4000 rolls, every number rule, the Mana sum and its parts, grants, the phone's step keys, class-text detection against the real `class-new.json` and `classes.json`, Mana while the class text is loading, the bridge, and (reading `active-sheet.js` as text) no plain 2d20, no hand-summed check total, no old regex |
 | `character-shape.test.mjs` | 92 | one character shape: every older save loads, the phone's save survives a trip through the shape and back exactly, step keys for the two-opening-step classes, feature keys and overrides, the room summary, the vitals the table writes back |
 | `cards.test.mjs` | 263 | every message type either app posts, built the way its own code builds it and drawn by both the table's `drawCard` and the phone's `renderChatCard` (in a sandbox), each saying the same total, kept die, successes, damage, target and text; the tray model |
 | `parity.test.mjs` | 79 | what the companion had and the table did not: Recover Mana held to the phone's arithmetic, custom resources, and the Rules lists against the real `damage.json`, `conditions.json` and the phone's own `REF_ACTIONS` |
@@ -71,17 +71,17 @@ colliding. A new area gets a new file.
 | `css-tokens.test.mjs` | 121 | the shared look, read as text: every `var(--x)` without a fallback is defined, every dark token has a light value, no old gaslight name outside `base.css`, every companion font size scales |
 | `accent.test.mjs` | 10 | a character's colour pair carried from the phone, and only `#rrggbb` accepted |
 | `tokens.test.mjs` | 106 | notes on tokens and who may read them, condition looks keyed to `conditions.json`, height on the ruler |
-| `align.test.mjs` | 50 | align to grid on square and isometric scenes — every corner of the image's grid lands, not only the two clicked — and the isometric lines on the cells' edges |
+| `align.test.mjs` | 50 | align to grid on square and isometric scenes: every corner of the image's grid lands, not only the two clicked, and the isometric lines on the cells' edges |
 | `undo.test.mjs` | 67 | every kind of action moving and coming back, groups, deletions in order, the fifty-action ceiling, the per-scene rule, the keys |
 | `layers-images.test.mjs` | 133 | what a click reaches across layers, hidden and locked layers, a player's hand, the second-click and Alt-click steps, image items and their migration |
 | `journal-sync.test.mjs` | 75 | journal visibility, the room payload, notes by uid, the narrator's write plan, and the player rule's mirror |
 | `order.test.mjs` | 57 | the order across scenes, conditions that count down, resting the party, the end-of-fight card |
 
 Importing the modules is half the point. **`node --check file.js` does not
-catch a syntax error in an ES module** — Node tries CommonJS, meets `import`,
+catch a syntax error in an ES module**: Node tries CommonJS, meets `import`,
 falls back to ESM detection and swallows it. A literal newline inside a string
 in `generators.js` passed `node --check` and took the entire app down with
-`Uncaught SyntaxError` — every handler unwired, the page still painting
+`Uncaught SyntaxError`: every handler unwired, the page still painting
 perfectly from its static markup. `npm run check` copies each file to `.mjs`
 first, which makes Node parse it as what it is, and then resolves every named
 import so a missing export fails here rather than at link time in the browser.
@@ -89,7 +89,7 @@ Both cases are verified against deliberately broken files. The companion's
 classic scripts (`active-sheet.js`, `narrator.js`, `chat-cards.js`) are not
 modules; they were checked with `node --check` on `.cjs` copies.
 
-Only DOM-free modules can be imported in Node — `character.js`, `dice.js`,
+Only DOM-free modules can be imported in Node: `character.js`, `dice.js`,
 `state.js`, everything in `scripts/check20/`, and the many files here marked
 "no DOM" in the module table. Testing the rest needs a browser and is not worth
 automating yet.
@@ -119,7 +119,7 @@ error on load.
 - [ ] **Initiative**: Next past the last combatant bumps the round and says so
       in chat; Clear resets it to 1; clicking a linked chip brings the view to
       that token at the same zoom.
-- [ ] **A table saved before 2026-09-22 still loads** — monster PL tweaks
+- [ ] **A table saved before 2026-09-22 still loads**: monster PL tweaks
       migrate from the old `plOverrides` shape to `tweaks`.
 - [ ] **The health ring** does not collide with the dashed selection ring, and
       a character token's ring follows damage applied from the rail.
@@ -128,15 +128,15 @@ error on load.
 
 - [ ] **Scenes keep their maps.** Draw on scene one, add a scene, draw on it,
       go back: both drawings are where they were left, and so is the camera.
-      This is the one that matters — a scene that loses a map loses work.
+      This is the one that matters: a scene that loses a map loses work.
 - [ ] **A table saved before today still loads** as a one-page table with
       everything on it, and saving it again gives a `scenes[]` file.
 - [ ] **The preview** fills in after a moment on the card you are looking at,
       and updates when you leave a scene.
 - [ ] **Per-scene lighting**: turning lighting off on one scene leaves the
       next one lit, and the Rooms sub bar's toggle agrees with the scene's cog.
-- [ ] **The wash** sits under the darkness — a dark room stays as dark as it
-      was — and does not tint the selection ring, a ping or the hover plate.
+- [ ] **The wash** sits under the darkness: a dark room stays as dark as it
+      was: and does not tint the selection ring, a ping or the hover plate.
 - [ ] **Delete the open scene** falls to its neighbour; deleting the last one
       is refused.
 - [ ] **Windows**: drag one off the river and it floats; drag it back and it
@@ -146,7 +146,7 @@ error on load.
 - [ ] **The build fold** opens itself when Draw is chosen with `D`, and its
       button is lit while a build tool is live.
 - [ ] **Player mode** hides the scene bar, the build fold, Layers, the book and
-      the generators — and still shows the order.
+      the generators, and still shows the order.
 - [ ] **Folders**: dragging one card onto another makes a folder holding both;
       dropping a third on the folder tile joins it; dropping one back on the
       strip loosens it; renaming the tile renames it for every scene inside;
@@ -156,7 +156,7 @@ error on load.
 - [ ] **The ruler**: drag measures and lets go; click, click, click lays a path
       whose total is more than the straight line across it; Alt-release leaves
       it on the map; Escape clears the ruler before it clears the selection.
-- [ ] **The band** is right at the edges — 10ft reads Reach, 11ft reads Short,
+- [ ] **The band** is right at the edges, 10ft reads Reach, 11ft reads Short,
       200ft reads Medium, 201ft reads Long.
 - [ ] **Snap on** gives whole cells; snap off measures where you point.
 - [ ] **A selected character token** adds the movement line, and a player never
@@ -174,7 +174,7 @@ error on load.
 - [ ] **Grab the map**: click selects it, drag moves it, a corner resizes it
       about the opposite corner, Delete removes it, Escape deselects before it
       touches the token selection.
-- [ ] **The Erase tool does not resize the map** — the corner handles belong to
+- [ ] **The Erase tool does not resize the map**: the corner handles belong to
       Select only.
 - [ ] **A map survives a reload.** It did not: the scene reader hand-listed
       the fields it carried, so every refresh dropped the battlemap, reset the
@@ -187,18 +187,18 @@ error on load.
 - [ ] **Save and Load** are in the settings menu and still work.
 - [ ] **Clicking works at all.** `w2s` was used in `tools.js` without being
       imported, which threw on the first pointerdown and killed every click in
-      the app — tokens, maps, doors, the marquee. `npm run check` now catches
+      the app: tokens, maps, doors, the marquee. `npm run check` now catches
       that class; see **Testing**.
 - [ ] **Scene scale**: set a scene to miles and the ruler stops naming bands
       and stops comparing to movement.
-- [ ] **Dim and Wash are buttons now** — setting either no longer drags the
+- [ ] **Dim and Wash are buttons now**: setting either no longer drags the
       scene card into a folder.
 - [ ] **Text size** at Larger does not break the sheet rail, the roll cards or
       the turn cards, and survives a reload without a flash of the old size.
-- [ ] **The river is invisible when empty** — no line down the left of the map
+- [ ] **The river is invisible when empty**: no line down the left of the map
       with nothing docked.
 
-**Live sync, 2026-09-27.** The first feature that writes to a shared server —
+**Live sync, 2026-09-27.** The first feature that writes to a shared server,
 so the first one where a mistake is not fixed by a reload. Two browsers,
 narrator and player, on the same room code.
 
@@ -208,13 +208,13 @@ narrator and player, on the same room code.
 - [ ] **A player joins a room the narrator has never seen them in** and a
       token appears on the narrator's map named after them.
 - [ ] **The narrator switches scene and the player follows.**
-- [ ] **A player cannot move anything but their own token** — the rules refuse
+- [ ] **A player cannot move anything but their own token**: the rules refuse
       a write to `board/`, and the app refuses the drag.
 - [ ] **No echo.** Two browsers open, nobody touching anything: the board is
       not being rewritten in a loop. Watch the Firestore usage graph.
 - [ ] **Drawing a lot** eventually warns about the size rather than failing
       silently. 200 pencil strokes is about 343KB; the warning is at 700KB.
-- [ ] **Offline** — pull the network and the table keeps working locally, and
+- [ ] **Offline**: pull the network and the table keeps working locally, and
       the room badge says so.
 
 **Companion parity and hidden layers (G0.1, G1.1), 2026-10-14.** Two browsers
@@ -249,7 +249,7 @@ same room.
       Spirit's Mana has no button.
 - [ ] Click it: the tray opens titled *Mana Recovery (…)*, on the casting check
       with the reason, Advantage buttons, **Recover** as the action. The card in
-      chat has no success line, and has *Recovered N Mana — now X/Y*. The tile
+      chat has no success line, and has *Recovered N Mana, now X/Y*. The tile
       updates. With Mana full, the card says *Mana already at maximum.* With
       "Ask before rolling" off, Recover rolls at once.
 - [ ] **Spells panel.** The Mana line has the same Recover button, and it does
@@ -326,7 +326,7 @@ same room.
 - [ ] Boneclad, Spirit 7: Mana max 9; the Mana pill's tooltip says "3 from
       Spirit 7 + 6 from Boneclad, step 0 · casts on Spirit, Boneclad, step 0".
       Wizard: Mana = Spirit/2 + Intellect, and a spell offers Intellect first.
-- [ ] Merchant: no phantom +3 Mana any more — a Merchant's max drops by 3.
+- [ ] Merchant: no phantom +3 Mana any more; a Merchant's max drops by 3.
       Expected, and worth telling players.
 - [ ] Buy a path step → the grant dialog opens; pick +1 Agility → Agility
       rises and the step shows "+1 Agility"; tap it, change to +1 Mana → Mana
@@ -338,7 +338,7 @@ same room.
       phone, and a phone roll shows its die at the table.
 - [ ] Table: a character with class and path set shows the source line on
       Health; Mana max includes the class pool once class data loads (the first
-      paint may show Spirit's share for a moment — Mana current must **not**
+      paint may show Spirit's share for a moment; Mana current must **not**
       drop). The Health cog's Mana base placeholder shows the worked number,
       and Casts on's first option names the source and clears an override. The
       Spells panel's Mana tooltip and the cast tray's "why" name the step.
@@ -349,9 +349,9 @@ same room.
 **One look (G0.5), 2026-10-15.** In each, look for text that cannot be read, a
 panel that has lost its edge, and anything that flashes on load.
 
-- [ ] Table, dark: looks as before — teal, gold, cream; nothing missing a
+- [ ] Table, dark: looks as before: teal, gold, cream; nothing missing a
       border.
-- [ ] Table, light: every panel — chat, Journal, Party, Rules, the rail's six
+- [ ] Table, light: every panel: chat, Journal, Party, Rules, the rail's six
       sections, roll cards, the token card, minion cards, the scene strip, the
       Map window, Settings. Gold headings are a deeper gold, teal labels
       darker. Condition chips, card buttons (Attack / Init / Book / Style) and
@@ -398,7 +398,7 @@ because it changes what every isometric scene looks like.
       follow the art, and the result is still right.
 - [ ] **Align on an isometric map**: left and right points of a strip of
       diamonds, "N across, 0 down".
-- [ ] **Undo a drag**, a group drag, an arrow nudge — each is one Ctrl+Z. Undo
+- [ ] **Undo a drag**, a group drag, an arrow nudge: each is one Ctrl+Z. Undo
       a Delete of several things: they come back in the same drawing order.
       Undo the eraser, the property panel's Delete and the group card's Delete.
 - [ ] **Undo a new token**: the card that opened for it closes. **Redo** with
@@ -453,7 +453,7 @@ G4), 2026-10-15.**
       not change what the phone lists. A token on a narrator-only layer of
       scene A still reads as hidden on the phone while the table is on B.
 - [ ] Player mode, with the player's token on a scene that is not open: rename
-      the character on the phone, reload the table — the token on the other
+      the character on the phone, reload the table: the token on the other
       page has the new name.
 - [ ] **Durations.** The picker's *For [ ] rounds* line fits the token card at
       the default and a large text size. Type 2, pick Bleeding: the pip reads
@@ -478,7 +478,7 @@ G4), 2026-10-15.**
 Selection first, since it changes every click.
 
 - [ ] A token on a drawing on a map, Tokens not active: click takes the token;
-      switch the active layer to Map and click again — still the token.
+      switch the active layer to Map and click again: still the token.
 - [ ] Click the same spot again, slowly (over half a second): the drawing, and
       the toast says "Underneath: …"; again: the map; again: the token.
       Double-clicking a token on a drawing opens its card and does *not* select
@@ -532,7 +532,7 @@ saved on A to a slot, signed in.
       still edited, no roll button; the save has `featureOverrides['Entry:i']`
       as `{ effect, hideRoll: true }`.
 - [ ] **A → B.** Use Press On once on A, then join the room on B: within a few
-      seconds B shows A's character — the same wounds, steps, Press On used,
+      seconds B shows A's character: the same wounds, steps, Press On used,
       the edited step's text and no roll button on it.
 - [ ] **B → A.** Take 3 damage on B; about 3s later A (open) shows it without a
       reload, and so does the narrator's party list. Add Bleeding with a
@@ -614,7 +614,7 @@ without a room, then the narrator page, then the table.
 - [ ] Narrator page: every card type draws; voting, delete and undo, the
       damage-table button and reactions still work; Report writes to
       `reports/`; a monster's roll button posts a card with a number.
-- [ ] Table: cards look as before — the duel layout, the d20 shape, the note
+- [ ] Table: cards look as before: the duel layout, the d20 shape, the note
       card's named pieces, turn and round markers, polls, the target pill, a
       card lifting on sidebar hover. A phone weapon attack, feature, recovery,
       initiative call and damage-table roll each draw as a card, not a blank
@@ -652,7 +652,7 @@ Scenes and windows, 2026-09-24:
 - **A table has pages.** Each scene keeps its own map, layers, grid, camera,
   lighting and colour wash. The strip across the top of the stage shows each
   one as a preview of how it looked when you left it; the cog on a card opens
-  what that scene *is* — name, lighting, dim, wash — rather than what is on
+  what that scene *is* (name, lighting, dim, wash) rather than what is on
   it. See **Scenes** for the model and the one thing that can go wrong with it.
 - **Four panels became one kind of thing.** Initiative, Layers, the monster book
   and the generators are windows: drag them, fold them to a line, lock them
@@ -668,7 +668,7 @@ Scenes and windows, 2026-09-24:
 - **A text size setting**, four steps, scaling all 352 font sizes in the
   stylesheets from one variable.
 - **A ruler** (`M`), with waypoints for measuring round a corner, pinned lines,
-  and Check20's own range bands — Melee, Reach, Short, Medium, Long — parsed
+  and Check20's own range bands (Melee, Reach, Short, Medium, Long) parsed
   out of the glossary rather than hardcoded.
 - **Battlemaps**, from any of three places: kept in this browser (the default,
   free and offline), uploaded to the room, or linked. Drop one on the table.
@@ -680,7 +680,7 @@ Scenes and windows, 2026-09-24:
   lines.
 - **`npm run check` has a third pass**, for a name used but never imported.
   That bug class had taken the whole app down twice.
-- **The scene cog is a cog**, and its sliders are buttons — a slider inside a
+- **The scene cog is a cog**, and its sliders are buttons: a slider inside a
   draggable card dragged the card.
 
 Features and chat, 2026-09-24:
@@ -688,7 +688,7 @@ Features and chat, 2026-09-24:
 - **A feature says what it does while it is shut.** A closed card carries the
   first sentence and a *Read more*, instead of nothing. Eleven path steps used
   to be eleven names; you had to unfold each one to find out which was which.
-- **A family is one card.** The base *is* the disclosure now — its head, tags
+- **A family is one card.** The base *is* the disclosure now: its head, tags
   and buttons when shut, its own text and its upgrades nested inside it when
   open. There is no separate grey `Bloodletting 4` bar above it any more:
   Bloodmark and Regen are not four features, they are how Bloodletting behaves.
@@ -699,8 +699,8 @@ Features and chat, 2026-09-24:
   `pre-wrap`).
 - **The dice are behind a button.** The check row, the d4–d% row and the slash
   hints fold into `#chatTools`, opened by the `d20 Dice` toggle. They took a
-  third of the panel to sit there unused, and whatever comes next — a GIF
-  keyboard, emotes — has somewhere to live.
+  third of the panel to sit there unused, and whatever comes next (a GIF
+  keyboard, emotes) has somewhere to live.
 
 Offline and visual work, 2026-09-22:
 
@@ -711,7 +711,7 @@ Offline and visual work, 2026-09-22:
 - **Chat notifications.** A count on the Chat tab while you are looking
   elsewhere, and a toast for anything that happens to the character in the rail.
 - **Rolls jump to Chat**, so an attack shows its result without a click.
-- **Roll cards read along one line** — label, the dice that landed, then the
+- **Roll cards read along one line**: label, the dice that landed, then the
   total. They only stack on a narrow screen. An attack puts its check and its
   damage **side by side** (`duel` on `.rcbody`), wrapping to stacked when the
   sidebar is dragged under about 300px. The class had been in the markup since

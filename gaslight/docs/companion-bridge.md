@@ -65,7 +65,7 @@ value stays a word.* That is why a feature's buttons said `Influence` and
 `2d6 + PL` while gear's said nothing at all.
 
 It was solving the wrong problem. Those facts were **already in the tags**,
-printed a second time on the buttons — so the row paid for them twice and came
+printed a second time on the buttons, so the row paid for them twice and came
 out two shapes wide. The companion puts the check and the damage in the tags
 and a plain roll icon on the button, and that is right:
 
@@ -76,7 +76,7 @@ So a feature now gets roll, damage, send, edit, in icons; gear gets attack,
 send, edit. The tooltip and the `aria-label` keep the words for the first time
 somebody meets one, and for anybody reading with their ears.
 
-`attack` and `roll` are drawn apart on purpose — one is a sword and the other a
+`attack` and `roll` are drawn apart on purpose: one is a sword and the other a
 die. A weapon's attack is not the same gesture as rolling a feature's check,
 even though both end in a d20.
 
@@ -88,12 +88,12 @@ one button per damage formula.
 
 Those formula buttons rolled damage with **no cast in front of them**, which is
 the same thing the weapons' bare `Damage` button was doing and is not what
-Check20 asks for — damage follows the thing that earned it. `askRoll` already
+Check20 asks for: damage follows the thing that earned it. `askRoll` already
 carries the first formula with the cast itself, so the button was offering a
 worse version of what casting already did.
 
 So a tier has the two verbs a weapon has: **cast**, and **send**. Sending puts
-the effect in front of the table with *every* formula as a roll button — which
+the effect in front of the table with *every* formula as a roll button, which
 is the only place the second and third were ever reachable from anyway, since
 only the first rode along with the cast.
 
@@ -113,7 +113,7 @@ lists are used differently:
   one shuts the last. You are looking for something, and two walls of prose
   open at once is further from finding it.
 - **Favourites** is your own handful, and you open one because you are about to
-  cast it. Several can be open at once — shutting the one you had ready because
+  cast it. Several can be open at once: shutting the one you had ready because
   you glanced at another would be the list undoing your preparation.
 
 Shut is the default, because the head already says how many tiers a spell has
@@ -178,16 +178,16 @@ and both apps run them. Gaslight imports them (its own `dice.js` and
 `character.js` re-export them, so most modules here never name the shared
 path, and the tests check the re-exports are the same functions, not copies);
 the companion, a classic script, reads them as `window.Check20`, which
-`scripts/check20/bridge.js` sets — one `<script type="module">` placed before
+`scripts/check20/bridge.js` sets: one `<script type="module">` placed before
 the page's classic scripts. The companion's boot is wrapped in `whenCheck20()`:
 it runs at once if `window.Check20` exists, else on `check20-ready`, and after
 6 seconds with neither it says the rules failed to load rather than booting a
 half-working sheet.
 
-`dice.js` is the dice. `rules.js` is the rules on plain numbers — check cap,
+`dice.js` is the dice. `rules.js` is the rules on plain numbers: check cap,
 wounds, Mana's sum, movement, low light, damage through armor, healing, step
 grants, Press On's gains, what a rest clears, Mana recovery, the order's
-grouping — so a caller with any character shape can use them. `character.js`
+grouping, so a caller with any character shape can use them. `character.js`
 is the same rules read off the table's character shape. `detect.js` reads Mana
 and the spellcasting check out of class text.
 
@@ -200,7 +200,7 @@ Careward's bought "Intellect is your Spellcasting check" is found, which the
 phone never did). The sheet says where each came from, and the Health cog's
 Mana base and Casts on remain as overrides. A sentence about getting Mana back,
 giving it away, spending it, or only having it while something is true is not
-a pool, and is skipped — the phone's old catch-all counted Merchant's "restore
+a pool, and is skipped: the phone's old catch-all counted Merchant's "restore
 +3 Mana", **so every Merchant had 3 Mana it should not, and now drops by 3**.
 Conditional pools (Mossheart's "while in a natural environment") and
 restricted casting checks (Aberrant's "for these spells") are left for the
@@ -224,14 +224,14 @@ it once. It returns null while `class-new.json` is still loading, and
 Boneclad's 9 to Spirit's 3 during a slow load would lose the 6 permanently.
 
 **Where the table shows it.** A quiet line on Health under Movement and Low
-light — `Mana 9: 3 from Spirit 7 + 6 from Boneclad, step 0 · casts on Spirit,
-Boneclad, step 0` — hidden for a character with no Mana and no named casting
+light: `Mana 9: 3 from Spirit 7 + 6 from Boneclad, step 0 · casts on Spirit,
+Boneclad, step 0`, hidden for a character with no Mana and no named casting
 check; the Health cog's Mana base placeholder and tooltip; Casts on's first
 option, which clears the override; the Spells panel's Mana tooltip; and the
 cast tray's "why".
 
 **Step grants are rules** (D12), so the phone asks too: checking a path or
-talent step past step 0 opens the same choice — +1 Mana, +1 Class Resource
+talent step past step 0 opens the same choice, +1 Mana, +1 Class Resource
 (disabled, with the reason, when there is none), or +1 to any check (disabled
 at 15). "Decide later" leaves a badge that reopens it. Grants are stored in the
 table's key shape (`'Boneclad:3'`), and the class resource splits into
@@ -249,14 +249,14 @@ Built 2026-10-19 (G0.6, decision D11). Written, parsed and tested in Node,
 not observed.
 
 A chat message is drawn the same on the phone and at the table.
-`scripts/check20/cards.js` turns any message either app has posted — a
+`scripts/check20/cards.js` turns any message either app has posted (a
 roll, a weapon attack, a feature, dice, a note, a damage-table result, a
-poll, a turn, a round, a recovery, a plain line — into one description
+poll, a turn, a round, a recovery, a plain line) into one description
 (`cardModel`), and draws that description with one set of `c20-*` class
 names (`renderCard`). The table calls it through `rollcards.js`
 `drawCard()`; the phone and the narrator page through `chat-cards.js`
-`renderChatCard()`. Each passes its own small say in how — glossary links
-or markdown, Provoke as a line or a button — and styles the classes in its
+`renderChatCard()`. Each passes its own small say in how: glossary links
+or markdown, Provoke as a line or a button; and styles the classes in its
 own sheet. What the card *says* is decided once.
 
 A model has a `kind` (check, dice, note, table, recovery, call, poll, turn,
@@ -274,7 +274,7 @@ on both screens. The natural 20 or 1 is worked out from the kept die, so no
 |---|---|---|
 | Inline text | glossary terms linked | `*bold*`, `_italic_`, `~~struck~~`, `` `code` `` |
 | Long prose | never folded | folded past 240 characters, Show more |
-| Provoke | a line, "Missed — can be Provoked" | a button that posts Provoke!; a line when the narrator has locked provoking |
+| Provoke | a line, "Missed: can be Provoked" | a button that posts Provoke!; a line when the narrator has locked provoking |
 | Damage table | offered when `damage.json` is loaded and auto-roll has not already rolled it | offered when `window.damageData` has the type |
 | Initiative call | says it | a Roll button |
 
@@ -292,9 +292,9 @@ panel (`askRoll()` in `rolltray.js`), the phone as its roll drawer
 `rollMessage()`, so a phone roll and a table roll are the same message.
 
 **The phone's one tray.** The check drawer, the feature roll modal, the spell
-roll modal and the weapon modal's own roll are gone; five ways in — a check
+roll modal and the weapon modal's own roll are gone; five ways in (a check
 tile, a feature's roll button (with **Damage only**), a spell's Cast (with a
-**Spend N Mana** box), the weapon modal's **Attack…**, and Recover Mana — open
+**Spend N Mana** box), the weapon modal's **Attack…**, and Recover Mana) open
 one tray in the roll drawer, the phone's bottom sheet. The weapon modal is now
 an editor. Behaviour that changed on the phone, deliberately, and worth telling
 players: Provoke is offered on attacks only (a weapon, or a roll with damage),
@@ -316,8 +316,8 @@ it.
 - Mana max = floor(Spirit / 2) + **the class's pool, read from its text**
   (and the spellcasting check, where the class says "Mana equal to your
   spellcasting check") + bonus + step grants, unless `res.mana.flat` is set,
-  which replaces the first three outright. **An empty flat is not zero** — it
-  means work it out — so the field stores `null`, and an explicit 0 really is
+  which replaces the first three outright. **An empty flat is not zero**: it
+  means work it out, so the field stores `null`, and an explicit 0 really is
   0. Whether the class pool should *replace* Spirit's share rather than add to
   it is a ruling still owed (ROADMAP.md); it is one line in `manaFrom()`.
 - Spells cast on **the check the class names** ("Intellect is your
@@ -329,15 +329,15 @@ it.
 - One grid cell is 5 ft.
 - Chat: `/c +3 adv` for a check, `/r 2d6+3` for raw dice.
 - **Press On** heals by the roll + the Survival total (at least 0) and repairs
-  by the roll + the Crafting total (at least 1), totals with grants and the cap
-  — `pressOnGains()`. It also clears the short (`press`) conditions.
+  by the roll + the Crafting total (at least 1), totals with grants and the cap:
+  `pressOnGains()`. It also clears the short (`press`) conditions.
 - **A Long Rest** clears what a rest ends, by `CONDITION_CLEARED_BY` read off
-  `data/conditions.json` — `conditionsCleared()` — and takes Injured off,
+  `data/conditions.json` (`conditionsCleared()`) and takes Injured off,
   since wounds are full and healing ends Injured. It leaves Broken. Both apps
   use the same table since the review fixes; the phone used to wipe
   everything, and Gaslight used to leave a fully rested character Injured.
 - **Recover Mana** rolls the casting check and gives back that much Mana, up
-  to the maximum — `recoverManaTo()`. A roll below zero recovers nothing. It is
+  to the maximum: `recoverManaTo()`. A roll below zero recovers nothing. It is
   offered to a character whose class names a casting check or who has one set
   by hand (`castingSource(ch).how !== 'default'`), not to one with only
   Spirit's Mana.

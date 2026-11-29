@@ -16,12 +16,12 @@ stepped on, and the initials go with it.
 So the token is a circle on both grids, and what says where it *stands* is a
 mark on the floor: an ellipse the shape of the cell, with the disc lifted clear
 of it. That is how isometric games have drawn units since they existed, and it
-is why two tokens on neighbouring tiles still read as two — their marks are a
+is why two tokens on neighbouring tiles still read as two: their marks are a
 cell apart even where the discs overlap.
 
 **The disc is smaller than its footprint**, by `ISO_DISC`. On a square grid a
 token is its cell, which is right: the circle and the square say the same thing
-about how much floor it takes up. Lifted off a mark, the full size is too much —
+about how much floor it takes up. Lifted off a mark, the full size is too much:
 the disc is the creature and the mark is the floor it stands on, so the creature
 has to be smaller than its footprint or the two read as one object seen twice.
 
@@ -57,7 +57,7 @@ the same on a square grid.
 ### What follows the disc
 
 Everything that rings a token goes through `tokenArc()`, which is now a plain
-`ctx.arc` — the health ring, the hover, the turn glow, the cover arc, the
+`ctx.arc`: the health ring, the hover, the turn glow, the cover arc, the
 selection. The badges and condition pips used to multiply their offsets by the
 squash factor and no longer need to. The flight tether runs to the disc rather
 than to the point it is lifted off, or it stopped short of the token it was
@@ -68,7 +68,7 @@ floor, and another in the air beside it would be saying two different things
 about where the creature is.
 
 **Picking accepts either shape.** The disc, because clicking the picture is what
-anyone does — and the mark, because it is drawn, it is the size of a cell, and
+anyone does, and the mark, because it is drawn, it is the size of a cell, and
 it is the part that says where the creature is, so somebody aiming at it is
 aiming at that token. On a square grid there is no lift, the two shapes are the
 same circle, and the second test never fires.
@@ -78,7 +78,7 @@ same circle, and the second test never fires.
 `drawWallsAndDoors()` ran after the layer loop, so a room's outline painted over
 every token inside it: a creature standing against the far wall was drawn
 *behind* it, and one in a doorway was cut in half by the door. Layer order said
-the opposite — Tokens sits above Map and Drawings — so the picture was
+the opposite: Tokens sits above Map and Drawings, so the picture was
 disagreeing with the panel that claims to control it.
 
 It now runs with `drawRoomsBase()`, before the items. A wall is scenery.
@@ -87,7 +87,7 @@ Something standing in front of it is in front of it.
 ## Isometric cells
 
 Roll20 has an isometric grid, and it is **a grid type, not a camera
-projection** — which is the whole reason this was cheap. The map stays flat,
+projection**, which is the whole reason this was cheap. The map stays flat,
 tokens stay circles, nothing is skewed, and until B19 nothing was depth-sorted
 (see **Standing objects** below). Only the lattice changes.
 
@@ -96,8 +96,8 @@ map is the art.** A projection would have meant rewriting `w2s`/`s2w`, turning
 every circle into an ellipse, keeping text screen-aligned and depth-sorting the
 scene. A lattice is arithmetic.
 
-A diamond is twice as wide as it is tall — the 2:1 every isometric tileset has
-used since Civilization — so with the grid size `g` as the width, the centre of
+A diamond is twice as wide as it is tall (the 2:1 every isometric tileset has
+used since Civilization), so with the grid size `g` as the width, the centre of
 cell `(col, row)` is:
 
     x = (col - row) * g/2
@@ -108,17 +108,17 @@ than a search. The grid draws as two families of parallel lines, `y - x/2 = k`
 and `y + x/2 = k`, rather than a mesh that has to be walked.
 
 **A token is an ellipse on an isometric scene.** It is drawn as a circle of
-diameter `size × g`, which on a square grid is exactly the cell it stands in —
+diameter `size × g`, which on a square grid is exactly the cell it stands in,
 and on a diamond, which is `g` wide and `g/2` tall, is twice as tall as its own
 tile and sits over the two behind it. So its footprint becomes the diamond's
 bounding box, which reads as a base lying on the ground plane rather than a
 ball floating over it.
 
-Everything that rings a token — the health arc, the hover, the turn glow, the
-selection — goes through one `tokenArc()`, so none of them can drift out of
+Everything that rings a token (the health arc, the hover, the turn glow, the
+selection) goes through one `tokenArc()`, so none of them can drift out of
 step with the token. Badges and condition pips stay circles, because a pip
 squashed is a smudge and they are markers *on* the token rather than part of
-its shape — but where they sit follows the footprint, or they float off it.
+its shape, but where they sit follows the footprint, or they float off it.
 
 **Changing the grid size looks like zooming, and that is correct.** A token is
 `size × g` across, so it grows with the grid; what the grid size actually
@@ -131,19 +131,19 @@ site had to change.
 
 **The room preview draws the cells themselves**, not a rectangle where they
 would be on a square grid. It used to multiply the cell by the grid size to get
-a world position, which is true only for squares — on a diamond lattice cell
+a world position, which is true only for squares: on a diamond lattice cell
 (2,3) really sits at (-50, 125) and the preview drew it at (200, 300), three
 hundred pixels away, while changing exactly the right cells. The preview is now
 the same thing the release does, on either grid.
 
 Set it per scene in the Map window, beside the grid colour and size. 64
 assertions cover it, including a round trip of all 49 cells around the origin
-and the 2:1 ratio — a lattice that drifts off 2:1 stops matching the art it is
+and the 2:1 ratio: a lattice that drifts off 2:1 stops matching the art it is
 drawn over, which is the entire point of the mode.
 
 ### Rooms, walls, doors and darkness follow the cell
 
-They were `fillRect` and four axis-aligned edges, which is a square talking —
+They were `fillRect` and four axis-aligned edges, which is a square talking,
 so an isometric scene got square rooms over a diamond lattice.
 
 The fix rests on one invariant: **a cell's identity does not change with its
@@ -154,7 +154,7 @@ of this still means what it meant. Only the corners move.
 So there is one `cellCorners()` and one edge order, and both shapes answer it:
 **edge `i` is always the edge shared with `CELL_NEIGHBOURS[i]`.** That is what
 lets the wall loop stay four tests rather than growing a branch per grid type,
-and it is what the tests pin — the midpoint of my edge `i` must be the midpoint
+and it is what the tests pin: the midpoint of my edge `i` must be the midpoint
 of my neighbour's edge `i+2`, the same line described from both sides. Reorder
 the diamond's corners and six assertions fail at once.
 
@@ -169,14 +169,14 @@ Three details that only show up when you look:
   neither, and an axis-aligned bar reads as a stray mark rather than a door.
 
 `nearestEdge()` measures from edge midpoints rather than from a cell's sides,
-because a diamond has no side that is "left" or "top" — and the distance to a
+because a diamond has no side that is "left" or "top", and the distance to a
 midpoint answers the same question for both shapes without knowing which it is
 looking at.
 
 **Still missing:** a **diagonal measurement** rule for what a diagonal step
 costs, as Roll20's Page Settings has. It is a rules question before it is a
 code one: Check20 does not say (D8). The other half of what was listed here, an
-*Align to Grid* button, is built — see **Maps → Aligning a map to the grid**.
+*Align to Grid* button, is built; see **Maps → Aligning a map to the grid**.
 
 ### The isometric lines were in the wrong place
 
@@ -193,7 +193,7 @@ The top corner of cell (0,0) is `(0, -g/4)`, so its upper-right edge is
 `y - x/2 = -g/4`. `isoLineRange()` now returns an `offset` of `g/4` and the
 renderer adds it, and `tests/align.test.mjs` checks that every edge of 25
 cells lies on a drawn line and that no line crosses a diamond's centre. Cell
-identity, saved rooms and doors are untouched — only where the lines are
+identity, saved rooms and doors are untouched: only where the lines are
 painted moved. If it looks wrong, the revert is the `offset` in
 `isoLineRange()` and the two `+ r.offset` in `drawIsoGrid()`; the align maths
 does not depend on how lines are painted.
@@ -221,7 +221,7 @@ show/hide and lock; only the order mixes. Square maps are unchanged.
 ## Off the ground
 
 A top-down map has no room for height: a flying creature and the ground it is
-over are the same pixel. The answer is the one Homeworld used — a drop line to
+over are the same pixel. The answer is the one Homeworld used: a drop line to
 the plane below. The token is drawn shifted up the screen, and a dashed tether
 runs back to a flattened ring on the square it is actually over.
 
@@ -243,7 +243,7 @@ underneath.
 
 `+` and `−` on the token and monster cards move it a cell at a time, whatever
 a cell measures. Flying is a position rather than a condition, so it lives on
-the token and not on the sheet — it is not in `conditions.json`, it is not
+the token and not on the sheet: it is not in `conditions.json`, it is not
 cleared by a rest, and inventing a condition for it would have put it in the
 condition picker and in Press On, both of which would be lying.
 
@@ -260,12 +260,12 @@ and thirty up is 36.06.
 **On a token, the point is the token.** `rulerPoint()` asks `pick()` what is
 under the pointer, and on a token takes where it *stands* (`x`, `y`) and how
 high it is. Before this, measuring from a flying token started from the
-pointer — in the empty air above the wrong cell, since the token is drawn up
+pointer, in the empty air above the wrong cell, since the token is drawn up
 the screen from its square. Only what is drawn can be picked, so a player
 measuring to something on a hidden layer gets the floor. Empty floor still
 snaps to cell centres as before. The ruler snaps to a token under the pointer
-even when the measurement is not meant to be "to the token" — a corner placed
-on a big token snaps to its centre — which is probably right.
+even when the measurement is not meant to be "to the token": a corner placed
+on a big token snaps to its centre, which is probably right.
 
 **The label still rounds to the cell.** 36.06 ft reads `35 ft · 7 cells ·
 Short`, not 36, because every distance on the ruler is read to the nearest

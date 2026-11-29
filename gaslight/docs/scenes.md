@@ -5,7 +5,7 @@ such as **One look** is a section heading; the README's index says which file ho
 
 ## Scenes
 
-A table has pages. The road, the inn, the cellar under it — each is a scene,
+A table has pages. The road, the inn, the cellar under it: each is a scene,
 with its own map, its own layers, its own lighting and its own camera. The bar
 across the top of the stage is how you move between them.
 
@@ -18,19 +18,19 @@ been: `state.items`, `state.layers`, `state.light`, `state.grid`, `state.cam`,
 
 That is deliberate, and it is worth knowing why before changing it. Fifty-odd
 modules read `state.items` directly. Moving the live map behind
-`activeScene().items` would have touched every one of them to buy nothing —
+`activeScene().items` would have touched every one of them to buy nothing,
 only one map is ever being drawn. So switching writes the live fields back to
 the scene that is leaving and reads the arriving one's over the top.
 
-The arrays are taken by reference, so ordinary work — pushing an item, flipping
-a layer's visibility, dragging a token — writes through to the scene entry with
+The arrays are taken by reference, so ordinary work (pushing an item, flipping
+a layer's visibility, dragging a token) writes through to the scene entry with
 no bookkeeping at all. What does **not** write through is replacing a whole
 object, and there is one of those in the app: `zoomReset` does
 `state.cam = { x: 0, y: 0, z: 1 }`. That is what `syncActiveScene()` is for,
 and why it runs before a save and before every switch.
 
 **`SCENE_FIELDS` in `state.js` is the whole risk.** A field added to a scene and
-left out of that list looks fine — the reference sharing hides it — and then
+left out of that list looks fine: the reference sharing hides it, and then
 goes wrong on the first switch, quietly, by carrying one page's setting onto
 another. There is a test that fails if the list and `makeScene()` disagree.
 
@@ -50,7 +50,7 @@ another. There is a test that fails if the list and `makeScene()` disagree.
 A campaign that runs long ends up with thirty pages, and thirty cards in a row
 is not a strip, it is a filing problem.
 
-**Drag one scene onto another and they become a folder** — the same interaction
+**Drag one scene onto another and they become a folder**: the same interaction
 as the website's session board in `scripts/worldgen.js`, and the same one
 Roll20 uses. Drop a scene on an existing folder tile and it joins. Drop it on
 the strip itself and it comes back out. A folder is a tile the same size and
@@ -58,7 +58,7 @@ shape as a card, because in the strip it is the same kind of thing: something
 you drop a scene on, and something you open. Its name is edited in place on the
 tile; the arrow on it tips the folder out, leaving every scene loose.
 
-Underneath it is still **a plain string on the scene** — `''` is loose, anything
+Underneath it is still **a plain string on the scene**: `''` is loose, anything
 else groups. There are no folder objects, no tree, and nothing to clean up when
 the last scene leaves one: a folder exists exactly as long as something is filed
 under it, so a save carries no empty drawers and Firebase will have no second
@@ -78,14 +78,14 @@ The strip is **ten across and two deep**, then it scrolls. Fixed columns rather
 than `auto-fill`, so the cards are the same size whether there are three or
 thirty; seven columns under 1500px and five under 1100px. A scene's settings
 hang below its card, and a scrolling strip would cut them off, so while one is
-open the strip stops clipping — you are editing a page, not scrolling for one.
+open the strip stops clipping: you are editing a page, not scrolling for one.
 
 ### The preview
 
 The card in the bar shows the map as it looked when you last left it: the live
 canvas, drawn down to 160px and kept as a JPEG at quality 0.55, which lands at
 three or four kilobytes. Small enough to sit in the 2-second autosave, and
-honest — it is where you were, not a render of somewhere you have never been.
+honest: it is where you were, not a render of somewhere you have never been.
 
 It is taken when you leave a scene, when you open that scene's settings, and at
 most once every six seconds otherwise. `captureThumb()` returns `''` rather than
@@ -121,7 +121,7 @@ its board document, and reading boards to discover what to pre-load would spend
 a read per scene before a byte of map arrived. `nextFields()` in
 `nextscenes.js` lists **every** shared map on a marked scene, so a scene with
 two maps pre-loads both, and `nextButLocal()` warns in the cog if **any** map
-on a marked scene is only in the narrator's browser — that one has nothing to
+on a marked scene is only in the narrator's browser: that one has nothing to
 fetch. The open scene is read from its live items. `nextSceneIds` is
 informational: nothing reads it yet; it is there for the companion or a future
 "up next" hint on a player's screen.
@@ -160,8 +160,8 @@ What it costs, on Spark's 50K reads and 20K writes a day:
 |---|---|---|
 | Narrator marks or unmarks a scene | 1 (room doc) | 1 per screen listening to the room doc |
 | Narrator's first publish in a session | 1 (the lists, even if empty) | 1 per screen |
-| A player pre-loads one map of *n* parts | — | 1 + *n* (head, then parts), **once ever** per browser |
-| The same map when the scene opens | — | **0**, it is cached |
+| A player pre-loads one map of *n* parts | - | 1 + *n* (head, then parts), **once ever** per browser |
+| The same map when the scene opens | - | **0**, it is cached |
 
 A 3MB map is six parts, so seven reads. **Pre-loading does not add reads; it
 moves them earlier.** These are the same reads the first visit would have made.
@@ -182,13 +182,13 @@ than `next: false`.
   mid-fight no longer blanks the turn cards' wounds and colours. The open scene
   is searched first and its own shelf entry is skipped, since between switches
   that is either the same array or a stale copy of it. A card whose token is on
-  another page still shows everything, but clicking it does not move the view —
-  there is nothing on this page to move it to — and it does not light the
+  another page still shows everything, but clicking it does not move the view,
+  there is nothing on this page to move it to, and it does not light the
   token on hover.
 - **The player-token rename walks every scene.** It used to walk only
   `state.items`, so a player's token on another page kept its old name until
   that page was opened. Anything else that walks `state.items` still only sees
   the open scene; `itemsEverywhere()` in `order.js` is what to reach for when
-  that matters — the phones' Cast list already does (`castOf(theParty(),
+  that matters: the phones' Cast list already does (`castOf(theParty(),
   itemsEverywhere(state))`), so a minion hurt on another page reports its real
   wounds.

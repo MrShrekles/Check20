@@ -18,13 +18,13 @@ the same reason the loot pile is: the phones are already using it.
 **Those are two different things and they are kept apart on purpose.** The first
 is a *record*: it stays on the message, everyone sees the count, and it is there
 tomorrow. The second is a *broadcast*: one emoji, animated once on every screen,
-leaving nothing behind. A table wants both — a thumbs-up that persists, and a
+leaving nothing behind. A table wants both: a thumbs-up that persists, and a
 skull that spins across six screens and is gone.
 
 ### The listener had been throwing half the traffic away
 
 `chatsync.apply()` walked `snap.docs` and added anything whose `rid` was new.
-Which meant a document that **changed** was dropped on the floor — and a
+Which meant a document that **changed** was dropped on the floor, and a
 reaction is exactly that, a modification of a message that already exists. It
 now reads `docChanges()` too and takes `reactions`, and only `reactions`: the
 rest of a message is what somebody said, and a log that quietly rewrote that
@@ -49,7 +49,7 @@ at body-text size buries it.
 
 The hard part is "nothing but". The regex strips pictographs, skin-tone
 modifiers, the regional-indicator pairs that make a flag, the variation
-selectors and the zero-width joiner — everything a compound emoji is built out
+selectors and the zero-width joiner: everything a compound emoji is built out
 of. It deliberately does **not** use `\p{Emoji_Component}`, which looks like the
 one-property answer and includes the ASCII digits, because those are the bases
 of the keycap emoji. A log that drew "123" at 34px would be using it.
@@ -71,7 +71,7 @@ twice and differently.
 **Six animations**, on emoji-only messages only. That restraint is the
 companion's and it is right: an animation is a thing the emoji *does*, so there
 has to be an emoji for it to happen to. The keyframes are copied so the same
-press looks the same on a phone and on the laptop — a table watching one screen
+press looks the same on a phone and on the laptop: a table watching one screen
 react differently from another would read it as a bug. Anyone who has asked
 their system for less movement gets one quiet pulse instead, because the
 reaction still happened and they should still be able to tell.
@@ -82,7 +82,7 @@ the table reads completely differently from a column of names.
 
 **Report, for the narrator** (G0.6, 2026-10-19). The narrator (not player
 mode) sees the companion's 🚩 under any message that came from the room
-(`rid`) and was posted by somebody else — not on their own lines, and not on
+(`rid`) and was posted by somebody else, not on their own lines, and not on
 offline ones. It is the companion's control and flow, not a copy:
 `buildReportControl(msgId)` in `chat-cards.js` is the flag and reason picker,
 now in its own `.chat-report` wrapper so it can sit outside the phone's
@@ -95,7 +95,7 @@ calls it.
 ### The restraint is the whole trick
 
 Everything above is invisible until it is wanted. The chips stay once somebody
-has pressed one — a record that hides when you look away is not a record — but
+has pressed one: a record that hides when you look away is not a record, but
 the ＋, the animation row and the picker are all on hover.
 
 The companion shows its controls because a phone has no hover. A laptop does, so
@@ -134,20 +134,20 @@ wrong Vex: visible, and harmless.
 
 `rooms/{CODE}/chat` has had a synced chat since before Gaslight existed, read
 and written by `scripts/active-sheet.js`. Gaslight has been writing one line
-into it on join — the arrival notice — and never reading it back, so a player
+into it on join (the arrival notice) and never reading it back, so a player
 on their phone and a narrator at the table were talking into two different
 logs.
 
 **Nothing had to be designed for this.** Gaslight's message objects were built
-with the companion's field names from the start — `type`, `charName`, `text`,
-`time` and the roll-card fields — exactly so the two could be bridged.
+with the companion's field names from the start (`type`, `charName`, `text`,
+`time` and the roll-card fields), exactly so the two could be bridged.
 `chatsync.js` adds `author`, `uid` and `postedAt` on the way out, which is what
 `broadcastChatEntry()` already does on the companion side.
 
 **Every synced message carries `rid`, its Firestore document id.** A snapshot
 appends anything whose rid is not already in the log, which makes the whole
 thing idempotent: the initial backlog, a re-delivered document and a reconnect
-all land exactly once. It also removes the echo problem without a flag — your
+all land exactly once. It also removes the echo problem without a flag: your
 own send goes up with a rid you generated, so when it comes back down it is
 already there.
 
@@ -160,13 +160,13 @@ in the shared `CARD_TYPES` and the shared card draws them (see **One card, one
 tray**); only a type outside that list becomes a plain `msg`. It used to turn
 everything it did not know into `msg`, and the phone's `weapon-attack` and
 `feature`, and the narrator page's `recovery`, `initiative-call` and
-`dmg-table`, carry no `text` — so they arrived at the table as blank bubbles.
+`dmg-table`, carry no `text`, so they arrived at the table as blank bubbles.
 A line of text everyone can read beats a message silently dropped.
 
 **A narrator's delete reaches the room** (2026-10-16). Deleting a line with a
 `rid` marks `chat/{rid}` `removed: true`, narrator.html's convention, through
 `removeRoomMessage()`; if that fails, a toast says the room still has it. In
-`apply()`, a message already on screen that becomes `removed` leaves the log —
+`apply()`, a message already on screen that becomes `removed` leaves the log,
 the only change `apply()` takes besides reactions and votes.
 
 **Nothing `undefined` goes up from the phone either.** `broadcastChatEntry`
@@ -179,7 +179,7 @@ one.
 load, so broadcasting it would give the room one copy per person per refresh.
 
 **`setPostHook` is gone.** It held one callback, first come, which the README
-flagged as fine until there was a second caller — the damage tables' auto-roll
+flagged as fine until there was a second caller: the damage tables' auto-roll
 was the first and the room's chat is the second. `addPostHook` appends, so a
 silent replacement can no longer turn off auto-rolling.
 
@@ -218,15 +218,15 @@ Every roll goes through `askRoll()` in `rolltray.js` before it reaches
 shared with the phone's tray (see **One card, one tray**). The tray carries the
 four things a roll used to have no way to say:
 
-- **Which check it rolls, and why.** A weapon usually lists several — 104 of
-  the 116 in `weapons.json` do, typically "Agility, Luck, Observation" — and
+- **Which check it rolls, and why.** A weapon usually lists several: 104 of
+  the 116 in `weapons.json` do, typically "Agility, Luck, Observation", and
   the code used to take the first silently. The tray shows the weapon's own
   list, says where it came from, and lets any of the ten be chosen over it.
   The modifier, the label and anything forcing Disadvantage all follow the
   choice. Same for spells: it says whether you are casting on Spirit by default
   or on something the class set, and points at where that is set.
 - **A temporary modifier.** The sheet's number is shown, and you type whatever
-  else applies — a buff, a tweaked weapon, a narrator's call.
+  else applies: a buff, a tweaked weapon, a narrator's call.
 - **Advantage, asked every time.** It used to be set only by a condition. A
   condition that forces Disadvantage still does, and the tray names it, but the
   narrator can overrule it, because they always could at a real table. The
@@ -254,14 +254,14 @@ first:
 | dice written into the prose | 22 more | *"takes 3d6 acid damage"*, marked up nowhere |
 
 Reading only the first two covered **31 of 187**. Reading all three covers
-**52**. The 21 that were missing cast with no damage at all — Corrosive,
+**52**. The 21 that were missing cast with no damage at all: Corrosive,
 Fallout, Frostbind, every tier of Gravity and Ignition.
 
 The prose reader is a regex over English, which is a guess: *"make a 1d6
 check"* reads the same as *"takes 1d6 damage"*. It prefers dice followed
 closely by a damage or healing word, which is right most of the time. **That is
 only acceptable because the roll tray shows the formula in an editable field
-before anything is rolled** — a wrong guess is visible and one keystroke from
+before anything is rolled**: a wrong guess is visible and one keystroke from
 being fixed, where a silent omission is neither. Do not use this reader
 anywhere the result is not shown before it is used.
 
@@ -272,7 +272,7 @@ that, `2d6 + 3` and `2d6+3` survive the dedupe as two separate offers.
 
 The character token card used to have a single **Agility** button. Agility was
 there because something had to be, and a card that offers one of ten checks
-tells the player the other nine do not exist — the same mistake as the weapon's
+tells the player the other nine do not exist, the same mistake as the weapon's
 first listed check, in a different costume.
 
 It now offers what the character actually has: their weapons by name, **Check**
@@ -281,7 +281,7 @@ rather than dropping everyone on Checks to go and find it.
 
 **Which weapons is the player's call.** `cardActions()` takes anything starred
 in the Gear panel, and falls back to the first few in the carried order when
-nothing is starred — so the card is useful before anyone configures it and
+nothing is starred, so the card is useful before anyone configures it and
 exactly theirs once they have. The carried order is draggable and saved, so
 dragging a weapon to the top of Gear puts it first on the card too.
 
@@ -301,7 +301,7 @@ Observation" learns something about their weapon. A player whose roll simply
 said "(Agility)" learns nothing, and is wrong about their own character.
 
 The same rule covers anything the app would otherwise refuse. A Cast button
-greyed out for want of Mana teaches nobody anything — it reads as a broken
+greyed out for want of Mana teaches nobody anything: it reads as a broken
 app, because a disabled control is indistinguishable from one that does not
 work. So the button stays live, the row says `3 MN · you have 1`, and clicking
 opens the tray with the reason in red and the action renamed **Cast anyway**.

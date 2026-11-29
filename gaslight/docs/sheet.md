@@ -12,7 +12,7 @@ would come back.
 
 That was the app deciding, which is the one thing it is not supposed to do.
 **"Another fight first" is a judgement about what happened at the table**, and
-the table is the only thing that knows — a scuffle in an alley counts if the
+the table is the only thing that knows: a scuffle in an alley counts if the
 narrator says it does. Blocking the button until somebody filled in a form about
 it made the rule the app's business instead of theirs, and put a bar on the
 sheet that read like an error.
@@ -21,14 +21,14 @@ The split worth keeping:
 
 > **A number can be counted. A judgement cannot.**
 
-So the twice-a-day count stays — it is a number, the pips show it, and running
+So the twice-a-day count stays: it is a number, the pips show it, and running
 out is a fact rather than an opinion. The other half of the rule lives on the
 button as a note. Nothing is stopped.
 
 `markCombatEnded()` is still a no-op, and still where it was. Clearing the
 order now also posts **the end of the fight** (G4, 2026-10-15): a card with the
 rounds, the time at ten seconds a round, and who was on no wounds when it
-stopped — a character at 0, or a token with a wound ceiling that has taken all
+stopped: a character at 0, or a token with a wound ceiling that has taken all
 of it. Nothing on it is guessed. A token without a ceiling has no "down" to be
 at, so it is not listed either way; there is no "who won", because the app
 cannot know; and there is no haul, because loot is rolled separately and
@@ -65,27 +65,27 @@ own tabs, all reading live from `state.chars`:
 
 **A feature is not only text.** 298 of the 1544 written path and talent steps
 carry a check and 242 carry damage, so a large part of what a character can do
-is rollable — and none of it was. A feature with a check rolls through the same
+is rollable, and none of it was. A feature with a check rolls through the same
 tray an attack does, damage and all; one with damage but no check rolls that on
 its own; and any of them can be **Sent** to the table, formulas still rollable
 from the log.
 
 **One card shape, two columns.** `.actcard` is what the thing is on the left
-and what you can do with it on the right, and gear and features both use it —
+and what you can do with it on the right, and gear and features both use it,
 so a weapon that attacks and a feature that attacks look and behave the same
 instead of each having invented its own row. The actions column is a fixed
 72px so every button in a list lines up; a column of ragged buttons is harder
 to hit than a column of aligned ones.
 
 **A feature carries its upgrades.** Bloodmark, Regen, Infernal Force and
-Bloodlink are not four things a character announces — they are how Bloodletting
+Bloodlink are not four things a character announces: they are how Bloodletting
 behaves once they are bought. So within a family the first step is the base and
 the rest are what it carries:
 
 - The **base** rolls and Sends for the whole family. One post: its own text,
   then each upgrade labelled by its short name, with every die from all of
   them offered once.
-- An **upgrade** keeps only what is genuinely its own — an extra die to roll,
+- An **upgrade** keeps only what is genuinely its own: an extra die to roll,
   and its own wording to edit. It has no Send, because read out alone it says
   "deal an additional 1d6" with no sign of what it is additional to.
 - The base lists what it carries as chips, so it is visible without unfolding.
@@ -94,19 +94,19 @@ the rest are what it carries:
 `"Bloodletting: Bloodmark"` and `"Storm Stance II"`.
 
 **A note is not one paragraph.** `noteCard` rendered everything into a single
-`<p>`, and HTML eats newlines — so a feature sent with four upgrades arrived as
+`<p>`, and HTML eats newlines, so a feature sent with four upgrades arrived as
 a wall. A note now takes `parts`, each with its own heading, and plain `text`
-is split on blank lines into paragraphs. Everything that sends prose — monster
-features, generator results, handouts — reads better for it, not just features.
+is split on blank lines into paragraphs. Everything that sends prose (monster
+features, generator results, handouts) reads better for it, not just features.
 
 **Features fold away.** Eleven path steps is a wall of prose. Collapsed, the
-head still carries the name, the action, the check and the range — and the
+head still carries the name, the action, the check and the range, and the
 buttons stay out, because they are the reason to go looking for the feature at
 all. Clicking the body opens it; what is open is not saved, since what a player
 had unfolded is not part of the character.
 
 **A feature can be rewritten, for one character only.** The pencil on a card
-opens every field — name, action, check, range, duration, damage and the text
+opens every field: name, action, check, range, duration, damage and the text
 itself. The data is shared and read-only, so nothing is edited in place: the
 change is stored on the character in `featureOverrides` and merged over the
 written version when it is read. The field had been on the model since the
@@ -136,19 +136,19 @@ Gear is told apart by kind rather than read: `gearKind()` sorts everything into
 **weapon** (red), **armor** (blue) or **kit** (gold) from its category, with
 what it does as a fallback so a custom item still lands somewhere sensible. All
 216 catalogue entries classify correctly. The hue is a left edge and a tinted
-icon, not a coloured card — a list of saturated blocks is harder to read than
+icon, not a coloured card: a list of saturated blocks is harder to read than
 the wall of text it replaced.
 
 Gear is the player's own list: draggable into whatever order they like, saved
 with the character, and the order the token card reads. A star on a weapon puts
 it on that card. Dragging is `bindDragReorder()` in `reorder.js`, ported from
-the companion — pointer events rather than HTML5 drag-and-drop, which cannot be
+the companion: pointer events rather than HTML5 drag-and-drop, which cannot be
 styled, fires inconsistently, and does not work with touch at all.
 
 Gear is editable after the fact. An item is spread out of the catalogue when it
 is added and was then frozen, which is wrong the moment anything happens to it:
 a weapon is enchanted, armor is dented, a narrator hands over something one of
-a kind. The pencil on a row opens every field the rest of the sheet reads —
+a kind. The pencil on a row opens every field the rest of the sheet reads:
 name, damage and type, the comma-separated check list the attack tray offers,
 armor, bulk, range, and the `checkBonus`/`checkPenalty` strings. **+ Custom**
 makes a blank item and opens it, for anything the catalogue has not got.
@@ -254,19 +254,19 @@ is not held counts for nothing, and step 0 never grants at all.
 panel offers to walk them one modal at a time.
 
 **The class resource is the awkward one.** There is no structured resource in
-`class-new.json` — it is prose across most entries, and `res.classRes.label` is
+`class-new.json`: it is prose across most entries, and `res.classRes.label` is
 free text the narrator fills in. So the option is offered only when the
 character actually has one, and points at the Health cog otherwise, rather than
 granting a point to a resource that does not exist.
 
 `classRes.max` is `baseMax + grants`, with `baseMax` captured once. Without
 that split, every `reconcile()` would add the grants to the previous total and
-the resource would climb on its own — which it briefly did. There is a test.
+the resource would climb on its own: which it briefly did. There is a test.
 
 Since G0.2 these are shared rules (D12): the counters live in
 `scripts/check20/rules.js`, and the phone offers the same choice. The phone
 counts only bought steps, so its keys are translated with `indexFromPhone()`
-before a grant is stored — grants are always in the table's `'Entry:i'` shape.
+before a grant is stored, grants are always in the table's `'Entry:i'` shape.
 
 ## Three things the phone had
 
@@ -282,8 +282,8 @@ roll card. At the table it is a **Recover** button in the Mana tile's label on
 Health and on the Mana line in Spells, and it rolls through the tray, so it
 takes Advantage and a temporary modifier like every other roll. The check
 offered is the one the character casts on, shown and swappable, with the
-reason beside it. The card drops the success line — the total is an amount,
-not a pass or fail — and carries `Recovered 3 Mana — now 5/8` in its place. It
+reason beside it. The card drops the success line: the total is an amount,
+not a pass or fail: and carries `Recovered 3 Mana, now 5/8` in its place. It
 stays live when Mana is full, and the card says "Mana already at maximum";
 greyed out it would read as broken. Where it differs from the phone, on
 purpose: a roll below zero recovers nothing (the phone's `min(max, current +
@@ -298,7 +298,7 @@ showed it. Now each one is a tile under the four fixed ones on Health, the same
 tile as Mana, with − and + that step by one and stay between zero and the
 maximum, and a typed value held to the same bounds. The Health cog gains
 **Your own resources**: add one (it starts full, as on the phone; no name adds
-nothing, and says so), and rename it or change its maximum in place — which the
+nothing, and says so), and rename it or change its maximum in place, which the
 phone cannot do. A lower maximum pulls the current value down; a higher one is
 not a refill. **Long Rest leaves them alone**, because the phone's does: what
 refills Rage or a wand's charges is the class's rule, not the rest's, and the
@@ -307,8 +307,8 @@ rest" flag in both apps, not a guess. The Health cog now stays open across
 edits (`cogOpen` in `sheet.js`).
 
 **The phone's Ref lists, in Rules.** The sidebar's Rules tab was the glossary
-alone. It now has four sub-tabs — **Glossary**, **Damage**, **Conditions**,
-**Actions** — under the one search box, read from the same places the phone
+alone. It now has four sub-tabs (**Glossary**, **Damage**, **Conditions**,
+**Actions**) under the one search box, read from the same places the phone
 reads them: `data/damage.json`, `data/conditions.json`, and `REF_ACTIONS` in
 the companion's `scripts/chat-cards.js`, which the table already loads, so the
 list is the phone's own constant, not a copy. If it did not load, the

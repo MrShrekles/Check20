@@ -5,8 +5,8 @@ such as **One look** is a section heading; the README's index says which file ho
 
 ## Text size
 
-Every `font-size` in `styles/` is written as `calc(Npx * var(--fs))` — 352 of
-them — so one number in `:root` scales all of them and nothing else. Widths,
+Every `font-size` in `styles/` is written as `calc(Npx * var(--fs))`: 352 of
+them, so one number in `:root` scales all of them and nothing else. Widths,
 padding and the map are untouched, which is the point: more readable words in
 the same panel, not a zoomed page with the map blown up with it. The largest
 step therefore fits fewer words on a line, and that is the trade.
@@ -49,8 +49,8 @@ defines all eighteen old gaslight names and `companion/styles/active-sheet.css`
 seven of the companion's, pointing at the new ones, because other branches were
 editing those stylesheets at the time. The test fails if a gaslight rule outside
 `base.css` uses an old name; once nothing does, delete the aliases. Two
-companion names cannot be aliased — `--bg` and `--gold` mean other colours in
-tokens.css — so a companion rule written with either draws in the table's
+companion names cannot be aliased: `--bg` and `--gold` mean other colours in
+tokens.css, so a companion rule written with either draws in the table's
 colour: rename it to `--surface` / `--gold-mid`.
 
 Dark or light, and the text size, are the viewer's: one pair of
@@ -94,19 +94,19 @@ They are all one thing now. A window has a head that **drags** it, **folds** it
 to a single line, and **closes** it. The **river** is the column down the left
 edge of the map: drop a window on it and it locks into the stack, drag it off
 and it floats where you left it. The river shows itself only while it is
-holding something or while a window is being dragged at it — an empty gutter
+holding something or while a window is being dragged at it, an empty gutter
 down the side of a map is just lost map.
 
 `dock.js` does not know what is inside a window. It takes a list of
 `{ key, title, icon, elId, bodyId, render, ensure, narratorOnly }` and
-`main.js` is the only place that says which panel is which — so the monster book
+`main.js` is the only place that says which panel is which: so the monster book
 keeps living in `monsters.js` and the dock never grows an import of it.
 
 - **`render`** fills the body when the window opens, and whenever something
   inside it changes. **`ensure`** is for a panel whose data loads lazily: it
   returns a promise and the window renders again when it settles.
 - **`narratorOnly`** hides a window from a player outright. Initiative is *not*
-  narrator-only — whose turn it is belongs to the table.
+  narrator-only: whose turn it is belongs to the table.
 - **Layout is per browser** (`gaslight.windows` in localStorage), not part of
   the table. Which corner you like your initiative in is about your screen, not
   about the campaign.
@@ -140,7 +140,7 @@ window that asks to be `wide` widens the river it is docked in.
 ## The tool rail
 
 - **Select and Pan are one control**, two halves of an oval. They answer the
-  same question — what does a drag do — so they read as one switch rather than
+  same question, what does a drag do, so they read as one switch rather than
   two buttons that happen to be adjacent. The lit half has its
   `box-shadow: inset 0 0 0 1px` cleared: `.tool.on` in the top bar draws that
   ring on the element's own radius, which is square here, so it put a
@@ -152,7 +152,7 @@ window that asks to be `wide` widens the river it is docked in.
   behind one button, because a narrator running a fight is not reaching for the
   room builder and five live buttons made it look like they were. The fold
   opens itself when a build tool is chosen by its keyboard shortcut, and its
-  button lights while one of them is live — so a shut rail never claims you are
+  button lights while one of them is live, so a shut rail never claims you are
   in Select when the map is in Erase. Remembered per browser.
 - **Below the rule, the four window switches.** A lit button is an open window;
   clicking a lit one whose window is folded away unfolds it rather than closing
@@ -176,13 +176,13 @@ leaving the browser's own shortcuts alone.
 
 ### The scheme
 
-First letter of the thing, wherever the letter is free — **S**elect, **P**an,
+First letter of the thing, wherever the letter is free: **S**elect, **P**an,
 **R**uler, **T**oken, **D**raw, **L**amp, **E**rase, **M**ap. Two collisions
 and how they went:
 
 - **Ruler against Rooms**, both `R`. The ruler won it: measuring happens every
   few minutes of a fight and rooms are built once. The room builder took `B`,
-  which is what the rail already calls that group — the building tools.
+  which is what the rail already calls that group: the building tools.
 - **`V` and `H` were kept.** They were the keys for a year, Photoshop and every
   other editor use `V` for select, and a key that costs nothing to keep should
   not be taken from fingers that already know it. They are aliases and stay out
@@ -196,8 +196,8 @@ and how they went:
 |---|---|
 | `S` | Select and move |
 | `P` | Pan the map |
-| `R` | Ruler — measure |
-| `V, H` | Select, Pan — the old keys, still good |
+| `R` | Ruler: measure |
+| `V, H` | Select, Pan: the old keys, still good |
 
 **Building**
 
@@ -276,8 +276,8 @@ on an empty drag: there is nothing on the map they are allowed to marquee.
 **The arrow keys move the selection**, one grid cell at a time. A pointer is
 for picking something up; arrows are for putting it down exactly, and dragging
 onto the right square is fiddly at low zoom and impossible at the pixel level.
-The step is the grid's size **whatever the grid is doing** — shown or hidden,
-Snap on or off — so a token sitting half a cell off keeps its offset and moves
+The step is the grid's size **whatever the grid is doing** (shown or hidden,
+Snap on or off), so a token sitting half a cell off keeps its offset and moves
 by whole squares. `Shift` gives a tenth of a cell. They obey the same rules a
 drag does: a locked layer refuses, a player moves their own token and nothing
 else, and a group moves together keeping its spacing.
