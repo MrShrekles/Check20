@@ -29,7 +29,7 @@ Features
 - [x] Sheet window, phase 2 (built 2026-11-17, notes N/s14-sheet-window.md): pop the sheet out into its own browser window for a second screen; the roll tray opens centred on the sheet. Spec S14, after phase 1.
 - [x] Token editor: drop an image onto a token, with sizing (built 2026-11-17, notes N/s1-token-art.md). Spec S1 (with R14).
 - [P] Companion mini map tab. Late-stage idea (ruled 2026-11-17); where it fits is open. Spec S9.
-- [B] Loyalty (2026-11-25): party and contact loyalty per character, loyalty scenes, Rally, Got Your Back, Call in a Favor; scene tables in their own JSON on Worldbuilding, with variables and plain d6 copies. Draft `docs/plans/loyalty-draft.md`, spec S16. Waits: Loyalty question 2 in 1.3. The three loyalty actions are in the glossary (2026-11-28).
+- [ ] Loyalty (2026-11-25; all rulings in, 2026-11-28): party and contact loyalty per character, loyalty scenes, Rally, Got Your Back, Call in a Favor; scene tables in their own JSON on Worldbuilding, with variables and plain d6 copies. Draft `docs/plans/loyalty-draft.md`, spec S16. Rulings in `.claude/brain/rulings.md` (Loyalty); they override the spec where they differ. The three loyalty actions are already in the glossary.
 
 Hand check of 2026-11-27 (user's list)
 - [x] PRIORITY Companion chat (fixed 2026-11-27): the phone sent fine but never showed its own posts. The table's chat cleaner rebuilt `serverTimestamp()` into a plain map, so every table message since 2026-09-27 stored a map for `postedAt`; Firestore sorts a map above every timestamp, so they filled the phone's newest 60 in random order. The table now writes the time outside the cleaner, and every reader uses `roomChatQuery()` (scripts/firebase.js), which skips a message with no real time. Old table messages drop off the phone's list. Check: post from the phone; it shows at the top within a second.
@@ -90,7 +90,6 @@ Still owed (the user decides; nobody else)
 - Bags (added 2026-11-17 as negative bulk, all of them count, total floors at 0): do two bags stack, or only the biggest? Must a bag be worn? Is the Hefty Pack Hefty? (Bulk limit settled 2026-11-17: 1 + Strength check, and bags add to it; spec S15.)
 - Summon Dragon's Whisper effect text (user will write it; a placeholder is fine until then).
 - Seven species images that match no species: list them, then ignore for now.
-- Loyalty (spec S16; 1, 3, 4, 5, 6 ruled 2026-11-28, in rulings.md): (2) shared party tracks: retire them for per-character loyalty only, or keep group loyalty at a larger scale (group to faction or union)? [per character; a faction or union is a contact like an NPC, so Call in a Favor reaches it and a group can still owe or trust]
 - Full text of older D items: `gaslight/ROADMAP.md` section 5.
 
 Settled rulings, with where each lives in code: `.claude/brain/rulings.md`. What was built on 2026-11-15 and how to check it by hand: `docs/plans/hand-check-2026-11-15.md`.

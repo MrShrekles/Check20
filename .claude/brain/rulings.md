@@ -66,6 +66,7 @@ What the user has ruled, one line each, with where the rule lives in code. Read 
 - A loyalty scene can be one-on-one or a group. The players set the scene and choose who rolls: one roll for both, or each their own.
 - The NPC generator's loyalty word is renamed Disposition.
 - Party glossary: party loyalty never drops below Neutral.
+- Loyalty is per character only. A faction or union is a contact like an NPC (Call in a Favor reaches it); the party panel's shared room tracks are retired (nothing saved in them). A shared party-to-faction number can be added later on top.
 
 ## Look and words
 - Narrator (never GM), Companion, Off-Action, Armor (never Armour), ft. No em dashes in UI text or docs.
