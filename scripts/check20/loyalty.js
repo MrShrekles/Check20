@@ -180,6 +180,15 @@ export function partyRows(ch, room = null) {
   return rows;
 }
 
+/** Who has what with whom, for the Narrator: each character with any loyalty written. */
+export function loyaltyGrid(chars) {
+  return (Array.isArray(chars) ? chars : []).map(ch => ({
+    who: String(ch?.name || 'Unnamed'),
+    party: (Array.isArray(ch?.party) ? ch.party : []).map(e => ({ name: e.name, loyalty: Math.max(0, loyaltyVal(e.loyalty)) })),
+    contacts: (Array.isArray(ch?.npcs) ? ch.npcs : []).map(c => ({ name: c.name, loyalty: loyaltyVal(c.loyalty), faction: c.kind === 'faction' })),
+  })).filter(r => r.party.length || r.contacts.length);
+}
+
 /** Shift a party member's number by hand, within 0..+5. */
 export function shiftParty(entry, by) {
   if (!entry) return null;

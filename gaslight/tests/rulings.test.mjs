@@ -370,6 +370,12 @@ const read = p => readFileSync(new URL('../../' + p, import.meta.url), 'utf8');
   is(ch.party.length, 2, 'showing a row writes nothing');
   is([L.shiftParty({ loyalty: 5 }, 1), L.shiftParty({ loyalty: 0 }, -1)], [5, 0], 'a party number stays 0 to 5');
   ok(L.backLine('A', 'B', 2, 1).includes('adds +2'), 'Got Your Back says what they get');
+  const { paperModel, paperGroups } = await import('../../scripts/check20/sheet/paper.js');
+  if (paperModel) {
+    const page = paperGroups(paperModel(toCanonical({ shape: 1, party: [{ name: 'Ragnar', loyalty: 3 }], npcs: [{ name: 'Spiders', loyalty: 2, kind: 'faction' }] }), {})).find(g => g.id === 'npcs').html;
+    ok(page.includes('Ragnar') && page.includes('Spiders (faction)') && page.includes('Friendly (+2)'), 'the paper sheet prints the party grid and the contacts with their bands');
+  }
+  is(L.loyaltyGrid([{ name: 'A' }, { name: 'B', party: [{ name: 'A', loyalty: 2 }] }]).map(r => [r.who, r.party.length]), [['B', 1]], 'the grid lists those with loyalty written');
 }
 
 console.log(`\n  ${pass} passed, ${fail} failed\n`);

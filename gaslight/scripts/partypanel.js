@@ -12,7 +12,7 @@
      - **Progression** — awarding XP to everyone at once, and what each of them
        is sitting on. There is no party XP total; see party.js for why.
      - **Rest** — Long Rest and Reset Day for everyone at once.
-     - **Loyalty** — Check20's -5 Hostile to +5 Devoted, per faction or NPC.
+     - **Loyalty** — for the Narrator, read only: who has what with whom.
      - **Minions** — stat blocks the party owns, each placeable on the map.
      - **Notes** — what the table agreed, where anyone can read it.
 
@@ -26,6 +26,7 @@ import {
   minionsBody, minionAct, setMinionHook, renderCards, wireMinionSearch,
 } from './minions.js';
 import { $, esc, toast } from './dom.js';
+import { loyaltyGrid, loyaltySigned } from '../../scripts/check20/loyalty.js';
 import { isPlayerMode } from './session.js';
 import { publishSoon, inTheRoom } from './sync.js';
 import { requestDraw } from './view.js';
@@ -39,7 +40,7 @@ import {
   setGold, addGold,
 } from './loot.js';
 import {
-  theParty, LOYALTY_MIN, LOYALTY_MAX, loyaltyVal, loyaltyLabel, loyaltyBand, makeContact, shiftLoyalty, makeLootItem, lootCount, awardXP, bankHaul, restParty,
+  theParty, loyaltyBand, makeLootItem, lootCount, awardXP, bankHaul, restParty,
 } from './party.js';
 
 /* Which sections are open. Transient: a panel reopened tomorrow shows the
@@ -256,38 +257,21 @@ function restSection(chars, ro) {
   return section('rest', 'Rest', real.length ? `${rested}/${real.length} rested` : '', acts + rows);
 }
 
-function loyaltySection(p, ro) {
-  const rows = p.loyalty.length
-    ? p.loyalty.map((c, i) => {
-      const v = loyaltyVal(c.value);
-      return `
-        <div class="prow loyal">
-          <span class="pname">${esc(c.name)}</span>
-          ${ro ? '' : `<button class="pstep" data-p="loy-" data-i="${i}"
-            title="Down one"${v <= LOYALTY_MIN ? ' disabled' : ''}>&minus;</button>`}
-          <span class="ploy ${loyaltyBand(v)}">${esc(loyaltyLabel(v))}
-            <b>${v > 0 ? '+' : ''}${v}</b></span>
-          ${ro ? '' : `<button class="pstep" data-p="loy+" data-i="${i}"
-            title="Up one"${v >= LOYALTY_MAX ? ' disabled' : ''}>+</button>
-          <button class="pdel" data-p="loyx" data-i="${i}" title="Stop tracking them">&#10005;</button>`}
-        </div>
-        ${ro
-        ? (c.note ? `<p class="pnote">${esc(c.note)}</p>` : '')
-        : `<input class="pnote" data-p="loy-note" data-i="${i}" value="${esc(c.note)}"
-            placeholder="Why they feel that way" spellcheck="false">`}`;
-    }).join('')
-    : '<p class="pnone">Nobody tracked yet.</p>';
-
-  const add = ro ? '' : `
-    <div class="padd">
-      <input class="pwide" data-p="loy-name" placeholder="Faction or NPC" spellcheck="false">
-      <button class="pbtn" data-p="loy-add">Add</button>
-    </div>`;
-
-  /* The scale, named once, because -5 to +5 means nothing without its ends and
-     a narrator should not have to remember which way round it runs. */
-  const scale = '<p class="phint">Hostile &minus;5 &middot; Neutral 0 &middot; Devoted +5</p>';
-  return section('loyal', 'Loyalty', p.loyalty.length ? String(p.loyalty.length) : '', scale + add + rows);
+/* Read only: each character keeps their own loyalty on their sheet (S16). The
+   Narrator sees the whole table of it here. */
+function loyaltySection(chars) {
+  const grid = loyaltyGrid(chars);
+  const chip = (c, extra = '') => `<span class="ploy ${loyaltyBand(c.loyalty)}">${esc(c.name || 'Someone')}${extra}
+      <b>${loyaltySigned(c.loyalty)}</b></span>`;
+  const rows = grid.length
+    ? grid.map(r => `
+      <div class="prow loyal">
+        <span class="pname">${esc(r.who)}</span>
+        ${r.party.map(c => chip(c)).join('')}
+        ${r.contacts.map(c => chip(c, c.faction ? ' (faction)' : '')).join('')}
+      </div>`).join('')
+    : '<p class="pnone">No loyalty written on any sheet yet.</p>';
+  return section('loyal', 'Loyalty', grid.length ? String(grid.length) : '', rows);
 }
 
 /* ---- minions ----
@@ -324,7 +308,7 @@ export function renderPartyGroup() {
     ${lootSection(p, ro)}
     ${progSection(state.chars, ro)}
     ${restSection(state.chars, ro)}
-    ${loyaltySection(p, ro)}
+    ${ro ? '' : loyaltySection(state.chars)}
     ${minionsSection(p, ro)}
     ${section('notes', 'Notes', '', ro
     ? (p.notes ? `<p class="pnote">${esc(p.notes)}</p>` : '<p class="pnone">Nothing written down.</p>')
@@ -364,14 +348,6 @@ function wire(host, p) {
     p.gold = n;
     changed();
   });
-
-  for (const el of host.querySelectorAll('[data-p="loy-note"]')) {
-    el.addEventListener('change', () => {
-      const c = p.loyalty[+el.dataset.i];
-      if (c) { c.note = el.value.trim(); changed(); }
-    });
-  }
-
 
   host.onclick = e => {
     const btn = e.target.closest('[data-p]');
@@ -521,21 +497,6 @@ function act(a, btn, host, p) {
     toast('A new day for the party');
     return changed();
   }
-
-  /* ---- loyalty ---- */
-  if (a === 'loy-add') {
-    const name = field('loy-name')?.value.trim();
-    if (!name) return toast('Who is it?');
-    p.loyalty.push(makeContact({ name }));
-    return changed();
-  }
-  if (a === 'loy+' || a === 'loy-') {
-    const c = p.loyalty[i];
-    if (!c) return;
-    shiftLoyalty(c, a === 'loy+' ? 1 : -1);
-    return changed();
-  }
-  if (a === 'loyx') { p.loyalty.splice(i, 1); return changed(); }
 
   /* Everything a minion row does, in minions.js - which owns them, and
      which prefixes its own actions `mn.` so they cannot be mistaken for the

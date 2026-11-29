@@ -1444,6 +1444,10 @@ body.resizing-side canvas {
   border: 1px solid currentColor
 }
 
+.prow.loyal {
+  flex-wrap: wrap
+}
+
 .ploy b {
   font-size: calc(10px * var(--fs))
 }

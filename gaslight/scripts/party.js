@@ -6,23 +6,19 @@
    they have not split, the gold, who owes them a favour, the thing following
    them around, and what the table agreed last week.
 
-   Five things, and each is here because it belongs to the group rather than to
+   Four things, and each is here because it belongs to the group rather than to
    a sheet:
 
      - **Loot.** Gold and a pile of items nobody has claimed yet. A haul comes
        out of the generator as a heap, and splitting it is a conversation; it
        has to be able to sit somewhere during that conversation.
-     - **Loyalty.** Check20 tracks trust on a scale from -5 Hostile to +5
-       Devoted. A faction's opinion of the party is the party's, not one
-       character's, even though the companion also tracks a private list per
-       character.
      - **Progression.** XP is per character, and deliberately stays that way -
        see below.
      - **Minions.** A stat block the party owns and can put on the map.
      - **Notes.** What the table agreed, where anyone can read it.
 
    Party data rides to the room with the board, so a player sees the loot, the
-   loyalty, the minions and the notes. **Nothing here is private.** The journal
+   the minions and the notes. **Nothing here is private.** The journal
    is where a narrator keeps what the table may not read; writing a secret into
    a panel called Party would be putting it on everyone's screen. */
 
@@ -45,7 +41,6 @@ export function makeParty() {
   return {
     gold: 0,
     loot: [],
-    loyalty: [],
     minions: [],
     notes: '',
   };
@@ -62,10 +57,9 @@ export function theParty(st = state) {
   const p = st.party ||= makeParty();
   p.gold = Math.max(0, Math.round(num(p.gold)));
   p.loot ||= [];
-  p.loyalty ||= [];
   p.minions ||= [];
   if (typeof p.notes !== 'string') p.notes = '';
-  for (const list of [p.loot, p.loyalty, p.minions]) freshenIds(list);
+  for (const list of [p.loot, p.minions]) freshenIds(list);
   return p;
 }
 
@@ -101,38 +95,19 @@ export function freshenIds(list) {
 /** Every id the party is holding, so the counter can start above them. */
 export function partyIds(party) {
   const p = party || {};
-  return [p.loot, p.loyalty, p.minions]
+  return [p.loot, p.minions]
     .filter(Array.isArray)
     .flatMap(list => list.map(x => x?.id).filter(Boolean));
 }
 
 /* ---- loyalty ----
 
-   Check20's glossary: "A scale from -5 (Hostile) to +5 (Devoted) tracking
-   trust with NPCs and factions. Starts at 0 (Neutral). Shifts through
-   meaningful actions, gifts, and betrayals."
+   Loyalty is per character only (ruled 2026-11-28): each sheet keeps its party
+   members and its contacts, factions among them. The party's shared tracks are
+   gone. The rules are scripts/check20/loyalty.js, re-exported here under the
+   names the table imports. */
 
-   The scale and its bands (the Companion's, copied exactly) are shared with
-   the character's own contacts in Bio: scripts/check20/loyalty.js since
-   one-sheet S6, re-exported here under the names the table imports. */
-
-import { LOYALTY_MIN, LOYALTY_MAX, loyaltyVal } from '../../scripts/check20/loyalty.js';
 export { LOYALTY_MIN, LOYALTY_MAX, loyaltyVal, loyaltyLabel, loyaltyBand } from '../../scripts/check20/loyalty.js';
-
-export function makeContact(seed = {}) {
-  return {
-    id: seed.id || id(),
-    name: str(seed.name) || 'Someone',
-    value: loyaltyVal(seed.value ?? seed.loyalty),
-    note: str(seed.note ?? seed.notes),
-  };
-}
-
-/** Shift one track, clamped. Returns the new value. */
-export function shiftLoyalty(contact, by) {
-  contact.value = clamp(loyaltyVal(contact.value) + Math.round(num(by)), LOYALTY_MIN, LOYALTY_MAX);
-  return contact.value;
-}
 
 /* ---- loot ----
 

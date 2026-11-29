@@ -42,7 +42,7 @@ import {
 } from '../scripts/tokenstats.js';
 import {
   makeParty, theParty, LOYALTY_MIN, LOYALTY_MAX, loyaltyVal, loyaltyLabel,
-  loyaltyBand, makeContact, shiftLoyalty, makeLootItem, bankHaul, lootCount,
+  loyaltyBand, makeLootItem, bankHaul, lootCount,
   minionWounds, makeMinion, minionPL, minionCheck, setMinionPL, setMinionCheck,
   minionToken, awardXP, freshenIds, partyIds,
 } from '../scripts/party.js';
@@ -2021,7 +2021,7 @@ const GLOSS = [
   const blank = makeParty();
   is(blank.gold, 0, 'a new party has no gold');
   is(blank.loot, [], 'and an empty pile');
-  is(blank.loyalty, [], 'nobody tracked');
+  is(blank.loyalty, undefined, 'no shared loyalty tracks (S16)');
   is(blank.minions, [], 'nothing following them');
   is(blank.notes, '', 'and nothing written down');
 
@@ -2071,16 +2071,6 @@ const GLOSS = [
   is(loyaltyVal('whatever'), 0, 'and anything unrecognised starts Neutral');
   is(loyaltyVal(undefined), 0, 'as does nothing at all');
 
-  const c = makeContact({ name: 'The Harvest Union' });
-  is(c.value, 0, 'a new contact starts Neutral, as the glossary says');
-  is(shiftLoyalty(c, 2), 2, 'a gift shifts it');
-  is(shiftLoyalty(c, 9), LOYALTY_MAX, 'and it stops at Devoted');
-  is(shiftLoyalty(c, -99), LOYALTY_MIN, 'and at Hostile');
-  // The companion keeps its own per-character list under `npcs`.
-  is(makeContact({ loyalty: -3, notes: 'robbed them' }).value, -3,
-    'a contact read from the companion shape comes across');
-  is(makeContact({ loyalty: -3, notes: 'robbed them' }).note, 'robbed them',
-    'its note included');
 }
 
 /* Loot. A haul is rolled every fight, so banking has to stack. */
@@ -2517,10 +2507,9 @@ const GLOSS = [
   // The half that stops it happening again.
   const party = {
     loot: [{ id: 'i7' }, { id: 'i8' }],
-    loyalty: [{ id: 'i9' }],
     minions: [{ id: 'i20' }, { id: 'i21' }],
   };
-  is(partyIds(party).sort(), ['i20', 'i21', 'i7', 'i8', 'i9'],
+  is(partyIds(party).sort(), ['i20', 'i21', 'i7', 'i8'],
     'every id the party holds is reported, so the counter can start above them');
   is(partyIds({}), [], 'an empty party holds none');
   is(partyIds(null), [], 'and neither does nothing at all');

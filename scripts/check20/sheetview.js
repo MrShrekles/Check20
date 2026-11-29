@@ -300,7 +300,8 @@ function fullOf(ch, data) {
       customGains: arr(prog.otherGains).map(g => str(g, 160)).filter(Boolean).slice(0, 60),
     },
     recovery: { poUses: num(r.poUses ?? r.poUsesMax) || 2, pressOnUsed: num(r.pressOnUsed), longRestUsed: r.longRestUsed === true },
-    npcs: arr(ch.npcs).slice(0, 40).map(n => ({ name: str(n?.name, NAME_MAX), loyalty: num(n?.loyalty), notes: str(n?.notes, LINE_MAX) })),
+    npcs: arr(ch.npcs).slice(0, 40).map(n => ({ name: str(n?.name, NAME_MAX), loyalty: num(n?.loyalty), notes: str(n?.notes, LINE_MAX), ...(n?.kind === 'faction' ? { kind: 'faction' } : {}) })),
+    party: arr(ch.party).slice(0, 12).map(n => ({ name: str(n?.name, NAME_MAX), loyalty: Math.max(0, loyaltyVal(n?.loyalty)) })),
   };
 }
 

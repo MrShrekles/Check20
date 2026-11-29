@@ -129,9 +129,9 @@ about the same creature, which is worse than either naming being wrong.
 `loyaltyVal()` also still reads the old stored *names* the companion used before
 it stored numbers, including `Ally`, which the current bands no longer print.
 
-A faction's opinion of the party is the party's. The companion also keeps a
-private list per character under `ch.npcs`; both can exist, and because the
-labels are identical a value moved between them means the same thing.
+Loyalty is per character only (S16): party members in `ch.party` (0 to 5) and
+contacts, factions among them, in `ch.npcs`. The party's shared tracks are gone.
+This panel shows the Narrator a read-only grid of who has what with whom.
 
 ### Progression
 
@@ -186,7 +186,7 @@ there by `minionOf`.
 #### Three homes, and why the first two were wrong
 
 **A fold in this panel** was wrong because a minion is not a line of party
-record-keeping like the gold or the loyalty tracks - it is a creature that
+record-keeping like the gold - it is a creature that
 **acts**, every round, on somebody's turn.
 
 The Gutterkin's support path makes it obvious. Step 0 bonds a PL 3 rat that
@@ -299,7 +299,7 @@ Everything finds a minion with `find(x => x.id === id)`, which returns the first
 match. Pressing Open on the third opened the second. Nothing about "the wrong
 creature opened" suggests an id, which is why the fix is in two halves:
 
-- `partyIds()` puts the party's minions, loot and loyalty tracks into the scan,
+- `partyIds()` puts the party's minions and loot into the scan,
   in both `applyTable` and the board's apply, so it cannot happen again.
 - `freshenIds()` runs from `theParty()` on every load, so a table saved while
   the counter did not know about the party **mends itself by being opened**,
@@ -354,7 +354,7 @@ What the table agreed, where anyone can read it.
 ### None of it is private
 
 Party data rides to the room on the board, so a player sees the loot, the
-loyalty tracks, the minions and the notes. That is the point of calling it
+minions and the notes. That is the point of calling it
 Party. **The journal is where a narrator keeps what the table may not read**:
 writing a secret into a panel named after everyone would be putting it on
 everyone's screen.

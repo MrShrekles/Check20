@@ -114,8 +114,6 @@ is(bio.bioValue('name', null), '', 'null is empty');
   ok(party.loyaltyVal === loy.loyaltyVal && party.loyaltyLabel === loy.loyaltyLabel && party.loyaltyBand === loy.loyaltyBand, 'party.js re-exports the shared bands');
   is([party.LOYALTY_MIN, party.LOYALTY_MAX], [-5, 5], 'and the ends');
   ok(npcs.addNpc === loy.addNpc && npcs.shiftNpc === loy.shiftNpc, 'npcs.js re-exports the contact edits');
-  const c = party.makeContact({ name: 'Vey', loyalty: 'Ally' });
-  is(c.value, 3, 'the party tracks still read the old names');
 }
 
 /* ---- contacts ---- */
