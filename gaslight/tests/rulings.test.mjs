@@ -324,6 +324,47 @@ const read = p => readFileSync(new URL('../../' + p, import.meta.url), 'utf8');
   ok(read('worldbuilding.html').includes('id="loyalty-scenes"'), 'the reference link has somewhere to land');
 }
 
+/* ---- Loyalty rules (S16, ruled 2026-11-28) ---- */
+{
+  const L = await import('../../scripts/check20/loyalty.js');
+  const { longRest } = await import('../../scripts/check20/recovery.js');
+  const { toCanonical } = await import('../../scripts/check20/shape.js');
+
+  const ch = toCanonical({ shape: 1, npcs: [{ name: 'Ola', loyalty: 2, notes: '' }] });
+  const ola = ch.npcs[0];
+  ok(L.gainLoyalty(ch, ola) && ola.loyalty === 3, 'an old contact gains');
+  ok(!L.gainLoyalty(ch, ola) && ola.loyalty === 3, 'only once per long rest');
+  longRest(ch);
+  is(ch.rests, 1, 'a long rest is counted');
+  ok(L.gainLoyalty(ch, ola) && ola.loyalty === 4, 'and lets it gain again');
+  is([L.loseLoyalty(ola, 1), L.loseLoyalty(ola, 20)], [3, -5], 'losses are not capped, and stop at Hostile');
+  ok(!L.gainLoyalty(ch, { loyalty: 5 }), 'nothing passes Devoted');
+
+  const rag = L.partyMember(ch, { id: 'p1', name: 'Ragnar' });
+  is([rag.loyalty, ch.party.length], [0, 1], 'a party member starts at Neutral');
+  ok(L.partyMember(ch, { id: 'p1', name: 'Ragnar the Red' }) === rag && rag.name === 'Ragnar the Red', 'matched by id, the name follows');
+  const typed = L.partyMember(ch, { name: 'Vex' });
+  ok(L.partyMember(ch, { id: 'p2', name: 'vex' }) === typed && typed.id === 'p2', 'a typed name is taken up by the room player');
+  is(L.loseLoyalty(rag, 3, 'party'), 0, 'party loyalty never drops below Neutral');
+  rag.loyalty = 3;
+  ok(!L.spendLoyalty(rag, 4) && !L.spendLoyalty(rag, 0) && rag.loyalty === 3, 'no spending more than is held');
+  ok(L.spendLoyalty(rag, 2) && rag.loyalty === 1, 'spending lowers the one number');
+  ok(!L.spendLoyalty({ loyalty: -2 }, 1), 'nothing to spend below 0');
+  is([L.rallyLoyalty(rag), rag.loyalty, L.rallyLoyalty(rag)], [1, 0, null], 'Rally costs 1');
+
+  longRest(Object.assign(ch, { recovery: {} }));
+  const quick = L.sceneResult(ch, rag, { total: 15, tier: 'quick' });
+  is([quick.degrees, quick.change, quick.inSync], [1, 1, false], 'a success gains 1');
+  const deep = L.sceneResult(ch, rag, { total: 20, tier: 'involved' });
+  is([deep.degrees, deep.change, deep.inSync], [2, 0, true], 'a second scene gains nothing this rest, but 20+ is In Sync');
+  is([L.rallyLoyalty(rag), rag.loyalty], [0, 1], 'In Sync: the next Rally is free');
+  is(L.sceneResult(ch, rag, { total: 14 }).change, 0, 'a failure changes nothing');
+  is(L.sceneResult(ch, rag, { total: 9, tier: 'involved', clearing: true }).change, -1, 'Clearing the Air loses 1 on a failure');
+  is(L.sceneResult(ch, rag, { total: 9, tier: 'involved', clearing: true }).change, 0, 'and a party member stops at 0');
+  L.addNpc(ch, 'Iron Spiders', 1, '', 'faction');
+  is(ch.npcs.map(n => n.kind || 'npc'), ['npc', 'faction'], 'a faction is a contact');
+}
+
 console.log(`\n  ${pass} passed, ${fail} failed\n`);
 for (const f of fails) console.log('  FAIL  ' + f + '\n');
 process.exit(fail ? 1 : 0);

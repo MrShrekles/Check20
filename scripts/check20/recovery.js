@@ -192,6 +192,8 @@ export function longRest(ch, { durationOf } = {}) {
   const left = (ch.conditions || []).length;
 
   r.longRestUsed = true;
+  // Loyalty with each creature can be gained once per long rest (loyalty.js).
+  ch.rests = (+ch.rests || 0) + 1;
   return {
     gains: [
       'Wounds full',

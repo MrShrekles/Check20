@@ -16,6 +16,7 @@
      name, level, species, speciesLineage, speciesOption, speciesFeature,
      speciesSubFeature, classKey (lower case: 'tank'), pathName, talentName,
      age, size, diet, language, motivation, trinket, wealth, notes, npcs,
+     party, rests (loyalty.js),
      favoriteSpells, theme { a1, a2 }
      checks       { agi: { mod, bonus, armorBonus }, …all ten }
      res          { hp { current, max, bonus }, armor { current, max },

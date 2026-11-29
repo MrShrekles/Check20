@@ -9,10 +9,19 @@
    here from gaslight/scripts/party.js (the party's shared tracks) and
    gaslight/scripts/npcs.js (the character's contacts), which re-export them.
 
-   A contact on the character: `ch.npcs`, an array of { name, loyalty, notes },
-   the Companion's shape. The Bio section (sheet/sections/bio.js) draws it.
+   Two lists on the character (spec S16, rulings of 2026-11-28):
+     ch.npcs   contacts: { name, loyalty, notes, kind?, gained? }, -5 to +5.
+               `kind` is 'faction' for a faction or union, else an NPC.
+     ch.party  party members: { id, name, loyalty, gained?, freeRally? }, 0 to 5.
+   Minions are in neither. An older save's contacts read as they are.
+
+   Loyalty with one creature can be gained once per long rest: `ch.rests`
+   counts them (longRest() in recovery.js adds 1), and a gain writes that
+   number on the entry as `gained`. Losses are never capped.
 
    Pure: no DOM, no storage. */
+
+import { successCount } from './dice.js';
 
 export const LOYALTY_MIN = -5;
 export const LOYALTY_MAX = 5;
@@ -52,11 +61,12 @@ export const loyaltyText = raw => { const v = loyaltyVal(raw); return `${loyalty
 export const stepLoyalty = (n, by) => clamp(loyaltyVal(n) + Math.round(+by || 0));
 
 /** Add a contact; false when the name is empty. */
-export function addNpc(ch, name, loyalty = 0, notes = '') {
+export function addNpc(ch, name, loyalty = 0, notes = '', kind = 'npc') {
   const n = String(name ?? '').trim().slice(0, 80);
   if (!n) return false;
   (ch.npcs = Array.isArray(ch.npcs) ? ch.npcs : []).push({
     name: n, loyalty: clamp(loyaltyVal(loyalty)), notes: String(notes ?? '').trim().slice(0, 240),
+    ...(kind === 'faction' ? { kind } : {}),
   });
   return true;
 }
@@ -76,6 +86,97 @@ export function setNpcNote(ch, i, text, final = false) {
   const s = String(text ?? '');
   npc.notes = (final ? s.trim() : s).slice(0, 240);
   return true;
+}
+
+/* ---- the loyalty rules (S16) ---- */
+
+/** The lowest an entry can go: 'party' stops at Neutral, anyone else at Hostile. */
+export const loyaltyFloor = list => (list === 'party' ? 0 : LOYALTY_MIN);
+
+const restOf = ch => Math.max(0, Math.round(+ch?.rests || 0));
+
+/** May this entry gain loyalty before the next long rest? */
+export const canGain = (ch, entry) => !!entry && entry.gained !== restOf(ch);
+
+/** The once-per-rest +1. False when it has gained this rest, or is already at the top. */
+export function gainLoyalty(ch, entry) {
+  if (!canGain(ch, entry) || loyaltyVal(entry.loyalty) >= LOYALTY_MAX) return false;
+  entry.loyalty = loyaltyVal(entry.loyalty) + 1;
+  entry.gained = restOf(ch);
+  return true;
+}
+
+/** A loss: never capped by the rest, never under the list's floor. Returns the new value. */
+export function loseLoyalty(entry, n = 1, list = 'npcs') {
+  if (!entry) return null;
+  entry.loyalty = Math.max(loyaltyFloor(list), loyaltyVal(entry.loyalty) - Math.max(0, Math.round(+n || 0)));
+  return entry.loyalty;
+}
+
+/** What there is to spend: only loyalty above 0. */
+export const loyaltyToSpend = entry => Math.max(0, loyaltyVal(entry?.loyalty));
+
+/** Spend `n`. False, and nothing changes, for less than 1 or more than is held. */
+export function spendLoyalty(entry, n) {
+  const k = Math.round(+n || 0);
+  if (!entry || k < 1 || k > loyaltyToSpend(entry)) return false;
+  entry.loyalty = loyaltyVal(entry.loyalty) - k;
+  return true;
+}
+
+/** Rally: spends 1, or nothing after a scene left the pair In Sync. Returns the cost, or null. */
+export function rallyLoyalty(entry) {
+  if (!entry) return null;
+  if (entry.freeRally) { delete entry.freeRally; return 0; }
+  return spendLoyalty(entry, 1) ? 1 : null;
+}
+
+/** The party entry for a member, matched by id and then by name, or null. */
+export function findPartyMember(ch, { id, name } = {}) {
+  const list = Array.isArray(ch?.party) ? ch.party : [];
+  const n = String(name ?? '').trim().toLowerCase();
+  return (id && list.find(e => e.id === id))
+    || (n && list.find(e => (!e.id || !id) && String(e.name).trim().toLowerCase() === n))
+    || null;
+}
+
+/** The party entry for a member, made at Neutral if there is none. The name is kept, so paper and offline read. */
+export function partyMember(ch, { id = '', name = '' } = {}) {
+  const n = String(name).trim().slice(0, 80);
+  let e = findPartyMember(ch, { id, name: n });
+  if (e) {
+    if (id && !e.id) e.id = id;
+    if (n) e.name = n;
+    return e;
+  }
+  if (!n) return null;
+  e = { id: String(id || ''), name: n, loyalty: 0 };
+  (ch.party = Array.isArray(ch.party) ? ch.party : []).push(e);
+  return e;
+}
+
+export function removePartyMember(ch, i) {
+  if (!Array.isArray(ch.party) || !ch.party[i]) return false;
+  ch.party.splice(i, 1);
+  return true;
+}
+
+/**
+ * Apply my side of a loyalty scene to one entry. Each player's own sheet
+ * applies its own: one shared roll or each their own, the total is the one
+ * that counts for this character.
+ * @param {object} o  `total` the check's total; `tier` 'quick' | 'involved' | 'group';
+ *   `clearing` for Clearing the Air, which loses 1 on a failure; `list` 'party' or 'npcs'
+ * @returns {{degrees: number, change: number, inSync: boolean}}
+ */
+export function sceneResult(ch, entry, { total, tier = 'quick', clearing = false, list = 'party' } = {}) {
+  const degrees = successCount(+total || 0);
+  const before = loyaltyVal(entry?.loyalty);
+  if (degrees > 0) gainLoyalty(ch, entry);
+  else if (clearing) loseLoyalty(entry, 1, list);
+  const inSync = !!entry && tier === 'involved' && degrees >= 2;
+  if (inSync) entry.freeRally = true;
+  return { degrees, change: loyaltyVal(entry?.loyalty) - before, inSync };
 }
 
 /** Remove a contact. False when there is no such contact. */
