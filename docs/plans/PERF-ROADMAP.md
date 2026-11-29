@@ -6,7 +6,7 @@ Ordered by payoff per hour. Effort: S = under an hour, M = an afternoon, L = a d
 
 ---
 
-## Tier 1 — biggest wins
+## Tier 1: biggest wins
 
 ### P1. Resize and re-encode the images · M · huge win
 - 184 tracked images weigh **199 MB**. 71 are over 1 MB. Example: `assets/species/Coyote.jpg` is **4800×2700, 4.1 MB**, and it's shown as a card cover a few hundred pixels wide.
@@ -39,7 +39,7 @@ Done: header, sidebar and footer now start downloading as soon as their script r
 
 ---
 
-## Tier 2 — solid improvements
+## Tier 2: solid improvements
 
 ### P5. Lazy-load images · DONE 2026-10-22
 Done. The big one: the species codex put every cover photo (up to 4 MB each) inside the hidden row details without `loading="lazy"`, so the browser downloaded all ~169 of them on page load. Now they load when a row opens. Same fix for gear and spell art, the companion species picker, and the lore, reference and tables images; the front-page splash is marked high priority. Original notes: only 5 places use `loading="lazy"`; **28 `<img>` tags** in the HTML don't. Add `loading="lazy" decoding="async"` to anything below the first screen, plus `width`/`height` attributes so the page doesn't jump while they load.
@@ -61,10 +61,10 @@ Measured: 884 KB on disk, but it's served compressed at **~99 KB** (brotli), and
 
 ---
 
-## Tier 3 — housekeeping and polish
+## Tier 3: housekeeping and polish
 
 - **P10. Use the companion's offline caching for the rulebook (L).** The companion pages already register a service worker. Give the rulebook a cache-first worker for styles, scripts, fonts and data, so repeat visits and table use with bad wifi load instantly. Do this *after* P7, so the two caching layers don't fight.
-- **P11. Retire dead CSS — DONE 2026-10-22.** Removed about 140 rules for classes nothing uses (the old header, old generators, charsheet leftovers, monster form bits), deleted `front.css` and `union.css` (nothing loaded them), stripped the per-page toolbar looks the codex skin overrides, and merged the search/count sizing that curse, vehicles and class-codex each copied. Stylesheets went from 340 KB to 305 KB. **Still open:** `main.css`'s global `nav`, `details`/`summary` and `button` rules are what every page fights against. Changing them affects the whole site, so it needs a screenshot pass first.
+- **P11. Retire dead CSS: DONE 2026-10-22.** Removed about 140 rules for classes nothing uses (the old header, old generators, charsheet leftovers, monster form bits), deleted `front.css` and `union.css` (nothing loaded them), stripped the per-page toolbar looks the codex skin overrides, and merged the search/count sizing that curse, vehicles and class-codex each copied. Stylesheets went from 340 KB to 305 KB. **Still open:** `main.css`'s global `nav`, `details`/`summary` and `button` rules are what every page fights against. Changing them affects the whole site, so it needs a screenshot pass first.
 - **P12. Global `button` scale on hover (S).** `main.css` scales *every* button by 1.1 on hover. That repaints neighbours and is why so many files carry `transform: none !important`. Scope it to the few buttons that want it.
 - **P13. Lighthouse baseline (S).** Run Lighthouse on index, species, monster and spellcasting before and after Tier 1, and record the scores here, so the work has numbers attached.
 - **P14. Untracked clutter (S).** `.claude/worktrees/` shows as untracked, so add it to `.gitignore` so it never gets committed and published.
