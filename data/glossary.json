@@ -324,12 +324,6 @@
     "definition": "Determines turn order in combat. Roll a d20 + Agility; highest goes first."
   },
   {
-    "term": "Morale Check",
-    "type": "mechanic",
-    "category": "Combat",
-    "definition": "A check made by enemies and NPCs when threatened. A failed check may cause them to flee combat."
-  },
-  {
     "term": "Called Shot",
     "type": "mechanic",
     "category": "Combat",

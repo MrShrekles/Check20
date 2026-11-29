@@ -68,6 +68,8 @@ What the user has ruled, one line each, with where the rule lives in code. Read 
 - Party glossary: party loyalty never drops below Neutral.
 - Loyalty is per character only. A faction or union is a contact like an NPC (Call in a Favor reaches it); the party panel's shared room tracks are retired (nothing saved in them). A shared party-to-faction number can be added later on top.
 
+- Morale Check is dropped from the glossary and the reference page (2026-11-28). Demoralize stays, as an Off-Action.
+
 ## Look and words
 - Narrator (never GM), Companion, Off-Action, Armor (never Armour), ft. No em dashes in UI text or docs.
 - UI is tight overall; rolls and attack cards get room; chat is soft, low contrast and easy to read.

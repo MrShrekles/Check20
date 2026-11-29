@@ -76,7 +76,7 @@ Model queue (2026-11-28): everything above is done, blocked or the user's. Work 
 - [x] Sweep old-name CSS aliases (done 2026-11-21): 534 uses on the website moved to the token names, main.css and gaslight base.css drop the aliases; the monster and gods page themes now redefine the tokens in their scope. css-tokens.test.mjs fails on an old name.
 - [x] Batch 16, Firestore rules Stage 2 (built 2026-11-21, NOT published; notes N/s7-firestore-rules.md; `npm run test:rules`, 102 checks in the emulator):
 - [B] Batch 13, stress test and player cap (plan in the archive). Waits: Firestore emulator and go-ahead. Working guess: fine at 8 players, warn at 12.
-- [B] G6.1 Forge data: Skeleton and Ice Elemental PL, Summon Dragon's empty Whisper. Fields in N/B17-housekeeping.md. Waits: numbers.
+- [B] G6.1 Forge data: Skeleton and Ice Elemental PL (R23). Fields in N/B17-housekeeping.md. Waits: numbers. Summon Dragon's Whisper written 2026-11-28 (a first draft, PL 2 wyrmling; the user may rewrite it).
 - [P] Batch 8, `/shared` folder move (optional; tree in the archive). See section 7 if the folder restructure goes ahead.
 - [P] Lamp flicker.
 
@@ -86,9 +86,8 @@ Still owed (the user decides; nobody else)
 - Skeleton and Ice Elemental (PL 6, checks 6 and 6): PL 12, or checks 3 and 3? (R23; a test holds them on a waiting list.)
 - Five class paths list their steps out of order in `data/class-new.json` (Titanblood, Tactician, Ashscale, Luminary, Nightshade; `python tools/audit/data.py` shows them; spec S13): is the position in the list the intended order?
 - Item origins the user may still change: Somnolent Sconce (Arcane), Hearth-Beacon (Divine), Elixir of Rebirth (Death), Sending Stones (Nature), Storm Line (Chaos).
-- Glossary: keep or drop Morale Check (Demoralize stays, as an Off-Action). Is the glossary a quick reference (recommended) or the full rules? Throw as an Off-Action for a non-Hefty item: idea, not ruled.
+- Glossary: Is the glossary a quick reference (recommended) or the full rules? Throw as an Off-Action for a non-Hefty item: idea, not ruled.
 - Bags (added 2026-11-17 as negative bulk, all of them count, total floors at 0): do two bags stack, or only the biggest? Must a bag be worn? Is the Hefty Pack Hefty? (Bulk limit settled 2026-11-17: 1 + Strength check, and bags add to it; spec S15.)
-- Summon Dragon's Whisper effect text (user will write it; a placeholder is fine until then).
 - Seven species images that match no species: list them, then ignore for now.
 - Full text of older D items: `gaslight/ROADMAP.md` section 5.
 
