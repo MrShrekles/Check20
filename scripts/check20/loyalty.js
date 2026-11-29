@@ -155,6 +155,47 @@ export function partyMember(ch, { id = '', name = '' } = {}) {
   return e;
 }
 
+/**
+ * The party rows a sheet shows: the character's own entries, then anyone in
+ * the room without one yet (at Neutral, written only once something changes).
+ * @param {{peers?: {uid: string, name: string}[]}|null} room  host.room()
+ * @returns {{id: string, name: string, loyalty: number, index: number, here: boolean, gained?: number, freeRally?: boolean}[]}
+ */
+export function partyRows(ch, room = null) {
+  const list = Array.isArray(ch?.party) ? ch.party : [];
+  const peers = room?.peers || [];
+  const matched = new Set();
+  for (const p of peers) {
+    const e = findPartyMember(ch, { id: p.uid, name: p.name });
+    if (e) matched.add(e);
+  }
+  const rows = list.map((e, index) => ({
+    ...e, id: e.id || '', loyalty: Math.max(0, loyaltyVal(e.loyalty)), index, here: matched.has(e),
+  }));
+  for (const p of peers) {
+    if (!findPartyMember(ch, { id: p.uid, name: p.name })) {
+      rows.push({ id: p.uid, name: p.name, loyalty: 0, index: -1, here: true });
+    }
+  }
+  return rows;
+}
+
+/** Shift a party member's number by hand, within 0..+5. */
+export function shiftParty(entry, by) {
+  if (!entry) return null;
+  entry.loyalty = Math.max(0, Math.min(LOYALTY_MAX, loyaltyVal(entry.loyalty) + Math.round(+by || 0)));
+  return entry.loyalty;
+}
+
+/* What the loyalty actions say in the chat. They announce only: nobody's
+   device writes another player's sheet. */
+export const rallyLine = (who, target, cost, left) =>
+  `${who} uses Rally on ${target} (Half-Action, ${cost ? `spent ${cost}` : 'free, In Sync'}, ${left} left). ${target} gains an extra Off-Action this round.`;
+export const backLine = (who, target, n, left) =>
+  `${who} uses Got Your Back on ${target} (Half-Action, spent ${n}, ${left} left). ${target} adds +${n} to their next check.`;
+export const favorLine = (who, target, n, left) =>
+  `${who} calls in a favor from ${target} (Downtime, spent ${n}, ${left} left).`;
+
 export function removePartyMember(ch, i) {
   if (!Array.isArray(ch.party) || !ch.party[i]) return false;
   ch.party.splice(i, 1);

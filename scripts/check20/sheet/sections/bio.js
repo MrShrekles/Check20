@@ -36,6 +36,7 @@ import { PRESETS, DEFAULTS, normalisePair } from '../../accent.js';
 import {
   LOYALTY_MIN, LOYALTY_MAX, loyaltyVal, loyaltyLabel, loyaltyBand, loyaltySigned,
   stepLoyalty, addNpc, shiftNpc, setNpcNote, removeNpc,
+  partyRows, partyMember, shiftParty, removePartyMember, canGain, gainLoyalty, spendLoyalty, loyaltyToSpend, favorLine,
 } from '../../loyalty.js';
 
 /* ---- the model: pure ---- */
@@ -97,12 +98,12 @@ export const pairOf = ch => normalisePair(ch?.theme) || DEFAULTS;
 
 /* The new-contact form, kept across redraws (the module's, not the
    character's). */
-const adding = { name: '', notes: '', loyalty: 0 };
+const adding = { name: '', notes: '', loyalty: 0, kind: 'npc', member: '' };
 let speciesFailed = false;
 
 /** Clears the new-contact form. */
 export function resetBioUi() {
-  adding.name = ''; adding.notes = ''; adding.loyalty = 0;
+  adding.name = ''; adding.notes = ''; adding.loyalty = 0; adding.kind = 'npc'; adding.member = '';
 }
 
 const block = (title, body, cls = '') => `<div class="sblock${cls ? ' ' + cls : ''}"><h4>${title}</h4>${body}</div>`;
@@ -153,28 +154,67 @@ function notesHtml(ch) {
 
 const loyHtml = v => `<span class="npcloy ${loyaltyBand(v)}">${esc(loyaltyLabel(v))} <b>${loyaltySigned(v)}</b></span>`;
 
+/* The once-per-rest gain, and spending, under a row. */
+const gainBtn = (ch, e, attr) => {
+  const done = !canGain(ch, e);
+  return `<button type="button" class="tbbtn" ${attr}${done || loyaltyVal(e.loyalty) >= LOYALTY_MAX ? ' disabled' : ''}
+    title="${done ? 'Gained since the last long rest' : 'The one gain this long rest'}">${done ? 'Gained &#10003;' : 'Gain +1'}</button>`;
+};
+
+function partyHtml(host, ch) {
+  const rows = partyRows(ch, host.room?.() || null);
+  const body = rows.length ? rows.map((r, i) => `
+      <div class="npcrow">
+        <span class="npcname">${esc(r.name || 'Someone')}</span>
+        <button type="button" class="pstep" data-pty="${i}" data-pty-shift="-1" title="Down one" aria-label="Down one"${r.loyalty <= 0 ? ' disabled' : ''}>&minus;</button>
+        <span class="npcloy ${loyaltyBand(r.loyalty)}"><b>${r.loyalty}</b></span>
+        <button type="button" class="pstep" data-pty="${i}" data-pty-shift="1" title="Up one" aria-label="Up one"${r.loyalty >= LOYALTY_MAX ? ' disabled' : ''}>+</button>
+        ${r.index >= 0 && !r.here ? `<button type="button" class="gaindel" data-pty="${i}" data-pty-del title="Remove" aria-label="Remove ${esc(r.name)}">&times;</button>` : ''}
+      </div>
+      <div class="npcaddrow">
+        ${gainBtn(ch, r, `data-pty="${i}" data-pty-gain`)}
+        <button type="button" class="tbbtn" data-pty="${i}" data-pty-spend${r.loyalty < 1 ? ' disabled' : ''} title="Spend 1; Rally and Got Your Back are on Play">Spend 1</button>
+        ${r.freeRally ? '<span class="hint">In Sync: next Rally free</span>' : ''}
+      </div>`).join('') : '<div class="hint">Party members show here in a room, or add them by name.</div>';
+  return block('Party', `
+    <p class="hint">Loyalty 0 to +5. One gain with each per long rest.</p>
+    <div class="npclist">${body}</div>
+    <div class="gainadd">
+      <input type="text" data-pty-name maxlength="80" placeholder="Party member" aria-label="New party member" value="${esc(adding.member)}">
+      <button type="button" class="tbbtn" data-pty-add>Add</button>
+    </div>`);
+}
+
 function npcsHtml(ch) {
   const list = Array.isArray(ch.npcs) ? ch.npcs : [];
   const rows = list.length ? list.map((c, i) => {
     const v = loyaltyVal(c.loyalty);
     return `
       <div class="npcrow">
-        <span class="npcname">${esc(c.name || 'Someone')}</span>
+        <span class="npcname">${esc(c.name || 'Someone')}${c.kind === 'faction' ? ' <small>Faction</small>' : ''}</span>
         <button type="button" class="pstep" data-npc-shift="-1" data-i="${i}" title="Down one" aria-label="Down one"${v <= LOYALTY_MIN ? ' disabled' : ''}>&minus;</button>
         ${loyHtml(v)}
         <button type="button" class="pstep" data-npc-shift="1" data-i="${i}" title="Up one" aria-label="Up one"${v >= LOYALTY_MAX ? ' disabled' : ''}>+</button>
         <button type="button" class="gaindel" data-npc-del="${i}" title="Remove" aria-label="Remove ${esc(c.name || 'contact')}">&times;</button>
       </div>
+      <div class="npcaddrow">
+        ${gainBtn(ch, c, `data-npc-gain="${i}"`)}
+        <button type="button" class="tbbtn" data-npc-spend="${i}"${loyaltyToSpend(c) < 1 ? ' disabled' : ''} title="Call in a Favor: spend 1">Spend 1</button>
+      </div>
       <input class="npcnote" data-npc-note="${i}" value="${esc(c.notes || '')}"
         placeholder="Role, where to find them, why they feel that way" spellcheck="false" aria-label="Notes on ${esc(c.name || 'contact')}">`;
   }).join('') : '<div class="hint">No contacts added yet.</div>';
   const v = adding.loyalty;
-  return block('Loyalty &amp; NPCs', `
-    <p class="hint">Hostile &minus;5 &middot; Neutral 0 &middot; Devoted +5</p>
+  return block('Contacts', `
+    <p class="hint">NPCs and factions. Hostile &minus;5 &middot; Neutral 0 &middot; Devoted +5</p>
     <div class="npclist">${rows}</div>
     <div class="npcadd">
       <div class="gainadd">
         <input type="text" data-npc-name maxlength="80" placeholder="Contact name" aria-label="New contact" value="${esc(adding.name)}">
+        <select data-npc-kind aria-label="Kind of contact">
+          <option value="npc"${adding.kind === 'npc' ? ' selected' : ''}>NPC</option>
+          <option value="faction"${adding.kind === 'faction' ? ' selected' : ''}>Faction</option>
+        </select>
         <button type="button" class="tbbtn" data-npc-add>Add</button>
       </div>
       <div class="npcaddrow">
@@ -210,7 +250,7 @@ function render(host, el) {
       details: () => detailsHtml(ch),
       colours: () => coloursHtml(ch),
       notes: () => notesHtml(ch),
-      npcs: () => npcsHtml(ch),
+      npcs: () => partyHtml(host, ch) + npcsHtml(ch),
       lore: () => loreHtml(sp),
       print: printHtml,
     };
@@ -234,9 +274,27 @@ function render(host, el) {
   const add = () => {
     const name = el.querySelector('[data-npc-name]')?.value ?? adding.name;
     const notes = el.querySelector('[data-npc-newnote]')?.value ?? adding.notes;
-    if (!addNpc(ch, name, adding.loyalty, notes)) { el.querySelector('[data-npc-name]')?.focus(); return; }
+    if (!addNpc(ch, name, adding.loyalty, notes, adding.kind)) { el.querySelector('[data-npc-name]')?.focus(); return; }
     resetBioUi();
     changed('npcs');
+  };
+
+  const addMember = () => {
+    const name = el.querySelector('[data-pty-name]')?.value ?? adding.member;
+    if (!partyMember(ch, { name })) { el.querySelector('[data-pty-name]')?.focus(); return; }
+    adding.member = '';
+    changed('party');
+  };
+
+  const onParty = t => {
+    const row = partyRows(ch, host.room?.() || null)[+t.dataset.pty];
+    if (!row) return;
+    if (t.hasAttribute('data-pty-del')) { if (removePartyMember(ch, row.index)) changed('party'); return; }
+    const e = partyMember(ch, row);
+    if (t.dataset.ptyShift) shiftParty(e, +t.dataset.ptyShift);
+    else if (t.hasAttribute('data-pty-gain')) gainLoyalty(ch, e);
+    else if (spendLoyalty(e, 1)) host.say({ type: 'sys', text: `${ch.name || 'Someone'} spends 1 loyalty with ${e.name} (${e.loyalty} left).` });
+    changed('party');
   };
 
   const onClick = e => {
@@ -259,6 +317,15 @@ function render(host, el) {
       return redraw();
     }
     if (t.matches('[data-npc-add]')) return add();
+    if (t.matches('[data-pty]')) return onParty(t);
+    if (t.matches('[data-pty-add]')) return addMember();
+    if (t.dataset.npcGain) { if (gainLoyalty(ch, ch.npcs?.[+t.dataset.npcGain])) changed('npcs'); return; }
+    if (t.dataset.npcSpend) {
+      const c = ch.npcs?.[+t.dataset.npcSpend];
+      if (!spendLoyalty(c, 1)) return;
+      host.say({ type: 'sys', text: favorLine(ch.name || 'Someone', c.name, 1, c.loyalty) });
+      return changed('npcs');
+    }
   };
 
   const onInput = e => {
@@ -273,6 +340,7 @@ function render(host, el) {
       return;
     }
     if (t.matches('[data-npc-name]')) { adding.name = t.value; return; }
+    if (t.matches('[data-pty-name]')) { adding.member = t.value; return; }
     if (t.matches('[data-npc-newnote]')) { adding.notes = t.value; return; }
     if (t.matches('[data-col]')) host.previewAccent?.(readPair());
   };
@@ -287,11 +355,13 @@ function render(host, el) {
       if (setNpcNote(ch, +t.dataset.npcNote, t.value, true)) changed('npcs');
       return;
     }
+    if (t.matches('[data-npc-kind]')) { adding.kind = t.value; return; }
     if (t.matches('[data-col]')) { const c = readPair(); saveColours(c.a1, c.a2); }
   };
 
   const onKey = e => {
     if (e.key === 'Enter' && e.target.matches('[data-npc-name], [data-npc-newnote]')) { e.preventDefault(); add(); }
+    if (e.key === 'Enter' && e.target.matches('[data-pty-name]')) { e.preventDefault(); addMember(); }
   };
 
   draw();

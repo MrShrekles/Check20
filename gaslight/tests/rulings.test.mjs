@@ -363,6 +363,13 @@ const read = p => readFileSync(new URL('../../' + p, import.meta.url), 'utf8');
   is(L.sceneResult(ch, rag, { total: 9, tier: 'involved', clearing: true }).change, 0, 'and a party member stops at 0');
   L.addNpc(ch, 'Iron Spiders', 1, '', 'faction');
   is(ch.npcs.map(n => n.kind || 'npc'), ['npc', 'faction'], 'a faction is a contact');
+
+  const room = { uid: 'me', peers: [{ uid: 'p1', name: 'Ragnar the Red' }, { uid: 'p9', name: 'Moss' }] };
+  is(L.partyRows(ch, room).map(r => [r.name, r.index, r.here]), [['Ragnar the Red', 0, true], ['vex', 1, false], ['Moss', -1, true]],
+    'party rows: the sheet\'s own, then the room\'s others');
+  is(ch.party.length, 2, 'showing a row writes nothing');
+  is([L.shiftParty({ loyalty: 5 }, 1), L.shiftParty({ loyalty: 0 }, -1)], [5, 0], 'a party number stays 0 to 5');
+  ok(L.backLine('A', 'B', 2, 1).includes('adds +2'), 'Got Your Back says what they get');
 }
 
 console.log(`\n  ${pass} passed, ${fail} failed\n`);

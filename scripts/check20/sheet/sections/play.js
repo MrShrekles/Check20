@@ -54,6 +54,9 @@ import {
 import {
   recoveryOf, pressOnLeft, pressOn, longRest, resetDay, recoveryEntry, PO_TEXT, LR_TEXT,
 } from '../../recovery.js';
+import {
+  partyRows, partyMember, rallyLoyalty, spendLoyalty, rallyLine, backLine,
+} from '../../loyalty.js';
 
 /* ---- the model: pure ---- */
 
@@ -454,6 +457,24 @@ function stanceBlock(host, ch) {
 
 /* The chips, and under them what each condition on the character does and
    for how long, which a phone cannot show as a hover. */
+/* Loyalty at the table (S16): Rally and Got Your Back on a party member. Both
+   are Half-Actions said in the chat; only this sheet's number changes. */
+function loyaltyBlock(host, ch) {
+  const rows = partyRows(ch, host.room?.() || null);
+  if (!rows.length) return '';
+  return `<div class="sblock"><h4>Loyalty</h4>${rows.map((r, i) => `
+    <div class="loyrow">
+      <span class="npcname">${esc(r.name)} <b>${r.loyalty}</b></span>
+      <button type="button" class="tbbtn" data-rally="${i}"${r.loyalty < 1 && !r.freeRally ? ' disabled' : ''}
+        title="Spend 1: they gain an extra Off-Action this round">Rally${r.freeRally ? ' (free)' : ''}</button>
+      <select data-back-n="${i}" aria-label="Loyalty to spend on ${esc(r.name)}"${r.loyalty < 1 ? ' disabled' : ''}>
+        ${Array.from({ length: Math.max(1, r.loyalty) }, (_, n) => `<option value="${n + 1}">+${n + 1}</option>`).join('')}
+      </select>
+      <button type="button" class="tbbtn" data-back="${i}"${r.loyalty < 1 ? ' disabled' : ''}
+        title="They add what you spend to their next check">Got Your Back</button>
+    </div>`).join('')}</div>`;
+}
+
 function conditionsBlock(host, ch) {
   const list = host.data('conditions');
   if (!Array.isArray(list) || !list.length) {
@@ -512,7 +533,7 @@ function render(host, el) {
   }
 
   const draw = () => {
-    el.innerHTML = checksHtml(ch) + healthHtml(ch) + recoveryHtml(ch) + stanceBlock(host, ch) + conditionsBlock(host, ch);
+    el.innerHTML = checksHtml(ch) + healthHtml(ch) + recoveryHtml(ch) + stanceBlock(host, ch) + loyaltyBlock(host, ch) + conditionsBlock(host, ch);
   };
   const changed = what => host.changed(ch, what);
   const noteKey = ch.id || ch.name || '';
@@ -545,6 +566,24 @@ function render(host, el) {
     }
     if (t.dataset.cond) { toggleCondition(ch, t.dataset.cond); return changed('conditions'); }
     if (t.dataset.stance) { useStance(host, ch, t.dataset.stance); return; }
+    if (t.dataset.rally || t.dataset.back) {
+      const i = +(t.dataset.rally ?? t.dataset.back);
+      const row = partyRows(ch, host.room?.() || null)[i];
+      if (!row) return;
+      const who = ch.name || 'Someone';
+      const entry = partyMember(ch, row);
+      let text = '';
+      if (t.dataset.rally) {
+        const cost = rallyLoyalty(entry);
+        if (cost !== null) text = rallyLine(who, entry.name, cost, entry.loyalty);
+      } else {
+        const n = +el.querySelector(`[data-back-n="${i}"]`)?.value || 1;
+        if (spendLoyalty(entry, n)) text = backLine(who, entry.name, n, entry.loyalty);
+      }
+      if (!text) return;
+      host.say({ type: 'sys', text });
+      return changed('party');
+    }
     if (t.dataset.condDur) {
       const name = t.dataset.condDur;
       setDuration(ch, name, roundsLeft(ch, name) + +t.dataset.adj, !!ch.condClears?.[name]);

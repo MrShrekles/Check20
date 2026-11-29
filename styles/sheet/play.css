@@ -676,3 +676,16 @@
   flex: 1;
   min-width: 0
 }
+
+/* Loyalty: a party member, Rally, and what Got Your Back spends. */
+.loyrow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1);
+  margin-top: var(--space-1)
+}
+
+.c20-play--touch .loyrow select {
+  min-height: 40px
+}
