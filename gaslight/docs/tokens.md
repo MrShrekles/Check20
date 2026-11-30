@@ -159,11 +159,11 @@ switch (`items` is a `SCENE_FIELD`) and reaches the room with the board.
 Nothing new was plumbed: autosave notices the table changed and publishes, the
 same as a moved token.
 
-All three cards have the box: the character card, the monster card and the
-stat card, with or without a block, since a crate can be the one with the key
-in it. It commits on blur rather than per keystroke, and it does not rebuild
-the card when it does, so the click on a button below that caused the blur
-still lands. Emptying it takes `note` off the item rather than leaving `""`.
+The box is in the token's menu (S17, `tokenmenu.js`), the same for every kind
+of token, since a crate can be the one with the key in it. A card shows a note
+mark when there is a note to read: hover reads it, a click opens the menu at
+it. The box commits on blur rather than per keystroke, and emptying it takes
+`note` off the item rather than leaving `""`.
 
 **Who may read it.** The narrator, always. A player, only on their own token:
 the note on the Brute is the narrator's business, and a note on a player's
@@ -189,6 +189,14 @@ player can see and never open would be a secret announced. The words are on
 the hover plate, under the conditions, broken into lines (the plate is a
 canvas and does not wrap) and cut short after three with an ellipsis. The note
 does not appear in the initiative strip or the group card.
+
+## Two menus on a token
+
+S17 (2026-11-29). A left click opens the token's card, which is for play. A
+right click, a long press on a touch screen, or the card's ⋯ opens its menu:
+Flip and Style, Height and Narrator only, and the note. A right drag still
+pans. `tokenMenuParts()` (`itemflags.js`) says who gets what: a player has a
+menu on their own token only, with Flip, Style and their own note.
 
 ## Putting somebody on the map
 

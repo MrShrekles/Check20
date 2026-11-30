@@ -17,7 +17,7 @@ import { fixtureLike, fixtureShape, fixtureSpec, fixturePose, reshapeFixture, tu
 
 let popItem = null;
 
-/** After an item's Narrator-only box changed, here or on a token card: it
+/** After an item's Narrator-only box changed, here or in a token's menu: it
     lights or stops lighting, and the board goes out without it (B4). */
 export function narratorOnlyChanged() {
   computeLight(); publishSoon(); requestDraw();
@@ -103,8 +103,8 @@ export function showPopFor(it) {
   if (it.width) $('popWidth').value = it.width;
   /* No layer to pick (B4): the kind decides the group. What is left to say
      is whether the players see it, and that is the Narrator's to say. */
-  /* A token's is the eye on its card (hand check 2026-11-28); drawings,
-     text and fixtures have no card, so theirs stays here. */
+  /* A token's is the eye in its menu (S17, tokenmenu.js); drawings, text and
+     fixtures have no menu, so theirs stays here. */
   show($('popNarRow'), !isPlayerMode() && !isToken);
   $('popNarrator').checked = !!it.narrator;
   /* Draw order within its group and the lock (fix-table-ui), the Narrator's.

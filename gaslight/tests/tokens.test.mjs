@@ -202,6 +202,35 @@ const byName = new Map(CONDITIONS.map(c => [c.name, c]));
     'and saying when it is not');
 }
 
+/* ---- S17: the menu on a token ---- */
+{
+  const { tokenMenuParts, stepHeight } = await import('../scripts/itemflags.js');
+  const hero = { kind: 'token', charId: 'me' };
+  is(tokenMenuParts(hero, {}), { flip: true, style: true, height: true, narratorOnly: true }, 'the Narrator gets everything');
+  is(tokenMenuParts({ kind: 'token', playerUid: 'u1' }, {}).narratorOnly, false, "no eye on a Companion player's token");
+  is(tokenMenuParts(hero, { playerView: true }).narratorOnly, false, 'nor in Player view');
+  is(tokenMenuParts(hero, { playerMode: true, ownCharId: 'me' }), { flip: true, style: true, height: false, narratorOnly: false },
+    'a player on their own token: Flip and Style, no eye');
+  is(tokenMenuParts(hero, { playerMode: true, ownCharId: 'other' }), null, "a player has no menu on anyone else's");
+  is(tokenMenuParts({ kind: 'token' }, { playerMode: true, ownCharId: '' }), null, 'nor on a loose one');
+  is(tokenMenuParts({ kind: 'lamp' }, {}), null, 'only tokens have one');
+
+  const it = {};
+  is(stepHeight(it, 1, 5).elev, 5, 'a step up is one cell');
+  is('elev' in stepHeight(it, -1, 5), false, 'back on the ground, no field');
+  is(stepHeight(it, -1, 0).elev, -5, 'five feet when the scale says nothing');
+
+  const read = p => readFileSync(join(here, '../..', p), 'utf8');
+  for (const f of ['tokencard', 'monstercard', 'statcard']) {
+    const src = read(`gaslight/scripts/${f}.js`);
+    ok(src.includes('menuButtonsHTML(it)') && src.includes('wireMenuButtons(card, it, hide'), `${f}.js has the note mark and the menu button`);
+    ok(!/fly\+|data-\w\w="mark"|noteHTML|narratorOnlyHTML/.test(src), `${f}.js keeps no Height, Style, note or eye`);
+  }
+  const tools = read('gaslight/scripts/tools.js');
+  ok(tools.includes("menu: e.button === 2") && tools.includes('drag.menu = false'), 'a right click opens the menu, a right drag pans');
+  ok(tools.includes("e.pointerType !== 'touch'") && tools.includes('LONG_PRESS_MS'), 'a long press opens it on touch');
+}
+
 /* ---- G3.6: the ruler measures height ----
 
    A point's third number is its height in the scene's unit. Twenty feet

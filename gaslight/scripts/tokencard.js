@@ -13,14 +13,12 @@ import { woundsMax, reconcile, applyDamage } from './character.js';
 import { conditionPickerHTML, wireConditionPicker } from './conditions.js';
 import { openSheet, refreshSheet } from './sheet.js';
 import { renderRoster } from './roster.js';
-import { showPopFor, narratorOnlyChanged } from './props.js';
-import { narratorOnlyHTML, wireNarratorOnly } from './itemflags.js';
+import { menuButtonsHTML, wireMenuButtons } from './tokenmenu.js';
 import { attackWith } from './gear.js';
 import { equippedOf, slotOf } from '../../scripts/check20/inventory.js';
 import { KIND_ICON } from '../../scripts/check20/sheet/sections/inventory.js';
-import { isPlayerMode, PLAYER_CHAR_ID } from './session.js';
-import { noteHTML, wireNote, noteReadable, playerNoteHTML, wirePlayerNote } from './tokennote.js';
-import { presenceOf, stepPlayerVitals, damagePlayerVitals, publishMyNote } from './sync.js';
+import { isPlayerMode } from './session.js';
+import { presenceOf, stepPlayerVitals, damagePlayerVitals } from './sync.js';
 import { viewPlayerSheet } from './sheetwin.js';
 import { presenceVitals } from '../../scripts/check20/narratorset.js';
 
@@ -76,13 +74,12 @@ function showPlayerCard(it, p) {
   tokenItem = it;
   const v = presenceVitals(p) || { woundsCur: 0, woundsMax: 0, armor: 0, conditions: [] };
   const card = $('tokenCard');
-  const note = noteHTML(it, { editable: true, readable: true })
-    + playerNoteHTML(it, { editable: false, readable: true });
   card.innerHTML = `
     <div class="tchead">
       <span class="rdot" style="background:${safeColor(it.color)}"></span>
       <b class="tcname">${esc(p.name || it.name || 'Player')}</b>
       ${hitBtn()}
+      ${menuButtonsHTML(it)}
       <button class="icobtn" data-tc="close" title="Close">
         <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>
       </button>
@@ -103,14 +100,12 @@ function showPlayerCard(it, p) {
     </div>
     ${dmgRow()}
     ${v.conditions.length ? `<div class="tcrow"><span class="tclbl">Conditions</span><span class="tcval">${esc(v.conditions.join(', '))}</span></div>` : ''}
-    ${note}
     <p class="hint">On the Companion: changes here reach their phone.</p>
     <div class="tcbtns util">
       <button class="tbbtn tb-book" data-tc="sheet">Sheet</button>
-      <button class="tbbtn tb-style" data-tc="mark" title="Mark, colour and size">Style</button>
     </div>`;
 
-  wireNote(card, it, requestDraw);
+  wireMenuButtons(card, it, hideTokenCard);
   anchorCardBeside(card, it, w2s(it.x, drawnY(it)), state.grid.size, state.cam.z);
   card.classList.add('on');
   wireDamageBox(card);
@@ -121,7 +116,6 @@ function showPlayerCard(it, p) {
     const uid = it.playerUid;
     if (a === 'close') return hideTokenCard();
     if (a === 'hit') { dmgOpen = !dmgOpen; return refreshTokenCard(); }
-    if (a === 'mark') { hideTokenCard(); return showPopFor(it); }
     if (a === 'sheet') { hideTokenCard(); return viewPlayerSheet(uid, p.name || it.name); }
     if (a === 'hp-') stepPlayerVitals(uid, 'wounds', -1);
     if (a === 'hp+') stepPlayerVitals(uid, 'wounds', 1);
@@ -172,23 +166,13 @@ export function showTokenCard(it) {
      its attack; one without opens Inventory. */
   const eq = equippedOf(ch).filter(e => slotOf(e) === 'weapon');
   const spellCount = (ch.favoriteSpells || []).length;
-  /* The note is the narrator's to write. A player sees it on their own token,
-     read-only: their edits would never reach the room, since the narrator's
-     board is the one that is published. */
-  const asPlayer = isPlayerMode() || state.playerView;
-  const readable = noteReadable(it, asPlayer, PLAYER_CHAR_ID);
-  /* B14b: the player writes a note of their own on their own token; the
-     Narrator reads it here and in the order and the group card. */
-  const note = noteHTML(it, { editable: !asPlayer, readable })
-    + playerNoteHTML(it, { editable: asPlayer && it.charId === PLAYER_CHAR_ID, readable });
-
   card.innerHTML = `
     <div class="tchead">
       <span class="rdot" style="background:${safeColor(ch.color)}"></span>
       <b class="tcname" data-tc-name contenteditable="true" spellcheck="false"
         title="Click to rename">${esc(ch.name || 'Unnamed')}</b>
       ${hitBtn()}
-      ${narratorOnlyHTML(it, !asPlayer)}
+      ${menuButtonsHTML(it)}
       <button class="icobtn" data-tc="close" title="Close">
         <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>
       </button>
@@ -208,21 +192,13 @@ export function showTokenCard(it) {
       </div>
     </div>
     ${dmgRow()}
-    <div class="tcrow">
-      <span class="tclbl">Height</span>
-      <button class="tcstep" data-tc="fly-" title="Down">&minus;</button>
-      <span class="tcval${it.elev ? ' aloft' : ''}">${it.elev ? `${it.elev > 0 ? '+' : ''}${it.elev}` : 'ground'}</span>
-      <button class="tcstep" data-tc="fly+" title="Up">+</button>
-    </div>
     ${conditionPickerHTML(ch, condUI.query, condUI.open)}
-    ${note}
     ${equippedHTML(eq)}
     ${spellCount ? `<div class="tcbtns">
       <button class="tbbtn tb-book" data-tc="go:spells">Spells <b>${spellCount}</b></button>
     </div>` : ''}
     <div class="tcbtns util">
       <button class="tbbtn tb-book" data-tc="sheet">Sheet</button>
-      <button class="tbbtn tb-style" data-tc="mark" title="Mark, colour and size">Style</button>
     </div>`;
 
   /* Renaming a character here renames the character, and every token bound
@@ -242,9 +218,7 @@ export function showTokenCard(it) {
   });
 
   wireConditionPicker(card, ch, condUI, () => syncAfterEdit(ch));
-  wireNote(card, it, requestDraw);
-  wirePlayerNote(card, it, text => { publishMyNote(text); requestDraw(); });
-  wireNarratorOnly(card, it, narratorOnlyChanged);
+  wireMenuButtons(card, it, hideTokenCard);
 
   anchorCardBeside(card, it, w2s(it.x, drawnY(it)), state.grid.size, state.cam.z);
   card.classList.add('on');
@@ -255,12 +229,6 @@ export function showTokenCard(it) {
     if (!a) return;
     if (a === 'close') return hideTokenCard();
     if (a === 'hit') { dmgOpen = !dmgOpen; return refreshTokenCard(); }
-    // The mark picker lives in the property panel, which a carded token never
-    // opens on its own. This is the way in.
-    if (a === 'mark') {
-      hideTokenCard();
-      return showPopFor(it);
-    }
     if (a === 'sheet') {
       hideTokenCard();
       return openSheet(ch);
@@ -275,15 +243,6 @@ export function showTokenCard(it) {
     if (a.startsWith('go:')) {
       hideTokenCard();
       return openSheet(ch, a.slice(3));
-    }
-    /* A step is one cell, whatever a cell measures — five feet on a
-       battlemap, ten miles on a world map. Flying is a position, not a
-       condition, so it lives on the token rather than the sheet. */
-    if (a === 'fly+' || a === 'fly-') {
-      const per = Number(state.scale?.per) > 0 ? Number(state.scale.per) : 5;
-      it.elev = Math.round(((+it.elev || 0) + (a === 'fly+' ? per : -per)) * 10) / 10;
-      if (!it.elev) delete it.elev;
-      requestDraw();
     }
     if (a === 'hp-') ch.res.hp.current = Math.max(0, ch.res.hp.current - 1);
     if (a === 'hp+') ch.res.hp.current = Math.min(wm, ch.res.hp.current + 1);

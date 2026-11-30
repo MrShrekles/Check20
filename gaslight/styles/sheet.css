@@ -2195,6 +2195,16 @@ body.map-busy .sheetwin {
   color: var(--gold-bright)
 }
 
+/* Three dots: drawn as points, so the line has to be thick to be seen. */
+.icobtn.tcmore svg {
+  stroke-width: 3.4
+}
+
+.tokenmenu .tbbtn.lit {
+  border-color: var(--gold-bright);
+  color: var(--gold-bright)
+}
+
 .tcnote textarea {
   display: block;
   width: 100%;

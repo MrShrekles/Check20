@@ -21,12 +21,10 @@ import {
 import { showMonster } from './narrator.js';
 import { isPlayerMode } from './session.js';
 import { conditionPickerHTML, wireConditionPicker } from './conditions.js';
-import { showPopFor, narratorOnlyChanged } from './props.js';
-import { narratorOnlyHTML, wireNarratorOnly } from './itemflags.js';
+import { menuButtonsHTML, wireMenuButtons } from './tokenmenu.js';
 import { addCombatant, renderInit } from './initiative.js';
 import { d20 } from './dice.js';
 import { revealWin } from './dock.js';
-import { noteHTML, wireNote } from './tokennote.js';
 
 let tokenItem = null;
 /* The picker's own transient state: whether the search is open and what is
@@ -83,7 +81,7 @@ export function showMonsterCard(it) {
       <b class="tcname" data-mc-name contenteditable="true" spellcheck="false"
         title="Click to rename this token">${esc(it.name || m.name)}</b>
       <span class="mcpl">PL ${pl}</span>
-      ${narratorOnlyHTML(it, true)}
+      ${menuButtonsHTML(it)}
       <button class="icobtn" data-mc="close" title="Close">
         <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>
       </button>
@@ -101,12 +99,6 @@ export function showMonsterCard(it) {
       <button class="tcstep" data-mc="dmg+" title="${it.hpMax ? 'Heal 1' : 'Take 1 wound'}">+</button>
       <input type="number" min="0" class="tcmax" data-mc-max placeholder="max"
         value="${it.hpMax || ''}" title="Wounds this one has. Leave it empty to keep a tally instead.">
-    </div>
-    <div class="tcrow">
-      <span class="tclbl">Height</span>
-      <button class="tcstep" data-mc="fly-" title="Down">&minus;</button>
-      <span class="tcval${it.elev ? ' aloft' : ''}">${it.elev ? `${it.elev > 0 ? '+' : ''}${it.elev}` : 'ground'}</span>
-      <button class="tcstep" data-mc="fly+" title="Up">+</button>
     </div>
     <div class="tcrow">
       <span class="tclbl">Damage</span>
@@ -132,7 +124,6 @@ export function showMonsterCard(it) {
       </span>
     </div>
     ${conditionPickerHTML(it, condUI.query, condUI.open)}
-    ${noteHTML(it, { editable: true, readable: true })}
     ${attacks.length ? `<div class="tcbtns">
       ${attacks.map(([slot, label]) =>
         `<button class="tbbtn tb-atk" data-mc="atk:${slot}">${esc(m[slot].name || label)}</button>`).join('')}
@@ -140,7 +131,6 @@ export function showMonsterCard(it) {
     <div class="tcbtns util">
       <button class="tbbtn tb-init" data-mc="init">Initiative</button>
       <button class="tbbtn tb-book" data-mc="book">Stat block</button>
-      <button class="tbbtn tb-style" data-mc="mark" title="Mark, colour and size">Style</button>
     </div>`;
 
   anchorCardBeside(card, it, w2s(it.x, drawnY(it)), state.grid.size, state.cam.z);
@@ -149,10 +139,7 @@ export function showMonsterCard(it) {
   // Conditions live on the token itself: two Brutes take their own.
   it.conditions ||= [];
   wireConditionPicker(card, it, condUI, () => { requestDraw(); refreshMonsterCard(); });
-  // The card only ever opens for the narrator, so the note is always theirs to write.
-  wireNote(card, it, requestDraw);
-  // The card only opens for the Narrator outside Player view (above).
-  wireNarratorOnly(card, it, narratorOnlyChanged);
+  wireMenuButtons(card, it, hideMonsterCard);
 
   /* Rename in place. The card is rebuilt on every change, so committing on
      blur rather than on input keeps the caret where the narrator put it. */
@@ -180,13 +167,6 @@ export function showMonsterCard(it) {
     if (!a) return;
     if (a === 'close') return hideMonsterCard();
     if (a === 'book') { hideMonsterCard(); return showMonster(m.name); }
-
-    // Six identical Brutes are the reason marks exist, and the property panel
-    // is the only place that sets one. This is the way in from the card.
-    if (a === 'mark') {
-      hideMonsterCard();
-      return showPopFor(it);
-    }
 
     /* Power level and the two checks, tuned from the token. The same setters
        the book's panel uses, so a change here shows there and saves with the
@@ -238,12 +218,6 @@ export function showMonsterCard(it) {
        heals it; with no ceiling it reads what it has TAKEN, so they swap. */
     if (a === 'dmg-') it.taken = it.hpMax ? Math.min(it.hpMax, it.taken + 1) : Math.max(0, it.taken - 1);
     if (a === 'dmg+') it.taken = it.hpMax ? Math.max(0, it.taken - 1) : it.taken + 1;
-    if (a === 'fly+' || a === 'fly-') {
-      const per = Number(state.scale?.per) > 0 ? Number(state.scale.per) : 5;
-      it.elev = Math.round(((+it.elev || 0) + (a === 'fly+' ? per : -per)) * 10) / 10;
-      if (!it.elev) delete it.elev;
-      requestDraw();
-    }
     if (a === 'ar-') it.armor = Math.max(0, (it.armor || 0) - 1);
     if (a === 'ar+') it.armor = (it.armor || 0) + 1;
     if (a === 'dmg') {

@@ -241,7 +241,7 @@ offset is taken from where the pointer landed, which is the drawn position, so
 the height is preserved as the token moves and the ground position follows
 underneath.
 
-`+` and `−` on the token and monster cards move it a cell at a time, whatever
+`+` and `−` in a token's menu (S17) move it a cell at a time, whatever
 a cell measures. Flying is a position rather than a condition, so it lives on
 the token and not on the sheet: it is not in `conditions.json`, it is not
 cleared by a rest, and inventing a condition for it would have put it in the

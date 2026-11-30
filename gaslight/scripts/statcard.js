@@ -29,14 +29,13 @@ import { $, esc, safeColor, toast } from './dom.js';
 import { requestDraw, anchorCardBeside } from './view.js';
 import { w2s, drawnY } from './geometry.js';
 import { conditionPickerHTML, wireConditionPicker } from './conditions.js';
-import { showPopFor, narratorOnlyChanged } from './props.js';
-import { narratorOnlyHTML, wireNarratorOnly } from './itemflags.js';
+import { showPopFor } from './props.js';
+import { menuButtonsHTML, wireMenuButtons } from './tokenmenu.js';
 import { addCombatant, renderInit } from './initiative.js';
 import { d20 } from './dice.js';
 import { revealWin } from './dock.js';
 import { allMonsters, ensureMonsterData } from './monsters.js';
-import { isPlayerMode, PLAYER_CHAR_ID } from './session.js';
-import { noteHTML, wireNote, noteReadable } from './tokennote.js';
+import { isPlayerMode } from './session.js';
 import {
   MAX_PL, statOf, clearStat, statPL, statCheck, setStatPL, setStatCheck,
   statFromMonster,
@@ -105,28 +104,13 @@ export function showStatCard(it) {
   const stat = it.stat || null;
   const pl = statPL(stat);
 
-  /* Player view is a preview, so it shows what a player would: a loose
-     token's note is the narrator's, and it is not there. */
-  const asPlayer = isPlayerMode() || state.playerView;
-
-  /* Height and the note, which a token has with or without a block: a door
-     can be up a wall, and a crate can be the one with the key in it. */
-  const heightRow = `
-    <div class="tcrow">
-      <span class="tclbl">Height</span>
-      <button class="tcstep" data-sc="fly-" title="Down">&minus;</button>
-      <span class="tcval${it.elev ? ' aloft' : ''}">${it.elev ? `${it.elev > 0 ? '+' : ''}${it.elev}` : 'ground'}</span>
-      <button class="tcstep" data-sc="fly+" title="Up">+</button>
-    </div>
-    ${noteHTML(it, { editable: !asPlayer, readable: noteReadable(it, asPlayer, PLAYER_CHAR_ID) })}`;
-
   card.innerHTML = `
     <div class="tchead">
       <span class="rdot" style="background:${safeColor(it.color)}"></span>
       <b class="tcname" data-sc-name contenteditable="true" spellcheck="false"
         title="Click to rename this token">${esc(it.name || 'Token')}</b>
       ${stat ? `<span class="mcpl">PL ${pl}</span>` : ''}
-      ${narratorOnlyHTML(it, !asPlayer)}
+      ${menuButtonsHTML(it)}
       <button class="icobtn" data-sc="close" title="Close">
         <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>
       </button>
@@ -148,7 +132,6 @@ export function showStatCard(it) {
       <input type="number" min="0" class="tcmax" data-sc-max placeholder="max"
         value="${it.hpMax || ''}" title="Wounds this one has. Leave it empty to keep a tally instead.">
     </div>
-    ${heightRow}
     <div class="tcrow">
       <span class="tclbl">Damage</span>
       <input type="number" min="0" class="tcdmg" data-sc-dmg placeholder="0">
@@ -176,11 +159,9 @@ export function showStatCard(it) {
     ${allListsHTML(stat, LIST_OPTS())}
     <div class="tcbtns util">
       <button class="tbbtn tb-init" data-sc="init" title="Rolls its Physical check">Initiative</button>
-      <button class="tbbtn tb-style" data-sc="mark" title="Mark, colour and size">Style</button>
       <button class="tbbtn" data-sc="drop" title="Make it scenery again, keeping the token">No block</button>
     </div>`
     : `
-    ${heightRow}
     <p class="scempty">No stat block. It can be moved, marked and put in the
       order on a flat d20 &mdash; nothing else. Give it one and it can be
       rolled, hurt and told apart.</p>
@@ -191,7 +172,6 @@ export function showStatCard(it) {
     ${bookHTML()}
     <div class="tcbtns util">
       <button class="tbbtn tb-init" data-sc="init" title="A flat d20, since it has nothing to add">Initiative</button>
-      <button class="tbbtn tb-style" data-sc="mark" title="Mark, colour and size">Style</button>
     </div>`}`;
 
   anchorCardBeside(card, it, w2s(it.x, drawnY(it)), state.grid.size, state.cam.z);
@@ -220,8 +200,7 @@ function wireCard(card, it, stat) {
     if (ev.key === 'Escape') { nameEl.textContent = it.name || 'Token'; nameEl.blur(); }
   });
 
-  wireNote(card, it, requestDraw);
-  wireNarratorOnly(card, it, narratorOnlyChanged);
+  wireMenuButtons(card, it, hideStatCard);
 
   if (stat) {
     // Conditions live on the token itself: two of these take their own.
@@ -261,24 +240,6 @@ function wireCard(card, it, stat) {
 
 function act(a, it, stat, card) {
   if (a === 'close') return hideStatCard();
-
-  // Six identical crates are the reason marks exist, and the property panel is
-  // the only place that sets one. This is the way in from the card.
-  if (a === 'mark') {
-    hideStatCard();
-    return showPopFor(it);
-  }
-
-  /* A step is one cell, whatever a cell measures — five feet on a battlemap,
-     ten miles on a world map. Height is a position, not a condition, so it
-     works with or without a block. */
-  if (a === 'fly+' || a === 'fly-') {
-    const per = Number(state.scale?.per) > 0 ? Number(state.scale.per) : 5;
-    it.elev = Math.round(((+it.elev || 0) + (a === 'fly+' ? per : -per)) * 10) / 10;
-    if (!it.elev) delete it.elev;
-    requestDraw();
-    return refreshStatCard();
-  }
 
   /* Anything on the map can take a turn. A block adds its Physical check; a
      token without one rolls a flat d20, which is what a narrator would do with

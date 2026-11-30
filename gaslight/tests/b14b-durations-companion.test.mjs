@@ -235,10 +235,10 @@ function ok(cond, what) {
   ok(sy.includes('export function publishMyNote(text)') && sy.includes('noteMove(text), { merge: true }'), 'a player sends it merged');
   ok(sy.includes('}), { merge: true }).catch(err => console.warn(\'[gaslight] could not send your token:\''), 'and the position is merged too, so it keeps the note');
   ok(sy.includes('applyMoveNote([it], uid, lastMoves.get(uid))'), 'a token placed later takes a note written before');
-  const tc = read('gaslight/scripts/tokencard.js');
-  ok(tc.includes("playerNoteHTML(it, { editable: asPlayer && it.charId === PLAYER_CHAR_ID, readable })"), 'only the player edits it, on their own token');
-  ok(tc.includes('wirePlayerNote(card, it, text => { publishMyNote(text); requestDraw(); })'), 'and it goes to the room');
-  ok(tc.includes('+ playerNoteHTML(it, { editable: false, readable: true })'), "the Narrator reads a Companion player's note on their card");
+  const tm = read('gaslight/scripts/tokenmenu.js');
+  ok(tm.includes("playerNoteHTML(it, { editable: player && it.charId === PLAYER_CHAR_ID, readable })"), 'only the player edits it, on their own token, in its menu (S17); the Narrator reads it there');
+  ok(tm.includes('wirePlayerNote(el, it, text => { publishMyNote(text); requestDraw(); })'), 'and it goes to the room');
+  ok(tm.includes('noteMark(readableNotes(it, asPlayer(), PLAYER_CHAR_ID))'), "a card's note mark follows the reading rule");
   ok(read('gaslight/scripts/encounter.js').includes('const rounds = roundsOn(ch?.conditions ? ch : it);'), 'the room order carries the rounds');
 }
 

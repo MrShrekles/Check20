@@ -146,15 +146,9 @@ function fakeRoot() {
   wireNarratorOnly({ querySelector: () => null }, tok, () => calls++);
   is(calls, 2, "a card with no box (a player's) wires nothing");
 
-  for (const f of ['tokencard', 'monstercard', 'statcard']) {
-    const src = read(`gaslight/scripts/${f}.js`);
-    ok(src.includes('narratorOnlyHTML(it,') && src.includes('wireNarratorOnly(card, it, narratorOnlyChanged)'),
-      `${f}.js draws and wires the box`);
-  }
-  const tc = read('gaslight/scripts/tokencard.js');
-  ok(tc.includes('narratorOnlyHTML(it, !asPlayer)'), 'the character card offers it only to the Narrator outside Player view');
-  const sc = read('gaslight/scripts/statcard.js');
-  ok(sc.includes('narratorOnlyHTML(it, !asPlayer)'), 'and the plain token card the same');
+  const tm = read('gaslight/scripts/tokenmenu.js');
+  ok(tm.includes('narratorOnlyHTML(it, parts.narratorOnly)') && tm.includes('wireNarratorOnly(el, it, narratorOnlyChanged)'),
+    "a token's menu draws and wires the box (S17)");
   const props = read('gaslight/scripts/props.js');
   ok(/export function narratorOnlyChanged\(\) \{\s*computeLight\(\); publishSoon\(\);/.test(props),
     'one after-step for the panel and the cards: relight, then publish');
