@@ -25,6 +25,7 @@ import { cardsQuiet } from './cardfade.js';
 import { showMonsterCard, hideMonsterCard } from './monstercard.js';
 import { showStatCard, hideStatCard } from './statcard.js';
 import { showGroupCard, hideGroupCard, setOpenOne } from './groupcard.js';
+import { openTokenMenu, hideTokenMenu } from './tokenmenu.js';
 import { copyable, pasteCopies } from './clipboard.js';
 
 /* What Ctrl+C kept, and how many times it has been pasted. */
@@ -114,7 +115,7 @@ function stepHistory(which) {
     if (ui.sel.item && gone.has(ui.sel.item.id)) ui.sel.item = null;
     ui.sel.group = ui.sel.group.filter(i => !gone.has(i.id));
     if (ui.hover && gone.has(ui.hover.id)) ui.hover = null;
-    hidePop(); hideTokenCard(); hideMonsterCard(); hideStatCard(); hideGroupCard();
+    hidePop(); hideTokenCard(); hideMonsterCard(); hideStatCard(); hideGroupCard(); hideTokenMenu();
   }
   /* A map moved, came or went: the same hook a drag ends with, so the
      scene's preview and the Map window follow. Corners clicked on a map that
@@ -256,6 +257,44 @@ export function setImageHook(fn) { onImagesChanged = fn; }
 
 const isArt = it => it?.kind === 'image';
 
+/* ---- the menu on a token (S17) ----
+
+   A right click opens it, and a right drag still pans: the button has to come
+   up within a few pixels of where it went down. On a touch screen it is a
+   long press on the token, held still. */
+const LONG_PRESS_MS = 500;
+const LONG_PRESS_PX = 6;
+
+/** The token under a screen point that this hand may reach, or null. */
+function tokenAt(sx, sy) {
+  const w = s2w(sx, sy);
+  return pickStack(w.x, w.y, { allow: handAllows(), locked: true }).find(i => i.kind === 'token') || null;
+}
+
+function menuOn(it, sx, sy) {
+  if (!openTokenMenu(it, { x: sx, y: sy })) return;
+  // Selected, so it is plain which token the menu is about.
+  if (!ui.sel.group.includes(it)) { ui.sel.group = []; ui.sel.item = it; }
+  requestDraw();
+}
+
+function longPress(sx, sy) {
+  const drag = ui.drag;
+  if (drag && drag.mode !== 'move' && drag.mode !== 'pan') return;
+  const it = tokenAt(sx, sy);
+  if (!it) return;
+  // The press began a drag: put back whatever it nudged, and let go.
+  if (drag?.mode === 'move') {
+    for (const p of drag.before) {
+      const moved = state.items.find(i => i.id === p.id);
+      if (moved) moveItem(moved, p.x, p.y);
+    }
+  }
+  ui.drag = null; ui.temp = null;
+  computeLight();
+  menuOn(it, sx, sy);
+}
+
 export function initTools() {
   const cv = view.cv;
 
@@ -271,7 +310,7 @@ export function initTools() {
     const sx = e.offsetX, sy = e.offsetY;
     const w = s2w(sx, sy);
     const L = activeLayer();
-    hidePop(); hideTextEntry(); hideTokenCard(); hideMonsterCard(); hideStatCard(); hideGroupCard();
+    hidePop(); hideTextEntry(); hideTokenCard(); hideMonsterCard(); hideStatCard(); hideGroupCard(); hideTokenMenu();
 
     /* Aligning the map to the grid takes the next two plain clicks, whatever
        the tool. A middle or right drag still pans and Shift still measures,
@@ -310,7 +349,8 @@ export function initTools() {
     }
 
     if (e.button === 1 || e.button === 2 || state.tool === 'pan') {
-      ui.drag = { mode: 'pan', sx, sy, cx: state.cam.x, cy: state.cam.y };
+      // A right press that does not travel opens the token's menu (S17).
+      ui.drag = { mode: 'pan', sx, sy, cx: state.cam.x, cy: state.cam.y, menu: e.button === 2 };
       return;
     }
 
@@ -605,6 +645,7 @@ export function initTools() {
       if (setPlacement(drag.it, scaleFromCorner(drag.it, drag.corner, w.x, w.y))) drag.moved = true;
     }
     else if (drag.mode === 'pan') {
+      if (drag.menu && Math.hypot(sx - drag.sx, sy - drag.sy) > SAME_SPOT_PX) drag.menu = false;
       state.cam.x = drag.cx + (sx - drag.sx);
       state.cam.y = drag.cy + (sy - drag.sy);
     }
@@ -812,12 +853,35 @@ export function initTools() {
       // The whole run is one undo (B14a); a run that changed nothing, none.
       keep(lightAction(drag.before, state.light));
     }
+    else if (drag.mode === 'pan' && drag.menu && !cancelled) {
+      // A click, not a pan: the hand's few pixels of travel are undone.
+      state.cam.x = drag.cx; state.cam.y = drag.cy;
+      const it = tokenAt(drag.sx, drag.sy);
+      if (it) menuOn(it, drag.sx, drag.sy);
+    }
     ui.temp = null; ui.drag = null; requestDraw();
   };
   cv.addEventListener('pointerup', e => endDrag(e));
   cv.addEventListener('pointercancel', e => endDrag(e, true));
 
   cv.addEventListener('contextmenu', e => e.preventDefault());
+
+  /* The long press. Added after the main handlers, so the drag the press
+     starts is already there to be let go of. */
+  let held = null;
+  const letGo = () => { clearTimeout(held?.timer); held = null; };
+  cv.addEventListener('pointerdown', e => {
+    letGo();                                  // a second finger ends the first's
+    if (e.pointerType !== 'touch' || !e.isPrimary || ui.align) return;
+    if (state.tool !== 'select' && state.tool !== 'pan') return;
+    const sx = e.offsetX, sy = e.offsetY;
+    held = { sx, sy, timer: setTimeout(() => { held = null; longPress(sx, sy); }, LONG_PRESS_MS) };
+  });
+  cv.addEventListener('pointermove', e => {
+    if (held && Math.hypot(e.offsetX - held.sx, e.offsetY - held.sy) >= LONG_PRESS_PX) letGo();
+  });
+  cv.addEventListener('pointerup', letGo);
+  cv.addEventListener('pointercancel', letGo);
 
   cv.addEventListener('dblclick', e => {
     // The other way to finish a polygon, and the one most drawing programs
@@ -872,7 +936,7 @@ export function initTools() {
         if (ui.align && !alignTarget()) cancelAlign();
         onImagesChanged?.();
       }
-      hidePop(); computeLight(); requestDraw();
+      hidePop(); hideTokenMenu(); computeLight(); requestDraw();
     }
     if (e.key === 'Escape') {
       /* One Escape at a time: the reference first, then the thing being drawn
@@ -883,6 +947,7 @@ export function initTools() {
          that is actively being made; everything below is something that has
          already happened. */
       if (hotkeysOpen()) { hideHotkeys(); return; }
+      if (hideTokenMenu()) return;
       if (cancelAlign()) { renderIfOpen('map'); return; }
       if (cancelPoly()) return;
       if (clearMeasures()) return;

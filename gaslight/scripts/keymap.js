@@ -95,6 +95,7 @@ export const HOTKEYS = [
     ['Drag empty space', 'Selection box', true],
     ['Ctrl + drag', 'Add to the selection'],
     ['Middle or right drag', 'Pan, whatever the tool', true],
+    ['Right click or long press', 'A token\'s menu', true],
     ['Wheel', 'Zoom', true],
     ['Double-click empty map', 'Ping', true],
     ['Shift + drag', 'Measure, from any tool', true],

@@ -48,6 +48,7 @@ import { offerGift } from './giftcard.js';
 import { renderPartyGroup } from './partypanel.js';
 import { hideTokenCard, refreshTokenCard } from './tokencard.js';
 import { setTokenPlacedHook } from './monsters.js';
+import { initTokenMenu, hideTokenMenu } from './tokenmenu.js';
 import { showPopFor, setCardBackHook, hidePop } from './props.js';
 import { initInitiative, renderInit, encounterFields, applyRoomTurn, setConditionsHook } from './initiative.js';
 import { hideGroupCard } from './groupcard.js';
@@ -212,8 +213,9 @@ async function boot() {
     renderInit();
     syncSceneChrome();
     updateZoomLbl();
-    hidePop(); hideTokenCard(); hideMonsterCard(); hideStatCard(); hideGroupCard();
+    hidePop(); hideTokenCard(); hideMonsterCard(); hideStatCard(); hideGroupCard(); hideTokenMenu();
   });
+  initTokenMenu();
   // Style opens from a card, so it needs a way back to the one it came from.
   setCardBackHook(openCardFor);
   /* The party's pile lives in the room, not on the board, so it arrives on

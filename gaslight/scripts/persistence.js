@@ -18,6 +18,7 @@ import { hidePop } from './props.js';
 import { hideTokenCard } from './tokencard.js';
 import { hideMonsterCard } from './monstercard.js';
 import { hideStatCard } from './statcard.js';
+import { hideTokenMenu } from './tokenmenu.js';
 import { hideGroupCard } from './groupcard.js';
 import { clearActiveCharacter } from './sheet.js';
 import { updateZoomLbl } from './toolbar.js';
@@ -179,7 +180,7 @@ export function applyTable(d) {
   clearHistory(ui.undo, { quiet: true });
   cancelAlign();
   computed.litCells = new Set();
-  hidePop(); hideTokenCard(); hideMonsterCard(); hideStatCard(); hideGroupCard();
+  hidePop(); hideTokenCard(); hideMonsterCard(); hideStatCard(); hideGroupCard(); hideTokenMenu();
   clearActiveCharacter(); invalidateRooms();
   ensureScenes();
   renderLayers(); renderJournal(); renderRoster(); renderSpeakers(); renderInit();

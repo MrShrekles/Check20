@@ -2168,22 +2168,31 @@ body.map-busy .sheetwin {
   text-align: center
 }
 
-/* The note folds shut (hand check 2026-11-27). */
-.tcfold summary {
-  font-size: calc(11px * var(--fs));
-  color: var(--text-soft);
-  cursor: pointer;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis
+/* The menu on a token (S17): narrower than a card, in labelled groups, and
+   over any card it opens beside. */
+.tokencard.tokenmenu {
+  width: 190px;
+  z-index: 27
 }
 
-.tcfold summary i {
-  color: var(--cream)
+.tmgroup {
+  margin: var(--space-2) 0 var(--space-1);
+  font-size: calc(10px * var(--fs));
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+  color: var(--text-soft)
 }
 
-.tcfold[open] summary {
-  margin-bottom: var(--space-1)
+.tokenmenu .tcnote {
+  margin-top: 0
+}
+
+.tokenmenu .tcnote + .tcnote {
+  margin-top: var(--space-1)
+}
+
+.tcnotebtn {
+  color: var(--gold-bright)
 }
 
 .tcnote textarea {

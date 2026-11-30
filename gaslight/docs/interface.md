@@ -241,6 +241,7 @@ and how they went:
 | `Drag empty space` | Selection box |
 | `Ctrl + drag` | Add to the selection |
 | `Middle or right drag` | Pan, whatever the tool |
+| `Right click or long press` | A token's menu |
 | `Wheel` | Zoom |
 | `Double-click empty map` | Ping |
 | `Shift + drag` | Measure, from any tool |
