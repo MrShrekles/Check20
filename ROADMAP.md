@@ -60,6 +60,8 @@ Hand check of 2026-11-28 (user's list; 1 to 14 and 17 passed)
 
 - [ ] Two menus on a token (agreed 2026-11-28, spec S17): the left-click card keeps play (Armor, Wounds, damage, conditions, weapons); right-click (or long press, or the card's ⋯) opens a menu with Flip, Style..., Height, Narrator only and the note. A note icon on the card when there is one. Right-drag still pans. No shadow option. Intangible tokens are half see-through (done 2026-11-28, `condfx.js`).
 
+- [ ] Loyalty tab (asked 2026-11-29, spec S18): Play's inner tabs become Play, Bio, Loyalty, in both apps. Party and Contacts move out of Bio into it; Scene moves off Play. Open choice in the spec: Rally and Got Your Back stay on Play too (default), or only on Loyalty.
+
 Model queue (2026-11-28): everything above is done, blocked or the user's. Work these in order; each needs no ruling.
 - [x] Glossary tips on the filled lists (checked 2026-11-28, no change): `tooltips.js` does not bind once; a MutationObserver decorates anything added later, and a fill before it starts is caught by its first whole-page pass, so the How To Play lists get tips. The sidebar never has tips: `#sidebar-placeholder` is skipped as site chrome (since the baseline), for every sidebar list, not just these. Lift that skip only if the user wants tips in the sidebar.
 - [x] Em dashes in developer docs (built 2026-11-28): none left in the `.md` files under `docs/` and `gaslight/docs/` (plan archive skipped); empty table cells became a hyphen. Check: skim one doc, e.g. `gaslight/docs/map.md`.

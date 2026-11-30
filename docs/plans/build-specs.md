@@ -268,6 +268,24 @@ Do not: change how Intangible or Invisible look (Intangible is half see-through,
 
 ---
 
+## S18. Loyalty gets its own tab: Play, Bio, Loyalty. S to M
+
+Asked by the user 2026-11-29. Loyalty (S16, built 2026-11-28, notes `gaslight/docs/notes/s16-loyalty.md`) sits in two places today: Party and Contacts at the foot of Bio (`npcs` part in `scripts/check20/sheet/sections/bio.js`), and a Loyalty block on Play with Rally, Got Your Back and Scene (`loyaltyBlock`, `scripts/check20/sheet/sections/play.js`). It becomes a third inner tab under Play, in both apps.
+
+Steps, one commit each:
+1. A shared section, `scripts/check20/sheet/sections/loyalty.js`, registered like the others (`registerSection`). Move Party (`partyHtml`) and Contacts (`npcsHtml`), their add form and their handlers out of bio.js, unchanged in behaviour. Order: Party, then Contacts. Each Party row carries Gain, Spend, Rally, Got Your Back and Scene (Scene and the scene picker move here from Play: a scene is a long-rest thing). Contacts keep the band, the note, Gain and Call in a Favor's Spend. Rules stay in `scripts/check20/loyalty.js`; nothing is written twice.
+2. `scripts/check20/sheet/fields.js`: add `{ id: 'loyalty', label: 'Loyalty' }` to `SECTIONS` and `'loyalty'` to `SHARED_SECTIONS`; point the `room.npcs` and `room.party` evidence at the new file. Bio drops `npcs` from its parts and from `bioBlocks`; its header comment says where loyalty went.
+3. Play: see the open choice below. Default until the user says otherwise: Play keeps a compact Loyalty row with Rally and Got Your Back only (Half-Actions, used mid-fight), and loses Scene.
+4. VTT: `gaslight/scripts/sheettabs.js` Play subs become `[['play', 'Play'], ['bio', 'Bio'], ['loyalty', 'Loyalty']]`; add `loyalty: { tab: 'play', sub: 'loyalty' }` to `ALIAS`. `gaslight/scripts/sheet.js`: the Play tab draws the new section when `sub === 'loyalty'` (beside the `sub === 'bio'` branch), and loads `loyalty-scenes` data for it. The Narrator's read-only View sheet gets the same tab if it lists Play's inner tabs.
+5. Companion: `companion/active-sheet.html` gets a third `play-tab` button (`data-play-tab="loyalty"`) and a `play-tab-loyalty` content div; `scripts/active-sheet.js` mounts the section there the way `mountBioPanel` mounts Bio (`bindPlayTabs` already handles any number of tabs). Bump the Companion cache.
+6. Tests: the sheet-fields test and `s6-bio.test.mjs` follow the move; a `sheettabs` test that `resolve('loyalty')` lands on Play > Loyalty.
+
+Checks: `cd gaslight && npm run verify`. By hand: Play, Bio and Loyalty on both apps; Bio no longer shows Party or Contacts; a Gain, a Spend, Rally and a Scene all still work from the Loyalty tab; an edit on one app shows on the other.
+
+Open choice (the user's): should Rally and Got Your Back also stay on Play for one-tap use in a fight (the default above), or live only on the Loyalty tab?
+
+---
+
 ## Notes for whoever builds
 
 - The shared rules are in `scripts/check20/`. If a spec needs a rule both apps use, it goes there, once.
