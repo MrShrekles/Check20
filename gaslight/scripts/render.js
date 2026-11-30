@@ -954,11 +954,13 @@ function drawItem(it, layer) {
        here", so it is the part that stays solid. */
     ctx.save();
     if (fx.ghost) ctx.globalAlpha *= GHOST_ALPHA[fx.ghost];
-    ctx.beginPath(); tokenArc(ctx, p.x, p.y, r, 0, 7);
-    ctx.fillStyle = it.color; ctx.fill();
     /* Its picture (S1): clipped to the disc, under the ring and everything
-       else. No image yet, or none in this browser, and it is the plain disc. */
+       else. No image yet, or none in this browser, and it is the plain disc.
+       With a picture there is no colour disc behind it, so a picture's
+       transparent parts show the map (user, 2026-11-30). */
     const artImg = it.art?.key ? imageFor(urlForImage({ src: 'local', key: it.art.key })) : null;
+    ctx.beginPath(); tokenArc(ctx, p.x, p.y, r, 0, 7);
+    if (!artImg) { ctx.fillStyle = it.color; ctx.fill(); }
     if (artImg) {
       ctx.save();
       ctx.beginPath(); tokenArc(ctx, p.x, p.y, r, 0, 7); ctx.clip();
