@@ -962,6 +962,8 @@ function drawItem(it, layer) {
     if (artImg) {
       ctx.save();
       ctx.beginPath(); tokenArc(ctx, p.x, p.y, r, 0, 7); ctx.clip();
+      // Flipped (S17): the picture mirrors about the token's centre; nothing else does.
+      if (it.flip) { ctx.translate(2 * p.x, 0); ctx.scale(-1, 1); }
       const q = artRect(it.art, r, artImg.naturalWidth, artImg.naturalHeight);
       ctx.drawImage(artImg, p.x + q.x, p.y + q.y, q.w, q.h);
       ctx.restore();

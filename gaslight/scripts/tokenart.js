@@ -115,6 +115,41 @@ export function usedByText(u) {
   return parts.join(', ');
 }
 
+/* ---- flipped left to right (S17) ----
+
+   `it.flip` mirrors the token's picture. The Narrator flips any token; a
+   player flips their own, which travels in their moves document beside the
+   position, stamped (`flipAt`) so an old document read again never undoes a
+   newer flip. */
+
+/** Flip on or off. `at` stamps it; left out, the stamp is left as it was. */
+export function setFlip(it, on, at) {
+  if (!it) return it;
+  if (on) it.flip = true; else delete it.flip;
+  if (at) it.flipAt = at;
+  return it;
+}
+
+/** The fields a player merges into their own moves document to say they flipped. */
+export const flipMove = it => ({ flip: it?.flip === true, flipAt: Number(it?.flipAt) || 0 });
+
+/**
+ * The Narrator reading a player's moves document: a newer flip goes on every
+ * token that player has claimed.
+ * @returns {number} how many tokens changed
+ */
+export function applyMoveFlip(items, uid, move) {
+  if (!uid || typeof move?.flip !== 'boolean') return 0;
+  const at = Number(move.flipAt) || 0;
+  let n = 0;
+  for (const it of items || []) {
+    if (it?.kind !== 'token' || it.playerUid !== uid || at <= (Number(it.flipAt) || 0)) continue;
+    setFlip(it, move.flip, at);
+    n++;
+  }
+  return n;
+}
+
 /* ---- one look per character, in every scene (hand check 2026-11-27) ----
 
    Each scene keeps its own tokens, so a picture or a mark put on a player's
@@ -122,7 +157,7 @@ export function usedByText(u) {
    character (`charId`) or a player (`playerUid`) now wears the same look
    everywhere: the scene being left wins, then any other scene that has one.
    A monster's token is its own creature in each scene and is left alone. */
-export const LOOK_FIELDS = ['art', 'glyph', 'color'];
+export const LOOK_FIELDS = ['art', 'glyph', 'color', 'flip', 'flipAt'];
 
 const whose = it => (it?.kind !== 'token' ? ''
   : it.charId ? 'c:' + it.charId : it.playerUid ? 'u:' + it.playerUid : '');

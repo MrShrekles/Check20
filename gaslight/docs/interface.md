@@ -301,7 +301,7 @@ Undoable: moving anything (one drag, a group, arrow-key nudges); placing a
 token, monster, lamp, fixture, drawing, shape, text label or map, and pasting
 copies; deleting (Delete key, a token's card, the group card, the Map window);
 a map resized, fitted, nudged or aligned; To back and To front; a fixture
-turned or resized; rooms drawn or cut, drawn walls, doors placed or taken off.
+turned or resized; a token flipped; rooms drawn or cut, drawn walls, doors placed or taken off.
 A drag the browser cancels (a touch that turned into a scroll) keeps its
 move or wall run and its undo, as a release does.
 

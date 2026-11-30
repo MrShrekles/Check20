@@ -53,6 +53,7 @@ import { roomTurn } from './encounter.js';
 import { shareableItems } from './tokennote.js';
 import { itemsEverywhere } from './order.js';
 import { applyMoveNote, noteMove } from '../../scripts/check20/tokennotes.js';
+import { applyMoveFlip, flipMove } from './tokenart.js';
 import { placeCallFor, takePlaceCall } from './arrivalspot.js';
 import {
   moveStamp, ownToken, bindOwn, takesMove, stampNarratorMoves, rememberAt, settleOwn,
@@ -553,6 +554,15 @@ export function publishMyNote(text) {
     .catch(err => console.warn('[gaslight] could not send your note:', err));
 }
 
+/** A player tells the room they flipped their token (S17), in the same
+    document as their position. */
+export function publishMyFlip(it) {
+  if (!isPlayerMode() || !ready()) return;
+  const a = arc();
+  a.setDoc(a.doc(a.db, 'rooms', session.room, 'moves', a.uid), flipMove(it), { merge: true })
+    .catch(err => console.warn('[gaslight] could not send your flip:', err));
+}
+
 /**
  * The narrator applying a player's move.
  *
@@ -567,7 +577,9 @@ function applyMove(uid, move) {
   lastMoves.set(uid, move);
   /* The player's note first (B14b): it belongs to their token on every page,
      and a Companion player's document carries the note and no position. */
-  if (applyMoveNote(itemsEverywhere(state), uid, move)) {
+  const noted = applyMoveNote(itemsEverywhere(state), uid, move);
+  const flipped = applyMoveFlip(itemsEverywhere(state), uid, move);
+  if (noted || flipped) {
     requestDraw();
     onBoard?.();
     publishBoard();
@@ -599,6 +611,7 @@ function applyMove(uid, move) {
         movedAt: Number(move.at) || 0,
       };
       state.items.push(it);
+      applyMoveFlip([it], uid, move);
       toast(`${it.name} joined the map`);
     } else {
       it.x = move.x; it.y = move.y;

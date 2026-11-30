@@ -35,6 +35,7 @@
                                    shape still applies; nothing makes it now.
      order   { id, from, to }      an item moved in the drawing order (To
                                    back, To front): its index before and after
+     flip    { id, to }            a token mirrored (S17)
      light   { before, after }     the rooms and doors: `state.light`'s cells,
                                    doors and nextRegion, whole, before and
                                    after a room was added or cut or a door
@@ -63,6 +64,7 @@
 import { state, ui, groupOf } from './state.js';
 import { moveItem, normaliseItem, placementOf, setPlacement } from './geometry.js';
 import { affectsLight, fixturePose } from './fixtures.js';
+import { setFlip } from './tokenart.js';
 
 export const UNDO_LIMIT = 50;
 
@@ -248,6 +250,9 @@ export function fixtureAction(before, it) {
   return same ? null : { type: 'fixture', id: it.id, before: { ...before }, after };
 }
 
+/** A token flipped (S17). Pass the item AFTER the flip. */
+export const flipAction = it => (it?.id ? { type: 'flip', id: it.id, to: it.flip === true } : null);
+
 /** Whether two image references are the same map, wherever it is placed. */
 export const sameMap = (a, b) => !!a && !!b && a.src === b.src
   && (a.key || '') === (b.key || '') && (a.mapId || '') === (b.mapId || '') && (a.url || '') === (b.url || '');
@@ -410,6 +415,12 @@ export function applyAction(a, items, back, light = null) {
   // A token, a lamp or a torch (B18): what the light is worked out from.
   const lit = it => !!it && affectsLight(it);
   const art = it => it?.kind === 'image';
+
+  if (a.type === 'flip') {
+    const it = byId(items, a.id);
+    if (it) { setFlip(it, back ? !a.to : a.to); out.changed = true; }
+    return out;
+  }
 
   if (a.type === 'move') {
     for (const m of a.moves) {

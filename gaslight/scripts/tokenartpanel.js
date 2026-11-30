@@ -186,12 +186,16 @@ function paint() {
   if (art && img) {
     const q = artRect(art, DISC, img.naturalWidth, img.naturalHeight);
     ctx.save();
+    // A flipped token (S17) is previewed as the map shows it.
+    if (target.flip) { ctx.translate(SIZE, 0); ctx.scale(-1, 1); }
+    ctx.save();
     ctx.globalAlpha = .28;          // all of it, faint: what the disc leaves out
     ctx.drawImage(img, c + q.x, c + q.y, q.w, q.h);
     ctx.restore();
     ctx.save();
     ctx.beginPath(); ctx.arc(c, c, DISC, 0, Math.PI * 2); ctx.clip();
     ctx.drawImage(img, c + q.x, c + q.y, q.w, q.h);
+    ctx.restore();
     ctx.restore();
   }
   ctx.beginPath(); ctx.arc(c, c, DISC, 0, Math.PI * 2);

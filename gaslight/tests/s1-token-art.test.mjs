@@ -10,7 +10,7 @@
 
 import {
   ART_MAX, ZOOM_MIN, ZOOM_MAX, cleanArt, makeArt, fitSize, artRect, imageUsage, unusedKeys, usedByText,
-  carryLooks, bookArtSrc, bookArtKey,
+  carryLooks, bookArtSrc, bookArtKey, setFlip, flipMove, applyMoveFlip,
 } from '../scripts/tokenart.js';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -132,6 +132,34 @@ ok(read('gaslight/scripts/mapstore.js').includes("kind: meta.kind || ''"), 'the 
 }
 ok(read('gaslight/scripts/scenes.js').includes('carryLooks(state.items, [leaving'), 'switching scene carries the looks');
 ok(read('gaslight/scripts/placement.js').includes('carryLooks([it]'), 'a newly placed character token takes its look');
+
+
+/* ---- flip (S17) ---- */
+{
+  const it = { id: 't1', kind: 'token', charId: 'c9' };
+  setFlip(it, true, 100);
+  is([it.flip, it.flipAt], [true, 100], 'flipped, and stamped');
+  is(flipMove(it), { flip: true, flipAt: 100 }, 'what a player sends');
+  setFlip(it, false);
+  is(['flip' in it, it.flipAt], [false, 100], 'off leaves no field, and keeps the stamp');
+  const other = [{ kind: 'token', charId: 'c9' }];
+  carryLooks(other, [[{ kind: 'token', charId: 'c9', flip: true, flipAt: 5 }]]);
+  is(other[0].flip, true, "a character's token keeps its flip in every scene");
+  const mine = [{ kind: 'token', playerUid: 'u1', flipAt: 50 }, { kind: 'token', playerUid: 'u2' }];
+  is(applyMoveFlip(mine, 'u1', { flip: true, flipAt: 40 }), 0, 'an old document never undoes a newer flip');
+  is([applyMoveFlip(mine, 'u1', { flip: true, flipAt: 60 }), mine[0].flip, mine[1].flip], [1, true, undefined], 'a newer one goes on their token only');
+  is(applyMoveFlip(mine, 'u1', { x: 1 }), 0, 'a document with no flip says nothing');
+
+  const { flipAction, applyAction } = await import('../scripts/undo.js');
+  const items = [{ id: 't2', kind: 'token' }];
+  setFlip(items[0], true);
+  const act = flipAction(items[0]);
+  applyAction(act, items, true);
+  const undone = items[0].flip;
+  applyAction(act, items, false);
+  is([undone, items[0].flip], [undefined, true], 'one undo takes it back, redo puts it again');
+}
+ok(read('gaslight/scripts/render.js').includes('if (it.flip) { ctx.translate(2 * p.x, 0); ctx.scale(-1, 1); }'), 'the map mirrors the picture');
 
 console.log(`${pass} passed, ${fail} failed`);
 for (const f of fails) console.log('FAIL: ' + f);
