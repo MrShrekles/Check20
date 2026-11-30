@@ -7,7 +7,8 @@
    outside it or on Escape.
 
    What it offers is tokenMenuParts (itemflags.js): the Narrator gets Flip,
-   Style, Height, Narrator only and the note; a player gets Flip, Style and
+   Style, Height, Narrator only, the note, and Wounds' most on a monster or
+   stat-block token; a player gets Flip, Style and
    their own note, on their own token only. */
 
 import { state } from './state.js';
@@ -102,11 +103,24 @@ function draw(el, it) {
       <button class="tcstep" data-tm="up" title="Up">+</button>
     </div>` : ''}
     ${eye ? `<div class="tcrow"><span class="tclbl">Narrator only</span>${eye}</div>` : ''}
+    ${!player && (it.monster || it.stat) ? `<div class="tmgroup">Wounds</div>
+    <div class="tcrow">
+      <span class="tclbl">Most</span>
+      <input type="number" min="0" class="tcmax" data-tm-max placeholder="none" value="${it.hpMax || ''}"
+        title="Wounds this one has. Leave it empty to keep a tally instead.">
+    </div>` : ''}
     ${notes ? `<div class="tmgroup">Note</div>${notes}` : ''}`;
 
   wireNote(el, it, () => { publishSoon(); requestDraw(); });
   wirePlayerNote(el, it, text => { publishMyNote(text); requestDraw(); });
   wireNarratorOnly(el, it, narratorOnlyChanged);
+  // Wounds' most, moved here from the monster and stat cards (2026-11-30).
+  el.querySelector('[data-tm-max]')?.addEventListener('change', e => {
+    const n = Math.max(0, Math.round(+e.target.value || 0));
+    if (n) it.hpMax = n; else delete it.hpMax;
+    publishSoon();
+    requestDraw();
+  });
 }
 
 function act(a, el, it) {

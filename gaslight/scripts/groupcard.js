@@ -27,6 +27,7 @@ import { rollSelectedIntoOrder } from './initiative.js';
 import { addMsg, now } from './chat.js';
 import { isPlayerMode } from './session.js';
 import { remember, removeAction } from './undo.js';
+import { damageToken } from './cardtop.js';
 
 /** Everything selected, as one list. */
 export function selection() {
@@ -74,8 +75,8 @@ function damageAll(items, amount) {
       const r = applyDamage(ch, n);
       if (r) told.push(`${ch.name || 'Unnamed'} −${r.dmg}${r.downed ? ' (down)' : ''}`);
     } else if (it.monster || it.hpMax) {
-      it.taken = (it.taken || 0) + n;
-      told.push(`${it.name || 'Token'} −${n}`);
+      const r = damageToken(it, n);
+      told.push(`${it.name || 'Token'} −${n}${r?.down ? ' (down)' : ''}`);
     }
   }
   return told;
@@ -140,7 +141,7 @@ export function showGroupCard() {
     <div class="tcrow">
       <span class="tclbl">Damage</span>
       <input type="number" min="0" class="tcdmg" data-gc-dmg placeholder="0">
-      <button class="tcstep" data-gc="dmg" title="Apply to everything selected">✓</button>
+      <button class="tcstep tcapply" data-gc="dmg" title="Apply to everything selected">✓</button>
     </div>
 
     <div class="tcrow">

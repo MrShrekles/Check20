@@ -274,6 +274,36 @@ const byName = new Map(CONDITIONS.map(c => [c.name, c]));
   is(heightNote([], g), '', 'no path, no note');
 }
 
+/* ---- one card top for every token (hand check 2026-11-30) ---- */
+{
+  const { damageToken, tokenWounds, vitalsHTML, damageBox } = await import('../scripts/cardtop.js');
+  const read = p => readFileSync(join(here, '../..', p), 'utf8');
+  const brute = { armor: 3, taken: 0, hpMax: 10 };
+  const r = damageToken(brute, 5);
+  ok(r.toArmor === 3 && r.toWounds === 2 && brute.armor === 0 && brute.taken === 2, 'damage on a monster hits its Armor first, then Wounds');
+  is(damageToken(brute, 0), null, 'nothing typed: nothing happens');
+  damageToken(brute, 50);
+  ok(brute.taken === 10 && damageToken(brute, 1).down, 'Wounds stop at the most, and it reads as down');
+  const tally = { taken: 4 };
+  damageToken(tally, 3);
+  is(tally.taken, 7, 'with no most it keeps counting');
+  ok(!('armor' in tally), 'and no Armor is made up for it');
+  is(tokenWounds({ taken: 3, hpMax: 10 }).wounds, '7/10', 'with a most, Wounds read what is left');
+  is(tokenWounds({ taken: 3 }).wounds, '3', 'without, what was taken');
+  ok(vitalsHTML('data-mc', { armor: 2, wounds: '7/10' }).includes('data-mc="ar-"'), "the pair carries the card's own actions");
+  const box = damageBox('data-sc');
+  is(box.row(), '', 'the damage box is shut until the icon opens it');
+  box.open = true;
+  ok(box.row().includes('tcapply') && box.row().includes('data-sc="dmg"'), "open, its Apply is the red one, on the card's action");
+  for (const f of ['tokencard', 'monstercard', 'statcard']) {
+    const src = read(`gaslight/scripts/${f}.js`);
+    ok(src.includes('vitalsHTML(') && src.includes('.hit()') && src.includes('.row()'), `${f}.js wears the shared head, pair and damage box`);
+  }
+  ok(!/data-(mc|sc)-max|data-(mc|sc)-dmg/.test(read('gaslight/scripts/monstercard.js') + read('gaslight/scripts/statcard.js')),
+    'no standing Damage row or Wounds most box on the monster and stat cards');
+  ok(read('gaslight/scripts/tokenmenu.js').includes('data-tm-max'), "Wounds' most is in the token's menu");
+}
+
 /* ---- report ---- */
 
 console.log(`\n  ${pass} passed, ${fail} failed\n`);

@@ -22,6 +22,7 @@ import { showMonster } from './narrator.js';
 import { isPlayerMode } from './session.js';
 import { conditionPickerHTML, wireConditionPicker } from './conditions.js';
 import { menuButtonsHTML, wireMenuButtons } from './tokenmenu.js';
+import { damageBox, vitalsHTML, tokenWounds, damageToken } from './cardtop.js';
 import { addCombatant, renderInit } from './initiative.js';
 import { d20 } from './dice.js';
 import { revealWin } from './dock.js';
@@ -38,7 +39,13 @@ export const monsterFor = it =>
 export function hideMonsterCard() {
   $('monsterCard').classList.remove('on');
   tokenItem = null;
+  dmg.open = false;
 }
+
+/* The head, the Armor and Wounds pair and the damage box are the character
+   card's (cardtop.js, hand check 2026-11-30). Wounds' most is set in the
+   token's menu. */
+const dmg = damageBox('data-mc');
 
 export function refreshMonsterCard() {
   if (tokenItem) showMonsterCard(tokenItem);
@@ -68,6 +75,7 @@ export function showMonsterCard(it) {
     }
     return hideMonsterCard();
   }
+  if (it !== tokenItem) dmg.open = false;
   tokenItem = it;
   it.taken ||= 0;
 
@@ -81,30 +89,14 @@ export function showMonsterCard(it) {
       <b class="tcname" data-mc-name contenteditable="true" spellcheck="false"
         title="Click to rename this token">${esc(it.name || m.name)}</b>
       <span class="mcpl">PL ${pl}</span>
+      ${dmg.hit()}
       ${menuButtonsHTML(it)}
       <button class="icobtn" data-mc="close" title="Close">
         <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>
       </button>
     </div>
-    <div class="tcrow">
-      <span class="tclbl">Armor</span>
-      <button class="tcstep" data-mc="ar-" title="−1">−</button>
-      <span class="tcval">${it.armor || 0}</span>
-      <button class="tcstep" data-mc="ar+" title="+1">+</button>
-    </div>
-    <div class="tcrow">
-      <span class="tclbl">Wounds</span>
-      <button class="tcstep" data-mc="dmg-" title="${it.hpMax ? 'Take 1 wound' : 'Undo 1 taken'}">−</button>
-      <span class="tcval${it.hpMax && it.taken >= it.hpMax ? ' out' : ''}">${it.hpMax ? `${Math.max(0, it.hpMax - it.taken)}/${it.hpMax}` : it.taken}</span>
-      <button class="tcstep" data-mc="dmg+" title="${it.hpMax ? 'Heal 1' : 'Take 1 wound'}">+</button>
-      <input type="number" min="0" class="tcmax" data-mc-max placeholder="max"
-        value="${it.hpMax || ''}" title="Wounds this one has. Leave it empty to keep a tally instead.">
-    </div>
-    <div class="tcrow">
-      <span class="tclbl">Damage</span>
-      <input type="number" min="0" class="tcdmg" data-mc-dmg placeholder="0">
-      <button class="tcstep" data-mc="dmg" title="Add to what it has taken">✓</button>
-    </div>
+    ${vitalsHTML('data-mc', { armor: it.armor || 0, ...tokenWounds(it) })}
+    ${dmg.row()}
     <div class="tcrow">
       <span class="tclbl">Power</span>
       <button class="tcstep" data-mc="pl-" title="Drop a power level">−</button>
@@ -155,17 +147,13 @@ export function showMonsterCard(it) {
     if (ev.key === 'Escape') { nameEl.textContent = it.name || m.name; nameEl.blur(); }
   });
 
-  card.querySelector('[data-mc-max]').addEventListener('change', e => {
-    const n = Math.max(0, Math.round(+e.target.value || 0));
-    if (n) it.hpMax = n; else delete it.hpMax;
-    requestDraw();
-    refreshMonsterCard();
-  });
+  dmg.wire(card, refreshMonsterCard);
 
   card.onclick = e => {
     const a = e.target.closest('[data-mc]')?.dataset.mc;
     if (!a) return;
     if (a === 'close') return hideMonsterCard();
+    if (a === 'hit') { dmg.open = !dmg.open; return refreshMonsterCard(); }
     if (a === 'book') { hideMonsterCard(); return showMonster(m.name); }
 
     /* Power level and the two checks, tuned from the token. The same setters
@@ -221,11 +209,8 @@ export function showMonsterCard(it) {
     if (a === 'ar-') it.armor = Math.max(0, (it.armor || 0) - 1);
     if (a === 'ar+') it.armor = (it.armor || 0) + 1;
     if (a === 'dmg') {
-      const input = card.querySelector('[data-mc-dmg]');
-      const n = Math.max(0, Math.round(+input.value || 0));
-      if (!n) return;
-      it.taken += n;
-      input.value = '';
+      if (!damageToken(it, dmg.value(card))) return;
+      dmg.open = false;
     }
     requestDraw();
     refreshMonsterCard();
