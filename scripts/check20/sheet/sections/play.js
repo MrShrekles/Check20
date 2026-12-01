@@ -36,7 +36,7 @@ import { registerSection } from '../mount.js';
 import { qpin } from '../pinbtn.js';
 import { makePin } from '../../pins.js';
 import { esc } from '../html.js';
-import { CHECKS, ALL_CHECKS, checkKey, checkLabel, partsLine } from '../../rules.js';
+import { CHECKS, ALL_CHECKS, checkLabel, partsLine } from '../../rules.js';
 import {
   checkTotal, woundsMax, manaMax, manaInfo, castingSource, castingCheck,
   movement, lowLight, applyDamage, heal,
@@ -54,10 +54,8 @@ import {
 import {
   recoveryOf, pressOnLeft, pressOn, longRest, resetDay, recoveryEntry, PO_TEXT, LR_TEXT,
 } from '../../recovery.js';
-import {
-  partyRows, partyMember, rallyLoyalty, spendLoyalty, rallyLine, backLine, sceneEntry,
-} from '../../loyalty.js';
-import { checksText } from '../../loyaltyscenes.js';
+import { partyRows } from '../../loyalty.js';
+import { loyaltyActionsHtml, useLoyaltyAction } from '../loyaltyrow.js';
 
 /* ---- the model: pure ---- */
 
@@ -223,10 +221,10 @@ export function fieldValue(path, raw, type = 'number') {
 
 /* ---- what is open: per page, never saved ---- */
 
-const ui = { health: false, rec: false, stance: false, note: new Map(), scene: null };
+const ui = { health: false, rec: false, stance: false, note: new Map() };
 
 /** Close the cogs (a new character, a new tab). */
-export function resetPlayUi() { ui.health = false; ui.rec = false; ui.stance = false; ui.note.clear(); ui.scene = null; }
+export function resetPlayUi() { ui.health = false; ui.rec = false; ui.stance = false; ui.note.clear(); }
 
 /* ---- drawing ---- */
 
@@ -458,47 +456,15 @@ function stanceBlock(host, ch) {
 
 /* The chips, and under them what each condition on the character does and
    for how long, which a phone cannot show as a hover. */
-/* Loyalty at the table (S16): Rally and Got Your Back on a party member. Both
-   are Half-Actions said in the chat; only this sheet's number changes. */
+/* Loyalty at the table (S16): Rally and Got Your Back, for one tap in a
+   fight. Everything else about loyalty is its own tab (S18). */
 function loyaltyBlock(host, ch) {
   const rows = partyRows(ch, host.room?.() || null);
   if (!rows.length) return '';
   return `<div class="sblock"><h4>Loyalty</h4>${rows.map((r, i) => `
     <div class="loyrow">
-      <span class="npcname">${esc(r.name)} <b>${r.loyalty}</b></span>
-      <button type="button" class="tbbtn" data-rally="${i}"${r.loyalty < 1 && !r.freeRally ? ' disabled' : ''}
-        title="Spend 1: they gain an extra Off-Action this round">Rally${r.freeRally ? ' (free)' : ''}</button>
-      <select data-back-n="${i}" aria-label="Loyalty to spend on ${esc(r.name)}"${r.loyalty < 1 ? ' disabled' : ''}>
-        ${Array.from({ length: Math.max(1, r.loyalty) }, (_, n) => `<option value="${n + 1}">+${n + 1}</option>`).join('')}
-      </select>
-      <button type="button" class="tbbtn" data-back="${i}"${r.loyalty < 1 ? ' disabled' : ''}
-        title="They add what you spend to their next check">Got Your Back</button>
-      <button type="button" class="tbbtn" data-scene="${i}" aria-expanded="${ui.scene?.i === i}"
-        title="A loyalty scene, during a long rest">Scene</button>
-    </div>${ui.scene?.i === i ? scenePicker(host) : ''}`).join('')}</div>`;
-}
-
-/** The scene picked in the open picker, with the first listed of anything unset. */
-function pickedScene(data, s) {
-  const tier = data?.tiers?.find(t => t.id === s?.tier) || data?.tiers?.[0];
-  const scene = tier?.scenes?.find(x => x.name === s?.name) || tier?.scenes?.[0];
-  const listed = (scene?.checks || []).map(c => checkKey(c?.check || c)).find(Boolean);
-  return { tier, scene, check: s?.check || listed || ALL_CHECKS[0].key };
-}
-
-/* Tier, scene, then the check, which the other player picks. */
-function scenePicker(host) {
-  const data = host.data('loyalty-scenes');
-  if (!data) return '<div class="hint">Loading the scenes.</div>';
-  const { tier, scene, check } = pickedScene(data, ui.scene);
-  const opt = (value, label, on) => `<option value="${esc(value)}"${on ? ' selected' : ''}>${esc(label)}</option>`;
-  return `<div class="loyrow">
-      <select data-scene-f="tier" aria-label="Kind of scene">${data.tiers.map(t => opt(t.id, t.name, t === tier)).join('')}</select>
-      <select data-scene-f="name" aria-label="Scene">${tier.scenes.map(x => opt(x.name, x.name, x === scene)).join('')}</select>
-      <select data-scene-f="check" aria-label="Check">${ALL_CHECKS.map(c => opt(c.key, checkLabel(c.key), c.key === check)).join('')}</select>
-      <button type="button" class="tbbtn" data-scene-roll>Roll</button>
-    </div>
-    <div class="hint">${esc(scene.text)} Checks: ${esc(checksText(scene.checks))}. The other player picks.</div>`;
+      <span class="npcname">${esc(r.name)} <b>${r.loyalty}</b></span>${loyaltyActionsHtml(r, i)}
+    </div>`).join('')}</div>`;
 }
 
 function conditionsBlock(host, ch) {
@@ -592,34 +558,7 @@ function render(host, el) {
     }
     if (t.dataset.cond) { toggleCondition(ch, t.dataset.cond); return changed('conditions'); }
     if (t.dataset.stance) { useStance(host, ch, t.dataset.stance); return; }
-    if (t.dataset.scene) {
-      const i = +t.dataset.scene;
-      ui.scene = ui.scene?.i === i ? null : { i };
-      draw();
-      if (ui.scene && host.data('loyalty-scenes') === null) {
-        Promise.resolve(host.load('loyalty-scenes')).then(() => { if (live) draw(); }, () => host.toast('The scenes did not load'));
-      }
-      return;
-    }
-    if (t.hasAttribute('data-scene-roll')) return rollSceneOf();
-    if (t.dataset.rally || t.dataset.back) {
-      const i = +(t.dataset.rally ?? t.dataset.back);
-      const row = partyRows(ch, host.room?.() || null)[i];
-      if (!row) return;
-      const who = ch.name || 'Someone';
-      const entry = partyMember(ch, row);
-      let text = '';
-      if (t.dataset.rally) {
-        const cost = rallyLoyalty(entry);
-        if (cost !== null) text = rallyLine(who, entry.name, cost, entry.loyalty);
-      } else {
-        const n = +el.querySelector(`[data-back-n="${i}"]`)?.value || 1;
-        if (spendLoyalty(entry, n)) text = backLine(who, entry.name, n, entry.loyalty);
-      }
-      if (!text) return;
-      host.say({ type: 'sys', text, shared: true });
-      return changed('party');
-    }
+    if (useLoyaltyAction(host, ch, el, t)) return;
     if (t.dataset.condDur) {
       const name = t.dataset.condDur;
       setDuration(ch, name, roundsLeft(ch, name) + +t.dataset.adj, !!ch.condClears?.[name]);
@@ -674,28 +613,6 @@ function render(host, el) {
     }
   };
 
-  /* The scene's roll. A group event takes in the whole party; the others, the
-     one on this row. */
-  const rollSceneOf = () => {
-    const rows = partyRows(ch, host.room?.() || null);
-    const row = rows[ui.scene?.i];
-    const data = host.data('loyalty-scenes');
-    if (!row || !data) return;
-    const { tier, scene, check } = pickedScene(data, ui.scene);
-    const who = ch.name || 'Someone';
-    const names = [who, ...(tier.id === 'group' ? rows : [row]).map(r => r.name)];
-    const r = checkRollOf(ch, check);
-    r.spec.label = `${scene.name}: ${checkLabel(check)}`;
-    r.opts.rolled = msg => host.say(sceneEntry({
-      id: `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`,
-      tier: tier.id, scene: scene.name, clearing: scene.name === 'Clearing the Air',
-      total: msg?.total || 0, names,
-    }));
-    ui.scene = null;
-    draw();
-    host.roll(r.spec, r.opts);
-  };
-
   /* A stance typed in by name: taken, never toggled off by a second Take. */
   const takeTyped = () => {
     const box = el.querySelector('[data-stance-new]');
@@ -714,13 +631,6 @@ function render(host, el) {
 
   const onChange = e => {
     const t = e.target;
-    if (t.dataset.sceneF && ui.scene) {
-      const f = t.dataset.sceneF;
-      ui.scene[f] = t.value;
-      if (f === 'tier') delete ui.scene.name;
-      if (f !== 'check') delete ui.scene.check;
-      return draw();
-    }
     if (t.dataset.mod) { ch.checks[t.dataset.mod].mod = +t.value || 0; return changed('checks'); }
     if (t.dataset.bonus) { ch.checks[t.dataset.bonus].bonus = +t.value || 0; return changed('checks'); }
     const path = t.dataset.res || t.dataset.modF;

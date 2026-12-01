@@ -55,7 +55,7 @@ ok(sections().includes('bio') && !sections().includes('Bio'), 'by that name only
 
 /* ---- fields and order ---- */
 is(bio.BIO_FIELDS.map(f => f[0]), ['age', 'size', 'diet', 'language', 'motivation', 'trinket'], 'the Details fields, in order (Wealth moved to Inventory, S6b B5)');
-is(bio.BIO_ORDER, ['name', 'species', 'details', 'colours', 'notes', 'npcs', 'lore', 'print'], 'the blocks, top to bottom');
+is(bio.BIO_ORDER, ['name', 'species', 'details', 'colours', 'notes', 'lore', 'print'], 'the blocks, top to bottom');
 
 /* ---- wealth and text ---- */
 is(bio.wealthOf('12'), 12, 'wealth reads a number');
@@ -90,7 +90,7 @@ is(bio.bioValue('name', null), '', 'null is empty');
 {
   const lore = { name: 'Elf', description: { culture: 'Old ways' } };
   const plain = nullHost({});
-  is(bio.bioBlocks(plain, null), ['name', 'species', 'details', 'colours', 'notes', 'npcs'], 'no lore, no print without the host member');
+  is(bio.bioBlocks(plain, null), ['name', 'species', 'details', 'colours', 'notes'], 'no lore, no print without the host member');
   const full = nullHost({}, { printSheet: () => { } });
   const withLore = bio.bioBlocks(full, lore);
   ok(withLore.at(-1) === 'print', 'Print sheet last when the host can print');
@@ -144,12 +144,11 @@ is(bio.bioValue('name', null), '', 'null is empty');
   ok(el.innerHTML.includes('Ada &lt;b&gt;'), 'the name, escaped');
   ok(!el.innerHTML.includes('data-bio-act="species"'), 'no Change button without pickSpecies');
   ok(!el.innerHTML.includes('data-bio-act="print"'), 'no Print sheet without printSheet');
-  ok(!el.innerHTML.includes('data-bio="wealth"') && el.innerHTML.includes('data-npc-new'), 'no Wealth (S6b B5), and the new-contact stepper');
+  ok(!el.innerHTML.includes('data-bio="wealth"') && !el.innerHTML.includes('data-npc-new') && !el.innerHTML.includes('npclist'), 'no Wealth (S6b B5), and no loyalty: it has its own tab (S18)');
   ok(el.innerHTML.indexOf('data-bio="name"') < el.innerHTML.indexOf('data-bio="age"')
     && el.innerHTML.indexOf('data-col="a1"') < el.innerHTML.indexOf('data-bio="notes"')
-    && el.innerHTML.indexOf('data-bio="notes"') < el.innerHTML.indexOf('npclist')
-    && el.innerHTML.indexOf('npclist') < el.innerHTML.indexOf('lorepart'), 'drawn in order');
-  ok(['click', 'input', 'change', 'keydown'].every(t => el.on[t]), 'events wired');
+    && el.innerHTML.indexOf('data-bio="notes"') < el.innerHTML.indexOf('lorepart'), 'drawn in order');
+  ok(['click', 'input', 'change'].every(t => el.on[t]), 'events wired');
   m.unmount();
   ok(!el.on.click, 'and unwired on unmount');
 
@@ -172,6 +171,29 @@ is(bio.bioValue('name', null), '', 'null is empty');
   el2.on.change({ target: input });
   is(ch.trinket, 'key', 'trimmed on leaving');
   is(host2.calls.filter(c => c[0] === 'changed').map(c => c[2]), ['text', 'bio.trinket'], 'then a plain change');
+}
+
+/* ---- the Loyalty section (S18) ---- */
+{
+  await import('../../scripts/check20/sheet/sections/loyalty.js');
+  const ch = { name: 'Ada', party: [{ id: 'p1', name: 'Moss', loyalty: 2 }], npcs: [{ name: 'Mara', loyalty: 2, notes: '' }] };
+  const el = fakeEl();
+  const host = nullHost(ch);
+  const m = mountSection('loyalty', el, host);
+  ok(el.classes.has('c20-loyalty') && !el.classes.has('c20-loyalty--touch'), 'its own root class');
+  const html = el.innerHTML;
+  ok(html.indexOf('<h4>Party</h4>') >= 0 && html.indexOf('<h4>Party</h4>') < html.indexOf('<h4>Contacts</h4>'), 'Party, then Contacts');
+  ok(['data-pty-gain', 'data-pty-spend', 'data-rally="0"', 'data-back="0"', 'data-scene="0"'].every(a => html.includes(a)),
+    'a party row has Gain, Spend, Rally, Got Your Back and Scene');
+  ok(html.includes('data-npc-gain="0"') && html.includes('data-npc-spend="0"') && html.includes('data-npc-note="0"') && html.includes('data-npc-new'),
+    'a contact has Gain, Spend and a note, and the new-contact stepper');
+  const press = dataset => { const b = { dataset, disabled: false, matches: () => false, hasAttribute: () => false, closest: () => b }; el.on.click({ target: b }); };
+  press({ rally: '0' });
+  is([ch.party[0].loyalty, host.calls.filter(c => c[0] === 'say').length], [1, 1], 'Rally spends 1 and says so');
+  m.unmount();
+  ok(!el.on.click, 'unwired on unmount');
+  const play = read('scripts/check20/sheet/sections/play.js');
+  ok(play.includes('loyaltyActionsHtml(r, i)') && !play.includes('data-scene'), 'Play keeps Rally and Got Your Back, and no Scene');
 }
 
 /* ---- hosts ---- */
@@ -198,6 +220,8 @@ is(bio.bioValue('name', null), '', 'null is empty');
   ok(read('scripts/check20/bridge.js').includes("import './sheet/sections/bio.js'"), 'the bridge registers the section');
   ok(read('gaslight/table.html').includes('../styles/sheet/bio.css'), 'the table links the stylesheet');
   ok(read('companion/active-sheet.html').includes('../styles/sheet/bio.css'), 'and the Companion');
+  ok(read('companion/active-sheet.html').includes('id="play-tab-loyalty"') && read('scripts/active-sheet.js').includes("mountSheetSection('loyalty', el)"), 'the Companion has the Loyalty tab (S18)');
+  for (const f of ['../scripts/check20/sheet/sections/loyalty.js', '../scripts/check20/sheet/loyaltyrow.js']) ok(sw.includes(`'${f}'`), `PRECACHE has ${f}`);
   const as = read('scripts/active-sheet.js');
   ok(as.includes("mountSheetSection('bio'"), 'the Companion mounts it');
   /* S8: Change opens the shared chooser's species drill, not the old modal. */
@@ -205,7 +229,7 @@ is(bio.bioValue('name', null), '', 'null is empty');
   ok(read('gaslight/scripts/bio.js').includes("mountSection('bio'"), 'the table mounts it');
   const css = read('styles/sheet/bio.css');
   ok(!/#[0-9a-fA-F]{3,8}\b/.test(css), 'the stylesheet has no raw colours');
-  ok(css.includes('.c20-bio--touch'), 'and a touch variant');
+  ok(css.includes('.c20-bio--touch') && css.includes('.c20-loyalty--touch'), 'and a touch variant, shared with Loyalty');
   ok(!read('gaslight/styles/sheet.css').includes('.biogrid'), 'the Bio rules left sheet.css');
 }
 

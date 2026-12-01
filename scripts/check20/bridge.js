@@ -65,6 +65,7 @@ import './sheet/sections/inventory.js';
 import './sheet/sections/bio.js';
 /* S7: Play. */
 import './sheet/sections/play.js';
+import './sheet/sections/loyalty.js';
 /* S8: Features. Its picker state is module-level, so the page reaches it as
    window.Check20Sheet.features (openSpeciesDrill, resetFeaturePicker). */
 import * as featuresSection from './sheet/sections/features.js';

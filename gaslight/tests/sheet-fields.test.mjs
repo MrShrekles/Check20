@@ -44,7 +44,7 @@ const phone = () => ({
     name: 'Bryn', level: 3, classKey: 'Support', pathName: 'Boneclad', talentName: 'Alchemystic',
     species: 'Gnome', speciesFeature: { name: 'Tinker', effect: 'Fix things' }, speciesSubFeature: null,
     age: '30', size: 'Small', diet: 'Omnivore', language: 'Common', motivation: 'm', trinket: 't',
-    wealth: 12, theme: { a1: '#aa3355', a2: '#33aa55' }, notes: 'n', npcs: [{ name: 'Ola', loyalty: 2 }],
+    wealth: 12, theme: { a1: '#aa3355', a2: '#33aa55' }, notes: 'n', npcs: [{ name: 'Ola', loyalty: 2 }], party: [{ name: 'Moss', loyalty: 1 }],
     favoriteSpells: ['Spark'], featureOverrides: {},
     pressOnUsed: 1, longRestUsed: true, poUsesMax: 3, poResource: 1, poMana: 2,
     poArmor: 'd6', poHealing: 'd8', poDesc: 'grit teeth', lrDesc: 'sleep', lrResource: '1',
@@ -92,7 +92,7 @@ is(ids.length, new Set(ids).size, 'every field id is unique');
 is(ids.filter((x, i) => ids.indexOf(x) !== i), [], 'no id repeats');
 
 const sectionIds = SECTIONS.map(s => s.id);
-is(sectionIds, ['play', 'features', 'inventory', 'spells', 'progression', 'bio', 'rules', 'room'], 'the sections, in order');
+is(sectionIds, ['play', 'features', 'inventory', 'spells', 'progression', 'bio', 'loyalty', 'rules', 'room'], 'the sections, in order');
 for (const s of SECTIONS) ok(fieldsFor(s.id).length > 0, `section ${s.id} has at least one field`);
 for (const f of FIELDS) ok(sectionIds.includes(f.section), `${f.id}: section ${f.section} is in the map`);
 

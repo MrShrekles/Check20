@@ -330,6 +330,7 @@ async function loadClassData() {
         mountPlayPanel();
         mountInventoryPanel();
         mountBioPanel();
+        mountLoyaltyPanel();
         mountFeaturesPanel();
         mountSpellsPanel();
         mountProgressionPanel();
@@ -1582,6 +1583,26 @@ function mountBioPanel() {
     }
     const colours = document.getElementById('theme-swatches')?.closest('.settings-section');
     if (colours) colours.hidden = true;
+}
+
+// ── LOYALTY: THE SHARED SECTION (S18) ────────────────────────────────────────
+// Party and Contacts, with Rally, Got Your Back and Scene, are
+// scripts/check20/sheet/sections/loyalty.js, the same section the table draws.
+let _loyaltyMount = null;
+
+function mountLoyaltyPanel() {
+    if (_loyaltyMount || !window.Check20Sheet?.sections?.().includes('loyalty')) return;
+    const tab = document.getElementById('play-tab-loyalty');
+    if (!tab) return;
+    const el = document.createElement('div');
+    el.id = 'loyalty-mount';
+    tab.appendChild(el);
+    try {
+        _loyaltyMount = mountSheetSection('loyalty', el);
+    } catch (e) {
+        console.warn('[ARC] the shared Loyalty did not mount:', e.message || e);
+        el.innerHTML = '<p class="empty-hint">This part of the sheet could not load. Reload the page to try again.</p>';
+    }
 }
 
 // ── PLAY: THE SHARED SECTION (one-sheet S7) ──────────────────────────────────

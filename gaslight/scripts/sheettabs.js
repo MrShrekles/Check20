@@ -2,13 +2,13 @@
 
    Pure, so it can be tested: which tabs there are, which inner tabs each has,
    and how the old rail section names (`checks`, `kit`, `spells`, `prog`,
-   `bio`) that the roster, the token card and the Bio picker still pass to
+   `bio`, and `loyalty`) that the roster, the token card and the Bio picker pass to
    openSheet land on a tab and an inner tab. */
 
 /* `icon` is the Companion's own nav picture for the same tab (assets/icons/),
    so the two apps show the same symbol (hand check 2026-11-27). */
 export const TABS = [
-  { key: 'play', label: 'Play', icon: 'play.png', subs: [['play', 'Play'], ['bio', 'Bio']] },
+  { key: 'play', label: 'Play', icon: 'play.png', subs: [['play', 'Play'], ['bio', 'Bio'], ['loyalty', 'Loyalty']] },
   { key: 'kit', label: 'Features & Inventory', icon: 'features.png', subs: [['features', 'Class'], ['gear', 'Inventory'], ['spells', 'Spells']] },
   { key: 'rules', label: 'Rules', icon: 'reference.png', subs: null },
   { key: 'prog', label: 'Progression', icon: 'progression.png', subs: null },
@@ -19,6 +19,7 @@ const ALIAS = {
   checks: { tab: 'play', sub: 'play' },
   play: { tab: 'play', sub: 'play' },
   bio: { tab: 'play', sub: 'bio' },
+  loyalty: { tab: 'play', sub: 'loyalty' },
   kit: { tab: 'kit' },
   features: { tab: 'kit', sub: 'features' },
   class: { tab: 'kit', sub: 'features' },

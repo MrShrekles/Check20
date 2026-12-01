@@ -26,7 +26,7 @@ const ok = (cond, what) => { if (cond) pass++; else { fail++; fails.push(what); 
 
 /* The Companion's tabs, in its order. */
 is(TABS.map(t => t.label), ['Play', 'Features & Inventory', 'Rules', 'Progression'], 'the Companion tabs, in its order');
-is(tabOf('play').subs.map(s => s[1]), ['Play', 'Bio'], 'Play has Play and Bio');
+is(tabOf('play').subs.map(s => s[1]), ['Play', 'Bio', 'Loyalty'], 'Play has Play, Bio and Loyalty');
 is(tabOf('kit').subs.map(s => s[1]), ['Class', 'Inventory', 'Spells'], 'Features & Inventory has Class, Inventory, Spells');
 ok(tabOf('rules').subs === null && tabOf('prog').subs === null, 'Rules and Progression have no inner tabs');
 
@@ -37,6 +37,7 @@ for (const label of ['Play', 'Rules', 'Progression']) ok(comp.includes(label), `
 /* The old rail names still land somewhere. */
 is(resolveSection('checks'), { tab: 'play', sub: 'play' }, 'checks is Play');
 is(resolveSection('bio'), { tab: 'play', sub: 'bio' }, 'bio is Play, Bio');
+is(resolveSection('loyalty'), { tab: 'play', sub: 'loyalty' }, 'loyalty is Play, Loyalty');
 is(resolveSection('kit'), { tab: 'kit' }, 'kit is Features & Inventory');
 is(resolveSection('spells'), { tab: 'kit', sub: 'spells' }, 'spells is Features & Inventory, Spells');
 is(resolveSection('prog'), { tab: 'prog' }, 'prog is Progression');

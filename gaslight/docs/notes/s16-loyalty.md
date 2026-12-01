@@ -8,7 +8,7 @@ Party and contact loyalty per character, loyalty scenes, Rally, Got Your Back an
 - `data/loyalty-scenes.json`: the scenes and their d6 tables. `text` is the printed line, `fill` the generator's line with `{person}`, `{location}`, `{object}`, `{conflict}`, `{faction}`, `{gold}`, `{npc}`. Edit by hand; no Forge editor yet.
 - `scripts/check20/fill.js` fills those variables for the question generators too; `loyaltyscenes.js` reads the scene file.
 - Worldbuilding: the Loyalty pane in the generator hub, and "Loyalty scene tables" under it.
-- Sheet: Bio has Party and Contacts. Play has a Loyalty block with Rally, Got Your Back and Scene.
+- Sheet: Play's Loyalty tab (S18, 2026-12-01; `sections/loyalty.js`) has Party and Contacts, with Rally, Got Your Back and Scene on each party row. Play keeps a short Loyalty block with Rally and Got Your Back (the spec's default; say if they should leave Play). Both draw them from `sheet/loyaltyrow.js`. Bio no longer holds loyalty.
 - A scene's chat card has one "take it" button per named player. Each presses their own; it works once per scene, and the once-per-rest gain still applies.
 - Party panel (Narrator only): a read-only grid. The shared party tracks are gone.
 
@@ -23,9 +23,10 @@ Party and contact loyalty per character, loyalty scenes, Rally, Got Your Back an
 ## Check by hand
 
 - [ ] Worldbuilding, Loyalty: roll each kind; a Group Event shows who you meet and a consequence. Open the tables below: plain lines, no `{...}`.
-- [ ] Bio: add a party member and a faction. Gain +1 greys to "Gained"; a Long Rest brings it back.
-- [ ] Play: Got Your Back for 2 posts a line and takes 2 off that row only. Rally takes 1.
-- [ ] Two screens in a room: roll a Scene on one, press "take it" for each name on its own screen. A second press is refused.
+- [ ] Play, Bio and Loyalty tabs on both apps; Bio shows no Party or Contacts. An edit on one app shows on the other.
+- [ ] Loyalty tab: add a party member and a faction. Gain +1 greys to "Gained"; a Long Rest brings it back.
+- [ ] Play or the Loyalty tab: Got Your Back for 2 posts a line and takes 2 off that row only. Rally takes 1.
+- [ ] Two screens in a room: roll a Scene from the Loyalty tab on one, press "take it" for each name on its own screen. A second press is refused.
 - [ ] Phone: the Rally line and the scene card reach the table.
 - [ ] Party panel as Narrator: the grid shows the characters' numbers. A player does not see it.
 - [ ] Paper sheet, optional Loyalty page: party boxes and contacts with bands.

@@ -39,6 +39,7 @@ import {
 } from './session.js';
 import { publishMyToken } from './sync.js';
 import { tableHost } from './sheethost.js';
+import { load } from './data.js';
 import { rulesHost } from './rulespane.js';
 import { TABS, defaultView, cloneView, tabOf, showSection, subOf } from './sheettabs.js';
 
@@ -46,6 +47,7 @@ import { TABS, defaultView, cloneView, tabOf, showSection, subOf } from './sheet
 const TAB_ICONS = new URL('../../assets/icons/', import.meta.url).href;
 import { mountSection } from '../../scripts/check20/sheet/mount.js';
 import { resetPlayUi, hasMana } from '../../scripts/check20/sheet/sections/play.js';
+import { resetLoyaltyUi } from '../../scripts/check20/sheet/sections/loyalty.js';
 
 let activeId = null;
 
@@ -72,7 +74,7 @@ export const openSectionName = () => (sheetIsOpen() ? viewOf(activeId).tab : nul
     the window stays on the tab it was last on. */
 export function setActiveCharacter(ch, section = null) {
   if (!ch) return;
-  if (ch.id !== activeId) { resetFeaturePicker(); resetGearBrowser(); resetSpellBrowser(); resetPlayUi(); }
+  if (ch.id !== activeId) { resetFeaturePicker(); resetGearBrowser(); resetSpellBrowser(); resetPlayUi(); resetLoyaltyUi(); }
   activeId = ch.id;
   setNotifyFocus(ch.name);
   const w = windowFor(ch);
@@ -154,6 +156,7 @@ function needsFor(view) {
     return sub === 'spells' ? ensureSpellData() : Promise.all([ensureFeatureData(), ensureGearData()]);
   }
   if (view.tab === 'prog' || (view.tab === 'play' && sub === 'bio')) return ensureFeatureData();
+  if (view.tab === 'play' && sub === 'loyalty') return load('loyalty-scenes');
   return null;
 }
 function loadFor(view) {
@@ -419,11 +422,18 @@ function tabContent(ch, view, sub) {
     case 'prog':
       return renderProgressionPanel(ch);
     default:
-      return sub === 'bio' ? renderBioPanel(ch) : renderChecksPanel(ch);
+      return sub === 'bio' ? renderBioPanel(ch) : sub === 'loyalty' ? renderLoyaltyPanel(ch) : renderChecksPanel(ch);
   }
 }
 
 /* ---- Play tab ---- */
+
+// Loyalty (S18): the shared section, the same one the Companion draws.
+function renderLoyaltyPanel(ch) {
+  const el = document.createElement('div');
+  mountSection('loyalty', el, tableHost(ch, changed));
+  return el;
+}
 
 function renderChecksPanel(ch) {
   const frag = document.createDocumentFragment();

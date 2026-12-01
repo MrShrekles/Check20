@@ -55,7 +55,7 @@ function ok(cond, what) {
      Narrator page's NPC generator has its own attitude table ("Conflicted",
      "Opportunistic"), which is a different list on purpose. */
   for (const f of ['scripts/active-sheet.js', 'gaslight/scripts/party.js', 'gaslight/scripts/npcs.js',
-    'gaslight/scripts/partypanel.js', 'scripts/check20/sheet/sections/bio.js', 'scripts/check20/sheetview.js']) {
+    'gaslight/scripts/partypanel.js', 'scripts/check20/sheet/sections/bio.js', 'scripts/check20/sheet/sections/loyalty.js', 'scripts/check20/sheetview.js']) {
     ok(!/['"]Suspicious['"]/.test(read(f)), `${f} does not write a band name of its own`);
   }
 }

@@ -34,6 +34,7 @@ export const SECTIONS = [
   { id: 'spells', label: 'Spells' },
   { id: 'progression', label: 'Progression' },
   { id: 'bio', label: 'Bio' },
+  { id: 'loyalty', label: 'Loyalty' },
   { id: 'rules', label: 'Rules' },
   { id: 'room', label: 'Room' },
 ];
@@ -56,6 +57,8 @@ export const EVIDENCE_FILES = {
       'scripts/check20/sheet/sections/progression.js', 'scripts/check20/steps.js'],
     bio: ['gaslight/scripts/bio.js', 'scripts/check20/sheet/sections/bio.js', 'gaslight/scripts/sheet.js', 'gaslight/scripts/features.js',
       'scripts/check20/sheet/sections/features.js'],
+    // S18: Loyalty is its own shared section; its rules are shared too.
+    loyalty: ['gaslight/scripts/sheet.js', 'scripts/check20/sheet/sections/loyalty.js', 'scripts/check20/loyalty.js'],
     // S10: Rules is the shared section in the sidebar; its model is shared too.
     rules: ['gaslight/scripts/rulespane.js', 'scripts/check20/sheet/sections/rules.js', 'scripts/check20/rulesref.js'],
     room: ['gaslight/scripts/chat.js', 'gaslight/scripts/journal.js', 'gaslight/scripts/roster.js',
@@ -70,7 +73,7 @@ export const EVIDENCE_FILES = {
    in the shared files of that section (the scripts/check20/ entries above)
    plus the Companion's own page and script. The Room is still each app's
    own, and so are the rows listed in COMPANION_OWN. */
-export const SHARED_SECTIONS = ['play', 'features', 'inventory', 'spells', 'progression', 'bio', 'rules'];
+export const SHARED_SECTIONS = ['play', 'features', 'inventory', 'spells', 'progression', 'bio', 'loyalty', 'rules'];
 
 /* Fields whose Companion evidence is not the table's regex: the topbar's
    Initiative is the page's own; Give goes through the page's host (the table's
@@ -87,6 +90,10 @@ const COMPANION_OWN = new Map([
    Regexes are case sensitive and written as strings. */
 const T = true;
 const ROWS = [
+  // ---- Loyalty ----
+  ['loyalty.party', 'loyalty', 'Party Loyalty', 'party', 'list', T, T, T, T, ['partyRows', 'partyRows']],
+  ['loyalty.contacts', 'loyalty', 'Contacts', 'npcs', 'list', T, T, T, T, ['addNpc', 'addNpc']],
+
   // ---- Play ----
   ['checks', 'play', 'Checks', 'checks', 'list', T, T, T, T, ['data-mod=', 'edit-mod-agi']],
   ['initiative', 'play', 'Initiative', 'checks', 'derived', false, T, T, 'rolled, not recorded', ['data-act="init"', 'js-roll-initiative']],
@@ -184,17 +191,11 @@ const ROWS = [
   ['room.cast', 'room', 'Cast', null, 'list', T, T, T, 'apps only', ['cast', 'renderPlayerCast']],
   ['room.handouts', 'room', 'Handouts', null, 'list', T, T, T, 'apps only', ['handout', 'renderPlayerHandouts']],
   ['room.pool', 'room', 'Party Inventory', null, 'list', T, T, T, 'apps only', ['addToPile', 'renderPlayerLoot']],
-  ['room.npcs', 'room', 'Loyalty & NPCs', 'npcs', 'list', T, T, T, 'apps only', ['npcs', 'addNpc']],
 ];
 
 /* Where a field's evidence is searched when it is not its section's usual
-   files: the VTT shows the character's own Loyalty & NPCs in Bio, not in a
-   room panel. */
+   files. */
 const FILES = {
-  'room.npcs': {
-    vtt: ['gaslight/scripts/bio.js', 'scripts/check20/sheet/sections/bio.js', 'gaslight/scripts/npcs.js'],
-    companion: ['scripts/active-sheet.js', 'scripts/check20/sheet/sections/bio.js', 'scripts/check20/loyalty.js'],
-  },
   'resources.custom': {
     vtt: ['gaslight/scripts/resources.js', 'scripts/check20/resources.js', 'scripts/check20/sheet/sections/play.js'],
     companion: ['scripts/active-sheet.js', 'scripts/check20/resources.js', 'scripts/check20/sheet/sections/play.js'],
