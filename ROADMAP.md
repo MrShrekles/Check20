@@ -68,7 +68,7 @@ Hand check of 2026-11-28 (user's list; 1 to 14 and 17 passed)
 
 - [ ] Unused art on the website (yes 2026-12-01, spec S21): web copies of the big files, one shared picture style, then a banner per page from `docs/plans/unused-art.md`. Adds picture areas to about 10 pages, so look at each once.
 
-Model queue (2026-11-28): everything above is done, blocked or the user's. Work these in order; each needs no ruling.
+Model queue (2026-12-01): the only open build job is spec S21 (unused art on the website, look at each page once); the rest open in 1.1 and 1.2 is the user's (hand checks, light theme).
 - [x] Glossary tips on the filled lists (checked 2026-11-28, no change): `tooltips.js` does not bind once; a MutationObserver decorates anything added later, and a fill before it starts is caught by its first whole-page pass, so the How To Play lists get tips. The sidebar never has tips: `#sidebar-placeholder` is skipped as site chrome (since the baseline), for every sidebar list, not just these. Lift that skip only if the user wants tips in the sidebar.
 - [x] Em dashes in developer docs (built 2026-11-28): none left in the `.md` files under `docs/` and `gaslight/docs/` (plan archive skipped); empty table cells became a hyphen. Check: skim one doc, e.g. `gaslight/docs/map.md`.
 - [x] Monsterbase attacks refinement (built 2026-11-28, notes N/monsterbase-attacks.md): 377 attacks renamed to fit their creature, 25 damage types changed. Check the type table in the notes. Kept, but the user ruled after: repeated names are fine (familiar to a Narrator); never rename for variety again (rulings.md).
@@ -92,7 +92,6 @@ Model queue (2026-11-28): everything above is done, blocked or the user's. Work 
 ### 1.3 Rulings
 
 Still owed (the user decides; nobody else)
-- Seven species images that match no species: list them, then ignore for now.
 - Full text of older D items: `gaslight/ROADMAP.md` section 5.
 
 Settled rulings, with where each lives in code: `.claude/brain/rulings.md`. What was built on 2026-11-15 and how to check it by hand: `docs/plans/hand-check-2026-11-15.md`.
@@ -186,7 +185,7 @@ Done: codex UI on Species, Spells, Gear, Weapons, Armor, Unions, Curses, Enchant
 Data
 - [x] `monstermod.json` damage types (2026-11-17, ruled: the normal types only): Cold to Ice, Radiant to Solar, Chaos to Vozian, Crystal to Piercing, Tech to Impact, Physical to Slashing, Arcane and Chrono to Psychic. `monster-damage.test.mjs` holds both monster files to `damage.json`.
 - [x] Monsterbase attacks, refinement pass (built 2026-11-28 outside the Forge; see 1.1 and N/monsterbase-attacks.md).
-- [ ] Magic Items: placeholder in `enchanted.html` progression tab.
+- [x] Magic Items: the progression tab lists data/progression.json (checked 2026-12-01).
 - [ ] 155 species have no image.
 
 Pages

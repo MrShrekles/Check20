@@ -43,3 +43,12 @@ Big files: grep, do not read whole. `scripts/active-sheet.js` (about 3,500 lines
 | Tests, what to check by hand | `testing.md` (738 lines; grep it) |
 | Known issues, history | `status.md` |
 - Finished plan files (Forge roadmap and UI proposal, god tiers, perf roadmap): `docs/plans/`.
+
+## Where things live in code
+
+- VTT sheet: a dock window per character (`sheet:<id>` via `registerWin`, `dock.js`; `keyOf` in `sheet.js`), not the rail. Tab names and the old-name mapping: `gaslight/scripts/sheettabs.js`. Pop-out: `sheethome.js`, `sheet-pop.html`.
+- A new shared sheet section needs: an import in `scripts/check20/bridge.js`; PRECACHE and a cache bump; `SECTIONS`, `SHARED_SECTIONS` and evidence files in `sheet/fields.js` (and a value for each new path on the `full` character in `sheet-fields.test.mjs`); a place in `sheettabs.js`; a mount in `active-sheet.js`.
+- Narrator sheet (`nsheet.js`): reuses the table through shared functions (`monsterAttacks`, `statAttacks`, `stepVital`, `damageTokens`, `placeMonsterToken`, `partyRosterHTML`, `loyaltyGridHTML`); change a card or the Party panel there and the sheet follows. A new tab is a `{ draw, signature }` pane.
+- Bulk and bags: `bulkStatus()` returns `{ carried, base, carry, limit }` (`scripts/check20/character.js`).
+- Token pictures: `mapstore.js` (kind `token`) and `urlForImage`/`imageFor` in `backdrop.js`; `tokenart.js` is the pure part (fit, rect, `imageUsage`), the one place the gallery and renderer agree.
+- Companion saves: a signed-in character gets an account slot on its first push (`ensureSaveSlot`, `scripts/active-sheet.js`).
