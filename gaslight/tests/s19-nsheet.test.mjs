@@ -9,7 +9,7 @@
 
 import {
   NSHEET_TABS, STARTERS, emptySheet, sheetOf, entryOf, addEntry, editEntry, removeEntry, moveEntry,
-  togglePin, movePin, pinned, attackRoll, eventRoll, spreadRoll, encounterGroups, isDown, partyStatus,
+  togglePin, movePin, pinned, attackRoll, eventRoll, spreadRoll, encounterGroups, isDown, partyStatus, isPerson, people,
 } from '../scripts/nsheetdata.js';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -142,6 +142,21 @@ ok(read('gaslight/table.html').includes('id="winNsheetBody"'), 'with a place in 
   is([rows[2].charId, rows[2].armor, rows[2].wounds.startsWith('1/')], ['c1', 2, true], "a table character's from its sheet");
   const pane = read('gaslight/scripts/nsheetparty.js');
   ok(pane.includes('partyRosterHTML()') && pane.includes('loyaltyGridHTML(state.chars)'), "drawn by the Party panel's own functions");
+}
+
+/* ---- Prep ---- */
+{
+  const kept = { id: 'j1', title: 'Mara', body: 'Elf\n\nTo the party: a fence\nWants: out', person: true };
+  const older = { id: 'j2', title: 'Old Tom', body: 'To the party: a friend\nWants: coin' };
+  const scene = { id: 'j3', title: 'The Docks', body: 'Where: the docks\nWho: a smuggler' };
+  is([isPerson(kept), isPerson(older), isPerson(scene), isPerson({ body: '' })], [true, true, false, false], 'a person is a kept NPC, marked or written as one');
+  is(people([scene, kept, older]).map(j => j.title), ['Mara', 'Old Tom'], 'the NPCs, in the journal\'s order');
+  ok(read('gaslight/scripts/generators.js').includes("showing === 'npc' ? { person: true }"), 'Keep marks an NPC');
+  const prep = read('gaslight/scripts/nsheetprep.js');
+  ok(prep.includes("postNote({ charName: 'Narrator'") && prep.includes('openEntry(id)') && prep.includes('rollEvent(sheet, ev)'),
+    'Send, an NPC and Roll go the usual ways');
+  const shell = read('gaslight/scripts/nsheet.js');
+  ok(['encounter', 'rolls', 'party', 'prep', 'rules'].every(k => new RegExp(`\\b${k}[:,]`).test(shell)), 'all five tabs are built');
 }
 
 console.log(`${pass} passed, ${fail} failed`);

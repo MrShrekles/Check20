@@ -385,7 +385,8 @@ function resultCard(r) {
   });
   el.querySelector('[data-gen-keep]').addEventListener('click', () => {
     const { title, body } = asEntry(r);
-    state.journal.unshift({ id: id(), title, body, notes: [], open: false });
+    // A kept NPC is a person: the Narrator sheet lists them (S19).
+    state.journal.unshift({ id: id(), title, body, notes: [], open: false, ...(showing === 'npc' ? { person: true } : {}) });
     renderJournal();
     toast(`${title} filed in the journal`);
   });

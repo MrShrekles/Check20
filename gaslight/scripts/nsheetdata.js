@@ -236,3 +236,12 @@ export function partyStatus(chars, present = []) {
     });
   return [...here, ...mine];
 }
+
+/* ---- the people ---- */
+
+/** A journal entry that is a person: kept from the NPC generator, which marks
+    it, or written the way it writes one (an entry kept before the mark). */
+export const isPerson = j => j?.person === true
+  || (/^To the party: /m.test(j?.body || '') && /^Wants: /m.test(j?.body || ''));
+
+export const people = journal => (journal || []).filter(isPerson);

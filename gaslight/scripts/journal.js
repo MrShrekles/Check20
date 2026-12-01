@@ -24,6 +24,7 @@ import {
 } from './folders.js';
 import { $, esc, toast } from './dom.js';
 import { postNote, now } from './chat.js';
+import { switchTab } from './tabs.js';
 import { isPlayerMode } from './session.js';
 import { chatSyncing, shareHandout, withdrawHandout } from './chatsync.js';
 import {
@@ -213,6 +214,22 @@ function freshFolderName() {
   const taken = new Set(state.journal.map(folderOf));
   if (!taken.has('New folder')) return 'New folder';
   for (let n = 2; ; n++) if (!taken.has(`New folder ${n}`)) return `New folder ${n}`;
+}
+
+/** Open one entry in the Journal tab: its folders unfolded and any search
+    cleared. The Narrator sheet's NPCs open through this (S19). */
+export function openEntry(entryId) {
+  const j = state.journal.find(x => x.id === entryId);
+  if (!j) return false;
+  query = '';
+  const box = $('journalSearch');
+  if (box) box.value = '';
+  for (const c of [...collapsed]) if (c === folderOf(j) || isUnder(folderOf(j), c)) collapsed.delete(c);
+  j.open = true;
+  switchTab('journal');
+  renderJournal();
+  $('journalList')?.querySelector(`[data-entry="${entryId}"]`)?.scrollIntoView({ block: 'nearest' });
+  return true;
 }
 
 /** Every folder in the journal, in the order they first appear. */

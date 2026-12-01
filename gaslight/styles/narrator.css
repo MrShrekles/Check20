@@ -637,3 +637,11 @@
   font-size: calc(11px * var(--fs));
   color: var(--text-soft)
 }
+
+.nstext {
+  margin: var(--space-half) 0 var(--space-2);
+  font-size: calc(11px * var(--fs));
+  line-height: 1.45;
+  white-space: pre-wrap;
+  color: var(--text-soft)
+}
