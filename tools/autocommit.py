@@ -22,6 +22,7 @@ a line for the user, and only when it committed something.
   python tools/autocommit.py --dry-run  # say what it would do, commit nothing
 """
 
+import hashlib
 import json
 import os
 import re
@@ -36,8 +37,15 @@ MAX_BYTES = 50 * 1024 * 1024
 SECRET = re.compile(r"(^\.env|credential|secret|settings\.local\.json$|service-?account|id_rsa|\.(pem|key|p12|pfx)$)", re.I)
 
 
-def git(repo, *args, check=True):
-    r = subprocess.run(["git", "-C", repo, *args], capture_output=True)
+def git(repo, *args, check=True, paths=None):
+    """Run git. `paths`, when given, go in on stdin (--pathspec-from-file), taken
+    literally: no command-line length limit, and a [ or * in a name is a name."""
+    env = dict(os.environ, GIT_LITERAL_PATHSPECS="1")
+    data = None
+    if paths is not None:
+        args = (*args, "--pathspec-from-file=-", "--pathspec-file-nul")
+        data = "\0".join(paths).encode("utf-8")
+    r = subprocess.run(["git", "-C", repo, *args], capture_output=True, input=data, env=env)
     if check and r.returncode != 0:
         raise RuntimeError(r.stderr.decode("utf-8", "replace").strip() or f"git {args[0]} failed")
     return r.stdout
@@ -68,39 +76,81 @@ def changes(repo):
     return out
 
 
+def age(full, now):
+    """Seconds since the file last changed or came to be here. A move or a copy
+    keeps the old modified time, so the creation time (Windows) or the change
+    time (elsewhere) counts too."""
+    st = os.stat(full)
+    born = getattr(st, "st_birthtime", None)
+    if born is None:
+        born = st.st_ctime
+    return now - max(st.st_mtime, born)
+
+
+def moved_from(repo, deleted):
+    """{(size, blob id): old path} for files deleted from the working tree, so a
+    new file with the same content reads as a move in progress, not as new."""
+    if not deleted:
+        return {}
+    want, out = set(deleted), {}
+    for line in git(repo, "ls-tree", "-r", "-l", "-z", "HEAD").decode("utf-8", "replace").split("\0"):
+        meta, _, path = line.partition("\t")
+        bits = meta.split()
+        if path in want and len(bits) == 4 and bits[3].isdigit():
+            out[(int(bits[3]), bits[2])] = path
+    return out
+
+
+def blob_id(full, size):
+    with open(full, "rb") as f:
+        return hashlib.sha1(b"blob %d\0" % size + f.read()).hexdigest()
+
+
 def sort(repo, now):
-    settled, fresh, held = [], [], []
-    for xy, path in changes(repo):
+    settled, fresh, held, untracked = [], [], [], set()
+    entries = changes(repo)
+    deleted = {p for xy, p in entries if "D" in xy or not os.path.exists(os.path.join(repo, p))}
+    olds = moved_from(repo, deleted)
+    sizes = {size for size, _ in olds}
+    for xy, path in entries:
         full = os.path.join(repo, path)
         if path.replace("\\", "/").endswith(".claude/settings.local.json"):
             continue  # this machine's own permission list: never committed, not worth a word
-        if "D" in xy or not os.path.exists(full):
+        if path in deleted:
             held.append((path, "deleted"))
+        elif xy[0] in "RC":
+            held.append((path, "renamed or copied with git, waiting for that session"))
         elif SECRET.search(os.path.basename(path)):
             held.append((path, "looks like a secret"))
         elif os.path.isfile(full) and os.path.getsize(full) > MAX_BYTES:
             held.append((path, "over 50 MB"))
-        elif now - os.path.getmtime(full) >= SETTLE_MIN * 60:
-            settled.append(path)
-        else:
+        elif age(full, now) < SETTLE_MIN * 60:
             fresh.append(path)
-    return settled, fresh, held
+        else:
+            size = os.path.getsize(full) if os.path.isfile(full) else -1
+            old = olds.get((size, blob_id(full, size))) if xy == "??" and size in sizes else None
+            if old:
+                held.append((path, f"looks moved from {old}, waiting with it"))
+                continue
+            settled.append(path)
+            if xy == "??":
+                untracked.add(path)
+    return settled, fresh, held, untracked
 
 
-def commit(repo, paths):
-    untracked = set(git(repo, "ls-files", "--others", "--exclude-standard", "-z", "--", *paths).decode().split("\0")) - {""}
+def commit(repo, paths, untracked):
     if untracked:
-        git(repo, "add", "--", *sorted(untracked))
+        git(repo, "add", paths=sorted(untracked))
     hours = SETTLE_MIN / 60
     listing = "\n".join(f"- {p}" for p in paths[:40]) + (f"\n- and {len(paths) - 40} more" if len(paths) > 40 else "")
     msg = (f"Auto-commit: {len(paths)} file{'s' if len(paths) != 1 else ''} left uncommitted for over "
            f"{hours:g} hour{'s' if hours != 1 else ''}\n\n{listing}\n\n"
            "Committed by tools/autocommit.py (a Claude Code hook), unreviewed. Never pushed.")
     try:
-        git(repo, "commit", "-q", "-m", msg, "--only", "--", *paths)
+        git(repo, "commit", "-q", "-m", msg, "--only", paths=paths)
     except Exception:
         if untracked:
-            git(repo, "reset", "-q", "--", *sorted(untracked), check=False)
+            git(repo, "reset", "-q", check=False, paths=sorted(untracked))
         raise
     return git(repo, "rev-parse", "--short", "HEAD").decode().strip()
 
@@ -142,9 +192,9 @@ def run(dry, event, now, done, waiting, notes):
             if why:
                 notes.append(f"{name}: skipped, git is busy ({why})")
                 continue
-            settled, fresh, held = sort(repo, now)
+            settled, fresh, held, untracked = sort(repo, now)
             if settled and not dry:
-                done.append(f"{name}: committed {len(settled)} settled file(s) as {commit(repo, settled)}")
+                done.append(f"{name}: committed {len(settled)} settled file(s) as {commit(repo, settled, untracked)}")
             elif settled:
                 done.append(f"{name}: would commit {len(settled)}: " + ", ".join(settled[:8]))
             if fresh:
