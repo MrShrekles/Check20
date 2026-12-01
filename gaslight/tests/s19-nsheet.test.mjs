@@ -94,6 +94,13 @@ ok(read('gaslight/table.html').includes('id="winNsheetBody"'), 'with a place in 
   ok(!/narrator\.sheet|state\.narrator\b/.test(board), "the board never carries the Narrator's sheet");
 }
 
+/* ---- Rolls ---- */
+{
+  const rolls = read('gaslight/scripts/nsheetrolls.js');
+  ok(rolls.includes('askRoll(attackRoll(a),') && rolls.includes('rollCheck)') && !rolls.includes('rollMessage'), 'quick attacks go through the roll tray, no second roll path');
+  ok(rolls.includes("rollDice({ charName: 'Narrator'"), 'dice go the chat\'s usual way, as the Narrator');
+}
+
 console.log(`${pass} passed, ${fail} failed`);
 for (const f of fails) console.log('FAIL: ' + f);
 process.exit(fail ? 1 : 0);

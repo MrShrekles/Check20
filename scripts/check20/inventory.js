@@ -25,7 +25,7 @@ import { ALL_CHECKS } from './rules.js';
    fields, so the line is read into them once, here, for every app: by
    addToPack for new rows and by autoEquip, which every load runs. */
 
-const STAT_RANGES = ['Melee', 'Reach', 'Short', 'Medium', 'Long', 'Visible'];
+export const STAT_RANGES = ['Melee', 'Reach', 'Short', 'Medium', 'Long', 'Visible'];
 const CHECK_WORDS = new Set(ALL_CHECKS.map(c => c.label.toLowerCase()));
 const DICE = /^(\d*d\d+!?(?:\s*[+-]\s*\d*d?\d+!?)*)\s*(.*)$/i;
 const MOD_PART = /^[A-Za-z]+\s*[+-]\d+$/;

@@ -13,11 +13,13 @@ import { isPlayerMode } from './session.js';
 import { isOpen, renderIfOpen } from './dock.js';
 import { NSHEET_TABS, sheetOf } from './nsheetdata.js';
 import { rulesHost } from './rulespane.js';
+import { rollsPane } from './nsheetrolls.js';
 import { mountSection } from '../../scripts/check20/sheet/mount.js';
 import { redrawKeepingFocus } from '../../scripts/check20/sheet/redraw.js';
 import '../../scripts/check20/sheet/sections/rules.js';
 
 const PANES = {
+  rolls: rollsPane,
   // The one Rules, the same section the sidebar draws.
   rules: { draw: el => { const box = document.createElement('div'); el.appendChild(box); mountSection('rules', box, rulesHost()); } },
 };

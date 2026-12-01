@@ -506,3 +506,65 @@
   flex-direction: column;
   gap: var(--space-2)
 }
+
+.nsrow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1);
+  margin-top: var(--space-1)
+}
+
+.nsnum {
+  width: 52px
+}
+
+.nsgrow {
+  flex: 1;
+  min-width: 0
+}
+
+.nssum {
+  flex: 1;
+  min-width: 0;
+  font-size: calc(11px * var(--fs));
+  color: var(--text-soft)
+}
+
+.nspane .pstep.lit {
+  color: var(--gold-bright);
+  border-color: var(--gold-dark)
+}
+
+.nspins {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2)
+}
+
+.nspin {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-half)
+}
+
+.nsform {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+  gap: var(--space-2);
+  padding: var(--space-2);
+  border: 1px solid var(--edge);
+  border-radius: var(--radius-sm)
+}
+
+.nsform label {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-half);
+  font-size: calc(10px * var(--fs));
+  color: var(--text-soft)
+}
+
+.nsform .wide {
+  grid-column: 1 / -1
+}
