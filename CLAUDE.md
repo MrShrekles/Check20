@@ -21,6 +21,7 @@ Loaded at the start of every session. Keep it short. Detail lives in `.claude/br
 ## How to work here
 
 - Usage is tight: work inline, no subagents unless asked, short plain reports, no browser checks unless pivotal.
+- Auto-commit (user, 2026-12-01): hooks in `.claude/settings.json` run `tools/autocommit.py` at session start and after every turn. It commits anything untouched for 2 hours in this repo and `shek-forge/`, never pushes, and reports the rest. When the session-start report lists uncommitted or left-alone files, tell the user in a line.
 - Committing is fine and wanted; commit when a job is done, plain sentence as the subject. Run `git status` first: files you did not change may belong to another session running at the same time, so commit your own paths and leave those.
 - Words: Narrator (never GM), Companion, Off-Action, Armor (never Armour), ft. Never "Fumble": say "Critical Failure" or "Fail+". No em dashes in UI text or docs.
 - UI: tight overall; rolls and attack cards get room; chat is soft and easy to read.

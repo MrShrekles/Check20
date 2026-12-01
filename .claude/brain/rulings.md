@@ -91,6 +91,7 @@ What the user has ruled, one line each, with where the rule lives in code. Read 
 - The glossary is kept in display order in `data/glossary.json`; Bolster and other class resources are not in it.
 
 ## How the project runs
+- Nothing sits uncommitted (2026-12-01): files untouched for 2 hours are committed automatically in this repo and shek-forge, at session start and after every turn, and the user is told what is still uncommitted. `tools/autocommit.py`, hooks in `.claude/settings.json`. Never pushes.
 - Nothing is pushed or published until the user says so. No campaign is saved or in progress (2026-11-21), so publishing the Firestore rules loses no data. Never touch the `Rulebook Project Clone` folder.
 - Art is never deleted or moved out; find a use for it.
 - Paper play is first class: no rule that only works digitally.
