@@ -180,6 +180,84 @@
   margin-bottom: 0
 }
 
+/* ── the Loyalty tab (2026-12-01): rules fold, - n +, details under a row ── */
+
+.loyfold {
+  margin-bottom: var(--space-2);
+  font-size: calc(12px * var(--fs));
+  color: var(--text-soft)
+}
+
+.loyfold > summary {
+  cursor: pointer;
+  color: var(--gold-dark);
+  font-family: var(--font-head)
+}
+
+.loyfold .loyfold {
+  margin: var(--space-2) 0 0
+}
+
+.loyrules {
+  margin: var(--space-1) 0 0
+}
+
+.loyrules dt {
+  color: var(--text);
+  font-weight: 600
+}
+
+.loyrules dd {
+  margin: 0 0 var(--space-1)
+}
+
+.loytier {
+  margin-top: var(--space-2)
+}
+
+.loytier ul {
+  margin: var(--space-1) 0 0;
+  padding-left: var(--space-4)
+}
+
+.loytier i {
+  color: var(--text-muted)
+}
+
+.npcloy--n {
+  min-width: 28px
+}
+
+.loygained {
+  width: 12px;
+  text-align: center;
+  font-size: calc(11px * var(--fs));
+  color: var(--ok)
+}
+
+.loymore {
+  padding: 0 var(--space-1);
+  color: var(--text-muted);
+  background: none;
+  border: 0;
+  cursor: pointer
+}
+
+.loysub {
+  margin: -2px 0 var(--space-1);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap
+}
+
+.loydetail .npcaddrow {
+  margin: 0 0 var(--space-1)
+}
+
+.loydetail select {
+  flex: none
+}
+
 /* ── the Companion: layout 'touch' ────────────────────────────────
    The Companion does not load the table's sheet.css or sidebar.css, so the
    shared pieces Bio draws with are given here under the touch root, at thumb
@@ -303,6 +381,16 @@
 
 :is(.c20-bio--touch, .c20-loyalty--touch) .npcloy {
   font-size: calc(13px * var(--fs))
+}
+
+.c20-loyalty--touch .loyfold {
+  font-size: calc(14px * var(--fs))
+}
+
+.c20-loyalty--touch .loymore {
+  width: 32px;
+  height: 40px;
+  font-size: calc(16px * var(--fs))
 }
 
 :is(.c20-bio--touch, .c20-loyalty--touch) .npcnote {

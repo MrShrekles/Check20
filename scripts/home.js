@@ -24,7 +24,7 @@ const titleClass = k => k ? k[0].toUpperCase() + k.slice(1) : '';
 /* The room's players/{uid} summary, the same one the sheet's heartbeat writes. */
 function summaryOfSave(d) {
     const charId = localStorage.getItem(ACTIVE_SAVE_ID_KEY) || '';
-    if (d && window.Check20?.playerSummary) return window.Check20.playerSummary(d, { charId });
+    if (d && window.Check20?.playerSummary) return window.Check20.playerSummary(d, { charId, player: window.__arc?.user?.displayName || window.ArcAuth?.displayName?.() || '' });
     const m = metaOfSave(d);
     return { name: m.name || 'Player' };
 }

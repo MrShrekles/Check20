@@ -1425,7 +1425,7 @@ function hostRoom() {
     const uid = window.__arc?.uid || '';
     return {
         uid,
-        peers: roomPlayers.filter(p => p.id !== uid).map(p => ({ uid: p.id, name: p.name || 'Player' })),
+        peers: roomPlayers.filter(p => p.id !== uid).map(p => ({ uid: p.id, name: p.name || 'Player', player: p.player || '' })),
     };
 }
 
@@ -3062,7 +3062,7 @@ async function syncToRoom({ force = false } = {}) {
            (check20/shape.js). It names the cloud character this is, so a
            table on another device loads the same one (G2.2). */
         const body = C20().playerSummary(phoneSave(),
-            { charId: localStorage.getItem('arc-active-save-id') || '' });
+            { charId: localStorage.getItem('arc-active-save-id') || '', player: window.__arc?.user?.displayName || window.ArcAuth?.displayName?.() || '' });
 
         publishSheetCopy(arc, room);
 

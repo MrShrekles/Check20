@@ -653,6 +653,7 @@ function watchPlayers(a) {
       const d = ch.doc.data() || {};
       present.set(ch.doc.id, {
         name: d.name || 'Player',
+        player: d.player || '',
         woundsCur: d.woundsCur, woundsMax: d.woundsMax,
         mnCur: d.mnCur, mnMax: d.mnMax,
         /* A token placed for a Companion player reads these (S6b A2). */

@@ -127,7 +127,7 @@ export async function joinAsPlayer(room) {
      no character on this device it says only who arrived. */
   let charId = '';
   try { charId = localStorage.getItem('arc-active-save-id') || ''; } catch { /* private mode */ }
-  const summary = st ? playerSummary(st, { charId }) : {};
+  const summary = st ? playerSummary(st, { charId, player: a.user?.displayName || '' }) : {};
   const playerName = (st && metaOf(st).name !== 'Unnamed' ? metaOf(st).name : '') || a.user?.displayName || 'A player';
 
   await a.setDoc(a.doc(a.db, 'rooms', room.code, 'players', a.uid), {

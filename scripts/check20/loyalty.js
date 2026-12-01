@@ -10,9 +10,9 @@
    gaslight/scripts/npcs.js (the character's contacts), which re-export them.
 
    Two lists on the character (spec S16, rulings of 2026-11-28):
-     ch.npcs   contacts: { name, loyalty, notes, kind?, gained? }, -5 to +5.
-               `kind` is 'faction' for a faction or union, else an NPC.
-     ch.party  party members: { id, name, loyalty, gained?, freeRally? }, 0 to 5.
+     ch.npcs   contacts: { name, loyalty, notes, kind?, location?, origin?, gained? },
+               -5 to +5. `kind` is one of CONTACT_KINDS; none means an NPC.
+     ch.party  party members: { id, name, loyalty, notes?, gained?, freeRally? }, 0 to 5.
    Minions are in neither. An older save's contacts read as they are.
 
    Loyalty with one creature can be gained once per long rest: `ch.rests`
@@ -60,15 +60,79 @@ export const loyaltyText = raw => { const v = loyaltyVal(raw); return `${loyalty
 /** One step of the new-contact stepper, clamped. */
 export const stepLoyalty = (n, by) => clamp(loyaltyVal(n) + Math.round(+by || 0));
 
+/** What a contact can be. 'npc' is the default and is not written. */
+export const CONTACT_KINDS = [
+  ['npc', 'NPC'], ['monster', 'Monster'], ['business', 'Business'], ['faction', 'Faction'], ['other', 'Other'],
+];
+const KIND_KEYS = new Set(CONTACT_KINDS.map(k => k[0]));
+export const contactKindLabel = k => (CONTACT_KINDS.find(x => x[0] === k) || CONTACT_KINDS[0])[1];
+
+/** A contact's free-text fields and how long each may be. */
+export const CONTACT_FIELDS = { notes: 240, location: 80, origin: 80 };
+
 /** Add a contact; false when the name is empty. */
 export function addNpc(ch, name, loyalty = 0, notes = '', kind = 'npc') {
   const n = String(name ?? '').trim().slice(0, 80);
   if (!n) return false;
   (ch.npcs = Array.isArray(ch.npcs) ? ch.npcs : []).push({
     name: n, loyalty: clamp(loyaltyVal(loyalty)), notes: String(notes ?? '').trim().slice(0, 240),
-    ...(kind === 'faction' ? { kind } : {}),
+    ...(KIND_KEYS.has(kind) && kind !== 'npc' ? { kind } : {}),
   });
   return true;
+}
+
+/** One of a contact's text fields (notes, location, origin). `final` trims. False when there is no such contact or field. */
+export function setContactField(ch, i, field, text, final = false) {
+  const c = ch.npcs?.[i];
+  const max = CONTACT_FIELDS[field];
+  if (!c || !max) return false;
+  const s = String(text ?? '');
+  c[field] = (final ? s.trim() : s).slice(0, max);
+  return true;
+}
+
+/** A contact's kind. False when there is no such contact. */
+export function setContactKind(ch, i, kind) {
+  const c = ch.npcs?.[i];
+  if (!c) return false;
+  if (KIND_KEYS.has(kind) && kind !== 'npc') c.kind = kind; else delete c.kind;
+  return true;
+}
+
+/** A party member's note. `final` trims. False when there is no such entry. */
+export function setPartyNote(ch, i, text, final = false) {
+  const e = ch.party?.[i];
+  if (!e) return false;
+  const s = String(text ?? '');
+  e.notes = (final ? s.trim() : s).slice(0, 240);
+  return true;
+}
+
+/**
+ * A step of a party member's or contact's number by hand. A step up while the
+ * entry has not gained this rest counts as the rest's gain, so the sheet can
+ * show it.
+ * @param {'party'|'npcs'} list
+ */
+export function stepEntry(ch, entry, by, list = 'npcs') {
+  if (!entry) return null;
+  const k = Math.round(+by || 0);
+  const before = loyaltyVal(entry.loyalty);
+  const v = list === 'party' ? shiftParty(entry, k) : (entry.loyalty = clamp(before + k));
+  if (v > before && canGain(ch, entry)) entry.gained = restOf(ch);
+  return v;
+}
+
+/**
+ * The room's other players a party member could be added from: each with
+ * their character and, when the room knows it, the player's name. Those
+ * already on the list are left out.
+ * @param {{peers?: {uid: string, name: string, player?: string}[]}|null} room
+ */
+export function roomChoices(ch, room = null) {
+  return (room?.peers || [])
+    .filter(p => !findPartyMember(ch, { id: p.uid, name: p.name }))
+    .map(p => ({ uid: p.uid, name: p.name, player: String(p.player || '') }));
 }
 
 /** Shift one contact's loyalty by `by`, clamped to -5..+5. Returns the new value or null. */
@@ -185,7 +249,7 @@ export function loyaltyGrid(chars) {
   return (Array.isArray(chars) ? chars : []).map(ch => ({
     who: String(ch?.name || 'Unnamed'),
     party: (Array.isArray(ch?.party) ? ch.party : []).map(e => ({ name: e.name, loyalty: Math.max(0, loyaltyVal(e.loyalty)) })),
-    contacts: (Array.isArray(ch?.npcs) ? ch.npcs : []).map(c => ({ name: c.name, loyalty: loyaltyVal(c.loyalty), faction: c.kind === 'faction' })),
+    contacts: (Array.isArray(ch?.npcs) ? ch.npcs : []).map(c => ({ name: c.name, loyalty: loyaltyVal(c.loyalty), faction: c.kind === 'faction', kind: c.kind || 'npc' })),
   })).filter(r => r.party.length || r.contacts.length);
 }
 

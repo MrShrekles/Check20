@@ -70,7 +70,7 @@ What the user has ruled, one line each, with where the rule lives in code. Read 
 - Monster attack names may repeat across monsters (2026-11-28): the same name on the same body plan is familiar and quick for a Narrator. Do not rename for variety. The 2026-11-28 rename (N/monsterbase-attacks.md) stays, but is not a pattern to repeat.
 
 ## Loyalty (2026-11-28; draft docs/plans/loyalty-draft.md, spec S16)
-- Rally and Got Your Back sit on Play as well as on the Loyalty tab (2026-12-01).
+- The Loyalty tab is laid out as the user drew it (2026-12-01): the rules collapsed on top (scene ideas inside, read, never rolled), Party rows of name, - n +, note (added from the room's players by autocomplete, showing character and player), Contacts rows of name, type (NPC, Monster, Business, Faction, Other), - n +, location, origin, note. No Gain, Spend or Scene buttons: a step up is the rest's one gain. Rally and Got Your Back live on Play only. `scripts/check20/sheet/sections/loyalty.js`.
 - Spending loyalty lowers the same number: a 3-point favor drops a Devoted (+5) contact to Friendly (+2).
 - The actions, as written by the user, in `data/glossary.json`: Rally (Half-Action, spend 1, the creature gains an extra Off-Action this round), Got Your Back (Half-Action, spend any amount, the creature adds it to their next check), Call in a Favor (Downtime, spend with an NPC or faction; the Narrator sets the cost by the risk to them).
 - Clearing the Air is a scene: each gains 1 loyalty with the other on a success, or loses 1 on a failure.

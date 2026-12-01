@@ -99,7 +99,7 @@ export function tableHost(ch, changed = () => { }, homeId = ch?.id) {
       if (!session.room || !a?.db) return null;
       return {
         uid: a.uid || '',
-        peers: inTheRoom().filter(p => p.uid !== a.uid).map(p => ({ uid: p.uid, name: p.name || 'Player' })),
+        peers: inTheRoom().filter(p => p.uid !== a.uid).map(p => ({ uid: p.uid, name: p.name || 'Player', player: p.player || '' })),
       };
     },
     /* Sent first; off the sheet only once loot.js says it went. */

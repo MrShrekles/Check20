@@ -304,7 +304,7 @@ function schedule(now = false) {
   timer = setTimeout(() => { timer = null; flush(now); }, now ? 0 : DEBOUNCE_MS);
 }
 
-const summaryPrint = ch => JSON.stringify(playerSummary(ch, { charId: charId || '' }));
+const summaryPrint = ch => JSON.stringify(playerSummary(ch, { charId: charId || '', player: arc()?.user?.displayName || '' }));
 
 async function flush(force) {
   const a = arc();

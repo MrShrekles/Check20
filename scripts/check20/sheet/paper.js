@@ -205,7 +205,7 @@ export function paperGroups(m) {
     + stepRows(X.path, 'Path steps') + stepRows(X.talent, 'Talent steps')
     + sec('Custom Gains', `<ul class="ps-gains">${gainRows(X.customGains)}</ul>`, 'ps-sub'));
 
-  const n = r => `<tr>${cell(r ? r.name + (r.kind === 'faction' ? ' (faction)' : '') : '')}${cell(r ? loyaltyText(r.loyalty) : '', 'ps-c')}${cell(r?.notes)}</tr>`;
+  const n = r => `<tr>${cell(r ? r.name + (r.kind && r.kind !== 'npc' ? ` (${r.kind})` : '') : '')}${cell(r ? loyaltyText(r.loyalty) : '', 'ps-c')}${cell(r?.notes)}</tr>`;
   const member = r => `<tr>${cell(r?.name)}<td class="ps-ticks">${ticks(5, r ? r.loyalty : 0)}</td></tr>`;
   const npcs = sec('Loyalty & NPCs',
     sec('Party', table(['Name', 'Loyalty (0 to 5)'], m.party.map(member), 'ps-party'), 'ps-sub')

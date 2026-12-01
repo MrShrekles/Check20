@@ -8,7 +8,7 @@ Party and contact loyalty per character, loyalty scenes, Rally, Got Your Back an
 - `data/loyalty-scenes.json`: the scenes and their d6 tables. `text` is the printed line, `fill` the generator's line with `{person}`, `{location}`, `{object}`, `{conflict}`, `{faction}`, `{gold}`, `{npc}`. Edit by hand; no Forge editor yet.
 - `scripts/check20/fill.js` fills those variables for the question generators too; `loyaltyscenes.js` reads the scene file.
 - Worldbuilding: the Loyalty pane in the generator hub, and "Loyalty scene tables" under it.
-- Sheet: Play's Loyalty tab (S18, 2026-12-01; `sections/loyalty.js`) has Party and Contacts, with Rally, Got Your Back and Scene on each party row. Play keeps a short Loyalty block with Rally and Got Your Back (the spec's default; say if they should leave Play). Both draw them from `sheet/loyaltyrow.js`. Bio no longer holds loyalty.
+- Sheet: Play's Loyalty tab (`sections/loyalty.js`, rebuilt 2026-12-01 to the user's layout): the rules and scene ideas folded on top, Party (- n +, note; add from the room's players), Contacts (type, - n +, location, origin, note). A step up marks the rest's gain (`stepEntry`). Rally and Got Your Back are on Play only (`sheet/loyaltyrow.js`). The room summary carries `player`, the account's display name, for the autocomplete. Scene take-it cards still work in chat but nothing on the sheet rolls a scene now.
 - A scene's chat card has one "take it" button per named player. Each presses their own; it works once per scene, and the once-per-rest gain still applies.
 - Party panel (Narrator only): a read-only grid. The shared party tracks are gone.
 

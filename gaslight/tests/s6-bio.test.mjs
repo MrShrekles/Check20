@@ -182,14 +182,17 @@ is(bio.bioValue('name', null), '', 'null is empty');
   const m = mountSection('loyalty', el, host);
   ok(el.classes.has('c20-loyalty') && !el.classes.has('c20-loyalty--touch'), 'its own root class');
   const html = el.innerHTML;
-  ok(html.indexOf('<h4>Party</h4>') >= 0 && html.indexOf('<h4>Party</h4>') < html.indexOf('<h4>Contacts</h4>'), 'Party, then Contacts');
-  ok(['data-pty-gain', 'data-pty-spend', 'data-rally="0"', 'data-back="0"', 'data-scene="0"'].every(a => html.includes(a)),
-    'a party row has Gain, Spend, Rally, Got Your Back and Scene');
-  ok(html.includes('data-npc-gain="0"') && html.includes('data-npc-spend="0"') && html.includes('data-npc-note="0"') && html.includes('data-npc-new'),
-    'a contact has Gain, Spend and a note, and the new-contact stepper');
+  const at = s => html.indexOf(s);
+  ok(at('Loyalty rules') >= 0 && at('Loyalty rules') < at('<h4>Party</h4>') && at('<h4>Party</h4>') < at('<h4>Contacts</h4>'), 'the rules fold, then Party, then Contacts');
+  ok(!/<details[^>]*data-fold="rules"[^>]* open/.test(html), 'the rules start collapsed');
+  ok(html.includes('once per long rest') && html.includes('data-pty="0" data-step="1"') && html.includes('data-npc="0" data-step="-1"'), 'each row is - n +');
+  ok(!['data-pty-gain', 'data-pty-spend', 'data-npc-gain', 'data-npc-spend', 'data-scene', 'data-rally', 'data-back'].some(a => html.includes(a)),
+    'no Gain, Spend, Scene roller, Rally or Got Your Back here');
   const press = dataset => { const b = { dataset, disabled: false, matches: () => false, hasAttribute: () => false, closest: () => b }; el.on.click({ target: b }); };
-  press({ rally: '0' });
-  is([ch.party[0].loyalty, host.calls.filter(c => c[0] === 'say').length], [1, 1], 'Rally spends 1 and says so');
+  press({ pty: '0', step: '1' });
+  is([ch.party[0].loyalty, ch.party[0].gained], [3, 0], 'a step up is the gain for this rest');
+  press({ open: 'c0' });
+  ok(el.innerHTML.includes('data-npc-f="location"') && el.innerHTML.includes('data-npc-f="origin"') && el.innerHTML.includes('data-npc-kind="0"'), 'a contact opens to type, location, origin and note');
   m.unmount();
   ok(!el.on.click, 'unwired on unmount');
   const play = read('scripts/check20/sheet/sections/play.js');

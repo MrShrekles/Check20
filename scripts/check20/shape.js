@@ -509,7 +509,7 @@ export function metaOf(o) {
  * value, because Firestore refuses `undefined` and the throw would read as a
  * network failure somewhere nobody is looking.
  */
-export function playerSummary(o, { charId } = {}) {
+export function playerSummary(o, { charId, player } = {}) {
   const ch = toCanonical(o) || toCanonical({ shape: SHAPE });
   const r = ch.res;
   const out = {
@@ -528,6 +528,8 @@ export function playerSummary(o, { charId } = {}) {
     conditions: ch.conditions.map(String),
   };
   if (typeof charId === 'string' && charId) out.charId = charId;
+  /* The account's display name, so a party list can say whose character it is. */
+  if (typeof player === 'string' && player.trim()) out.player = player.trim().slice(0, 40);
   return out;
 }
 
