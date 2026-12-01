@@ -1,0 +1,99 @@
+/* S19: the Narrator sheet.
+ *
+ *   node tests/s19-nsheet.test.mjs
+ *
+ * nsheetdata.js is pure: the sheet's shape, its lists and pins, and the sums
+ * the tabs need. The window and its tabs are wiring, checked by reading the
+ * files; the screens are on the list in docs/notes/s19-narrator-sheet.md.
+ */
+
+import {
+  NSHEET_TABS, STARTERS, emptySheet, sheetOf, entryOf, addEntry, editEntry, removeEntry, moveEntry,
+  togglePin, movePin, pinned, attackRoll, eventRoll, spreadRoll,
+} from '../scripts/nsheetdata.js';
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { dirname, join } from 'node:path';
+
+const here = dirname(fileURLToPath(import.meta.url));
+const read = p => { try { return readFileSync(join(here, '..', '..', p), 'utf8'); } catch { return ''; } };
+
+let pass = 0, fail = 0;
+const fails = [];
+const is = (actual, expected, what) => {
+  const a = JSON.stringify(actual), e = JSON.stringify(expected);
+  if (a === e) { pass++; return; }
+  fail++; fails.push(`${what}\n    expected ${e}\n    got      ${a}`);
+};
+const ok = (cond, what) => { if (cond) pass++; else { fail++; fails.push(what); } };
+
+/* ---- the shape ---- */
+is(NSHEET_TABS.map(t => t[1]), ['Encounter', 'Rolls', 'Party', 'Prep', 'Rules'], 'the inner tabs, in order');
+is(STARTERS.map(a => a.name), ['Strike', 'Shot', 'Hazard'], 'a new table starts with three quick attacks');
+const types = Object.keys(JSON.parse(read('data/damage.json')).types);
+ok(STARTERS.every(a => types.includes(a.type) && a.damage), 'each with damage of a type the tables know');
+
+{
+  const old = { monsterBook: ['Ghoul'], tweaks: {} };
+  const s = sheetOf(old);
+  is([s.attacks.length, s.pins, s.events, s.notes], [3, [], [], ''], 'a table saved before the sheet existed gets one');
+  ok(sheetOf(old) === s && old.sheet === s, 'and keeps it');
+  ok(s.attacks[0] !== STARTERS[0], 'its starters are its own copies');
+  s.attacks.length = 0;
+  is(sheetOf(old).attacks, [], 'deleted starters stay deleted');
+  is(sheetOf({ sheet: { notes: 'x' } }), { notes: 'x', attacks: [], pins: [], events: [] }, 'a part-saved sheet is filled in');
+}
+
+/* ---- add, edit, remove, move ---- */
+{
+  const s = emptySheet();
+  const a = addEntry(s, 'attack');
+  is([a.id, a.name, s.attacks.length], ['qa4', 'New attack', 4], 'added at the foot, with the next id');
+  editEntry(s, 'attack', 'qa4', { name: 'Claw', mod: '5', damage: ' 2d6 ', hack: 1 });
+  is([a.name, a.mod, a.damage, 'hack' in a], ['Claw', 5, '2d6', false], 'edited, and only the named fields');
+  is(editEntry(s, 'attack', 'nope', {}), null, 'no such entry');
+  ok(moveEntry(s, 'attack', 'qa4', -1) && s.attacks[2].id === 'qa4', 'moved up');
+  ok(!moveEntry(s, 'attack', 'qa1', -1), 'the first goes no higher');
+  ok(!moveEntry(s, 'attack', 'qa3', 1), 'nor the last lower');
+
+  const ev = addEntry(s, 'event', { name: 'Rockfall', text: 'The ceiling gives.', roll: 'qa3' });
+  is([ev.id, eventRoll(s, ev).attack.name], ['ev1', 'Hazard'], 'an event rolls a quick attack by id');
+  is(eventRoll(s, { roll: ' 2d6+1 ' }), { dice: '2d6+1' }, 'or a dice string');
+  is(eventRoll(s, { roll: '' }), null, 'or nothing');
+
+  ok(togglePin(s, 'attack', 'qa3') && togglePin(s, 'event', 'ev1'), 'an attack and an event pinned');
+  ok(!togglePin(s, 'event', 'ev9'), 'nothing to pin');
+  movePin(s, 'event', 'ev1', -1);
+  is(pinned(s).map(p => p.entry.name), ['Rockfall', 'Hazard'], "pins sit in the Narrator's order");
+  removeEntry(s, 'attack', 'qa3');
+  is([pinned(s).map(p => p.entry.name), ev.roll], [['Rockfall'], ''], 'removing an attack takes its pin, and the event stops rolling it');
+  ok(!togglePin(s, 'event', 'ev1') && !pinned(s).length, 'unpinned');
+  is(addEntry(s, 'attack').id, 'qa5', 'ids are never reused while a higher one stands');
+}
+
+/* ---- rolls ---- */
+{
+  const r = attackRoll({ name: 'Claw', mod: 4, damage: '2d6', type: 'Slashing', text: 'Rakes.' });
+  is(r, { charName: 'Narrator', label: 'Claw', mod: 4, attack: true, damage: { formula: '2d6', type: 'Slashing' }, note: 'Rakes.' }, 'a quick attack is shaped as a monster attack');
+  const asked = { mod: 4, damage: { formula: '1d6', type: 'Impact' } };
+  const own = { charName: 'Ghoul 2', mod: 6, damage: { formula: '2d6', type: 'Slashing' } };
+  is(spreadRoll(asked, { mod: 6, rollType: 'adv', damage: asked.damage }, own),
+    { charName: 'Ghoul 2', mod: 8, damage: own.damage, rollType: 'adv' }, 'the added bonus and Advantage reach each; damage stays its own');
+  is(spreadRoll(asked, { mod: 4, rollType: 'flat', damage: { formula: '3d6', type: 'Fire' } }, own).damage,
+    { formula: '3d6', type: 'Fire' }, 'damage retyped in the tray replaces each');
+}
+
+/* ---- the window ---- */
+const main = read('gaslight/scripts/main.js');
+ok(/key: 'nsheet', title: 'Narrator sheet'[\s\S]{0,160}narratorOnly: true/.test(main), 'a Narrator-only dock window');
+ok(main.includes('nsheetTick()'), 'it follows the map');
+ok(read('gaslight/table.html').includes('id="winNsheetBody"'), 'with a place in the page');
+{
+  const sync = read('gaslight/scripts/sync.js');
+  const board = sync.slice(sync.indexOf('function boardOf()'), sync.indexOf('function boardOf()') + 2600);
+  ok(!/narrator\.sheet|state\.narrator\b/.test(board), "the board never carries the Narrator's sheet");
+}
+
+console.log(`${pass} passed, ${fail} failed`);
+for (const f of fails) console.log('FAIL: ' + f);
+process.exit(fail ? 1 : 0);

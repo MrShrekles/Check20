@@ -39,6 +39,7 @@ import {
 } from './scenes.js';
 import { renderMapPanel } from './mappanel.js';
 import { renderSheetWin } from './sheetwin.js';
+import { renderNsheet, nsheetTick } from './nsheet.js';
 import { setZoomHook, setPresenceHook, setBoardHook, setEncounterHooks } from './sync.js';
 import { setImageHook, openCardFor } from './tools.js';
 import { hideMonsterCard } from './monstercard.js';
@@ -78,6 +79,7 @@ const ICONS = {
   monsters: '<svg viewBox="0 0 24 24"><path d="M5 10a7 7 0 0114 0v4.5c0 1-.8 1.8-1.8 1.8H16l-1 3H9l-1-3H6.8A1.8 1.8 0 015 14.5z"/><circle cx="9.3" cy="11" r="1.3"/><circle cx="14.7" cy="11" r="1.3"/><path d="M11 15h2"/></svg>',
   gens: '<svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="10" height="10" rx="2"/><rect x="10.5" y="10.5" width="10" height="10" rx="2"/><circle cx="8.5" cy="8.5" r="1.2"/><circle cx="15.5" cy="15.5" r="1.2"/></svg>',
   sheet: '<svg viewBox="0 0 24 24"><path d="M6 3h9l3 3v15H6z"/><path d="M9 10h6M9 14h6M9 18h4"/></svg>',
+  nsheet: '<svg viewBox="0 0 24 24"><path d="M5 4h14v17H5z"/><path d="M9 4V2.5h6V4"/><path d="M12 8.5l1.3 2.7 3 .4-2.2 2.1.5 3-2.6-1.4-2.6 1.4.5-3-2.2-2.1 3-.4z"/></svg>',
   map: '<svg viewBox="0 0 24 24"><path d="M3 6.5 9 4l6 2.5L21 4v13.5L15 20l-6-2.5L3 20z"/><path d="M9 4v13.5M15 6.5V20"/></svg>',
 };
 
@@ -102,6 +104,11 @@ function wireWindows() {
       render: body => renderMonsters(body), ensure: ensureMonsters,
     },
     {
+      key: 'nsheet', title: 'Narrator sheet', icon: ICONS.nsheet,
+      elId: 'winNsheet', bodyId: 'winNsheetBody', narratorOnly: true,
+      render: body => renderNsheet(body),
+    },
+    {
       key: 'sheet', title: 'Player sheet', icon: ICONS.sheet,
       elId: 'winSheet', bodyId: 'winSheetBody', narratorOnly: true,
       render: body => renderSheetWin(body),
@@ -118,7 +125,8 @@ async function boot() {
   applySessionChrome();
   // The map has its own palette per theme, and so do the Place palette's pictures (B18).
   initTheme(() => { requestDraw(); drawPalette(); });
-  setRenderer(draw);
+  // The Narrator sheet follows the map: a token added, damaged or removed.
+  setRenderer(() => { draw(); nsheetTick(); });
   initView();
 
   initToolbar();

@@ -498,3 +498,11 @@
 .gencard .gearacts {
   margin-top: 7px
 }
+
+/* ── the Narrator sheet (S19) ─────────────────────────────────── */
+
+.nspane {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2)
+}

@@ -57,7 +57,7 @@ const FIRST_RUN = {
    generators have tab rows, filters and result cards; at the river's width
    their tabs run off the edge and a generated NPC becomes a column of
    fragments. The river widens to fit one when it is holding one. */
-const WIDE = new Set(['monsters', 'gens']);
+const WIDE = new Set(['monsters', 'gens', 'nsheet']);
 
 const lay = key => (layout[key] ||= { ...DEFAULTS, ...(FIRST_RUN[key] || {}) });
 
