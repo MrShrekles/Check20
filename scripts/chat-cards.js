@@ -238,7 +238,20 @@ function openHandoutPopup(title, body, opts = {}) {
             if (ok) input.value = '';
             note.textContent = ok ? 'Sent to the Narrator.' : 'That did not reach the Narrator. Try again.';
         });
+        // Close, the x and Escape all end in 'close': show the next one waiting.
+        dlg._queue = [];
+        dlg.addEventListener('close', () => {
+            const next = dlg._queue.shift();
+            if (next) fillHandoutPopup(dlg, next.title, next.body, next.opts);
+        });
     }
+    // One open at a time: a pop-up that arrives while another is open (a
+    // whisper with a reply half typed) waits its turn instead of replacing it.
+    if (dlg.open) { dlg._queue.push({ title, body, opts }); return; }
+    fillHandoutPopup(dlg, title, body, opts);
+}
+
+function fillHandoutPopup(dlg, title, body, opts = {}) {
     dlg.querySelector('.handout-popup-kicker').textContent = opts.kicker || 'Handout';
     dlg._reply = typeof opts.reply === 'function' ? opts.reply : null;
     dlg.querySelector('.handout-popup-reply').hidden = !dlg._reply;
