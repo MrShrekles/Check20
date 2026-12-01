@@ -346,6 +346,21 @@ Do not: edit `firestore.rules`; store who pressed the X; let a player start a wh
 
 ---
 
+## S21. Unused art on the website. M, needs one look at each page
+
+The user said yes on 2026-12-01 to the homes suggested in `docs/plans/unused-art.md`. Checked that day: all 30 web images there are still unused. Most pages have no picture slot today (worldbuilding, unions, crafting, vehicles, spellcasting, monster, downtime and class have no `<img>` at all), so this adds new picture areas to the website: look at each page once in the browser after placing.
+
+Steps, one commit each:
+1. Web copies. Anything over 1 MB gets a copy no wider than 1200 px beside it (Pillow is installed): Magic Origins, Warforged, con-mage, girl-mage, giving-merchant, Ordealis Demons Species Options, Check20 Dragons 2. The originals stay (art is never deleted or moved).
+2. One shared style for a page picture, in the website's shared CSS, colours, spacing and corners from `styles/tokens.css`; pixel art drawn crisp (`image-rendering: pixelated`). Then the banners, one per page, as the table in `unused-art.md` suggests: Combat (reference, Combat), Hospital (reference, Medicine), Sewer 1, Street2 and Forest (worldbuilding generator cards), Sewer 2 (tables), War (unions), Power Line (crafting), jetpakker (vehicles), skyline (lore), Magic Origins and girl-mage (spellcasting), con-mage (class), giving-merchant (downtime), Constructs and Check20 Dragons 2 (monster type headers), Lantern and Lanternflip (either side of the `index.html` hero, or the Gaslight landing). Where the table gives two homes, take the first.
+3. Fallbacks: `no-image-pixel-sword.png` for gear, weapons and enchanted items with no art, only where those pages already show item art.
+
+Not placed: Death.png waits for the Death origin (ROADMAP 5). Changeling, Ensuri, Forsaken Hearal, Warforged, pro-gargoyle, elf-samp and orc-samp match no species today (user, 2026-11-15: leave them). species_sample.png as a default for the 155 species with no picture changes every one of those cards: ask first. The four .psd files are sources, not for the web.
+
+Checks: `cd gaslight && npm run verify` (css-tokens and web-images tests). By hand: each page once, dark and light, phone width.
+
+---
+
 ## Notes for whoever builds
 
 - The shared rules are in `scripts/check20/`. If a spec needs a rule both apps use, it goes there, once.
