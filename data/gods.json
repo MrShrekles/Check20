@@ -890,7 +890,7 @@
     "rank": 144,
     "lineage": "Dumda",
     "children": "",
-    "origin": "life"
+    "origin": "pure, chaos"
   },
   {
     "name": "Hav",
@@ -953,7 +953,7 @@
     "rank": 156,
     "lineage": "Khalas, Falkaust",
     "children": "Moloch",
-    "origin": "life",
+    "origin": "dragon, death",
     "tree": "Dragon"
   },
   {
@@ -969,7 +969,7 @@
     "rank": 190,
     "lineage": "Undying",
     "children": "",
-    "origin": "life"
+    "origin": "death"
   },
   {
     "name": "Vassago",
@@ -1204,7 +1204,7 @@
     "rank": 188,
     "lineage": "Fenris",
     "children": "Skoll, Garmr",
-    "origin": "life",
+    "origin": "malform",
     "tree": "Wolf"
   },
   {
@@ -1326,7 +1326,7 @@
     "rank": 340,
     "lineage": "Baba Yaga",
     "children": "",
-    "origin": "nature, life",
+    "origin": "nature, death",
     "tree": "Fey"
   },
   {

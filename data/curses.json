@@ -216,7 +216,7 @@
     {
       "name": "Strigoi Curse",
       "type": "curse",
-      "source": "Life",
+      "source": "Death",
       "desc": "The March of Mortality is a perilous journey, one that transcends the very laws of life and death. Awakened to a form steeped in the bleak beauty of undeath, you may seem a grotesque aberration to some, a figure of morbid fascination to others. Yet, in the eerie silence of your heart, you find a cold resilience. You bear the burden of the curse not as a sentence, but as a rebirth.",
       "sections": [
         {
@@ -487,7 +487,7 @@
     {
       "name": "Vampiric Fever",
       "type": "disease",
-      "source": "Life",
+      "source": "Death",
       "desc": "Blood isn't just sustenance for vampires; it's a transformative essence. The Vampiric Fever is transmitted through the envenomed fangs of true vampires or consuming strigoi blood, and it alters the body and soul, infusing it with the eternal night of vampirism.",
       "infection": "Following a vampire's bite or by drinking strigoi blood, the character must make a Survival check. On failure, they've contracted Sanguine Fever.",
       "progression": "When you Press On or Long Rest you move to the next stage. You can only move stages once per Press On.",
@@ -563,7 +563,7 @@
     {
       "name": "Yeeshnu's Plague",
       "type": "disease",
-      "source": "Life",
+      "source": "Nature",
       "desc": "Yeeshnu, the god of plague and pestilence, spreads its influence through disease. Yeeshnu's Plague is a horrifying affliction contracted from bites of vile creatures and spreads through filth and decay.",
       "infection": "Following a bite from a rat or similar sewer-dwelling creature, or extended exposure to filth and decay, the character must make a Survival check. On failure, they've contracted Yeeshnu's Plague.",
       "progression": "When you Press On or Long Rest you move to the next stage. You can only move stages once per Press On.",

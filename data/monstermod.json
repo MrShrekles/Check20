@@ -508,7 +508,7 @@
   },
   {
     "name": "Life Surge",
-    "origin": "life",
+    "origin": "death",
     "environment": "Prime",
     "lairType": "Necrotic Shrine / Life Well",
     "motivation": "Consuming vitality to sustain its own unnatural existence",

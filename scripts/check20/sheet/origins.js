@@ -10,11 +10,12 @@
 
 export const ORIGINS = [
   'pure', 'arcane', 'tech', 'crystal', 'nature', 'vozian',
-  'chrono', 'chaos', 'life', 'elemental', 'dragon', 'divine',
+  'chrono', 'chaos', 'malform', 'death', 'elemental', 'dragon', 'divine',
+  'void',
 ];
 
 /** Written but not yet surfaced on the site. Content can still carry them. */
-export const ORIGINS_STAGED = ['malform', 'death', 'void'];
+export const ORIGINS_STAGED = [];
 
 export const ORIGINS_ALL = [...ORIGINS, ...ORIGINS_STAGED];
 

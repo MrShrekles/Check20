@@ -772,9 +772,9 @@
       "name": "The Surgeon's Last Cut",
       "slug": "surgeons_last_cut",
       "type": "Weapon",
-      "origin": "Life",
+      "origin": "Malform",
       "color": "#507030",
-      "desc": "A weapon from a healer who ran out of options. Life magic is not gentle - it is imperative, driving, relentless. It does not prefer death or birth. It simply insists on continuation. This weapon learned that lesson from someone who used it to save more lives than it ended.",
+      "desc": "A weapon from a healer who ran out of options. Malform magic is not gentle - it is imperative, driving, relentless. It does not prefer death or birth. It simply insists on continuation. This weapon learned that lesson from someone who used it to save more lives than it ended.",
       "itemFeature": {
         "name": "Life Binding",
         "action": "Special",
@@ -1835,10 +1835,10 @@
       "name": "Plague Sigil",
       "slug": "plague_sigil",
       "type": "Weapon",
-      "origin": "Life",
+      "origin": "Nature",
       "color": "#385028",
       "inspired": "Plaguebringer (Tank)",
-      "desc": "Life magic is not always healing. Sometimes it is the wet, patient spread of something that has decided to grow where it was not invited. The Plaguebringer does not deal damage. They deal consequences - consequences that compound, worsen, and eventually become inescapable.",
+      "desc": "Nature is not always healing. Sometimes it is the wet, patient spread of something that has decided to grow where it was not invited. The Plaguebringer does not deal damage. They deal consequences - consequences that compound, worsen, and eventually become inescapable.",
       "itemFeature": {
         "name": "Plague Sigil Binding",
         "action": "Special",
@@ -1860,7 +1860,7 @@
           "action": "Passive",
           "check": "",
           "range": "",
-          "description": "The weapon's damage type becomes Life (toxic)."
+          "description": "The weapon's damage type becomes Toxic."
         },
         {
           "step": 3,

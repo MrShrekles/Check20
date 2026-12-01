@@ -49,7 +49,7 @@
   {
     "name": "Necro-Brute",
     "_group": "Brute",
-    "origin": "Life",
+    "origin": "Death",
     "size": "Large",
     "rarity": "very rare",
     "environment": "Prime, Eclipse",
@@ -330,7 +330,7 @@
   {
     "name": "Skeleton",
     "_group": "Undead",
-    "origin": "Life",
+    "origin": "Death",
     "size": "Medium",
     "rarity": "common",
     "environment": "Prime, Fey, Dreamsea, Void, Ordealis, Eclipse",
@@ -385,7 +385,7 @@
   {
     "name": "Zombie",
     "_group": "Undead",
-    "origin": "Life",
+    "origin": "Death",
     "size": "Medium",
     "rarity": "common",
     "environment": "Prime, Fey, Dreamsea, Void, Ordealis, Eclipse",
@@ -2412,7 +2412,7 @@
   {
     "name": "Vampire (Avuţie)",
     "_group": "Undead",
-    "origin": "Life",
+    "origin": "Death",
     "size": "Medium",
     "rarity": "uncommon",
     "environment": "Prime, Eclipse",
@@ -2561,7 +2561,7 @@
   {
     "name": "Vampire (Tristeţe)",
     "_group": "Undead",
-    "origin": "Life",
+    "origin": "Death",
     "size": "Medium",
     "rarity": "uncommon",
     "environment": "Prime, Eclipse",
@@ -2656,7 +2656,7 @@
   {
     "name": "Vampire (Tărie)",
     "_group": "Undead",
-    "origin": "Life",
+    "origin": "Death",
     "size": "Medium",
     "rarity": "uncommon",
     "environment": "Prime, Eclipse",
@@ -2727,7 +2727,7 @@
   {
     "name": "Ghoul",
     "_group": "Undead",
-    "origin": "Life",
+    "origin": "Death",
     "size": "Medium",
     "rarity": "rare",
     "environment": "Prime, Eclipse",
@@ -2900,7 +2900,7 @@
   {
     "name": "Tar Ghoul",
     "_group": "oOze",
-    "origin": "Life",
+    "origin": "Death",
     "size": "Medium",
     "rarity": "rare",
     "environment": "Prime, Eclipse",
@@ -3074,7 +3074,7 @@
   {
     "name": "Necromancer",
     "_group": "Undead",
-    "origin": "Life",
+    "origin": "Death",
     "size": "Medium",
     "rarity": "very rare",
     "environment": "Prime, Eclipse",
@@ -3346,7 +3346,7 @@
   {
     "name": "Ghost",
     "_group": "Undead",
-    "origin": "Life",
+    "origin": "Death",
     "size": "Medium",
     "rarity": "rare",
     "environment": "Prime, Fey, Dreamsea, Void, Ordealis, Eclipse",
@@ -3493,7 +3493,7 @@
   {
     "name": "GloOmspawn (Hollowhost)",
     "_group": "oOze",
-    "origin": "Life",
+    "origin": "Malform",
     "size": "Medium",
     "rarity": "uncommon",
     "environment": "Prime, Eclipse",
@@ -3538,7 +3538,7 @@
   {
     "name": "GloOmspawn (Devourer)",
     "_group": "oOze",
-    "origin": "Life",
+    "origin": "Malform",
     "size": "Medium",
     "rarity": "uncommon",
     "environment": "Prime, Eclipse",
@@ -3592,7 +3592,7 @@
   {
     "name": "GloOmspawn (Nightvein)",
     "_group": "oOze",
-    "origin": "Life",
+    "origin": "Malform",
     "size": "Medium",
     "rarity": "uncommon",
     "environment": "Prime, Eclipse",
@@ -5881,7 +5881,7 @@
   {
     "name": "Lich",
     "_group": "Undead",
-    "origin": "Life",
+    "origin": "Death",
     "size": "Medium",
     "rarity": "very rare",
     "environment": "Prime, Eclipse, Void",
@@ -6180,7 +6180,7 @@
   {
     "name": "Living Crypt",
     "_group": "Undead",
-    "origin": "Life",
+    "origin": "Death",
     "size": "Giant",
     "rarity": "legendary",
     "environment": "Prime, Eclipse",

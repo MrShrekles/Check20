@@ -147,7 +147,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const name = (concat && modName) ? `${modName} ${baseName}` : baseName;
 
         const origins = [...new Set(
-            [base?.origin, mod?.origin].filter(nonEmpty).map(s => s.trim().toLowerCase())
+            [base?.origin, mod?.origin].filter(nonEmpty).flatMap(originList).map(s => s.toLowerCase())
         )];
 
         // Movement: base is absolute, mod is delta

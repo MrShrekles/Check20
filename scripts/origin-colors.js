@@ -19,14 +19,15 @@
 // hardcoding its own copy.
 const ORIGINS = [
     'pure', 'arcane', 'tech', 'crystal', 'nature', 'vozian',
-    'chrono', 'chaos', 'life', 'elemental', 'dragon', 'divine',
+    'chrono', 'chaos', 'malform', 'death', 'elemental', 'dragon', 'divine',
+    'void',
 ];
 
 // Staged: named and colour-ready, but no content carries them yet. The Forge
 // offers these so data can be tagged as the rework lands; public pages build
 // their filters from the data itself, so a staged origin stays invisible on the
 // site until something actually uses it. Promote to ORIGINS when it ships.
-const ORIGINS_STAGED = ['malform', 'death', 'void'];
+const ORIGINS_STAGED = [];
 
 // Everything the tooling should offer. Not the same as what the site shows.
 const ORIGINS_ALL = [...ORIGINS, ...ORIGINS_STAGED];
@@ -42,7 +43,7 @@ const ORIGIN_SPECIAL = ['fey', 'all', 'none'];
 const ORIGIN_ALIAS = {
     celestial: 'divine', basic: 'pure',
     infernal: 'dragon', undead: 'crystal',
-    plague: 'chrono', vampire: 'life',
+    plague: 'chrono', vampire: 'death',
 };
 
 // Fallback palette, used only if origin-tokens.css did not load (file:// pages,

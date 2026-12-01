@@ -352,7 +352,7 @@
     "properties": "1 hand, light",
     "bulk": 1,
     "featureName": "Gravedigger",
-    "featureEffect": "Deal an additional +3 damage to Life Origin creatures",
+    "featureEffect": "Deal an additional +3 damage to Death Origin creatures",
     "description": "A heavy iron shovel, often sharpened and repurposed as a brutal, symbolic weapon."
   },
   {

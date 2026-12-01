@@ -19198,7 +19198,7 @@
           "steps": [
             {
               "step": 0,
-              "name": "Life Mage",
+              "name": "Death Mage",
               "action": "Resource",
               "check": "Survival",
               "range": "",

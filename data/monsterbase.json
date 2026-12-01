@@ -2631,7 +2631,7 @@
   {
     "name": "Calcium",
     "baseType": "Fairy",
-    "origin": "life",
+    "origin": "nature, death",
     "description": "A bone-collecting fey who steals teeth and nails to build its skeletal wings.",
     "size": "Medium",
     "rarity": "common",
@@ -2937,7 +2937,7 @@
   {
     "name": "Soul Harvester",
     "baseType": "Leech",
-    "origin": "life",
+    "origin": "death",
     "description": "A spectral leech feeding not on flesh but on souls.",
     "size": "Medium",
     "rarity": "common",
@@ -2993,7 +2993,7 @@
   {
     "name": "Deathmancer",
     "baseType": "Lich",
-    "origin": "life",
+    "origin": "death",
     "description": "A lich focused on death magic and reanimation of the fallen.",
     "size": "Medium",
     "rarity": "common",
@@ -3580,7 +3580,7 @@
   {
     "name": "Phoenix",
     "baseType": "Mythic",
-    "origin": "life",
+    "origin": "elemental",
     "description": "An immortal bird of flame, reborn from its ashes.",
     "size": "Medium",
     "rarity": "common",
@@ -3810,7 +3810,7 @@
   {
     "name": "Gloomspawn (un-hosted)",
     "baseType": "Ooze",
-    "origin": "life",
+    "origin": "malform",
     "description": "Parasitic Symbiotes are a mysterious and ancient species that have evolved to form powerful and aggressive symbiotic relationships with various hosts. Found deep within the darkest corners of the world, they are drawn to strong and capable creatures, forming bonds to enhance their host's abilities while feeding on their energy",
     "size": "Small",
     "rarity": "very rare",
@@ -3839,7 +3839,7 @@
   {
     "name": "Gloomspawn (symbiosis)",
     "baseType": "Ooze",
-    "origin": "life",
+    "origin": "malform",
     "description": "Parasitic Symbiotes are a mysterious and ancient species that have evolved to form powerful and aggressive symbiotic relationships with various hosts. Found deep within the darkest corners of the world, they are drawn to strong and capable creatures, forming bonds to enhance their host's abilities while feeding on their energy",
     "size": "Medium",
     "rarity": "very rare",
@@ -3867,7 +3867,7 @@
   {
     "name": "Gloomspawn (devour)",
     "baseType": "Ooze",
-    "origin": "life",
+    "origin": "malform",
     "description": "Parasitic Symbiotes are a mysterious and ancient species that have evolved to form powerful and aggressive symbiotic relationships with various hosts. Found deep within the darkest corners of the world, they are drawn to strong and capable creatures, forming bonds to enhance their host's abilities while feeding on their energy",
     "size": "Large",
     "rarity": "very rare",
@@ -3895,7 +3895,7 @@
   {
     "name": "Gloomspawn (passenger)",
     "baseType": "Ooze",
-    "origin": "life",
+    "origin": "malform",
     "description": "Parasitic Symbiotes are a mysterious and ancient species that have evolved to form powerful and aggressive symbiotic relationships with various hosts. Found deep within the darkest corners of the world, they are drawn to strong and capable creatures, forming bonds to enhance their host's abilities while feeding on their energy",
     "size": "Medium",
     "rarity": "very rare",
@@ -5001,7 +5001,7 @@
   {
     "name": "Death Song",
     "baseType": "Siren",
-    "origin": "life",
+    "origin": "nature",
     "description": "A siren-like predator that lures prey with its deadly song and crustacean armor.",
     "size": "Medium",
     "rarity": "common",
@@ -5099,7 +5099,7 @@
   {
     "name": "Soul Shepherd",
     "baseType": "Siren",
-    "origin": "life",
+    "origin": "death",
     "description": "A gentle siren guiding souls but consuming strays in secret.",
     "size": "Medium",
     "rarity": "common",
@@ -5133,7 +5133,7 @@
   {
     "name": "Ghost",
     "baseType": "Undead",
-    "origin": "life",
+    "origin": "death",
     "description": "A hollow echo of a soul that never moved on. It phases in and out of reality, clinging to regrets.",
     "size": "Medium",
     "rarity": "uncommon",
@@ -5168,7 +5168,7 @@
   {
     "name": "Skeleton",
     "baseType": "Undead",
-    "origin": "life",
+    "origin": "death",
     "description": "Common Undead Soldier, animated bones bound by dark memory",
     "size": "Medium",
     "rarity": "common",
@@ -5200,7 +5200,7 @@
   {
     "name": "Ghoul",
     "baseType": "Undead",
-    "origin": "life",
+    "origin": "death",
     "description": "Rot-hungry corpse that moves in twitching bursts, always biting",
     "size": "Medium",
     "rarity": "common",
@@ -5232,7 +5232,7 @@
   {
     "name": "Zombie",
     "baseType": "Undead",
-    "origin": "life",
+    "origin": "death",
     "description": "Slow, heavy corpse animated by stubborn refusal to rest",
     "size": "Medium",
     "rarity": "common",
@@ -5264,7 +5264,7 @@
   {
     "name": "Undead Part (Hand)",
     "baseType": "Undead",
-    "origin": "life",
+    "origin": "death",
     "description": "A twitching, skeletal hand that skitters along walls and ceilings, strangling victims in their sleep.",
     "size": "Tiny",
     "rarity": "uncommon",
@@ -5294,7 +5294,7 @@
   {
     "name": "Undead Part (Foot)",
     "baseType": "Undead",
-    "origin": "life",
+    "origin": "death",
     "description": "A cracked, rotting foot that lurches and stomps erratically, drawn to tremors and vibrations.",
     "size": "Tiny",
     "rarity": "uncommon",
@@ -5324,7 +5324,7 @@
   {
     "name": "Undead Part (Jaw)",
     "baseType": "Undead",
-    "origin": "life",
+    "origin": "death",
     "description": "A chattering jawbone on spindly tendons that whispers your name in a loved one's voice before screaming in your face.",
     "size": "Tiny",
     "rarity": "uncommon",
@@ -5354,7 +5354,7 @@
   {
     "name": "Undead Part (Skull)",
     "baseType": "Undead",
-    "origin": "life",
+    "origin": "death",
     "description": "A cracked skull with glowing eyes that floats or rolls until it finds a corpse to animate.",
     "size": "Tiny",
     "rarity": "uncommon",
@@ -5385,7 +5385,7 @@
   {
     "name": "Undead Part (Arm)",
     "baseType": "Undead",
-    "origin": "life",
+    "origin": "death",
     "description": "A severed arm still clutching its weapon, dragged by rage and undeath.",
     "size": "Small",
     "rarity": "uncommon",
@@ -5415,7 +5415,7 @@
   {
     "name": "Undead Part (Finger)",
     "baseType": "Undead",
-    "origin": "life",
+    "origin": "death",
     "description": "A blackened finger that snakes toward warm bodies and slips inside wounds to disrupt nerves.",
     "size": "Tiny",
     "rarity": "uncommon",
@@ -5445,7 +5445,7 @@
   {
     "name": "Undead Part (Leg)",
     "baseType": "Undead",
-    "origin": "life",
+    "origin": "death",
     "description": "A leg that sprints and bounds with disturbing speed, leaving clawed tracks through dust and blood.",
     "size": "Small",
     "rarity": "uncommon",
@@ -5475,7 +5475,7 @@
   {
     "name": "Undead Part (Ribcage)",
     "baseType": "Undead",
-    "origin": "life",
+    "origin": "death",
     "description": "A loose rib cage that rattles from shadows, snapping shut around prey to trap them in a prison of bone.",
     "size": "Small",
     "rarity": "uncommon",
@@ -5505,7 +5505,7 @@
   {
     "name": "Undead Part (Spine)",
     "baseType": "Undead",
-    "origin": "life",
+    "origin": "death",
     "description": "A serpent of vertebrae that slithers along walls, whispering through bone.",
     "size": "Small",
     "rarity": "uncommon",
@@ -5535,7 +5535,7 @@
   {
     "name": "Tristeţe (Arm)",
     "baseType": "Vampire",
-    "origin": "life",
+    "origin": "death",
     "description": "In the spectral hierarchy of strigoi, the Tristeţe are the outcasts, the forsaken. Their name, translating to 'sadness', poignantly mirrors their existence. These unfortunate vampires, transformed into lesser beings by disease, foul magic, or tragic incidents, bear grotesque deformities. Their skin, weak and light-sensitive, compels them to lurk in the shadows, away from the sun's harsh judgment and society's scorn. Immortal, their existence is an endless nocturnal cycle.",
     "size": "Medium",
     "rarity": "uncommon",
@@ -5568,7 +5568,7 @@
   {
     "name": "Tristeţe (Stench)",
     "baseType": "Vampire",
-    "origin": "life",
+    "origin": "death",
     "description": "In the spectral hierarchy of strigoi, the Tristeţe are the outcasts, the forsaken. Their name, translating to 'sadness', poignantly mirrors their existence. These unfortunate vampires, transformed into lesser beings by disease, foul magic, or tragic incidents, bear grotesque deformities. Their skin, weak and light-sensitive, compels them to lurk in the shadows, away from the sun's harsh judgment and society's scorn. Immortal, their existence is an endless nocturnal cycle.",
     "size": "Medium",
     "rarity": "uncommon",
@@ -5601,7 +5601,7 @@
   {
     "name": "Tristeţe (Brain Sacs)",
     "baseType": "Vampire",
-    "origin": "life",
+    "origin": "death",
     "description": "In the spectral hierarchy of strigoi, the Tristeţe are the outcasts, the forsaken. Their name, translating to 'sadness', poignantly mirrors their existence. These unfortunate vampires, transformed into lesser beings by disease, foul magic, or tragic incidents, bear grotesque deformities. Their skin, weak and light-sensitive, compels them to lurk in the shadows, away from the sun's harsh judgment and society's scorn. Immortal, their existence is an endless nocturnal cycle.",
     "size": "Medium",
     "rarity": "rare",
@@ -5633,7 +5633,7 @@
   {
     "name": "Tristeţe (Second Heart)",
     "baseType": "Vampire",
-    "origin": "life",
+    "origin": "death",
     "description": "In the spectral hierarchy of strigoi, the Tristeţe are the outcasts, the forsaken. Their name, translating to 'sadness', poignantly mirrors their existence. These unfortunate vampires, transformed into lesser beings by disease, foul magic, or tragic incidents, bear grotesque deformities. Their skin, weak and light-sensitive, compels them to lurk in the shadows, away from the sun's harsh judgment and society's scorn. Immortal, their existence is an endless nocturnal cycle.",
     "size": "Medium",
     "rarity": "uncommon",
@@ -5665,7 +5665,7 @@
   {
     "name": "Tărie",
     "baseType": "Vampire",
-    "origin": "life",
+    "origin": "death",
     "description": "The Tărie, the embodiment of raw, unyielding strength, are a formidable sight to behold. These Dravin-kin are the epitome of physical prowess among the strigoi, their bodies honed to perfection through centuries of relentless training and battle. Their skin, ashen and cold, is a stark contrast to the vibrant crimson of the blood that sustains them. Their eyes, a piercing silver, radiate an intimidating presence, a clear warning to any who dare to cross their path.",
     "size": "Medium",
     "rarity": "rare",
@@ -5699,7 +5699,7 @@
   {
     "name": "Avuţie ",
     "baseType": "Vampire",
-    "origin": "life",
+    "origin": "death",
     "description": "the Avuţie stand as the epitome of vampire nobility. They are the embodiment of the timeless allure and chilling dread that has become synonymous with the vampire legend. The Avuţie are not mere predators of the night, but sophisticated rulers who have held the reins of power for centuries. They have been kings and queens, lords and ladies, their rule extending over vast lands shrouded in Fear and mystery",
     "size": "Medium",
     "rarity": "rare",
@@ -5733,7 +5733,7 @@
   {
     "name": "Zeiţă",
     "baseType": "Vampire",
-    "origin": "life",
+    "origin": "death",
     "description": "A radiant, terrifying vampire deity who feeds not on blood, but the essence of existence itself.",
     "size": "Large",
     "rarity": "legendary",
@@ -5767,7 +5767,7 @@
   {
     "name": "Soul Siphon",
     "baseType": "Vampire",
-    "origin": "life",
+    "origin": "death",
     "description": "An ultimate vampire form that drinks souls rather than blood.",
     "size": "Medium",
     "rarity": "very rare",
