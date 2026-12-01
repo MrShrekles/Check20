@@ -47,7 +47,7 @@ Hand check of 2026-11-27 (user's list)
 - [x] Journal Show and handouts open centred: the table's `* { margin: 0 }` reset had removed the dialog's centring (`dialog:modal` in base.css).
 - [x] Equipped items on the token card (settled 2026-11-28: weapons only, Check button gone; the quick bar has the rest): trial built 2026-11-27, every equipped item two to a row (slot icon, name, damage or Armor); weapons attack, the rest open Inventory. Replaces the three attack buttons.
 - [x] Token card header (2026-11-28): Narrator only is an eye beside the name (struck and gold when on; also on the monster and plain token cards), a burst icon opens the damage box (Enter applies, Escape shuts), Armor and Wounds side by side. Check by eye.
-- [B] Monster and plain token cards to match the character card: Armor and Wounds side by side, damage as the header icon. Their Wounds row has a max box, so it may need its own layout. Waits on the user's look at the character card.
+- [x] Monster and plain token cards match the character card (built 2026-11-30, `cardtop.js`): same head with the damage icon and a red Apply, Armor and Wounds side by side; a monster's damage hits its Armor first; Wounds' most moved to the token menu. A token with a picture has no colour disc behind it, so transparent art shows the map. Check by eye.
 
 Hand check of 2026-11-28 (user's list; 1 to 14 and 17 passed)
 - [x] Damage Apply on the token card is red.
