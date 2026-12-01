@@ -286,6 +286,46 @@ Open choice (the user's): should Rally and Got Your Back also stay on Play for o
 
 ---
 
+## S19. The Narrator sheet: one window to run encounters, monsters and events from. L
+
+Asked by the user 2026-12-01. On Roll20 the user keeps a blank "narrator sheet" character with a few basic attacks, so in a pinch it stands in for any monster or event. Gaslight gets that and more: a Narrator-only control panel for encounters, monsters and events, with the party at a glance and the rules to hand. It gathers what the table already has; it does not rebuild any of it.
+
+Use, do not copy:
+- The monster book and its pins: `gaslight/scripts/monsters.js` (`state.narrator.monsterBook`, `tweaks`), and its Place.
+- A monster's attack roll: `monstercard.js`, the `atk:` handler, through the roll tray (`rolltray.js`). Lift it into a function both call; do not write a second roll path.
+- `cardtop.js`: `vitalsHTML`, `damageBox`, `tokenWounds`, `damageToken` (Armor first).
+- The group card's damage-all (`groupcard.js`).
+- The turn order: `initiative.js`, `order.js`.
+- The party roster and read-only Loyalty grid: `partypanel.js`. View sheet: `sheetwin.js`.
+- Damage tables and the shared Rules section: `tables.js`, `rulespane.js`.
+- Windows: `dock.js` (`registerWin`, `openWin`, `toggleWin`), registered in `main.js` beside `key: 'monsters'`.
+
+Where it lives: a dock window, key `nsheet`, title "Narrator sheet", `narratorOnly: true`, opened the way the monster book is. Its data is `state.narrator.sheet = { attacks: [], pins: [], events: [], notes: '' }`, saved with the table and never published (`state.narrator` is the Narrator's own; see the comment near line 123 of `sync.js`). Inner tabs in the sheet's own style: Encounter, Rolls, Party, Prep, Rules. It remembers the last tab per browser.
+
+Steps, one commit each:
+1. Shell and Rules. New `gaslight/scripts/nsheet.js` (the window and its tabs) and `gaslight/scripts/nsheetdata.js` (no DOM, so tests load it: the shape, filling it in for a table saved before it existed, add, edit, remove and move for attacks, events and pins). The Rules tab draws the shared Rules section.
+2. Rolls.
+   a. Any check: a modifier box, Advantage or Disadvantage, Roll. A flat d20. A dice box (`2d6+1`). All through the roll tray, as the Narrator.
+   b. Quick attacks, the Roll20 blank sheet: the Narrator's own attacks, each `{ id, name, mod, damage, type, range, text }`, made and edited inline, rolled through the tray like a monster's attack (same card, same damage-table button). New tables start with three the Narrator can edit or delete: Strike (melee), Shot (ranged), Hazard (a check with damage, for traps and events).
+   c. Pins: any quick attack or event can be pinned. Pins sit in a row at the top of Rolls, in the Narrator's order.
+3. Encounter. Every monster and stat-block token in the current scene, grouped by kind ("Skeleton ×3"); in turn order while a fight runs, by name otherwise.
+   - Each row: name, PL, Armor and Wounds (`vitalsHTML`, same steppers), a down mark, its attacks as buttons (the lifted roll path), the eye mark when it is Narrator only. Click the name to centre the view on it and select it.
+   - A group's head: damage all (the group card's path) and roll for all (one attack per living member, one card each).
+   - Foot: "Add from the book" lists the pinned monsters; picking one places a token at the view's centre, as the book's Place does.
+   - It redraws when a token is added, damaged or removed.
+4. Party. The party panel's roster (each player's Armor, Wounds and conditions, read only; a name opens View sheet) and the Loyalty grid, both drawn by `partypanel.js`'s own functions, not redrawn here.
+5. Prep. Notes (one text box, saved as typed), Events and NPCs.
+   - An event is `{ id, name, text, roll }`; `roll` is a quick attack id, a dice string or empty. Buttons: Roll (when it has one), Send (the text to the chat as a Narrator line), Pin.
+   - NPCs: the journal entries that are people, each opening its entry. The generators' Keep files a person there already; no new store.
+
+Checks: `cd gaslight && npm run verify`, with tests for `nsheetdata.js` (an old table with no `sheet`, add, edit, remove, move, the three starters). By hand: a player never sees the window or its data; a quick attack rolls a card with damage; Encounter follows a token added, damaged or removed on the map; roll for all makes one card each; Send puts an event in the chat.
+
+Do not: write a second roll path, damage rule or party roster; publish `state.narrator.sheet`; fold the monster book, the generators or the turn order into this window (they stay their own windows; this one links to them).
+
+Defaults until the user says otherwise: Encounter lists monsters and stat-block tokens only, not the party's minions (they are in the Party tab). An event sends text and rolls only; placing a prepared group of tokens from an event is a later step.
+
+---
+
 ## Notes for whoever builds
 
 - The shared rules are in `scripts/check20/`. If a spec needs a rule both apps use, it goes there, once.

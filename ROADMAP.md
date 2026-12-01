@@ -62,6 +62,8 @@ Hand check of 2026-11-28 (user's list; 1 to 14 and 17 passed)
 
 - [ ] Loyalty tab (asked 2026-11-29, spec S18): Play's inner tabs become Play, Bio, Loyalty, in both apps. Party and Contacts move out of Bio into it; Scene moves off Play. Open choice in the spec: Rally and Got Your Back stay on Play too (default), or only on Loyalty.
 
+- [ ] Narrator sheet (asked 2026-12-01, spec S19): a Narrator-only window to run the game from, like the user's blank Roll20 narrator sheet. Tabs: Encounter (every monster in the scene, grouped, with Armor, Wounds and attack buttons), Rolls (any check, dice, the Narrator's own quick attacks, pins), Party (roster and Loyalty), Prep (notes, events, NPCs), Rules. Reuses the book, the cards and the party panel; nothing written twice.
+
 Model queue (2026-11-28): everything above is done, blocked or the user's. Work these in order; each needs no ruling.
 - [x] Glossary tips on the filled lists (checked 2026-11-28, no change): `tooltips.js` does not bind once; a MutationObserver decorates anything added later, and a fill before it starts is caught by its first whole-page pass, so the How To Play lists get tips. The sidebar never has tips: `#sidebar-placeholder` is skipped as site chrome (since the baseline), for every sidebar list, not just these. Lift that skip only if the user wants tips in the sidebar.
 - [x] Em dashes in developer docs (built 2026-11-28): none left in the `.md` files under `docs/` and `gaslight/docs/` (plan archive skipped); empty table cells became a hyphen. Check: skim one doc, e.g. `gaslight/docs/map.md`.
@@ -100,7 +102,7 @@ Given 2026-11-15, still to build
 - [x] (built 2026-11-17) R14 Token art lives in token settings, with an image gallery (every stored file with its size, and delete unused). Covers "drop an image onto a token" in 1.1. Spec S1 in `docs/plans/build-specs.md`. D9 closed.
 - [x] R15 Undo (checked 2026-11-21): every map change was already recorded except a drag the browser cancels (touch scroll, focus lost), which kept the change with no undo and blocked Ctrl+Z; now it ends like a release. What is and is not undoable: `gaslight/docs/interface.md`, "Undo covers". Spec S2.
 - [x] (built 2026-11-21, notes N/s3-colours.md) R16, R17, R19, R20 Colours:
-- Specs for every open build job: `docs/plans/build-specs.md` (S1 to S18. Built: S1 to S3, S5 to S8, S10 to S12, S14 to S17. Wait on rulings: S4, S13. Parked: S9).
+- Specs for every open build job: `docs/plans/build-specs.md` (S1 to S19. Built: S1 to S3, S5 to S8, S10 to S12, S14 to S17. Wait on rulings: S4, S13. Parked: S9).
 - [P] R22 Stress test (batch 13): not now.
 - [B] R23 A monster's two checks always sum to its PL: now tested (`gaslight/tests/rulings.test.mjs`), with Skeleton and Ice Elemental (PL 6, checks 6 and 6) on an allow-list until ruled: PL 12, or checks 3 and 3? Then fix `data/monsterbook.json`, empty the allow-list, add the Forge QC check (spec S4).
 - [x] Item origins follow-up (built 2026-11-17, notes N/s5-item-origins.md): shown on the gear pages, the enchanted page and the sheet inventory, with filters. Forge schema and QC (own repo) and vehicles not done. Spec S5. Unsure picks for the user: Somnolent Sconce (Arcane), Hearth-Beacon (Divine), Elixir of Rebirth (Death), Sending Stones (Nature), Storm Line (Chaos).
