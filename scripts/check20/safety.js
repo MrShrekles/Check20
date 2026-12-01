@@ -33,6 +33,17 @@ export function xShowing(room, dismissed = 0, now = Date.now()) {
   return !!at && at !== dismissed && now - at <= X_FRESH_MS;
 }
 
+/**
+ * A press on this screen shows at once with this screen's own time, then reads
+ * back with the server's. An OK given to the first carries over to the second,
+ * or the X would come back. Returns the dismissed time to keep.
+ * @param {number} dismissed  what this screen said OK to
+ * @param {number} localAt    this screen's own press time, 0 for none
+ * @param {object} next       the room document as it now reads
+ */
+export const keepDismissal = (dismissed, localAt, next) =>
+  (localAt && dismissed === localAt && xAt(next) ? xAt(next) : dismissed);
+
 /** The room update that raises it. `stamp` is the caller's serverTimestamp(). */
 export const xRaise = stamp => ({ safety: { at: stamp } });
 /** The room update that clears it, for everyone. */
@@ -61,12 +72,14 @@ export function whisperEntry({ id, uid, name = '', text = '' }) {
 
 /**
  * The replies on a whisper's room document: how many lines people other than
- * `me` have written, and who wrote the newest.
+ * `me` have written, who wrote the newest, and when. Compare `at`, not
+ * `count`: each writer's lines are capped (THREAD_KEEP), so past the cap a new
+ * reply drops an old one and the count stays put.
  */
 export function whisperReplies(data, me = '') {
   const lines = Object.entries(data?.thread || {})
     .filter(([uid]) => uid !== me)
     .flatMap(([, list]) => (Array.isArray(list) ? list : []));
   const newest = lines.reduce((a, l) => ((+l?.at || 0) >= (+a?.at || 0) ? l : a), null);
-  return { count: lines.length, who: String(newest?.who || 'A player') };
+  return { count: lines.length, who: String(newest?.who || 'A player'), at: +newest?.at || 0 };
 }

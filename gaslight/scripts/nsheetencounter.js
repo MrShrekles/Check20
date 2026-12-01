@@ -98,12 +98,22 @@ function centreOn(it) {
   requestDraw();
 }
 
+/* Narrator-only tokens, and tokens on a hidden or Narrator layer, sit out the
+   group actions: Damage all posts a chat line and roll-for-all a card per
+   member, each naming the token, and the room reads both (review 2026-12-01).
+   The same test as the turn order's hiddenFromTable (initiative.js). */
+function unseen(it) {
+  if (it.narrator) return true;
+  const L = state.layers.find(l => l.id === it.layerId);
+  return !L || !L.visible || !!L.narrator;
+}
+
 /* One attack for every living one: the tray is asked once, for the first, and
    each then makes its own roll and card (spreadRoll). */
 function rollAll(group, name) {
-  const made = group.members.filter(it => !isDown(it))
+  const made = group.members.filter(it => !isDown(it) && !unseen(it))
     .map(it => attacksOf(it).find(a => a.name === name)?.make()).filter(Boolean);
-  if (!made.length) return toast('None of them can');
+  if (!made.length) return toast('None of them can (hidden tokens sit out group actions)');
   const [first, ...rest] = made;
   askRoll(first.roll, { desc: first.opts.desc }, out => {
     rollCheck(out);
@@ -137,7 +147,9 @@ function draw(el, ctx) {
   const damageAll = box => {
     const key = box.dataset.group;
     const g = groups().find(x => x.key === key);
-    if (!g || !damageTokens(g.members, typed.get(key))) return;
+    const shown = g ? g.members.filter(it => !unseen(it)) : [];
+    if (!shown.length) return toast('Hidden tokens sit out group actions: damage them one at a time');
+    if (!damageTokens(shown, typed.get(key))) return;
     typed.delete(key);
     box.querySelector('[data-dmgall]').value = '';
     changed(ctx);

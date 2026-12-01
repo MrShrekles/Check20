@@ -6,13 +6,14 @@
    press raises it for every screen, this one at once. A player's OK hides it
    here only; the Narrator's Clear takes it down for everyone. */
 
-import { X_TEXT, xAt, xShowing, xRaise, xClear } from '../../scripts/check20/safety.js';
+import { X_TEXT, xAt, xShowing, xRaise, xClear, keepDismissal } from '../../scripts/check20/safety.js';
 import { session, isPlayerMode } from './session.js';
 import { $, toast } from './dom.js';
 
 const arc = () => window.__arc;
 let room = null;      // the room document's safety field, as last heard
 let dismissed = 0;    // the X this screen said OK to
+let localAt = 0;      // this screen's own press, until the server's time replaces it
 
 /** The room is live (true) or gone (false): the button shows or hides. */
 export function setXCardLive(on) {
@@ -25,7 +26,9 @@ export function setXCardLive(on) {
 export function takeSafety(safety) {
   // A press from this screen reads back with no time until the server stamps it.
   if (safety && safety.at == null && xAt(room)) return;
-  room = { safety: safety || null };
+  const next = { safety: safety || null };
+  if (localAt) { dismissed = keepDismissal(dismissed, localAt, next); localAt = 0; }
+  room = next;
   paint();
 }
 
@@ -65,6 +68,7 @@ async function raise() {
   if (!a?.db || !session.room) return;
   // Up here at once; the room's answer replaces this with the server's time.
   room = { safety: { at: Date.now() } };
+  localAt = xAt(room);
   dismissed = 0;
   paint();
   try {

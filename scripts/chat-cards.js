@@ -223,14 +223,20 @@ function openHandoutPopup(title, body, opts = {}) {
         document.body.appendChild(dlg);
         dlg.querySelector('.handout-popup-x').addEventListener('click', () => dlg.close());
         dlg.querySelector('.handout-popup-dismiss').addEventListener('click', () => dlg.close());
-        dlg.querySelector('.handout-popup-reply').addEventListener('submit', e => {
+        dlg.querySelector('.handout-popup-reply').addEventListener('submit', async e => {
             e.preventDefault();
             const input = e.currentTarget.querySelector('input');
+            const note = dlg.querySelector('.handout-popup-sent');
             const text = input.value.trim();
             if (!text || typeof dlg._reply !== 'function') return;
-            dlg._reply(text);
-            input.value = '';
-            dlg.querySelector('.handout-popup-sent').hidden = false;
+            note.textContent = 'Sending...';
+            note.hidden = false;
+            // opts.reply resolves false when the line did not reach the room
+            // (the entry was taken back, or the write was refused).
+            let ok = false;
+            try { ok = (await dlg._reply(text)) !== false; } catch (_) { ok = false; }
+            if (ok) input.value = '';
+            note.textContent = ok ? 'Sent to the Narrator.' : 'That did not reach the Narrator. Try again.';
         });
     }
     dlg.querySelector('.handout-popup-kicker').textContent = opts.kicker || 'Handout';

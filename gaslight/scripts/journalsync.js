@@ -124,8 +124,8 @@ function apply(snap) {
     if (!player && isWhisper(data)) {
       const r = whisperReplies(data, myUid());
       const before = replies.get(id);
-      replies.set(id, r.count);
-      if (primed && before !== undefined && r.count > before) toast(`${r.who} answered your whisper`);
+      replies.set(id, r.at);
+      if (primed && before !== undefined && r.at > before) toast(`${r.who} answered your whisper`);
     }
     if (player) {
       shown.set(id, roomEntry(id, data, shown.get(id)));

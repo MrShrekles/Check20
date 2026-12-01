@@ -10,7 +10,7 @@
 
 import {
   X_TEXT, X_FRESH_MS, xAt, xShowing, xRaise, xClear,
-  WHISPERS, WHISPER_TITLE, WHISPER_MAX, isWhisper, whisperEntry, whisperReplies,
+  WHISPERS, WHISPER_TITLE, WHISPER_MAX, isWhisper, whisperEntry, whisperReplies, keepDismissal,
 } from '../../scripts/check20/safety.js';
 import { visibilityOf, canSee } from '../../scripts/check20/journalvis.js';
 import { readFileSync } from 'node:fs';
@@ -61,8 +61,16 @@ const read = p => readFileSync(new URL(p, import.meta.url), 'utf8');
     nar: [{ id: 'a', who: 'Narrator', text: 'Psst', at: 1 }],
     u1: [{ id: 'b', who: 'Bryn', text: 'What?', at: 2 }, { id: 'c', who: 'Bryn', text: 'Oh.', at: 5 }],
   } };
-  is(whisperReplies(data, 'nar'), { count: 2, who: 'Bryn' }, 'two replies, Bryn last');
-  is(whisperReplies({}, 'nar'), { count: 0, who: 'A player' }, 'none yet');
+  is(whisperReplies(data, 'nar'), { count: 2, who: 'Bryn', at: 5 }, 'two replies, Bryn last, at 5');
+  is(whisperReplies({}, 'nar'), { count: 0, who: 'A player', at: 0 }, 'none yet');
+  // Past the 40-line cap the count stays put; the newest time still moves (review 2026-12-01).
+  const capped = { thread: { u1: Array.from({ length: 40 }, (_, i) => ({ id: 'l' + i, who: 'Bryn', text: 'x', at: i + 10 })) } };
+  ok(whisperReplies(capped, 'nar').at === 49, 'the newest time, for the Narrator\'s toast');
+  // An OK given to this screen's own press time carries over to the server's.
+  is(keepDismissal(1000, 1000, { safety: { at: 1500 } }), 1500, 'OK on the local time follows to the server time');
+  is(keepDismissal(0, 1000, { safety: { at: 1500 } }), 0, 'no OK, nothing carried');
+  is(keepDismissal(900, 1000, { safety: { at: 1500 } }), 900, 'an OK to an older X stays as it was');
+  is(keepDismissal(1000, 0, { safety: { at: 1500 } }), 1000, 'not this screen\'s press: unchanged');
 }
 
 /* ---- wiring ---- */
@@ -88,6 +96,9 @@ const read = p => readFileSync(new URL(p, import.meta.url), 'utf8');
   ok(send.includes('showEntry(j)') && !send.includes('postNote'), 'a whisper is Shown with no chat line');
   ok(read('../scripts/roster.js').includes('openWhisper(p.uid, p.name)'), 'Whisper on a room player\'s row');
   ok(read('../scripts/partypanel.js').includes('data-whisper-uid'), 'and on the Party roster the Narrator sheet draws');
+  const enc = read('../scripts/nsheetencounter.js');
+  ok(enc.includes('function unseen(it)') && (enc.match(/unseen\(it\)/g) || []).length >= 3, 'hidden tokens sit out Damage all and roll for all');
+  ok(cards.includes('await dlg._reply(text)') && cards.includes('did not reach the Narrator'), 'Sent only when the reply reached the room');
 }
 
 console.log(`${pass} passed, ${fail} failed`);

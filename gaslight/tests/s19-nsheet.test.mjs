@@ -126,7 +126,7 @@ ok(read('gaslight/table.html').includes('id="winNsheetBody"'), 'with a place in 
   is(tally.taken, 3, 'a tally goes up on plus');
 
   const enc = read('gaslight/scripts/nsheetencounter.js');
-  ok(enc.includes('damageTokens(g.members') && enc.includes('placeMonsterToken(m)') && enc.includes('vitalsHTML(') && !enc.includes('damageToken(it'),
+  ok(enc.includes('damageTokens(shown') && enc.includes('placeMonsterToken(m)') && enc.includes('vitalsHTML(') && !enc.includes('damageToken(it'),
     "damage, Place and the vitals are the table's own");
   for (const f of ['monstercard', 'statcard']) ok(read(`gaslight/scripts/${f}.js`).includes('stepVital(it, a)'), `${f}.js uses the shared steppers`);
 }

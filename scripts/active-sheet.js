@@ -1871,7 +1871,7 @@ function showRoomStrip(room) {
 /* ---- the X-card (S20, ruled 2026-12-01; rule in scripts/check20/safety.js) ----
    X in the top bar raises it for every screen in the room, this one at once.
    OK hides it on this phone only; the Narrator clears it for everyone. */
-let _xRoom = null, _xDismissed = 0;
+let _xRoom = null, _xDismissed = 0, _xLocal = 0;
 
 function wireXCard(room) {
     const btn = document.getElementById('btn-xcard');
@@ -1882,6 +1882,7 @@ function wireXCard(room) {
         const arc = window.__arc, S = C20().safety;
         if (!arc?.db) return;
         _xRoom = { safety: { at: Date.now() } };
+        _xLocal = S.xAt(_xRoom);
         _xDismissed = 0;
         paintXCard();
         try { await arc.updateDoc(arc.doc(arc.db, 'rooms', room), S.xRaise(arc.serverTimestamp())); }
@@ -1892,8 +1893,11 @@ function wireXCard(room) {
 function wearXCard(safety) {
     whenCheck20(() => {
         // A press from this phone reads back with no time until the server stamps it.
-        if (safety && safety.at == null && C20().safety.xAt(_xRoom)) return;
-        _xRoom = { safety: safety || null };
+        const S = C20().safety;
+        if (safety && safety.at == null && S.xAt(_xRoom)) return;
+        const next = { safety: safety || null };
+        if (_xLocal) { _xDismissed = S.keepDismissal(_xDismissed, _xLocal, next); _xLocal = 0; }
+        _xRoom = next;
         paintXCard();
     });
 }
@@ -2817,10 +2821,11 @@ function startRoomJournal(room) {
                         kicker: 'Whisper',
                         reply: text => {
                             const line = J.makeLine(text, { id: crypto.randomUUID(), who: state.char?.name || 'Player', at: Date.now() });
-                            if (!line) return;
-                            J.postThread(arc, room, id, uid, _journalDocs.get(id)?.thread?.[uid], line).catch(err => {
+                            if (!line) return false;
+                            // The pop-up says Sent only when this resolves true.
+                            return J.postThread(arc, room, id, uid, _journalDocs.get(id)?.thread?.[uid], line).then(() => true, err => {
                                 console.warn('[ARC] whisper reply:', err);
-                                hostToast('That reply did not reach the room.');
+                                return false;
                             });
                         },
                     } : {});
