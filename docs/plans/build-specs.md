@@ -330,6 +330,8 @@ Ruled 2026-12-01: Encounter lists monsters and stat-block tokens only, not the p
 
 ## S20. Safety signals: the X-card and the Narrator whisper. M, ruled 2026-12-01
 
+Built 2026-12-01: notes `gaslight/docs/notes/s20-safety.md`.
+
 The proposal is `docs/plans/safety-signals.md` (read it first: what exists, the two layouts, the cost). The user took all five recommendations on 2026-12-01: everyone in the room sees the X; it is anonymous; a player can only reply to a whisper; a whisper posts no chat line; layout 1. None of it needs a Firestore rules change or a publish.
 
 Steps, one commit each:

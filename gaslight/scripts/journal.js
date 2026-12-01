@@ -38,6 +38,7 @@ import {
   roomThreadFor, inRoom, addThreadLine, removeThreadLine, foldRoomThread,
 } from './journalsync.js';
 import { inTheRoom } from './sync.js';
+import { whisperEntry } from '../../scripts/check20/safety.js';
 
 /* Player view is a preview of a player's screen, so it hides what a player
    session hides and edits nothing a player could not. */
@@ -790,6 +791,20 @@ async function show(j) {
     : await showEntry(j);
   if (!done) return toast('That did not reach the room. Are you still connected?');
   postNote({ charName: 'Narrator', label: 'Journal', text: showLine(j) });
+}
+
+/**
+ * A whisper (S20): a new entry shared with one player, filed under Whispers
+ * and Shown to them. Unlike Show, it leaves no line in the chat.
+ */
+export async function sendWhisper(uid, name, text) {
+  const j = whisperEntry({ id: id(), uid, name, text });
+  if (!j) return false;
+  state.journal.unshift(j);
+  renderJournal();
+  const done = await showEntry(j);
+  toast(done ? `Whispered to ${name || 'them'}` : 'That whisper did not reach the room. It is in the journal, under Whispers.');
+  return done;
 }
 
 export function initJournal() {

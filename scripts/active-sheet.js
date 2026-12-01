@@ -1868,6 +1868,60 @@ function showRoomStrip(room) {
     } catch (_) { /* the strip still shows the code and the browser's word */ }
 }
 
+/* ---- the X-card (S20, ruled 2026-12-01; rule in scripts/check20/safety.js) ----
+   X in the top bar raises it for every screen in the room, this one at once.
+   OK hides it on this phone only; the Narrator clears it for everyone. */
+let _xRoom = null, _xDismissed = 0;
+
+function wireXCard(room) {
+    const btn = document.getElementById('btn-xcard');
+    if (!btn || btn.dataset.wired) return;
+    btn.dataset.wired = '1';
+    btn.hidden = false;
+    btn.addEventListener('click', () => whenCheck20(async () => {
+        const arc = window.__arc, S = C20().safety;
+        if (!arc?.db) return;
+        _xRoom = { safety: { at: Date.now() } };
+        _xDismissed = 0;
+        paintXCard();
+        try { await arc.updateDoc(arc.doc(arc.db, 'rooms', room), S.xRaise(arc.serverTimestamp())); }
+        catch (err) { console.warn('[ARC] X-card:', err); hostToast('The X-card did not reach the room. Say it out loud.'); }
+    }));
+}
+
+function wearXCard(safety) {
+    whenCheck20(() => {
+        // A press from this phone reads back with no time until the server stamps it.
+        if (safety && safety.at == null && C20().safety.xAt(_xRoom)) return;
+        _xRoom = { safety: safety || null };
+        paintXCard();
+    });
+}
+
+function paintXCard() {
+    const S = C20()?.safety;
+    if (!S) return;
+    const showing = S.xShowing(_xRoom, _xDismissed);
+    let el = document.getElementById('xcard-banner');
+    if (!el && !showing) return;
+    if (!el) {
+        el = document.createElement('div');
+        el.id = 'xcard-banner';
+        el.className = 'xcard-banner';
+        el.setAttribute('role', 'alert');
+        document.body.appendChild(el);
+        el.addEventListener('click', e => {
+            if (!e.target.closest('[data-x="ok"]')) return;
+            _xDismissed = C20().safety.xAt(_xRoom);
+            paintXCard();
+        });
+    }
+    el.hidden = !showing;
+    if (showing) el.innerHTML = `<span class="xcard-mark" aria-hidden="true">X</span>
+        <span class="xcard-text">${S.X_TEXT}</span>
+        <button type="button" class="xcard-btn" data-x="ok">OK</button>`;
+}
+
 // True when the player is already looking at chat - no toast needed then.
 function chatPanelActive() {
     return !!document.getElementById('panel-chat')?.classList.contains('is-active');
@@ -2127,6 +2181,9 @@ document.addEventListener('arc:firebase-ready', () => {
     // The Narrator's journal entries shared with the party or with me (batch 7).
     whenCheck20(() => startRoomJournal(room));
 
+    // The X-card (S20): the button shows while this phone is in a room.
+    wireXCard(room);
+
     // Listen to room doc for gold + emoji reactions
     _roomUnsub = arc.onSnapshot(
         arc.doc(arc.db, 'rooms', room),
@@ -2143,6 +2200,9 @@ document.addEventListener('arc:firebase-ready', () => {
             }
 
             maybeShowHandoutPopup(data.handoutPopup);
+
+            // The X-card (S20).
+            wearXCard(data.safety);
 
             // The Narrator's table mood (S13).
             wearRoomMood(data.mood);
@@ -2750,7 +2810,20 @@ function startRoomJournal(room) {
                 const r = J.showDue(ch.id, ch.data, { seen: _journalShown.get(ch.id) || '', first });
                 _journalShown.set(ch.id, r.key);
                 if (r.pop) {
-                    openHandoutPopup(String(ch.data.title || ''), String(ch.data.body || ''));
+                    // A whisper (S20) says so, and can be answered on its thread.
+                    const whisper = C20()?.safety?.isWhisper(ch.data);
+                    const id = ch.id;
+                    openHandoutPopup(String(ch.data.title || ''), String(ch.data.body || ''), whisper ? {
+                        kicker: 'Whisper',
+                        reply: text => {
+                            const line = J.makeLine(text, { id: crypto.randomUUID(), who: state.char?.name || 'Player', at: Date.now() });
+                            if (!line) return;
+                            J.postThread(arc, room, id, uid, _journalDocs.get(id)?.thread?.[uid], line).catch(err => {
+                                console.warn('[ARC] whisper reply:', err);
+                                hostToast('That reply did not reach the room.');
+                            });
+                        },
+                    } : {});
                     ArcNotify.show(ch.data.title || 'Journal', 'The Narrator showed you a journal entry');
                 }
             }

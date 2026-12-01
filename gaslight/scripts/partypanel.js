@@ -33,6 +33,7 @@ import { requestDraw } from './view.js';
 import { XP_PER_STEP, xpAvailable } from './progression.js';
 import { refreshSheet, activeCharacterId, openSheet } from './sheet.js';
 import { viewPlayerSheet } from './sheetwin.js';
+import { openWhisper } from './whisper.js';
 import { partyStatus } from './nsheetdata.js';
 import { recoveryOf, pressOnLeft, longRest, resetDay } from './recovery.js';
 import { postNote } from './chat.js';
@@ -296,11 +297,15 @@ export function partyRosterHTML() {
       <span class="pstat">Armor <b>${r.armor ?? '&mdash;'}</b></span>
       <span class="pstat">Wounds <b>${r.wounds || '&mdash;'}</b></span>
       ${r.conditions.length ? `<span class="rconds">${r.conditions.map(c => `<span class="cpip">${esc(c)}</span>`).join('')}</span>` : ''}
+      ${r.uid ? `<button type="button" class="pbtn sm" data-whisper-uid="${esc(r.uid)}" data-whisper-name="${esc(r.name)}"
+        title="Write to this player only. No line in the chat.">Whisper</button>` : ''}
     </div>`).join('');
 }
 
 /** A click inside that roster. True when it was on a name. */
 export function openPartyRow(target) {
+  const w = target.closest('[data-whisper-uid]');
+  if (w) { openWhisper(w.dataset.whisperUid, w.dataset.whisperName); return true; }
   const b = target.closest('[data-view-uid], [data-view-char]');
   if (!b) return false;
   if (b.dataset.viewUid) viewPlayerSheet(b.dataset.viewUid, b.dataset.viewName);

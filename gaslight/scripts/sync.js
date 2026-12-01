@@ -38,6 +38,7 @@ import {
   state, ui, id, setUid, peekUid, migrateScene, makeScene, layerForKind, SCENE_FIELDS,
 } from './state.js';
 import { currentMood, takeRoomMood } from './mood.js';
+import { takeSafety, setXCardLive } from './xcard.js';
 import { $, toast } from './dom.js';
 import { view, requestDraw } from './view.js';
 import { normaliseItem, itemBounds } from './geometry.js';
@@ -747,6 +748,7 @@ export function stopSync() {
   stopLoot();
   stopJournalSync();
   stopPreload();
+  setXCardLive(false);
   lastNext = '';
   lastEncounter = '';
   lastTurn = null;
@@ -778,6 +780,7 @@ export function startSync() {
       if (!snap.exists() || snap.data()?.status === 'closed') stopPreload();
       else preloadMaps(snap.data()?.nextMapIds);
       takeRoomMood(snap.data()?.mood);   // the Narrator's table mood (S13)
+      takeSafety(snap.data()?.safety);   // the X-card (S20)
 
       const id = snap.data()?.sceneId;
       if (!id || id === following) return;
@@ -803,6 +806,7 @@ export function startSync() {
     // The narrator's party entries, and everybody's notes on them.
     startJournalSync();
     mark('live');
+    setXCardLive(true);
     return true;
   }
 
@@ -822,6 +826,7 @@ export function startSync() {
   let seen = false;
   unsubs.push(a.onSnapshot(roomRef, snap => {
     const data = snap.data() || {};
+    takeSafety(data.safety);   // the X-card (S20)
     const t = roomTurn(data);
     if (!t) return;
     if (!seen) { seen = true; lastTurn ||= t; return; }
@@ -837,5 +842,6 @@ export function startSync() {
   startJournalSync();
   publishBoard({ now: true });
   mark('live');
+  setXCardLive(true);
   return true;
 }

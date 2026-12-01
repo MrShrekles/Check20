@@ -14,6 +14,7 @@ import { setActiveCharacter, activeCharacterId, placeToken } from './sheet.js';
 import { inTheRoom, placeTokenForPlayer } from './sync.js';
 import { renderPartyGroup } from './partypanel.js';
 import { viewPlayerSheet } from './sheetwin.js';
+import { openWhisper } from './whisper.js';
 
 /* What a player may read of somebody else.
 
@@ -128,6 +129,7 @@ export function renderRoster() {
       <span class="rmeta">
         <span class="rjoined">${mapped ? '' : 'no token'}</span>
         <span class="rgap"></span>
+        ${narrating ? `<button class="rplace" data-whisper title="Write to this player only. No line in the chat.">Whisper</button>` : ''}
         ${narrating ? `<button class="rplace" data-sheet title="Read this player's sheet, as of their last update">View sheet</button>` : ''}
         ${narrating ? placeBtn(mapped,
         mapped ? 'Bring their token to the centre of the view'
@@ -136,6 +138,10 @@ export function renderRoster() {
     el.querySelector('[data-sheet]')?.addEventListener('click', ev => {
       ev.stopPropagation();
       viewPlayerSheet(p.uid, p.name);
+    });
+    el.querySelector('[data-whisper]')?.addEventListener('click', ev => {
+      ev.stopPropagation();
+      openWhisper(p.uid, p.name);
     });
     el.querySelector('[data-place]')?.addEventListener('click', ev => {
       ev.stopPropagation();

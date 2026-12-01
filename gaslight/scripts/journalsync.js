@@ -30,6 +30,9 @@ import {
   fingerprint, isShared, showDue, playerJournalQuery, writeNotes, postThread, unpostThread,
   readTombs, addTomb, dropTomb, tombKey, threadLines, mergeThread,
 } from './journalshare.js';
+import { isWhisper, whisperReplies } from '../../scripts/check20/safety.js';
+import { makeLine } from '../../scripts/check20/journalthread.js';
+import { toast } from './dom.js';
 
 const arc = () => window.__arc;
 const ready = () => !!(arc()?.db && arc()?.uid && session.room);
@@ -49,6 +52,7 @@ const shown = new Map();       // player: id -> the entry their journal lists
 const sent = new Map();        // narrator: id -> fingerprint of what went up
 const gone = new Set();        // narrator: ids deleted here, to take out of the room
 let othersSeen = '';           // narrator: everyone else's notes, last painted
+const replies = new Map();     // narrator: whisper id -> replies heard so far (S20)
 const popped = new Map();      // player: id -> the last Show popped up for it
 
 let onChange = () => { };
@@ -117,6 +121,12 @@ function apply(snap) {
     }
     const data = ch.doc.data() || {};
     remote.set(id, data);
+    if (!player && isWhisper(data)) {
+      const r = whisperReplies(data, myUid());
+      const before = replies.get(id);
+      replies.set(id, r.count);
+      if (primed && before !== undefined && r.count > before) toast(`${r.who} answered your whisper`);
+    }
     if (player) {
       shown.set(id, roomEntry(id, data, shown.get(id)));
       popIfShown(id, data);
@@ -141,7 +151,15 @@ function apply(snap) {
 function popIfShown(id, data) {
   const { key, pop } = showDue(id, data, { seen: popped.get(id) || '', first: !primed });
   popped.set(id, key);
-  if (pop) globalThis.openHandoutPopup?.(String(data.title || ''), String(data.body || ''));
+  if (!pop) return;
+  // A whisper (S20) says so, and can be answered on its thread.
+  const opts = isWhisper(data) ? {
+    kicker: 'Whisper',
+    reply: text => addThreadLine(id, makeLine(text, {
+      id: crypto.randomUUID(), who: document.getElementById('speaker')?.value || 'Player', at: Date.now(),
+    })),
+  } : {};
+  globalThis.openHandoutPopup?.(String(data.title || ''), String(data.body || ''), opts);
 }
 
 export function startJournalSync() {
@@ -173,6 +191,7 @@ export function stopJournalSync() {
   shown.clear();
   sent.clear();
   popped.clear();
+  replies.clear();
   othersSeen = '';
   onChange();
 }

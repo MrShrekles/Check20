@@ -64,7 +64,7 @@ Hand check of 2026-11-28 (user's list; 1 to 14 and 17 passed)
 
 - [x] Narrator sheet (built 2026-12-01, notes N/s19-narrator-sheet.md, spec S19): a Narrator-only window with Encounter, Rolls, Party, Prep and Rules, reusing the book, the cards and the party panel. Check by hand: the list in the notes.
 
-- [ ] Safety signals (ruled 2026-12-01, spec S20): an X-card button in both top bars that stops every screen, anonymous; a Narrator Whisper from a player's Party row that pops up on that player only, with a Reply. No rules change.
+- [x] Safety signals (built 2026-12-01, notes N/s20-safety.md, spec S20): an X-card button in both top bars that stops every screen, anonymous; a Narrator Whisper from a player's Party row that pops up on that player only, with a Reply. No rules change. Check by hand: the list in the notes.
 
 Model queue (2026-11-28): everything above is done, blocked or the user's. Work these in order; each needs no ruling.
 - [x] Glossary tips on the filled lists (checked 2026-11-28, no change): `tooltips.js` does not bind once; a MutationObserver decorates anything added later, and a fill before it starts is caught by its first whole-page pass, so the How To Play lists get tips. The sidebar never has tips: `#sidebar-placeholder` is skipped as site chrome (since the baseline), for every sidebar list, not just these. Lift that skip only if the user wants tips in the sidebar.
@@ -99,7 +99,7 @@ Given 2026-11-15, still to build
 - [x] (built 2026-11-17) R14 Token art lives in token settings, with an image gallery (every stored file with its size, and delete unused). Covers "drop an image onto a token" in 1.1. Spec S1 in `docs/plans/build-specs.md`. D9 closed.
 - [x] R15 Undo (checked 2026-11-21): every map change was already recorded except a drag the browser cancels (touch scroll, focus lost), which kept the change with no undo and blocked Ctrl+Z; now it ends like a release. What is and is not undoable: `gaslight/docs/interface.md`, "Undo covers". Spec S2.
 - [x] (built 2026-11-21, notes N/s3-colours.md) R16, R17, R19, R20 Colours:
-- Specs for every open build job: `docs/plans/build-specs.md` (S1 to S20. Built: S1 to S8, S10 to S19. Open: S20. Parked: S9).
+- Specs for every open build job: `docs/plans/build-specs.md` (S1 to S20. Built: S1 to S8, S10 to S20. Parked: S9).
 - [P] R22 Stress test (batch 13): not now.
 - [x] R23 A monster's two checks always sum to its PL (ruled 2026-12-01): Skeleton and Ice Elemental are checks 3 and 3, the test's allow-list is gone. The Forge's monster QC flags it too (2026-12-01).
 - [x] Item origins follow-up (built 2026-11-17, notes N/s5-item-origins.md): shown on the gear pages, the enchanted page and the sheet inventory, with filters. Forge schema and QC (own repo) and vehicles not done. Spec S5. Unsure picks for the user: Somnolent Sconce (Arcane), Hearth-Beacon (Divine), Elixir of Rebirth (Death), Sending Stones (Nature), Storm Line (Chaos).
@@ -206,7 +206,7 @@ Performance (from `docs/plans/PERF-ROADMAP.md`, 2026-10-22; P2 to P5, P9, P11, P
 
 Done: Phase 1 core sheet; 2 rooms; 2B privacy; 3 initiative; 4 rich chat (crit and Critical Failure cards); 4A moderation; 4D auto-moderation; 4E anti-spam; spells panel; resource editing.
 
-- [ ] Phase 4B: in-session safety signals (X-card, Narrator whisper to a player). Ruled 2026-12-01; spec S20, listed in 1.1.
+- [x] Phase 4B: in-session safety signals (X-card, Narrator whisper to a player). Built 2026-12-01, spec S20.
 - [ ] Phase 4C: LFG and room invites (low priority).
 - [ ] Phase 5: push notifications (FCM, opt-in, privacy-safe content).
 - [ ] Phase 6: persistence (multiple rooms, session log export). Session log export done 2026-11-15 on the table (Save log in the dice tray, shared `check20/chatlog.js`); multiple rooms still open.

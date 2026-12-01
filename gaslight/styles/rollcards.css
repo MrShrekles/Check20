@@ -820,6 +820,65 @@
   cursor: pointer
 }
 .handout-popup-dismiss:hover { background: rgb(var(--gold-rgb) / .22) }
+/* A whisper's Reply line, and the Narrator's whisper box (S20). */
+.handout-popup-reply { display: flex; gap: var(--space-2); margin-top: var(--space-3) }
+.handout-popup-reply input, .whisper-text {
+  flex: 1;
+  min-width: 0;
+  padding: var(--space-2);
+  font: inherit;
+  color: var(--text);
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm)
+}
+.handout-popup-reply button {
+  padding: 0 var(--space-3);
+  font: inherit;
+  font-weight: 700;
+  color: var(--gold);
+  background: rgb(var(--gold-rgb) / .12);
+  border: 1px solid var(--gold-dark);
+  border-radius: var(--radius-sm);
+  cursor: pointer
+}
+.handout-popup-sent { margin: var(--space-2) 0 0; font-size: calc(12px * var(--fs)); color: var(--text-muted) }
+.whisper-text { resize: vertical; line-height: 1.5 }
+
+/* ---- the X-card (S20) ----
+   The button sits with the room; the line goes across the top of every screen
+   in the room until it is cleared. */
+.xcardbtn { font-weight: 800; color: var(--danger); border-color: rgb(var(--danger-rgb) / .5) }
+.xcard-banner {
+  position: fixed;
+  top: var(--space-3);
+  left: 50%;
+  z-index: 9000;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  max-width: calc(100vw - 32px);
+  padding: var(--space-3) var(--space-4);
+  transform: translateX(-50%);
+  color: var(--text);
+  background: var(--danger-bg-strong);
+  border: 2px solid var(--danger);
+  border-radius: var(--radius-md);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, .5)
+}
+.xcard-banner[hidden] { display: none }
+.xcard-mark { font-size: calc(22px * var(--fs)); font-weight: 900; color: var(--danger) }
+.xcard-text { font-family: var(--font-head); font-size: calc(16px * var(--fs)); font-weight: 700 }
+.xcard-btn {
+  padding: var(--space-1) var(--space-3);
+  font: inherit;
+  font-weight: 700;
+  color: var(--text);
+  background: none;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  cursor: pointer
+}
 
 /* ---- success glow ----
    c20-s1..c20-s4 on the card (4 means four or more degrees). One success is

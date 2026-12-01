@@ -18,6 +18,7 @@ import { initRulesPane } from './rulespane.js';
 import { initChat, addMsg, now, renderSpeakers } from './chat.js';
 import { initJournal, renderJournal } from './journal.js';
 import { initRoster, renderRoster } from './roster.js';
+import { initXCard } from './xcard.js';
 import { initSheet, renderRail, activeCharacter, sheetChanged, onRailRender, focusedSheetField } from './sheet.js';
 import { initCharChip } from './charchip.js';
 import { initQuickBar } from './quickbar.js';
@@ -143,6 +144,7 @@ async function boot() {
      toolbar.js, which sits above the sidebar panes and cannot import them. */
   document.getElementById('pvToggle')?.addEventListener('click', () => renderJournal());
   initRoster();
+  initXCard();
   initSheet();
   initCharChip();
   initQuickBar();

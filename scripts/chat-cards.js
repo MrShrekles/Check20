@@ -196,7 +196,9 @@ function parseHandoutMarkdown(text) {
 // Modal handout reveal - fired on the narrator's own screen and on every player's
 // screen when the narrator taps "Show All". The dialog is built on first use so
 // neither page needs the markup in its HTML.
-function openHandoutPopup(title, body) {
+/* opts.kicker replaces "Handout"; opts.reply(text), when given, adds a Reply
+   line under the text (a whisper, S20). */
+function openHandoutPopup(title, body, opts = {}) {
     let dlg = document.getElementById('handout-popup');
     if (!dlg) {
         dlg = document.createElement('dialog');
@@ -211,12 +213,31 @@ function openHandoutPopup(title, body) {
                 </div>
                 <p class="handout-popup-title"></p>
                 <div class="handout-popup-body"></div>
+                <form class="handout-popup-reply" hidden>
+                    <input type="text" maxlength="280" placeholder="Reply to the Narrator" aria-label="Reply to the Narrator">
+                    <button type="submit">Send</button>
+                </form>
+                <p class="handout-popup-sent" hidden>Sent to the Narrator.</p>
                 <button class="handout-popup-dismiss" type="button">Close</button>
             </div>`;
         document.body.appendChild(dlg);
         dlg.querySelector('.handout-popup-x').addEventListener('click', () => dlg.close());
         dlg.querySelector('.handout-popup-dismiss').addEventListener('click', () => dlg.close());
+        dlg.querySelector('.handout-popup-reply').addEventListener('submit', e => {
+            e.preventDefault();
+            const input = e.currentTarget.querySelector('input');
+            const text = input.value.trim();
+            if (!text || typeof dlg._reply !== 'function') return;
+            dlg._reply(text);
+            input.value = '';
+            dlg.querySelector('.handout-popup-sent').hidden = false;
+        });
     }
+    dlg.querySelector('.handout-popup-kicker').textContent = opts.kicker || 'Handout';
+    dlg._reply = typeof opts.reply === 'function' ? opts.reply : null;
+    dlg.querySelector('.handout-popup-reply').hidden = !dlg._reply;
+    dlg.querySelector('.handout-popup-reply input').value = '';
+    dlg.querySelector('.handout-popup-sent').hidden = true;
     dlg.querySelector('.handout-popup-title').textContent = title || 'Handout';
     dlg.querySelector('.handout-popup-body').innerHTML    = parseHandoutMarkdown(body || '');
     dlg.querySelector('.handout-popup-body').scrollTop     = 0;

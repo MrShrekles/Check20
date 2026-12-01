@@ -1987,6 +1987,28 @@ body[data-page-title="Active-Sheet"] {
     flex-shrink: 0;
 }
 .handout-popup-dismiss:active { background: var(--gold-glow); }
+/* A whisper's Reply line (S20). */
+.handout-popup-reply { display: flex; gap: 8px; margin-top: 12px; }
+.handout-popup-reply input {
+    flex: 1;
+    min-width: 0;
+    padding: 8px 10px;
+    font: inherit;
+    color: var(--text);
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+}
+.handout-popup-reply button {
+    padding: 0 14px;
+    font: inherit;
+    font-weight: 700;
+    color: var(--gold);
+    background: var(--gold-dim);
+    border: 1px solid var(--gold);
+    border-radius: var(--radius-sm);
+}
+.handout-popup-sent { margin: 8px 0 0; font-size: calc(12px * var(--fs)); color: var(--text-muted); }
 
 /* ── THEME HUE SLIDERS ──────────────────────────────────────── */
 
@@ -4160,6 +4182,47 @@ body[data-page-title="Active-Sheet"] {
     touch-action: manipulation;
 }
 .topbar-init-btn:active { transform: scale(0.96); }
+
+/* The X-card (S20): the button sits after Init; the line goes across the top. */
+.topbar-x-btn {
+    flex-shrink: 0;
+    padding: 5px 10px;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--danger);
+    background: none;
+    color: var(--danger);
+    font: inherit;
+    font-size: calc(11px * var(--fs));
+    font-weight: 900;
+    cursor: pointer;
+}
+.xcard-banner {
+    position: fixed;
+    top: calc(env(safe-area-inset-top, 0px) + 8px);
+    left: 8px;
+    right: 8px;
+    z-index: 9000;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 14px;
+    color: var(--text);
+    background: var(--danger-bg-strong);
+    border: 2px solid var(--danger);
+    border-radius: var(--radius-md);
+}
+.xcard-banner[hidden] { display: none; }
+.xcard-mark { font-size: calc(22px * var(--fs)); font-weight: 900; color: var(--danger); }
+.xcard-text { flex: 1; font-family: var(--font-head); font-size: calc(15px * var(--fs)); font-weight: 700; }
+.xcard-btn {
+    padding: 6px 12px;
+    font: inherit;
+    font-weight: 700;
+    color: var(--text);
+    background: none;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+}
 
 /* ── INITIATIVE: GROUPED CONDITIONS ───────────────────────────────
    The picker carries all 22 conditions now, so it needs headings to
