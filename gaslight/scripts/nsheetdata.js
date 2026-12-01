@@ -12,6 +12,9 @@
    No DOM, so the tests load it. Ids are counted inside each list, not taken
    from the table's counter, which does not look in here. */
 
+import { woundsMax } from '../../scripts/check20/character.js';
+import { presenceVitals } from '../../scripts/check20/narratorset.js';
+
 export const NSHEET_TABS = [
   ['encounter', 'Encounter'], ['rolls', 'Rolls'], ['party', 'Party'], ['prep', 'Prep'], ['rules', 'Rules'],
 ];
@@ -200,4 +203,36 @@ export function encounterGroups(items, orderIds = []) {
   for (const g of out) g.members.sort(inOrder);
   const first = g => Math.min(...g.members.map(at));
   return out.sort((a, b) => (first(a) === first(b) ? byName(a.label, b.label) : first(a) - first(b)));
+}
+
+/* ---- the party ---- */
+
+/**
+ * Who the party is right now: the room's players first, as their app last
+ * said, then the table's finished characters that nobody in the room is
+ * running (matched by name).
+ * @param {object[]} chars    state.chars
+ * @param {{uid: string, name: string}[]} present  inTheRoom()
+ */
+export function partyStatus(chars, present = []) {
+  const here = (present || []).map(p => {
+    const v = presenceVitals(p);
+    return {
+      uid: p.uid, name: p.name || 'Player',
+      armor: v ? v.armor : null, wounds: v ? `${v.woundsCur}/${v.woundsMax}` : '',
+      conditions: v?.conditions || [],
+    };
+  });
+  const names = new Set(here.map(r => r.name.toLowerCase()));
+  const mine = (chars || [])
+    .filter(c => !c.draft && !names.has(String(c.name || '').toLowerCase()))
+    .map(c => {
+      const max = woundsMax(c);
+      return {
+        charId: c.id, name: c.name || 'Unnamed',
+        armor: c.res?.armor?.current ?? 0, wounds: `${c.res?.hp?.current ?? max}/${max}`,
+        conditions: c.conditions || [],
+      };
+    });
+  return [...here, ...mine];
 }

@@ -31,7 +31,9 @@ import { isPlayerMode } from './session.js';
 import { publishSoon, inTheRoom } from './sync.js';
 import { requestDraw } from './view.js';
 import { XP_PER_STEP, xpAvailable } from './progression.js';
-import { refreshSheet, activeCharacterId } from './sheet.js';
+import { refreshSheet, activeCharacterId, openSheet } from './sheet.js';
+import { viewPlayerSheet } from './sheetwin.js';
+import { partyStatus } from './nsheetdata.js';
 import { recoveryOf, pressOnLeft, longRest, resetDay } from './recovery.js';
 import { postNote } from './chat.js';
 import { renderRoster } from './roster.js';
@@ -259,11 +261,12 @@ function restSection(chars, ro) {
 
 /* Read only: each character keeps their own loyalty on their sheet (S16). The
    Narrator sees the whole table of it here. */
-function loyaltySection(chars) {
+/** Who has what with whom, as rows. The panel and the Narrator sheet (S19) draw it. */
+export function loyaltyGridHTML(chars) {
   const grid = loyaltyGrid(chars);
   const chip = (c, extra = '') => `<span class="ploy ${loyaltyBand(c.loyalty)}">${esc(c.name || 'Someone')}${extra}
       <b>${loyaltySigned(c.loyalty)}</b></span>`;
-  const rows = grid.length
+  return grid.length
     ? grid.map(r => `
       <div class="prow loyal">
         <span class="pname">${esc(r.who)}</span>
@@ -271,7 +274,41 @@ function loyaltySection(chars) {
         ${r.contacts.map(c => chip(c, c.faction ? ' (faction)' : '')).join('')}
       </div>`).join('')
     : '<p class="pnone">No loyalty written on any sheet yet.</p>';
-  return section('loyal', 'Loyalty', grid.length ? String(grid.length) : '', rows);
+}
+
+function loyaltySection(chars) {
+  const n = loyaltyGrid(chars).length;
+  return section('loyal', 'Loyalty', n ? String(n) : '', loyaltyGridHTML(chars));
+}
+
+/* ---- the party at a glance (S19) ----
+   Read only: each one's Armor, Wounds and conditions, the room's players from
+   what their app last sent. A name opens the sheet: View sheet for a player in
+   the room, the table's own window for a character here. */
+
+export function partyRosterHTML() {
+  const rows = partyStatus(state.chars, inTheRoom());
+  if (!rows.length) return '<p class="pnone">Nobody in the party yet.</p>';
+  return rows.map(r => `
+    <div class="prow party">
+      <button type="button" class="pname plink" ${r.uid ? `data-view-uid="${esc(r.uid)}"` : `data-view-char="${esc(r.charId)}"`}
+        data-view-name="${esc(r.name)}" title="${r.uid ? 'View their sheet' : 'Open the sheet'}">${esc(r.name)}${r.uid ? ' <small>in the room</small>' : ''}</button>
+      <span class="pstat">Armor <b>${r.armor ?? '&mdash;'}</b></span>
+      <span class="pstat">Wounds <b>${r.wounds || '&mdash;'}</b></span>
+      ${r.conditions.length ? `<span class="rconds">${r.conditions.map(c => `<span class="cpip">${esc(c)}</span>`).join('')}</span>` : ''}
+    </div>`).join('');
+}
+
+/** A click inside that roster. True when it was on a name. */
+export function openPartyRow(target) {
+  const b = target.closest('[data-view-uid], [data-view-char]');
+  if (!b) return false;
+  if (b.dataset.viewUid) viewPlayerSheet(b.dataset.viewUid, b.dataset.viewName);
+  else {
+    const ch = state.chars.find(c => c.id === b.dataset.viewChar);
+    if (ch) openSheet(ch);
+  }
+  return true;
 }
 
 /* ---- minions ----

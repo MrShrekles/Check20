@@ -612,3 +612,28 @@
   stroke: currentColor;
   stroke-width: 1.7
 }
+
+.nspane .prow.party,
+.nspane .prow.loyal {
+  flex-wrap: wrap;
+  gap: var(--space-2)
+}
+
+.plink {
+  padding: 0;
+  text-align: left;
+  font: inherit;
+  color: var(--text);
+  background: none;
+  border: none;
+  cursor: pointer
+}
+
+.plink:hover {
+  color: var(--gold-bright)
+}
+
+.pstat {
+  font-size: calc(11px * var(--fs));
+  color: var(--text-soft)
+}

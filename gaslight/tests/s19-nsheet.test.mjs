@@ -9,7 +9,7 @@
 
 import {
   NSHEET_TABS, STARTERS, emptySheet, sheetOf, entryOf, addEntry, editEntry, removeEntry, moveEntry,
-  togglePin, movePin, pinned, attackRoll, eventRoll, spreadRoll, encounterGroups, isDown,
+  togglePin, movePin, pinned, attackRoll, eventRoll, spreadRoll, encounterGroups, isDown, partyStatus,
 } from '../scripts/nsheetdata.js';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -129,6 +129,19 @@ ok(read('gaslight/table.html').includes('id="winNsheetBody"'), 'with a place in 
   ok(enc.includes('damageTokens(g.members') && enc.includes('placeMonsterToken(m)') && enc.includes('vitalsHTML(') && !enc.includes('damageToken(it'),
     "damage, Place and the vitals are the table's own");
   for (const f of ['monstercard', 'statcard']) ok(read(`gaslight/scripts/${f}.js`).includes('stepVital(it, a)'), `${f}.js uses the shared steppers`);
+}
+
+/* ---- Party ---- */
+{
+  const ch = (id, name, extra = {}) => ({ id, name, checks: {}, res: { hp: { current: 1 }, armor: { current: 2 } }, conditions: [], ...extra });
+  const rows = partyStatus([ch('c1', 'Ann'), ch('c2', 'Bryn'), ch('c3', 'Half-made', { draft: true })],
+    [{ uid: 'u1', name: 'bryn', woundsCur: 3, woundsMax: 7, armor: 4, conditions: ['Prone'] }, { uid: 'u2', name: 'Cal' }]);
+  is(rows.map(r => r.name), ['bryn', 'Cal', 'Ann'], "the room's players first, then the table's others; no drafts, nobody twice");
+  is([rows[0].armor, rows[0].wounds, rows[0].conditions], [4, '3/7', ['Prone']], "a player's numbers are what their app sent");
+  is([rows[1].armor, rows[1].wounds], [null, ''], 'nothing sent yet reads as nothing');
+  is([rows[2].charId, rows[2].armor, rows[2].wounds.startsWith('1/')], ['c1', 2, true], "a table character's from its sheet");
+  const pane = read('gaslight/scripts/nsheetparty.js');
+  ok(pane.includes('partyRosterHTML()') && pane.includes('loyaltyGridHTML(state.chars)'), "drawn by the Party panel's own functions");
 }
 
 console.log(`${pass} passed, ${fail} failed`);
