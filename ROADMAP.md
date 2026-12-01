@@ -64,12 +64,14 @@ Hand check of 2026-11-28 (user's list; 1 to 14 and 17 passed)
 
 - [x] Narrator sheet (built 2026-12-01, notes N/s19-narrator-sheet.md, spec S19): a Narrator-only window with Encounter, Rolls, Party, Prep and Rules, reusing the book, the cards and the party panel. Check by hand: the list in the notes.
 
+- [ ] Safety signals (ruled 2026-12-01, spec S20): an X-card button in both top bars that stops every screen, anonymous; a Narrator Whisper from a player's Party row that pops up on that player only, with a Reply. No rules change.
+
 Model queue (2026-11-28): everything above is done, blocked or the user's. Work these in order; each needs no ruling.
 - [x] Glossary tips on the filled lists (checked 2026-11-28, no change): `tooltips.js` does not bind once; a MutationObserver decorates anything added later, and a fill before it starts is caught by its first whole-page pass, so the How To Play lists get tips. The sidebar never has tips: `#sidebar-placeholder` is skipped as site chrome (since the baseline), for every sidebar list, not just these. Lift that skip only if the user wants tips in the sidebar.
 - [x] Em dashes in developer docs (built 2026-11-28): none left in the `.md` files under `docs/` and `gaslight/docs/` (plan archive skipped); empty table cells became a hyphen. Check: skim one doc, e.g. `gaslight/docs/map.md`.
 - [x] Monsterbase attacks refinement (built 2026-11-28, notes N/monsterbase-attacks.md): 377 attacks renamed to fit their creature, 25 damage types changed. Check the type table in the notes. Kept, but the user ruled after: repeated names are fine (familiar to a Narrator); never rename for variety again (rulings.md).
 - [x] Monster token art from the book (built 2026-11-28, notes N/s1-token-art.md): a dropped book monster wears its `art` (a path from the site's root, e.g. `assets/monsters/ghoul.png`); it shows on this screen only, like any token picture. Check: fill one in the Forge and drop it.
-- [x] Companion Phase 4B (section 3), design only (written 2026-12-01, `docs/plans/safety-signals.md`): waits on the user, five calls at the end of it (ROADMAP 1.3). Nothing built.
+- [x] Companion Phase 4B (section 3), design only (written 2026-12-01, `docs/plans/safety-signals.md`): ruled 2026-12-01, all five recommendations; build spec S20.
 
 ### 1.2 Open: carried over
 
@@ -82,19 +84,17 @@ Model queue (2026-11-28): everything above is done, blocked or the user's. Work 
 - [x] Sweep old-name CSS aliases (done 2026-11-21): 534 uses on the website moved to the token names, main.css and gaslight base.css drop the aliases; the monster and gods page themes now redefine the tokens in their scope. css-tokens.test.mjs fails on an old name.
 - [x] Batch 16, Firestore rules Stage 2 (built 2026-11-21, NOT published; notes N/s7-firestore-rules.md; `npm run test:rules`, 102 checks in the emulator):
 - [B] Batch 13, stress test and player cap (plan in the archive). Waits: Firestore emulator and go-ahead. Working guess: fine at 8 players, warn at 12.
-- [B] G6.1 Forge data: Skeleton and Ice Elemental PL (R23). Fields in N/B17-housekeeping.md. Waits: numbers. Summon Dragon's Whisper written 2026-11-28 (a first draft, PL 2 wyrmling; the user may rewrite it).
+- [x] G6.1 Skeleton and Ice Elemental (2026-12-01): checks 3 and 3, so they balance at PL 6; the user may retune them. Summon Dragon's Whisper written 2026-11-28 (a first draft, PL 2 wyrmling; the user may rewrite it).
 - [P] Batch 8, `/shared` folder move (optional; tree in the archive). See section 7 if the folder restructure goes ahead.
 - [P] Lamp flicker.
 
 ### 1.3 Rulings
 
 Still owed (the user decides; nobody else)
-- Skeleton and Ice Elemental (PL 6, checks 6 and 6): PL 12, or checks 3 and 3? (R23; a test holds them on a waiting list.)
 - Five class paths list their steps out of order in `data/class-new.json` (Titanblood, Tactician, Ashscale, Luminary, Nightshade; `python tools/audit/data.py` shows them; spec S13): is the position in the list the intended order?
 - Item origins the user may still change: Somnolent Sconce (Arcane), Hearth-Beacon (Divine), Elixir of Rebirth (Death), Sending Stones (Nature), Storm Line (Chaos).
 - Glossary: Is the glossary a quick reference (recommended) or the full rules? Throw as an Off-Action for a non-Hefty item: idea, not ruled.
 - Seven species images that match no species: list them, then ignore for now.
-- Safety signals (proposal `docs/plans/safety-signals.md`), recommended answer in brackets: (1) who sees the X-card? [everyone] (2) anonymous? [yes] (3) may a player start a whisper, which needs a rules change? [replies only at first] (4) a chat line for a whisper? [none] (5) layout 1, buttons in the top bar, or 2, in the chat? [1]
 - Full text of older D items: `gaslight/ROADMAP.md` section 5.
 
 Settled rulings, with where each lives in code: `.claude/brain/rulings.md`. What was built on 2026-11-15 and how to check it by hand: `docs/plans/hand-check-2026-11-15.md`.
@@ -103,9 +103,9 @@ Given 2026-11-15, still to build
 - [x] (built 2026-11-17) R14 Token art lives in token settings, with an image gallery (every stored file with its size, and delete unused). Covers "drop an image onto a token" in 1.1. Spec S1 in `docs/plans/build-specs.md`. D9 closed.
 - [x] R15 Undo (checked 2026-11-21): every map change was already recorded except a drag the browser cancels (touch scroll, focus lost), which kept the change with no undo and blocked Ctrl+Z; now it ends like a release. What is and is not undoable: `gaslight/docs/interface.md`, "Undo covers". Spec S2.
 - [x] (built 2026-11-21, notes N/s3-colours.md) R16, R17, R19, R20 Colours:
-- Specs for every open build job: `docs/plans/build-specs.md` (S1 to S19. Built: S1 to S3, S5 to S8, S10 to S12, S14 to S19. Wait on rulings: S4, S13. Parked: S9).
+- Specs for every open build job: `docs/plans/build-specs.md` (S1 to S20. Built: S1 to S8 (S4's Forge check not done), S10 to S12, S14 to S19. Open: S20. Waits on a ruling: S13. Parked: S9).
 - [P] R22 Stress test (batch 13): not now.
-- [B] R23 A monster's two checks always sum to its PL: now tested (`gaslight/tests/rulings.test.mjs`), with Skeleton and Ice Elemental (PL 6, checks 6 and 6) on an allow-list until ruled: PL 12, or checks 3 and 3? Then fix `data/monsterbook.json`, empty the allow-list, add the Forge QC check (spec S4).
+- [x] R23 A monster's two checks always sum to its PL (ruled 2026-12-01): Skeleton and Ice Elemental are checks 3 and 3, the test's allow-list is gone. Left: the same check in the Forge's monster QC (spec S4 step 3, its own repo).
 - [x] Item origins follow-up (built 2026-11-17, notes N/s5-item-origins.md): shown on the gear pages, the enchanted page and the sheet inventory, with filters. Forge schema and QC (own repo) and vehicles not done. Spec S5. Unsure picks for the user: Somnolent Sconce (Arcane), Hearth-Beacon (Divine), Elixir of Rebirth (Death), Sending Stones (Nature), Storm Line (Chaos).
 
 ### 1.4 Done
@@ -210,7 +210,7 @@ Performance (from `docs/plans/PERF-ROADMAP.md`, 2026-10-22; P2 to P5, P9, P11, P
 
 Done: Phase 1 core sheet; 2 rooms; 2B privacy; 3 initiative; 4 rich chat (crit and Critical Failure cards); 4A moderation; 4D auto-moderation; 4E anti-spam; spells panel; resource editing.
 
-- [B] Phase 4B: in-session safety signals (X-card, Narrator whisper to a player). Proposal `docs/plans/safety-signals.md`; waits on the user (1.3).
+- [ ] Phase 4B: in-session safety signals (X-card, Narrator whisper to a player). Ruled 2026-12-01; spec S20, listed in 1.1.
 - [ ] Phase 4C: LFG and room invites (low priority).
 - [ ] Phase 5: push notifications (FCM, opt-in, privacy-safe content).
 - [ ] Phase 6: persistence (multiple rooms, session log export). Session log export done 2026-11-15 on the table (Save log in the dice tray, shared `check20/chatlog.js`); multiple rooms still open.

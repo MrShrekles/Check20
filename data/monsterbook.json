@@ -349,8 +349,8 @@
     "feature_duration": "Instant",
     "feature_damage": "",
     "pl": 6,
-    "check_physical": 6,
-    "check_mental": 6,
+    "check_physical": 3,
+    "check_mental": 3,
     "melee_attack": {
       "name": "Shortsword",
       "equipped": true,
@@ -467,8 +467,8 @@
     "feature_duration": "",
     "feature_damage": "Piercing",
     "pl": 6,
-    "check_physical": 6,
-    "check_mental": 6,
+    "check_physical": 3,
+    "check_mental": 3,
     "melee_attack": {
       "name": "Claw",
       "equipped": true,

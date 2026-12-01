@@ -23,6 +23,7 @@ What the user has ruled, one line each, with where the rule lives in code. Read 
 - The glossary lists every action the other lists have: Stealth, Disarm, Pick up an Item, Use an Object, Provoke, Switch Weapons (2026-11-21).
 - Reach is a range, not a weapon property. There is no Tech property: Tech is an origin.
 - A PL 0 monster has 1 wound. A monster's Physical and Mental checks always sum to its PL.
+- Skeleton and Ice Elemental are PL 6 with checks 3 and 3 (2026-12-01: "balance them even"; the user may retune them). `data/monsterbook.json`, tested in `rulings.test.mjs`.
 - Trade between players is Give. There is no separate trade.
 - Prone: ranged attacks against a prone creature have Disadvantage, melee attacks against it have Advantage; standing costs 15 ft (2026-11-21). `data/conditions.json`, `data/glossary.json`.
 - Finisher: only on a creature that is Locked Out, Pinned and Constrained, or has given up (2026-11-21). `data/glossary.json`, Rules panel in `scripts/chat-cards.js`.
@@ -48,6 +49,7 @@ What the user has ruled, one line each, with where the rule lives in code. Read 
 - The sheet can be popped out into its own browser window for a second screen.
 
 ## Journal and chat
+- Safety signals (2026-12-01, all five recommendations in `docs/plans/safety-signals.md`, spec S20): the X-card shows on every screen in the room and is anonymous (nothing stored names who pressed it); a player can only reply to a Narrator whisper, not start one; a whisper posts no chat line; layout 1 (the X in both top bars, Whisper on the player's Party row). No Firestore rules change.
 - A shared entry's Narrator notes go to players. Each entry also has a hidden box only the Narrator sees (`j.secret`), never sent to the room. `gaslight/scripts/journal.js`, `journalshare.js`.
 - Chat: a screen shows the last 200 to 400 messages (300 built). The full log is kept apart and can be downloaded from Settings. `scripts/check20/chatlog.js`, `gaslight/scripts/chatarchive.js`.
 

@@ -244,14 +244,13 @@ const read = p => readFileSync(new URL('../../' + p, import.meta.url), 'utf8');
 
 /* ---- R23: a monster's two checks sum to its PL ---- */
 {
-  /* Not ruled yet which side is wrong for these two (PL 12, or checks 3 and 3).
-     Empty this list when data/monsterbook.json is fixed. */
-  const OWED = ['Skeleton', 'Ice Elemental'];
+  /* Skeleton and Ice Elemental broke it (PL 6, checks 6 and 6) until the user
+     ruled 2026-12-01: checks 3 and 3. No exceptions now. */
   for (const file of ['data/monsterbook.json', 'data/monsterbase.json']) {
     const data = JSON.parse(read(file));
     const list = Array.isArray(data) ? data : Object.values(data).find(Array.isArray) || [];
     const bad = list.filter(m => m && typeof m.pl === 'number'
-      && (m.check_physical || 0) + (m.check_mental || 0) !== m.pl && !OWED.includes(m.name)).map(m => m.name);
+      && (m.check_physical || 0) + (m.check_mental || 0) !== m.pl).map(m => m.name);
     is(bad, [], `${file}: physical + mental = PL for every monster`);
   }
 }

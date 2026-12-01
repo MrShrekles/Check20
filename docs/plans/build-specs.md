@@ -326,6 +326,22 @@ Defaults until the user says otherwise: Encounter lists monsters and stat-block 
 
 ---
 
+## S20. Safety signals: the X-card and the Narrator whisper. M, ruled 2026-12-01
+
+The proposal is `docs/plans/safety-signals.md` (read it first: what exists, the two layouts, the cost). The user took all five recommendations on 2026-12-01: everyone in the room sees the X; it is anonymous; a player can only reply to a whisper; a whisper posts no chat line; layout 1. None of it needs a Firestore rules change or a publish.
+
+Steps, one commit each:
+1. Shared, no DOM: `scripts/check20/safety.js`. The room field `safety: { at }` (a time, never a name or a uid); `xCardOn(room)`; the payloads that raise and clear it; the shape of a whisper entry (a journal entry shared with one player, in a Whispers folder). Tests for each.
+2. The X on both apps. A button in the Companion's top bar (beside Init) and in the table's top bar, shown only in a room while signed in. A press writes `safety.at` with no confirm. Both apps already listen to the room document: while `safety.at` is set, every screen shows "X-card. Pause, and change course." over everything. A player's OK hides it on their own screen; the Narrator's Clear deletes the field for everyone.
+3. The whisper. A Whisper button on each player's row in the Party tab (`partypanel.js`, beside View sheet); the Narrator sheet's Party tab gets it through the same function. A small box: type, Send. It makes the entry shared with that player only, files it under Whispers and Shows it, with no chat line. Showing today posts "Shown to ...": give that path a quiet option; do not write a second Show.
+4. The reply. When the shown entry is a whisper, the player's handout pop-up (both apps) has a Reply line that posts on the entry's thread (`threadAdd`, journalthread.js). A new line from a player on a whisper raises a toast for the Narrator.
+
+Checks: `cd gaslight && npm run verify`; bump the Companion cache. By hand, two screens in a room: the X from a phone shows on the table and on the other phone; OK hides it on one screen only; Clear removes it everywhere; the room document never names who pressed it. A whisper pops up on that player only, with no chat line; their reply toasts the Narrator.
+
+Do not: edit `firestore.rules`; store who pressed the X; let a player start a whisper.
+
+---
+
 ## Notes for whoever builds
 
 - The shared rules are in `scripts/check20/`. If a spec needs a rule both apps use, it goes there, once.
