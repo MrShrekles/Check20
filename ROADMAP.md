@@ -69,7 +69,7 @@ Model queue (2026-11-28): everything above is done, blocked or the user's. Work 
 - [x] Em dashes in developer docs (built 2026-11-28): none left in the `.md` files under `docs/` and `gaslight/docs/` (plan archive skipped); empty table cells became a hyphen. Check: skim one doc, e.g. `gaslight/docs/map.md`.
 - [x] Monsterbase attacks refinement (built 2026-11-28, notes N/monsterbase-attacks.md): 377 attacks renamed to fit their creature, 25 damage types changed. Check the type table in the notes. Kept, but the user ruled after: repeated names are fine (familiar to a Narrator); never rename for variety again (rulings.md).
 - [x] Monster token art from the book (built 2026-11-28, notes N/s1-token-art.md): a dropped book monster wears its `art` (a path from the site's root, e.g. `assets/monsters/ghoul.png`); it shows on this screen only, like any token picture. Check: fill one in the Forge and drop it.
-- [ ] Companion Phase 4B (section 3), design only: a one-page proposal in `docs/plans/safety-signals.md` (X-card, Narrator whisper to one player): what exists already in chat and rooms, two layouts, Firestore cost. Do not build; tick when written and say it waits on the user.
+- [x] Companion Phase 4B (section 3), design only (written 2026-12-01, `docs/plans/safety-signals.md`): waits on the user, five calls at the end of it (ROADMAP 1.3). Nothing built.
 
 ### 1.2 Open: carried over
 
@@ -94,6 +94,7 @@ Still owed (the user decides; nobody else)
 - Item origins the user may still change: Somnolent Sconce (Arcane), Hearth-Beacon (Divine), Elixir of Rebirth (Death), Sending Stones (Nature), Storm Line (Chaos).
 - Glossary: Is the glossary a quick reference (recommended) or the full rules? Throw as an Off-Action for a non-Hefty item: idea, not ruled.
 - Seven species images that match no species: list them, then ignore for now.
+- Safety signals (proposal `docs/plans/safety-signals.md`), recommended answer in brackets: (1) who sees the X-card? [everyone] (2) anonymous? [yes] (3) may a player start a whisper, which needs a rules change? [replies only at first] (4) a chat line for a whisper? [none] (5) layout 1, buttons in the top bar, or 2, in the chat? [1]
 - Full text of older D items: `gaslight/ROADMAP.md` section 5.
 
 Settled rulings, with where each lives in code: `.claude/brain/rulings.md`. What was built on 2026-11-15 and how to check it by hand: `docs/plans/hand-check-2026-11-15.md`.
@@ -209,7 +210,7 @@ Performance (from `docs/plans/PERF-ROADMAP.md`, 2026-10-22; P2 to P5, P9, P11, P
 
 Done: Phase 1 core sheet; 2 rooms; 2B privacy; 3 initiative; 4 rich chat (crit and Critical Failure cards); 4A moderation; 4D auto-moderation; 4E anti-spam; spells panel; resource editing.
 
-- [ ] Phase 4B: in-session safety signals (X-card, Narrator whisper to a player).
+- [B] Phase 4B: in-session safety signals (X-card, Narrator whisper to a player). Proposal `docs/plans/safety-signals.md`; waits on the user (1.3).
 - [ ] Phase 4C: LFG and room invites (low priority).
 - [ ] Phase 5: push notifications (FCM, opt-in, privacy-safe content).
 - [ ] Phase 6: persistence (multiple rooms, session log export). Session log export done 2026-11-15 on the table (Save log in the dice tray, shared `check20/chatlog.js`); multiple rooms still open.
