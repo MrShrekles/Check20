@@ -234,8 +234,8 @@ Done 2026-08-25: one source for origin colours (`styles/origin-tokens.css`, `scr
 Keep: no global `const ORIGIN_COLORS` in any Forge script (breaks the Forge). "Celestial" stays as a realm name. Warswarm III's "basic spellcasting" is not the origin.
 
 Blocked on the Notion rework
-- [B] Split `life` into Malform and Death (86 fields, about 17 need a human call).
-- [B] Add Void (10 class steps and about 7 spells to write).
+- [B] Split `life` into Malform and Death (86 fields, about 17 need a human call). Spells done 2026-12-01 (no spell is Life); monsters, gods, curses, enchantment parts and progression items still say Life: a later pass, with a list for the user.
+- [B] Add Void (10 class steps and about 7 spells to write). Spells done 2026-12-01: 11 moved in (from Arcane, Divine, Pure, Nature, Chaos). The 10 class steps are still to write.
 - [B] Normalise origin casing across data files.
 - [x] Monster `baseType: celestial` stays celestial (ruled 2026-12-01).
 - [B] New class: Crafter.

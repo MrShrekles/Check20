@@ -45,7 +45,7 @@
   },
   {
     "name": "Barrier",
-    "origin": "Pure",
+    "origin": "Void",
     "type": "spell",
     "manner": "Manifest",
     "transmission": "Material",
@@ -292,7 +292,7 @@
   },
   {
     "name": "Defend",
-    "origin": "Pure",
+    "origin": "Void",
     "type": "spell",
     "manner": "Manifest",
     "transmission": "Material",
@@ -382,7 +382,7 @@
   },
   {
     "name": "Dispel",
-    "origin": "Arcane",
+    "origin": "Void",
     "type": "spell",
     "manner": "Decay",
     "transmission": "Aether",
@@ -502,7 +502,7 @@
   },
   {
     "name": "Exsanguinate",
-    "origin": "Malform",
+    "origin": "Death",
     "type": "spell",
     "manner": "Domineer",
     "transmission": "Corpus",
@@ -654,7 +654,7 @@
   },
   {
     "name": "Gravity",
-    "origin": "Pure",
+    "origin": "Void",
     "type": "spell",
     "manner": "Domineer",
     "transmission": "Astral",
@@ -891,7 +891,7 @@
   },
   {
     "name": "Lockdown",
-    "origin": "Arcane",
+    "origin": "Void",
     "type": "spell",
     "manner": "Domineer",
     "transmission": "Astral",
@@ -918,7 +918,7 @@
   },
   {
     "name": "Malform",
-    "origin": "Vozian",
+    "origin": "Malform",
     "type": "spell",
     "manner": "Domineer",
     "transmission": "Corpus",
@@ -928,7 +928,7 @@
         "range": "melee",
         "target": "self",
         "duration": "1  minute",
-        "effect": "You become infused with Vozian mana, your skin hardens and darkens into a hard shell and your eyes shifts colors rapidly. You gain 100 armor, immune to Cognition conditions and +2 to all checks, but you take double damage.",
+        "effect": "Your body forces a mutation: your skin hardens and darkens into a living shell and your eyes shift colors rapidly. You gain 100 armor, immunity to Cognition conditions and +2 to all checks, but you take double damage.",
         "cost": 9
       }
     ]
@@ -1041,7 +1041,7 @@
   },
   {
     "name": "Realm Shift",
-    "origin": "Divine",
+    "origin": "Void",
     "type": "spell",
     "manner": "Domineer",
     "transmission": "Astral",
@@ -1229,7 +1229,7 @@
   },
   {
     "name": "Silence",
-    "origin": "Chaos",
+    "origin": "Void",
     "type": "spell",
     "manner": "Domineer",
     "transmission": "Aether",
@@ -1264,7 +1264,7 @@
   },
   {
     "name": "Spellbreak",
-    "origin": "Arcane",
+    "origin": "Void",
     "type": "spell",
     "manner": "Domineer",
     "transmission": "Aether",
@@ -1491,7 +1491,7 @@
   },
   {
     "name": "Teleport",
-    "origin": "Nature",
+    "origin": "Void",
     "type": "spell",
     "manner": "Domineer",
     "transmission": "Astral",
@@ -1834,6 +1834,114 @@
     ]
   },
   {
+    "name": "Venom Gland",
+    "origin": "Malform",
+    "type": "spell",
+    "manner": "Domineer",
+    "transmission": "Corpus",
+    "effects": [
+      {
+        "intent": "Shout",
+        "range": "Self",
+        "target": "Self",
+        "area": "",
+        "duration": "Until your next Long Rest",
+        "effect": "A venom gland swells under your tongue or inside your wrist. Until your next Long Rest, once per turn when you hit a creature with a melee attack, it takes an extra [[1d4]] Toxic damage, and you have Advantage on checks to resist poison.",
+        "cost": 6
+      },
+      {
+        "intent": "Roar",
+        "range": "Short",
+        "target": "Creature",
+        "area": "",
+        "duration": "Until your next Long Rest",
+        "effect": "As the Shout, and the gland can spit. As an Action, spray venom at a creature within short range: it must succeed on a Physical check or take [[2d6]] Toxic damage and gain the Coughing condition until the end of its next turn. Every spit after the first before your next Long Rest costs you 1 Wound.",
+        "cost": 9
+      }
+    ]
+  },
+  {
+    "name": "Third Arm",
+    "origin": "Malform",
+    "type": "spell",
+    "manner": "Domineer",
+    "transmission": "Corpus",
+    "effects": [
+      {
+        "intent": "Shout",
+        "range": "Self",
+        "target": "Self",
+        "area": "",
+        "duration": "Until your next Long Rest",
+        "effect": "An extra arm forces its way out of your side, sinew first. Until your next Long Rest it can hold an item, a shield or a light weapon. Once per turn you may Switch Weapons or Use an Object with it as an Off-Action. You take -1 to Agility checks while it is there.",
+        "cost": 6
+      },
+      {
+        "intent": "Storm",
+        "range": "Self",
+        "target": "Self",
+        "area": "",
+        "duration": "Permanent",
+        "effect": "The arm becomes part of you and stays until it is removed by a blade ([[1d6]] damage) or a Dispel. While you have it, your maximum Mana is 2 lower.",
+        "cost": 12
+      }
+    ]
+  },
+  {
+    "name": "Adaptation",
+    "origin": "Malform",
+    "type": "spell",
+    "manner": "Domineer",
+    "transmission": "Corpus",
+    "effects": [
+      {
+        "intent": "Whisper",
+        "range": "Touch",
+        "target": "Self Or Willing Creature",
+        "area": "",
+        "duration": "1 hour",
+        "effect": "Gills open along the neck of yourself or a willing creature you touch. It can breathe underwater for 1 hour.",
+        "cost": 1
+      },
+      {
+        "intent": "Shout",
+        "range": "Touch",
+        "target": "Self Or Willing Creature",
+        "area": "",
+        "duration": "24 hours",
+        "effect": "Reshape yourself or a willing creature you touch for one environment, for 24 hours. Deep: gills and webbed hands, swim at walking speed. Frost: thick hide and fat, immune to Ice damage, no Exhaustion from cold. Ash: heat-proof scales, immune to Fire damage from the surroundings, breathe smoke. Blight: filter organs, immune to Toxic damage and the Coughing condition. While adapted, the creature has Disadvantage on Influence checks with anyone who can see it.",
+        "cost": 6
+      },
+      {
+        "intent": "Storm",
+        "range": "Short",
+        "target": "Up To 6 Creatures",
+        "area": "",
+        "duration": "24 hours",
+        "effect": "As the Shout, for up to 6 willing creatures within short range, all to the same environment.",
+        "cost": 12
+      }
+    ]
+  },
+  {
+    "name": "Regrowth",
+    "origin": "Malform",
+    "type": "spell",
+    "manner": "Domineer",
+    "transmission": "Corpus",
+    "effects": [
+      {
+        "intent": "Roar",
+        "range": "Touch",
+        "target": "Creature",
+        "area": "",
+        "duration": "8 hours",
+        "effect": "Touch a creature that has lost a limb, an eye or an organ. Over the next 8 hours it grows back, never quite as it was: the Narrator picks one small difference, such as a different color, an extra joint or a patch of scales. The creature has the Exhaustion condition until the regrowth is done.",
+        "cost": 9
+      }
+    ]
+  },
+  {
     "name": "Flatulence ",
     "origin": "Chaos",
     "type": "spell",
@@ -1916,7 +2024,7 @@
   },
   {
     "name": "Portal",
-    "origin": "Arcane",
+    "origin": "Void",
     "type": "spell",
     "manner": "Manifest",
     "transmission": "Astral",
@@ -1942,7 +2050,7 @@
   },
   {
     "name": "Evict",
-    "origin": "Divine",
+    "origin": "Void",
     "type": "spell",
     "manner": "Domineer",
     "transmission": "Astral",
@@ -2032,7 +2140,7 @@
   },
   {
     "name": "Weakness",
-    "origin": "Malform",
+    "origin": "Death",
     "type": "spell",
     "manner": "Domineer",
     "transmission": "Corpus",
@@ -2280,8 +2388,8 @@
     "name": "Dreadwing",
     "origin": "Dragon",
     "type": "spell",
-    "manner": "",
-    "transmission": "",
+    "manner": "Manifest",
+    "transmission": "Corpus",
     "effects": [
       {
         "intent": "Whisper",

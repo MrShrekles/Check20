@@ -58,6 +58,7 @@ What the user has ruled, one line each, with where the rule lives in code. Read 
 - Chat: a screen shows the last 200 to 400 messages (300 built). The full log is kept apart and can be downloaded from Settings. `scripts/check20/chatlog.js`, `gaslight/scripts/chatarchive.js`.
 
 ## Items and origins
+- What each new origin is for (2026-12-01): Void is spell denial, blocking and defense, space and stars, other planes and pocket dimensions. Death is necromancy (raising, draining, rot). Malform is lasting, costly body change with a drawback; Dragon keeps the quick, temporary shifts (wings for a jump, a tail for a swipe). Resurrection that returns someone as themselves is not Death: it stays Divine.
 - The five item origins stand (2026-12-01): Somnolent Sconce Arcane, Hearth-Beacon Divine, Elixir of Rebirth Death, Sending Stones Nature, Storm Line Chaos.
 - Monsters with `baseType: celestial` stay celestial (2026-12-01): a kind of creature, like the realm, not the Divine origin.
 - Summon Dragon's Whisper stays as written 2026-11-28 (2026-12-01).
