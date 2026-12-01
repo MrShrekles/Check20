@@ -13,6 +13,7 @@
     "lineage": "Self",
     "children": "Burnfyre, Undersun, Primus",
     "origin": "all",
+    "tree": "Primordial",
     "connections": "Tyrant Lord Breaker"
   },
   {
@@ -28,7 +29,8 @@
     "rank": 0,
     "lineage": "Self",
     "children": "Hamsa, Primus",
-    "origin": "all"
+    "origin": "all",
+    "tree": "Primordial"
   },
   {
     "name": "Dumda",
@@ -43,7 +45,8 @@
     "rank": 0,
     "lineage": "Self",
     "children": "Hpem, Primus",
-    "origin": "all"
+    "origin": "all",
+    "tree": "Primordial"
   },
   {
     "name": "Exembar",
@@ -58,7 +61,8 @@
     "rank": 0,
     "lineage": "Self",
     "children": "Asmodeus, The Dawn, Yeeshnu, Heimdall, Mephisto, Primus",
-    "origin": "all"
+    "origin": "all",
+    "tree": "Primordial"
   },
   {
     "name": "Jesha",
@@ -73,7 +77,8 @@
     "rank": 0,
     "lineage": "Self",
     "children": "Whisper, Night Mother, Nocha, Primus",
-    "origin": "all"
+    "origin": "all",
+    "tree": "Primordial"
   },
   {
     "name": "Signessen",
@@ -88,7 +93,8 @@
     "rank": 0,
     "lineage": "Self",
     "children": "Vultus, Hav, Primus",
-    "origin": "all"
+    "origin": "all",
+    "tree": "Primordial"
   },
   {
     "name": "Zuinmuir",
@@ -103,7 +109,8 @@
     "rank": 0,
     "lineage": "Self",
     "children": "Undying, Primus",
-    "origin": "all"
+    "origin": "all",
+    "tree": "Primordial"
   },
   {
     "name": "Tala",
@@ -134,7 +141,8 @@
     "rank": 7,
     "lineage": "Alien",
     "children": "Felsmoke, Tiamat, Queldethenarous, Bahamut, Ianuvarius, Austriarch\r\nGlacioriuos, Thundrex, Undamaris, Maiovax, Iunovar, Iuliandros, Septimor, Octavion, Serratheus, Carvathus, Prismadon",
-    "origin": "dragon"
+    "origin": "dragon",
+    "tree": "Dragon"
   },
   {
     "name": "Vozo",
@@ -164,7 +172,8 @@
     "rank": 10,
     "lineage": "Tala, Chronus",
     "children": "Nag Panchami",
-    "origin": "nature, divine"
+    "origin": "nature, divine",
+    "tree": "Fey"
   },
   {
     "name": "Primus, King of Angels",
@@ -179,7 +188,8 @@
     "rank": 12,
     "lineage": "The 7",
     "children": "Tortugreg, Johanna The Bear",
-    "origin": "divine"
+    "origin": "divine",
+    "tree": "Angel"
   },
   {
     "name": "Yurmundas",
@@ -194,7 +204,8 @@
     "rank": 14,
     "lineage": "Tala",
     "children": "Caishen",
-    "origin": "Nature"
+    "origin": "Nature",
+    "tree": "Fey"
   },
   {
     "name": "Undying",
@@ -224,7 +235,8 @@
     "rank": 19,
     "lineage": "Exembar, Vozo",
     "children": "Clotho",
-    "origin": "vozian"
+    "origin": "vozian",
+    "tree": "Infernal"
   },
   {
     "name": "The Dawn",
@@ -254,7 +266,8 @@
     "rank": 48,
     "lineage": "Tala, Zuinmuir",
     "children": "Jack Frost",
-    "origin": "nature"
+    "origin": "nature",
+    "tree": "Fey"
   },
   {
     "name": "Hpem (Titania)",
@@ -269,7 +282,8 @@
     "rank": 24,
     "lineage": "Tala, Dumda",
     "children": "Stormbane",
-    "origin": "nature"
+    "origin": "nature",
+    "tree": "Fey"
   },
   {
     "name": "Mephisto",
@@ -299,7 +313,8 @@
     "rank": 40,
     "lineage": "Exembar, Vozo",
     "children": "Atropos, Gash",
-    "origin": "vozian"
+    "origin": "vozian",
+    "tree": "Infernal"
   },
   {
     "name": "Nag Panchami",
@@ -389,7 +404,8 @@
     "rank": 38,
     "lineage": "Tala, Dumda",
     "children": "Fenris, Bhaal",
-    "origin": "nature"
+    "origin": "nature",
+    "tree": "Fey"
   },
   {
     "name": "Bhaal",
@@ -495,7 +511,8 @@
     "rank": 126,
     "lineage": "Mephisto",
     "children": "",
-    "origin": "vozian"
+    "origin": "vozian",
+    "tree": "Infernal, Gargoyle"
   },
   {
     "name": "Whisper",
@@ -525,7 +542,8 @@
     "rank": 130,
     "lineage": "Noh, Ymir",
     "children": "Son Of Fenris",
-    "origin": "nature"
+    "origin": "nature",
+    "tree": "Wolf, Fey"
   },
   {
     "name": "Falkaust",
@@ -555,7 +573,8 @@
     "rank": 166,
     "lineage": "",
     "children": "",
-    "origin": "nature"
+    "origin": "nature",
+    "tree": "Insect"
   },
   {
     "name": "The Gold Lord",
@@ -602,7 +621,8 @@
     "rank": 170,
     "lineage": "",
     "children": "",
-    "origin": "nature"
+    "origin": "nature",
+    "tree": "Insect"
   },
   {
     "name": "The Mirage Lord",
@@ -617,7 +637,8 @@
     "rank": 136,
     "lineage": "",
     "children": "",
-    "origin": "nature"
+    "origin": "nature",
+    "tree": "Insect"
   },
   {
     "name": "The Bone Lord",
@@ -632,7 +653,8 @@
     "rank": 132,
     "lineage": "",
     "children": "",
-    "origin": "nature"
+    "origin": "nature",
+    "tree": "Insect"
   },
   {
     "name": "The Ivory Lord",
@@ -647,7 +669,8 @@
     "rank": 124,
     "lineage": "",
     "children": "",
-    "origin": "nature"
+    "origin": "nature",
+    "tree": "Insect"
   },
   {
     "name": "The Spice Lord",
@@ -662,7 +685,8 @@
     "rank": 142,
     "lineage": "",
     "children": "",
-    "origin": "nature"
+    "origin": "nature",
+    "tree": "Insect"
   },
   {
     "name": "The Blood Lord",
@@ -677,7 +701,8 @@
     "rank": 324,
     "lineage": "",
     "children": "",
-    "origin": "nature"
+    "origin": "nature",
+    "tree": "Insect"
   },
   {
     "name": "The Lord of Crime",
@@ -692,7 +717,8 @@
     "rank": 322,
     "lineage": "",
     "children": "",
-    "origin": "nature"
+    "origin": "nature",
+    "tree": "Insect"
   },
   {
     "name": "The Lord of Tech",
@@ -707,7 +733,8 @@
     "rank": 326,
     "lineage": "",
     "children": "",
-    "origin": "nature, tech"
+    "origin": "nature, tech",
+    "tree": "Insect"
   },
   {
     "name": "The Lord of Swarms",
@@ -722,7 +749,8 @@
     "rank": 320,
     "lineage": "",
     "children": "",
-    "origin": "nature"
+    "origin": "nature",
+    "tree": "Insect"
   },
   {
     "name": "Muninn",
@@ -752,7 +780,8 @@
     "rank": 134,
     "lineage": "Nag Panchami",
     "children": "Baba Yaga",
-    "origin": "chrono, nature"
+    "origin": "chrono, nature",
+    "tree": "Insect, Nature"
   },
   {
     "name": "Clotho",
@@ -783,7 +812,8 @@
     "rank": 115,
     "lineage": "Diabolus, Yeeshnu",
     "children": "Maldios, Magister Loral",
-    "origin": "chrono, vozian"
+    "origin": "chrono, vozian",
+    "tree": "Insect, Infernal"
   },
   {
     "name": "Baset",
@@ -828,7 +858,8 @@
     "rank": 152,
     "lineage": "Diabolus",
     "children": "Orod Goldrot",
-    "origin": "tech, vozian"
+    "origin": "tech, vozian",
+    "tree": "Infernal"
   },
   {
     "name": "Skoll",
@@ -843,7 +874,8 @@
     "rank": 168,
     "lineage": "Son Of Fenris",
     "children": "Sov",
-    "origin": "divine"
+    "origin": "divine",
+    "tree": "Wolf"
   },
   {
     "name": "Enou",
@@ -873,7 +905,8 @@
     "rank": 148,
     "lineage": "Tala, Signessen",
     "children": "",
-    "origin": "nature"
+    "origin": "nature",
+    "tree": "Fey"
   },
   {
     "name": "Pluto {Limbo}",
@@ -888,7 +921,8 @@
     "rank": 154,
     "lineage": "Mephisto",
     "children": "",
-    "origin": "vozian"
+    "origin": "vozian",
+    "tree": "Infernal"
   },
   {
     "name": "Sov",
@@ -903,7 +937,8 @@
     "rank": 150,
     "lineage": "Skoll",
     "children": "Nasius",
-    "origin": "nature"
+    "origin": "nature",
+    "tree": "Wolf"
   },
   {
     "name": "Felsmoke",
@@ -918,7 +953,8 @@
     "rank": 156,
     "lineage": "Khalas, Falkaust",
     "children": "Moloch",
-    "origin": "life"
+    "origin": "life",
+    "tree": "Dragon"
   },
   {
     "name": "Beggar",
@@ -948,7 +984,8 @@
     "rank": 164,
     "lineage": "Mephisto",
     "children": "Baphomet",
-    "origin": "nature, vozian"
+    "origin": "nature, vozian",
+    "tree": "Infernal"
   },
   {
     "name": "Behemoth",
@@ -978,7 +1015,8 @@
     "rank": 172,
     "lineage": "Caishen",
     "children": "Ventress Of Iron",
-    "origin": "nature, elemental"
+    "origin": "nature, elemental",
+    "tree": "Fey"
   },
   {
     "name": "Tuchulcha",
@@ -1008,7 +1046,8 @@
     "rank": 158,
     "lineage": "Khalas",
     "children": "",
-    "origin": ""
+    "origin": "",
+    "tree": "Dragon, Angel"
   },
   {
     "name": "Tiamat",
@@ -1023,7 +1062,8 @@
     "rank": 174,
     "lineage": "Khalas, Vozo",
     "children": "",
-    "origin": "dragon, vozian"
+    "origin": "dragon, vozian",
+    "tree": "Dragon, Infernal"
   },
   {
     "name": "Baphomet",
@@ -1038,7 +1078,8 @@
     "rank": 178,
     "lineage": "Vassago",
     "children": "",
-    "origin": "nature, vozian"
+    "origin": "nature, vozian",
+    "tree": "Infernal"
   },
   {
     "name": "Meris",
@@ -1053,7 +1094,8 @@
     "rank": 180,
     "lineage": "Burnfyre",
     "children": "Hyrsam",
-    "origin": "nature"
+    "origin": "nature",
+    "tree": "Fey"
   },
   {
     "name": "Garmr",
@@ -1068,7 +1110,8 @@
     "rank": 184,
     "lineage": "Son Of Fenris",
     "children": "",
-    "origin": "vozian"
+    "origin": "vozian",
+    "tree": "Wolf, Infernal"
   },
   {
     "name": "The Watcher",
@@ -1083,7 +1126,8 @@
     "rank": 308,
     "lineage": "Kistar, The Elements",
     "children": "",
-    "origin": "elemental"
+    "origin": "elemental",
+    "tree": "Gargoyle"
   },
   {
     "name": "Stormbane",
@@ -1113,7 +1157,8 @@
     "rank": 186,
     "lineage": "Tala, Brakkus",
     "children": "",
-    "origin": "Nature, Divine"
+    "origin": "Nature, Divine",
+    "tree": "Fungal"
   },
   {
     "name": "Baba Yaga",
@@ -1143,7 +1188,8 @@
     "rank": 306,
     "lineage": "Tala, Jesha",
     "children": "",
-    "origin": ""
+    "origin": "",
+    "tree": "Fungal"
   },
   {
     "name": "Son of Fenris",
@@ -1158,7 +1204,8 @@
     "rank": 188,
     "lineage": "Fenris",
     "children": "Skoll, Garmr",
-    "origin": "life"
+    "origin": "life",
+    "tree": "Wolf"
   },
   {
     "name": "Johanna, The Bear",
@@ -1173,7 +1220,8 @@
     "rank": 198,
     "lineage": "Primus",
     "children": "",
-    "origin": "chaos"
+    "origin": "chaos",
+    "tree": "Angel"
   },
   {
     "name": "Tortugreg",
@@ -1278,7 +1326,8 @@
     "rank": 340,
     "lineage": "Baba Yaga",
     "children": "",
-    "origin": "nature, life"
+    "origin": "nature, life",
+    "tree": "Fey"
   },
   {
     "name": "Nasius",
@@ -1293,7 +1342,8 @@
     "rank": 350,
     "lineage": "Sov",
     "children": "",
-    "origin": "nature"
+    "origin": "nature",
+    "tree": "Wolf, Fey"
   },
   {
     "name": "Orod Goldrot",
@@ -1308,7 +1358,8 @@
     "rank": 360,
     "lineage": "Gash",
     "children": "",
-    "origin": "vozian"
+    "origin": "vozian",
+    "tree": "Infernal"
   },
   {
     "name": "Slytha",
@@ -1323,7 +1374,8 @@
     "rank": 370,
     "lineage": "Ianuvarius",
     "children": "",
-    "origin": ""
+    "origin": "",
+    "tree": "Dragon"
   },
   {
     "name": "Ixiros",
@@ -1338,7 +1390,8 @@
     "rank": 380,
     "lineage": "Iunovar",
     "children": "",
-    "origin": ""
+    "origin": "",
+    "tree": "Dragon"
   },
   {
     "name": "Luminex",
@@ -1353,7 +1406,8 @@
     "rank": 400,
     "lineage": "Iuliandros",
     "children": "",
-    "origin": ""
+    "origin": "",
+    "tree": "Dragon"
   },
   {
     "name": "August",
@@ -1368,7 +1422,8 @@
     "rank": 420,
     "lineage": "Austriarch",
     "children": "",
-    "origin": ""
+    "origin": "",
+    "tree": "Dragon"
   },
   {
     "name": "Queldethenarous",
@@ -1383,7 +1438,8 @@
     "rank": 390,
     "lineage": "Khalas",
     "children": "",
-    "origin": "dragon, arcane"
+    "origin": "dragon, arcane",
+    "tree": "Dragon"
   },
   {
     "name": "Bonkfyre",
@@ -1398,7 +1454,8 @@
     "rank": 410,
     "lineage": "Burnfyre",
     "children": "",
-    "origin": "chaos, nature"
+    "origin": "chaos, nature",
+    "tree": "Nature"
   },
   {
     "name": "Magister Loral",
@@ -1458,7 +1515,8 @@
     "rank": 444,
     "lineage": "Karne",
     "children": "",
-    "origin": "elemental, nature"
+    "origin": "elemental, nature",
+    "tree": "Fey"
   },
   {
     "name": "Stone King",
@@ -1473,7 +1531,8 @@
     "rank": 450,
     "lineage": "The Elements",
     "children": "",
-    "origin": ""
+    "origin": "",
+    "tree": "Gargoyle"
   },
   {
     "name": "Claraene",
@@ -1518,7 +1577,8 @@
     "rank": 469,
     "lineage": "Felsmoke",
     "children": "",
-    "origin": ""
+    "origin": "",
+    "tree": "Dragon"
   },
   {
     "name": "Sulcarion",
@@ -1533,7 +1593,8 @@
     "rank": 474,
     "lineage": "Prismadon",
     "children": "",
-    "origin": "elemental, dragon"
+    "origin": "elemental, dragon",
+    "tree": "Dragon"
   },
   {
     "name": "Hyrsam",
@@ -1548,7 +1609,8 @@
     "rank": 476,
     "lineage": "Meris",
     "children": "",
-    "origin": "nature"
+    "origin": "nature",
+    "tree": "Fey"
   },
   {
     "name": "Principle Fun",
@@ -1578,7 +1640,8 @@
     "rank": 480,
     "lineage": "Tiamat",
     "children": "",
-    "origin": "vozian"
+    "origin": "vozian",
+    "tree": "Dragon, Infernal"
   },
   {
     "name": "Guardian Marshal",
@@ -1593,7 +1656,8 @@
     "rank": 490,
     "lineage": "Chronus",
     "children": "",
-    "origin": ""
+    "origin": "",
+    "tree": "Angel"
   },
   {
     "name": "Ianuvarius",
@@ -1608,7 +1672,8 @@
     "rank": 999,
     "lineage": "Khalas God-Dragon, The Elements",
     "children": "Slytha",
-    "origin": "elemental"
+    "origin": "elemental",
+    "tree": "Dragon"
   },
   {
     "name": "Austriarch",
@@ -1623,7 +1688,8 @@
     "rank": 999,
     "lineage": "Khalas God-Dragon, The Elements",
     "children": "August",
-    "origin": "elemental"
+    "origin": "elemental",
+    "tree": "Dragon"
   },
   {
     "name": "Glacioriuos",
@@ -1638,7 +1704,8 @@
     "rank": 999,
     "lineage": "Khalas God-Dragon, The Elements",
     "children": "",
-    "origin": "elemental"
+    "origin": "elemental",
+    "tree": "Dragon"
   },
   {
     "name": "Thundrex",
@@ -1653,7 +1720,8 @@
     "rank": 999,
     "lineage": "Khalas God-Dragon, The Elements",
     "children": "",
-    "origin": "elemental"
+    "origin": "elemental",
+    "tree": "Dragon"
   },
   {
     "name": "Undamaris",
@@ -1668,7 +1736,8 @@
     "rank": 999,
     "lineage": "Khalas God-Dragon, The Elements",
     "children": "",
-    "origin": "elemental"
+    "origin": "elemental",
+    "tree": "Dragon"
   },
   {
     "name": "Maiovax",
@@ -1683,7 +1752,8 @@
     "rank": 999,
     "lineage": "Khalas God-Dragon, The Elements",
     "children": "",
-    "origin": "elemental"
+    "origin": "elemental",
+    "tree": "Dragon"
   },
   {
     "name": "Iunovar",
@@ -1698,7 +1768,8 @@
     "rank": 999,
     "lineage": "Khalas God-Dragon, The Elements",
     "children": "Ixiros",
-    "origin": "elemental"
+    "origin": "elemental",
+    "tree": "Dragon"
   },
   {
     "name": "Iuliandros",
@@ -1713,7 +1784,8 @@
     "rank": 999,
     "lineage": "Khalas God-Dragon, The Elements",
     "children": "Luminex",
-    "origin": "elemental"
+    "origin": "elemental",
+    "tree": "Dragon"
   },
   {
     "name": "Septimor",
@@ -1728,7 +1800,8 @@
     "rank": 999,
     "lineage": "Khalas God-Dragon, The Elements",
     "children": "",
-    "origin": "elemental"
+    "origin": "elemental",
+    "tree": "Dragon"
   },
   {
     "name": "Octavion",
@@ -1743,7 +1816,8 @@
     "rank": 999,
     "lineage": "Khalas God-Dragon, The Elements",
     "children": "",
-    "origin": "elemental"
+    "origin": "elemental",
+    "tree": "Dragon"
   },
   {
     "name": "Serratheus",
@@ -1758,7 +1832,8 @@
     "rank": 999,
     "lineage": "Khalas God-Dragon, The Elements",
     "children": "",
-    "origin": "pure"
+    "origin": "pure",
+    "tree": "Dragon"
   },
   {
     "name": "Carvathus",
@@ -1773,7 +1848,8 @@
     "rank": 999,
     "lineage": "Khalas God-Dragon, The Elements",
     "children": "",
-    "origin": "pure"
+    "origin": "pure",
+    "tree": "Dragon"
   },
   {
     "name": "Prismadon",
@@ -1788,7 +1864,8 @@
     "rank": 999,
     "lineage": "Khalas God-Dragon, The Elements",
     "children": "Sulcarion",
-    "origin": "crystal"
+    "origin": "crystal",
+    "tree": "Dragon"
   },
   {
     "name": "Burnfyre",
@@ -1803,7 +1880,8 @@
     "rank": 999,
     "lineage": "Tala, Brakkus",
     "children": "",
-    "origin": "nature"
+    "origin": "nature",
+    "tree": "Fey, Nature"
   },
   {
     "name": "Ymir",
@@ -1818,6 +1896,7 @@
     "rank": 999,
     "lineage": "Kistar",
     "children": "",
-    "origin": "nature"
+    "origin": "nature",
+    "tree": "Fey"
   }
 ]

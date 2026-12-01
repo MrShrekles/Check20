@@ -80,7 +80,7 @@ Model queue (2026-12-01): the only open build job is spec S21 (unused art on the
 - [x] S6 one copy of the action list (built 2026-11-27): the glossary gained Stealth, Disarm, Pick up an Item, Use an Object, Switch Weapons; Provoke and Demoralize moved into its Off-Actions (Demoralize worded as one). The How To Play page and the sidebar fill their Actions, Half-Actions and Off-Actions from it (`scripts/glossary-lists.js`), and the chat's Rules list rebuilds those three groups from it at load (`refActionsFrom`, chat-cards.js; the hand list is the offline fallback). Check: change one glossary definition; How To Play, the sidebar and the Companion Rules tab all show it after a reload. A quick-bar pin on Pick Up Item or Administer Potion may need re-pinning (renamed to the glossary's names).
 
 - [x] G3.7: dropped 2026-12-01 (the Style panel is in use; its line under "Known to be missing" was already gone).
-- [ ] Light theme check of generator colours and chat cards (by hand).
+- [x] Light theme check: dropped 2026-12-01, the user does not use the light theme.
 - [x] Batch 9, website half (built 2026-11-21 with S3, notes N/s3-colours.md):
 - [x] One radius scale and one status colour set on the website too (built 2026-11-21, notes N/s3-colours.md): 117 corners on the scale, the danger reds folded; the reference outcome ladder and medicine greens kept.
 - [x] Sweep old-name CSS aliases (done 2026-11-21): 534 uses on the website moved to the token names, main.css and gaslight base.css drop the aliases; the monster and gods page themes now redefine the tokens in their scope. css-tokens.test.mjs fails on an old name.

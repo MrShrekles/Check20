@@ -81,6 +81,8 @@ What the user has ruled, one line each, with where the rule lives in code. Read 
 - Morale Check is dropped from the glossary and the reference page (2026-11-28). Demoralize stays, as an Off-Action.
 
 ## Look and words
+- The user does not use the light theme (2026-12-01): no hand checks for it. It still has to build and pass the token tests.
+- God family trees are free to add (2026-12-01): Dragon, Insect, Wolf, Fey, Infernal and the like, in `tree` on `data/gods.json` (comma-separated).
 - The glossary is a quick reference, not the full rules (2026-12-01).
 - No glossary tips in the website sidebar (2026-12-01): it is for getting around. `tooltips.js` skips `#sidebar-placeholder`.
 - Narrator (never GM), Companion, Off-Action, Armor (never Armour), ft. No em dashes in UI text or docs.
