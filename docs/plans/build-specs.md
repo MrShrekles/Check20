@@ -151,6 +151,8 @@ Checks: pages show the same pictures; the network tab shows the small files; `py
 
 ## S13. Steps listed out of order in the class data. S, in the Forge
 
+Done 2026-12-01. The user ruled the list order is intended. The five paths' `step` numbers were renumbered to follow the list (saves key steps by position, so nothing moved for a character), and the audit now checks that a II never comes before its I.
+
 `data/class-new.json` has five paths whose `step` numbers are not in order in the file (found 2026-11-15; `python tools/audit/data.py` lists them): Titanblood (tank, 4 before 3), Tactician (support, 7 after 1), Ashscale (support, 9 after 5), Luminary (professional, 9 before 8), Nightshade (merchant, 9 after 3). The sheet keys held steps by position in the list, so do not reorder the array: a saved character would then hold the wrong steps. Fix the `step` numbers to match the position instead, after checking with the user that the position is the intended order. Add a test that `step` values never go down within an entry (two zeros at the start are allowed: R1).
 
 ## S14. The sheet as a window, with the Companion's tabs. Phase 1 M, phase 2 L

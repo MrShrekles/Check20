@@ -3,6 +3,7 @@
 What the user has ruled, one line each, with where the rule lives in code. Read this before asking the user a rules question or writing a rule: it may already be settled and built. The user makes rulings; a session only records them here. Open questions are in ROADMAP 1.3 "Still owed".
 
 ## Characters
+- A class path's steps come in the order they are listed; that order is chosen on purpose (2026-12-01). The only rule is that a numbered feature never comes before a lower one (no II before its I). The `step` numbers follow the list, so the character creator, which sorts by number, shows the same order. `data/class-new.json`, checked by `tools/audit/data.py`.
 - Steps: every step costs 20 XP. The opening step (step 0) is free. Bannerlord, Boneclad and Demonologist have two step-0 features and get both at creation. `isFreeStep`, `isFreeKey`, `noteFreeSteps` in `scripts/check20/rules.js`.
 - Each bought step grants one of: +1 to a check (max 15), +1 Mana, +1 Class Resource. `scripts/check20/rules.js`, `steps.js`.
 - Mana: every 2 Spirit gives +1 max Mana; class Mana adds to it. `scripts/check20/character.js` (`manaMax`), `detect.js`.

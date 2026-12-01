@@ -91,7 +91,6 @@ Model queue (2026-11-28): everything above is done, blocked or the user's. Work 
 ### 1.3 Rulings
 
 Still owed (the user decides; nobody else)
-- Five class paths list their steps out of order in `data/class-new.json` (Titanblood, Tactician, Ashscale, Luminary, Nightshade; `python tools/audit/data.py` shows them; spec S13): is the position in the list the intended order?
 - Item origins the user may still change: Somnolent Sconce (Arcane), Hearth-Beacon (Divine), Elixir of Rebirth (Death), Sending Stones (Nature), Storm Line (Chaos).
 - Glossary: Is the glossary a quick reference (recommended) or the full rules? Throw as an Off-Action for a non-Hefty item: idea, not ruled.
 - Seven species images that match no species: list them, then ignore for now.
@@ -103,7 +102,7 @@ Given 2026-11-15, still to build
 - [x] (built 2026-11-17) R14 Token art lives in token settings, with an image gallery (every stored file with its size, and delete unused). Covers "drop an image onto a token" in 1.1. Spec S1 in `docs/plans/build-specs.md`. D9 closed.
 - [x] R15 Undo (checked 2026-11-21): every map change was already recorded except a drag the browser cancels (touch scroll, focus lost), which kept the change with no undo and blocked Ctrl+Z; now it ends like a release. What is and is not undoable: `gaslight/docs/interface.md`, "Undo covers". Spec S2.
 - [x] (built 2026-11-21, notes N/s3-colours.md) R16, R17, R19, R20 Colours:
-- Specs for every open build job: `docs/plans/build-specs.md` (S1 to S20. Built: S1 to S8 (S4's Forge check not done), S10 to S12, S14 to S19. Open: S20. Waits on a ruling: S13. Parked: S9).
+- Specs for every open build job: `docs/plans/build-specs.md` (S1 to S20. Built: S1 to S8 (S4's Forge check not done), S10 to S19. Open: S20. Parked: S9).
 - [P] R22 Stress test (batch 13): not now.
 - [x] R23 A monster's two checks always sum to its PL (ruled 2026-12-01): Skeleton and Ice Elemental are checks 3 and 3, the test's allow-list is gone. Left: the same check in the Forge's monster QC (spec S4 step 3, its own repo).
 - [x] Item origins follow-up (built 2026-11-17, notes N/s5-item-origins.md): shown on the gear pages, the enchanted page and the sheet inventory, with filters. Forge schema and QC (own repo) and vehicles not done. Spec S5. Unsure picks for the user: Somnolent Sconce (Arcane), Hearth-Beacon (Divine), Elixir of Rebirth (Death), Sending Stones (Nature), Storm Line (Chaos).

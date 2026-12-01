@@ -1783,7 +1783,7 @@
               "condition": "Pinned, Prone"
             },
             {
-              "step": 4,
+              "step": 3,
               "name": "Titan Slam III",
               "action": "Upgrade",
               "check": "",
@@ -1796,7 +1796,7 @@
               "condition": ""
             },
             {
-              "step": 3,
+              "step": 4,
               "name": "Colossus II",
               "action": "Upgrade",
               "check": "",
@@ -5472,7 +5472,7 @@
               "condition": ""
             },
             {
-              "step": 7,
+              "step": 2,
               "name": "Commanding Shout",
               "action": "Action",
               "check": "",
@@ -5485,7 +5485,7 @@
               "condition": ""
             },
             {
-              "step": 2,
+              "step": 3,
               "name": "Assault",
               "action": "Passive",
               "check": "",
@@ -5498,7 +5498,7 @@
               "condition": ""
             },
             {
-              "step": 3,
+              "step": 4,
               "name": "Cloaked Medic",
               "action": "Special",
               "check": "",
@@ -5511,7 +5511,7 @@
               "condition": "Invisible"
             },
             {
-              "step": 4,
+              "step": 5,
               "name": "Exploit Weakness II",
               "action": "Upgrade",
               "check": "",
@@ -5524,7 +5524,7 @@
               "condition": ""
             },
             {
-              "step": 5,
+              "step": 6,
               "name": "Tactical Evasion II",
               "action": "Upgrade",
               "check": "",
@@ -5537,7 +5537,7 @@
               "condition": "Prone"
             },
             {
-              "step": 6,
+              "step": 7,
               "name": "Assault II",
               "action": "Upgrade",
               "check": "",
@@ -7102,7 +7102,7 @@
               "condition": ""
             },
             {
-              "step": 9,
+              "step": 6,
               "name": "Ash Cloud",
               "action": "Action",
               "check": "Survival",
@@ -7116,7 +7116,7 @@
               "checkType": "enemy"
             },
             {
-              "step": 6,
+              "step": 7,
               "name": "Ashform IV",
               "action": "Upgrade",
               "check": "",
@@ -7129,7 +7129,7 @@
               "condition": "Invisible"
             },
             {
-              "step": 7,
+              "step": 8,
               "name": "Cinder Step",
               "action": "Passive",
               "check": "",
@@ -7142,7 +7142,7 @@
               "condition": ""
             },
             {
-              "step": 8,
+              "step": 9,
               "name": "Ashform V",
               "action": "Upgrade",
               "check": "",
@@ -9857,7 +9857,7 @@
               "condition": ""
             },
             {
-              "step": 9,
+              "step": 8,
               "name": "Catalyst V",
               "action": "Upgrade",
               "check": "",
@@ -9870,7 +9870,7 @@
               "condition": ""
             },
             {
-              "step": 8,
+              "step": 9,
               "name": "Dual Hearts",
               "action": "Passive",
               "check": "",
@@ -14465,7 +14465,7 @@
               "condition": "Fear"
             },
             {
-              "step": 9,
+              "step": 4,
               "name": "Dreadspawn",
               "action": "Action",
               "check": "",
@@ -14478,7 +14478,7 @@
               "condition": "Fear"
             },
             {
-              "step": 4,
+              "step": 5,
               "name": "Dread II",
               "action": "Upgrade",
               "check": "Physical",
@@ -14492,7 +14492,7 @@
               "checkType": "enemy"
             },
             {
-              "step": 5,
+              "step": 6,
               "name": "Fearmonger",
               "action": "Passive",
               "check": "",
@@ -14505,7 +14505,7 @@
               "condition": "Fear"
             },
             {
-              "step": 6,
+              "step": 7,
               "name": "Dread III",
               "action": "Upgrade",
               "check": "Physical",
@@ -14519,7 +14519,7 @@
               "checkType": "enemy"
             },
             {
-              "step": 7,
+              "step": 8,
               "name": "Fearmonger II",
               "action": "Upgrade",
               "check": "",
@@ -14532,7 +14532,7 @@
               "condition": "Fear"
             },
             {
-              "step": 8,
+              "step": 9,
               "name": "Dread IV",
               "action": "Upgrade",
               "check": "Survival",

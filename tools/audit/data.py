@@ -42,7 +42,13 @@ for f in ("weapons.json", "armor.json", "items.json", "enchanted.json"):
     report(f"{f}: every entry has a known origin", [
         f"{x.get('name')}: {x.get('origin')!r}" for x in listed(load(f)) if x.get("origin") not in ORIGINS])
 
-# Class steps: numbers never go down within an entry; at most two opening steps.
+# Class steps: the list order is the intended order (ruled 2026-12-01), so the
+# numbers follow it; at most two opening steps; a numbered feature (II, III...)
+# never comes before a lower one of the same name.
+ROMAN = {"II": 2, "III": 3, "IV": 4, "V": 5, "VI": 6, "VII": 7, "VIII": 8, "IX": 9, "X": 10}
+def rank(name):
+    m = re.match(r"^(.*\S)\s+(II|III|IV|V|VI|VII|VIII|IX|X)$", (name or "").strip())
+    return (m.group(1), ROMAN[m.group(2)]) if m else ((name or "").strip(), 1)
 problems = []
 for key, entries in load("class-new.json")["classes"].items():
     for e in (entries.values() if isinstance(entries, dict) else entries):
@@ -51,9 +57,14 @@ for key, entries in load("class-new.json")["classes"].items():
             if any(not isinstance(s, int) for s in steps):
                 problems.append(f"{key} {kind} {e.get('name')}: a step has no number")
             elif steps != sorted(steps):
-                problems.append(f"{key} {kind} {e.get('name')}: out of order {steps}")
+                problems.append(f"{key} {kind} {e.get('name')}: numbers do not follow the list {steps}")
             elif steps.count(0) > 2:
                 problems.append(f"{key} {kind} {e.get('name')}: {steps.count(0)} opening steps")
+            ranks = [rank(st.get("name")) for st in (e.get(kind) or {}).get("steps", [])]
+            for i, (base, n) in enumerate(ranks):
+                later = [m for b, m in ranks[i + 1:] if b == base and m < n]
+                if later:
+                    problems.append(f"{key} {kind} {e.get('name')}: {base} {n} comes before {base} {later[0]}")
 report("class-new.json: steps in order", problems)
 
 # Glossary: no duplicate terms inside a section, nothing the rulings removed.
