@@ -15,6 +15,7 @@ What the user has ruled, one line each, with where the rule lives in code. Read 
 - Over-cap actions (weapon swap, extra stance) are counted and announced, never refused.
 
 ## Rolls and combat
+- Tossing a non-Hefty item to a creature within Short range is an Off-Action; throwing one to hit a creature is an attack (2026-12-01). Glossary "Toss an Item".
 - Advantage: roll d20+4 and d20, keep the higher. Disadvantage: d20-4 and d20, keep the lower. Three ways to roll and no more: flat, Advantage, Disadvantage. `scripts/check20/dice.js`.
 - Never "Fumble": a 1 is a Critical Failure, tagged Fail+. Code calls it `critfail`.
 - Provoke is an Off-Action. Triggers: a creature misses an attack against you, or willingly moves out of your melee range without Disengaging. `scripts/check20/cards.js` (missed attack), `gaslight/scripts/provoke.js` (movement).
@@ -30,6 +31,7 @@ What the user has ruled, one line each, with where the rule lives in code. Read 
 - Finisher: only on a creature that is Locked Out, Pinned and Constrained, or has given up (2026-11-21). `data/glossary.json`, Rules panel in `scripts/chat-cards.js`.
 
 ## The map
+- Kept as built (2026-12-01): a Narrator's undo replays their own drag even over a player's later move; Align to grid works on a locked map layer; the website's Narrator page stays off the encounter for 15 minutes after the table's last change.
 - Diagonals: 5 ft, then 10 ft, alternating (default). A scene may choose 5 ft each or true distance. `cellsAcross` in `gaslight/scripts/ranges.js`; the scene keeps it in `scale.diag`.
 - In the dark a token sees to its low-light distance and no further; the outer half of that is dim. A lamp or torch lights 30 ft. No fuel, no carried light. `gaslight/scripts/sight.js`, `lighting.js`.
 - Token health: players see the health of other players' tokens and friendly minions, and conditions on every token. Enemy health stays out of the player's browser unless the Narrator ticks "Show health to players" on that token. `scripts/check20/tokenhealth.js`.
@@ -50,11 +52,15 @@ What the user has ruled, one line each, with where the rule lives in code. Read 
 - The sheet can be popped out into its own browser window for a second screen.
 
 ## Journal and chat
+- The Narrator sheet (2026-12-01): Encounter lists monsters and stat-block tokens only (minions stay in the Party panel); an event sends text and rolls only. Spec S19.
 - Safety signals (2026-12-01, all five recommendations in `docs/plans/safety-signals.md`, spec S20): the X-card shows on every screen in the room and is anonymous (nothing stored names who pressed it); a player can only reply to a Narrator whisper, not start one; a whisper posts no chat line; layout 1 (the X in both top bars, Whisper on the player's Party row). No Firestore rules change.
 - A shared entry's Narrator notes go to players. Each entry also has a hidden box only the Narrator sees (`j.secret`), never sent to the room. `gaslight/scripts/journal.js`, `journalshare.js`.
 - Chat: a screen shows the last 200 to 400 messages (300 built). The full log is kept apart and can be downloaded from Settings. `scripts/check20/chatlog.js`, `gaslight/scripts/chatarchive.js`.
 
 ## Items and origins
+- The five item origins stand (2026-12-01): Somnolent Sconce Arcane, Hearth-Beacon Divine, Elixir of Rebirth Death, Sending Stones Nature, Storm Line Chaos.
+- Monsters with `baseType: celestial` stay celestial (2026-12-01): a kind of creature, like the realm, not the Divine origin.
+- Summon Dragon's Whisper stays as written 2026-11-28 (2026-12-01).
 - Every weapon, armor, item and enchanted item has an origin. The standard is Pure. Firearms and machines are Tech. Alchemy is Elemental. No item is Life: healing and flesh are Malform; spirits, bone and Eclipse are Death. Featherwhip is Chaos. Phoenix Feather Amulet is Elemental (a phoenix is an elemental creature).
 - Banishment sends a non-native creature home: Vozian to Ordealis, Divine to Celestia, Death to Eclipse.
 - Sizes: Medium 5 to 9 ft, Large 10 to 19, Giant 20 to 99, Monolithic 100 to 299, Environmental 300 to 2000 and beyond.
@@ -63,6 +69,7 @@ What the user has ruled, one line each, with where the rule lives in code. Read 
 - Monster attack names may repeat across monsters (2026-11-28): the same name on the same body plan is familiar and quick for a Narrator. Do not rename for variety. The 2026-11-28 rename (N/monsterbase-attacks.md) stays, but is not a pattern to repeat.
 
 ## Loyalty (2026-11-28; draft docs/plans/loyalty-draft.md, spec S16)
+- Rally and Got Your Back sit on Play as well as on the Loyalty tab (2026-12-01).
 - Spending loyalty lowers the same number: a 3-point favor drops a Devoted (+5) contact to Friendly (+2).
 - The actions, as written by the user, in `data/glossary.json`: Rally (Half-Action, spend 1, the creature gains an extra Off-Action this round), Got Your Back (Half-Action, spend any amount, the creature adds it to their next check), Call in a Favor (Downtime, spend with an NPC or faction; the Narrator sets the cost by the risk to them).
 - Clearing the Air is a scene: each gains 1 loyalty with the other on a success, or loses 1 on a failure.
@@ -74,6 +81,8 @@ What the user has ruled, one line each, with where the rule lives in code. Read 
 - Morale Check is dropped from the glossary and the reference page (2026-11-28). Demoralize stays, as an Off-Action.
 
 ## Look and words
+- The glossary is a quick reference, not the full rules (2026-12-01).
+- No glossary tips in the website sidebar (2026-12-01): it is for getting around. `tooltips.js` skips `#sidebar-placeholder`.
 - Narrator (never GM), Companion, Off-Action, Armor (never Armour), ft. No em dashes in UI text or docs.
 - UI is tight overall; rolls and attack cards get room; chat is soft, low contrast and easy to read.
 - The HP bar keeps its strong green, orange and red.

@@ -56,11 +56,11 @@ Hand check of 2026-11-28 (user's list; 1 to 14 and 17 passed)
 - [x] Handout pop-up: the table wears the Companion's look (gold kicker, rule under the title, full-width gold Close), both in the heading face.
 - [x] Settings: "Snap panels to the sides" (`dockSnapOn`, dock.js); off, a dragged panel floats where dropped.
 - [x] Rules tab: the Action Economy glossary entries have no pin.
-- [ ] Still the user's: S6 glossary check (item 15), quick-bar re-pins (16), `docs/plans/hand-check-2026-11-15.md` leftovers (19).
+- [ ] Still the user's: S6 glossary check (item 15), quick-bar re-pins (16). The 2026-11-15 list (19) was retired 2026-12-01.
 
 - [x] Two menus on a token (built 2026-11-29, notes N/s17-token-menus.md, spec S17): the card is for play; a right click, long press or the card's ⋯ opens Flip, Style, Height, Narrator only and the note. Intangible tokens are half see-through (done 2026-11-28). Check by hand: the list in the notes.
 
-- [x] Loyalty tab (built 2026-12-01, notes N/s16-loyalty.md, spec S18): Play's inner tabs are Play, Bio, Loyalty in both apps; Party and Contacts moved from Bio, Scene from Play. Rally and Got Your Back stay on Play as well (the spec's default; say if they should live only on Loyalty).
+- [x] Loyalty tab (built 2026-12-01, notes N/s16-loyalty.md, spec S18): Play's inner tabs are Play, Bio, Loyalty in both apps; Party and Contacts moved from Bio, Scene from Play. Rally and Got Your Back stay on Play as well (ruled 2026-12-01).
 
 - [x] Narrator sheet (built 2026-12-01, notes N/s19-narrator-sheet.md, spec S19): a Narrator-only window with Encounter, Rolls, Party, Prep and Rules, reusing the book, the cards and the party panel. Check by hand: the list in the notes.
 
@@ -77,22 +77,19 @@ Model queue (2026-11-28): everything above is done, blocked or the user's. Work 
 
 - [x] S6 one copy of the action list (built 2026-11-27): the glossary gained Stealth, Disarm, Pick up an Item, Use an Object, Switch Weapons; Provoke and Demoralize moved into its Off-Actions (Demoralize worded as one). The How To Play page and the sidebar fill their Actions, Half-Actions and Off-Actions from it (`scripts/glossary-lists.js`), and the chat's Rules list rebuilds those three groups from it at load (`refActionsFrom`, chat-cards.js; the hand list is the offline fallback). Check: change one glossary definition; How To Play, the sidebar and the Companion Rules tab all show it after a reload. A quick-bar pin on Pick Up Item or Administer Potion may need re-pinning (renamed to the glossary's names).
 
-- [ ] G3.7: click through the Style panel once, then delete the line under "Known to be missing" in `gaslight/docs/testing.md`.
+- [x] G3.7: dropped 2026-12-01 (the Style panel is in use; its line under "Known to be missing" was already gone).
 - [ ] Light theme check of generator colours and chat cards (by hand).
 - [x] Batch 9, website half (built 2026-11-21 with S3, notes N/s3-colours.md):
 - [x] One radius scale and one status colour set on the website too (built 2026-11-21, notes N/s3-colours.md): 117 corners on the scale, the danger reds folded; the reference outcome ladder and medicine greens kept.
 - [x] Sweep old-name CSS aliases (done 2026-11-21): 534 uses on the website moved to the token names, main.css and gaslight base.css drop the aliases; the monster and gods page themes now redefine the tokens in their scope. css-tokens.test.mjs fails on an old name.
 - [x] Batch 16, Firestore rules Stage 2 (built 2026-11-21, NOT published; notes N/s7-firestore-rules.md; `npm run test:rules`, 102 checks in the emulator):
 - [B] Batch 13, stress test and player cap (plan in the archive). Waits: Firestore emulator and go-ahead. Working guess: fine at 8 players, warn at 12.
-- [x] G6.1 Skeleton and Ice Elemental (2026-12-01): checks 3 and 3, so they balance at PL 6; the user may retune them. Summon Dragon's Whisper written 2026-11-28 (a first draft, PL 2 wyrmling; the user may rewrite it).
+- [x] G6.1 Skeleton and Ice Elemental (2026-12-01): checks 3 and 3, so they balance at PL 6; the user may retune them. Summon Dragon's Whisper written 2026-11-28 (PL 2 wyrmling), kept 2026-12-01.
 - [P] Batch 8, `/shared` folder move (optional; tree in the archive). See section 7 if the folder restructure goes ahead.
-- [P] Lamp flicker.
 
 ### 1.3 Rulings
 
 Still owed (the user decides; nobody else)
-- Item origins the user may still change: Somnolent Sconce (Arcane), Hearth-Beacon (Divine), Elixir of Rebirth (Death), Sending Stones (Nature), Storm Line (Chaos).
-- Glossary: Is the glossary a quick reference (recommended) or the full rules? Throw as an Off-Action for a non-Hefty item: idea, not ruled.
 - Seven species images that match no species: list them, then ignore for now.
 - Full text of older D items: `gaslight/ROADMAP.md` section 5.
 
@@ -176,7 +173,7 @@ Per job: tests for new pure functions, run verify, notes in N/<name>.md with a c
 
 ### 1.8 Dropped
 
-README phases 5 to 7. WebRTC. Room levels, floors, linked scenes, transitions. Free-form layers. Roll20 overlay (in `_archive/overlay/`). Sheet as dock window or popout. Join by spoken code. Dice Mode on the phone.
+README phases 5 to 7. WebRTC. Room levels, floors, linked scenes, transitions. Free-form layers. Roll20 overlay (in `_archive/overlay/`). Sheet as dock window or popout. Join by spoken code. Dice Mode on the phone. Lamp flicker (2026-12-01).
 
 ---
 
@@ -225,7 +222,7 @@ Accepted, not changing: `admins/{uid}` self-create has no server-side passcode c
 
 Done: editors for Species, Class, Enchanted, Spell, Monster, Gear, Curses, Unions, Progression; QC; `checkType`. `docs/plans/FORGE-ROADMAP.md`: 55 of 55 tasks ticked (2026-10-13). `docs/plans/FORGE-UI-PROPOSAL.md`: built 2026-10-15 (the Forge code cites it by name). God tiers: built 2026-11-05 (`scripts/god-tiers.js`).
 
-- [ ] By-eye check of the Forge UI overhaul (never looked at in a browser).
+- [x] By-eye check of the Forge UI overhaul: dropped 2026-12-01, the user says it looked fine.
 - [ ] Gods linking (God Ranks pickers, tree field, unlinked badge): built 2026-11-10, uncommitted.
 
 ---
@@ -239,7 +236,7 @@ Blocked on the Notion rework
 - [B] Split `life` into Malform and Death (86 fields, about 17 need a human call).
 - [B] Add Void (10 class steps and about 7 spells to write).
 - [B] Normalise origin casing across data files.
-- [B] Does monster `baseType: celestial` (7 monsters) rename too?
+- [x] Monster `baseType: celestial` stays celestial (ruled 2026-12-01).
 - [B] New class: Crafter.
 
 ---

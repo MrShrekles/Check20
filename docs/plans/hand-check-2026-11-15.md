@@ -1,5 +1,7 @@
 # Built 2026-11-15: check by hand
 
+Retired 2026-12-01: the user played on all of it for two weeks and will flag anything broken. Kept for the record; nothing here is open.
+
 Everything below passed the tests when it was built. None of it was looked at in a browser. Each line ends with what to try. Anything that fails comes back as a bug on the roadmap.
 
 ## 1.1 Open: to do

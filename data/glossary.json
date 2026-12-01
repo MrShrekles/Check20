@@ -150,6 +150,12 @@
     "definition": "Drop a weapon and draw another."
   },
   {
+    "term": "Toss an Item",
+    "type": "action",
+    "category": "Off-Action",
+    "definition": "Toss a non-Hefty item you hold to a creature within Short range. Throwing an item to hit a creature is an attack."
+  },
+  {
     "term": "Press On",
     "type": "action",
     "category": "Rest",

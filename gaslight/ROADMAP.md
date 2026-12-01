@@ -566,6 +566,8 @@ phone layout.
 
 ## 5. Open rulings
 
+All answered: 1 to 12 on 2026-11-15 (R1 to R14, root ROADMAP), and the three calls at the end kept as built on 2026-12-01 (`.claude/brain/rulings.md`). Kept for the record.
+
 The narrator's to answer. None is a coding question; each is small to apply
 once answered.
 

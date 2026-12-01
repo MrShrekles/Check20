@@ -284,7 +284,7 @@ Steps, one commit each:
 
 Checks: `cd gaslight && npm run verify`. By hand: Play, Bio and Loyalty on both apps; Bio no longer shows Party or Contacts; a Gain, a Spend, Rally and a Scene all still work from the Loyalty tab; an edit on one app shows on the other.
 
-Open choice (the user's): should Rally and Got Your Back also stay on Play for one-tap use in a fight (the default above), or live only on the Loyalty tab?
+Ruled 2026-12-01: Rally and Got Your Back stay on Play as well.
 
 ---
 
@@ -324,7 +324,7 @@ Checks: `cd gaslight && npm run verify`, with tests for `nsheetdata.js` (an old 
 
 Do not: write a second roll path, damage rule or party roster; publish `state.narrator.sheet`; fold the monster book, the generators or the turn order into this window (they stay their own windows; this one links to them).
 
-Defaults until the user says otherwise: Encounter lists monsters and stat-block tokens only, not the party's minions (they are in the Party tab). An event sends text and rolls only; placing a prepared group of tokens from an event is a later step.
+Ruled 2026-12-01: Encounter lists monsters and stat-block tokens only, not the party's minions (they are in the Party tab). An event sends text and rolls only; placing a prepared group of tokens from an event is a later step.
 
 ---
 
