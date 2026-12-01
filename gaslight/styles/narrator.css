@@ -568,3 +568,47 @@
 .nsform .wide {
   grid-column: 1 / -1
 }
+
+.nsmon {
+  padding: var(--space-2) 0;
+  border-top: 1px solid var(--edge)
+}
+
+.nsmon.down {
+  opacity: .6
+}
+
+.nsname {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  text-align: left;
+  font: inherit;
+  color: var(--text);
+  background: none;
+  border: none;
+  cursor: pointer
+}
+
+.nsname:hover {
+  color: var(--gold-bright)
+}
+
+.nsdown {
+  font-size: calc(10px * var(--fs));
+  text-transform: uppercase;
+  color: var(--danger)
+}
+
+.nsmark {
+  display: inline-flex;
+  color: var(--gold-bright)
+}
+
+.nsmark svg {
+  width: 13px;
+  height: 13px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7
+}

@@ -22,7 +22,7 @@ import { showMonster } from './narrator.js';
 import { isPlayerMode } from './session.js';
 import { conditionPickerHTML, wireConditionPicker } from './conditions.js';
 import { menuButtonsHTML, wireMenuButtons } from './tokenmenu.js';
-import { damageBox, vitalsHTML, tokenWounds, damageToken } from './cardtop.js';
+import { damageBox, vitalsHTML, tokenWounds, damageToken, stepVital } from './cardtop.js';
 import { addCombatant, renderInit } from './initiative.js';
 import { d20 } from './dice.js';
 import { revealWin } from './dock.js';
@@ -52,6 +52,35 @@ export function refreshMonsterCard() {
 }
 
 const SLOTS = [['melee_attack', 'Melee'], ['ranged_attack', 'Ranged'], ['spell', 'Spell']];
+
+/**
+ * A monster token's attacks, each made as the roll tray takes it:
+ * [{ name, slot, make() -> { roll, opts } }]. The card and the Narrator sheet
+ * both roll through these.
+ */
+export function monsterAttacks(it, m) {
+  return SLOTS.filter(([slot]) => m[slot]?.name).map(([slot]) => ({
+    name: m[slot].name,
+    slot,
+    make: () => {
+      const pl = monsterPL(m);
+      const atk = m[slot];
+      const desc = atk.effect || atk.description || '';
+      return {
+        roll: {
+          charName: it.name || m.name,
+          label: `${atk.name}${pl !== (m.pl || 0) ? ` · PL ${pl}` : ''}`,
+          mod: monsterCheck(m, attackCheck(m, slot)),
+          attack: true,
+          damage: { formula: monsterDamage(m, slot) || '', type: cleanType(atk.damage_type) },
+          note: desc,
+        },
+        // B12: aimed from this token. A melee slot with no range written is Melee.
+        opts: { desc, aim: { range: atk.range || (slot === 'melee_attack' ? 'Melee' : ''), from: () => it } },
+      };
+    },
+  }));
+}
 
 export function showMonsterCard(it) {
   // The book is the narrator's. A player never opens it; a narrator checking
@@ -183,31 +212,11 @@ export function showMonsterCard(it) {
     }
 
     if (a.startsWith('atk:')) {
-      const slot = a.slice(4);
-      const atk = m[slot];
-      const formula = monsterDamage(m, slot);
-      const type = cleanType(atk.damage_type);
-      return askRoll({
-        charName: it.name || m.name,
-        label: `${atk.name}${pl !== (m.pl || 0) ? ` · PL ${pl}` : ''}`,
-        mod: monsterCheck(m, attackCheck(m, slot)),
-        attack: true,
-        damage: { formula: formula || '', type },
-        note: atk.effect || atk.description || '',
-      }, {
-        desc: atk.effect || atk.description || '',
-        // B12: aimed from this token. A melee slot with no range written is Melee.
-        aim: { range: atk.range || (slot === 'melee_attack' ? 'Melee' : ''), from: () => it },
-      }, rollCheck);
+      const made = monsterAttacks(it, m).find(x => x.slot === a.slice(4))?.make();
+      return made && askRoll(made.roll, made.opts, rollCheck);
     }
 
-    /* The steppers move the number on the card, not the hidden tally behind
-       it. With a ceiling the card reads what is LEFT, so − wounds it and +
-       heals it; with no ceiling it reads what it has TAKEN, so they swap. */
-    if (a === 'dmg-') it.taken = it.hpMax ? Math.min(it.hpMax, it.taken + 1) : Math.max(0, it.taken - 1);
-    if (a === 'dmg+') it.taken = it.hpMax ? Math.max(0, it.taken - 1) : it.taken + 1;
-    if (a === 'ar-') it.armor = Math.max(0, (it.armor || 0) - 1);
-    if (a === 'ar+') it.armor = (it.armor || 0) + 1;
+    stepVital(it, a);
     if (a === 'dmg') {
       if (!damageToken(it, dmg.value(card))) return;
       dmg.open = false;

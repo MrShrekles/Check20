@@ -31,7 +31,7 @@ import { w2s, drawnY } from './geometry.js';
 import { conditionPickerHTML, wireConditionPicker } from './conditions.js';
 import { showPopFor } from './props.js';
 import { menuButtonsHTML, wireMenuButtons } from './tokenmenu.js';
-import { damageBox, vitalsHTML, tokenWounds, damageToken } from './cardtop.js';
+import { damageBox, vitalsHTML, tokenWounds, damageToken, stepVital } from './cardtop.js';
 import { addCombatant, renderInit } from './initiative.js';
 import { d20 } from './dice.js';
 import { revealWin } from './dock.js';
@@ -308,15 +308,9 @@ function act(a, it, stat, card) {
     return refreshStatCard();
   }
 
-  /* The steppers move the number on the card, not the hidden tally behind it.
-     With a ceiling the card reads what is LEFT, so − wounds it and + heals it;
-     with no ceiling it reads what it has TAKEN, so they swap. The same rule
-     the monster card follows, because it is the same number. */
+  // The same steppers as the monster card (cardtop.js).
   it.taken ||= 0;
-  if (a === 'dmg-') it.taken = it.hpMax ? Math.min(it.hpMax, it.taken + 1) : Math.max(0, it.taken - 1);
-  if (a === 'dmg+') it.taken = it.hpMax ? Math.max(0, it.taken - 1) : it.taken + 1;
-  if (a === 'ar-') it.armor = Math.max(0, (it.armor || 0) - 1);
-  if (a === 'ar+') it.armor = (it.armor || 0) + 1;
+  stepVital(it, a);
   if (a === 'dmg') {
     if (!damageToken(it, dmg.value(card))) return;
     dmg.open = false;

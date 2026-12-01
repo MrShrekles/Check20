@@ -239,12 +239,23 @@ export function listAct(a, stat, ctx) {
 /** Roll one of a block's attacks, through the tray like everything else. */
 export function rollAttack(stat, atk, who = 'Token') {
   if (!atk) return;
-  askRoll({
+  const { roll, opts } = attackOf(stat, atk, who);
+  askRoll(roll, opts, rollCheck);
+}
+
+/* An attack as the roll tray takes it. */
+const attackOf = (stat, atk, who) => ({
+  roll: {
     charName: who,
     label: `${atk.name} · ${CHECK_LABEL[atk.check]}`,
     mod: attackMod(stat, atk),
     attack: true,
     damage: { formula: attackDamage(stat, atk), type: atk.type || '' },
     note: atk.note || '',
-  }, { desc: atk.note || '' }, rollCheck);
-}
+  },
+  opts: { desc: atk.note || '' },
+});
+
+/** A block's attacks, named, each ready to make: [{ name, make() }]. The Narrator sheet rolls these. */
+export const statAttacks = (stat, who = 'Token') => (stat?.attacks || [])
+  .map(atk => ({ name: atk.name || 'Attack', make: () => attackOf(stat, atk, who) }));

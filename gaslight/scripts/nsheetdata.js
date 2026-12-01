@@ -165,3 +165,39 @@ export function spreadRoll(asked, answered, own) {
     damage: retyped ? answered.damage : own.damage,
   };
 }
+
+/* ---- the encounter ---- */
+
+/** A monster or stat-block token with no wounds left. One with no most has no "down". */
+export const isDown = it => !!it?.hpMax && (+it.taken || 0) >= it.hpMax;
+
+/* "Crate 2" is one of the Crates. */
+const baseName = name => String(name || '').trim().replace(/\s+\d+$/, '') || 'Token';
+
+/**
+ * The scene's monsters and stat-block tokens, grouped by kind: a book monster
+ * by its book name, a stat block by its token's name less the number. The
+ * party's minions are not here (they are in the Party tab).
+ *
+ * `orderIds` is the turn order's token ids: while a fight runs, groups and
+ * their members follow it; those not in it come after, by name.
+ * @returns {{ key: string, label: string, members: object[] }[]}
+ */
+export function encounterGroups(items, orderIds = []) {
+  const turn = new Map(orderIds.map((id, i) => [id, i]));
+  const at = it => (turn.has(it.id) ? turn.get(it.id) : Infinity);
+  const byName = (a, b) => String(a).localeCompare(String(b), undefined, { numeric: true });
+  const inOrder = (a, b) => (at(a) === at(b) ? byName(a.name, b.name) : at(a) - at(b));
+  const groups = new Map();
+  for (const it of items || []) {
+    if (it?.kind !== 'token' || it.minionOf || it.charId || it.playerUid || !(it.monster || it.stat)) continue;
+    const label = it.monster || baseName(it.name);
+    const key = (it.monster ? 'm:' : 's:') + label;
+    if (!groups.has(key)) groups.set(key, { key, label, members: [] });
+    groups.get(key).members.push(it);
+  }
+  const out = [...groups.values()];
+  for (const g of out) g.members.sort(inOrder);
+  const first = g => Math.min(...g.members.map(at));
+  return out.sort((a, b) => (first(a) === first(b) ? byName(a.label, b.label) : first(a) - first(b)));
+}

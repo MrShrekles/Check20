@@ -87,6 +87,22 @@ export function tokenWounds(it) {
 }
 
 /**
+ * The Armor and Wounds steppers on a monster or a stat-block token. They move
+ * the number shown (tokenWounds), not the hidden tally behind it.
+ * @returns {boolean} false when the action was not one of them
+ */
+export function stepVital(it, action) {
+  const taken = Math.max(0, Math.round(+it.taken || 0));
+  const armor = Math.max(0, Math.round(+it.armor || 0));
+  if (action === 'dmg-') it.taken = it.hpMax ? Math.min(it.hpMax, taken + 1) : Math.max(0, taken - 1);
+  else if (action === 'dmg+') it.taken = it.hpMax ? Math.max(0, taken - 1) : taken + 1;
+  else if (action === 'ar-') it.armor = Math.max(0, armor - 1);
+  else if (action === 'ar+') it.armor = armor + 1;
+  else return false;
+  return true;
+}
+
+/**
  * Damage to a monster or a stat-block token: Armor takes it first, the rest
  * is Wounds taken (never past its most, when it has one).
  * @returns {{ dmg: number, toArmor: number, toWounds: number, down: boolean }|null}

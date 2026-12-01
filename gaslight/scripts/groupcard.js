@@ -74,12 +74,26 @@ function damageAll(items, amount) {
     if (ch) {
       const r = applyDamage(ch, n);
       if (r) told.push(`${ch.name || 'Unnamed'} −${r.dmg}${r.downed ? ' (down)' : ''}`);
-    } else if (it.monster || it.hpMax) {
+    } else if (it.monster || it.stat || it.hpMax) {
       const r = damageToken(it, n);
       told.push(`${it.name || 'Token'} −${n}${r?.down ? ' (down)' : ''}`);
     }
   }
   return told;
+}
+
+/**
+ * Damage everything in a list (characters through their sheet, monsters and
+ * stat blocks Armor first) and say so in the chat. The group card and the
+ * Narrator sheet both use it. False when there was nothing to damage.
+ */
+export function damageTokens(items, amount) {
+  const told = damageAll(items, amount);
+  if (!told?.length) return false;
+  addMsg({ type: 'sys', text: `Damage: ${told.join(', ')}.`, time: now() });
+  toast(`${told.length} took it`);
+  for (const it of items) { const ch = charOf(it); if (ch) reconcile(ch); }
+  return true;
 }
 
 /** Put a condition on everything that can hold one, or take it off everything.
@@ -211,11 +225,8 @@ export function showGroupCard() {
 
     if (a === 'dmg') {
       const input = card.querySelector('[data-gc-dmg]');
-      const told = damageAll(live, input.value);
-      if (!told?.length) return toast('Nothing there to damage');
+      if (!damageTokens(live, input.value)) return toast('Nothing there to damage');
       input.value = '';
-      addMsg({ type: 'sys', text: `Damage: ${told.join(', ')}.`, time: now() });
-      toast(`${told.length} took it`);
     }
 
     if (a === 'cond-on' || a === 'cond-off') {

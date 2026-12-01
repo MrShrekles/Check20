@@ -394,7 +394,7 @@ function shadeFor(hex, n) {
   return '#' + [0, 1, 2].map(i => ch(i).toString(16).padStart(2, '0')).join('');
 }
 
-async function placeMonsterToken(m) {
+export async function placeMonsterToken(m) {
   /* The book's own picture, if it has one. Fetched first, so the token lands
      wearing it and undo and redo carry it. */
   const art = m.art

@@ -9,7 +9,7 @@
 
 import {
   NSHEET_TABS, STARTERS, emptySheet, sheetOf, entryOf, addEntry, editEntry, removeEntry, moveEntry,
-  togglePin, movePin, pinned, attackRoll, eventRoll, spreadRoll,
+  togglePin, movePin, pinned, attackRoll, eventRoll, spreadRoll, encounterGroups, isDown,
 } from '../scripts/nsheetdata.js';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -99,6 +99,36 @@ ok(read('gaslight/table.html').includes('id="winNsheetBody"'), 'with a place in 
   const rolls = read('gaslight/scripts/nsheetrolls.js');
   ok(rolls.includes('askRoll(attackRoll(a),') && rolls.includes('rollCheck)') && !rolls.includes('rollMessage'), 'quick attacks go through the roll tray, no second roll path');
   ok(rolls.includes("rollDice({ charName: 'Narrator'"), 'dice go the chat\'s usual way, as the Narrator');
+}
+
+/* ---- Encounter ---- */
+{
+  const t = (id, name, extra = {}) => ({ id, kind: 'token', name, ...extra });
+  const items = [
+    t('a', 'Skeleton 10', { monster: 'Skeleton' }), t('b', 'Skeleton 2', { monster: 'Skeleton' }), t('c', 'Skeleton', { monster: 'Skeleton' }),
+    t('d', 'Crate 1', { stat: {} }), t('e', 'Crate 2', { stat: {} }), t('f', 'Bandit', { stat: {} }),
+    t('g', 'Rat', { stat: {}, minionOf: 'm1' }), t('h', 'Ann', { charId: 'c1' }), t('i', 'Marker'), { id: 'j', kind: 'lamp' },
+  ];
+  const quiet = encounterGroups(items);
+  is(quiet.map(g => `${g.label} x${g.members.length}`), ['Bandit x1', 'Crate x2', 'Skeleton x3'], 'grouped by kind, by name; minions, characters and markers left out');
+  is(quiet[2].members.map(m => m.name), ['Skeleton', 'Skeleton 2', 'Skeleton 10'], 'members by name, numbers counted');
+  const fight = encounterGroups(items, ['a', 'h', 'e']);
+  is(fight.map(g => g.label), ['Skeleton', 'Crate', 'Bandit'], 'in turn order while a fight runs, the rest after by name');
+  is([fight[0].members[0].name, fight[1].members[0].name], ['Skeleton 10', 'Crate 2'], 'and its members too');
+  is([isDown({ hpMax: 5, taken: 5 }), isDown({ hpMax: 5, taken: 4 }), isDown({ taken: 99 })], [true, false, false], 'down at no wounds left; a tally has no down');
+
+  const { stepVital } = await import('../scripts/cardtop.js');
+  const m = { hpMax: 5, taken: 0, armor: 0 };
+  stepVital(m, 'dmg-'); stepVital(m, 'ar+'); stepVital(m, 'ar-'); stepVital(m, 'ar-');
+  is([m.taken, m.armor, stepVital(m, 'close')], [1, 0, false], 'one set of steppers for the cards and the sheet');
+  const tally = { taken: 2 };
+  stepVital(tally, 'dmg+');
+  is(tally.taken, 3, 'a tally goes up on plus');
+
+  const enc = read('gaslight/scripts/nsheetencounter.js');
+  ok(enc.includes('damageTokens(g.members') && enc.includes('placeMonsterToken(m)') && enc.includes('vitalsHTML(') && !enc.includes('damageToken(it'),
+    "damage, Place and the vitals are the table's own");
+  for (const f of ['monstercard', 'statcard']) ok(read(`gaslight/scripts/${f}.js`).includes('stepVital(it, a)'), `${f}.js uses the shared steppers`);
 }
 
 console.log(`${pass} passed, ${fail} failed`);
