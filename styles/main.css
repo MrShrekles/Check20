@@ -352,6 +352,39 @@ b {
     box-shadow: var(--shadow);
 }
 
+/* Page pictures (S21, 2026-12-01): a wide banner at the top of a page or a
+   section. Pixel scenes stay crisp; tall art shows its upper part. */
+.page-art {
+    display: block;
+    width: 100%;
+    height: clamp(110px, 22vw, 220px);
+    margin: 0 0 var(--space-4);
+    object-fit: cover;
+    object-position: center;
+    background: var(--bg);
+    border: 1px solid var(--edge);
+    border-radius: var(--radius-md);
+}
+.page-art--pixel { image-rendering: pixelated; }
+.page-art--top { object-position: center 20%; }
+/* Over a type's header in a codex grid: the full row. */
+.spell-grid > .page-art { grid-column: 1 / -1; margin: var(--space-3) 0 0; }
+
+/* The two lanterns either side of the front page's splash. Hidden on a phone. */
+.hero-row {
+    display: flex;
+    align-items: flex-end;
+    gap: var(--space-2);
+}
+.hero-row .splash-screen { flex: 1; min-width: 0; }
+.hero-lantern {
+    width: 11%;
+    image-rendering: pixelated;
+}
+@media (max-width: 700px) {
+    .hero-lantern { display: none; }
+}
+
 .splash-screen {
     width: 100%;
     height: auto;

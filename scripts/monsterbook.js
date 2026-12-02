@@ -190,6 +190,12 @@ function toggleCollapseAll() {
     renderBook();
 }
 
+/* Art over a type's header (S21). Pictures in assets/, web copies where big. */
+const GROUP_ART = {
+    Construct: { src: "assets/images/Constructs.png", alt: "Constructs" },
+    Dragon: { src: "assets/web/images/Check20%20Dragons%202.webp", alt: "Dragons", top: true },
+};
+
 function renderBook() {
     const out = document.getElementById("bookOutput");
     if (!bookFiltered.length) {
@@ -216,6 +222,16 @@ function renderBook() {
         header.className = "spell-group-header";
         const count = groups.get(key).length;
         header.textContent = `${key}  (${count})`;
+        const art = GROUP_ART[key];
+        if (art) {
+            const img = document.createElement("img");
+            img.className = "page-art" + (art.top ? " page-art--top" : "");
+            img.src = art.src;
+            img.alt = art.alt;
+            img.loading = "lazy";
+            img.decoding = "async";
+            grid.appendChild(img);
+        }
         grid.appendChild(header);
 
         groups.get(key).forEach(m => grid.appendChild(createBookRow(m)));
