@@ -781,7 +781,7 @@ export function startSync() {
       if (!snap.exists() || snap.data()?.status === 'closed') stopPreload();
       else preloadMaps(snap.data()?.nextMapIds);
       takeRoomMood(snap.data()?.mood);   // the Narrator's table mood (S13)
-      takeSafety(snap.data()?.safety);   // the X-card (S20)
+      takeSafety(snap.data()?.safety, snap.data()?.hands);   // the X-card (S20) and raised hands
 
       const id = snap.data()?.sceneId;
       if (!id || id === following) return;
@@ -827,7 +827,7 @@ export function startSync() {
   let seen = false;
   unsubs.push(a.onSnapshot(roomRef, snap => {
     const data = snap.data() || {};
-    takeSafety(data.safety);   // the X-card (S20)
+    takeSafety(data.safety, data.hands);   // the X-card (S20) and raised hands
     const t = roomTurn(data);
     if (!t) return;
     if (!seen) { seen = true; lastTurn ||= t; return; }

@@ -49,6 +49,34 @@ export const xRaise = stamp => ({ safety: { at: stamp } });
 /** The room update that clears it, for everyone. */
 export const xClear = () => ({ safety: null });
 
+/* ---- the raised hand (2026-12-01) ----
+   Beside the X: a player raises a hand to be heard next. Not anonymous, the
+   point is that the Narrator knows who. One field on the room document,
+   `hands: { uid: { name, at } }`; a player writes only their own key, raising
+   or lowering it. The Narrator lowers them all once seen. A hand left up goes
+   stale with the X's clock. */
+
+/** The hands up, oldest first: [{ uid, name, at }]. */
+export function handsUp(room, now = Date.now()) {
+  return Object.entries(room?.hands || {})
+    .map(([uid, h]) => ({ uid, name: String(h?.name || 'A player'), at: stampMs(h?.at) || (h ? now : 0) }))
+    .filter(h => h.at && now - h.at <= X_FRESH_MS)
+    .sort((a, b) => a.at - b.at);
+}
+
+/** Is this uid's hand up? */
+export const handIsUp = (room, uid, now = Date.now()) => handsUp(room, now).some(h => h.uid === uid);
+
+/** The room update that raises `uid`'s hand. */
+export const handRaise = (uid, name, stamp) => ({ [`hands.${uid}`]: { name: String(name || 'A player').slice(0, 60), at: stamp } });
+/** The room update that lowers `uid`'s hand. */
+export const handLower = uid => ({ [`hands.${uid}`]: null });
+/** The Narrator's: every hand down. */
+export const handsClear = () => ({ hands: null });
+
+/** The hands as one line: "Ana, Bo". */
+export const handsLine = hands => hands.map(h => h.name).join(', ');
+
 /* ---- the whisper ---- */
 
 export const WHISPERS = 'Whispers';

@@ -4184,18 +4184,23 @@ body[data-page-title="Active-Sheet"] {
 .topbar-init-btn:active { transform: scale(0.96); }
 
 /* The X-card (S20): the button sits after Init; the line goes across the top. */
-.topbar-x-btn {
+.topbar-x-btn,
+.topbar-hand-btn {
     flex-shrink: 0;
-    padding: 5px 10px;
+    padding: 5px 9px;
     border-radius: var(--radius-pill);
-    border: 1px solid var(--danger);
+    border: 1px solid var(--line);
     background: none;
-    color: var(--danger);
+    color: var(--text-muted);
     font: inherit;
     font-size: calc(11px * var(--fs));
-    font-weight: 900;
+    font-weight: 700;
     cursor: pointer;
 }
+.topbar-x-btn:active { color: var(--danger); border-color: var(--danger); }
+/* The raised hand, beside the X (2026-12-01): lit while your hand is up. */
+.topbar-hand-btn small { margin-left: var(--space-1); color: var(--gold); }
+.topbar-hand-btn.on { color: var(--gold); border-color: var(--gold); }
 .xcard-banner {
     position: fixed;
     top: calc(env(safe-area-inset-top, 0px) + 8px);

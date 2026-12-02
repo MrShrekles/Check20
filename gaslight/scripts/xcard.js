@@ -4,26 +4,35 @@
 
    The X shows only in a room (sync.js turns it on when the room is live). A
    press raises it for every screen, this one at once. A player's OK hides it
-   here only; the Narrator's Clear takes it down for everyone. */
+   here only; the Narrator's Clear takes it down for everyone.
 
-import { X_TEXT, xAt, xShowing, xRaise, xClear, keepDismissal } from '../../scripts/check20/safety.js';
-import { session, isPlayerMode } from './session.js';
+   Beside it, the raised hand (2026-12-01): a player's press raises or lowers
+   their own; the Narrator sees who and lowers them all with one press. */
+
+import { X_TEXT, xAt, xShowing, xRaise, xClear, keepDismissal, handsUp, handIsUp, handRaise, handLower, handsClear, handsLine } from '../../scripts/check20/safety.js';
+import { session, isPlayerMode, PLAYER_CHAR_ID } from './session.js';
+import { state } from './state.js';
 import { $, toast } from './dom.js';
 
 const arc = () => window.__arc;
 let room = null;      // the room document's safety field, as last heard
 let dismissed = 0;    // the X this screen said OK to
 let localAt = 0;      // this screen's own press, until the server's time replaces it
+let hands = null;     // the room document's `hands` field, as last heard
+let handsSeen = new Set();   // uids already up, so a toast is for a new hand only
 
 /** The room is live (true) or gone (false): the button shows or hides. */
 export function setXCardLive(on) {
   const b = $('xCardBtn');
   if (b) b.hidden = !on;
-  if (!on) { room = null; paint(); }
+  const h = $('handBtn');
+  if (h) h.hidden = !on;
+  if (!on) { room = null; hands = null; handsSeen = new Set(); paint(); paintHands(); }
 }
 
-/** From the room listener: the room document's `safety` field. */
-export function takeSafety(safety) {
+/** From the room listener: the room document's `safety` and `hands` fields. */
+export function takeSafety(safety, roomHands) {
+  takeHands(roomHands);
   // A press from this screen reads back with no time until the server stamps it.
   if (safety && safety.at == null && xAt(room)) return;
   const next = { safety: safety || null };
@@ -92,7 +101,52 @@ async function clear() {
   }
 }
 
+/* ---- the raised hand ---- */
+
+function takeHands(next) {
+  hands = { hands: next || null };
+  const up = handsUp(hands);
+  /* The Narrator hears of a new hand; a player sees it on the button. */
+  if (!isPlayerMode()) {
+    const fresh = up.filter(h => !handsSeen.has(h.uid));
+    if (fresh.length && session.room) toast(`${handsLine(fresh)} raised a hand`);
+  }
+  handsSeen = new Set(up.map(h => h.uid));
+  paintHands();
+}
+
+function paintHands() {
+  const b = $('handBtn');
+  if (!b) return;
+  const up = handsUp(hands);
+  const mine = isPlayerMode() && handIsUp(hands, arc()?.uid);
+  const lit = isPlayerMode() ? mine : up.length > 0;
+  b.classList.toggle('on', lit);
+  b.innerHTML = `&#9995;${up.length ? `<small>${up.length}</small>` : ''}`;
+  b.title = isPlayerMode()
+    ? (mine ? 'Lower your hand' : 'Raise your hand to be heard next') + (up.length ? `. Up: ${handsLine(up)}` : '')
+    : (up.length ? `Hands up: ${handsLine(up)}. Press to lower them all.` : 'No hands up');
+  b.setAttribute('aria-pressed', String(lit));
+}
+
+async function pressHand() {
+  const a = arc();
+  if (!a?.db || !a.uid || !session.room) return;
+  let change;
+  if (isPlayerMode()) {
+    const name = state.chars.find(c => c.id === PLAYER_CHAR_ID)?.name || a.user?.displayName || 'A player';
+    change = handIsUp(hands, a.uid) ? handLower(a.uid) : handRaise(a.uid, name, a.serverTimestamp());
+  } else {
+    if (!handsUp(hands).length) return;
+    change = handsClear();
+  }
+  try { await a.updateDoc(a.doc(a.db, 'rooms', session.room), change); }
+  catch (err) { console.warn('[gaslight] hand:', err); toast('That did not reach the room. Are you still connected?'); }
+}
+
 export function initXCard() {
   const b = $('xCardBtn');
   if (b) b.onclick = raise;
+  const h = $('handBtn');
+  if (h) h.onclick = pressHand;
 }

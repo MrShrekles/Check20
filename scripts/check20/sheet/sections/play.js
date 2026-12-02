@@ -54,8 +54,6 @@ import {
 import {
   recoveryOf, pressOnLeft, pressOn, longRest, resetDay, recoveryEntry, PO_TEXT, LR_TEXT,
 } from '../../recovery.js';
-import { partyRows } from '../../loyalty.js';
-import { loyaltyActionsHtml, useLoyaltyAction } from '../loyaltyrow.js';
 
 /* ---- the model: pure ---- */
 
@@ -456,17 +454,6 @@ function stanceBlock(host, ch) {
 
 /* The chips, and under them what each condition on the character does and
    for how long, which a phone cannot show as a hover. */
-/* Loyalty at the table (S16): Rally and Got Your Back, for one tap in a
-   fight. Everything else about loyalty is its own tab (S18). */
-function loyaltyBlock(host, ch) {
-  const rows = partyRows(ch, host.room?.() || null);
-  if (!rows.length) return '';
-  return `<div class="sblock"><h4>Loyalty</h4>${rows.map((r, i) => `
-    <div class="loyrow">
-      <span class="npcname">${esc(r.name)} <b>${r.loyalty}</b></span>${loyaltyActionsHtml(r, i)}
-    </div>`).join('')}</div>`;
-}
-
 function conditionsBlock(host, ch) {
   const list = host.data('conditions');
   if (!Array.isArray(list) || !list.length) {
@@ -525,7 +512,7 @@ function render(host, el) {
   }
 
   const draw = () => {
-    el.innerHTML = checksHtml(ch) + healthHtml(ch) + recoveryHtml(ch) + stanceBlock(host, ch) + loyaltyBlock(host, ch) + conditionsBlock(host, ch);
+    el.innerHTML = checksHtml(ch) + healthHtml(ch) + recoveryHtml(ch) + stanceBlock(host, ch) + conditionsBlock(host, ch);
   };
   const changed = what => host.changed(ch, what);
   const noteKey = ch.id || ch.name || '';
@@ -558,7 +545,6 @@ function render(host, el) {
     }
     if (t.dataset.cond) { toggleCondition(ch, t.dataset.cond); return changed('conditions'); }
     if (t.dataset.stance) { useStance(host, ch, t.dataset.stance); return; }
-    if (useLoyaltyAction(host, ch, el, t)) return;
     if (t.dataset.condDur) {
       const name = t.dataset.condDur;
       setDuration(ch, name, roundsLeft(ch, name) + +t.dataset.adj, !!ch.condClears?.[name]);

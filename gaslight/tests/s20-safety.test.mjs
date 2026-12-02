@@ -11,6 +11,7 @@
 import {
   X_TEXT, X_FRESH_MS, xAt, xShowing, xRaise, xClear,
   WHISPERS, WHISPER_TITLE, WHISPER_MAX, isWhisper, whisperEntry, whisperReplies, keepDismissal,
+  handsUp, handIsUp, handRaise, handLower, handsClear, handsLine,
 } from '../../scripts/check20/safety.js';
 import { visibilityOf, canSee } from '../../scripts/check20/journalvis.js';
 import { readFileSync } from 'node:fs';
@@ -104,6 +105,21 @@ const read = p => readFileSync(new URL(p, import.meta.url), 'utf8');
   const enc = read('../scripts/nsheetencounter.js');
   ok(enc.includes('function unseen(it)') && (enc.match(/unseen\(it\)/g) || []).length >= 3, 'hidden tokens sit out Damage all and roll for all');
   ok(cards.includes('await dlg._reply(text)') && cards.includes('did not reach the Narrator'), 'Sent only when the reply reached the room');
+}
+
+/* ---- the raised hand (2026-12-01) ---- */
+{
+  const now = 1_000_000_000;
+  const room = { hands: { b: { name: 'Bo', at: now - 500 }, a: { name: 'Ana', at: now - 900 }, gone: null, old: { name: 'Old', at: now - X_FRESH_MS - 1 } } };
+  is(handsUp(room, now).map(h => h.name), ['Ana', 'Bo'], 'hands up, oldest first; lowered and stale ones left out');
+  ok(handIsUp(room, 'b', now) && !handIsUp(room, 'gone', now), 'whose hand is up');
+  is(handsLine(handsUp(room, now)), 'Ana, Bo', 'the names on one line');
+  is(handsUp({ hands: { c: { name: 'Cy', at: null } } }, now).map(h => h.at), [now], 'a press not yet stamped counts as now');
+  is(handRaise('u1', 'Cy', 'T'), { 'hands.u1': { name: 'Cy', at: 'T' } }, 'a raise writes only its own key');
+  is(handLower('u1'), { 'hands.u1': null }, 'a lower clears only its own key');
+  is(handsClear(), { hands: null }, 'the Narrator lowers them all');
+  is(handsUp(null, now), [], 'no room, no hands');
+  ok(read('../table.html').includes('id="handBtn"') && read('../../companion/active-sheet.html').includes('id="btn-hand"'), 'the hand sits beside the X in both apps');
 }
 
 console.log(`${pass} passed, ${fail} failed`);

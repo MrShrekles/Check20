@@ -132,7 +132,9 @@
 
   /* ---- type ---- */
   --font-body: 'Candara', 'Gill Sans', 'Optima', 'Segoe UI', system-ui, sans-serif;
-  --font-head: 'Playfair Display', Georgia, serif;
+  /* Headings use the body face (2026-12-01): Playfair Display was hard to read
+     at sheet sizes. The token stays so headings can change in one place. */
+  --font-head: var(--font-body);
   --font-mono: ui-monospace, 'Cascadia Mono', Consolas, monospace;
   /* The chat's reading face: Atkinson Hyperlegible, made for low vision and
      easy on dyslexic readers. Loaded from Google Fonts by the pages with a

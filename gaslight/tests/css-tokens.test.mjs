@@ -141,9 +141,9 @@ for (const s of ['danger', 'warn', 'ok', 'info']) {
   }
 }
 
-// The Companion's pages load Playfair Display, as the table's do, for --font-head.
-for (const p of ['active-sheet', 'narrator', 'home', 'create-char', 'moderation']) {
-  ok(read(`companion/${p}.html`).includes('fonts.googleapis.com/css2?family=Playfair+Display'), `companion/${p}.html loads Playfair Display`);
+// Playfair Display is gone (2026-12-01, hard to read): no page loads it.
+for (const p of ['companion/active-sheet', 'companion/narrator', 'companion/home', 'companion/create-char', 'companion/moderation', 'gaslight/index', 'gaslight/table']) {
+  ok(!read(`${p}.html`).includes('Playfair'), `${p}.html does not load Playfair Display`);
 }
 
 // The website: every page that loads main.css loads tokens.css first (spec S3),

@@ -228,13 +228,6 @@
   min-width: 28px
 }
 
-.loygained {
-  width: 12px;
-  text-align: center;
-  font-size: calc(11px * var(--fs));
-  color: var(--ok)
-}
-
 .loymore {
   padding: 0 var(--space-1);
   color: var(--text-muted);

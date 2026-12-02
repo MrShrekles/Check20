@@ -196,7 +196,7 @@ is(bio.bioValue('name', null), '', 'null is empty');
   m.unmount();
   ok(!el.on.click, 'unwired on unmount');
   const play = read('scripts/check20/sheet/sections/play.js');
-  ok(play.includes('loyaltyActionsHtml(r, i)') && !play.includes('data-scene'), 'Play keeps Rally and Got Your Back, and no Scene');
+  ok(!play.includes('data-rally') && !play.includes('data-back') && !play.includes('data-scene'), 'Play has no loyalty buttons (2026-12-01: they are actions in the rules)');
 }
 
 /* ---- hosts ---- */
@@ -224,7 +224,7 @@ is(bio.bioValue('name', null), '', 'null is empty');
   ok(read('gaslight/table.html').includes('../styles/sheet/bio.css'), 'the table links the stylesheet');
   ok(read('companion/active-sheet.html').includes('../styles/sheet/bio.css'), 'and the Companion');
   ok(read('companion/active-sheet.html').includes('id="play-tab-loyalty"') && read('scripts/active-sheet.js').includes("mountSheetSection('loyalty', el)"), 'the Companion has the Loyalty tab (S18)');
-  for (const f of ['../scripts/check20/sheet/sections/loyalty.js', '../scripts/check20/sheet/loyaltyrow.js']) ok(sw.includes(`'${f}'`), `PRECACHE has ${f}`);
+  ok(sw.includes("'../scripts/check20/sheet/sections/loyalty.js'"), 'PRECACHE has the Loyalty section');
   const as = read('scripts/active-sheet.js');
   ok(as.includes("mountSheetSection('bio'"), 'the Companion mounts it');
   /* S8: Change opens the shared chooser's species drill, not the old modal. */

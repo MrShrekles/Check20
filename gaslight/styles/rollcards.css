@@ -848,7 +848,12 @@
 /* ---- the X-card (S20) ----
    The button sits with the room; the line goes across the top of every screen
    in the room until it is cleared. */
-.xcardbtn { font-weight: 800; color: var(--danger); border-color: rgb(var(--danger-rgb) / .5) }
+.xcardbtn { font-weight: 700; color: var(--text-muted); border-color: var(--line); background: none }
+.xcardbtn:hover { color: var(--danger); border-color: rgb(var(--danger-rgb) / .5); box-shadow: none }
+/* The raised hand, beside the X (2026-12-01): lit while a hand is up. */
+.handbtn { color: var(--text-muted); border-color: var(--line); background: none }
+.handbtn small { margin-left: var(--space-1); font-weight: 700; color: var(--gold-bright) }
+.handbtn.on { color: var(--gold-bright); border-color: var(--gold-dark) }
 .xcard-banner {
   position: fixed;
   top: var(--space-3);

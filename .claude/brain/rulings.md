@@ -53,7 +53,7 @@ What the user has ruled, one line each, with where the rule lives in code. Read 
 
 ## Journal and chat
 - The Narrator sheet (2026-12-01): Encounter lists monsters and stat-block tokens only (minions stay in the Party panel); an event sends text and rolls only. Spec S19.
-- Safety signals (2026-12-01, all five recommendations in `docs/plans/safety-signals.md`, spec S20): the X-card shows on every screen in the room and is anonymous (nothing stored names who pressed it); a player can only reply to a Narrator whisper, not start one; a whisper posts no chat line; layout 1 (the X in both top bars, Whisper on the player's Party row). No Firestore rules change.
+- Safety signals (2026-12-01, all five recommendations in `docs/plans/safety-signals.md`, spec S20): the X-card shows on every screen in the room and is anonymous (nothing stored names who pressed it); a player can only reply to a Narrator whisper, not start one; a whisper posts no chat line; layout 1 (the X in both top bars, Whisper on the player's Party row). No Firestore rules change. The X button is quiet (muted until hovered) (2026-12-01). A raised hand sits beside it (2026-12-01): a player raises or lowers their own, it names them, the Narrator gets a toast and lowers all hands with one press. `hands` on the room document; rule in `scripts/check20/safety.js`.
 - A shared entry's Narrator notes go to players. Each entry also has a hidden box only the Narrator sees (`j.secret`), never sent to the room. `gaslight/scripts/journal.js`, `journalshare.js`.
 - Chat: a screen shows the last 200 to 400 messages (300 built). The full log is kept apart and can be downloaded from Settings. `scripts/check20/chatlog.js`, `gaslight/scripts/chatarchive.js`.
 
@@ -71,7 +71,7 @@ What the user has ruled, one line each, with where the rule lives in code. Read 
 - Monster attack names may repeat across monsters (2026-11-28): the same name on the same body plan is familiar and quick for a Narrator. Do not rename for variety. The 2026-11-28 rename (N/monsterbase-attacks.md) stays, but is not a pattern to repeat.
 
 ## Loyalty (2026-11-28; draft docs/plans/loyalty-draft.md, spec S16)
-- The Loyalty tab is laid out as the user drew it (2026-12-01): the rules collapsed on top (scene ideas inside, read, never rolled), Party rows of name, - n +, note (added from the room's players by autocomplete, showing character and player), Contacts rows of name, type (NPC, Monster, Business, Faction, Other), - n +, location, origin, note. No Gain, Spend or Scene buttons: a step up is the rest's one gain. Rally and Got Your Back live on Play only. `scripts/check20/sheet/sections/loyalty.js`.
+- The Loyalty tab is laid out as the user drew it (2026-12-01): the rules collapsed on top (scene ideas inside, read, never rolled), Party rows of name, - n +, note (added from the room's players by autocomplete, showing character and player), Contacts rows of name, type (NPC, Monster, Business, Faction, Other), - n +, location, origin, note. No Gain, Spend or Scene buttons: a step up is the rest's one gain, and no tick marks it. Rally, Got Your Back and Call in a Favor have no buttons anywhere (2026-12-01): they are actions in the rules, used like any other. `scripts/check20/sheet/sections/loyalty.js`.
 - Spending loyalty lowers the same number: a 3-point favor drops a Devoted (+5) contact to Friendly (+2).
 - The actions, as written by the user, in `data/glossary.json`: Rally (Half-Action, spend 1, the creature gains an extra Off-Action this round), Got Your Back (Half-Action, spend any amount, the creature adds it to their next check), Call in a Favor (Downtime, spend with an NPC or faction; the Narrator sets the cost by the risk to them).
 - Clearing the Air is a scene: each gains 1 loyalty with the other on a success, or loses 1 on a failure.
@@ -83,6 +83,7 @@ What the user has ruled, one line each, with where the rule lives in code. Read 
 - Morale Check is dropped from the glossary and the reference page (2026-11-28). Demoralize stays, as an Off-Action.
 
 ## Look and words
+- No Playfair Display (2026-12-01, hard to read): `--font-head` is the body face, and no page loads Playfair. `styles/tokens.css`.
 - The user does not use the light theme (2026-12-01): no hand checks for it. It still has to build and pass the token tests.
 - God family trees are free to add (2026-12-01): Dragon, Insect, Wolf, Fey, Infernal and the like, in `tree` on `data/gods.json` (comma-separated).
 - The glossary is a quick reference, not the full rules (2026-12-01).

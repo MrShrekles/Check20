@@ -1926,6 +1926,42 @@ function paintXCard() {
         <button type="button" class="xcard-btn" data-x="ok">OK</button>`;
 }
 
+/* ---- the raised hand (2026-12-01; rule in scripts/check20/safety.js) ----
+   Beside the X: press to raise your hand, press again to lower it. The
+   Narrator sees who and lowers them all. */
+let _hands = null;
+
+function wireHand(room) {
+    const btn = document.getElementById('btn-hand');
+    if (!btn || btn.dataset.wired) return;
+    btn.dataset.wired = '1';
+    btn.hidden = false;
+    btn.addEventListener('click', () => whenCheck20(async () => {
+        const arc = window.__arc, S = C20().safety;
+        if (!arc?.db || !arc.uid) return;
+        const change = S.handIsUp(_hands, arc.uid)
+            ? S.handLower(arc.uid)
+            : S.handRaise(arc.uid, state.char?.name || 'A player', arc.serverTimestamp());
+        try { await arc.updateDoc(arc.doc(arc.db, 'rooms', room), change); }
+        catch (err) { console.warn('[ARC] hand:', err); hostToast('That did not reach the room. Are you still connected?'); }
+    }));
+}
+
+function wearHands(hands) {
+    _hands = { hands: hands || null };
+    whenCheck20(() => {
+        const btn = document.getElementById('btn-hand');
+        const S = C20().safety;
+        if (!btn) return;
+        const up = S.handsUp(_hands);
+        const mine = S.handIsUp(_hands, window.__arc?.uid);
+        btn.classList.toggle('on', mine);
+        btn.setAttribute('aria-pressed', String(mine));
+        btn.innerHTML = `&#9995;${up.length ? `<small>${up.length}</small>` : ''}`;
+        btn.title = (mine ? 'Lower your hand' : 'Raise your hand to be heard next') + (up.length ? `. Up: ${S.handsLine(up)}` : '');
+    });
+}
+
 // True when the player is already looking at chat - no toast needed then.
 function chatPanelActive() {
     return !!document.getElementById('panel-chat')?.classList.contains('is-active');
@@ -2187,6 +2223,7 @@ document.addEventListener('arc:firebase-ready', () => {
 
     // The X-card (S20): the button shows while this phone is in a room.
     wireXCard(room);
+    wireHand(room);
 
     // Listen to room doc for gold + emoji reactions
     _roomUnsub = arc.onSnapshot(
@@ -2207,6 +2244,7 @@ document.addEventListener('arc:firebase-ready', () => {
 
             // The X-card (S20).
             wearXCard(data.safety);
+            wearHands(data.hands);
 
             // The Narrator's table mood (S13).
             wearRoomMood(data.mood);

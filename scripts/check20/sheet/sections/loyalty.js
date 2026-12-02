@@ -6,10 +6,10 @@
                players (autocomplete) or by name.
      Contacts  each: name, type, - band +, and under it location, origin, note.
 
-   The number is stepped by hand; a step up is the rest's one gain and the row
-   says so. Spending is just a step down. Rally and Got Your Back are on Play
-   (sheet/loyaltyrow.js); scenes are played at the table and their ideas read
-   here, never rolled.
+   The number is stepped by hand; a step up is the rest's one gain. Spending
+   is just a step down. Rally, Got Your Back and Call in a Favor are actions
+   in the rules, used like any other (2026-12-01: no buttons for them); scenes
+   are played at the table and their ideas read here, never rolled.
 
    Mounted by both apps through the host (scripts/check20/sheet/host.js): the
    table by gaslight/scripts/sheet.js, the Companion's Loyalty tab by
@@ -48,14 +48,13 @@ const fold = (key, title, body) =>
 
 const loyHtml = v => `<span class="npcloy ${loyaltyBand(v)}">${esc(loyaltyLabel(v))} <b>${loyaltySigned(v)}</b></span>`;
 
-/* - n + for one row, and a tick once it has gained this rest. `at` is the
-   row's data attributes, `badge` the number between the buttons. */
+/* - n + for one row. `at` is the row's data attributes, `badge` the number
+   between the buttons. No tick for the rest's gain (2026-12-01). */
 function stepper(ch, e, v, lo, at, label, badge) {
   const gained = !canGain(ch, e);
   return `<button type="button" class="pstep" ${at} data-step="-1" title="Down one (spend or lose)" aria-label="${esc(label)} down one"${v <= lo ? ' disabled' : ''}>&minus;</button>
         ${badge}
-        <button type="button" class="pstep" ${at} data-step="1" title="${gained ? 'Up one (already gained this long rest)' : 'Up one'}" aria-label="${esc(label)} up one"${v >= LOYALTY_MAX ? ' disabled' : ''}>+</button>
-        <span class="loygained" title="Gained since the last long rest">${gained ? '&#10003;' : ''}</span>`;
+        <button type="button" class="pstep" ${at} data-step="1" title="${gained ? 'Up one (already gained this long rest)' : 'Up one'}" aria-label="${esc(label)} up one"${v >= LOYALTY_MAX ? ' disabled' : ''}>+</button>`;
 }
 
 const toggle = (key, label) =>
