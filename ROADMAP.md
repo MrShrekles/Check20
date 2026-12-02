@@ -66,7 +66,7 @@ Hand check of 2026-11-28 (user's list; 1 to 14 and 17 passed)
 
 - [x] Safety signals (built 2026-12-01, notes N/s20-safety.md, spec S20): an X-card button in both top bars that stops every screen, anonymous; a Narrator Whisper from a player's Party row that pops up on that player only, with a Reply. No rules change. Check by hand: the list in the notes.
 
-- [x] Unused art on the website (built 2026-12-01, spec S21, notes N/s21-unused-art.md): a banner on 13 pages and two monster types, lanterns by the front splash, a faint sword for gear items with no art. Look at each page once.
+- [x] Unused art on the website (built 2026-12-01, spec S21, notes N/s21-unused-art.md): 15 banners on 10 pages, art over two monster types, lanterns by the front splash, a faint sword for gear items with no art. Look at each page once.
 
 Model queue (2026-12-01): no open build job. What is open in 1.1 and 1.2 is the user's (hand checks, the S21 page look).
 - [x] Glossary tips on the filled lists (checked 2026-11-28, no change): `tooltips.js` does not bind once; a MutationObserver decorates anything added later, and a fill before it starts is caught by its first whole-page pass, so the How To Play lists get tips. The sidebar never has tips: `#sidebar-placeholder` is skipped as site chrome (since the baseline), for every sidebar list, not just these. Lift that skip only if the user wants tips in the sidebar.
