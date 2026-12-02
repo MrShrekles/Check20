@@ -614,9 +614,10 @@ function buildEnchantedRow(it, term) {
             ${checkTags}
         </span>`;
 
+    /* An item with no art shows the pixel sword (S21). */
     const artHTML = it.image
         ? `<img src="${it.image}" class="codex-art" loading="lazy" decoding="async" alt="${it.name}" onerror="this.parentElement.remove()">`
-        : '';
+        : `<img src="assets/images/no-image-pixel-sword.png" class="codex-art codex-art--none" loading="lazy" decoding="async" alt="" onerror="this.parentElement.remove()">`;
 
     const detailHTML = `
         <div class="gear-detail-block">

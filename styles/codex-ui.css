@@ -164,6 +164,13 @@
 }
 
 /* ── Codex art (smaller inline image variant, e.g. gear items) ── */
+/* The stand-in for an item with no art (S21): small, crisp, quiet. */
+.codex-art--none {
+  max-height: 96px;
+  image-rendering: pixelated;
+  opacity: .55;
+}
+
 .codex-art-wrap {
   width: 100%;
   margin-bottom: 0.75rem;

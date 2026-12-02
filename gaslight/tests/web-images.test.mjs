@@ -56,6 +56,13 @@ ok(/web-images\.js[\s\S]*species-data\.js/.test(read('species.html')), 'the spec
 ok(/web-images\.js[\s\S]*create-char\.js/.test(read('companion/create-char.html')), 'and the Companion creator');
 ok(read('companion/service-worker.js').includes("'../scripts/web-images.js'"), 'the Companion caches it');
 
+/* S21: the unused art placed, one banner per page, big files by web copy. */
+for (const p of ['tables', 'unions', 'crafting', 'vehicles', 'lore', 'spellcasting', 'class', 'downtime', 'reference', 'worldbuilding']) {
+  ok(read(`${p}.html`).includes('class="page-art'), `${p}.html has its picture`);
+}
+ok(!/src="assets\/images\/(girl-mage|con-mage|giving-merchant|jetpakker|Magic%20Origins|Check20%20Dragons%202)\.png"/.test(
+  ['spellcasting', 'class', 'downtime', 'vehicles'].map(p => read(`${p}.html`)).join('') + read('scripts/monsterbook.js')), 'the big pictures go by their web copy');
+
 console.log(`\n  ${pass} passed, ${fail} failed\n`);
 for (const f of fails) console.log('  FAIL  ' + f + '\n');
 process.exit(fail ? 1 : 0);
