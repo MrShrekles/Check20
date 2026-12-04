@@ -2,7 +2,7 @@
   {
     "name": "Ironhide Brute",
     "_group": "Brute",
-    "origin": "Basic",
+    "origin": "Pure",
     "size": "Large",
     "rarity": "common",
     "environment": "Prime",
@@ -49,7 +49,7 @@
   {
     "name": "Necro-Brute",
     "_group": "Brute",
-    "origin": "Life",
+    "origin": "Death",
     "size": "Large",
     "rarity": "very rare",
     "environment": "Prime, Eclipse",
@@ -330,7 +330,7 @@
   {
     "name": "Skeleton",
     "_group": "Undead",
-    "origin": "Life",
+    "origin": "Death",
     "size": "Medium",
     "rarity": "common",
     "environment": "Prime, Fey, Dreamsea, Void, Ordealis, Eclipse",
@@ -345,12 +345,12 @@
     "feature_name": "Undeath",
     "feature_type": "Special",
     "feature_range": "Self",
-    "feature_effect": "If brought to 0 wounds, make a Physical check if you haven't taken solar damage or damage from silvered weapons. Per success gain [PL] healing, on a failure the undead is destroyed.",
+    "feature_effect": "If brought to 0 wounds, make a Physical check if you haven't taken solar damage or damage from silvered weapons. Per success gain [[PL]] healing, on a failure the undead is destroyed.",
     "feature_duration": "Instant",
     "feature_damage": "",
     "pl": 6,
-    "check_physical": 6,
-    "check_mental": 6,
+    "check_physical": 3,
+    "check_mental": 3,
     "melee_attack": {
       "name": "Shortsword",
       "equipped": true,
@@ -369,13 +369,23 @@
       "damage": "1",
       "damage_type": "Psychic"
     },
-    "features": [],
-    "art": ""
+    "features": [
+      {
+        "name": "Lungless",
+        "type": "Passive",
+        "range": "",
+        "effect": "Immune to the coughing condition",
+        "duration": "",
+        "damage": ""
+      }
+    ],
+    "art": "",
+    "silver": true
   },
   {
     "name": "Zombie",
     "_group": "Undead",
-    "origin": "Life",
+    "origin": "Death",
     "size": "Medium",
     "rarity": "common",
     "environment": "Prime, Fey, Dreamsea, Void, Ordealis, Eclipse",
@@ -390,7 +400,7 @@
     "feature_name": "Undeath",
     "feature_type": "Special",
     "feature_range": "Self",
-    "feature_effect": "If brought to 0 wounds, make a Physical check if you haven't taken solar damage or damage from silvered weapons. Per success gain [PL] healing, on a failure the undead is destroyed.",
+    "feature_effect": "If brought to 0 wounds, make a Physical check if you haven't taken solar damage or damage from silvered weapons. Per success gain [[PL]] healing, on a failure the undead is destroyed.",
     "feature_duration": "Instant",
     "feature_damage": "",
     "pl": 1,
@@ -432,7 +442,8 @@
         "damage": ""
       }
     ],
-    "art": ""
+    "art": "",
+    "silver": true
   },
   {
     "name": "Ice Elemental",
@@ -452,12 +463,12 @@
     "feature_name": "Splinter",
     "feature_type": "Passive",
     "feature_range": "Melee",
-    "feature_effect": "When struck with a physical melee attack, deal [PL] piercing damage to the melee attacker",
+    "feature_effect": "When struck with a physical melee attack, deal [[PL]] piercing damage to the melee attacker",
     "feature_duration": "",
     "feature_damage": "Piercing",
     "pl": 6,
-    "check_physical": 6,
-    "check_mental": 6,
+    "check_physical": 3,
+    "check_mental": 3,
     "melee_attack": {
       "name": "Claw",
       "equipped": true,
@@ -796,7 +807,8 @@
         "damage": ""
       }
     ],
-    "art": ""
+    "art": "",
+    "silver": true
   },
   {
     "name": "Ferrus Moncher",
@@ -1113,7 +1125,7 @@
         "name": "The Collector",
         "type": "Long Rest",
         "range": "",
-        "effect": "After each long rest, if any creature within the region is missing an eye taken by this monster, the GM rolls a Luck check. On a failure, another creature in the party wakes without an eye. No sound, no struggle, no memory. A trail of faint tracks and the smell of something wet leads away from camp.",
+        "effect": "After each long rest, if any creature within the region is missing an eye taken by this monster, the Narrator rolls a Luck check. On a failure, another creature in the party wakes without an eye. No sound, no struggle, no memory. A trail of faint tracks and the smell of something wet leads away from camp.",
         "duration": "",
         "damage": ""
       },
@@ -1910,7 +1922,7 @@
   {
     "name": "Marksmen",
     "_group": "Soldier",
-    "origin": "Basic",
+    "origin": "Pure",
     "size": "Medium",
     "rarity": "uncommon",
     "environment": "Prime",
@@ -1972,7 +1984,7 @@
   {
     "name": "Veteran",
     "_group": "Soldier",
-    "origin": "Basic",
+    "origin": "Pure",
     "size": "Medium",
     "rarity": "rare",
     "environment": "Prime",
@@ -2400,7 +2412,7 @@
   {
     "name": "Vampire (Avuţie)",
     "_group": "Undead",
-    "origin": "Life",
+    "origin": "Death",
     "size": "Medium",
     "rarity": "uncommon",
     "environment": "Prime, Eclipse",
@@ -2549,7 +2561,7 @@
   {
     "name": "Vampire (Tristeţe)",
     "_group": "Undead",
-    "origin": "Life",
+    "origin": "Death",
     "size": "Medium",
     "rarity": "uncommon",
     "environment": "Prime, Eclipse",
@@ -2644,7 +2656,7 @@
   {
     "name": "Vampire (Tărie)",
     "_group": "Undead",
-    "origin": "Life",
+    "origin": "Death",
     "size": "Medium",
     "rarity": "uncommon",
     "environment": "Prime, Eclipse",
@@ -2715,7 +2727,7 @@
   {
     "name": "Ghoul",
     "_group": "Undead",
-    "origin": "Life",
+    "origin": "Death",
     "size": "Medium",
     "rarity": "rare",
     "environment": "Prime, Eclipse",
@@ -2767,7 +2779,7 @@
         "name": "Undeath",
         "type": "Special",
         "range": "Self",
-        "effect": "If brought to 0 wounds, make a Physical check if you haven't taken solar damage or damage from silvered weapons. Per success gain [PL] healing, on a failure the undead is destroyed.",
+        "effect": "If brought to 0 wounds, make a Physical check if you haven't taken solar damage or damage from silvered weapons. Per success gain [[PL]] healing, on a failure the undead is destroyed.",
         "duration": "Instant",
         "damage": ""
       },
@@ -2788,7 +2800,8 @@
         "damage": "Eclipse"
       }
     ],
-    "art": ""
+    "art": "",
+    "silver": true
   },
   {
     "name": "Deadwood",
@@ -2872,6 +2885,14 @@
         "effect": "When you are reduced to 0 HP, you do not leave a corpse. You explode into a pile of white sand and splinters; all creatures within reach must make  a Physical check or be Knocked Prone.",
         "duration": "",
         "damage": ""
+      },
+      {
+        "name": "Lungless",
+        "type": "Passive",
+        "range": "",
+        "effect": "Immune to the coughing condition",
+        "duration": "",
+        "damage": ""
       }
     ],
     "art": ""
@@ -2879,7 +2900,7 @@
   {
     "name": "Tar Ghoul",
     "_group": "oOze",
-    "origin": "Life",
+    "origin": "Death",
     "size": "Medium",
     "rarity": "rare",
     "environment": "Prime, Eclipse",
@@ -2931,7 +2952,7 @@
         "name": "Undeath",
         "type": "Special",
         "range": "Self",
-        "effect": "If brought to 0 wounds, make a Physical check if you haven't taken solar damage or damage from silvered weapons. Per success gain [PL] healing, on a failure the undead is destroyed.",
+        "effect": "If brought to 0 wounds, make a Physical check if you haven't taken solar damage or damage from silvered weapons. Per success gain [[PL]] healing, on a failure the undead is destroyed.",
         "duration": "Instant",
         "damage": ""
       },
@@ -2960,7 +2981,8 @@
         "damage": ""
       }
     ],
-    "art": ""
+    "art": "",
+    "silver": true
   },
   {
     "name": "Tar Ghoul (Dragon)",
@@ -3017,7 +3039,7 @@
         "name": "Undeath",
         "type": "Special",
         "range": "Self",
-        "effect": "If brought to 0 wounds, make a Physical check if you haven't taken solar damage or damage from silvered weapons. Per success gain [PL] healing, on a failure the undead is destroyed.",
+        "effect": "If brought to 0 wounds, make a Physical check if you haven't taken solar damage or damage from silvered weapons. Per success gain [[PL]] healing, on a failure the undead is destroyed.",
         "duration": "Instant",
         "damage": ""
       },
@@ -3046,12 +3068,13 @@
         "damage": ""
       }
     ],
-    "art": ""
+    "art": "",
+    "silver": true
   },
   {
     "name": "Necromancer",
     "_group": "Undead",
-    "origin": "Life",
+    "origin": "Death",
     "size": "Medium",
     "rarity": "very rare",
     "environment": "Prime, Eclipse",
@@ -3323,7 +3346,7 @@
   {
     "name": "Ghost",
     "_group": "Undead",
-    "origin": "Life",
+    "origin": "Death",
     "size": "Medium",
     "rarity": "rare",
     "environment": "Prime, Fey, Dreamsea, Void, Ordealis, Eclipse",
@@ -3376,6 +3399,14 @@
         "type": "Action",
         "range": "Self",
         "effect": "As an action remove the intangible condition until the end of your next turn. This happens automatically when your true name is called for the first time by a creature",
+        "duration": "",
+        "damage": ""
+      },
+      {
+        "name": "Lungless",
+        "type": "Passive",
+        "range": "",
+        "effect": "Immune to the coughing condition",
         "duration": "",
         "damage": ""
       }
@@ -3462,7 +3493,7 @@
   {
     "name": "GloOmspawn (Hollowhost)",
     "_group": "oOze",
-    "origin": "Life",
+    "origin": "Malform",
     "size": "Medium",
     "rarity": "uncommon",
     "environment": "Prime, Eclipse",
@@ -3507,7 +3538,7 @@
   {
     "name": "GloOmspawn (Devourer)",
     "_group": "oOze",
-    "origin": "Life",
+    "origin": "Malform",
     "size": "Medium",
     "rarity": "uncommon",
     "environment": "Prime, Eclipse",
@@ -3561,7 +3592,7 @@
   {
     "name": "GloOmspawn (Nightvein)",
     "_group": "oOze",
-    "origin": "Life",
+    "origin": "Malform",
     "size": "Medium",
     "rarity": "uncommon",
     "environment": "Prime, Eclipse",
@@ -3705,7 +3736,7 @@
   {
     "name": "Patrol",
     "_group": "Soldier",
-    "origin": "Basic",
+    "origin": "Pure",
     "size": "Medium",
     "rarity": "common",
     "environment": "Prime",
@@ -4051,7 +4082,7 @@
   {
     "name": "Medic",
     "_group": "Soldier",
-    "origin": "Basic",
+    "origin": "Pure",
     "size": "Medium",
     "rarity": "rare",
     "environment": "Prime",
@@ -4288,7 +4319,7 @@
   {
     "name": "Acrobat",
     "_group": "Employed",
-    "origin": "Basic",
+    "origin": "Pure",
     "size": "Medium",
     "rarity": "uncommon",
     "environment": "Prime",
@@ -4516,7 +4547,7 @@
   {
     "name": "Denizen",
     "_group": "Employed",
-    "origin": "Basic",
+    "origin": "Pure",
     "size": "Medium",
     "rarity": "common",
     "environment": "Prime",
@@ -4597,7 +4628,7 @@
   {
     "name": "Criminal",
     "_group": "Crime",
-    "origin": "Basic",
+    "origin": "Pure",
     "size": "Medium",
     "rarity": "common",
     "environment": "Prime, Fey, Dreamsea, Void, Ordealis, Eclipse",
@@ -4675,7 +4706,7 @@
   {
     "name": "Paladin of Light",
     "_group": "Celestial",
-    "origin": "Celestial",
+    "origin": "Divine",
     "size": "Medium",
     "rarity": "",
     "environment": "Prime",
@@ -4782,7 +4813,7 @@
   {
     "name": "Breaker",
     "_group": "Breaker",
-    "origin": "Basic",
+    "origin": "Pure",
     "size": "Medium",
     "rarity": "rare",
     "environment": "Prime, Dwelfmire",
@@ -5046,7 +5077,7 @@
     "feature_name": "Reassemble",
     "feature_type": "Special",
     "feature_range": "Self",
-    "feature_effect": "If brought to 0 wounds, make a Physical check if you haven't taken lightning or acid damage. Per success gain [PL] healing, on a failure the undead is destroyed.",
+    "feature_effect": "If brought to 0 wounds, make a Physical check if you haven't taken lightning or acid damage. Per success gain [[PL]] healing, on a failure the undead is destroyed.",
     "feature_duration": "Instant",
     "feature_damage": "",
     "melee_attack": {
@@ -5564,12 +5595,13 @@
           }
         ]
       }
-    ]
+    ],
+    "silver": true
   },
   {
     "name": "Gunslinger",
     "_group": "Soldier",
-    "origin": "Basic",
+    "origin": "Pure",
     "size": "Medium",
     "rarity": "common",
     "environment": "Prime",
@@ -5849,7 +5881,7 @@
   {
     "name": "Lich",
     "_group": "Undead",
-    "origin": "Life",
+    "origin": "Death",
     "size": "Medium",
     "rarity": "very rare",
     "environment": "Prime, Eclipse, Void",
@@ -6148,7 +6180,7 @@
   {
     "name": "Living Crypt",
     "_group": "Undead",
-    "origin": "Life",
+    "origin": "Death",
     "size": "Giant",
     "rarity": "legendary",
     "environment": "Prime, Eclipse",
@@ -7414,7 +7446,7 @@
   {
     "name": "Darren",
     "_group": "Chainbinder",
-    "origin": "Celestial",
+    "origin": "Divine",
     "size": "Medium",
     "rarity": "very rare",
     "environment": "summon",
@@ -7459,7 +7491,7 @@
   {
     "name": "Ember Seraph",
     "_group": "Chainbinder",
-    "origin": "Celestial",
+    "origin": "Divine",
     "size": "Medium",
     "rarity": "very rare",
     "environment": "summon",
@@ -7504,7 +7536,7 @@
   {
     "name": "The Pale Sovereign",
     "_group": "Chainbinder",
-    "origin": "Celestial",
+    "origin": "Divine",
     "size": "Medium",
     "rarity": "very rare",
     "environment": "summon",
@@ -7549,7 +7581,7 @@
   {
     "name": "Anchorborn ",
     "_group": "Chainbinder",
-    "origin": "Celestial",
+    "origin": "Divine",
     "size": "Medium",
     "rarity": "very rare",
     "environment": "summon",
@@ -7594,7 +7626,7 @@
   {
     "name": "Warden Eternal",
     "_group": "Chainbinder",
-    "origin": "Celestial",
+    "origin": "Divine",
     "size": "Medium",
     "rarity": "very rare",
     "environment": "summon",
@@ -7639,7 +7671,7 @@
   {
     "name": "Lattice Engine",
     "_group": "Chainbinder",
-    "origin": "Celestial",
+    "origin": "Divine",
     "size": "Medium",
     "rarity": "very rare",
     "environment": "summon",
@@ -7684,7 +7716,7 @@
   {
     "name": "Shatterhorn ",
     "_group": "Chainbinder",
-    "origin": "Celestial",
+    "origin": "Divine",
     "size": "Medium",
     "rarity": "very rare",
     "environment": "summon",
@@ -7729,7 +7761,7 @@
   {
     "name": "Lantern Saint",
     "_group": "Chainbinder",
-    "origin": "Celestial",
+    "origin": "Divine",
     "size": "Medium",
     "rarity": "very rare",
     "environment": "summon",
@@ -7774,7 +7806,7 @@
   {
     "name": "Cherub of Chronus",
     "_group": "Celestial",
-    "origin": "Celestial",
+    "origin": "Divine",
     "size": "Small",
     "rarity": "legendary",
     "environment": "Celestia",
@@ -7814,6 +7846,138 @@
       "damage_type": ""
     },
     "features": [],
+    "art": ""
+  },
+  {
+    "name": "Dune Elephant Beetle",
+    "_group": "Insect",
+    "origin": "Nature",
+    "size": "Giant",
+    "rarity": "Common",
+    "environment": "Prime",
+    "behavior": "Territorial",
+    "description": "",
+    "lore": "",
+    "motivation": "",
+    "pl": 10,
+    "check_physical": 10,
+    "check_mental": 0,
+    "walk": 60,
+    "fly": 0,
+    "swim": 0,
+    "climb": 50,
+    "feature_name": "Tusk Charge",
+    "feature_type": "Action",
+    "feature_range": "Medium",
+    "feature_effect": "Charge up to your full movement speed in a straight line. Each creature in its path must succeed on a Physical check or be knocked Prone and take 10 Piercing",
+    "feature_duration": "",
+    "feature_damage": "Piercing",
+    "melee_attack": {
+      "name": "Trunkstrike",
+      "equipped": true,
+      "damage": "4d6",
+      "damage_type": "Impact"
+    },
+    "ranged_attack": {
+      "name": "Rock Chuck",
+      "equipped": true,
+      "damage": "4d6",
+      "damage_type": "Impact"
+    },
+    "spell": {
+      "name": "",
+      "equipped": false,
+      "damage": "",
+      "damage_type": ""
+    },
+    "features": [
+      {
+        "name": "Hidden (Stone)",
+        "type": "Special",
+        "range": "",
+        "effect": "If you remain motionless near stone or rocks, creatures cannot distinguish you from the environment without succeeding on an Observation check.",
+        "duration": "",
+        "damage": ""
+      },
+      {
+        "name": "Chitinous Armor",
+        "type": "Passive",
+        "range": "",
+        "effect": "Has +100 armor",
+        "duration": "",
+        "damage": ""
+      }
+    ],
+    "art": ""
+  },
+  {
+    "name": "Ossa Demon",
+    "_group": "Undead",
+    "origin": "death",
+    "size": "Large",
+    "rarity": "rare",
+    "environment": "Eclipse, Ordealis, Void",
+    "behavior": "Aggressive",
+    "description": "It comes on all fours, then rises far higher than you expected, its joints unfolding one after another. Bloodless skin clings to its huge bones and sags only at the throat, where something still works and swallows. The stench of old meat rolls ahead of it. Its jaw hangs too wide, packed with teeth worn down from gnawing, and its black eyes never settle on anything but soft places. The tail drags behind it, twitching, then whips forward to sting. It doesn’t sting to kill. Its prey keeps better paralyzed, and it likes to eat slowly.",
+    "lore": "",
+    "motivation": "causing pain",
+    "pl": 6,
+    "check_physical": 3,
+    "check_mental": 3,
+    "walk": 40,
+    "fly": 0,
+    "swim": 0,
+    "climb": 30,
+    "feature_name": "",
+    "feature_type": "",
+    "feature_range": "",
+    "feature_effect": "",
+    "feature_duration": "",
+    "feature_damage": "",
+    "melee_attack": {
+      "name": "Claw (NPC)",
+      "equipped": true,
+      "damage": "1d6",
+      "damage_type": "Slashing"
+    },
+    "ranged_attack": {
+      "name": "Spine Shot",
+      "equipped": true,
+      "damage": "1d6",
+      "damage_type": "Piercing"
+    },
+    "spell": {
+      "name": "",
+      "equipped": false,
+      "damage": "",
+      "damage_type": ""
+    },
+    "features": [
+      {
+        "name": "Stinger",
+        "type": "Special",
+        "range": "Melee",
+        "effect": "When you make a claw attack, also make a stinger attack on a creature within melee range dealing 1d4 piercing damage",
+        "duration": "",
+        "damage": "Piercing"
+      },
+      {
+        "name": "Death Sense",
+        "type": "",
+        "range": "",
+        "effect": "The Ossa Demon senses which creature is closest to death and pursues aggressively",
+        "duration": "",
+        "damage": ""
+      },
+      {
+        "name": "Hidden (Bone)",
+        "type": "Special",
+        "range": "",
+        "effect": "If you remain motionless near bones, coffins, or crypts, creatures cannot distinguish you from the environment without succeeding on an Observation check.",
+        "duration": "",
+        "damage": ""
+      }
+    ],
     "art": ""
   }
 ]

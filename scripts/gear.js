@@ -7,6 +7,32 @@ const WEAPON_CATEGORY_COLORS = {
     magic:   '#5020a0',
 };
 
+const ARMOR_CATEGORY_COLORS = {
+    armor:  '#4a5a2a',
+    shield: '#2a5a5a',
+};
+
+const ITEM_CATEGORY_COLORS = {
+    'Food & Drink':        '#7a4a10',
+    'Tools & Equipment':   '#4a4a4a',
+    'Musical Instruments': '#6a2a6a',
+    'Fashion':             '#8a3060',
+    'Communication':       '#20607a',
+    'Potions & Salves':    '#2a6a3a',
+    'Miscellaneous':       '#605020',
+};
+
+// Reuses the weapon/armor hues where a type maps onto one, so an enchanted
+// Weapon reads as the same family as the melee rows on the weapons tab.
+const ENCHANTED_TYPE_COLORS = {
+    Amulet:  '#5020a0',
+    Armor:   '#4a5a2a',
+    Gear:    '#4a4a4a',
+    Item:    '#605020',
+    Lantern: '#7a5a10',
+    Weapon:  '#8c2020',
+};
+
 const WEAPON_ICONS = {
     melee:   '/assets/icons/sword.svg',
     ranged:  '/assets/icons/bow-arrow.svg',
@@ -34,11 +60,33 @@ const ENCHANTED_ICONS = {
 };
 
 const gearState = {
-    weapons:  { data: [], activeCategory: 'all', activeRarities: [], sort: 'category' },
-    armor:    { data: [], activeCategory: 'all', activeHefty: [],    sort: 'name' },
-    items:    { data: [], activeCategory: 'all',                      sort: 'category' },
+    weapons:  { data: [], activeCategory: 'all', activeRarities: [], activeOrigins: [], sort: 'category' },
+    armor:    { data: [], activeCategory: 'all', activeHefty: [],    activeOrigins: [], sort: 'name' },
+    items:    { data: [], activeCategory: 'all',                      activeOrigins: [], sort: 'category' },
     enchanted:{ data: [], activeType: 'all',                          sort: 'name' },
 };
+
+// ─── Origin (S5) ─────────────────────────────────────────────────────────────
+// A chip on each row (not for Pure), and a row of origin buttons on each tab,
+// built from the origins the data actually has. originChip, originsIn and
+// originClass come from scripts/origin-colors.js.
+const matchOrigin = (state, x) => state.activeOrigins.length === 0 || state.activeOrigins.includes(originClass(x.origin));
+
+function buildOriginToggles(tab, containerId, render) {
+    const wrap = document.getElementById(containerId);
+    if (!wrap) return;
+    const state = gearState[tab];
+    wrap.innerHTML = '<span class="control-label">Origin</span>' + originsIn(state.data).map(k =>
+        `<button data-origin="${k}">${originLabel(k)}</button>`).join('');
+    wrap.addEventListener('click', e => {
+        const btn = e.target.closest('[data-origin]');
+        if (!btn) return;
+        btn.classList.toggle('active');
+        const k = btn.dataset.origin, i = state.activeOrigins.indexOf(k);
+        if (i === -1) state.activeOrigins.push(k); else state.activeOrigins.splice(i, 1);
+        render();
+    });
+}
 
 // ─── Damage scoring ───────────────────────────────────────────────────────────
 function parseDamageScore(dmg) {
@@ -238,7 +286,7 @@ function renderWeapons() {
         const matchCat    = activeCategory === 'all' || w.category === activeCategory;
         const matchRarity = activeRarities.length === 0 || activeRarities.includes(normalizeRarity(w.rarity));
         const matchSearch = !term || w.name.toLowerCase().includes(term) || (w.description || '').toLowerCase().includes(term);
-        return matchCat && matchRarity && matchSearch;
+        return matchCat && matchRarity && matchSearch && matchOrigin(gearState.weapons, w);
     });
 
     container.innerHTML = '';
@@ -268,7 +316,7 @@ function renderWeapons() {
 
 function buildWeaponRow(w, term) {
     const rarityNorm = normalizeRarity(w.rarity);
-    const catColor = WEAPON_CATEGORY_COLORS[w.category] || 'var(--theme-2)';
+    const catColor = WEAPON_CATEGORY_COLORS[w.category] || 'var(--teal)';
     const iconSrc = WEAPON_ICONS[w.category];
     const iconHtml = iconSrc
         ? `<img src="${iconSrc}" class="gear-row-icon" title="${w.category}" alt="${w.category}">`
@@ -279,6 +327,7 @@ function buildWeaponRow(w, term) {
         <span class="spell-row-name">${highlightText(w.name, term)}</span>
         <span class="spell-row-tags">
             <span class="gear-tag gear-tag--rarity gear-rarity--${rarityNorm.replace(' ', '-')}">${w.rarity || 'Common'}</span>
+            ${originChip(w.origin)}
         </span>
         ${w.cost != null ? `<span class="spell-row-cost">${w.cost} <span class="gear-gp">gp</span></span>` : ''}
         <span class="gear-dmg-pill">${w.damage || '-'}${w.damageType ? ` <em class="gear-dmg-type">${w.damageType}</em>` : ''}</span>`;
@@ -286,7 +335,7 @@ function buildWeaponRow(w, term) {
     const propChips = w.properties
         ? w.properties.split(',').map(p => p.trim()).filter(Boolean)
             .map(p => `<span class="wc-prop-chip">${p}</span>`).join('')
-        : '<span class="wc-prop-chip wc-prop-chip--none">—</span>';
+        : '<span class="wc-prop-chip wc-prop-chip--none">-</span>';
 
     const checkChips = w.check
         ? w.check.split(',').map(c => c.trim()).filter(Boolean)
@@ -298,7 +347,7 @@ function buildWeaponRow(w, term) {
             <div class="weapon-card-header">
                 <div class="weapon-card-dmg-block">
                     <span class="wc-label">Damage</span>
-                    <span class="weapon-card-dmg">${highlightText(w.damage || '—', term)}${w.damageType ? ` <em>${w.damageType}</em>` : ''}</span>
+                    <span class="weapon-card-dmg">${highlightText(w.damage || '-', term)}${w.damageType ? ` <em>${w.damageType}</em>` : ''}</span>
                 </div>
                 <div class="weapon-card-quick-stats">
                     ${w.range    ? `<div class="wc-quick-stat"><span class="wc-label">Range</span><span>${w.range}</span></div>` : ''}
@@ -372,7 +421,7 @@ function renderArmor() {
         const matchCat   = activeCategory === 'all' || a.category === activeCategory;
         const matchHefty = activeHefty.length === 0  || activeHefty.includes((a.hefty || 'no').toLowerCase());
         const matchSearch = !term || a.name.toLowerCase().includes(term) || (a.description || '').toLowerCase().includes(term);
-        return matchCat && matchHefty && matchSearch;
+        return matchCat && matchHefty && matchSearch && matchOrigin(gearState.armor, a);
     });
 
     if (sort === 'name')  list.sort((a, b) => a.name.localeCompare(b.name));
@@ -395,6 +444,7 @@ function buildArmorRow(a, term) {
         <span class="spell-row-name">${highlightText(a.name, term)}</span>
         <span class="spell-row-tags">
             ${a.hefty === 'yes' ? '<span class="gear-tag gear-tag--hefty">Hefty</span>' : ''}
+            ${originChip(a.origin)}
         </span>
         <span class="spell-row-cost">Armor ${a.armor ?? '-'}${a.cost != null ? ` · ${a.cost} <span class="gear-gp">gp</span>` : ''}</span>`;
 
@@ -412,10 +462,13 @@ function buildArmorRow(a, term) {
             ${a.description ? `<p class="gear-desc">${highlightText(a.description, term)}</p>` : ''}
         </div>`;
 
-    return makeRow(headHTML, detailHTML, btn => {
+    const row = makeRow(headHTML, detailHTML, btn => {
         const text = `**${a.name}**\nArmor: ${a.armor} · Hefty: ${a.hefty || 'no'}\n${a.checkPenalty ? `Penalty: ${a.checkPenalty}` : ''}\n${a.checkBonus ? `Bonus: ${a.checkBonus}` : ''}`.trim();
         navigator.clipboard.writeText(text).then(() => flashButton(btn, 'Copied!'));
     });
+    const catAccent = ARMOR_CATEGORY_COLORS[a.category];
+    if (catAccent) row.style.setProperty('--row-accent', catAccent);
+    return row;
 }
 
 // ═══════════════════════════════════════════════════════════════════════════════
@@ -448,7 +501,7 @@ function renderItems() {
     let list = gearState.items.data.filter(it => {
         const matchCat   = activeCategory === 'all' || it.category === activeCategory;
         const matchSearch = !term || it.name.toLowerCase().includes(term) || (it.description || '').toLowerCase().includes(term);
-        return matchCat && matchSearch;
+        return matchCat && matchSearch && matchOrigin(gearState.items, it);
     });
 
     if (sort === 'name')     list.sort((a, b) => a.name.localeCompare(b.name));
@@ -474,6 +527,7 @@ function buildItemRow(it, term) {
         <span class="spell-row-tags">
             <span class="gear-tag gear-tag--cat">${it.category}</span>
             <span class="gear-tag gear-tag--rarity gear-rarity--${rarityNorm.replace(' ', '-')}">${ARC_VOCAB.rarityLabel(it.rarity)}</span>
+            ${originChip(it.origin)}
         </span>
         <span class="spell-row-cost">${it.cost != null ? `${it.cost} <span class="gear-gp">gp</span>` : '-'}</span>`;
 
@@ -488,11 +542,14 @@ function buildItemRow(it, term) {
             ${it.description ? `<p class="gear-desc">${highlightText(it.description, term)}</p>` : ''}
         </div>`;
 
-    return makeRow(headHTML, detailHTML, btn => {
+    const row = makeRow(headHTML, detailHTML, btn => {
         const text = [`**${it.name}** (${it.category})`, `Cost: ${it.cost || '-'} gp`,
                       it.effect, it.description].filter(Boolean).join('\n');
         navigator.clipboard.writeText(text).then(() => flashButton(btn, 'Copied!'));
     });
+    const catAccent = ITEM_CATEGORY_COLORS[it.category];
+    if (catAccent) row.style.setProperty('--row-accent', catAccent);
+    return row;
 }
 
 // ═══════════════════════════════════════════════════════════════════════════════
@@ -557,9 +614,10 @@ function buildEnchantedRow(it, term) {
             ${checkTags}
         </span>`;
 
+    /* An item with no art shows the pixel sword (S21). */
     const artHTML = it.image
-        ? `<img src="${it.image}" class="codex-art" alt="${it.name}" onerror="this.parentElement.remove()">`
-        : '';
+        ? `<img src="${it.image}" class="codex-art" loading="lazy" decoding="async" alt="${it.name}" onerror="this.parentElement.remove()">`
+        : `<img src="assets/images/no-image-pixel-sword.png" class="codex-art codex-art--none" loading="lazy" decoding="async" alt="" onerror="this.parentElement.remove()">`;
 
     const detailHTML = `
         <div class="gear-detail-block">
@@ -577,10 +635,13 @@ function buildEnchantedRow(it, term) {
                 </div>` : ''}
         </div>`;
 
-    return makeRow(headHTML, detailHTML, btn => {
+    const row = makeRow(headHTML, detailHTML, btn => {
         const text = `**${it.name}** (${it.type})\n${it.description || ''}\nEffect: ${it.effect || '-'}\n${it.upgrade ? `Upgrade: ${it.upgrade}` : ''}`.trim();
         navigator.clipboard.writeText(text).then(() => flashButton(btn, 'Copied!'));
     });
+    const typeAccent = ENCHANTED_TYPE_COLORS[it.type];
+    if (typeAccent) row.style.setProperty('--row-accent', typeAccent);
+    return row;
 }
 
 // ─── Init ─────────────────────────────────────────────────────────────────────
@@ -606,6 +667,10 @@ document.addEventListener('DOMContentLoaded', async () => {
     gearState.armor.data     = armor;
     gearState.items.data     = items;
     gearState.enchanted.data = enchanted;
+
+    buildOriginToggles('weapons', 'weapon-origin-toggles', renderWeapons);
+    buildOriginToggles('armor', 'armor-origin-toggles', renderArmor);
+    buildOriginToggles('items', 'item-origin-toggles', renderItems);
 
     renderWeapons();
     renderArmor();

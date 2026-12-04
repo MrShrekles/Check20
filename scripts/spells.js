@@ -163,32 +163,11 @@ let activeOrigins = [];
 let selectedSort = 'origin';
 
 
-document.addEventListener('DOMContentLoaded', () => {
-  initTabs();
-  initBuilder();
-
-  document.querySelectorAll('#sort-toggles button').forEach(btn => {
-    btn.addEventListener('click', () => {
-      document.querySelectorAll('#sort-toggles button').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      selectedSort = btn.dataset.sort;
-      renderSpells();
-    });
-  });
-
-  document.querySelectorAll('#intent-toggles button').forEach(btn => {
-    btn.addEventListener('click', () => {
-      const intent = btn.dataset.intent;
-      btn.classList.toggle('active');
-      if (activeIntents.includes(intent)) {
-        activeIntents = activeIntents.filter(i => i !== intent);
-      } else {
-        activeIntents.push(intent);
-      }
-      renderSpells();
-    });
-  });
-
+// The origin tab strip is generated rather than written out in the HTML, so
+// adding or renaming an origin is a one-line change in origin-colors.js.
+// Must run before the click handlers below bind to these buttons.
+// Re-bound whenever the tabs are rebuilt, since the buttons are replaced.
+function bindOriginTabs() {
   document.querySelectorAll('#origin-toggles button').forEach(btn => {
     btn.addEventListener('click', () => {
       const origin = btn.dataset.origin.toLowerCase();
@@ -214,6 +193,52 @@ document.addEventListener('DOMContentLoaded', () => {
       renderSpells();
     });
   });
+}
+
+function buildOriginTabs(spells) {
+  const nav = document.getElementById('origin-toggles');
+  if (!nav) return;
+  // Built from the origins the spell data actually uses, ordered by ORIGINS_ALL.
+  // A staged origin (Malform, Death, Void) shows up here the moment a spell
+  // carries it, and never renders as an empty tab before that.
+  const present = new Set((spells || []).map(s => (s.origin || '').toLowerCase()).filter(Boolean));
+  const shown = ORIGINS_ALL.filter(o => present.has(o));
+  const list = shown.length ? shown : ORIGINS;
+  nav.innerHTML =
+    `<button class="origin-tab active" data-origin="all">All</button>` +
+    list.map(o =>
+      `<button class="origin-tab" data-origin="${o}" style="--pill-accent: var(--origin-${o})">${originLabel(o)}</button>`
+    ).join('');
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  buildOriginTabs();
+  initTabs();
+  initBuilder();
+
+  document.querySelectorAll('#sort-toggles button').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#sort-toggles button').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      selectedSort = btn.dataset.sort;
+      renderSpells();
+    });
+  });
+
+  document.querySelectorAll('#intent-toggles button').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const intent = btn.dataset.intent;
+      btn.classList.toggle('active');
+      if (activeIntents.includes(intent)) {
+        activeIntents = activeIntents.filter(i => i !== intent);
+      } else {
+        activeIntents.push(intent);
+      }
+      renderSpells();
+    });
+  });
+
+  bindOriginTabs();
 
   document.getElementById('spell-search')?.addEventListener('input', renderSpells);
 
@@ -260,6 +285,8 @@ document.addEventListener('DOMContentLoaded', () => {
 async function loadSpells() {
   const response = await fetch('data/spells.json');
   cachedSpells = await response.json();
+  buildOriginTabs(cachedSpells);
+  bindOriginTabs();
   renderSpells();
 }
 
@@ -374,7 +401,7 @@ function renderSpells() {
       const detail = document.createElement('div');
       detail.className = 'spell-row-detail';
       const artHTML = spell.image
-          ? `<div class="codex-art-wrap"><img src="${spell.image}" class="codex-art" alt="${spell.name}" onerror="this.parentElement.remove()"></div>`
+          ? `<div class="codex-art-wrap"><img src="${spell.image}" class="codex-art" loading="lazy" decoding="async" alt="${spell.name}" onerror="this.parentElement.remove()"></div>`
           : '';
       detail.innerHTML = artHTML + visibleEffects.map(e => {
         const meta = [

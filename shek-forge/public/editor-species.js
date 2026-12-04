@@ -1,14 +1,16 @@
 // ── SPECIES EDITOR ────────────────────────────────────────────────────────────
 
 const SPD = {
-    fetAction:   ['', 'Passive', 'Action', 'Half-Action', 'Off-Action', 'Special', 'Reaction', 'Free'],
+    // Getters: FORGE_VOCAB loads after this script runs, so read at render time.
+    get fetAction() { return ['', ...FORGE_VOCAB.extra('speciesFeatureActions')]; },
     fetCheck:    ['', 'Agility', 'Crafting', 'Influence', 'Intellect', 'Medicine', 'Observation', 'Spirit', 'Stealth', 'Strength', 'Survival'],
-    fetRange:    ['', 'Self', 'Touch', 'Reach', 'Short', 'Medium', 'Long'],
+    // Glossary ranges plus Self/Touch, which species features use but the glossary lacks.
+    get fetRange() { return ['', ...new Set([...FORGE_VOCAB.ranges(), 'Self', 'Touch'])]; },
     fetDuration: ['', 'Instant', 'Until end of their next turn', 'Until end of your next turn', '1 minute', '1 hour', 'Permanent'],
     fetDamage:   ['', 'Impact', 'Piercing', 'Slashing', 'Acid', 'Eclipse', 'Fire', 'Fluid', 'Ice', 'Lightning', 'Solar', 'Thunder', 'Toxic', 'Nature', 'Psychic', 'Vozian', 'Healing'],
     diet:        ['', 'Omnivore', 'Carnivore', 'Herbivore'],
     rarity:      ['', 'Common', 'Uncommon', 'Rare', 'Epic', 'Legendary'],
-    origin:      ['', 'arcane', 'basic', 'celestial', 'chaos', 'chrono', 'crystal', 'dragon', 'elemental', 'fey', 'life', 'nature', 'tech', 'vozian'],
+    origin:      ['', ...[...ORIGINS_ALL, 'fey'].sort()],
 };
 
 const SP_RARITY_COLOR = { Common: '#888', Uncommon: '#55aa55', Rare: '#5588cc', Epic: '#aa55cc', Legendary: '#cc8822' };
@@ -302,7 +304,7 @@ registerEditor('species', {
                         <div class="field-wrap">
                             <label class="field-label">Action Type</label>
                             <select class="field-input" onchange="updateField(${idx},'fetAction',this.value)">
-                                ${sel(SPD.fetAction, entry.fetAction || '')}
+                                ${vocabSelectOptions(SPD.fetAction.filter(Boolean), entry.fetAction || '')}
                             </select>
                         </div>
                         <div class="field-wrap">
@@ -314,7 +316,7 @@ registerEditor('species', {
                         <div class="field-wrap">
                             <label class="field-label">Range</label>
                             <select class="field-input" onchange="updateField(${idx},'fetRange',this.value)">
-                                ${sel(SPD.fetRange, entry.fetRange || '')}
+                                ${vocabSelectOptions(SPD.fetRange.filter(Boolean), entry.fetRange || '')}
                             </select>
                         </div>
                         <div class="field-wrap">
@@ -405,16 +407,6 @@ const SP_QC_CONDITIONS = [
     'Injured','Stunned','Exhaustion','Invisible','Intangible','Constrained','Deafened','Death',
 ];
 
-// AI-sounding words/phrases to flag in prose descriptions
-const SP_QC_AI_WORDS = [
-    'delve','tapestry','testament','seamlessly','vibrant',
-    'embark','foster','pivotal','holistic','multifaceted',
-    'leverage','utilize','game-changing','ever-evolving',
-    'landscape','ecosystem','paradigm','synergy','notably',
-    'it is worth noting',"it's worth noting",
-    'in the realm of','navigate',
-];
-
 // Terminology corrections: [bad, good]
 const SP_QC_TERMS = [
     [/\+\d+ stat\b/gi, '+N stat', '+N bonus', 'stat_term'],
@@ -434,7 +426,7 @@ function spQCAnalyze(entry) {
 
     const push = (scope, code, label, detail, fix = null) => {
         const key = `${entry.name}::${scope}::${code}`;
-        if (!ignored.has(key)) issues.push({ key, scope, code, label, detail, fix });
+        if (!ignored.has(key)) issues.push({ key, scope, code, label, detail, fix, path: fix?.path || (scope === 'sub' ? 'sub-fet-effect' : scope === 'main' ? 'feature_effect' : undefined) });
     };
 
     // ── Main feature checks ──────────────────────────────────────────────────
@@ -546,7 +538,7 @@ function spQCAnalyze(entry) {
 
     // ── Grammar heuristics ──────────────────────────────────────────────────
     for (const [scope, text] of descFields) {
-        for (const hit of runGrammarChecks(text)) {
+        for (const hit of qcRunGrammarChecks(text)) {
             push(scope, `grammar_${hit.code}`, hit.label, hit.detail(hit.match), null);
         }
     }
@@ -555,7 +547,7 @@ function spQCAnalyze(entry) {
         if (!text) continue;
 
         // AI word/phrase hits
-        const hits = SP_QC_AI_WORDS.filter(w => new RegExp(`\\b${w}\\b`, 'i').test(text));
+        const hits = QC_AI_WORDS.filter(w => new RegExp(`\\b${w}\\b`, 'i').test(text));
         if (hits.length) {
             push(scope, 'ai_words', 'AI-sounding language detected',
                 `Flagged: ${hits.map(h => `"${h}"`).join(', ')}. Rewrite without these words.`, null);
@@ -631,7 +623,7 @@ function renderSpeciesQualityCheck(entry, idx) {
         ? `<span class="class-qc-cnt class-qc-cnt-warn">${issues.length}</span>`
         : `<span class="class-qc-cnt class-qc-cnt-ok">✓</span>`;
 
-    return `<details class="forge-section forge-section-qc" ${issues.length > 0 ? 'open' : ''}>
+    return `<details class="forge-section forge-section-qc" ontoggle="qcTogglePanel(this)" ${qcPanelOpen(issues.length > 0) ? 'open' : ''}>
         <summary class="section-header section-header-split forge-qc-summary">
             <span class="forge-qc-title">Quality Check ${badge}</span>
             <button class="btn btn-ghost btn-qc-xs"

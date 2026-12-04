@@ -5,6 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Check20: Worldbuilding</title>
+    <link rel="stylesheet" href="styles/tokens.css">
     <link rel="stylesheet" href="styles/main.css">
     <link rel="stylesheet" href="styles/monster.css">
     <link rel="stylesheet" href="styles/hexgen.css">
@@ -13,17 +14,18 @@
     <!-- last, so it wins over the per-#id button sizing in monster.css -->
     <link rel="stylesheet" href="styles/worldbuilding-hub.css">
     <link rel="icon" href="/assets/icons/favicon.png" type="image/png">
+    <!-- generators - load order matters: npcGenerator defines rarityWeight, hexgen uses hexRarityWeight -->
+    <script src="scripts/npcGenerator.js" defer></script>
+    <script src="scripts/businessGenerator.js" defer></script>
+    <script src="scripts/hexgen.js" defer></script>
+    <script src="scripts/medicine.js" defer></script>
     <script src="scripts/sidebar.js" defer></script>
+    <script type="module" src="scripts/check20/loyaltyscenes.js"></script>
     <script src="scripts/almanac.js" defer></script>
     <script src="scripts/header.js" defer></script>
     <script src="scripts/tooltips.js" defer></script>
-    <!-- generators - load order matters: npcGenerator defines rarityWeight, hexgen uses hexRarityWeight -->
-    <script src="scripts/npcGenerator.js"></script>
-    <script src="scripts/businessGenerator.js"></script>
-    <script src="scripts/hexgen.js"></script>
     <script src="scripts/arc-vocab.js" defer></script>
     <script src="scripts/worldgen.js" defer></script>
-    <script src="scripts/medicine.js"></script>
     <script src="scripts/hub-arrange.js" defer></script>
     <script src="scripts/footer.js" defer></script>
 </head>
@@ -66,6 +68,9 @@
                 </button>
                 <button class="hub-bubble carousel-tab" data-pane="cpane-question" onclick="switchHub(this)">
                     <span class="hub-bubble-ring">💭</span><span class="hub-bubble-label">Questions</span>
+                </button>
+                <button class="hub-bubble carousel-tab" data-pane="cpane-loyalty" onclick="switchHub(this)">
+                    <span class="hub-bubble-ring">🤝</span><span class="hub-bubble-label">Loyalty</span>
                 </button>
                 <button class="hub-bubble carousel-tab" data-pane="cpane-loot" onclick="switchHub(this)">
                     <span class="hub-bubble-ring">💰</span><span class="hub-bubble-label">Loot</span>
@@ -148,6 +153,29 @@
                     <div class="flex-container gen-output" id="quest-output" data-empty="No quests yet."></div>
                 </div>
 
+                <!-- Loyalty Scenes -->
+                <div class="hub-pane carousel-pane" id="cpane-loyalty">
+                    <div class="hub-pane-title">Loyalty Scenes</div>
+                    <div class="gen-bar">
+                        <button class="gen-primary" id="generate-loyalty">Roll Scene</button>
+                        <div class="gen-opts">
+                            <select class="gen-select gen-select--batch" id="batch-loyalty" title="How many to roll">
+                                <option value="1">×1</option>
+                                <option value="3">×3</option>
+                                <option value="5">×5</option>
+                            </select>
+                            <select class="gen-select" id="loyalty-tier-pick" title="Kind of scene">
+                                <option value="any">Any Scene</option>
+                                <option value="quick">Quick Scene</option>
+                                <option value="involved">Involved Scene</option>
+                                <option value="group">Group Event</option>
+                            </select>
+                        </div>
+                        <button class="gen-clear" id="clear-loyalty">Clear</button>
+                    </div>
+                    <div class="flex-container gen-output" id="loyalty-output" data-empty="No scenes yet."></div>
+                </div>
+
                 <!-- Character Questions -->
                 <div class="hub-pane carousel-pane" id="cpane-question">
                     <div class="hub-pane-title">Character Questions</div>
@@ -192,7 +220,7 @@
                 <!-- Enchanted -->
                 <div class="hub-pane carousel-pane" id="cpane-enchanted">
                     <div class="hub-pane-title">Enchanted Item Generator</div>
-                    <div class="hub-pane-note">Rolls an enchantment onto a real weapon, armour, or item.</div>
+                    <div class="hub-pane-note">Rolls an enchantment onto a real weapon, armor, or item.</div>
                     <div class="gen-bar">
                         <button class="gen-primary" id="generate-item">Generate</button>
                         <div class="gen-opts">
@@ -229,6 +257,7 @@
                 <!-- Doors & Traps -->
                 <div class="hub-pane carousel-pane" id="cpane-trap">
                     <div class="hub-pane-title">Door &amp; Trap Generator</div>
+                    <img class="page-art page-art--pixel" src="assets/images/Sewer%201.png" alt="A pixel sewer wall with a barred drain" loading="lazy" decoding="async">
                     <div class="gen-bar">
                         <button class="gen-primary" id="generate-trap">Generate</button>
                         <div class="gen-opts"></div>
@@ -255,6 +284,7 @@
                 <!-- Business -->
                 <div class="hub-pane carousel-pane" id="cpane-business">
                     <div class="hub-pane-title">Business Generator</div>
+                    <img class="page-art page-art--pixel" src="assets/images/Street2.png" alt="A pixel street" loading="lazy" decoding="async">
                     <div class="gen-bar">
                         <button class="gen-primary" id="generate-business">Generate Business</button>
                         <div class="gen-opts"></div>
@@ -266,6 +296,7 @@
                 <!-- Medicine -->
                 <div class="hub-pane carousel-pane" id="cpane-medicine">
                     <div class="hub-pane-title">Medicine Generator</div>
+                    <img class="page-art page-art--pixel" src="assets/images/Hospital.png" alt="A pixel hospital" loading="lazy" decoding="async">
                     <div class="hub-pane-note">Randomised remedies. Named, purchasable potions live in the Gear tables.</div>
                     <div class="gen-bar">
                         <button class="gen-primary" id="go">Generate Medicine</button>
@@ -278,9 +309,15 @@
             </div><!-- /hub-stage -->
         </details>
 
+        <details class="wb-card" id="loyalty-scenes">
+            <summary>Loyalty scene tables</summary>
+            <div class="loyalty-tables" id="loyalty-tables"></div>
+        </details>
+
         <!-- ══ 3. HEX GENERATOR ═══════════════════════════════════════════════ -->
         <details class="wb-card gen-panel hex-card" id="panel-hex" open>
             <summary class="gen-panel-summary">Hex Generator</summary>
+            <img class="page-art page-art--pixel" src="assets/images/Forest.png" alt="A pixel forest" loading="lazy" decoding="async">
             <div class="hexgen-controls gen-bar">
                 <div class="gen-primary-group">
                     <button class="gen-primary" id="roll-hex-btn">Roll Hex</button>

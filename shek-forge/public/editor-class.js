@@ -3,18 +3,20 @@
 // ── DOMAIN VALUES ─────────────────────────────────────────────────────────────
 const CD = {
     classes:     ['tank', 'professional', 'support', 'merchant', 'mage'],
-    origins:     ['', 'arcane', 'tech', 'nature', 'celestial', 'chrono', 'crystal', 'dragon', 'elemental', 'fey', 'life', 'vozian', 'chaos', 'basic'],
-    actions:     ['', 'Resource', 'Action', 'Half Action', 'Off-Action', 'Passive', 'Special', 'Upgrade'],
-    checks:      ['', 'Agility', 'Crafting', 'Influence', 'Intellect', 'Luck', 'Observation', 'Spirit', 'Stealth', 'Strength', 'Survival', 'Mental', 'Physical'],
-    ranges:      ['', 'Self', 'Touch', 'Melee', 'Reach', 'Short', 'Medium', 'Long', 'Area', 'Known'],
+    origins:     ['', ...ORIGINS_ALL, 'fey'],
+    // Getters, not arrays: FORGE_VOCAB loads after this script runs, so these are
+    // read at render time. Existing values outside the list stay selected via
+    // vocabSelectOptions ("(not in vocabulary)").
+    get actions() { return ['', ...FORGE_VOCAB.extra('classStepActions')]; },
+    get checks()  { return ['', ...FORGE_VOCAB.checks()]; },
+    // Glossary ranges plus the non-glossary ones classes use for targeting.
+    get ranges()  { return ['', ...new Set([...FORGE_VOCAB.ranges(), 'Self', 'Touch', 'Area', 'Known'])]; },
     damageTypes: ['', 'Impact', 'Piercing', 'Slashing', 'Acid', 'Eclipse', 'Fire', 'Fluid', 'Ice', 'Lightning', 'Solar', 'Thunder', 'Toxic', 'Nature', 'Psychic', 'Vozian', 'Healing'],
 };
 
-const CD_ORIGIN_COLORS = {
-    arcane: '#00aaaa', tech: '#4466dd', nature: '#1b7a41', celestial: '#c87800',
-    chrono: '#8a5408', crystal: '#aa2222', dragon: '#ff5500', elemental: '#275c65',
-    fey: '#aa44aa', life: '#6b2a6a', vozian: '#7a3aaa', chaos: '#7a5030', basic: '#555',
-};
+// Was a divergent copy - Arcane sat at #00aaaa here against darkcyan on the
+// site. Now reads the one standard so the Forge matches what players see.
+const CD_ORIGIN_COLORS = new Proxy({}, { get: (_, k) => originColor(String(k)) });
 
 // ── AUTOCOMPLETE SCANNER ──────────────────────────────────────────────────────
 function classUnique(field) {
@@ -73,8 +75,10 @@ function classAddStep(entryIdx, branch) {
 const CD_ACTION_COLORS = {
     'Resource':    '#4a7c59',
     'Action':      '#c8922a',
-    'Half Action': '#9a6e20',
+    'Half-Action': '#9a6e20',
+    'Half Action': '#9a6e20', // legacy spelling, kept so existing data keeps its colour
     'Off-Action':  '#7755aa',
+    'Off Action':  '#7755aa', // legacy spelling
     'Passive':     '#3d7a48',
     'Special':     '#b85c28',
     'Upgrade':     '#2e7faa',
@@ -89,7 +93,10 @@ function renderClassStep(step, si, idx, branch, durId, condId, total) {
 
     const actionColor = CD_ACTION_COLORS[step.action] || 'var(--border-bright)';
 
-    return `<div class="extra-feature" style="border-left:3px solid ${actionColor};">
+    // Step 0 opens the track rather than progressing it, so it gets its own look.
+    const isOpener = Number(step.step ?? si) === 0;
+
+    return `<div class="extra-feature${isOpener ? ' class-step-zero' : ''}" style="border-left:3px solid ${actionColor};">
         <div class="extra-feature-header">
             <span class="class-step-num">${step.step ?? si}</span>
             <input class="extra-feature-name field-input class-step-name" type="text"
@@ -114,14 +121,14 @@ function renderClassStep(step, si, idx, branch, durId, condId, total) {
                     </label>
                     <select class="field-input class-step-action" style="${!step.action ? 'border-color:#cc5544;' : ''}"
                         onchange="updateField(${idx},'${pp('action')}',this.value);renderEditor()">
-                        ${sel(CD.actions, step.action)}
+                        ${vocabSelectOptions(CD.actions.filter(Boolean), step.action)}
                     </select>
                 </div>
                 <div class="field-wrap fw-md">
                     <label class="field-label">Check</label>
                     <select class="field-input"
                         onchange="updateField(${idx},'${pp('check')}',this.value)">
-                        ${sel(CD.checks, step.check)}
+                        ${vocabSelectOptions(CD.checks.filter(Boolean), step.check)}
                     </select>
                 </div>
                 <div class="field-wrap fw-sm" title="Who makes this check?">
@@ -142,7 +149,7 @@ function renderClassStep(step, si, idx, branch, durId, condId, total) {
                     <label class="field-label">Range</label>
                     <select class="field-input"
                         onchange="updateField(${idx},'${pp('range')}',this.value)">
-                        ${sel(CD.ranges, step.range)}
+                        ${vocabSelectOptions(CD.ranges.filter(Boolean), step.range)}
                     </select>
                 </div>
                 <div class="field-wrap fw-lg">
@@ -274,28 +281,7 @@ const STANDARD_CHECKS = new Set([
     'Influence','Intellect','Luck','Observation','Spirit',       // Mental
 ]);
 
-const CLASS_QC_AI_WORDS = [
-    'delve','tapestry','testament','seamlessly','vibrant',
-    'embark','foster','pivotal','holistic','multifaceted',
-    'leverage','utilize','game-changing','ever-evolving',
-    'landscape','ecosystem','paradigm','synergy','notably',
-    'it is worth noting',"it's worth noting",
-    'in the realm of','navigate',
-];
-
-// Heuristic grammar checks run on any prose field
-const GRAMMAR_CHECKS = [
-    { rx: /\b(\w+)\s+\1\b/i, code: 'repeat_word',  label: 'Repeated word',  detail: m => `"${m[0]}" — word repeated consecutively.` },
-    { rx: /  +/,              code: 'double_space', label: 'Double space',   detail: () => 'Contains two or more consecutive spaces.' },
-];
-
-function runGrammarChecks(text) {
-    if (!text) return [];
-    return GRAMMAR_CHECKS
-        .map(c => { const m = text.match(c.rx); return m ? { ...c, match: m } : null; })
-        .filter(Boolean);
-}
-
+// AI-word and grammar lists are shared: QC_AI_WORDS / qcRunGrammarChecks (editor-qc-shared.js).
 const CLASS_QC_TERMS = [
     [/\+\d+ stat\b/gi,   '+N stat',     '+N bonus',  'stat_term'],
     [/\bskill check\b/gi,'skill check', 'check',      'skill_check_term'],
@@ -337,6 +323,9 @@ function classQCApply(entryIdx, issueKey) {
 }
 
 function classQCAnalyze(entry) {
+    // Draft scaffolds are knowingly empty - flagging every blank step would
+    // bury the real issues under a few hundred phantom ones.
+    if (entry.draft) return [];
     const ignored = _qcGetIgnored();
     const issues  = [];
 
@@ -354,7 +343,9 @@ function classQCAnalyze(entry) {
 
             const push = (code, label, detail, fix = null) => {
                 const key = `${entry.name}::${branch}::${step.name}::${code}`;
-                if (!ignored.has(key)) issues.push({ key, branch, si, step, code, label, detail, fix });
+                // fieldLabel: the badge the shared/sheet QC panel (qcRenderPanel) shows.
+                const fieldLabel = `${branch === 'path' ? 'Path' : 'Talent'} ${si}${step.name ? ' · ' + step.name : ''}`;
+                if (!ignored.has(key)) issues.push({ key, branch, si, step, code, label, detail, fix, fieldLabel, path: fix?.path || `${branch}.steps.${si}` });
             };
 
             // ── 1. Blank action field ────────────────────────────────────────
@@ -489,12 +480,12 @@ function classQCAnalyze(entry) {
                 }
             }
             // ── 8. Grammar heuristics ───────────────────────────────────────
-            for (const hit of runGrammarChecks(desc)) {
+            for (const hit of qcRunGrammarChecks(desc)) {
                 push(`grammar_${hit.code}`, hit.label, hit.detail(hit.match), null);
             }
 
             // ── 9. AI language + terminology ────────────────────────────────
-            const aiHits = CLASS_QC_AI_WORDS.filter(w => new RegExp(`\\b${w}\\b`, 'i').test(desc));
+            const aiHits = QC_AI_WORDS.filter(w => new RegExp(`\\b${w}\\b`, 'i').test(desc));
             if (aiHits.length) {
                 push('ai_words', 'AI-sounding language detected',
                     `Flagged: ${aiHits.map(h => `"${h}"`).join(', ')}. Rewrite without these words.`, null);
@@ -585,7 +576,7 @@ function renderClassQualityCheck(entry, idx) {
         ? `<span class="class-qc-cnt class-qc-cnt-warn">${issues.length}</span>`
         : `<span class="class-qc-cnt class-qc-cnt-ok">✓</span>`;
 
-    return `<details class="forge-section forge-section-qc" ${issues.length > 0 ? 'open' : ''}>
+    return `<details class="forge-section forge-section-qc" ontoggle="qcTogglePanel(this)" ${qcPanelOpen(issues.length > 0) ? 'open' : ''}>
         <summary class="section-header section-header-split forge-qc-summary">
             <span class="forge-qc-title">Quality Check ${badge}</span>
             <button class="btn btn-ghost btn-qc-xs"
@@ -609,6 +600,8 @@ registerEditor('class', {
         const issueCount  = classQCAnalyze(entry).length;
         const badges = [];
         if (origin) badges.push({ label: origin, color });
+        // Scaffolded but unwritten - hidden from the site until the flag comes off.
+        if (entry.draft) badges.push({ label: 'DRAFT', color: '#3d6ea8' });
         if (issueCount > 0) badges.push({ label: `⚠ ${issueCount}`, color: '#cc7733' });
         return {
             name:   entry.name || '(unnamed)',

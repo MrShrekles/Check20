@@ -7,14 +7,14 @@
     --theme-hover: rgb(50, 100, 100);
     --theme-alt: rgb(50, 75, 75);
     --theme-dark: rgb(40, 50, 50);
-    --gold: goldenrod;
+    /* --gold (goldenrod) comes from tokens.css, loaded first. */
     --darkgold: darkgoldenrod;
     --white: whitesmoke;
     --cream: #d9b382;
     --rust: #a45e3b;
     --hate: rgb(95, 45, 25);
-    --border-radius: 10px;
-    --box-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
+    /* The palette, the text colours, corners and shadow come from tokens.css,
+       loaded first. The old names (--dark-1, --theme-2, --gold-3...) are gone. */
     --box-hover: 0 0 8px 2px black;
     --padding: .5vw;
 
@@ -22,34 +22,13 @@
     --page-width: 850px;
     --page-gap: 3rem;
 
-    /* Grayscale Desaturated Dark */
-    --dark-1: #0a0a0a;
-    --dark-2: #1e1e1e;
-    --dark-3: #3a3a3a;
-    /* Slate-Teal Theme (Darkslategrey-inspired) */
-    --theme-1: #1b2c2c;
-    --theme-2: #2f4f4f;
-    --theme-3: #4c6e6e;
     /* Warm (earthy/red-brown tones) */
     --warm-1: #5f2d19;
     --warm-2: #8b4a2f;
-    --warm-3: #d9b382;
-    /* Gold (vibrant highlight tones) */
-    --gold-1: #664900;
-    --gold-2: #af8000;
-    --gold-3: #ffd700;
     /* Green (natural, muted) */
     --green-1: #121b12;
     --green-2: #3a5f3a;
     --green-3: #8fbf8f;
-    /* Text */
-    --text-plain: #fffaf0;
-    --text-gold: #ffd700;
-    --text-cream: #f0e5c5;
-    /* Red */
-    --red-1: red;
-    --red-2: rgb(255, 100, 100);
-    --red-3: pink;
 }
 
 *,
@@ -85,21 +64,21 @@ body[data-page-title="Conditions"] main {
     }
 }
 
-.main-header {
-    color: var(--white);
-    text-align: center;
-    border-bottom: 3px solid var(--gold);
-    box-shadow: var(--box-shadow);
-    position: relative;
+/* Site header (styles/header.css): reserve its height so nothing jumps when it
+   loads, and bleed it past body's padding to the window edges. The left inset
+   keeps the title clear of the sidebar strip. */
+#header-placeholder {
+    min-height: 60px;
+    margin: 0 -1.5rem 0 -52px;
+    --deco-bar-inset: 64px;
 }
 
-.main-header::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
+/* Phones: the sidebar rail hides behind a header button (styles/header.css),
+   so the page gets the full width instead of a 52px gutter. */
+@media (max-width: 700px) {
+    body { padding: 0 12px; }
+    #header-placeholder { margin: 0 -12px; --deco-bar-inset: 10px; }
 }
-
 .header-title {
     font-size: clamp(1.75rem, 6vw, 3rem);
     color: var(--gold);
@@ -113,23 +92,6 @@ body[data-page-title="Conditions"] main {
 .header-title:hover {
     text-shadow: 4px 4px 15px var(--gold);
 }
-
-.header-subtitle {
-    font-size: 1.5rem;
-    color: var(--cream);
-    text-transform: uppercase;
-    font-family: "Playfair Display", serif;
-    margin: 0;
-}
-
-.header-description {
-    font-size: 1rem;
-    font-style: italic;
-    line-height: 1.6;
-    margin: 10px 0 0;
-    border-top: 1px solid #444;
-}
-
 header nav ul {
     list-style: none;
     display: flex;
@@ -154,9 +116,9 @@ header nav ul li a:hover {
 
 .site-footer {
     margin-top: 3rem;
-    border-top: 1px solid var(--gold-2);
+    border-top: 1px solid var(--gold-dark);
     text-align: center;
-    color: var(--text-cream);
+    color: var(--text-soft);
 }
 
 .site-footer-inner {
@@ -191,7 +153,7 @@ header nav ul li a:hover {
     background: none;
     padding: 0;
     border-radius: 0;
-    color: var(--text-cream);
+    color: var(--text-soft);
     text-decoration: none;
     font-size: .85rem;
     letter-spacing: .04em;
@@ -218,8 +180,8 @@ header nav ul li a:hover {
 /* 🔹 Details (Container for Dropdown) */
 details {
     margin: 0.5rem 0;
-    border-radius: var(--border-radius);
-    box-shadow: var(--box-shadow);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow);
     padding: 0;
     color: var(--white);
     transition: background-color 0.3s ease, box-shadow 0.3s ease;
@@ -235,7 +197,7 @@ summary {
     color: var(--white);
     padding: var(--padding);
     text-align: center;
-    border-radius: var(--border-radius);
+    border-radius: var(--radius-md);
     font-size: 1rem;
     font-weight: bold;
     cursor: pointer;
@@ -252,7 +214,7 @@ summary:hover {
 
 /* 🔹 Keyboard focus indicator (outline is suppressed above) */
 summary:focus-visible {
-    box-shadow: 0 0 0 2px var(--gold), var(--box-shadow);
+    box-shadow: 0 0 0 2px var(--gold), var(--shadow);
 }
 
 /* 🔹 When Open, Change Summary Button Style */
@@ -265,8 +227,8 @@ select {
     background-color: var(--dark);
     color: var(--gold);
     width: 100%;
-    border-radius: var(--border-radius);
-    box-shadow: var(--box-shadow);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow);
     padding: var(--padding);
     border: 2px solid var(--theme);
     font-size: large;
@@ -281,8 +243,8 @@ table {
     width: 100%;
     border-collapse: collapse;
     background-color: #2a2523;
-    border-radius: var(--border-radius);
-    box-shadow: var(--box-shadow);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow);
 }
 
 /* Table Header */
@@ -371,32 +333,6 @@ b {
     padding: var(--padding);
     margin-top: 20px;
 }
-
-.nav-section {
-    width: 40%;
-    display: flex;
-    flex-direction: column;
-    gap: 15px;
-}
-
-.nav-section button {
-    background: var(--theme);
-    color: var(--white);
-    padding: var(--padding);
-    font-size: 18px;
-    border: none;
-    cursor: pointer;
-    border-radius: var(--border-radius);
-    box-shadow: var(--box-shadow);
-    text-transform: uppercase;
-}
-
-.nav-section button:hover {
-    background: var(--theme-hover);
-    box-shadow: var(--box-hover);
-    transition: 0.3s ease-in-out;
-}
-
 /* Warm vs Cool Colors */
 .warm button {
     background: var(--hate);
@@ -412,8 +348,41 @@ b {
     text-align: center;
     margin-top: 20px;
     background-color: var(--theme-alt);
-    border-radius: var(--border-radius);
-    box-shadow: var(--box-shadow);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow);
+}
+
+/* Page pictures (S21, 2026-12-01): a wide banner at the top of a page or a
+   section. Pixel scenes stay crisp; tall art shows its upper part. */
+.page-art {
+    display: block;
+    width: 100%;
+    height: clamp(110px, 22vw, 220px);
+    margin: 0 0 var(--space-4);
+    object-fit: cover;
+    object-position: center;
+    background: var(--bg);
+    border: 1px solid var(--edge);
+    border-radius: var(--radius-md);
+}
+.page-art--pixel { image-rendering: pixelated; }
+.page-art--top { object-position: center 20%; }
+/* Over a type's header in a codex grid: the full row. */
+.spell-grid > .page-art { grid-column: 1 / -1; margin: var(--space-3) 0 0; }
+
+/* The two lanterns either side of the front page's splash. Hidden on a phone. */
+.hero-row {
+    display: flex;
+    align-items: flex-end;
+    gap: var(--space-2);
+}
+.hero-row .splash-screen { flex: 1; min-width: 0; }
+.hero-lantern {
+    width: 11%;
+    image-rendering: pixelated;
+}
+@media (max-width: 700px) {
+    .hero-lantern { display: none; }
 }
 
 .splash-screen {
@@ -421,18 +390,6 @@ b {
     height: auto;
     background-size: cover;
 }
-
-.image-container {
-    position: relative;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    width: 100%;
-    max-width: 800px;
-    /* Adjust as needed */
-    margin: 0 auto;
-}
-
 #flip {
     margin-top: -12%;
     margin-bottom: -10%;
@@ -441,17 +398,6 @@ b {
     transform: scalex(1);
     pointer-events: none;
 }
-
-.img-standard {
-    max-width: 100%;
-}
-
-.img-back {
-    width: 100%;
-    height: auto;
-    pointer-events: none;
-}
-
 /*  Clickable Image (Normal State) */
 .img-zoom {
     display: block;
@@ -475,20 +421,6 @@ b {
     transition: transform 0.3s ease-in-out;
 }
 
-/*  Image Breakout (Larger & Overlapping) */
-.img-breakout {
-    max-width: 100%;
-    height: auto;
-    transform: scaleX(-1);
-    position: relative;
-    z-index: 2;
-}
-
-/* 🔹 Optional: Floating Effect */
-.img-breakout.floating {
-    animation: floatImage 4s ease-in-out infinite alternate;
-}
-
 /* 🔹 Floating Animation */
 @keyframes floatImage {
     from {
@@ -498,122 +430,6 @@ b {
     to {
         transform: scaleX(-1) translateY(20px);
     }
-}
-
-/* 🔹 Letter-Like Styling */
-.letter-container {
-    position: relative;
-    background: var(--cream);
-    padding: var(--padding);
-    margin: 2rem auto;
-    max-width: 800px;
-    border-radius: var(--border-radius);
-    box-shadow: var(--box-shadow);
-    font-family: "Garamond", serif;
-    color: var(--dark);
-    text-align: justify;
-    line-height: 1.6;
-    border: 2px solid var(--rust);
-}
-
-/* 🔹 Title (Professor’s Name & Header) */
-.letter-title {
-    font-weight: bold;
-    text-align: center;
-    font-family: "Playfair Display", serif;
-    color: var(--rust);
-    margin-bottom: 1rem;
-}
-
-/* 🔹 Italic Styling for Quotes */
-.letter-container p {
-    font-size: 1.2rem;
-}
-
-/* 🔹 First Paragraph is Slightly Larger */
-.letter-container p:first-of-type {
-    font-size: 2rem;
-}
-
-
-.flex-nav {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--padding);
-    justify-content: flex-start;
-}
-
-.nav-link {
-    text-decoration: none;
-    color: var(--gold);
-    font-size: 1.2rem;
-    font-weight: bold;
-    transition: color 0.3s ease;
-}
-
-.nav-link:hover {
-    color: var(--dark);
-    text-shadow: 0px 0px 8px var(--gold);
-}
-
-.nav-button {
-    border: none;
-    background-color: var(--theme-dark);
-    font-size: 16px;
-    cursor: pointer;
-    flex: 1;
-    display: flex;
-    justify-content: center;
-}
-
-.nav-button:hover {
-    background-color: var(--theme-alt);
-}
-
-/* ── CTA header buttons ── */
-.header-cta {
-    border: 1px solid transparent;
-    border-radius: var(--border-radius);
-    font-weight: bold;
-    letter-spacing: .04em;
-    text-decoration: none;
-    transition: background .2s ease, border-color .2s ease, box-shadow .2s ease, color .2s ease;
-}
-
-.header-cta--sheet {
-    border-color: var(--gold-2);
-    color: var(--gold-3);
-}
-
-.header-cta--sheet:hover {
-    background-color: var(--gold-1);
-    border-color: var(--gold-3);
-    box-shadow: 0 0 8px var(--gold-2);
-    color: var(--gold-3);
-}
-
-.header-cta--downloads {
-    border-color: var(--green-2);
-    color: var(--green-3);
-}
-
-.header-cta--downloads:hover {
-    background-color: var(--green-1);
-    border-color: var(--green-3);
-    box-shadow: 0 0 8px var(--green-2);
-    color: var(--green-3);
-}
-
-.header-cta--active {
-    border-color: #4a7ea0;
-    color: #7fc4d4;
-}
-
-.header-cta--active:hover {
-    background-color: #0d2030;
-    border-color: #7fc4d4;
-    box-shadow: 0 0 8px #4a7ea0;
-    color: #7fc4d4;
 }
 
 /* ────────────── Flex Container ────────────── */
@@ -633,15 +449,15 @@ b {
     padding: var(--padding);
     color: var(--white);
     background-color: var(--medium);
-    border-radius: var(--border-radius);
-    box-shadow: var(--box-shadow);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow);
     transition: transform .3s ease, background 0.3s ease;
 }
 
 .flex-item:hover {
     background-color: var(--dark);
     transform: scale(1.01);
-    box-shadow: var(--box-shadow);
+    box-shadow: var(--shadow);
 }
 
 /* ────────────── Labels & Form Elements ────────────── */
@@ -661,15 +477,15 @@ b {
 /* From Uiverse.io by arthur_6104 */
 .box-button {
     cursor: pointer;
-    border: 4px solid var(--theme-1);
-    background-color: var(--dark-3);
+    border: 4px solid var(--teal-deep);
+    background-color: var(--edge);
     padding-bottom: 10px;
     transition: 0.1s ease-in-out;
 }
 
 .button {
-    background-color: var(--dark-3);
-    border: 4px solid var(--theme-3);
+    background-color: var(--edge);
+    border: 4px solid var(--teal-soft);
     padding: 3px 8px;
 }
 
@@ -685,7 +501,7 @@ b {
     font-size: 16px;
     color: var(--white);
     background: var(--dark);
-    border-radius: 6px;
+    border-radius: var(--radius-sm);
     cursor: pointer;
     transition: background 0.3s ease;
 }
@@ -702,7 +518,7 @@ b {
     background: var(--dark);
     color: var(--white);
     border: 1px solid #555;
-    border-radius: 4px;
+    border-radius: var(--radius-xs);
 }
 
 /* ────────────── Buttons ────────────── */
@@ -712,7 +528,7 @@ b {
     background: var(--theme);
     color: var(--white);
     border: none;
-    border-radius: var(--border-radius);
+    border-radius: var(--radius-md);
     font-weight: bold;
     cursor: pointer;
     transition: background 0.3s ease;
@@ -747,144 +563,25 @@ b {
 }
 
 /* Worldbuilding Generators */
-.flex-gen {
-    background-color: var(--theme-dark);
-    border-radius: var(--border-radius);
-    display: flex;
-    flex-direction: column;
-    box-sizing: border-box;
-}
-
-.flex-gen h2 {
-    text-align: center;
-    font-size: 1.2rem;
-    color: var(--white);
-}
-
-.flex-pop {
-    display: flex;
-    justify-content: space-between;
-    background-color: var(--hate);
-    border-radius: var(--border-radius);
-    box-shadow: var(--box-shadow);
-}
-
-.flex-pop button:hover {
-    background-color: var(--darkgold);
-}
-
-.display-box {
-    flex-grow: 1;
-    background-color: var(--dark);
-    color: var(--gold);
-    text-align: center;
-    padding: 0.5rem;
-    font-size: 1.2rem;
-    border-radius: var(--border-radius);
-    box-shadow: var(--box-shadow);
-    overflow-x: auto;
-    transition: box-shadow .3s ease-in-out;
-}
-
-.display-box:hover {
-    box-shadow: inset 0 0 6px rgba(255, 215, 0, 0.4), 0 0 5px rgba(255, 215, 0, 0.3);
-    border-color: var(--darkgold);
-}
-
-.generator-grid {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 1rem;
-    padding: 1rem;
-}
-
-.card-generator {
-    width: 280px;
-    min-height: 360px;
-    background-color: var(--theme-dark);
-    border-radius: var(--border-radius);
-    box-shadow: var(--box-shadow);
-    padding: 1rem;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-}
-
-.gen-title {
-    text-align: center;
-    font-size: 1.2rem;
-    color: var(--white);
-    margin-bottom: 0.75rem;
-}
-
-.gen-group {
-    display: flex;
-    flex-direction: column;
-    gap: 0.5rem;
-}
-
-.gen-row {
-    display: flex;
-    gap: 0.5rem;
-    background-color: var(--hate);
-    padding: 0.25rem;
-    border-radius: var(--border-radius);
-    align-items: center;
-}
-
-.gen-button {
-    background-color: var(--theme);
-    color: var(--white);
-    border: none;
-    padding: 0.4rem 0.5rem;
-    border-radius: var(--border-radius);
-    font-size: 0.85rem;
-    white-space: nowrap;
-    cursor: pointer;
-    flex-shrink: 0;
-    transition: background-color 0.2s ease;
-}
-
-.gen-button:hover {
-    background-color: var(--darkgold);
-}
-
-.gen-display {
-    flex-grow: 1;
-    background-color: var(--medium);
-    padding: 0.5rem;
-    border-radius: var(--border-radius);
-    text-align: center;
-    font-size: 0.85rem;
-    color: var(--white);
-    overflow-x: auto;
-}
-
 .full-width {
     justify-content: center;
     flex-direction: column;
     text-align: center;
 }
-
-.full-btn {
-    width: 100%;
-}
-
 /* Code highlight for dice rolls */
 code {
     background-color: black;
     color: var(--gold);
-    border-radius: var(--border-radius);
+    border-radius: var(--radius-md);
     padding: 3px;
     margin: 3px;
 }
 
 /* Section General Styling */
 section {
-    background-color: var(--theme-2);
-    border-radius: var(--border-radius);
-    box-shadow: var(--box-shadow);
+    background-color: var(--teal);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow);
     color: var(--white);
     transition: filter 0.3s ease;
 }
@@ -926,15 +623,13 @@ em {
     font-size: 110%;
 }
 
-
-
 /* FEATURES */
 .features {
     padding: var(--padding);
     background-color: var(--dark);
     color: var(--white);
-    border-radius: var(--border-radius);
-    box-shadow: var(--box-shadow);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow);
     border: 1px solid var(--gold);
 }
 
@@ -969,16 +664,6 @@ em {
     justify-content: flex-start;
 }
 
-#filter-input,
-#sort-select {
-    padding: var(--padding);
-    border-radius: var(--border-radius);
-    border: 1px solid var(--gold);
-    background-color: var(--medium);
-    color: var(--white);
-    font-size: 1rem;
-}
-
 strong {
     font-weight: bold;
     color: var(--cream);
@@ -990,15 +675,19 @@ button {
     font-size: 1rem;
     padding: var(--padding);
     border: none;
-    border-radius: var(--border-radius);
+    border-radius: var(--radius-md);
     cursor: pointer;
-    box-shadow: var(--box-shadow);
+    box-shadow: var(--shadow);
     transition: background-color 0.3s ease, transform 0.2s ease;
 }
 
-/* Hover Effect */
+/* Hover Effect. Only the box buttons grow: scaling every button on the site
+   shoved its neighbours about and made pages fight it with !important (P12). */
 button:hover {
     background-color: var(--theme-hover);
+}
+
+.box-button:hover {
     transform: scale(1.1);
 }
 
@@ -1008,60 +697,55 @@ button:hover {
 }
 
 /* Table Styling */
-#item-table {
-    width: 100%;
-    border-collapse: collapse;
-    margin-top: 20px;
-}
-
-#item-table th,
-#item-table td {
-    padding: var(--padding);
-    text-align: left;
-    border: 1px solid #ddd;
-}
 
 .faint {
     color: var(--theme);
     font-size: small;
 }
 
-/* Tooltip Container */
+/* Glossary tooltips (scripts/tooltips.js wraps terms in .tooltip) */
 .tooltip {
     position: relative;
-    display: inline-block;
     cursor: help;
-    color: var(--cream);
+    text-decoration: underline dotted rgba(201, 162, 74, .7);
+    text-underline-offset: 3px;
 }
 
-/* Tooltip Text */
 .tooltip::after {
     content: attr(data-tooltip);
     position: absolute;
-    bottom: 125%;
+    bottom: calc(100% + 8px);
     left: 50%;
-    transform: translateX(-50%);
-    background: var(--hate);
-    color: var(--white);
-    padding: 0.5rem;
-    border-radius: var(--border-radius);
-    font-size: 0.85rem;
+    transform: translate(-50%, 4px);
     width: max-content;
-    max-width: 200px;
-    text-align: center;
+    max-width: 260px;
+    padding: .5rem .7rem;
+    background: var(--deco-ink, #0a0907);
+    border: 1px solid var(--deco-gold, #c9a24a);
+    outline: 1px solid var(--deco-gold-lo, #6b5222);
+    outline-offset: 2px;
+    box-shadow: 0 8px 18px rgba(0, 0, 0, .8);
+    color: var(--deco-cream, #e6d3a8);
+    font-size: .85rem;
+    font-weight: normal;
+    font-style: normal;
+    letter-spacing: normal;
+    text-transform: none;
+    text-align: left;
+    text-shadow: none;
+    line-height: 1.4;
     white-space: normal;
-    box-shadow: var(--box-shadow);
     opacity: 0;
     visibility: hidden;
-    transition: opacity 0.2s ease, visibility 0.2s ease;
+    transition: opacity .15s ease, transform .15s ease, visibility .15s;
     pointer-events: none;
     z-index: 1000;
 }
 
-/* Show on Hover */
 .tooltip:hover::after {
     opacity: 1;
     visibility: visible;
+    transform: translate(-50%, 0);
 }
 
 /* Dropdown Navigation */
@@ -1069,7 +753,7 @@ nav {
     display: flex;
     flex-direction: column;
     background-color: var(--theme-dark);
-    border-radius: var(--border-radius);
+    border-radius: var(--radius-md);
     padding: var(--padding);
     margin-top: 5px;
 }
@@ -1079,7 +763,7 @@ nav a {
     text-decoration: none;
     color: var(--gold);
     padding: var(--padding);
-    border-radius: var(--border-radius);
+    border-radius: var(--radius-md);
     text-align: center;
     display: block;
     font-size: 1rem;
@@ -1110,7 +794,7 @@ a {
 .tabs a {
     text-decoration: none;
     padding: var(--padding);
-    border-radius: var(--border-radius);
+    border-radius: var(--radius-md);
     color: var(--white);
     background-color: var(--theme-dark);
     transition: background-color 0.3s ease;
@@ -1125,33 +809,6 @@ a {
 }
 
 /* Narrator Tools */
-.tool-container {
-    display: flex;
-    flex-direction: column;
-}
-
-.tool-button {
-    color: var(--white);
-    background-color: var(--theme-dark);
-    border: none;
-    border-radius: var(--border-radius);
-    cursor: pointer;
-    transition: background-color 0.3s ease;
-}
-
-.tool-button:hover {
-    background-color: var(--theme-alt);
-}
-
-.output-box {
-    padding: var(--padding);
-    background-color: var(--medium);
-    border-radius: var(--border-radius);
-    box-shadow: var(--box-shadow);
-    color: var(--white);
-    min-height: 50px;
-}
-
 .two-column {
     display: flex;
     flex-wrap: wrap;
@@ -1177,8 +834,8 @@ a {
 .section-container {
     background-color: var(--theme-dark);
     padding: var(--padding);
-    border-radius: var(--border-radius);
-    box-shadow: var(--box-shadow);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow);
 }
 
 /* Headings */
@@ -1189,178 +846,23 @@ a {
     padding-bottom: 5px;
 }
 
-/* Language Grid */
-.language-container {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--padding);
-}
-
-/* Individual Language Boxes */
-.language-item {
-    flex: 1 1 300px;
-    background-color: var(--medium);
-    padding: var(--padding);
-    border-radius: var(--border-radius);
-    box-shadow: var(--box-shadow);
-    color: var(--white);
-}
-
-.language-item h5 {
-    color: var(--gold);
-}
-
 /* Search Bar Styling */
-#search-container {
-    position: relative;
-    text-align: center;
-    margin-bottom: 20px;
-}
-
-#search-input {
-    width: 80%;
-    max-width: 500px;
-    padding: var(--padding);
-    border: 2px solid var(--gold);
-    border-radius: var(--border-radius);
-    background-color: var(--medium);
-    color: var(--white);
-    font-size: 1rem;
-}
-
-#search-results {
-    position: absolute;
-    background-color: var(--theme-dark);
-    color: var(--white);
-    border-radius: var(--border-radius);
-    box-shadow: var(--box-shadow);
-    display: none;
-    text-align: left;
-    margin-top: 5px;
-    padding: var(--padding);
-}
-
-#search-results a {
-    display: block;
-    padding: var(--padding);
-    color: var(--gold);
-    text-decoration: none;
-    border-bottom: 1px solid var(--medium);
-}
-
-#search-results a:hover {
-    background-color: var(--medium);
-}
-
 .thanks {
     text-align: center;
 }
 
 /* === Donate Button === */
-.donate-button {
-    background: var(--theme);
-    color: var(--white);
-    font-size: 2rem;
-    font-family: sans-serif;
-    text-transform: uppercase;
-    letter-spacing: 10px;
-    box-shadow: var(--box-shadow);
-}
-
-.donate-button:hover {
-    background: var(--theme-hover);
-    box-shadow: var(--box-hover);
-}
-
-.donate-button:active {
-    background: var(--theme-dark);
-}
 
 /* === Item Card Elements === */
-.item-card img {
-    width: 100%;
-    height: auto;
-    border-radius: 6px;
-    margin: 0.5rem 0;
-}
 
 /* === Layout: Grid Wrappers === */
-.monster-grid,
-.item-cards {
+.monster-grid {
     display: flex;
     flex-wrap: wrap;
-}
-
-.item-title {
-    font-size: 1.1rem;
-    margin: 0;
-}
-
-.item-type {
-    font-size: 0.85rem;
-    color: var(--gold);
 }
 
 .item-desc {
     margin: 0.25rem 0 0.5rem;
-}
-
-.item-stats {
-    font-size: 0.85rem;
-    background: var(--theme-alt);
-    padding: 2px 4px;
-    border-radius: 4px;
-    margin-bottom: 0.4rem;
-    text-align: center;
-}
-
-.item-stats .sep {
-    color: var(--gold);
-}
-
-.item-text {
-    padding: var(--padding);
-    background: var(--theme-alt);
-    border: 1px solid var(--gold);
-    color: var(--white);
-    border-radius: var(--border-radius);
-    margin: 0;
-}
-
-.item-tag,
-.item-feature {
-    background: var(--theme-alt);
-    color: var(--gold);
-    padding: 0.5rem;
-    border-radius: 6px;
-    font-size: 0.85rem;
-    display: inline-block;
-    margin: 5px;
-}
-
-.sort-wrap {
-    margin-left: auto;
-    color: var(--gold);
-}
-
-#tag-filters {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 4px;
-}
-
-.tag-chip {
-    background: var(--theme-alt);
-    color: var(--gold);
-    padding: 5px;
-    margin: 5px;
-    border-radius: var(--border-radius);
-    cursor: pointer;
-}
-
-.tag-chip.active {
-    background: var(--gold);
-    color: var(--theme-dark);
 }
 
 .hidden {
@@ -1376,7 +878,7 @@ a {
     background-position: bottom;
     background-size: 100%;
     /* adjust size as needed */
-    border-radius: var(--border-radius);
+    border-radius: var(--radius-md);
 }
 
 #action {
@@ -1388,18 +890,18 @@ a {
     background-position: bottom right;
     background-size: 50%;
     /* adjust size as needed */
-    border-radius: var(--border-radius);
+    border-radius: var(--radius-md);
 }
 
 #dim {
     background: rgba(30, 50, 30, 0.8);
-    border-radius: var(--border-radius);
+    border-radius: var(--radius-md);
     padding: 10px;
 }
 
 #gender {
     width: 115%;
-    border-radius: var(--border-radius);
+    border-radius: var(--radius-md);
     margin: -10px;
 }
 
@@ -1412,10 +914,10 @@ a {
 .size-list li {
     margin-bottom: 4px;
     padding: 10px;
-    background: var(--theme-1);
-    border-left: 4px solid var(--warm-3);
-    box-shadow: var(--box-shadow);
-    border-radius: var(--border-radius);
+    background: var(--teal-deep);
+    border-left: 4px solid var(--cream);
+    box-shadow: var(--shadow);
+    border-radius: var(--radius-md);
     transition: background 0.3s ease;
 }
 
@@ -1447,18 +949,6 @@ a {
 .size-environmental {
     font-size: 1.4rem;
 }
-
-.copy-roll20 {
-    margin-left: 0.5rem;
-    padding: 0.2rem 0.4rem;
-    font-size: 0.9rem;
-    cursor: pointer;
-    background: var(--theme-alt);
-    color: white;
-    border: none;
-    border-radius: 4px;
-}
-
 li {
     position: relative;
 }
@@ -1470,7 +960,7 @@ li {
     background: none;
     border: none;
     font-size: 0.8rem;
-    color: var(--theme-3);
+    color: var(--teal-soft);
     cursor: pointer;
     opacity: 0;
     transition: opacity 0.2s ease;
@@ -1482,12 +972,10 @@ li:hover .lore-copy {
 
 @media (max-width: 690px) {
 
-    button,
-    .flex-pop button {
+    button {
         padding-block: 10px;
     }
 
-    .flex-gen,
     .column,
     .flex-item {
         width: 100%;
@@ -1519,8 +1007,8 @@ li:hover .lore-copy {
         display: block;
         width: 100%;
         margin-bottom: 10px;
-        border-radius: var(--border-radius);
-        box-shadow: var(--box-shadow);
+        border-radius: var(--radius-md);
+        box-shadow: var(--shadow);
         padding: var(--padding);
     }
 
@@ -1528,14 +1016,14 @@ li:hover .lore-copy {
         display: flex;
         justify-content: space-between;
         width: 90%;
-        border-bottom: 1px solid var(--theme-2);
+        border-bottom: 1px solid var(--teal);
         font-size: 0.9rem;
     }
 
     .responsive-table td::before {
         content: attr(data-label);
         font-weight: bold;
-        color: var(--warm-3);
+        color: var(--cream);
     }
 
     .responsive-table td:first-child {
@@ -1549,17 +1037,12 @@ li:hover .lore-copy {
         text-decoration: solid;
         text-shadow: 2px 2px 6px black;
     }
-
-    .img-standard {
-        max-width: 100%;
-    }
-
 }
 
 /* Origin tag colors moved to styles/codex-ui.css (canonical, shared standard) */
 
 .tag-action {
-    background: var(--theme-2);
+    background: var(--teal);
 }
 
 .tag-check {
@@ -1586,13 +1069,12 @@ li:hover .lore-copy {
     background: #3949ab;
 }
 
-/* collapse behavior */
 /* ── Dice / Roll20 expression badge ──────────────────────── */
 .dice-expr {
     background: rgba(180, 140, 40, .12);
     color: var(--gold);
     border: 1px solid rgba(180, 140, 40, .3);
-    border-radius: 3px;
+    border-radius: var(--radius-xs);
     padding: 5px;
     margin: 5px;
     font-family: monospace;
@@ -1617,9 +1099,9 @@ li:hover .lore-copy {
     display: flex;
     align-items: center;
     gap: .6rem;
-    background: var(--dark-2, #1a1a1a);
+    background: var(--surface, #1a1a1a);
     border: 1px solid var(--medium, #444);
-    border-radius: 8px;
+    border-radius: var(--radius-pointer);
     padding: .6rem 1rem;
     box-shadow: 0 4px 16px rgba(0, 0, 0, .4);
     transition: border-color .2s ease, box-shadow .2s ease;
@@ -1647,7 +1129,7 @@ li:hover .lore-copy {
 }
 
 #global-search-input::placeholder {
-    color: var(--text-cream, #aaa);
+    color: var(--text-soft, #aaa);
     opacity: .6;
 }
 
@@ -1664,9 +1146,9 @@ li:hover .lore-copy {
     top: calc(100% + 6px);
     left: 1rem;
     right: 1rem;
-    background: var(--dark-1, #141414);
+    background: var(--bg, #141414);
     border: 1px solid var(--medium, #444);
-    border-radius: 8px;
+    border-radius: var(--radius-pointer);
     box-shadow: 0 8px 32px rgba(0, 0, 0, .6);
     max-height: 60vh;
     overflow-y: auto;
@@ -1683,11 +1165,11 @@ li:hover .lore-copy {
 
 #global-search-results::-webkit-scrollbar-thumb {
     background: rgba(120, 120, 120, .4);
-    border-radius: 4px;
+    border-radius: var(--radius-xs);
 }
 
 .sr-empty {
-    color: var(--text-cream, #aaa);
+    color: var(--text-soft, #aaa);
     text-align: center;
     padding: 1rem;
     font-style: italic;
@@ -1716,8 +1198,8 @@ li:hover .lore-copy {
 
 .sr-card {
     display: block;
-    background: var(--dark-2, #1a1a1a);
-    border-radius: 6px;
+    background: var(--surface, #1a1a1a);
+    border-radius: var(--radius-sm);
     padding: .5rem .65rem;
     text-decoration: none;
     color: var(--white);
@@ -1727,7 +1209,7 @@ li:hover .lore-copy {
 
 .sr-card:hover {
     border-color: var(--gold);
-    background: var(--dark-3, #222);
+    background: var(--edge, #222);
 }
 
 .sr-card-top {
@@ -1745,20 +1227,20 @@ li:hover .lore-copy {
 .sr-name mark {
     background: rgba(255, 215, 0, .3);
     color: var(--gold);
-    border-radius: 2px;
+    border-radius: var(--radius-xs);
     padding: 0 1px;
 }
 
 .sr-sub {
     font-size: .7rem;
-    border-radius: 3px;
+    border-radius: var(--radius-xs);
     padding: .1rem .35rem;
     white-space: nowrap;
 }
 
 .sr-desc {
     font-size: .76rem;
-    color: var(--text-cream, #aaa);
+    color: var(--text-soft, #aaa);
     margin: .2rem 0 0;
     line-height: 1.35;
 }
@@ -1766,7 +1248,7 @@ li:hover .lore-copy {
 .sr-desc mark {
     background: rgba(255, 215, 0, .25);
     color: var(--gold);
-    border-radius: 2px;
+    border-radius: var(--radius-xs);
     padding: 0 1px;
 }
 

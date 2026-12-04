@@ -310,5 +310,49 @@
   {
     "type": "reward",
     "text": "A name that opens locked doors"
+  },
+  {
+    "type": "giver",
+    "text": "A lonely widow"
+  },
+  {
+    "type": "giver",
+    "text": "An injured bankrobber"
+  },
+  {
+    "type": "giver",
+    "text": "A bandit in reform"
+  },
+  {
+    "type": "giver",
+    "text": "Snake Oil salesmen"
+  },
+  {
+    "type": "giver",
+    "text": "A homeless veteran"
+  },
+  {
+    "type": "giver",
+    "text": "A homeless adventurer"
+  },
+  {
+    "type": "target",
+    "text": "missing book"
+  },
+  {
+    "type": "target",
+    "text": "missing child"
+  },
+  {
+    "type": "target",
+    "text": "starcrossed lover"
+  },
+  {
+    "type": "target",
+    "text": "weapon of great power"
+  },
+  {
+    "type": "target",
+    "text": "changeling armor"
   }
 ]

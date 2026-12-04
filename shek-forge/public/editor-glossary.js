@@ -5,19 +5,7 @@ const GLOSS_TYPES = [
     'action', 'range', 'movement', 'size', 'property', 'setting',
 ];
 
-// Suggested categories per type — shown as datalist hints
-const GLOSS_CAT_HINTS = {
-    condition: ['Corpus', 'Cognition', 'Special', 'Major'],
-    check:     ['Physical', 'Mental'],
-    resource:  ['Character', 'Social'],
-    mechanic:  ['Rolls', 'Character', 'Combat'],
-    action:    ['Action Economy', 'Action', 'Half-Action', 'Off-Action', 'Rest'],
-    range:     ['Range'],
-    movement:  ['Movement'],
-    size:      ['Size'],
-    property:  ['Weapon', 'Armor'],
-    setting:   ['Roles', 'World', 'Character', 'Gameplay'],
-};
+// Suggested categories per type (config/vocab-extra.json: glossaryCategoryHints), shown as datalist hints.
 
 const GLOSS_TYPE_COLORS = {
     condition: '#8c2020',
@@ -120,23 +108,11 @@ function glossaryTableNewRow() {
 }
 
 // ── DUPLICATE ─────────────────────────────────────────────────────────────────
-function duplicateGlossEntry(idx) {
-    const original = state.data[idx];
-    if (!original) return;
-    const copy = JSON.parse(JSON.stringify(original));
-    copy.term = (original.term || 'Entry') + ' (Copy)';
-    state.data.splice(idx + 1, 0, copy);
-    state.filteredData = getVisibleData();
-    state.currentIndex = idx + 1;
-    renderGroupSelector(); renderEntryList(); renderEditor(); markUnsaved(); updateStatus();
-    showToast(`Duplicated "${original.term || 'entry'}"`, 'success');
-}
-
 // ── QUALITY CHECK ─────────────────────────────────────────────────────────────
 function glossaryQCFields(entry) {
     return [
-        { label: 'Term', get: e => e.term, required: true },
-        { label: 'Definition', get: e => e.definition, required: true },
+        { label: 'Term', path: 'term', get: e => e.term, required: true },
+        { label: 'Definition', path: 'definition', get: e => e.definition, required: true },
     ];
 }
 // Catches likely duplicate/typo pairs like "Exhaustion" vs "Exhausted" that
@@ -154,7 +130,7 @@ function glossaryNearDupIssues(entry, data) {
     const key = `${entry.term}::Term::near_dup`;
     if (ignored.has(key)) return [];
     return [{
-        key, fieldLabel: 'Term',
+        key, fieldLabel: 'Term', path: 'term',
         label: 'Possible near-duplicate term',
         detail: `"${entry.term}" looks similar to ${matches.map(m => `"${m.term}"`).join(', ')} - check if these should be merged.`,
     }];
@@ -189,9 +165,6 @@ registerEditor('glossary', {
         };
     },
 
-    headerActions: (entry, idx) =>
-        `<button class="btn btn-ghost" onclick="duplicateGlossEntry(${idx})" title="Duplicate">⧉ Duplicate</button>`,
-
     newEntry: (group) => ({
         term: '', type: group || '', category: '', definition: '', duration: '',
     }),
@@ -205,7 +178,7 @@ registerEditor('glossary', {
 
     render: (entry, idx) => {
         const type     = entry.type || '';
-        const hints    = GLOSS_CAT_HINTS[type] || [];
+        const hints    = FORGE_VOCAB.extraMap('glossaryCategoryHints')[type] || [];
         const datalist = hints.map(c => `<option value="${escAttr(c)}">`).join('');
         const showDuration = type === 'condition';
 

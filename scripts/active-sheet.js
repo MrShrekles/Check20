@@ -1,6 +1,6 @@
 ﻿/* Active Sheet - mobile-first gameplay runner */
 
-const DATA_BASE = window.location.pathname.includes('/active-sheet/') ? '../data/' : 'data/';
+const DATA_BASE = window.location.pathname.includes('/companion/') ? '../data/' : 'data/';
 
 // ── PWA INSTALL ───────────────────────────────────────────────────────────────
 let _installPrompt = null;
@@ -46,10 +46,12 @@ const CHECKS = {
 let CONDITION_GROUPS    = {};
 let CONDITION_EFFECTS   = {};
 let CONDITION_DURATIONS = {};
+let conditionsData = null;   // conditions.json as loaded, for the sheet host's data('conditions')
 
 async function loadConditions() {
     try {
         const data = await (await fetch(DATA_BASE + 'conditions.json')).json();
+        conditionsData = Array.isArray(data) ? data : null;
         CONDITION_GROUPS    = {};
         CONDITION_EFFECTS   = {};
         CONDITION_DURATIONS = {};
@@ -59,86 +61,13 @@ async function loadConditions() {
             CONDITION_EFFECTS[c.name]   = c.effect   || '';
             CONDITION_DURATIONS[c.name] = c.duration || '';
         });
-        renderConditions();
-        renderRefConditions();
+        sheetStale();   // Play and Rules read the conditions (S12)
     } catch(e) { console.warn('[ARC] Could not load conditions:', e); }
 }
 
-// ── ADDITIONAL EQUIPMENT TABLE ────────────────────────────────────────────────
-
-const EQUIPMENT_LIST = [
-    "A bandolier of shotgun shells, a gun cleaning kit, a holster for quick draw",
-    "Brewing equipment, a selection of rare herbs and magical ingredients, a few bottles of 'moonshine'",
-    "A book of abyssal texts, a set of writing tools and ink, a small collection of scrolls and manuscripts, and a silver holy symbol",
-    "Collection jars (for the leeches), a medical kit (with basic supplies)",
-    "A grappling hook (for scaling trees and buildings), a water-skin, and a small first-aid kit",
-    "A ledger, a set of fine writing implements, and a collection of valuable coins from various nations",
-    "A set of tattooing tools, a sketchbook, and a few magical inks with unique properties",
-    "A set of wooden stakes, a vial of holy water, and a guide to supernatural creatures",
-    "A whetstone, a set of weapon maintenance tools, and a training manual",
-    "Acrobat's tools, a small makeup kit, and a set of costume props",
-    "Animal handling tools, a portable cage, and a collection of treats for animals",
-    "Bedroll, a map of the region, and a signal whistle",
-    "Elemental gemstones, a collection of scrolls detailing elemental spells, and a small bound elemental creature",
-    "Golem maintenance kit, a manual on golem anatomy, and a small golem-making kit",
-    "Healer's kit, a wooden staff, and a collection of potions",
-    "Light hammer, a flask filled with liquor, and a lighter",
-    "Mechanics' tools, a portable workshop, and a few spare parts",
-    "Musical instrument with intricate carvings, Performer's Flourish (+1 Influence)",
-    "Old miner's helmet (with functioning lantern), a collection of precious stones",
-    "Rope, grappling hook, and lockpicks in a compact pouch",
-    "Ruined spellbook, a magical focus, and a pouch of magical reagents",
-    "Scale, a ledger, and a set of merchant's tools, Additional 50 gp",
-    "Thieves' tools, a collapsible grappling hook, and a set of lockpicks",
-    "A sturdy belt with multiple pouches, a canvas bag, and a small pocket knife",
-    "A small pouch of magical components, a spellbook, and a scroll case",
-    "Handcuffs, a notepad, and a magnifying glass in a leather case",
-    "Enchanted makeup kit, a mirror, and a small case of various potions",
-    "Pocket watch, a city map, a book on city architecture",
-    "A portable taco-making kit, a book on taco divination, exotic taco ingredients",
-    "A set of cheese-making tools, a selection of fine cheeses, an intelligent cheese",
-];
-
-// Which check keys each condition forces to Disadvantage ('all' = every check)
-const CONDITION_DISADVANTAGE = {
-    'Broken': ['agi', 'cra', 'ste', 'str', 'sur'],
-    'Dislocation': ['agi', 'cra', 'ste', 'str', 'sur'],
-    'Concussion': ['inf', 'int', 'lck', 'obs', 'spi'],
-    'Coughing': ['inf', 'int', 'lck', 'obs', 'spi'],
-    'Charmed': ['inf', 'int', 'lck', 'obs', 'spi'],
-    'Confused': ['inf', 'int', 'lck', 'obs', 'spi'],
-    'Deaf': ['ste', 'spi'],
-    'Blind': 'all',
-    'Exhaustion': 'all',
-    'Stunned': 'all',
-    'Pinned': 'all',   // ranged attacks use all checks
-};
-
-// Returns the condition name causing disadvantage for a check key, or null
-function conditionDisadvantage(checkKey) {
-    for (const cond of state.activeConditions) {
-        const rule = CONDITION_DISADVANTAGE[cond];
-        if (!rule) continue;
-        if (rule === 'all' || rule.includes(checkKey)) return cond;
-    }
-    return null;
-}
-
-// Pre-selects Dis on a roll-seg group if any active condition penalizes the given check key
-function applyConditionRollType(segSelector, chipSelector) {
-    const selChip = document.querySelector(`${chipSelector} .drawer-check-chip.is-sel`);
-    const checkLbl = selChip?.dataset.checkLabel?.toLowerCase() || '';
-    const LABEL_KEY = {
-        agility: 'agi', crafting: 'cra', stealth: 'ste', strength: 'str', survival: 'sur',
-        influence: 'inf', intellect: 'int', luck: 'lck', observation: 'obs', spirit: 'spi'
-    };
-    const checkKey = LABEL_KEY[checkLbl] || '';
-    const penalty = checkKey ? conditionDisadvantage(checkKey) : null;
-    if (penalty) {
-        document.querySelectorAll(`${segSelector} .roll-seg-btn`).forEach(b => b.classList.remove('is-sel'));
-        document.querySelector(`${segSelector} [data-seg="dis"]`)?.classList.add('is-sel');
-    }
-}
+// Which conditions force Disadvantage on which checks is the shared tray
+// model's (scripts/check20/tray.js, CONDITION_DISADVANTAGE), read by the roll
+// tray below; the copy that was here lacked Exhausted.
 
 // ── STATE ─────────────────────────────────────────────────────────────────────
 
@@ -152,7 +81,6 @@ const state = {
         speciesFeature: null,  // { name, effect, action, check }
         speciesSubFeature: null,  // { name, effect }
         trinket: '',
-        additionalEquip: '',
         wealth: 0,
         featureOverrides: {},   // { [featureName]: { desc?: string, hideRoll?: bool } }
         theme: { a1: '', a2: '' }, // per-character dual accent colors
@@ -183,179 +111,163 @@ const state = {
         pathChecked: {},
         talentChecked: {},
         otherGains: [],
+        // What each bought step granted (D12): +1 to a check, +1 Mana or +1
+        // Class Resource. Keyed the table's way, 'Entry Name:index' with the
+        // index counting every step - not by pathChecked's own index - so the
+        // table reads it as it is and G0.3 only has the steps to convert.
+        //   gains['Boneclad:3'] = { type: 'check', key: 'agi' }
+        gains: {},
         xp: 0,
     },
     chat: [],  // [{ type: 'roll'|'msg', text, time }]
 };
 
+// ── CHECK20 RULES ─────────────────────────────────────────────────────────────
+// The rules are not written in this file any more. They live in
+// scripts/check20/ at the site root, shared with Gaslight, and arrive as
+// window.Check20 through check20/bridge.js (a module, loaded before this file).
+// Advantage, successes, wounds, Mana, the spellcasting check, movement, low
+// light, damage through armor, healing, the 15 cap and step grants are all
+// theirs; this file only reads its own state into them and writes back.
+
+const C20 = () => window.Check20;
+
+// The bridge is a module and this is a defer script. Both run in document
+// order before DOMContentLoaded, so the rules are normally here already - but
+// boot waits for them rather than trusting that, and if they never come (the
+// file failed to load), says so instead of half-working.
+function whenCheck20(fn) {
+    if (window.Check20) { fn(); return; }
+    let done = false;
+    const go = () => { if (done) return; done = true; fn(); };
+    document.addEventListener('check20-ready', go, { once: true });
+    setTimeout(() => {
+        if (done || window.Check20) return go();
+        console.error('[ARC] scripts/check20/bridge.js did not load - the sheet cannot work out its rules');
+        const note = document.createElement('div');
+        note.className = 'chat-toast is-open';
+        note.setAttribute('role', 'alert');
+        note.textContent = 'The rules failed to load. Check your connection and reload.';
+        document.body.appendChild(note);
+    }, 6000);
+}
+
+// The check total everything rolls with: mod + bonus + armor + step grants,
+// capped at 15 (D12). One place, where the companion had nine copies of the
+// sum without the cap or the grants.
+function checkTotalOf(chk) {
+    if (!chk) return 0;
+    const C = C20();
+    return C.capCheck((chk.mod || 0) + (chk.bonus || 0) + (chk.armorBonus || 0)
+        + C.checkGainIn(tableProgression(), chk.key));
+}
+
+// This character's path and talent steps in the table's shape (D12, G0.3):
+// steps keyed 'Entry Name:index' counting every step, opening ones held,
+// grants under the same keys. The phone still stores its steps by its own
+// index (pathChecked[j], j counting only bought steps); this translates them
+// with the class data, so the grants - which are stored in the table's shape
+// already - can be counted the same way the table counts them.
+function tableProgression() {
+    const C = C20();
+    const entries = getClassEntries(state.char.classKey);
+    const pathEntry = state.char.pathName ? entries.find(e => e.name === state.char.pathName) : null;
+    const talentEntry = state.char.talentName ? entries.find(e => e.name === state.char.talentName) : null;
+    return {
+        pathChecked: C.heldFromIndexKeyed(pathEntry, 'path', state.progression.pathChecked),
+        talentChecked: C.heldFromIndexKeyed(talentEntry, 'talent', state.progression.talentChecked),
+        gains: state.progression.gains || {},
+    };
+}
+
 // ── XP HELPERS ────────────────────────────────────────────────────────────────
 
-function getXpSpent() {
-    const p = Object.values(state.progression.pathChecked || {}).filter(Boolean).length;
-    const t = Object.values(state.progression.talentChecked || {}).filter(Boolean).length;
-    return (p + t) * 20;
-}
 
-function getXpAvailable() {
-    return Math.max(0, (state.progression.xp || 0) - getXpSpent());
-}
 
-function updateXpDisplay() {
-    const total = state.progression.xp || 0;
-    const spent = getXpSpent();
-    const avail = total - spent;
-
-    const totalEl = document.getElementById('xp-total-el');
-    const spentEl = document.getElementById('xp-spent-el');
-    const availEl = document.getElementById('xp-avail-el');
-    const fillEl = document.getElementById('xp-fill');
-    const inputEl = document.getElementById('xp-total-input');
-
-    if (totalEl) totalEl.textContent = total;
-    if (spentEl) spentEl.textContent = spent;
-    if (availEl) {
-        availEl.textContent = avail;
-        availEl.className = `xp-num xp-num--avail${avail >= 20 ? ' xp-num--ready' : ''}${avail < 0 ? ' xp-num--over' : ''}`;
-    }
-    if (fillEl) fillEl.style.width = total > 0 ? `${Math.min(100, (spent / total) * 100)}%` : '0%';
-    // Sync input field (skip if it currently has focus to avoid clobbering typing)
-    if (inputEl && document.activeElement !== inputEl) inputEl.value = total;
-}
 
 // ── EQUIPMENT CATEGORY INFERENCE ─────────────────────────────────────────────
 
 // ── ARMOR CHECK BONUSES ───────────────────────────────────────────────────────
 
-function parseArmorMods(notes) {
-    // Match patterns like "Stealth +1", "Agility -2", "Strength+3" in notes text
-    const result = {};
-    const allChecks = [...state.checks.physical, ...state.checks.mental];
-    allChecks.forEach(chk => {
-        const re = new RegExp(`${chk.label}\\s*([+-]\\d+)`, 'i');
-        const m = notes.match(re);
-        if (m) result[chk.key] = parseInt(m[1], 10);
+// A worn armor row with no rating of its own takes it from the loaded armor
+// catalogue, once, by name. That is filling in data; the arithmetic (which
+// gear counts, rating fallbacks, check bonuses, the maximum) is the shared
+// recalcGear() in scripts/check20/character.js, the same code the table runs.
+function fillArmorRatings() {
+    if (!armorData?.length) return;
+    (state.equipment || []).forEach(item => {
+        if (!C20().isArmor(item) || +item.armorRating || +item.armor) return;
+        const found = armorData.find(a => a.name.toLowerCase() === (item.name || '').toLowerCase());
+        if (found && +found.armor) item.armorRating = +found.armor;
     });
-    return result;
-}
-
-function armorRatingFor(item) {
-    if (item.armorRating) return item.armorRating;
-    // Look up from loaded data and cache it on the item
-    const found = armorData.find(a => a.name.toLowerCase() === (item.name || '').toLowerCase());
-    if (found) { item.armorRating = found.armor || 0; return item.armorRating; }
-    // Fall back: parse "N Armor" from notes
-    const m = (item.notes || '').match(/^(\d+)\s*Armor/i);
-    return m ? parseInt(m[1], 10) : 0;
 }
 
 function recalcArmorBonuses() {
-    const allChecks = [...state.checks.physical, ...state.checks.mental];
-    allChecks.forEach(c => { c.armorBonus = 0; });
+    const C = C20();
+    fillArmorRatings();
+    // phoneGearView maps the phone's own check objects and armor pool into the
+    // table's shape, so recalcGear writes armorBonus and res.armor in place.
+    // "Magic -1" on gear moves the check this character casts with (S9).
+    C.recalcGear(C.phoneGearView(state), { noArmorPenalty: noArmorPenalty(), castKey: getSpellcastingStat() || 'spi' });
 
-    let totalArmor = 0;
-    state.equipment.forEach(item => {
-        if (item.category === 'armor') totalArmor += armorRatingFor(item);
-        // Structured checkBonus/checkPenalty apply from any equipped item - a
-        // Silk Scarf's "Stealth +1" counts the same as armor's. Free-text notes
-        // stay armor-only, so a player's scratch notes on a gear item can't
-        // silently move their checks.
-        const sources = [item.checkBonus, item.checkPenalty];
-        if (item.category === 'armor') sources.push(item.notes || '');
-        const mods = parseArmorMods(sources.filter(Boolean).join(', '));
-        Object.entries(mods).forEach(([key, val]) => {
-            const chk = allChecks.find(c => c.key === key);
-            if (chk) chk.armorBonus += val;
-        });
-    });
-
-    // A character that has never had armor set (0/0) fills to full rather than
-    // staying pinned at 0 - same "wasBlank" rule calcDerived() uses for Wounds.
-    const armorWasBlank = state.resources.armor.max === 0 && state.resources.armor.current === 0;
-    state.resources.armor.max = totalArmor;
-    state.resources.armor.current = armorWasBlank
-        ? totalArmor
-        : Math.min(state.resources.armor.current, totalArmor);
-
-    renderQuickChecks();
-    syncInitiativeDisplay();
     saveState();
     syncUI();
 }
 
-const SPELL_STAT_MAP = {
-    spirit: 'spi', intellect: 'int', influence: 'inf', agility: 'agi',
-    crafting: 'cra', stealth: 'ste', strength: 'str', survival: 'sur',
-    observation: 'obs', luck: 'lck',
-};
-
-function getSpellcastingStat() {
-    if (!state.char.classKey) return null;
-    const entries = getClassEntries(state.char.classKey);
-    const pathEntry = state.char.pathName ? entries.find(e => e.name === state.char.pathName) : null;
-    const toSearch = [
-        ...(pathEntry?.path?.steps?.filter(s => Number(s.step) === 0) || []),
-        ...((classBaseData.find(c => c.name === state.char.classKey)?.features) || []),
-    ];
-    for (const s of toSearch) {
-        const raw = s.description || '';
-        const text = Array.isArray(raw) ? raw.join(' ') : raw;
-        const m = text.match(/(\w+) is your Spellcasting check/i);
-        if (m) return SPELL_STAT_MAP[m[1].toLowerCase()] || null;
-    }
-    return null;
+// What the class text says about Mana and the spellcasting check (D13), read by
+// the shared detector in scripts/check20/detect.js - the regexes that used to
+// live here, tightened so "restore +3 Mana" and "give an ally +2 Mana" no
+// longer count as a pool. Opening steps always count; later ones once bought.
+function spellcasting() {
+    return C20().detectSpellcasting(classTextSources());
 }
 
-// Matches both "Mana" and "spellpoints / spell points" terminology
-const MN_WORD = '(?:mana|spell\\s*points?)';
+// The class text that counts for this character: class features, opening
+// steps, and later steps once bought. Mana, the casting check and armor's
+// penalties (S6b A7) are all read from it.
+function classTextSources() {
+    const C = C20();
+    if (!state.char.classKey) return [];
+    const entries = getClassEntries(state.char.classKey);
+    const held = { ...tableProgression().pathChecked, ...tableProgression().talentChecked };
+    return C.spellcastingSources({
+        className: state.char.classKey,
+        classFeatures: classBaseData.find(c => c.name === state.char.classKey)?.features || [],
+        path: state.char.pathName ? entries.find(e => e.name === state.char.pathName) : null,
+        talent: state.char.talentName ? entries.find(e => e.name === state.char.talentName) : null,
+        held: (name, i) => !!held[C.stepKey(name, i)],
+    });
+}
 
+// "Suffer no penalties from wearing armor" (the Tank's Heavy), S6b A7.
+const noArmorPenalty = () => !!C20().detectNoArmorPenalty?.(classTextSources());
+
+// The check the class casts on, or null when it names none (Spirit, then).
+function getSpellcastingStat() {
+    // A casting check set by hand at the table wins, as it does there.
+    return state.char.castingCheck || spellcasting().cast?.key || null;
+}
+
+// Mana max, and since G0.2 the class resource's too: both are where step
+// grants land, and this already runs whenever checks, class or steps change.
 function calcManaMax() {
-    const allChecksArr = [...state.checks.physical, ...state.checks.mental];
-
-    // Universal rule: every 2 Spirit = 1 Mana
-    const spirit = allChecksArr.find(c => c.key === 'spi');
-    let total = spirit ? Math.floor((spirit.mod + (spirit.bonus || 0)) / 2) : 0;
-    let statBased = false;
-
-    if (state.char.classKey) {
-        const base = classBaseData.find(c => c.name === state.char.classKey) || {};
-        const entries = getClassEntries(state.char.classKey);
-        const pathEntry = state.char.pathName ? entries.find(e => e.name === state.char.pathName) : null;
-        const talentEntry = state.char.talentName ? entries.find(e => e.name === state.char.talentName) : null;
-
-        function scan(desc) {
-            if (!desc) return;
-            const text = Array.isArray(desc) ? desc.join(' ') : String(desc);
-            const fixedMatch = text.match(new RegExp(`you have (\\d+) ${MN_WORD}`, 'i'));
-            if (fixedMatch) total += parseInt(fixedMatch[1], 10);
-            const bonusMatch = text.match(new RegExp(`additional \\+(\\d+) ${MN_WORD}`, 'i'));
-            if (bonusMatch) total += parseInt(bonusMatch[1], 10);
-            const plusMatch = text.match(new RegExp(`\\+(\\d+) (?:maximum )?${MN_WORD}`, 'i'));
-            if (plusMatch && !bonusMatch) total += parseInt(plusMatch[1], 10);
-            if (new RegExp(`${MN_WORD} equal to your`, 'i').test(text)) statBased = true;
-        }
-
-        (base.features || []).forEach(f => scan(f.description));
-
-        const pathSteps = pathEntry?.path?.steps || [];
-        const talentSteps = talentEntry?.talent?.steps || [];
-        pathSteps.filter(s => Number(s.step) === 0).forEach(s => scan(s.description));
-        talentSteps.filter(s => Number(s.step) === 0).forEach(s => scan(s.description));
-        pathSteps.filter(s => Number(s.step) !== 0).forEach((s, i) => {
-            if (state.progression.pathChecked[i]) scan(s.description);
-        });
-        talentSteps.filter(s => Number(s.step) !== 0).forEach((s, i) => {
-            if (state.progression.talentChecked[i]) scan(s.description);
-        });
-
-        // Mage-style: base pool = spellcasting stat value
-        if (statBased) {
-            const statKey = getSpellcastingStat();
-            if (statKey) {
-                const stat = allChecksArr.find(c => c.key === statKey);
-                if (stat) total += stat.mod + (stat.bonus || 0) + (stat.armorBonus || 0);
-            }
-        }
-    }
+    const C = C20();
+    const all = [...state.checks.physical, ...state.checks.mental];
+    const spirit = all.find(c => c.key === 'spi');
+    const det = spellcasting();
+    const statKey = det.mana.statBased ? (det.mana.statBased.check || det.cast?.key) : null;
+    const mana = C.manaFrom({
+        spirit: (spirit?.mod || 0) + (spirit?.bonus || 0),
+        detected: det.mana,
+        castTotal: statKey ? checkTotalOf(all.find(c => c.key === statKey)) : 0,
+        castLabel: statKey ? C.checkLabel(statKey) : '',
+        gain: C.manaGainIn(tableProgression()),
+        // The table's Mana overrides, carried in the one shape (G0.3).
+        flat: state.resources.MN.flat,
+        bonus: state.resources.MN.bonus || 0,
+    });
+    const total = mana.max;
+    applyClassResGrants();
 
     if (total > 0) {
         const oldMax = state.resources.MN.max;
@@ -366,57 +278,21 @@ function calcManaMax() {
         syncUI();
         saveState();
     }
-
-    // Show Recover button only when a spellcasting stat is detected
-    const recoverBtn = document.getElementById('btn-recover-mn');
-    if (recoverBtn) recoverBtn.hidden = !getSpellcastingStat();
 }
 
-function recoverMN() {
-    const statKey = getSpellcastingStat();
-    if (!statKey) return;
-
-    const stat = [...state.checks.physical, ...state.checks.mental].find(c => c.key === statKey);
-    if (!stat) return;
-
-    const mod = stat.mod + (stat.bonus || 0) + (stat.armorBonus || 0);
-    const d20 = Math.floor(Math.random() * 20) + 1;
-    const roll = d20 + mod;
-    const space = state.resources.MN.max - state.resources.MN.current;
-    const gained = Math.min(roll, space);
-
-    state.resources.MN.current = Math.min(state.resources.MN.max, state.resources.MN.current + roll);
-    syncUI();
-    saveState();
-
-    state.chat.unshift({
-        type: 'roll', time: chatTimestamp(),
-        charName: state.char.name || '',
-        label: `${stat.label} - Mana Recovery`,
-        total: roll, rollNote: `d20(${d20})`, mod, rollType: 'flat',
-        conditions: [...state.activeConditions],
-        featureContext: {
-            name: 'Mana Recovery',
-            tags: [`${stat.label} Check`, gained > 0 ? `+${gained} MN` : 'Already full'],
-            desc: gained > 0
-                ? `Recovered ${gained} Mana - now ${state.resources.MN.current}/${state.resources.MN.max}`
-                : 'Mana already at maximum.',
-            diceRolls: [],
-        },
-    });
-    if (state.chat.length > 100) state.chat.length = 100;
-    saveState();
-    setActivePanel('chat');
+// The class resource is a base the player sets plus what steps granted, kept
+// apart the way the table keeps them: `baseMax` is captured once from the old
+// maximum, so recomputing never adds the grants on top of themselves.
+function applyClassResGrants() {
+    const cr = state.resources.classRes;
+    if (!Number.isFinite(cr.baseMax)) cr.baseMax = Number.isFinite(cr.max) ? cr.max : 0;
+    const max = Math.max(0, cr.baseMax + C20().classResGainIn(tableProgression()));
+    if (max === cr.max) return;
+    cr.max = max;
+    cr.current = Math.min(cr.current, max);
 }
 
-function showProgError(msg) {
-    const el = document.getElementById('xp-error');
-    if (!el) return;
-    el.textContent = msg;
-    el.hidden = false;
-    clearTimeout(el._t);
-    el._t = setTimeout(() => { el.hidden = true; }, 2500);
-}
+
 
 // ── CLASS DATA ────────────────────────────────────────────────────────────────
 
@@ -425,6 +301,7 @@ let classOptData = {};
 let weaponsData = [];
 let armorData = [];
 let damageData = {};   // loaded from damage.json - keyed by damage type name
+let damageJson = null; // damage.json whole, for the sheet host's data('damage')
 let spellsData = [];   // loaded from spells.json
 let spellFilter = 'All';
 let spellSearch = '';
@@ -440,13 +317,24 @@ async function loadClassData() {
         const optJson = await optRes.json();
         classBaseData = baseJson?.classes || [];
         classOptData = optJson?.classes || {};
-        populateClassSelect();
+        window.Check20?.noteFreeSteps?.(classOptData);   // which steps are opening ones (R1)
+        onClassDataForShape();
         if (state.char.classKey) {
-            populatePathTalentSelects(state.char.classKey);
-            renderClassView();
-            renderProgression();
             calcManaMax();
+            // The class text can free this character from armor's penalties
+            // (S6b A7): worked out again now it is here.
+            recalcArmorBonuses();
         }
+        probeSheetHost();
+        registerClassSources();
+        mountPlayPanel();
+        mountInventoryPanel();
+        mountBioPanel();
+        mountLoyaltyPanel();
+        mountFeaturesPanel();
+        mountSpellsPanel();
+        mountProgressionPanel();
+        mountRulesPanel();
     } catch (e) { console.warn('Could not load class data', e); }
 }
 
@@ -461,7 +349,8 @@ async function loadWeapons() {
         armorData = await aRes.json();
         const dj = await dRes.json();
         damageData = dj?.types || {};
-        window.damageData = damageData; // expose for chat-cards.js damageTableBtnHtml
+        damageJson = dj || null;
+        window.damageData = damageData; // chat-cards.js offers a card's damage table only when it is here
         recalcArmorBonuses(); // re-run now that armorData is available for rating lookups
 
         const datalist = document.createElement('datalist');
@@ -477,269 +366,32 @@ async function loadWeapons() {
             datalist.appendChild(opt);
         });
         document.body.appendChild(datalist);
-        // Autocomplete the drawer's item-name field (the old equip-name-input is gone)
-        document.getElementById('ae-g-name')?.setAttribute('list', 'items-datalist');
     } catch (e) { console.warn('Could not load equipment data', e); }
 }
 
+// Every entry of a class, drafts included. The phone stores the class as its
+// display name ('Mage'); the data is keyed lower-case. The lookup is the shared
+// one (scripts/check20/sheet/lookups.js); this adapter only lower-cases the key
+// and keeps the drafts, which the shared classEntriesIn leaves out.
 function getClassEntries(className) {
-    const key = (className || '').toLowerCase();
-    const entries = classOptData[key];
-    return Array.isArray(entries) ? entries : [];
+    return C20().allEntriesIn(classOptData, (className || '').toLowerCase());
 }
 
-function populateClassSelect() {
-    const sel = document.getElementById('class-select');
-    if (!sel) return;
-    sel.innerHTML = '<option value="">- Select Class -</option>' +
-        classBaseData.map(c =>
-            `<option value="${c.name}"${c.name === state.char.classKey ? ' selected' : ''}>${c.name}</option>`
-        ).join('');
-}
 
-function populatePathTalentSelects(className) {
-    const entries = getClassEntries(className);
-    const pathSel = document.getElementById('path-select');
-    const talentSel = document.getElementById('talent-select');
-
-    if (pathSel) {
-        const paths = entries.filter(e => Array.isArray(e?.path?.steps) && e.path.steps.length);
-        pathSel.innerHTML = '<option value="">- Select Path -</option>' +
-            paths.map(e =>
-                `<option value="${e.name}"${e.name === state.char.pathName ? ' selected' : ''}>${e.name}</option>`
-            ).join('');
-    }
-    if (talentSel) {
-        const talents = entries.filter(e => Array.isArray(e?.talent?.steps) && e.talent.steps.length);
-        talentSel.innerHTML = '<option value="">- Select Talent -</option>' +
-            talents.map(e =>
-                `<option value="${e.name}"${e.name === state.char.talentName ? ' selected' : ''}>${e.name}</option>`
-            ).join('');
-    }
-}
 
 // ── WEAPON MODAL ──────────────────────────────────────────────────────────────
 // DAMAGE_TYPES / RANGES now live in chat-cards.js (shared with narrator.js).
 
-function parseWeaponData(item) {
-    if (item.damage !== undefined) return item; // already structured
-    const notes = item.notes || '';
-    const dmgMatch = notes.match(/(\d*d\d+!?(?:\s*[+-]\s*\d*d?\d+!?)*)/i);
-    const damage = dmgMatch ? dmgMatch[1] : '';
-    const damageType = DAMAGE_TYPES.find(t => notes.includes(t)) || '';
-    const range = RANGES.find(r => notes.includes(r)) || '';
-    const foundChecks = ['Agility', 'Crafting', 'Influence', 'Intellect', 'Luck', 'Observation', 'Spirit', 'Stealth', 'Strength', 'Survival'].filter(c => notes.includes(c));
-    const check = foundChecks.join(', ');
-    const isHefty = /hefty|heavy/i.test(notes);
-    const isLight = /\blight\b/i.test(notes);
-    const properties = isHefty ? 'Hefty' : isLight ? 'Light' : '-';
-    return { ...item, damage, damageType, range, check, properties, desc: item.desc || item.notes || '' };
-}
 
 let weaponModalItem = null;
 let weaponModalIndex = -1;
 
-function populateWmSelects() {
-    const typeEl  = document.getElementById('wm-dmg-type-input');
-    const rangeEl = document.getElementById('wm-range-input');
-    if (typeEl && !typeEl.options.length) {
-        typeEl.innerHTML = `<option value="">-</option>` +
-            DAMAGE_TYPES.map(t => `<option value="${t}">${t}</option>`).join('');
-    }
-    if (rangeEl && !rangeEl.options.length) {
-        rangeEl.innerHTML = RANGES.map(r => `<option value="${r}">${r}</option>`).join('');
-    }
-}
 
-function populateWmCheckSelect(selectedCheck) {
-    const el = document.getElementById('wm-check-stat-input');
-    if (!el) return;
-    const allChecks = [...state.checks.physical, ...state.checks.mental];
-    el.innerHTML = `<option value="">- any -</option>` +
-        allChecks.map(c => `<option value="${c.label}"${c.label === selectedCheck ? ' selected' : ''}>${c.label}</option>`).join('');
-}
 
-function rebuildWmCheckChips(checkLabel) {
-    const chipsEl = document.getElementById('wm-check-chips');
-    if (!chipsEl) return;
-    const allChecks = [...state.checks.physical, ...state.checks.mental];
-    const matched = checkLabel
-        ? allChecks.filter(c => c.label.toLowerCase() === checkLabel.toLowerCase())
-        : allChecks;
-    const list = matched.length ? matched : allChecks;
-    chipsEl.innerHTML = list.map((c, i) => {
-        const total = c.mod + (c.bonus || 0) + (c.armorBonus || 0);
-        return `<button class="drawer-check-chip${i === 0 ? ' is-sel' : ''}"
-            type="button" data-check-mod="${total}" data-check-label="${c.label}">
-            ${c.label} ${fmtSigned(total)}</button>`;
-    }).join('');
-    chipsEl.querySelectorAll('.drawer-check-chip').forEach(chip => {
-        chip.addEventListener('click', () => {
-            chipsEl.querySelectorAll('.drawer-check-chip').forEach(c => c.classList.remove('is-sel'));
-            chip.classList.add('is-sel');
-        });
-    });
-}
 
-// Brief "Saved ✓" confirmation on a button, then optionally run a follow-up.
-function flashSaved(btn, then) {
-    if (!btn) { then?.(); return; }
-    const original = btn.textContent;
-    btn.textContent = 'Saved ✓';
-    btn.disabled = true;
-    setTimeout(() => {
-        btn.textContent = original;
-        btn.disabled = false;
-        then?.();
-    }, 450);
-}
 
-function saveWeaponToState() {
-    if (weaponModalIndex < 0) return;
-    const item = state.equipment[weaponModalIndex];
-    if (!item) return;
-    item.name        = document.getElementById('wm-name-input')?.value.trim()     || item.name;
-    item.damage      = document.getElementById('wm-damage-input')?.value.trim()   || '';
-    item.damageType  = document.getElementById('wm-dmg-type-input')?.value        || '';
-    item.range       = document.getElementById('wm-range-input')?.value           || '';
-    item.properties  = document.getElementById('wm-weight-input')?.value          || '-';
-    item.check       = document.getElementById('wm-check-stat-input')?.value      || '';
-    item.critRange   = parseInt(document.getElementById('wm-crit')?.value  || '20', 10);
-    item.attackBonus = parseInt(document.getElementById('wm-bonus')?.value || '0',  10);
-    item.flavor      = document.getElementById('wm-flavor-input')?.value.trim()   || '';
-    weaponModalItem  = item;
-    saveState();
-    syncUI();
-}
 
-function openWeaponModal(itemIndex) {
-    const raw = state.equipment[itemIndex];
-    if (!raw) return;
-    const w = parseWeaponData(raw);
-    weaponModalItem  = w;
-    weaponModalIndex = itemIndex;
 
-    populateWmSelects();
-
-    document.getElementById('wm-name-input').value            = w.name || '';
-    document.getElementById('wm-damage-input').value          = w.damage || '';
-    document.getElementById('wm-dmg-type-input').value        = w.damageType || '';
-    document.getElementById('wm-range-input').value           = w.range || '';
-    document.getElementById('wm-weight-input').value          = w.properties || '-';
-    document.getElementById('wm-crit').value                  = w.critRange || 20;
-    document.getElementById('wm-bonus').value                 = w.attackBonus || 0;
-    document.getElementById('wm-flavor-input').value          = w.flavor || '';
-
-    const checkLabel = w.check ? w.check.split(',')[0].trim() : '';
-    populateWmCheckSelect(checkLabel);
-    rebuildWmCheckChips(checkLabel);
-
-    document.querySelectorAll('#wm-roll-seg .roll-seg-btn').forEach(b => b.classList.remove('is-sel'));
-    document.querySelector('#wm-roll-seg [data-seg="flat"]')?.classList.add('is-sel');
-
-    const giveBtn = document.getElementById('wm-give');
-    if (giveBtn) giveBtn.hidden = itemIndex < 0;
-
-    document.getElementById('weapon-modal').hidden = false;
-}
-
-function closeWeaponModal() {
-    if (weaponModalIndex >= 0) saveWeaponToState();
-    document.getElementById('weapon-modal').hidden = true;
-    weaponModalItem = null;
-    weaponModalIndex = -1;
-}
-
-function bindWeaponModal() {
-    document.getElementById('wm-close')?.addEventListener('click', closeWeaponModal);
-    // Giving is only reachable from here and the item detail view, not the list row
-    document.getElementById('wm-give')?.addEventListener('click', () => {
-        const idx = weaponModalIndex;
-        closeWeaponModal();
-        if (idx >= 0) openGiveDialog(idx);
-    });
-    document.getElementById('wm-scrim')?.addEventListener('click', closeWeaponModal);
-
-    // Explicit save - edits already persist on change, but the button makes that
-    // visible and gives a way out of the modal that isn't "Roll".
-    document.getElementById('wm-save')?.addEventListener('click', () => {
-        saveWeaponToState();
-        renderEquipment();
-        flashSaved(document.getElementById('wm-save'), closeWeaponModal);
-    });
-
-    // Auto-save all edit inputs on change
-    ['wm-name-input','wm-damage-input','wm-dmg-type-input','wm-range-input',
-     'wm-weight-input','wm-crit','wm-bonus'].forEach(id => {
-        document.getElementById(id)?.addEventListener('change', saveWeaponToState);
-    });
-
-    // Check stat change → rebuild chips + save
-    document.getElementById('wm-check-stat-input')?.addEventListener('change', function() {
-        rebuildWmCheckChips(this.value);
-        saveWeaponToState();
-    });
-
-    document.getElementById('wm-roll-seg')?.addEventListener('click', e => {
-        const btn = e.target.closest('.roll-seg-btn');
-        if (!btn) return;
-        document.querySelectorAll('#wm-roll-seg .roll-seg-btn').forEach(b => b.classList.remove('is-sel'));
-        btn.classList.add('is-sel');
-    });
-
-    document.getElementById('wm-roll')?.addEventListener('click', () => {
-        if (!weaponModalItem) return;
-        const selChip = document.querySelector('#wm-check-chips .drawer-check-chip.is-sel');
-        const checkMod = selChip ? parseInt(selChip.dataset.checkMod, 10) : 0;
-        const checkLabel = selChip ? selChip.dataset.checkLabel : 'Check';
-        const rollType = document.querySelector('#wm-roll-seg .roll-seg-btn.is-sel')?.dataset.seg || 'flat';
-        const atkBonus = parseInt(document.getElementById('wm-bonus')?.value || '0', 10) || 0;
-
-        const r = () => Math.floor(Math.random() * 20) + 1;
-        let d20, rollNote;
-        if (rollType === 'adv') { const a = r(), b = r(); d20 = Math.max(a, b); rollNote = `adv(${a},${b})`; }
-        else if (rollType === 'dis') { const a = r(), b = r(); d20 = Math.min(a, b); rollNote = `dis(${a},${b})`; }
-        else { d20 = r(); rollNote = `d20(${d20})`; }
-
-        pushChatWeaponAttack({
-            weapon: weaponModalItem,
-            checkLabel,
-            checkMod,
-            attackBonus: atkBonus,
-            rollNote,
-            d20Total: d20 + checkMod + atkBonus,
-            damageRoll: weaponModalItem.damage ? rollDiceNotation(weaponModalItem.damage) : null,
-            rollType,
-            conditions: [...state.activeConditions],
-        });
-        closeWeaponModal();
-    });
-}
-
-function pushChatWeaponAttack({ weapon, checkLabel, checkMod, attackBonus, rollNote, d20Total, damageRoll, rollType, conditions }) {
-    state.chat.unshift({
-        type: 'weapon-attack',
-        time: chatTimestamp(),
-        charName: state.char.name || '',
-        weaponName: weapon.name,
-        checkLabel, checkMod, attackBonus,
-        rollNote, d20Total,
-        damageRoll,
-        damage: weapon.damage,
-        damageType: weapon.damageType,
-        range: weapon.range,
-        properties: weapon.properties && weapon.properties !== '-' ? weapon.properties : '',
-        desc: weapon.flavor || '',
-        rollType,
-        conditions: [...(conditions || [])],
-        tableRolls: autoTableRolls(d20Total, weapon.damageType),
-    });
-    if (state.chat.length > 100) state.chat.length = 100;
-    saveState();
-    setActivePanel('chat');
-}
-
-// renderWeaponAttackEntry is defined in chat-cards.js
 
 // ── SPELLS PANEL ──────────────────────────────────────────────────────────────
 
@@ -747,644 +399,219 @@ async function loadSpells() {
     try {
         const res = await fetch(DATA_BASE + 'spells.json');
         spellsData = await res.json();
-        renderSpellsPanel();
-        renderSpellFilters();
     } catch (e) { console.warn('Could not load spells', e); }
 }
 
-function isFavorite(name) { return (state.char.favoriteSpells || []).includes(name); }
-function toggleFavorite(name) {
-    if (!state.char.favoriteSpells) state.char.favoriteSpells = [];
-    const idx = state.char.favoriteSpells.indexOf(name);
-    if (idx === -1) state.char.favoriteSpells.push(name);
-    else state.char.favoriteSpells.splice(idx, 1);
-    saveState();
+
+
+
+
+
+// ── ROLL TRAY ─────────────────────────────────────────────────────────────────
+// One tray for every roll the sheet makes - a check, a feature, a spell, a
+// weapon, Recover Mana - where there used to be three modals that each asked
+// part of it (G0.6). What it asks is the shared model in
+// scripts/check20/tray.js, the same one the Gaslight table's tray reads:
+//
+//   which check, and why   the item's own checks as chips, any other in a list
+//   a temporary modifier   the sheet's number, plus whatever you type
+//   Advantage              asked every time; a condition forcing Disadvantage
+//                          still does, and is named, but can be overruled
+//   damage                 editable, rolled with the check on one card
+//   Mana                   what it costs and what you have; short is "Cast
+//                          anyway", the narrator's call, never a dead button
+//
+// It lives in the roll drawer, the phone's bottom sheet, so it opens under the
+// thumb. The roll it makes is the shared rollMessage(), so the card it posts is
+// the same shape the table posts.
+
+let _tray = null;   // { roll, model, input: { extra, formula, type, spend }, done }
+
+const trayModFor = key => checkTotalOf(allChecks().find(c => c.key === key));
+const trayDisFor = key => C20().disadvantageFrom([...state.activeConditions], key);
+
+function openTray(roll, opts, done) {
+    const C = C20();
+    const base = { charName: state.char.name || '', conditions: [...state.activeConditions], ...roll };
+    const model = C.trayModel(base, { modFor: trayModFor, disFor: trayDisFor, ...opts });
+    // B14b: "Ask before rolling" off on this device (Settings): the roll goes
+    // out as the tray would have sent it untouched, as at the table.
+    if (C.askBeforeRolling && !C.askBeforeRolling()) return done(C.trayAsIs(model, base));
+    _tray = {
+        roll: base, model, done,
+        input: { extra: 0, formula: model.damage?.formula || '', type: model.damage?.type || '', spend: true },
+    };
+    document.getElementById('drawer-title').textContent = model.title;
+    renderTray();
+    els.rollDrawer.inert = false;
+    els.rollDrawer.removeAttribute('aria-hidden');
+    els.rollDrawer.classList.add('is-open');
+    // Never autofocus: on mobile it opens the keyboard on top of the roll buttons
 }
 
-function renderSpellFilters() {
-    const el = document.getElementById('spell-filters');
-    if (!el) return;
-    const origins = ['All', ...new Set(spellsData.map(s => s.origin).filter(Boolean))].sort();
-    el.innerHTML = `
-        <div class="spell-filter-row">
-            <button class="spell-filter-btn spell-filter-btn--fav${spellFilter === '⭐' ? ' is-active' : ''}"
-                type="button" data-origin="⭐">⭐ Favs</button>
-            ${origins.map(o =>
-        `<button class="spell-filter-btn${o === spellFilter ? ' is-active' : ''}"
-                    type="button" data-origin="${o}">${o}</button>`
-    ).join('')}
-        </div>
-        <div class="spell-sort-row">
-            <span class="spell-sort-label">Sort</span>
-            <button class="spell-sort-btn${spellSort === 'name' ? ' is-active' : ''}" type="button" data-sort="name">A–Z</button>
-            <button class="spell-sort-btn${spellSort === 'cost' ? ' is-active' : ''}" type="button" data-sort="cost">Cost</button>
-            <button class="spell-sort-btn${spellSort === 'origin' ? ' is-active' : ''}" type="button" data-sort="origin">Origin</button>
-        </div>`;
-}
+function renderTray() {
+    const body = document.getElementById('roll-tray-body');
+    if (!body || !_tray) return;
+    const m = _tray.model, inp = _tray.input, c = m.checks;
+    const otherSel = c && !c.suggested.some(x => x.key === m.key) ? m.key : '';
+    const active = [...state.activeConditions];
 
-function castSpell(spell, intent, spendMana) {
-    const cost = intent.cost || 0;
-    const mnNow = state.resources.MN.current;
-    const canAfford = mnNow >= cost;
+    body.innerHTML = `
+        ${m.cost ? `<div class="tray-cost">${escHtml(m.cost)}</div>` : ''}
+        ${m.warn ? `<div class="tray-warn">⚠ ${escHtml(m.warn)}</div>` : ''}
+        ${m.desc ? `<p class="tray-desc">${escHtml(m.desc).replace(/\[\[([^\]]+)\]\]/g, '<b>$1</b>')}</p>` : ''}
 
-    if (spendMana && cost > 0) {
-        state.resources.MN.current = Math.max(0, mnNow - cost);
-        syncUI();
-        saveState();
-    }
+        ${c ? `<div class="wm-section">
+            <div class="wm-label">${escHtml(c.suggested.length ? c.whyShort : 'Check')}</div>
+            ${c.suggested.length ? `<div class="drawer-check-chips">${c.suggested.map(x =>
+                `<button class="drawer-check-chip${x.key === m.key ? ' is-sel' : ''}" type="button" data-tray-key="${x.key}">
+                    ${escHtml(x.label)}<span class="dcc-val">${fmtSigned(x.mod)}</span></button>`).join('')}</div>` : ''}
+            <select class="tray-other" data-tray-other aria-label="Any other check">
+                <option value="">${c.suggested.length ? 'Any other check…' : 'Choose a check…'}</option>
+                ${c.others.map(x => `<option value="${x.key}"${x.key === otherSel ? ' selected' : ''}>${escHtml(x.label)} ${fmtSigned(x.mod)}</option>`).join('')}
+            </select>
+            ${c.why ? `<p class="tray-why">${escHtml(c.why)}</p>` : ''}
+        </div>` : ''}
 
-    const mnTag = cost === 0 ? 'Free'
-        : !spendMana ? 'Without Mana'
-            : canAfford ? `${cost} MN spent`
-                : `⚠ ${cost} MN needed (${mnNow} available)`;
-
-    const tags = [
-        spell.transmission,
-        intent.range ? `Range: ${intent.range}` : null,
-        intent.duration ? `Duration: ${intent.duration}` : null,
-        mnTag,
-    ].filter(Boolean);
-
-    pushChatFeature({
-        name: `✨ ${spell.name} - ${intent.intent}`,
-        tags,
-        desc: intent.effect || '',
-    });
-}
-
-function renderSpellCard(spell) {
-    const fav = isFavorite(spell.name);
-    const mnNow = state.resources.MN.current;
-    const intents = (spell.effects || []).map(ef => {
-        const hasDice = /\[\[/.test(ef.effect || '');
-        const cost = ef.cost || 0;
-        const canAfford = mnNow >= cost;
-        const costTag = cost > 0
-            ? `<span class="spell-cost${canAfford ? '' : ' spell-cost--low'}">${cost} MN</span>`
-            : `<span class="spell-cost spell-cost--free">Free</span>`;
-
-        return `<div class="spell-intent">
-            <div class="spell-intent-head">
-                <span class="spell-intent-name">${ef.intent}</span>
-                <div class="spell-intent-tags">
-                    ${costTag}
-                    ${ef.range ? `<span class="step-tag">${ef.range}</span>` : ''}
-                    ${ef.duration ? `<span class="step-tag">${ef.duration.trim()}</span>` : ''}
-                </div>
-                <button class="spell-cast-btn${canAfford || cost === 0 ? '' : ' spell-cast-btn--low'}"
-                    type="button"
-                    data-srm-spell="${esc(spell.name)}"
-                    data-srm-intent="${esc(ef.intent)}">✨ Cast</button>
+        <div class="roll-compact-row">
+            <div class="field tray-base-field">
+                <span class="field-label">Sheet</span>
+                <output class="tray-base" title="What the sheet says">${fmtSigned(m.base)}</output>
             </div>
-            <p class="spell-intent-effect">${ef.effect || ''}</p>
+            <label class="field roll-mod-field">
+                <span class="field-label">Temporary</span>
+                <input data-tray-extra type="number" inputmode="numeric" step="1" value="${inp.extra}"
+                    title="A buff, a tweaked weapon, a narrator's call" />
+            </label>
+        </div>
+
+        <div class="roll-seg" role="group" aria-label="Roll type">
+            <button class="roll-seg-btn${m.rollType === 'adv' ? ' is-sel' : ''}" type="button" data-seg="adv">Advantage</button>
+            <button class="roll-seg-btn${m.rollType === 'flat' ? ' is-sel' : ''}" type="button" data-seg="flat">Normal</button>
+            <button class="roll-seg-btn${m.rollType === 'dis' ? ' is-sel' : ''}" type="button" data-seg="dis">Disadvantage</button>
+        </div>
+        ${m.forcedText ? `<div class="tray-forced">${escHtml(m.forcedText)}</div>` : ''}
+
+        ${active.length ? `<div class="drawer-conditions">
+            <div class="drawer-cond-label">⚠ Active Conditions</div>
+            <div class="drawer-cond-list">${active.map(name => `<div class="drawer-cond-entry">
+                <span class="drawer-cond-name">${escHtml(condChip(name))}</span>
+                ${CONDITION_EFFECTS[name] ? `<span class="drawer-cond-effect">${escHtml(CONDITION_EFFECTS[name])}</span>` : ''}
+            </div>`).join('')}</div>
+        </div>` : ''}
+
+        ${m.damage ? `<div class="wm-section">
+            <div class="wm-label">Damage</div>
+            <div class="frm-damage-inputs">
+                <input class="frm-dmg-field" data-tray-dmg type="text" value="${escHtml(inp.formula)}" placeholder="none" autocomplete="off"
+                    title="Rolled with the check. Edit it for a buff or a different weapon." />
+                <input class="frm-dmg-field frm-dmg-type" data-tray-dmgtype type="text" value="${escHtml(inp.type)}" placeholder="Type" autocomplete="off" />
+            </div>
+        </div>` : ''}
+
+        ${m.spend?.optional ? `<label class="tray-spend">
+            <input type="checkbox" data-tray-spend${inp.spend ? ' checked' : ''} /> Spend ${m.spend.cost} Mana
+        </label>` : ''}
+
+        <div class="frm-btn-row">
+            <button class="primary-btn${m.warn ? ' is-warn' : ''}" type="button" data-tray-roll>${escHtml(m.actionLabel)}</button>
+            ${m.damageOnly && m.damage ? '<button class="frm-roll-btn frm-roll-btn--dmg" type="button" data-tray-dmgonly>Damage only</button>' : ''}
         </div>`;
-    }).join('');
-
-    return `<div class="spell-card-row">
-        <button class="spell-fav-btn${fav ? ' is-fav' : ''}" type="button"
-            data-fav-spell="${esc(spell.name)}" title="${fav ? 'Unfavourite' : 'Favourite'}">${fav ? '★' : '☆'}</button>
-        <details class="spell-card">
-            <summary class="spell-card-head">
-                <span class="spell-name">${spell.name}</span>
-                <div class="spell-meta-tags">
-                    ${spell.origin ? `<span class="equip-cat-badge">${spell.origin}</span>` : ''}
-                    ${spell.transmission ? `<span class="equip-cat-badge">${spell.transmission}</span>` : ''}
-                </div>
-            </summary>
-            <div class="spell-intents">${intents}</div>
-        </details>
-    </div>`;
 }
 
-function renderSpellsPanel() {
-    const el = document.getElementById('spell-list');
-    if (!el) return;
-    const q = spellSearch.toLowerCase();
-    const favs = state.char.favoriteSpells || [];
-
-    let visible = spellsData.filter(s => {
-        if (spellFilter === '⭐' && !favs.includes(s.name)) return false;
-        if (spellFilter !== '⭐' && spellFilter !== 'All' && s.origin !== spellFilter) return false;
-        if (q && !s.name.toLowerCase().includes(q) &&
-            !(s.origin || '').toLowerCase().includes(q) &&
-            !(s.effects || []).some(e => e.effect?.toLowerCase().includes(q))) return false;
-        return true;
-    });
-
-    // Sort
-    const minCost = s => Math.min(...(s.effects || [{ cost: 0 }]).map(e => e.cost || 0));
-    if (spellSort === 'name') visible = [...visible].sort((a, b) => a.name.localeCompare(b.name));
-    if (spellSort === 'cost') visible = [...visible].sort((a, b) => minCost(a) - minCost(b) || a.name.localeCompare(b.name));
-    if (spellSort === 'origin') visible = [...visible].sort((a, b) => (a.origin || '').localeCompare(b.origin || '') || a.name.localeCompare(b.name));
-
-    if (!visible.length) { el.innerHTML = '<p class="empty-hint">No spells found.</p>'; return; }
-
-    if (spellSort === 'origin') {
-        // Group by origin with headers
-        const groups = {};
-        visible.forEach(s => { const k = s.origin || 'Other'; (groups[k] = groups[k] || []).push(s); });
-        el.innerHTML = Object.entries(groups).map(([origin, spells]) =>
-            `<div class="spell-origin-header">${origin}</div>${spells.map(renderSpellCard).join('')}`
-        ).join('');
-    } else {
-        el.innerHTML = visible.map(renderSpellCard).join('');
-    }
+function trayPick(key) {
+    if (!_tray || !key) return;
+    _tray.model = C20().trayChoose(_tray.model, key, _tray.model.rollType);
+    renderTray();
 }
 
-function bindSpellsPanel() {
-    document.getElementById('spell-search')?.addEventListener('input', e => {
-        spellSearch = e.target.value.trim();
-        renderSpellsPanel();
+function trayCommit() {
+    if (!_tray) return;
+    const t = _tray;
+    const out = C20().trayResult(t.model, t.roll, {
+        key: t.model.key, extra: t.input.extra, rollType: t.model.rollType,
+        formula: t.input.formula, type: t.input.type, spend: t.input.spend,
     });
+    closeDrawer();
+    t.done(out);
+}
 
-    document.getElementById('spell-filters')?.addEventListener('click', e => {
-        // Filter buttons
-        const filterBtn = e.target.closest('.spell-filter-btn');
-        if (filterBtn) {
-            spellFilter = filterBtn.dataset.origin;
-            renderSpellFilters();
-            renderSpellsPanel();
+// Damage without a check: a feature that only does something.
+function trayDamageOnly() {
+    if (!_tray) return;
+    const t = _tray;
+    const roll = C20().rollFormula(t.input.formula || '');
+    if (!roll) return;
+    closeDrawer();
+    state.chat.unshift({
+        type: 'feature', time: chatTimestamp(),
+        charName: state.char.name || '',
+        name: t.roll.labelBase || t.roll.label || 'Feature',
+        tags: [...(t.roll.tags || []), `Dmg: ${roll.notation}${t.input.type ? ` (${t.input.type})` : ''}`],
+        desc: t.roll.note || '',
+        diceRolls: [{ notation: roll.notation, total: roll.total, faces: roll.faces, bonus: roll.bonus, type: t.input.type }],
+    });
+    if (state.chat.length > 100) state.chat.length = 100;
+    saveState();
+    setActivePanel('chat');
+}
+
+function bindTray() {
+    const body = document.getElementById('roll-tray-body');
+    if (!body) return;
+    body.addEventListener('click', e => {
+        const chip = e.target.closest('[data-tray-key]');
+        if (chip) return trayPick(chip.dataset.trayKey);
+        const seg = e.target.closest('[data-seg]');
+        if (seg && _tray) {
+            _tray.model = { ..._tray.model, rollType: seg.dataset.seg };
+            body.querySelectorAll('[data-seg]').forEach(b => b.classList.toggle('is-sel', b === seg));
             return;
         }
-        // Sort buttons
-        const sortBtn = e.target.closest('.spell-sort-btn');
-        if (sortBtn) {
-            spellSort = sortBtn.dataset.sort;
-            renderSpellFilters();
-            renderSpellsPanel();
-        }
+        if (e.target.closest('[data-tray-roll]')) return trayCommit();
+        if (e.target.closest('[data-tray-dmgonly]')) return trayDamageOnly();
     });
-
-    // Favourite toggle + spell cast modal delegation
-    document.getElementById('feat-tab-spells')?.addEventListener('click', e => {
-        // Favourite star
-        const favBtn = e.target.closest('[data-fav-spell]');
-        if (favBtn) {
-            const name = favBtn.dataset.favSpell;
-            toggleFavorite(name);
-            const fav = isFavorite(name);
-            favBtn.textContent = fav ? '★' : '☆';
-            favBtn.classList.toggle('is-fav', fav);
-            favBtn.title = fav ? 'Unfavourite' : 'Favourite';
-            if (spellFilter === '⭐') renderSpellsPanel();
-            return;
-        }
-
-        // ✨ Cast button → open spell roll modal
-        const castBtn = e.target.closest('[data-srm-spell][data-srm-intent]');
-        if (castBtn) {
-            const spell = spellsData.find(s => s.name === castBtn.dataset.srmSpell);
-            const intent = spell?.effects?.find(ef => ef.intent === castBtn.dataset.srmIntent);
-            if (spell && intent) openSpellRollModal(spell, intent);
-        }
+    body.addEventListener('change', e => {
+        if (e.target.matches('[data-tray-other]')) trayPick(e.target.value);
+        if (e.target.matches('[data-tray-spend]') && _tray) _tray.input.spend = e.target.checked;
+    });
+    body.addEventListener('input', e => {
+        if (!_tray) return;
+        if (e.target.matches('[data-tray-extra]')) _tray.input.extra = Number(e.target.value) || 0;
+        if (e.target.matches('[data-tray-dmg]')) _tray.input.formula = e.target.value;
+        if (e.target.matches('[data-tray-dmgtype]')) _tray.input.type = e.target.value;
     });
 }
 
-// ── FEATURE ROLL MODAL ────────────────────────────────────────────────────────
-
-const frm = { feature: null };
-
-function openFeatureRollModal({ name, tags, desc }) {
-    const checkTag = tags.find(t => t.startsWith('Check:'));
-    const checkLabel = checkTag ? checkTag.replace('Check:', '').trim() : '';
-    const displayTags = tags.filter(t => !t.startsWith('Check:') && !t.startsWith('Dmg:'));
-
-    const dmgTag = tags.find(t => t.startsWith('Dmg:'));
-    let damageNotation = '', damageType = '';
-    if (dmgTag) {
-        const dmgStr = dmgTag.slice(4).trim();
-        const diceMatch = dmgStr.match(/(\d*d\d+!?(?:\s*[+-]\s*\d*d?\d+!?)*)/i);
-        if (diceMatch) damageNotation = diceMatch[1];
-        damageType = DAMAGE_TYPES.find(t => dmgStr.toLowerCase().includes(t.toLowerCase())) || '';
-    }
-    if (!damageNotation) {
-        const parsed = parseDiceFromText(desc);
-        if (parsed.length) damageNotation = parsed[0].notation;
-    }
-
-    frm.feature = { name, tags, checkLabel, displayTags };
-
-    document.getElementById('frm-name').textContent = name;
-    document.getElementById('frm-tags-display').textContent = displayTags.join(' · ');
-
-    const allChecksArr = [...state.checks.physical, ...state.checks.mental];
-    const matched = checkLabel
-        ? allChecksArr.filter(c => c.label.toLowerCase() === checkLabel.toLowerCase())
-        : [];
-    const toShow = matched.length ? matched : allChecksArr;
-    document.getElementById('frm-check-chips').innerHTML = toShow.map((c, i) => {
-        const total = c.mod + (c.bonus || 0) + (c.armorBonus || 0);
-        return `<button class="drawer-check-chip${i === 0 ? ' is-sel' : ''}"
-            type="button" data-check-mod="${total}" data-check-label="${c.label}">
-            ${c.label} ${fmtSigned(total)}</button>`;
-    }).join('');
-
-    document.getElementById('frm-dmg-notation').value = damageNotation;
-    document.getElementById('frm-dmg-type').value = damageType;
-    document.getElementById('frm-desc-input').value = desc || '';
-    document.getElementById('frm-bonus').value = 0;
-
-    document.querySelectorAll('#frm-roll-seg .roll-seg-btn').forEach(b => b.classList.remove('is-sel'));
-    document.querySelector('#frm-roll-seg [data-seg="flat"]')?.classList.add('is-sel');
-    // Pre-select Disadvantage if an active condition penalizes this check
-    applyConditionRollType('#frm-roll-seg', '#frm-check-chips');
-
-    // Hide the unused results area and send button - rolling goes straight to chat
-    document.getElementById('frm-results').hidden = true;
-    document.getElementById('frm-send').hidden = true;
-    document.getElementById('frm-roll-dmg').hidden = !damageNotation;
-
-    document.getElementById('feat-roll-modal').hidden = false;
+// Roll what the tray gave back and post it. `after` sees the message once the
+// dice have landed and before it is posted - Recover Mana needs the total.
+function postTrayRoll(out, after) {
+    const msg = { ...C20().rollMessage(out), time: chatTimestamp() };
+    after?.(msg);
+    state.chat.unshift(msg);
+    if (state.chat.length > 100) state.chat.length = 100;
+    saveState();
+    setActivePanel('chat');
+    return msg;
 }
 
-function closeFeatureRollModal() {
-    document.getElementById('feat-roll-modal').hidden = true;
-    frm.feature = null;
-}
+const escHtml = s => C20().escHtml(s);
 
-function bindFeatureRollModal() {
-    document.getElementById('frm-close')?.addEventListener('click', closeFeatureRollModal);
-    document.getElementById('frm-scrim')?.addEventListener('click', closeFeatureRollModal);
 
-    document.getElementById('frm-check-chips')?.addEventListener('click', e => {
-        const chip = e.target.closest('.drawer-check-chip');
-        if (!chip) return;
-        document.querySelectorAll('#frm-check-chips .drawer-check-chip').forEach(c => c.classList.remove('is-sel'));
-        chip.classList.add('is-sel');
-        applyConditionRollType('#frm-roll-seg', '#frm-check-chips');
-    });
 
-    document.getElementById('frm-roll-seg')?.addEventListener('click', e => {
-        const btn = e.target.closest('.roll-seg-btn');
-        if (!btn) return;
-        document.querySelectorAll('#frm-roll-seg .roll-seg-btn').forEach(b => b.classList.remove('is-sel'));
-        btn.classList.add('is-sel');
-    });
 
-    document.getElementById('frm-dmg-notation')?.addEventListener('input', () => {
-        document.getElementById('frm-roll-dmg').hidden =
-            !document.getElementById('frm-dmg-notation').value.trim();
-    });
 
-    // Roll Check → roll dice, build chat entry, go to chat, close
-    document.getElementById('frm-roll-check')?.addEventListener('click', () => {
-        if (!frm.feature) return;
-        const selChip = document.querySelector('#frm-check-chips .drawer-check-chip.is-sel');
-        const checkMod = selChip ? parseInt(selChip.dataset.checkMod, 10) : 0;
-        const checkLbl = selChip ? selChip.dataset.checkLabel : 'Check';
-        const rollType = document.querySelector('#frm-roll-seg .roll-seg-btn.is-sel')?.dataset.seg || 'flat';
-        const bonus = parseInt(document.getElementById('frm-bonus')?.value || '0', 10) || 0;
-        const notation = document.getElementById('frm-dmg-notation')?.value?.trim() || '';
-        const dmgType = document.getElementById('frm-dmg-type')?.value?.trim() || '';
-        const desc = document.getElementById('frm-desc-input')?.value?.trim() || '';
 
-        const r = () => Math.floor(Math.random() * 20) + 1;
-        let d20, rollNote;
-        if (rollType === 'adv') { const a = r(), b = r(); d20 = Math.max(a, b); rollNote = `adv(${a},${b})`; }
-        else if (rollType === 'dis') { const a = r(), b = r(); d20 = Math.min(a, b); rollNote = `dis(${a},${b})`; }
-        else { d20 = r(); rollNote = `d20(${d20})`; }
-
-        const total = d20 + checkMod + bonus;
-        const diceRolls = notation ? [rollDiceNotation(notation)].filter(Boolean) : [];
-        const allTags = [
-            ...frm.feature.displayTags,
-            `Check: ${checkLbl}`,
-            notation ? `Dmg: ${notation}${dmgType ? ` (${dmgType})` : ''}` : null,
-        ].filter(Boolean);
-
-        state.chat.unshift({
-            type: 'roll', time: chatTimestamp(),
-            charName: state.char.name || '',
-            label: checkLbl, total, rollNote,
-            mod: checkMod + bonus, rollType,
-            conditions: [...state.activeConditions],
-            featureContext: { name: frm.feature.name, tags: allTags, desc, diceRolls },
-        });
-        if (state.chat.length > 100) state.chat.length = 100;
-        saveState();
-        setActivePanel('chat');
-        closeFeatureRollModal();
-    });
-
-    // Roll Dmg standalone (in case there's no check - roll damage only to chat)
-    document.getElementById('frm-roll-dmg')?.addEventListener('click', () => {
-        if (!frm.feature) return;
-        const notation = document.getElementById('frm-dmg-notation')?.value?.trim();
-        if (!notation) return;
-        const dmgType = document.getElementById('frm-dmg-type')?.value?.trim() || '';
-        const desc = document.getElementById('frm-desc-input')?.value?.trim() || '';
-        const dmg = rollDiceNotation(notation);
-        if (!dmg) return;
-        dmg.type = dmgType;
-
-        const allTags = [
-            ...frm.feature.displayTags,
-            `Dmg: ${notation}${dmgType ? ` (${dmgType})` : ''}`,
-        ];
-
-        state.chat.unshift({
-            type: 'feature', time: chatTimestamp(),
-            charName: state.char.name || '',
-            name: frm.feature.name,
-            tags: allTags, desc,
-            diceRolls: [dmg],
-        });
-        if (state.chat.length > 100) state.chat.length = 100;
-        saveState();
-        setActivePanel('chat');
-        closeFeatureRollModal();
-    });
-}
 
 // ── REFERENCE PANEL ───────────────────────────────────────────────────────────
 
 // REF_ACTIONS defined in chat-cards.js (shared)
 
-function renderRefTables() {
-    const grid = document.getElementById('ref-tables-grid');
-    if (!grid || !damageData) return;
-
-    // Group by category preserving JSON order
-    const groups = {};
-    Object.entries(damageData).forEach(([type, table]) => {
-        const cat = table.category || 'Other';
-        (groups[cat] = groups[cat] || []).push([type, table]);
-    });
-
-    const CAT_ORDER = ['Physical', 'Elemental', 'Realm', 'Other'];
-
-    grid.innerHTML = CAT_ORDER.filter(c => groups[c]).map(cat =>
-        `<div class="spell-origin-header">${cat}</div>` +
-        groups[cat].map(([type, table]) => {
-            const rows = (table.entries || []).map((e, i) =>
-                `<div class="ref-table-row">
-                    <span class="ref-table-num">${i + 1}</span>
-                    <span class="ref-table-entry">${e}</span>
-                </div>`).join('');
-            return `<div class="ref-table-card">
-                <div class="ref-table-head" data-roll-table="${type}" role="button" tabindex="0" aria-label="Roll ${type} table">
-                    <span class="ref-table-title">${table.icon || ''} ${type}</span>
-                    <button class="ref-expand-btn" type="button" data-expand-table="${type}" aria-label="Show entries">▾</button>
-                </div>
-                <div class="ref-table-entries" id="ref-entries-${type}" hidden>${rows}</div>
-            </div>`;
-        }).join('')
-    ).join('');
-}
-
-function renderRefConditions() {
-    const el = document.getElementById('ref-conditions-list');
-    if (!el) return;
-    el.innerHTML = Object.entries(CONDITION_GROUPS).map(([group, names]) => `
-        <div class="spell-origin-header">${group}</div>
-        ${names.map(name => `
-            <div class="ref-condition-row">
-                <span class="ref-condition-name">${condChip(name)}</span>
-                <span class="ref-condition-effect">${CONDITION_EFFECTS[name] || ''}</span>
-                ${CONDITION_DURATIONS[name] ? `<span class="ref-condition-duration">${CONDITION_DURATIONS[name]}</span>` : ''}
-            </div>`).join('')}
-    `).join('');
-}
-
-function renderRefActions() {
-    const el = document.getElementById('ref-actions-list');
-    if (!el) return;
-    el.innerHTML = REF_ACTIONS.map(a => {
-        if (a.group) return `<div class="spell-origin-header">${a.group}</div>`;
-        return `<div class="ref-action-card">
-            <div class="ref-action-head">
-                <span class="ref-action-name">${a.name}</span>
-                <button class="step-action-btn" type="button" data-action="chat"
-                    data-name="${esc(a.name)}" data-desc="${esc(a.desc)}" data-check=""><img src="../assets/icons/chat.png" class="btn-icon" alt="chat"></button>
-            </div>
-            <div class="ref-action-desc">${a.desc}</div>
-        </div>`;
-    }).join('');
-}
-
-function renderRefPanel() {
-    renderRefTables();
-    renderRefConditions();
-    renderRefActions();
-}
-
-function bindRefPanel() {
-    // Sub-tab switching
-    document.querySelector('.ref-tab-row')?.addEventListener('click', e => {
-        const tab = e.target.closest('.ref-tab');
-        if (!tab) return;
-        const target = tab.dataset.refTab;
-        document.querySelectorAll('.ref-tab').forEach(t => t.classList.toggle('is-active', t === tab));
-        document.querySelectorAll('.ref-tab-content').forEach(c =>
-            c.classList.toggle('is-active', c.id === `ref-tab-${target}`));
-    });
 
 
-    // Whole card header rolls; expand button toggles entries
-    document.getElementById('ref-tables-grid')?.addEventListener('click', e => {
-        const expandBtn = e.target.closest('[data-expand-table]');
-        if (expandBtn) {
-            e.stopPropagation();
-            const entriesEl = document.getElementById(`ref-entries-${expandBtn.dataset.expandTable}`);
-            if (entriesEl) {
-                entriesEl.hidden = !entriesEl.hidden;
-                expandBtn.textContent = entriesEl.hidden ? '▾' : '▴';
-            }
-            return;
-        }
-        const head = e.target.closest('[data-roll-table]');
-        if (!head) return;
-        rollDamageTable(head.dataset.rollTable);
-        setActivePanel('chat');
-    });
-}
-
-function rollAndShowRefTable(type, resultElId) {
-    const table = damageData[type];
-    if (!table) return;
-    const roll = Math.ceil(Math.random() * 6);
-    const result = table.entries[roll - 1] || '-';
-
-    const el = document.getElementById(resultElId);
-    if (el) {
-        el.hidden = false;
-        el.innerHTML = `<div class="ref-quick-res-inner">
-            <span class="ref-quick-num">d6 → ${roll}</span>
-            <span class="ref-quick-entry">${table.icon || ''} ${type}: <strong>${result}</strong></span>
-            <button class="ghost-btn u-mt-6" data-post-result="${type}|${roll}|${result}" type="button">→ Chat</button>
-        </div>`;
-
-        el.querySelector('[data-post-result]')?.addEventListener('click', () => {
-            rollDamageTable(type);
-        });
-    }
-}
-
-// ── SPELL ROLL MODAL ──────────────────────────────────────────────────────────
-
-// Returns check options for spell casting:
-// [primary spellcasting stat (if any), Spirit (always)]
-// Spirit is deduplicated if it IS the spellcasting stat.
-function getSpellcastingChecks() {
-    const allChecks = [...state.checks.physical, ...state.checks.mental];
-    const spirit = allChecks.find(c => c.key === 'spi');
-    const primaryKey = getSpellcastingStat();
-    if (!primaryKey || primaryKey === 'spi') return spirit ? [spirit] : [];
-    const primary = allChecks.find(c => c.key === primaryKey);
-    return [primary, spirit].filter(Boolean);
-}
-
-const sfrm = { spell: null, intent: null };
-
-function openSpellRollModal(spell, intent) {
-    sfrm.spell = spell;
-    sfrm.intent = intent;
-
-    const cost = intent.cost || 0;
-    const mnNow = state.resources.MN.current;
-
-    // Header
-    document.getElementById('srm-name').textContent = `✨ ${spell.name} - ${intent.intent}`;
-    document.getElementById('srm-sub').textContent =
-        [spell.manner, spell.transmission, spell.origin,
-        cost > 0 ? `${cost} MN` : 'Free'].filter(Boolean).join(' · ');
-
-    // Check chips: primary spellcasting stat + Spirit fallback
-    const checks = getSpellcastingChecks();
-    document.getElementById('srm-check-chips').innerHTML = checks.length
-        ? checks.map((c, i) => {
-            const total = c.mod + (c.bonus || 0) + (c.armorBonus || 0);
-            return `<button class="drawer-check-chip${i === 0 ? ' is-sel' : ''}"
-                type="button" data-check-mod="${total}" data-check-label="${c.label}">
-                ${c.label} ${fmtSigned(total)}</button>`;
-        }).join('')
-        : `<span class="srm-check-chips-empty">No check available</span>`;
-
-    // Stat row
-    const spellDice = effectDiceNotation(intent.effect);
-    document.getElementById('srm-damage').textContent  = spellDice || '-';
-    document.getElementById('srm-dmg-type').textContent = spell.transmission || '-';
-    document.getElementById('srm-manner').textContent   = spell.manner || '-';
-    document.getElementById('srm-range').textContent    = intent.range || '-';
-    document.getElementById('srm-duration').textContent = (intent.duration || '-').trim();
-
-    // Description
-    const descEl = document.getElementById('srm-desc');
-    descEl.textContent = intent.effect || '';
-    descEl.hidden = !intent.effect;
-
-    // Roll type reset + condition pre-selection
-    document.querySelectorAll('#srm-roll-seg .roll-seg-btn').forEach(b => b.classList.remove('is-sel'));
-    document.querySelector('#srm-roll-seg [data-seg="flat"]')?.classList.add('is-sel');
-    document.getElementById('srm-bonus').value = 0;
-    if (checks.length) applyConditionRollType('#srm-roll-seg', '#srm-check-chips');
-
-    // Button labels + mana warning
-    const canAfford = mnNow >= cost;
-    document.getElementById('srm-roll-mana').textContent =
-        cost > 0 ? `Roll + Spend ${cost} MN${canAfford ? '' : ' ⚠'}` : 'Roll (Free)';
-    const warnEl = document.getElementById('srm-mana-warn');
-    if (warnEl) {
-        warnEl.textContent = cost === 0
-            ? ''
-            : !canAfford
-                ? `⚠ You have ${mnNow} MN - need ${cost}`
-                : '';
-        warnEl.hidden = !(!canAfford && cost > 0);
-    }
-
-    document.getElementById('spell-roll-modal').hidden = false;
-}
-
-function closeSpellRollModal() {
-    document.getElementById('spell-roll-modal').hidden = true;
-    sfrm.spell = sfrm.intent = null;
-}
-
-function srmDoRoll(spendMana) {
-    if (!sfrm.spell || !sfrm.intent) return;
-
-    const selChip = document.querySelector('#srm-check-chips .drawer-check-chip.is-sel');
-    const checkMod = selChip ? parseInt(selChip.dataset.checkMod, 10) : 0;
-    const checkLbl = selChip ? selChip.dataset.checkLabel : 'Spirit';
-    const rollType = document.querySelector('#srm-roll-seg .roll-seg-btn.is-sel')?.dataset.seg || 'flat';
-    const bonus = parseInt(document.getElementById('srm-bonus')?.value || '0', 10) || 0;
-    const cost = sfrm.intent.cost || 0;
-    const mnNow = state.resources.MN.current;
-
-    const r = () => Math.floor(Math.random() * 20) + 1;
-    let d20, rollNote;
-    if (rollType === 'adv') { const a = r(), b = r(); d20 = Math.max(a, b); rollNote = `adv(${a},${b})`; }
-    else if (rollType === 'dis') { const a = r(), b = r(); d20 = Math.min(a, b); rollNote = `dis(${a},${b})`; }
-    else { d20 = r(); rollNote = `d20(${d20})`; }
-
-    const total = d20 + checkMod + bonus;
-
-    if (spendMana && cost > 0) {
-        state.resources.MN.current = Math.max(0, mnNow - cost);
-        syncUI();
-    }
-
-    const mnTag = cost === 0 ? 'Free'
-        : !spendMana ? 'Without Mana'
-            : mnNow >= cost ? `${cost} MN spent`
-                : `⚠ ${cost} MN (only ${mnNow} available)`;
-
-    const spellDice = effectDiceNotation(sfrm.intent.effect);
-    const diceRolls = spellDice ? [rollDiceNotation(spellDice)].filter(Boolean) : [];
-
-    const allTags = [
-        sfrm.spell.manner,
-        sfrm.spell.transmission,
-        sfrm.spell.origin,
-        `Check: ${checkLbl}`,
-        sfrm.intent.range ? `Range: ${sfrm.intent.range}` : null,
-        sfrm.intent.duration ? `Duration: ${sfrm.intent.duration.trim()}` : null,
-        mnTag,
-    ].filter(Boolean);
-
-    state.chat.unshift({
-        type: 'roll', time: chatTimestamp(),
-        charName: state.char.name || '',
-        label: checkLbl, total, rollNote,
-        mod: checkMod + bonus, rollType,
-        conditions: [...state.activeConditions],
-        featureContext: {
-            name: `✨ ${sfrm.spell.name} - ${sfrm.intent.intent}`,
-            tags: allTags,
-            desc: sfrm.intent.effect || '',
-            diceRolls,
-        },
-    });
-    if (state.chat.length > 100) state.chat.length = 100;
-    saveState();
-    setActivePanel('chat');
-    closeSpellRollModal();
-}
-
-function bindSpellRollModal() {
-    document.getElementById('srm-close')?.addEventListener('click', closeSpellRollModal);
-    document.getElementById('srm-scrim')?.addEventListener('click', closeSpellRollModal);
 
 
-    document.getElementById('srm-check-chips')?.addEventListener('click', e => {
-        const chip = e.target.closest('.drawer-check-chip');
-        if (!chip) return;
-        document.querySelectorAll('#srm-check-chips .drawer-check-chip').forEach(c => c.classList.remove('is-sel'));
-        chip.classList.add('is-sel');
-        applyConditionRollType('#srm-roll-seg', '#srm-check-chips');
-    });
 
-    document.getElementById('srm-roll-seg')?.addEventListener('click', e => {
-        const btn = e.target.closest('.roll-seg-btn');
-        if (!btn) return;
-        document.querySelectorAll('#srm-roll-seg .roll-seg-btn').forEach(b => b.classList.remove('is-sel'));
-        btn.classList.add('is-sel');
-    });
-
-    document.getElementById('srm-roll-mana')?.addEventListener('click', () => srmDoRoll(true));
-    document.getElementById('srm-roll-free')?.addEventListener('click', () => srmDoRoll(false));
-}
 
 // ── SETTINGS & THEME ──────────────────────────────────────────────────────────
 
@@ -1395,14 +622,9 @@ function applyTheme() {
     const t  = state.char.theme || {};
     const a1 = t.a1 || t.accent || DEFAULT_A1;
     const a2 = t.a2 || DEFAULT_A2;
-    const c1 = hexToRgb(a1), c2 = hexToRgb(a2);
-    const root = document.documentElement;
-    root.style.setProperty('--accent',      a1);
-    root.style.setProperty('--accent-dim',  `rgba(${c1.r},${c1.g},${c1.b},0.18)`);
-    root.style.setProperty('--accent-mid',  `rgba(${c1.r},${c1.g},${c1.b},0.38)`);
-    root.style.setProperty('--accent2',     a2);
-    root.style.setProperty('--accent2-dim', `rgba(${c2.r},${c2.g},${c2.b},0.18)`);
-    root.style.setProperty('--accent2-mid', `rgba(${c2.r},${c2.g},${c2.b},0.38)`);
+    // One shared rule for what a pair means (scripts/check20/accent.js): the
+    // raw colours, their fills, and text colours clamped to 4.5:1 per theme.
+    C20().applyAccentVars(document.documentElement, { a1, a2 });
 }
 
 function buildThemeSliders(a1, a2) {
@@ -1421,8 +643,13 @@ function buildThemeSliders(a1, a2) {
             <input type="range" class="hue-slider" id="lit-${key}" min="0" max="100" value="${sl.l}" />
             <span class="hue-preview" id="prev-${key}" style="background:${hex}"></span>
         </div>`;
+    const presets = C20().PRESETS.map(p => `
+        <button type="button" class="theme-preset" data-a1="${p.a1}" data-a2="${p.a2}" title="${p.name}" aria-label="${p.name}"
+            style="background:linear-gradient(135deg, ${p.a1} 50%, ${p.a2} 50%)"></button>`).join('');
     return `
-        <div class="wm-label">Primary</div>
+        <div class="wm-label">Presets</div>
+        <div class="theme-presets">${presets}</div>
+        <div class="wm-label u-mt-12">Primary</div>
         ${row('a1', a1, sl1)}
         <div class="wm-label u-mt-12">Secondary</div>
         ${row('a2', a2, sl2)}
@@ -1444,6 +671,15 @@ function wireThemeSliders(getA1, getA2, onSave) {
             document.getElementById(`${prefix}-${key}`)?.addEventListener('input', () => updateColor(key));
         });
     });
+    document.querySelectorAll('#theme-swatches .theme-preset').forEach(btn => btn.addEventListener('click', () => {
+        const { a1, a2 } = btn.dataset;
+        onSave(a1, a2);
+        const container = document.getElementById('theme-swatches');
+        if (container) {
+            container.innerHTML = buildThemeSliders(a1, a2);
+            wireThemeSliders(() => state.char.theme?.a1 || DEFAULT_A1, () => state.char.theme?.a2 || DEFAULT_A2, onSave);
+        }
+    }));
     document.getElementById('btn-reset-theme')?.addEventListener('click', () => {
         onSave(DEFAULT_A1, DEFAULT_A2);
         const container = document.getElementById('theme-swatches');
@@ -1473,6 +709,26 @@ function openSettings() {
     document.getElementById('settings-modal').hidden = false;
 }
 
+// The save file Settings exports: the same contents the old Bio Export button
+// wrote (it went with the old Bio markup, S12).
+function exportSave() {
+    const payload = JSON.stringify({
+        char: state.char,
+        resources: state.resources,
+        checks: state.checks,
+        activeConditions: [...state.activeConditions],
+        equipment: state.equipment,
+        progression: state.progression,
+    }, null, 2);
+    const blob = new Blob([payload], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${state.char.name || 'character'}-active-sheet.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+}
+
 function closeSettings() {
     document.getElementById('settings-modal').hidden = true;
 }
@@ -1485,8 +741,33 @@ function setTheme(a1, a2) {
     saveState();
 }
 
+// ── TABLE MOOD (one-sheet S13) ────────────────────────────────────────────────
+// The Narrator's colours for the scene, from the room document's `mood`: the
+// frame and the edges of the screen (styles/mood.css). The character's own
+// colours stay on their sheet. Each player can switch it off for this device
+// (the same switch as the Gaslight table here). scripts/check20/mood.js.
+let _roomMood = null;
+function wearRoomMood(m) {
+    _roomMood = m || null;
+    C20().applyMoodVars?.(document.documentElement, _roomMood);
+}
+
 function bindSettings() {
     document.getElementById('btn-settings')?.addEventListener('click', openSettings);
+    const moodToggle = document.getElementById('mood-on-toggle');
+    if (moodToggle) {
+        moodToggle.checked = !C20().moodOff?.();
+        moodToggle.addEventListener('change', () => {
+            C20().setMoodOff?.(!moodToggle.checked);
+            wearRoomMood(_roomMood);
+        });
+    }
+    // B14b: the table's "Ask before rolling", for this device.
+    const askToggle = document.getElementById('ask-roll-toggle');
+    if (askToggle) {
+        askToggle.checked = C20().askBeforeRolling?.() !== false;
+        askToggle.addEventListener('change', () => C20().setAskBeforeRolling?.(askToggle.checked));
+    }
     document.getElementById('settings-close')?.addEventListener('click', closeSettings);
     document.getElementById('settings-scrim')?.addEventListener('click', closeSettings);
 
@@ -1500,7 +781,7 @@ function bindSettings() {
 
     document.getElementById('btn-export-settings')?.addEventListener('click', () => {
         closeSettings();
-        document.getElementById('btn-export')?.click();
+        exportSave();
     });
 
     document.getElementById('btn-reset-char')?.addEventListener('click', () => {
@@ -1535,192 +816,16 @@ async function loadSpeciesData() {
 // Picker internal state
 const sp = { level: 'lineage', lineage: '', option: '', selName: '', selObj: null };
 
-function spShowLevel(level) {
-    ['lineage', 'option', 'species'].forEach(l =>
-        document.getElementById(`sp-lv-${l}`).hidden = l !== level
-    );
-    sp.level = level;
-    const backBtn = document.getElementById('sp-back');
-    const titleEl = document.getElementById('sp-title');
-    const confirm_ = document.getElementById('sp-confirm');
-    backBtn.hidden = level === 'lineage';
-    titleEl.textContent =
-        level === 'lineage' ? 'Choose Lineage' :
-            level === 'option' ? sp.lineage :
-                sp.option || sp.lineage;
-    confirm_.disabled = !sp.selObj;
-}
 
-function spBuildLineageGrid() {
-    const lineages = [...new Set(allSpeciesData.map(s => s.lineage))].sort();
-    document.getElementById('sp-lineage-grid').innerHTML = lineages.map(l => {
-        const count = allSpeciesData.filter(s => s.lineage === l).length;
-        const options = [...new Set(allSpeciesData.filter(s => s.lineage === l).map(s => s.option))];
-        const sub = options.length > 1 ? `${options.length} types` : (options[0] || '');
-        return `<button class="sp-card${l === sp.lineage ? ' is-sel' : ''}"
-                    type="button" data-sp-lineage="${l}">
-                    <div class="sp-card-name">${l}</div>
-                    <div class="sp-card-meta">${sub} · ${count} species</div>
-                </button>`;
-    }).join('');
-}
 
-function spEnterLineage(lineage) {
-    sp.lineage = lineage;
-    sp.option = '';
-    document.querySelectorAll('[data-sp-lineage]').forEach(c =>
-        c.classList.toggle('is-sel', c.dataset.spLineage === lineage));
-    const options = [...new Set(allSpeciesData.filter(s => s.lineage === lineage).map(s => s.option))].sort();
-    if (options.length > 1) {
-        document.getElementById('sp-option-grid').innerHTML = options.map(o => {
-            const count = allSpeciesData.filter(s => s.lineage === lineage && s.option === o).length;
-            return `<button class="sp-card${o === sp.option ? ' is-sel' : ''}"
-                        type="button" data-sp-option="${o}">
-                        <div class="sp-card-name">${o}</div>
-                        <div class="sp-card-meta">${count} species</div>
-                    </button>`;
-        }).join('');
-        spShowLevel('option');
-    } else {
-        sp.option = options[0] || '';
-        spBuildSpeciesGrid();
-        spShowLevel('species');
-    }
-}
 
-function spEnterOption(option) {
-    sp.option = option;
-    document.querySelectorAll('[data-sp-option]').forEach(c =>
-        c.classList.toggle('is-sel', c.dataset.spOption === option));
-    spBuildSpeciesGrid();
-    spShowLevel('species');
-}
 
-function spBuildSpeciesGrid() {
-    const visible = allSpeciesData.filter(s =>
-        s.lineage === sp.lineage && (!sp.option || s.option === sp.option));
-    document.getElementById('sp-species-grid').innerHTML = visible.map(s => `
-        <button class="sp-species-card${s.name === sp.selName ? ' is-sel' : ''}"
-                type="button" data-sp-species="${s.name}">
-            <div class="sp-species-head">
-                <span class="sp-species-name">${titleCase(s.name)}</span>
-                <span class="sp-species-rarity">${s.rarity || ''}</span>
-            </div>
-            ${s.feature_name ? `<div class="sp-species-trait">${s.feature_name}</div>` : ''}
-        </button>`).join('');
-    spRenderDetail();
-}
 
-function spRenderDetail() {
-    const el = document.getElementById('sp-species-detail');
-    const s = sp.selObj;
-    if (!el) return;
-    if (!s) { el.hidden = true; return; }
-    el.hidden = false;
-    el.innerHTML = `
-        <div class="sp-detail-name">${titleCase(s.name)}</div>
-        <p class="sp-detail-desc">${s.description.slice(0, 200)}…</p>
-        <div class="sp-detail-facts">
-            ${s.size ? `<span>Size: ${s.size}</span>` : ''}
-            ${s.diet ? `<span>Diet: ${s.diet}</span>` : ''}
-            ${s.language ? `<span>Language: ${s.language}</span>` : ''}
-        </div>
-        ${s.feature_name ? `<div class="sp-detail-feat">
-            <span class="sp-feat-action">${s.fetAction || 'Passive'}</span>
-            <strong>${s.feature_name}</strong>
-            <p>${s.feature_effect}</p>
-        </div>` : ''}
-        ${s['sub-fet-name'] ? `<div class="sp-detail-feat sp-detail-feat--sub">
-            <strong>${s['sub-fet-name']}</strong>
-            <p>${s['sub-fet-effect']}</p>
-        </div>` : ''}`;
-}
 
-function openSpeciesPicker() {
-    loadSpeciesData().then(() => {
-        sp.lineage = ''; sp.option = ''; sp.selName = ''; sp.selObj = null;
-        spBuildLineageGrid();
-        spShowLevel('lineage');
-        document.getElementById('sp-confirm').disabled = true;
-        const overlay = document.getElementById('species-picker');
-        overlay.hidden = false;
-    });
-}
 
-function closeSpeciesPicker() {
-    document.getElementById('species-picker').hidden = true;
-}
 
-function applySpeciesSelection() {
-    const s = sp.selObj;
-    if (!s) return;
-    state.char.species = s.name;
-    state.char.speciesLineage = s.lineage || '';
-    state.char.speciesOption = s.option || '';
-    state.char.size = s.size || state.char.size;
-    state.char.diet = s.diet || state.char.diet;
-    state.char.language = s.language || state.char.language;
-    state.char.speciesFeature = s.feature_name ? {
-        name: s.feature_name,
-        effect: s.feature_effect || '',
-        action: s.fetAction || 'Passive',
-        check: s.fetCheck || '',
-    } : null;
-    state.char.speciesSubFeature = s['sub-fet-name'] ? {
-        name: s['sub-fet-name'],
-        effect: s['sub-fet-effect'] || '',
-    } : null;
-    saveState();
-    syncSpeciesDisplay();
-    syncBioInputs();
-    renderSpeciesView();
-    closeSpeciesPicker();
-}
 
-function syncSpeciesDisplay() {
-    const species = [titleCase(state.char.species), titleCase(state.char.speciesOption)].filter(Boolean).join(' ') || '-';
-    const sub     = state.char.speciesLineage || '';
-    const nameEl  = document.getElementById('bio-species-name');
-    const subEl   = document.getElementById('bio-species-sub');
-    if (nameEl) nameEl.textContent = species;
-    if (subEl)  subEl.textContent  = sub;
-    const editNameEl = document.getElementById('bio-species-name-edit');
-    const editSubEl  = document.getElementById('bio-species-sub-edit');
-    if (editNameEl) editNameEl.textContent = species;
-    if (editSubEl)  editSubEl.textContent  = sub;
-}
 
-function bindSpeciesPicker() {
-    document.getElementById('btn-species-edit')?.addEventListener('click', openSpeciesPicker);
-    document.getElementById('sp-close')?.addEventListener('click', closeSpeciesPicker);
-    document.getElementById('sp-scrim')?.addEventListener('click', closeSpeciesPicker);
-
-    document.getElementById('sp-back')?.addEventListener('click', () => {
-        const options = [...new Set(allSpeciesData.filter(s => s.lineage === sp.lineage).map(s => s.option))];
-        spShowLevel(options.length > 1 && sp.level === 'species' ? 'option' : 'lineage');
-    });
-
-    document.getElementById('sp-lineage-grid')?.addEventListener('click', e => {
-        const card = e.target.closest('[data-sp-lineage]');
-        if (card) spEnterLineage(card.dataset.spLineage);
-    });
-    document.getElementById('sp-option-grid')?.addEventListener('click', e => {
-        const card = e.target.closest('[data-sp-option]');
-        if (card) spEnterOption(card.dataset.spOption);
-    });
-    document.getElementById('sp-species-grid')?.addEventListener('click', e => {
-        const card = e.target.closest('[data-sp-species]');
-        if (!card) return;
-        sp.selName = card.dataset.spSpecies;
-        sp.selObj = allSpeciesData.find(s => s.name === sp.selName) || null;
-        document.querySelectorAll('.sp-species-card').forEach(c =>
-            c.classList.toggle('is-sel', c.dataset.spSpecies === sp.selName));
-        spRenderDetail();
-        document.getElementById('sp-confirm').disabled = false;
-    });
-
-    document.getElementById('sp-confirm')?.addEventListener('click', applySpeciesSelection);
-}
 
 // ── FEATURES PANEL TABS ───────────────────────────────────────────────────────
 
@@ -1729,8 +834,7 @@ function setFeatTab(target) {
         t.classList.toggle('is-active', t.dataset.featTab === target));
     document.querySelectorAll('.feat-tab-content').forEach(c =>
         c.classList.toggle('is-active', c.id === `feat-tab-${target}`));
-    if (target === 'class') renderSpeciesView();
-    if (target === 'spells') renderSpellsPanel();
+    if (target !== 'class') closeFeaturePicker();
     if (state.char) state.char.featTab = target;
 }
 
@@ -1742,544 +846,66 @@ function bindFeatTabs() {
 
 // ── SPECIES VIEW ──────────────────────────────────────────────────────────────
 
-function renderSpeciesView() {
-    const el = document.getElementById('species-view');
-    if (!el) return;
-    if (!state.char.species) {
-        el.innerHTML = '<p class="empty-hint">Species features appear here after character creation.</p>';
-        return;
-    }
-    const sf = state.char.speciesFeature;
-    const ssf = state.char.speciesSubFeature;
-    el.innerHTML = `
-        <div class="species-display-head">
-            <span class="species-display-name">${[titleCase(state.char.species), titleCase(state.char.speciesOption)].filter(Boolean).join(' ')}</span>
-            <span class="species-display-meta">${state.char.size ? `Size ${state.char.size}` : ''}</span>
-        </div>
-        ${sf ? renderStepCard({ name: sf.name, description: sf.effect, action: sf.action, check: sf.check }) : ''}
-        ${ssf ? renderStepCard({ name: ssf.name, description: ssf.effect, action: 'Passive' }) : ''}`;
-}
 
 // ── CLASS VIEW (Features panel) ───────────────────────────────────────────────
 
 const sectionCollapsed = {};
 
-function renderClassView() {
-    const el = document.getElementById('class-view');
-    if (!el) return;
-    if (!state.char.classKey) {
-        el.innerHTML = '<p class="empty-hint">Tap ⚙ to select your class, path & talent</p>';
-        return;
-    }
-    const base = classBaseData.find(c => c.name === state.char.classKey) || {};
-    const entries = getClassEntries(state.char.classKey);
-    const pathEntry = state.char.pathName ? entries.find(e => e.name === state.char.pathName) : null;
-    const talentEntry = state.char.talentName ? entries.find(e => e.name === state.char.talentName) : null;
-
-    const pathInit = pathEntry?.path?.steps?.filter(s => Number(s.step) === 0) || [];
-    const talentInit = talentEntry?.talent?.steps?.filter(s => Number(s.step) === 0) || [];
-
-    // Progression non-zero steps - unlocked ones appear under their own section
-    const pathProgSteps = pathEntry?.path?.steps?.filter(s => Number(s.step) !== 0) || [];
-    const talentProgSteps = talentEntry?.talent?.steps?.filter(s => Number(s.step) !== 0) || [];
-
-    // Strip Roman numeral suffix to find upgrade family (e.g. "Relentless II" → "Relentless")
-    // "Storm Stance: Resolve" upgrades "Storm Stance" - strip the ": Variant" suffix along with roman numerals
-    const featFamily = name => (name || '').split(':')[0].replace(/\s+(II|III|IV|V|VI|VII|VIII)\s*$/i, '').trim();
-
-    // Group unlocked progression steps under their base feature
-    function buildGroupedCards(initSteps, progSteps, checkedArr) {
-        const baseCards = new Map();
-        const romanRx = /\s+(II|III|IV|V|VI|VII|VIII)\s*$/i;
-
-        // Step-0 features are always bases
-        initSteps.forEach(s => {
-            baseCards.set(featFamily(s.name), { baseHtml: renderStepCard(s), upgrades: [] });
-        });
-
-        // Pass 1: register unlocked steps that are clearly base features
-        // Skip anything with action="Upgrade" OR a roman-numeral suffix - those are upgrades
-        progSteps.forEach((s, i) => {
-            if (!checkedArr[i]) return;
-            if ((s.action || '').toLowerCase() === 'upgrade') return;
-            if (romanRx.test(s.name)) return;
-            const fam = featFamily(s.name);
-            if (!baseCards.has(fam)) {
-                baseCards.set(fam, { baseHtml: renderStepCard(s), upgrades: [] });
-            }
-        });
-
-        // Pass 2: attach upgrades - caught by action="Upgrade" OR roman-numeral name suffix
-        progSteps.forEach((s, i) => {
-            if (!checkedArr[i]) return;
-            const isUpgrade = (s.action || '').toLowerCase() === 'upgrade' || romanRx.test(s.name);
-            if (!isUpgrade) return;
-            const fam = featFamily(s.name);
-            if (baseCards.has(fam)) {
-                baseCards.get(fam).upgrades.push(renderStepCard(s));
-            } else {
-                // Orphan - base not found or not yet unlocked, show standalone
-                baseCards.set(fam + '__' + i, { baseHtml: renderStepCard(s), upgrades: [] });
-            }
-        });
-
-        return [...baseCards.values()].map(({ baseHtml, upgrades }) =>
-            upgrades.length
-                ? `<div class="feat-upgrade-group">${baseHtml}<div class="feat-upgrades">${upgrades.join('')}</div></div>`
-                : baseHtml
-        ).join('');
-    }
-
-    function sectionBlock(key, label, cardsHtml) {
-        if (!cardsHtml.trim()) return '';
-        const collapsed = sectionCollapsed[key];
-        return `<div class="step-group-label" data-section-toggle="${key}">
-            <span>${label}</span><span class="section-chevron">${collapsed ? '▶' : '▼'}</span>
-        </div>
-        <div class="step-group-body${collapsed ? ' is-collapsed' : ''}" data-section-body="${key}">${cardsHtml}</div>`;
-    }
-
-    const classCards = base.features?.length
-        ? base.features.map(f => renderStepCard({
-            name: f.name,
-            description: Array.isArray(f.description) ? f.description.join(' ') : (f.description || ''),
-            action: null, check: '',
-        })).join('')
-        : '';
-
-    const pathCards = (pathInit.length || pathProgSteps.length)
-        ? buildGroupedCards(pathInit, pathProgSteps, state.progression.pathChecked)
-        : '';
-
-    const talentCards = (talentInit.length || talentProgSteps.length)
-        ? buildGroupedCards(talentInit, talentProgSteps, state.progression.talentChecked)
-        : '';
-
-    el.innerHTML = `
-        <div class="class-badges">
-            ${state.char.classKey ? `<span class="feature-badge">${state.char.classKey}</span>` : ''}
-            ${state.char.pathName ? `<span class="feature-badge">${state.char.pathName}</span>` : ''}
-            ${state.char.talentName ? `<span class="feature-badge">${state.char.talentName}</span>` : ''}
-        </div>
-        ${sectionBlock('class', `Class - ${state.char.classKey}`, classCards)}
-        ${sectionBlock('path', `Path - ${state.char.pathName}`, pathCards)}
-        ${sectionBlock('talent', `Talent - ${state.char.talentName}`, talentCards)}`;
-}
 
 function esc(str) { return String(str || '').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); }
 
-function renderStepCard(s) {
-    const name = s?.name || '';
-    const override = state.char.featureOverrides?.[name] || {};
-    const desc = override.desc !== undefined ? override.desc : (s?.description || '');
-    const hideRoll = override.hideRoll || false;
-    const check = s?.check || '';
-    const tags = [];
-    if (s?.action) tags.push(s.action);
-    if (s?.check) tags.push(`Check: ${s.check}`);
-    if (s?.range) tags.push(`Range: ${s.range}`);
-    if (s?.damage !== undefined && s.damage !== '') tags.push(`Dmg: ${s.damage}${s.damageType ? ` (${s.damageType})` : ''}`);
 
-    const isPassive = (s?.action || '').toLowerCase() === 'passive' || (!s?.action && !check);
-    const extraTags = tags.filter(t => !t.startsWith('Check:')).join('|');
-
-    return `<div class="step-card" data-feat-name="${esc(name)}">
-        <div class="step-card-head">
-            <div class="step-card-title">
-                <strong>${name}</strong>
-                ${tags.length ? `<div class="step-tags">${tags.map(t => `<span class="step-tag">${t}</span>`).join('')}</div>` : ''}
-            </div>
-            <div class="step-card-btns">
-                ${!isPassive && !hideRoll ? `<button class="step-action-btn" type="button" title="Roll"
-                    data-action="roll"
-                    data-name="${esc(name)}"
-                    data-desc="${esc(desc)}"
-                    data-extra-tags="${esc(extraTags)}"
-                    data-check="${esc(check)}"><img src="../assets/icons/roll.png" class="btn-icon" alt="roll"></button>` : ''}
-                <button class="step-action-btn" type="button" title="Send to chat"
-                    data-action="chat"
-                    data-name="${esc(name)}"
-                    data-desc="${esc(desc)}"><img src="../assets/icons/chat.png" class="btn-icon" alt="chat"></button>
-                <button class="step-action-btn step-edit-trigger" type="button" title="Edit"
-                    data-action="edit"
-                    data-feat-name="${esc(name)}">✎</button>
-            </div>
-        </div>
-        ${desc ? `<p class="step-desc">${desc}</p>` : ''}
-    </div>`;
-}
 
 // ── PROGRESSION PANEL ─────────────────────────────────────────────────────────
 
-function renderProgression() {
-    const pathEl = document.getElementById('path-progression-list');
-    const talentEl = document.getElementById('talent-progression-list');
-    if (!pathEl || !talentEl) return;
 
-    const entries = getClassEntries(state.char.classKey);
-    const pathEntry = state.char.pathName ? entries.find(e => e.name === state.char.pathName) : null;
-    const talentEntry = state.char.talentName ? entries.find(e => e.name === state.char.talentName) : null;
 
-    const pathSteps = pathEntry?.path?.steps?.filter(s => Number(s.step) !== 0) || [];
-    const talentSteps = talentEntry?.talent?.steps?.filter(s => Number(s.step) !== 0) || [];
+// ── STEP GRANTS ───────────────────────────────────────────────────────────────
+// Every path or talent step past the opening one grants +1 to a check (no check
+// above 15), +1 Mana, or +1 Class Resource - the glossary's Progression rule,
+// and D12. The table asks the same question with the same three answers.
+// Resolves with the grant, or null for "decide later".
+let _stepGainOpen = false;
 
-    pathEl.innerHTML = pathSteps.length
-        ? pathSteps.map((s, i) => renderProgStep(s, i, 'path')).join('')
-        : '<p class="empty-hint">Select a path in Features</p>';
 
-    talentEl.innerHTML = talentSteps.length
-        ? talentSteps.map((s, i) => renderProgStep(s, i, 'talent')).join('')
-        : '<p class="empty-hint">Select a talent in Features</p>';
-
-    updateXpDisplay();
-}
-
-function renderProgStep(s, index, type) {
-    const checked = type === 'path'
-        ? !!state.progression.pathChecked[index]
-        : !!state.progression.talentChecked[index];
-    const canAfford = getXpAvailable() >= 20;
-
-    // Path: previous step must be unlocked first
-    const prevOk = type !== 'path' || index === 0 || !!state.progression.pathChecked[index - 1];
-    const outOfOrder = type === 'path' && !checked && !prevOk;
-    const locked = !checked && (!canAfford || outOfOrder);
-
-    let badge;
-    if (checked) badge = '<span class="prog-badge prog-badge--done">✓ Unlocked</span>';
-    else if (outOfOrder) badge = '<span class="prog-badge prog-badge--locked">🔒 Unlock previous first</span>';
-    else if (!canAfford) badge = '<span class="prog-badge prog-badge--locked">🔒 20 XP</span>';
-    else badge = '<span class="prog-badge prog-badge--cost">20 XP</span>';
-
-    // Path steps are permanent once checked
-    const permanent = checked && type === 'path';
-
-    return `<div class="prog-step${checked ? ' prog-step--done' : ''}${locked ? ' prog-step--locked' : ''}">
-        <label class="prog-check-label">
-            <input type="checkbox" class="prog-checkbox"
-                data-prog-type="${type}" data-prog-index="${index}"
-                ${checked ? 'checked' : ''} ${locked || permanent ? 'disabled' : ''}>
-        </label>
-        <div class="prog-step-body">
-            <div class="prog-step-name-row">
-                <span class="prog-step-name">${s?.name || 'Unnamed'}</span>
-                ${badge}
-            </div>
-            ${s?.description ? `<p class="step-desc">${s.description}</p>` : ''}
-        </div>
-    </div>`;
-}
 
 // ── DRAG REORDER ──────────────────────────────────────────────────────────────
 
-function bindDragReorder(container, array, onDrop) {
-    if (!container) return;
 
-    // Single shared drop-line element
-    const line = document.createElement('div');
-    line.className = 'drag-drop-line';
-    line.hidden = true;
-    container.appendChild(line);
-
-    function clearState() {
-        line.hidden = true;
-        container.querySelectorAll('.drag-row--dragging').forEach(r => r.classList.remove('drag-row--dragging'));
-    }
-
-    container.addEventListener('pointerdown', e => {
-        if (!e.target.closest('.drag-handle')) return;
-        const dragRow = e.target.closest('[data-drag-idx]');
-        if (!dragRow) return;
-        e.preventDefault();
-
-        if (navigator.vibrate) navigator.vibrate(30);
-
-        const dragFrom = parseInt(dragRow.dataset.dragIdx);
-        dragRow.classList.add('drag-row--dragging');
-
-        let dropIdx = -1;
-
-        function onMove(ev) {
-            ev.preventDefault();
-            const el = document.elementFromPoint(ev.clientX, ev.clientY);
-            const target = el?.closest('[data-drag-idx]');
-            if (!target || target === dragRow) { line.hidden = true; dropIdx = -1; return; }
-
-            const rect = target.getBoundingClientRect();
-            const after = ev.clientY > rect.top + rect.height / 2;
-            dropIdx = parseInt(target.dataset.dragIdx) + (after ? 1 : 0);
-            // Clamp to account for removing the dragged item
-            if (dropIdx > dragFrom) dropIdx--;
-
-            // Position line
-            line.hidden = false;
-            const containerRect = container.getBoundingClientRect();
-            line.style.top = `${(after ? rect.bottom : rect.top) - containerRect.top}px`;
-        }
-
-        function onUp(ev) {
-            document.removeEventListener('pointermove', onMove);
-            document.removeEventListener('pointerup', onUp);
-            clearState();
-
-            if (dropIdx >= 0 && dropIdx !== dragFrom) {
-                const [moved] = array.splice(dragFrom, 1);
-                array.splice(dropIdx, 0, moved);
-                if (navigator.vibrate) navigator.vibrate(15);
-                onDrop();
-            }
-            dropIdx = -1;
-        }
-
-        document.addEventListener('pointermove', onMove, { passive: false });
-        document.addEventListener('pointerup', onUp);
-    });
-}
-
-function renderOtherGains() {
-    const html = state.progression.otherGains.length
-        ? state.progression.otherGains.map((g, i) => `
-            <div class="row drag-row" data-drag-idx="${i}">
-                <span class="drag-handle" title="Drag to reorder">⠿</span>
-                <span class="check-row-label">${g}</span>
-                <button class="check-adj check-adj--remove" data-remove-gain="${i}" aria-label="Remove">✕</button>
-            </div>`).join('')
-        : '<p class="empty-hint">Items gained during play</p>';
-    const el1 = document.getElementById('other-gains-list');
-    const el2 = document.getElementById('prog-other-gains-list');
-    if (el1) { el1.innerHTML = html; bindDragReorder(el1, state.progression.otherGains, () => { saveState(); renderOtherGains(); }); }
-    if (el2) { el2.innerHTML = html; bindDragReorder(el2, state.progression.otherGains, () => { saveState(); renderOtherGains(); }); }
-}
 
 // ── EQUIPMENT ─────────────────────────────────────────────────────────────────
-
-let equipTab = 'all';
 
 // ── ITEM DETAIL MODAL ───────────────────────────────────────
 // Read-only look at an item without leaving the inventory list.
 
-function itemDetailRows(item) {
-    const cat = item.category || 'gear';
-    const row = (l, v) => (v === '' || v == null ? '' : [l, v]);
-    const rows = [];
-    if (cat === 'weapon') {
-        rows.push(row('Damage', [item.damage, item.damageType].filter(Boolean).join(' ')));
-        rows.push(row('Range', item.range));
-        rows.push(row('Check', item.check));
-        rows.push(row('Properties', item.properties && item.properties !== '-' ? item.properties : ''));
-        rows.push(row('Attack Bonus', item.attackBonus ? (item.attackBonus > 0 ? '+' + item.attackBonus : item.attackBonus) : ''));
-        rows.push(row('Crit Range', item.critRange && item.critRange !== 20 ? item.critRange : ''));
-    } else if (cat === 'armor') {
-        rows.push(row('Armor Rating', item.armorRating ? '+' + item.armorRating : ''));
-        rows.push(row('Check Penalties', item.notes));
-    } else {
-        rows.push(row('Notes', item.notes));
-    }
-    rows.push(row('Bulk', item.bulk));
-    if (item.moveMod)     rows.push(['Move', (item.moveMod > 0 ? '+' : '') + item.moveMod + ' ft']);
-    if (item.lowlightMod) rows.push(['Low Light', (item.lowlightMod > 0 ? '+' : '') + item.lowlightMod + ' ft']);
-    return rows.filter(Boolean);
-}
 
-function resetDetailDelete(dlg) {
-    const b = dlg?.querySelector('[data-detail-del]');
-    if (!b) return;
-    clearTimeout(dlg._delTimer);
-    b.classList.remove('is-confirming');
-    b.textContent = '🗑 Delete';
-}
 
-function openItemDetail(idx) {
-    const item = state.equipment[idx];
-    if (!item) return;
-    let dlg = document.getElementById('item-detail-dialog');
-    if (!dlg) {
-        dlg = document.createElement('dialog');
-        dlg.id = 'item-detail-dialog';
-        dlg.className = 'arc-modal item-detail';
-        dlg.innerHTML = `
-            <div class="arc-modal-inner item-detail-inner">
-                <div class="item-detail-head">
-                    <span class="item-detail-cat"></span>
-                    <button class="item-detail-x" type="button" aria-label="Close">✕</button>
-                </div>
-                <p class="item-detail-name"></p>
-                <div class="item-detail-rows"></div>
-                <div class="item-detail-desc"></div>
-                <div class="item-detail-actions">
-                    <button class="item-detail-btn" data-detail-edit type="button">✎ Edit</button>
-                    <button class="item-detail-btn" data-detail-give type="button">📤 Give</button>
-                    <button class="item-detail-btn item-detail-btn--danger" data-detail-del type="button">🗑 Delete</button>
-                    <button class="item-detail-btn item-detail-btn--close" data-detail-close type="button">Close</button>
-                </div>
-            </div>`;
-        document.body.appendChild(dlg);
-        dlg.querySelector('.item-detail-x').addEventListener('click', () => dlg.close());
-        dlg.querySelector('[data-detail-close]').addEventListener('click', () => dlg.close());
-        dlg.querySelector('[data-detail-edit]').addEventListener('click', () => {
-            const i = dlg._idx; dlg.close();
-            const it = state.equipment[i];
-            if ((it?.category || '') === 'weapon') openWeaponModal(i); else openAeDrawerForEdit(i);
-        });
-        dlg.querySelector('[data-detail-give]').addEventListener('click', () => {
-            const i = dlg._idx; dlg.close(); openGiveDialog(i);
-        });
-        // Two taps, in place - no inline confirm row to hunt for after the modal closes
-        dlg.querySelector('[data-detail-del]').addEventListener('click', function () {
-            const i = dlg._idx;
-            if (!this.classList.contains('is-confirming')) {
-                this.classList.add('is-confirming');
-                this.textContent = 'Delete for good?';
-                clearTimeout(dlg._delTimer);
-                dlg._delTimer = setTimeout(() => resetDetailDelete(dlg), 4000);
-                return;
-            }
-            const removed = state.equipment.splice(i, 1)[0];
-            dlg.close();
-            if (removed?.category === 'armor') recalcArmorBonuses();
-            else saveState();
-            renderEquipment(); renderInventory(); calcDerived();
-        });
-    }
-    dlg._idx = idx;
-    resetDetailDelete(dlg);
-    const cat = item.category || 'gear';
-    dlg.querySelector('.item-detail-cat').textContent  = cat;
-    dlg.querySelector('.item-detail-name').textContent = item.name || 'Item';
-    dlg.querySelector('.item-detail-rows').innerHTML = itemDetailRows(item).map(([l, v]) =>
-        `<div class="item-detail-row"><span class="item-detail-label">${l}</span><span>${v}</span></div>`).join('');
-    const desc = item.flavor || '';
-    const descEl = dlg.querySelector('.item-detail-desc');
-    descEl.innerHTML = desc ? parseHandoutMarkdown(desc) : '';
-    descEl.hidden = !desc;
-    dlg.showModal();
-}
 
-function renderEquipment() {
-    const el = document.getElementById('equip-list');
-    if (!el) return;
-    const nonGear = state.equipment.filter(e => (e.category || 'gear') !== 'gear');
-    const visible = equipTab === 'all'
-        ? nonGear
-        : state.equipment.filter(e => (e.category || 'gear') === equipTab);
+// What the last Equip / Unequip moved, shown as a line above the Equipped list
+// until the next change (the phone has no toast).
+let equipSaid = '';
 
-    if (!visible.length) {
-        el.innerHTML = `<p class="empty-hint">${nonGear.length ? `No ${equipTab} items` : 'No equipment added'
-            }</p>`;
-        return;
-    }
+// A weapon swap is an Off-Action. Worth a line in the log only while a fight runs.
+const fightRunning = () => (_lastEncounterData?.encounter || []).length > 0;
 
-    el.innerHTML = visible.map(item => {
-        const i = state.equipment.indexOf(item);
-        const cat = item.category || 'gear';
-        const catLabel = `<span class="equip-cat-badge equip-cat-${cat}">${cat}</span>`;
-        const isArmor = cat === 'armor';
-        const isWeapon = cat === 'weapon';
 
-        const rollBtn = item.hideRoll ? '' : isWeapon
-            ? `<button class="step-action-btn" type="button" title="Attack"
-                    data-action="weapon-roll" data-equip-index="${i}"><img src="../assets/icons/roll.png" class="btn-icon" alt="roll"></button>`
-            : `<button class="step-action-btn" type="button" title="Roll"
-                    data-action="roll" data-name="${esc(item.name)}"
-                    data-desc="${esc(item.notes || '')}" data-tag="${esc(cat)}" data-check=""><img src="../assets/icons/roll.png" class="btn-icon" alt="roll"></button>`;
 
-        const modTags = [
-            item.moveMod     ? `Move ${item.moveMod > 0 ? '+' : ''}${item.moveMod} ft`              : '',
-            item.lowlightMod ? `Low Light ${item.lowlightMod > 0 ? '+' : ''}${item.lowlightMod} ft` : '',
-        ].filter(Boolean).join(' · ');
-        return `<div class="row drag-row" data-equip-row="${i}" data-drag-idx="${i}">
-            <span class="drag-handle" title="Drag to reorder">⠿</span>
-            <div class="equip-info">
-                <div class="equip-row-name">${item.name} ${catLabel}</div>
-                ${item.notes ? `<div class="equip-row-notes">${item.notes}</div>` : ''}
-                ${item.flavor ? `<div class="equip-row-notes">${item.flavor}</div>` : ''}
-                ${modTags ? `<div class="equip-row-notes equip-row-notes--accent">${modTags}</div>` : ''}
-            </div>
-            <div class="equip-row-actions">
-                ${rollBtn}
-                <button class="step-action-btn" type="button" title="Send to chat"
-                    data-action="chat" data-name="${esc(item.name)}"
-                    data-desc="${esc(item.flavor || item.notes || '')}"><img src="../assets/icons/chat.png" class="btn-icon" alt="chat"></button>
-                <button class="step-action-btn" type="button" title="View item"
-                    data-action="view-equip" data-equip-index="${i}">🔍</button>
-            </div>
-        </div>`;
-    }).join('');
-    bindDragReorder(el, state.equipment, () => { saveState(); renderEquipment(); recalcArmorBonuses(); });
-}
 
 // ── INVENTORY ─────────────────────────────────────────────────────────────────
 
-function renderInventory() {
-    const el = document.getElementById('inventory-list');
-    if (!el) return;
-    const gear = state.equipment.filter(e => (e.category || 'gear') === 'gear');
-    if (!gear.length) {
-        el.innerHTML = '<p class="empty-hint">No items in inventory</p>';
-        return;
-    }
-    el.innerHTML = gear.map(item => {
-        const i = state.equipment.indexOf(item);
-        const rollBtn = item.hideRoll ? '' :
-            `<button class="step-action-btn" type="button" title="Roll"
-                data-action="roll" data-name="${esc(item.name)}"
-                data-desc="${esc(item.notes || '')}" data-tag="gear" data-check=""><img src="../assets/icons/roll.png" class="btn-icon" alt="roll"></button>`;
-        const modTags = [
-            item.moveMod    ? `Move ${item.moveMod > 0 ? '+' : ''}${item.moveMod} ft`         : '',
-            item.lowlightMod ? `Low Light ${item.lowlightMod > 0 ? '+' : ''}${item.lowlightMod} ft` : '',
-        ].filter(Boolean).join(' · ');
-        return `<div class="row" data-equip-row="${i}">
-            <div class="equip-info">
-                <div class="equip-row-name">${item.name}</div>
-                ${item.notes ? `<div class="equip-row-notes">${item.notes}</div>` : ''}
-                ${modTags ? `<div class="equip-row-notes equip-row-notes--accent">${modTags}</div>` : ''}
-            </div>
-            <div class="equip-row-actions">
-                ${rollBtn}
-                <button class="step-action-btn" type="button" title="Send to chat"
-                    data-action="chat" data-name="${esc(item.name)}"
-                    data-desc="${esc(item.notes || '')}"><img src="../assets/icons/chat.png" class="btn-icon" alt="chat"></button>
-                <button class="step-action-btn" type="button" title="View item"
-                    data-action="view-equip" data-equip-index="${i}">🔍</button>
-            </div>
-        </div>`;
-    }).join('');
-}
+
 
 // ── CHAT ──────────────────────────────────────────────────────────────────────
 
 // chatTimestamp is in chat-cards.js
 
-function pushChat(text, _unused = 'msg') {
+function pushChat(text, _unused = 'msg', stay = false) {
     state.chat.unshift({ type: 'msg', text, time: chatTimestamp() });
     if (state.chat.length > 100) state.chat.length = 100;
     saveState();
-    setActivePanel('chat');
+    if (!stay) setActivePanel('chat');
 }
 
-function pushChatRoll({ label, total, rollNote, mod, rollType, conditions }) {
-    state.chat.unshift({
-        type: 'roll', time: chatTimestamp(),
-        charName: state.char.name || '',
-        label, total, rollNote, mod, rollType,
-        conditions: [...(conditions || [])],
-    });
-    if (state.chat.length > 100) state.chat.length = 100;
-    saveState();
-    setActivePanel('chat');
-}
-
-function pushChatRecovery({ title, gains }) {
-    state.chat.unshift({
-        type: 'recovery', time: chatTimestamp(),
-        charName: state.char.name || '',
-        title, gains,
-    });
-    if (state.chat.length > 100) state.chat.length = 100;
-    saveState();
-    renderChat();
-    setActivePanel('chat');
-}
 
 function pushChatFeature({ name, tags, desc, upgrades }) {
     state.chat.unshift({
@@ -2296,32 +922,20 @@ function pushChatFeature({ name, tags, desc, upgrades }) {
     setActivePanel('chat');
 }
 
-// successCount / successHtml / naturalRoll / fmtSigned / diceChipsHtml /
-// expandableDesc / damageTableBtnHtml / chatTimestamp / render*Entry /
-// rollDiceNotation / autoTableRolls - all defined in chat-cards.js.
+// fmtSigned / chatTimestamp / rollDiceNotation / autoTableRolls are in
+// chat-cards.js; every card is drawn by its renderChatCard().
 
-function rollDamageTable(damageType) {
-    const table = damageData[damageType];
-    if (!table) return;
-    const roll = Math.ceil(Math.random() * 6);
-    const result = table.entries[roll - 1] || '-';
-    const condEffect = CONDITION_EFFECTS[result];
-    const desc = condEffect ? `${result} - ${condEffect}` : result;
-    state.chat.unshift({
-        type: 'feature', time: chatTimestamp(),
-        charName: state.char.name || '',
-        name: `${table.icon} ${damageType} Table`,
-        tags: [`Roll ${roll}`, table.category],
-        desc,
-        diceRolls: [],
+// One die the size of the table, posted as the shared 'table' card: the same
+// rule as the table's (scripts/check20/rulesref.js tableRoll, S10). It was a
+// d6 posted as a feature card here.
+function rollDamageTable(damageType, { times = 1 } = {}) {
+    const msg = C20().tableRoll?.(damageData, damageType, {
+        times, charName: state.char.name || '', effectOf: r => CONDITION_EFFECTS[r] || '',
     });
-    if (state.chat.length > 100) state.chat.length = 100;
-    saveState();
-    renderChat();
+    if (!msg) return;
+    hostPost({ ...msg, time: chatTimestamp() });
 }
 
-// renderRollEntry / renderRecoveryEntry / renderDiceEntry / renderFeatureEntry
-// are defined in chat-cards.js
 
 function renderChat() {
     if (localStorage.getItem('arc-room') && sharedChatMsgs.length) {
@@ -2338,48 +952,847 @@ function renderChat() {
         el.appendChild(li);
         return;
     }
+    // Every type goes through the shared card (chat-cards.js renderChatCard,
+    // drawn by scripts/check20/cards.js), the same one the table draws.
     state.chat.forEach(entry => {
         const li = document.createElement('li');
-        if (entry.type === 'weapon-attack') {
-            li.innerHTML = renderWeaponAttackEntry(entry);
-        } else if (entry.type === 'roll' && entry.total !== undefined) {
-            li.innerHTML = renderRollEntry(entry);
-        } else if (entry.type === 'feature') {
-            li.innerHTML = renderFeatureEntry(entry);
-        } else if (entry.type === 'dice') {
-            li.innerHTML = renderDiceEntry(entry);
-        } else if (entry.type === 'recovery') {
-            li.innerHTML = renderRecoveryEntry(entry);
-        } else {
-            // Plain message or legacy text entry
-            const emojiOnly = isEmojiOnly(entry.text);
-            li.className = 'chat-entry--msg';
-            li.innerHTML = emojiOnly
-                ? `<span class="chat-time">${entry.time}</span><div class="chat-emoji-block"><span class="chat-text chat-emoji-big">${entry.text || ''}</span>${EMOJI_REACTIONS_HTML}</div>`
-                : `<span class="chat-time">${entry.time}</span><span class="chat-text">${entry.text || ''}</span>`;
-        }
+        if (chatIsPlain(entry)) li.className = 'chat-entry--msg';
+        li.innerHTML = renderChatCard(entry);
         el.appendChild(li);
     });
+}
+
+// A plain message rather than a card keeps the page's bubble around it.
+function chatIsPlain(m) {
+    return !(window.Check20?.CARD_TYPES || []).includes(m?.type) || m.type === 'msg';
 }
 
 // ── PERSISTENCE ───────────────────────────────────────────────────────────────
 
 const STORAGE_KEY = 'arc-active-sheet';
 
+// ── ONE CHARACTER SHAPE (G0.3) ────────────────────────────────────────────────
+// What is saved is the shape both apps share (scripts/check20/shape.js), not
+// this page's own: Gaslight and the cloud read it as it is. The sheet still
+// works in its own shape in memory - checks as two arrays, MN, steps by the
+// index its Progression list uses - and converts at the edge, here.
+//
+// One wrinkle. The saved step keys count every step in an entry; this page's
+// count only the steps it sells. For the three entries with two opening steps
+// the conversion needs the class data, which arrives after the sheet has
+// loaded. So until it does, the keys that were loaded are written back as
+// they were (`_canonBase`), and loadClassData() redoes the conversion
+// exactly. A save from before G0.3 has no such keys to hand back, so it stays
+// in its old shape until the class data is here to convert it properly.
+let _canonBase = null;      // the shared-shape character last loaded or saved
+let _stepsExact = true;     // false while the step lists were converted without class data
+let _adopting = false;      // applying the cloud copy: not a change of ours to send back
+let _adoptSavedAt = 0;
+// Who wrote a cloud copy: this page, this load. Not the device - the table and
+// the phone can share a browser and must still hear each other.
+const WRITER = `phone-${Math.random().toString(36).slice(2, 10)}`;
+// The savedAt of the last copy this device knows the cloud has.
+const PUSHED_AT_KEY = 'arc-cloud-pushed-at';
+
+function classDataLoaded() { return Object.keys(classOptData || {}).length > 0; }
+
+// An entry's steps by name, or null while the class data is still loading.
+// The shared lookups (scripts/check20/sheet/lookups.js), the same the table uses.
+function stepsOf(name, kind) {
+    return C20().stepsOfIn(classDataLoaded() ? classOptData : null, name, kind);
+}
+
+function classFeaturesOf(key) {
+    return C20().classFeaturesIn(classBaseData, key);
+}
+
+const shapeData = () => ({ stepsOf, classFeatures: classFeaturesOf });
+
+// This page's state, in its own (pre-G0.3) save shape.
+function phoneSave() {
+    return {
+        char: state.char,
+        resources: state.resources,
+        checks: state.checks,
+        activeConditions: [...state.activeConditions],
+        equipment: state.equipment,
+        progression: state.progression,
+        chat: state.chat.slice(0, 50),
+    };
+}
+
+function currentCanonical() {
+    return C20().canonicalFromPhone(phoneSave(), { ...shapeData(), base: _canonBase });
+}
+
+// A canonical character into this page's state.
+function applyCanonical(canon) {
+    const C = C20();
+    const { save, exact } = C.phoneFromCanonical(canon, shapeData());
+    applySave(save);
+    _canonBase = C.toCanonical(canon);
+    _stepsExact = exact;
+}
+
+// Called once the class data is in: step lists converted without it are
+// converted again, exactly, and feature edits from before G0.3 are moved to
+// their keys now that the names can be matched.
+function onClassDataForShape() {
+    const C = C20();
+    if (_canonBase && !_stepsExact) {
+        const { save, exact } = C.phoneFromCanonical(_canonBase, shapeData());
+        state.progression.pathChecked = save.progression.pathChecked;
+        state.progression.talentChecked = save.progression.talentChecked;
+        _stepsExact = exact;
+    }
+    const view = {
+        species: state.char.species, speciesFeature: state.char.speciesFeature,
+        speciesSubFeature: state.char.speciesSubFeature,
+        pathName: state.char.pathName, talentName: state.char.talentName,
+        classKey: C.canonicalClassKey(state.char.classKey),
+        featureOverrides: state.char.featureOverrides || {},
+    };
+    C.migrateOverrides(view, shapeData());
+    state.char.featureOverrides = view.featureOverrides;
+}
+
+function localSavedAt() {
+    try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null')?.savedAt || 0; } catch { return 0; }
+}
+function pushedAt() { return Number(localStorage.getItem(PUSHED_AT_KEY) || 0); }
+// Something here the cloud has not got. A save with no time on it (the old
+// shape) is assumed to be.
+function cloudDirty() { const at = localSavedAt(); return !at || at > pushedAt(); }
+
+// ── CLOUD SAVE, LIVE (one-sheet S2) ───────────────────────────────────────────
+// Every edit made here is stamped per unit (scripts/check20/charmerge.js) in
+// saveState, and pushed 1.5 seconds after the last one: the table sees it
+// within a couple of seconds. A push is never this copy alone but its merge
+// with the newest cloud copy the listener holds, unit by unit, newer stamp
+// winning, so a table edit made meanwhile is not undone. One write per burst
+// of edits, not per tap.
+//
+// What counts as an edit: a save within EDIT_WINDOW of a tap or a key. The
+// page also saves when it loads, when the class data arrives and converts the
+// step keys, and when a cloud copy is adopted; those rewrite values without
+// anybody changing anything, and stamping them would let a stale copy beat a
+// newer edit at the table. They move the baseline instead.
+
+const CLOUD_SAVE_INTERVAL = 120000;   // the old-shape fallback: 2 minutes
+const LIVE_PUSH_MS = 1500;
+const EDIT_WINDOW = 5000;
+let _lastCloudSave = 0;
+let _cloudTimer = null;
+let _livePushTimer = null;
+let _latestRemote = null;   // the newest cloud copy seen, canonical
+let _lastTouch = 0;
+['pointerdown', 'keydown', 'input', 'change'].forEach(t =>
+    document.addEventListener(t, () => { _lastTouch = Date.now(); }, true));
+
+// `force`: the live path, which already knows the cloud lacks something
+// (a stamped edit, or a merge that kept a newer unit of ours).
+/* A character played while signed in belongs to the account, Save pressed or
+   not (2026-11-17): one made and played without ever pressing Save had no
+   slot, so it never left this browser and was missing from the account on any
+   other address or device. It gets the slot Home's Save would give it. */
+function ensureSaveSlot(raw) {
+    let id = localStorage.getItem('arc-active-save-id');
+    if (id || !raw) return id;
+    id = `save_${Date.now()}`;
+    localStorage.setItem(`arc-save-${id}`, raw);
+    localStorage.setItem('arc-active-save-id', id);
+    let saves = [];
+    try { saves = JSON.parse(localStorage.getItem('arc-saves') || '[]'); } catch { saves = []; }
+    const cls = String(state.char?.classKey || '');
+    saves = saves.filter(s => s.id !== id);
+    saves.unshift({ id, name: state.char?.name || 'Unnamed', classKey: cls.charAt(0).toUpperCase() + cls.slice(1), savedAt: Date.now() });
+    localStorage.setItem('arc-saves', JSON.stringify(saves));
+    return id;
+}
+
+function pushCharacterToCloud(force = false) {
+    if (!window.ArcCloud?.available()) return;
+    let raw = localStorage.getItem(STORAGE_KEY);
+    const hadSlot = !!localStorage.getItem('arc-active-save-id');
+    const id  = ensureSaveSlot(raw);
+    if (!id || !raw) return;
+    if (!hadSlot) force = true;         // a new slot: the account has nothing yet
+    if (!force && !cloudDirty()) return;
+    _lastCloudSave = Date.now();
+    const at = localSavedAt() || Date.now();
+    const C = C20();
+    let parsed = null;
+    try { parsed = JSON.parse(raw); } catch { parsed = null; }
+    if (parsed?.shape === 1 && C?.mergeChars) {
+        const m = C.mergeChars(parsed, _latestRemote);
+        // The newest copy had something not yet applied here: take it first.
+        if (m.tookRemote.length) adoptMerged(m.merged);
+        raw = JSON.stringify(C.withoutLocal(m.merged));
+        _latestRemote = m.merged;
+    }
+    window.ArcCloud.push(id, raw, at, { device: WRITER }).then(r => {
+        if (r?.ok) localStorage.setItem(PUSHED_AT_KEY, String(at));
+    });
+}
+
+function scheduleLivePush() {
+    clearTimeout(_livePushTimer);
+    _livePushTimer = setTimeout(() => { _livePushTimer = null; pushCharacterToCloud(true); }, LIVE_PUSH_MS);
+}
+
+// A trailing push, so the last change in a burst is not left waiting for the
+// next one.
+function throttledCloudSave() {
+    const wait = CLOUD_SAVE_INTERVAL - (Date.now() - _lastCloudSave);
+    if (wait <= 0) { pushCharacterToCloud(); return; }
+    if (!_cloudTimer) _cloudTimer = setTimeout(() => { _cloudTimer = null; pushCharacterToCloud(); }, wait);
+}
+
+// Backgrounding the app is the last reliable moment to capture a session.
+document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') pushCharacterToCloud();
+});
+
+// ── THE CLOUD CHARACTER, LIVE (G2.2, S2) ──────────────────────────────────────
+// The table writes any change to this character (S2), merged the same way.
+// Listening to our own document costs one read when it starts and one per
+// change somebody else makes; our own writes come back as local echoes,
+// which are skipped.
+let _charUnsub = null;
+
+function followCloudCharacter() {
+    const a = window.__arc;
+    if (_charUnsub || !window.Check20 || !window.ArcCloud?.available()) return;
+    const id = localStorage.getItem('arc-active-save-id');
+    if (!id) return;
+    _charUnsub = a.onSnapshot(a.doc(a.db, 'users', a.uid, 'characters', id), snap => {
+        if (snap.metadata?.hasPendingWrites || !snap.exists()) return;
+        const d = snap.data() || {};
+        // A copy from before G2.2 carries no writer, and its time cannot be
+        // trusted against a local save that may have none either. Only what
+        // a table or another sheet wrote since is taken live; Home's download
+        // still offers the old ones, and asks first.
+        if (!d.device) return;
+        let parsed = null;
+        try { parsed = JSON.parse(d.data || 'null'); } catch { return; }
+        const C = C20();
+        const canon = C.toCanonical(parsed, shapeData());
+        if (!canon) return;
+        canon.savedAt = Number(d.savedAt) || 0;
+        _latestRemote = canon;
+        if (d.device === WRITER) return;
+        if (!C.mergeChars || (!_canonBase && !classDataLoaded())) return;   // not settled yet
+        // Unit by unit, newer stamp winning: an edit on each side both survive.
+        const m = C.mergeChars(currentCanonical(), canon);
+        if (m.tookRemote.length) adoptMerged(m.merged);
+        if (m.keptLocal.length) scheduleLivePush();
+        else localStorage.setItem(PUSHED_AT_KEY, String(Math.max(pushedAt(), canon.savedAt)));
+    }, err => console.warn('[ARC] cloud character listener:', err?.code || err));
+}
+
+// Keys on `char` that are this page's own, never removed by a cloud copy.
+const KEEP_CHAR = new Set(['featTab']);
+
+// A merged copy becomes this page's state. Saved without stamping: what this
+// page holds after the redraw is the new baseline, not an edit.
+function adoptMerged(merged) {
+    const C = C20();
+    const next = JSON.parse(JSON.stringify(merged));
+    next.chat = state.chat.slice(0, 50);
+    // applySave merges `char` with Object.assign, so a field the other app
+    // removed (a cleared colour, say) would survive it. Remove it first.
+    const { save } = C.phoneFromCanonical(next, shapeData());
+    const keep = save?.char || {};
+    for (const k of Object.keys(state.char)) if (!(k in keep) && !KEEP_CHAR.has(k)) delete state.char[k];
+    _adopting = true;
+    _adoptSavedAt = Number(merged.savedAt) || Date.now();
+    try {
+        applyCanonical(next);
+        saveState();
+        rerenderSheet();
+    } finally { _adopting = false; }
+}
+
+// Everything that shows the character, after it changed underneath the page.
+// The field being typed in keeps its text and caret: the player's own edit
+// is saved (and stamped) when they leave it, as it would have been anyway.
+function rerenderSheet(keepHeld = false) {
+    // The page may have adopted a cloud copy: the shared sections' character
+    // is built again from state the next time one asks (sheet host, S4).
+    if (!keepHeld) _hostChar = null;
+    const f = document.activeElement;
+    const typing = f?.id && /^(INPUT|TEXTAREA)$/.test(f.tagName)
+        ? { id: f.id, v: f.value, s: f.selectionStart, e: f.selectionEnd } : null;
+    for (const fn of [syncUI, syncTopbar, syncConditionsBar, applyTheme]) {
+        try { fn(); } catch (e) { console.warn('[ARC] redraw after a cloud change:', e); }
+    }
+    for (const m of _sheetMounts) {
+        try { m.redraw(); } catch (e) { console.warn('[ARC] redraw of a shared sheet section:', e); }
+    }
+    // The loop above drew every mount, so nothing queued needs to.
+    _invStaleQueued = false;
+    if (typing) {
+        const el = document.getElementById(typing.id);
+        if (el) {
+            el.value = typing.v;
+            if (document.activeElement !== el) el.focus();
+            try { el.setSelectionRange(typing.s, typing.e); } catch { /* not a text field */ }
+        }
+    }
+}
+
+
+// ── THE SHARED SHEET'S HOST (one-sheet S4) ────────────────────────────────────
+// What a shared sheet section asks of this page. The contract is
+// scripts/check20/sheet/host.js; sections are mounted through
+// window.Check20Sheet (scripts/check20/bridge.js). Nothing is mounted yet: S5
+// mounts Inventory with mountSheetSection(). Notes:
+// gaslight/docs/notes/one-sheet-s4.md.
+
+// The character the sections edit, in the one shape. Held, because a section
+// edits it in place and canonicalFromPhone makes a new object every call.
+// Dropped by rerenderSheet (a cloud copy was adopted) and built again on the
+// next getChar(). Without `chat`: the chat is this page's, and handing it back
+// through applyCanonical would replace state.chat with an old copy.
+let _hostChar = null;
+const _sheetMounts = new Set();
+
+function hostChar() {
+    if (!_hostChar) {
+        _hostChar = currentCanonical();
+        delete _hostChar.chat;
+    }
+    return _hostChar;
+}
+
+// Derived numbers and stamps, written back into the held character in place,
+// so a section holding it reads what the page now has.
+function refreshHostChar(ch) {
+    const fresh = currentCanonical();
+    delete fresh.chat;
+    for (const k of Object.keys(ch)) if (!(k in fresh)) delete ch[k];
+    Object.assign(ch, fresh);
+}
+
+// A section edited `ch`. Into state without moving the baseline (saveState
+// stamps an edit against the copy from before it, S2), then reconciled, saved
+// and redrawn. 'text' is a text field mid-edit: saved, not redrawn.
+// 'equipment' (S5) redraws only the Inventory mount and what gear moves:
+// recalcArmorBonuses redraws the check tiles, the armor pill and the bulk
+// line, calcDerived movement and Low Light. Anything else redraws the page.
+function hostChanged(ch, what) {
+    if (!ch || typeof ch !== 'object') return;
+    const { chat: _ignored, ...rest } = ch;
+    const before = _canonBase;
+    applyCanonical(rest);
+    _canonBase = before;
+    saveState();
+    if (what !== 'text') { recalcArmorBonuses(); calcDerived(); calcManaMax(); }
+    refreshHostChar(ch);
+    _hostChar = ch;
+    // A Name typed in Bio shows in the topbar as it is typed (S6).
+    if (what === 'text') { syncTopbar(); return; }
+    if (what === 'equipment' && _invMount) { _invStaleQueued = false; _invMount.redraw(); return; }
+    rerenderSheet(true);
+}
+
+// Posting to this page's chat, as every other card here is posted. The shared
+// cards draw the table's 'note' and 'sys' entries too, so a section's entry
+// goes in as it is, with this character's name and the time.
+function hostPost(entry) {
+    state.chat.unshift(entry);
+    if (state.chat.length > 100) state.chat.length = 100;
+    saveState();
+    renderChat();
+}
+
+function hostSay(entry) {
+    if (!entry || typeof entry !== 'object') return;
+    const who = entry.type === 'sys' ? {} : { charName: state.char.name || '' };
+    const msg = { ...who, ...entry, time: chatTimestamp() };
+    hostPost(msg);
+    // Loyalty lines name another player, so they go to the room too.
+    if (entry.shared) broadcastChatEntry(msg);
+}
+
+// A loyalty scene's "take it": this character's own side of it.
+function takeLoyalty(forName, takes) {
+    const ch = _hostChar || hostChar();
+    const done = C20().loyalty.takeScene(ch, takes, forName, hostRoom());
+    if (!done) {
+        const mine = String(ch?.name || '').trim().toLowerCase() === forName.trim().toLowerCase();
+        return hostToast(mine ? 'You have already taken this scene.' : `${forName} takes this on their own sheet.`);
+    }
+    hostToast(C20().loyalty.takenText(done));
+    hostChanged(ch, 'party');
+}
+
+function hostRollDice({ label = '', formula = '' } = {}) {
+    const r = C20().diceMessage({ charName: state.char.name || '', label, formula });
+    if (!r) {
+        hostSay({ type: 'sys', text: `Could not read "${formula}". Try NdM+K, like 2d6+3.` });
+        return null;
+    }
+    const msg = { ...r, time: chatTimestamp() };
+    hostPost(msg);
+    return msg;
+}
+
+// A plain toast that fades (S5): one line, no button. Styled in
+// companion/styles/active-sheet.css (.sheet-toast).
+let _toastTimer = 0;
+function hostToast(text) {
+    let el = document.getElementById('sheet-toast');
+    if (!el) {
+        el = document.createElement('div');
+        el.id = 'sheet-toast';
+        el.className = 'sheet-toast';
+        el.setAttribute('role', 'status');
+        el.setAttribute('aria-live', 'polite');
+        document.body.appendChild(el);
+    }
+    el.textContent = String(text || '');
+    el.classList.add('is-open');
+    clearTimeout(_toastTimer);
+    _toastTimer = setTimeout(() => el.classList.remove('is-open'), 2600);
+}
+
+function hostData(name) {
+    const list = a => (Array.isArray(a) && a.length ? a : null);
+    switch (name) {
+        case 'class-new': return classDataLoaded() ? classOptData : null;
+        case 'classes': return list(classBaseData);
+        case 'species': return list(allSpeciesData);
+        case 'weapons': return list(weaponsData);
+        case 'armor': return list(armorData);
+        case 'spells': return list(spellsData);
+        case 'conditions': return list(conditionsData);
+        case 'damage': return damageJson;
+        case 'items': return _itemsData;
+        case 'loyalty-scenes': return _loyaltyScenes;
+        // S10, the Rules section: the glossary (loaded on demand) and the
+        // actions list chat-cards.js defines for both pages.
+        case 'glossary': return list(_glossaryData);
+        case 'actions': return typeof REF_ACTIONS !== 'undefined' ? REF_ACTIONS : null;
+        default: return null;
+    }
+}
+
+let _glossaryData = null;
+async function loadGlossaryData() {
+    if (_glossaryData) return;
+    try { _glossaryData = await (await fetch(DATA_BASE + 'glossary.json')).json(); }
+    catch (e) { console.warn('Could not load the glossary', e); }
+}
+
+let _loyaltyScenes = null;
+async function loadLoyaltyScenes() {
+    if (_loyaltyScenes) return;
+    try { _loyaltyScenes = await (await fetch(DATA_BASE + 'loyalty-scenes.json')).json(); }
+    catch (e) { console.warn('Could not load the loyalty scenes', e); }
+}
+
+let _itemsData = null;
+async function loadItemsData() {
+    if (_itemsData) return;
+    try { _itemsData = await (await fetch(DATA_BASE + 'items.json')).json(); }
+    catch (e) { console.warn('Could not load items', e); }
+}
+
+// Each name onto this page's own loader. The loaders log a failure rather
+// than throw, so afterwards any name whose data() is still null rejects the
+// whole load, as the table's does (S5).
+const HOST_LOADERS = {
+    'class-new': loadClassData, classes: loadClassData, species: loadSpeciesData,
+    weapons: loadWeapons, armor: loadWeapons, damage: loadWeapons,
+    spells: loadSpells, conditions: loadConditions, items: loadItemsData, glossary: loadGlossaryData,
+    'loyalty-scenes': loadLoyaltyScenes,
+};
+const _hostLoading = new Map();
+function hostLoad(...names) {
+    const fns = new Set(names.filter(n => hostData(n) === null).map(n => HOST_LOADERS[n]).filter(Boolean));
+    return Promise.all([...fns].map(fn => {
+        if (!_hostLoading.has(fn)) _hostLoading.set(fn, Promise.resolve(fn()).finally(() => _hostLoading.delete(fn)));
+        return _hostLoading.get(fn);
+    })).then(() => {
+        const missing = names.filter(n => hostData(n) === null);
+        if (missing.length) throw new Error('could not load ' + missing.join(', '));
+    });
+}
+
+function hostRoom() {
+    if (!localStorage.getItem('arc-room')) return null;
+    const uid = window.__arc?.uid || '';
+    return {
+        uid,
+        peers: roomPlayers.filter(p => p.id !== uid).map(p => ({ uid: p.id, name: p.name || 'Player', player: p.player || '' })),
+    };
+}
+
+// Give `count` of `item` (an item of the held character) to the party pile or
+// a player, as the give dialog does: sent first, off the sheet only once the
+// write succeeded, the Off-Action line in a fight, the line in the room chat.
+async function hostGive(item, count, to) {
+    const C = C20();
+    const ch = hostChar();
+    if (!item || !(ch.equipment || []).includes(item)) { hostToast('That item is not on this sheet.'); return false; }
+    if (!localStorage.getItem('arc-room') || !window.__arc?.db) { hostToast('Join a session to give items to your party.'); return false; }
+    const have = C.qtyOf(item);
+    const n = Math.min(have, Math.max(1, Math.floor(+count) || have));
+    const from = state.char?.name || 'Player';
+    const payload = await sendItemAway(item, n, to || { kind: 'party' });
+    if (!payload) { hostToast('The item could not be sent. Try again.'); return false; }
+    const gone = C.detach(ch, item, n, { name: from });
+    equipSaid = gone.said;
+    hostChanged(ch, 'equipment');
+    if (gone.swap && fightRunning()) pushChat(gone.swap, 'msg', true);
+    announceGift(payload, n, to || { kind: 'party' }, from);
+    return true;
+}
+
+/** This page as a sheet host (scripts/check20/sheet/host.js). */
+function companionHost() {
+    return {
+        getChar: hostChar,
+        changed: hostChanged,
+        // The phone's own tray, as openWeaponTray opens it: the damage rides
+        // on the roll and the card offers its table. A Mana cost goes to the
+        // tray as it is (S9: Spells), and the section takes the Mana in
+        // `rolled`, which gets the tray's result with the posted roll.
+        roll: (spec, opts) => {
+            const { rolled, ...rest } = opts || {};
+            openTray(spec || {}, rest, out => {
+                const msg = postTrayRoll(out);
+                rolled?.(msg, out);   // S7: Recover Mana takes the total
+            });
+        },
+        rollDice: hostRollDice,
+        say: hostSay,
+        toast: hostToast,
+        data: hostData,
+        load: hostLoad,
+        inFight: () => fightRunning(),
+        isNarrator: () => false,
+        layout: 'touch',
+        room: hostRoom,
+        give: hostGive,
+        // Optional members (S6, Bio). Change takes the player to the Features
+        // tab with the shared species drill open (S8: the table's card chooser,
+        // not the old modal); the colour preview is applyTheme's path; Print
+        // sheet hands over the save as the old Bio link did.
+        // B11: the turn a stance is taken in, read off the room's order, so a
+        // stance can be dropped as this character's next turn starts.
+        turnKey: () => companionTurnKey(_lastEncounterData),
+        pickSpecies: () => showSpeciesDrill(),
+        previewAccent: pair => C20().applyAccentVars(document.documentElement, pair),
+        printSheet: () => {
+            saveState();
+            window.open('../charsheet.html?from=active', '_blank', 'noopener');
+        },
+    };
+}
+
+// Mounts a shared section into `el` and redraws it with the rest of the page
+// (rerenderSheet). For S5 onwards.
+function mountSheetSection(name, el) {
+    const m = window.Check20Sheet.mountSection(name, el, companionHost());
+    _sheetMounts.add(m);
+    return {
+        redraw: () => m.redraw(),
+        unmount() { _sheetMounts.delete(m); m.unmount(); },
+    };
+}
+
+// ── INVENTORY: THE SHARED SECTION (one-sheet S5) ──────────────────────────────
+// The Inventory panel is scripts/check20/sheet/sections/inventory.js, the same
+// section the table draws. Mounted once the class data is in (the character's
+// step maps need it to round-trip). The page's own Equipped and Pack, the add
+// gear drawer and the weapon modal were retired in S12. Notes:
+// gaslight/docs/notes/one-sheet-s5.md, one-sheet-s12.md.
+let _invMount = null;
+let _invStaleQueued = false;
+
+// State moved underneath the section (a gift, claimed loot, an old code path):
+// drop the held character and draw it again, once per tick.
+function inventoryStale() {
+    if (_invStaleQueued) return;
+    _invStaleQueued = true;
+    queueMicrotask(() => {
+        if (!_invStaleQueued || !_invMount) return;
+        _invStaleQueued = false;
+        _hostChar = null;
+        _invMount.redraw();
+    });
+}
+
+function mountInventoryPanel() {
+    if (_invMount || !window.Check20Sheet?.sections?.().includes('inventory')) return;
+    const tab = document.getElementById('feat-tab-equip');
+    if (!tab) return;
+    const el = document.createElement('div');
+    el.id = 'inventory-mount';
+    tab.appendChild(el);
+    try {
+        _invMount = mountSheetSection('inventory', el);
+    } catch (e) {
+        console.warn('[ARC] the shared Inventory did not mount:', e.message || e);
+        el.innerHTML = '<p class="empty-hint">This part of the sheet could not load. Reload the page to try again.</p>';
+        return;
+    }
+}
+
+// ── BIO: THE SHARED SECTION (one-sheet S6) ────────────────────────────────────
+// The Bio tab is scripts/check20/sheet/sections/bio.js, the same section the
+// table draws: Name, Species (Change opens the Features chooser), Details,
+// Colours, Notes, Loyalty & NPCs, the species lore and Print sheet. Mounted
+// with the Inventory, once the class data is in. Settings' Character Colours
+// is hidden: Bio has them. The page's own Bio was retired in S12.
+// Notes: gaslight/docs/notes/one-sheet-s6.md.
+let _bioMount = null;
+
+// State moved underneath (a species chosen in the modal, a cloud copy): drop
+// the held character and draw every mount again, so the Inventory is not left
+// editing the old copy. Once per tick.
+function sheetStale() {
+    if (_sheetStaleQueued) return;
+    _sheetStaleQueued = true;
+    queueMicrotask(() => {
+        _sheetStaleQueued = false;
+        _hostChar = null;
+        for (const m of _sheetMounts) {
+            try { m.redraw(); } catch (e) { console.warn('[ARC] redraw of a shared sheet section:', e); }
+        }
+    });
+}
+let _sheetStaleQueued = false;
+
+
+function mountBioPanel() {
+    if (_bioMount || !window.Check20Sheet?.sections?.().includes('bio')) return;
+    const tab = document.getElementById('play-tab-bio');
+    if (!tab) return;
+    const el = document.createElement('div');
+    el.id = 'bio-mount';
+    tab.appendChild(el);
+    try {
+        _bioMount = mountSheetSection('bio', el);
+    } catch (e) {
+        console.warn('[ARC] the shared Bio did not mount:', e.message || e);
+        el.innerHTML = '<p class="empty-hint">This part of the sheet could not load. Reload the page to try again.</p>';
+        return;
+    }
+    const colours = document.getElementById('theme-swatches')?.closest('.settings-section');
+    if (colours) colours.hidden = true;
+}
+
+// ── LOYALTY: THE SHARED SECTION (S18) ────────────────────────────────────────
+// Party and Contacts, with Rally, Got Your Back and Scene, are
+// scripts/check20/sheet/sections/loyalty.js, the same section the table draws.
+let _loyaltyMount = null;
+
+function mountLoyaltyPanel() {
+    if (_loyaltyMount || !window.Check20Sheet?.sections?.().includes('loyalty')) return;
+    const tab = document.getElementById('play-tab-loyalty');
+    if (!tab) return;
+    const el = document.createElement('div');
+    el.id = 'loyalty-mount';
+    tab.appendChild(el);
+    try {
+        _loyaltyMount = mountSheetSection('loyalty', el);
+    } catch (e) {
+        console.warn('[ARC] the shared Loyalty did not mount:', e.message || e);
+        el.innerHTML = '<p class="empty-hint">This part of the sheet could not load. Reload the page to try again.</p>';
+    }
+}
+
+// ── PLAY: THE SHARED SECTION (one-sheet S7) ──────────────────────────────────
+// Checks, Health (with Mana, the class resource and your own resources, which
+// lived under Features > Resources here), Recovery and Conditions are
+// scripts/check20/sheet/sections/play.js, the same section the table draws.
+// Mounted in the Play tab once the class data is in. The page's own checks,
+// pills, recovery and conditions blocks and Features > Resources were retired
+// in S12. The topbar's Initiative stays this page's own.
+let _playMount = null;
+
+function mountPlayPanel() {
+    if (_playMount || !window.Check20Sheet?.sections?.().includes('play')) return;
+    const tab = document.getElementById('play-tab-play');
+    if (!tab) return;
+    const el = document.createElement('div');
+    el.id = 'play-mount';
+    tab.prepend(el);
+    try {
+        _playMount = mountSheetSection('play', el);
+    } catch (e) {
+        console.warn('[ARC] the shared Play did not mount:', e.message || e);
+        el.innerHTML = '<p class="empty-hint">This part of the sheet could not load. Reload the page to try again.</p>';
+        return;
+    }
+}
+
+// ── FEATURES: THE SHARED SECTION (one-sheet S8) ──────────────────────────────
+// Identity (species, class, path, talent), the feature cards and Other Gains
+// are scripts/check20/sheet/sections/features.js, the same section the table
+// draws: the table's read-before-you-pick card chooser on both apps, sized for
+// touch here. Mounted at the top of Features > Class once the class data is in.
+// The page's own Class & Path selects, species view, step cards, Other Gains
+// and species modal were retired in S12: Bio's Change opens the chooser's
+// species drill.
+// Choosing a class, path, talent or species is identity.js's rules, then this
+// page's hostChanged (Mana, class resource, armor, save, redraw).
+// Notes: gaslight/docs/notes/one-sheet-s8.md.
+let _featMount = null;
+
+function mountFeaturesPanel() {
+    if (_featMount || !window.Check20Sheet?.sections?.().includes('features')) return;
+    const tab = document.getElementById('feat-tab-class');
+    if (!tab) return;
+    const el = document.createElement('div');
+    el.id = 'features-mount';
+    tab.prepend(el);
+    try {
+        _featMount = mountSheetSection('features', el);
+    } catch (e) {
+        console.warn('[ARC] the shared Features did not mount:', e.message || e);
+        el.innerHTML = '<p class="empty-hint">This part of the sheet could not load. Reload the page to try again.</p>';
+        return;
+    }
+}
+
+// ── SPELLS AND PROGRESSION: THE SHARED SECTIONS (one-sheet S9) ───────────────
+// Features > Spells is scripts/check20/sheet/sections/spells.js and the
+// Progression panel is sections/progression.js, the same sections the table
+// draws: the Spellcasting check block (which check, where from, the
+// override), Mana with Recover, Favourites and All with search, origin and
+// sort, casting through this page's tray (the Mana is a choice, as it always
+// was here); Experience with the quick buttons, the path and talent steps
+// with the grant asked inline under the step, and Custom Gains. Mounted with
+// the others once the class data is in. The page's own Spells and
+// Progression, and the step-gain dialog, were retired in S12.
+// Notes: gaslight/docs/notes/one-sheet-s9.md.
+let _spellsMount = null;
+let _progMount = null;
+
+function mountSpellsPanel() {
+    if (_spellsMount || !window.Check20Sheet?.sections?.().includes('spells')) return;
+    const tab = document.getElementById('feat-tab-spells');
+    if (!tab) return;
+    const el = document.createElement('div');
+    el.id = 'spells-mount';
+    tab.prepend(el);
+    try {
+        _spellsMount = mountSheetSection('spells', el);
+    } catch (e) {
+        console.warn('[ARC] the shared Spells did not mount:', e.message || e);
+        el.innerHTML = '<p class="empty-hint">This part of the sheet could not load. Reload the page to try again.</p>';
+        return;
+    }
+}
+
+function mountProgressionPanel() {
+    if (_progMount || !window.Check20Sheet?.sections?.().includes('progression')) return;
+    const panel = document.getElementById('panel-progression');
+    if (!panel) return;
+    const el = document.createElement('div');
+    el.id = 'progression-mount';
+    panel.prepend(el);
+    try {
+        _progMount = mountSheetSection('progression', el);
+    } catch (e) {
+        console.warn('[ARC] the shared Progression did not mount:', e.message || e);
+        el.innerHTML = '<p class="empty-hint">This part of the sheet could not load. Reload the page to try again.</p>';
+        return;
+    }
+}
+
+// ── RULES: THE SHARED SECTION (one-sheet S10) ────────────────────────────────
+// The Rules panel is scripts/check20/sheet/sections/rules.js, the same section
+// the table's sidebar Rules tab draws: the glossary (new here), the damage
+// tables, the conditions and the actions under one search box that counts
+// its hits in each. Rolling a table and sending an action go to the chat
+// through the host. The page's own Damage Tables / Conditions / Actions tabs
+// were retired in S12.
+// Notes: gaslight/docs/notes/one-sheet-s10.md.
+let _rulesMount = null;
+
+function mountRulesPanel() {
+    if (_rulesMount || !window.Check20Sheet?.sections?.().includes('rules')) return;
+    const panel = document.getElementById('panel-ref');
+    if (!panel) return;
+    const el = document.createElement('div');
+    el.id = 'rules-mount';
+    panel.prepend(el);
+    try {
+        _rulesMount = mountSheetSection('rules', el);
+    } catch (e) {
+        console.warn('[ARC] the shared Rules did not mount:', e.message || e);
+        el.innerHTML = '<p class="empty-hint">This part of the sheet could not load. Reload the page to try again.</p>';
+        return;
+    }
+}
+
+// Bio's Change: the Features tab, the species drill from its start.
+function showSpeciesDrill() {
+    setActivePanel('actions');
+    setFeatTab('class');
+    window.Check20Sheet?.features?.openSpeciesDrill?.();
+    _featMount?.redraw();
+    document.getElementById('features-mount')?.scrollIntoView?.({ block: 'start' });
+}
+
+// Leaving the Features tab closes an open chooser, as the table's does.
+function closeFeaturePicker() {
+    const f = window.Check20Sheet?.features;
+    if (!f?.pickerOpen?.()) return;
+    f.resetFeaturePicker();
+    _featMount?.redraw();
+}
+
+// The shared rules read a character's class text (Mana, the casting check,
+// armor without its penalties) through setClassSources, which only the table
+// registered. Null until the class data is in, which the rules read as "not
+// known yet" rather than "says nothing" (S7).
+function registerClassSources() {
+    C20().setClassSources?.(() => (classBaseData.length ? classTextSources() : null));
+}
+
+// Once, when the class data is in: does this page meet the host contract?
+// Changes nothing; a warning in the console if it does not.
+let _hostProbed = false;
+function probeSheetHost() {
+    if (_hostProbed) return;
+    _hostProbed = true;
+    try {
+        if (!window.Check20Sheet) throw new Error('window.Check20Sheet is not loaded');
+        window.Check20Sheet.checkHost(companionHost());
+    } catch (e) { console.warn('[ARC] the sheet host is incomplete:', e.message || e); }
+}
+
+
 function saveState() {
     try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify({
-            char: state.char,
-            resources: state.resources,
-            checks: state.checks,
-            activeConditions: [...state.activeConditions],
-            equipment: state.equipment,
-            progression: state.progression,
-            chat: state.chat.slice(0, 50),
-        }));
+        // A pre-G0.3 save, before the class data can convert its steps: leave it
+        // in its own shape for now rather than guess (see ONE CHARACTER SHAPE).
+        if (!_canonBase && !classDataLoaded()) {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(phoneSave()));
+        } else {
+            const canon = currentCanonical();
+            // An edit: stamp the units that changed since the last save (S2).
+            const C = C20();
+            const isEdit = !_adopting && !!_canonBase && Date.now() - _lastTouch < EDIT_WINDOW;
+            const changed = isEdit && C?.stampChanges ? C.stampChanges(_canonBase, canon) : [];
+            if (changed.length) state.char.stamps = { ...canon.stamps };
+            canon.savedAt = _adopting ? _adoptSavedAt : Date.now();
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(canon));
+            _canonBase = canon;
+            if (changed.length) scheduleLivePush();
+        }
     } catch (_) { }
     debouncedRoomSync();
+    // The old shape (before the class data converts it) keeps the slow push.
+    if (!_adopting && !_canonBase) throttledCloudSave();
 }
+
 
 // ── FIREBASE: PARTY SESSION ───────────────────────────────────────────────────
 
@@ -2391,6 +1804,164 @@ let _roomUnsub     = null;
 let sharedChatMsgs = [];
 let _chatUnsub     = null;
 
+// The room this page joined and listens to. Sending goes to the same room, so
+// what the phone posts and what it reads can never be two rooms. Every page
+// on this origin shares localStorage: joining a room in another tab (the
+// table, Home) used to leave this page reading the old room's chat while
+// posting to the new one, so its own rolls showed on the table and never
+// here (S6b follow-up). A changed room now reloads this page instead.
+let _joinedRoom = '';
+window.addEventListener('storage', e => {
+    if (e.key !== 'arc-room') return;
+    if ((e.newValue || '') === _joinedRoom) return;   // also: a room joined while this page had none
+    try { saveState(); } catch (_) { }
+    location.reload();
+});
+const roomNow = () => _joinedRoom || localStorage.getItem('arc-room');
+
+/* The room strip in the top bar: the code (tap copies it), live or offline,
+   and Invite, like the table's header. Live means the room document answered
+   from the server; the phone's own copy, or no connection, is not live. */
+function showRoomStrip(room) {
+    const el = document.getElementById('topbar-room');
+    if (!el || !room) return;
+    const link = { online: navigator.onLine, heard: false, fromCache: true };
+    const paint = () => {
+        const r = C20()?.roomLink?.(link) || { state: link.online ? 'connecting' : 'offline', label: '', title: '' };
+        el.dataset.state = r.state;
+        const code = el.querySelector('[data-room="code"]');
+        code.title = `${r.label ? r.label + '. ' : ''}${r.title ? r.title + '. ' : ''}Tap to copy the room code`;
+        code.setAttribute('aria-label', `Room ${room}, ${r.label || r.state}`);
+    };
+    el.querySelector('[data-room-text]').textContent = room;
+    el.hidden = false;
+    paint();
+    window.addEventListener('online', () => { link.online = true; paint(); });
+    window.addEventListener('offline', () => { link.online = false; paint(); });
+
+    el.addEventListener('click', async e => {
+        const what = e.target.closest('[data-room]')?.dataset.room;
+        if (what === 'code') {
+            try { await navigator.clipboard.writeText(room); hostToast('Room code copied'); }
+            catch (_) { hostToast(`Room ${room}`); }
+        } else if (what === 'invite') {
+            // The table's address, so a local copy builds a working long link too.
+            const url = C20()?.inviteUrl?.(room, new URL('../gaslight/table.html', location.href).href);
+            if (!url) return hostToast(`Room ${room}`);
+            if (navigator.share) {
+                try { await navigator.share({ title: 'Join the room', url }); return; }
+                catch (err) { if (err?.name === 'AbortError') return; }
+            }
+            try { await navigator.clipboard.writeText(url); hostToast('Invite link copied'); }
+            catch (_) { window.prompt('Copy this link:', url); }
+        }
+    });
+
+    const arc = window.__arc;
+    if (!arc?.db) return;
+    try {
+        arc.onSnapshot(arc.doc(arc.db, 'rooms', room), { includeMetadataChanges: true }, snap => {
+            link.heard = true;
+            link.fromCache = !!snap.metadata?.fromCache;
+            paint();
+        }, () => { link.heard = false; paint(); });
+    } catch (_) { /* the strip still shows the code and the browser's word */ }
+}
+
+/* ---- the X-card (S20, ruled 2026-12-01; rule in scripts/check20/safety.js) ----
+   X in the top bar raises it for every screen in the room, this one at once.
+   OK hides it on this phone only; the Narrator clears it for everyone. */
+let _xRoom = null, _xDismissed = 0, _xLocal = 0;
+
+function wireXCard(room) {
+    const btn = document.getElementById('btn-xcard');
+    if (!btn || btn.dataset.wired) return;
+    btn.dataset.wired = '1';
+    btn.hidden = false;
+    btn.addEventListener('click', () => whenCheck20(async () => {
+        const arc = window.__arc, S = C20().safety;
+        if (!arc?.db) return;
+        _xRoom = { safety: { at: Date.now() } };
+        _xLocal = S.xAt(_xRoom);
+        _xDismissed = 0;
+        paintXCard();
+        try { await arc.updateDoc(arc.doc(arc.db, 'rooms', room), S.xRaise(arc.serverTimestamp())); }
+        catch (err) { console.warn('[ARC] X-card:', err); hostToast('The X-card did not reach the room. Say it out loud.'); }
+    }));
+}
+
+function wearXCard(safety) {
+    whenCheck20(() => {
+        // A press from this phone reads back with no time until the server stamps it.
+        const S = C20().safety;
+        if (safety && safety.at == null && S.xAt(_xRoom)) return;
+        const next = { safety: safety || null };
+        if (_xLocal) { _xDismissed = S.keepDismissal(_xDismissed, _xLocal, next); _xLocal = 0; }
+        _xRoom = next;
+        paintXCard();
+    });
+}
+
+function paintXCard() {
+    const S = C20()?.safety;
+    if (!S) return;
+    const showing = S.xShowing(_xRoom, _xDismissed);
+    let el = document.getElementById('xcard-banner');
+    if (!el && !showing) return;
+    if (!el) {
+        el = document.createElement('div');
+        el.id = 'xcard-banner';
+        el.className = 'xcard-banner';
+        el.setAttribute('role', 'alert');
+        document.body.appendChild(el);
+        el.addEventListener('click', e => {
+            if (!e.target.closest('[data-x="ok"]')) return;
+            _xDismissed = C20().safety.xAt(_xRoom);
+            paintXCard();
+        });
+    }
+    el.hidden = !showing;
+    if (showing) el.innerHTML = `<span class="xcard-mark" aria-hidden="true">X</span>
+        <span class="xcard-text">${S.X_TEXT}</span>
+        <button type="button" class="xcard-btn" data-x="ok">OK</button>`;
+}
+
+/* ---- the raised hand (2026-12-01; rule in scripts/check20/safety.js) ----
+   Beside the X: press to raise your hand, press again to lower it. The
+   Narrator sees who and lowers them all. */
+let _hands = null;
+
+function wireHand(room) {
+    const btn = document.getElementById('btn-hand');
+    if (!btn || btn.dataset.wired) return;
+    btn.dataset.wired = '1';
+    btn.hidden = false;
+    btn.addEventListener('click', () => whenCheck20(async () => {
+        const arc = window.__arc, S = C20().safety;
+        if (!arc?.db || !arc.uid) return;
+        const change = S.handIsUp(_hands, arc.uid)
+            ? S.handLower(arc.uid)
+            : S.handRaise(arc.uid, state.char?.name || 'A player', arc.serverTimestamp());
+        try { await arc.updateDoc(arc.doc(arc.db, 'rooms', room), change); }
+        catch (err) { console.warn('[ARC] hand:', err); hostToast('That did not reach the room. Are you still connected?'); }
+    }));
+}
+
+function wearHands(hands) {
+    _hands = { hands: hands || null };
+    whenCheck20(() => {
+        const btn = document.getElementById('btn-hand');
+        const S = C20().safety;
+        if (!btn) return;
+        const up = S.handsUp(_hands);
+        const mine = S.handIsUp(_hands, window.__arc?.uid);
+        btn.classList.toggle('on', mine);
+        btn.setAttribute('aria-pressed', String(mine));
+        btn.innerHTML = `&#9995;${up.length ? `<small>${up.length}</small>` : ''}`;
+        btn.title = (mine ? 'Lower your hand' : 'Raise your hand to be heard next') + (up.length ? `. Up: ${S.handsLine(up)}` : '');
+    });
+}
+
 // True when the player is already looking at chat - no toast needed then.
 function chatPanelActive() {
     return !!document.getElementById('panel-chat')?.classList.contains('is-active');
@@ -2398,12 +1969,9 @@ function chatPanelActive() {
 
 function listenToSharedChat(code) {
     if (_chatUnsub) _chatUnsub();
+    _chatUnsub = null;
     const arc = window.__arc;
-    const q   = arc.query(
-        arc.collection(arc.db, 'rooms', code, 'chat'),
-        arc.orderBy('postedAt', 'desc'),
-        arc.limit(60)
-    );
+    const q   = arc.roomChatQuery(code, 60);   // scripts/firebase.js
     // The query keeps only the newest 60, so once a room passes 60 messages
     // snap.docs.length stops growing and a count comparison never fires again -
     // which silently killed the badge, the toast and the OS notification.
@@ -2442,17 +2010,29 @@ function listenToSharedChat(code) {
             showChatToast(last.author || 'New message', chatNotifyBody(last),
                 () => setActivePanel('chat'));
         }
-    }, err => console.error('[ARC] shared chat:', err));
+    }, err => {
+        console.error('[ARC] shared chat:', err);
+        // Started again rather than left frozen on the last messages it had.
+        _chatUnsub = null;
+        setTimeout(() => { if (!_chatUnsub && roomNow() === code) listenToSharedChat(code); }, 5000);
+    });
 }
 
 async function broadcastChatEntry(entry) {
     if (entry.type !== 'msg' && !arcRateLimitOk()) { console.warn('[ARC] rate-limited, not broadcasting:', entry.type); return; }
     const arc  = window.__arc;
-    const room = localStorage.getItem('arc-room');
+    const room = roomNow();
     if (!arc?.db || !arc?.uid || !room) return;
     try {
+        // Firestore refuses a field set to undefined, and a custom weapon with
+        // no damage type or range has several; the send failed silently.
+        // Plain objects only, so a Firestore marker is never rebuilt into a map.
+        const clean = v => (Array.isArray(v) ? v.map(clean)
+            : v && typeof v === 'object' && [Object.prototype, null].includes(Object.getPrototypeOf(v))
+                ? Object.fromEntries(Object.entries(v).filter(([, x]) => x !== undefined).map(([k, x]) => [k, clean(x)]))
+                : v);
         await arc.setDoc(arc.doc(arc.db, 'rooms', room, 'chat', crypto.randomUUID()), {
-            ...entry,
+            ...clean(entry),
             author:   state.char?.name || 'Player',
             uid:      arc.uid,
             postedAt: arc.serverTimestamp(),
@@ -2497,35 +2077,22 @@ function renderSharedChat() {
             li.classList.add('nar-msg', isRoll ? 'nar-msg--roll' : 'nar-msg--text');
         }
 
-        if (m.type === 'weapon-attack') {
-            li.innerHTML = badge + renderWeaponAttackEntry(m);
-        } else if (m.type === 'roll' && m.total !== undefined) {
-            li.innerHTML = badge + renderRollEntry(m);
-        } else if (m.type === 'feature') {
-            li.innerHTML = badge + renderFeatureEntry(m);
-        } else if (m.type === 'dice') {
-            li.innerHTML = badge + renderDiceEntry(m);
-        } else if (m.type === 'recovery') {
-            li.innerHTML = badge + renderRecoveryEntry(m);
-        } else if (m.type === 'initiative-call') {
-            li.innerHTML = renderInitiativeCallEntry(m);
-        } else if (m.type === 'turn') {
-            li.innerHTML = renderTurnEntry(m);
-        } else if (m.type === 'system') {
+        // One renderer for every type either app posts (G0.6): a table note,
+        // damage-table card or round reads here exactly as it does there.
+        if (m.type === 'system' || m.type === 'sys') {
             li.className = 'chat-system-msg';
             li.innerHTML = `<span class="chat-sys-text">- ${parseInline(m.text)} -</span>`;
         } else if (m.type === 'poll') {
-            li.innerHTML = `<div class="shared-author shared-author--nar">◆ Poll</div>${renderPollCard(m, window.__arc?.uid)}`;
+            li.innerHTML = `<div class="shared-author shared-author--nar">◆ Poll</div>${renderChatCard(m)}`;
+        } else if (['turn', 'round', 'initiative-call'].includes(m.type)) {
+            li.innerHTML = renderChatCard(m);
         } else {
-            const emojiOnly = isEmojiOnly(m.text);
-            li.className = 'chat-entry--msg';
-            li.innerHTML = emojiOnly
-                ? `${badge}<span class="chat-time">${m.time || ''}</span><div class="chat-emoji-block"><span class="chat-text chat-emoji-big">${parseInline(m.text)}</span>${EMOJI_REACTIONS_HTML}</div>`
-                : `${badge}<span class="chat-time">${m.time || ''}</span>${renderChatText(m.text)}`;
+            if (chatIsPlain(m)) li.className = 'chat-entry--msg';
+            li.innerHTML = badge + renderChatCard(m);
         }
 
         // Append reaction bar to all substantive message types
-        if (m.id && !['system', 'turn'].includes(m.type) && !m.removed) {
+        if (m.id && window.Check20?.reactable(m) && !m.removed) {
             li.insertAdjacentHTML('beforeend', buildReactionBar(m, window.__arc?.uid));
         }
         el.appendChild(li);
@@ -2552,9 +2119,21 @@ document.addEventListener('arc:firebase-ready', () => {
     const room = localStorage.getItem('arc-room');
     if (!room) return;
 
+    // Rooms need an account. A signed-out player holding a room code is a
+    // leftover from the old anonymous sessions - drop the pointer rather than
+    // attaching listeners that can only fail. isSignedIn() reads the local
+    // flag, so this stays correct offline.
+    if (!window.ArcAuth?.isSignedIn()) {
+        localStorage.removeItem('arc-room');
+        localStorage.removeItem('arc-room-name');
+        return;
+    }
+
     const arc = window.__arc;
+    _joinedRoom = room;
     const badgeEl = document.getElementById('player-room-badge');
     if (badgeEl) badgeEl.textContent = room;
+    showRoomStrip(room);
     document.getElementById('journal-empty').hidden = true;
     document.getElementById('journal-session').hidden = false;
 
@@ -2587,25 +2166,7 @@ document.addEventListener('arc:firebase-ready', () => {
     document.addEventListener('chat-report', async ({ detail }) => {
         const { chatMsgId, reason, reasonNote } = detail;
         const msg = sharedChatMsgs.find(m => m.id === chatMsgId);
-        if (!msg) return;
-        try {
-            await arc.setDoc(arc.doc(arc.db, 'reports', crypto.randomUUID()), {
-                status:        'open',
-                reason,
-                reasonNote:    reasonNote || null,
-                chatRoom:      room,
-                chatMsgId,
-                chatMsgText:   msg.text ?? null,
-                chatMsgAuthor: msg.author ?? null,
-                chatMsgUid:    msg.uid ?? null,
-                chatMsgType:   msg.type ?? null,
-                reportedBy:    arc.uid,
-                reportedAt:    arc.serverTimestamp(),
-                resolvedBy:    null,
-                resolvedAt:    null,
-                resolutionNote: null,
-            });
-        } catch(e) { console.error('[ARC] report failed:', e); }
+        if (msg) await arcSubmitReport(room, msg, reason, reasonNote);
     });
 
     // Show session section in settings
@@ -2619,6 +2180,7 @@ document.addEventListener('arc:firebase-ready', () => {
         const arc = window.__arc;
         if (arc?.db && arc?.uid) {
             try { await arc.deleteDoc(arc.doc(arc.db, 'rooms', room, 'players', arc.uid)); } catch {}
+            try { _sheetPub?.reset(); await arc.deleteDoc(arc.doc(arc.db, 'rooms', room, 'sheets', arc.uid)); } catch {}
         }
         localStorage.removeItem('arc-room');
         closeSettings();
@@ -2628,13 +2190,20 @@ document.addEventListener('arc:firebase-ready', () => {
     // Listen to party members
     _partyUnsub = arc.onSnapshot(
         arc.collection(arc.db, 'rooms', room, 'players'),
-        snap => renderPlayerParty(snap.docs.map(d => ({ id: d.id, ...d.data() }))),
+        snap => {
+            const players = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+            takeNarratorSet(players.find(p => p.id === arc.uid), room);
+            renderPlayerParty(players);
+        },
     );
 
     // Listen to loot
     _lootUnsub = arc.onSnapshot(
         arc.collection(arc.db, 'rooms', room, 'loot'),
-        snap => renderPlayerLoot(snap.docs.map(d => ({ id: d.id, ...d.data() }))),
+        snap => {
+            _pile = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+            renderPlayerLoot(_pile);
+        },
     );
 
     // Listen for items other players send directly to us
@@ -2648,6 +2217,13 @@ document.addEventListener('arc:firebase-ready', () => {
         ),
         snap => renderPlayerHandouts(snap.docs.map(d => ({ id: d.id, ...d.data() }))),
     );
+
+    // The Narrator's journal entries shared with the party or with me (batch 7).
+    whenCheck20(() => startRoomJournal(room));
+
+    // The X-card (S20): the button shows while this phone is in a room.
+    wireXCard(room);
+    wireHand(room);
 
     // Listen to room doc for gold + emoji reactions
     _roomUnsub = arc.onSnapshot(
@@ -2666,6 +2242,13 @@ document.addEventListener('arc:firebase-ready', () => {
 
             maybeShowHandoutPopup(data.handoutPopup);
 
+            // The X-card (S20).
+            wearXCard(data.safety);
+            wearHands(data.hands);
+
+            // The Narrator's table mood (S13).
+            wearRoomMood(data.mood);
+
             // Narrator can pull the provoke button when the table gets silly
             const locked = !!data.provokeLocked;
             if (locked !== provokeLocked) { provokeLocked = locked; renderChat(); }
@@ -2681,9 +2264,13 @@ document.addEventListener('arc:firebase-ready', () => {
         },
     );
 
-    // Presence heartbeat - keeps updatedAt fresh so analytics can show who's actually online
-    syncToRoom();
-    const _heartbeat = setInterval(syncToRoom, 60000);
+    /* Presence. Joining always writes, so the table sees you arrive at once;
+       after that the beat checks every 30s and writes only when a number has
+       moved or the five-minute liveness write is due. Checking more often than
+       it writes is free and makes a real change show up faster than it used
+       to, not slower. */
+    syncToRoom({ force: true });
+    const _heartbeat = setInterval(syncToRoom, 30000);
     window.addEventListener('beforeunload', () => clearInterval(_heartbeat));
 });
 
@@ -2725,6 +2312,72 @@ function buildPlayerTargetPanel() {
     });
 }
 
+// B11: a stance lasts until the start of your next turn. The room's order is
+// read on every snapshot; settleStances (scripts/check20/stances.js) drops only
+// what was taken before the turn that is running, so reading it twice does
+// nothing more. With no fight, a stance taken in one ends with it.
+function companionTurnKey(data) {
+    const C = C20();
+    if (!C?.turnKey || !(data?.encounter || []).length) return '';
+    return C.turnKey(data.encounterRound || 1, data.encounterTurnIndex ?? 0);
+}
+
+function settleMyStances(data, mine) {
+    const C = C20();
+    if (!C?.settleStances || !state.char) return;
+    try {
+        const ch = hostChar();
+        const r = C.settleStances(ch, companionTurnKey(data), { mine, who: state.char.name || 'Someone' });
+        if (!r.dropped.length) return;
+        hostToast(r.line);
+        hostChanged(ch, 'stances');
+    } catch (e) { console.warn('[ARC] stances not settled:', e); }
+}
+
+// B14b: a player's note on their own token ("holding the door"). The board
+// is the Narrator's; a player writes only their own rooms/{CODE}/moves/{uid},
+// so the note is merged into it (scripts/check20/tokennotes.js noteMove) and
+// the table puts it on the token, in its order strip and its group card. The
+// phone keeps its own copy per room to show on its own card in the order.
+const tokenNoteKey = room => `arc-token-note:${room}`;
+
+function myTokenNote() {
+    const room = localStorage.getItem('arc-room');
+    if (!room) return '';
+    try { return localStorage.getItem(tokenNoteKey(room)) || ''; } catch { return ''; }
+}
+
+function syncTokenNoteField() {
+    const wrap = document.getElementById('player-token-note-wrap');
+    const box = document.getElementById('player-token-note');
+    if (!wrap || !box) return;
+    wrap.hidden = !localStorage.getItem('arc-room');
+    if (document.activeElement !== box) box.value = myTokenNote();
+}
+
+async function sendTokenNote(text) {
+    const arc  = window.__arc;
+    const room = localStorage.getItem('arc-room');
+    const C = C20();
+    if (!room || !C?.noteMove) return;
+    const fields = C.noteMove(text);
+    try { localStorage.setItem(tokenNoteKey(room), fields.playerNote); } catch {}
+    renderEncounterReadonly(_lastEncounterData || {});
+    if (!arc?.db || !arc.uid) return hostToast('Saved here; it reaches the table once you are online');
+    try {
+        await arc.setDoc(arc.doc(arc.db, 'rooms', room, 'moves', arc.uid), fields, { merge: true });
+        hostToast(fields.playerNote ? 'Note sent to the table' : 'Note cleared');
+    } catch (e) {
+        console.warn('[ARC] token note not sent:', e);
+        hostToast('The note did not reach the table');
+    }
+}
+
+document.getElementById('player-token-note')?.addEventListener('change', e => sendTokenNote(e.target.value));
+document.getElementById('player-token-note')?.addEventListener('keydown', e => {
+    if (e.key === 'Enter') { e.preventDefault(); e.target.blur(); }
+});
+
 function renderEncounterReadonly(data) {
     _lastEncounterData = data;
     const listEl  = document.getElementById('player-encounter-list');
@@ -2741,11 +2394,13 @@ function renderEncounterReadonly(data) {
 
     if (roundEl) roundEl.textContent = round;
     if (timeEl)  timeEl.textContent  = encTime(round);
+    syncTokenNoteField();
 
     if (!enc.length) {
         listEl.innerHTML = '<p class="empty-hint">No encounter in progress.</p>';
         if (turnBar) turnBar.hidden = true;
         if (nextBtn) nextBtn.hidden = true;
+        settleMyStances(data, false);
         return;
     }
 
@@ -2766,9 +2421,12 @@ function renderEncounterReadonly(data) {
 
     const myTurn = active?.type === 'player' && active.name === state.char?.name;
     if (nextBtn) nextBtn.hidden = !myTurn;
+    settleMyStances(data, myTurn);
 
+    // The same test groupedTurnOrder() uses to build the group: a 'foe' takes
+    // its own turn, so it must not light up with the opposition's.
     const isActiveCard = c => active?._isEnemyGroup
-        ? (c.type !== 'player' && c.type !== 'event' && c.type !== 'npc')
+        ? (c.type === 'enemy' || !c.type)
         : active?._isNpcGroup
             ? c.type === 'npc'
             : active?.id === c.id;
@@ -2786,8 +2444,13 @@ function renderEncounterReadonly(data) {
         const maxHp = c.maxHp || 1;
         const pct   = maxHp > 0 ? Math.max(0, Math.min(100, Math.round((hp / maxHp) * 100))) : 0;
         const barClr = pct > 60 ? 'var(--hp-ok,#4caf50)' : pct > 25 ? 'var(--hp-warn,#ff9800)' : 'var(--hp-crit,#f44336)';
-        const conds = (c.conditions || []).join(' · ');
+        // B14b: rounds beside a counted condition, "Bleeding · 3r", as the table's pips.
+        const conds = (C20()?.durationLabels ? C20().durationLabels(c) : (c.conditions || [])).join(', ');
         const isPlayer = c.type === 'player';
+        const myNote = isPlayer && c.name === state.char?.name ? myTokenNote() : '';
+        // The Narrator's note on this player's own token: the table sends it
+        // only on a token a player has claimed (gaslight/scripts/encounter.js).
+        const narNote = isPlayer && c.name === state.char?.name ? String(c.note || '').replace(/\s+/g, ' ').trim() : '';
         const isEvent  = c.type === 'event';
         const isNpc    = c.type === 'npc';
         const isTargeted = playerTarget === c.name;
@@ -2796,21 +2459,24 @@ function renderEncounterReadonly(data) {
                 <span class="enc-init-badge${isPlayer ? ' enc-init-badge--player' : ''}${isNpc ? ' enc-init-badge--npc' : ''}">${c.initiative || 0}</span>
                 <div class="enc-mon-info">
                     <span class="enc-name">${c.name}</span>
-                    ${conds ? `<span class="enc-readonly-conds">${conds}</span>` : ''}
+                    ${conds ? `<span class="enc-readonly-conds">${escHtml(conds)}</span>` : ''}
+                    ${narNote ? `<span class="enc-readonly-note" title="The Narrator's note on your token">&#9998; Narrator: ${escHtml(narNote)}</span>` : ''}
+                    ${myNote ? `<span class="enc-readonly-note" title="Your note on your token">&#9998; ${escHtml(myNote)}</span>` : ''}
                 </div>
                 ${isTargeted ? '<span class="enc-readonly-active-tag enc-readonly-active-tag--targeted">🎯</span>' : isActive ? '<span class="enc-readonly-active-tag">▶</span>' : ''}
             </div>
-            ${!isEvent && maxHp > 0 ? (isPlayer
+            ${isPlayer && c.maxHp > 0
                 ? `<div class="enc-hp-controls enc-hp-controls--readonly">
                 <span class="enc-hp">${hp}<span class="enc-hp-max">/${maxHp}</span></span>
                 <div class="enc-hp-bar-track enc-hp-bar-inline"><div class="enc-hp-bar-fill" style="width:${pct}%;background:${barClr}"></div></div>
             </div>`
-                // Players get the bar - how hurt it looks - but never the numbers,
-                // because max HP is PL squared and would give the PL away.
-                : `<div class="enc-hp-controls enc-hp-controls--readonly">
-                <span class="enc-hp-vague">${c.defeated ? 'Down' : pct > 60 ? 'Healthy' : pct > 25 ? 'Wounded' : 'Bloodied'}</span>
-                <div class="enc-hp-bar-track enc-hp-bar-inline"><div class="enc-hp-bar-fill" style="width:${pct}%;background:${barClr}"></div></div>
-            </div>`) : ''}
+                // Anything that is not a player gets no bar and no word for how
+                // hurt it is - that is the narrator's to describe - only Down once
+                // it is down. The bar was a percentage of PL squared, and Gaslight
+                // no longer sends the numbers for it at all.
+                : !isPlayer && !isEvent && c.defeated
+                    ? `<div class="enc-hp-controls enc-hp-controls--readonly"><span class="enc-hp-vague">Down</span></div>`
+                    : ''}
         </div>`;
     }).join('');
 
@@ -2849,7 +2515,8 @@ document.getElementById('player-next-turn-btn')?.addEventListener('click', async
     const next = sorted[turnIndex % sorted.length];
     if (next && !next.hidden) {
         broadcastChatEntry({
-            type: 'turn', name: next._isEnemyGroup ? 'Enemy Turn' : next.name,
+            // A group has no name of its own; Firestore would refuse undefined.
+            type: 'turn', name: next._isEnemyGroup ? 'Enemy Turn' : next._isNpcGroup ? 'NPC Turn' : next.name,
             round, time: chatTimestamp(),
         });
     }
@@ -2857,118 +2524,48 @@ document.getElementById('player-next-turn-btn')?.addEventListener('click', async
 
 // ── GIVING ITEMS (player → player, player → party inventory) ──────────────────
 
-let roomPlayers = [];       // kept fresh by the players listener, used by the give dialog
-let giveItemRef = null;     // the actual item object, so an incoming gift can't shift an index
+let roomPlayers = [];
+// The party pile as last seen, so an identical item stacks onto its entry
+// (S6b B4, the shared pileMatch) instead of becoming a second one.
+let _pile = [];
 
-// Everything the party-inventory and gift docs need to rebuild a working
-// equipment entry on the receiving end. Firestore rejects undefined, so
-// every field gets a concrete fallback.
-function itemTransferPayload(item) {
-    const cat = item.category || inferEquipCategory(item.name, item.notes);
-    return {
-        name:        item.name        || 'Item',
-        desc:        item.flavor      || item.notes || '',
-        category:    cat,
-        notes:       item.notes       || '',
-        flavor:      item.flavor      || '',
-        damage:      item.damage      || '',
-        damageType:  item.damageType  || '',
-        range:       item.range       || '',
-        check:       item.check       || '',
-        properties:  item.properties  || '',
-        attackBonus: item.attackBonus || 0,
-        critRange:   item.critRange   || 20,
-        armorRating: item.armorRating || 0,
-        moveMod:     item.moveMod     || 0,
-        lowlightMod: item.lowlightMod || 0,
-        bulk:        item.bulk ?? 1,
-        amount:      1,
-    };
-}
-
-// Inverse of itemTransferPayload - rebuilds a sheet equipment entry.
-function equipmentFromPayload(p) {
-    const cat = p.category || 'gear';
-    const entry = { name: p.name, category: cat, notes: p.notes || '', flavor: p.flavor || p.desc || '' };
-    if (cat === 'weapon') {
-        Object.assign(entry, {
-            damage: p.damage || '', damageType: p.damageType || '', range: p.range || '',
-            check: p.check || '', properties: p.properties || '-',
-            attackBonus: p.attackBonus || 0, critRange: p.critRange || 20,
-        });
-        if (!entry.notes) entry.notes = [p.damage, p.damageType, p.range].filter(Boolean).join(' · ');
-    } else if (cat === 'armor') {
-        entry.armorRating = p.armorRating || 0;
-    }
-    if (p.moveMod)     entry.moveMod     = p.moveMod;
-    if (p.lowlightMod) entry.lowlightMod = p.lowlightMod;
-    // Carried from items.json / armor.json in "Stealth +1" form so the sheet can
-    // apply the modifier itself instead of the player doing it by hand.
-    if (p.checkBonus)   entry.checkBonus   = p.checkBonus;
-    if (p.checkPenalty) entry.checkPenalty = p.checkPenalty;
-    return entry;
-}
-
-function openGiveDialog(idx) {
-    const item = state.equipment[idx];
-    if (!item) return;
-    const dlg  = document.getElementById('give-item-dialog');
-    const list = document.getElementById('give-target-list');
-    if (!dlg || !list) return;
-
-    giveItemRef = item;
-    document.getElementById('give-item-name').textContent = item.name;
-
-    const room  = localStorage.getItem('arc-room');
-    const myUid = window.__arc?.uid;
-    const hint  = document.getElementById('give-hint');
-
-    if (!room) {
-        hint.textContent = 'Join a session to give items to your party.';
-        list.innerHTML = '';
-        dlg.showModal();
+// Into the party pile: onto an identical entry's count, else a new entry.
+async function putInPile(arc, room, entry) {
+    const same = C20().pileMatch?.(_pile, entry);
+    if (same) {
+        await arc.updateDoc(arc.doc(arc.db, 'rooms', room, 'loot', same.id),
+            { amount: (+same.amount || 1) + Math.max(1, +entry.amount || 1) });
         return;
     }
+    await arc.setDoc(arc.doc(arc.db, 'rooms', room, 'loot', crypto.randomUUID()), {
+        ...entry, addedAt: arc.serverTimestamp(),
+    });
+}       // kept fresh by the players listener, used by the give dialog
+let giveItemRef = null;     // the actual item object, so an incoming gift can't shift an index
 
-    const others = roomPlayers.filter(p => p.id !== myUid);
-    hint.textContent = 'Choose where it goes. The item leaves your sheet.';
-    list.innerHTML = `
-        <button class="give-target give-target--party" type="button" data-give-party>
-            <span class="give-target-name">Party Inventory</span>
-            <span class="give-target-sub">Anyone can claim it</span>
-        </button>
-        ${others.length
-            ? others.map(p => `
-                <button class="give-target" type="button" data-give-uid="${esc(p.id)}" data-give-name="${esc(p.name || 'Player')}">
-                    <span class="give-target-name">${p.name || 'Player'}</span>
-                    <span class="give-target-sub">Send directly</span>
-                </button>`).join('')
-            : '<p class="empty-hint">No other players in the session yet.</p>'}`;
+// What goes on the wire for a gift or a pile entry, and how it lands, is one
+// rule shared with the table: C20().transferPayload / receiveTransfer
+// (scripts/check20/inventory.js). Firestore rejects undefined, so every field
+// there has a concrete fallback.
 
-    dlg.showModal();
-}
 
-function closeGiveDialog() {
-    document.getElementById('give-item-dialog')?.close();
-    giveItemRef = null;
-}
 
-async function giveItemTo(target) {
-    const item = giveItemRef;
-    if (!item) return closeGiveDialog();
+// Writes the gift or pile entry for `count` of `item`. Resolves with what was
+// sent, or null (no room, or the write failed). The item is not touched.
+async function sendItemAway(item, count, target) {
+    const arc  = window.__arc;
+    const room = localStorage.getItem('arc-room');
+    if (!arc?.db || !room) return null;
 
-    const arc   = window.__arc;
-    const room  = localStorage.getItem('arc-room');
-    if (!arc?.db || !room) return closeGiveDialog();
-
-    const payload = itemTransferPayload(item);
     const from    = state.char?.name || 'Player';
+    const payload = C20().transferPayload(
+        { ...item, category: item.category || inferEquipCategory(item.name, item.notes) }, count,
+        { via: target.kind === 'party' ? 'party' : 'gift', fromName: from, fromUid: arc.uid || '',
+          toName: target.kind === 'party' ? 'the party' : target.name });
 
     try {
         if (target.kind === 'party') {
-            await arc.setDoc(arc.doc(arc.db, 'rooms', room, 'loot', crypto.randomUUID()), {
-                ...payload, addedAt: arc.serverTimestamp(),
-            });
+            await putInPile(arc, room, payload);
         } else {
             await arc.setDoc(arc.doc(arc.db, 'rooms', room, 'gifts', crypto.randomUUID()), {
                 ...payload,
@@ -2980,30 +2577,104 @@ async function giveItemTo(target) {
         }
     } catch(e) {
         console.error('[ARC] give item failed:', e);
-        return closeGiveDialog();
+        return null;
     }
+    return payload;
+}
 
-    // Only leaves the sheet once the write succeeded
-    const idx = state.equipment.indexOf(item);
-    if (idx >= 0) state.equipment.splice(idx, 1);
-    saveState();
-    recalcArmorBonuses(); renderEquipment(); renderInventory(); calcDerived();
-
+// The line in the room chat that says where it went.
+function announceGift(payload, count, target, from) {
     broadcastChatEntry({
         type: 'feature',
-        name: payload.name,
+        name: count > 1 ? `${payload.name} ×${count}` : payload.name,
         tags: [target.kind === 'party' ? `${from} → Party Inventory` : `${from} → ${target.name}`],
         desc: payload.desc,
         time: chatTimestamp(),
         diceRolls: [],
     });
-
-    closeGiveDialog();
 }
 
-// Items sent straight to this player land here, get added to the sheet, then the
-// gift doc is deleted so it can't be applied twice.
+
+// Items sent straight to this player land here and wait for an answer, one at
+// a time. Taking one puts it on the sheet; leaving it puts it in the party's
+// loot, because somebody still owns it and the pile is where a thing with no
+// owner lives. Either way the gift doc is then deleted so it can't be applied
+// twice. The table (Gaslight's giftcard.js) asks the same question: an item
+// appearing on your sheet unannounced is a nice surprise when it is a sword
+// and a bad one when it is cursed, or meant for somebody else.
 let _giftsUnsub = null;
+const _giftQueue = [];
+let _giftAsking = false;
+
+function applyGift(p) {
+    C20().receiveTransfer(state, p, { shape: 'phone', toName: state.char?.name || '' });
+    saveState();
+    recalcArmorBonuses(); calcDerived(); inventoryStale();
+
+    const from = p.fromName || 'Someone';
+    const what = p.name || 'an item';
+    // A gift is worth a line in the log - it changed the sheet
+    state.chat.unshift({
+        type: 'feature', time: chatTimestamp(),
+        name: `🎁 Received ${what}`,
+        tags: [`From ${from}`, p.category || 'gear'].filter(Boolean),
+        desc: p.desc || '',
+        diceRolls: [],
+    });
+    if (state.chat.length > 100) state.chat.length = 100;
+    saveState();
+    renderChat();
+}
+
+async function askNextGift(room) {
+    if (_giftAsking) return;
+    const next = _giftQueue.shift();
+    if (!next) return;
+    _giftAsking = true;
+    const arc = window.__arc;
+    const p = next.data;
+    const from = p.fromName || 'Someone';
+    const what = p.name || 'an item';
+
+    const dlg = document.getElementById('gift-ask-dialog');
+    let choice = 'take';
+    if (dlg) {
+        document.getElementById('gift-ask-from').textContent = `${from} sent you`;
+        document.getElementById('gift-ask-name').textContent = what;
+        document.getElementById('gift-ask-hint').textContent =
+            `Take it and it goes on your sheet${p.category === 'weapon' ? ' with your weapons' : p.category === 'armor' ? ' with your armor' : ''}. `
+            + `Leave it and it goes in the party's loot, where anyone can claim it.`;
+        choice = await new Promise(resolve => {
+            document.getElementById('gift-ask-take').onclick  = () => resolve('take');
+            document.getElementById('gift-ask-leave').onclick = () => resolve('leave');
+            // Escape is not an answer; the question stays until one is given.
+            dlg.oncancel = e => e.preventDefault();
+            if (!dlg.open) dlg.showModal();
+        });
+        dlg.close();
+    }
+
+    if (choice === 'leave') {
+        const { toUid, fromUid, fromName, sentAt, ...item } = p;
+        try {
+            await putInPile(arc, room, { ...item, amount: Math.max(1, +p.amount || 1) });
+        } catch (e) {
+            // Not into the pile, so not out of the gifts either: it asks again next load.
+            console.error('[ARC] gift to loot failed:', e);
+            _giftAsking = false;
+            return askNextGift(room);
+        }
+    } else {
+        applyGift(p);
+        showChatToast(`${from} gave you ${what}`, 'Added to your sheet', () => setActivePanel('play'), 'Open sheet');
+    }
+
+    try {
+        await arc.deleteDoc(arc.doc(arc.db, 'rooms', room, 'gifts', next.id));
+    } catch(e) { console.error('[ARC] gift cleanup failed:', e); }
+    _giftAsking = false;
+    askNextGift(room);
+}
 
 function listenToGifts(room) {
     const arc = window.__arc;
@@ -3012,53 +2683,46 @@ function listenToGifts(room) {
     _giftsUnsub = arc.onSnapshot(
         arc.query(arc.collection(arc.db, 'rooms', room, 'gifts'), arc.where('toUid', '==', arc.uid)),
         snap => {
-            snap.docChanges().forEach(async change => {
+            snap.docChanges().forEach(change => {
                 if (change.type !== 'added') return;
+                if (_giftQueue.some(g => g.id === change.doc.id)) return;
                 const p = change.doc.data();
-                state.equipment.push(equipmentFromPayload(p));
-                saveState();
-                recalcArmorBonuses(); renderEquipment(); renderInventory(); calcDerived();
-
-                const from = p.fromName || 'Someone';
-                const what = p.name || 'an item';
-                ArcNotify.show(`${from} gave you an item`, what);
-                // ArcNotify no-ops while the page is focused - which is exactly when
-                // the player is looking at their sheet - so always toast as well.
-                showChatToast(`${from} gave you ${what}`,
-                    p.category === 'weapon' ? 'Added to your weapons'
-                        : p.category === 'armor' ? 'Added to your armor'
-                            : 'Added to your inventory',
-                    () => setActivePanel('play'), 'Open sheet');
-                // A gift is worth a line in the log - it changed the sheet
-                state.chat.unshift({
-                    type: 'feature', time: chatTimestamp(),
-                    name: `🎁 Received ${what}`,
-                    tags: [`From ${from}`, p.category || 'gear'].filter(Boolean),
-                    desc: p.desc || '',
-                    diceRolls: [],
-                });
-                if (state.chat.length > 100) state.chat.length = 100;
-                saveState();
-                renderChat();
-
-                try {
-                    await arc.deleteDoc(arc.doc(arc.db, 'rooms', room, 'gifts', change.doc.id));
-                } catch(e) { console.error('[ARC] gift cleanup failed:', e); }
+                // ArcNotify no-ops while the page is focused, which is fine here:
+                // the question itself is on screen.
+                ArcNotify.show(`${p.fromName || 'Someone'} sent you an item`, p.name || 'an item');
+                _giftQueue.push({ id: change.doc.id, data: p });
             });
+            askNextGift(room);
         },
         err => console.error('[ARC] gifts listener error:', err)
     );
 }
 
-function bindGiveDialog() {
-    document.getElementById('give-close')?.addEventListener('click', closeGiveDialog);
-    document.getElementById('give-cancel')?.addEventListener('click', closeGiveDialog);
-    document.getElementById('give-target-list')?.addEventListener('click', e => {
-        const btn = e.target.closest('.give-target');
-        if (!btn) return;
-        if (btn.hasAttribute('data-give-party')) giveItemTo({ kind: 'party' });
-        else giveItemTo({ kind: 'player', uid: btn.dataset.giveUid, name: btn.dataset.giveName });
-    });
+
+// The Narrator stepped this player's wounds or armor, or dealt damage, from
+// the token on their map (S6b A2): written onto our own players document as
+// `narratorSet`, absolute values. Taken once (the last `at` is kept per room),
+// then the summary goes back to the room as usual.
+function takeNarratorSet(mine, room) {
+    const C = C20();
+    if (!mine || !C.pendingSet) return;
+    const KEY = 'arc-narrator-set-at:' + room;
+    const lastAt = Number(localStorage.getItem(KEY)) || 0;
+    const set = C.pendingSet(mine, lastAt);
+    if (!set) return;
+    localStorage.setItem(KEY, String(set.at));
+    const r = state.resources;
+    const out = C.takeSet({
+        wounds: r.hp.current, woundsMax: r.hp.max,
+        armor: r.armor.current, armorMax: r.armor.max,
+    }, set);
+    r.hp.current = out.wounds;
+    r.armor.current = out.armor;
+    if (out.injured === true) state.activeConditions.add('Injured');
+    if (out.injured === false) state.activeConditions.delete('Injured');
+    if (out.injured !== null) { syncConditionsBar(); sheetStale(); }
+    syncUI(); saveState();
+    syncToRoom({ force: true });
 }
 
 function renderPlayerParty(players) {
@@ -3108,13 +2772,17 @@ function renderPlayerCast(characters) {
 // Pop it once per broadcast, and only if it's fresh - so a reload or a late
 // join doesn't replay an old reveal.
 let _lastHandoutPopupKey = null;
+// "First" is the first room snapshot, not the first handout. Keyed on the
+// handout, a room that had never had one skipped the first ever shown.
+let _handoutPopupPrimed = false;
 
 function maybeShowHandoutPopup(hp) {
+    const first = !_handoutPopupPrimed;
+    _handoutPopupPrimed = true;
     if (!hp?.id || !hp?.at) return;
     const at  = hp.at.toMillis ? hp.at.toMillis() : hp.at;
     const key = `${hp.id}:${at}`;
     if (key === _lastHandoutPopupKey) return;
-    const first = _lastHandoutPopupKey === null;
     _lastHandoutPopupKey = key;
     if (first || Date.now() - at > 30000) return;   // stale / initial sync
     openHandoutPopup(hp.title, hp.body);
@@ -3147,6 +2815,164 @@ function renderPlayerHandouts(items) {
     });
 }
 
+// ── ROOM JOURNAL (batch 7) ────────────────────────────────────────────────────
+// The Narrator's journal entries shared with the party or with this player,
+// read and written through window.Check20.journal (scripts/check20/journalvis.js,
+// journalroom.js, journalthread.js): the same rule and the same room shape the
+// table uses, so who may read what is written once. Each entry shows its body,
+// everyone's notes (read here; written at the table) and the thread, where the
+// phone posts short lines under its own uid.
+//
+// Offline: the entries are kept in this browser (journalroom.js, cacheKey) and
+// drawn from there until the room answers. The server's first answer replaces
+// the copy whole, so an entry the Narrator deleted or took back while this
+// phone was away leaves it then.
+let _journalUnsub = null;
+let _journalDocs  = new Map();          // id -> room document data
+const _journalOpen  = new Set();        // ids whose card is open, for this visit
+const _journalShown = new Map();        // id -> the last Show popped for it
+const JR = () => C20()?.journal;
+
+function startRoomJournal(room) {
+    const J = JR(), arc = window.__arc, uid = arc?.uid;
+    if (!J || !arc?.db || !uid || !room) return;
+    const key = J.cacheKey(room, uid);
+    try { _journalDocs = J.unpackCache(localStorage.getItem(key), { room, uid }); } catch (_) { _journalDocs = new Map(); }
+    renderRoomJournal();
+    try { _journalUnsub?.(); } catch (_) { }
+    _journalUnsub = J.listenPlayerJournal(arc, room, uid, {
+        start: _journalDocs,
+        onDocs: (docs, { changes, first, heard }) => {
+            _journalDocs = docs;
+            // Only the server's word is kept: an offline answer may know nothing yet.
+            if (heard) { try { localStorage.setItem(key, J.packCache(docs, { room, uid, at: Date.now() })); } catch (_) { } }
+            // A Show to me alone: pop it when the stamp is new and fresh, never on arrival.
+            for (const ch of changes) {
+                if (ch.type === 'removed') continue;
+                const r = J.showDue(ch.id, ch.data, { seen: _journalShown.get(ch.id) || '', first });
+                _journalShown.set(ch.id, r.key);
+                if (r.pop) {
+                    // A whisper (S20) says so, and can be answered on its thread.
+                    const whisper = C20()?.safety?.isWhisper(ch.data);
+                    const id = ch.id;
+                    openHandoutPopup(String(ch.data.title || ''), String(ch.data.body || ''), whisper ? {
+                        kicker: 'Whisper',
+                        reply: text => {
+                            const line = J.makeLine(text, { id: crypto.randomUUID(), who: state.char?.name || 'Player', at: Date.now() });
+                            if (!line) return false;
+                            // The pop-up says Sent only when this resolves true.
+                            return J.postThread(arc, room, id, uid, _journalDocs.get(id)?.thread?.[uid], line).then(() => true, err => {
+                                console.warn('[ARC] whisper reply:', err);
+                                return false;
+                            });
+                        },
+                    } : {});
+                    ArcNotify.show(ch.data.title || 'Journal', 'The Narrator showed you a journal entry');
+                }
+            }
+            renderRoomJournal();
+        },
+        onError: err => console.warn('[ARC] room journal:', err),
+    });
+}
+
+function renderRoomJournal() {
+    const el = document.getElementById('player-journal-list');
+    const J = JR();
+    if (!el || !J) return;
+    const uid = window.__arc?.uid || '';
+    const me = { narrator: false, uid };
+    const entries = [..._journalDocs]
+        .map(([id, d]) => J.roomEntry(id, d))
+        .filter(e => J.canSee(e, me))
+        .sort((a, b) => a.order - b.order);
+    if (!entries.length) {
+        el.innerHTML = '<p class="empty-hint">Nothing in the journal has been shared with you yet.</p>';
+        return;
+    }
+
+    // A line half-typed survives a snapshot landing.
+    const act = document.activeElement;
+    const typing = act && el.contains(act) && act.dataset.jline ? { id: act.dataset.jline, value: act.value } : null;
+
+    el.innerHTML = entries.map(e => {
+        const open = _journalOpen.has(e.id);
+        const mine = !!J.playerOf(e.visibility);
+        const notes = e.notes.map(n => `
+            <div class="rj-note"><b>${escHtml(n.who)}</b> ${escHtml(n.text)}</div>`).join('');
+        const lines = e.thread.map(l => `
+            <div class="rj-line"><b>${escHtml(l.who)}</b> <span>${escHtml(l.text)}</span>
+                ${J.mayRemoveLine(l, me) ? `<button class="rj-del" type="button" data-jdel="${escHtml(e.id)}" data-lid="${escHtml(l.id)}" aria-label="Remove this line">✕</button>` : ''}
+            </div>`).join('');
+        return `
+        <div class="handout-card rj-card" data-jid="${escHtml(e.id)}">
+            <div class="handout-head">
+                <div class="handout-title">${escHtml(e.title || 'Untitled')}</div>
+                ${mine ? '<span class="rj-tag">For you</span>' : ''}
+                ${e.thread.length ? `<span class="rj-count" title="Lines in the thread">${e.thread.length}</span>` : ''}
+                <button class="handout-toggle" data-jtoggle="${escHtml(e.id)}" type="button" aria-expanded="${open}">${open ? '▴' : '▾'}</button>
+            </div>
+            <div class="handout-body"${open ? '' : ' hidden'}>
+                ${e.body ? `<div class="rj-body">${escHtml(e.body)}</div>` : ''}
+                ${notes ? `<div class="rj-label">Notes</div>${notes}` : ''}
+                <div class="rj-label">Thread</div>
+                <div class="rj-lines">${lines || '<p class="rj-empty">Nobody has said anything yet.</p>'}</div>
+                ${J.mayPost(e, me) ? `
+                <div class="rj-add">
+                    <input type="text" data-jline="${escHtml(e.id)}" maxlength="${J.THREAD_MAX_TEXT}" placeholder="Say something to the table" aria-label="Post to the thread">
+                    <button class="rj-post" type="button" data-jpost="${escHtml(e.id)}">Post</button>
+                </div>` : ''}
+            </div>
+        </div>`;
+    }).join('');
+
+    el.querySelectorAll('[data-jtoggle]').forEach(btn => btn.addEventListener('click', () => {
+        const id = btn.dataset.jtoggle;
+        if (_journalOpen.has(id)) _journalOpen.delete(id); else _journalOpen.add(id);
+        renderRoomJournal();
+    }));
+    el.querySelectorAll('[data-jpost]').forEach(btn => btn.addEventListener('click', () => postJournalLine(btn.dataset.jpost)));
+    el.querySelectorAll('[data-jline]').forEach(inp => inp.addEventListener('keydown', ev => {
+        if (ev.key === 'Enter') postJournalLine(inp.dataset.jline);
+    }));
+    el.querySelectorAll('[data-jdel]').forEach(btn => btn.addEventListener('click', () => removeJournalLine(btn.dataset.jdel, btn.dataset.lid)));
+
+    if (typing) {
+        const inp = [...el.querySelectorAll('[data-jline]')].find(x => x.dataset.jline === typing.id);
+        if (inp) { inp.value = typing.value; inp.focus(); }
+    }
+}
+
+/* A line goes up under my own key only, which is all the rules let a player
+   write. Offline, Firestore holds the write and the snapshot shows it at once;
+   it reaches the room when the phone is back. */
+function postJournalLine(id) {
+    const J = JR(), arc = window.__arc, room = roomNow(), uid = arc?.uid;
+    const inp = [...document.querySelectorAll('#player-journal-list [data-jline]')].find(x => x.dataset.jline === id);
+    if (!J || !arc?.db || !uid || !room || !inp) return;
+    const data = _journalDocs.get(id);
+    if (!data || !J.mayPost(J.roomEntry(id, data), { narrator: false, uid })) return;
+    const text = inp.value;
+    const line = J.makeLine(text, { id: crypto.randomUUID(), who: state.char?.name || 'Player', at: Date.now() });
+    if (!line) return;
+    inp.value = '';
+    _journalOpen.add(id);
+    J.postThread(arc, room, id, uid, data.thread?.[uid], line).catch(err => {
+        console.warn('[ARC] journal thread:', err);
+        hostToast('That line did not reach the room.');
+    });
+}
+
+function removeJournalLine(id, lineId) {
+    const J = JR(), arc = window.__arc, room = roomNow(), uid = arc?.uid;
+    const data = _journalDocs.get(id);
+    if (!J || !arc?.db || !uid || !room || !data) return;
+    J.unpostThread(arc, room, id, uid, data.thread?.[uid], lineId).catch(err => {
+        console.warn('[ARC] journal thread:', err);
+        hostToast('That line could not be removed.');
+    });
+}
+
 function renderPlayerLoot(items) {
     const el = document.getElementById('player-loot-list');
     if (!el) return;
@@ -3157,12 +2983,13 @@ function renderPlayerLoot(items) {
         return `
         <div class="inv-row">
             <div class="inv-name-col">
-                <span class="inv-name">${item.name}${cat}</span>
+                <span class="inv-name">${item.name}${cat}${C20().fromLabel(item) ? ` <span class="equip-cat-badge equip-from">${esc(C20().fromLabel(item))}</span>` : ''}</span>
                 ${item.desc ? `<span class="inv-desc">${item.desc}</span>` : ''}
             </div>
             <span class="inv-amount">×${item.amount}</span>
             <span class="inv-bulk">${((item.bulk||0)*(item.amount||1)).toFixed(1).replace(/\.0$/,'')} bulk</span>
-            <button class="inv-claim-btn" data-loot-id="${item.id}">Claim</button>
+            ${(item.amount || 1) > 1 ? `<input type="number" class="inv-take-qty" min="1" max="${item.amount}" value="${item.amount}" title="How many" aria-label="How many">` : ''}
+            <button class="inv-claim-btn" data-loot-id="${item.id}">Take</button>
         </div>`;
     }).join('');
 
@@ -3182,11 +3009,15 @@ function renderPlayerLoot(items) {
 
             // 1. Take it out of party loot FIRST - if that write fails, nothing
             //    lands on the sheet, so the item can never be duplicated.
+            //    How many: the box beside the button, all by default.
+            const have = Math.max(1, +item.amount || 1);
+            const qtyIn = btn.parentElement?.querySelector('.inv-take-qty');
+            const want = Math.min(have, Math.max(1, Math.floor(+qtyIn?.value) || have));
             try {
-                if ((item.amount || 1) <= 1) {
+                if (want >= have) {
                     await arc.deleteDoc(arc.doc(arc.db, 'rooms', room, 'loot', id));
                 } else {
-                    await arc.updateDoc(arc.doc(arc.db, 'rooms', room, 'loot', id), { amount: item.amount - 1 });
+                    await arc.updateDoc(arc.doc(arc.db, 'rooms', room, 'loot', id), { amount: have - want });
                 }
             } catch(e) {
                 console.error('[ARC] claim loot failed:', e);
@@ -3196,17 +3027,16 @@ function renderPlayerLoot(items) {
 
             // 2. Add to the sheet, sorted into the right equipment category
             const category = item.category || inferEquipCategory(item.name, item.desc);
-            state.equipment.push(equipmentFromPayload({ ...item, category }));
+            C20().receiveTransfer(state, { ...item, category }, { shape: 'phone', via: 'party', count: want, toName: state.char?.name || '' });
             saveState();
-            if (category === 'armor') recalcArmorBonuses();
-            // renderInventory() was missing - claimed gear only appeared after a reload
-            renderEquipment(); renderInventory(); calcDerived();
+            recalcArmorBonuses(); // slotless kit with a check bonus counts at once
+            calcDerived(); inventoryStale();   // the Inventory mount draws the claimed gear
 
             // 3. Announce in shared chat
             broadcastChatEntry({
                 type:      'feature',
-                name:      item.name,
-                tags:      [`Claimed by ${state.char?.name || 'Player'}`],
+                name:      want > 1 ? `${item.name} ×${want}` : item.name,
+                tags:      [`Taken by ${state.char?.name || 'Player'}`],
                 desc:      item.desc || '',
                 time:      chatTimestamp(),
                 diceRolls: [],
@@ -3223,67 +3053,133 @@ function debouncedRoomSync() {
     _syncTimer = setTimeout(syncToRoom, 2000);
 }
 
-async function syncToRoom() {
+// ── PRESENCE ─────────────────────────────────────────────────────────────────
+// What was last written, and when. The beat used to write unconditionally once
+// a minute, and because `updatedAt` is a server timestamp every beat was a real
+// document change - delivered to the narrator's screen and to every other
+// player's. Five phones idle for four hours came to roughly 1,200 writes and
+// 7,200 reads on a table where nobody had moved a token or said a word.
+//
+// So a beat only writes when something actually changed, plus a slow one to say
+// "still here". Presence is accurate to LIVENESS_MS instead of to the minute,
+// which is the whole cost of this.
+let _lastPresence = '';
+let _lastPresenceAt = 0;
+const LIVENESS_MS = 5 * 60 * 1000;
+
+// The read-only copy of this sheet the Narrator can open (check20/sheetview.js).
+// The publisher decides: only a changed sheet is written, ten seconds after the
+// last change, and once on the first sync in a room. Nobody listens to it.
+let _sheetPub = null;
+let _sheetRoom = '';
+function publishSheetCopy(arc, room) {
+    try {
+        const C = C20();
+        if (!C.sheetPublisher) return;
+        if (!_sheetPub || _sheetRoom !== room) {
+            _sheetRoom = room;
+            _sheetPub = C.sheetPublisher({
+                write: snap => arc.setDoc(arc.doc(arc.db, 'rooms', room, 'sheets', arc.uid),
+                    { ...snap, updatedAt: arc.serverTimestamp() }),
+                data: () => C.sheetDataFrom ? C.sheetDataFrom(hostData) : null,
+            });
+            _sheetPub.publishNow(phoneSave());
+            return;
+        }
+        _sheetPub.note(phoneSave());
+    } catch (e) { console.warn('[ARC] sheet copy failed:', e); }
+}
+
+async function syncToRoom({ force = false } = {}) {
     const arc  = window.__arc;
     const room = localStorage.getItem('arc-room');
     if (!arc?.db || !arc?.uid || !room) return;
 
-    const c = state.char        || {};
-    const r = state.resources   || {};
-    const p = state.progression || {};
     try {
+        /* The summary every writer of this document writes the same way
+           (check20/shape.js). It names the cloud character this is, so a
+           table on another device loads the same one (G2.2). */
+        const body = C20().playerSummary(phoneSave(),
+            { charId: localStorage.getItem('arc-active-save-id') || '', player: window.__arc?.user?.displayName || window.ArcAuth?.displayName?.() || '' });
+
+        publishSheetCopy(arc, room);
+
+        /* The fingerprint is of what was SAID, not of the timestamp - which is
+           the whole trick, since a server timestamp differs every time and
+           would make every beat look like news. */
+        const print = JSON.stringify(body);
+        const now   = Date.now();
+        const due   = now - _lastPresenceAt >= LIVENESS_MS;
+        if (!force && print === _lastPresence && !due) return;
+
+        _lastPresence   = print;
+        _lastPresenceAt = now;
         await arc.setDoc(arc.doc(arc.db, 'rooms', room, 'players', arc.uid), {
-            name:       c.name            || 'Player',
-            armor:      r.armor?.current  ?? 0,
-            woundsCur:  r.hp?.current     ?? 0,
-            woundsMax:  r.hp?.max         ?? 0,
-            mnCur:      r.MN?.current     ?? 0,
-            mnMax:      r.MN?.max         ?? 0,
-            gold:       c.wealth          ?? c.gold ?? 0,
-            xp:         p.xp              ?? 0,
-            species:    c.species         || '',
-            classKey:   c.classKey        || '',
-            pathName:   c.pathName        || '',
-            talentName: c.talentName      || '',
-            updatedAt:  arc.serverTimestamp(),
+            ...body,
+            updatedAt: arc.serverTimestamp(),
         }, { merge: true });
     } catch(e) { console.error('[ARC] room sync failed:', e); }
 }
 
+// Any saved character: this page's old shape as it is, the shared shape
+// through phoneFromCanonical (G0.3). A save that cannot be read is copied
+// aside before anything can overwrite it - the next save would otherwise
+// replace it with a blank sheet two seconds later.
 function loadState() {
+    let raw = null;
     try {
-        const raw = localStorage.getItem(STORAGE_KEY);
+        raw = localStorage.getItem(STORAGE_KEY);
         if (!raw) return;
         const d = JSON.parse(raw);
-        if (d.char) Object.assign(state.char, d.char);
-        if (d.resources) {
-            Object.keys(d.resources).forEach(k => {
-                if (k === 'custom') {
-                    if (Array.isArray(d.resources.custom)) state.resources.custom = d.resources.custom;
-                } else if (state.resources[k]) {
-                    Object.assign(state.resources[k], d.resources[k]);
+        const C = C20();
+        if (C.shapeOf(d) === 'phone') { applySave(d); _canonBase = null; _stepsExact = true; return; }
+        const canon = C.toCanonical(d, shapeData());
+        if (canon) applyCanonical(canon);
+    } catch (e) {
+        console.error('[ARC] the saved character could not be read; kept as arc-active-sheet.broken', e);
+        try { if (raw) localStorage.setItem(STORAGE_KEY + '.broken', raw); } catch (_) { }
+    }
+}
+
+// This page's own save shape into its state.
+function applySave(d) {
+    // A loaded save that says nothing about hands means the default two.
+    delete state.char.hands; delete state.hands;
+    if (d.char) Object.assign(state.char, d.char);
+    if (d.resources) {
+        Object.keys(d.resources).forEach(k => {
+            if (k === 'custom') {
+                if (Array.isArray(d.resources.custom)) state.resources.custom = d.resources.custom;
+            } else if (state.resources[k] && typeof d.resources[k] === 'object') {
+                Object.assign(state.resources[k], d.resources[k]);
+            } else {
+                state.resources[k] = d.resources[k];
+            }
+        });
+    }
+    if (d.checks) {
+        ['physical', 'mental'].forEach(g => {
+            if (!d.checks[g]) return;
+            d.checks[g].forEach(saved => {
+                const live = state.checks[g].find(c => c.key === saved.key);
+                if (live) {
+                    live.mod = saved.mod ?? 0;
+                    live.bonus = saved.bonus ?? 0;
+                    live.armorBonus = saved.armorBonus ?? 0;
                 }
             });
-        }
-        if (d.checks) {
-            ['physical', 'mental'].forEach(g => {
-                if (!d.checks[g]) return;
-                d.checks[g].forEach(saved => {
-                    const live = state.checks[g].find(c => c.key === saved.key);
-                    if (live) {
-                        live.mod = saved.mod ?? 0;
-                        live.bonus = saved.bonus ?? 0;
-                        live.armorBonus = saved.armorBonus ?? 0;
-                    }
-                });
-            });
-        }
-        if (Array.isArray(d.activeConditions)) state.activeConditions = new Set(d.activeConditions);
-        // Drop nameless entries - older saves picked up a blank starting item from classes.json
-        if (Array.isArray(d.equipment)) state.equipment = d.equipment.filter(e => e?.name?.trim());
-        if (d.progression) Object.assign(state.progression, d.progression);
-        if (Array.isArray(d.chat)) state.chat = d.chat;
-    } catch (_) { }
+        });
+    }
+    if (Array.isArray(d.activeConditions)) state.activeConditions = new Set(d.activeConditions);
+    // Drop nameless entries - older saves picked up a blank starting item from classes.json
+    if (Array.isArray(d.equipment)) state.equipment = d.equipment.filter(e => e?.name?.trim());
+    window.Check20?.autoEquip?.(state); // old saves: equipped / fav, once (check20/inventory.js)
+    if (d.progression) Object.assign(state.progression, d.progression);
+    // Refilled in place, never replaced: joining a room hooks this array's
+    // unshift to send each post to the room. A new array (every cloud adopt
+    // since S2) dropped the hook, and the phone's posts stopped reaching the
+    // room chat (S6b A1).
+    if (Array.isArray(d.chat) && d.chat !== state.chat) state.chat.splice(0, state.chat.length, ...d.chat);
 }
 
 // ── DOM CACHE ─────────────────────────────────────────────────────────────────
@@ -3301,28 +3197,10 @@ function cacheEls() {
     };
     els.navBtns = Array.from(document.querySelectorAll('.nav-btn'));
 
-    els.hpCur = document.getElementById('hp-current');
-    els.hpMax = document.getElementById('hp-max');
-    els.armorCur = document.getElementById('armor-current');
-    els.armorMax = document.getElementById('armor-max');
-    els.MNCur = document.getElementById('MN-current');
-    els.MNMax = document.getElementById('MN-max');
-    els.classResCur = document.getElementById('classRes-current');
-    els.classResMax = document.getElementById('classRes-max');
-
-    els.conditionsRow = document.getElementById('conditions-row');
-    els.quickChecks = document.getElementById('quick-checks');
-
     els.rollDrawer = document.getElementById('roll-drawer');
-    els.rollLabel = document.getElementById('roll-label');
-    els.rollMod = document.getElementById('roll-mod');
-    els.btnRoll = document.getElementById('btn-roll');
-
-    els.btnClearConditions = document.getElementById('btn-clear-conditions');
 
     // MN-max-input removed - mana max is now auto-calculated from class features
 
-    els.btnSaveBio = document.getElementById('btn-save-bio');
     els.topbarName = document.getElementById('topbar-name');
 }
 
@@ -3350,10 +3228,26 @@ function syncConditionsBar() {
     const bar = document.getElementById('conditions-bar');
     if (!bar) return;
     const active = [...state.activeConditions];
-    bar.innerHTML = active.map(c =>
-        `<span class="cond-bar-pill">${c}</span>`
-    ).join('');
+    const left = name => (C20()?.roundsLeft ? C20().roundsLeft(condHolder(), name) : 0);
+    bar.innerHTML = active.map(c => {
+        const n = left(c);
+        return `<span class="cond-bar-pill">${c}${n ? ` · ${n}r` : ''}</span>`;
+    }).join('');
 }
+
+/* ── Condition durations ──────────────────────────────────────────────────
+   The table's rule, shared (scripts/check20/durations.js): rounds sit beside
+   the names in char.condRounds / char.condClears, and ride to the table and
+   back in the character. The table counts them down with its turn order; the
+   phone does not, or a fight run at the table would count twice. The shared
+   Play section shows and edits them (its Round passed is for a game with no
+   table); the conditions bar here shows rounds left. */
+
+// The shared functions take a holder with `conditions` as an array.
+function condHolder() {
+    return { conditions: [...state.activeConditions], condRounds: state.char.condRounds, condClears: state.char.condClears };
+}
+
 
 function setActivePanel(key) {
     // On desktop (≥1100px) chat is always pinned to the left column - don't clear the right panel
@@ -3363,6 +3257,7 @@ function setActivePanel(key) {
         if (notif) notif.hidden = true;
         return;
     }
+    if (key !== 'actions') closeFeaturePicker();
     Object.entries(els.panels).forEach(([k, el]) => el?.classList.toggle('is-active', k === key));
     els.navBtns.forEach(b => b.classList.toggle('is-active', b.dataset.nav === key));
     // play-tab-bio sits outside panel-play in the DOM; manually sync its visibility
@@ -3375,370 +3270,60 @@ function setActivePanel(key) {
         const scroller = document.getElementById('chat-sub-messages');
         if (scroller) scroller.scrollTop = 0;
     }
-    if (key === 'ref') renderRefPanel();
 }
 
 // ── RESOURCES ─────────────────────────────────────────────────────────────────
 
-function syncRecoveryUI() {
-    const usesMax = state.char.poUsesMax || 2;
-    const po = state.char.pressOnUsed || 0;
-    const checksEl = document.getElementById('press-on-checks');
-    if (checksEl) {
-        checksEl.innerHTML = '';
-        for (let i = 1; i <= usesMax; i++) {
-            const cb = document.createElement('input');
-            cb.type = 'checkbox'; cb.className = 'rec-use-cb';
-            cb.disabled = true; cb.checked = i <= po;
-            checksEl.appendChild(cb);
-        }
-    }
-    const pressBtn = document.getElementById('btn-press-on');
-    if (pressBtn) { pressBtn.disabled = po >= usesMax; pressBtn.textContent = po >= usesMax ? 'Used' : 'Use'; }
-
-    const lr = state.char.longRestUsed;
-    const lrCb = document.getElementById('long-rest-1');
-    if (lrCb) lrCb.checked = lr;
-    const restBtn = document.getElementById('btn-long-rest');
-    if (restBtn) { restBtn.disabled = lr; restBtn.textContent = lr ? 'Done' : 'Rest'; }
-}
-
-function syncInitiativeDisplay() {
-    const agiCheck = [...state.checks.physical, ...state.checks.mental].find(c => c.key === 'agi');
-    const mod = (agiCheck?.mod || 0) + (agiCheck?.bonus || 0) + (agiCheck?.armorBonus || 0);
-    const el = document.getElementById('initiative-agi-val');
-    if (el) el.textContent = mod >= 0 ? `+${mod}` : `${mod}`;
-}
 
 function rollInitiative() {
     const agiCheck = [...state.checks.physical, ...state.checks.mental].find(c => c.key === 'agi');
-    const agiMod = (agiCheck?.mod || 0) + (agiCheck?.bonus || 0) + (agiCheck?.armorBonus || 0);
-    const bonus  = parseInt(document.getElementById('initiative-bonus')?.value || '0', 10) || 0;
-    const mod    = agiMod + bonus;
-    const d20    = Math.floor(Math.random() * 20) + 1;
-    const total  = d20 + mod;
+    const agiMod = checkTotalOf(agiCheck);
+    const mod    = agiMod;
+    const r      = C20().checkRoll(mod, 'flat');
     const entry = {
         type: 'roll', label: 'Initiative', charName: state.char?.name || 'Player',
-        mod, rollNote: `d20(${d20})`, total, rollType: 'flat',
+        mod, rollNote: r.rollNote, total: r.total, rollType: 'flat', kept: r.kept, dropped: null, keptAdj: 0,
         conditions: [...state.activeConditions], time: chatTimestamp(),
     };
     state.chat.unshift(entry);
     if (state.chat.length > 100) state.chat.length = 100;
-    saveState(); renderChat();
-    broadcastChatEntry(entry);
+    saveState(); renderChat();   // the room hook on unshift sends it; a second send posted it twice
     // Land on the initiative list, not the message log - that is what you rolled for
     setActivePanel('chat');
     document.querySelector('.chat-sub-tab[data-chat-sub="initiative"]')?.click();
-    return total;
+    return r.total;
 }
 
 function bindInitiative() {
-    // Three entry points share one roll: the Play section, the topbar, and the
-    // initiative page itself.
+    // Two entry points share one roll: the topbar and the initiative sub-tab.
     document.querySelectorAll('.js-roll-initiative').forEach(btn => {
         btn.addEventListener('click', rollInitiative);
     });
 }
 
-function bindRecovery() {
-    // Populate config inputs from saved state
-    const setInput = (id, val) => { const el = document.getElementById(id); if (el) el.value = val; };
-    setInput('po-uses-max', state.char.poUsesMax ?? 2);
-    setInput('po-resource', state.char.poResource ?? 1);
-    setInput('po-mana', state.char.poMana ?? 1);
-    setInput('po-armor', state.char.poArmor ?? 'd6');
-    setInput('po-healing', state.char.poHealing ?? 'd6');
-    if (state.char.poDesc) setInput('po-desc', state.char.poDesc);
-    if (state.char.lrDesc) setInput('lr-desc', state.char.lrDesc);
 
-    syncRecoveryUI();
 
-    // Save config on change
-    const savePoConfig = () => {
-        const g = id => document.getElementById(id)?.value ?? '';
-        state.char.poUsesMax = parseInt(g('po-uses-max') || '2', 10);
-        state.char.poResource = parseInt(g('po-resource') || '0', 10);
-        state.char.poMana = parseInt(g('po-mana') || '0', 10);
-        state.char.poArmor = g('po-armor') || '';
-        state.char.poHealing = g('po-healing') || '';
-        state.char.poDesc = g('po-desc');
-        state.char.lrDesc = g('lr-desc');
-        saveState();
-    };
-    ['po-uses-max', 'po-resource', 'po-mana', 'po-armor', 'po-healing', 'po-desc', 'lr-desc'].forEach(id => {
-        document.getElementById(id)?.addEventListener('change', () => {
-            savePoConfig();
-            if (id === 'po-uses-max') syncRecoveryUI();
-        });
-    });
 
-    // Toggle collapse
-    document.getElementById('po-toggle')?.addEventListener('click', () => {
-        document.getElementById('press-on-body')?.classList.toggle('is-open');
-    });
-    document.getElementById('lr-toggle')?.addEventListener('click', () => {
-        document.getElementById('long-rest-body')?.classList.toggle('is-open');
-    });
-
-    // ── Press On ──────────────────────────────────────────────────────────────
-    let _pressOnBusy = false;
-    document.getElementById('btn-press-on')?.addEventListener('click', () => {
-        if (_pressOnBusy) return;
-        _pressOnBusy = true;
-        setTimeout(() => { _pressOnBusy = false; }, 600);
-        const usesMax = state.char.poUsesMax || 2;
-        if ((state.char.pressOnUsed || 0) >= usesMax) return;
-
-        const resource = state.char.poResource ?? 1;
-        const mana = state.char.poMana ?? 1;
-        const armorNotation = (state.char.poArmor || 'd6').trim();
-        const healNotation = (state.char.poHealing || 'd6').trim();
-        const craftingMod = allChecks().find(c => c.key === 'cra')?.mod || 0;
-        const resLabel = state.resources.classRes.label || 'Resource';
-
-        const normalize = s => /^\d/.test(s) ? s : '1' + s;
-        const gains = [];
-
-        if (resource > 0) {
-            state.resources.classRes.current = Math.min(state.resources.classRes.current + resource, state.resources.classRes.max);
-            gains.push({ label: 'Regain', value: `${resource} ${resLabel}` });
-        }
-        if (mana > 0) {
-            state.resources.MN.current = Math.min(state.resources.MN.current + mana, state.resources.MN.max);
-            gains.push({ label: 'Recover', value: `${mana} Mana` });
-        }
-        if (armorNotation) {
-            const r = rollDiceNotation(normalize(armorNotation));
-            const total = Math.max(1, (r?.total || 0) + craftingMod);
-            state.resources.armor.current = Math.min(state.resources.armor.current + total, state.resources.armor.max);
-            gains.push({ label: 'Repair Armor', value: String(total), rolled: true });
-        }
-        if (healNotation) {
-            const r = rollDiceNotation(normalize(healNotation));
-            const total = r?.total || 0;
-            state.resources.hp.current = Math.min(state.resources.hp.current + total, state.resources.hp.max);
-            gains.push({ label: 'Healing', value: String(total), rolled: true });
-        }
-
-        state.char.pressOnUsed = (state.char.pressOnUsed || 0) + 1;
-        syncUI(); saveState(); syncRecoveryUI();
-        pushChatRecovery({ title: 'Press On', gains });
-    });
-
-    // ── Long Rest ─────────────────────────────────────────────────────────────
-    document.getElementById('btn-long-rest')?.addEventListener('click', () => {
-        if (state.char.longRestUsed) return;
-
-        state.resources.hp.current = state.resources.hp.max;
-        state.resources.MN.current = state.resources.MN.max;
-        state.resources.classRes.current = state.resources.classRes.max;
-        state.resources.armor.current = Math.max(state.resources.armor.current, Math.ceil(state.resources.armor.max / 2));
-        state.activeConditions.clear();
-        syncConditionsBar(); renderConditions();
-
-        state.char.longRestUsed = true;
-        syncUI(); saveState(); syncRecoveryUI();
-
-        const resLabel = state.resources.classRes.label || 'Resource';
-        pushChatRecovery({
-            title: 'Long Rest', gains: [
-                { label: 'Wounds', value: 'Full Restore' },
-                { label: 'Mana', value: 'Full Restore' },
-                { label: resLabel, value: 'Full Restore' },
-                { label: 'Armor', value: 'Repaired to ½+' },
-                { label: 'Conditions', value: 'Day Conditions Cleared' },
-            ]
-        });
-    });
-
-    // ── Reset Day ─────────────────────────────────────────────────────────────
-    document.getElementById('btn-reset-recovery')?.addEventListener('click', () => {
-        state.char.pressOnUsed = 0;
-        state.char.longRestUsed = false;
-        saveState(); syncRecoveryUI();
-    });
-}
-
-function bindResources() {
-    document.getElementById('btn-recover-mn')?.addEventListener('click', recoverMN);
-
-    // Play panel: hp + armor
-    document.querySelector('.resource-grid')?.addEventListener('click', e => {
-        if (e.target.closest('#btn-recover-mn')) return; // handled separately
-        const btn = e.target.closest('.pill-btn');
-        const pill = e.target.closest('.resource-pill');
-        if (!btn || !pill) return;
-        const res = state.resources[pill.dataset.resource];
-        const action = btn.dataset.action;
-        if (!res) return;
-        if (action === 'inc') res.current = Math.min(res.current + 2, res.max);
-        if (action === 'dec') res.current = Math.max(res.current - 1, 0);
-        if (action === 'inc5') res.current = Math.min(res.current + 5, res.max);
-        if (action === 'dec5') res.current = Math.max(res.current - 5, 0);
-        syncUI();
-        saveState();
-    });
-
-    // Features panel: MN + classRes + custom
-    document.getElementById('panel-actions')?.addEventListener('click', e => {
-        const btn = e.target.closest('.pill-btn');
-        const pill = e.target.closest('.resource-pill');
-        if (!btn || !pill) return;
-        const action = btn.dataset.action;
-        const customId = pill.dataset.resourceCustom;
-        if (customId) {
-            const res = state.resources.custom.find(r => r.id === customId);
-            if (!res) return;
-            if (action === 'inc') res.current = Math.min(res.current + 1, res.max);
-            if (action === 'dec') res.current = Math.max(res.current - 1, 0);
-        } else {
-            const res = state.resources[pill.dataset.resource];
-            if (!res) return;
-            if (action === 'inc') res.current = Math.min(res.current + 2, res.max);
-            if (action === 'dec') res.current = Math.max(res.current - 1, 0);
-            if (action === 'inc5') res.current = Math.min(res.current + 5, res.max);
-            if (action === 'dec5') res.current = Math.max(res.current - 5, 0);
-        }
-        syncUI();
-        saveState();
-    });
-}
 
 // ── CONDITIONS ────────────────────────────────────────────────────────────────
 
-function renderConditions() {
-    els.conditionsRow.innerHTML = '';
-    Object.entries(CONDITION_GROUPS).forEach(([group, names]) => {
-        const header = document.createElement('div');
-        header.className = 'conditions-group-label';
-        header.textContent = group;
-        els.conditionsRow.appendChild(header);
-        const row = document.createElement('div');
-        row.className = 'chip-row';
-        names.forEach(name => {
-            const b = document.createElement('button');
-            b.type = 'button';
-            b.className = 'chip';
-            b.textContent = condChip(name);
-            b.setAttribute('aria-pressed', state.activeConditions.has(name) ? 'true' : 'false');
-            b.addEventListener('click', () => {
-                const active = state.activeConditions.has(name);
-                if (active) { state.activeConditions.delete(name); b.setAttribute('aria-pressed', 'false'); }
-                else { state.activeConditions.add(name); b.setAttribute('aria-pressed', 'true'); }
-                saveState();
-                syncConditionsBar();
-            });
-            row.appendChild(b);
-        });
-        els.conditionsRow.appendChild(row);
-    });
-}
 
 // ── CHECKS ────────────────────────────────────────────────────────────────────
 
 function allChecks() { return [...state.checks.physical, ...state.checks.mental]; }
 
-function renderQuickChecks() {
-    els.quickChecks.innerHTML = '';
-    ['physical', 'mental'].forEach(group => {
-        const label = group === 'physical' ? 'Physical' : 'Mental';
-        const details = document.createElement('details');
-        details.className = 'checks-group';
-        details.open = true;
-        const summary = document.createElement('summary');
-        summary.className = 'checks-group-label';
-        summary.textContent = label;
-        details.appendChild(summary);
-        const grid = document.createElement('div');
-        grid.className = 'quick-grid';
-        state.checks[group].forEach(chk => {
-            const armor = chk.armorBonus || 0;
-            const manual = chk.bonus || 0;
-            const total = chk.mod + manual + armor;
-            const b = document.createElement('button');
-            b.type = 'button';
-            b.className = 'quick-btn';
-            b.innerHTML = `
-                <span class="qb-label">${chk.label}</span>
-                <span class="qb-nums">
-                    <small class="qb-stat">${fmtSigned(chk.mod)}</small>
-                    ${manual !== 0 ? `<small class="qb-bonus">${fmtSigned(manual)}</small>` : ''}
-                    ${armor !== 0 ? `<small class="qb-bonus qb-armor">${fmtSigned(armor)}</small>` : ''}
-                </span>`;
-            b.addEventListener('click', () => {
-                els.rollLabel.value = `${chk.label} Check`;
-                els.rollMod.value = total;
-                // Opened from a named check: the name is a fact, not a prompt
-                openDrawer(null, null, { lockLabel: true });
-            });
-            grid.appendChild(b);
-        });
-        details.appendChild(grid);
-        els.quickChecks.appendChild(details);
-    });
-}
 
-function syncEditCheckInputs() {
-    allChecks().forEach(chk => {
-        const modEl = document.getElementById(`edit-mod-${chk.key}`);
-        const bonEl = document.getElementById(`edit-bon-${chk.key}`);
-        if (modEl) modEl.value = chk.mod;
-        if (bonEl) bonEl.value = chk.bonus ?? 0;
-    });
-}
 
 // ── ROLL DRAWER ───────────────────────────────────────────────────────────────
 
 function bindDrawer() {
-    // FAB removed - roll drawer only opens via feature/weapon roll chips
+    // The roll drawer holds the roll tray (see ROLL TRAY); it opens from a roll.
 
     els.rollDrawer.addEventListener('click', e => {
         if (e.target.matches('[data-drawer-close]')) closeDrawer();
     });
 
-    // Segmented roll type - mutually exclusive
-    document.querySelectorAll('.roll-seg-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-            document.querySelectorAll('.roll-seg-btn').forEach(b => b.classList.remove('is-sel'));
-            btn.classList.add('is-sel');
-        });
-    });
-
-    els.btnRoll.addEventListener('click', () => {
-        const label = (els.rollLabel.value || 'Roll').trim();
-        const mod = Number(els.rollMod.value || 0);
-        const selSeg = document.querySelector('.roll-seg-btn.is-sel')?.dataset.seg || 'flat';
-
-        const roll = () => 1 + Math.floor(Math.random() * 20);
-        let d20, rollNote;
-
-        if (selSeg === 'adv') {
-            const a = roll(), b = roll();
-            d20 = Math.max(a, b);
-            rollNote = `adv(${a},${b})`;
-        } else if (selSeg === 'dis') {
-            const a = roll(), b = roll();
-            d20 = Math.min(a, b);
-            rollNote = `dis(${a},${b})`;
-        } else {
-            d20 = roll();
-            rollNote = `d20(${d20})`;
-        }
-
-        const total = d20 + mod;
-        pushChatRoll({
-            label, total, rollNote, mod,
-            rollType: selSeg,
-            conditions: [...state.activeConditions],
-        });
-        closeDrawer();
-    });
-    els.btnClearConditions.addEventListener('click', () => {
-        state.activeConditions.clear();
-        saveState();
-        renderConditions();
-        syncConditionsBar();
-    });
+    bindTray();
 
     // Chat
     // Expand/collapse long descriptions in chat
@@ -3766,7 +3351,7 @@ function bindDrawer() {
             return;
         }
         // Poll vote
-        const pollOptBtn = e.target.closest('.poll-opt-btn');
+        const pollOptBtn = e.target.closest('[data-c20="vote"]');
         if (pollOptBtn) {
             const arc    = window.__arc;
             const room   = localStorage.getItem('arc-room');
@@ -3777,7 +3362,7 @@ function bindDrawer() {
             }
             return;
         }
-        const provoke = e.target.closest('.provoke-btn');
+        const provoke = e.target.closest('[data-c20="provoke"]');
         if (provoke) {
             pushChatFeature({
                 name: 'Provoke!',
@@ -3786,30 +3371,37 @@ function bindDrawer() {
             });
             return;
         }
-        const expand = e.target.closest('.chat-expand-btn');
-        if (expand) {
-            const body = expand.previousElementSibling;
-            if (!body) return;
-            const collapsed = body.classList.toggle('is-clamped');
-            expand.textContent = collapsed ? '▼ Show more' : '▲ Show less';
+        const take = e.target.closest('[data-c20="loytake"]');
+        if (take) { takeLoyalty(take.dataset.for, JSON.parse(take.dataset.take)); return; }
+        // Show more is chat-cards.js's own document-wide handler.
+        // A formula a table note sent along is rollable here too.
+        const formulaBtn = e.target.closest('[data-c20="roll"]');
+        if (formulaBtn) {
+            const msg = C20().diceMessage({ charName: state.char.name || '', label: formulaBtn.dataset.label || 'Effect', formula: formulaBtn.dataset.formula });
+            if (!msg) return;
+            state.chat.unshift({ ...msg, time: chatTimestamp() });
+            if (state.chat.length > 100) state.chat.length = 100;
+            saveState();
+            setActivePanel('chat');
             return;
         }
-        const tableBtn = e.target.closest('.dmg-table-btn');
+        const tableBtn = e.target.closest('[data-c20="dmgtable"]');
         if (tableBtn) {
-            const type = tableBtn.dataset.dmgType;
+            const type = tableBtn.dataset.type;
             const rolls = parseInt(tableBtn.dataset.rolls, 10) || 1;
-            for (let i = 0; i < rolls; i++) rollDamageTable(type);
+            rollDamageTable(type, { times: rolls });   // one card with every roll, as the table posts it
             setActivePanel('chat');
         }
-        const initBtn = e.target.closest('.chat-init-roll-btn');
+        const initBtn = e.target.closest('[data-c20="initiative"]');
         if (initBtn) {
-            const agiCheck = CHECKS.physical.find(c => c.key === 'agi');
-            const mod   = (agiCheck?.mod || 0) + (agiCheck?.bonus || 0);
-            const d20   = Math.ceil(Math.random() * 20);
-            const total = d20 + mod;
+            // This read CHECKS, the blank template, so it always rolled +0;
+            // it is the character's Agility now, as the other Initiative is.
+            const agiCheck = allChecks().find(c => c.key === 'agi');
+            const mod   = checkTotalOf(agiCheck);
+            const r     = C20().checkRoll(mod, 'flat');
             state.chat.unshift({
                 type: 'roll', label: 'Initiative', charName: state.char?.name || 'Player',
-                mod, rollNote: `d20(${d20})`, total, rollType: 'flat',
+                mod, rollNote: r.rollNote, total: r.total, rollType: 'flat', kept: r.kept, dropped: null, keptAdj: 0,
                 conditions: [], time: chatTimestamp(),
             });
             saveState(); renderChat();
@@ -3889,77 +3481,6 @@ function bindDiceRoller() {
     });
 }
 
-// Match comma-separated check names from feature data to state checks
-function findChecksForFeature(checkStr) {
-    if (!checkStr) return [];
-    const names = checkStr.split(',').map(s => s.trim().toLowerCase());
-    return [...state.checks.physical, ...state.checks.mental].filter(c =>
-        names.some(n => c.label.toLowerCase() === n || n.includes(c.label.toLowerCase()))
-    );
-}
-
-function openDrawer(label = null, checkStr = null, { lockLabel = false } = {}) {
-    if (label !== null) els.rollLabel.value = label;
-
-    // A named check is not editable - and focusing it threw up the mobile
-    // keyboard over the Flat/Adv/Dis buttons the player actually came for.
-    if (els.rollLabel) {
-        els.rollLabel.readOnly = lockLabel;
-        els.rollLabel.classList.toggle("is-locked", lockLabel);
-    }
-
-    // Reset segmented control to Flat
-    document.querySelectorAll('.roll-seg-btn').forEach(b => b.classList.remove('is-sel'));
-    document.querySelector('[data-seg="flat"]')?.classList.add('is-sel');
-
-    // Populate check chips when feature has associated checks
-    const checkSelectEl = document.getElementById('drawer-check-select');
-    const checkChipsEl = document.getElementById('drawer-check-chips');
-    if (checkSelectEl && checkChipsEl) {
-        const matched = findChecksForFeature(checkStr);
-        if (matched.length) {
-            checkChipsEl.innerHTML = matched.map((c, i) => {
-                const total = c.mod + (c.bonus || 0) + (c.armorBonus || 0);
-                return `<button class="drawer-check-chip${i === 0 ? ' is-sel' : ''}"
-                    type="button" data-check-mod="${total}">
-                    ${c.label}<span class="dcc-val">${fmtSigned(total)}</span>
-                </button>`;
-            }).join('');
-            checkSelectEl.hidden = false;
-            els.rollMod.value = matched[0].mod + (matched[0].bonus || 0) + (matched[0].armorBonus || 0);
-        } else {
-            checkSelectEl.hidden = true;
-        }
-    }
-
-    // Populate active condition effects
-    const condBox = document.getElementById('drawer-conditions');
-    const condList = document.getElementById('drawer-cond-chips');
-    if (condBox && condList) {
-        const active = [...state.activeConditions];
-        if (active.length) {
-            condList.innerHTML = active.map(name => {
-                const effect = CONDITION_EFFECTS[name] || '';
-                return `<div class="drawer-cond-entry">
-                    <span class="drawer-cond-name">${condChip(name)}</span>
-                    ${effect ? `<span class="drawer-cond-effect">${effect}</span>` : ''}
-                </div>`;
-            }).join('');
-            condBox.hidden = false;
-        } else {
-            condBox.hidden = true;
-        }
-    }
-
-    // Pre-select Disadvantage if a condition penalizes the selected check
-    applyConditionRollType('.roll-seg', '#drawer-check-chips');
-
-    els.rollDrawer.inert = false;
-    els.rollDrawer.removeAttribute('aria-hidden');
-    els.rollDrawer.classList.add('is-open');
-    // Never autofocus: on mobile it opens the keyboard on top of the roll buttons
-}
-
 function closeDrawer() {
     if (els.rollDrawer.contains(document.activeElement)) document.activeElement.blur();
     els.rollDrawer.classList.remove('is-open');
@@ -3971,674 +3492,17 @@ function closeDrawer() {
 
 // ── ADD EQUIPMENT DRAWER ──────────────────────────────────────────────────────
 
-function bindAddEquipDrawer() {
-    const drawer  = document.getElementById('add-equip-drawer');
-    if (!drawer) return;
 
-    let aeCategory   = 'weapon';
-    let aeEditIndex  = -1;
 
-    function aeStepVal(id) { return parseInt(document.getElementById(id)?.dataset.val || '0', 10); }
 
-    function openAeDrawer() {
-        // Populate selects from constants (idempotent)
-        const dtSel = document.getElementById('ae-w-dmg-type');
-        if (dtSel && !dtSel.options.length) {
-            dtSel.innerHTML = `<option value="">-</option>` +
-                DAMAGE_TYPES.map(t => `<option>${t}</option>`).join('');
-        }
-        const rangeSel = document.getElementById('ae-w-range');
-        if (rangeSel && !rangeSel.options.length) {
-            rangeSel.innerHTML = RANGES.map(r => `<option>${r}</option>`).join('');
-        }
-        const giveBtn = document.getElementById('ae-give');
-        if (giveBtn) giveBtn.hidden = aeEditIndex < 0;
-
-        drawer.inert = false;
-        drawer.removeAttribute('aria-hidden');
-        drawer.classList.add('is-open');
-    }
-
-    function closeAeDrawer() {
-        if (drawer.contains(document.activeElement)) document.activeElement.blur();
-        drawer.classList.remove('is-open');
-        drawer.setAttribute('aria-hidden', 'true');
-        drawer.inert = true;
-        document.getElementById('ae-search').value = '';
-        document.getElementById('ae-search-results').hidden = true;
-        setAeSubmitLabel(false);
-        aeEditIndex = -1;
-    }
-
-    // Both submit buttons (header + end of form) always read the same
-    function setAeSubmitLabel(editing) {
-        const bottom = document.getElementById('ae-add-btn');
-        const top    = document.getElementById('ae-save-top');
-        if (bottom) bottom.textContent = editing ? '✓ Save' : '+ Add';
-        if (top)    top.textContent    = editing ? '✓ Save'         : '+ Add';
-    }
-
-    function openAeDrawerForEdit(idx) {
-        const item = state.equipment[idx];
-        if (!item) return;
-        const cat = item.category || 'gear';
-        aeEditIndex = idx;
-        setAeCategory(cat);
-        openAeDrawer();
-        document.getElementById('ae-drawer-title').textContent =
-            cat === 'armor' ? 'Edit Armor' : cat === 'weapon' ? 'Edit Weapon' : 'Edit Item';
-        setAeSubmitLabel(true);
-
-        if (cat === 'weapon') {
-            document.getElementById('ae-w-name').value     = item.name       || '';
-            document.getElementById('ae-w-damage').value   = item.damage     || '';
-            document.getElementById('ae-w-dmg-type').value = item.damageType || '';
-            document.getElementById('ae-w-range').value    = item.range      || '';
-            document.getElementById('ae-w-props').value    = item.properties && item.properties !== '-' ? item.properties : '';
-            document.getElementById('ae-w-check').value    = item.check ? item.check.split(',')[0].trim() : '';
-            const atkOut = document.getElementById('ae-w-atk');
-            atkOut.dataset.val = item.attackBonus || 0;
-            atkOut.textContent = item.attackBonus || 0;
-        } else if (cat === 'armor') {
-            document.getElementById('ae-a-name').value  = item.name  || '';
-            document.getElementById('ae-a-notes').value = item.notes || '';
-            const ratingOut = document.getElementById('ae-a-rating');
-            ratingOut.dataset.val = item.armorRating || 0;
-            ratingOut.textContent = item.armorRating || 0;
-        } else {
-            document.getElementById('ae-g-name').value  = item.name  || '';
-            document.getElementById('ae-g-notes').value = item.notes || '';
-        }
-
-        document.getElementById('ae-desc').value = item.flavor || '';
-        const moveOut = document.getElementById('ae-move');
-        moveOut.dataset.val = item.moveMod || 0; moveOut.textContent = item.moveMod || 0;
-        const llOut = document.getElementById('ae-lowlight');
-        llOut.dataset.val = item.lowlightMod || 0; llOut.textContent = item.lowlightMod || 0;
-    }
-
-    window.openAeDrawerForEdit = openAeDrawerForEdit;
-
-    function resetAeForm() {
-        ['ae-w-name','ae-w-damage','ae-w-dmg-type','ae-w-range','ae-w-props','ae-w-check',
-         'ae-a-name','ae-a-notes','ae-g-name','ae-g-notes','ae-desc'].forEach(id => {
-            const el = document.getElementById(id);
-            if (el) el.value = '';
-        });
-        ['ae-w-atk','ae-a-rating','ae-move','ae-lowlight'].forEach(id => {
-            const el = document.getElementById(id);
-            if (el) { el.dataset.val = '0'; el.textContent = '0'; }
-        });
-    }
-
-    function setAeCategory(cat) {
-        aeCategory = cat;
-        document.querySelectorAll('[data-ae-cat]').forEach(b =>
-            b.classList.toggle('is-sel', b.dataset.aeCat === cat));
-        document.getElementById('ae-weapon-fields').hidden = cat !== 'weapon';
-        document.getElementById('ae-armor-fields').hidden  = cat !== 'armor';
-        const gearFields = document.getElementById('ae-gear-fields');
-        if (gearFields) gearFields.hidden = cat !== 'gear';
-        const label = cat === 'armor' ? 'Armor' : cat === 'weapon' ? 'Weapon' : 'Item';
-        document.getElementById('ae-drawer-title').textContent =
-            `${aeEditIndex >= 0 ? 'Edit' : 'Add'} ${label}`;
-    }
-
-    // Header save mirrors the button at the bottom of the form, so a long form
-    // doesn't require scrolling past every field to commit an edit.
-    document.getElementById('ae-save-top')?.addEventListener('click', () => {
-        document.getElementById('ae-add-btn')?.click();
-    });
-
-    // Giving is only reachable from here and the item detail view, not the list row.
-    // Save first so the recipient gets the edits made in this drawer.
-    document.getElementById('ae-give')?.addEventListener('click', () => {
-        const idx = aeEditIndex;
-        if (idx < 0) return;
-        document.getElementById('ae-add-btn')?.click();
-        openGiveDialog(idx);
-    });
-
-    // Open
-    document.getElementById('btn-open-add-equip')?.addEventListener('click', openAeDrawer);
-
-    // Close
-    drawer.addEventListener('click', e => {
-        if (e.target.matches('[data-ae-close]')) closeAeDrawer();
-    });
-
-    // Type toggle
-    drawer.addEventListener('click', e => {
-        const btn = e.target.closest('[data-ae-cat]');
-        if (btn) setAeCategory(btn.dataset.aeCat);
-    });
-
-    // Steppers
-    drawer.addEventListener('click', e => {
-        const btn = e.target.closest('.ae-step-btn');
-        if (!btn) return;
-        const out = document.getElementById(btn.dataset.aeTarget);
-        if (!out) return;
-        const cur = parseInt(out.dataset.val || '0', 10);
-        const next = cur + parseInt(btn.dataset.aeStep, 10);
-        out.dataset.val = next;
-        out.textContent = next >= 0 && btn.dataset.aeTarget !== 'ae-move' && btn.dataset.aeTarget !== 'ae-lowlight'
-            ? next : (next >= 0 ? `+${next}` : next);
-        // simpler: just show the number
-        out.textContent = next;
-    });
-
-    // Search
-    const searchEl = document.getElementById('ae-search');
-    const resultsEl = document.getElementById('ae-search-results');
-    searchEl?.addEventListener('input', () => {
-        const q = searchEl.value.trim().toLowerCase();
-        if (!q) { resultsEl.hidden = true; return; }
-        const wMatches = weaponsData.filter(w => w.name.toLowerCase().includes(q)).slice(0, 5)
-            .map(w => ({ name: w.name, sub: [w.damage, w.damageType, w.range].filter(Boolean).join(' · '), kind: 'weapon', data: w }));
-        const aMatches = armorData.filter(a => a.name.toLowerCase().includes(q)).slice(0, 3)
-            .map(a => ({ name: a.name, sub: `Armor ${a.armor}`, kind: 'armor', data: a }));
-        const all = [...wMatches, ...aMatches];
-        if (!all.length) { resultsEl.hidden = true; return; }
-        resultsEl.hidden = false;
-        resultsEl.innerHTML = all.map((r, i) =>
-            `<button class="ae-result" type="button" data-ae-idx="${i}">${r.name}<span class="ae-result-sub">${r.sub}</span></button>`
-        ).join('');
-        resultsEl._results = all;
-    });
-
-    resultsEl?.addEventListener('click', e => {
-        const btn = e.target.closest('.ae-result');
-        if (!btn) return;
-        const r = resultsEl._results?.[parseInt(btn.dataset.aeIdx, 10)];
-        if (!r) return;
-        if (r.kind === 'weapon') {
-            setAeCategory('weapon');
-            document.getElementById('ae-w-name').value    = r.data.name || '';
-            document.getElementById('ae-w-damage').value  = r.data.damage || '';
-            document.getElementById('ae-w-dmg-type').value = r.data.damageType || '';
-            document.getElementById('ae-w-range').value   = r.data.range || '';
-            document.getElementById('ae-w-props').value   = r.data.properties && r.data.properties !== '-' ? r.data.properties : '';
-            document.getElementById('ae-w-check').value   = r.data.check ? r.data.check.split(',')[0].trim() : '';
-        } else {
-            setAeCategory('armor');
-            document.getElementById('ae-a-name').value  = r.data.name || '';
-            document.getElementById('ae-a-notes').value = r.data.checkBonus || '';
-            const ratingOut = document.getElementById('ae-a-rating');
-            ratingOut.dataset.val = r.data.armor || 0;
-            ratingOut.textContent = r.data.armor || 0;
-        }
-        searchEl.value = '';
-        resultsEl.hidden = true;
-    });
-
-    // Add button
-    document.getElementById('ae-add-btn')?.addEventListener('click', () => {
-        const moveMod     = aeStepVal('ae-move');
-        const lowlightMod = aeStepVal('ae-lowlight');
-
-        // Edit an existing item - mutate in place so fields the drawer doesn't
-        // expose (critRange, enchant flags, …) survive the edit.
-        if (aeEditIndex >= 0) {
-            const item = state.equipment[aeEditIndex];
-            if (!item) return;
-            const nameId = aeCategory === 'weapon' ? 'ae-w-name'
-                         : aeCategory === 'armor'  ? 'ae-a-name' : 'ae-g-name';
-            const name = document.getElementById(nameId)?.value.trim();
-            if (!name) return;
-
-            item.name     = name;
-            item.category = aeCategory;
-            item.flavor   = document.getElementById('ae-desc')?.value.trim() || '';
-
-            if (aeCategory === 'weapon') {
-                item.damage      = document.getElementById('ae-w-damage').value;
-                item.damageType  = document.getElementById('ae-w-dmg-type').value;
-                item.range       = document.getElementById('ae-w-range').value;
-                item.properties  = document.getElementById('ae-w-props').value || '-';
-                item.check       = document.getElementById('ae-w-check').value;
-                item.attackBonus = aeStepVal('ae-w-atk');
-                item.critRange   = item.critRange || 20;
-                item.notes       = [item.damage, item.damageType, item.range].filter(Boolean).join(' · ');
-                delete item.armorRating;
-            } else if (aeCategory === 'armor') {
-                item.notes       = document.getElementById('ae-a-notes').value.trim();
-                item.armorRating = aeStepVal('ae-a-rating');
-            } else {
-                item.notes = document.getElementById('ae-g-notes').value.trim();
-                delete item.armorRating;
-            }
-
-            if (moveMod) item.moveMod = moveMod; else delete item.moveMod;
-            if (lowlightMod) item.lowlightMod = lowlightMod; else delete item.lowlightMod;
-
-            saveState();
-            recalcArmorBonuses(); renderEquipment(); renderInventory(); calcDerived();
-            resetAeForm(); closeAeDrawer();
-            return;
-        }
-
-        if (aeCategory === 'gear') {
-            const name = document.getElementById('ae-g-name').value.trim();
-            if (!name) return;
-            const entry = {
-                name, category: 'gear',
-                notes:  document.getElementById('ae-g-notes').value.trim(),
-                flavor: document.getElementById('ae-desc')?.value.trim() || '',
-            };
-            if (moveMod)     entry.moveMod = moveMod;
-            if (lowlightMod) entry.lowlightMod = lowlightMod;
-            state.equipment.push(entry);
-            saveState(); renderInventory(); calcDerived();
-            resetAeForm(); closeAeDrawer();
-            return;
-        }
-
-        if (aeCategory === 'weapon') {
-            const name = document.getElementById('ae-w-name').value.trim();
-            if (!name) return;
-            const damage     = document.getElementById('ae-w-damage').value;
-            const damageType = document.getElementById('ae-w-dmg-type').value;
-            const range      = document.getElementById('ae-w-range').value;
-            const properties = document.getElementById('ae-w-props').value || '-';
-            const check      = document.getElementById('ae-w-check').value;
-            const atkBonus   = aeStepVal('ae-w-atk');
-            const desc  = document.getElementById('ae-desc')?.value.trim() || '';
-            const entry = {
-                name, category: 'weapon', damage, damageType, range, properties, check,
-                attackBonus: atkBonus, critRange: 20,
-                notes: [damage, damageType, range].filter(Boolean).join(' · '),
-                flavor: desc,
-            };
-            if (moveMod)     entry.moveMod = moveMod;
-            if (lowlightMod) entry.lowlightMod = lowlightMod;
-            state.equipment.push(entry);
-            saveState(); renderEquipment(); calcDerived();
-        } else {
-            const name   = document.getElementById('ae-a-name').value.trim();
-            if (!name) return;
-            const notes  = document.getElementById('ae-a-notes').value.trim();
-            const rating = aeStepVal('ae-a-rating');
-            const desc  = document.getElementById('ae-desc')?.value.trim() || '';
-            const entry = { name, category: 'armor', notes, armorRating: rating, flavor: desc };
-            if (moveMod)     entry.moveMod = moveMod;
-            if (lowlightMod) entry.lowlightMod = lowlightMod;
-            state.equipment.push(entry);
-            recalcArmorBonuses(); renderEquipment(); calcDerived();
-        }
-
-        resetAeForm();
-        closeAeDrawer();
-    });
-}
-
-function bindSectionEditors() {
-    document.querySelectorAll('.gear-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-            const editor = document.getElementById(btn.dataset.editor);
-            if (!editor) return;
-            const opening = !editor.classList.contains('is-open');
-            document.querySelectorAll('.section-editor.is-open').forEach(e => e.classList.remove('is-open'));
-            document.querySelectorAll('.gear-btn.is-active').forEach(b => b.classList.remove('is-active'));
-            if (opening) {
-                populateEditor(btn.dataset.editor);
-                editor.classList.add('is-open');
-                btn.classList.add('is-active');
-            }
-        });
-    });
-
-    document.querySelectorAll('.done-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-            const kept = saveEditor(btn.dataset.save);
-            if (!kept) {
-                btn.closest('.section-editor').classList.remove('is-open');
-                document.querySelectorAll('.gear-btn.is-active').forEach(b => b.classList.remove('is-active'));
-            }
-        });
-    });
-
-    document.getElementById('btn-add-custom-res')?.addEventListener('click', () => {
-        const label = document.getElementById('custom-res-label-input')?.value.trim();
-        const max   = clampNum(document.getElementById('custom-res-max-input')?.value);
-        if (!label) return;
-        state.resources.custom.push({ id: crypto.randomUUID(), label, current: max, max });
-        document.getElementById('custom-res-label-input').value = '';
-        document.getElementById('custom-res-max-input').value = '';
-        saveState(); renderCustomResEditorList(); syncUI();
-    });
-}
-
-function populateEditor(editorId) {
-    if (editorId === 'health-editor') {
-        const bonusEl = document.getElementById('hp-bonus-input');
-        if (bonusEl) bonusEl.value = state.resources.hp.bonus || 0;
-        const moveModEl = document.getElementById('move-mod-input');
-        const lowlightModEl = document.getElementById('lowlight-mod-input');
-        if (moveModEl) moveModEl.value = state.resources.moveMod || 0;
-        if (lowlightModEl) lowlightModEl.value = state.resources.lowlightMod || 0;
-    }
-    if (editorId === 'res-editor') renderCustomResEditorList();
-    if (editorId === 'checks-editor') syncEditCheckInputs();
-    if (editorId === 'class-editor') {
-        populateClassSelect();
-        if (state.char.classKey) populatePathTalentSelects(state.char.classKey);
-        const classSel = document.getElementById('class-select');
-        if (classSel) classSel.onchange = () => populatePathTalentSelects(classSel.value);
-    }
-    if (editorId === 'res-editor') {
-        const labelInput = document.getElementById('class-res-label-input');
-        const maxInput = document.getElementById('class-res-max-input');
-        if (labelInput) labelInput.value = state.resources.classRes.label;
-        if (maxInput) maxInput.value = state.resources.classRes.max;
-        // MN max is auto-calculated - no manual input
-    }
-}
-
-function saveEditor(target) {
-    if (target === 'health') {
-        const bonusEl = document.getElementById('hp-bonus-input');
-        state.resources.hp.bonus = clampNum(bonusEl?.value || '0');
-        state.resources.moveMod = Number(document.getElementById('move-mod-input')?.value) || 0;
-        state.resources.lowlightMod = Number(document.getElementById('lowlight-mod-input')?.value) || 0;
-        calcDerived(); saveState(); syncUI();
-    }
-    if (target === 'checks') {
-        allChecks().forEach(chk => {
-            const modEl = document.getElementById(`edit-mod-${chk.key}`);
-            const bonEl = document.getElementById(`edit-bon-${chk.key}`);
-            if (modEl) chk.mod = Number(modEl.value) || 0;
-            if (bonEl) chk.bonus = Number(bonEl.value) || 0;
-        });
-        calcDerived();
-        calcManaMax(); // stat-based classes (Mage) need recalc when checks change
-        saveState();
-        renderQuickChecks();
-        syncUI();
-    }
-    if (target === 'class') {
-        const classVal = document.getElementById('class-select')?.value || '';
-        const pathVal = document.getElementById('path-select')?.value || '';
-        const talentVal = document.getElementById('talent-select')?.value || '';
-
-        const classChanged = classVal !== state.char.classKey;
-        if (classChanged) {
-            state.progression.pathChecked = {};
-            state.progression.talentChecked = {};
-        }
-        state.char.classKey = classVal;
-        state.char.pathName = pathVal;
-        state.char.talentName = talentVal;
-
-        // Auto-load starting equipment when class first selected
-        if (classChanged && classVal) {
-            const classData = classBaseData.find(c => c.name === classVal);
-            if (classData?.equipment?.length) {
-                classData.equipment.forEach(item => {
-                    if (!state.equipment.some(e => e.name === item.name)) {
-                        const cat = inferEquipCategory(item.name, item.description || '');
-                        const entry = { name: item.name, notes: item.description || '', category: cat };
-                        if (cat === 'weapon') Object.assign(entry, parseWeaponData(entry));
-                        state.equipment.push(entry);
-                    }
-                });
-                renderEquipment();
-            }
-        }
-
-        saveState(); renderClassView(); renderProgression(); calcManaMax();
-    }
-    if (target === 'inventory') {
-        const nameInput = document.getElementById('inv-name-input');
-        const notesInput = document.getElementById('inv-notes-input');
-        const name = nameInput?.value.trim();
-        if (name) {
-            const moveMod = Number(document.getElementById('inv-move-input')?.value) || 0;
-            const lowlightMod = Number(document.getElementById('inv-lowlight-input')?.value) || 0;
-            const entry = { name, notes: notesInput?.value.trim() || '', category: 'gear' };
-            if (moveMod) entry.moveMod = moveMod;
-            if (lowlightMod) entry.lowlightMod = lowlightMod;
-            state.equipment.push(entry);
-            if (nameInput) nameInput.value = '';
-            if (notesInput) notesInput.value = '';
-            const moveInput = document.getElementById('inv-move-input');
-            const llInput = document.getElementById('inv-lowlight-input');
-            if (moveInput) moveInput.value = 0;
-            if (llInput) llInput.value = 0;
-            saveState();
-            renderInventory();
-            calcDerived();
-        }
-        return true;
-    }
-    if (target === 'classres') {
-        const label = document.getElementById('class-res-label-input')?.value.trim() || 'Resource';
-        const max = clampNum(document.getElementById('class-res-max-input')?.value);
-        state.resources.classRes.label = label;
-        state.resources.classRes.max = max;
-        state.resources.classRes.current = Math.min(state.resources.classRes.current, max);
-        // MN max is auto-calculated by calcManaMax() - not set manually here
-        const display = document.getElementById('class-res-label-display');
-        if (display) display.textContent = label;
-        saveState(); syncUI();
-    }
-    if (target === 'gain' || target === 'prog-gain') {
-        const inputId = target === 'prog-gain' ? 'prog-gain-input' : 'gain-input';
-        const input = document.getElementById(inputId);
-        const val = input?.value.trim();
-        if (val) {
-            state.progression.otherGains.push(val);
-            if (input) input.value = '';
-            saveState(); renderOtherGains();
-        }
-        return true;
-    }
-    return false;
-}
 
 // ── BIO ───────────────────────────────────────────────────────────────────────
 
-function loyaltyVal(raw) {
-    if (typeof raw === 'number') return Math.max(-5, Math.min(5, raw));
-    const MAP = { Hostile: -5, Suspicious: -3, Wary: -1, Neutral: 0, Friendly: 2, Ally: 3, Loyal: 3, Devoted: 5 };
-    return MAP[raw] ?? 0;
-}
-function loyaltyLabel(n) {
-    if (n <= -4) return 'Hostile';
-    if (n <= -2) return 'Suspicious';
-    if (n === -1) return 'Wary';
-    if (n === 0) return 'Neutral';
-    if (n <= 2) return 'Friendly';
-    if (n <= 4) return 'Loyal';
-    return 'Devoted';
-}
-function loyaltyClass(n) {
-    if (n <= -4) return 'loyalty-hostile';
-    if (n <= -2) return 'loyalty-suspicious';
-    if (n === -1) return 'loyalty-wary';
-    if (n === 0) return 'loyalty-neutral';
-    if (n <= 2) return 'loyalty-friendly';
-    if (n <= 4) return 'loyalty-loyal';
-    return 'loyalty-devoted';
-}
 
-function renderNpcList() {
-    const el = document.getElementById('npc-list');
-    if (!el) return;
-    const npcs = state.char.npcs || [];
-    if (!npcs.length) { el.innerHTML = '<p class="empty-hint">No contacts added yet.</p>'; return; }
-    el.innerHTML = npcs.map((npc, i) => {
-        const n = loyaltyVal(npc.loyalty);
-        const sign = n > 0 ? '+' : '';
-        return `<div class="npc-entry">
-            <div class="npc-info">
-                <span class="npc-name">${npc.name}</span>
-                <div class="npc-loyalty-row">
-                    <button class="loyalty-adj loyalty-adj--sm" data-npc-loyalty="${i}" data-adj="-1" type="button">−</button>
-                    <span class="npc-loyalty ${loyaltyClass(n)}">${loyaltyLabel(n)}</span>
-                    <span class="loyalty-num">${sign}${n}</span>
-                    <button class="loyalty-adj loyalty-adj--sm" data-npc-loyalty="${i}" data-adj="1" type="button">+</button>
-                </div>
-                ${npc.notes ? `<span class="npc-notes">${npc.notes}</span>` : ''}
-            </div>
-            <button class="step-action-btn step-action-btn--danger" data-del-npc="${i}" type="button">✕</button>
-        </div>`;
-    }).join('');
 
-    el.querySelectorAll('[data-npc-loyalty]').forEach(btn => {
-        btn.addEventListener('click', () => {
-            const i = parseInt(btn.dataset.npcLoyalty, 10);
-            const adj = parseInt(btn.dataset.adj, 10);
-            const npc = state.char.npcs[i];
-            if (!npc) return;
-            npc.loyalty = Math.max(-5, Math.min(5, loyaltyVal(npc.loyalty) + adj));
-            saveState(); renderNpcList();
-        });
-    });
-}
 
-function bindBio() {
-    document.getElementById('btn-export')?.addEventListener('click', () => {
-        const payload = JSON.stringify({
-            char: state.char,
-            resources: state.resources,
-            checks: state.checks,
-            activeConditions: [...state.activeConditions],
-            equipment: state.equipment,
-            progression: state.progression,
-        }, null, 2);
-        const blob = new Blob([payload], { type: 'application/json' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `${state.char.name || 'character'}-active-sheet.json`;
-        a.click();
-        URL.revokeObjectURL(url);
-    });
 
-    function openBioEdit() {
-        document.getElementById('bio-display').hidden   = true;
-        document.getElementById('bio-edit-form').hidden = false;
-        document.getElementById('btn-bio-edit').textContent = '✕ Cancel';
-    }
-    function closeBioEdit() {
-        document.getElementById('bio-display').hidden   = false;
-        document.getElementById('bio-edit-form').hidden = true;
-        document.getElementById('btn-bio-edit').textContent = '✏ Edit';
-    }
 
-    document.getElementById('btn-bio-edit')?.addEventListener('click', () => {
-        const editing = !document.getElementById('bio-edit-form').hidden;
-        editing ? closeBioEdit() : openBioEdit();
-    });
-
-    els.btnSaveBio?.addEventListener('click', () => {
-        state.char.name       = document.getElementById('char-name')?.value.trim() || '';
-        state.char.level      = clampNum(document.getElementById('char-level')?.value) || 1;
-        state.char.age        = document.getElementById('char-age')?.value.trim() || '';
-        state.char.size       = document.getElementById('char-size')?.value.trim() || '';
-        state.char.diet       = document.getElementById('char-diet')?.value.trim() || '';
-        state.char.language   = document.getElementById('char-language')?.value.trim() || '';
-        state.char.motivation = document.getElementById('char-motivation')?.value.trim() || '';
-        state.char.trinket         = document.getElementById('char-trinket')?.value.trim() || '';
-        state.char.additionalEquip = document.getElementById('char-additional-equip')?.value.trim() || '';
-        saveState();
-        syncTopbar();
-        syncBioDisplay();
-        closeBioEdit();
-    });
-
-    // Additional Equipment roller
-    document.getElementById('btn-roll-additional-equip')?.addEventListener('click', () => {
-        const ta = document.getElementById('char-additional-equip');
-        if (ta) ta.value = EQUIPMENT_LIST[Math.floor(Math.random() * EQUIPMENT_LIST.length)];
-    });
-
-    // Notes - auto-save on blur
-    document.getElementById('char-notes')?.addEventListener('blur', () => {
-        state.char.notes = document.getElementById('char-notes')?.value || '';
-        saveState();
-    });
-    document.getElementById('btn-save-notes')?.addEventListener('click', e => {
-        state.char.notes = document.getElementById('char-notes')?.value || '';
-        saveState();
-        // Nothing closes here, so without the flash there is no sign it saved
-        flashSaved(e.currentTarget);
-    });
-
-    // NPCs - loyalty stepper
-    let _npcLoyalty = 0;
-    function _updateNpcLoyaltyDisplay() {
-        const disp = document.getElementById('npc-loyalty-display');
-        const num  = document.getElementById('npc-loyalty-num');
-        if (disp) {
-            disp.textContent = loyaltyLabel(_npcLoyalty);
-            disp.classList.remove('loyalty-hostile', 'loyalty-suspicious', 'loyalty-wary', 'loyalty-neutral', 'loyalty-friendly', 'loyalty-loyal', 'loyalty-devoted');
-            disp.classList.add(loyaltyClass(_npcLoyalty));
-        }
-        if (num)  num.textContent = `(${_npcLoyalty > 0 ? '+' : ''}${_npcLoyalty})`;
-    }
-    document.getElementById('npc-loyalty-dec')?.addEventListener('click', () => { _npcLoyalty = Math.max(-5, _npcLoyalty - 1); _updateNpcLoyaltyDisplay(); });
-    document.getElementById('npc-loyalty-inc')?.addEventListener('click', () => { _npcLoyalty = Math.min(5,  _npcLoyalty + 1); _updateNpcLoyaltyDisplay(); });
-
-    document.getElementById('btn-add-npc')?.addEventListener('click', () => {
-        _npcLoyalty = 0; _updateNpcLoyaltyDisplay();
-        document.getElementById('npc-add-form').hidden = false;
-        document.getElementById('npc-name-input')?.focus();
-    });
-    document.getElementById('btn-npc-cancel')?.addEventListener('click', () => {
-        document.getElementById('npc-add-form').hidden = true;
-    });
-    document.getElementById('btn-npc-save')?.addEventListener('click', () => {
-        const name  = document.getElementById('npc-name-input')?.value.trim();
-        const notes = document.getElementById('npc-notes-input')?.value.trim() || '';
-        if (!name) return;
-        if (!state.char.npcs) state.char.npcs = [];
-        state.char.npcs.push({ name, loyalty: _npcLoyalty, notes });
-        saveState();
-        renderNpcList();
-        document.getElementById('npc-add-form').hidden = true;
-        document.getElementById('npc-name-input').value  = '';
-        document.getElementById('npc-notes-input').value = '';
-        _npcLoyalty = 0;
-    });
-    document.getElementById('npc-list')?.addEventListener('click', e => {
-        const btn = e.target.closest('[data-del-npc]');
-        if (!btn) return;
-        state.char.npcs.splice(parseInt(btn.dataset.delNpc, 10), 1);
-        saveState();
-        renderNpcList();
-    });
-}
-
-function syncBioDisplay() {
-    const txt = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val || '-'; };
-    txt('bio-display-name',       state.char.name);
-    txt('bio-display-size',       state.char.size);
-    txt('bio-display-age',        state.char.age);
-    txt('bio-display-diet',       state.char.diet);
-    txt('bio-display-lang',       state.char.language);
-    txt('bio-display-motivation',       state.char.motivation);
-    txt('bio-display-trinket',          state.char.trinket);
-    txt('bio-display-additional-equip', state.char.additionalEquip);
-}
-
-function syncBioInputs() {
-    const set = (id, val) => { const el = document.getElementById(id); if (el) el.value = val ?? ''; };
-    set('char-name', state.char.name);
-    set('char-level', state.char.level);
-    set('char-age', state.char.age);
-    set('char-size', state.char.size);
-    set('char-diet', state.char.diet);
-    set('char-language', state.char.language);
-    set('char-motivation', state.char.motivation);
-    set('char-trinket', state.char.trinket);
-    set('char-additional-equip', state.char.additionalEquip);
-    set('char-notes', state.char.notes);
-    syncBioDisplay();
-    syncSpeciesDisplay();
-    renderNpcList();
-}
 
 function syncTopbar() {
     if (els.topbarName) els.topbarName.textContent = state.char.name || '';
@@ -4646,258 +3510,7 @@ function syncTopbar() {
 
 // ── PROGRESSION INTERACTIONS ──────────────────────────────────────────────────
 
-function bindXpControls() {
-    // Direct typed input - commit on blur or Enter
-    const input = document.getElementById('xp-total-input');
-    if (input) {
-        const commit = () => {
-            const val = parseInt(input.value, 10);
-            if (!isNaN(val) && val >= 0) {
-                state.progression.xp = val;
-                saveState();
-                updateXpDisplay();
-                renderProgression();
-            }
-        };
-        input.addEventListener('change', commit);
-        input.addEventListener('keydown', e => { if (e.key === 'Enter') { commit(); input.blur(); } });
-    }
 
-    // Quick-add / quick-subtract buttons
-    document.querySelector('.xp-stepper')?.addEventListener('click', e => {
-        const btn = e.target.closest('[data-xp-add]');
-        if (!btn) return;
-        state.progression.xp = Math.max(0, (state.progression.xp || 0) + Number(btn.dataset.xpAdd));
-        saveState();
-        updateXpDisplay();
-        renderProgression();
-    });
-}
-
-function bindProgressionPanel() {
-    document.getElementById('panel-progression')?.addEventListener('change', e => {
-        const cb = e.target.closest('.prog-checkbox');
-        if (!cb) return;
-        const type = cb.dataset.progType;
-        const index = Number(cb.dataset.progIndex);
-
-        if (cb.checked) {
-            // XP gate
-            if (getXpAvailable() < 20) {
-                cb.checked = false;
-                showProgError('Not enough XP - earn more to unlock this step.');
-                return;
-            }
-            // Path: must unlock in order
-            if (type === 'path' && index > 0 && !state.progression.pathChecked[index - 1]) {
-                cb.checked = false;
-                showProgError('Unlock the previous path step first.');
-                return;
-            }
-        }
-
-        if (type === 'path') state.progression.pathChecked[index] = cb.checked;
-        if (type === 'talent') state.progression.talentChecked[index] = cb.checked;
-
-        saveState();
-        renderProgression();
-        renderClassView();
-        calcManaMax();
-    });
-
-    ['other-gains-list', 'prog-other-gains-list'].forEach(id => {
-        document.getElementById(id)?.addEventListener('click', e => {
-            const btn = e.target.closest('[data-remove-gain]');
-            if (!btn) return;
-            state.progression.otherGains.splice(Number(btn.dataset.removeGain), 1);
-            saveState(); renderOtherGains();
-        });
-    });
-
-    // Inventory (gear) rows render the same edit / delete / give buttons as the
-    // equipment list but had no listener, so nothing on a gear row responded.
-    ['equip-list', 'inventory-list'].forEach(listId =>
-    document.getElementById(listId)?.addEventListener('click', e => {
-        const btn = e.target.closest('[data-action]');
-        if (!btn) return;
-        const { action } = btn.dataset;
-        const idx = parseInt(btn.dataset.equipIndex ?? '-1', 10);
-        const row = btn.closest('[data-equip-row]') ?? btn.closest('.row');
-
-        // ── Delete: show inline confirm ──────────────────────────
-        if (action === 'del-equip') {
-            const name = state.equipment[idx]?.name || 'this item';
-            row.innerHTML = `
-                <div class="equip-info">
-                    <div class="equip-row-name">Delete <strong>${name}</strong>?</div>
-                </div>
-                <div class="equip-row-actions">
-                    <button class="step-edit-btn step-edit-btn--save step-edit-btn--danger"
-                        data-action="del-equip-yes" data-equip-index="${idx}" type="button">Delete</button>
-                    <button class="step-edit-btn step-edit-btn--cancel"
-                        data-action="del-equip-no" type="button">Cancel</button>
-                </div>`;
-            return;
-        }
-
-        if (action === 'del-equip-yes') {
-            const removed = state.equipment.splice(idx, 1)[0];
-            if (removed?.category === 'armor') { recalcArmorBonuses(); renderEquipment(); }
-            else { saveState(); renderEquipment(); renderInventory(); }
-            return;
-        }
-
-        if (action === 'del-equip-no') {
-            renderEquipment();
-            renderInventory();
-            return;
-        }
-
-        // ── Equipment edit ────────────────────────────────────────
-        // Editing is handled by the shared add/edit drawer (and the weapon modal
-        // for weapons) via the global .step-action-btn listener - see 'edit-equip'
-        // there. The old inline row form was a second, conflicting editor.
-    }));
-
-    // Equipment category sub-tabs
-    document.querySelector('.equip-tab-row')?.addEventListener('click', e => {
-        const tab = e.target.closest('.equip-tab');
-        if (!tab) return;
-        equipTab = tab.dataset.equipTab;
-        document.querySelectorAll('.equip-tab').forEach(t =>
-            t.classList.toggle('is-active', t.dataset.equipTab === equipTab));
-        renderEquipment();
-    });
-
-    // Shared handler for all step-action-btn (features + equipment) + section toggles
-    document.addEventListener('click', e => {
-        // Section collapse toggle
-        const sectionToggle = e.target.closest('[data-section-toggle]');
-        if (sectionToggle) {
-            const key = sectionToggle.dataset.sectionToggle;
-            sectionCollapsed[key] = !sectionCollapsed[key];
-            renderClassView();
-            return;
-        }
-
-        const btn = e.target.closest('.step-action-btn');
-        if (!btn) return;
-        const { action, name, desc, check } = btn.dataset;
-
-        if (action === 'weapon-roll') {
-            openWeaponModal(parseInt(btn.dataset.equipIndex, 10));
-            return;
-        }
-
-        // 'edit-armor' kept for any cached markup from an older build
-        if (action === 'edit-equip' || action === 'edit-armor') {
-            openAeDrawerForEdit(parseInt(btn.dataset.equipIndex, 10));
-            return;
-        }
-
-        if (action === 'view-equip') {
-            openItemDetail(parseInt(btn.dataset.equipIndex, 10));
-            return;
-        }
-
-        // Rows no longer carry a Give button - kept for markup a service worker
-        // cached from an older build
-        if (action === 'give-equip') {
-            openGiveDialog(parseInt(btn.dataset.equipIndex, 10));
-            return;
-        }
-
-        if (action === 'roll') {
-            const checkTags = check ? check.split(',').map(s => s.trim()).filter(Boolean).map(s => `Check: ${s}`) : [];
-            const extraTags = btn.dataset.extraTags ? btn.dataset.extraTags.split('|').filter(Boolean)
-                : btn.dataset.tag ? [btn.dataset.tag] : [];
-            openFeatureRollModal({ name, tags: [...extraTags, ...checkTags], desc: desc || '' });
-            return;
-        }
-
-        if (action === 'chat') {
-            const tags = check
-                ? check.split(',').map(s => s.trim()).filter(Boolean).map(s => `Check: ${s}`)
-                : [];
-
-            // Collect upgrades if this is a base card inside a feat-upgrade-group
-            const card = btn.closest('.step-card');
-            const group = card?.closest('.feat-upgrade-group');
-            const isBase = group && !card.closest('.feat-upgrades');
-            const upgrades = isBase
-                ? [...group.querySelectorAll('.feat-upgrades .step-card')].map(uc => {
-                    const cb = uc.querySelector('.step-action-btn[data-action="chat"]');
-                    if (!cb) return null;
-                    const uCheck = cb.dataset.check || '';
-                    return {
-                        name: cb.dataset.name || '',
-                        desc: cb.dataset.desc || '',
-                        tags: uCheck
-                            ? uCheck.split(',').map(s => s.trim()).filter(Boolean).map(s => `Check: ${s}`)
-                            : [],
-                    };
-                }).filter(Boolean)
-                : [];
-
-            pushChatFeature({ name, tags, desc, upgrades });
-            return;
-        }
-
-        if (action === 'edit') {
-            const card = btn.closest('.step-card');
-            if (!card) return;
-            const featName = btn.dataset.featName;
-            const override = state.char.featureOverrides?.[featName] || {};
-            const curDesc = override.desc !== undefined ? override.desc
-                : (card.querySelector('.step-desc')?.textContent || '');
-            const curHide = override.hideRoll || false;
-            card.innerHTML = `<div class="step-edit-form">
-                <div class="step-edit-title">${featName}</div>
-                <textarea class="step-edit-desc" rows="4">${curDesc}</textarea>
-                <label class="step-edit-check">
-                    <input type="checkbox" ${curHide ? 'checked' : ''}> Hide roll button
-                </label>
-                <div class="step-edit-btns">
-                    <button class="step-action-btn step-edit-btn step-edit-btn--save"
-                        data-action="save-edit" data-feat-name="${esc(featName)}" type="button">Save</button>
-                    <button class="step-action-btn step-edit-btn step-edit-btn--cancel"
-                        data-action="cancel-edit" type="button">Cancel</button>
-                </div>
-            </div>`;
-            return;
-        }
-
-        if (action === 'save-edit') {
-            const card = btn.closest('.step-card');
-            if (!card) return;
-            const featName = btn.dataset.featName;
-            const textarea = card.querySelector('.step-edit-desc');
-            const checkbox = card.querySelector('input[type="checkbox"]');
-            if (!state.char.featureOverrides) state.char.featureOverrides = {};
-            state.char.featureOverrides[featName] = {
-                desc: textarea?.value ?? '',
-                hideRoll: checkbox?.checked || false,
-            };
-            saveState();
-            renderClassView();
-            return;
-        }
-
-        if (action === 'cancel-edit') {
-            renderClassView();
-        }
-    });
-
-    // Check chip clicks inside drawer
-    document.getElementById('drawer-check-chips')?.addEventListener('click', e => {
-        const chip = e.target.closest('.drawer-check-chip');
-        if (!chip) return;
-        document.querySelectorAll('.drawer-check-chip').forEach(c => c.classList.remove('is-sel'));
-        chip.classList.add('is-sel');
-        els.rollMod.value = chip.dataset.checkMod;
-        applyConditionRollType('.roll-seg', '#drawer-check-chips');
-    });
-}
 
 // ── SYNC ──────────────────────────────────────────────────────────────────────
 
@@ -4911,84 +3524,30 @@ function calcDerived() {
     const obs = get('obs');
     const sur = get('sur');
 
-    // Wounds max = Agility + Strength + Survival + manual bonus (class features, etc.)
-    const wounds = agi + str + sur + (state.resources.hp.bonus || 0);
-    if (wounds > 0) {
-        const wasBlank = state.resources.hp.max === 0 && state.resources.hp.current === 0;
-        state.resources.hp.max = wounds;
-        state.resources.hp.current = wasBlank
-            ? wounds
-            : Math.min(state.resources.hp.current, wounds);
-    }
+    // Wounds, movement and low light are the shared rules (scripts/check20/rules.js).
+    // Wounds max = Agility + Strength + Survival + manual bonus, floored at 1.
+    const C = C20();
+    const wounds = C.woundsFrom({ agi, str, sur, bonus: state.resources.hp.bonus || 0 });
+    const wasBlank = state.resources.hp.max === 0 && state.resources.hp.current === 0;
+    state.resources.hp.max = wounds;
+    state.resources.hp.current = wasBlank
+        ? wounds
+        : Math.min(state.resources.hp.current, wounds);
 
-    // Speed = 30 + floor(Agility/2)*5 + manual mod + item bonuses
-    const itemMoveBonus = state.equipment.reduce((sum, e) => sum + (e.moveMod || 0), 0);
-    const itemLowlightBonus = state.equipment.reduce((sum, e) => sum + (e.lowlightMod || 0), 0);
-    const speed = 30 + Math.floor(agi / 2) * 5 + (state.resources.moveMod || 0) + itemMoveBonus;
-    // Low Light Vision = 30 + floor(Observation/2)*5 + manual mod + item bonuses
-    const lowlight = 30 + Math.floor(obs / 2) * 5 + (state.resources.lowlightMod || 0) + itemLowlightBonus;
+    // 30 ft + 5 per 2 Agility / Observation, plus the manual mod and item bonuses.
+    // What worn gear adds (moveMod, armor's movePenalty, lowlightMod) is the
+    // shared equipMoveBonus / equipLowlightBonus, the sums movement() uses.
+    const speed = C.movementFrom(agi, (state.resources.moveMod || 0) + C.equipMoveBonus(state, { noArmorPenalty: noArmorPenalty() }));
+    const lowlight = C.lowLightFrom(obs, (state.resources.lowlightMod || 0) + C.equipLowlightBonus(state));
 
-    const speedEl = document.getElementById('derived-speed');
-    const lowlightEl = document.getElementById('derived-lowlight');
-    if (speedEl) speedEl.textContent = `${speed} ft`;
-    if (lowlightEl) lowlightEl.textContent = `${lowlight} ft`;
-
-    // Sync the wounds display immediately
-    if (els.hpMax) els.hpMax.textContent = state.resources.hp.max;
-    if (els.hpCur) els.hpCur.textContent = state.resources.hp.current;
+    return { speed, lowlight };
 }
 
-function renderCustomResEditorList() {
-    const el = document.getElementById('custom-res-editor-list');
-    if (!el) return;
-    if (!state.resources.custom.length) { el.innerHTML = ''; return; }
-    el.innerHTML = '<div class="custom-res-list">' + state.resources.custom.map(r =>
-        `<div class="custom-res-row">
-            <span class="custom-res-name">${r.label}</span>
-            <span class="custom-res-range">(max ${r.max})</span>
-            <button class="pill-del-btn" type="button" data-del-custom-res="${r.id}">✕</button>
-        </div>`
-    ).join('') + '</div>';
-    el.querySelectorAll('[data-del-custom-res]').forEach(btn => {
-        btn.addEventListener('click', () => {
-            state.resources.custom = state.resources.custom.filter(r => r.id !== btn.dataset.delCustomRes);
-            saveState(); renderCustomResEditorList(); syncUI();
-        });
-    });
-}
 
-function renderCustomResPills() {
-    const container = document.getElementById('custom-res-pills');
-    if (!container) return;
-    container.innerHTML = state.resources.custom.map(r => `
-        <div class="resource-pill resource-pill--custom" data-resource-custom="${r.id}">
-            <span class="pill-label">${r.label}</span>
-            <div class="pill-value">
-                <button class="pill-btn" data-action="dec" aria-label="Decrease ${r.label}">−</button>
-                <output class="pill-num">${r.current}</output>
-                <span class="pill-sep">/</span>
-                <output class="pill-num pill-max">${r.max}</output>
-                <button class="pill-btn" data-action="inc" aria-label="Increase ${r.label}">+</button>
-            </div>
-        </div>`).join('');
-}
 
+// The derived numbers, worked out again. The shared sections draw them; the
+// old pills this used to fill went with the old sheet (S12).
 function syncUI() {
-    els.hpCur.textContent = state.resources.hp.current;
-    els.hpMax.textContent = state.resources.hp.max;
-    els.armorCur.textContent = state.resources.armor.current;
-    els.armorMax.textContent = state.resources.armor.max;
-    els.MNCur.textContent = state.resources.MN.current;
-    els.MNMax.textContent = state.resources.MN.max;
-    const spMnCur = document.getElementById('spell-mn-current');
-    const spMnMax = document.getElementById('spell-mn-max');
-    if (spMnCur) spMnCur.textContent = state.resources.MN.current;
-    if (spMnMax) spMnMax.textContent = state.resources.MN.max;
-    if (els.classResCur) els.classResCur.textContent = state.resources.classRes.current;
-    if (els.classResMax) els.classResMax.textContent = state.resources.classRes.max;
-    const labelDisplay = document.getElementById('class-res-label-display');
-    if (labelDisplay) labelDisplay.textContent = state.resources.classRes.label;
-    renderCustomResPills();
     calcDerived();
 }
 
@@ -4996,66 +3555,8 @@ function syncUI() {
 // Armor absorbs first, the remainder cuts into wounds. Doing this by hand across
 // two pills was the easiest thing on the sheet to get wrong mid-combat.
 
-function applyDamage(amount) {
-    const dmg = Math.max(0, Math.floor(Number(amount) || 0));
-    if (!dmg) return null;
 
-    const armor  = state.resources.armor;
-    const wounds = state.resources.hp;
-    const armorHit  = Math.min(armor?.current ?? 0, dmg);
-    const woundsHit = dmg - armorHit;
 
-    if (armor)  armor.current  = Math.max(0, (armor.current  || 0) - armorHit);
-    if (wounds) wounds.current = Math.max(0, (wounds.current || 0) - woundsHit);
-
-    syncUI();
-    saveState();
-    return { dmg, armorHit, woundsHit, downed: (wounds?.current ?? 1) <= 0 };
-}
-
-function bindTakeDamage() {
-    const input = document.getElementById('take-dmg-input');
-    const btn   = document.getElementById('take-dmg-btn');
-    const hint  = document.getElementById('take-dmg-hint');
-    if (!btn || !input) return;
-
-    const run = () => {
-        const res = applyDamage(input.value);
-        if (!res) return;
-        input.value = '';
-        input.blur();
-
-        if (hint) {
-            const parts = [];
-            if (res.armorHit)  parts.push(`${res.armorHit} to armor`);
-            if (res.woundsHit) parts.push(`${res.woundsHit} to wounds`);
-            hint.textContent = `−${res.dmg}: ${parts.join(', ')}${res.downed ? ' — you are down' : ''}`;
-            hint.hidden = false;
-            hint.classList.toggle('is-critical', res.downed);
-            clearTimeout(hint._t);
-            hint._t = setTimeout(() => { hint.hidden = true; }, 6000);
-        }
-
-        state.chat.unshift({
-            type: 'feature', time: chatTimestamp(),
-            charName: state.char.name || '',
-            name: `🩸 Took ${res.dmg} damage`,
-            tags: [
-                res.armorHit  ? `Armor −${res.armorHit}`   : null,
-                res.woundsHit ? `Wounds −${res.woundsHit}` : null,
-                res.downed    ? 'Down' : null,
-            ].filter(Boolean),
-            desc: '', diceRolls: [],
-        });
-        if (state.chat.length > 100) state.chat.length = 100;
-        saveState();
-        renderChat();
-        broadcastChatEntry(state.chat[0]);
-    };
-
-    btn.addEventListener('click', run);
-    input.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); run(); } });
-}
 
 // ── DICE UTILITIES ────────────────────────────────────────────────────────────
 // rollDiceNotation is defined in chat-cards.js
@@ -5073,14 +3574,17 @@ function parseDiceFromText(text) {
     return results;
 }
 
-// ── UTILS ─────────────────────────────────────────────────────────────────────
-// diceChipsHtml / fmtSigned are in chat-cards.js
-function clampNum(v) { const n = Number(v); return Number.isFinite(n) ? Math.max(0, Math.floor(n)) : 0; }
 
 // ── BOOT ─────────────────────────────────────────────────────────────────────
 
-document.addEventListener('DOMContentLoaded', () => {
+// Boot waits for the shared rules (see whenCheck20): nearly everything below
+// works something out with them.
+document.addEventListener('DOMContentLoaded', () => whenCheck20(() => {
     loadState();
+    // The cloud copy of this character, live: the table writes to it (G2.2).
+    if (window.__arc?.uid) followCloudCharacter();
+    document.addEventListener('arc:firebase-ready', followCloudCharacter);
+    document.addEventListener('arc:auth-changed', followCloudCharacter);
 
     // Fire after Firebase auth resolves so uid is available
     function _trackSession() {
@@ -5100,31 +3604,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
     cacheEls();
     bindNav();
-    bindResources();
-    renderConditions();
-    renderQuickChecks();
     bindDrawer();
-    bindBio();
-    bindSectionEditors();
-    bindWeaponModal();
-    bindAddEquipDrawer();
-    bindGiveDialog();
-    bindFeatureRollModal();
     bindSettings();
-    bindSpellsPanel();
-    bindSpellRollModal();
-    bindRefPanel();
     bindInitiative();
-    syncInitiativeDisplay();
-    bindRecovery();
     applyTheme();
     bindPlayTabs();
     syncConditionsBar();
-    bindSpeciesPicker();
-    syncSpeciesDisplay();
     bindFeatTabs();
     if (state.char?.featTab) setFeatTab(state.char.featTab);
-    renderSpeciesView();
 
     // Backfill speciesOption for characters saved before it existed
     if (state.char?.species && !state.char.speciesOption) {
@@ -5133,28 +3620,19 @@ document.addEventListener('DOMContentLoaded', () => {
             if (match?.option) {
                 state.char.speciesOption = match.option;
                 saveState();
-                syncSpeciesDisplay();
-                renderSpeciesView();
+                sheetStale();
             }
         });
     }
-    bindXpControls();
-    bindProgressionPanel();
     syncUI();
-    syncBioInputs();
     syncTopbar();
-    renderEquipment();
-    renderInventory();
-    renderOtherGains();
     renderChat();
     bindDiceRoller();
-    bindTakeDamage();
     loadClassData();
     loadSpells();
     loadWeapons();     // calls recalcArmorBonuses() internally after armorData loads
     loadConditions();
     recalcArmorBonuses(); // initial pass with cached armorRating fields (before fetch)
-    updateXpDisplay();
     // Close drawer cleanly on boot (ensure inert state matches)
     closeDrawer();
 
@@ -5232,4 +3710,4 @@ document.addEventListener('DOMContentLoaded', () => {
             if (next) setActivePanel(next);
         }, { passive: true });
     })();
-});
+}));

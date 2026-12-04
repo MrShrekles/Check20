@@ -5,15 +5,16 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Unions | Armored Noir - Check20</title>
+    <link rel="stylesheet" href="styles/tokens.css">
     <link rel="stylesheet" href="styles/main.css">
     <link rel="stylesheet" href="styles/codex-ui.css">
     <link rel="stylesheet" href="styles/spells.css">
     <link rel="stylesheet" href="styles/unions.css">
     <link rel="icon" href="/assets/icons/favicon.png" type="image/png">
+    <script src="scripts/codex-ui.js" defer></script>
     <script src="scripts/sidebar.js" defer></script>
     <script src="scripts/header.js" defer></script>
     <script src="scripts/tooltips.js" defer></script>
-    <script src="scripts/codex-ui.js"></script>
     <script src="scripts/unions-data.js" defer></script>
     <script src="scripts/unions-render.js" defer></script>
     <script src="scripts/unions-ui.js" defer></script>
@@ -25,7 +26,8 @@
     <div id="sidebar-placeholder"></div>
 
     <main>
-        <div class="unions-sticky-header">
+        <img class="page-art page-art--pixel" src="assets/images/War.png" alt="A pixel battlefield" loading="lazy" decoding="async">
+        <div class="unions-sticky-header codex-toolbar">
             <div class="unions-toolbar">
                 <input id="unions-search" type="search" placeholder="Search unions, goods, features…" autocomplete="off" spellcheck="false" />
                 <select id="unions-sort">

@@ -199,15 +199,18 @@
     document.body.appendChild(casePanel);
 
     // ── CHECK PANEL ───────────────────────────────────────────────────────────
-    const CHECKS = ['Agility','Crafting','Influence','Intellect','Luck','Mental','Observation','Physical','Spirit','Stealth','Strength','Survival'];
+    // Built from the glossary each time it opens: the vocabulary loads after this
+    // script runs, and the panel must follow the glossary's checks.
     const checkPanel = document.createElement('div');
     checkPanel.id = 'forge-check-panel';
-    checkPanel.innerHTML = CHECKS.map(c =>
-        `<div class="sub-item sub-check" data-check="${c}">
-            <span>${c}</span>
-            <span class="check-suffix" data-check="${c} check">+ check</span>
-        </div>`
-    ).join('');
+    function buildCheckPanel() {
+        checkPanel.innerHTML = FORGE_VOCAB.checks().map(c =>
+            `<div class="sub-item sub-check" data-check="${escAttr(c)}">
+                <span>${escHtml(c)}</span>
+                <span class="check-suffix" data-check="${escAttr(c)} check">+ check</span>
+            </div>`
+        ).join('');
+    }
     document.body.appendChild(checkPanel);
 
     // ── ECONOMY PANEL ─────────────────────────────────────────────────────────
@@ -224,12 +227,12 @@
     document.body.appendChild(economyPanel);
 
     // ── CONDITION INLINE VIEWS ────────────────────────────────────────────────
-    const CONDITION_CATS = {
-        'Corpus':    ['Bleeding','Broken','Concussion','Coughing','Dislocation','Pinned','Prone','Slowed'],
-        'Cognition': ['Blind','Charmed','Confused','Deaf','Fear'],
-        'Special':   ['Intangible','Invisible'],
-        'Major':     ['Constrained','Death','Exhaustion','Exposed','Injured','Stunned','Unconscious'],
-    };
+    // Grouped from conditions.json; category order is the order first seen there.
+    function conditionCats() {
+        const cats = {};
+        for (const c of FORGE_VOCAB.conditions()) (cats[c.category || 'Other'] ||= []).push(c.name);
+        return cats;
+    }
 
     function setView(view) {
         toolbar.dataset.view = view;
@@ -238,7 +241,7 @@
 
     function buildCondCats() {
         const el = toolbar.querySelector('#tb-cats');
-        el.innerHTML = Object.keys(CONDITION_CATS).map(cat =>
+        el.innerHTML = Object.keys(conditionCats()).map(cat =>
             `<button class="tb-btn tb-cond-cat" data-cat="${cat}">${cat}</button>`
         ).join('');
         el.querySelectorAll('.tb-cond-cat').forEach(btn => {
@@ -252,7 +255,7 @@
 
     function buildCondList(cat) {
         const el = toolbar.querySelector('#tb-cond-items');
-        el.innerHTML = CONDITION_CATS[cat].map(c =>
+        el.innerHTML = (conditionCats()[cat] || []).map(c =>
             `<button class="tb-btn tb-cond-item" data-condition="${c}">${c}</button>`
         ).join('');
         el.querySelectorAll('.tb-cond-item').forEach(btn => {
@@ -264,7 +267,7 @@
         });
     }
 
-    buildCondCats();
+    // (buildCondCats() runs when the Condition button is pressed, once vocab is loaded)
 
     // ── LOCAL STATE ───────────────────────────────────────────────────────────
     let activeEl   = null;   // the focused .field-input
@@ -412,15 +415,16 @@
     toolbar.querySelector('.tb-check').addEventListener('mousedown', e => {
         e.preventDefault();
         e.stopPropagation();
+        buildCheckPanel();
         toggleSub(checkPanel, e.currentTarget);
     });
 
-    checkPanel.querySelectorAll('.sub-item').forEach(item => {
-        item.addEventListener('mousedown', e => {
-            e.preventDefault();
-            const suffix = e.target.closest('.check-suffix');
-            apply(suffix ? suffix.dataset.check : item.dataset.check);
-        });
+    checkPanel.addEventListener('mousedown', e => {
+        const item = e.target.closest('.sub-item');
+        if (!item) return;
+        e.preventDefault();
+        const suffix = e.target.closest('.check-suffix');
+        apply(suffix ? suffix.dataset.check : item.dataset.check);
     });
 
     toolbar.querySelector('.tb-economy').addEventListener('mousedown', e => {

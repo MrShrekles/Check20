@@ -24,7 +24,7 @@
     "Eclipse": {
       "icon": "🌑", "category": "Elemental",
       "desc": "Shadow and dark magic drain life and light.",
-      "entries": ["+1 Damage", "+2 Damage", "Blind", "Deaf", "Raise upon Death", "Fear"]
+      "entries": ["+1 Damage", "+2 Damage", "Blind", "Deaf", "Raise on Death", "Fear"]
     },
     "Fire": {
       "icon": "🔥", "category": "Elemental",
@@ -49,7 +49,7 @@
     "Solar": {
       "icon": "☀️", "category": "Elemental",
       "desc": "Brilliant radiance smites the unholy and cleanses corruption.",
-      "entries": ["+1 Damage", "+2 Damage", "+3 Damage", "Blind", "Pinned", "Evil Banishment"]
+      "entries": ["+1 Damage", "+2 Damage", "+3 Damage", "Blind", "Pinned", "Banishment"]
     },
     "Thunder": {
       "icon": "🌩️", "category": "Elemental",

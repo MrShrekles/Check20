@@ -5,13 +5,14 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Crafting | Armored Noir - Check20</title>
+    <link rel="stylesheet" href="styles/tokens.css">
     <link rel="stylesheet" href="styles/main.css">
     <link rel="stylesheet" href="styles/codex-ui.css">
     <link rel="stylesheet" href="styles/spells.css">
     <link rel="stylesheet" href="styles/crafting.css">
     <link rel="icon" href="/assets/icons/favicon.png" type="image/png">
+    <script src="scripts/codex-ui.js" defer></script>
     <script src="scripts/main.js" defer></script>
-    <script src="scripts/codex-ui.js"></script>
     <script src="scripts/sidebar.js" defer></script>
     <script src="scripts/header.js" defer></script>
     <script src="scripts/tooltips.js" defer></script>
@@ -24,8 +25,9 @@
     <div id="sidebar-placeholder"></div>
 
     <main>
+        <img class="page-art page-art--pixel" src="assets/images/Power%20Line.png" alt="A pixel power line" loading="lazy" decoding="async">
         <!-- ── Toolbar ── -->
-        <div class="craft-toolbar">
+        <div class="craft-toolbar codex-toolbar">
             <button id="craft-expand-all">Expand all</button>
             <button id="craft-collapse-all">Collapse all</button>
             <div class="codex-size-wrap">

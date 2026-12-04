@@ -26,6 +26,7 @@ function renderEnchantedRow(item) {
             <span class="spell-row-name">${esc(item.name)}</span>
             <div class="spell-row-tags enc-tags">
                 <span class="enc-type-tag">${esc(item.type || '')}</span>
+                ${originChip(item.origin)}
                 ${checksHtml}
             </div>
             ${statHtml}

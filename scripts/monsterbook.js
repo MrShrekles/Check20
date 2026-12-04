@@ -64,17 +64,61 @@ async function loadMonsterBook() {
     }
 }
 
+// ── Monster types grouped by origin ──────────────────────────────────────────
+// A type (Undead, Brute...) mixes monsters of several origins, so each type is
+// filed under the origin most of its monsters share. Ties go to whichever
+// origin comes first in the canonical order (ORIGINS_ALL in origin-colors.js).
+let groupOriginMap = new Map();
+
+function originRank(key) {
+    const i = ORIGINS_ALL.indexOf(key);
+    return i === -1 ? ORIGINS_ALL.length + 1 : i;
+}
+
+function buildGroupOrigins() {
+    const tally = new Map();
+    bookData.forEach(m => {
+        if (!m._group) return;
+        const o = originClass(m.origin);
+        if (!tally.has(m._group)) tally.set(m._group, new Map());
+        const t = tally.get(m._group);
+        t.set(o, (t.get(o) || 0) + 1);
+    });
+    groupOriginMap = new Map();
+    tally.forEach((counts, group) => {
+        const best = [...counts.entries()]
+            .sort((a, b) => b[1] - a[1] || originRank(a[0]) - originRank(b[0]))[0][0];
+        groupOriginMap.set(group, best);
+    });
+}
+
+const groupOrigin = group => groupOriginMap.get(group) || "none";
+
+// origin first, then type name; "Other" last
+function compareGroups(a, b) {
+    if (a === "Other") return 1;
+    if (b === "Other") return -1;
+    return originRank(groupOrigin(a)) - originRank(groupOrigin(b)) || a.localeCompare(b);
+}
+
 function populateBookFilters() {
     const uniq = key => [...new Set(bookData.map(m => m[key]).filter(Boolean))].sort();
+    buildGroupOrigins();
 
-    // Group pills
+    // Group pills, clustered under their origin
     const pillContainer = document.getElementById("filterBookGroup");
     if (pillContainer) {
-        const groups = uniq("_group");
-        pillContainer.innerHTML = ["", ...groups].map(g =>
-            `<button class="group-pill${activeGroupFilter === g ? " active" : ""}" data-group="${g}">
-                ${g || "All"}
-            </button>`
+        const pill = g => `<button class="group-pill${activeGroupFilter === g ? " active" : ""}" data-group="${g}">${g || "All"}</button>`;
+        const byOrigin = new Map();
+        uniq("_group").sort(compareGroups).forEach(g => {
+            const o = groupOrigin(g);
+            if (!byOrigin.has(o)) byOrigin.set(o, []);
+            byOrigin.get(o).push(g);
+        });
+        pillContainer.innerHTML = pill("") + [...byOrigin].map(([o, groups]) =>
+            `<div class="book-origin-group" style="--pill-accent: var(--origin-${o})" title="${originLabel(o)}">
+                <span class="book-origin-label">${originLabel(o)}</span>${groups.map(pill).join("")}
+            </div>`
         ).join("");
         pillContainer.querySelectorAll(".group-pill").forEach(btn => {
             btn.addEventListener("click", () => {
@@ -146,6 +190,12 @@ function toggleCollapseAll() {
     renderBook();
 }
 
+/* Art over a type's header (S21). Pictures in assets/, web copies where big. */
+const GROUP_ART = {
+    Construct: { src: "assets/images/Constructs.png", alt: "Constructs" },
+    Dragon: { src: "assets/web/images/Check20%20Dragons%202.webp", alt: "Dragons", top: true },
+};
+
 function renderBook() {
     const out = document.getElementById("bookOutput");
     if (!bookFiltered.length) {
@@ -160,11 +210,7 @@ function renderBook() {
         groups.get(key).push(m);
     });
 
-    const sortedKeys = [...groups.keys()].sort((a, b) => {
-        if (a === "Other") return 1;
-        if (b === "Other") return -1;
-        return a.localeCompare(b);
-    });
+    const sortedKeys = [...groups.keys()].sort(compareGroups);
 
     out.innerHTML = "";
 
@@ -176,6 +222,16 @@ function renderBook() {
         header.className = "spell-group-header";
         const count = groups.get(key).length;
         header.textContent = `${key}  (${count})`;
+        const art = GROUP_ART[key];
+        if (art) {
+            const img = document.createElement("img");
+            img.className = "page-art" + (art.top ? " page-art--top" : "");
+            img.src = art.src;
+            img.alt = art.alt;
+            img.loading = "lazy";
+            img.decoding = "async";
+            grid.appendChild(img);
+        }
         grid.appendChild(header);
 
         groups.get(key).forEach(m => grid.appendChild(createBookRow(m)));
@@ -198,7 +254,7 @@ function groupAccentColor(group) {
 function createBookRow(m) {
     const row = document.createElement("div");
     row.className = "spell-row";
-    const accent = groupAccentColor(m._group);
+    const accent = m.origin ? originColor(m.origin) : groupAccentColor(m._group);
     if (accent) row.style.setProperty('--row-accent', accent);
 
     // ── Collapsed head ──
@@ -230,6 +286,7 @@ function createBookRow(m) {
                 ${m.origin  ? `<span class="mb-tag mb-tag-origin">${m.origin}</span>`  : ""}
                 ${m.rarity  ? `<span class="mb-tag mb-tag-rarity">${m.rarity}</span>`  : ""}
                 ${m.size    ? `<span class="mb-tag mb-tag-size">${m.size}</span>`       : ""}
+                ${m.silver  ? `<span class="mb-tag mb-tag-silver" title="Silvered weapons matter to this creature">🜛 Silver</span>` : ""}
             </div>
         </div>`;
 
@@ -334,6 +391,7 @@ function buildMonsterPacket(m) {
         description:    m.description     || "",
         environment:    m.environment     || "",
         behavior:       m.behavior        || "",
+        silver:         m.silver          || undefined,
         motivation:     m.motivation      || "",
         pl:             m.pl              ?? 1,
         check_physical: m.check_physical  ?? 0,
@@ -556,6 +614,7 @@ function openCardEdit(card, m) {
                 <span><strong>Env</strong> <input class="ce-environment" type="text" style="width:88px"></span>
                 <span><strong>Behav</strong> <input class="ce-behavior" type="text" style="width:88px"></span>
                 <span><strong>Motiv</strong> <input class="ce-motivation" type="text" style="width:88px"></span>
+                <label title="Silvered weapons matter to this creature"><input class="ce-silver" type="checkbox"> <strong>Silver</strong></label>
             </div>
             <div style="display:flex;gap:5px;flex-wrap:wrap">
                 <span><strong>Walk</strong> <input class="ce-walk"  type="number" min="0" style="width:46px"></span>
@@ -591,7 +650,7 @@ function openCardEdit(card, m) {
         <div class="feature-block" style="margin-bottom:6px">
             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px">
                 <span style="font-size:0.75em;font-weight:bold;letter-spacing:0.1em;text-transform:uppercase;color:var(--gold);opacity:0.7">Features</span>
-                <button class="ce-add-feat" style="font-size:0.78em;background:transparent;border:1px solid var(--theme-3);color:var(--cream,#f0e6cc);border-radius:3px;padding:2px 8px;cursor:pointer">+ Add</button>
+                <button class="ce-add-feat" style="font-size:0.78em;background:transparent;border:1px solid var(--teal-soft);color:var(--cream,#f0e6cc);border-radius:3px;padding:2px 8px;cursor:pointer">+ Add</button>
             </div>
             <ul class="ce-feats-list" style="padding:0;margin:0;list-style:none">
                 ${featList.map(() => featRowHtml()).join("")}
@@ -603,7 +662,7 @@ function openCardEdit(card, m) {
 
         <div style="display:flex;gap:6px">
             <button class="ce-save button">Save</button>
-            <button class="ce-cancel button" style="background:var(--theme-1)">Cancel</button>
+            <button class="ce-cancel button" style="background:var(--teal-deep)">Cancel</button>
         </div>
     `;
 
@@ -617,6 +676,7 @@ function openCardEdit(card, m) {
     q(".ce-description").value = m.description || "";
     q(".ce-environment").value = m.environment || "";
     q(".ce-behavior").value    = m.behavior    || "";
+    q(".ce-silver").checked    = !!m.silver;
     q(".ce-motivation").value  = m.motivation  || "";
     q(".ce-walk").value        = m.walk        || 0;
     q(".ce-fly").value         = m.fly         || 0;
@@ -692,6 +752,7 @@ function openCardEdit(card, m) {
             rarity:         get(".ce-rarity")      || undefined,
             environment:    get(".ce-environment") || undefined,
             behavior:       get(".ce-behavior")    || undefined,
+            silver:         q(".ce-silver")?.checked || undefined,
             motivation:     get(".ce-motivation")  || undefined,
             description:    get(".ce-description") || undefined,
             lore:           get(".ce-lore")        || undefined,
@@ -812,6 +873,7 @@ function addToBookFromGenerator(mon) {
         rarity:      dash(mon.rarity)      || undefined,
         environment: dash(mon.environment) || undefined,
         behavior:    dash(mon.behavior)    || undefined,
+        silver:      mon.silver            || undefined,
         motivation:  dash(mon.motivation)  || undefined,
         lairType:    dash(mon.lairType)    || undefined,
         description: dash(mon.description) || undefined,

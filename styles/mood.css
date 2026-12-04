@@ -1,0 +1,59 @@
+/* Table mood (one-sheet S13): the colour scheme the Narrator sets for the
+   whole table, worn by both apps.
+
+   scripts/check20/mood.js puts the variables and the class c20-mood on <html>
+   when a mood is on (and this viewer has not switched it off). It tints the
+   frame (the top bar, the side panel, the bottom nav) and the backdrop (a
+   veil at the screen's edges, never over the middle, never catching a
+   click). A character's own colours on their sheet are left alone, and so
+   are roll cards. Text in a mood colour uses the clamped -text-dark or
+   -text-light, as a character's colours do. Colours only through variables. */
+
+.c20-mood body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  pointer-events: none;
+  background: radial-gradient(ellipse at center, transparent 58%, var(--mood-veil) 100%);
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .c20-mood body::after {
+    display: none
+  }
+}
+
+/* The table: its top bar and the side panel's edge. */
+.c20-mood .topbar {
+  border-bottom-color: var(--mood-a1);
+  box-shadow: inset 0 -2px 0 var(--mood-a1-dim)
+}
+
+.c20-mood .side {
+  border-left-color: var(--mood-a1)
+}
+
+.c20-mood .side .tabs {
+  border-bottom-color: var(--mood-a1-mid)
+}
+
+/* The Companion: its top bar and bottom nav. */
+.c20-mood .app-topbar {
+  border-bottom: 1px solid var(--mood-a1);
+  box-shadow: inset 0 -2px 0 var(--mood-a1-dim)
+}
+
+.c20-mood .bottom-nav {
+  border-top: 1px solid var(--mood-a1);
+  box-shadow: inset 0 2px 0 var(--mood-a1-dim)
+}
+
+/* Its name, where an app shows one (the table's Map window). */
+.c20-mood .moodname {
+  color: var(--mood-a2-text-dark)
+}
+
+:root[data-theme="light"].c20-mood .moodname {
+  color: var(--mood-a2-text-light)
+}

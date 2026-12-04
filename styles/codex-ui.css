@@ -1,3 +1,5 @@
+@import url('origin-tokens.css');
+
 /* ═══════════════════════════════════════════════════════════
    CODEX UI - shared expandable-row list component
    Used by gear, spells, monster, species, unions, enchanted,
@@ -27,36 +29,11 @@
   display: flex;
   align-items: center;
   gap: .35rem;
-  font-size: .8rem;
-  color: var(--text-muted, #888);
 }
 .codex-size-btns {
   display: flex;
   gap: 2px;
 }
-.codex-size-btn {
-  padding: 2px 8px;
-  font-size: .75rem;
-  font-weight: 600;
-  background: transparent;
-  border: 1px solid var(--gold-1, #c8922a);
-  color: var(--text-muted, #888);
-  border-radius: var(--border-radius, 4px);
-  cursor: pointer;
-  transition: background .1s, color .1s;
-  box-shadow: none;
-  transform: none !important;
-}
-.codex-size-btn:hover {
-  background: var(--dark-2, #222);
-  color: var(--text-cream);
-}
-.codex-size-btn.active {
-  background: var(--gold-1, #c8922a);
-  color: var(--dark-1, #111);
-  border-color: var(--gold-2);
-}
-
 /* ── Section headers span all columns ── */
 .spell-group-header {
   grid-column: 1 / -1;
@@ -73,10 +50,10 @@
 /* ── Row (collapsed) ── */
 .spell-row {
   align-self: start;
-  background: var(--dark-2);
+  background: var(--surface);
   border: 1px solid rgba(255,255,255,.07);
   border-left: 3px solid var(--row-accent, transparent);
-  border-radius: var(--border-radius);
+  border-radius: var(--radius-md);
   overflow: hidden;
   transition: background .15s ease, border-color .15s ease;
 }
@@ -133,17 +110,17 @@
 .spell-row-tags span {
   font-size: var(--codex-tag-size, 0.65rem);
   padding: 2px 6px;
-  border-radius: 3px;
+  border-radius: var(--radius-xs);
   text-transform: uppercase;
   letter-spacing: 0.4px;
   color: var(--white);
 }
 
-.spell-row-tags .origin { background-color: var(--theme-1); }
+.spell-row-tags .origin { background-color: var(--teal-deep); }
 
 .spell-row-cost {
   font-size: var(--codex-cost-size, 0.75rem);
-  color: var(--text-cream);
+  color: var(--text-soft);
   font-family: monospace;
   margin-left: auto;
   white-space: nowrap;
@@ -172,7 +149,7 @@
   aspect-ratio: 16 / 9;
   object-fit: cover;
   object-position: center top;
-  background: var(--dark-2, #1a1a1a);
+  background: var(--surface, #1a1a1a);
 }
 
 /* Small pixel-art variant - centred, no stretch */
@@ -187,6 +164,13 @@
 }
 
 /* ── Codex art (smaller inline image variant, e.g. gear items) ── */
+/* The stand-in for an item with no art (S21): small, crisp, quiet. */
+.codex-art--none {
+  max-height: 96px;
+  image-rendering: pixelated;
+  opacity: .55;
+}
+
 .codex-art-wrap {
   width: 100%;
   margin-bottom: 0.75rem;
@@ -199,7 +183,7 @@
   max-height: 200px;
   width: auto;
   object-fit: contain;
-  border-radius: var(--border-radius);
+  border-radius: var(--radius-md);
   border: 1px solid var(--green-2);
   image-rendering: pixelated;
 }
@@ -208,9 +192,9 @@
 .spell-intent-block {
   margin: 0.55rem 0;
   padding: 0.55rem 0.75rem;
-  background: var(--dark-2);
+  background: var(--surface);
   border-left: 3px solid var(--green-3);
-  border-radius: 0 var(--border-radius) var(--border-radius) 0;
+  border-radius: 0 var(--radius-md) var(--radius-md) 0;
 }
 
 .spell-row.open .spell-intent-block:first-child {
@@ -234,16 +218,16 @@
 .intent-cost {
   font-size: 0.72rem;
   color: var(--white);
-  background: var(--dark-1);
+  background: var(--bg);
   border: 1px solid var(--green-3);
-  border-radius: 3px;
+  border-radius: var(--radius-xs);
   padding: 1px 5px;
   font-family: monospace;
 }
 
 .intent-meta {
   font-size: var(--codex-meta-size, 0.7rem);
-  color: var(--text-cream);
+  color: var(--text-soft);
   opacity: .75;
 }
 
@@ -267,10 +251,10 @@
 .spell-row-actions button {
   padding: 0.28rem 0.7rem;
   font-size: 0.75rem;
-  background: var(--dark-2);
-  color: var(--text-cream);
+  background: var(--surface);
+  color: var(--text-soft);
   border: 1px solid var(--green-3);
-  border-radius: var(--border-radius);
+  border-radius: var(--radius-md);
   cursor: pointer;
   transition: background .15s, color .15s;
 }
@@ -282,7 +266,7 @@
 
 .spell-row-actions button.copied {
   background: var(--gold);
-  color: var(--dark-2);
+  color: var(--surface);
   border-color: var(--gold);
 }
 
@@ -295,7 +279,7 @@
 .origin-tag {
   position: relative;
   padding: 2px 6px;
-  border-radius: var(--border-radius);
+  border-radius: var(--radius-md);
   font-size: 0.75rem;
   font-weight: bold;
   text-transform: uppercase;
@@ -304,24 +288,227 @@
   pointer-events: none;
 }
 
-.origin-tag.basic     { background-color: darkslategray; }
-.origin-tag.arcane    { background-color: darkcyan; }
-.origin-tag.tech      { background-color: darkblue; }
-.origin-tag.crystal   { background-color: rgb(79, 0, 0); }
-.origin-tag.nature    { background-color: #1b7a41; }
-.origin-tag.vozian    { background-color: #502379; }
-.origin-tag.chrono    { background-color: #8a5408; }
-.origin-tag.chaos     { background-color: #331f0e; }
-.origin-tag.life      { background-color: #6b2a6a; }
-.origin-tag.elemental { background-color: #275c65; }
-.origin-tag.dragon    { background-color: #ff5500; }
-.origin-tag.celestial { background-color: #7a4000; }
-.origin-tag.fey       { background-color: #aa44aa; }
+/* Origin pill colours live in origin-tokens.css - imported at the top of this file. */
 
-.origin-tag.all {
-  background-color: rgb(255, 255, 255);
-  color: rgb(0, 0, 0);
-  text-shadow: none;
+/* ═══════════════════════════════════════════════════════════════════════
+   CODEX TOOLBAR SKIN  -  one art-deco look for every Codex page's toolbar
+   ───────────────────────────────────────────────────────────────────────
+   Add class="codex-toolbar" to a page's toolbar (and to a filter panel
+   that drops out of it). This layer only sets appearance: fonts, colours,
+   borders, button shape. Layout (flex, wrap, widths, sticky) stays with
+   each page's own stylesheet.
+
+   Page stylesheets style their toolbars through IDs (#sort-toggles button,
+   #lineage-tabs .tab ...), which would beat a plain class. So the skin is
+   written as :is(.codex-toolbar, #cx#cx): :is() takes the specificity of
+   its strongest argument, which lifts every rule here to two-ID weight
+   without needing !important. #cx never exists; it is only a weight.
+   Colours come from the header's --deco-* tokens (styles/header.css).
+   ═══════════════════════════════════════════════════════════════════════ */
+
+:is(.codex-toolbar, #cx#cx) {
+    --cx-ink: var(--deco-ink, #0a0907);
+    --cx-lacquer: var(--deco-lacquer, #15120d);
+    --cx-lacquer-hi: var(--deco-lacquer-hi, #2a241a);
+    --cx-gold: var(--deco-gold, #c9a24a);
+    --cx-gold-hi: var(--deco-gold-hi, #f2d98f);
+    --cx-gold-lo: var(--deco-gold-lo, #6b5222);
+    --cx-cream: var(--deco-cream, #e6d3a8);
+    --cx-font: var(--deco-label, "Josefin Sans", "Candara", sans-serif);
+    --cx-plate: linear-gradient(to bottom, var(--cx-gold-hi), var(--cx-gold) 60%, #9a7428);
+    --cx-key: linear-gradient(to bottom, var(--cx-lacquer-hi), var(--cx-ink));
+
+    background: linear-gradient(var(--cx-lacquer), var(--cx-ink));
+    border-color: var(--cx-gold-lo);
+    border-bottom: 1px solid var(--cx-gold-lo);
+    box-shadow: 0 6px 14px rgba(0, 0, 0, .5);
+    font-family: var(--cx-font);
+    text-shadow: none;
 }
 
-.origin-tag.none { background-color: #999; }
+/* inner rows and button groups: no boxes of their own, the toolbar is the box */
+:is(.codex-toolbar, #cx#cx) :is(div, nav):not(.codex-toolbar) {
+    background: none;
+    border-radius: 0;
+    box-shadow: none;
+    border-color: rgba(107, 82, 34, .45);
+}
+
+/* ── Buttons: one square, bevelled key style ── */
+:is(.codex-toolbar, #cx#cx) button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 28px;
+    margin: 0;
+    padding: 1px 11px 0;
+    font-family: var(--cx-font);
+    font-size: .7rem;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    color: var(--cx-cream);
+    background: var(--cx-key);
+    border: 1px solid var(--cx-gold-lo);
+    border-radius: 0;
+    box-shadow: inset 0 1px 0 rgba(242, 217, 143, .1);
+    opacity: 1;
+    filter: none;
+    transform: none;
+    cursor: pointer;
+    transition: color .12s, border-color .12s, background .12s, opacity .12s;
+}
+
+:is(.codex-toolbar, #cx#cx) button:hover,
+:is(.codex-toolbar, #cx#cx) button:focus-visible {
+    position: relative;
+    z-index: 1;
+    outline: none;
+    color: var(--cx-gold-hi);
+    background: var(--cx-key);
+    border-color: var(--cx-gold);
+    transform: none;
+}
+
+/* The "Filters" toggle on gear, monsters and enchanted is for phones only
+   (toolbar-mobile.css); the button rule above would otherwise show it on desktop. */
+:is(.codex-toolbar, #cx#cx) .toolbar-toggle-btn { display: none; }
+
+@media (max-width: 680px) {
+    :is(.codex-toolbar, #cx#cx) .toolbar-toggle-btn { display: flex; }
+}
+
+/* selected: the gold plate */
+:is(.codex-toolbar, #cx#cx) button:is(.active, .open, [aria-expanded="true"], [aria-pressed="true"]) {
+    position: relative;
+    z-index: 2;
+    color: var(--cx-ink);
+    background: var(--cx-plate);
+    border-color: #fff3c8;
+}
+
+:is(.codex-toolbar, #cx#cx) button:is(.active, .open) img { filter: brightness(0); }
+
+/* Multi-select filter pills start all "on", so on = gold outline, off = dimmed;
+   a whole panel of gold plates would drown the one you just picked. */
+:is(.codex-toolbar, #cx#cx) .toggle-btn.active {
+    color: var(--cx-gold-hi);
+    background: var(--cx-key);
+    border-color: var(--cx-gold);
+}
+
+:is(.codex-toolbar, #cx#cx) .toggle-btn.dim { opacity: .4; }
+
+/* Origin-coloured keys (class codex filter pills, spellbook origin tabs).
+   Colours come from origin-tokens.css via --pill-accent. Off: a colour bar
+   on the left. On: the key fills with the origin colour. */
+:is(.codex-toolbar, #cx#cx) :is(.toggle-btn.origin-pill, .origin-tab[style*="--pill-accent"]) {
+    border-left: 4px solid var(--pill-accent, #999);
+}
+
+:is(.codex-toolbar, #cx#cx) .toggle-btn.origin-pill.active {
+    background: linear-gradient(to bottom, color-mix(in srgb, var(--pill-accent, #999) 30%, var(--cx-lacquer-hi)), var(--cx-ink));
+}
+
+:is(.codex-toolbar, #cx#cx) .origin-tab.active[style*="--pill-accent"] {
+    color: var(--cx-cream);
+    text-shadow: 0 1px 2px #000;
+    background: linear-gradient(to bottom, color-mix(in srgb, var(--pill-accent) 88%, #fff), color-mix(in srgb, var(--pill-accent) 70%, #000));
+    border-color: color-mix(in srgb, var(--pill-accent) 60%, var(--cx-gold-hi));
+    border-left-color: var(--pill-accent);
+    /* black and near-black origins (void, death, chaos) need a gold ring to show */
+    box-shadow: inset 0 0 0 1px rgba(242, 217, 143, .35);
+}
+
+/* ── Segmented groups: short option sets read as one control ── */
+:is(.codex-toolbar, #cx#cx) :is(.codex-seg, #sort-toggles, #intent-toggles, .enchanted-type-tabs, .book-origin-group,
+    .codex-size-btns, .size-btns, .gear-filter-row, .gear-filter-chips, .gear-sort-toggles, .gear-size-toggles) {
+    gap: 0;
+    overflow: visible;
+}
+
+/* enchanted's type tabs had a frame around the group; the keys carry their own now */
+:is(.codex-toolbar, #cx#cx) .enchanted-type-tabs { border: 0; }
+
+:is(.codex-toolbar, #cx#cx) :is(.codex-seg, #sort-toggles, #intent-toggles, .enchanted-type-tabs, .book-origin-group,
+    .codex-size-btns, .size-btns, .gear-filter-row, .gear-filter-chips, .gear-sort-toggles, .gear-size-toggles) button + button {
+    margin-left: -1px;
+}
+
+/* long tag lists (lineages, origins, monster types) wrap as separate keys */
+:is(.codex-toolbar, #cx#cx) :is(#lineage-tabs, #origin-toggles, #realm-tabs, .book-group-pills, .enchanted-check-filter, .filter-group) {
+    gap: 4px;
+}
+
+/* ── Size picker: squares ── */
+:is(.codex-toolbar, #cx#cx) :is(.codex-size-btn, .size-btn) {
+    width: 30px;
+    padding: 1px 0 0;
+    font-size: .8rem;
+}
+
+/* ── Search fields and dropdowns ── */
+:is(.codex-toolbar, #cx#cx) :is(input[type="search"], input[type="text"], select) {
+    height: 30px;
+    box-sizing: border-box;
+    margin: 0;
+    padding: 1px 10px 0;
+    font-family: var(--cx-font);
+    font-size: .8rem;
+    font-weight: 600;
+    letter-spacing: .04em;
+    color: var(--cx-cream);
+    background: var(--cx-ink);
+    border: 1px solid var(--cx-gold-lo);
+    border-radius: 0;
+    box-shadow: inset 0 2px 4px rgba(0, 0, 0, .6);
+    outline: none;
+}
+
+:is(.codex-toolbar, #cx#cx) select { padding-right: 6px; cursor: pointer; }
+:is(.codex-toolbar, #cx#cx) select option { background: var(--cx-lacquer); color: var(--cx-cream); }
+
+:is(.codex-toolbar, #cx#cx) :is(input[type="search"], input[type="text"])::placeholder {
+    color: var(--cx-cream);
+    opacity: .4;
+}
+
+:is(.codex-toolbar, #cx#cx) :is(input[type="search"], input[type="text"], select):is(:hover, :focus) {
+    border-color: var(--cx-gold);
+}
+
+:is(.codex-toolbar, #cx#cx) :is(input[type="search"], input[type="text"]):focus {
+    box-shadow: inset 0 2px 4px rgba(0, 0, 0, .6), 0 0 0 1px var(--cx-gold-lo);
+}
+
+/* ── Labels and counts: small gold caps ── */
+:is(.codex-toolbar, #cx#cx) :is(.control-label, .codex-size-wrap > span, .card-size-wrap > span, .filter-group h4) {
+    margin: 0 8px 0 0;
+    font-family: var(--cx-font);
+    font-size: .66rem;
+    font-weight: 700;
+    letter-spacing: .16em;
+    text-transform: uppercase;
+    color: var(--cx-gold);
+    opacity: 1;
+}
+
+:is(.codex-toolbar, #cx#cx) :is([id$="-count"], .spell-count, .enchanted-count, .unions-count, .gear-count, .search-count) {
+    font-family: var(--cx-font);
+    font-size: .72rem;
+    font-weight: 700;
+    letter-spacing: .08em;
+    color: var(--cx-gold);
+    opacity: 1;
+}
+
+/* the "Filters" toggles' active-filter dot */
+:is(.codex-toolbar, #cx#cx) :is(.filter-pip, .toolbar-toggle-pip) { background: currentColor; }
+:is(.codex-toolbar, #cx#cx) .has-filters :is(.filter-pip, .toolbar-toggle-pip) {
+    background: var(--cx-gold-hi);
+    box-shadow: 0 0 5px var(--cx-gold);
+    opacity: 1;
+}

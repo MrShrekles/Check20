@@ -1,0 +1,268 @@
+/* The Check20 character model.
+
+   Shaped to match active-sheet's character so the two stay in step, but
+   flattened: active-sheet holds one character in a module-level `state`,
+   while a table holds many in `state.chars[]`.
+
+   Everything here is plain data that survives JSON.stringify — no Sets, no
+   Maps — because a character is saved verbatim inside the table file.
+
+   The rules themselves — check totals, wounds, Mana, the casting check,
+   movement, damage, healing, step grants — moved to the shared folder in
+   G0.2 (scripts/check20/ at the site root), where the companion app reads the
+   same code. They are re-exported below, so every module here still imports
+   them from './character.js'. What stays is the table's own business: making
+   a character, keeping it reconciled, migrating old saves, gear, the import
+   from the phone, and feature edits. */
+
+import {
+  CHECK_KEYS,
+} from '../../scripts/check20/rules.js';
+import {
+  woundsMax, manaMax, manaKnown, classResGain, recalcGear,
+} from '../../scripts/check20/character.js';
+import { SHAPE, toCanonical, pruneDurations } from '../../scripts/check20/shape.js';
+import { readStatLines } from '../../scripts/check20/inventory.js';
+import { grantOpeningSteps } from '../../scripts/check20/identity.js';
+
+/* Feature edits are part of the one character shape (G0.3), so they live
+   with it in scripts/check20/shape.js and the phone uses the same code. */
+export {
+  withOverride, setOverride, clearOverride, isOverridden, setHideRoll, FEATURE_FIELDS,
+} from '../../scripts/check20/shape.js';
+
+/* Re-exported for the rest of the table. The ones this file also uses itself
+   are imported above as well, since a re-export does not bind a local name. */
+export {
+  CHECKS, ALL_CHECKS, CHECK_KEYS, checkLabel, checkKey, CHECK_CAP, stepKey, isFreeStep,
+} from '../../scripts/check20/rules.js';
+export {
+  checkTotal, woundsMax, manaMax, manaKnown, classResGain,
+  manaBase, manaInfo, castingCheck, castingSource, spellcastingOf, setClassSources,
+  movement, lowLight, applyDamage, heal,
+  allGains, checkGain, manaGain, unassignedSteps, checkAtCap, checkPointsTotal,
+  recalcGear, parseCheckMods, isArmor, armorRating, bulkStatus, equipMoveBonus, equipLowlightBonus,
+} from '../../scripts/check20/character.js';
+
+export const TOKEN_COLORS = ['#af8000', '#4c6e6e', '#a45e3b', '#7a9a5e', '#8a6bb5', '#d9b382'];
+
+function blankChecks() {
+  const out = {};
+  for (const k of CHECK_KEYS) out[k] = { mod: 0, bonus: 0, armorBonus: 0 };
+  return out;
+}
+
+export function makeCharacter(seed = {}) {
+  return {
+    shape: SHAPE,
+    id: seed.id,
+    name: seed.name || '',
+    color: seed.color || TOKEN_COLORS[0],
+    open: true,
+
+    // identity
+    level: 1,
+    species: '', speciesLineage: '', speciesOption: '',
+    speciesFeature: null, speciesSubFeature: null,
+    classKey: '', pathName: '', talentName: '',
+    age: '', size: '', diet: '', language: '', motivation: '', trinket: '',
+    wealth: 0,
+
+    checks: blankChecks(),
+
+    res: {
+      hp: { current: 0, max: 0, bonus: 0 },
+      armor: { current: 0, max: 0, bonus: 0 },
+      mana: { current: 0, max: 0 },
+      classRes: { current: 0, max: 0, label: 'Resource' },
+      custom: [],
+    },
+    moveMod: 0,
+    lowlightMod: 0,
+
+    conditions: [],          // condition names, an array so it serialises
+    equipment: [],
+    favoriteSpells: [],
+    featureOverrides: {},
+
+    progression: { pathChecked: {}, talentChecked: {}, otherGains: [], xp: 0 },
+    notes: '',
+    npcs: [],
+  };
+}
+
+/** Recompute maxima and keep current values sane.
+
+    A character sitting at full health stays at full when a check raises the
+    maximum, which also covers a brand new character whose maxima are still 0.
+    A wounded character keeps the damage they have taken. */
+export function reconcile(ch) {
+  recalcEquipment(ch);
+  const wm = woundsMax(ch);
+
+  const hp = ch.res.hp;
+  const hpFull = hp.current >= hp.max;
+  hp.max = wm;
+  hp.current = hpFull ? wm : Math.min(hp.current, wm);
+
+  /* Mana waits for the class text. Until it has loaded, a Boneclad's maximum
+     reads as Spirit's alone, and clamping to that would throw away the Mana
+     the class gives — for good, since a pool that is not full stays where it
+     was clamped. So it is left exactly as it was until the maximum is known. */
+  if (manaKnown(ch)) {
+    const mm = manaMax(ch);
+    const mana = ch.res.mana;
+    const manaFull = mana.current >= mana.max;
+    mana.max = mm;
+    mana.current = manaFull ? mm : Math.min(mana.current, mm);
+  }
+  // Armor's maximum and its clamp are recalcEquipment's (recalcGear), above.
+  /* The class resource has a base the narrator sets and a total that includes
+     what steps have granted. `baseMax` is captured once, the first time this
+     runs, from whatever the character already had — without it, every
+     reconcile would add the grants on top of the previous total and the
+     resource would climb on its own. */
+  const cr = ch.res.classRes;
+  if (!Number.isFinite(cr.baseMax)) cr.baseMax = Number.isFinite(cr.max) ? cr.max : 0;
+  cr.max = Math.max(0, cr.baseMax + classResGain(ch));
+  cr.current = Math.min(cr.current, cr.max);
+  return ch;
+}
+
+/* ---- migration ----
+   Two older shapes exist: v1 D&D-style characters, and the Check20 shell the
+   VTT used before this model (checks keyed by label, flat resources). */
+
+export function migrateCharacter(ch) {
+  if (ch && ch.res && ch.checks && ch.checks.agi) {   // already current
+    // The table's shape is the canonical one (G0.3); only the marker was missing.
+    ch.shape = SHAPE;
+    readStatLines(ch);   // a kit's written stat line into its fields (S6b A4)
+    return ch;
+  }
+  if (!ch) return makeCharacter({});
+  const out = tableCharacter(toCanonical(ch), { id: ch.id, color: ch.color });
+  out.open = ch.open ?? false;
+  return reconcile(out);
+}
+
+/* ---- any saved character, as one the table can use ----
+
+   The canonical shape is the table's own, so this only fills in what a
+   character from elsewhere may lack (the defaults makeCharacter gives), gives
+   every gear row the id the table's lists key on, and reads the older single
+   accent colour. */
+
+/**
+ * @param {object} canon  a canonical character (toCanonical's output)
+ * @param {{ id?: string, color?: string }} [seed]
+ */
+export function tableCharacter(canon, { id, color } = {}) {
+  const base = makeCharacter({ id, name: canon?.name, color });
+  const ch = { ...base, ...(canon || {}) };
+  if (id !== undefined) ch.id = id;
+  if (!ch.color) ch.color = base.color;
+  ch.res = { ...base.res, ...(canon?.res || {}) };
+  ch.progression = { ...base.progression, ...(canon?.progression || {}) };
+  ch.wealth = ch.wealth ?? ch.gold ?? 0;
+  ch.equipment = (ch.equipment || []).map((e, i) => (e && !e.id ? { ...e, id: `as${i}` } : e));
+  // The player's two colours. The sheet rail wears them (theme.js applyAccent).
+  const t = ch.theme;
+  if (t && (t.a1 || t.a2 || t.accent)) ch.theme = { a1: t.a1 || t.accent || '', a2: t.a2 || '' };
+  else delete ch.theme;
+  return ch;
+}
+
+/**
+ * A fresh load of a character the table already holds.
+ *
+ * `next` is the truth for everything it carries. What it does not carry is
+ * kept from `prev`: the token colour, whether the card was open, and anything
+ * the table set that the other copy has never heard of (a casting-check or
+ * Mana override, a feature edit, a recovery setting). Replacing the character
+ * wholesale used to wipe all of those on every reload.
+ */
+export function loadInto(prev, next) {
+  if (!prev) return next;
+  const out = { ...prev, ...next };
+  out.color = prev.color || next.color;
+  out.open = prev.open ?? next.open;
+  out.res = { ...prev.res, ...next.res };
+  for (const k of ['hp', 'armor', 'mana', 'classRes']) {
+    if (prev.res?.[k] && next.res?.[k]) out.res[k] = { ...prev.res[k], ...next.res[k] };
+  }
+  out.featureOverrides = { ...(prev.featureOverrides || {}), ...(next.featureOverrides || {}) };
+  if (prev.recovery || next.recovery) out.recovery = { ...(prev.recovery || {}), ...(next.recovery || {}) };
+  return pruneDurations(out);
+}
+
+/* ---- equipment ----
+   Gear feeds back into the sheet: armor and shield ratings make the armor
+   maximum (plus the hand-set `res.armor.bonus`), and "Stealth +1" style
+   strings on worn gear move the matching check. One-sheet S3 made this one
+   rule for both apps: recalcGear(), parseCheckMods(), isArmor() and
+   bulkStatus() live in scripts/check20/character.js and are re-exported
+   above. recalcEquipment keeps its name for the callers here. */
+
+/** Recompute armor rating and per-check armor bonuses from equipment. */
+export const recalcEquipment = ch => { recalcGear(ch); };
+
+/* Damage and healing are in scripts/check20/character.js, re-exported above. */
+
+/* ---- loading the player's character ----
+
+   Until G0.3 this was an import: the phone's save, read off localStorage on
+   the same device, translated field by field into the table's shape — and
+   whatever it did not translate (Press On already spent, feature edits, the
+   step grants on a two-opening-step path) was lost. Now there is one shape
+   (scripts/check20/shape.js), and this is a load: any saved character,
+   phone or cloud or table, through toCanonical, then the table's defaults.
+
+   `stepsOf` finds an entry's steps in class-new.json. With it, the phone's
+   step keys convert exactly, even for Bannerlord, Boneclad and Demonologist;
+   without it they are j + 1, which is right for every other entry and is
+   corrected on the next load that has the data. */
+
+/**
+ * The table character for any saved character, or null if there is none.
+ * @param {object} saved  the phone's save, a cloud character, or a table one
+ * @param {{ id?: string, color?: string, stepsOf?: Function, classFeatures?: Function }} [opts]
+ */
+export function fromActiveSheet(saved, { id, color, stepsOf, classFeatures } = {}) {
+  if (!saved || (saved.char === undefined && saved.shape === undefined && !saved.res)) return null;
+  const canon = toCanonical(saved, { stepsOf, classFeatures });
+  if (!canon) return null;
+  if (!canon.name) canon.name = 'Player';
+  const ch = tableCharacter(canon, { id, color });
+  grantOpeningSteps(ch);
+  ch.fromActiveSheet = true;
+  return reconcile(ch);
+}
+/* ---- path and talent steps ----
+
+   Step 0 is what choosing a path or talent gives you: granted, never bought,
+   never given back. It lives here rather than in progression.js because both
+   the Progression panel and the Features panel need to agree on it, and
+   progression.js already imports features.js. `stepKey` and `isFreeStep`
+   themselves are shared, in scripts/check20/rules.js. */
+
+/* grantOpeningSteps moved to scripts/check20/identity.js (one-sheet S8): choosing a path or
+   talent grants it there. Re-exported for the table, and imported for makeCharacter below. */
+export { grantOpeningSteps };
+
+/* What a step grants (+1 check, +1 Mana or +1 Class Resource, D12) is shared:
+   allGains, checkGain, manaGain, classResGain, unassignedSteps, checkAtCap and
+   checkPointsTotal live in scripts/check20/ and are re-exported above. */
+
+/* ---- features a character has changed ----
+
+   Features come out of class-new.json and species.json, which are shared and
+   read-only, so a change is stored against the character, keyed by the
+   feature, and merged over the written version when read. Only changed fields
+   are kept, so a later edit to the data still reaches a character who only
+   rewrote the flavour text.
+
+   withOverride, setOverride, clearOverride, isOverridden and setHideRoll moved
+   to scripts/check20/shape.js in G0.3 and are re-exported at the top of this
+   file: the phone stores its edits in this same form now, under the same keys
+   (see featureKeyByName there), so the code that reads them is shared too. */

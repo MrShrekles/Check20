@@ -1,0 +1,500 @@
+/* ============ top bar ============ */
+.topbar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 12px;
+  background: linear-gradient(180deg, var(--teal-deep), var(--surface));
+  border-bottom: 2px solid var(--gold-dark);
+  box-shadow: var(--shadow);
+  flex-wrap: wrap;
+  z-index: 20
+}
+
+.wordmark {
+  font-family: var(--font-head);
+  font-weight: 700;
+  font-size: calc(17px * var(--fs));
+  color: var(--gold-bright);
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  white-space: nowrap;
+  user-select: none
+}
+
+.wordmark small {
+  display: block;
+  font-family: var(--font-body);
+  font-size: calc(9px * var(--fs));
+  font-weight: 400;
+  color: var(--cream);
+  letter-spacing: 4px;
+  margin-top: -2px
+}
+
+.tablename {
+  font-size: calc(14px * var(--fs));
+  color: var(--text-soft);
+  border-bottom: 1px dashed var(--teal-soft);
+  padding: 0 4px;
+  min-width: 60px;
+  outline: none
+}
+
+.tablename:focus {
+  border-color: var(--gold-dark)
+}
+
+.toolgroup {
+  display: flex;
+  gap: 2px;
+  background: var(--bg);
+  border: 1px solid var(--edge);
+  border-radius: var(--radius-pointer);
+  padding: 2px
+}
+
+.tool {
+  padding: 4px 9px;
+  border-radius: var(--radius-sm);
+  color: var(--cream);
+  font-size: calc(12px * var(--fs));
+  letter-spacing: .5px;
+  display: flex;
+  align-items: center;
+  gap: 5px
+}
+
+.tool svg {
+  width: 15px;
+  height: 15px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round
+}
+
+.tool:hover {
+  color: var(--gold-bright)
+}
+
+.tool.on {
+  background: var(--teal);
+  color: var(--gold-bright);
+  box-shadow: inset 0 0 0 1px var(--teal-soft)
+}
+
+.spacer {
+  flex: 1
+}
+
+.tb-ctl {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: calc(11px * var(--fs));
+  letter-spacing: .5px;
+  color: var(--cream)
+}
+
+.tb-ctl input[type=number] {
+  width: 54px;
+  font-family: var(--font-mono);
+  font-size: calc(12px * var(--fs))
+}
+
+.toggle {
+  width: 32px;
+  height: 17px;
+  border-radius: var(--radius-pointer);
+  background: var(--edge);
+  position: relative;
+  transition: .15s;
+  flex: none;
+  cursor: pointer
+}
+
+.toggle::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 13px;
+  height: 13px;
+  border-radius: var(--radius-round);
+  background: var(--cream);
+  transition: .15s
+}
+
+.toggle.on {
+  background: var(--gold-dark)
+}
+
+.toggle.on::after {
+  left: 17px;
+  background: var(--bg)
+}
+
+.tbbtn {
+  padding: 4px 11px;
+  border: 1px solid var(--teal-soft);
+  border-radius: var(--radius-sm);
+  font-size: calc(11px * var(--fs));
+  letter-spacing: .5px;
+  color: var(--text-soft);
+  background: var(--teal-deep)
+}
+
+.tbbtn:hover {
+  color: var(--gold-bright);
+  border-color: var(--gold-dark);
+  box-shadow: 0 0 6px rgba(255, 215, 0, .2)
+}
+
+/* the wordmark is also the way back to the lobby */
+a.wordmark {
+  text-decoration: none
+}
+
+a.wordmark:hover {
+  text-shadow: 0 0 10px rgba(255, 215, 0, .35), 1px 1px 1px black
+}
+
+/* ============ room badge ============ */
+
+.roombadge {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 3px 4px 3px 9px;
+  background: var(--bg);
+  border: 1px solid var(--teal);
+  border-radius: var(--radius-pointer)
+}
+
+.roombadge[hidden] {
+  display: none
+}
+
+.rbmode {
+  font-size: calc(9.5px * var(--fs));
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+  color: var(--cream)
+}
+
+.rbcode {
+  font-family: var(--font-mono);
+  font-size: calc(12px * var(--fs));
+  letter-spacing: 2px;
+  padding: 1px 6px;
+  border-radius: var(--radius-sm);
+  background: var(--teal-deep);
+  border: 1px solid var(--teal);
+  color: var(--gold-bright)
+}
+
+.rbcode:hover {
+  border-color: var(--gold-dark)
+}
+
+.rbname {
+  font-size: calc(12px * var(--fs));
+  color: var(--text-soft);
+  max-width: 220px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap
+}
+
+.rbname:empty {
+  display: none
+}
+
+.rbname.off {
+  color: var(--rust-text);
+  font-style: italic
+}
+
+.rbleave {
+  font-size: calc(11px * var(--fs));
+  color: var(--cream);
+  text-decoration: none;
+  padding: 2px 7px;
+  border-radius: var(--radius-sm)
+}
+
+.rbleave:hover {
+  color: var(--gold-bright);
+  background: var(--teal-deep)
+}
+
+/* ============ player mode ============
+   A player keeps Select and Pan, sees the map in player view, and has no way
+   to edit the narrator's table. */
+
+body.mode-player #buildFold,
+body.mode-player #layersPanel,
+body.mode-player #winMonsters,
+body.mode-player #winGens,
+body.mode-player #winSheet,
+body.mode-player .railrule,
+body.mode-player #loadBtn,
+body.mode-player .tablename,
+body.mode-player .tb-ctl:has(#pvToggle),
+body.mode-player .scenebar,
+body.mode-player .subbar {
+  display: none !important
+}
+
+/* `#charAdd` used to be hidden here. A player could not make a character at
+   all, which made a link to a table a dead end for anyone without the phone
+   app. They can now, and `syncAddButton()` hides it once they have one. */
+
+/* A player keeps the order — whose turn it is, is the table's, not the
+   narrator's — so the rail is not empty and the rule above it would be a line
+   over one button. */
+body.mode-player .winbuttons {
+  margin-top: 7px
+}
+
+/* theme toggle — still on the lobby, where there is no settings menu */
+.themebtn {
+  min-width: 30px;
+  font-size: calc(14px * var(--fs));
+  line-height: 1
+}
+
+/* ============ settings menu ============
+   The gear sits at the right end of the bar; its panel hangs beneath it. */
+
+.setwrap {
+  position: relative
+}
+
+.setbtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px 8px;
+  color: var(--cream)
+}
+
+.setbtn svg {
+  width: 16px;
+  height: 16px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.7;
+  stroke-linecap: round
+}
+
+.setbtn:hover,
+.setbtn[aria-expanded=true] {
+  color: var(--gold-bright)
+}
+
+.setbtn[aria-expanded=true] {
+  border-color: var(--gold-dark);
+  background: var(--teal)
+}
+
+.settingspop[hidden] {
+  display: none
+}
+
+.settingspop {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 60;
+  width: 272px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+  text-align: left;
+  background: var(--glass-solid, var(--bg));
+  border: 1px solid var(--teal);
+  border-radius: var(--radius-pointer);
+  box-shadow: var(--shadow-lg, 0 10px 34px rgba(0, 0, 0, .6))
+}
+
+.setgroup {
+  display: flex;
+  flex-direction: column;
+  gap: 7px
+}
+
+.setgroup+.setgroup {
+  border-top: 1px solid var(--edge);
+  padding-top: 12px
+}
+
+.setgroup h4 {
+  font-size: calc(9.5px * var(--fs));
+  font-weight: 400;
+  letter-spacing: 1.6px;
+  text-transform: uppercase;
+  color: var(--gold-dark)
+}
+
+.setrow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: calc(11.5px * var(--fs));
+  color: var(--text-soft)
+}
+
+.setrow.off {
+  opacity: .45
+}
+
+.setrow>label {
+  flex: none
+}
+
+.setrow .setseg {
+  flex: 1
+}
+
+.setrow input[type=number] {
+  width: 52px;
+  font-family: var(--font-mono);
+  font-size: calc(12px * var(--fs));
+  text-align: center
+}
+
+.setunit {
+  font-size: calc(11px * var(--fs));
+  color: var(--cream)
+}
+
+.setcheck {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: calc(12px * var(--fs));
+  color: var(--text-soft);
+  cursor: pointer
+}
+
+.setcheck input {
+  accent-color: var(--gold-dark);
+  width: 15px;
+  height: 15px;
+  cursor: pointer
+}
+
+.sethint {
+  font-size: calc(10.5px * var(--fs));
+  line-height: 1.45;
+  color: var(--cream);
+  opacity: .8
+}
+
+/* Whether any of this is actually connected.
+
+   The badge carried the room code and the room's name and said nothing about
+   sync. A sync that has failed then looks exactly like a quiet table, which is
+   the worst way for it to fail: you find out when a player says "I can't see
+   anything", twenty minutes in. */
+.rbsync {
+  font-family: var(--font-mono);
+  font-size: calc(9px * var(--fs));
+  letter-spacing: .8px;
+  text-transform: uppercase;
+  padding: 1px 6px;
+  border-radius: var(--radius-pointer);
+  color: var(--cream);
+  background: var(--teal-deep);
+  border: 1px solid var(--teal);
+  white-space: nowrap
+}
+
+.rbsync[data-state="live"] {
+  color: var(--ok);
+  border-color: color-mix(in srgb, var(--ok) 40%, transparent)
+}
+
+.rbsync[data-state="following"] {
+  color: var(--gold-bright);
+  border-color: var(--gold-deep)
+}
+
+.rbsync[data-state="sending"] {
+  color: var(--gold-dark);
+  border-color: var(--gold-deep)
+}
+
+.rbsync[data-state="offline"] {
+  color: var(--danger);
+  border-color: var(--danger-bg-strong)
+}
+
+/* Signed out, in a room.
+
+   This used to say "offline", which is a different problem: offline is
+   nothing you can do anything about, and signed out is one click from
+   working. A player following a room link had no reason to think signing in
+   was the answer. */
+
+/* ── the invite ───────────────────────────────────────────────────
+   Reading six characters out over voice chat and having somebody type
+   them into a lobby was the whole join flow, and every step of it was a
+   chance to mishear a letter. This is one click and a paste. */
+
+.rbinvite {
+  padding: 1px 8px;
+  font: inherit;
+  font-size: calc(10px * var(--fs));
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: var(--bg);
+  background: var(--gold-dark);
+  border: 1px solid var(--gold-dark);
+  border-radius: var(--radius-sm);
+  cursor: pointer
+}
+
+.rbinvite:hover {
+  background: var(--gold-bright);
+  border-color: var(--gold-bright)
+}
+
+/* The cards a room link opens onto: join (signed out), phone, bad room. */
+.joincard-back {
+  position: fixed; inset: 0; z-index: 9000;
+  display: flex; align-items: center; justify-content: center;
+  padding: 16px;
+  background: rgba(0, 0, 0, .6)
+}
+.joincard {
+  width: min(360px, 100%);
+  display: flex; flex-direction: column; gap: 10px;
+  padding: 18px;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--gold-deep);
+  border-radius: var(--radius-pointer);
+  box-shadow: var(--shadow-lg)
+}
+.joincard h2 { margin: 0; font-size: 1.1em; color: var(--gold-bright) }
+.joincard p { margin: 0; color: var(--text-muted) }
+.joincard .jclabel { font-size: .85em; color: var(--text-soft) }
+.joincard input {
+  padding: 8px; color: var(--text); background: var(--bg);
+  border: 1px solid var(--gold-deep); border-radius: var(--radius-sm)
+}
+.joincard .jcbtn {
+  display: block; box-sizing: border-box; text-align: center; text-decoration: none;
+  padding: 9px 12px; cursor: pointer;
+  color: var(--text); background: var(--teal);
+  border: 1px solid var(--gold-deep); border-radius: var(--radius-pointer)
+}
+.joincard .jcprimary { color: var(--gold-bright) }
+.joincard .jcbtn:hover:not(:disabled) { border-color: var(--gold-bright); background: var(--teal-soft) }
+.joincard .jcbtn:disabled { opacity: .6; cursor: default }
+.joincard .jcnote { font-size: .85em }

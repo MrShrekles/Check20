@@ -1,18 +1,6 @@
 // ── CURSE / DISEASE EDITOR (curses.json) ──────────────────────────────────────
 
 // ── DUPLICATE ─────────────────────────────────────────────────────────────────
-function duplicateCurse(idx) {
-    const original = state.data[idx];
-    if (!original) return;
-    const copy = JSON.parse(JSON.stringify(original));
-    copy.name = (original.name || 'Curse') + ' (Copy)';
-    state.data.splice(idx + 1, 0, copy);
-    state.filteredData = getVisibleData();
-    state.currentIndex = idx + 1;
-    renderGroupSelector(); renderEntryList(); renderEditor(); markUnsaved(); updateStatus();
-    showToast(`Duplicated "${original.name || 'entry'}"`, 'success');
-}
-
 // ── DOMAIN VALUES ─────────────────────────────────────────────────────────────
 const CRS_TYPE = ['curse', 'disease'];
 const CRS_SECTION_TYPE = ['numbered', 'list', 'table'];
@@ -21,25 +9,8 @@ function crsSourceOptions() {
 }
 
 // ── ORIGIN COLORS ──────────────────────────────────────────────────────────────
-// Mirrors the site's scripts/origin-colors.js standard - color is tied to
-// origin, not a per-entry override. Kept local since shek-forge doesn't load
-// the site's scripts.
-const CRS_ORIGIN_COLORS = {
-    basic: 'darkslategray', arcane: 'darkcyan', tech: 'darkblue',
-    crystal: 'rgb(79, 0, 0)', nature: '#1b7a41', vozian: '#502379',
-    chrono: '#8a5408', chaos: '#331f0e', life: '#6b2a6a',
-    elemental: '#275c65', dragon: '#ff5500', celestial: '#7a4000',
-    fey: '#aa44aa', none: '#999',
-};
-const CRS_ORIGIN_ALIAS = {
-    divine: 'celestial', infernal: 'dragon', undead: 'crystal',
-    plague: 'chrono', vampire: 'life',
-};
-function crsOriginColor(source) {
-    const key = String(source || '').trim().toLowerCase();
-    const cls = key in CRS_ORIGIN_COLORS ? key : (CRS_ORIGIN_ALIAS[key] || 'none');
-    return CRS_ORIGIN_COLORS[cls];
-}
+// Delegates to the site's canonical standard, served at /shared/origin-colors.js.
+function crsOriginColor(source) { return originColor(source); }
 
 // ── SECTION / STEP / REWARD MUTATIONS ─────────────────────────────────────────
 function crsAddSection(idx) {
@@ -434,7 +405,6 @@ registerEditor('curse', {
     groupKey:   () => 'type',
     entryTitle: (entry) => entry.name || '(unnamed)',
     entryRow:   curseEntryRow,
-    headerActions: (entry, idx) => `<button class="btn btn-ghost" onclick="duplicateCurse(${idx})" title="Duplicate this entry">⧉ Duplicate</button>`,
     newEntry: (group) => {
         const type = group || 'curse';
         if (type === 'disease') {

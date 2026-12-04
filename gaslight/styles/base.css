@@ -1,0 +1,147 @@
+/* The palette, the radii, the spacing scale, the type families and --fs live
+   in ../../styles/tokens.css, shared with the companion app, which table.html
+   and index.html load before this file. What is left here belongs to the table
+   alone. */
+
+:root {
+  /* The map's backdrop behind the canvas. */
+  --stage-bg: radial-gradient(ellipse at 50% 40%, #16201f 0%, #070a0a 100%);
+
+  /* ---- legacy names ----
+
+     The names this app used before tokens.css. Every rule in styles/ has been
+     moved to the new names; these stay so that a rule written on another
+     branch before the rename still resolves after a merge. Do not use them in
+     new rules. Remove once nothing greps for them. Map in docs/notes/G0.5.md. */
+  --panel: var(--glass);
+  --panel-solid: var(--glass-solid);
+  --radius: var(--radius-pointer);
+  --serif: var(--font-head);
+  --body: var(--font-body);
+  --mono: var(--font-mono);
+}
+
+:root[data-theme="light"] {
+  --stage-bg: radial-gradient(ellipse at 50% 40%, #fbf6e8 0%, #e8dfc9 100%);
+}
+
+/* The hidden attribute always wins. Without this, any rule that sets display
+   (flex, grid, block) silently overrides it, and toggling .hidden stops
+   hiding anything. That has bitten this app three times. */
+[hidden] {
+  display: none !important
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0
+}
+
+/* The reset above takes away the margin that centres a modal dialog, so the
+   handout and shown journal entries opened top left (2026-11-27). */
+dialog:modal {
+  margin: auto
+}
+
+html,
+body {
+  height: 100%
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  /* Split out of the `font` shorthand so the size can scale with the rest. */
+  font-family: var(--font-body);
+  font-size: calc(14px * var(--fs));
+  line-height: 1.45;
+  overflow: hidden;
+  text-shadow: var(--ink-shadow)
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: none;
+  cursor: pointer;
+  text-shadow: inherit
+}
+
+input,
+select,
+textarea {
+  font: inherit;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--edge);
+  border-radius: var(--radius-sm);
+  padding: 3px 7px;
+  outline: none;
+  text-shadow: none
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  border-color: var(--gold-dark)
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: var(--text-faint);
+  opacity: 1
+}
+
+/* The keyboard ring. A mouse click never shows it (that is what
+   :focus-visible is for); Tab always does, on anything that can be pressed.
+   Fields keep their own gold border on focus, so they are left out. */
+:where(button, a[href], summary, [role="button"], [role="tab"], [tabindex]:not([tabindex="-1"])):focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm)
+}
+
+:where(input, select, textarea):focus-visible {
+  border-color: var(--focus)
+}
+
+::selection {
+  background: rgb(var(--gold-rgb) / .35);
+  color: var(--text)
+}
+
+::-webkit-scrollbar {
+  width: 9px;
+  height: 9px
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--teal);
+  border-radius: var(--radius-sm)
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--teal-soft)
+}
+
+::-webkit-scrollbar-track {
+  background: transparent
+}
+
+.app {
+  display: flex;
+  flex-direction: column;
+  height: 100vh
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: .01ms !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important
+  }
+}

@@ -24,8 +24,8 @@ function genericAddArrayItem(idx, path) {
     renderEditor();
 }
 
-function genericAddField(idx) {
-    const key = prompt('New field name:');
+async function genericAddField(idx) {
+    const key = await prompt2('New field name:');
     if (!key?.trim()) return;
     const k = key.trim();
     if (Object.prototype.hasOwnProperty.call(state.data[idx], k)) {

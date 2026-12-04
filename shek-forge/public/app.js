@@ -14,6 +14,10 @@ const state = {
     currentIndex: -1, groups: [], currentGroup: 'All',
     fileType: 'generic',   // 'monster' | 'weapon' | 'armor' | 'generic'
     unsaved: false, autoUpdateEnabled: true,
+    baselineJson: '[]',   // entries as last loaded/saved: the base for entry-level merges
+    editSeq: 0, saving: false, saveQueued: false, conflict: false, lastSaved: null,   // autosave bookkeeping
+    version: null,   // content hash of the file as last loaded/saved, sent back on save
+    readOnly: false, readOnlyReason: '',   // set when the server says the form editor cannot round-trip this file
     currentFileModified: null, autoIntervalId: null, folderPath: '',
     weapons: { melee: [], ranged: [] },  // for monster weapon autocomplete
     duplicates: new Map(), dupField: null  // index -> matched value, for duplicate name/id detection
@@ -40,14 +44,24 @@ const TYPE_CONFIG = {
     vehicle: { icon: '🚗', label: 'Vehicles', bodyClass: 'type-vehicle', badgeClass: 'badge-vehicle', dotClass: 'dot-vehicle' },
     curse: { icon: '☽', label: 'Curses', bodyClass: 'type-curse', badgeClass: 'badge-curse', dotClass: 'dot-curse' },
     surge: { icon: '🜂', label: 'Surges', bodyClass: 'type-surge', badgeClass: 'badge-surge', dotClass: 'dot-surge' },
+    union: { icon: '⚒', label: 'Unions', bodyClass: 'type-union', badgeClass: 'badge-union', dotClass: 'dot-union' },
+    progression: { icon: '⬈', label: 'Progression', bodyClass: 'type-progression', badgeClass: 'badge-progression', dotClass: 'dot-progression' },
+    condition: { icon: '◈', label: 'Conditions', bodyClass: '', badgeClass: 'badge-generic', dotClass: 'dot-generic' },
+    god: { icon: '◈', label: 'Gods', bodyClass: '', badgeClass: 'badge-generic', dotClass: 'dot-generic' },
     generic: { icon: '◈', label: 'Entries', bodyClass: '', badgeClass: 'badge-generic', dotClass: 'dot-generic' },
 };
+// Glyphs above are placeholders; the real icons come from the one icon set (icons.js).
+for (const [k, v] of Object.entries(TYPE_CONFIG)) v.icon = typeIcon(k);
 function tc() { return TYPE_CONFIG[state.fileType] || TYPE_CONFIG.generic; }
 
 // ── INIT ──────────────────────────────────────────────────────────────────────
 async function init() {
+    await FORGE_VOCAB.load();
+    if (document.readyState !== 'complete') await new Promise(r => window.addEventListener('load', r, { once: true }));
+    if (typeof loadSheetSchemas === 'function') await loadSheetSchemas();   // sheet/sheet.js
+    try { state.sitePort = (await (await fetch('/api/health')).json()).sitePort; } catch (e) { }
     await Promise.all([loadFileList(), loadWeapons()]);
-    if (state.autoUpdateEnabled) startAutoUpdate();
+    startAutoUpdate();
 }
 
 // ── WEAPONS (for monster autocomplete) ────────────────────────────────────────
@@ -64,10 +78,12 @@ async function loadWeapons() {
 // ── FILE LIST ─────────────────────────────────────────────────────────────────
 async function loadFileList() {
     try {
-        const res = await fetch('/api/files');
+        const showHidden = loadForgeSettings().showHidden === true;
+        const res = await fetch(showHidden ? '/api/files?all=1' : '/api/files');
         const json = await res.json();
         if (json.error) { showToast(json.error, 'error'); return; }
         state.files = json.files;
+        state.conflicts = json.conflicts || [];
         state.folderPath = json.folder;
         // Keep currentFileModified in sync so autoUpdateTick doesn't mistake a save for an external edit
         if (state.currentFile) {
@@ -76,42 +92,77 @@ async function loadFileList() {
         }
         renderFileList();
         updateTitle();
+        if (!state.currentFile && typeof renderDashboard === 'function') renderDashboard();
     } catch (e) { showToast('Cannot connect to server', 'error'); }
 }
 
 function renderFileList() {
     const el = document.getElementById('fileList');
     if (!state.files.length) { el.innerHTML = `<div class="empty-state" style="padding:30px 0;"><div class="empty-sub">No JSON files found</div></div>`; return; }
-    el.innerHTML = state.files.map(f => {
+    // Group by the registry's section; unregistered files fall into Other.
+    const order = ['Rules', 'Characters', 'Gear', 'Bestiary', 'Generators', 'World', 'Other'];
+    const groups = new Map(order.map(g => [g, []]));
+    for (const f of state.files) (groups.get(f.group) || groups.get('Other')).push(f);
+    const row = f => {
         const cfg = TYPE_CONFIG[f.fileType] || TYPE_CONFIG.generic;
+        const click = f.openWith ? `location.href='${escAttr(f.openWith)}'` : `openFile('${escAttr(f.name)}')`;
         return `
-        <div class="file-item ${f.name === state.currentFile ? 'active' : ''}" onclick="openFile('${f.name}')">
-            <div class="file-type-dot ${cfg.dotClass}" title="${f.fileType}"></div>
-            <div class="file-name">${f.name}</div>
+        <div class="file-item ${f.name === state.currentFile ? 'active' : ''}" onclick="${click}" title="${escAttr(f.name)}"${window.forgeDesktop ? ` oncontextmenu="event.preventDefault();forgeDesktop.reveal(state.folderPath, '${escAttr(f.name)}')"` : ''}>
+            <div class="file-type-dot ${cfg.dotClass}" title="${escAttr(f.fileType)}"></div>
+            <div class="file-name"><span class="file-label">${escHtml(f.label || f.name)}</span>${f.label ? `<span class="file-fname">${escHtml(f.name)}</span>` : ''}</div>
             <div class="file-count">${f.entryCount}</div>
-            ${f.qcCount > 0 ? `<div class="file-qc-badge">⚠ ${f.qcCount}</div>` : ''}
-            ${f.dupCount > 0 ? `<div class="file-qc-badge" style="color:#cc4488;background:rgba(200,40,140,.12);border-color:rgba(200,40,140,.3);" title="${f.dupCount} duplicate ${escHtml(f.dupField || 'name')}(s)">⧉ ${f.dupCount}</div>` : ''}
+            ${f.qcCount > 0 ? `<div class="file-qc-badge">${icon('triangle-alert', { size: 12 })} ${f.qcCount}</div>` : ''}
+            ${f.dupCount > 0 ? `<div class="file-qc-badge" style="color:#cc4488;background:rgba(200,40,140,.12);border-color:rgba(200,40,140,.3);" title="${f.dupCount} duplicate ${escHtml(f.dupField || 'name')}(s)">${icon('copy', { size: 12 })} ${f.dupCount}</div>` : ''}
         </div>`;
-    }).join('');
+    };
+    el.innerHTML = conflictBannerHtml() + [...groups].filter(([, fs]) => fs.length)
+        .map(([g, fs]) => `<div class="file-group-title">${g}</div>${fs.map(row).join('')}`).join('');
     const parts = state.folderPath.replace(/\\/g, '/').split('/');
     document.getElementById('folderName').textContent = parts[parts.length - 1] || state.folderPath;
     document.getElementById('titlePath').innerHTML = state.folderPath;
+    showTempFolderWarning();
 }
 
-// ── AUTO UPDATE ───────────────────────────────────────────────────────────────
-function toggleAutoUpdate() {
-    state.autoUpdateEnabled = !state.autoUpdateEnabled;
-    updateAutoButton();
-    if (state.autoUpdateEnabled) startAutoUpdate(); else stopAutoUpdate();
+// A data folder inside Temp is a throwaway copy (an --eval run makes one per
+// check). Saves there never reach the project or the website, so say so loudly.
+function showTempFolderWarning() {
+    const temp = /[\\/](forge-eval-[^\\/]*|Temp)([\\/]|$)/i.test(state.folderPath);
+    let bar = document.getElementById('tempFolderWarn');
+    if (!temp) { bar?.remove(); return; }
+    if (!bar) {
+        bar = document.createElement('div');
+        bar.id = 'tempFolderWarn';
+        bar.style.cssText = 'position:sticky;top:0;z-index:9999;padding:8px 14px;background:#7a1010;color:#fff;font-weight:600;text-align:center;cursor:pointer;';
+        bar.onclick = () => changeFolder();
+        document.body.prepend(bar);
+    }
+    bar.textContent = `Editing a temporary copy (${state.folderPath}), not your project. Saves here won't reach the website. Click to change the data folder.`;
 }
-function updateAutoButton() {
-    const btn = document.getElementById('btnAuto');
-    if (!btn) return;
-    if (state.autoUpdateEnabled) { btn.classList.replace('btn-ghost', 'btn-gold'); btn.textContent = 'Auto: ON'; }
-    else { btn.classList.replace('btn-gold', 'btn-ghost'); btn.textContent = 'Auto: OFF'; }
+
+// ── LIVE UPDATES ──────────────────────────────────────────────────────────────
+// The server watches the data folder and pushes changes (SSE). If the stream keeps
+// failing, fall back to the old 10-second poll so edits from other tools still show up.
+function startAutoUpdate() {
+    let failures = 0;
+    const es = new EventSource('/api/events');
+    es.onopen = () => { failures = 0; stopPolling(); };
+    es.onerror = () => { if (++failures >= 3) startPolling(); };
+    es.onmessage = ev => {
+        let msg; try { msg = JSON.parse(ev.data); } catch (e) { return; }
+        if (msg.type === 'files-changed') { loadFileList(); refreshChangesSoon(); }
+        if (msg.type === 'file-changed') { onFileChangedOnDisk(msg.name, msg.version); refreshChangesSoon(); rescanAlertsFor(msg.name); }
+        if (msg.type === 'error') showToast(msg.message, 'error');
+        if (msg.type === 'committed') { showToast(`Committed ${msg.files.join(', ')} to git`, 'success'); refreshChangesSoon(); }
+    };
 }
-function startAutoUpdate() { stopAutoUpdate(); state.autoIntervalId = setInterval(autoUpdateTick, 10000); updateAutoButton(); }
-function stopAutoUpdate() { if (state.autoIntervalId) clearInterval(state.autoIntervalId); state.autoIntervalId = null; updateAutoButton(); }
+async function onFileChangedOnDisk(name, version) {
+    await loadFileList();
+    if (name !== state.currentFile || version === state.version) return;
+    if (!state.unsaved) { showToast(`${name} changed - reloading`, 'info'); await openFile(name); }
+    else showToast(`${name} changed on disk (you have unsaved edits)`, 'error');
+}
+function startPolling() { if (!state.autoIntervalId) state.autoIntervalId = setInterval(autoUpdateTick, 10000); }
+function stopPolling() { if (state.autoIntervalId) clearInterval(state.autoIntervalId); state.autoIntervalId = null; }
 async function autoUpdateTick() {
     try {
         const res = await fetch('/api/files');
@@ -165,14 +216,22 @@ window.addEventListener('beforeunload', e => {
 
 // ── OPEN FILE (core routing happens here) ─────────────────────────────────────
 async function openFile(filename) {
+    // With autosave on, save instead of asking to discard.
+    if (state.unsaved && autosaveEnabled() && !state.readOnly) { clearTimeout(_autosaveTimer); await saveFile({ quiet: true }); }
     if (state.unsaved) { const ok = await confirm2(`Discard unsaved changes to ${state.currentFile}?`, 'Discard', 'btn-danger'); if (!ok) return; }
+    const skelTimer = setTimeout(showSkeleton, 150);   // only if the load is slow enough to notice
     try {
         const res = await fetch(`/api/file/${encodeURIComponent(filename)}`);
         const json = await res.json();
+        clearTimeout(skelTimer);
         if (json.error) { showToast(json.error, 'error'); return; }
 
         state.currentFile = filename;
+        state.version = json.version || null;
+        state.readOnly = !!json.readOnly;
+        state.readOnlyReason = json.readOnlyReason || '';
         state.data = Array.isArray(json.data) ? json.data : Object.values(json.data);
+        state.baselineJson = JSON.stringify(state.data);   // before any crash-draft is restored over it
         state.fileType = json.fileType || 'generic';
 
         const draft = takeDraft(filename, state.data);
@@ -228,7 +287,15 @@ async function openFile(filename) {
         updateToolbar();
         updateTitle();
         document.getElementById('searchInput').value = '';
-    } catch (e) { showToast('Failed to load file', 'error'); }
+    } catch (e) { clearTimeout(skelTimer); showToast('Failed to load file', 'error'); }
+}
+
+// Placeholder rows while a file loads (replaced by the real render).
+function showSkeleton() {
+    const list = document.getElementById('entryList');
+    if (list) list.innerHTML = Array.from({ length: 9 }, () => '<div class="skeleton skeleton-row"></div>').join('');
+    const ed = document.getElementById('fieldEditor');
+    if (ed) ed.innerHTML = '<div class="skeleton skeleton-title"></div>' + Array.from({ length: 4 }, () => '<div class="skeleton skeleton-line"></div>').join('');
 }
 
 function applyTypeTheme(type) {
@@ -252,16 +319,30 @@ function getVisibleData(data = state.data) {
     return data.filter(e => e[gk] === state.currentGroup);
 }
 
-function filterEntries() {
-    const q = document.getElementById('searchInput').value.toLowerCase();
-    state.filteredData = getVisibleData().filter(e => !q || JSON.stringify(e).toLowerCase().includes(q));
-    renderEntryList();
+// Lower-cased JSON per entry, so a keystroke in search does not re-stringify every
+// entry (worldbuilding has 2,000+). Dropped on any edit.
+let _entryText = new WeakMap();
+function entryText(e) {
+    let t = _entryText.get(e);
+    if (t === undefined) { t = JSON.stringify(e).toLowerCase(); _entryText.set(e, t); }
+    return t;
+}
+function matchesQuery(e, q) { return !q || entryText(e).includes(q); }
+
+let _filterTimer = null;
+function filterEntries() {   // debounced: called on every keystroke
+    clearTimeout(_filterTimer);
+    _filterTimer = setTimeout(() => {
+        const q = document.getElementById('searchInput').value.toLowerCase();
+        state.filteredData = getVisibleData().filter(e => matchesQuery(e, q));
+        renderEntryList();
+    }, 120);
 }
 
 function setGroup(group) {
     state.currentGroup = group || 'All';
     const q = document.getElementById('searchInput').value.toLowerCase();
-    state.filteredData = getVisibleData().filter(e => !q || JSON.stringify(e).toLowerCase().includes(q));
+    state.filteredData = getVisibleData().filter(e => matchesQuery(e, q));
     renderGroupSelector(); renderEntryList();
 }
 
@@ -283,18 +364,22 @@ function renderEntryList() {
     computeDuplicates();
     computeQCCount();
     const el = document.getElementById('entryList');
+    if (state.fileType === 'raw') { el.innerHTML = '<div class="empty-state" style="padding:20px;"><div class="empty-sub">Whole-file JSON</div></div>'; return; }
     if (!state.filteredData.length) {
         el.innerHTML = `<div class="empty-state" style="padding:20px;"><div class="empty-sub">No entries</div></div>`;
         return;
     }
     const editor = EDITORS[state.fileType];
     const gk = getGroupKey();
+    const listHtml = editor?.renderList?.();   // Lines view (sheet/lines-view.js): the sidebar lists groups
+    if (typeof listHtml === 'string') { el.innerHTML = listHtml; editor.afterList?.(); return; }
 
+    const indexOf = new Map(state.data.map((e, i) => [e, i]));   // indexOf per row made this O(n^2)
     const makeRow = entry => {
-        const realIndex = state.data.indexOf(entry);
+        const realIndex = indexOf.get(entry);
         const isActive = realIndex === state.currentIndex;
         const dupBadge = state.duplicates.has(realIndex)
-            ? `<span class="entry-badge" style="color:#cc4488;border-color:#cc4488;" title="Duplicate ${escAttr(state.dupField)}: ${escAttr(state.duplicates.get(realIndex))}">⧉ dup</span>` : '';
+            ? `<span class="entry-badge" style="color:#cc4488;border-color:#cc4488;" title="Duplicate ${escAttr(state.dupField)}: ${escAttr(state.duplicates.get(realIndex))}">${icon('copy', { size: 12 })} dup</span>` : '';
         // Ask editor for row display; fall back to generic
         if (editor?.entryRow) {
             const { name, meta, badges } = editor.entryRow(entry, state.currentGroup === 'All');
@@ -336,11 +421,31 @@ function selectEntry(index) {
     updateStatus();
 }
 
+// "View on site" opens the saved page on the local site server (see startSite).
+function siteButton() {
+    const info = state.files.find(f => f.name === state.currentFile);
+    if (!state.sitePort || !info?.sitePage) return '';
+    const url = `${location.protocol}//${location.hostname}:${state.sitePort}/${info.sitePage}`;
+    return `<a class="btn btn-ghost" href="${escAttr(url)}" target="_blank" rel="noopener" title="Open the saved data on the local site">${icon('external-link')}View on site</a>`;
+}
+
+function readOnlyBanner() {
+    return state.readOnly && state.fileType !== 'raw' ? `<div class="readonly-banner">Read-only: ${escHtml(state.readOnlyReason)}</div>` : '';
+}
+
 function renderEmptyEditor() {
+    if (typeof previewPaneSync === 'function') previewPaneSync();   // hides the preview pane
+    if (state.fileType === 'raw') return renderRawEditor();   // whole-file JSON (raw-mode.js)
+    const emptyShell = EDITORS[state.fileType]?.renderEmptyShell?.();   // Lines view: cards instead of the empty state
+    if (typeof emptyShell === 'string') {
+        document.getElementById('fieldEditor').innerHTML = readOnlyBanner() + emptyShell;
+        EDITORS[state.fileType].afterRender?.(null, -1);
+        return;
+    }
     const cfg = tc();
-    document.getElementById('fieldEditor').innerHTML = `
+    document.getElementById('fieldEditor').innerHTML = readOnlyBanner() + `
         <div class="empty-state" style="flex:1;">
-            <div class="empty-glyph" style="font-size:48px;">${cfg.icon}</div>
+            <div class="empty-glyph" style="font-size:40px;">${cfg.icon}</div>
             <div class="empty-text">${escHtml(state.currentFile || 'Forge')}</div>
             <div class="empty-sub">Select an entry to begin editing</div>
         </div>`;
@@ -352,8 +457,14 @@ function renderEditor() {
     const editor = EDITORS[state.fileType];
     if (!editor) return renderEditorStub();
 
+    if (editor.renderShell && (!editor.sheetActive || editor.sheetActive())) {   // sheet editors draw their own header and body (sheet/sheet.js)
+        document.getElementById('fieldEditor').innerHTML = readOnlyBanner() + editor.renderShell(entry, state.currentIndex);
+        editor.afterRender?.(entry, state.currentIndex);
+        if (typeof previewPaneSync === 'function') previewPaneSync();
+        return;
+    }
     const innerHtml = editor.render(entry, state.currentIndex);
-    document.getElementById('fieldEditor').innerHTML = `
+    document.getElementById('fieldEditor').innerHTML = readOnlyBanner() + `
         <div class="field-editor-header">
             <div>
                 <div class="entry-title">${escHtml(editor.entryTitle?.(entry) || entry.name || '(unnamed)')}</div>
@@ -361,32 +472,134 @@ function renderEditor() {
             </div>
             <div class="header-actions">
                 ${editor.headerActions?.(entry, state.currentIndex) || ''}
-                <button class="btn btn-danger" onclick="deleteEntry(${state.currentIndex})">✕ Delete</button>
+                ${typeof sheetSwitchButton === 'function' ? sheetSwitchButton() : ''}
+                ${siteButton()}
+                ${shellHeaderButtons(state.currentIndex)}
+                ${state.readOnly ? '' : `<button class="btn btn-danger" onclick="deleteEntry(${state.currentIndex})">${icon('trash-2')}Delete</button>`}
                 <button class="btn btn-gold" onclick="saveFile()">Save All</button>
             </div>
         </div>
         <div class="fields-scroll">${innerHtml}</div>`;
     editor.afterRender?.(entry, state.currentIndex);
+    if (typeof previewPaneSync === 'function') previewPaneSync();   // preview-pane.js
 }
 
 function renderEditorStub() {
     document.getElementById('fieldEditor').innerHTML = `
         <div class="empty-state" style="flex:1;">
-            <div class="empty-glyph">⚙</div>
-            <div class="empty-text">Editor Loading</div>
+                        <div class="empty-text">Editor Loading</div>
             <div class="empty-sub">${state.fileType} editor module not yet connected</div>
         </div>`;
 }
 
 // ── SAVE / RELOAD / EXPORT ────────────────────────────────────────────────────
-function saveFile() {
-    if (!state.currentFile) return showToast('No file open', 'error');
-    fetch(`/api/file/${encodeURIComponent(state.currentFile)}`, {
-        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ data: state.data })
-    }).then(r => r.json()).then(json => {
-        if (json.error) return showToast(json.error, 'error');
-        state.unsaved = false; clearDraft(state.currentFile); updateTitle(); showToast(`Saved ${state.currentFile}`, 'success'); loadFileList();
-    }).catch(() => showToast('Failed to save', 'error'));
+// opts: { force } overwrites a newer file after the conflict dialog; { quiet } is
+// autosave (no toast, no file-list refresh - the live stream covers that).
+async function saveFile(opts = {}) {
+    if (state.fileType === 'raw') return saveRaw();
+    const { force = false, quiet = false } = opts === true ? { force: true } : opts;
+    if (!state.currentFile) return quiet || showToast('No file open', 'error');
+    if (state.readOnly) return quiet || showToast(state.readOnlyReason || 'This file is read-only', 'error');
+    if (state.saving) { state.saveQueued = true; return; }
+    const filename = state.currentFile;
+    const seq = state.editSeq;
+    const sentJson = JSON.stringify(state.data);
+    state.saving = true; updateTitle();
+    try {
+        const r = await fetch(`/api/file/${encodeURIComponent(filename)}`, {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ data: state.data, baseVersion: state.version, force })
+        });
+        const json = await r.json();
+        if (r.status === 409 && json.error === 'changed') {
+            // The file moved on. If the entries I touched are untouched on disk, merge instead.
+            const merge = await tryMerge(filename, seq);
+            if (merge.merged) return;
+            state.saving = false; state.conflict = true; updateTitle();
+            const choice = await conflictDialog(filename, merge.names);
+            state.conflict = false;
+            if (choice === 'mine') return await saveFile({ force: true, quiet });
+            if (choice === 'theirs') { state.unsaved = false; return openFile(filename); }
+            updateTitle();
+            return;
+        }
+        if (json.error) { showToast(json.error, 'error'); return; }
+        state.version = json.version || state.version;
+        if (filename === state.currentFile) state.baselineJson = sentJson;
+        state.lastSaved = new Date();
+        if (typeof refreshChangesSoon === 'function') refreshChangesSoon();
+        if (typeof scanFileForAlerts === 'function') { alertCounts[filename] = scanFileForAlerts(filename, state.fileType, state.data).length; publishAlertCounts(); }
+        // Edits made while the request was in flight are not saved yet.
+        if (filename === state.currentFile && seq === state.editSeq) { state.unsaved = false; clearDraft(filename); }
+        if (!quiet) { showToast(`Saved ${filename}`, 'success'); loadFileList(); }
+    } catch (e) { showToast('Failed to save', 'error'); }
+    finally {
+        state.saving = false; updateTitle();
+        if (state.saveQueued || (state.unsaved && state.editSeq !== seq)) { state.saveQueued = false; scheduleAutosave(); }
+    }
+}
+
+// ── AUTOSAVE ──────────────────────────────────────────────────────────────────
+// 2 s after the last edit. Backups (10-minute gap), undo and the version check all
+// sit behind it, and unsaved state in a tab is a bigger risk with Dropbox + 3 devices.
+let _autosaveTimer = null;
+function autosaveEnabled() { return loadForgeSettings().autosave !== false; }
+function scheduleAutosave() {
+    clearTimeout(_autosaveTimer);
+    if (!autosaveEnabled() || state.readOnly || !state.currentFile) return;
+    _autosaveTimer = setTimeout(() => {
+        if (state.saving || state.conflict) return scheduleAutosave();
+        if (state.unsaved) saveFile({ quiet: true });
+    }, 2000);
+}
+
+// Entry-level merge (F5.5): send only what I changed since I loaded the file. The server
+// applies it to the file as it is now and refuses only if one of MY entries also changed
+// there. Returns { merged: true } or { merged: false, names } for the conflict dialog.
+async function tryMerge(filename, seq) {
+    let ops;
+    try { ops = computeOps(JSON.parse(state.baselineJson), state.data); } catch (e) { return { merged: false, names: [] }; }
+    if (!ops || !ops.length) return { merged: false, names: [] };   // anonymous entries: cannot match safely
+    try {
+        const r = await fetch(`/api/file/${encodeURIComponent(filename)}/ops`, {
+            method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ops })
+        });
+        const json = await r.json();
+        if (r.status === 409 && json.error === 'conflict') return { merged: false, names: json.names || [] };
+        if (json.error || filename !== state.currentFile) return { merged: false, names: [] };
+        // Adopt the merged file, keeping the same entry selected.
+        const curKey = keyEntries(state.data)[state.currentIndex]?.key;
+        state.data = json.data;
+        state.baselineJson = JSON.stringify(json.data);
+        state.version = json.version;
+        state.currentIndex = Math.max(-1, keyEntries(state.data).findIndex(k => k.key === curKey));
+        state.filteredData = getVisibleData();
+        if (seq === state.editSeq) { state.unsaved = false; clearDraft(filename); }
+        resetUndo();
+        renderGroupSelector(); renderEntryList();
+        if (state.currentIndex >= 0) renderEditor(); else renderEmptyEditor();
+        updateStatus(); updateTitle();
+        showToast('Saved, merged with changes made elsewhere', 'info');
+        state.lastSaved = new Date();
+        return { merged: true };
+    } catch (e) { return { merged: false, names: [] }; }
+}
+
+// ── SAVE CONFLICT DIALOG ──────────────────────────────────────────────────────
+let conflictResolve = null;
+function conflictDialog(filename, names = []) {
+    return new Promise(resolve => {
+        document.getElementById('conflictText').textContent =
+            `${filename} changed since you opened it (another device, Dropbox, or Monster Forge).` +
+            (names.length ? ` Both versions changed: ${names.slice(0, 5).join(', ')}${names.length > 5 ? '…' : ''}.` : '');
+        document.getElementById('conflictOverlay').classList.remove('hidden');
+        conflictResolve = resolve;
+    });
+}
+function conflictChoose(choice) {
+    document.getElementById('conflictOverlay').classList.add('hidden');
+    if (conflictResolve) conflictResolve(choice);
+    conflictResolve = null;
 }
 async function reloadFile() {
     if (!state.currentFile) return;
@@ -409,9 +622,16 @@ function newEntry() {
 async function deleteEntry(index) {
     if (index < 0 || index >= state.data.length) return;
     const entry = state.data[index];
-    const name = entry.name || entry.id || 'this entry';
-    const ok = await confirm2(`Delete "${name}"?`, 'Delete', 'btn-danger');
-    if (!ok) return;
+    const name = entry.name || entry.id || entry.term || 'entry';
+    const file = state.currentFile;
+    // No confirmation: the toast offers Undo, which puts this exact entry back where it was.
+    showToast(`Deleted "${name}"`, 'info', { action: { label: 'Undo', fn: () => {
+        if (state.currentFile !== file) return showToast('Switched files - cannot undo the delete', 'error');
+        state.data.splice(Math.min(index, state.data.length), 0, entry);
+        state.currentIndex = Math.min(index, state.data.length - 1);
+        state.filteredData = getVisibleData();
+        renderEntryList(); renderEditor(); updateStatus(); markUnsaved();
+    } } });
     state.data.splice(index, 1);
     state.currentIndex = Math.min(state.currentIndex, state.data.length - 1);
     state.filteredData = getVisibleData();
@@ -421,8 +641,11 @@ async function deleteEntry(index) {
 }
 
 // ── FOLDER / BACKUPS ──────────────────────────────────────────────────────────
-function changeFolder() {
-    const folder = prompt('Enter the data folder path:', state.folderPath || '');
+async function changeFolder() {
+    // Desktop app: the native picker. Browser: type the path.
+    const folder = window.forgeDesktop?.pickFolder
+        ? await forgeDesktop.pickFolder(state.folderPath)
+        : await prompt2('Enter the data folder path:', state.folderPath || '');
     if (!folder) return;
     fetch('/api/folder', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ folder }) })
         .then(r => r.json()).then(json => { if (json.error) return showToast(json.error, 'error'); state.folderPath = json.folder; showToast('Folder updated', 'success'); loadFileList(); })
@@ -449,9 +672,9 @@ function showBackupsModal(backups) {
             const row = document.createElement('div'); row.style.cssText = 'display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid var(--border);';
             const left = document.createElement('div'); left.style.cssText = 'font-family:Share Tech Mono,monospace;font-size:11px;color:#aaa;'; left.textContent = `${b.name} - ${new Date(b.modified).toLocaleString()}`;
             const right = document.createElement('div'); right.style.display = 'flex'; right.style.gap = '6px';
-            const dl = document.createElement('a'); dl.className = 'btn btn-ghost'; dl.href = `/api/backups/download/${encodeURIComponent(state.currentFile)}/${encodeURIComponent(b.name)}`; dl.textContent = 'Download'; dl.onclick = () => setTimeout(() => overlay.remove(), 100);
+            const dl = document.createElement('a'); dl.className = 'btn btn-ghost'; dl.href = `/api/backups/download/${encodeURIComponent(state.currentFile)}/${encodeURIComponent(b.name)}${b.legacy ? '?legacy=1' : ''}`; dl.textContent = 'Download'; dl.onclick = () => setTimeout(() => overlay.remove(), 100);
             const restoreBtn = document.createElement('button'); restoreBtn.className = 'btn btn-danger'; restoreBtn.textContent = 'Restore';
-            restoreBtn.onclick = async () => { const ok = await confirm2(`Restore ${b.name}? This overwrites the current file.`, 'Restore', 'btn-danger'); if (!ok) return; await restoreBackup(b.name); overlay.remove(); };
+            restoreBtn.onclick = async () => { const ok = await confirm2(`Restore ${b.name}? This overwrites the current file.`, 'Restore', 'btn-danger'); if (!ok) return; await restoreBackup(b.name, b.legacy); overlay.remove(); };
             right.appendChild(dl); right.appendChild(restoreBtn); row.appendChild(left); row.appendChild(right); list.appendChild(row);
         }
         content.appendChild(list);
@@ -460,9 +683,9 @@ function showBackupsModal(backups) {
     const closeBtn = document.createElement('button'); closeBtn.className = 'btn btn-ghost'; closeBtn.textContent = 'Close'; closeBtn.onclick = () => overlay.remove();
     actions.appendChild(closeBtn); box.appendChild(title); box.appendChild(content); box.appendChild(actions); overlay.appendChild(box); document.body.appendChild(overlay);
 }
-async function restoreBackup(backupName) {
+async function restoreBackup(backupName, legacy = false) {
     try {
-        const res = await fetch('/api/backups/restore', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ filename: state.currentFile, backupName }) });
+        const res = await fetch('/api/backups/restore', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ filename: state.currentFile, backupName, legacy }) });
         const json = await res.json();
         if (json.error) { showToast(json.error, 'error'); return; }
         showToast(`Restored from ${backupName}`, 'success'); await openFile(state.currentFile);
@@ -471,12 +694,15 @@ async function restoreBackup(backupName) {
 
 // ── SHARED FIELD MUTATIONS ─────────────────────────────────────────────────────
 function updateField(entryIndex, key, value) {
+    // [Monster] links are keyed by name, so a rename in the bestiary offers to repair them.
+    const oldName = (key === 'name' && state.currentFile === 'monsterbook.json') ? state.data[entryIndex]?.name : null;
     setNestedProperty(state.data[entryIndex], key, value);
+    if (oldName && oldName !== value && typeof offerRenamePropagation === 'function') offerRenamePropagation(oldName, value);
     markUnsaved();
     if (key === 'name' || key === 'id' || key === 'title') {
         renderEntryList();
         const titleEl = document.querySelector('.entry-title');
-        if (titleEl) titleEl.textContent = EDITORS[state.fileType]?.entryTitle?.(state.data[entryIndex]) || state.data[entryIndex][key] || '(unnamed)';
+        if (titleEl && titleEl.tagName !== 'INPUT') titleEl.textContent = EDITORS[state.fileType]?.entryTitle?.(state.data[entryIndex]) || state.data[entryIndex][key] || '(unnamed)';
     }
 }
 function setNestedProperty(obj, path, value) {
@@ -526,14 +752,17 @@ function computeDuplicates() {
 // ── QC COUNT (kept fresh for the status bar + file list badge) ─────────────
 function computeQCCount() {
     const editor = EDITORS[state.fileType];
-    state.qcCount = editor?.qcCount ? editor.qcCount(state.data) : 0;
+    // Types without their own counter (sheet-only types like gods) fall back to the Alerts analyzer.
+    const alertQC = ALERTS_QC_TYPES[state.fileType];
+    state.qcCount = editor?.qcCount ? editor.qcCount(state.data)
+        : alertQC ? state.data.reduce((n, e) => n + (alertQC.analyze(e, state.data) || []).length, 0) : 0;
     const fileRecord = state.files.find(f => f.name === state.currentFile);
     if (fileRecord) fileRecord.qcCount = state.qcCount;
     return state.qcCount;
 }
 
 // ── UI HELPERS ─────────────────────────────────────────────────────────────────
-function markUnsaved() { state.unsaved = true; updateTitle(); noteUndoChange(); }
+function markUnsaved() { _entryText = new WeakMap(); state.unsaved = true; state.editSeq++; updateTitle(); noteUndoChange(); scheduleAutosave(); if (typeof previewPaneEdited === 'function') previewPaneEdited(); }
 
 // ── IN-SESSION UNDO / REDO ───────────────────────────────────────────────────
 // markUnsaved() is called by virtually every mutation in the app (updateField,
@@ -576,7 +805,7 @@ function _applyUndoSnapshot(snapshot) {
     updateStatus();
     markUnsavedNoSnapshot();
 }
-function markUnsavedNoSnapshot() { state.unsaved = true; updateTitle(); }
+function markUnsavedNoSnapshot() { _entryText = new WeakMap(); state.unsaved = true; state.editSeq++; updateTitle(); scheduleAutosave(); if (typeof previewPaneEdited === 'function') previewPaneEdited(); }
 function performUndo() {
     clearTimeout(_undoTimer);
     const now = JSON.stringify(state.data);
@@ -594,20 +823,26 @@ function performRedo() {
 }
 function updateTitle() {
     const dot = document.getElementById('statusDot'); const text = document.getElementById('statusText');
-    if (state.unsaved) { dot.className = 'status-dot unsaved'; text.textContent = 'UNSAVED'; }
-    else { dot.className = 'status-dot'; text.textContent = 'ALL SAVED'; }
+    if (state.conflict) { dot.className = 'status-dot unsaved'; text.textContent = 'Conflict'; }
+    else if (state.saving) { dot.className = 'status-dot unsaved'; text.textContent = 'Saving…'; }
+    else if (state.unsaved) { dot.className = 'status-dot unsaved'; text.textContent = 'Unsaved'; }
+    else {
+        dot.className = 'status-dot';
+        text.textContent = state.lastSaved ? 'Saved ' + state.lastSaved.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : 'All saved';
+    }
+    document.title = `${state.unsaved ? '• ' : ''}${state.currentFile ? state.currentFile + ' - ' : ''}Forge`;
     document.getElementById('titlePath').innerHTML = state.currentFile
         ? `${state.folderPath} / <span>${state.currentFile}</span>` : state.folderPath;
 }
 function updateToolbar() {
     const has = !!state.currentFile;
-    ['btnReload', 'btnBackups', 'btnNew', 'btnUndo', 'btnRedo'].forEach(id => { const el = document.getElementById(id); if (el) el.disabled = !has; });
+    ['btnReload', 'btnBackups', 'btnNew', 'btnUndo', 'btnRedo'].forEach(id => { const el = document.getElementById(id); if (el) el.disabled = !has || (id === 'btnNew' && state.readOnly); });
     document.getElementById('toolbarTitle').textContent = has ? state.currentFile.replace('.json', '') : '-';
     document.getElementById('toolbarCount').textContent = has ? `${state.data.length} ${tc().label.toLowerCase()}` : '';
 }
 function updateStatus() {
     const cfg = tc();
-    document.getElementById('sbFile').innerHTML = `${cfg.icon} <span>${state.currentFile || '-'}</span>`;
+    document.getElementById('sbFile').innerHTML = `${cfg.icon}<span>${state.currentFile || '-'}</span>`;
     document.getElementById('sbEntry').innerHTML = state.currentIndex >= 0 ? `entry <span>${state.currentIndex + 1} / ${state.data.length}</span>` : '';
     document.getElementById('sbType').innerHTML = state.currentFile ? `<span>${state.fileType}</span>` : '';
     updateQCStatus();
@@ -620,18 +855,64 @@ function updateQCStatus() {
     const qc = state.qcCount || 0;
     const dup = state.duplicates ? state.duplicates.size : 0;
     const parts = [];
-    if (qc > 0) parts.push(`⚠ <span style="color:#dd7755;">${qc} issue${qc === 1 ? '' : 's'}</span>`);
-    if (dup > 0) parts.push(`⧉ <span style="color:#cc4488;">${dup} dup${dup === 1 ? '' : 's'}</span>`);
-    if (!parts.length) { el.innerHTML = EDITORS[state.fileType]?.qcCount ? `✓ <span style="color:var(--green-bright);">clean</span>` : ''; return; }
+    if (qc > 0) parts.push(`${icon('triangle-alert', { size: 14 })} <span style="color:var(--warn);">${qc} issue${qc === 1 ? '' : 's'}</span>`);
+    if (dup > 0) parts.push(`${icon('copy', { size: 14 })} <span style="color:var(--warn);">${dup} dup${dup === 1 ? '' : 's'}</span>`);
+    if (!parts.length) { el.innerHTML = (EDITORS[state.fileType]?.qcCount || ALERTS_QC_TYPES[state.fileType]) ? `${icon('check', { size: 14 })} <span style="color:var(--ok);">clean</span>` : ''; return; }
     el.innerHTML = parts.join(' · ');
 }
 
 // ── TOAST ─────────────────────────────────────────────────────────────────────
-function showToast(msg, type = 'info') { const c = document.getElementById('toastContainer'); const t = document.createElement('div'); t.className = `toast toast-${type}`; t.textContent = msg; c.appendChild(t); setTimeout(() => t.remove(), 2800); }
+// opts: { action: { label, fn }, duration }. Toasts with an action last longer, take
+// clicks, and pause while hovered.
+function showToast(msg, type = 'info', opts = {}) {
+    const c = document.getElementById('toastContainer');
+    const t = document.createElement('div');
+    t.className = `toast toast-${type}`;
+    const label = document.createElement('span');
+    label.textContent = msg;
+    t.appendChild(label);
+    const duration = opts.duration || (opts.action ? 8000 : 2800);
+    let timer = null;
+    const arm = () => { clearTimeout(timer); timer = setTimeout(() => t.remove(), duration); };
+    if (opts.action) {
+        t.classList.add('toast-action');
+        const b = document.createElement('button');
+        b.className = 'toast-btn';
+        b.textContent = opts.action.label;
+        b.addEventListener('click', () => { clearTimeout(timer); t.remove(); opts.action.fn(); });
+        t.appendChild(b);
+        t.addEventListener('mouseenter', () => clearTimeout(timer));
+        t.addEventListener('mouseleave', arm);
+    }
+    c.appendChild(t);
+    arm();
+}
 
 // ── CONFIRM DIALOG ────────────────────────────────────────────────────────────
 function confirm2(text, confirmLabel = 'Confirm', btnClass = 'btn-danger') { return new Promise(resolve => { document.getElementById('dialogText').textContent = text; const btn = document.getElementById('dialogConfirmBtn'); btn.textContent = confirmLabel; btn.className = `btn ${btnClass}`; document.getElementById('dialogOverlay').classList.remove('hidden'); dialogCallback = resolve; }); }
 function dialogConfirm() { document.getElementById('dialogOverlay').classList.add('hidden'); if (dialogCallback) dialogCallback(true); }
+// In-app replacement for window.prompt(), which Electron does not support.
+let promptResolve = null;
+function prompt2(text, defaultValue = '') {
+    return new Promise(resolve => {
+        document.getElementById('promptText').textContent = text;
+        const input = document.getElementById('promptInput');
+        input.value = defaultValue;
+        document.getElementById('promptOverlay').classList.remove('hidden');
+        promptResolve = resolve;
+        input.focus(); input.select();
+    });
+}
+function promptDone(value) {
+    document.getElementById('promptOverlay').classList.add('hidden');
+    if (promptResolve) promptResolve(value);
+    promptResolve = null;
+}
+document.getElementById('promptInput').addEventListener('keydown', e => {
+    if (e.key === 'Enter') { e.preventDefault(); promptDone(e.target.value); }
+    if (e.key === 'Escape') { e.preventDefault(); promptDone(null); }
+});
+
 function dialogCancel() { document.getElementById('dialogOverlay').classList.add('hidden'); if (dialogCallback) dialogCallback(false); }
 
 // ── UTILS ─────────────────────────────────────────────────────────────────────
@@ -657,7 +938,7 @@ document.addEventListener('keydown', e => {
     }
 
     // Up/Down to move the selected entry without touching the mouse.
-    if ((e.key === 'ArrowUp' || e.key === 'ArrowDown') && !inTextField && tag !== 'SELECT') {
+    if ((e.key === 'ArrowUp' || e.key === 'ArrowDown') && !e.altKey && !inTextField && tag !== 'SELECT') {
         if (!state.filteredData.length) return;
         e.preventDefault();
         const curPos = state.filteredData.indexOf(state.data[state.currentIndex]);
@@ -734,6 +1015,9 @@ const ALERTS_QC_TYPES = {
     class: { analyze: e => classQCAnalyze(e), ignore: k => classQCIgnore(k) },
     species: { analyze: e => spQCAnalyze(e), ignore: k => spQCIgnore(k) },
     enchantedItem: { analyze: e => enchantedItemQCAnalyze(e), ignore: k => qcIgnore('enchantedItem', k) },
+    union: { analyze: (e, data) => unionQCAnalyze(e, data), ignore: k => qcIgnore('union', k) },
+    progression: { analyze: e => progressionQCAnalyze(e), ignore: k => qcIgnore('progression', k) },
+    god: { analyze: (e, data) => godQCAnalyze(e, data), ignore: k => qcIgnore('god', k) },
 };
 const ALERTS_BLANK_TYPES = {
     quest: undefined, traps: undefined, medicine: undefined,
@@ -791,18 +1075,45 @@ async function scanAllFilesForAlerts(onProgress) {
     return allItems;
 }
 
+// ── BACKGROUND ALERTS ─────────────────────────────────────────────────────────
+// Scans every file once the page is idle so the Alerts badge is filled in without
+// opening the page, then keeps per-file counts current from live events and saves.
+const alertCounts = {};   // file name -> alert count
+function publishAlertCounts() {
+    state.alertsBadgeCount = Object.values(alertCounts).reduce((a, b) => a + b, 0);
+    updateAlertsBadge();
+    if (!state.currentFile && typeof renderDashboard === 'function') renderDashboard();
+}
+async function rescanAlertsFor(name) {
+    try {
+        const fj = await (await fetch(`/api/file/${encodeURIComponent(name)}`)).json();
+        if (fj.error) { delete alertCounts[name]; return publishAlertCounts(); }
+        const data = Array.isArray(fj.data) ? fj.data : Object.values(fj.data || {});
+        alertCounts[name] = scanFileForAlerts(name, fj.fileType || 'generic', data).length;
+        publishAlertCounts();
+    } catch (e) { }
+}
+async function backgroundAlertsScan() {
+    for (const f of state.files) await rescanAlertsFor(f.name);
+}
+// Editors register after app.js runs, so wait for load before scanning.
+window.addEventListener('load', () => {
+    const run = () => backgroundAlertsScan();
+    if (window.requestIdleCallback) requestIdleCallback(run, { timeout: 4000 }); else setTimeout(run, 1500);
+});
+
 function updateAlertsBadge() {
     const btn = document.getElementById('btnAlerts');
     const sb = document.getElementById('sbAlertsAll');
     const n = state.alertsBadgeCount;
     if (btn) {
-        btn.textContent = n === undefined ? '⚠ Alerts' : (n > 0 ? `⚠ Alerts (${n})` : '⚠ Alerts ✓');
+        btn.innerHTML = icon('triangle-alert') + (n === undefined ? 'Alerts' : (n > 0 ? `Alerts (${n})` : 'Alerts clear'));
         btn.style.color = n > 0 ? '#dd7755' : '';
     }
     if (sb) {
         sb.innerHTML = n === undefined ? ''
-            : n > 0 ? `<span style="color:#dd7755;">⚠ ${n} total</span>`
-                : `<span style="color:var(--green-bright);">✓ all clean</span>`;
+            : n > 0 ? `<span style="color:var(--warn);">${n} alerts</span>`
+                : `<span style="color:var(--ok);">All clear</span>`;
     }
 }
 
@@ -814,9 +1125,10 @@ async function openAlertsPage() {
     box.style.cssText = 'max-width:820px;width:90vw;max-height:85vh;display:flex;flex-direction:column;gap:8px;overflow:hidden;';
     box.innerHTML = `
         <div class="dialog-title" style="display:flex;justify-content:space-between;align-items:center;flex-shrink:0;">
-            <span>⚠ Alerts</span>
+            <span>Alerts</span>
             <div style="display:flex;gap:6px;">
-                <button class="btn btn-ghost" id="alerts-refresh" style="font-size:10px;">↺ Rescan</button>
+                <button class="btn btn-ghost" onclick="openNormalizeDialog()" title="Find old spellings and retired rarities across all files">Normalize spellings…</button>
+                <button class="btn btn-ghost" id="alerts-refresh">${icon('refresh-cw')}Rescan</button>
                 <button class="btn btn-ghost" style="font-size:10px;" onclick="this.closest('.dialog-overlay').remove()">Close</button>
             </div>
         </div>
@@ -831,7 +1143,7 @@ async function openAlertsPage() {
     function renderAlerts(items) {
         if (!items.length) {
             summary.textContent = 'No issues found across any file.';
-            body.innerHTML = `<div class="class-qc-empty">✓ Everything looks clean.</div>`;
+            body.innerHTML = `<div class="class-qc-empty">Everything looks clean.</div>`;
             state.alertsBadgeCount = 0;
             updateAlertsBadge();
             return;
@@ -911,6 +1223,21 @@ async function openAlertsPage() {
     });
 
     await runScan();
+    loadLegacyReport(body);
+}
+
+// "Legacy fields in use": entries that still carry fields a schema marks legacy (report only).
+async function loadLegacyReport(body) {
+    try {
+        const { rows } = await (await fetch('/api/legacy-report')).json();
+        if (!rows || !rows.length || !body.isConnected) return;
+        const sec = document.createElement('div');
+        sec.className = 'forge-section';
+        sec.innerHTML = '<div class="section-header">Legacy fields still in use</div><div class="section-body">'
+            + rows.map(r => '<div>' + escHtml(r.file) + ': <b>' + escHtml(r.field) + '</b> in ' + r.count + ' of ' + r.of + ' entries</div>').join('')
+            + '<div class="sh-help" style="margin-top:8px">These show under Legacy fields in the sheet. Nothing here is changed automatically.</div></div>';
+        body.appendChild(sec);
+    } catch (e) { }
 }
 
 // ── SIDEBAR RESIZE ────────────────────────────────────────────────────────────
@@ -924,6 +1251,15 @@ async function openAlertsPage() {
     document.addEventListener('mousemove', e => { if (!dragging) return; const sH = sidebar.getBoundingClientRect().height; topPanel.style.flex = `0 0 ${Math.max(80, Math.min(sH - 80, startH + (e.clientY - startY)))}px`; });
     document.addEventListener('mouseup', () => { if (!dragging) return; dragging = false; divider.classList.remove('dragging'); document.body.style.cursor = ''; document.body.style.userSelect = ''; });
 })();
+
+// ── DESKTOP MENU ACTIONS ──────────────────────────────────────────────────────
+if (window.forgeDesktop) {
+    forgeDesktop.on('forge:save', () => saveFile());
+    forgeDesktop.on('forge:reload', () => reloadFile());
+    forgeDesktop.on('forge:changeFolder', () => changeFolder());
+    forgeDesktop.on('forge:revealFolder', () => forgeDesktop.reveal(state.folderPath, ''));
+    forgeDesktop.on('forge:shortcuts', () => { if (typeof openShortcutHelp === 'function') openShortcutHelp(); });
+}
 
 // ── START ─────────────────────────────────────────────────────────────────────
 init();

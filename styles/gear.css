@@ -3,43 +3,26 @@
    Inherits spell-row, spell-grid, spell-group-header from spells.css
    ═══════════════════════════════════════════════════════════ */
 
-/* ── Tab bar ── */
-#gear-tabs {
-    display: flex;
-    gap: 4px;
-    padding: 0.75rem var(--padding) 0;
-    border-bottom: 2px solid var(--theme-2);
-}
+/* ── Tab bar: styled by .deco-tabrow in styles/header.css ── */
 
-#gear-tabs .tab-btn {
-    padding: 0.45rem 1.2rem;
-    background: var(--dark-2);
-    color: var(--text-cream);
-    border: 1px solid var(--theme-2);
-    border-bottom: none;
-    border-radius: 6px 6px 0 0;
-    cursor: pointer;
-    font-size: 0.88rem;
-    font-weight: bold;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-    transition: background .15s, color .15s;
-}
-
-#gear-tabs .tab-btn:hover  { background: var(--theme-1); color: var(--gold); }
-#gear-tabs .tab-btn.active { background: var(--theme-2); color: var(--gold); border-color: var(--gold); }
-
-/* ── Toolbar (matches spellbook-toolbar pattern) ── */
+/* ── Toolbar ──
+   Desktop: one compact strip of segmented controls under the tabs.
+   Phones (toolbar-mobile.css): the Filters toggle collapses it.
+   Buttons, labels and counts are styled by the shared .codex-toolbar
+   skin in codex-ui.css; this file only lays the strip out. */
 .gear-toolbar {
     position: sticky;
-    top: 0;
+    top: var(--site-header-h, 0px);
     z-index: 50;
-    background: var(--dark-1);
-    border-bottom: 1px solid var(--theme-2);
-    padding: 0.3rem var(--padding);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 14px;
+    padding: 8px 12px;
 }
 
 .toolbar-header-row {
+    order: 2;
     display: flex;
     align-items: center;
     gap: 0.6rem;
@@ -50,148 +33,73 @@
     align-items: center;
     justify-content: space-between;
     flex: 1;
-    background: none;
-    border: none;
-    color: var(--text-cream);
-    cursor: pointer;
-    font-size: 0.8rem;
-    padding: 0.3rem 0;
     gap: 0.5rem;
 }
 
 .toolbar-toggle-left  { display: flex; align-items: center; gap: 0.4rem; }
-.toolbar-toggle-pip   { width: 6px; height: 6px; border-radius: 50%; background: var(--gold); }
-.toolbar-toggle-chevron { font-size: 0.65rem; color: var(--gold); }
-
-/* ── Properties reference toggle (lives in the toolbar header, not its own row) ── */
-.toolbar-ref-toggle {
-    flex-shrink: 0;
-    padding: 0.28rem 0.7rem;
-    font-size: 0.72rem;
-    background: var(--dark-2);
-    color: var(--text-cream);
-    border: 1px solid var(--theme-3);
-    border-radius: 3px;
-    cursor: pointer;
-    white-space: nowrap;
-    transition: background .12s, color .12s, border-color .12s;
-}
-
-.toolbar-ref-toggle:hover,
-.toolbar-ref-toggle[aria-expanded="true"] {
-    background: var(--theme-2);
-    color: var(--gold);
-    border-color: var(--gold);
-}
+.toolbar-toggle-pip   { width: 6px; height: 6px; border-radius: var(--radius-round); }
+.toolbar-toggle-chevron { font-size: 0.65rem; }
 
 .gear-toolbar .toolbar-collapsible {
+    order: 1;
+    flex: 1 1 auto;
     display: none;
-    flex-direction: column;
-    gap: 0.4rem;
-    padding: 0.4rem 0 0.2rem;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 14px;
 }
 
 .gear-toolbar .toolbar-collapsible.open { display: flex; }
 
-/* ── Category tab row ── */
-.gear-filter-row {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 4px;
-}
+/* the rarity and sort rows used to be stacked lines; now they flow inline */
+.gear-rarity-row,
+.gear-sort-row { display: contents; }
 
-.gear-tab {
-    padding: 0.3rem 0.8rem;
-    font-size: 0.75rem;
-    font-weight: bold;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    background: var(--dark-2);
-    color: var(--text-cream);
-    border: 1px solid var(--theme-2);
-    border-radius: 3px;
-    cursor: pointer;
-    transition: background .12s, color .12s, border-color .12s;
-}
-
-.gear-tab:hover         { background: var(--theme-1); color: var(--gold); border-color: var(--gold); }
-.gear-tab.active        { background: var(--theme-2); color: var(--gold); border-color: var(--gold); }
-
-/* ── Rarity row (its own line, clearly separated from sort/actions) ── */
-.gear-rarity-row {
-    padding-top: 0.35rem;
-    border-top: 1px solid rgba(255,255,255,.06);
-}
-
-/* ── Sort + actions row ── */
-.gear-sort-row {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.75rem;
-    align-items: center;
-    padding-top: 0.35rem;
-    border-top: 1px solid rgba(255,255,255,.06);
-}
-
+.gear-filter-row,
 .gear-filter-chips,
-.gear-sort-toggles {
+.gear-sort-toggles,
+.gear-size-toggles {
     display: flex;
     flex-wrap: wrap;
-    gap: 4px;
     align-items: center;
 }
 
-.gear-filter-chips button,
-.gear-sort-toggles button {
-    padding: 0.25rem 0.6rem;
-    font-size: 0.72rem;
-    background: var(--dark-2);
-    color: var(--text-cream);
-    border: 1px solid var(--theme-3);
-    border-radius: 3px;
-    cursor: pointer;
-    transition: background .12s, color .12s;
+/* thin gold divider between groups */
+.gear-filter-chips,
+.gear-sort-toggles,
+.gear-size-toggles {
+    padding-left: 14px;
+    border-left: 1px solid var(--deco-gold-lo, #6b5222);
 }
 
-.gear-filter-chips button:hover,
-.gear-sort-toggles button:hover { background: var(--theme-2); color: var(--gold); }
-
-.gear-filter-chips button.active,
-.gear-sort-toggles button.active { background: var(--theme-2); color: var(--gold); border-color: var(--gold); }
-
-.control-label {
-    font-size: 0.68rem;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    color: var(--text-cream);
-    opacity: .6;
-    flex-shrink: 0;
+.gear-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-left: auto;
 }
 
-.gear-actions { display: flex; align-items: center; gap: 0.4rem; margin-left: auto; }
+.gear-toolbar .gear-ref-inline { order: 3; flex-basis: 100%; }
 
-.gear-actions button {
-    padding: 0.25rem 0.65rem;
-    font-size: 0.72rem;
-    background: var(--dark-2);
-    color: var(--text-cream);
-    border: 1px solid var(--theme-3);
-    border-radius: 3px;
-    cursor: pointer;
+@media (min-width: 681px) {
+    /* no need for a Filters toggle on desktop: the strip is always shown */
+    .gear-toolbar .toolbar-toggle-btn { display: none; }
+    .gear-toolbar .toolbar-collapsible { display: flex; }
 }
 
-.gear-actions button:hover { background: var(--theme-2); color: var(--gold); }
-
-.gear-count {
-    font-size: 0.72rem;
-    color: var(--gold);
-    white-space: nowrap;
-    font-family: monospace;
+@media (max-width: 680px) {
+    .toolbar-header-row { order: 0; flex-basis: 100%; }
+    .gear-toolbar .toolbar-collapsible { flex-basis: 100%; }
+    .gear-toolbar .toolbar-collapsible.open { display: flex; }
+    .gear-filter-chips,
+    .gear-sort-toggles,
+    .gear-size-toggles { padding-left: 0; border-left: 0; }
+    .gear-actions { margin-left: 0; }
 }
 
 /* ── Properties reference panel (toggled from the toolbar header) ── */
 .gear-ref-inline {
-    border-top: 1px solid var(--theme-2);
+    border-top: 1px solid var(--teal);
     margin-top: 0.35rem;
 }
 
@@ -208,7 +116,7 @@
 
 .gear-ref-item {
     font-size: 0.78rem;
-    color: var(--text-cream);
+    color: var(--text-soft);
     line-height: 1.45;
 }
 
@@ -249,7 +157,7 @@
 /* ── Damage type in row header ── */
 .gear-dmg-type {
     font-size: 0.68rem;
-    color: var(--text-cream);
+    color: var(--text-soft);
     opacity: .7;
     font-style: italic;
     margin-left: 2px;
@@ -262,10 +170,10 @@
     font-size: var(--codex-cost-size, 0.75rem);
     font-family: monospace;
     font-weight: bold;
-    color: var(--red-2);
-    background: rgba(255, 100, 100, 0.12);
-    border: 1px solid rgba(255, 100, 100, 0.4);
-    border-radius: 3px;
+    color: var(--danger);
+    background: rgb(var(--danger-rgb) / .12);
+    border: 1px solid rgb(var(--danger-rgb) / .4);
+    border-radius: var(--radius-xs);
     padding: 2px 7px;
     margin-left: auto;
     flex-shrink: 0;
@@ -273,7 +181,7 @@
 }
 
 .gear-dmg-pill .gear-dmg-type {
-    color: var(--red-2);
+    color: var(--danger);
     opacity: .75;
 }
 
@@ -281,21 +189,21 @@
 .gear-tag {
     font-size: 0.62rem;
     padding: 2px 5px;
-    border-radius: 3px;
+    border-radius: var(--radius-xs);
     text-transform: uppercase;
     letter-spacing: 0.4px;
     color: var(--white);
     white-space: nowrap;
 }
 
-.gear-tag--cat        { background: var(--theme-2); }
+.gear-tag--cat        { background: var(--teal); }
 .gear-tag--type       { background: var(--warm-2); }
-.gear-tag--check      { background: var(--theme-1); border: 1px solid var(--theme-3); }
+.gear-tag--check      { background: var(--teal-deep); border: 1px solid var(--teal-soft); }
 .gear-tag--hefty      { background: var(--warm-1); }
-.gear-tag--item-tag   { background: var(--dark-3); opacity: .85; }
+.gear-tag--item-tag   { background: var(--edge); opacity: .85; }
 
 /* Rarity colors */
-.gear-rarity--common    { background: var(--dark-3); }
+.gear-rarity--common    { background: var(--edge); }
 .gear-rarity--uncommon  { background: #2a4a2a; }
 .gear-rarity--rare      { background: #1a2a4a; }
 .gear-rarity--very-rare { background: #3a1a4a; }
@@ -312,15 +220,6 @@
     gap: 0.4rem 1rem;
     margin-bottom: 0.5rem;
 }
-
-.gear-stat {
-    font-size: 0.75rem;
-    color: var(--text-cream);
-    white-space: nowrap;
-}
-
-.gear-stat strong { color: var(--gold); }
-
 .gear-desc {
     font-size: 0.82rem;
     color: var(--white);
@@ -330,7 +229,7 @@
 
 .gear-desc--flavor {
     font-style: italic;
-    color: var(--text-cream);
+    color: var(--text-soft);
     opacity: .8;
     font-size: 0.78rem;
     margin-bottom: 0.5rem;
@@ -339,9 +238,9 @@
 .gear-item-section {
     margin: 0.4rem 0;
     padding: 0.45rem 0.7rem;
-    background: var(--dark-2);
-    border-left: 3px solid var(--theme-3);
-    border-radius: 0 var(--border-radius) var(--border-radius) 0;
+    background: var(--surface);
+    border-left: 3px solid var(--teal-soft);
+    border-radius: 0 var(--radius-md) var(--radius-md) 0;
 }
 
 .gear-item-section--upgrade {
@@ -353,7 +252,7 @@
     font-weight: bold;
     text-transform: uppercase;
     letter-spacing: 0.08em;
-    color: var(--theme-3);
+    color: var(--teal-soft);
     display: block;
     margin-bottom: 0.2rem;
 }
@@ -373,8 +272,8 @@
     max-height: 200px;
     width: auto;
     object-fit: contain;
-    border-radius: var(--border-radius);
-    border: 1px solid var(--theme-2);
+    border-radius: var(--radius-md);
+    border: 1px solid var(--teal);
     image-rendering: pixelated;
 }
 
@@ -382,16 +281,16 @@
 .copy-gear {
     padding: 0.28rem 0.7rem;
     font-size: 0.75rem;
-    background: var(--dark-2);
-    color: var(--text-cream);
-    border: 1px solid var(--theme-3);
-    border-radius: var(--border-radius);
+    background: var(--surface);
+    color: var(--text-soft);
+    border: 1px solid var(--teal-soft);
+    border-radius: var(--radius-md);
     cursor: pointer;
     transition: background .15s, color .15s;
 }
 
-.copy-gear:hover  { background: var(--theme-3); color: var(--white); }
-.copy-gear.copied { background: var(--gold); color: var(--dark-2); border-color: var(--gold); }
+.copy-gear:hover  { background: var(--teal-soft); color: var(--white); }
+.copy-gear.copied { background: var(--gold); color: var(--surface); border-color: var(--gold); }
 
 /* ── Gold piece badge ── */
 .gear-gp {
@@ -406,7 +305,7 @@
    WEAPON CARD — expanded detail panel
    ══════════════════════════════════════════════════════════ */
 .weapon-card {
-    --wc-color: var(--theme-2);
+    --wc-color: var(--teal);
     padding: 0.15rem 0;
 }
 
@@ -414,9 +313,9 @@
     display: flex;
     align-items: stretch;
     gap: 0.75rem;
-    background: var(--theme-1);
+    background: var(--teal-deep);
     border-left: 3px solid var(--wc-color);
-    border-radius: 0 4px 4px 0;
+    border-radius: 0 var(--radius-xs) var(--radius-xs) 0;
     padding: 0.5rem 0.75rem;
     margin-bottom: 0.55rem;
     box-shadow: inset 0 0 0 1px rgba(255,255,255,0.04);
@@ -436,7 +335,7 @@
     font-weight: bold;
     text-transform: uppercase;
     letter-spacing: 0.1em;
-    color: var(--text-cream);
+    color: var(--text-soft);
     opacity: .5;
     display: block;
     margin-bottom: 3px;
@@ -456,7 +355,7 @@
     font-size: 0.5em;
     font-weight: normal;
     font-style: italic;
-    color: var(--text-cream);
+    color: var(--text-soft);
     opacity: .65;
     margin-top: 3px;
     letter-spacing: 0.04em;
@@ -512,9 +411,9 @@
     font-size: 0.68rem;
     padding: 2px 7px;
     background: transparent;
-    border: 1px solid var(--theme-2);
-    border-radius: 3px;
-    color: var(--text-cream);
+    border: 1px solid var(--teal);
+    border-radius: var(--radius-xs);
+    color: var(--text-soft);
     white-space: nowrap;
     line-height: 1.5;
 }
@@ -528,8 +427,8 @@
     font-size: 0.68rem;
     padding: 2px 8px;
     background: rgba(0, 90, 70, 0.25);
-    border: 1px solid var(--theme-3);
-    border-radius: 3px;
+    border: 1px solid var(--teal-soft);
+    border-radius: var(--radius-xs);
     color: var(--white);
     white-space: nowrap;
     font-weight: bold;
@@ -540,7 +439,7 @@
     padding: 0.3rem 0.5rem;
     background: rgba(255,255,255,0.04);
     border-left: 2px solid var(--gold);
-    border-radius: 0 3px 3px 0;
+    border-radius: 0 var(--radius-xs) var(--radius-xs) 0;
     margin-top: 0.1rem;
 }
 
@@ -554,7 +453,7 @@
 
 .weapon-card-desc {
     font-size: 0.8rem;
-    color: var(--text-cream);
+    color: var(--text-soft);
     line-height: 1.6;
     margin: 0.35rem 0 0;
     padding-top: 0.45rem;
@@ -566,16 +465,16 @@
 /* ── Override spell-row hover/open colors for gear theme ── */
 #tab-weapons .spell-row:hover,
 #tab-armor   .spell-row:hover,
-#tab-items   .spell-row:hover  { background: #0e1e1e; border-color: var(--theme-3); }
+#tab-items   .spell-row:hover  { background: #0e1e1e; border-color: var(--teal-soft); }
 
 #tab-weapons .spell-row.open,
 #tab-armor   .spell-row.open,
-#tab-items   .spell-row.open   { background: #0a1818; border-color: var(--theme-3); }
+#tab-items   .spell-row.open   { background: #0a1818; border-color: var(--teal-soft); }
 
 #tab-weapons .spell-row-detail,
 #tab-armor   .spell-row-detail,
-#tab-items   .spell-row-detail { background: #0a1010; border-top-color: var(--theme-3); }
+#tab-items   .spell-row-detail { background: #0a1010; border-top-color: var(--teal-soft); }
 
 #tab-weapons .spell-row.open .spell-row-arrow,
 #tab-armor   .spell-row.open .spell-row-arrow,
-#tab-items   .spell-row.open .spell-row-arrow { color: var(--theme-3); }
+#tab-items   .spell-row.open .spell-row-arrow { color: var(--teal-soft); }

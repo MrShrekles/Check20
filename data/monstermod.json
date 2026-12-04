@@ -41,7 +41,7 @@
     "spell": {
       "name": "Frost Breath",
       "damage": "1d6",
-      "type": "Cold"
+      "type": "Ice"
     },
     "spells": [],
     "features": [
@@ -168,7 +168,7 @@
   },
   {
     "name": "Cavernous",
-    "origin": "basic",
+    "origin": "pure",
     "environment": "Underground",
     "lairType": "Cave System / Fungal Warren",
     "motivation": "Nesting deep in the dark, guarding its clutch from light-bringers",
@@ -195,7 +195,7 @@
   },
   {
     "name": "Urban",
-    "origin": "basic",
+    "origin": "pure",
     "environment": "Urban",
     "lairType": "Abandoned Building / Sewer Network",
     "motivation": "Scavenging the discarded remnants of civilization",
@@ -231,7 +231,7 @@
     "spell": {
       "name": "Ruin Curse",
       "damage": "1d6",
-      "type": "Arcane"
+      "type": "Psychic"
     },
     "spells": [],
     "features": [
@@ -348,7 +348,7 @@
     "spell": {
       "name": "Arcane Burst",
       "damage": "1d8",
-      "type": "Arcane"
+      "type": "Psychic"
     },
     "spells": [],
     "features": [
@@ -375,7 +375,7 @@
     "ranged": {
       "name": "Integrated Cannon",
       "damage": "1d8",
-      "type": "Tech"
+      "type": "Impact"
     },
     "spell": null,
     "spells": [],
@@ -404,7 +404,7 @@
     "spell": {
       "name": "Crystal Shard",
       "damage": "1d6+1d4",
-      "type": "Crystal"
+      "type": "Piercing"
     },
     "spells": [],
     "features": [
@@ -460,7 +460,7 @@
     "spell": {
       "name": "Temporal Lash",
       "damage": "1d6",
-      "type": "Chrono"
+      "type": "Psychic"
     },
     "spells": [],
     "features": [
@@ -490,7 +490,7 @@
     "spell": {
       "name": "Chaos Bolt",
       "damage": "1d6+1d6",
-      "type": "Chaos"
+      "type": "Vozian"
     },
     "spells": [],
     "features": [
@@ -508,7 +508,7 @@
   },
   {
     "name": "Life Surge",
-    "origin": "life",
+    "origin": "death",
     "environment": "Prime",
     "lairType": "Necrotic Shrine / Life Well",
     "motivation": "Consuming vitality to sustain its own unnatural existence",
@@ -596,7 +596,7 @@
   },
   {
     "name": "Celestial",
-    "origin": "celestial",
+    "origin": "divine",
     "environment": "Prime",
     "lairType": "Sacred Shrine / Consecrated Ground",
     "motivation": "Guarding holy ground - corruption cannot be permitted to touch this place",
@@ -608,7 +608,7 @@
     "spell": {
       "name": "Holy Smite",
       "damage": "1d8",
-      "type": "Radiant"
+      "type": "Solar"
     },
     "spells": [],
     "features": [
@@ -636,7 +636,7 @@
     "melee": {
       "name": "Wild Frenzy",
       "damage": "2d6",
-      "type": "Physical"
+      "type": "Slashing"
     },
     "ranged": null,
     "spell": null,

@@ -128,7 +128,7 @@ function surgeTableNewRow() {
 
 // ── QUALITY CHECK ─────────────────────────────────────────────────────────────
 function surgeQCFields() {
-    return [{ label: 'Result', get: e => e.text, required: true }];
+    return [{ label: 'Result', path: 'text', get: e => e.text, required: true }];
 }
 function surgeQCAnalyze(entry) {
     const label = `${entry.table || 'Table'} ${entry.roll ?? '?'}`;

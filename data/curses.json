@@ -156,9 +156,9 @@
       "subtitle": "Demon Transformation"
     },
     {
-      "name": "Celestial Blessings",
+      "name": "Divine Blessings",
       "type": "curse",
-      "source": "Celestial",
+      "source": "Divine",
       "desc": "An angel or deity has called you forth as the chosen one whether you like it or not, and you are now down a path that seems unchangeable. But not everything is blinding light. There are benefits to this \"curse.\" Progress through these blessings follows a structure similar to Path progression.",
       "sections": [
         {
@@ -202,7 +202,7 @@
               "desc": "Once per week, you can call upon the celestial that cursed you to intervene on your behalf."
             },
             {
-              "name": "Celestial Ascendancy",
+              "name": "Divine Ascendancy",
               "desc": "Your connection to the divine has reached its pinnacle. You have +10 armor and +10 wounds."
             },
             {
@@ -216,7 +216,7 @@
     {
       "name": "Strigoi Curse",
       "type": "curse",
-      "source": "Life",
+      "source": "Death",
       "desc": "The March of Mortality is a perilous journey, one that transcends the very laws of life and death. Awakened to a form steeped in the bleak beauty of undeath, you may seem a grotesque aberration to some, a figure of morbid fascination to others. Yet, in the eerie silence of your heart, you find a cold resilience. You bear the burden of the curse not as a sentence, but as a rebirth.",
       "sections": [
         {
@@ -366,7 +366,7 @@
             },
             {
               "name": "Doomed Love",
-              "desc": "Romantic partners are destined for tragedy at the GM's discretion."
+              "desc": "Romantic partners are destined for tragedy at the Narrator's discretion."
             },
             {
               "name": "Eternal Silence",
@@ -468,7 +468,7 @@
       "stages": [
         {
           "label": "Stage 1",
-          "desc": "Creatures with a Celestial origin sense the taint upon you and have advantage on checks against you. You develop hot, scabbed sores that sprout small spines."
+          "desc": "Creatures with a Divine origin sense the taint upon you and have advantage on checks against you. You develop hot, scabbed sores that sprout small spines."
         },
         {
           "label": "Stage 2",
@@ -476,7 +476,7 @@
         },
         {
           "label": "Stage 3",
-          "desc": "While diseased you have the Slowed, Stunned, and Exposed conditions. Creatures of Celestial origin automatically hit you for maximum damage. Horns and claws begin to erupt from your body."
+          "desc": "While diseased you have the Slowed, Stunned, and Exposed conditions. Creatures of Divine origin automatically hit you for maximum damage. Horns and claws begin to erupt from your body."
         }
       ],
       "advanced": {
@@ -487,7 +487,7 @@
     {
       "name": "Vampiric Fever",
       "type": "disease",
-      "source": "Life",
+      "source": "Death",
       "desc": "Blood isn't just sustenance for vampires; it's a transformative essence. The Vampiric Fever is transmitted through the envenomed fangs of true vampires or consuming strigoi blood, and it alters the body and soul, infusing it with the eternal night of vampirism.",
       "infection": "Following a vampire's bite or by drinking strigoi blood, the character must make a Survival check. On failure, they've contracted Sanguine Fever.",
       "progression": "When you Press On or Long Rest you move to the next stage. You can only move stages once per Press On.",
@@ -563,7 +563,7 @@
     {
       "name": "Yeeshnu's Plague",
       "type": "disease",
-      "source": "Life",
+      "source": "Nature",
       "desc": "Yeeshnu, the god of plague and pestilence, spreads its influence through disease. Yeeshnu's Plague is a horrifying affliction contracted from bites of vile creatures and spreads through filth and decay.",
       "infection": "Following a bite from a rat or similar sewer-dwelling creature, or extended exposure to filth and decay, the character must make a Survival check. On failure, they've contracted Yeeshnu's Plague.",
       "progression": "When you Press On or Long Rest you move to the next stage. You can only move stages once per Press On.",

@@ -11,13 +11,6 @@
 }
 
 /* Workspace: 2-col grid, panels are direct children */
-#gen-workspace {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 10px;
-    margin-bottom: 10px;
-    align-items: start;
-}
 
 /* Panel slot wraps each gen-panel - this is the grid item */
 .panel-slot { min-width: 0; }
@@ -54,7 +47,7 @@
     color: #666;
     font-size: 1.3em;
     padding: 2px 7px;
-    border-radius: 5px;
+    border-radius: var(--radius-sm);
     flex-shrink: 0;
     margin-left: auto;
     line-height: 1;
@@ -66,7 +59,6 @@
 .gen-panel-summary { gap: 0; }
 
 @media (max-width: 750px) {
-    #gen-workspace { grid-template-columns: 1fr; }
     .panel-slot.panel-full { grid-column: 1; }
 
     /* Single-column outputs on mobile */
@@ -79,20 +71,11 @@
     .gen-output { max-height: 500px; overflow-y: auto; -webkit-overflow-scrolling: touch; }
 }
 
-/* Legacy gen-grid kept for any other pages that reference it */
-.gen-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 10px;
-    margin-bottom: 10px;
-}
-.gen-grid--full { grid-template-columns: 1fr; }
-
 /* ── Generator panel ───────────────────────────────────────── */
 .gen-panel {
-    background: var(--theme-2);
-    border: 1px solid var(--theme-2);
-    border-radius: var(--border-radius);
+    background: var(--teal);
+    border: 1px solid var(--teal);
+    border-radius: var(--radius-md);
     padding: 8px 10px;
     display: flex;
     flex-direction: column;
@@ -105,7 +88,7 @@
     font-size: 1em;
     font-weight: bold;
     color: var(--gold);
-    border-bottom: 1px solid var(--theme-2);
+    border-bottom: 1px solid var(--teal);
     padding-bottom: 4px;
     margin-bottom: 4px;
     letter-spacing: .03em;
@@ -127,40 +110,10 @@
 .gen-panel details li            { margin-bottom: 3px; line-height: 1.4; }
 
 /* ── Controls row ──────────────────────────────────────────── */
-.gen-controls {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 5px;
-    align-items: center;
-}
 
 /* Generic pairing for related controls (e.g. primary action + Clear,
    or a pair of filter selects). Pure flex - no fixed widths/heights,
    so it works for any pair of buttons/selects dropped inside it. */
-.gc-group {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-}
-.gen-controls select {
-    width: auto;
-    background: var(--dark-3);
-    color: var(--white);
-    border: 1px solid var(--theme-2);
-    border-radius: var(--border-radius);
-    padding: 4px 8px;
-    font-size: .85em;
-}
-.gen-controls input[type="number"] {
-    width: 54px;
-    background: var(--dark-3);
-    color: var(--gold);
-    border: 1px solid var(--theme-2);
-    border-radius: var(--border-radius);
-    padding: 4px 6px;
-    text-align: center;
-    font-size: .9em;
-}
 
 /* ── Output containers ─────────────────────────────────────── */
 .gen-output {
@@ -191,20 +144,13 @@
 .gen-output .gen-card { max-width: none; margin: 0; }
 
 /* Quest output recessed background */
-#quest-output { background: var(--dark-2); border-radius: var(--border-radius); padding: 6px; }
+#quest-output { background: var(--surface); border-radius: var(--radius-md); padding: 6px; }
 
 /* Hex overrides inside the shared grid */
 #hex-history > .hex-result-card { max-width: none; width: 100%; }
 #hex-history > .journey-wrap    { grid-column: span 2; width: 100%; max-width: none; }
 
-/* ── Carousel ──────────────────────────────────────────────── */
-.carousel-tabs {
-    display: flex;
-    border-bottom: 1px solid var(--theme-2);
-    margin-bottom: 10px;
-    gap: 2px;
-}
-.carousel-tab {
+/* ── Carousel ──────────────────────────────────────────────── */.carousel-tab {
     flex: 1;
     padding: 7px 10px;
     background: transparent;
@@ -226,8 +172,8 @@
 
 /* ── Generator card base ───────────────────────────────────── */
 .gen-card {
-    border-radius: var(--border-radius);
-    box-shadow: var(--box-shadow);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow);
     padding: 10px 12px;
     width: 100%;
     box-sizing: border-box;
@@ -237,7 +183,7 @@
     position: relative;
 }
 .gc-header    { font-size: .63rem; text-transform: uppercase; letter-spacing: .09em; margin-bottom: 2px; }
-.gc-badge     { padding: 1px 7px; border-radius: 10px; font-weight: bold; }
+.gc-badge     { padding: 1px 7px; border-radius: var(--radius-md); font-weight: bold; }
 .gc-title     { font-size: .95rem; font-weight: bold; line-height: 1.25; }
 .gc-divider   { height: 1px; margin: 3px 0; }
 .gc-row       { font-size: .78rem; display: flex; align-items: flex-start; gap: 5px; flex-wrap: wrap; }
@@ -245,15 +191,15 @@
 .gc-val       { font-weight: bold; flex: 1; line-height: 1.35; }
 .gc-val--muted{ font-weight: normal; font-style: italic; opacity: .85; }
 .gc-tags      { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
-.gc-tag       { display: inline-block; padding: 2px 7px; border-radius: 10px; font-size: .68rem; font-weight: bold; }
-.gc-delete    { margin-top: 6px; align-self: flex-end; background: transparent; color: #555; border: none; cursor: pointer; font-size: .75rem; padding: 2px 4px; border-radius: 3px; }
-.gc-delete:hover { color: var(--red-2); }
+.gc-tag       { display: inline-block; padding: 2px 7px; border-radius: var(--radius-md); font-size: .68rem; font-weight: bold; }
+.gc-delete    { margin-top: 6px; align-self: flex-end; background: transparent; color: #555; border: none; cursor: pointer; font-size: .75rem; padding: 2px 4px; border-radius: var(--radius-xs); }
+.gc-delete:hover { color: var(--danger); }
 
 /* ── Card themes ───────────────────────────────────────────── */
-.gen-card--quest                { background: var(--warm-0); border-top: 3px solid var(--warm-3); }
-.gen-card--quest .gc-badge      { background: var(--warm-1); color: var(--warm-3); }
+.gen-card--quest                { background: var(--warm-0); border-top: 3px solid var(--cream); }
+.gen-card--quest .gc-badge      { background: var(--warm-1); color: var(--cream); }
 .gen-card--quest .gc-title,
-.gen-card--quest .gc-key        { color: var(--warm-3); }
+.gen-card--quest .gc-key        { color: var(--cream); }
 .gen-card--quest .gc-val        { color: var(--white); }
 .gen-card--quest .gc-divider    { background: var(--warm-1); }
 
@@ -264,10 +210,10 @@
 .gen-card--enchanted .gc-val    { color: var(--white); }
 .gen-card--enchanted .gc-divider{ background: #3d1f66; }
 
-.gen-card--trap                { background: #180606; border-top: 3px solid var(--red-2); }
-.gen-card--trap .gc-badge      { background: #350a0a; color: var(--red-2); }
+.gen-card--trap                { background: #180606; border-top: 3px solid var(--danger); }
+.gen-card--trap .gc-badge      { background: #350a0a; color: var(--danger); }
 .gen-card--trap .gc-title,
-.gen-card--trap .gc-key        { color: var(--red-2); }
+.gen-card--trap .gc-key        { color: var(--danger); }
 .gen-card--trap .gc-val        { color: var(--white); }
 .gen-card--trap .gc-divider    { background: #350a0a; }
 
@@ -277,60 +223,41 @@
 .gen-card--loot .gc-divider    { background: #1e351e; }
 .gen-card--loot .gc-key        { color: #5c9e5c; }
 .gen-card--loot .gc-val        { color: var(--white); }
+.gen-card--loyalty              { background: var(--surface); border-top: 3px solid var(--gold); }
+.gen-card--loyalty .gc-badge    { background: var(--edge); color: var(--gold-bright); }
+.gen-card--loyalty .gc-title,
+.gen-card--loyalty .gc-key      { color: var(--gold-bright); }
+.gen-card--loyalty .gc-val      { color: var(--text); }
+.gen-card--loyalty .gc-divider  { background: var(--edge); }
+.loyalty-tables                 { padding: var(--space-3, 12px); }
+.loyalty-scene-list             { columns: 320px; }
+.loyalty-scene                  { break-inside: avoid; }
+
 .gen-card--question            { background: #0d1218; border-top: 3px solid #7aafcc; }
 .gen-card--question .gc-badge  { background: #162230; color: #7aafcc; }
 .gen-card--question .gc-title  { color: var(--white); font-size: 1.05rem; font-style: italic; line-height: 1.45; }
-
-.gc-key--enchanted             { color: #cc99ff !important; }
-.gc-key--legendary             { color: #f0c060 !important; }
-.gc-key--consumable            { color: #7dbfdf !important; }
-.gc-key--material              { color: #c0a06a !important; }
-
 /* Rarity tags shared by enchanted cards */
-.gc-tag--element  { background: var(--theme-1); color: var(--green-3); }
-.gc-tag--common   { background: var(--dark-3);  color: #888; }
+.gc-tag--element  { background: var(--teal-deep); color: var(--green-3); }
+.gc-tag--common   { background: var(--edge);  color: #888; }
 .gc-tag--uncommon { background: #122212;         color: #55aa55; }
 .gc-tag--rare     { background: #0e1a30;         color: #5588cc; }
 .gc-tag--epic     { background: #1a0e2e;         color: #aa55cc; }
 .gc-tag--legendary{ background: #2a1500;         color: #cc8822; }
 
-/* ── Full-width grid variant (board, single panels) ───────── */
-.gen-grid--full { grid-template-columns: 1fr; }
-
 /* ── Quick Roll strip ──────────────────────────────────────── */
-.quickroll-strip {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 5px;
-    padding: 7px 10px;
-    background: var(--theme-1);
-    border: 1px solid var(--theme-2);
-    border-radius: var(--border-radius);
-    margin-bottom: 10px;
-}
-.qr-label {
-    font-size: .7em;
-    text-transform: uppercase;
-    letter-spacing: .09em;
-    color: var(--gold);
-    font-weight: bold;
-    margin-right: 2px;
-    white-space: nowrap;
-}
 .qr-btn {
     padding: 4px 11px;
-    background: var(--dark-3);
+    background: var(--edge);
     color: var(--cream);
-    border: 1px solid var(--theme-2);
-    border-radius: var(--border-radius);
+    border: 1px solid var(--teal);
+    border-radius: var(--radius-md);
     font-size: .78em;
     font-family: inherit;
     cursor: pointer;
     letter-spacing: .02em;
     transition: background .12s, color .12s, border-color .12s;
 }
-.qr-btn:hover  { background: var(--theme-2); color: var(--white); }
+.qr-btn:hover  { background: var(--teal); color: var(--white); }
 .qr-btn:active { background: var(--gold); color: #111; border-color: var(--gold); }
 
 /* ── Session Board ─────────────────────────────────────────── */
@@ -357,7 +284,7 @@
 .board-folder.drag-over {
     outline: 2px solid var(--gold);
     outline-offset: 2px;
-    border-radius: var(--border-radius);
+    border-radius: var(--radius-md);
 }
 
 /* ── Session Board folders ──────────────────────────────────── */
@@ -378,9 +305,9 @@
     display: flex;
     align-items: center;
     gap: 6px;
-    background: var(--dark-2, #1d1d1d);
+    background: var(--surface, #1d1d1d);
     border: 1px solid #333;
-    border-radius: var(--border-radius);
+    border-radius: var(--radius-md);
     padding: 10px 12px;
     z-index: 1;
 }
@@ -393,12 +320,12 @@
     flex: 1;
     cursor: text;
 }
-.folder-name:focus { outline: 1px dashed var(--gold); border-radius: 2px; }
+.folder-name:focus { outline: 1px dashed var(--gold); border-radius: var(--radius-xs); }
 .folder-count {
     font-size: .68rem;
     opacity: .7;
     background: rgba(255,255,255,.08);
-    border-radius: 10px;
+    border-radius: var(--radius-md);
     padding: 1px 7px;
     flex-shrink: 0;
 }
@@ -409,7 +336,7 @@
     color: #ccc;
     font-size: .65rem;
     padding: 2px 7px;
-    border-radius: 4px;
+    border-radius: var(--radius-xs);
     cursor: pointer;
     white-space: nowrap;
 }
@@ -419,7 +346,7 @@
 .board-folder.is-open {
     grid-column: 1 / -1;
     border: 1px dashed #444;
-    border-radius: var(--border-radius);
+    border-radius: var(--radius-md);
     padding: 8px;
     background: #080808;
 }
@@ -451,7 +378,7 @@
     cursor: pointer;
     font-size: .78rem;
     padding: 2px 3px;
-    border-radius: 3px;
+    border-radius: var(--radius-xs);
     line-height: 1;
     transition: color .12s;
 }
@@ -465,7 +392,7 @@
     cursor: pointer;
     font-size: .7rem;
     padding: 2px 7px;
-    border-radius: 3px;
+    border-radius: var(--radius-xs);
     font-family: inherit;
     letter-spacing: .02em;
     transition: color .12s, border-color .12s;
@@ -479,30 +406,13 @@
     cursor: pointer;
     font-size: .7rem;
     padding: 2px 7px;
-    border-radius: 3px;
+    border-radius: var(--radius-xs);
     font-family: inherit;
     letter-spacing: .02em;
     transition: color .12s, border-color .12s;
 }
 .gc-copy:hover { color: var(--cream); border-color: #555; }
 .gc-copy--copied { color: var(--green-2, #5a9c6e); border-color: var(--green-2, #5a9c6e); }
-
-/* ── Batch count select ────────────────────────────────────── */
-/* Specificity matches ".gen-controls select" (class+type) so these
-   declarations win regardless of which rule appears later in the file. */
-.gen-controls select.batch-pick {
-    background: linear-gradient(180deg, rgba(218,165,32,.14), rgba(218,165,32,.04)), var(--dark-3);
-    color: var(--gold);
-    border: 1px solid var(--gold);
-    border-radius: var(--border-radius);
-    padding: 6px 10px;
-    font-size: .95em;
-    font-weight: bold;
-    font-family: inherit;
-    cursor: pointer;
-    transition: background-color .12s, box-shadow .12s;
-}
-.batch-pick:hover { box-shadow: 0 0 0 1px var(--gold) inset; }
 
 /* ── NPC board card theme ──────────────────────────────────── */
 .gen-card--npc            { background: #1a1208; border-top: 3px solid #c08040; }
@@ -516,21 +426,6 @@
 
 /* All gen-panel "Clear" buttons: visually secondary so they don't
    compete with the primary action button above them in the gc-group. */
-.gen-controls [id^="clear-"] {
-    background: transparent;
-    color: #777;
-    border: 1px solid #3a3a3a;
-    box-shadow: none;
-    font-size: .78em;
-    padding: 3px 10px;
-    transition: color .12s, border-color .12s, background .12s;
-}
-.gen-controls [id^="clear-"]:hover {
-    background: rgba(255,255,255,.04);
-    color: var(--cream);
-    border-color: #666;
-    transform: none;
-}
 
 /* "Clear Board" is a destructive action — subtle red tint to distinguish it */
 #clear-board {
@@ -543,9 +438,9 @@
     transition: color .12s, border-color .12s, background .12s;
 }
 #clear-board:hover {
-    background: rgba(160,40,40,.12);
-    color: #e06060;
-    border-color: #aa3333;
+    background: rgb(var(--danger-rgb) / .12);
+    color: var(--danger);
+    border-color: var(--danger-deep);
     transform: none;
 }
 

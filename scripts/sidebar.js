@@ -6,19 +6,24 @@ if (!document.querySelector('link[href*="sidebar.css"]')) {
   document.head.appendChild(link);
 }
 
-document.addEventListener("DOMContentLoaded", () => {
+// Download starts now, not at DOMContentLoaded (see header.js).
+const sidebarHtml = fetch("components/sidebar.html").then(res => res.text());
+
+const insertSidebar = () => {
   const target = document.getElementById("sidebar-placeholder");
   if (!target) return;
 
-  fetch("components/sidebar.html")
-    .then(res => res.text())
+  sidebarHtml
     .then(html => {
       target.innerHTML = html;
       initSidebar();
       loadSidebarConditions();
+      fillSidebarActions(target);
     })
     .catch(err => console.error("Failed to load sidebar:", err));
-});
+};
+if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", insertSidebar);
+else insertSidebar();
 
 function initSidebar() {
   const sidebar     = document.getElementById("sidebar");
@@ -631,6 +636,16 @@ function initSidebarSearch() {
   } else {
     input.addEventListener("input", () => highlightPageText(input.value.trim()));
   }
+}
+
+/* The Actions, Half-Actions and Off-Actions lists come from the glossary
+   (spec S6, scripts/glossary-lists.js), loaded here on pages that lack it. */
+function fillSidebarActions(root) {
+  if (window.fillGlossaryLists) return window.fillGlossaryLists(root);
+  const s = document.createElement('script');
+  s.src = 'scripts/glossary-lists.js';
+  s.onload = () => window.fillGlossaryLists?.(root);
+  document.head.appendChild(s);
 }
 
 async function loadSidebarConditions() {

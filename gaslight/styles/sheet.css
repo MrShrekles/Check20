@@ -1,0 +1,4822 @@
+/* ============ the character sheet window ============
+
+   One window per character (scripts/sheet.js), built on the window system in
+   dock.css: it docks in the right-hand river or floats, folds to its head and
+   the resource strip, and is resized by its corner when it floats. The map
+   stays fully live around it: it fades while the map is pressed or zoomed
+   (scripts/sheetfade.js), and lets the pointer through while it does. */
+
+.stage .gwin.sheetwin:not(.docked) {
+  width: min(440px, 60vw);
+  height: min(640px, calc(100% - 60px));
+  min-width: 340px;
+  min-height: 140px;
+  resize: both
+}
+
+.stage .gwin.sheetwin.collapsed:not(.docked) {
+  height: auto !important;
+  min-height: 0;
+  resize: none
+}
+
+/* Docked, it is as tall as its content and the river's own height allows; the
+   body scrolls inside it. */
+.river .gwin.docked.sheetwin,
+.river.wide .gwin.docked.sheetwin {
+  max-height: 100%
+}
+
+.sheetwin {
+  transition: opacity .15s
+}
+
+/* The head: a colour dot, the name, and who they are. */
+.sheetwin .gwinhead h3 {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  font-size: calc(14px * var(--fs));
+  letter-spacing: .8px;
+  text-transform: none
+}
+
+.sheetwin .sheetdot {
+  align-self: center;
+  width: 12px;
+  height: 12px;
+  border-radius: var(--radius-round);
+  border: 1px solid rgba(0, 0, 0, .6);
+  flex: none
+}
+
+.sheetwin .sheetname {
+  flex: none;
+  max-width: 60%;
+  overflow: hidden;
+  text-overflow: ellipsis
+}
+
+.sheetwin .sheetsub {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-family: var(--font-body, inherit);
+  font-size: calc(10.5px * var(--fs));
+  font-weight: 400;
+  letter-spacing: 0;
+  color: var(--cream);
+  opacity: .8
+}
+
+/* Wounds, Armor, Mana and the class resource: on every tab, and what stays
+   when the window is folded. */
+.sheetstrip {
+  flex: none;
+  padding: var(--space-1) var(--space-2) var(--space-2);
+  border-bottom: 1px solid var(--teal)
+}
+
+.sheetstrip[hidden],
+.sheettabs[hidden],
+.sheetsubs[hidden] {
+  display: none
+}
+
+.sstats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-half) var(--space-3)
+}
+
+.sstat {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--space-1);
+  white-space: nowrap
+}
+
+.sstat small {
+  font-size: calc(9.5px * var(--fs));
+  font-weight: 700;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: var(--gold-dark)
+}
+
+.sstat b {
+  font-size: calc(15px * var(--fs));
+  color: var(--text)
+}
+
+.sstat i {
+  font-style: normal;
+  font-size: calc(11px * var(--fs));
+  color: var(--cream)
+}
+
+.sheetstrip .woundbar {
+  margin: var(--space-1) 0 0
+}
+
+/* The Companion's own tabs. */
+.sheetbody {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden
+}
+
+.sheettabs {
+  container: sheettabs / inline-size;
+  flex: none;
+  display: flex;
+  border-bottom: 1px solid var(--teal)
+}
+
+/* The reading face and the Companion's nav pictures: the serif capitals were
+   hard to read at this size (hand check 2026-11-27). */
+.sheettabs button {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-2);
+  font-family: var(--font-read);
+  font-size: calc(12px * var(--fs));
+  font-weight: 700;
+  white-space: nowrap;
+  color: var(--cream);
+  background: none;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  cursor: pointer
+}
+
+.sheettabs button span {
+  overflow: hidden;
+  text-overflow: ellipsis
+}
+
+.stabico {
+  flex: none;
+  width: calc(18px * var(--fs));
+  height: calc(18px * var(--fs));
+  object-fit: contain;
+  filter: brightness(.6)
+}
+
+.sheettabs button.on .stabico,
+.sheettabs button:hover .stabico {
+  filter: none
+}
+
+/* Narrow window: the pictures alone, the name on hover. */
+@container sheettabs (max-width: 300px) {
+  .sheettabs button span {
+    display: none
+  }
+}
+
+.sheettabs button:hover {
+  color: var(--gold-bright);
+  background: var(--teal-deep)
+}
+
+.sheettabs button.on {
+  color: var(--gold-bright);
+  background: var(--teal-deep);
+  border-bottom-color: var(--gold-dark)
+}
+
+.sheetsubs {
+  flex: none;
+  margin: var(--space-2) var(--space-2) 0
+}
+
+.sheetscroll {
+  container: sheetscroll / inline-size;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: var(--space-2);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2)
+}
+
+/* Popped out into its own browser window (scripts/sheet.js, S14 phase 2): the
+   window is the whole page. Written to outrank the floating and docked rules. */
+html body.sheetpop {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--text)
+}
+
+html body.sheetpop .gwin.sheetwin.popped {
+  position: fixed;
+  inset: 0;
+  width: auto;
+  height: auto;
+  min-width: 0;
+  max-height: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  resize: none;
+  z-index: auto
+}
+
+.sheetwin.popped .gwinhead {
+  cursor: default
+}
+
+.sheetwin.popped .gwgrip {
+  visibility: hidden
+}
+
+/* While the map is pressed or zoomed the sheet goes faint and lets the pointer
+   through, so a drag can cross it. */
+body.map-busy .sheetwin {
+  opacity: .15;
+  pointer-events: none
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sheetwin {
+    transition: none
+  }
+}
+
+
+/* ---- the character's own colours ----
+
+   A character brought over from the companion carries two colours, and the
+   sheet window wears them the way the phone's sheet does: the first on the
+   chrome (the window's edge, a rule along its top, the open tab's ring), the
+   second on the labels (the block titles, the tab's marker). theme.js
+   applyAccent() sets --char-a1 and --char-a2 on the window and adds
+   .accented; a character made at the table has neither and keeps the teal
+   and gold.
+
+   Words in an accent use --char-a1-text / --char-a2-text: the pick with only
+   its lightness moved until it reaches 4.5:1 on the theme's worst surface
+   (scripts/check20/accent.js computes the -dark and -light values; this picks
+   one with the same [data-theme] switch tokens.css uses). Fills and borders
+   keep the raw pick. */
+.accented {
+  --char-a1-text: var(--char-a1-text-dark);
+  --char-a2-text: var(--char-a2-text-dark)
+}
+
+:root[data-theme="light"] .accented {
+  --char-a1-text: var(--char-a1-text-light);
+  --char-a2-text: var(--char-a2-text-light)
+}
+
+.sheetwin.accented {
+  border-color: color-mix(in srgb, var(--char-a1) 70%, var(--teal));
+  box-shadow: var(--shadow-lg), inset 0 3px 0 var(--char-a1)
+}
+
+.sheetwin.accented .gwinhead,
+.sheetwin.accented .sheetstrip,
+.sheetwin.accented .sheettabs {
+  border-bottom-color: color-mix(in srgb, var(--char-a1) 55%, var(--teal))
+}
+
+.sheetwin.accented .sstat small,
+.sheetwin.accented .sblock > h4 {
+  color: var(--char-a2-text)
+}
+
+.sheetwin.accented .sheettabs button.on {
+  border-bottom-color: var(--char-a2)
+}
+
+.sheetwin.accented .subtabs button.on {
+  box-shadow: inset 0 0 0 1px var(--char-a1)
+}
+
+.sheetwin.accented .sblock {
+  border-color: color-mix(in srgb, var(--char-a1) 30%, var(--teal-deep))
+}
+
+
+/* A titled block inside a panel. */
+.sblock {
+  background: var(--surface);
+  border: 1px solid var(--teal-deep);
+  border-radius: var(--radius-pointer);
+  padding: var(--space-2)
+}
+
+.sblock > h4 {
+  font-family: var(--font-head);
+  font-size: calc(10px * var(--fs));
+  font-weight: 700;
+  letter-spacing: 2.4px;
+  text-transform: uppercase;
+  color: var(--gold-dark);
+  margin-bottom: var(--space-2)
+}
+
+.sempty {
+  text-align: center;
+  padding: var(--space-5) var(--space-2);
+  font-size: calc(12px * var(--fs));
+  color: var(--cream);
+  opacity: .65
+}
+
+/* ============ party roster (sidebar) ============ */
+
+.rosterrow {
+  display: grid;
+  grid-template-columns: 13px 1fr auto;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-2);
+  border-bottom: 1px solid var(--edge);
+  cursor: pointer
+}
+
+.rosterrow:hover {
+  background: var(--teal-deep)
+}
+
+.rosterrow .rdot {
+  width: 13px;
+  height: 13px;
+  border-radius: var(--radius-round);
+  border: 1px solid rgba(0, 0, 0, .6)
+}
+
+.rosterrow .rname {
+  font-size: calc(13px * var(--fs));
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis
+}
+
+.rosterrow .rhp {
+  font-family: var(--font-mono);
+  font-size: calc(11.5px * var(--fs));
+  color: var(--gold-bright)
+}
+
+.rosterrow .rhp.hurt {
+  color: var(--rust-text)
+}
+
+.rosterrow .rhp.down {
+  color: var(--danger)
+}
+
+/* wound bar + condition pips share the second row of the grid */
+.rosterrow .rmeta {
+  grid-column: 2 / -1;
+  display: flex;
+  align-items: center;
+  gap: var(--space-1)
+}
+
+.rosterrow .rbar {
+  flex: 1;
+  height: 5px;
+  background: var(--bg);
+  border: 1px solid var(--teal-deep);
+  border-radius: var(--radius-xs);
+  overflow: hidden
+}
+
+.rosterrow .rbar i {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, var(--rust), var(--gold-dark));
+  transition: width .2s
+}
+
+.rosterrow .rconds {
+  display: flex;
+  gap: var(--space-half)
+}
+
+.cpip {
+  font-size: calc(8.5px * var(--fs));
+  letter-spacing: .4px;
+  text-transform: uppercase;
+  padding: var(--space-half) var(--space-1);
+  border-radius: var(--radius-pointer);
+  background: var(--bg);
+  border: 1px solid var(--rust);
+  color: var(--cream);
+  white-space: nowrap
+}
+
+.cpip.major {
+  border-color: var(--danger);
+  color: var(--danger)
+}
+
+/* ============ token quick card ============ */
+
+.tokencard {
+  position: absolute;
+  display: none;
+  width: 212px;
+  z-index: 25;
+  background: var(--glass-solid);
+  border: 1px solid var(--gold-dark);
+  border-radius: var(--radius-pointer);
+  box-shadow: var(--shadow-lg);
+  backdrop-filter: blur(4px);
+  padding: var(--space-2)
+}
+
+.tokencard.on {
+  display: block
+}
+
+.tokencard .tchead {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-2)
+}
+
+.tokencard .tchead .rdot {
+  width: 11px;
+  height: 11px;
+  border-radius: var(--radius-round);
+  flex: none
+}
+
+.tokencard .tchead b {
+  flex: 1;
+  font-family: var(--font-head);
+  font-size: calc(13px * var(--fs));
+  color: var(--gold-bright);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis
+}
+
+.tcrow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin-bottom: var(--space-1)
+}
+
+.tcrow .tclbl {
+  width: 46px;
+  font-size: calc(9.5px * var(--fs));
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--cream)
+}
+
+.tcrow .tcval {
+  flex: 1;
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: calc(13px * var(--fs));
+  color: var(--text)
+}
+
+.tcstep {
+  width: 22px;
+  height: 22px;
+  flex: none;
+  border: 1px solid var(--teal);
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+  color: var(--gold-bright);
+  font-size: calc(13px * var(--fs));
+  line-height: 1
+}
+
+.tcstep:hover {
+  border-color: var(--gold-dark);
+  background: var(--teal-deep)
+}
+
+.tcbtns {
+  display: flex;
+  gap: var(--space-1);
+  margin-top: var(--space-2)
+}
+
+.tcbtns .tbbtn {
+  flex: 1;
+  text-align: center
+}
+
+/* Equipped on the token card (hand check 2026-11-27): two to a row, tight.
+   A weapon that rolls has the attack edge; a starred item a gold name. */
+.tceq {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-1);
+  margin-top: var(--space-2)
+}
+
+.tceqi {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-width: 0;
+  padding: var(--space-1) var(--space-1);
+  font: inherit;
+  font-size: calc(10.5px * var(--fs));
+  text-align: left;
+  color: var(--cream);
+  background: var(--bg);
+  border: 1px solid var(--teal-deep);
+  border-radius: var(--radius-sm);
+  cursor: pointer
+}
+
+.tceqi:hover {
+  border-color: var(--gold-dark)
+}
+
+.tceqi.atk {
+  border-left: 2px solid var(--danger)
+}
+
+.tceqi b {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600
+}
+
+.tceqi.fav b {
+  color: var(--gold-bright)
+}
+
+.tceqi small {
+  flex: none;
+  font-family: var(--font-mono);
+  color: var(--gold-bright)
+}
+
+.tceqico {
+  flex: none;
+  display: flex;
+  color: var(--text-soft)
+}
+
+.tceqi.atk .tceqico {
+  color: var(--danger)
+}
+
+.tceqico svg {
+  width: 13px;
+  height: 13px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8
+}
+
+/* The second row: what you do *to* a token rather than with it. Quieter than
+   the attacks above it, so a crowded card still reads at a glance. */
+.tcbtns.util {
+  margin-top: var(--space-1)
+}
+
+.tcbtns.util .tbbtn {
+  padding: var(--space-half) var(--space-2);
+  font-size: calc(10px * var(--fs));
+  opacity: .82
+}
+
+.tcbtns.util .tbbtn:hover {
+  opacity: 1
+}
+
+/* ---- sheet: identity ---- */
+.sidrow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  flex-wrap: wrap
+}
+
+.sidrow .full {
+  flex: 1;
+  min-width: 160px
+}
+
+.sidrow input[type=color] {
+  width: 34px;
+  flex: none;
+  height: 26px;
+  padding: var(--space-half)
+}
+
+/* ---- sheet: checks ---- */
+.scheckcols {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-2)
+}
+
+/* One column only when the sheet itself is narrow. It used to be the browser
+   window's width, which left a popped-out sheet (a window of its own, under
+   1100px wide) with one long column and a lot of empty space. */
+@container sheetscroll (max-width: 330px) {
+  .scheckcols {
+    grid-template-columns: 1fr
+  }
+}
+
+.scheckcols h5 {
+  font-family: var(--font-head);
+  font-size: calc(9.5px * var(--fs));
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--gold-dark);
+  margin-bottom: var(--space-1);
+  text-align: center
+}
+
+.scheck {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin-bottom: var(--space-1);
+  background: var(--bg);
+  border: 1px solid var(--teal-deep);
+  border-radius: var(--radius-sm);
+  padding: var(--space-half) var(--space-1) var(--space-half) var(--space-half)
+}
+
+.scheck.dis {
+  border-color: var(--rust)
+}
+
+.sckroll {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-half) var(--space-1);
+  font-size: calc(12px * var(--fs));
+  color: var(--text-soft);
+  text-align: left;
+  border-radius: var(--radius-sm)
+}
+
+.sckroll:hover {
+  background: var(--teal);
+  color: var(--gold-bright)
+}
+
+.disflag {
+  font-size: calc(8px * var(--fs));
+  letter-spacing: .6px;
+  padding: var(--space-half) var(--space-1);
+  border-radius: var(--radius-pointer);
+  background: var(--rust);
+  color: var(--text)
+}
+
+.sckparts {
+  display: flex;
+  align-items: center;
+  gap: var(--space-half)
+}
+
+.sckparts input {
+  width: 34px;
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: calc(11px * var(--fs));
+  padding: var(--space-half) var(--space-half)
+}
+
+.sckparts input[data-bonus] {
+  border-style: dashed;
+  opacity: .8
+}
+
+.ckarmor {
+  font-family: var(--font-mono);
+  font-size: calc(10px * var(--fs));
+  color: var(--teal-text)
+}
+
+.scktotal {
+  width: 32px;
+  text-align: right;
+  font-family: var(--font-mono);
+  font-size: calc(13px * var(--fs));
+  color: var(--gold-bright)
+}
+
+/* ---- sheet: health ---- */
+.sresgrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: var(--space-1)
+}
+
+.srestile {
+  background: var(--bg);
+  border: 1px solid var(--teal);
+  border-radius: var(--radius-sm);
+  padding: var(--space-1) var(--space-1);
+  text-align: center
+}
+
+.srestile .rl {
+  font-size: calc(8.5px * var(--fs));
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--cream);
+  margin-bottom: var(--space-half)
+}
+
+.srestile .rv {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-half);
+  font-family: var(--font-mono)
+}
+
+.srestile input {
+  width: 30px;
+  border: none;
+  background: none;
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: calc(13px * var(--fs));
+  padding: 0
+}
+
+.srestile .rmax {
+  color: var(--cream);
+  font-size: calc(12px * var(--fs))
+}
+
+.sdamagerow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  flex-wrap: wrap
+}
+
+.sdamagerow label {
+  font-size: calc(9.5px * var(--fs));
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--cream)
+}
+
+.sdamagerow input {
+  width: 58px;
+  text-align: center;
+  font-family: var(--font-mono)
+}
+
+/* Where Mana and the casting check came from: read out of the class text, or
+   typed under the cog. Quiet, because it is an answer, not a control. */
+.ssource {
+  margin-top: var(--space-2);
+  font-size: calc(10.5px * var(--fs));
+  color: var(--cream);
+  opacity: .8;
+  line-height: 1.35
+}
+
+.sdamagehint {
+  margin-top: var(--space-1);
+  font-size: calc(11px * var(--fs));
+  font-family: var(--font-mono);
+  color: var(--rust-text)
+}
+
+/* ---- sheet: conditions ---- */
+.scondgroup {
+  margin-bottom: var(--space-2)
+}
+
+.scondgroup h5 {
+  font-family: var(--font-head);
+  font-size: calc(9px * var(--fs));
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--gold-dark);
+  margin-bottom: var(--space-1)
+}
+
+.scondchips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1)
+}
+
+.scond {
+  font-size: calc(11px * var(--fs));
+  padding: var(--space-half) var(--space-2);
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--teal);
+  background: var(--bg);
+  color: var(--cream)
+}
+
+.scond:hover {
+  border-color: var(--teal-soft);
+  color: var(--text)
+}
+
+.scond.on {
+  background: var(--rust);
+  border-color: var(--rust);
+  color: var(--text)
+}
+
+.scond.major.on {
+  background: var(--danger-bg-strong);
+  border-color: var(--danger);
+  color: var(--text)
+}
+
+/* the character currently set in the rail */
+.rosterrow.set {
+  background: var(--teal-deep);
+  box-shadow: inset 3px 0 0 var(--gold-bright)
+}
+
+/* ---- rail: Ref cards ---- */
+.srefcard {
+  background: var(--bg);
+  border: 1px solid var(--teal-deep);
+  border-left: 2px solid var(--rust);
+  border-radius: var(--radius-sm);
+  padding: var(--space-2) var(--space-2);
+  margin-bottom: var(--space-1)
+}
+
+.srefcard b {
+  font-family: var(--font-head);
+  font-size: calc(12.5px * var(--fs));
+  color: var(--gold-bright)
+}
+
+.srefcard p {
+  font-size: calc(11.5px * var(--fs));
+  color: var(--text-soft);
+  margin-top: var(--space-half)
+}
+
+/* ============ features panel ============ */
+
+/* origin dot: the colour coding the website uses for paths, talents, species */
+.opip {
+  width: 8px;
+  height: 8px;
+  border-radius: var(--radius-round);
+  flex: none;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, .55)
+}
+
+.idlist {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1)
+}
+
+.idrow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  text-align: left;
+  padding: var(--space-1) var(--space-2);
+  background: var(--bg);
+  border: 1px solid var(--teal-deep);
+  border-radius: var(--radius-sm);
+  transition: border-color .12s
+}
+
+.idrow:hover:not(:disabled) {
+  border-color: var(--teal-soft)
+}
+
+.idrow:disabled {
+  opacity: .45;
+  cursor: default
+}
+
+.idlbl {
+  width: 58px;
+  flex: none;
+  font-size: calc(9.5px * var(--fs));
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: var(--cream)
+}
+
+.idval {
+  flex: 1;
+  font-size: calc(12.5px * var(--fs));
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis
+}
+
+.idval.none {
+  color: var(--teal-text);
+  font-style: italic
+}
+
+.idsub {
+  flex: none;
+  font-size: calc(10px * var(--fs));
+  color: var(--cream);
+  opacity: .7
+}
+
+/* ---- feature cards ---- */
+
+.featgrouphead {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin: var(--space-2) 0 var(--space-1);
+  font-family: var(--font-head);
+  font-size: calc(12px * var(--fs));
+  color: var(--gold-bright)
+}
+
+.featgrouphead small {
+  font-family: var(--font-body);
+  font-size: calc(10px * var(--fs));
+  color: var(--cream);
+  opacity: .7
+}
+
+/* ── one row, two lists ───────────────────────────────────────────
+   Gear and features were doing the same job in two shapes: round icons in
+   a line here, a 72px column of words there. Swapping tabs changed what
+   the panel WAS, which is how an app starts feeling like several sewn
+   together. The companion has had one answer the whole time - the same
+   three buttons for both - so both of these are now one thing with one
+   difference: a feature keeps the coloured edge that says whether it has
+   been taken. */
+.featcard {
+  background: var(--bg);
+  border: 1px solid var(--teal-deep);
+  border-radius: var(--radius-sm);
+  padding: var(--space-1) var(--space-2);
+  margin-bottom: var(--space-1);
+  transition: border-color .12s
+}
+
+.featcard:hover {
+  border-color: var(--teal)
+}
+
+.featcard {
+  border-left: 2px solid var(--teal)
+}
+
+.featcard.taken {
+  border-left-color: var(--gold-bright)
+}
+
+.feathead {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1)
+}
+
+.feathead b {
+  flex: 1;
+  font-size: calc(12.5px * var(--fs));
+  color: var(--text-soft)
+}
+
+.featstep {
+  flex: none;
+  min-width: 17px;
+  height: 17px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-xs);
+  background: var(--teal-deep);
+  border: 1px solid var(--teal);
+  font-family: var(--font-mono);
+  font-size: calc(10px * var(--fs));
+  color: var(--gold-dark)
+}
+
+.feattag {
+  flex: none;
+  font-size: calc(8.5px * var(--fs));
+  letter-spacing: .6px;
+  text-transform: uppercase;
+  padding: var(--space-half) var(--space-1);
+  border-radius: var(--radius-pointer);
+  background: var(--teal-deep);
+  color: var(--cream)
+}
+
+.feattag.passive {
+  background: transparent;
+  border: 1px solid var(--teal)
+}
+
+.feattags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  margin-top: var(--space-1)
+}
+
+.feattags span {
+  font-family: var(--font-mono);
+  font-size: calc(9.5px * var(--fs));
+  color: var(--teal-text)
+}
+
+.featcard p {
+  margin-top: var(--space-1);
+  font-size: calc(11.5px * var(--fs));
+  line-height: 1.4;
+  color: var(--text-soft);
+  opacity: .92
+}
+
+/* ---- pickers ---- */
+
+.pickerhead {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-2)
+}
+
+.pickerhead h4 {
+  flex: 1;
+  font-family: var(--font-head);
+  font-size: calc(11px * var(--fs));
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--gold-dark)
+}
+
+.pickgrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  gap: var(--space-1)
+}
+
+.pickopt {
+  --opt-accent: var(--teal);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-half);
+  text-align: left;
+  padding: var(--space-1) var(--space-2);
+  background: var(--bg);
+  border: 1px solid var(--teal-deep);
+  border-left: 3px solid var(--opt-accent);
+  border-radius: var(--radius-sm);
+  transition: border-color .12s, background .12s
+}
+
+.pickopt:hover {
+  background: var(--teal-deep);
+  border-color: var(--teal-soft);
+  border-left-color: var(--opt-accent)
+}
+
+.pickopt.on {
+  background: var(--teal);
+  border-color: var(--gold-bright);
+  border-left-color: var(--opt-accent)
+}
+
+.pickname {
+  font-size: calc(12.5px * var(--fs));
+  color: var(--text)
+}
+
+.picksub {
+  font-size: calc(9.5px * var(--fs));
+  color: var(--cream);
+  opacity: .75
+}
+
+.bulkread {
+  font-size: calc(10px * var(--fs));
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--cream)
+}
+
+.bulkread b {
+  font-family: var(--font-mono);
+  font-size: calc(12px * var(--fs));
+  color: var(--gold-bright)
+}
+
+/* ── the companion's equipment row ──
+   Name and badge on the first line, everything else on one truncated second
+   line, three round buttons at the right end. The whole point is that four of
+   them read as a list of four rather than four different shapes. */
+
+/* `.actside.rowacts`, not `.rowacts`.
+
+   Both would be one class, so they would have the same specificity and SOURCE
+   ORDER would decide - and `.actside` is written two thousand lines further
+   down. An earlier version of this rule lost that race silently: the icons
+   went on stacking in a 72px column and the row stayed three lines tall, which
+   looks exactly like the rule never having been written. Two classes beats one
+   wherever either sits in the file. */
+.actside.rowacts {
+  width: auto;
+  flex-direction: row;
+  align-items: center;
+  gap: var(--space-1)
+}
+
+/* The icons sit beside the lines of text, centred against them, rather than
+   aligned to the top of the first one. */
+.featcard .actcard {
+  align-items: center
+}
+
+/* One band per row: a name line and a meta line, so six rows are six of the
+   same shape rather than six heights. */
+.featcard .feathead {
+  min-height: 20px
+}
+
+.rowact {
+  width: 26px;
+  height: 26px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  color: var(--cream);
+  background: var(--teal-deep);
+  border: 1px solid var(--teal);
+  border-radius: var(--radius-round);
+  cursor: pointer;
+  transition: background .12s, color .12s, border-color .12s
+}
+
+.rowact svg {
+  width: 13px;
+  height: 13px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round
+}
+
+.rowact:hover {
+  color: var(--gold-bright);
+  background: var(--teal);
+  border-color: var(--gold-dark)
+}
+
+/* The one that rolls is the one you reach for, so it says so. */
+.rowact.atk {
+  color: var(--gold-bright);
+  border-color: var(--gold-deep)
+}
+
+/* One line, truncated, with the whole of it on hover. They used to be chips
+   that wrapped, so a crossbow was four lines tall while a potion was two and a
+   list of six had six different heights. A row should be a band. */
+.rowmeta {
+  margin-top: var(--space-half);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: calc(10.5px * var(--fs));
+  color: var(--teal-text)
+}
+
+.gearacts {
+  display: flex;
+  gap: var(--space-1);
+  margin-top: var(--space-1)
+}
+
+.gearacts .tbbtn {
+  padding: var(--space-half) var(--space-2)
+}
+
+.gearacts .icobtn {
+  margin-left: auto
+}
+
+.gearsearch {
+  width: 100%;
+  margin-bottom: var(--space-2)
+}
+
+/* ============ spells panel ============ */
+
+.spellfilters {
+  display: flex;
+  gap: var(--space-1);
+  margin-bottom: var(--space-2)
+}
+
+.spellfilters .gearsearch {
+  flex: 1;
+  margin: 0
+}
+
+.spellcard {
+  background: var(--bg);
+  border: 1px solid var(--teal-deep);
+  border-radius: var(--radius-sm);
+  padding: var(--space-2) var(--space-2);
+  margin-bottom: var(--space-1)
+}
+
+.spellhead {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin-bottom: var(--space-1)
+}
+
+.spellhead b {
+  flex: 1;
+  font-family: var(--font-head);
+  font-size: calc(13px * var(--fs));
+  color: var(--gold-bright)
+}
+
+/* A tier is a row like the others: what it does on the left, the two verbs on
+   the right, centred against it. Its head line above carries the cost and the
+   range, which is where that information belongs - on the tags, not on the
+   buttons. */
+.spelltier {
+  border-top: 1px solid var(--teal-deep);
+  padding: var(--space-1) 0 var(--space-half)
+}
+
+.spelltier .actcard {
+  align-items: center;
+  gap: var(--space-2)
+}
+
+.spelltier .actbody p {
+  margin: var(--space-half) 0 0
+}
+
+/* Not enough Mana to cast it. The button is still there and still works -
+   casting anyway is the narrator's call, and the tray says so - so this says
+   "you cannot afford this" rather than refusing. */
+.rowact.short {
+  opacity: .55;
+  border-style: dashed
+}
+
+.rowact.short:hover {
+  opacity: 1
+}
+
+.tierhead {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2)
+}
+
+.tiername {
+  font-size: calc(11.5px * var(--fs));
+  color: var(--text-soft)
+}
+
+.tiercost {
+  font-family: var(--font-mono);
+  font-size: calc(10.5px * var(--fs));
+  color: var(--gold-dark)
+}
+
+.tiermeta {
+  flex: 1;
+  text-align: right;
+  font-size: calc(9.5px * var(--fs));
+  color: var(--teal-text)
+}
+
+.spelltier p {
+  margin: var(--space-1) 0;
+  font-size: calc(11.5px * var(--fs));
+  line-height: 1.4;
+  color: var(--text-soft);
+  opacity: .9
+}
+
+/* ============ progression panel ============ */
+
+.xprow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-wrap: wrap
+}
+
+.xprow label {
+  font-size: calc(9.5px * var(--fs));
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--cream)
+}
+
+.xprow input {
+  width: 74px;
+  text-align: center;
+  font-family: var(--font-mono)
+}
+
+.xpstat {
+  font-size: calc(10px * var(--fs));
+  letter-spacing: .8px;
+  text-transform: uppercase;
+  color: var(--cream)
+}
+
+.xpstat b {
+  font-family: var(--font-mono);
+  font-size: calc(12px * var(--fs));
+  color: var(--text)
+}
+
+.xpstat.ready b {
+  color: var(--gold-bright)
+}
+
+.xpstat.over b {
+  color: var(--danger)
+}
+
+.progstep {
+  display: flex;
+  gap: var(--space-2);
+  align-items: flex-start;
+  background: var(--bg);
+  border: 1px solid var(--teal-deep);
+  border-radius: var(--radius-sm);
+  padding: var(--space-1) var(--space-2);
+  margin-bottom: var(--space-1)
+}
+
+.progstep.on {
+  border-color: var(--gold-dark)
+}
+
+.progstep.locked {
+  opacity: .5
+}
+
+.progtick {
+  width: 24px;
+  height: 24px;
+  flex: none;
+  border: 1px solid var(--teal);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--cream);
+  font-family: var(--font-mono);
+  font-size: calc(12px * var(--fs))
+}
+
+.progtick:hover:not(:disabled) {
+  border-color: var(--gold-dark);
+  color: var(--gold-bright)
+}
+
+.progstep.on .progtick {
+  background: var(--teal);
+  border-color: var(--gold-bright);
+  color: var(--gold-bright)
+}
+
+.progbody {
+  flex: 1
+}
+
+.progbody b {
+  font-size: calc(12.5px * var(--fs));
+  color: var(--text-soft);
+  margin-right: var(--space-1)
+}
+
+.progbody p {
+  margin-top: var(--space-1);
+  font-size: calc(11.5px * var(--fs));
+  line-height: 1.4;
+  color: var(--text-soft);
+  opacity: .9
+}
+
+/* ============ bio panel ============ */
+/* Bio's own rules moved to styles/sheet/bio.css (one-sheet S6). The lore
+   parts stay here: the monster panel draws them too. */
+
+.lorepart {
+  border-top: 1px solid var(--teal-deep);
+  padding: var(--space-1) 0
+}
+
+.lorepart summary {
+  cursor: pointer;
+  font-size: calc(10px * var(--fs));
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+  color: var(--gold-dark)
+}
+
+.lorepart p {
+  margin-top: var(--space-1);
+  font-size: calc(11.5px * var(--fs));
+  line-height: 1.5;
+  color: var(--text-soft);
+  opacity: .9;
+  white-space: pre-wrap
+}
+
+/* ============ character creation ============ */
+
+.wizsteps {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: var(--space-half)
+}
+
+.wizstep {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-half);
+  padding: var(--space-1) var(--space-half);
+  font-size: calc(9px * var(--fs));
+  letter-spacing: .5px;
+  text-transform: uppercase;
+  color: var(--teal-text);
+  border-bottom: 2px solid var(--edge);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis
+}
+
+.wizstep span {
+  width: 20px;
+  height: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-round);
+  border: 1px solid var(--teal);
+  font-family: var(--font-mono);
+  font-size: calc(10px * var(--fs))
+}
+
+.wizstep.done {
+  color: var(--cream);
+  border-bottom-color: var(--gold-deep)
+}
+
+.wizstep.done span {
+  background: var(--teal);
+  color: var(--gold-bright)
+}
+
+.wizstep.on {
+  color: var(--gold-bright);
+  border-bottom-color: var(--gold-bright)
+}
+
+.wizstep.on span {
+  border-color: var(--gold-bright);
+  color: var(--gold-bright)
+}
+
+.wizstep:disabled {
+  cursor: default
+}
+
+.wizbody {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2)
+}
+
+/* The steps, Back and Next stay at the top of the panel however far a step
+   scrolls (fix-creation). The negative offset covers the panel's own padding. */
+.wizhead {
+  position: sticky;
+  top: calc(-1 * var(--space-2));
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin: 0 calc(-1 * var(--space-2));
+  padding: var(--space-1) var(--space-2) var(--space-2);
+  background: var(--glass-solid);
+  border-bottom: 1px solid var(--teal)
+}
+
+.wizerr {
+  font-size: calc(12px * var(--fs));
+  color: var(--danger);
+  padding: 0 var(--space-half)
+}
+
+.wiznav {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1)
+}
+
+.wiznav .wizgo {
+  background: var(--teal);
+  color: var(--gold-bright);
+  border-color: var(--teal-soft)
+}
+
+.wizprose {
+  margin: var(--space-2) 0;
+  font-size: calc(12px * var(--fs));
+  line-height: 1.5;
+  color: var(--text-soft);
+  opacity: .9
+}
+
+.wizkit {
+  margin-top: var(--space-1);
+  font-size: calc(11.5px * var(--fs));
+  color: var(--text-soft)
+}
+
+.wizkit span {
+  font-size: calc(9.5px * var(--fs));
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--cream);
+  margin-right: var(--space-1)
+}
+
+.wizskip {
+  font-size: calc(11.5px * var(--fs));
+  color: var(--cream);
+  opacity: .8;
+  text-align: left;
+  padding: var(--space-half)
+}
+
+.wizskip:hover {
+  color: var(--gold-bright);
+  opacity: 1
+}
+
+.wizsteplist {
+  margin-top: var(--space-1)
+}
+
+.wizsteplist summary {
+  cursor: pointer;
+  font-size: calc(10px * var(--fs));
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: var(--gold-dark);
+  margin-bottom: var(--space-1)
+}
+
+/* The chosen species' picture, above its details. */
+.wizart {
+  display: block;
+  width: 100%;
+  max-height: 220px;
+  object-fit: cover;
+  object-position: top center;
+  margin: var(--space-1) 0 var(--space-2);
+  border: 1px solid var(--teal-deep);
+  border-radius: var(--radius-sm)
+}
+
+.wizcrumb {
+  font-size: calc(11.5px * var(--fs));
+  color: var(--cream);
+  margin-bottom: var(--space-2)
+}
+
+.wizcrumb:hover {
+  color: var(--gold-bright)
+}
+
+/* ---- stats ---- */
+
+.wizpoints {
+  font-size: calc(12px * var(--fs));
+  color: var(--cream);
+  margin-bottom: var(--space-2)
+}
+
+.wizpoints b {
+  font-family: var(--font-mono);
+  font-size: calc(16px * var(--fs));
+  color: var(--gold-bright)
+}
+
+.wizpoints.done b {
+  color: var(--teal-text)
+}
+
+.wizpoints.over b {
+  color: var(--danger)
+}
+
+.wizstat .tcstep:disabled {
+  opacity: .35;
+  cursor: default
+}
+
+.wizstat.wanted {
+  border-color: var(--gold-deep)
+}
+
+.wantflag {
+  font-family: var(--font-mono);
+  font-size: calc(9px * var(--fs));
+  padding: 0 var(--space-1);
+  border-radius: var(--radius-pointer);
+  background: var(--gold-deep);
+  color: var(--gold-bright)
+}
+
+.guidehead {
+  margin: var(--space-2) 0 var(--space-1);
+  font-size: calc(9.5px * var(--fs));
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: var(--gold-dark)
+}
+
+.guidehead.enemy {
+  color: var(--teal-text)
+}
+
+.guiderow {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-1);
+  padding: var(--space-half) 0;
+  border-bottom: 1px solid var(--teal-deep);
+  font-size: calc(11.5px * var(--fs));
+  color: var(--text-soft)
+}
+
+.guiderow span {
+  flex: 1
+}
+
+.guiderow small {
+  font-size: calc(9.5px * var(--fs));
+  color: var(--teal-text)
+}
+
+.guiderow b {
+  font-size: calc(11px * var(--fs));
+  color: var(--gold-bright)
+}
+
+/* ---- details and review ---- */
+
+.wizfields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: var(--space-2)
+}
+
+.wizfields label {
+  display: grid;
+  gap: var(--space-half);
+  font-size: calc(9.5px * var(--fs));
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--cream)
+}
+
+.wizfields label small {
+  text-transform: none;
+  letter-spacing: 0;
+  opacity: .7
+}
+
+.wizfields label.wide {
+  grid-column: 1 / -1
+}
+
+.wizfields input,
+.wizfields select,
+.wizfields textarea {
+  font-size: calc(12.5px * var(--fs));
+  letter-spacing: 0;
+  text-transform: none
+}
+
+.wizinline {
+  display: flex;
+  gap: var(--space-1);
+  align-items: center
+}
+
+.wizinline input {
+  flex: 1;
+  min-width: 0
+}
+
+.reviewrow {
+  display: flex;
+  gap: var(--space-2);
+  padding: var(--space-1) 0;
+  border-bottom: 1px solid var(--teal-deep);
+  font-size: calc(12px * var(--fs))
+}
+
+.reviewrow span {
+  width: 76px;
+  flex: none;
+  font-size: calc(9.5px * var(--fs));
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--cream);
+  padding-top: var(--space-half)
+}
+
+.reviewrow b {
+  font-weight: 400;
+  color: var(--text)
+}
+
+.rosterrow .rhp.creating {
+  font-family: var(--font-body);
+  font-style: italic;
+  color: var(--teal-text)
+}
+
+/* ---- sub-tabs inside a panel (Features / Gear, Favourites / All, ...) ---- */
+
+.subtabs {
+  display: flex;
+  gap: var(--space-half);
+  background: var(--bg);
+  border: 1px solid var(--edge);
+  border-radius: var(--radius-pointer);
+  padding: var(--space-half);
+  flex: none
+}
+
+.subtabs button {
+  flex: 1;
+  padding: var(--space-1) var(--space-1);
+  border-radius: var(--radius-sm);
+  transition: color .12s, background .12s;
+  font-size: calc(11.5px * var(--fs));
+  letter-spacing: .4px;
+  color: var(--cream);
+  white-space: nowrap
+}
+
+.subtabs button:hover {
+  color: var(--gold-bright)
+}
+
+.subtabs button.on {
+  background: var(--teal);
+  color: var(--gold-bright);
+  box-shadow: inset 0 0 0 1px var(--teal-soft)
+}
+
+.subtabs button b {
+  font-family: var(--font-mono);
+  font-size: calc(10px * var(--fs));
+  font-weight: 400;
+  color: var(--teal-text);
+  margin-left: var(--space-1)
+}
+
+.subtabs button.on b {
+  color: var(--gold-dark)
+}
+
+/* ============ spells: favourites and all ============ */
+
+.manaline {
+  display: flex;
+  align-items: center;
+  padding: 0 var(--space-half)
+}
+
+.spellcard.collapsible .spellhead {
+  cursor: pointer;
+  margin-bottom: 0
+}
+
+.spellcard.collapsible.open .spellhead {
+  margin-bottom: var(--space-1)
+}
+
+.spellcard.collapsible:hover {
+  border-color: var(--teal-soft)
+}
+
+/* A head that folds says so. The favourites list used to open every spell at
+   once and there was nothing to press, so the only hint that a card could be
+   anything other than a wall of prose was that it was not one in the other
+   tab. */
+.spellfold {
+  flex: none;
+  display: flex;
+  color: var(--teal-text);
+  transition: transform .14s, color .12s
+}
+
+.spellfold svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round
+}
+
+.spellcard.collapsible:hover .spellfold {
+  color: var(--gold-bright)
+}
+
+.spellcard.collapsible.open .spellfold {
+  transform: rotate(180deg)
+}
+
+.spellsum {
+  font-family: var(--font-mono);
+  font-size: calc(9.5px * var(--fs));
+  color: var(--teal-text);
+  white-space: nowrap
+}
+
+.favstar {
+  width: 24px;
+  height: 24px;
+  flex: none;
+  font-size: calc(16px * var(--fs));
+  line-height: 1;
+  color: var(--teal-text);
+  border-radius: var(--radius-sm)
+}
+
+.favstar:hover {
+  color: var(--gold-bright);
+  background: var(--teal-deep)
+}
+
+.favstar.on {
+  color: var(--gold-bright);
+  text-shadow: 0 0 6px rgba(255, 215, 0, .5)
+}
+
+/* ============ reference ============ */
+
+.refrule {
+  font-size: calc(11.5px * var(--fs));
+  line-height: 1.45;
+  color: var(--cream);
+  font-style: italic;
+  padding: 0 var(--space-half)
+}
+
+.refgroup {
+  margin: var(--space-1) 0 calc(var(--space-1) * -1);
+  font-family: var(--font-head);
+  font-size: calc(10px * var(--fs));
+  font-weight: 700;
+  letter-spacing: 2.2px;
+  text-transform: uppercase;
+  color: var(--gold-dark)
+}
+
+.reftable {
+  background: var(--bg);
+  border: 1px solid var(--teal-deep);
+  border-radius: var(--radius-sm);
+  padding: var(--space-1) var(--space-2)
+}
+
+.reftable summary {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  cursor: pointer;
+  list-style: none
+}
+
+.reftable summary::-webkit-details-marker {
+  display: none
+}
+
+.reftable summary b {
+  flex: 1;
+  font-size: calc(12.5px * var(--fs));
+  color: var(--text)
+}
+
+.reftable[open] summary b {
+  color: var(--gold-bright)
+}
+
+.reficon {
+  width: 18px;
+  text-align: center
+}
+
+.refdesc {
+  margin: var(--space-1) 0 var(--space-half);
+  font-size: calc(11px * var(--fs));
+  color: var(--text-soft);
+  opacity: .85
+}
+
+.reftable ol {
+  margin: var(--space-1) 0 var(--space-half) var(--space-5);
+  font-size: calc(11.5px * var(--fs));
+  color: var(--text-soft);
+  columns: 2;
+  column-gap: var(--space-4)
+}
+
+.reftable li {
+  padding: var(--space-half) 0
+}
+
+.reftable li::marker {
+  font-family: var(--font-mono);
+  color: var(--gold-dark)
+}
+
+.refcond {
+  background: var(--bg);
+  border: 1px solid var(--teal-deep);
+  border-left: 2px solid var(--teal);
+  border-radius: var(--radius-sm);
+  padding: var(--space-1) var(--space-2)
+}
+
+.refcond.on {
+  border-left-color: var(--rust);
+  background: rgba(164, 94, 59, .08)
+}
+
+.refcond.major.on {
+  border-left-color: var(--danger)
+}
+
+.refcondhead {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1)
+}
+
+.refcondhead b {
+  flex: 1;
+  font-family: var(--font-head);
+  font-size: calc(12.5px * var(--fs));
+  color: var(--gold-bright)
+}
+
+.refcondhead .tbbtn {
+  padding: var(--space-half) var(--space-2)
+}
+
+.refcond p {
+  margin-top: var(--space-half);
+  font-size: calc(11.5px * var(--fs));
+  line-height: 1.4;
+  color: var(--text-soft)
+}
+
+.refeff {
+  margin-top: var(--space-half);
+  font-size: calc(10.5px * var(--fs));
+  color: var(--rust-text)
+}
+
+/* ---- progression: unlocks ---- */
+
+.unlockhead {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-2)
+}
+
+.unlockhead h4 {
+  flex: 1;
+  margin: 0;
+  font-family: var(--font-head);
+  font-size: calc(10px * var(--fs));
+  font-weight: 700;
+  letter-spacing: 2.2px;
+  text-transform: uppercase;
+  color: var(--gold-dark)
+}
+
+.unlockcount {
+  font-family: var(--font-mono);
+  font-size: calc(14px * var(--fs));
+  color: var(--gold-bright)
+}
+
+.unlockcount small {
+  font-size: calc(10px * var(--fs));
+  color: var(--teal-text)
+}
+
+.unlockgroup {
+  margin-bottom: var(--space-1)
+}
+
+.unlockgroup summary {
+  cursor: pointer;
+  padding: var(--space-half) 0;
+  font-size: calc(9.5px * var(--fs));
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+  color: var(--cream)
+}
+
+.unlockgroup summary b {
+  font-family: var(--font-mono);
+  font-weight: 400;
+  color: var(--teal-text)
+}
+
+.unlockgroup.next summary {
+  color: var(--gold-bright)
+}
+
+.unlockgroup.locked summary {
+  color: var(--teal-text)
+}
+
+/* the damage box is a two-digit field, not a full row */
+.tcrow .tcdmg {
+  flex: none;
+  width: 56px;
+  text-align: center;
+  font-family: var(--font-mono)
+}
+
+/* A monster token's own wounds: the number this one was given, beside the
+   tally. Empty means the narrator is just counting up. */
+.tcrow .tcmax {
+  flex: none;
+  width: 52px;
+  font-family: var(--font-mono);
+  font-size: calc(11px * var(--fs));
+  text-align: center
+}
+
+.tcrow .tcval.out {
+  color: var(--danger)
+}
+
+/* ── a note on a token ─────────────────────────────────────────────
+   One box on all three cards, from tokennote.js. Small until it is used:
+   most tokens never get a note, and a card that opened on a big empty
+   box would be asking for one. A player's read-only copy is the same
+   shape in plain text, so the two read as the same thing. */
+
+.tcnote {
+  margin-top: var(--space-2)
+}
+
+/* The Narrator-only switch in a token card's header (fix-table-ui; an eye
+   since the hand check of 2026-11-28): the same setting as the Style
+   panel's. Open and dim while the players see it; struck and lit when not. */
+.tcnar {
+  opacity: .5
+}
+
+.tcnar .tcnarx {
+  display: none
+}
+
+.tcnar[aria-pressed="true"] {
+  color: var(--gold-bright);
+  opacity: 1
+}
+
+.tcnar[aria-pressed="true"] .tcnarx {
+  display: inline
+}
+
+/* The damage box's Apply is red: it takes Armor and Wounds away. */
+.tcstep.tcapply {
+  border-color: var(--danger);
+  background: var(--danger-bg-strong);
+  color: var(--text)
+}
+
+.tcstep.tcapply:hover {
+  border-color: var(--danger);
+  background: var(--danger)
+}
+
+/* Armor and Wounds side by side: the label on top, the stepper under it. */
+.tcpair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-2)
+}
+
+.tcpair .tcrow {
+  flex-wrap: wrap
+}
+
+.tcpair .tclbl {
+  width: 100%;
+  text-align: center
+}
+
+/* The menu on a token (S17): narrower than a card, in labelled groups, and
+   over any card it opens beside. */
+.tokencard.tokenmenu {
+  width: 190px;
+  z-index: 27
+}
+
+.tmgroup {
+  margin: var(--space-2) 0 var(--space-1);
+  font-size: calc(10px * var(--fs));
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+  color: var(--text-soft)
+}
+
+.tokenmenu .tcnote {
+  margin-top: 0
+}
+
+.tokenmenu .tcnote + .tcnote {
+  margin-top: var(--space-1)
+}
+
+.tcnotebtn {
+  color: var(--gold-bright)
+}
+
+/* Three dots: drawn as points, so the line has to be thick to be seen. */
+.icobtn.tcmore svg {
+  stroke-width: 3.4
+}
+
+.tokenmenu .tbbtn.lit {
+  border-color: var(--gold-bright);
+  color: var(--gold-bright)
+}
+
+.tcnote textarea {
+  display: block;
+  width: 100%;
+  min-height: 34px;
+  padding: var(--space-1) var(--space-1);
+  font: inherit;
+  font-size: calc(11px * var(--fs));
+  line-height: 1.4;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--teal);
+  border-left: 2px solid var(--gold-dark);
+  border-radius: var(--radius-sm);
+  resize: vertical
+}
+
+.tcnote textarea:focus {
+  outline: none;
+  border-color: var(--gold-dark)
+}
+
+/* B14b: the player's own note, one line. */
+.tcpnote input {
+  display: block;
+  width: 100%;
+  padding: var(--space-1) var(--space-1);
+  font: inherit;
+  font-size: calc(11px * var(--fs));
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--teal);
+  border-left: 2px solid var(--gold-bright);
+  border-radius: var(--radius-sm)
+}
+
+.tcpnote input:focus {
+  outline: none;
+  border-color: var(--gold-dark)
+}
+
+.tcnote.ro {
+  padding: var(--space-1) var(--space-2);
+  font-size: calc(11px * var(--fs));
+  line-height: 1.45;
+  color: var(--cream);
+  white-space: pre-wrap;
+  background: var(--bg);
+  border: 1px solid var(--teal-deep);
+  border-left: 2px solid var(--gold-dark);
+  border-radius: var(--radius-sm)
+}
+
+/* ── conditions on a card ──────────────────────────────────────────
+   The same picker serves a character's card and a monster's: what is on
+   now as removable pips, then a search over everything else. */
+
+.condbox {
+  margin-top: var(--space-2);
+  border-top: 1px solid var(--teal);
+  padding-top: var(--space-2)
+}
+
+.condrow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  align-items: center
+}
+
+.condrow .cnone {
+  font-size: calc(11px * var(--fs));
+  color: var(--text-faint);
+  letter-spacing: .5px
+}
+
+.condbox .cpip {
+  cursor: pointer;
+  border: 1px solid transparent
+}
+
+.condbox .cpip:hover {
+  border-color: var(--rust, #a45e3b);
+  color: var(--rust-text, #a45e3b)
+}
+
+.condadd {
+  margin-top: var(--space-1);
+  width: 100%;
+  font-size: calc(11px * var(--fs));
+  padding: var(--space-half) var(--space-2);
+  opacity: .85
+}
+
+.condadd:hover {
+  opacity: 1
+}
+
+.condsearch {
+  display: flex;
+  gap: var(--space-1);
+  align-items: center;
+  margin-top: var(--space-1)
+}
+
+.condsearch input {
+  flex: 1;
+  min-width: 0;
+  padding: var(--space-half) var(--space-2);
+  font-size: calc(12px * var(--fs));
+  color: var(--text-soft);
+  background: var(--bg);
+  border: 1px solid var(--edge);
+  border-radius: var(--radius-sm)
+}
+
+.condsearch input:focus {
+  outline: none;
+  border-color: var(--gold-dark)
+}
+
+/* How many rounds a condition added from here lasts. A line, not a form:
+   blank is the usual answer and it should read as optional. */
+.condtimer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-2);
+  align-items: center;
+  margin-top: var(--space-1);
+  font-size: calc(11px * var(--fs));
+  color: var(--text);
+  opacity: .9
+}
+
+.condtimer label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1)
+}
+
+.condtimer input[type=number] {
+  width: 3.4em;
+  padding: var(--space-half) var(--space-1);
+  font-size: calc(11px * var(--fs));
+  color: var(--text-soft);
+  background: var(--bg);
+  border: 1px solid var(--edge);
+  border-radius: var(--radius-sm)
+}
+
+.condhits {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  margin-top: var(--space-1);
+  max-height: 148px;
+  overflow-y: auto
+}
+
+.condhit {
+  font-size: calc(11px * var(--fs));
+  padding: var(--space-half) var(--space-2);
+  border-radius: var(--radius-pill);
+  color: var(--text-soft);
+  background: var(--bg);
+  border: 1px solid var(--edge);
+  cursor: pointer
+}
+
+.condhit:hover {
+  border-color: var(--gold-dark);
+  color: var(--gold-bright)
+}
+
+.condhit.on {
+  border-color: var(--gold-bright);
+  background: var(--teal);
+  color: var(--gold-bright)
+}
+
+/* ── condition categories ─────────────────────────────────────────
+   Corpus red, Cognition blue, Special yellow, Major black. The same four
+   colours as the pips on the token, so the map and the card agree. */
+
+.cat-corpus    { --cat: #c0392b }
+.cat-cognition { --cat: #3d7ea6 }
+.cat-special   { --cat: #c9a227 }
+.cat-major     { --cat: #6d7480 }
+
+.condbox .cpip {
+  border-color: var(--cat, var(--rust));
+  color: var(--cat, var(--cream))
+}
+
+.condbox .cpip.cat-major {
+  background: #111418;
+  color: #e1d7c3;
+  border-color: #6d7480
+}
+
+.condcat {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin: var(--space-2) 0 var(--space-half);
+  font-size: calc(9px * var(--fs));
+  font-weight: 700;
+  letter-spacing: 1.8px;
+  text-transform: uppercase;
+  color: var(--cat, var(--cream))
+}
+
+.condcatdot {
+  width: 7px;
+  height: 7px;
+  border-radius: var(--radius-round);
+  flex: none;
+  background: var(--cat, var(--cream))
+}
+
+.condlist {
+  margin-top: var(--space-1);
+  max-height: 190px;
+  overflow-y: auto
+}
+
+.condhit {
+  border-color: color-mix(in srgb, var(--cat, #333) 55%, transparent)
+}
+
+.condhit:hover {
+  border-color: var(--cat, var(--gold-dark));
+  color: var(--cat, var(--gold-bright))
+}
+
+.condhit.on {
+  background: color-mix(in srgb, var(--cat, #333) 26%, transparent);
+  border-color: var(--cat, var(--gold-bright));
+  color: var(--text)
+}
+
+/* ── card buttons, by what they do ────────────────────────────────
+   Attacks red, Initiative orange, the book yellow, Style green. Desaturated
+   so a card is not a set of traffic lights. */
+
+.tbbtn.tb-atk   { --tb: #a8564b }
+.tbbtn.tb-init  { --tb: #b3763f }
+.tbbtn.tb-book  { --tb: #a8912f }
+.tbbtn.tb-style { --tb: #5f8a5f }
+
+.tbbtn.tb-atk,
+.tbbtn.tb-init,
+.tbbtn.tb-book,
+.tbbtn.tb-style {
+  border-color: color-mix(in srgb, var(--tb) 62%, transparent);
+  color: color-mix(in srgb, var(--tb) 65%, var(--text))
+}
+
+.tbbtn.tb-atk:hover,
+.tbbtn.tb-init:hover,
+.tbbtn.tb-book:hover,
+.tbbtn.tb-style:hover {
+  border-color: var(--tb);
+  color: var(--text);
+  background: color-mix(in srgb, var(--tb) 22%, transparent);
+  box-shadow: 0 0 7px color-mix(in srgb, var(--tb) 34%, transparent)
+}
+
+/* ── rename in place ──────────────────────────────────────────────
+   The token's name on the card is the field. No trip into Style to change it. */
+
+.tcname {
+  border-radius: var(--radius-sm);
+  padding: var(--space-half) var(--space-1);
+  margin: calc(var(--space-half) * -1) calc(var(--space-1) * -1);
+  outline: none;
+  cursor: text;
+  border: 1px solid transparent
+}
+
+.tcname:hover {
+  border-color: var(--teal-soft)
+}
+
+.tcname:focus {
+  border-color: var(--gold-dark);
+  background: var(--bg);
+  color: var(--text-soft)
+}
+
+/* Small steppers beside a check on the monster card. */
+.mcchecks .tcstep.sm {
+  width: 16px;
+  height: 16px;
+  font-size: calc(11px * var(--fs));
+  border-radius: var(--radius-xs)
+}
+
+.mcchecks span {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-half)
+}
+
+/* ── a block's setup drawer ───────────────────────────────────────
+   Behind a cog, so the panel stays about play. The fields here feed the
+   derived values rather than being read directly. */
+
+.sblockhead {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-2)
+}
+
+.sblockhead h4 {
+  flex: 1;
+  margin-bottom: 0
+}
+
+.cogbtn {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  line-height: 1;
+  font-size: calc(12px * var(--fs));
+  border-radius: var(--radius-sm);
+  color: var(--cream);
+  background: var(--bg);
+  border: 1px solid var(--edge);
+  cursor: pointer
+}
+
+.cogbtn:hover {
+  color: var(--gold-bright);
+  border-color: var(--gold-dark)
+}
+
+.smods {
+  margin-bottom: var(--space-2);
+  padding: var(--space-2);
+  background: var(--bg);
+  border: 1px solid var(--teal);
+  border-radius: var(--radius-pointer)
+}
+
+.smods[hidden] {
+  display: none
+}
+
+.smodgrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-2)
+}
+
+.smodgrid label {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-half);
+  font-size: calc(9.5px * var(--fs));
+  letter-spacing: .8px;
+  text-transform: uppercase;
+  color: var(--cream)
+}
+
+.smodgrid input {
+  padding: var(--space-half) var(--space-1);
+  font-size: calc(12px * var(--fs));
+  color: var(--text-soft);
+  background: var(--surface);
+  border: 1px solid var(--edge);
+  border-radius: var(--radius-sm)
+}
+
+.smodgrid input:focus {
+  outline: none;
+  border-color: var(--gold-dark)
+}
+
+.smods .hint {
+  margin-top: var(--space-2)
+}
+
+/* Press On and Long Rest descriptions (the Companion edits the same text). */
+.recdesclbl {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-half);
+  margin-top: var(--space-2);
+  font-size: calc(9.5px * var(--fs));
+  letter-spacing: .8px;
+  text-transform: uppercase;
+  color: var(--cream)
+}
+
+.recdesclbl textarea {
+  padding: var(--space-1) var(--space-1);
+  font: inherit;
+  font-size: calc(12px * var(--fs));
+  letter-spacing: normal;
+  text-transform: none;
+  color: var(--text-soft);
+  background: var(--surface);
+  border: 1px solid var(--edge);
+  border-radius: var(--radius-sm);
+  resize: vertical
+}
+
+.recdesclbl textarea:focus {
+  outline: none;
+  border-color: var(--gold-dark)
+}
+
+.recdesc {
+  margin: calc(var(--space-half) * -1) 0 var(--space-2)
+}
+
+/* ── recovery ─────────────────────────────────────────────────────
+   Press On's remaining uses as pips, the long rest as a single state. */
+
+.recrow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-1)
+}
+
+.recrow:last-child {
+  margin-bottom: 0
+}
+
+.reclbl {
+  flex: none;
+  width: 68px;
+  font-size: calc(9.5px * var(--fs));
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--cream)
+}
+
+.recpips {
+  display: flex;
+  gap: var(--space-half);
+  flex: none
+}
+
+.recpip {
+  width: 8px;
+  height: 8px;
+  border-radius: var(--radius-round);
+  border: 1px solid var(--teal-soft);
+  background: var(--bg)
+}
+
+.recpip.on {
+  background: var(--gold-dark);
+  border-color: var(--gold-bright)
+}
+
+.recleft,
+.recnote {
+  flex: 1;
+  font-family: var(--font-mono);
+  font-size: calc(10.5px * var(--fs));
+  color: var(--cream);
+  opacity: .8
+}
+
+.recnote {
+  font-family: inherit
+}
+
+.recrow .tbbtn {
+  flex: none
+}
+
+.recrow:last-child .tbbtn {
+  flex: 1
+}
+
+/* ── the monster card carries more than a character's ─────────────
+   PL, both checks with steppers, armor, wounds, damage, conditions and
+   up to three attacks. At the character card's 212px the checks row ran
+   past the edge. */
+
+#monsterCard,
+#statCard {
+  width: 246px
+}
+
+/* How tall this one gets is up to the narrator: three lists they fill in
+   themselves have no ceiling. The card is anchored from its top, so
+   without a limit a long block runs off the bottom of the stage and the
+   buttons under it cannot be reached at all. */
+#statCard {
+  max-height: min(72vh, 620px);
+  overflow-y: auto
+}
+
+#monsterCard .mcchecks,
+#statCard .mcchecks {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-1) var(--space-1);
+  align-items: center
+}
+
+#monsterCard .mcchecks span,
+#statCard .mcchecks span {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-half);
+  min-width: 0;
+  padding: var(--space-half) var(--space-1);
+  background: var(--bg);
+  border: 1px solid var(--teal-deep);
+  border-radius: var(--radius-sm)
+}
+
+#monsterCard .mcchecks b,
+#statCard .mcchecks b {
+  margin-left: 0;
+  font-size: calc(12px * var(--fs))
+}
+
+/* Attacks wrap rather than squeezing when a monster has three. */
+#monsterCard .tcbtns,
+#statCard .tcbtns {
+  flex-wrap: wrap
+}
+
+#monsterCard .tcbtns .tbbtn,
+#statCard .tcbtns .tbbtn {
+  flex: 1 1 auto;
+  min-width: 68px
+}
+
+/* Nothing on this card may run past its edge. */
+.tokencard {
+  overflow-wrap: anywhere
+}
+
+.tokencard .tcrow {
+  min-width: 0
+}
+
+/* ── features: what you have, then the road ahead ─────────────────
+   Upgrades nest inside the feature they upgrade; untaken steps are shut. */
+
+.featlocked > summary {
+  cursor: pointer;
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-sm);
+  font-size: calc(10px * var(--fs));
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+  color: var(--gold-dark);
+  background: var(--bg);
+  border: 1px solid var(--teal-deep);
+  list-style: none
+}
+
+.featlocked > summary::-webkit-details-marker {
+  display: none
+}
+
+.featlocked > summary::before { content: '\25be  ' }
+.featlocked:not([open]) > summary::before { content: '\25b8  ' }
+
+.featlocked > summary b {
+  font-family: var(--font-mono);
+  color: var(--cream);
+  opacity: .75
+}
+
+.featlocked {
+  margin-bottom: var(--space-2)
+}
+
+.featlocked > summary {
+  color: var(--cream);
+  opacity: .7
+}
+
+.featlocked > .featcard {
+  opacity: .62
+}
+
+/* ── what a step grants ───────────────────────────────────────────
+   A modal rather than an inline row: it is a decision with ten options and
+   a cap to respect, and it only happens once per step. */
+
+.gainbox {
+  width: min(400px, 94vw);
+  max-height: 88vh;
+  overflow-y: auto;
+  padding: var(--space-3);
+  background: var(--glass-solid);
+  border: 1px solid var(--gold-dark);
+  border-radius: var(--radius-pointer);
+  box-shadow: var(--shadow-lg)
+}
+
+.gainhead {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-1)
+}
+
+.gainhead h4 {
+  flex: 1;
+  font-family: var(--font-head);
+  font-size: calc(15px * var(--fs));
+  color: var(--gold-bright)
+}
+
+.gainlede {
+  font-size: calc(11.5px * var(--fs));
+  color: var(--cream);
+  opacity: .8;
+  margin-bottom: var(--space-3)
+}
+
+.gainsection {
+  margin-bottom: var(--space-3)
+}
+
+.gainlabel {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  margin-bottom: var(--space-1);
+  font-size: calc(9.5px * var(--fs));
+  letter-spacing: 1.6px;
+  text-transform: uppercase;
+  color: var(--gold-dark)
+}
+
+.gaintot {
+  margin-left: auto;
+  font-family: var(--font-mono);
+  font-size: calc(10px * var(--fs));
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--cream);
+  opacity: .75
+}
+
+.gainchecks {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-1)
+}
+
+.gaincheck {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-sm);
+  color: var(--text-soft);
+  background: var(--bg);
+  border: 1px solid var(--teal);
+  cursor: pointer;
+  font-size: calc(12px * var(--fs))
+}
+
+.gaincheck:hover {
+  border-color: var(--gold-dark);
+  background: var(--teal-deep)
+}
+
+.gaincheck.full {
+  opacity: .4;
+  cursor: not-allowed
+}
+
+.gaincheck .gcval {
+  font-family: var(--font-mono);
+  font-size: calc(11px * var(--fs));
+  color: var(--gold-bright)
+}
+
+.gainothers {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-1)
+}
+
+.gainother {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-half);
+  padding: var(--space-2) var(--space-2);
+  border-radius: var(--radius-pointer);
+  color: var(--text-soft);
+  background: var(--bg);
+  border: 1px solid var(--teal);
+  cursor: pointer;
+  text-align: left
+}
+
+.gainother b {
+  font-size: calc(12px * var(--fs));
+  color: var(--gold-bright)
+}
+
+.gainother span {
+  font-family: var(--font-mono);
+  font-size: calc(10.5px * var(--fs));
+  opacity: .75
+}
+
+.gainother:hover:not(:disabled) {
+  border-color: var(--gold-dark);
+  background: var(--teal-deep)
+}
+
+.gainother:disabled {
+  opacity: .42;
+  cursor: not-allowed
+}
+
+.gainlater {
+  width: 100%;
+  font-size: calc(11px * var(--fs))
+}
+
+/* the chip on a taken step */
+.gainchip {
+  cursor: pointer;
+  border-color: var(--teal-soft)
+}
+
+.gainchip:hover {
+  border-color: var(--gold-dark);
+  color: var(--gold-bright)
+}
+
+.gainchip.none {
+  border-style: dashed;
+  color: var(--rust-text, #a45e3b);
+  border-color: var(--rust, #a45e3b)
+}
+
+/* ── the roll tray ────────────────────────────────────────────────
+   Opens before a roll so the modifier, Advantage and the damage are all
+   answerable in one place. Enter rolls, Escape cancels. */
+
+.traymodal {
+  position: fixed;
+  inset: 0;
+  z-index: 210;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(6, 8, 10, .6);
+  backdrop-filter: blur(2px)
+}
+
+.traymodal[hidden] {
+  display: none
+}
+
+.traybox {
+  width: min(360px, 94vw);
+  padding: var(--space-3);
+  background: var(--glass-solid);
+  border: 1px solid var(--gold-dark);
+  border-radius: var(--radius-pointer);
+  box-shadow: var(--shadow-lg)
+}
+
+.trayhead {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-1)
+}
+
+.trayhead h4 {
+  flex: 1;
+  font-family: var(--font-head);
+  font-size: calc(14px * var(--fs));
+  color: var(--gold-bright)
+}
+
+.traycost {
+  font-family: var(--font-mono);
+  font-size: calc(10.5px * var(--fs));
+  color: var(--cream);
+  opacity: .8;
+  margin-bottom: var(--space-2)
+}
+
+.traydesc {
+  font-size: calc(11.5px * var(--fs));
+  line-height: 1.5;
+  color: var(--text-soft);
+  background: var(--bg);
+  border-left: 2px solid var(--teal-soft);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  padding: var(--space-1) var(--space-2);
+  margin-bottom: var(--space-2);
+  max-height: 128px;
+  overflow-y: auto
+}
+
+.trayrow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin-bottom: var(--space-2)
+}
+
+.trayrow > label {
+  flex: none;
+  width: 62px;
+  font-size: calc(9.5px * var(--fs));
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--cream)
+}
+
+.traybase {
+  font-family: var(--font-mono);
+  font-size: calc(14px * var(--fs));
+  color: var(--gold-bright)
+}
+
+.trayplus {
+  color: var(--cream);
+  opacity: .6
+}
+
+.trayrow input[type=number] {
+  width: 62px;
+  text-align: center
+}
+
+.trayrow input[type=text] {
+  flex: 1;
+  min-width: 0
+}
+
+.trayrow .traytype {
+  flex: 0 1 84px
+}
+
+.trayrow input {
+  padding: var(--space-1) var(--space-2);
+  font-family: var(--font-mono);
+  font-size: calc(12.5px * var(--fs));
+  color: var(--text-soft);
+  background: var(--bg);
+  border: 1px solid var(--edge);
+  border-radius: var(--radius-sm)
+}
+
+.trayrow input:focus {
+  outline: none;
+  border-color: var(--gold-dark)
+}
+
+.trayadv {
+  display: flex;
+  flex: 1;
+  gap: var(--space-half)
+}
+
+.trayadv button {
+  flex: 1;
+  padding: var(--space-1) var(--space-1);
+  font-size: calc(10.5px * var(--fs));
+  border-radius: var(--radius-sm);
+  color: var(--cream);
+  background: var(--bg);
+  border: 1px solid var(--teal);
+  cursor: pointer
+}
+
+.trayadv button:hover {
+  border-color: var(--gold-dark)
+}
+
+.trayadv button.on {
+  color: var(--gold-bright);
+  background: var(--teal);
+  border-color: var(--gold-bright)
+}
+
+.trayforced {
+  margin: calc(var(--space-half) * -1) 0 var(--space-2);
+  padding: var(--space-1) var(--space-2);
+  font-size: calc(10.5px * var(--fs));
+  color: var(--cream);
+  background: var(--bg);
+  border-left: 2px solid var(--rust, #a45e3b);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0
+}
+
+.trayacts .tbbtn {
+  width: 100%;
+  padding: var(--space-2);
+  font-size: calc(13px * var(--fs))
+}
+
+.trayhint {
+  margin-top: var(--space-1);
+  text-align: center;
+  font-size: calc(9.5px * var(--fs));
+  letter-spacing: .6px;
+  color: var(--cream);
+  opacity: .55
+}
+
+/* Why a roll is using the check it is using. */
+.traywhy {
+  margin: calc(var(--space-1) * -1) 0 var(--space-2) 68px;
+  font-size: calc(10.5px * var(--fs));
+  line-height: 1.45;
+  color: var(--cream);
+  opacity: .72
+}
+
+.trayrow select {
+  flex: 1;
+  min-width: 0;
+  padding: var(--space-1) var(--space-2);
+  font-size: calc(12.5px * var(--fs));
+  color: var(--text-soft);
+  background: var(--bg);
+  border: 1px solid var(--edge);
+  border-radius: var(--radius-sm)
+}
+
+.trayrow select:focus {
+  outline: none;
+  border-color: var(--gold-dark)
+}
+
+/* Not enough Mana is a warning, not a locked door: the row dims and says what
+   is missing, and the button still works, because a narrator can always allow
+   it. A greyed-out control that explains nothing reads as a broken app. */
+.spelltier.poor {
+  opacity: .82
+}
+
+.tiercost.short,
+.tbbtn.short {
+  color: var(--rust-text, #a45e3b);
+  border-color: var(--rust, #a45e3b)
+}
+
+.tbbtn.short:hover {
+  color: var(--text);
+  background: rgba(164, 94, 59, .2)
+}
+
+.traywarn {
+  margin-bottom: var(--space-2);
+  padding: var(--space-1) var(--space-2);
+  font-size: calc(11px * var(--fs));
+  line-height: 1.45;
+  color: var(--text-soft);
+  background: rgba(164, 94, 59, .14);
+  border-left: 2px solid var(--rust, #a45e3b);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0
+}
+
+/* B12: what a roll is aimed at, and how far. Out of range is said in the
+   warning colour and never stops the roll. */
+.traytargetbox {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-width: 0
+}
+
+.traytargetname {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: calc(12.5px * var(--fs));
+  color: var(--text-soft)
+}
+
+.traytargetname.none {
+  color: var(--text-faint)
+}
+
+.traytargetbox .tbbtn {
+  flex: none;
+  padding: var(--space-1) var(--space-2);
+  font-size: calc(11px * var(--fs))
+}
+
+.traytargetnote {
+  margin: calc(var(--space-1) * -1) 0 var(--space-2) 68px;
+  font-size: calc(10.5px * var(--fs));
+  line-height: 1.45;
+  color: var(--cream)
+}
+
+.traytargetnote[hidden] {
+  display: none
+}
+
+.traytargetnote.in {
+  color: var(--ok)
+}
+
+.traytargetnote.out {
+  color: var(--rust-text)
+}
+
+.gefields {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: var(--space-2)
+}
+
+.gefields label {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-half);
+  min-width: 0;
+  font-size: calc(9.5px * var(--fs));
+  letter-spacing: .9px;
+  text-transform: uppercase;
+  color: var(--cream)
+}
+
+.gefields label.wide {
+  grid-column: 1 / -1
+}
+
+.gefields input,
+.gefields textarea {
+  width: 100%;
+  padding: var(--space-1) var(--space-2);
+  font-size: calc(12px * var(--fs));
+  font-family: inherit;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--text-soft);
+  background: var(--surface);
+  border: 1px solid var(--edge);
+  border-radius: var(--radius-sm)
+}
+
+.gefields textarea {
+  resize: vertical;
+  line-height: 1.45
+}
+
+.gefields input:focus,
+.gefields textarea:focus {
+  outline: none;
+  border-color: var(--gold-dark)
+}
+
+/* ── the card for a handful of tokens ─────────────────────────────
+   Selecting one opens its card; selecting five opens this. It does the
+   things that are tedious one token at a time. */
+
+#groupCard {
+  width: 232px
+}
+
+#groupCard .gcount {
+  flex: none;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 var(--space-1);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-pill);
+  font-family: var(--font-mono);
+  font-size: calc(12px * var(--fs));
+  color: var(--bg);
+  background: var(--gold-bright)
+}
+
+/* B14b: the notes on the selected tokens. */
+.gnotes {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-half);
+  margin: 0 0 var(--space-2);
+  font-size: calc(11px * var(--fs));
+  color: var(--cream)
+}
+
+.gnote {
+  padding: var(--space-half) var(--space-1);
+  border-left: 2px solid var(--teal);
+  white-space: pre-wrap
+}
+
+.gnote.mine {
+  border-left-color: var(--gold-bright)
+}
+
+.gcensus {
+  margin: calc(var(--space-half) * -1) 0 var(--space-2);
+  font-size: calc(10.5px * var(--fs));
+  color: var(--cream);
+  opacity: .8
+}
+
+.gdots {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-half);
+  margin-bottom: var(--space-2)
+}
+
+.gdot {
+  width: 11px;
+  height: 11px;
+  border-radius: var(--radius-round);
+  border: 1px solid rgba(0, 0, 0, .55)
+}
+
+.gmore {
+  font-family: var(--font-mono);
+  font-size: calc(10px * var(--fs));
+  color: var(--cream);
+  opacity: .75
+}
+
+#groupCard select {
+  flex: 1;
+  min-width: 0;
+  padding: var(--space-half) var(--space-1);
+  font-size: calc(11.5px * var(--fs));
+  color: var(--text-soft);
+  background: var(--bg);
+  border: 1px solid var(--edge);
+  border-radius: var(--radius-sm)
+}
+
+#groupCard select:focus {
+  outline: none;
+  border-color: var(--gold-dark)
+}
+
+/* The character card now offers what the character can actually do, so its
+   action rows wrap instead of squeezing three weapon names onto one line. */
+#tokenCard {
+  width: 232px
+}
+
+#tokenCard .tcbtns {
+  flex-wrap: wrap
+}
+
+#tokenCard .tcbtns .tbbtn {
+  flex: 1 1 66px;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap
+}
+
+#tokenCard .tcbtns .tbbtn b {
+  font-family: var(--font-mono);
+  font-size: calc(10px * var(--fs));
+  opacity: .8;
+  margin-left: var(--space-half)
+}
+
+.gainrow .draghandle {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  width: 14px;
+  color: var(--cream);
+  opacity: .35;
+  cursor: grab;
+  touch-action: none
+}
+
+.gainrow:hover .draghandle {
+  opacity: .8
+}
+
+.draghandle svg {
+  width: 14px;
+  height: 14px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 2.6;
+  stroke-linecap: round
+}
+
+.droplinerow {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: var(--gold-bright);
+  box-shadow: 0 0 6px var(--gold-dark);
+  pointer-events: none;
+  border-radius: var(--radius-xs)
+}
+
+.droplinerow[hidden] {
+  display: none
+}
+
+/* Other Gains / Custom Gains: one list of plain strings (othergains.js). */
+.gainlist {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1)
+}
+
+.gainrow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-1);
+  background: var(--surface);
+  border: 1px solid var(--edge);
+  border-radius: var(--radius-sm)
+}
+
+.gainrow.dragging {
+  opacity: .45
+}
+
+.gaintext {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-size: calc(12px * var(--fs));
+  color: var(--text-soft)
+}
+
+.gaindel {
+  flex: none;
+  padding: 0 var(--space-1);
+  font-size: calc(14px * var(--fs));
+  line-height: 1;
+  color: var(--cream);
+  background: none;
+  border: none;
+  cursor: pointer;
+  opacity: .6
+}
+
+.gaindel:hover {
+  opacity: 1;
+  color: var(--danger)
+}
+
+.gainadd {
+  display: flex;
+  gap: var(--space-1);
+  margin-top: var(--space-2)
+}
+
+.gainadd input {
+  flex: 1;
+  min-width: 0;
+  padding: var(--space-half) var(--space-1);
+  font-size: calc(12px * var(--fs));
+  color: var(--text-soft);
+  background: var(--surface);
+  border: 1px solid var(--edge);
+  border-radius: var(--radius-sm)
+}
+
+.gainadd input:focus {
+  outline: none;
+  border-color: var(--gold-dark)
+}
+
+/* Features that can actually be done, rather than only read. */
+/* ── a feature rewritten for one character ────────────────────────
+   The data is shared, so an edit is an override on the character rather than
+   a change to the rulebook. The card says so. */
+
+.featcard.edited {
+  border-left: 2px solid var(--gold-dark)
+}
+
+.feattag.edited {
+  border-color: var(--gold-dark);
+  color: var(--gold-bright)
+}
+
+/* The written wording shows through as a placeholder, so an empty field is
+   visibly "unchanged" rather than "blank". */
+.fehint {
+  margin-top: var(--space-2);
+  font-size: calc(10px * var(--fs));
+  line-height: 1.5;
+  color: var(--cream);
+  opacity: .75
+}
+
+.fehint b {
+  color: var(--gold-bright);
+  opacity: 1
+}
+
+/* ── one card, two columns ────────────────────────────────────────
+   What the thing is on the left, what you can do with it on the right. Gear
+   and features share it, so a weapon and a feature that both attack look and
+   behave the same rather than each having invented their own row.
+
+   The actions column is a fixed width so every button in a list lines up: a
+   column of ragged buttons is harder to hit than a column of aligned ones. */
+
+.actcard {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2)
+}
+
+.actbody {
+  flex: 1;
+  min-width: 0
+}
+
+/* A column of stacked words was the clunky part, and it was clunky for a
+   reason: it fixed every row's right-hand side to whatever the longest label
+   needed, then stacked three of them - so a one-line item became three lines
+   tall with its name in a narrow strip beside a tower of buttons.
+
+   Nothing uses the column now. `.actside` is still the box both lists put
+   their buttons in, and `.actside.rowacts` turns it into the row they all
+   actually wear - kept apart so a panel that genuinely wants a column later
+   does not have to argue with this. */
+.actside {
+  flex: none;
+  width: 72px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-half)
+}
+
+.actside .tbbtn {
+  width: 100%;
+  padding: var(--space-half) var(--space-1);
+  font-size: calc(10.5px * var(--fs));
+  text-align: center;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap
+}
+
+.actside .tbbtn.small {
+  font-size: calc(9.5px * var(--fs));
+  padding: var(--space-half) var(--space-1);
+  opacity: .72
+}
+
+.actside .tbbtn.small:hover {
+  opacity: 1
+}
+
+.actside .tbbtn.drop:hover {
+  color: var(--danger);
+  border-color: var(--danger)
+}
+
+/* ── a feature folds away ─────────────────────────────────────────
+   Eleven path steps is a wall of prose. Collapsed, the head still carries the
+   name, what it costs and what it rolls — and the buttons stay out, because
+   they are the reason to go looking for the feature at all. */
+
+.featcard .actbody {
+  cursor: pointer
+}
+
+.featcard .actbody p {
+  margin-top: var(--space-1)
+}
+
+.featcard:not(.open) .actbody:hover .feathead b {
+  color: var(--gold-bright)
+}
+
+.featcard .feathead b::after {
+  content: ' \25b8';
+  font-size: calc(9px * var(--fs));
+  color: var(--gold-dark);
+  opacity: .6
+}
+
+.featcard.open .feathead b::after {
+  content: ' \25be'
+}
+
+/* Closed, a card still says what it does — one line of it. Enough to pick the
+   right feature out of eleven without unfolding all eleven. */
+.featsnip {
+  opacity: .72;
+  font-size: calc(11.5px * var(--fs))
+}
+
+.featsnip .snip {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden
+}
+
+/* It is a control, not the end of the sentence, so it stops looking like
+   prose: its own line, mono, boxed, in the gold the other buttons use. */
+.readmore {
+  display: block;
+  margin: var(--space-1) 0 0;
+  padding: var(--space-half) var(--space-2);
+  font-family: var(--font-mono);
+  font-size: calc(9px * var(--fs));
+  letter-spacing: 1.1px;
+  text-transform: uppercase;
+  color: var(--gold-dark);
+  background: var(--bg);
+  border: 1px solid var(--teal-soft);
+  border-radius: var(--radius-pointer);
+  cursor: pointer
+}
+
+.readmore:hover {
+  color: var(--gold-bright);
+  border-color: var(--gold-dark)
+}
+
+/* ── identity in two columns ──────────────────────────────────────
+   Four short facts do not need four full-width rows. */
+
+.idlist.two {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-1)
+}
+
+.idlist.two .idrow {
+  display: grid;
+  grid-template-columns: auto auto 1fr;
+  align-items: baseline;
+  gap: var(--space-1);
+  text-align: left
+}
+
+.idlist.two .idsub {
+  grid-column: 1 / -1;
+  font-size: calc(9.5px * var(--fs));
+  opacity: .7
+}
+
+/* The send button carries an icon and a word; in a 72px column the icon is
+   the part that has to survive. */
+.actside .sendbtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1)
+}
+
+.actside .sendbtn svg {
+  width: 11px;
+  height: 11px;
+  flex: none
+}
+
+/* ── a feature and what it carries ────────────────────────────────
+   Bloodmark and Regen are not things a character announces; they are how
+   Bloodletting behaves once they are bought. So the base sends the whole
+   family and an upgrade keeps only what is its own. */
+
+.carries {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-half);
+  margin-top: var(--space-1)
+}
+
+.carries span {
+  font-size: calc(9px * var(--fs));
+  letter-spacing: .6px;
+  padding: var(--space-half) var(--space-1);
+  border-radius: var(--radius-pointer);
+  color: var(--gold-bright);
+  background: var(--teal-deep);
+  border: 1px solid var(--teal)
+}
+
+.carries::before {
+  content: 'with';
+  align-self: center;
+  font-size: calc(9px * var(--fs));
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: var(--cream);
+  opacity: .6;
+  margin-right: var(--space-half)
+}
+
+/* The upgrades live inside the base card, revealed with it. */
+.featkids {
+  margin-top: var(--space-2);
+  padding-top: var(--space-1);
+  border-top: 1px dashed var(--teal)
+}
+
+/* An upgrade sits under its base and reads as part of it. */
+.featcard.upgrade {
+  margin-left: var(--space-2);
+  border-left: 2px solid var(--teal);
+  background: transparent
+}
+
+.featcard.upgrade .feathead b {
+  font-size: calc(12px * var(--fs));
+  color: var(--cream)
+}
+
+/* ── a stat block's three lists ───────────────────────────────────
+   Attacks, features and attributes: every row a line you can read and a
+   form you can open, one at a time, because the narrowest place this
+   appears is 246px and two sets of fields side by side would be
+   unreadable.
+
+   NOT scoped to #statCard. The party panel's minion editor renders the
+   same markup from the same module, and a rule that named one card would
+   have left the other unstyled - which is how a shared component stops
+   being shared. */
+
+.scempty {
+  margin: 0 0 var(--space-2);
+  padding: var(--space-2) var(--space-2);
+  font-size: calc(11px * var(--fs));
+  line-height: 1.45;
+  color: var(--cream);
+  background: var(--bg);
+  border: 1px solid var(--teal-deep);
+  border-left: 2px solid var(--gold-dark);
+  border-radius: var(--radius-sm)
+}
+
+.scsec {
+  margin-top: var(--space-2)
+}
+
+.schead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-1);
+  font-size: calc(10px * var(--fs));
+  letter-spacing: 1.3px;
+  text-transform: uppercase;
+  color: var(--gold-dark)
+}
+
+.schead b {
+  color: var(--cream);
+  font-size: calc(10px * var(--fs))
+}
+
+.scadd {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  font-size: calc(14px * var(--fs));
+  line-height: 1;
+  color: var(--gold-bright);
+  background: var(--bg);
+  border: 1px solid var(--teal);
+  border-radius: var(--radius-sm);
+  cursor: pointer
+}
+
+.scadd:hover {
+  background: var(--teal-deep)
+}
+
+.scnone {
+  margin: var(--space-half) 0 0;
+  font-size: calc(10px * var(--fs));
+  font-style: italic;
+  color: var(--teal-text)
+}
+
+.scrow {
+  margin-top: var(--space-half);
+  border-radius: var(--radius-sm)
+}
+
+.scrow.open {
+  background: var(--bg);
+  box-shadow: inset 0 0 0 1px var(--teal)
+}
+
+.scline {
+  display: flex;
+  align-items: stretch;
+  gap: var(--space-half)
+}
+
+/* The name is the row: clicking anywhere along it opens the form, so the
+   target is the whole line rather than a 10px pencil. */
+/* One row, filling the width, with its controls at the right end - so four
+   of them read as a column rather than four different shapes. The companion's
+   stat block is the reference: a narrow label, the thing, and a button. */
+.scname {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-half) var(--space-1);
+  padding: var(--space-1) var(--space-1);
+  text-align: left;
+  font-size: calc(11px * var(--fs));
+  color: var(--text);
+  background: var(--teal-deep);
+  border: 0;
+  border-radius: var(--radius-sm);
+  cursor: pointer
+}
+
+.scname.flat {
+  background: none;
+  cursor: default
+}
+
+/* Which half of the budget it rolls, in the column the companion puts MELEE
+   and RANGED in. Four characters, so the names below it still line up. */
+.slslot {
+  flex: none;
+  width: 30px;
+  font-style: normal;
+  font-size: calc(8px * var(--fs));
+  letter-spacing: .8px;
+  text-transform: uppercase;
+  color: var(--gold-dark)
+}
+
+.slname {
+  font-weight: 600
+}
+
+/* A feature IS its text, so the row carries all of it rather than a label for
+   something you then have to open. */
+.sltext {
+  flex-basis: 100%;
+  margin: var(--space-half) 0 0;
+  font-size: calc(10px * var(--fs));
+  line-height: 1.45;
+  font-weight: 400;
+  color: var(--text-soft)
+}
+
+.scacts {
+  flex: none;
+  display: flex;
+  gap: var(--space-half)
+}
+
+.scname:hover {
+  background: var(--teal)
+}
+
+/* Whatever the narrator typed, on one line. A feature's effect is a
+   paragraph and the row is a row. */
+.scname small {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: calc(9px * var(--fs));
+  color: var(--cream)
+}
+
+.scroll,
+.scmove,
+.scdel {
+  width: 20px;
+  flex: none;
+  padding: 0;
+  font-size: calc(10px * var(--fs));
+  line-height: 1;
+  color: var(--cream);
+  background: var(--bg);
+  border: 1px solid var(--teal-deep);
+  border-radius: var(--radius-sm);
+  cursor: pointer
+}
+
+.scroll {
+  color: var(--gold-bright)
+}
+
+.scroll:hover,
+.scmove:hover,
+.scdel:hover {
+  background: var(--teal-deep)
+}
+
+/* A disabled control says why rather than going quiet: the top row has
+   nowhere to move up to, and that is the whole reason. */
+.scmove:disabled {
+  opacity: .3;
+  cursor: default
+}
+
+.scform {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-1)
+}
+
+.scform label {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-half);
+  font-size: calc(9px * var(--fs));
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--gold-dark)
+}
+
+.scform input,
+.scform select,
+.scform textarea {
+  width: 100%;
+  padding: var(--space-1) var(--space-1);
+  font: inherit;
+  font-size: calc(11px * var(--fs));
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--teal);
+  border-radius: var(--radius-sm)
+}
+
+.scform textarea {
+  resize: vertical;
+  line-height: 1.4
+}
+
+.scform input:focus,
+.scform select:focus,
+.scform textarea:focus {
+  outline: none;
+  border-color: var(--gold-dark)
+}
+
+/* Borrowing a block out of the book. The hits are a short list on purpose:
+   this is a shortcut, and the book's own panel is where you browse it. */
+.scbook {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-half);
+  margin-top: var(--space-1);
+  padding: var(--space-1);
+  background: var(--bg);
+  border: 1px solid var(--teal);
+  border-radius: var(--radius-sm)
+}
+
+.scbook input {
+  width: 100%;
+  padding: var(--space-1) var(--space-1);
+  font: inherit;
+  font-size: calc(11px * var(--fs));
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--teal);
+  border-radius: var(--radius-sm)
+}
+
+.scbook input:focus {
+  outline: none;
+  border-color: var(--gold-dark)
+}
+
+.scbookhit {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-1);
+  text-align: left;
+  font-size: calc(11px * var(--fs));
+  color: var(--text);
+  background: var(--teal-deep);
+  border: 0;
+  border-radius: var(--radius-sm);
+  cursor: pointer
+}
+
+.scbookhit:hover {
+  background: var(--teal)
+}
+
+.scbookhit small {
+  flex: none;
+  font-size: calc(9px * var(--fs));
+  color: var(--gold-bright)
+}
+
+/* ── what the table is costing ────────────────────────────────────
+   "How many people can be in a room" has no answer from the architecture,
+   so the panel measures a real table instead of guessing. Reads are the
+   number that grows with people; writes are the narrator's alone. The bar
+   is against the free tier's day, because the project pays nothing and is
+   meant to keep paying nothing. */
+
+.qlink {
+  flex: 1;
+  min-width: 0;
+  padding: var(--space-1) var(--space-1);
+  font-family: var(--font-mono);
+  font-size: calc(10px * var(--fs));
+  color: var(--text);
+  background: var(--bg);
+  border: 1px solid var(--teal);
+  border-radius: var(--radius-sm)
+}
+
+.qrow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-2)
+}
+
+.qlbl {
+  flex: none;
+  width: 44px;
+  font-size: calc(10px * var(--fs));
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--gold-dark)
+}
+
+.qnum {
+  flex: none;
+  font-family: var(--font-mono);
+  font-size: calc(12px * var(--fs));
+  color: var(--text)
+}
+
+.qnum small {
+  margin-left: var(--space-half);
+  font-size: calc(9px * var(--fs));
+  color: var(--teal-text)
+}
+
+.qbar {
+  flex: 1;
+  height: 5px;
+  background: var(--bg);
+  border: 1px solid var(--teal-deep);
+  border-radius: var(--radius-xs);
+  overflow: hidden
+}
+
+.qbar i {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, var(--teal-soft), var(--gold-dark));
+  transition: width .3s
+}
+
+.qhint {
+  margin: var(--space-half) 0 0 52px;
+  font-size: calc(9px * var(--fs));
+  line-height: 1.4;
+  color: var(--teal-text)
+}
+
+/* The reaction picker's own set. One line, because the picker is one row -
+   a second row is a palette rather than a shortcut. */
+.setemoji {
+  flex: 1;
+  min-width: 0;
+  padding: var(--space-1) var(--space-2);
+  font-size: calc(14px * var(--fs));
+  letter-spacing: 2px;
+  color: var(--text);
+  background: var(--bg);
+  border: 1px solid var(--teal);
+  border-radius: var(--radius-sm)
+}
+
+.setemoji:focus {
+  outline: none;
+  border-color: var(--gold-dark)
+}
+
+/* ── a minion's stat block, pulled off the list ───────────────────
+   A monster's token gives you a card; a minion gives you one of these.
+   Several at once, because the Gutterkin at step 5 is running four
+   creatures and wants them all on screen during the fight - which is why
+   they are free-floating and dragged by the head rather than anchored to
+   anything. */
+
+.minioncards {
+  position: absolute;
+  inset: 0;
+  z-index: 26;
+  /* The layer never takes the pointer; each block inside it does, so the
+     map stays live in the gaps between them. */
+  pointer-events: none
+}
+
+.minioncard {
+  position: absolute;
+  width: 268px;
+  max-height: 72vh;
+  display: flex;
+  flex-direction: column;
+  pointer-events: auto;
+  background: var(--glass-solid);
+  border: 1px solid var(--gold-dark);
+  border-radius: var(--radius-pointer);
+  box-shadow: var(--shadow-lg);
+  overflow: hidden
+}
+
+.mchead {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-2);
+  background: var(--teal-deep);
+  border-bottom: 1px solid var(--teal);
+  cursor: grab;
+  touch-action: none
+}
+
+.mchead:active {
+  cursor: grabbing
+}
+
+.mchead b {
+  flex: 1;
+  min-width: 0;
+  font-size: calc(13px * var(--fs));
+  color: var(--text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap
+}
+
+.mcdot {
+  flex: none;
+  width: 11px;
+  height: 11px;
+  border-radius: var(--radius-round);
+  border: 1px solid rgba(0, 0, 0, .5)
+}
+
+.mcbody {
+  padding: var(--space-2);
+  overflow-y: auto
+}
+
+.mcrow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin-bottom: var(--space-1)
+}
+
+.mcrow.top {
+  align-items: flex-start
+}
+
+.mclbl {
+  flex: none;
+  width: 44px;
+  font-size: calc(9px * var(--fs));
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--gold-dark)
+}
+
+.mcwide {
+  flex: 1;
+  min-width: 0
+}
+
+.minioncard input,
+.minioncard textarea,
+.minioncard select {
+  padding: var(--space-1) var(--space-1);
+  font: inherit;
+  font-size: calc(11px * var(--fs));
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--teal);
+  border-radius: var(--radius-sm)
+}
+
+.minioncard textarea {
+  resize: vertical;
+  line-height: 1.4
+}
+
+.minioncard input:focus,
+.minioncard textarea:focus,
+.minioncard select:focus {
+  outline: none;
+  border-color: var(--gold-dark)
+}
+
+/* Physical and Mental are two halves of one budget and the budget is PL,
+   so the three sit on one line and are read together. */
+.mcbudget {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+  margin-bottom: var(--space-2);
+  font-size: calc(9px * var(--fs));
+  letter-spacing: .6px;
+  text-transform: uppercase;
+  color: var(--gold-dark)
+}
+
+.mcbudget b {
+  margin: 0 var(--space-half);
+  font-size: calc(13px * var(--fs));
+  color: var(--text)
+}
+
+.mcbudget small {
+  letter-spacing: normal;
+  text-transform: none;
+  color: var(--teal-text)
+}
+
+.mcstep {
+  display: flex;
+  align-items: center;
+  gap: var(--space-half)
+}
+
+.mcstep button {
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  font: inherit;
+  font-size: calc(11px * var(--fs));
+  line-height: 1;
+  color: var(--cream);
+  background: var(--surface);
+  border: 1px solid var(--teal);
+  border-radius: var(--radius-sm);
+  cursor: pointer
+}
+
+.mcstep button:hover {
+  background: var(--teal-deep)
+}
+
+/* ── how it looks on the map ──
+   On the minion, not only on the token it becomes: setting the colour
+   again after every summon is the sort of thing nobody does twice. */
+
+.mcnote {
+  margin: 0 0 var(--space-2);
+  font-size: calc(11px * var(--fs));
+  line-height: 1.45;
+  color: var(--text-soft)
+}
+
+.mcacts {
+  margin-top: var(--space-2)
+}
+
+.mcacts .tbbtn {
+  width: 100%
+}
+
+/* ── a minion read, rather than edited ────────────────────────────
+   The companion's stat block is clean because it is a block you READ,
+   with an Edit button at the bottom. This card used to show every field
+   as an input all the time, which is why it looked like a settings panel
+   with a creature's name on it. */
+
+.mctitle {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-half)
+}
+
+.mctitle b {
+  font-size: calc(13px * var(--fs));
+  color: var(--text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap
+}
+
+.mctitle small {
+  font-size: calc(9px * var(--fs));
+  letter-spacing: .6px;
+  text-transform: capitalize;
+  color: var(--cream)
+}
+
+/* The head's dot carries the mark too, so the card says what you will see
+   on the map before anything is placed. */
+.mcdot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  font-size: calc(11px * var(--fs));
+  line-height: 1;
+  color: var(--bg)
+}
+
+/* PL, the two halves and the wounds, on one line and read together. */
+.mcnums {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-half) var(--space-3);
+  padding-bottom: var(--space-2);
+  margin-bottom: var(--space-2);
+  border-bottom: 1px solid var(--teal);
+  font-size: calc(9px * var(--fs));
+  letter-spacing: .8px;
+  text-transform: uppercase;
+  color: var(--gold-dark)
+}
+
+.mcnums b {
+  margin-left: var(--space-half);
+  font-size: calc(13px * var(--fs));
+  color: var(--text)
+}
+
+/* ── attacks ──
+   A narrow label, the attack, the modifier, a button. One line each, no
+   boxes: four of them should read as a list. */
+
+.mcatks {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-half);
+  margin-bottom: var(--space-2)
+}
+
+.mcatk {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-half) var(--space-1);
+  border-radius: var(--radius-sm)
+}
+
+.mcatk:hover {
+  background: var(--teal-deep)
+}
+
+.mcatk em {
+  flex: none;
+  width: 32px;
+  font-style: normal;
+  font-size: calc(8px * var(--fs));
+  letter-spacing: .8px;
+  text-transform: uppercase;
+  color: var(--gold-dark)
+}
+
+.mcatk span {
+  flex: 1;
+  min-width: 0;
+  font-size: calc(11px * var(--fs));
+  color: var(--text)
+}
+
+.mcatk b {
+  flex: none;
+  font-family: var(--font-mono);
+  font-size: calc(11px * var(--fs));
+  color: var(--cream)
+}
+
+.mcroll {
+  flex: none;
+  width: 22px;
+  height: 20px;
+  padding: 0;
+  font-size: calc(9px * var(--fs));
+  color: var(--gold-bright);
+  background: var(--teal-deep);
+  border: 1px solid var(--teal);
+  border-radius: var(--radius-sm);
+  cursor: pointer
+}
+
+.mcroll:hover {
+  background: var(--teal)
+}
+
+/* ── features ──
+   Their own words, in their own box, the way the companion prints them. */
+
+.mcfeat {
+  margin-bottom: var(--space-1);
+  padding: var(--space-1) var(--space-2);
+  background: var(--bg);
+  border: 1px solid var(--teal-deep);
+  border-radius: var(--radius-sm)
+}
+
+.mcfeat b {
+  font-size: calc(11px * var(--fs));
+  color: var(--gold-bright)
+}
+
+.mcfeat p {
+  margin: var(--space-half) 0 0;
+  font-size: calc(10px * var(--fs));
+  line-height: 1.45;
+  color: var(--text-soft)
+}
+
+/* ── the face, as one line and a button ── */
+
+.mcface,
+.popface {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  font-size: calc(12px * var(--fs));
+  line-height: 1;
+  color: var(--bg);
+  border: 1px solid rgba(0, 0, 0, .55);
+  border-radius: var(--radius-round)
+}
+
+.mcacts {
+  display: flex;
+  gap: var(--space-1);
+  margin-top: var(--space-2)
+}
+
+.mcacts .tbbtn {
+  flex: 1
+}
+
+/* ── the token editor ────────────────────────────────────────────
+   One popup, shared: the property panel, a minion, and whatever grows a
+   face next. Three copies of a colour input, a mark picker and a size
+   list would have drifted on the first change. */
+
+.tokenedit {
+  position: absolute;
+  display: none;
+  width: 232px;
+  z-index: 40;
+  background: var(--glass-solid);
+  border: 1px solid var(--gold-dark);
+  border-radius: var(--radius-pointer);
+  box-shadow: var(--shadow-lg);
+  overflow: hidden
+}
+
+.tokenedit.on {
+  display: block
+}
+
+.tehead {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-2);
+  background: var(--teal-deep);
+  border-bottom: 1px solid var(--teal);
+  cursor: grab;
+  touch-action: none
+}
+
+.tehead:active {
+  cursor: grabbing
+}
+
+.tehead b {
+  flex: 1;
+  min-width: 0;
+  font-size: calc(12px * var(--fs));
+  color: var(--text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap
+}
+
+/* Back to the token's card, the same way the property panel's button goes. */
+.teback {
+  flex: none;
+  padding: var(--space-half) var(--space-2);
+  font-size: calc(10px * var(--fs));
+  opacity: .85
+}
+
+.teback:hover {
+  opacity: 1
+}
+
+.tedot {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  font-size: calc(11px * var(--fs));
+  line-height: 1;
+  color: var(--bg);
+  border: 1px solid rgba(0, 0, 0, .5);
+  border-radius: var(--radius-round)
+}
+
+.tebody {
+  padding: var(--space-2)
+}
+
+.terow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin-bottom: var(--space-2)
+}
+
+.telbl {
+  flex: none;
+  font-size: calc(9px * var(--fs));
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--gold-dark)
+}
+
+.tokenedit input[type=color] {
+  width: 30px;
+  height: 24px;
+  flex: none;
+  padding: var(--space-half)
+}
+
+.tokenedit input:not([type=color]),
+.tokenedit select {
+  flex: 1;
+  min-width: 0;
+  padding: var(--space-1) var(--space-1);
+  font: inherit;
+  font-size: calc(11px * var(--fs));
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--teal);
+  border-radius: var(--radius-sm)
+}
+
+.tokenedit input:focus,
+.tokenedit select:focus {
+  outline: none;
+  border-color: var(--gold-dark)
+}
+
+.teglyphs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-half);
+  margin-bottom: var(--space-2)
+}
+
+.teg {
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  font-size: calc(12px * var(--fs));
+  line-height: 1;
+  background: var(--surface);
+  border: 1px solid var(--teal-deep);
+  border-radius: var(--radius-sm);
+  cursor: pointer
+}
+
+.teg.none {
+  font-size: calc(8px * var(--fs));
+  letter-spacing: .5px;
+  color: var(--teal-text)
+}
+
+.teg:hover {
+  background: var(--teal-deep);
+  transform: scale(1.1)
+}
+
+.teg.on {
+  border-color: var(--gold-dark);
+  background: var(--teal-deep)
+}
+
+.techeck {
+  gap: var(--space-1);
+  font-size: calc(12px * var(--fs));
+  color: var(--text-soft);
+  cursor: pointer
+}
+
+.tehint {
+  margin: 0;
+  font-size: calc(9px * var(--fs));
+  line-height: 1.45;
+  color: var(--teal-text)
+}
+
+/* ── casting from the head ────────────────────────────────────────
+   A spell is four spells wearing one name - the same conjuration as a
+   splash, a gallon, a wave or a flood - so the button on the head has to
+   ask which, and the cost of each is the thing you are choosing by. A
+   spell with one effect never asks: a list of one is not a question. */
+
+.castpick {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1);
+  margin-top: var(--space-2);
+  padding: var(--space-1);
+  background: var(--surface);
+  border: 1px solid var(--gold-deep);
+  border-radius: var(--radius-sm)
+}
+
+.castopt {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-1);
+  padding: var(--space-half) var(--space-2);
+  font: inherit;
+  font-size: calc(11px * var(--fs));
+  color: var(--text);
+  background: var(--teal-deep);
+  border: 1px solid var(--teal);
+  border-radius: var(--radius-sm);
+  cursor: pointer
+}
+
+.castopt:hover {
+  background: var(--teal);
+  border-color: var(--gold-dark)
+}
+
+.castopt small {
+  font-family: var(--font-mono);
+  font-size: calc(9px * var(--fs));
+  color: var(--cream)
+}
+
+/* Not enough Mana. Still pressable, because an overcast is the narrator's
+   call and the roll tray goes on to say so in full - this only says that
+   you cannot afford it. */
+.castopt.short {
+  opacity: .55;
+  border-style: dashed
+}
+
+.castopt.short:hover {
+  opacity: 1
+}
+
+.castoff {
+  width: 22px;
+  height: 22px;
+  margin-left: auto;
+  padding: 0;
+  font-size: calc(10px * var(--fs));
+  line-height: 1;
+  color: var(--cream);
+  background: none;
+  border: 1px solid var(--teal);
+  border-radius: var(--radius-sm);
+  cursor: pointer
+}
+
+.castoff:hover {
+  color: var(--danger);
+  border-color: var(--danger)
+}
+
+/* ---- Recover Mana, and a character's own resources ----
+   The ⟳ sits in the Mana tile's label, where the phone puts it on its pill:
+   small, because the tile's numbers are the thing being read. */
+.recoverbtn {
+  padding: var(--space-half) var(--space-2);
+  font-size: calc(10px * var(--fs));
+  letter-spacing: .3px;
+  text-transform: none
+}
+
+.srestile .rbonus {
+  margin-left: var(--space-1);
+  letter-spacing: .3px;
+  text-transform: none;
+  color: var(--cream)
+}
+
+.srestile .rbonus input {
+  width: 26px;
+  font-size: calc(10px * var(--fs));
+  border-bottom: 1px solid var(--teal)
+}
+
+.srestile .recoverbtn {
+  margin-left: var(--space-1);
+  padding: 0 var(--space-1);
+  font-size: calc(9px * var(--fs));
+  vertical-align: 1px
+}
+
+.manaline .recoverbtn {
+  margin-left: var(--space-2)
+}
+
+.scresgrid {
+  margin-top: var(--space-1)
+}
+
+.scresedit {
+  margin-top: var(--space-2);
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--teal)
+}
+
+.scresedit h5 {
+  margin-bottom: var(--space-1);
+  font-size: calc(9.5px * var(--fs));
+  letter-spacing: .8px;
+  text-transform: uppercase;
+  color: var(--cream)
+}
+
+.scresrow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin-bottom: var(--space-1)
+}
+
+.scresrow input {
+  padding: var(--space-half) var(--space-1);
+  font-size: calc(12px * var(--fs));
+  color: var(--text-soft);
+  background: var(--surface);
+  border: 1px solid var(--edge);
+  border-radius: var(--radius-sm)
+}
+
+.scresrow input[type=text] {
+  flex: 1;
+  min-width: 0
+}
+
+.scresrow input[type=number] {
+  width: 52px
+}
+
+.scresrow label {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-size: calc(9.5px * var(--fs));
+  letter-spacing: .8px;
+  text-transform: uppercase;
+  color: var(--cream)
+}
+
+.scresrow {
+  flex-wrap: wrap
+}
+
+.scresrow input.cresrest {
+  flex: 0 0 4.5em;
+  width: 4.5em
+}
+
+.scresrow.add {
+  margin-top: var(--space-2)
+}
+

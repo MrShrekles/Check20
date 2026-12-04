@@ -1,7 +1,7 @@
 ﻿/* Character Creation Wizard */
 
-const DATA_BASE = window.location.pathname.includes('/active-sheet/') ? '../data/' : 'data/';
-const IMG_BASE  = window.location.pathname.includes('/active-sheet/') ? '../assets/species/' : 'assets/species/';
+const DATA_BASE = window.location.pathname.includes('/companion/') ? '../data/' : 'data/';
+const IMG_BASE  = window.location.pathname.includes('/companion/') ? '../assets/species/' : 'assets/species/';
 const titleCase = s => s ? s.charAt(0).toUpperCase() + s.slice(1).replace(/ \w/g, c => c.toUpperCase()) : '';
 const slugify   = s => String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
@@ -361,7 +361,9 @@ function getEntries(className) {
 }
 
 function renderPathStep() {
-    const entries  = getEntries(wiz.classKey);
+    // draft:true entries are unwritten scaffolds - they carry blank steps, so a
+    // length check alone would still offer them here.
+    const entries  = getEntries(wiz.classKey).filter(e => !e.draft);
     const paths    = entries.filter(e => Array.isArray(e?.path?.steps)   && e.path.steps.length);
     const talents  = entries.filter(e => Array.isArray(e?.talent?.steps) && e.talent.steps.length);
     const pathSel  = document.getElementById('wiz-path-select');
@@ -531,7 +533,7 @@ function buildSpeciesGrid() {
     document.getElementById('species-grid').innerHTML = visible.map(s => `
         <button class="species-card${s.name === wiz.speciesName ? ' is-sel' : ''}"
                 type="button" data-species="${s.name}">
-            <img class="species-card-img" src="${IMG_BASE}${slugify(s.name)}.jpg" alt=""
+            <img class="species-card-img" loading="lazy" decoding="async" src="${webImage(`${IMG_BASE}${slugify(s.name)}.jpg`)}" alt=""
                  onerror="this.style.display='none'">
             <div class="species-card-head">
                 <span class="species-name">${titleCase(s.name)}</span>
@@ -549,7 +551,7 @@ function renderSpeciesDetail() {
     if (!s) { detail.hidden = true; return; }
     detail.hidden = false;
     detail.innerHTML = `
-        <img class="species-detail-img" src="${IMG_BASE}${slugify(s.name)}.jpg" alt="${titleCase(s.name)}"
+        <img class="species-detail-img" loading="lazy" decoding="async" src="${webImage(`${IMG_BASE}${slugify(s.name)}.jpg`)}" alt="${titleCase(s.name)}"
              onerror="this.style.display='none'">
         <div class="species-detail-name">${titleCase(s.name)}</div>
         <p class="species-detail-desc">${(() => {

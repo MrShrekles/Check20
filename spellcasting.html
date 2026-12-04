@@ -5,15 +5,16 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Spellcasting | Armored Noir - Check20</title>
+    <link rel="stylesheet" href="styles/tokens.css">
     <link rel="stylesheet" href="styles/main.css">
     <link rel="stylesheet" href="styles/codex-ui.css">
     <link rel="stylesheet" href="styles/spells.css">
     <link rel="stylesheet" href="styles/toolbar-mobile.css">
     <link rel="icon" href="/assets/icons/favicon.png" type="image/png">
+    <script src="scripts/codex-ui.js" defer></script>
+    <script src="scripts/origin-colors.js" defer></script>
+    <script src="scripts/spells.js" defer></script>
     <script src="scripts/main.js" defer></script>
-    <script src="scripts/codex-ui.js"></script>
-    <script src="scripts/origin-colors.js"></script>
-    <script src="scripts/spells.js"></script>
     <script src="scripts/sidebar.js" defer></script>
     <script src="scripts/header.js" defer></script>
     <script src="scripts/tooltips.js" defer></script>
@@ -25,9 +26,10 @@
 <body data-page-title="Spellcasting">
     <div id="header-placeholder"></div>
     <main>
+        <img class="page-art page-art--top" src="assets/web/images/girl-mage.webp" alt="A mage casting" loading="lazy" decoding="async">
 
         <!-- Tab Navigation -->
-        <div id="spell-tabs">
+        <div id="spell-tabs" class="deco-tabrow">
             <button class="tab-btn" data-tab="spellcraft">Spellcraft</button>
             <button class="tab-btn active" data-tab="spellbook">Spellbook</button>
         </div>
@@ -410,9 +412,10 @@
 
         <!-- ===================== SPELLBOOK TAB ===================== -->
         <div id="tab-spellbook" class="tab-content active">
+            <img class="page-art" src="assets/web/images/Magic%20Origins.webp" alt="The origins of magic" loading="lazy" decoding="async">
 
             <!-- Sticky control toolbar -->
-            <div id="spellbook-toolbar">
+            <div id="spellbook-toolbar" class="codex-toolbar">
                 <div class="spellbook-toolbar-main">
                     <button class="spellbook-filter-toggle" id="spellbook-filter-toggle">
                         <span class="filter-pip"></span>
@@ -455,21 +458,8 @@
                     </div>
                 </div>
 
-                <nav id="origin-toggles" class="origin-tabs">
-                    <button class="origin-tab active" data-origin="all">All</button>
-                    <button class="origin-tab" data-origin="arcane">Arcane</button>
-                    <button class="origin-tab" data-origin="basic">Basic</button>
-                    <button class="origin-tab" data-origin="celestial">Celestial</button>
-                    <button class="origin-tab" data-origin="dragon">Dragon</button>
-                    <button class="origin-tab" data-origin="elemental">Elemental</button>
-                    <button class="origin-tab" data-origin="life">Life</button>
-                    <button class="origin-tab" data-origin="chaos">Chaos</button>
-                    <button class="origin-tab" data-origin="chrono">Chrono</button>
-                    <button class="origin-tab" data-origin="vozian">Vozian</button>
-                    <button class="origin-tab" data-origin="nature">Nature</button>
-                    <button class="origin-tab" data-origin="crystal">Crystal</button>
-                    <button class="origin-tab" data-origin="tech">Tech</button>
-                </nav>
+                <!-- Built from ORIGINS in scripts/origin-colors.js by buildOriginTabs(). -->
+                <nav id="origin-toggles" class="origin-tabs"></nav>
 
                 <div class="spellbook-actions-row">
                     <div class="spellbook-actions">

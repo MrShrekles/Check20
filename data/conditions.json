@@ -44,7 +44,7 @@
   {
     "name": "Prone",
     "category": "Corpus",
-    "effect": "Disadvantage on ranged attacks; advantage for melee attacks against you.",
+    "effect": "Ranged attacks against you have disadvantage; melee attacks against you have advantage.",
     "duration": "Requires 15 ft of movement to stand."
   },
   {

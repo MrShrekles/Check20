@@ -1,0 +1,38 @@
+# Dependencies
+node_modules/
+
+# Photoshop sources - large binaries git cannot delta-compress.
+# Dropbox already versions these; the exported web assets are tracked.
+*.psd
+*.psb
+
+# OS / editor cruft
+Thumbs.db
+desktop.ini
+.DS_Store
+*.swp
+*~
+
+# Local env
+.env
+.env.local
+
+# Shek-Forge is its own git repository with its own history
+shek-forge/
+
+# Shelved Electron overlay (archived 2026-11-09, never published)
+_archive/overlay/
+
+# Shek-Forge writes these on every save; they are local undo history, not site content
+data/.backups/
+
+# Agent worktrees
+.claude/worktrees/
+
+__pycache__/
+
+# The Firestore emulator writes this wherever the rules tests run
+firestore-debug.log
+
+# Editor temp copies (roll20/ has one from May)
+*.tmp.*

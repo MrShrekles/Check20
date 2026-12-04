@@ -24,10 +24,10 @@
     let vocab = FALLBACK;
     let pending = null;
 
-    // narrator.js runs from active-sheet/, the rest from the site root.
+    // narrator.js runs from companion/, the rest from the site root.
     function dataBase() {
         if (global.ARC_DATA_BASE) return global.ARC_DATA_BASE;
-        return location.pathname.includes('/active-sheet/') ? '../data/' : 'data/';
+        return location.pathname.includes('/companion/') ? '../data/' : 'data/';
     }
 
     function load() {

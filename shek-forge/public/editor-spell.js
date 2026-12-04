@@ -1,38 +1,34 @@
 // ── SPELL EDITOR ──────────────────────────────────────────────────────────────
 
-const ORIGIN_COLORS = {
-    Arcane:    '#a070f0',
-    Basic:     '#b0b0b0',
-    Celestial: '#f0d060',
-    Chaos:     '#f06030',
-    Chrono:    '#40d0c0',
-    Crystal:   '#70d8f8',
-    Dragon:    '#e04848',
-    Elemental: '#e08830',
-    Fey:       '#e060c0',
-    Life:      '#60d060',
-    Nature:    '#80c040',
-    Tech:      '#4090e0',
-    Vozian:    '#9040d0',
-};
+// Was a seventh, brighter copy of the palette (Celestial at #f0d060 against
+// #7a4000 everywhere else). Now reads the one standard like the rest.
+// NOTE: do not reintroduce a global named ORIGIN_COLORS here - origin-colors.js
+// is loaded first, and a duplicate top-level const would break the whole Forge.
 
+// Game vocabulary lives in config/vocab-extra.json and the glossary, which load
+// async. These are getters so each render reads the lists at that moment, not at
+// script load, when FORGE_VOCAB is still empty.
+const sdList = key => ['', ...FORGE_VOCAB.extra(key)];
 const SD = {
-    origins:       ['', 'Arcane', 'Basic', 'Celestial', 'Chaos', 'Chrono', 'Crystal', 'Dragon', 'Elemental', 'Fey', 'Life', 'Nature', 'Tech', 'Vozian'],
-    manners:       ['', 'Decay', 'Discern', 'Domineer', 'Manifest'],
-    transmissions: ['', 'Aether', 'Astral', 'Corpus', 'Elemental', 'Material'],
-    intents:       ['', 'Light Whisper', 'Whisper', 'Surge', 'Shout', 'Roar', 'Storm', 'Cataclysm'],
-    ranges:        ['', 'Self', 'Melee', 'Reach', 'Short', 'Medium', 'Long'],
-    targets:       ['', 'Self', 'Creature', 'Area', 'Object', 'Point'],
-    durations:     ['', 'Instant', 'Until end of next turn', 'Until end of your next turn', '1 minute', '10 minutes', '1 hour', '8 hours', '24 hours', '1 week', '1 month', 'Permanent'],
-    damageTypes:   ['', 'None', 'Impact', 'Piercing', 'Slashing', 'Acid', 'Eclipse', 'Fire', 'Fluid', 'Ice', 'Lightning', 'Solar', 'Thunder', 'Toxic', 'Nature', 'Psychic', 'Vozian', 'Healing'],
+    origins:       ['', ...[...ORIGINS_ALL, 'fey'].map(originLabel).sort()],
+    get manners()       { return sdList('spellManners'); },
+    get transmissions() { return sdList('spellTransmissions'); },
+    get intents()       { return sdList('spellIntents'); },
+    get ranges()        { return ['', ...FORGE_VOCAB.extra('spellRangeExtras'), ...FORGE_VOCAB.ranges()]; },
+    get targets()       { return sdList('spellTargets'); },
+    get durations()     { return sdList('spellDurations'); },
+    get damageTypes()   { return ['', ...FORGE_VOCAB.extra('spellDamageExtras'), ...FORGE_VOCAB.damageTypes()]; },
 };
 
-const INTENT_COSTS_S = { 'light whisper': 0, 'whisper': 1, 'surge': 3, 'shout': 6, 'roar': 9, 'storm': 12, 'cataclysm': 24 };
+// Keyed by lower-case intent name.
+const spellIntentCosts = () => FORGE_VOCAB.extraMap('spellIntentCosts');
+// What a freshly added effect starts with.
+const spellDefaults = () => FORGE_VOCAB.extraMap('spellDefaults');
 
 // ── QUALITY CHECK ─────────────────────────────────────────────────────────────
 function spellQCFields(entry) {
     return (entry.effects || []).map((e, ei) =>
-        ({ label: e.intent || `Effect ${ei + 1}`,
+        ({ label: e.intent || `Effect ${ei + 1}`, path: `effects.${ei}.effect`,
            get: en => (en.effects || [])[ei]?.effect,
            duration: en => (en.effects || [])[ei]?.duration }));
 }
@@ -43,7 +39,8 @@ function spellQCAnalyze(entry) {
 // ── EFFECT CRUD ───────────────────────────────────────────────────────────────
 function addSpellEffect(idx) {
     if (!state.data[idx].effects) state.data[idx].effects = [];
-    state.data[idx].effects.push({ intent: 'Whisper', range: 'Short', target: 'Creature', area: '', duration: 'Instant', effect: '' });
+    const d = spellDefaults();
+    state.data[idx].effects.push({ intent: d.intent, range: d.range, target: d.target, area: '', duration: d.duration, effect: '' });
     markUnsaved();
     renderSpellEffects(idx);
 }
@@ -61,7 +58,7 @@ function updateSpellEffect(idx, ei, key, value) {
 }
 
 function renderSpellEffectRow(idx, ei, e) {
-    const intentCost = INTENT_COSTS_S[String(e.intent || '').toLowerCase()] ?? '?';
+    const intentCost = spellIntentCosts()[String(e.intent || '').toLowerCase()] ?? '?';
     return `
     <div class="extra-feature" id="spell-effect-${idx}-${ei}">
         <div class="extra-feature-header">
@@ -76,7 +73,7 @@ function renderSpellEffectRow(idx, ei, e) {
                 <label class="field-label">Intent</label>
                 <select class="field-input" onchange="
                     updateSpellEffect(${idx},${ei},'intent',this.value);
-                    updateSpellEffect(${idx},${ei},'cost', INTENT_COSTS_S[this.value.toLowerCase()] ?? 0);
+                    updateSpellEffect(${idx},${ei},'cost', spellIntentCosts()[this.value.toLowerCase()] ?? 0);
                     renderSpellEffects(${idx})">
                     ${buildSelect(SD.intents, e.intent || '')}
                 </select>
@@ -232,7 +229,7 @@ registerEditor('spell', {
             name:   entry.name || '(unnamed)',
             meta:   [entry.manner, entry.transmission].filter(Boolean).join(' · '),
             badges: [
-                entry.origin ? { label: entry.origin, color: ORIGIN_COLORS[entry.origin] || '#7ecfff' } : null,
+                entry.origin ? { label: entry.origin, color: originColor(entry.origin) } : null,
                 issueCount > 0 ? { label: `⚠ ${issueCount}`, color: '#cc7733' } : null,
             ].filter(Boolean),
         };
@@ -244,7 +241,7 @@ registerEditor('spell', {
         type:         'spell',
         manner:       '',
         transmission: '',
-        effects:      [{ intent: 'Whisper', range: 'Short', target: 'Creature', area: '', duration: 'Instant', effect: '' }],
+        effects:      [{ intent: spellDefaults().intent, range: spellDefaults().range, target: spellDefaults().target, area: '', duration: spellDefaults().duration, effect: '' }],
     }),
 
     qcCount: (data) => data.reduce((n, e) => n + spellQCAnalyze(e).length, 0),

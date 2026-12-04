@@ -2,8 +2,57 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
+    // ─────────────────────────────────────────────────────────────────────────
+    // STAGE 2 (batch 16, 2026-11-21).
+    //
+    // Every path the apps use is named below, and anything not named is
+    // refused: the catch-all that let any signed-in account read and write
+    // any path is gone. Each block is tested in the Firestore emulator by
+    // gaslight/tests/rules/rules.test.mjs (`cd gaslight && npm run test:rules`),
+    // the right user may and the wrong user may not. The inventory of what the
+    // apps read and write, and what changed from Stage 1, is in
+    // gaslight/docs/notes/s7-firestore-rules.md.
+    //
+    // Room membership is still not modelled (a player has no server-visible
+    // claim on a room), so "a player" below means any signed-in account that
+    // knows the room code. What Stage 2 settles is who may do what once
+    // inside: the Narrator owns the room, the board, the maps, the journal
+    // and the handouts; a player owns their own player doc, move, sheet,
+    // notes, thread lines and the gifts they send.
+    //
+    // NOT PUBLISHED. Publishing is the user's job, by hand, in the Firebase
+    // console (project check20-77406), after the campaign. Rules deploys are
+    // global and instant: save the published ruleset first, that is the
+    // rollback. Read the notes file's "Before publishing" list first.
+    // ─────────────────────────────────────────────────────────────────────────
+
     function isSignedIn() { return request.auth != null; }
     function isAdmin() { return isSignedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid)); }
+    function isOwner(uid) { return isSignedIn() && request.auth.uid == uid; }
+    // Old rooms created from home.js carry hostUid and no narratorUid, so a bare
+    // .narratorUid lookup returns null and silently denies the real narrator.
+    function roomNarrator(roomCode) {
+      return get(/databases/$(database)/documents/rooms/$(roomCode)).data
+        .get('narratorUid', get(/databases/$(database)/documents/rooms/$(roomCode)).data.get('hostUid', ''));
+    }
+    function isNarrator(roomCode) { return isSignedIn() && roomNarrator(roomCode) == request.auth.uid; }
+
+    // ── ACCOUNTS ─────────────────────────────────────────────────────────────
+    // Characters, cloud saves and anything else under an account. Nobody but
+    // the owner touches them: not other players, not narrators. A Narrator
+    // sees a player's character through rooms/{code}/sheets, which the player
+    // publishes, never by reaching into the account.
+
+    match /users/{uid} {
+      allow read, write: if isOwner(uid);
+
+      match /{document=**} {
+        allow read, write: if isOwner(uid);
+      }
+    }
+
+    // ── MODERATION ───────────────────────────────────────────────────────────
+    // Unchanged from the published ruleset. These work; leave them alone.
 
     match /admins/{uid} {
       allow read: if isSignedIn();
@@ -28,50 +77,205 @@ service cloud.firestore {
       allow read: if isSignedIn() && (request.auth.uid == uid || isAdmin());
       allow create, update: if isSignedIn() && request.auth.uid == uid
         && request.resource.data.keys().hasOnly(['count','lastStrikeAt','lastReason']);
+      allow delete: if isAdmin();          // lifting an appeal clears the strikes
     }
 
     match /reports/{reportId} {
+      // Covers user reports, auto-mod self-reports, and ban appeals - all three
+      // are created by the reporting user with status 'open'.
       allow create: if isSignedIn()
                     && request.resource.data.reportedBy == request.auth.uid
                     && request.resource.data.status == 'open';
       allow read, update, delete: if isAdmin();
     }
 
-    // Real server-side ban enforcement, layered on top of the client-side chat-cards.js gate.
-    // An expired temporary ban (expiresAt < now) no longer blocks sends.
-    match /rooms/{roomCode}/chat/{msgId} {
+    // ── ROOMS ────────────────────────────────────────────────────────────────
+
+    match /rooms/{roomCode} {
+      // Reading is how a player checks a code before joining, so it cannot be
+      // narrator-only. It does require an account.
+      allow read: if isSignedIn();
+      // Accepts either ownership field on purpose. The deployed site still
+      // writes hostUid from home.js; only the undeployed branch writes
+      // narratorUid everywhere. Rules apply to the project, not to a deploy, so
+      // requiring narratorUid here would break Create Room on the live site the
+      // moment this is published. Drop the hostUid arm once the new code ships.
       allow create: if isSignedIn() && (
-        !exists(/databases/$(database)/documents/bans/$(request.auth.uid))
-        || (
-          get(/databases/$(database)/documents/bans/$(request.auth.uid)).data.expiresAt is number
-          && get(/databases/$(database)/documents/bans/$(request.auth.uid)).data.expiresAt < request.time.toMillis()
-        )
+        request.resource.data.get('narratorUid', '') == request.auth.uid
+        || request.resource.data.get('hostUid', '') == request.auth.uid
       );
-      allow read: if true;
-      allow update: if isSignedIn();
+
+      // Players legitimately write to the room doc: lastActivityAt on join,
+      // the party list, emoji reactions, encounter sync. Narrowing this to the
+      // narrator would break joining outright. What nobody but the Narrator
+      // may change is who owns the room (Stage 2): before, any account could
+      // write its own uid into narratorUid and take the table.
+      allow update: if isSignedIn() && (
+        isNarrator(roomCode)
+        || !request.resource.data.diff(resource.data).affectedKeys().hasAny(['narratorUid', 'hostUid'])
+      );
+      // The Narrator closes their room; an admin clears an abandoned one.
+      allow delete: if isNarrator(roomCode) || isAdmin();
+
+      match /players/{uid} {
+        allow read: if isSignedIn();
+        allow write: if isOwner(uid) || isNarrator(roomCode);
+        allow delete: if isAdmin();       // the dashboard's Delete room
+      }
+
+      match /chat/{msgId} {
+        // Server-side ban enforcement, layered over the chat-cards.js gate.
+        // An expired temporary ban no longer blocks sends.
+        allow create: if isSignedIn() && (
+          !exists(/databases/$(database)/documents/bans/$(request.auth.uid))
+          || (
+            get(/databases/$(database)/documents/bans/$(request.auth.uid)).data.expiresAt is number
+            && get(/databases/$(database)/documents/bans/$(request.auth.uid)).data.expiresAt < request.time.toMillis()
+          )
+        );
+        allow read: if isSignedIn();
+        allow update: if isSignedIn();     // reactions, poll votes, soft-delete
+        allow delete: if isNarrator(roomCode) || isAdmin();
+      }
+
+      // Handouts stay secret until the narrator reveals them. Players query with
+      // where('revealed','==',true); the narrator reads the whole collection.
+      // Only the Narrator hands one out, edits it or takes it back (Stage 2:
+      // before, a player could reveal a hidden handout to themselves).
+      match /handouts/{handoutId} {
+        allow read: if isSignedIn() && (resource.data.get('revealed', false) == true || isNarrator(roomCode));
+        allow write: if isNarrator(roomCode);
+      }
+
+      // Direct item handoffs, player to player or a Narrator's grant. Only the
+      // recipient reads or clears their own gifts. The sender is checked: a
+      // gift carries its sender's own uid, names a recipient, and only the
+      // Narrator may mark one as a Narrator's grant (from.via == 'narrator').
+      // A gift is never edited once sent.
+      match /gifts/{giftId} {
+        allow read, delete: if isSignedIn() && request.auth.uid == resource.data.toUid;
+        allow create: if isSignedIn()
+          && request.resource.data.fromUid == request.auth.uid
+          && request.resource.data.get('toUid', '') is string
+          && request.resource.data.get('toUid', '') != ''
+          && (request.resource.data.get('from', {}).get('via', '') != 'narrator' || isNarrator(roomCode));
+      }
+
+      // ── THE BOARD ──────────────────────────────────────────────────────
+      // Live map sync. The narrator owns the board and players read it; a
+      // player writes exactly one thing, which is where their own token is
+      // (moves, below). That asymmetry is the whole conflict-resolution story.
+
+      match /board/{sceneId} {
+        allow read: if isSignedIn();
+        // Only the narrator publishes the map. A player writing here could
+        // move anything on the table, including other people's tokens.
+        allow write: if isNarrator(roomCode);
+      }
+
+      // ── SHARED MAPS ────────────────────────────────────────────────────
+      // A battlemap, sliced across documents because one holds 1MB and a map
+      // does not. Cloud Storage would be the obvious home and needs billing;
+      // this does not. See gaslight/scripts/roommaps.js.
+      //
+      // Players read. Only the narrator writes, for the same reason they are
+      // the only one who writes the board: a shared map is the table's
+      // scenery, not a place for anyone to put a picture.
+
+      match /maps/{mapId} {
+        allow read: if isSignedIn();
+        allow write: if isNarrator(roomCode);
+
+        match /parts/{part} {
+          allow read: if isSignedIn();
+          allow write: if isNarrator(roomCode);
+        }
+      }
+
+      // ── THE JOURNAL ────────────────────────────────────────────────────
+      // The narrator's journal entries that they have shared. Narrator-only
+      // entries never leave the narrator's browser. See journalsync.js,
+      // scripts/check20/journalroom.js and gaslight/docs/notes/B6-rules-proposal.md.
+      //
+      // `visibility` is 'party' or 'player:{uid}'. The Narrator reads the whole
+      // collection; a player reads the party's entries and their own, which
+      // is why their listener asks where('visibility', 'in', ['party',
+      // 'player:' + uid]): a plain read of the collection is refused.
+      //
+      // The Narrator creates, edits, Shows and deletes entries. A player who
+      // can read an entry writes exactly two things on it: their own notes
+      // (notes.<uid>) and their own thread lines (thread.<uid>). One key each,
+      // rather than one shared list, is what stops two players writing at the
+      // same moment from writing over each other. A player never creates one.
+
+      function journalReader() {
+        return isSignedIn() && (
+          isNarrator(roomCode)
+          || resource.data.get('visibility', '') == 'party'
+          || resource.data.get('visibility', '') == 'player:' + request.auth.uid
+        );
+      }
+      // The two shared forms. A typo must not make a document nobody, or
+      // everybody, was meant to read.
+      function validVisibility(d) {
+        return d.get('visibility', '') == 'party'
+          || (d.get('visibility', '') is string && d.get('visibility', '').matches('player:[^/ ]{1,128}'));
+      }
+      // Inside notes or thread, nothing but this player's own key, holding a list.
+      function ownKeyOnly(field) {
+        return request.resource.data.get(field, {}).diff(resource.data.get(field, {}))
+                 .affectedKeys().hasOnly([request.auth.uid])
+          && request.resource.data.get(field, {}).get(request.auth.uid, []) is list;
+      }
+
+      match /journal/{entryId} {
+        allow read: if journalReader();
+        allow create: if isNarrator(roomCode) && validVisibility(request.resource.data);
+        allow delete: if isNarrator(roomCode);
+        allow update: if isSignedIn() && (
+          (isNarrator(roomCode) && validVisibility(request.resource.data))
+          || (
+            journalReader()
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['notes', 'thread'])
+            && ownKeyOnly('notes')
+            && ownKeyOnly('thread')
+          )
+        );
+      }
+
+      match /moves/{uid} {
+        allow read: if isSignedIn();
+        // Your own square, and nobody else's.
+        allow write: if isOwner(uid);
+      }
+
+      // The party pile: anyone at the table adds to it and claims from it.
+      match /loot/{lootId} {
+        allow read, write: if isSignedIn();
+      }
+
+      // ── SHEETS (Stage 2) ───────────────────────────────────────────────
+      // A player's sheet as their app publishes it, so the Narrator can view
+      // it (the table's View sheet, the narrator page). The owner writes and
+      // takes it down; the Narrator reads; other players do not see it.
+
+      match /sheets/{uid} {
+        allow read: if isOwner(uid) || isNarrator(roomCode);
+        allow write: if isOwner(uid);
+      }
     }
 
-    // Handouts stay secret until the narrator reveals them. Players query with
-    // where('revealed','==',true); the narrator reads the whole collection via narratorUid.
-    match /rooms/{roomCode}/handouts/{handoutId} {
-      allow read: if resource.data.revealed == true
-                  || (isSignedIn()
-                      && request.auth.uid == get(/databases/$(database)/documents/rooms/$(roomCode)).data.narratorUid);
-      allow write: if isSignedIn();
+    // ── ANALYTICS ────────────────────────────────────────────────────────────
+    // Write-only from the client. Only The Seven read it back.
+
+    match /analytics/{eventId} {
+      allow create: if isSignedIn();
+      allow read, update, delete: if isAdmin();
     }
 
-    // Direct player-to-player item handoffs. Only the recipient can read or clear
-    // their own gifts; any signed-in member of the room can send one.
-    match /rooms/{roomCode}/gifts/{giftId} {
-      allow read, delete: if isSignedIn() && request.auth.uid == resource.data.toUid;
-      allow create: if isSignedIn() && request.resource.data.fromUid == request.auth.uid;
-    }
-
-    // PRESERVES CURRENT OPEN BEHAVIOR for every other path (rooms/*, players, presence,
-    // analytics, etc.). REVIEW your current Console rules before deploying this file — if your
-    // project's existing rules differ from "allow everything", adjust this catch-all to match.
-    match /{document=**} {
-      allow read, write: if true;
-    }
+    // ── EVERYTHING ELSE ──────────────────────────────────────────────────────
+    // Refused. Stage 1 let any signed-in account read and write any path here;
+    // Stage 2 names every path the apps use above, so a new collection needs
+    // its own block (and a block in tests/rules/rules.test.mjs) before it works.
   }
 }

@@ -1,16 +1,4 @@
 // ── DUPLICATE ─────────────────────────────────────────────────────────────────
-function duplicateWeapon(idx) {
-    const original = state.data[idx];
-    if (!original) return;
-    const copy = JSON.parse(JSON.stringify(original));
-    copy.name = (original.name || 'Weapon') + ' (Copy)';
-    state.data.splice(idx + 1, 0, copy);
-    state.filteredData = getVisibleData();
-    state.currentIndex = idx + 1;
-    renderGroupSelector(); renderEntryList(); renderEditor(); markUnsaved(); updateStatus();
-    showToast(`Duplicated "${original.name || 'entry'}"`, 'success');
-}
-
 // ── GEAR TABLE ────────────────────────────────────────────────────────────────
 const GT_WEAPON_COLS = [
     { label: '#',          key: null,         style: 'width:28px' },
@@ -148,14 +136,16 @@ function gearTableNewRow() {
 }
 
 // ── GEAR DOMAIN VALUES ────────────────────────────────────────────────────────
+// Lists come from config/vocab-extra.json (loaded async), so they are getters.
+const gdList = key => ['', ...FORGE_VOCAB.extra(key)];
 const GD = {
-    weaponCategory: ['', 'melee', 'ranged', 'firearm', 'magic'],
-    armorCategory:  ['', 'armor', 'shield'],
-    range:      ['', 'Self', 'Melee', 'Melee, Short', 'Reach', 'Short', 'Medium', 'Long'],
-    damageType: ['', 'Impact', 'Piercing', 'Slashing', 'Acid', 'Eclipse', 'Fire', 'Fluid', 'Ice', 'Lightning', 'Solar', 'Thunder', 'Toxic', 'Nature', 'Psychic', 'Vozian', 'Healing', 'Physical', 'Impact, Slashing'],
-    rarity:     ['', 'common', 'uncommon', 'rare', 'very rare', 'legendary'],
+    get weaponCategory() { return gdList('gearWeaponCategories'); },
+    get armorCategory()  { return gdList('gearArmorCategories'); },
+    get range()          { return gdList('gearRanges'); },
+    get damageType()     { return gdList('gearDamageTypes'); },
+    get rarity()         { return gdList('gearRarities'); },
     hefty:      ['yes', 'no'],
-    checks:     ['', 'Strength', 'Agility', 'Intellect', 'Survival', 'Observation', 'Crafting', 'Spirit', 'Mental', 'Physical', 'Stealth', 'Performance', 'Provoke', 'Medicine'],
+    get checks()         { return gdList('gearChecks'); },
 };
 
 const WEAPON_CATEGORY_COLORS = {
@@ -211,8 +201,8 @@ function removeTag(idx, ti) {
 
 // ── QUALITY CHECK ─────────────────────────────────────────────────────────────
 function gearQCFields(entry) {
-    const fields = [{ label: 'Description', get: e => e.description }];
-    if ('featureEffect' in entry) fields.push({ label: 'Magic Feature Effect', get: e => e.featureEffect });
+    const fields = [{ label: 'Description', path: 'description', get: e => e.description }];
+    if ('featureEffect' in entry) fields.push({ label: 'Magic Feature Effect', path: 'featureEffect', get: e => e.featureEffect });
     return fields;
 }
 function gearQCAnalyze(entry, ns) {
@@ -459,7 +449,6 @@ registerEditor('weapon', {
     groupKey:   () => 'category',
     entryTitle: (entry) => entry.name || '(unnamed)',
     entryRow:   gearEntryRow,
-    headerActions: (entry, idx) => `<button class="btn btn-ghost" onclick="duplicateWeapon(${idx})" title="Duplicate this weapon">⧉ Duplicate</button>`,
     newEntry: (group) => ({
         name: '', category: group || 'melee', check: '', range: '', damage: '',
         damageType: '', cost: 0, rarity: 'common', properties: '', bulk: 1, description: '',

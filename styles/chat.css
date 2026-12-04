@@ -1,0 +1,238 @@
+/* ==========================================================================
+   The chat, one look for both apps.
+
+   Loaded last by gaslight/table.html (the log is .chatlog, a row is .msg)
+   and by the Companion's active-sheet.html and narrator.html (the log is
+   .chat-log or .nar-chat-log, a row is an <li>). The messages and roll
+   cards inside are the shared c20-* markup from scripts/check20/cards.js,
+   so one set of rules here dresses both.
+
+   The look: the Companion's softness (off-white on a soft teal-grey, quiet
+   hairlines) at the table's density (small padding, a small gap). Colours
+   are the --chat-* tokens in styles/tokens.css, checked for AA in both
+   themes by gaslight/tests/chat-style.test.mjs.
+
+   Readable by default, for dyslexic readers too: Atkinson Hyperlegible,
+   line height 1.5, a little letter and word spacing, left aligned, no
+   italics and no capitals in running text. There is no switch: it is the
+   only chat style. Notes: gaslight/docs/notes/chat-style.md.
+   ========================================================================== */
+
+/* ---- the log ---- */
+
+:is(.chatlog, .chat-log, .nar-chat-log) {
+  gap: var(--space-1);
+  font-family: var(--font-read);
+  line-height: 1.5;
+  letter-spacing: .015em;
+  word-spacing: .06em;
+  text-align: left;
+  color: var(--chat-text);
+  text-shadow: none
+}
+
+/* Every row reads at 14px, the Companion's size and a step up from the
+   table's 13. Cards set their own sizes inside. */
+.chatlog > .msg,
+:is(.chat-log, .nar-chat-log) > li {
+  font-size: calc(14px * var(--fs))
+}
+
+/* ---- a plain message: a soft bubble, no border ----
+   Rows are told apart by the bubble and the gap, not by lines. */
+
+.chatlog > .msg {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-pointer);
+  background: none
+}
+
+.chatlog > .msg:has(> .c20-msg),
+:is(.chat-log, .nar-chat-log) > .chat-entry--msg {
+  padding: var(--space-1) var(--space-2);
+  background: var(--chat-bubble);
+  border: 0;
+  border-left: 2px solid transparent;
+  border-radius: var(--radius-pointer)
+}
+
+.chatlog > .msg:has(> .c20-msg):hover,
+.chatlog > .msg:has(> .c20-msg):focus-within,
+:is(.chat-log, .nar-chat-log) > .chat-entry--msg:hover {
+  background: var(--chat-bubble-hover);
+  border-left-color: var(--chat-rule-strong)
+}
+
+/* A row holding a card lets the card be the frame. */
+.chatlog > .msg:hover,
+.chatlog > .msg:focus-within {
+  background: none
+}
+
+/* The Narrator speaking as themselves: a warm edge, not italics. */
+.chatlog > .msg.narrating:has(> .c20-msg),
+.chatlog > .msg.narrating:has(> .c20-msg):hover {
+  border-left-color: var(--chat-nar)
+}
+
+/* ---- who, when, what ---- */
+
+:is(.chatlog, .chat-log, .nar-chat-log) .c20-who,
+:is(.chatlog, .chat-log, .nar-chat-log) .shared-author {
+  font-size: calc(12.5px * var(--fs));
+  font-weight: 700;
+  letter-spacing: .02em;
+  text-transform: none;
+  text-shadow: none
+}
+
+:is(.chatlog, .chat-log, .nar-chat-log) .c20-who,
+:is(.chatlog, .chat-log, .nar-chat-log) .shared-author:not(.shared-author--nar, .shared-author--npc) {
+  color: var(--chat-who)
+}
+
+:is(.chatlog, .chat-log, .nar-chat-log) .c20-who--nar {
+  color: var(--chat-nar)
+}
+
+.chatlog > .msg:hover .c20-who {
+  color: var(--chat-who);
+  text-shadow: none
+}
+
+:is(.chatlog, .chat-log, .nar-chat-log) :is(.c20-time, .chat-time) {
+  font-family: var(--font-read);
+  font-size: calc(11px * var(--fs));
+  font-weight: 400;
+  letter-spacing: .02em;
+  color: var(--chat-time);
+  text-shadow: none
+}
+
+.chatlog > .msg:hover .c20-time {
+  color: var(--chat-text-soft)
+}
+
+:is(.chatlog, .chat-log, .nar-chat-log) .c20-text,
+.chatlog > .msg.narrating .c20-text,
+:is(.chatlog, .chat-log, .nar-chat-log) .c20-msg--nar .c20-text {
+  color: var(--chat-text);
+  font-style: normal
+}
+
+/* ---- the log talking to itself: arrivals, removals ---- */
+
+.chatlog > .msg.sys,
+:is(.chatlog, .chat-log, .nar-chat-log) :is(.c20-sys, .chat-sys-text, .chat-removed-text) {
+  font-size: calc(12.5px * var(--fs));
+  font-style: normal;
+  letter-spacing: .015em;
+  color: var(--chat-text-soft)
+}
+
+:is(.chat-log, .nar-chat-log) > .chat-system-msg {
+  justify-content: flex-start;
+  padding: 0 var(--space-2)
+}
+
+/* The log's gap is 4px now; a run of removed lines still closes ranks. */
+:is(.chat-log, .nar-chat-log) > .chat-msg--removed + .chat-msg--removed {
+  margin-top: calc(var(--space-1) * -1)
+}
+
+/* ---- roll cards: the same soft frame, compact ----
+   The coloured left edge says what kind of card it is; it is a variable so
+   hovering can soften the other three edges without losing it. */
+
+:is(.chatlog, .chat-log, .nar-chat-log) .c20-card {
+  --chat-edge: var(--teal-soft);
+  background: var(--chat-card);
+  border: 1px solid var(--chat-rule);
+  border-left: 3px solid var(--chat-edge);
+  border-radius: var(--radius-pointer);
+  padding: var(--space-1) var(--space-2);
+  color: var(--chat-text)
+}
+
+:is(.chatlog, .chat-log, .nar-chat-log) .c20-card:hover,
+.chatlog > .msg:hover .c20-card {
+  background: var(--chat-card);
+  border-color: var(--chat-rule-strong);
+  border-left-color: var(--chat-edge);
+  box-shadow: none
+}
+
+:is(.chatlog, .chat-log, .nar-chat-log) .c20-card.is-crit { --chat-edge: var(--gold) }
+:is(.chatlog, .chat-log, .nar-chat-log) .c20-card.is-critfail { --chat-edge: var(--danger) }
+:is(.chatlog, .chat-log, .nar-chat-log) .c20-card.is-adv { --chat-edge: var(--ok) }
+:is(.chatlog, .chat-log, .nar-chat-log) .c20-card.is-dis { --chat-edge: var(--warn) }
+:is(.chatlog, .chat-log, .nar-chat-log) .c20-card--note { --chat-edge: var(--gold-dark) }
+:is(.chatlog, .chat-log, .nar-chat-log) .c20-card--table { --chat-edge: var(--rust) }
+:is(.chatlog, .chat-log, .nar-chat-log) .c20-card--recovery { --chat-edge: var(--info) }
+
+:is(.chatlog, .chat-log, .nar-chat-log) .c20-head {
+  gap: var(--space-2);
+  margin-bottom: var(--space-1)
+}
+
+/* The card's name, in words rather than capitals. */
+:is(.chatlog, .chat-log, .nar-chat-log) .c20-label {
+  font-size: calc(13px * var(--fs));
+  font-weight: 700;
+  letter-spacing: .015em;
+  text-transform: none;
+  color: var(--chat-text)
+}
+
+/* ---- the words a card carries ---- */
+
+:is(.chatlog, .chat-log, .nar-chat-log) .c20-note {
+  margin-top: var(--space-1);
+  padding: var(--space-1) var(--space-2);
+  font-size: calc(13px * var(--fs));
+  line-height: 1.5;
+  text-align: left;
+  color: var(--chat-text);
+  background: var(--chat-note);
+  border: 0;
+  border-left: 2px solid var(--chat-rule-strong);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0
+}
+
+:is(.chatlog, .chat-log, .nar-chat-log) .c20-card--note .c20-note {
+  margin-top: var(--space-half);
+  padding: var(--space-half) 0 0;
+  background: none;
+  border-left: 0
+}
+
+:is(.chatlog, .chat-log, .nar-chat-log) .c20-note p {
+  font-size: inherit;
+  line-height: inherit;
+  color: inherit;
+  margin: 0
+}
+
+:is(.chatlog, .chat-log, .nar-chat-log) .c20-note p + p {
+  margin-top: var(--space-1)
+}
+
+:is(.chatlog, .chat-log, .nar-chat-log) .c20-part + .c20-part {
+  margin-top: var(--space-2);
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--chat-rule)
+}
+
+:is(.chatlog, .chat-log, .nar-chat-log) .c20-more {
+  font-family: var(--font-read);
+  font-size: calc(12px * var(--fs));
+  letter-spacing: .015em
+}
+
+:is(.chatlog, .chat-log, .nar-chat-log) .c20-tablerow p,
+:is(.chatlog, .chat-log, .nar-chat-log) .c20-recrow {
+  line-height: 1.45;
+  color: var(--chat-text)
+}

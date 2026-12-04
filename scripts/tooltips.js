@@ -13,64 +13,113 @@ function parseDice(text) {
     });
 }
 
-document.addEventListener("DOMContentLoaded", async () => {
+// ── Glossary tooltips ────────────────────────────────────────────────────────
+// Wraps glossary terms in page text with <span class="tooltip">, so hovering
+// shows the definition. One combined regex, one pass over text nodes, and a
+// MutationObserver so rows that pages render later (the codex grids) get
+// tooltips too.
+//
+// Matching is case-sensitive on purpose: the rules capitalise game terms
+// ("Pinned", "Half-Action"), while everyday words ("help", "light", "small")
+// stay plain. Longest terms win, so "Close Range Disadvantage" beats
+// "Disadvantage".
+(function glossaryTooltips() {
+    // Never decorate inside these: site chrome, controls, headings, code, and
+    // anything already wrapped.
+    const SKIP = [
+        'script', 'style', 'noscript', 'template', 'textarea', 'input', 'select', 'option',
+        'button', 'a', 'code', 'pre', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6',
+        '[contenteditable]', '.tooltip', '.codex-toolbar', '.deco-tabrow',
+        '#header-placeholder', '#sidebar-placeholder', '#sidebar-strip', '#footer-placeholder',
+    ].join(',');
 
-    const tooltipLibrary = {};
+    let pattern = null;     // RegExp over every term
+    const defs = new Map(); // term → tooltip text
+    let observer = null;
+    let pending = new Set();
+    let scheduled = false;
 
-    try {
-        const resp = await fetch('/data/glossary.json');
-        if (resp.ok) {
-            const glossary = await resp.json();
-            glossary.forEach(entry => {
-                const text = entry.duration
-                    ? `${entry.definition} - ${entry.duration}`
-                    : entry.definition;
-                tooltipLibrary[entry.term] = text;
-            });
+    const escapeRe = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const idle = window.requestIdleCallback || (cb => setTimeout(cb, 50));
+
+    function decorate(root) {
+        if (!pattern || !root || !root.isConnected) return;
+        const host = root.nodeType === Node.TEXT_NODE ? root.parentElement : root;
+        if (!host || host.closest(SKIP)) return;
+
+        const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+            acceptNode(node) {
+                if (!node.nodeValue.trim()) return NodeFilter.FILTER_REJECT;
+                return node.parentElement.closest(SKIP) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT;
+            },
+        });
+
+        const hits = [];
+        for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+            pattern.lastIndex = 0;
+            if (pattern.test(n.nodeValue)) hits.push(n);
         }
-    } catch (e) {
-        // glossary tooltips unavailable
+
+        for (const node of hits) {
+            const text = node.nodeValue;
+            const frag = document.createDocumentFragment();
+            let last = 0;
+            pattern.lastIndex = 0;
+            for (let m = pattern.exec(text); m; m = pattern.exec(text)) {
+                if (m.index > last) frag.appendChild(document.createTextNode(text.slice(last, m.index)));
+                const span = document.createElement('span');
+                span.className = 'tooltip';
+                span.dataset.tooltip = defs.get(m[1]);   // dataset escapes for us
+                span.textContent = m[1];
+                frag.appendChild(span);
+                last = m.index + m[1].length;
+            }
+            if (last < text.length) frag.appendChild(document.createTextNode(text.slice(last)));
+            node.replaceWith(frag);
+        }
     }
 
-    applyTooltips(tooltipLibrary);
+    // Our own edits trigger the observer too, so pause it while we write.
+    function flush() {
+        scheduled = false;
+        const roots = [...pending];
+        pending = new Set();
+        observer.disconnect();
+        roots.forEach(decorate);
+        observer.observe(document.body, { childList: true, subtree: true });
+    }
 
-    function applyTooltips(library) {
-        const allElements = document.querySelectorAll("body *");
+    function queue(node) {
+        pending.add(node);
+        if (!scheduled) { scheduled = true; idle(flush); }
+    }
 
-        if (!allElements.length) {
-            console.warn("No elements found in body for tooltip processing.");
-            return;
+    async function init() {
+        if (document.body.dataset.pageTitle === 'Glossary') return; // the page is the definitions
+        try {
+            const resp = await fetch('/data/glossary.json');
+            if (!resp.ok) return;
+            const glossary = await resp.json();
+            glossary.forEach(e => {
+                if (!e.term || !e.definition) return;
+                defs.set(e.term, e.duration ? `${e.definition} - ${e.duration}` : e.definition);
+            });
+        } catch {
+            return; // no glossary, no tooltips; the page is fine without them
         }
+        if (!defs.size) return;
 
-        allElements.forEach(element => {
-            if (element.closest('header, nav, #header-placeholder, #sidebar-placeholder')) return;
-            const textNodes = Array.from(element.childNodes).filter(node => node.nodeType === Node.TEXT_NODE);
+        const terms = [...defs.keys()].sort((a, b) => b.length - a.length).map(escapeRe);
+        pattern = new RegExp(`(?<![\\w-])(${terms.join('|')})(?![\\w-])`, 'g');
 
-            textNodes.forEach(node => {
-                let originalText = node.textContent;
-
-                Object.keys(library).forEach(term => {
-                    const regex = new RegExp(`(?<![\\w>])(${term})(?![\\w<])`, "gi");
-
-                    if (regex.test(originalText) && element.contains(node)) {
-                        const tooltipText = library[term];
-                        const html = originalText.replace(
-                            regex,
-                            `<span class="tooltip" data-tooltip="${tooltipText}">${term}</span>`
-                        );
-                        const wrapper = document.createElement("span");
-                        wrapper.innerHTML = html;
-                        element.replaceChild(wrapper, node);
-                    }
-                });
+        observer = new MutationObserver(records => {
+            for (const r of records) r.addedNodes.forEach(n => {
+                if (n.nodeType === Node.ELEMENT_NODE || n.nodeType === Node.TEXT_NODE) queue(n);
             });
         });
+        queue(document.body);
     }
-});
 
-// Highlight nav link
-document.querySelectorAll('nav a').forEach(link => {
-    if (link.href === window.location.href) {
-        link.style.fontWeight = 'bold';
-    }
-});
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+    else init();
+})();

@@ -218,6 +218,46 @@ qcGetGlossaryTerms().then(() => {
     if (typeof state !== 'undefined' && state.currentIndex >= 0) { renderEditor(); renderEntryList(); }
 });
 
+// ── VOCABULARY CHECK ─────────────────────────────────────────────────────────
+// Flags exact-match values that the vocabulary has replaced: spellings listed in
+// vocab-extra.json "aliases" (Half Action -> Half-Action) and retired rarities
+// (Mythic -> Legendary). Walks the whole entry, so every editor that runs
+// qcAnalyzeProse gets it. Issues carry fix = { path, value } for a one-click Fix.
+function qcVocabIssues(entry, ns, entryLabel, ignored) {
+    const aliases = FORGE_VOCAB.aliases();
+    const retired = FORGE_VOCAB.retiredRarities();
+    const out = [];
+    const walk = (v, path, parentKey) => {
+        if (typeof v === 'string') {
+            let fixTo = aliases[v];
+            let label = 'Non-standard spelling';
+            const lower = v.toLowerCase().trim();
+            if (!fixTo && (parentKey === 'rarity' || parentKey === 'rarities') && retired[lower]) {
+                fixTo = v[0] === v[0].toUpperCase() ? retired[lower].replace(/\b\w/g, c => c.toUpperCase()) : retired[lower];
+                label = 'Retired rarity';
+            }
+            if (fixTo && fixTo !== v) {
+                const pathStr = path.join('.');
+                const key = `${entryLabel}::${pathStr}::vocab_alias`;
+                if (!ignored.has(key)) out.push({ key, fieldLabel: pathStr, path: pathStr, code: 'vocab_alias', label,
+                    detail: `"${v}" should be "${fixTo}".`, fix: { path: pathStr, value: fixTo } });
+            }
+        } else if (Array.isArray(v)) {
+            v.forEach((x, i) => walk(x, [...path, i], parentKey));
+        } else if (v && typeof v === 'object') {
+            for (const k of Object.keys(v)) walk(v[k], [...path, k], k);
+        }
+    };
+    walk(entry, [], '');
+    return out;
+}
+
+// Applies an issue's fix to the open entry and redraws the editor.
+function qcApplyFix(path, value) {
+    updateField(state.currentIndex, path, value);
+    renderEditor();
+}
+
 // ── PROSE ANALYZER ───────────────────────────────────────────────────────────
 // fields: [{ label, get(entry) => string, required?: bool, duration?(entry) => string }]
 // `duration` is optional - supply it when the data shape has a duration field
@@ -226,11 +266,13 @@ qcGetGlossaryTerms().then(() => {
 function qcAnalyzeProse(entry, ns, entryLabel, fields) {
     const ignored = qcGetIgnored(ns);
     const issues = [];
+    let path;   // the field being checked: lets the sheet mark it (sheet/sheet.js)
     const push = (fieldLabel, code, label, detail) => {
         const key = `${entryLabel}::${fieldLabel}::${code}`;
-        if (!ignored.has(key)) issues.push({ key, fieldLabel, code, label, detail });
+        if (!ignored.has(key)) issues.push({ key, fieldLabel, code, label, detail, path });
     };
     for (const f of fields) {
+        path = f.path;
         const text = String(f.get(entry) ?? '');
         if (!text.trim()) {
             if (f.required) push(f.label, 'empty_required', `${f.label} is empty`, `"${f.label}" has no content.`);
@@ -265,6 +307,8 @@ function qcAnalyzeProse(entry, ns, entryLabel, fields) {
             // single bracket pair, not one nested inside another, is a monster link.
             const brackets = [...text.matchAll(/(?<!\[)\[([^\[\]]+)\](?!\])/g)].map(m => m[1]);
             for (const name of brackets) {
+                // Short all-caps tags ("[PL]", "[CR]") are Roll20-era formula marks, not links.
+                if (/^[A-Z0-9+\-*/ ]{1,6}$/.test(name)) continue;
                 if (!_qcMonsterNames.has(name)) {
                     push(f.label, 'broken_link', `Broken monster link "[${name}]"`,
                         `"${f.label}" links to "[${name}]" but no monster with that name was found in monsterbook.json.`);
@@ -272,7 +316,21 @@ function qcAnalyzeProse(entry, ns, entryLabel, fields) {
             }
         }
     }
+    issues.push(...qcVocabIssues(entry, ns, entryLabel, ignored));
     return issues;
+}
+
+// ── PANEL OPEN STATE ──────────────────────────────────────────────────────
+// The panel used to force itself open whenever an entry had issues, on every
+// entry. Remember what the user chose instead.
+function qcPanelOpen(defaultOpen) {
+    try {
+        const v = localStorage.getItem('forgeQcPanelOpen');
+        return v === null ? defaultOpen : v === '1';
+    } catch (e) { return defaultOpen; }
+}
+function qcTogglePanel(el) {
+    try { localStorage.setItem('forgeQcPanelOpen', el.open ? '1' : '0'); } catch (e) { }
 }
 
 // ── PANEL RENDERER (matches the class/species Quality Check look) ──────────
@@ -288,6 +346,8 @@ function qcRenderPanel(issues, ns, entryLabel) {
                     <div class="class-qc-type" style="color:#cc8833;">${escHtml(issue.label)}</div>
                     <div class="class-qc-detail">${escHtml(issue.detail)}</div>
                     <div class="class-qc-actions">
+                        ${issue.fix ? `<button class="btn btn-gold btn-qc-xs"
+                            onclick="qcApplyFix('${escAttr(issue.fix.path)}','${escAttr(issue.fix.value)}')">Fix</button>` : ''}
                         <button class="btn btn-ghost btn-qc-xs"
                             onclick="qcIgnore('${escAttr(ns)}','${escAttr(issue.key)}')">Ignore</button>
                     </div>
@@ -304,7 +364,7 @@ function qcRenderPanel(issues, ns, entryLabel) {
            >Ignore All (${issues.length})</button>`
         : '';
 
-    return `<details class="forge-section forge-section-qc" ${issues.length > 0 ? 'open' : ''}>
+    return `<details class="forge-section forge-section-qc" ontoggle="qcTogglePanel(this)" ${qcPanelOpen(issues.length > 0) ? 'open' : ''}>
         <summary class="section-header section-header-split forge-qc-summary">
             <span class="forge-qc-title">Quality Check ${badge}</span>
             <div style="display:flex;gap:4px;">
@@ -333,3 +393,67 @@ function qcFindBlankEntries(data, excludeKeys) {
     return indices;
 }
 function qcCountBlankEntries(data, excludeKeys) { return qcFindBlankEntries(data, excludeKeys).length; }
+
+// ── GODS: shared words of power ──────────────────────────────────────────────
+// Each god's `words` is a comma list, and no two gods should hold the same word.
+// Matching ignores case and a trailing plural "s" (Swarm = Swarms). The scan is
+// cached per data array so the Alerts page's per-entry calls stay linear.
+function godWordKey(w) {
+    const k = String(w || '').trim().toLowerCase();
+    return k.length > 3 && k.endsWith('s') && !k.endsWith('ss') ? k.slice(0, -1) : k;
+}
+const _godWordIndex = new WeakMap();
+function godWordOwners(data) {
+    // Keyed on the array, revalidated against names+words so in-place edits are seen.
+    const sig = data.map(g => (g?.name || '') + '\u0001' + (g?.words || '')).join('\u0002');
+    const hit = _godWordIndex.get(data);
+    let idx = hit && hit.sig === sig ? hit.idx : null;
+    if (!idx) {
+        idx = new Map();   // key -> [{ name, word }]
+        data.forEach(g => {
+            const seen = new Set();
+            String(g?.words || '').split(',').forEach(w => {
+                const k = godWordKey(w);
+                if (!k || seen.has(k)) return;
+                seen.add(k);
+                if (!idx.has(k)) idx.set(k, []);
+                idx.get(k).push({ name: g.name || '(unnamed)', word: w.trim() });
+            });
+        });
+        _godWordIndex.set(data, { sig, idx });
+    }
+    return idx;
+}
+function godQCAnalyze(entry, data) {
+    if (!entry || !Array.isArray(data)) return [];
+    const ignored = qcGetIgnored('god');
+    const owners = godWordOwners(data);
+    const issues = [];
+    // Tier gap: a rank between the bands in /shared/god-tiers.js.
+    if (typeof godTier === 'function' && entry.rank !== '' && entry.rank != null && !isNaN(+entry.rank) && !godTier(entry.rank)) {
+        const key = `${entry.name}::tiergap:${entry.rank}`;
+        if (!ignored.has(key)) issues.push({ key, label: `Rank ${entry.rank} is outside every tier`,
+            detail: 'Tiers: ' + GOD_TIERS.map(t => `${t.name} ${t.min === t.max ? t.min : t.min + '-' + t.max}`).join(', ') + '.' });
+    }
+    const seen = new Set();
+    String(entry.words || '').split(',').forEach(w => {
+        const k = godWordKey(w);
+        if (!k) return;
+        if (seen.has(k)) {
+            const key = `${entry.name}::repeat:${k}`;
+            if (!ignored.has(key)) issues.push({ key, label: `Word of power listed twice: "${w.trim()}"`, detail: 'Remove the repeat from this god\'s words.' });
+            return;
+        }
+        seen.add(k);
+        const others = (owners.get(k) || []).filter(o => o.name !== entry.name);
+        if (!others.length) return;
+        const key = `${entry.name}::shared:${k}`;
+        if (ignored.has(key)) return;
+        issues.push({
+            key,
+            label: `Shared word of power: "${w.trim()}"`,
+            detail: 'Also held by ' + others.map(o => o.word.toLowerCase() === w.trim().toLowerCase() ? o.name : `${o.name} (as "${o.word}")`).join(', ') + '.',
+        });
+    });
+    return issues;
+}

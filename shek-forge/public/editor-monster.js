@@ -4,17 +4,17 @@
 function monsterQCFields(entry) {
     const sch = getMonsterSchema();
     const fields = [];
-    if ('description' in entry) fields.push({ label: 'Description', get: e => e.description });
-    if ('lore' in entry) fields.push({ label: 'Lore', get: e => e.lore });
+    if ('description' in entry) fields.push({ label: 'Description', path: 'description', get: e => e.description });
+    if ('lore' in entry) fields.push({ label: 'Lore', path: 'lore', get: e => e.lore });
     if (sch.featureEffectKey && entry[sch.featureEffectKey] !== undefined)
-        fields.push({ label: 'Main Feature Effect', get: e => e[sch.featureEffectKey],
+        fields.push({ label: 'Main Feature Effect', path: sch.featureEffectKey, get: e => e[sch.featureEffectKey],
                       duration: e => sch.featureDurationKey ? e[sch.featureDurationKey] : null });
     (entry.features || []).forEach((f, fi) =>
-        fields.push({ label: `Feature: ${f.name || fi + 1}`, get: e => (e.features || [])[fi]?.effect,
+        fields.push({ label: `Feature: ${f.name || fi + 1}`, path: `features.${fi}.effect`, get: e => (e.features || [])[fi]?.effect,
                       duration: e => (e.features || [])[fi]?.duration }));
     (entry.spells || []).forEach((s, si) =>
         (s.effects || []).forEach((eff, ei) =>
-            fields.push({ label: `Spell ${s.name || si + 1} (${eff.intent || ei + 1})`,
+            fields.push({ label: `Spell ${s.name || si + 1} (${eff.intent || ei + 1})`, path: `spells.${si}.effects.${ei}.effect`,
                           get: e => (e.spells || [])[si]?.effects?.[ei]?.effect,
                           duration: e => (e.spells || [])[si]?.effects?.[ei]?.duration })));
     return fields;
@@ -22,32 +22,32 @@ function monsterQCFields(entry) {
 
 function monsterQCAnalyze(entry) {
     const entryLabel = entry.name || '(unnamed)';
-    return qcAnalyzeProse(entry, 'monster', entryLabel, monsterQCFields(entry));
+    const issues = qcAnalyzeProse(entry, 'monster', entryLabel, monsterQCFields(entry));
+    // A monster's Physical and Mental checks always add up to its PL (R23,
+    // ruled 2026-12-01). The steppers keep it so; this catches data that came
+    // in some other way. Monster types carry no PL and are skipped.
+    const pl = entry.pl, phys = entry.check_physical ?? 0, ment = entry.check_mental ?? 0;
+    const key = `${entryLabel}::Checks::checks_sum`;
+    if (typeof pl === 'number' && phys + ment !== pl && !qcGetIgnored('monster').has(key)) {
+        issues.push({ key, fieldLabel: 'Checks', code: 'checks_sum', label: 'Checks do not add up to PL', path: 'check_physical',
+            detail: `Physical ${phys} + Mental ${ment} is ${phys + ment}, but PL is ${pl}. A monster's two checks always add up to its PL.` });
+    }
+    return issues;
 }
 
 // ── DUPLICATE ─────────────────────────────────────────────────────────────────
-function duplicateMonster(idx) {
-    const original = state.data[idx];
-    if (!original) return;
-    const copy = JSON.parse(JSON.stringify(original));
-    copy.name = (original.name || 'Monster') + ' (Copy)';
-    state.data.splice(idx + 1, 0, copy);
-    state.filteredData = getVisibleData();
-    state.currentIndex = idx + 1;
-    renderGroupSelector(); renderEntryList(); renderEditor(); markUnsaved(); updateStatus();
-    showToast(`Duplicated "${original.name || 'entry'}"`, 'success');
-}
-
 // ── MONSTER DOMAIN VALUES ─────────────────────────────────────────────────────
 const MD = {
-    size:            ['', 'Tiny', 'Small', 'Medium', 'Large', 'Giant', 'Monolithic'],
+    // Vocabulary-driven lists are getters: FORGE_VOCAB loads after this script runs.
+    // They carry no blank entry - vocabSelectOptions adds it and keeps unknown values.
+    get size()            { return FORGE_VOCAB.sizes(); },
     rarity:          ['', 'Common', 'Uncommon', 'Rare', 'Epic', 'Legendary'],
-    behavior:        ['', 'Aggressive', 'Trickster', 'Mindless', 'Neutral', 'Cowardly', 'Territorial', 'Pack Hunter', 'Solitary', 'Social'],
-    origin:          ['', 'Celestial', 'Vozian', 'Nature', 'Dragon', 'Arcane', 'Chaos', 'Basic', 'Chrono', 'Life', 'Tech', 'Crystal', 'Elemental'],
-    featureType:     ['', 'Action', 'Half Action', 'Off Action', 'Non-Action', 'Special', 'Press On', 'Long Rest', 'Start of turn', 'End of turn', 'Passive'],
-    featureRange:    ['', 'Self', 'Melee', 'Reach', 'Short', 'Medium', 'Long'],
-    featureDuration: ['', 'Instant', 'Until end of their next turn', 'Until end of your next turn', '1 minute', '1 hour', 'Permanent'],
-    featureDamage:   ['', 'Impact', 'Piercing', 'Slashing', 'Acid', 'Eclipse', 'Fire', 'Fluid', 'Ice', 'Lightning', 'Solar', 'Thunder', 'Toxic', 'Nature', 'Psychic', 'Vozian', 'Healing'],
+    get behavior()        { return FORGE_VOCAB.extra('monsterBehaviors'); },
+    origin:          ['', ...ORIGINS_ALL.map(originLabel)],
+    get featureType()     { return FORGE_VOCAB.extra('monsterFeatureTypes'); },
+    get featureRange()    { return [...FORGE_VOCAB.extra('monsterRangeExtras'), ...FORGE_VOCAB.ranges()]; },
+    get featureDuration() { return FORGE_VOCAB.extra('featureDurations'); },
+    get featureDamage()   { return FORGE_VOCAB.damageTypes(); },
     baseType:        ['', 'Animaton', 'Aquatic', 'Arcaniform', 'celestial', 'Chrono', 'Construct', 'Crystaline', 'Demon (Ordealis)', 'denizen', 'Dragon', 'Elemental', 'Fairy', 'Insect', 'Knight', 'Leech', 'Lich', 'Machinal', 'Mimic', 'Motron', 'Mythic', 'Ooze', 'Predator', 'Prey', 'Rot', 'Rust', 'Shifter', 'Siren', 'Undead', 'Vampire', 'Vehicle'],
 };
 
@@ -332,25 +332,25 @@ function renderExtraFeature(idx, fi, f) {
                 <div class="field-wrap">
                     <label class="field-label">Action Type</label>
                     <select class="field-input" onchange="updateExtraFeature(${idx},${fi},'type',this.value)">
-                        ${buildSelect(MD.featureType, f.type || '')}
+                        ${vocabSelectOptions(MD.featureType, f.type || '')}
                     </select>
                 </div>
                 <div class="field-wrap">
                     <label class="field-label">Range</label>
                     <select class="field-input" onchange="updateExtraFeature(${idx},${fi},'range',this.value)">
-                        ${buildSelect(MD.featureRange, f.range || '')}
+                        ${vocabSelectOptions(MD.featureRange, f.range || '')}
                     </select>
                 </div>
                 <div class="field-wrap">
                     <label class="field-label">Damage Type</label>
                     <select class="field-input" onchange="updateExtraFeature(${idx},${fi},'damage',this.value)">
-                        ${buildSelect(MD.featureDamage, f.damage || '')}
+                        ${vocabSelectOptions(MD.featureDamage, f.damage || '')}
                     </select>
                 </div>
                 <div class="field-wrap">
                     <label class="field-label">Duration</label>
                     <select class="field-input" onchange="updateExtraFeature(${idx},${fi},'duration',this.value)">
-                        ${buildSelect(MD.featureDuration, f.duration || '')}
+                        ${vocabSelectOptions(MD.featureDuration, f.duration || '')}
                     </select>
                 </div>
             </div>
@@ -503,13 +503,13 @@ function sanitizeEffect(str) {
 }
 function normalizeAction(val) {
     if (!val) return 'Action';
-    const valid = ['Action','Half Action','Off Action','Non-Action','Special','Press On','Long Rest','Start of turn','End of turn','Passive'];
-    return valid.find(v => v.toLowerCase() === val.toLowerCase()) || 'Action';
+    // Compare ignoring case, spaces and hyphens so legacy "Half Action" maps to Half-Action
+    const flat = s => s.toLowerCase().replace(/[\s_-]/g, '');
+    return MD.featureType.find(v => flat(v) === flat(val)) || 'Action';
 }
 function normalizeRange(val) {
     if (!val) return 'Melee';
-    const valid = ['Self','Melee','Reach','Short','Medium','Long'];
-    return valid.find(v => v.toLowerCase() === val.toLowerCase()) || 'Melee';
+    return MD.featureRange.find(v => v.toLowerCase() === val.toLowerCase()) || 'Melee';
 }
 function copyForRoll20(idx, btn) {
     const entry = state.data[idx];
@@ -588,9 +588,6 @@ function spellCost(intent) {
     return INTENT_COSTS[String(intent || '').toLowerCase()] ?? '';
 }
 
-const SPELL_INTENTS   = ['', 'Light Whisper', 'Whisper', 'Surge', 'Shout', 'Roar', 'Storm', 'Cataclysm'];
-const SPELL_RANGES    = ['', 'Self', 'Melee', 'Reach', 'Short', 'Medium', 'Long'];
-
 function renderMonsterSpell(idx, si, s) {
     const effects = (s.effects || []).map((e, ei) => {
         const cost = INTENT_COSTS[String(e.intent || '').toLowerCase()] ?? '?';
@@ -602,7 +599,7 @@ function renderMonsterSpell(idx, si, s) {
                     updateMonsterSpellEffect(${idx},${si},${ei},'intent',this.value);
                     updateMonsterSpellEffect(${idx},${si},${ei},'cost', INTENT_COSTS[this.value.toLowerCase()]??0);
                     renderMonsterSpellsList(${idx})">
-                    ${buildSelect(SPELL_INTENTS, e.intent || '')}
+                    ${buildSelect(SD.intents, e.intent || '')}
                 </select>
             </div>
             <div class="field-wrap" style="align-self:flex-end">
@@ -612,7 +609,7 @@ function renderMonsterSpell(idx, si, s) {
             <div class="field-wrap">
                 <label class="field-label">Target</label>
                 <select class="field-input" onchange="updateMonsterSpellEffect(${idx},${si},${ei},'range',this.value)">
-                    ${buildSelect(SPELL_RANGES, e.range || '')}
+                    ${buildSelect(SD.ranges, e.range || '')}
                 </select>
             </div>
             <div class="field-wrap">
@@ -629,7 +626,7 @@ function renderMonsterSpell(idx, si, s) {
             <div class="field-wrap">
                 <label class="field-label">Damage Type</label>
                 <select class="field-input" onchange="updateMonsterSpellEffect(${idx},${si},${ei},'type',this.value)">
-                    ${buildSelect(MD.featureDamage, e.type || '')}
+                    ${vocabSelectOptions(MD.featureDamage, e.type || '')}
                 </select>
             </div>
             <div class="field-wrap full">
@@ -681,7 +678,7 @@ function addMonsterSpellEffect(idx, si) {
     const s = state.data[idx].spells?.[si];
     if (!s) return;
     if (!s.effects) s.effects = [];
-    s.effects.push({ intent: 'Whisper', cost: 1, range: 'Short', area: '', damage: '', type: '', effect: '' });
+    s.effects.push({ intent: spellDefaults().intent, cost: 1, range: spellDefaults().range, area: '', damage: '', type: '', effect: '' });
     markUnsaved();
     renderMonsterSpellsList(idx);
 }
@@ -723,7 +720,7 @@ function openSpellPicker(idx) {
                 name:         spell.name,
                 manner:       spell.manner || '',
                 transmission: spell.transmission || '',
-                effects:      (spell.effects || [{ intent: 'Whisper' }]).map(e => ({
+                effects:      (spell.effects || [{ intent: spellDefaults().intent }]).map(e => ({
                     intent: e.intent,
                     cost:   spellCost(e.intent),
                     range:  e.range  || '',
@@ -771,7 +768,7 @@ function openSpellPicker(idx) {
             const customBtn = list.querySelector('#spell-custom-row');
             if (customBtn) {
                 customBtn.addEventListener('click', () => {
-                    addSpell({ name: q, manner: '', transmission: '', effects: [{ intent: 'Whisper' }] });
+                    addSpell({ name: q, manner: '', transmission: '', effects: [{ intent: spellDefaults().intent }] });
                 });
             }
         }
@@ -805,7 +802,7 @@ function renderBaseModAttacks(entry, idx, isOverride) {
                 onchange="updateField(${idx},'${key}.damage',this.value)" oninput="markUnsaved()">
             <select id="atk-type-${key}-${idx}" class="field-input attack-type" ${!active ? 'disabled' : ''}
                 onchange="updateField(${idx},'${key}.type',this.value)">
-                ${sel(MD.featureDamage, atk.type || '')}
+                ${vocabSelectOptions(MD.featureDamage, atk.type || '')}
             </select>
         </div>`;
     }).join('');
@@ -854,7 +851,7 @@ function renderMonsterBase(entry, idx) {
                         <div class="field-wrap">
                             <label class="field-label">Size</label>
                             <select class="field-input" onchange="updateField(${idx},'size',this.value)">
-                                ${sel(MD.size, entry.size)}
+                                ${vocabSelectOptions(MD.size, entry.size)}
                             </select>
                         </div>
                         <div class="field-wrap">
@@ -866,8 +863,16 @@ function renderMonsterBase(entry, idx) {
                         <div class="field-wrap">
                             <label class="field-label">Behavior</label>
                             <select class="field-input" onchange="updateField(${idx},'behavior',this.value)">
-                                ${sel(MD.behavior, entry.behavior)}
+                                ${vocabSelectOptions(MD.behavior, entry.behavior)}
                             </select>
+                        </div>
+                        <div class="field-wrap">
+                            <label class="field-label">Silver</label>
+                            <label class="field-check" title="Silvered weapons matter to this creature - the Silvertongue talent chain and silver-vulnerable rules key off this">
+                                <input type="checkbox" ${entry.silver ? 'checked' : ''}
+                                    onchange="updateField(${idx},'silver',this.checked || undefined)">
+                                <span>Silver-vulnerable</span>
+                            </label>
                         </div>
                     </div>
                 </div>
@@ -1079,11 +1084,11 @@ function renderMonsterTable() {
             <td><input class="gt-input" type="text" list="gt-monster-groups" value="${escAttr(e._group||'')}"
                 onchange="updateField(${idx},'_group',this.value);refreshGroups()" oninput="markUnsaved()" style="min-width:90px"></td>
             <td><select class="gt-input" onchange="updateField(${idx},'size',this.value)">
-                ${sel(MD.size, e.size)}</select></td>
+                ${vocabSelectOptions(MD.size, e.size)}</select></td>
             <td><select class="gt-input" onchange="updateField(${idx},'rarity',this.value)">
                 ${sel(MD.rarity, e.rarity)}</select></td>
             <td><select class="gt-input" onchange="updateField(${idx},'behavior',this.value)">
-                ${sel(MD.behavior, e.behavior)}</select></td>
+                ${vocabSelectOptions(MD.behavior, e.behavior)}</select></td>
             <td><select class="gt-input" onchange="updateField(${idx},'origin',this.value)">
                 ${sel(MD.origin, e.origin)}</select></td>
             <td><input class="gt-input gt-input-mono" type="number" min="0" value="${e.walk??0}"
@@ -1174,6 +1179,7 @@ registerEditor('monster', {
             badges: [
                 showGroup && group ? { label: group, color: '#7a7a7a' } : null,
                 entry.rarity ? { label: entry.rarity, color: rarityColor[entry.rarity] || '#888' } : null,
+                entry.silver ? { label: '🜛 Silver', color: '#8a8f99' } : null,
                 issueCount > 0 ? { label: `⚠ ${issueCount}`, color: '#cc7733' } : null,
             ].filter(Boolean),
         };
@@ -1182,7 +1188,7 @@ registerEditor('monster', {
     onLoad: (data) => {
         const list = document.getElementById('env-options');
         if (list) {
-            const CANONICAL = ['Prime','Fey','Dreamsea','Void','Ordealis','Eclipse','Space','Universal','Celestia'];
+            const CANONICAL = ORIGINS_ALL.map(originLabel);
             const seen = new Set();
             CANONICAL.forEach(e => seen.add(e));
             data.forEach(m => { if (m.environment) seen.add(m.environment); });
@@ -1207,8 +1213,7 @@ registerEditor('monster', {
 
     headerActions: (entry, idx) =>
         `<button class="btn btn-ghost" onclick="copyForChat(${idx}, this)">✦ Chat</button>
-         <button class="btn btn-roll20" onclick="copyForRoll20(${idx}, this)">⬡ Roll20</button>
-         <button class="btn btn-ghost" onclick="duplicateMonster(${idx})" title="Duplicate this monster">⧉ Duplicate</button>`,
+         <button class="btn btn-roll20" onclick="copyForRoll20(${idx}, this)">⬡ Roll20</button>`,
 
     qcCount: (data) => data.reduce((n, e) => n + monsterQCAnalyze(e).length, 0),
 
@@ -1345,7 +1350,7 @@ registerEditor('monster', {
                                     onchange="updateField(${idx},'${key}.damage',this.value)" oninput="markUnsaved()">
                                 <select id="atk-type-${key}-${idx}" class="field-input attack-type"
                                     onchange="updateField(${idx},'${key}.damage_type',this.value)">
-                                    ${sel(MD.featureDamage, atk.damage_type || '')}
+                                    ${vocabSelectOptions(MD.featureDamage, atk.damage_type || '')}
                                 </select>
                             </div>`;
                         }).join('')}
@@ -1379,7 +1384,7 @@ registerEditor('monster', {
                             <div class="field-wrap">
                                 <label class="field-label">Size</label>
                                 <select class="field-input" onchange="updateField(${idx},'size',this.value)">
-                                    ${sel(MD.size, entry.size)}
+                                    ${vocabSelectOptions(MD.size, entry.size)}
                                 </select>
                             </div>
                             <div class="field-wrap">
@@ -1404,7 +1409,7 @@ registerEditor('monster', {
                             <div class="field-wrap">
                                 <label class="field-label">Behavior</label>
                                 <select class="field-input" onchange="updateField(${idx},'behavior',this.value)">
-                                    ${sel(MD.behavior, entry.behavior)}
+                                    ${vocabSelectOptions(MD.behavior, entry.behavior)}
                                 </select>
                             </div>
                             ${sch.hasMotivation ? `
@@ -1461,25 +1466,25 @@ registerEditor('monster', {
                         <div class="field-wrap">
                             <label class="field-label">Action Type</label>
                             <select id="mfeat-type-${idx}" class="field-input" onchange="updateField(${idx},'${sch.featureTypeKey}',this.value)">
-                                ${sel(MD.featureType, featureTypeVal)}
+                                ${vocabSelectOptions(MD.featureType, featureTypeVal)}
                             </select>
                         </div>
                         <div class="field-wrap">
                             <label class="field-label">Range</label>
                             <select id="mfeat-range-${idx}" class="field-input" onchange="updateField(${idx},'${sch.featureRangeKey}',this.value)">
-                                ${sel(MD.featureRange, featureRangeVal)}
+                                ${vocabSelectOptions(MD.featureRange, featureRangeVal)}
                             </select>
                         </div>
                         <div class="field-wrap">
                             <label class="field-label">Damage Type</label>
                             <select id="mfeat-damage-${idx}" class="field-input" onchange="updateField(${idx},'${sch.featureDamageKey}',this.value)">
-                                ${sel(MD.featureDamage, featureDmgVal)}
+                                ${vocabSelectOptions(MD.featureDamage, featureDmgVal)}
                             </select>
                         </div>
                         <div class="field-wrap full">
                             <label class="field-label">Duration</label>
                             <select id="mfeat-duration-${idx}" class="field-input" onchange="updateField(${idx},'${sch.featureDurationKey}',this.value)">
-                                ${sel(MD.featureDuration, featureDurVal)}
+                                ${vocabSelectOptions(MD.featureDuration, featureDurVal)}
                             </select>
                         </div>
                         <div class="field-wrap full">

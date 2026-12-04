@@ -2,6 +2,7 @@
 
 let _encTypeFilter  = 'all';
 let _encCheckFilter = new Set();
+let _encOrigin      = '';
 let _progData       = [];
 let _progSearch     = '';
 let _progOrigin     = '';
@@ -15,7 +16,8 @@ function applyEncFilters() {
         const matchType  = _encTypeFilter === 'all' || item.type === _encTypeFilter;
         const matchCheck = _encCheckFilter.size === 0 || item.checks.some(c => _encCheckFilter.has(c));
         const matchQ     = !q || item.searchKey.includes(q);
-        return matchType && matchCheck && matchQ;
+        const matchOrg   = !_encOrigin || originClass(item.origin) === _encOrigin;
+        return matchType && matchCheck && matchQ && matchOrg;
     });
 
     renderEnchanted(filtered);
@@ -60,6 +62,17 @@ document.addEventListener('enchanted-ready', async () => {
             applyEncFilters();
         });
     });
+
+    /* ── Enchanted origin filter (S5) ── */
+    const encOrigin = document.getElementById('enchanted-origin-filter');
+    if (encOrigin) {
+        originsIn(ENCHANTED_DATA).forEach(k => {
+            const opt = document.createElement('option');
+            opt.value = k; opt.textContent = originLabel(k);
+            encOrigin.appendChild(opt);
+        });
+        encOrigin.addEventListener('change', () => { _encOrigin = encOrigin.value; applyEncFilters(); });
+    }
 
     /* ── Enchanted check filter chips ── */
     const allChecks  = [...new Set(ENCHANTED_DATA.flatMap(i => i.checks))].sort();

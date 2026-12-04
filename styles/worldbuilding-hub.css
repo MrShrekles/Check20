@@ -22,7 +22,7 @@
 
 /* ── 1. Page rhythm ───────────────────────────────────────────────────────── */
 /* Surface stack. body is var(--dark) = rgb(30,30,30), which is the SAME colour
-   as var(--dark-2) - so cards painted with --dark-2 vanish into the page. These
+   as var(--surface) - so cards painted with --dark-2 vanish into the page. These
    lift off it instead, with a hint of the teal family so it reads as the theme
    rather than neutral grey. Tune the whole page from these four values. */
 .wb-main {
@@ -76,7 +76,7 @@
     list-style: none;
     user-select: none;
 }
-.wb-card > summary:hover { background-color: #333d3d; color: var(--text-plain); }
+.wb-card > summary:hover { background-color: #333d3d; color: var(--text); }
 .wb-card > summary::-webkit-details-marker { display: none; }
 .wb-card > summary::after,
 .wb-card > summary.gen-panel-summary::after {
@@ -95,8 +95,8 @@
     font-size: .68rem;
     font-weight: 700;
     letter-spacing: .04em;
-    color: var(--dark-1);
-    background: var(--gold-2);
+    color: var(--bg);
+    background: var(--gold-dark);
     border-radius: 20px;
 }
 .wb-count:empty { display: none; }
@@ -127,7 +127,7 @@
     background: transparent;
     background-color: transparent;
     border: none;
-    border-radius: 12px;
+    border-radius: var(--radius-lg);
     box-shadow: none;
     cursor: pointer;
     transition: background-color .16s ease;
@@ -143,7 +143,7 @@
     line-height: 1;
     background: var(--surface-sunk);
     border: 2px solid rgba(255, 255, 255, .10);
-    border-radius: 50%;
+    border-radius: var(--radius-round);
     filter: grayscale(.5);
     opacity: .8;
     transition: border-color .18s ease, background .18s ease,
@@ -168,8 +168,8 @@
 .hub-bubble:hover .hub-bubble-label { opacity: .9; }
 
 .hub-bubble.is-active .hub-bubble-ring {
-    background: var(--theme-2);
-    border-color: var(--gold-3);
+    background: var(--teal);
+    border-color: var(--gold-bright);
     box-shadow: 0 0 0 4px rgba(255, 215, 0, .10);
     filter: grayscale(0);
     opacity: 1;
@@ -177,9 +177,9 @@
 .hub-bubble.is-active .hub-bubble-label {
     opacity: 1;
     font-weight: 700;
-    color: var(--text-gold);
+    color: var(--gold-bright);
 }
-.hub-bubble:focus-visible .hub-bubble-ring { outline: 2px solid var(--gold-3); outline-offset: 3px; }
+.hub-bubble:focus-visible .hub-bubble-ring { outline: 2px solid var(--gold-bright); outline-offset: 3px; }
 
 /* ── Arranging ────────────────────────────────────────────────────────────── */
 /* touch-action stops the browser scrolling the page instead of starting a drag */
@@ -192,12 +192,12 @@
 .hub-bubble.is-dragging { cursor: grabbing; }
 .hub-bubble.is-dragging .hub-bubble-ring {
     transform: scale(1.12);
-    border-color: var(--gold-3);
+    border-color: var(--gold-bright);
     box-shadow: 0 6px 16px rgba(0, 0, 0, .5);
     filter: grayscale(0);
     opacity: 1;
 }
-.hub-bubble.is-dragging .hub-bubble-label { opacity: 1; color: var(--text-gold); }
+.hub-bubble.is-dragging .hub-bubble-label { opacity: 1; color: var(--gold-bright); }
 
 .hub-arrange {
     display: flex;
@@ -221,7 +221,7 @@
     padding: 0;
     font-size: inherit;
     letter-spacing: inherit;
-    color: var(--warm-3);
+    color: var(--cream);
     background: none;
     background-color: transparent;
     border: none;
@@ -229,7 +229,7 @@
     text-decoration: underline;
     cursor: pointer;
 }
-#hub-reset-order:hover { color: var(--gold-3); background-color: transparent; }
+#hub-reset-order:hover { color: var(--gold-bright); background-color: transparent; }
 
 /* ── 3. Stage ─────────────────────────────────────────────────────────────── */
 .hub-stage {
@@ -244,7 +244,7 @@
     padding: 16px 18px 0;
     font-size: 1rem;
     font-weight: 700;
-    color: var(--text-gold);
+    color: var(--gold-bright);
 }
 .hub-pane-note {
     padding: 4px 18px 0;
@@ -284,18 +284,18 @@
     font-weight: 700;
     letter-spacing: .03em;
     text-align: center;
-    color: var(--dark-1);
-    background: var(--gold-2);
-    background-color: var(--gold-2);
+    color: var(--bg);
+    background: var(--gold-dark);
+    background-color: var(--gold-dark);
     border: none;
-    border-radius: 10px;
+    border-radius: var(--radius-md);
     box-shadow: none;
     cursor: pointer;
     transition: background-color .16s ease, transform .12s ease;
 }
 #generate-npc:hover, #generate-business:hover, #generate-quest:hover,
 #generate-trap:hover, #generate-item:hover, #roll-hex-btn:hover, #go:hover,
-.gen-primary:hover { background-color: var(--gold-3); filter: none; }
+.gen-primary:hover { background-color: var(--gold-bright); filter: none; }
 .gen-primary:active { transform: translateY(1px); }
 
 /* Co-equal second action - Hex's Journey. It is in the geometry list above so it
@@ -303,9 +303,9 @@
    equal id specificity, so only the colours are swapped. */
 #roll-travel-btn,
 .gen-primary--alt {
-    color: var(--text-plain);
-    background: var(--theme-3);
-    background-color: var(--theme-3);
+    color: var(--text);
+    background: var(--teal-soft);
+    background-color: var(--teal-soft);
 }
 #roll-travel-btn:hover,
 .gen-primary--alt:hover { background-color: var(--theme-alt); }
@@ -336,20 +336,20 @@
     background-size: 5px 5px, 5px 5px;
     background-repeat: no-repeat;
     border: 1px solid var(--hairline);
-    border-radius: 9px;
+    border-radius: var(--radius-pointer);
     box-shadow: none;
     cursor: pointer;
     transition: border-color .15s ease, color .15s ease;
 }
-.gen-select:hover { border-color: rgba(255, 215, 0, .4); color: var(--text-plain); }
+.gen-select:hover { border-color: rgba(255, 215, 0, .4); color: var(--text); }
 .gen-select:focus,
-.gen-select:focus-visible { outline: 2px solid var(--gold-3); outline-offset: 1px; border-color: var(--gold-3); }
+.gen-select:focus-visible { outline: 2px solid var(--gold-bright); outline-offset: 1px; border-color: var(--gold-bright); }
 
 .gen-select--batch {
     min-width: 64px;
     font-weight: 700;
     font-variant-numeric: tabular-nums;
-    color: var(--text-gold);
+    color: var(--gold-bright);
 }
 
 .gen-stepper {
@@ -359,7 +359,7 @@
     overflow: hidden;
     background: var(--surface-sunk);
     border: 1px solid var(--hairline);
-    border-radius: 9px;
+    border-radius: var(--radius-pointer);
 }
 .gen-stepper-label {
     padding: 0 10px;
@@ -384,14 +384,14 @@
     box-shadow: none;
     cursor: pointer;
 }
-.gen-stepper button:hover { background-color: var(--theme-3); color: var(--text-plain); }
+.gen-stepper button:hover { background-color: var(--teal-soft); color: var(--text); }
 .gen-stepper-val {
     min-width: 34px;
     padding: 0 2px;
     text-align: center;
     font-weight: 800;
     font-variant-numeric: tabular-nums;
-    color: var(--text-gold);
+    color: var(--gold-bright);
 }
 .gen-stepper input[type="number"] {
     width: 52px;
@@ -401,7 +401,7 @@
     font-size: .9rem;
     font-weight: 700;
     font-variant-numeric: tabular-nums;
-    color: var(--text-gold);
+    color: var(--gold-bright);
     background: transparent;
     background-color: transparent;
     border: none;
@@ -422,7 +422,7 @@
     background: transparent;
     background-color: transparent;
     border: 1px solid transparent;
-    border-radius: 9px;
+    border-radius: var(--radius-pointer);
     box-shadow: none;
     opacity: .45;
     cursor: pointer;
@@ -430,7 +430,7 @@
 }
 .gen-clear:hover {
     opacity: 1;
-    color: var(--warm-3);
+    color: var(--cream);
     background-color: transparent;
     border-color: rgba(217, 179, 130, .35);
 }
@@ -486,6 +486,35 @@
 .hub-ref .two-column { font-size: .8rem; margin-top: 4px; }
 .hub-ref ul { padding-left: 1.1em; margin: 4px 0; }
 .hub-ref li { margin-bottom: 3px; line-height: 1.45; }
+
+/* ── 7b. NPC card species picker ──────────────────────────────────────────── */
+.npc-species-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    margin: 8px 0 4px;
+}
+.npc-species-controls .gen-select {
+    flex: 1 1 140px;
+    min-width: 0;
+    padding: 6px 26px 6px 10px;
+    font-size: .76rem;
+}
+.npc-species-reroll {
+    width: 32px;
+    margin: 0;
+    padding: 6px 0;
+    font-size: .8rem;
+    line-height: 1;
+    color: var(--cream);
+    background: var(--surface-sunk);
+    border: 1px solid var(--hairline);
+    border-radius: var(--radius-pointer);
+    box-shadow: none;
+    cursor: pointer;
+}
+.npc-species-reroll:hover { border-color: rgba(255, 215, 0, .4); }
 
 /* ── 8. Mobile ────────────────────────────────────────────────────────────── */
 @media (max-width: 750px) {

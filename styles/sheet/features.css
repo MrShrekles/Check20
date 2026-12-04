@@ -1,0 +1,670 @@
+/* Features, the shared sheet section's look (one-sheet S8).
+
+   Drawn by scripts/check20/sheet/sections/features.js in both apps and linked
+   from gaslight/table.html and companion/active-sheet.html. The section keeps
+   the table's class names, so on the table its rules are the ones already in
+   gaslight/styles/sheet.css; the root passes through so the rail lays out as
+   before. The option text under each card in the chooser is new for both. The
+   Companion gets its own copy of everything under the touch root, one column
+   with larger targets: layout may size a field, never hide one. Colours only
+   through styles/tokens.css. */
+
+.c20-feat:not(.c20-feat--touch) {
+  display: contents
+}
+
+/* ---- both apps: the chooser reads before it picks ---- */
+
+/* Two lines of text under each card (the full text is on hover); it applies
+   to the table's creator too, which draws the same cards outside the section. */
+.picktext {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  margin-top: var(--space-half);
+  font-size: calc(10px * var(--fs));
+  line-height: 1.3;
+  color: var(--text-soft);
+  opacity: .85
+}
+
+/* A species card: its picture at the side, the words beside it
+   (scripts/check20/speciesart.js finds the file; one that fails is removed). */
+.pickgrid:has(.hasart) {
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr))
+}
+
+.pickopt.hasart {
+  flex-direction: row;
+  align-items: flex-start;
+  gap: var(--space-2)
+}
+
+.pickart {
+  flex: none;
+  width: 52px;
+  height: 52px;
+  object-fit: cover;
+  object-position: top center;
+  border-radius: var(--radius-xs);
+  background: var(--surface-2)
+}
+
+.pickwords {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-half);
+  min-width: 0
+}
+
+.c20-feat .pickcrumb {
+  margin: -3px 0 8px;
+  font-size: calc(10px * var(--fs));
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: var(--cream);
+  opacity: .75
+}
+
+.c20-feat .pickopt {
+  align-items: stretch
+}
+
+/* ---- the Companion: the same pieces, sized for a thumb ---- */
+
+.c20-feat--touch {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3)
+}
+
+.c20-feat--touch .sblock {
+  background: var(--surface);
+  border: 1px solid var(--teal-deep);
+  border-radius: var(--radius-touch);
+  padding: var(--space-3)
+}
+
+.c20-feat--touch .sblock h4 {
+  margin: 0 0 var(--space-2);
+  font-family: var(--font-head);
+  font-size: calc(12px * var(--fs));
+  font-weight: 700;
+  letter-spacing: 2.4px;
+  text-transform: uppercase;
+  color: var(--gold-dark)
+}
+
+.c20-feat--touch .sempty {
+  text-align: center;
+  padding: 14px 8px;
+  font-size: calc(14px * var(--fs));
+  color: var(--cream);
+  opacity: .65
+}
+
+.c20-feat--touch .hint {
+  font-size: calc(12px * var(--fs));
+  color: var(--cream);
+  opacity: .8;
+  line-height: 1.4
+}
+
+.c20-feat--touch .tbbtn {
+  min-height: 40px;
+  padding: 6px 14px;
+  border: 1px solid var(--teal-soft);
+  border-radius: var(--radius-sm);
+  font-size: calc(13px * var(--fs));
+  letter-spacing: .5px;
+  color: var(--text-soft);
+  background: var(--teal-deep)
+}
+
+.c20-feat--touch .tbbtn:active {
+  color: var(--gold-bright);
+  border-color: var(--gold-dark)
+}
+
+.c20-feat--touch input[type=text],
+.c20-feat--touch textarea {
+  min-height: 40px;
+  padding: 6px 8px;
+  font-size: calc(15px * var(--fs));
+  color: var(--text-soft);
+  background: var(--surface-2);
+  border: 1px solid var(--edge);
+  border-radius: var(--radius-sm)
+}
+
+.c20-feat--touch .opip {
+  width: 10px;
+  height: 10px;
+  border-radius: var(--radius-round);
+  flex: none;
+  box-shadow: 0 0 0 1px var(--bg)
+}
+
+/* Identity: one column, the whole row is the target. */
+.c20-feat--touch .idlist,
+.c20-feat--touch .idlist.two {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2)
+}
+
+.c20-feat--touch .idrow {
+  display: grid;
+  grid-template-columns: 76px auto 1fr;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 48px;
+  padding: 8px 12px;
+  text-align: left;
+  background: var(--bg);
+  border: 1px solid var(--teal-deep);
+  border-radius: var(--radius-sm)
+}
+
+.c20-feat--touch .idrow:disabled {
+  opacity: .45
+}
+
+.c20-feat--touch .idlbl {
+  font-size: calc(11px * var(--fs));
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: var(--cream)
+}
+
+.c20-feat--touch .idval {
+  font-size: calc(15px * var(--fs));
+  color: var(--text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap
+}
+
+.c20-feat--touch .idval.none {
+  color: var(--teal-text);
+  font-style: italic
+}
+
+.c20-feat--touch .idsub {
+  grid-column: 1 / -1;
+  font-size: calc(11.5px * var(--fs));
+  color: var(--cream);
+  opacity: .75
+}
+
+/* The chooser: one column of big cards. */
+.c20-feat--touch .pickerhead {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: var(--space-2)
+}
+
+.c20-feat--touch .pickerhead h4 {
+  flex: 1;
+  margin-bottom: 0
+}
+
+.c20-feat--touch .pickcrumb {
+  margin: 0 0 var(--space-2);
+  font-size: calc(11.5px * var(--fs))
+}
+
+.c20-feat--touch .pickgrid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-2)
+}
+
+/* Wide enough for two cards side by side (a tablet, a wide phone held flat). */
+@media (min-width: 560px) {
+  .c20-feat--touch .pickgrid,
+  .c20-feat--touch .pickgrid:has(.hasart) {
+    grid-template-columns: 1fr 1fr
+  }
+}
+
+.c20-feat--touch .pickopt {
+  --opt-accent: var(--teal);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-height: 44px;
+  padding: var(--space-2) var(--space-3);
+  text-align: left;
+  background: var(--bg);
+  border: 1px solid var(--teal-deep);
+  border-left: 4px solid var(--opt-accent);
+  border-radius: var(--radius-sm)
+}
+
+.c20-feat--touch .pickopt:active {
+  background: var(--teal-deep);
+  border-color: var(--teal-soft);
+  border-left-color: var(--opt-accent)
+}
+
+.c20-feat--touch .pickopt.on {
+  background: var(--teal);
+  border-color: var(--gold-bright);
+  border-left-color: var(--opt-accent)
+}
+
+.c20-feat--touch .pickname {
+  font-size: calc(15px * var(--fs));
+  color: var(--text)
+}
+
+.c20-feat--touch .picksub {
+  font-size: calc(12px * var(--fs));
+  color: var(--cream);
+  opacity: .8
+}
+
+.c20-feat--touch .picktext {
+  -webkit-line-clamp: 3;
+  font-size: calc(12.5px * var(--fs));
+  line-height: 1.35
+}
+
+.c20-feat--touch .pickopt.hasart {
+  flex-direction: row;
+  align-items: flex-start;
+  gap: var(--space-3)
+}
+
+.c20-feat--touch .pickart {
+  width: 64px;
+  height: 64px;
+  border-radius: var(--radius-sm)
+}
+
+/* Feature cards: the head opens it, three round buttons at the end. */
+.c20-feat--touch .featgrouphead {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: var(--space-3) 0 var(--space-2);
+  font-family: var(--font-head);
+  font-size: calc(14px * var(--fs));
+  color: var(--gold-bright)
+}
+
+.c20-feat--touch .featgrouphead small {
+  font-family: var(--font-body);
+  font-size: calc(12px * var(--fs));
+  color: var(--cream);
+  opacity: .75
+}
+
+.c20-feat--touch .featcard {
+  background: var(--bg);
+  border: 1px solid var(--teal-deep);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+  margin-bottom: var(--space-2)
+}
+
+.c20-feat--touch .featcard.taken {
+  border-left-color: var(--gold-bright)
+}
+
+.c20-feat--touch .featcard.edited {
+  border-left: 3px solid var(--gold-dark)
+}
+
+.c20-feat--touch .featcard.upgrade {
+  margin-left: 10px;
+  border-left: 3px solid var(--teal);
+  background: transparent
+}
+
+.c20-feat--touch .featcard .actcard {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2)
+}
+
+.c20-feat--touch .featcard .actbody {
+  flex: 1 1 100%;
+  min-width: 0;
+  cursor: pointer
+}
+
+.c20-feat--touch .feathead {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-height: 24px
+}
+
+.c20-feat--touch .feathead b {
+  flex: 1;
+  font-size: calc(15px * var(--fs));
+  color: var(--text-soft)
+}
+
+.c20-feat--touch .feathead b::after {
+  content: ' \25b8';
+  font-size: calc(11px * var(--fs));
+  color: var(--gold-dark);
+  opacity: .6
+}
+
+.c20-feat--touch .featcard.open > .actcard .feathead b::after {
+  content: ' \25be'
+}
+
+.c20-feat--touch .featstep {
+  flex: none;
+  min-width: 22px;
+  height: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-xs);
+  background: var(--teal-deep);
+  border: 1px solid var(--teal);
+  font-family: var(--font-mono);
+  font-size: calc(12px * var(--fs));
+  color: var(--gold-dark)
+}
+
+.c20-feat--touch .feattag {
+  flex: none;
+  font-size: calc(10px * var(--fs));
+  letter-spacing: .6px;
+  text-transform: uppercase;
+  padding: 2px 6px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-pointer);
+  background: var(--teal-deep);
+  color: var(--cream)
+}
+
+.c20-feat--touch .feattag.passive {
+  background: transparent;
+  border-color: var(--teal)
+}
+
+.c20-feat--touch .feattag.edited {
+  border-color: var(--gold-dark);
+  color: var(--gold-bright)
+}
+
+.c20-feat--touch .featcard p {
+  margin: 6px 0 0;
+  font-size: calc(14px * var(--fs));
+  line-height: 1.45;
+  color: var(--text-soft)
+}
+
+.c20-feat--touch .featsnip .snip {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden
+}
+
+.c20-feat--touch .readmore {
+  display: block;
+  min-height: 32px;
+  margin: 6px 0 0;
+  padding: 4px 10px;
+  font-family: var(--font-mono);
+  font-size: calc(11px * var(--fs));
+  letter-spacing: 1.1px;
+  text-transform: uppercase;
+  color: var(--gold-dark);
+  background: var(--bg);
+  border: 1px solid var(--teal-soft);
+  border-radius: var(--radius-pointer)
+}
+
+.c20-feat--touch .carries {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 8px
+}
+
+.c20-feat--touch .carries span {
+  font-size: calc(11px * var(--fs));
+  padding: 2px 8px;
+  border-radius: var(--radius-pointer);
+  color: var(--gold-bright);
+  background: var(--teal-deep);
+  border: 1px solid var(--teal)
+}
+
+.c20-feat--touch .carries::before {
+  content: 'with';
+  align-self: center;
+  font-size: calc(11px * var(--fs));
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: var(--cream);
+  opacity: .6
+}
+
+.c20-feat--touch .featkids {
+  margin-top: var(--space-2);
+  padding-top: var(--space-2);
+  border-top: 1px dashed var(--teal)
+}
+
+.c20-feat--touch .actside.rowacts {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: var(--space-2)
+}
+
+.c20-feat--touch .rowact {
+  width: 40px;
+  height: 40px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  color: var(--cream);
+  background: var(--teal-deep);
+  border: 1px solid var(--teal);
+  border-radius: var(--radius-round)
+}
+
+.c20-feat--touch .rowact svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round
+}
+
+.c20-feat--touch .rowact.atk {
+  color: var(--gold-bright);
+  border-color: var(--gold-deep)
+}
+
+.c20-feat--touch .rowmeta,
+.c20-feat--touch .feattags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  margin: 4px 0 0
+}
+
+.c20-feat--touch .feattags span {
+  font-family: var(--font-mono);
+  font-size: calc(12px * var(--fs));
+  color: var(--teal-text)
+}
+
+.c20-feat--touch .featlocked {
+  margin-bottom: var(--space-2)
+}
+
+.c20-feat--touch .featlocked > summary {
+  min-height: 40px;
+  display: flex;
+  align-items: center;
+  padding: 6px 12px;
+  list-style: none;
+  font-size: calc(12px * var(--fs));
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+  color: var(--cream);
+  background: var(--bg);
+  border: 1px solid var(--teal-deep);
+  border-radius: var(--radius-sm)
+}
+
+.c20-feat--touch .featlocked > summary::-webkit-details-marker {
+  display: none
+}
+
+.c20-feat--touch .featlocked > summary::before {
+  content: '\25b8  '
+}
+
+.c20-feat--touch .featlocked[open] > summary::before {
+  content: '\25be  '
+}
+
+.c20-feat--touch .featlocked > .featcard {
+  opacity: .7;
+  margin-top: var(--space-2)
+}
+
+/* The per-feature editor: one column. */
+.c20-feat--touch .gefields {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-2)
+}
+
+.c20-feat--touch .gefields label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  font-size: calc(11px * var(--fs));
+  letter-spacing: .9px;
+  text-transform: uppercase;
+  color: var(--cream)
+}
+
+.c20-feat--touch .gefields input[type=checkbox] {
+  width: 22px;
+  height: 22px
+}
+
+.c20-feat--touch .fehint {
+  margin: var(--space-2) 0;
+  font-size: calc(12px * var(--fs));
+  line-height: 1.5;
+  color: var(--cream);
+  opacity: .8
+}
+
+.c20-feat--touch .fehint b {
+  color: var(--gold-bright)
+}
+
+/* Other Gains. */
+.c20-feat--touch .gainlist {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2)
+}
+
+.c20-feat--touch .gainrow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 6px 8px;
+  background: var(--surface-2);
+  border: 1px solid var(--edge);
+  border-radius: var(--radius-sm)
+}
+
+.c20-feat--touch .gainrow.dragging {
+  opacity: .45
+}
+
+.c20-feat--touch .gaintext {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-size: calc(14px * var(--fs));
+  color: var(--text-soft)
+}
+
+.c20-feat--touch .draghandle {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  width: 24px;
+  color: var(--cream);
+  opacity: .6;
+  touch-action: none
+}
+
+.c20-feat--touch .draghandle svg {
+  width: 18px;
+  height: 18px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 2.6;
+  stroke-linecap: round
+}
+
+.c20-feat--touch .droplinerow {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: var(--gold-bright);
+  pointer-events: none;
+  border-radius: var(--radius-xs)
+}
+
+.c20-feat--touch .droplinerow[hidden] {
+  display: none
+}
+
+.c20-feat--touch .gaindel {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  font-size: calc(20px * var(--fs));
+  line-height: 1;
+  color: var(--cream);
+  background: none;
+  border: none
+}
+
+.c20-feat--touch .gainadd {
+  display: flex;
+  gap: var(--space-2);
+  margin-top: var(--space-2)
+}
+
+.c20-feat--touch .gainadd input {
+  flex: 1;
+  min-width: 0
+}

@@ -212,7 +212,7 @@ function renderParty() {
                 <span class="prow-stat prow-stat--xp">${xpVal}</span>
                 <button class="prow-edit-btn" data-id="${row.id}" data-name="${row.name}" data-source="${row.source}" aria-label="Edit ${row.name}">⋮</button>
             </div>
-            <div class="prow-detail" hidden><div class="prow-detail-grid">${details}</div></div>
+            <div class="prow-detail" hidden><div class="prow-detail-grid">${details}</div>${row.source === 'firebase' ? `<button class="room-btn prow-sheet-btn" data-sheet-uid="${row.id}" type="button">View sheet</button>` : ''}</div>
         </div>`;
     }).join('');
 
@@ -224,6 +224,9 @@ function renderParty() {
             detail.hidden = !detail.hidden;
             prow.classList.toggle('prow--open', !detail.hidden);
         });
+    });
+    el.querySelectorAll('[data-sheet-uid]').forEach(btn => {
+        btn.addEventListener('click', () => openSheetView(btn.dataset.sheetUid));
     });
     el.querySelectorAll('.prow-edit-btn').forEach(btn => {
         btn.addEventListener('click', () => {
@@ -263,6 +266,46 @@ document.getElementById('btn-add-player')?.addEventListener('click', function() 
     document.getElementById('pp-gold').value       = '0';
 
     saveNar(); renderParty(); closeForm(this);
+});
+
+// ── PLAYER SHEET VIEW ─────────────────────────────────────────────────────────
+// A player's app writes a read-only copy of their sheet to rooms/{CODE}/sheets/{uid}.
+// Opening it is one getDoc; Refresh is another. There is no listener on purpose.
+
+let viewingSheetUid = null;
+
+async function loadSheetView() {
+    const body = document.getElementById('sheet-view-body');
+    const arc  = window.__arc;
+    if (!body || !viewingSheetUid) return;
+    if (!arc?.db || !currentRoomCode || !window.Check20?.sheetHtml) {
+        body.innerHTML = '<p class="empty-hint">There is no room to read from.</p>';
+        return;
+    }
+    body.innerHTML = '<p class="empty-hint">Loading...</p>';
+    try {
+        const snap = await arc.getDoc(arc.doc(arc.db, 'rooms', currentRoomCode, 'sheets', viewingSheetUid));
+        body.innerHTML = snap.exists()
+            ? window.Check20.sheetHtml(snap.data())
+            : '<p class="empty-hint">No copy of this sheet yet. It appears once their app has published it.</p>';
+    } catch (e) {
+        body.innerHTML = '<p class="empty-hint">The sheet could not be read.</p>';
+        console.error('[ARC] sheet view failed:', e);
+    }
+}
+
+function openSheetView(uid) {
+    viewingSheetUid = uid;
+    document.getElementById('sheet-view-dialog')?.showModal();
+    loadSheetView();
+}
+
+document.getElementById('sheet-view-refresh')?.addEventListener('click', loadSheetView);
+['sheet-view-close', 'sheet-view-done'].forEach(id => {
+    document.getElementById(id)?.addEventListener('click', () => {
+        viewingSheetUid = null;
+        document.getElementById('sheet-view-dialog')?.close();
+    });
 });
 
 // ── PLAYER EDIT DIALOG ────────────────────────────────────────────────────────
@@ -753,29 +796,6 @@ async function removeLootItem(id) {
 
 let awardItemId = null;
 
-// Normalised to what the player sheet's equipmentFromPayload() reads back.
-// Firestore rejects undefined, so every field gets a concrete fallback.
-function lootToGiftPayload(item) {
-    return {
-        name:        item.name        || 'Item',
-        desc:        item.desc        || '',
-        category:    item.category    || 'gear',
-        notes:       item.notes       || '',
-        flavor:      item.flavor      || '',
-        damage:      item.damage      || '',
-        damageType:  item.damageType  || '',
-        range:       item.range       || '',
-        check:       item.check       || '',
-        properties:  item.properties  || '',
-        attackBonus: item.attackBonus || 0,
-        critRange:   item.critRange   || 20,
-        armorRating: item.armorRating || 0,
-        moveMod:     item.moveMod     || 0,
-        lowlightMod: item.lowlightMod || 0,
-        bulk:        item.bulk ?? 1,
-    };
-}
-
 function openAwardDialog(id) {
     const dlg  = document.getElementById('award-item-dialog');
     const list = document.getElementById('award-target-list');
@@ -821,7 +841,9 @@ async function awardItemTo(uid, playerName) {
     const item = fbLoot.find(x => x.id === id);
     if (!item) return closeAwardDialog();
 
-    const payload = lootToGiftPayload(item);
+    // A grant from the Narrator is marked as one, whatever the item's earlier history.
+    const payload = window.Check20.transferPayload(item, 1,
+        { via: 'narrator', fromName: 'the Narrator', fromUid: arc.uid || '', toName: playerName });
 
     try {
         await arc.setDoc(arc.doc(arc.db, 'rooms', currentRoomCode, 'gifts', crypto.randomUUID()), {
@@ -1200,11 +1222,11 @@ function renderEnemyMonster(e, label) {
                 <button class="step-action-btn" data-enc-action="inc"  data-enc-id="${e.id}">+</button>
                 <div class="enc-hp-bar-track enc-hp-bar-inline"><div class="enc-hp-bar-fill" style="width:${pct}%;background:${barClr}"></div></div>
             </div>
+            <input class="enc-note-input" type="text" placeholder="Note…" value="${(e.note||'').replace(/"/g,'&quot;')}" data-enc-note="${e.id}" />
         </summary>
         <div class="enc-enemy-detail">
             ${entryPlRowHtml(e)}
             ${threatRowHtml(e)}
-            <input class="enc-note-input" type="text" placeholder="Note…" value="${(e.note||'').replace(/"/g,'&quot;')}" data-enc-note="${e.id}" />
             ${mon ? `<div class="enc-statblock">${monsterStatblockHtml(mon)}</div>` : ''}
             <details class="enc-cond-details">
                 <summary class="enc-cond-summary">+C${conds.length ? ` <span class="enc-cond-count">${conds.length}</span>` : ''}</summary>
@@ -1241,16 +1263,33 @@ function renderEncounterGroupCard(group, isActive, kind) {
     </div>`;
 }
 
+// What the room doc last said about who is running the order (see syncEncounter).
+let roomEncounterOwner = { owner: null, at: 0, count: 0 };
+
+// How long a Gaslight order holds the room's encounter after its last change.
+// Long enough for a slow round; short enough that a table closed mid-fight
+// does not lock this page out of the evening.
+const GASLIGHT_HOLD_MS = 15 * 60 * 1000;
+
 function syncEncounter() {
     const arc = window.__arc;
     if (!arc?.db || !currentRoomCode) return;
+    // Gaslight and this page both write the order to the same three fields,
+    // each from its own list, so with both open they overwrote each other on
+    // every change. Gaslight marks the order as its own when it writes it, and
+    // while that mark is fresh and there is an order there, this page leaves it
+    // alone. One rule, no handshake: the newer tool wins while it is in use,
+    // and stops winning once it goes quiet or its fight is cleared.
+    const o = roomEncounterOwner;
+    if (o.owner === 'gaslight' && o.count > 0 && Date.now() - o.at < GASLIGHT_HOLD_MS) return;
     const payload = {
         encounter: nar.encounter.map(e => ({
             id: e.id, name: e.name, type: e.type || 'enemy',
             hp: e.hp ?? e.maxHp ?? 0, maxHp: e.maxHp ?? 0,
             initiative: e.initiative || 0,
             actions: monsterActions(e),
-            pl: entryStats(e).pl,
+            // No `pl`: nothing on the phone reads it, it gives a monster's
+            // strength away, and it can be undefined, which Firestore refuses.
             hidden: e.hidden || false,
             conditions: e.conditions || [],
             defeated: e.defeated || false,
@@ -1379,7 +1418,7 @@ function renderEncounter() {
         return '';
     }).join('');
 
-    listEl.querySelectorAll('.enc-enemy-summary button, .enc-enemy-summary .enc-hp-controls').forEach(el => {
+    listEl.querySelectorAll('.enc-enemy-summary button, .enc-enemy-summary .enc-hp-controls, .enc-enemy-summary .enc-note-input').forEach(el => {
         el.addEventListener('click', e => e.stopPropagation());
     });
 
@@ -1829,6 +1868,18 @@ document.getElementById('char-edit-dialog')?.addEventListener('click', e => {
 
 // ── END SESSION ───────────────────────────────────────────────────────────────
 
+/* The players' read-only sheet copies (check20/sheetview.js) go with the
+   session: a closed room should not keep a copy of anybody's sheet. */
+async function clearSheetCopies(arc, code) {
+    try {
+        const snap = await arc.getDocs(arc.collection(arc.db, 'rooms', code, 'sheets'));
+        if (snap.empty) return;
+        const batch = arc.writeBatch(arc.db);
+        snap.docs.forEach(d => batch.delete(d.ref));
+        await batch.commit();
+    } catch (e) { console.error('[ARC] clearing sheet copies failed:', e); }
+}
+
 async function endSession() {
     const arc  = window.__arc;
     const code = currentRoomCode;
@@ -1848,6 +1899,7 @@ async function endSession() {
             await batch.commit();
         }
     } catch(e) { console.error('[ARC] endSession failed:', e); }
+    await clearSheetCopies(arc, code);
 
     // Clean up narrator side
     detachRoomListeners();
@@ -1978,14 +2030,15 @@ document.getElementById('btn-add-jsess')?.addEventListener('click', function() {
 
 // ── STICKY ROLL BAR ───────────────────────────────────────────────────────────
 
-function rollD20(mod, type) {
-    const r1 = Math.ceil(Math.random() * 20);
-    let roll = r1;
-    if (type === 'adv') { const r2 = Math.ceil(Math.random() * 20); roll = Math.max(r1, r2); }
-    if (type === 'dis') { const r2 = Math.ceil(Math.random() * 20); roll = Math.min(r1, r2); }
-    return { roll, total: roll + mod };
-}
+// A flat check by the shared rule (scripts/check20/dice.js), loaded through
+// check20/bridge.js ahead of this script. Every narrator-side check goes
+// through it, so a monster's d20 is rolled, kept and marked as a crit the same
+// way a player's is - the hand-rolled Math.random() copies stored neither.
+const C20check = mod => window.Check20.checkRoll(mod, 'flat');
 
+// rollD20() lived here: a plain-2d20 Advantage that nothing called. A check the
+// narrator rolls should use window.Check20.checkRoll (scripts/check20/dice.js),
+// which this page loads through check20/bridge.js.
 
 // Dice roll button
 document.getElementById('btn-nar-dice-roll')?.addEventListener('click', () => {
@@ -1998,7 +2051,9 @@ document.getElementById('btn-nar-dice-roll')?.addEventListener('click', () => {
     const label  = `${count}d${sidesLabel}${bonus !== 0 ? (bonus > 0 ? '+' + bonus : bonus) : ''}`;
     // The roll lands in the chat feed directly below the dice panel, so there is
     // no separate local readout (the old #nar-roll-result element no longer exists).
-    postToSharedChat({ type: 'dice', label, total, rolls, bonus: 0, notation: label });
+    // `bonus` is the bonus: it was sent as 0 with the total already including
+    // it, so the card's tray did not add up to its own number.
+    postToSharedChat({ type: 'dice', label, total, rolls, bonus, notation: label, time: chatTimestamp() });
 });
 
 // ── GENERATORS: MONSTER ───────────────────────────────────────────────────────
@@ -2024,8 +2079,9 @@ function subPL(text, pl) {
 function npcEquipEntry(n) {
     const weapon    = LOOT_DATA?.weapons?.find(w => w.name === n.equipment);
     const checkMod  = parseInt(n.phys, 10) || 0;
-    const d20       = Math.ceil(Math.random() * 20);
-    const d20Total  = d20 + checkMod;
+    const roll = C20check(checkMod);
+    const d20 = roll.kept;
+    const d20Total = roll.total;
     if (weapon?.damage) {
         const damageType = weapon.damageType || '';
         return {
@@ -2033,7 +2089,7 @@ function npcEquipEntry(n) {
             weaponName: weapon.name,
             checkLabel: weapon.check?.split(',')[0]?.trim() || 'Physical',
             checkMod, attackBonus: weapon.attackBonus || 0,
-            rollNote: `d20(${d20})`, d20Total, rollType: 'flat',
+            rollNote: `d20(${d20})`, d20Total, rollType: 'flat', kept: roll.kept, crit: roll.crit,
             damageRoll: rollDiceNotation(weapon.damage),
             damageType, range: weapon.range || '',
             tableRolls: autoTableRolls(d20Total, damageType),
@@ -2050,14 +2106,15 @@ function npcEquipEntry(n) {
 
 function charItemRollEntry(c, item) {
     const checkMod = parseInt(c.phys, 10) || parseInt(c.plPhys, 10) || 0;
-    const d20      = Math.ceil(Math.random() * 20);
-    const d20Total = d20 + checkMod;
+    const roll = C20check(checkMod);
+    const d20 = roll.kept;
+    const d20Total = roll.total;
     const damageType = item.damageType || '';
     return {
         type: 'weapon-attack', charName: c.name, monsterName: c.name,
         weaponName: item.name,
         checkLabel: item.check || 'Physical', checkMod, attackBonus: 0,
-        rollNote: `d20(${d20})`, d20Total, rollType: 'flat',
+        rollNote: `d20(${d20})`, d20Total, rollType: 'flat', kept: roll.kept, crit: roll.crit,
         damageRoll: rollDiceNotation(item.damage),
         damageType, range: item.range || '',
         tableRolls: autoTableRolls(d20Total, damageType),
@@ -2067,14 +2124,15 @@ function charItemRollEntry(c, item) {
 
 function monsterAttackEntry(m, atk, atkType) {
     const checkMod = m.check_physical || 0;
-    const d20 = Math.ceil(Math.random() * 20);
-    const d20Total = d20 + checkMod;
+    const roll = C20check(checkMod);
+    const d20 = roll.kept;
+    const d20Total = roll.total;
     const damageType = atk.damage_type || atk.type || '';
     return {
         type: 'weapon-attack', monsterName: m.name, charName: m.name,
         weaponName: atk.name,
         checkLabel: 'PHYSICAL', checkMod, attackBonus: 0,
-        rollNote: `d20(${d20})`, d20Total, rollType: 'flat',
+        rollNote: `d20(${d20})`, d20Total, rollType: 'flat', kept: roll.kept, crit: roll.crit,
         damageRoll: rollDiceNotation(atk.damage),
         damageType, range: atkType === 'melee' ? 'Melee' : 'Ranged',
         tableRolls: autoTableRolls(d20Total, damageType),
@@ -2085,8 +2143,9 @@ function monsterAttackEntry(m, atk, atkType) {
 function monsterSpellEntry(m, sp, ef) {
     const checkMod = m.check_mental || 0;
     const pl = m.pl || 0;
-    const d20 = Math.ceil(Math.random() * 20);
-    const d20Total = d20 + checkMod;
+    const roll = C20check(checkMod);
+    const d20 = roll.kept;
+    const d20Total = roll.total;
     const desc = subPL(ef.effect, pl);
     const diceRolls = extractAndRollDice(desc);
     const damageType = ef.type || '';
@@ -2094,7 +2153,7 @@ function monsterSpellEntry(m, sp, ef) {
         type: 'weapon-attack', monsterName: m.name, charName: m.name,
         weaponName: `✨ ${sp.name} - ${ef.intent}`,
         checkLabel: 'MENTAL', checkMod, attackBonus: 0,
-        rollNote: `d20(${d20})`, d20Total, rollType: 'flat',
+        rollNote: `d20(${d20})`, d20Total, rollType: 'flat', kept: roll.kept, crit: roll.crit,
         damageRoll: diceRolls[0] || null,
         damageType, range: ef.range || '', properties: ef.area || '',
         desc, tableRolls: autoTableRolls(d20Total, damageType),
@@ -2316,7 +2375,7 @@ function monsterStatblockHtml(m) {
             <p class="gen-mon-feature-effect">${f.effect}</p>
         </div>`).join('');
 
-    return `<div class="gen-mon-meta">${[m.size, m.origin, m.rarity, m.environment, m.behavior].filter(Boolean).join(' · ')}</div>
+    return `<div class="gen-mon-meta">${[m.size, m.origin, m.rarity, m.environment, m.behavior, m.silver ? '🜛 Silver-vulnerable' : ''].filter(Boolean).join(' · ')}</div>
         ${m.motivation ? `<div class="gen-mon-motivation">Motif: ${m.motivation}</div>` : ''}
         ${moveParts.length ? `<div class="gen-mon-move">${moveParts.join(' / ')}</div>` : ''}
         ${m.description ? `<div class="gen-mon-desc">${m.description}</div>` : ''}
@@ -2481,7 +2540,8 @@ function spendThreat(e, key) {
     });
 }
 
-function monsterHp(m) { return (nar.monPlOverrides?.[m?.name] ?? m?.pl ?? 1) ** 2; }
+// PL squared, by the shared rule Gaslight's minions use (scripts/check20/rules.js).
+function monsterHp(m) { return window.Check20.woundsFromPL(nar.monPlOverrides?.[m?.name] ?? m?.pl ?? 1); }
 
 function getMonster(name) { return GEN_MONSTERS.find(m => m.name === name) || null; }
 
@@ -2667,7 +2727,7 @@ function renderGenMonsterList() {
             postToSharedChat({
                 type: 'feature',
                 name: m.name,
-                tags: [m.size, m.origin, m.rarity, `PL ${m.pl}`, `Ph +${m.check_physical}`, `Mt +${m.check_mental}`].filter(Boolean),
+                tags: [m.size, m.origin, m.rarity, `PL ${m.pl}`, `Ph +${m.check_physical}`, `Mt +${m.check_mental}`, m.silver ? '🜛 Silver' : ''].filter(Boolean),
                 desc: m.description || m.motivation || '',
                 time: chatTimestamp(),
                 diceRolls: [],
@@ -2680,18 +2740,10 @@ function renderGenMonsterList() {
         btn.addEventListener('click', () => {
             const m = getMonster(btn.dataset.monRoll);
             if (!m) return;
-            const checkMod = m.check_physical || 0;
-            const d20 = Math.ceil(Math.random() * 20);
-            const d20Total = d20 + checkMod;
+            // A roll message carries `total`; this one sent only `d20Total`,
+            // which is a weapon-attack field, so the card had no number.
             postToSharedChat({
-                type: 'roll',
-                charName: m.name,
-                label: 'Physical',
-                mod: checkMod,
-                rollNote: `d20(${d20})`,
-                d20Total,
-                rollType: 'flat',
-                conditions: [],
+                ...window.Check20.rollMessage({ charName: m.name, label: 'Physical', mod: m.check_physical || 0 }),
                 time: chatTimestamp(),
             });
             setActivePanel('chat');
@@ -2865,7 +2917,7 @@ let GEN_WORLD    = null;
 let GEN_SPECIES  = null;
 let worldLoaded  = false;
 
-const LOYALTY_TABLE = ['Loyal', 'Friendly', 'Neutral', 'Wary', 'Suspicious', 'Hostile', 'Conflicted', 'Opportunistic'];
+const DISPOSITION_TABLE = ['Loyal', 'Friendly', 'Neutral', 'Wary', 'Suspicious', 'Hostile', 'Conflicted', 'Opportunistic'];
 
 async function ensureWorld() {
     if (worldLoaded) return;
@@ -2942,7 +2994,7 @@ function generateNpc() {
         religion:   pick(GEN_WORLD.gods),
         item:       pick(GEN_WORLD.signatureItems),
         motivation: pick(GEN_WORLD.motivations),
-        loyalty:    pick(LOYALTY_TABLE),
+        disposition: pick(DISPOSITION_TABLE),
     };
 }
 
@@ -2959,7 +3011,7 @@ function generateLocation() {
 }
 
 function npcToJournalText(n) {
-    return `\n--- NPC: ${n.name} ---\nSpecies: ${n.species}\nFaction: ${n.faction} from ${n.habitat}\nReligion: ${n.religion}\nItem: ${n.item}\nMotivation: ${n.motivation}\nLoyalty: ${n.loyalty}\n`;
+    return `\n--- NPC: ${n.name} ---\nSpecies: ${n.species}\nFaction: ${n.faction} from ${n.habitat}\nReligion: ${n.religion}\nItem: ${n.item}\nMotivation: ${n.motivation}\nDisposition: ${npcDisposition(n)}\n`;
 }
 
 function locationToJournalText(l) {
@@ -2973,7 +3025,7 @@ function saveNpcToJournal(n) {
         pl: '', phys: '', ment: '', hp: '',
         notes:         `${n.species} · ${n.faction}`,
         equipment:     n.item || '',
-        narratorNotes: `${n.motivation} · ${n.loyalty}`,
+        narratorNotes: `${n.motivation} · ${npcDisposition(n)}`,
     });
     saveNar(); renderCharacters();
     setActivePanel('party');
@@ -2990,10 +3042,13 @@ function escAttr(s) {
     return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
 }
 
-// Source table behind each editable NPC field. Loyalty keeps its table order
+// An NPC saved before the word was renamed keeps it under `loyalty`.
+function npcDisposition(n) { return n.disposition ?? n.loyalty ?? ''; }
+
+// Source table behind each editable NPC field. Disposition keeps its table order
 // (Loyal → Hostile); the rest are deduped + sorted so they're scannable.
 function npcFieldPool(field) {
-    if (field === 'loyalty') return LOYALTY_TABLE;
+    if (field === 'disposition') return DISPOSITION_TABLE;
     if (!GEN_WORLD) return [];
     const raw =
         field === 'species'    ? (GEN_SPECIES?.species || []).map(formatSpeciesName) :
@@ -3024,7 +3079,7 @@ function refreshNpcHead(n) {
     card.querySelector('.gen-npc-species').textContent = n.species || '';
     card.querySelector('.gen-npc-faction').textContent = n.faction || '';
     const loy = card.querySelector('.gen-npc-loyalty');
-    if (loy) { loy.textContent = n.loyalty || ''; loy.dataset.loyalty = (n.loyalty || '').toLowerCase(); }
+    if (loy) { loy.textContent = npcDisposition(n); loy.dataset.loyalty = npcDisposition(n).toLowerCase(); }
 }
 
 function renderGenNpcList() {
@@ -3054,12 +3109,14 @@ function renderGenNpcList() {
     const ROWS = [
         ['Species',    'species'],
         ['Faction',    'faction'],
-        ['Loyalty',    'loyalty'],
+        ['Disposition', 'disposition'],
         ['Religion',   'religion'],
         ['From',       'habitat'],
         ['Item',       'item'],
         ['Motivation', 'motivation'],
     ];
+
+    for (const n of nar.genNpcs) n.disposition ??= n.loyalty;
 
     el.innerHTML = nar.genNpcs.map(n => `
         <details class="gen-npc-card" id="gnpc-${n.id}">
@@ -3070,7 +3127,7 @@ function renderGenNpcList() {
                 </div>
                 <div class="gen-npc-tags">
                     <span class="gen-npc-faction">${n.faction}</span>
-                    <span class="gen-npc-loyalty" data-loyalty="${(n.loyalty||'').toLowerCase()}">${n.loyalty}</span>
+                    <span class="gen-npc-loyalty" data-loyalty="${npcDisposition(n).toLowerCase()}">${npcDisposition(n)}</span>
                 </div>
                 <div class="gen-npc-btns">
                     <button class="gen-npc-save" data-npc-id="${n.id}">+ Party</button>
@@ -3441,7 +3498,7 @@ function renderGenGodList() {
                     <span class="gen-mon-group">${words.slice(0, 3).join(' · ')}</span>
                 </div>
                 <div class="gen-mon-stats">
-                    <span>Rank <strong>${g.rank ?? '-'}</strong></span>
+                    <span>${typeof godTier === 'function' && godTier(g.rank) ? godTier(g.rank).name + ' &middot; ' : ''}Rank <strong>${g.rank ?? '-'}</strong></span>
                 </div>
                 <div class="gen-mon-card-btns">
                     <button class="gen-mon-toggle" data-cid="${cid}">▾</button>
@@ -3492,7 +3549,7 @@ function renderGenGodList() {
             const words = (g.words || '').split(',').map(w => w.trim()).filter(Boolean);
             postToSharedChat({
                 type: 'feature', name: g.name,
-                tags: [`Rank ${g.rank ?? '-'}`, ...(g.location ? [g.location] : []), ...words.slice(0, 3)],
+                tags: [...(typeof godTier === 'function' && godTier(g.rank) ? [godTier(g.rank).name] : []), `Rank ${g.rank ?? '-'}`, ...(g.location ? [g.location] : []), ...words.slice(0, 3)],
                 desc: g.desc || '',
                 time: chatTimestamp(), diceRolls: [],
             });
@@ -3761,7 +3818,16 @@ function generateMundane() {
 // weapon/armor/item (so it carries genuine stats), filtered by the type + rarity
 // pickers, and the naming prefix is the one linked to the rolled effect.
 function generateEnchanted() {
-    if (!GEN_ENCHGEN) return null;
+    // Bailing silently here meant a failed data load looked like a dead button.
+    // The toast is called through a guard on purpose: this branch exists because
+    // a script failed to load, and chat-watch.js could be the one that failed.
+    const warn = (log, msg) => {
+        console.warn('[enchanted] ' + log);
+        if (typeof showChatToast === 'function') showChatToast(msg, 'Check your connection and reload');
+        return null;
+    };
+    if (!GEN_ENCHGEN) return warn('commerce data not loaded - see ensureCommerce()', 'Item data not loaded');
+    if (typeof ARC_VOCAB === 'undefined') return warn('arc-vocab.js did not load', 'Rarity data not loaded');
 
     const tp = document.getElementById('ench-type-pick')?.value   || 'any';
     const rp = document.getElementById('ench-rarity-pick')?.value || 'any';
@@ -4212,11 +4278,7 @@ document.getElementById('btn-gen-hex')?.addEventListener('click', () => {
 function listenToSharedChat(code) {
     if (chatUnsubscribe) chatUnsubscribe();
     const arc = window.__arc;
-    const q   = arc.query(
-        arc.collection(arc.db, 'rooms', code, 'chat'),
-        arc.orderBy('postedAt', 'desc'),
-        arc.limit(60)
-    );
+    const q   = arc.roomChatQuery(code, 60);   // scripts/firebase.js
     // The query keeps only the newest 60, so once a room passes 60 messages
     // snap.docs.length stops growing and a count comparison never fires again -
     // which silently killed the badge, the toast and the OS notification.
@@ -4288,25 +4350,7 @@ document.addEventListener('chat-report', async ({ detail }) => {
     if (!arc?.db || !arc?.uid || !currentRoomCode) return;
     const { chatMsgId, reason, reasonNote } = detail;
     const msg = fbSharedChat.find(m => m.id === chatMsgId);
-    if (!msg) return;
-    try {
-        await arc.setDoc(arc.doc(arc.db, 'reports', crypto.randomUUID()), {
-            status:        'open',
-            reason,
-            reasonNote:    reasonNote || null,
-            chatRoom:      currentRoomCode,
-            chatMsgId,
-            chatMsgText:   msg.text ?? null,
-            chatMsgAuthor: msg.author ?? null,
-            chatMsgUid:    msg.uid ?? null,
-            chatMsgType:   msg.type ?? null,
-            reportedBy:    arc.uid,
-            reportedAt:    arc.serverTimestamp(),
-            resolvedBy:    null,
-            resolvedAt:    null,
-            resolutionNote: null,
-        });
-    } catch(e) { console.error('[ARC] report failed:', e); }
+    if (msg) await arcSubmitReport(currentRoomCode, msg, reason, reasonNote);
 });
 
 async function postToSharedChat(entry) {
@@ -4340,14 +4384,16 @@ function renderNarChat() {
     if (wasAtTop && scroller) scroller.scrollTop = 0;
 }
 
+// One card with every roll, in the shared 'table' shape the table and the
+// Companion post (scripts/check20/rulesref.js tableRoll). It was one d6
+// 'dmg-table' card per roll here; cards.js still draws that old type for
+// messages already in a room's chat (batch 17).
 function rollNarDamageTable(damageType, count) {
-    const table = window.damageData?.[damageType];
-    if (!table) return;
-    for (let i = 0; i < count; i++) {
-        const roll   = Math.ceil(Math.random() * 6);
-        const result = table.entries[roll - 1] || '-';
-        postToSharedChat({ type: 'dmg-table', damageType, roll, result, time: chatTimestamp() });
-    }
+    const msg = window.Check20?.tableRoll?.(window.damageData || {}, damageType, {
+        times: count, charName: 'Narrator', effectOf: r => narCondEffects[r] || '',
+    });
+    if (!msg) return;
+    postToSharedChat({ ...msg, time: chatTimestamp() });
 }
 
 document.getElementById('nar-chat-log')?.addEventListener('click', async e => {
@@ -4374,7 +4420,7 @@ document.getElementById('nar-chat-log')?.addEventListener('click', async e => {
         return;
     }
     // Poll vote
-    const pollOptBtn = e.target.closest('.poll-opt-btn');
+    const pollOptBtn = e.target.closest('[data-c20="vote"]');
     if (pollOptBtn && window.__arc && currentRoomCode) {
         const arc    = window.__arc;
         const pollId = pollOptBtn.dataset.pollId;
@@ -4402,21 +4448,12 @@ document.getElementById('nar-chat-log')?.addEventListener('click', async e => {
         }
         return;
     }
-    // Expand/collapse description
-    const expandBtn = e.target.closest('.chat-expand-btn');
-    if (expandBtn) {
-        const body = expandBtn.previousElementSibling;
-        if (body) {
-            const collapsed = body.classList.toggle('is-clamped');
-            expandBtn.textContent = collapsed ? '▼ Show more' : '▲ Show less';
-        }
-        return;
-    }
+    // Show more on a long card is chat-cards.js's own document-wide handler.
     // Damage table roll
-    const tableBtn = e.target.closest('.dmg-table-btn');
+    const tableBtn = e.target.closest('[data-c20="dmgtable"]');
     if (tableBtn) {
         const rolls = parseInt(tableBtn.dataset.rolls, 10) || 1;
-        rollNarDamageTable(tableBtn.dataset.dmgType, rolls);
+        rollNarDamageTable(tableBtn.dataset.type, rolls);
         setActivePanel('chat');
     }
 });
@@ -4426,51 +4463,36 @@ function buildSharedChatCard(m) {
         const undoBtn = m.id ? `<button class="chat-undo-btn" data-chat-id="${m.id}" title="Restore message" type="button">↩ Undo</button>` : '';
         return `<li class="chat-msg-wrap chat-msg--removed" data-chat-id="${m.id || ''}">${undoBtn}<span class="chat-removed-text">- removed -</span></li>`;
     }
-    if (m.type === 'system') {
-        return `<li class="chat-msg-wrap chat-system-msg" data-chat-id="${m.id || ''}"><span class="chat-sys-text">- ${m.text || ''} -</span></li>`;
+    // The table's system lines are 'sys'; the phone's are 'system'.
+    if (m.type === 'system' || m.type === 'sys') {
+        return `<li class="chat-msg-wrap chat-system-msg" data-chat-id="${m.id || ''}"><span class="chat-sys-text">- ${parseInline(m.text || '')} -</span></li>`;
     }
-    if (m.type === 'poll') {
-        const deleteBtn = m.id ? `<button class="chat-delete-btn" data-chat-id="${m.id}" title="Delete poll" type="button">✕</button>` : '';
-        return `<li class="chat-msg-wrap" data-chat-id="${m.id || ''}">${deleteBtn}<div class="shared-author shared-author--nar">◆ Poll</div>${renderPollCard(m, window.__arc?.uid)}</li>`;
-    }
+    // Every type either app posts goes through the shared card
+    // (scripts/check20/cards.js via renderChatCard), the Gaslight table's
+    // notes, damage-table cards and rounds included. The narrator page has no
+    // Provoke post of its own, so that is a line rather than a button.
     const isNar  = m.isNarrator;
-    const isRoll = ['roll','dice','weapon-attack'].includes(m.type);
-    const badge  = authorBadge(m);
-
-    // Narrator cards get tinted class based on type
+    const isRoll = ['roll', 'dice', 'weapon-attack'].includes(m.type);
+    const plain  = !isChatCard(m);
+    const badge  = m.type === 'poll' ? '<div class="shared-author shared-author--nar">◆ Poll</div>'
+        : ['turn', 'round', 'initiative-call'].includes(m.type) ? '' : authorBadge(m);
     const narClass = isNar ? (isRoll ? ' scard--nar-roll' : ' scard--nar-text') : '';
-
-    let cardHtml = '';
-    if (m.type === 'weapon-attack') {
-        cardHtml = renderWeaponAttackEntry(m);
-    } else if (m.type === 'roll' && m.total !== undefined) {
-        cardHtml = renderRollEntry(m);
-    } else if (m.type === 'feature') {
-        cardHtml = renderFeatureEntry(m);
-    } else if (m.type === 'dmg-table') {
-        cardHtml = renderDmgTableEntry(m);
-    } else if (m.type === 'dice') {
-        cardHtml = renderDiceEntry(m);
-    } else if (m.type === 'recovery') {
-        cardHtml = renderRecoveryEntry(m);
-    } else if (m.type === 'initiative-call') {
-        cardHtml = renderInitiativeCallEntry(m);
-    } else if (m.type === 'turn') {
-        cardHtml = renderTurnEntry(m);
-    } else {
-        const emojiOnly = isEmojiOnly(m.text);
-        cardHtml = emojiOnly
-            ? `<div class="chat-entry--msg"><span class="chat-time">${m.time || ''}</span><div class="chat-emoji-block"><span class="chat-text chat-emoji-big">${parseInline(m.text)}</span>${EMOJI_REACTIONS_HTML}</div></div>`
-            : `<div class="chat-entry--msg"><span class="chat-time">${m.time || ''}</span>${renderChatText(m.text)}</div>`;
-    }
+    const cardHtml = renderChatCard(m, { provokeButton: false, initiative: false });
+    const wrapCls  = plain ? ' chat-entry--msg' : '';
 
     const deleteBtn = m.id
         ? `<button class="chat-delete-btn" data-chat-id="${m.id}" title="Delete message" type="button">✕</button>`
         : '';
-    const reactionBar = (m.id && m.type !== 'turn')
+    const reactionBar = (m.id && window.Check20?.reactable(m))
         ? buildReactionBar(m, window.__arc?.uid)
         : '';
-    return `<li class="chat-msg-wrap ${narClass.trim()}" data-chat-id="${m.id || ''}">${deleteBtn}${badge}${cardHtml}${reactionBar}</li>`;
+    return `<li class="chat-msg-wrap ${narClass.trim()}${wrapCls}" data-chat-id="${m.id || ''}">${deleteBtn}${badge}${cardHtml}${reactionBar}</li>`;
+}
+
+// A plain message or system line, rather than a card: those keep the page's
+// bubble around them.
+function isChatCard(m) {
+    return !['msg', 'sys', 'system'].includes(m?.type || 'msg') && (window.Check20?.CARD_TYPES || []).includes(m?.type);
 }
 
 async function toggleNarReaction(msgId, emoji) {
@@ -4794,8 +4816,23 @@ let handoutsUnsubscribe = null;
 let roomUnsubscribe   = null;
 let chatUnsubscribe   = null;
 
+// Arriving from home's "that room doesn't exist - start one as Narrator?" offer.
+// Waits for auth so the gate inside createRoom() can make a real decision.
 document.addEventListener('arc:firebase-ready', () => {
-    if (currentRoomCode) restoreRoom(currentRoomCode);
+    if (new URLSearchParams(location.search).get('new') !== '1') return;
+    history.replaceState(null, '', location.pathname);   // don't re-fire on reload
+    if (window.ArcAuth?.require('run a room')) openCreateRoomDialog();
+});
+
+document.addEventListener('arc:firebase-ready', () => {
+    if (!currentRoomCode) return;
+    // Leftover pointer from an old anonymous session - it can never reconnect.
+    if (!window.ArcAuth?.isSignedIn()) {
+        currentRoomCode = null;
+        localStorage.removeItem('arc-narrator-room');
+        return;
+    }
+    restoreRoom(currentRoomCode);
 });
 
 function genRoomCode() {
@@ -4805,6 +4842,10 @@ function genRoomCode() {
 
 async function createRoom(name = '', welcomeMsg = '') {
     const arc = window.__arc;
+    // Running a table for other people needs an account. Prep work - the
+    // journal, generators, the monster book - does not, so the gate sits here
+    // rather than on the page.
+    if (!window.ArcAuth?.require('run a room')) return;
     if (!arc?.db || !arc?.uid) { alert('Still connecting - try again in a moment.'); return; }
 
     const code = genRoomCode();
@@ -4898,6 +4939,11 @@ function listenToRoomDoc(code) {
         snap => {
             const data = snap.data() || {};
             fbGold = data.gold ?? 0;
+            roomEncounterOwner = {
+                owner: data.encounterOwner || null,
+                at: Number(data.encounterAt) || 0,
+                count: Array.isArray(data.encounter) ? data.encounter.length : 0,
+            };
             const valEl = document.getElementById('party-gold-val');
             if (valEl) valEl.textContent = fbGold;
 
@@ -5013,6 +5059,7 @@ async function closeRoom(code) {
     try {
         await arc.updateDoc(arc.doc(arc.db, 'rooms', code), { status: 'closed' });
     } catch (e) { console.error('[ARC] closeRoom failed:', e); return; }
+    await clearSheetCopies(arc, code);
 
     // Closing the room you're running tears the live session down too
     if (code === currentRoomCode) {
@@ -5156,6 +5203,17 @@ function updateChatInputState() {
     }
     if (sendBtn) sendBtn.disabled = !hasRoom;
 }
+
+// The one link to paste in Discord. Same function as the table's Invite button.
+document.getElementById('btn-copy-invite')?.addEventListener('click', async e => {
+    const btn  = e.currentTarget;
+    const orig = btn.textContent;
+    const say  = t => { btn.textContent = t; setTimeout(() => { btn.textContent = orig; }, 1500); };
+    if (!currentRoomCode || !window.Check20?.inviteUrl) { say('Open a room first'); return; }
+    const url = window.Check20.inviteUrl(currentRoomCode, location.href);
+    try { await navigator.clipboard.writeText(url); say('Link copied'); }
+    catch { window.prompt('Copy this link:', url); }
+});
 
 document.getElementById('room-code-badge')?.addEventListener('click', () => {
     if (!currentRoomCode) return;

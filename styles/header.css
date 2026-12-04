@@ -1,0 +1,801 @@
+/* ═══════════════════════════════════════════════════════════
+   SITE HEADER  -  art-deco noir bar, pinned to the top
+   Loaded by scripts/header.js. Everything is scoped to .deco-bar
+   so main.css's generic details/summary/nav rules don't leak in.
+   ═══════════════════════════════════════════════════════════ */
+
+:root {
+    --site-header-h: 60px;
+
+    --deco-ink: #0a0907;
+    --deco-lacquer: #15120d;
+    --deco-lacquer-hi: #2a241a;
+    --deco-gold: #c9a24a;
+    --deco-gold-hi: #f2d98f;
+    --deco-gold-lo: #6b5222;
+    --deco-cream: #e6d3a8;
+    --deco-jade: #5fa58c;
+    --deco-jade-lo: #1f4a3d;
+
+    --deco-display: "Limelight", "Playfair Display", serif;
+    --deco-label: "Josefin Sans", "Candara", sans-serif;
+
+    /* chamfered box: corners clipped at 45 degrees */
+    --deco-chamfer: polygon(8px 0, calc(100% - 8px) 0, 100% 8px, 100% calc(100% - 8px),
+            calc(100% - 8px) 100%, 8px 100%, 0 calc(100% - 8px), 0 8px);
+}
+
+/* The placeholder is what sticks: it is a direct child of body, so it can.
+   min-height reserves the space before the header arrives, so nothing jumps. */
+#header-placeholder {
+    position: sticky;
+    top: 0;
+    z-index: 900;
+    min-height: var(--site-header-h);
+}
+
+/* ── The bar ── */
+.deco-bar {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    height: var(--site-header-h);
+    padding: 0 18px 0 var(--deco-bar-inset, 18px);
+    box-sizing: border-box;
+    background:
+        linear-gradient(to bottom, #1d1913 0%, var(--deco-lacquer) 45%, var(--deco-ink) 100%);
+    border-top: 2px solid var(--deco-gold-lo);
+    border-bottom: 4px double var(--deco-gold);
+    box-shadow:
+        inset 0 1px 0 rgba(242, 217, 143, .12),
+        0 6px 18px rgba(0, 0, 0, .85);
+    font-family: var(--deco-label);
+    text-shadow: none;
+    color: var(--deco-cream);
+}
+
+/* stepped ziggurat hanging off the bottom rule, centred */
+.deco-bar::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    bottom: -14px;
+    width: 64px;
+    height: 10px;
+    transform: translateX(-50%);
+    background: linear-gradient(var(--deco-gold-hi), var(--deco-gold) 60%, var(--deco-gold-lo));
+    clip-path: polygon(0 0, 100% 0, 85% 40%, 70% 40%, 60% 100%, 40% 100%, 30% 40%, 15% 40%);
+    pointer-events: none;
+}
+
+/* ── Title plaque ── */
+.deco-plaque {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    height: 42px;
+    padding: 0 22px 0 14px;
+    flex-shrink: 1;
+    min-width: 0;
+    text-decoration: none;
+    background: linear-gradient(135deg, var(--deco-gold-hi), var(--deco-gold) 40%, var(--deco-gold-lo));
+    clip-path: var(--deco-chamfer);
+}
+
+/* inner black face, inset 2px from the gold frame */
+.deco-plaque::before {
+    content: "";
+    position: absolute;
+    inset: 2px;
+    background: linear-gradient(var(--deco-lacquer-hi), var(--deco-ink));
+    clip-path: polygon(7px 0, calc(100% - 7px) 0, 100% 7px, 100% calc(100% - 7px),
+            calc(100% - 7px) 100%, 7px 100%, 0 calc(100% - 7px), 0 7px);
+    box-shadow: inset 0 0 0 1px rgba(201, 162, 74, .35);
+}
+
+/* d20 badge */
+.deco-plaque__die {
+    position: relative;
+    flex: none;
+    width: 26px;
+    height: 26px;
+    fill: none;
+    stroke: var(--deco-gold);
+    stroke-width: 1.4;
+    stroke-linejoin: round;
+    filter: drop-shadow(0 1px 0 #000);
+    transition: transform .25s ease, stroke .25s ease;
+}
+
+.deco-plaque__die .face { fill: rgba(201, 162, 74, .22); stroke: var(--deco-gold-hi); }
+
+.deco-bar .header-title {
+    position: relative;
+    margin: 0;
+    font-family: var(--deco-display);
+    font-size: 1.45rem;
+    font-weight: 400;
+    letter-spacing: .16em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    background: linear-gradient(to bottom, var(--deco-gold-hi) 20%, var(--deco-gold) 55%, #9a7428);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    cursor: pointer;
+    filter: drop-shadow(0 1px 0 #000);
+}
+
+.deco-plaque:hover .deco-plaque__die { transform: rotate(60deg); stroke: var(--deco-gold-hi); }
+.deco-plaque:hover .header-title { filter: drop-shadow(0 0 6px rgba(242, 217, 143, .45)); }
+
+/* ── Nav row ── */
+/* main.css styles every <nav> as a boxed column for the old dropdowns; undo that here. */
+.deco-bar .deco-nav {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 6px;
+    margin: 0 0 0 auto;
+    padding: 0;
+    background: none;
+    border-radius: 0;
+}
+
+.deco-bar .deco-nav a { border-radius: 0; text-align: left; }
+.deco-bar .deco-tab--link:hover { background: linear-gradient(to bottom, var(--deco-lacquer-hi), var(--deco-lacquer) 55%, var(--deco-ink)); }
+
+.deco-drawer-head { display: none; }
+
+.deco-divider {
+    width: 10px;
+    height: 10px;
+    margin: 0 6px;
+    background: var(--deco-gold);
+    transform: rotate(45deg);
+    box-shadow: 0 0 0 3px var(--deco-ink), 0 0 0 4px var(--deco-gold-lo);
+}
+
+/* reset main.css's global details/summary styling */
+.deco-bar details,
+.deco-bar summary {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    background: none;
+    overflow: visible;
+    transition: none;
+}
+
+.deco-menu { position: relative; }
+
+.deco-bar summary::-webkit-details-marker { display: none; }
+.deco-bar summary { list-style: none; }
+
+/* ── Chunky beveled tabs ── */
+.deco-bar .deco-tab {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 38px;
+    padding: 2px 16px 0;
+    box-sizing: border-box;
+    font-family: var(--deco-label);
+    font-size: .82rem;
+    font-weight: 700;
+    letter-spacing: .16em;
+    text-transform: uppercase;
+    text-decoration: none;
+    color: var(--deco-cream);
+    cursor: pointer;
+    user-select: none;
+    background: linear-gradient(to bottom, var(--deco-lacquer-hi), var(--deco-lacquer) 55%, var(--deco-ink));
+    clip-path: var(--deco-chamfer);
+    box-shadow:
+        inset 0 0 0 1px var(--deco-gold-lo),
+        inset 0 2px 0 rgba(242, 217, 143, .16),
+        inset 0 -3px 0 rgba(0, 0, 0, .6);
+    transition: color .15s ease, box-shadow .15s ease, background .15s ease;
+}
+
+/* little drop chevron on dropdown tabs */
+.deco-bar summary.deco-tab::after {
+    content: "";
+    width: 7px;
+    height: 7px;
+    margin-top: -4px;
+    border-right: 2px solid currentColor;
+    border-bottom: 2px solid currentColor;
+    transform: rotate(45deg);
+    opacity: .7;
+    transition: transform .2s ease;
+}
+
+.deco-bar .deco-tab:hover,
+.deco-bar .deco-tab:focus-visible {
+    color: var(--deco-gold-hi);
+    outline: none;
+    box-shadow:
+        inset 0 0 0 1px var(--deco-gold),
+        inset 0 2px 0 rgba(242, 217, 143, .28),
+        inset 0 -3px 0 rgba(0, 0, 0, .6),
+        inset 0 0 14px rgba(201, 162, 74, .18);
+}
+
+/* pressed: bevel inverts, gold bar along the bottom */
+.deco-bar .deco-menu[open] > .deco-tab {
+    color: var(--deco-ink);
+    background: linear-gradient(to bottom, var(--deco-gold-lo), var(--deco-gold) 70%, var(--deco-gold-hi));
+    box-shadow:
+        inset 0 0 0 1px var(--deco-gold-hi),
+        inset 0 3px 4px rgba(0, 0, 0, .45);
+}
+
+.deco-bar .deco-menu[open] > summary.deco-tab::after {
+    transform: rotate(-135deg);
+    margin-top: 4px;
+}
+
+/* current section: gold underline */
+.deco-bar .deco-menu.is-current > .deco-tab::before,
+.deco-bar .deco-tab--link[aria-current="page"]::before {
+    content: "";
+    position: absolute;
+    left: 14px;
+    right: 14px;
+    bottom: 5px;
+    height: 2px;
+    background: var(--deco-gold);
+}
+
+.deco-bar .deco-tab--jade {
+    color: #a9dcc9;
+    box-shadow:
+        inset 0 0 0 1px var(--deco-jade-lo),
+        inset 0 2px 0 rgba(169, 220, 201, .16),
+        inset 0 -3px 0 rgba(0, 0, 0, .6);
+}
+
+.deco-bar .deco-tab--jade:hover {
+    color: #d3f2e6;
+    box-shadow:
+        inset 0 0 0 1px var(--deco-jade),
+        inset 0 2px 0 rgba(169, 220, 201, .28),
+        inset 0 0 14px rgba(95, 165, 140, .25);
+}
+
+.deco-bar .deco-menu[open] > .deco-tab--jade {
+    background: linear-gradient(to bottom, var(--deco-jade-lo), var(--deco-jade) 70%, #a9dcc9);
+    box-shadow: inset 0 0 0 1px #a9dcc9, inset 0 3px 4px rgba(0, 0, 0, .45);
+}
+
+/* ── Dropdown panels (float over the page, never push it) ── */
+.deco-panel {
+    position: absolute;
+    top: calc(100% + 14px);
+    left: 50%;
+    min-width: 250px;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    background: linear-gradient(var(--deco-lacquer), var(--deco-ink));
+    border: 2px solid var(--deco-gold);
+    outline: 1px solid var(--deco-gold-lo);
+    outline-offset: -7px;
+    box-shadow: 0 14px 30px rgba(0, 0, 0, .9), 0 0 0 4px var(--deco-ink);
+    transform: translateX(-50%);
+    animation: deco-drop .16s ease-out;
+    z-index: 2;
+}
+
+.deco-menu--right .deco-panel {
+    left: auto;
+    right: 0;
+    transform: none;
+    animation-name: deco-drop-right;
+}
+
+/* stepped notch pointing up at the tab */
+.deco-panel::before {
+    content: "";
+    position: absolute;
+    top: -12px;
+    left: 50%;
+    width: 22px;
+    height: 10px;
+    transform: translateX(-50%);
+    background: var(--deco-gold);
+    clip-path: polygon(50% 0, 100% 100%, 0 100%);
+}
+
+.deco-menu--right .deco-panel::before { left: auto; right: 22px; transform: none; }
+
+.deco-bar .deco-panel a {
+    position: relative;
+    display: block;
+    padding: 10px 14px 9px 26px;
+    font-family: var(--deco-label);
+    font-size: .88rem;
+    font-weight: 600;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    text-decoration: none;
+    white-space: nowrap;
+    color: var(--deco-cream);
+    border-bottom: 1px solid rgba(107, 82, 34, .45);
+    transition: background .12s ease, color .12s ease;
+}
+
+.deco-bar .deco-panel a:last-child { border-bottom: 0; }
+
+.deco-bar .deco-panel a::before {
+    content: "";
+    position: absolute;
+    left: 10px;
+    top: 50%;
+    width: 6px;
+    height: 6px;
+    margin-top: -4px;
+    background: var(--deco-gold-lo);
+    transform: rotate(45deg);
+    transition: background .12s ease;
+}
+
+.deco-bar .deco-panel a:hover,
+.deco-bar .deco-panel a:focus-visible {
+    outline: none;
+    color: var(--deco-ink);
+    background: linear-gradient(90deg, var(--deco-gold-hi), var(--deco-gold));
+}
+
+.deco-bar .deco-panel a:hover::before,
+.deco-bar .deco-panel a:focus-visible::before { background: var(--deco-ink); }
+
+.deco-bar .deco-panel a[aria-current="page"] { color: var(--deco-gold-hi); }
+.deco-bar .deco-panel a[aria-current="page"]::before { background: var(--deco-gold-hi); }
+
+@keyframes deco-drop {
+    from { opacity: 0; transform: translate(-50%, -6px); }
+    to   { opacity: 1; transform: translate(-50%, 0); }
+}
+
+@keyframes deco-drop-right {
+    from { opacity: 0; transform: translateY(-6px); }
+    to   { opacity: 1; transform: none; }
+}
+
+/* ── Burger + drawer (narrow screens) ── */
+.deco-burger,
+.deco-scrim { display: none; }
+
+@media (max-width: 1100px) {
+
+    .deco-burger {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: 5px;
+        flex: none;
+        width: 46px;
+        height: 40px;
+        margin-left: auto;
+        padding: 0 11px;
+        border: 0;
+        cursor: pointer;
+        background: linear-gradient(var(--deco-lacquer-hi), var(--deco-ink));
+        clip-path: var(--deco-chamfer);
+        box-shadow: inset 0 0 0 1px var(--deco-gold-lo), inset 0 2px 0 rgba(242, 217, 143, .16);
+    }
+
+    .deco-burger span {
+        display: block;
+        height: 3px;
+        background: var(--deco-gold);
+    }
+
+    .deco-burger span:nth-child(2) { margin: 0 4px; }
+
+    .deco-burger:hover span { background: var(--deco-gold-hi); }
+
+    .deco-bar .deco-nav {
+        position: fixed;
+        top: 0;
+        right: 0;
+        z-index: 1100;
+        width: min(330px, 86vw);
+        height: 100vh;
+        height: 100dvh;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 8px;
+        margin: 0;
+        padding: 0 14px 24px;
+        border-radius: 0;
+        box-sizing: border-box;
+        overflow-y: auto;
+        background: linear-gradient(var(--deco-lacquer), var(--deco-ink));
+        border-left: 4px double var(--deco-gold);
+        box-shadow: -10px 0 30px rgba(0, 0, 0, .9);
+        transform: translateX(105%);
+        transition: transform .28s cubic-bezier(.2, .8, .2, 1);
+        visibility: hidden;
+    }
+
+    .deco-bar.is-drawer-open .deco-nav {
+        transform: none;
+        visibility: visible;
+    }
+
+    .deco-drawer-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        height: var(--site-header-h);
+        flex: none;
+        margin-bottom: 6px;
+        border-bottom: 1px solid var(--deco-gold-lo);
+    }
+
+    .deco-drawer-head__mark {
+        font-family: var(--deco-display);
+        font-size: 1.3rem;
+        letter-spacing: .2em;
+        color: var(--deco-gold);
+    }
+
+    .deco-close {
+        width: 38px;
+        height: 38px;
+        border: 0;
+        cursor: pointer;
+        font-size: 1.6rem;
+        line-height: 1;
+        color: var(--deco-gold);
+        background: linear-gradient(var(--deco-lacquer-hi), var(--deco-ink));
+        clip-path: var(--deco-chamfer);
+        box-shadow: inset 0 0 0 1px var(--deco-gold-lo);
+    }
+
+    .deco-close:hover { color: var(--deco-gold-hi); }
+
+    .deco-divider { align-self: center; margin: 8px 0; }
+
+    .deco-bar .deco-tab {
+        height: 44px;
+        justify-content: space-between;
+        font-size: .9rem;
+    }
+
+    .deco-panel,
+    .deco-menu--right .deco-panel {
+        position: static;
+        min-width: 0;
+        margin: 6px 0 4px;
+        transform: none;
+        animation: none;
+        box-shadow: none;
+    }
+
+    .deco-panel::before { display: none; }
+
+    .deco-bar .deco-panel a { white-space: normal; }
+
+    .deco-scrim {
+        display: block;
+        position: fixed;
+        inset: 0;
+        z-index: 1050;
+        background: rgba(0, 0, 0, .65);
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity .25s ease;
+    }
+
+    .is-drawer-open .deco-scrim {
+        opacity: 1;
+        pointer-events: auto;
+    }
+
+    body.deco-drawer-lock { overflow: hidden; }
+}
+
+@media (max-width: 560px) {
+    .deco-bar { gap: 8px; padding-right: 10px; }
+    .deco-bar .header-title { font-size: 1.05rem; letter-spacing: .1em; }
+    .deco-plaque { padding: 0 14px 0 10px; }
+    .deco-plaque__die { width: 22px; height: 22px; }
+    .deco-bar::after { display: none; }
+}
+
+/* ═══════════════════════════════════════════════════════════
+   SIDEBAR RAIL  -  the left strip (sidebar.css) dressed to match,
+   so header and rail read as one L-shaped frame around the page.
+   ═══════════════════════════════════════════════════════════ */
+
+#sidebar-strip {
+    top: var(--site-header-h);
+    height: calc(100% - var(--site-header-h));
+    width: 52px;
+    box-sizing: border-box;
+    align-items: center;
+    padding: 16px 0;
+    gap: 6px;
+    pointer-events: all;
+    background:
+        linear-gradient(to right, var(--deco-ink), var(--deco-lacquer) 55%, #1d1913);
+    border-right: 4px double var(--deco-gold);
+    box-shadow: inset -1px 0 0 rgba(242, 217, 143, .12), 6px 0 18px rgba(0, 0, 0, .7);
+}
+
+/* gold stud where the rail meets the header's bottom rule */
+#sidebar-strip::before {
+    content: "";
+    position: absolute;
+    top: -9px;
+    right: -9px;
+    width: 12px;
+    height: 12px;
+    background: linear-gradient(135deg, var(--deco-gold-hi), var(--deco-gold) 50%, var(--deco-gold-lo));
+    transform: rotate(45deg);
+    box-shadow: 0 0 0 3px var(--deco-ink), 0 0 0 4px var(--deco-gold-lo);
+}
+
+/* stepped ziggurat closing off the foot of the rail */
+#sidebar-strip::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    bottom: 10px;
+    width: 30px;
+    height: 10px;
+    transform: translateX(-50%);
+    background: linear-gradient(var(--deco-gold-lo), var(--deco-gold));
+    clip-path: polygon(40% 0, 60% 0, 70% 50%, 85% 50%, 100% 100%, 0 100%, 15% 50%, 30% 50%);
+    pointer-events: none;
+}
+
+#sidebar-strip .strip-group { gap: 6px; align-items: center; }
+
+#sidebar-strip .strip-divider {
+    width: 7px;
+    height: 7px;
+    margin: 8px 0;
+    background: var(--deco-gold);
+    transform: rotate(45deg);
+    box-shadow: -11px 11px 0 -2px var(--deco-gold-lo), 11px -11px 0 -2px var(--deco-gold-lo);
+}
+
+#sidebar-strip .strip-btn {
+    width: 40px;
+    height: 40px;
+    border-radius: 0;
+    background-color: transparent;
+    background-size: 100% 100%;  /* sidebar.css sizes icon buttons at 60% */
+    background-image: linear-gradient(to bottom, var(--deco-lacquer-hi), var(--deco-lacquer) 55%, var(--deco-ink));
+    box-shadow:
+        inset 0 0 0 1px var(--deco-gold-lo),
+        inset 0 2px 0 rgba(242, 217, 143, .16),
+        inset 0 -3px 0 rgba(0, 0, 0, .6);
+    color: var(--deco-gold);
+    text-shadow: none;
+    transition: box-shadow .15s ease, background .15s ease;
+}
+
+/* The PNG icons are white drawings on an opaque black square, so mask by
+   brightness (white shows, black drops out) and paint them brass to match
+   the gold-tinted emoji buttons. */
+#sidebar-strip .strip-icon::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to bottom, var(--deco-gold-hi), var(--deco-gold) 60%, #9a7428);
+    mask: var(--strip-icon) center / 55% no-repeat luminance;
+    pointer-events: none;
+}
+
+#toggle-sidebar     { --strip-icon: url('../assets/icons/dice.png'); }
+#toggle-spellbook   { --strip-icon: url('../assets/icons/spellbook.png'); }
+#toggle-monsters    { --strip-icon: url('../assets/icons/monster.png'); }
+#toggle-top         { --strip-icon: url('../assets/icons/top.png'); }
+#toggle-search      { --strip-icon: url('../assets/icons/search.png'); }
+#toggle-search-mode { --strip-icon: url('../assets/icons/search.png'); }
+
+/* tint emoji glyphs brass so they stop clashing with the frame */
+#sidebar-strip .strip-emoji {
+    font-size: 1.15rem;
+    color: transparent;
+    text-shadow: 0 0 0 var(--deco-gold);
+}
+
+#sidebar-strip .strip-btn:hover,
+#sidebar-strip .strip-btn:focus-visible {
+    outline: none;
+    filter: brightness(1.25);
+    box-shadow:
+        inset 0 0 0 1px var(--deco-gold),
+        inset 0 2px 0 rgba(242, 217, 143, .28),
+        inset 0 0 14px rgba(201, 162, 74, .25);
+}
+
+#sidebar-strip .strip-btn.strip-active,
+body.sidebar-open #sidebar-strip #sidebar-open {
+    background-image: linear-gradient(to bottom, var(--deco-gold-lo), var(--deco-gold) 70%, var(--deco-gold-hi));
+    box-shadow: inset 0 0 0 1px var(--deco-gold-hi), inset 0 3px 4px rgba(0, 0, 0, .45);
+}
+
+#sidebar-strip .strip-icon.strip-active::before { background: var(--deco-ink); }
+
+#sidebar-strip .strip-emoji.strip-active,
+body.sidebar-open #sidebar-strip #sidebar-open { text-shadow: 0 0 0 var(--deco-ink); }
+
+/* hover label: a small gold-framed plaque */
+#sidebar-strip .strip-btn::after {
+    left: 52px;
+    padding: 6px 12px 5px;
+    border-radius: 0;
+    background: var(--deco-ink);
+    border: 1px solid var(--deco-gold);
+    outline: 1px solid var(--deco-gold-lo);
+    outline-offset: 2px;
+    box-shadow: 0 6px 14px rgba(0, 0, 0, .8);
+    font-family: var(--deco-label);
+    font-size: .72rem;
+    font-weight: 700;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: var(--deco-cream);
+    text-shadow: none;
+}
+
+/* ═══════════════════════════════════════════════════════════
+   DECO TAB ROW  -  big page-level tabs. Add class="deco-tabrow" to a
+   tab container; its direct <button> children are the tabs, .active
+   marks the current one. Written as :is(.deco-tabrow, #cx#cx) for
+   two-ID weight, so it beats page rules like #monster-tabs .tab-btn
+   (see the CODEX TOOLBAR SKIN note in styles/codex-ui.css).
+   ═══════════════════════════════════════════════════════════ */
+
+:is(.deco-tabrow, #cx#cx) {
+    position: static;   /* page tabs scroll away; the toolbar below them sticks */
+    display: flex;
+    align-items: flex-end;
+    gap: 6px;
+    padding: 14px 10px 0;
+    border-bottom: 4px double var(--deco-gold);
+    background: linear-gradient(to bottom, transparent, rgba(0, 0, 0, .45));
+    border-radius: 0;
+    margin: 0;
+}
+
+:is(.deco-tabrow, #cx#cx) > button {
+    position: relative;
+    flex: 1 1 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    height: 46px;
+    margin: 0;
+    padding: 2px 18px 0;
+    border: 0;
+    border-radius: 0;
+    font-family: var(--deco-label);
+    font-size: 1rem;
+    font-weight: 700;
+    letter-spacing: .2em;
+    text-transform: uppercase;
+    text-shadow: 0 1px 0 #000;
+    color: var(--deco-cream);
+    cursor: pointer;
+    background: linear-gradient(to bottom, var(--deco-lacquer-hi), var(--deco-lacquer) 55%, var(--deco-ink));
+    /* tab shape: top corners chamfered, flat bottom that meets the rule */
+    clip-path: polygon(12px 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 0 100%, 0 12px);
+    box-shadow:
+        inset 0 0 0 1px var(--deco-gold-lo),
+        inset 0 2px 0 rgba(242, 217, 143, .16);
+    opacity: .82;
+    transform: none;
+    transition: color .15s ease, box-shadow .15s ease, opacity .15s ease;
+}
+
+:is(.deco-tabrow, #cx#cx) > button:hover {
+    opacity: 1;
+    color: var(--deco-gold-hi);
+    background: linear-gradient(to bottom, var(--deco-lacquer-hi), var(--deco-lacquer) 55%, var(--deco-ink));
+    box-shadow:
+        inset 0 0 0 1px var(--deco-gold),
+        inset 0 2px 0 rgba(242, 217, 143, .28),
+        inset 0 0 18px rgba(201, 162, 74, .2);
+}
+
+/* active: a raised gold plate, taller than its neighbours */
+:is(.deco-tabrow, #cx#cx) > button.active {
+    height: 54px;
+    opacity: 1;
+    color: var(--deco-ink);
+    text-shadow: 0 1px 0 rgba(255, 240, 200, .45);
+    background: linear-gradient(to bottom, var(--deco-gold-hi), var(--deco-gold) 55%, #9a7428);
+    box-shadow:
+        inset 0 0 0 1px #fff3c8,
+        inset 0 -3px 0 rgba(0, 0, 0, .25);
+}
+
+/* emoji icons: brass on dark tabs, ink on the gold one */
+.deco-tabrow__ico {
+    color: transparent;
+    text-shadow: 0 0 0 var(--deco-gold);
+    font-size: 1.05em;
+}
+
+:is(.deco-tabrow, #cx#cx) > button.active .deco-tabrow__ico { text-shadow: 0 0 0 var(--deco-ink); }
+
+:is(.deco-tabrow, #cx#cx) > :not(button) { align-self: center; }
+
+@media (max-width: 700px) {
+    :is(.deco-tabrow, #cx#cx) { gap: 4px; padding: 10px 4px 0; }
+    :is(.deco-tabrow, #cx#cx) > button { padding: 2px 8px 0; font-size: .78rem; letter-spacing: .1em; gap: 6px; }
+}
+
+/* ═══════════════════════════════════════════════════════════
+   PHONES: rail tucked away behind a header button
+   (scripts/header.js toggles body.rail-open). When the sidebar panel
+   opens, sidebar.css slides the rail out with it as before.
+   ═══════════════════════════════════════════════════════════ */
+
+.deco-railbtn { display: none; }
+
+@media (max-width: 700px) {
+    .deco-railbtn {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        gap: 4px;
+        flex: none;
+        width: 40px;
+        height: 40px;
+        padding: 0;
+        border: 0;
+        cursor: pointer;
+        background: linear-gradient(var(--deco-lacquer-hi), var(--deco-ink));
+        clip-path: var(--deco-chamfer);
+        box-shadow: inset 0 0 0 1px var(--deco-gold-lo), inset 0 2px 0 rgba(242, 217, 143, .16);
+    }
+
+    /* three stacked keys: a tiny picture of the rail */
+    .deco-railbtn span {
+        width: 12px;
+        height: 7px;
+        border: 1px solid var(--deco-gold);
+        background: var(--deco-lacquer-hi);
+    }
+
+    .deco-railbtn:hover span { border-color: var(--deco-gold-hi); }
+
+    body.rail-open .deco-railbtn {
+        background: linear-gradient(to bottom, var(--deco-gold-lo), var(--deco-gold) 70%, var(--deco-gold-hi));
+        box-shadow: inset 0 0 0 1px var(--deco-gold-hi), inset 0 3px 4px rgba(0, 0, 0, .45);
+    }
+
+    body.rail-open .deco-railbtn span { border-color: var(--deco-ink); background: var(--deco-gold-hi); }
+
+    /* hidden past the left edge (the extra 12px hides the corner stud too) */
+    #sidebar-strip { transform: translateX(calc(-100% - 12px)); }
+    body.rail-open:not(.sidebar-open) #sidebar-strip { transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .deco-panel, .deco-nav, .deco-scrim { animation: none; transition: none; }
+}
+
+@media print {
+    #header-placeholder,
+    #sidebar-strip { display: none; }
+}

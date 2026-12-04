@@ -1,3 +1,5 @@
+@import url('/shared-styles/origin-tokens.css');
+
 /* ═══════════════════════════════════════════════════════════════
    FORGE CODEX - Monster Forge styles
    Copied from main.css + spells.css + monster.css, then extended
@@ -592,21 +594,10 @@ body {
   min-width: 70px;
 }
 
-/* ── Origin pill colors (from monster.css) ────────────── */
+/* ── Origin pills ─────────────────────────────────────── */
+/* Colours come from the site's origin-tokens.css, served at /shared-styles/ so
+   the Forge and the rulebook cannot drift apart. Shape is Forge-local. */
 .origin-tag { padding: 2px 6px; border-radius: 4px; font-size: 0.62rem; font-weight: bold; text-transform: uppercase; letter-spacing: 3px; }
-.origin-tag.basic     { background: darkslategray; }
-.origin-tag.arcane    { background: darkcyan; }
-.origin-tag.tech      { background: darkblue; }
-.origin-tag.crystal   { background: rgb(79,0,0); }
-.origin-tag.nature    { background: #1b7a41; }
-.origin-tag.vozian    { background: #502379; }
-.origin-tag.chrono    { background: #8a5408; }
-.origin-tag.chaos     { background: #331f0e; }
-.origin-tag.life      { background: #6b2a6a; }
-.origin-tag.elemental { background: #275c65; }
-.origin-tag.dragon    { background: #ff5500; }
-.origin-tag.celestial { background: #7a4000; }
-.origin-tag.none      { background: #666; }
 
 /* ── Compose bar (Book tab) ───────────────────────────── */
 .mf-compose-bar {

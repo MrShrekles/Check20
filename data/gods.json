@@ -12,7 +12,9 @@
     "rank": 0,
     "lineage": "Self",
     "children": "Burnfyre, Undersun, Primus",
-    "origin": "all"
+    "origin": "all",
+    "tree": "Primordial",
+    "connections": "Tyrant Lord Breaker"
   },
   {
     "name": "Chronus",
@@ -27,7 +29,8 @@
     "rank": 0,
     "lineage": "Self",
     "children": "Hamsa, Primus",
-    "origin": "all"
+    "origin": "all",
+    "tree": "Primordial"
   },
   {
     "name": "Dumda",
@@ -42,7 +45,8 @@
     "rank": 0,
     "lineage": "Self",
     "children": "Hpem, Primus",
-    "origin": "all"
+    "origin": "all",
+    "tree": "Primordial"
   },
   {
     "name": "Exembar",
@@ -57,7 +61,8 @@
     "rank": 0,
     "lineage": "Self",
     "children": "Asmodeus, The Dawn, Yeeshnu, Heimdall, Mephisto, Primus",
-    "origin": "all"
+    "origin": "all",
+    "tree": "Primordial"
   },
   {
     "name": "Jesha",
@@ -72,7 +77,8 @@
     "rank": 0,
     "lineage": "Self",
     "children": "Whisper, Night Mother, Nocha, Primus",
-    "origin": "all"
+    "origin": "all",
+    "tree": "Primordial"
   },
   {
     "name": "Signessen",
@@ -87,7 +93,8 @@
     "rank": 0,
     "lineage": "Self",
     "children": "Vultus, Hav, Primus",
-    "origin": "all"
+    "origin": "all",
+    "tree": "Primordial"
   },
   {
     "name": "Zuinmuir",
@@ -102,7 +109,8 @@
     "rank": 0,
     "lineage": "Self",
     "children": "Undying, Primus",
-    "origin": "all"
+    "origin": "all",
+    "tree": "Primordial"
   },
   {
     "name": "Tala",
@@ -117,7 +125,8 @@
     "rank": 2,
     "lineage": "Primordial",
     "children": "Hamsa, Yurmundas, Burnfyre, Nocha, Hpem, Night Mother, Hav, Karne, Noh",
-    "origin": "nature"
+    "origin": "nature",
+    "tree": "Nature"
   },
   {
     "name": "Khalas God-Dragon",
@@ -129,14 +138,15 @@
     "curseName": "The curse of Khalas",
     "cursePassive": "",
     "location": "Prime",
-    "rank": 4,
+    "rank": 7,
     "lineage": "Alien",
     "children": "Felsmoke, Tiamat, Queldethenarous, Bahamut, Ianuvarius, Austriarch\r\nGlacioriuos, Thundrex, Undamaris, Maiovax, Iunovar, Iuliandros, Septimor, Octavion, Serratheus, Carvathus, Prismadon",
-    "origin": "dragon"
+    "origin": "dragon",
+    "tree": "Dragon"
   },
   {
     "name": "Vozo",
-    "words": "Evil, Annoyance, Entropy, Hate, Destruction, Rot",
+    "words": "Evil, Annoyance, Entropy, Hate, Destruction, Pain",
     "desc": "A Once 3 headed malevolent entity of unfathomable power, Vozo once embodied pure evil, wreaking havoc and chaos throughout the cosmos. Now, however, this fearsome creature has been reduced to a mere shadow of its former self, its body torn asunder and its soul imprisoned within the abyss. In its weakened state, Vozo's malignant presence still lingers, a constant reminder of the darkness that once was.",
     "worship": "",
     "blessName": "Blessing of Vozo",
@@ -144,7 +154,7 @@
     "curseName": "The curse of Vozo",
     "cursePassive": "",
     "location": "Imprisoned",
-    "rank": 6,
+    "rank": 8,
     "lineage": "Self",
     "children": "Asmodeus, Mephisto, Diabolus, Jesus \"Tiamat\" Christ, ",
     "origin": "vozian"
@@ -159,10 +169,11 @@
     "curseName": "The curse of Hamsa",
     "cursePassive": "",
     "location": "Fey, Eclipse, Dreamsea",
-    "rank": 8,
+    "rank": 10,
     "lineage": "Tala, Chronus",
     "children": "Nag Panchami",
-    "origin": "nature"
+    "origin": "nature, divine",
+    "tree": "Fey"
   },
   {
     "name": "Primus, King of Angels",
@@ -174,14 +185,15 @@
     "curseName": "The curse of Primus",
     "cursePassive": "",
     "location": "Prime, Celestial",
-    "rank": 10,
+    "rank": 12,
     "lineage": "The 7",
     "children": "Tortugreg, Johanna The Bear",
-    "origin": "celestial"
+    "origin": "divine",
+    "tree": "Angel"
   },
   {
-    "name": "Yurmundas, Summer Archfey",
-    "words": "Envy, Betrayal, Summer, connection",
+    "name": "Yurmundas",
+    "words": "Envy, Betrayal, Summer, Link, Chain, Autumn, Fall, Leaves, Snakes, Slither, Serpents",
     "desc": "The body of Yurmundas. Interior is a flesh prison place thing.\nOutside yumundas creatures live like nomads, staying where it's safe\nThe trail Yurmundas leaves is a twisted wrecked jungle, but his Court weaves through all others. As Yurmundas leaves the jungle often fades into the Prime, or into another fey court as the power of yurmundas subsides",
     "worship": "",
     "blessName": "Blessing of Yurmundas",
@@ -189,14 +201,15 @@
     "curseName": "The curse of Yurmundas",
     "cursePassive": "",
     "location": "Fey, Prime",
-    "rank": 20,
+    "rank": 14,
     "lineage": "Tala",
     "children": "Caishen",
-    "origin": "nature"
+    "origin": "Nature",
+    "tree": "Fey"
   },
   {
     "name": "Undying",
-    "words": "Will, Perseverance, Conviction",
+    "words": "Will, Perseverance, Conviction, Undeath, Undead",
     "desc": "In the eclipse, where souls wander and time loses meaning, Undying sits upon a humble throne. Unlike most deities of his domain, his power does not lie in overwhelming might but in an unyielding spirit. His essence is a pervasive contagion, ensnaring the untouched dead and bringing them into his fold. It's said that his undead minions share a collective spirit, a testament to the king's choice to distribute his power among them. Though some see him as weak due to his shared power, others recognize the formidable strength in his conviction. To honor Undying's eternal perseverance, the Day of Unyielding Souls is observed, where followers celebrate the will to endure against all odds, and the recently departed are ritually protected against the contagion of Undying's touch.",
     "worship": "",
     "blessName": "Blessing of Undying",
@@ -204,10 +217,10 @@
     "curseName": "The curse of Undying",
     "cursePassive": "",
     "location": "Prime",
-    "rank": 22,
+    "rank": 16,
     "lineage": "Zuinmuir",
     "children": "Beggar",
-    "origin": "life"
+    "origin": "death"
   },
   {
     "name": "Asmodeus",
@@ -219,10 +232,11 @@
     "curseName": "The curse of Asmodeus",
     "cursePassive": "",
     "location": "Ordealis",
-    "rank": 24,
+    "rank": 19,
     "lineage": "Exembar, Vozo",
     "children": "Clotho",
-    "origin": "vozian"
+    "origin": "vozian",
+    "tree": "Infernal"
   },
   {
     "name": "The Dawn",
@@ -234,14 +248,14 @@
     "curseName": "The curse of The",
     "cursePassive": "",
     "location": "Prime",
-    "rank": 26,
+    "rank": 22,
     "lineage": "Exembar",
     "children": "",
-    "origin": "celestial"
+    "origin": "divine, tech"
   },
   {
     "name": "Karne, Winter Archfey",
-    "words": "Sadness, Undead, Equanimity",
+    "words": "Sadness, Cold, Equanimity, Sorrow, Zombie",
     "desc": "As the embodiment of sadness and lord of the undead, Karne presides over the Winter Court with a somber and brooding demeanor. As the child of Zuinmuir, the powerful and enigmatic deity, Karne wields considerable influence in the cosmic hierarchy. His undead fey minions, though bestial in nature, possess a unique capacity for independent thought, setting them apart from other undead creatures. In his melancholic reign, Karne reminds the world of the stark beauty and isolation that winter brings, as well as the inevitability of decay and renewal.",
     "worship": "",
     "blessName": "Blessing of Karne",
@@ -249,10 +263,11 @@
     "curseName": "The curse of Karne",
     "cursePassive": "",
     "location": "Fey, Eclipse, Winter",
-    "rank": 28,
+    "rank": 48,
     "lineage": "Tala, Zuinmuir",
     "children": "Jack Frost",
-    "origin": "nature"
+    "origin": "nature",
+    "tree": "Fey"
   },
   {
     "name": "Hpem (Titania)",
@@ -264,10 +279,11 @@
     "curseName": "The curse of Hpem",
     "cursePassive": "",
     "location": "Fey, Dreamsea",
-    "rank": 30,
+    "rank": 24,
     "lineage": "Tala, Dumda",
     "children": "Stormbane",
-    "origin": "nature"
+    "origin": "nature",
+    "tree": "Fey"
   },
   {
     "name": "Mephisto",
@@ -279,10 +295,10 @@
     "curseName": "The curse of Mephisto",
     "cursePassive": "",
     "location": "Fey, Dreamsea",
-    "rank": 36,
+    "rank": 27,
     "lineage": "Exembar, Vozo",
     "children": "Daruuk The Thorned Prince, Vassago, Behemoth, Pluto",
-    "origin": "chaos"
+    "origin": "chaos, pure"
   },
   {
     "name": "Diabolus",
@@ -294,10 +310,11 @@
     "curseName": "The curse of Diabolus",
     "cursePassive": "",
     "location": "Ordealis, Prime",
-    "rank": 38,
+    "rank": 40,
     "lineage": "Exembar, Vozo",
     "children": "Atropos, Gash",
-    "origin": "vozian"
+    "origin": "vozian",
+    "tree": "Infernal"
   },
   {
     "name": "Nag Panchami",
@@ -309,7 +326,7 @@
     "curseName": "The curse of Nag",
     "cursePassive": "",
     "location": "Fey, Dreamsea",
-    "rank": 40,
+    "rank": 44,
     "lineage": "Hamsa",
     "children": "Lachesis",
     "origin": "nature"
@@ -324,7 +341,7 @@
     "curseName": "The curse of Nocha",
     "cursePassive": "",
     "location": "Fey, Eclipse, Dreamsea, Prime",
-    "rank": 42,
+    "rank": 112,
     "lineage": "Tala, Jesha",
     "children": "Baset",
     "origin": "nature"
@@ -339,10 +356,10 @@
     "curseName": "The curse of Yeeshnu",
     "cursePassive": "",
     "location": "Prime",
-    "rank": 44,
-    "lineage": "Exembar",
-    "children": "",
-    "origin": "life"
+    "rank": 32,
+    "lineage": "Exembar, Tala",
+    "children": "Atropos",
+    "origin": "nature"
   },
   {
     "name": "Vultus",
@@ -354,7 +371,7 @@
     "curseName": "The curse of Vultus",
     "cursePassive": "",
     "location": "Dreamsea",
-    "rank": 46,
+    "rank": 35,
     "lineage": "Signessen",
     "children": "",
     "origin": "vozian"
@@ -369,7 +386,7 @@
     "curseName": "The curse of The",
     "cursePassive": "",
     "location": "Prime, Void",
-    "rank": 48,
+    "rank": 29,
     "lineage": "Primordial",
     "children": "Watcher, Stone King, Temprusk",
     "origin": "elemental"
@@ -384,10 +401,11 @@
     "curseName": "The curse of Noh",
     "cursePassive": "",
     "location": "Fey",
-    "rank": 50,
+    "rank": 38,
     "lineage": "Tala, Dumda",
     "children": "Fenris, Bhaal",
-    "origin": "nature"
+    "origin": "nature",
+    "tree": "Fey"
   },
   {
     "name": "Bhaal",
@@ -399,10 +417,10 @@
     "curseName": "The curse of Bhaal",
     "cursePassive": "",
     "location": "Dreamsea",
-    "rank": 52,
+    "rank": 37,
     "lineage": "Noh, Ymir",
     "children": "Principle Fun",
-    "origin": "life"
+    "origin": "malform, pure"
   },
   {
     "name": "The Emperor",
@@ -414,7 +432,7 @@
     "curseName": "The curse of The",
     "cursePassive": "",
     "location": "Prime",
-    "rank": 54,
+    "rank": 102,
     "lineage": "",
     "children": "",
     "origin": "arcane"
@@ -429,10 +447,11 @@
     "curseName": "The curse of Tyrant",
     "cursePassive": "",
     "location": "Prime, Dwelfmire",
-    "rank": 56,
+    "rank": 108,
     "lineage": "",
     "children": "",
-    "origin": "tech"
+    "origin": "tech",
+    "connections": "Brakkus"
   },
   {
     "name": "Maldios (Maldios)",
@@ -444,7 +463,7 @@
     "curseName": "The curse of Maldios",
     "cursePassive": "",
     "location": "Ordealis",
-    "rank": 58,
+    "rank": 122,
     "lineage": "Atropos",
     "children": "Baset",
     "origin": "vozian"
@@ -459,10 +478,10 @@
     "curseName": "The curse of Caishen",
     "cursePassive": "",
     "location": "Prime, Fey",
-    "rank": 60,
+    "rank": 118,
     "lineage": "Yurmundas",
     "children": "Jera, Bosk",
-    "origin": "celestial"
+    "origin": "divine, nature"
   },
   {
     "name": "Temprusk",
@@ -474,7 +493,7 @@
     "curseName": "The curse of Temprusk",
     "cursePassive": "",
     "location": "Prime, Void",
-    "rank": 62,
+    "rank": 49,
     "lineage": "Kistar, The Elements",
     "children": "",
     "origin": "chaos"
@@ -489,10 +508,11 @@
     "curseName": "The curse of Daruuk",
     "cursePassive": "",
     "location": "Ordealis",
-    "rank": 64,
+    "rank": 126,
     "lineage": "Mephisto",
     "children": "",
-    "origin": "vozian"
+    "origin": "vozian",
+    "tree": "Infernal, Gargoyle"
   },
   {
     "name": "Whisper",
@@ -504,7 +524,7 @@
     "curseName": "The curse of Whisper",
     "cursePassive": "",
     "location": "Eclipse, Prime",
-    "rank": 66,
+    "rank": 128,
     "lineage": "Jesha",
     "children": "",
     "origin": "arcane"
@@ -519,10 +539,11 @@
     "curseName": "The curse of Fenris",
     "cursePassive": "",
     "location": "Fey, Eclipse",
-    "rank": 68,
+    "rank": 130,
     "lineage": "Noh, Ymir",
     "children": "Son Of Fenris",
-    "origin": "nature"
+    "origin": "nature",
+    "tree": "Wolf, Fey"
   },
   {
     "name": "Falkaust",
@@ -534,10 +555,202 @@
     "curseName": "The curse of Falkaust",
     "cursePassive": "",
     "location": "Ostrio",
-    "rank": 70,
+    "rank": 120,
     "lineage": "",
     "children": "Vicannon, Felsmoke",
     "origin": "crystal"
+  },
+  {
+    "name": "The Glass Lord",
+    "words": "Glass, Relics, Artifacts, Bazaar",
+    "desc": "One of the Nine Scarab Lords, the eternal rulers of Khunfaris. A Scarab Lord never sleeps, hibernates, or withdraws from their duties. On ascension each inherits Lordship: the accumulated memories of every lord who held the title before them, a burden so immense that their massive bodies exist largely to sustain the intellect within. Lordship tempers personality, so no lord strays far from the purpose of their hive.\nThe Glass Lord rules the Meteor Fields, vast stretches of desert scarred by ancient impacts and covered in glittering sheets of fused glass. At the center stands the Grand Bazaar Oasis, where merchants, monsters, nobles, and wanderers gather to exchange treasures from across the world.\nThe Glass Lord is among the wealthiest of the nine. Their tower is filled with relics, artifacts, and magical wonders so numerous that many believe the Glass Lord to be the most powerful of all Scarab Lords.",
+    "worship": "",
+    "blessName": "Blessing of the Glass Lord",
+    "blessFeature": "",
+    "curseName": "The curse of the Glass Lord",
+    "cursePassive": "",
+    "location": "Khunfaris",
+    "rank": 166,
+    "lineage": "",
+    "children": "",
+    "origin": "nature",
+    "tree": "Insect"
+  },
+  {
+    "name": "The Gold Lord",
+    "words": "Coin, Debt, Taxes, Treasury",
+    "desc": "One of the Nine Scarab Lords, the eternal rulers of Khunfaris. A Scarab Lord never sleeps, hibernates, or withdraws from their duties. On ascension each inherits Lordship: the accumulated memories of every lord who held the title before them, a burden so immense that their massive bodies exist largely to sustain the intellect within. Lordship tempers personality, so no lord strays far from the purpose of their hive.\nThe Gold Lord sits at the heart of imperial wealth. Banks, treasuries, tax collectors, and minting houses all answer to the Gold Hive. While other lords accumulate riches, the Gold Lord measures, records, and controls the flow of wealth throughout Khunfaris itself.\nMany believe the Gold Lord possesses more influence than any army, for even kings eventually find themselves indebted to gold.",
+    "worship": "",
+    "blessName": "Blessing of the Gold Lord",
+    "blessFeature": "",
+    "curseName": "The curse of the Gold Lord",
+    "cursePassive": "",
+    "location": "Khunfaris",
+    "rank": 104,
+    "lineage": "",
+    "children": "",
+    "origin": "nature",
+    "tree": "Insect"
+  },
+  {
+    "name": "The Ink Lord",
+    "words": "Ink, Records, Bureaucracy, Archives",
+    "desc": "One of the Nine Scarab Lords, the eternal rulers of Khunfaris. A Scarab Lord never sleeps, hibernates, or withdraws from their duties. On ascension each inherits Lordship: the accumulated memories of every lord who held the title before them, a burden so immense that their massive bodies exist largely to sustain the intellect within. Lordship tempers personality, so no lord strays far from the purpose of their hive.\nThe Ink Lord serves as the empire's grand archivist, historian, and administrator. From endless libraries and record vaults, the Ink Hive maintains contracts, census records, treaties, maps, legal rulings, and historical accounts. Nothing within Khunfaris is considered official until it has been recorded by the servants of Ink.\nThe hive's influence extends into every corner of the empire through bureaucracy, scholarship, and information.",
+    "worship": "",
+    "blessName": "Blessing of the Ink Lord",
+    "blessFeature": "",
+    "curseName": "The curse of the Ink Lord",
+    "cursePassive": "",
+    "location": "Khunfaris",
+    "rank": 106,
+    "lineage": "",
+    "children": "",
+    "origin": "nature",
+    "tree": "Insect"
+  },
+  {
+    "name": "The Salt Lord",
+    "words": "Salt, Mathematics, Architecture, Perfection",
+    "desc": "One of the Nine Scarab Lords, the eternal rulers of Khunfaris. A Scarab Lord never sleeps, hibernates, or withdraws from their duties. On ascension each inherits Lordship: the accumulated memories of every lord who held the title before them, a burden so immense that their massive bodies exist largely to sustain the intellect within. Lordship tempers personality, so no lord strays far from the purpose of their hive.\nThe Salt Lord dwells within a magnificent crystal palace carved entirely from salt. Every corridor, chamber, and tunnel is flawlessly symmetrical. Distances are measured precisely, walls align perfectly, and nothing exists without purpose or order.\nThe Salt Hive values mathematics, architecture, and perfection above all else.",
+    "worship": "",
+    "blessName": "Blessing of the Salt Lord",
+    "blessFeature": "",
+    "curseName": "The curse of the Salt Lord",
+    "cursePassive": "",
+    "location": "Khunfaris",
+    "rank": 170,
+    "lineage": "",
+    "children": "",
+    "origin": "nature",
+    "tree": "Insect"
+  },
+  {
+    "name": "The Mirage Lord",
+    "words": "Stars, Astrology, Navigation, Omens",
+    "desc": "One of the Nine Scarab Lords, the eternal rulers of Khunfaris. A Scarab Lord never sleeps, hibernates, or withdraws from their duties. On ascension each inherits Lordship: the accumulated memories of every lord who held the title before them, a burden so immense that their massive bodies exist largely to sustain the intellect within. Lordship tempers personality, so no lord strays far from the purpose of their hive.\nThe Mirage Lord rules from the Celestial Observatory, a vast complex of towers, lenses, mirrors, and polished crystal built atop the highest peak in Khunfaris. By day, its mirrors track the sun across the sky. By night, its astronomers chart the movements of stars, planets, comets, and celestial anomalies.\nThe Mirage Hive believes the heavens reveal patterns rather than destinies. Through generations of observation, they have become masters of astrology, navigation, calendars, and long-term prediction. They advise emperors, determine holy days, forecast seasons, and identify omens hidden among the stars.\nBeneath the observatory lies a network of crystal caverns filled with still pools that perfectly reflect the night sky. These sacred waters are said to blur the boundary between heaven and earth, allowing the most gifted astrologers to glimpse possibilities hidden within the celestial tapestry.",
+    "worship": "",
+    "blessName": "Blessing of the Mirage Lord",
+    "blessFeature": "",
+    "curseName": "The curse of the Mirage Lord",
+    "cursePassive": "",
+    "location": "Khunfaris",
+    "rank": 136,
+    "lineage": "",
+    "children": "",
+    "origin": "nature",
+    "tree": "Insect"
+  },
+  {
+    "name": "The Bone Lord",
+    "words": "Remains, Mortuary, Remembrance, Mist",
+    "desc": "One of the Nine Scarab Lords, the eternal rulers of Khunfaris. A Scarab Lord never sleeps, hibernates, or withdraws from their duties. On ascension each inherits Lordship: the accumulated memories of every lord who held the title before them, a burden so immense that their massive bodies exist largely to sustain the intellect within. Lordship tempers personality, so no lord strays far from the purpose of their hive.\nThe Bone Lord rules from an immense onyx necropolis shrouded in perpetual green mist. Endless skeletal servants patrol the surrounding wastes while necromancers and morticians tend to the dead.\nThe hive occupies the Dry Dead, a vast island connected to the mainland by a narrow land bridge. The Bone Hive preserves history through the remains of the deceased, believing every skeleton holds a story worth remembering.",
+    "worship": "",
+    "blessName": "Blessing of the Bone Lord",
+    "blessFeature": "",
+    "curseName": "The curse of the Bone Lord",
+    "cursePassive": "",
+    "location": "Khunfaris, Dry Dead",
+    "rank": 132,
+    "lineage": "",
+    "children": "",
+    "origin": "nature",
+    "tree": "Insect"
+  },
+  {
+    "name": "The Ivory Lord",
+    "words": "Ivory, Bounty, Menagerie, Trophies",
+    "desc": "One of the Nine Scarab Lords, the eternal rulers of Khunfaris. A Scarab Lord never sleeps, hibernates, or withdraws from their duties. On ascension each inherits Lordship: the accumulated memories of every lord who held the title before them, a burden so immense that their massive bodies exist largely to sustain the intellect within. Lordship tempers personality, so no lord strays far from the purpose of their hive.\nThe Ivory Lord commands the greatest monster-hunting organization in the known world. Their hunters track beasts across deserts, mountains, oceans, and forgotten ruins. Bounties are paid generously for dangerous creatures, and living specimens command fortunes.\nThe Ivory Hive maintains vast menageries, breeding programs, and containment facilities filled with monsters both wondrous and terrifying.",
+    "worship": "",
+    "blessName": "Blessing of the Ivory Lord",
+    "blessFeature": "",
+    "curseName": "The curse of the Ivory Lord",
+    "cursePassive": "",
+    "location": "Khunfaris",
+    "rank": 124,
+    "lineage": "",
+    "children": "",
+    "origin": "nature",
+    "tree": "Insect"
+  },
+  {
+    "name": "The Spice Lord",
+    "words": "Spice, Commerce, Travel, Negotiation",
+    "desc": "One of the Nine Scarab Lords, the eternal rulers of Khunfaris. A Scarab Lord never sleeps, hibernates, or withdraws from their duties. On ascension each inherits Lordship: the accumulated memories of every lord who held the title before them, a burden so immense that their massive bodies exist largely to sustain the intellect within. Lordship tempers personality, so no lord strays far from the purpose of their hive.\nThe Spice Hive sprawls across deserts, trade roads, ports, and distant markets. Unlike other hives, many of its scarabs possess unusual independence and travel great distances as merchants and negotiators.\nThe Spice Lord is the only lord known to frequently leave their hive. This is considered extraordinarily dangerous, as the death of a lord beyond the hive risks the permanent loss of generations of accumulated knowledge. Such tragedies have occurred more than once throughout Khunfaris' history.\nNo scarab is more widely traveled than those of the Spice Hive.",
+    "worship": "",
+    "blessName": "Blessing of the Spice Lord",
+    "blessFeature": "",
+    "curseName": "The curse of the Spice Lord",
+    "cursePassive": "",
+    "location": "Khunfaris",
+    "rank": 142,
+    "lineage": "",
+    "children": "",
+    "origin": "nature",
+    "tree": "Insect"
+  },
+  {
+    "name": "The Blood Lord",
+    "words": "Blood, Ferocity, Succession, Instability",
+    "desc": "One of the Nine Scarab Lords, the eternal rulers of Khunfaris. A Scarab Lord never sleeps, hibernates, or withdraws from their duties. On ascension each inherits Lordship: the accumulated memories of every lord who held the title before them, a burden so immense that their massive bodies exist largely to sustain the intellect within. Lordship tempers personality, so no lord strays far from the purpose of their hive.\nSix years ago, the Blood Lord was slain. No Scarab Lord had ever fallen without a successor ready to inherit Lordship. The circumstances remain unknown. Whatever occurred shattered the hive's order, leaving it feral, violent, and directionless.\nThe Blood Hive now wanders in a state of instability, awaiting the rise of a new Blood Lord. Until that day, it remains one of the greatest mysteries and dangers within Khunfaris.",
+    "worship": "",
+    "blessName": "Blessing of the Blood Lord",
+    "blessFeature": "",
+    "curseName": "The curse of the Blood Lord",
+    "cursePassive": "",
+    "location": "Khunfaris",
+    "rank": 324,
+    "lineage": "",
+    "children": "",
+    "origin": "nature",
+    "tree": "Insect"
+  },
+  {
+    "name": "The Lord of Crime",
+    "words": "Crime, Smuggling, Secrets, Leverage",
+    "desc": "The Lord of Crime operates in shadow. Unnamed, likely Chitnari or at least scarab-adjacent in presentation, a scarab in a suit. They control the black markets, smuggling routes, and information brokers of Khunfaris. They are not officially recognized among the Nine Scarab Lords, but they hold equivalent power through leverage.",
+    "worship": "",
+    "blessName": "Blessing of the Lord of Crime",
+    "blessFeature": "",
+    "curseName": "The curse of the Lord of Crime",
+    "cursePassive": "",
+    "location": "Khunfaris",
+    "rank": 322,
+    "lineage": "",
+    "children": "",
+    "origin": "nature",
+    "tree": "Insect"
+  },
+  {
+    "name": "The Lord of Tech",
+    "words": "Engineering, Biotech, Modernization, Invention",
+    "desc": "The Lord of Tech is an up-and-coming power who commands swarms of engineers developing Chitnari biotech and infused technology. They represent the pressure of modernization against the old trade-monopoly order of the Nine, a destabilizing force that others are increasingly caught between.",
+    "worship": "",
+    "blessName": "Blessing of the Lord of Tech",
+    "blessFeature": "",
+    "curseName": "The curse of the Lord of Tech",
+    "cursePassive": "",
+    "location": "Khunfaris",
+    "rank": 326,
+    "lineage": "",
+    "children": "",
+    "origin": "nature, tech",
+    "tree": "Insect"
+  },
+  {
+    "name": "The Lord of Swarms",
+    "words": "Swarm, Slumber, Subjugation, Multitude",
+    "desc": "The Lord of Swarms, called the Sleeping Lord, lies entombed deep in a catacomb dungeon beneath the desert, guarded by the Blood Lord and the Bone Lord. The Lord of Swarms has the power to dominate other hives. If awakened, they threaten all of Khunfaris.",
+    "worship": "",
+    "blessName": "Blessing of the Lord of Swarms",
+    "blessFeature": "",
+    "curseName": "The curse of the Lord of Swarms",
+    "cursePassive": "",
+    "location": "Khunfaris, Imprisoned",
+    "rank": 320,
+    "lineage": "",
+    "children": "",
+    "origin": "nature",
+    "tree": "Insect"
   },
   {
     "name": "Muninn",
@@ -549,10 +762,10 @@
     "curseName": "The curse of Muninn",
     "cursePassive": "",
     "location": "Eclipse",
-    "rank": 72,
+    "rank": 194,
     "lineage": "Kistar",
     "children": "",
-    "origin": "basic"
+    "origin": "pure"
   },
   {
     "name": "Lachesis",
@@ -564,10 +777,11 @@
     "curseName": "The curse of Lachesis",
     "cursePassive": "",
     "location": "Fey",
-    "rank": 74,
+    "rank": 134,
     "lineage": "Nag Panchami",
     "children": "Baba Yaga",
-    "origin": "chrono"
+    "origin": "chrono, nature",
+    "tree": "Insect, Nature"
   },
   {
     "name": "Clotho",
@@ -579,10 +793,11 @@
     "curseName": "The curse of Clotho",
     "cursePassive": "",
     "location": "Kingslands",
-    "rank": 76,
+    "rank": 100,
     "lineage": "Asmodeus",
     "children": "Tuchulcha",
-    "origin": "chrono"
+    "origin": "chrono, malform",
+    "tree": "Insect"
   },
   {
     "name": "Atropos",
@@ -594,10 +809,11 @@
     "curseName": "The curse of Atropos",
     "cursePassive": "",
     "location": "Ordealis",
-    "rank": 78,
-    "lineage": "Diabolus",
+    "rank": 115,
+    "lineage": "Diabolus, Yeeshnu",
     "children": "Maldios, Magister Loral",
-    "origin": "chrono"
+    "origin": "chrono, vozian",
+    "tree": "Insect, Infernal"
   },
   {
     "name": "Baset",
@@ -609,7 +825,7 @@
     "curseName": "The curse of Baset",
     "cursePassive": "",
     "location": "Planeswalker, Fey, Ordealis, Abyss, Celestial, Prime, Prime",
-    "rank": 80,
+    "rank": 140,
     "lineage": "Maldios, Nocha",
     "children": "Clarene",
     "origin": "nature, vozian"
@@ -624,10 +840,10 @@
     "curseName": "The curse of Heimdallr",
     "cursePassive": "",
     "location": "Celestia",
-    "rank": 82,
+    "rank": 50,
     "lineage": "Exembar",
     "children": "",
-    "origin": "celestial"
+    "origin": "divine"
   },
   {
     "name": "Gash",
@@ -639,10 +855,11 @@
     "curseName": "The curse of Gash",
     "cursePassive": "",
     "location": "Ordealis",
-    "rank": 84,
+    "rank": 152,
     "lineage": "Diabolus",
     "children": "Orod Goldrot",
-    "origin": "tech, vozian"
+    "origin": "tech, vozian",
+    "tree": "Infernal"
   },
   {
     "name": "Skoll",
@@ -654,10 +871,11 @@
     "curseName": "The curse of Skoll",
     "cursePassive": "",
     "location": "Celestia",
-    "rank": 86,
+    "rank": 168,
     "lineage": "Son Of Fenris",
     "children": "Sov",
-    "origin": "celestial"
+    "origin": "divine",
+    "tree": "Wolf"
   },
   {
     "name": "Enou",
@@ -669,10 +887,10 @@
     "curseName": "The curse of Enou",
     "cursePassive": "",
     "location": "Prime",
-    "rank": 88,
+    "rank": 144,
     "lineage": "Dumda",
     "children": "",
-    "origin": "life"
+    "origin": "pure, chaos"
   },
   {
     "name": "Hav",
@@ -684,10 +902,11 @@
     "curseName": "The curse of Hav",
     "cursePassive": "",
     "location": "Fey",
-    "rank": 90,
+    "rank": 148,
     "lineage": "Tala, Signessen",
     "children": "",
-    "origin": "nature"
+    "origin": "nature",
+    "tree": "Fey"
   },
   {
     "name": "Pluto {Limbo}",
@@ -699,10 +918,11 @@
     "curseName": "The curse of Pluto",
     "cursePassive": "",
     "location": "Ordealis",
-    "rank": 92,
+    "rank": 154,
     "lineage": "Mephisto",
     "children": "",
-    "origin": "vozian"
+    "origin": "vozian",
+    "tree": "Infernal"
   },
   {
     "name": "Sov",
@@ -714,10 +934,11 @@
     "curseName": "The curse of Sov",
     "cursePassive": "",
     "location": "Kingslands, Ostrio, Prime",
-    "rank": 94,
+    "rank": 150,
     "lineage": "Skoll",
     "children": "Nasius",
-    "origin": "nature"
+    "origin": "nature",
+    "tree": "Wolf"
   },
   {
     "name": "Felsmoke",
@@ -729,10 +950,11 @@
     "curseName": "The curse of Felsmoke",
     "cursePassive": "",
     "location": "Ostrio, Prime",
-    "rank": 96,
+    "rank": 156,
     "lineage": "Khalas, Falkaust",
     "children": "Moloch",
-    "origin": "life"
+    "origin": "dragon, death",
+    "tree": "Dragon"
   },
   {
     "name": "Beggar",
@@ -744,10 +966,10 @@
     "curseName": "The curse of Beggar",
     "cursePassive": "",
     "location": "Kingslands, Ostrio, Prime",
-    "rank": 98,
+    "rank": 190,
     "lineage": "Undying",
     "children": "",
-    "origin": "life"
+    "origin": "death"
   },
   {
     "name": "Vassago",
@@ -759,10 +981,11 @@
     "curseName": "The curse of Vassago",
     "cursePassive": "",
     "location": "Ordealis",
-    "rank": 100,
+    "rank": 164,
     "lineage": "Mephisto",
     "children": "Baphomet",
-    "origin": "nature, vozian"
+    "origin": "nature, vozian",
+    "tree": "Infernal"
   },
   {
     "name": "Behemoth",
@@ -774,7 +997,7 @@
     "curseName": "The curse of Behemoth",
     "cursePassive": "",
     "location": "Ordealis",
-    "rank": 102,
+    "rank": 160,
     "lineage": "Mephisto",
     "children": "",
     "origin": "nature, vozian"
@@ -789,10 +1012,11 @@
     "curseName": "The curse of Jera",
     "cursePassive": "",
     "location": "Fey, Kingslands",
-    "rank": 104,
+    "rank": 172,
     "lineage": "Caishen",
     "children": "Ventress Of Iron",
-    "origin": "nature, elemental"
+    "origin": "nature, elemental",
+    "tree": "Fey"
   },
   {
     "name": "Tuchulcha",
@@ -804,7 +1028,7 @@
     "curseName": "The curse of Tuchulcha",
     "cursePassive": "",
     "location": "Ordealis",
-    "rank": 106,
+    "rank": 176,
     "lineage": "Clotho",
     "children": "",
     "origin": "nature, vozian"
@@ -819,10 +1043,11 @@
     "curseName": "The curse of Bahamut",
     "cursePassive": "",
     "location": "Prime",
-    "rank": 108,
+    "rank": 158,
     "lineage": "Khalas",
     "children": "",
-    "origin": ""
+    "origin": "",
+    "tree": "Dragon, Angel"
   },
   {
     "name": "Tiamat",
@@ -834,10 +1059,11 @@
     "curseName": "The curse of Tiamat",
     "cursePassive": "",
     "location": "Ordealis",
-    "rank": 110,
+    "rank": 174,
     "lineage": "Khalas, Vozo",
     "children": "",
-    "origin": "dragon, vozian"
+    "origin": "dragon, vozian",
+    "tree": "Dragon, Infernal"
   },
   {
     "name": "Baphomet",
@@ -849,10 +1075,11 @@
     "curseName": "The curse of Baphomet",
     "cursePassive": "",
     "location": "Ordealis",
-    "rank": 112,
+    "rank": 178,
     "lineage": "Vassago",
     "children": "",
-    "origin": "nature, vozian"
+    "origin": "nature, vozian",
+    "tree": "Infernal"
   },
   {
     "name": "Meris",
@@ -864,10 +1091,11 @@
     "curseName": "The curse of Meris",
     "cursePassive": "",
     "location": "Fey",
-    "rank": 114,
+    "rank": 180,
     "lineage": "Burnfyre",
     "children": "Hyrsam",
-    "origin": "nature"
+    "origin": "nature",
+    "tree": "Fey"
   },
   {
     "name": "Garmr",
@@ -879,10 +1107,11 @@
     "curseName": "The curse of Garmr",
     "cursePassive": "",
     "location": "Ordealis",
-    "rank": 116,
+    "rank": 184,
     "lineage": "Son Of Fenris",
     "children": "",
-    "origin": "vozian"
+    "origin": "vozian",
+    "tree": "Wolf, Infernal"
   },
   {
     "name": "The Watcher",
@@ -894,10 +1123,11 @@
     "curseName": "The curse of The",
     "cursePassive": "",
     "location": "Ostrio, Prime",
-    "rank": 118,
+    "rank": 308,
     "lineage": "Kistar, The Elements",
     "children": "",
-    "origin": "elemental"
+    "origin": "elemental",
+    "tree": "Gargoyle"
   },
   {
     "name": "Stormbane",
@@ -909,7 +1139,7 @@
     "curseName": "The curse of Stormbane",
     "cursePassive": "",
     "location": "Fey",
-    "rank": 120,
+    "rank": 300,
     "lineage": "Hpem",
     "children": "",
     "origin": "nature"
@@ -924,10 +1154,11 @@
     "curseName": "The curse of Undersun",
     "cursePassive": "",
     "location": "Ostrio, Prime",
-    "rank": 122,
+    "rank": 186,
     "lineage": "Tala, Brakkus",
     "children": "",
-    "origin": "Nature, Celestial"
+    "origin": "Nature, Divine",
+    "tree": "Fungal"
   },
   {
     "name": "Baba Yaga",
@@ -939,7 +1170,7 @@
     "curseName": "The curse of Baba",
     "cursePassive": "",
     "location": "Prime",
-    "rank": 124,
+    "rank": 304,
     "lineage": "Lachesis",
     "children": "Beinvinger",
     "origin": "chaos"
@@ -954,10 +1185,11 @@
     "curseName": "The curse of Moonshroom",
     "cursePassive": "",
     "location": "fey",
-    "rank": 126,
+    "rank": 306,
     "lineage": "Tala, Jesha",
     "children": "",
-    "origin": ""
+    "origin": "",
+    "tree": "Fungal"
   },
   {
     "name": "Son of Fenris",
@@ -969,10 +1201,11 @@
     "curseName": "The curse of Son",
     "cursePassive": "",
     "location": "Eclipse",
-    "rank": 128,
+    "rank": 188,
     "lineage": "Fenris",
     "children": "Skoll, Garmr",
-    "origin": "life"
+    "origin": "malform",
+    "tree": "Wolf"
   },
   {
     "name": "Johanna, The Bear",
@@ -984,10 +1217,11 @@
     "curseName": "The curse of Johanna",
     "cursePassive": "",
     "location": "Prime, Fey",
-    "rank": 130,
+    "rank": 198,
     "lineage": "Primus",
     "children": "",
-    "origin": "chaos"
+    "origin": "chaos",
+    "tree": "Angel"
   },
   {
     "name": "Tortugreg",
@@ -999,14 +1233,14 @@
     "curseName": "The curse of Tortugreg",
     "cursePassive": "",
     "location": "Ostrio, Prime",
-    "rank": 132,
+    "rank": 200,
     "lineage": "Primus",
     "children": "",
-    "origin": "basic"
+    "origin": "pure"
   },
   {
     "name": "Kistar",
-    "words": "Shame, Defeat, Loss",
+    "words": "Shame, Defeat, Loss, Survive, Resist",
     "desc": "Once omnipotent, Kistar now exists in a state of perpetual decay. His realm, the plane of chaos, crumbles, mirroring his own decline. Those who still revere him often gather in silent vigils, mourning a god's fall from grace.",
     "worship": "",
     "blessName": "Blessing of Kistar",
@@ -1014,10 +1248,10 @@
     "curseName": "The curse of Kistar",
     "cursePassive": "",
     "location": "Realm Of Void",
-    "rank": 134,
+    "rank": 192,
     "lineage": "Self",
     "children": "",
-    "origin": "basic"
+    "origin": "pure"
   },
   {
     "name": "Brycotarian",
@@ -1032,7 +1266,7 @@
     "rank": 999,
     "lineage": "",
     "children": "",
-    "origin": "celestial, vozian"
+    "origin": "divine, vozian"
   },
   {
     "name": "Ms. Noble",
@@ -1044,7 +1278,7 @@
     "curseName": "The curse of Ms",
     "cursePassive": "",
     "location": "Kingslands, Prime",
-    "rank": 138,
+    "rank": 302,
     "lineage": "",
     "children": "",
     "origin": "arcane"
@@ -1059,7 +1293,7 @@
     "curseName": "The curse of Ventress",
     "cursePassive": "",
     "location": "Fey Spring",
-    "rank": 140,
+    "rank": 310,
     "lineage": "Jera",
     "children": "",
     "origin": "nature, tech"
@@ -1074,7 +1308,7 @@
     "curseName": "The curse of B",
     "cursePassive": "",
     "location": "Fey, Summer",
-    "rank": 142,
+    "rank": 330,
     "lineage": "Caishen",
     "children": "",
     "origin": "nature"
@@ -1089,10 +1323,11 @@
     "curseName": "The curse of Beinvinger",
     "cursePassive": "",
     "location": "Fey, Winter",
-    "rank": 144,
+    "rank": 340,
     "lineage": "Baba Yaga",
     "children": "",
-    "origin": "nature, life"
+    "origin": "nature, death",
+    "tree": "Fey"
   },
   {
     "name": "Nasius",
@@ -1104,10 +1339,11 @@
     "curseName": "The curse of Nasius",
     "cursePassive": "",
     "location": "Fey, Spring",
-    "rank": 146,
+    "rank": 350,
     "lineage": "Sov",
     "children": "",
-    "origin": "nature"
+    "origin": "nature",
+    "tree": "Wolf, Fey"
   },
   {
     "name": "Orod Goldrot",
@@ -1119,10 +1355,11 @@
     "curseName": "The curse of Orod",
     "cursePassive": "",
     "location": "Ostrio",
-    "rank": 148,
+    "rank": 360,
     "lineage": "Gash",
     "children": "",
-    "origin": "vozian"
+    "origin": "vozian",
+    "tree": "Infernal"
   },
   {
     "name": "Slytha",
@@ -1134,10 +1371,11 @@
     "curseName": "The curse of Slytha",
     "cursePassive": "",
     "location": "Ostrio, Prime",
-    "rank": 150,
+    "rank": 370,
     "lineage": "Ianuvarius",
     "children": "",
-    "origin": ""
+    "origin": "",
+    "tree": "Dragon"
   },
   {
     "name": "Ixiros",
@@ -1149,10 +1387,11 @@
     "curseName": "The curse of Ixiros",
     "cursePassive": "",
     "location": "Ostrio, Prime",
-    "rank": 152,
+    "rank": 380,
     "lineage": "Iunovar",
     "children": "",
-    "origin": ""
+    "origin": "",
+    "tree": "Dragon"
   },
   {
     "name": "Luminex",
@@ -1164,10 +1403,11 @@
     "curseName": "",
     "cursePassive": "",
     "location": "Ostrio, Prime",
-    "rank": 154,
+    "rank": 400,
     "lineage": "Iuliandros",
     "children": "",
-    "origin": ""
+    "origin": "",
+    "tree": "Dragon"
   },
   {
     "name": "August",
@@ -1179,10 +1419,11 @@
     "curseName": "The curse of August",
     "cursePassive": "",
     "location": "",
-    "rank": 156,
+    "rank": 420,
     "lineage": "Austriarch",
     "children": "",
-    "origin": ""
+    "origin": "",
+    "tree": "Dragon"
   },
   {
     "name": "Queldethenarous",
@@ -1194,10 +1435,11 @@
     "curseName": "The curse of Queldethenarous",
     "cursePassive": "",
     "location": "Ostrio, Prime",
-    "rank": 158,
+    "rank": 390,
     "lineage": "Khalas",
     "children": "",
-    "origin": "dragon, arcane"
+    "origin": "dragon, arcane",
+    "tree": "Dragon"
   },
   {
     "name": "Bonkfyre",
@@ -1209,10 +1451,11 @@
     "curseName": "The curse of Bonkfyre",
     "cursePassive": "",
     "location": "Ostrio, Prime",
-    "rank": 160,
+    "rank": 410,
     "lineage": "Burnfyre",
     "children": "",
-    "origin": "chaos, nature"
+    "origin": "chaos, nature",
+    "tree": "Nature"
   },
   {
     "name": "Magister Loral",
@@ -1224,7 +1467,7 @@
     "curseName": "The curse of Magister",
     "cursePassive": "",
     "location": "Abyss",
-    "rank": 162,
+    "rank": 425,
     "lineage": "Atropos",
     "children": "",
     "origin": "vozian, arcane"
@@ -1239,7 +1482,7 @@
     "curseName": "The curse of Caivie",
     "cursePassive": "",
     "location": "Fey",
-    "rank": 164,
+    "rank": 430,
     "lineage": "Beinvinger",
     "children": "",
     "origin": "nature"
@@ -1254,10 +1497,10 @@
     "curseName": "The curse of Huginn",
     "cursePassive": "",
     "location": "All",
-    "rank": 166,
+    "rank": 440,
     "lineage": "Kistar",
     "children": "",
-    "origin": "basic"
+    "origin": "pure"
   },
   {
     "name": "Jack Frost",
@@ -1269,10 +1512,11 @@
     "curseName": "The curse of Jack",
     "cursePassive": "",
     "location": "fey, winter",
-    "rank": 168,
+    "rank": 444,
     "lineage": "Karne",
     "children": "",
-    "origin": "elemental, nature"
+    "origin": "elemental, nature",
+    "tree": "Fey"
   },
   {
     "name": "Stone King",
@@ -1284,10 +1528,11 @@
     "curseName": "The curse of Stone",
     "cursePassive": "",
     "location": "",
-    "rank": 170,
+    "rank": 450,
     "lineage": "The Elements",
     "children": "",
-    "origin": ""
+    "origin": "",
+    "tree": "Gargoyle"
   },
   {
     "name": "Claraene",
@@ -1299,22 +1544,22 @@
     "curseName": "The curse of Claraene",
     "cursePassive": "",
     "location": "The Void",
-    "rank": 172,
+    "rank": 456,
     "lineage": "Baset",
     "children": "",
     "origin": "nature, elemental"
   },
   {
     "name": "Vicanon",
-    "words": "Summon",
-    "desc": "Crystal entity of pure summoning power, gifted with intellect. He is a master of crystalline forms and autonomous creations. They are in the",
+    "words": "Minion",
+    "desc": "Caravan drivers tell of a figure on the horizon, too tall and moving too slowly, with stars circling his head. Get closer and the stars are crystal, each cut with care and each turning to look at you. This is Vicanon, a 10-foot god in tattered robes, master of summoning and of creations with minds of their own. Where his hem drags, red sand dulls to grey and hardens into dark crystal, veined with faded blue and purple. He crossed into the Void looking for power, and whatever he found there left him stranded in Khunfaris, short-tempered and spiteful about it. Ostrio and its crystal belong to the Falkaust, so he went to the Boiling Sea, where nobody else would choose to live, and started building an empire. Lately, pulses of resonance have been rolling out across the desert, and anyone attuned to crystal feels them in their teeth. They carry no message. He is testing his strength, and he doesn’t care who notices. As gods go, he is weak, and a union of mighty creatures could still overpower him. The drivers will tell you that’s a poor reason to stop and say hello.",
     "worship": "",
     "blessName": "Blessing of Vicanon",
     "blessFeature": "",
     "curseName": "The curse of Vicanon",
     "cursePassive": "",
-    "location": "The Void",
-    "rank": 174,
+    "location": "Khunfaris",
+    "rank": 463,
     "lineage": "Falkaust",
     "children": "",
     "origin": "crystal"
@@ -1329,10 +1574,11 @@
     "curseName": "The curse of Moloch",
     "cursePassive": "",
     "location": "Ostrio, Prime",
-    "rank": 176,
+    "rank": 469,
     "lineage": "Felsmoke",
     "children": "",
-    "origin": ""
+    "origin": "",
+    "tree": "Dragon"
   },
   {
     "name": "Sulcarion",
@@ -1344,10 +1590,11 @@
     "curseName": "",
     "cursePassive": "",
     "location": "Ostrio, Dwelfmire",
-    "rank": 178,
+    "rank": 474,
     "lineage": "Prismadon",
     "children": "",
-    "origin": "elemental"
+    "origin": "elemental, dragon",
+    "tree": "Dragon"
   },
   {
     "name": "Hyrsam",
@@ -1359,10 +1606,11 @@
     "curseName": "The curse of Hyrsam",
     "cursePassive": "",
     "location": "fey",
-    "rank": 180,
+    "rank": 476,
     "lineage": "Meris",
     "children": "",
-    "origin": "nature"
+    "origin": "nature",
+    "tree": "Fey"
   },
   {
     "name": "Principle Fun",
@@ -1374,14 +1622,14 @@
     "curseName": "The curse of Principle",
     "cursePassive": "",
     "location": "Ostrio, Prime",
-    "rank": 182,
+    "rank": 500,
     "lineage": "Bhaal",
     "children": "",
     "origin": "chaos"
   },
   {
     "name": "Belial ",
-    "words": "worthless ",
+    "words": "worthless, hopeless",
     "desc": "Belial was not born in any way the Ordealis would call intentional. They came into being when a pack of Rota tore into one of the deeper wounds of Tiamat’s mountain body. The Rota hunt demons like wolves hunting diseased prey, their plated hides glinting like forged armor, their dozen eyes scanning for corruption. When they found Tiamat’s exposed flesh they attacked without hesitation. They clawed through layers of scaled magma and steaming bone, ripping away tainted tissue in an attempt to purge the demon god of gluttony. What they did instead was open a cavity that had been sealed for centuries. Something inside that scar was ready to be born.\nBelial slid into the world through the gap left by the Rota’s attack. They emerged weak and trembling, a malformed dragon with no wings and no proper armor. Their scales sagged like wet parchment. Their teeth were soft and square. Their hands were delicate and thin, nothing like the talons of true dragonkind. The Rota circled them with suspicion, unsure if they had spawned an enemy or a victim. Belial tried to flee, but Tiamat’s flesh convulsed behind them and pulled them back into the wound.\nFrom that moment forward they lived trapped within her body, half swallowed and half expelled. Tiamat consumed pieces of them each day, drawing strength from their suffering, yet she never finished the act. Belial regenerated endlessly. Each cycle fed her and deepened their misery. They became a constant presence inside her, like a parasite that the host refuses to digest because its agony tastes too sweet.\nBelial told the few wanderers who found them that they are the worst thing the Ordealis ever produced. They were born a dragon but look nothing like one. Born a demon but too soft to be feared. Born from a god yet unwanted by that god. They call themself a draconic slug, a creature caught in its own skin with no sky to rise into. When asked their gender they shrug. Dragons of power do not need such distinctions, they say, but for a fallen thing like them, having a gender feels like another flaw to endure. Sometimes they accept a masculine title. Sometimes a feminine one. They treat it all as an insult that the world is allowed to hurl.\nWhatever they once were meant to be has long since been eaten out of them. What remains is Belial, the rejected offspring of Tiamat, endlessly digested and endlessly reborn, a wound with a heartbeat buried inside the greatest glutton the Ordealis has ever known.",
     "worship": "",
     "blessName": "Blessing of Belial",
@@ -1389,10 +1637,11 @@
     "curseName": "The curse of Belial",
     "cursePassive": "",
     "location": "Ordealis",
-    "rank": 184,
+    "rank": 480,
     "lineage": "Tiamat",
     "children": "",
-    "origin": "vozian"
+    "origin": "vozian",
+    "tree": "Dragon, Infernal"
   },
   {
     "name": "Guardian Marshal",
@@ -1404,10 +1653,11 @@
     "curseName": "The curse of Guardian",
     "cursePassive": "",
     "location": "Imprisoned",
-    "rank": 186,
+    "rank": 490,
     "lineage": "Chronus",
     "children": "",
-    "origin": ""
+    "origin": "",
+    "tree": "Angel"
   },
   {
     "name": "Ianuvarius",
@@ -1422,7 +1672,8 @@
     "rank": 999,
     "lineage": "Khalas God-Dragon, The Elements",
     "children": "Slytha",
-    "origin": "elemental"
+    "origin": "elemental",
+    "tree": "Dragon"
   },
   {
     "name": "Austriarch",
@@ -1437,7 +1688,8 @@
     "rank": 999,
     "lineage": "Khalas God-Dragon, The Elements",
     "children": "August",
-    "origin": "elemental"
+    "origin": "elemental",
+    "tree": "Dragon"
   },
   {
     "name": "Glacioriuos",
@@ -1452,7 +1704,8 @@
     "rank": 999,
     "lineage": "Khalas God-Dragon, The Elements",
     "children": "",
-    "origin": "elemental"
+    "origin": "elemental",
+    "tree": "Dragon"
   },
   {
     "name": "Thundrex",
@@ -1467,7 +1720,8 @@
     "rank": 999,
     "lineage": "Khalas God-Dragon, The Elements",
     "children": "",
-    "origin": "elemental"
+    "origin": "elemental",
+    "tree": "Dragon"
   },
   {
     "name": "Undamaris",
@@ -1482,7 +1736,8 @@
     "rank": 999,
     "lineage": "Khalas God-Dragon, The Elements",
     "children": "",
-    "origin": "elemental"
+    "origin": "elemental",
+    "tree": "Dragon"
   },
   {
     "name": "Maiovax",
@@ -1497,7 +1752,8 @@
     "rank": 999,
     "lineage": "Khalas God-Dragon, The Elements",
     "children": "",
-    "origin": "elemental"
+    "origin": "elemental",
+    "tree": "Dragon"
   },
   {
     "name": "Iunovar",
@@ -1512,7 +1768,8 @@
     "rank": 999,
     "lineage": "Khalas God-Dragon, The Elements",
     "children": "Ixiros",
-    "origin": "elemental"
+    "origin": "elemental",
+    "tree": "Dragon"
   },
   {
     "name": "Iuliandros",
@@ -1527,7 +1784,8 @@
     "rank": 999,
     "lineage": "Khalas God-Dragon, The Elements",
     "children": "Luminex",
-    "origin": "elemental"
+    "origin": "elemental",
+    "tree": "Dragon"
   },
   {
     "name": "Septimor",
@@ -1542,7 +1800,8 @@
     "rank": 999,
     "lineage": "Khalas God-Dragon, The Elements",
     "children": "",
-    "origin": "elemental"
+    "origin": "elemental",
+    "tree": "Dragon"
   },
   {
     "name": "Octavion",
@@ -1557,7 +1816,8 @@
     "rank": 999,
     "lineage": "Khalas God-Dragon, The Elements",
     "children": "",
-    "origin": "elemental"
+    "origin": "elemental",
+    "tree": "Dragon"
   },
   {
     "name": "Serratheus",
@@ -1572,7 +1832,8 @@
     "rank": 999,
     "lineage": "Khalas God-Dragon, The Elements",
     "children": "",
-    "origin": "basic"
+    "origin": "pure",
+    "tree": "Dragon"
   },
   {
     "name": "Carvathus",
@@ -1587,7 +1848,8 @@
     "rank": 999,
     "lineage": "Khalas God-Dragon, The Elements",
     "children": "",
-    "origin": "basic"
+    "origin": "pure",
+    "tree": "Dragon"
   },
   {
     "name": "Prismadon",
@@ -1602,7 +1864,8 @@
     "rank": 999,
     "lineage": "Khalas God-Dragon, The Elements",
     "children": "Sulcarion",
-    "origin": "crystal"
+    "origin": "crystal",
+    "tree": "Dragon"
   },
   {
     "name": "Burnfyre",
@@ -1617,7 +1880,8 @@
     "rank": 999,
     "lineage": "Tala, Brakkus",
     "children": "",
-    "origin": "nature"
+    "origin": "nature",
+    "tree": "Fey, Nature"
   },
   {
     "name": "Ymir",
@@ -1632,6 +1896,7 @@
     "rank": 999,
     "lineage": "Kistar",
     "children": "",
-    "origin": "nature"
+    "origin": "nature",
+    "tree": "Fey"
   }
 ]

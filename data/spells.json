@@ -45,7 +45,7 @@
   },
   {
     "name": "Barrier",
-    "origin": "Basic",
+    "origin": "Void",
     "type": "spell",
     "manner": "Manifest",
     "transmission": "Material",
@@ -124,7 +124,7 @@
   },
   {
     "name": "Clarion Call",
-    "origin": "Celestial",
+    "origin": "Divine",
     "type": "spell",
     "manner": "Manifest",
     "transmission": "Astral",
@@ -141,7 +141,7 @@
   },
   {
     "name": "Cleanse",
-    "origin": "Life",
+    "origin": "Pure",
     "type": "spell",
     "manner": "Domineer",
     "transmission": "Corpus",
@@ -242,7 +242,7 @@
   },
   {
     "name": "Dark Revival",
-    "origin": "Life",
+    "origin": "Death",
     "type": "spell",
     "manner": "Domineer",
     "transmission": "Corpus",
@@ -292,7 +292,7 @@
   },
   {
     "name": "Defend",
-    "origin": "Basic",
+    "origin": "Void",
     "type": "spell",
     "manner": "Manifest",
     "transmission": "Material",
@@ -333,7 +333,7 @@
   },
   {
     "name": "Devastate",
-    "origin": "Basic",
+    "origin": "Pure",
     "type": "spell",
     "manner": "Manifest",
     "transmission": "Material",
@@ -348,7 +348,7 @@
   },
   {
     "name": "Discern",
-    "origin": "Basic",
+    "origin": "Pure",
     "type": "spell",
     "manner": "Discern",
     "transmission": "Astral",
@@ -382,7 +382,7 @@
   },
   {
     "name": "Dispel",
-    "origin": "Arcane",
+    "origin": "Void",
     "type": "spell",
     "manner": "Decay",
     "transmission": "Aether",
@@ -502,7 +502,7 @@
   },
   {
     "name": "Exsanguinate",
-    "origin": "Life",
+    "origin": "Death",
     "type": "spell",
     "manner": "Domineer",
     "transmission": "Corpus",
@@ -553,7 +553,7 @@
   },
   {
     "name": "Flicker",
-    "origin": "Basic",
+    "origin": "Pure",
     "type": "spell",
     "manner": "Manifest",
     "transmission": "Aether",
@@ -654,7 +654,7 @@
   },
   {
     "name": "Gravity",
-    "origin": "Basic",
+    "origin": "Void",
     "type": "spell",
     "manner": "Domineer",
     "transmission": "Astral",
@@ -690,7 +690,7 @@
   },
   {
     "name": "Grip",
-    "origin": "Basic",
+    "origin": "Pure",
     "type": "spell",
     "manner": "Manifest",
     "transmission": "Astral",
@@ -820,7 +820,7 @@
   },
   {
     "name": "Judgment",
-    "origin": "Celestial",
+    "origin": "Divine",
     "type": "spell",
     "manner": "Manifest",
     "transmission": "Astral",
@@ -848,7 +848,7 @@
   },
   {
     "name": "Light",
-    "origin": "Celestial",
+    "origin": "Divine",
     "type": "spell",
     "manner": "Manifest",
     "transmission": "Elemental",
@@ -891,7 +891,7 @@
   },
   {
     "name": "Lockdown",
-    "origin": "Arcane",
+    "origin": "Void",
     "type": "spell",
     "manner": "Domineer",
     "transmission": "Astral",
@@ -918,7 +918,7 @@
   },
   {
     "name": "Malform",
-    "origin": "Vozian",
+    "origin": "Malform",
     "type": "spell",
     "manner": "Domineer",
     "transmission": "Corpus",
@@ -928,7 +928,7 @@
         "range": "melee",
         "target": "self",
         "duration": "1  minute",
-        "effect": "You become infused with Vozian mana, your skin hardens and darkens into a hard shell and your eyes shifts colors rapidly. You gain 100 armor, immune to Cognition conditions and +2 to all checks, but you take double damage.",
+        "effect": "Your body forces a mutation: your skin hardens and darkens into a living shell and your eyes shift colors rapidly. You gain 100 armor, immunity to Cognition conditions and +2 to all checks, but you take double damage.",
         "cost": 9
       }
     ]
@@ -958,7 +958,7 @@
   },
   {
     "name": "Needle",
-    "origin": "Basic",
+    "origin": "Pure",
     "type": "spell",
     "manner": "Manifest",
     "transmission": "Material",
@@ -1007,7 +1007,7 @@
   },
   {
     "name": "Razor",
-    "origin": "Basic",
+    "origin": "Pure",
     "type": "spell",
     "manner": "Domineer",
     "transmission": "Aether",
@@ -1041,7 +1041,7 @@
   },
   {
     "name": "Realm Shift",
-    "origin": "Celestial",
+    "origin": "Void",
     "type": "spell",
     "manner": "Domineer",
     "transmission": "Astral",
@@ -1064,7 +1064,7 @@
   },
   {
     "name": "Rejuvenate",
-    "origin": "Celestial",
+    "origin": "Divine",
     "type": "spell",
     "manner": "Domineer",
     "transmission": "Variable",
@@ -1098,7 +1098,7 @@
   },
   {
     "name": "Resurrection",
-    "origin": "Celestial",
+    "origin": "Divine",
     "type": "spell",
     "manner": "Domineer",
     "transmission": "Corpus",
@@ -1229,7 +1229,7 @@
   },
   {
     "name": "Silence",
-    "origin": "Chaos",
+    "origin": "Void",
     "type": "spell",
     "manner": "Domineer",
     "transmission": "Aether",
@@ -1264,7 +1264,7 @@
   },
   {
     "name": "Spellbreak",
-    "origin": "Arcane",
+    "origin": "Void",
     "type": "spell",
     "manner": "Domineer",
     "transmission": "Aether",
@@ -1474,7 +1474,7 @@
   },
   {
     "name": "Telekinesis",
-    "origin": "Basic",
+    "origin": "Pure",
     "type": "spell",
     "manner": "Domineer",
     "transmission": "Variable",
@@ -1491,7 +1491,7 @@
   },
   {
     "name": "Teleport",
-    "origin": "Nature",
+    "origin": "Void",
     "type": "spell",
     "manner": "Domineer",
     "transmission": "Astral",
@@ -1533,7 +1533,7 @@
   },
   {
     "name": "Tend",
-    "origin": "Basic",
+    "origin": "Pure",
     "type": "spell",
     "manner": "Manifest",
     "transmission": "Aether",
@@ -1754,7 +1754,7 @@
   },
   {
     "name": "Sickness",
-    "origin": "Life",
+    "origin": "Malform",
     "type": "spell",
     "manner": "Domineer",
     "transmission": "Corpus",
@@ -1781,7 +1781,7 @@
   },
   {
     "name": "Sustenance ",
-    "origin": "Life",
+    "origin": "Nature",
     "type": "spell",
     "manner": "Manifest",
     "transmission": "Corpus",
@@ -1817,7 +1817,7 @@
   },
   {
     "name": "Suppress Menstruation",
-    "origin": "Life",
+    "origin": "Malform",
     "type": "spell",
     "manner": "Domineer",
     "transmission": "Corpus",
@@ -1830,6 +1830,114 @@
         "duration": "Instant",
         "effect": "Suppress all symptoms of menstruation for 24 hours. Removes Exhausted and any pain related conditions. No cramps, no bloating, no inconvenient timing.",
         "cost": 1
+      }
+    ]
+  },
+  {
+    "name": "Venom Gland",
+    "origin": "Malform",
+    "type": "spell",
+    "manner": "Domineer",
+    "transmission": "Corpus",
+    "effects": [
+      {
+        "intent": "Shout",
+        "range": "Self",
+        "target": "Self",
+        "area": "",
+        "duration": "Until your next Long Rest",
+        "effect": "A venom gland swells under your tongue or inside your wrist. Until your next Long Rest, once per turn when you hit a creature with a melee attack, it takes an extra [[1d4]] Toxic damage, and you have Advantage on checks to resist poison.",
+        "cost": 6
+      },
+      {
+        "intent": "Roar",
+        "range": "Short",
+        "target": "Creature",
+        "area": "",
+        "duration": "Until your next Long Rest",
+        "effect": "As the Shout, and the gland can spit. As an Action, spray venom at a creature within short range: it must succeed on a Physical check or take [[2d6]] Toxic damage and gain the Coughing condition until the end of its next turn. Every spit after the first before your next Long Rest costs you 1 Wound.",
+        "cost": 9
+      }
+    ]
+  },
+  {
+    "name": "Third Arm",
+    "origin": "Malform",
+    "type": "spell",
+    "manner": "Domineer",
+    "transmission": "Corpus",
+    "effects": [
+      {
+        "intent": "Shout",
+        "range": "Self",
+        "target": "Self",
+        "area": "",
+        "duration": "Until your next Long Rest",
+        "effect": "An extra arm forces its way out of your side, sinew first. Until your next Long Rest it can hold an item, a shield or a light weapon. Once per turn you may Switch Weapons or Use an Object with it as an Off-Action. You take -1 to Agility checks while it is there.",
+        "cost": 6
+      },
+      {
+        "intent": "Storm",
+        "range": "Self",
+        "target": "Self",
+        "area": "",
+        "duration": "Permanent",
+        "effect": "The arm becomes part of you and stays until it is removed by a blade ([[1d6]] damage) or a Dispel. While you have it, your maximum Mana is 2 lower.",
+        "cost": 12
+      }
+    ]
+  },
+  {
+    "name": "Adaptation",
+    "origin": "Malform",
+    "type": "spell",
+    "manner": "Domineer",
+    "transmission": "Corpus",
+    "effects": [
+      {
+        "intent": "Whisper",
+        "range": "Touch",
+        "target": "Self Or Willing Creature",
+        "area": "",
+        "duration": "1 hour",
+        "effect": "Gills open along the neck of yourself or a willing creature you touch. It can breathe underwater for 1 hour.",
+        "cost": 1
+      },
+      {
+        "intent": "Shout",
+        "range": "Touch",
+        "target": "Self Or Willing Creature",
+        "area": "",
+        "duration": "24 hours",
+        "effect": "Reshape yourself or a willing creature you touch for one environment, for 24 hours. Deep: gills and webbed hands, swim at walking speed. Frost: thick hide and fat, immune to Ice damage, no Exhaustion from cold. Ash: heat-proof scales, immune to Fire damage from the surroundings, breathe smoke. Blight: filter organs, immune to Toxic damage and the Coughing condition. While adapted, the creature has Disadvantage on Influence checks with anyone who can see it.",
+        "cost": 6
+      },
+      {
+        "intent": "Storm",
+        "range": "Short",
+        "target": "Up To 6 Creatures",
+        "area": "",
+        "duration": "24 hours",
+        "effect": "As the Shout, for up to 6 willing creatures within short range, all to the same environment.",
+        "cost": 12
+      }
+    ]
+  },
+  {
+    "name": "Regrowth",
+    "origin": "Malform",
+    "type": "spell",
+    "manner": "Domineer",
+    "transmission": "Corpus",
+    "effects": [
+      {
+        "intent": "Roar",
+        "range": "Touch",
+        "target": "Creature",
+        "area": "",
+        "duration": "8 hours",
+        "effect": "Touch a creature that has lost a limb, an eye or an organ. Over the next 8 hours it grows back, never quite as it was: the Narrator picks one small difference, such as a different color, an extra joint or a patch of scales. The creature has the Exhaustion condition until the regrowth is done.",
+        "cost": 9
       }
     ]
   },
@@ -1916,7 +2024,7 @@
   },
   {
     "name": "Portal",
-    "origin": "Arcane",
+    "origin": "Void",
     "type": "spell",
     "manner": "Manifest",
     "transmission": "Astral",
@@ -1942,7 +2050,7 @@
   },
   {
     "name": "Evict",
-    "origin": "Celestial",
+    "origin": "Void",
     "type": "spell",
     "manner": "Domineer",
     "transmission": "Astral",
@@ -1960,7 +2068,7 @@
   },
   {
     "name": "Translucent",
-    "origin": "Basic",
+    "origin": "Pure",
     "type": "spell",
     "manner": "Domineer",
     "transmission": "Astral",
@@ -2014,7 +2122,7 @@
   },
   {
     "name": "Bone Bunker",
-    "origin": "Life",
+    "origin": "Death",
     "type": "spell",
     "manner": "Manifest",
     "transmission": "Corpus",
@@ -2032,7 +2140,7 @@
   },
   {
     "name": "Weakness",
-    "origin": "Life",
+    "origin": "Death",
     "type": "spell",
     "manner": "Domineer",
     "transmission": "Corpus",
@@ -2191,7 +2299,7 @@
         "target": "Point",
         "area": "",
         "duration": "1 minute",
-        "effect": ""
+        "effect": "You call a PL 2 wyrmling from the dragon spirits to a point within short range. Choose its breath when summoned: Fire, Ice, Lightning or Acid. It acts on your turn, follows simple commands, and can bite or breathe a 15 ft line that deals [[1d6]] damage of its type. It vanishes after 1 minute, when its Wounds run out, or when you dismiss it as an Off-Action."
       }
     ]
   },
@@ -2280,8 +2388,8 @@
     "name": "Dreadwing",
     "origin": "Dragon",
     "type": "spell",
-    "manner": "",
-    "transmission": "",
+    "manner": "Manifest",
+    "transmission": "Corpus",
     "effects": [
       {
         "intent": "Whisper",

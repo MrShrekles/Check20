@@ -1,8 +1,8 @@
-﻿let npcData = {};
+let npcData = {};
 let speciesData = { species: [], dragonTypes: [] };
 
-// Load both JSONs
-Promise.all([
+// Resolves once both data files are in; card species pickers wait on this.
+const npcDataReady = Promise.all([
     fetch("data/worldbuilding.json").then(res => res.json()),
     fetch("data/species.json").then(res => res.json())
 ]).then(([worldbuilding, species]) => {
@@ -74,6 +74,13 @@ function formatSpecies(s) {
     return name;
 }
 
+// Stable identity for a species entry, so a card can remember which one it uses.
+const speciesKey = (s) => `${s.lineage || ""}|${s.option || ""}|${s.name || ""}`;
+const findSpeciesByKey = (key) => speciesData.species.find(s => speciesKey(s) === key);
+
+const DRAGON_LINEAGES = ["kobari", "drakonari"];
+const isDragonSpecies = (s) => DRAGON_LINEAGES.includes((s && s.name || "").toLowerCase());
+
 function extractFeature(species) {
     const features = [];
 
@@ -113,21 +120,34 @@ function extractFeature(species) {
     return features;
 }
 
+// Writes species name + features onto an NPC-shaped object. Used both at
+// generation time and when the species is swapped on an existing card.
+// dragonName: "" rolls a new dragon type, a name reuses that one.
+function applySpecies(target, species, dragonName) {
+    target.speciesKey = speciesKey(species);
+    target.speciesName = formatSpecies(species);
+    target.features = extractFeature(species);
+    target.dragonName = "";
+
+    if (isDragonSpecies(species) && speciesData.dragonTypes && speciesData.dragonTypes.length) {
+        const dragon = speciesData.dragonTypes.find(d => d.name === dragonName)
+            || getRandomItem(speciesData.dragonTypes);
+        target.dragonName = dragon.name;
+        target.speciesName += ` (${dragon.name})`;
+        if (dragon.features) target.features.push(`🐉 ${dragon.features}`);
+    }
+    return target;
+}
+
+let npcIdCounter = 0;
+const nextNpcId = () => `npc-${Date.now().toString(36)}-${(npcIdCounter++).toString(36)}`;
+
 class NPC {
     constructor() {
+        this.id = nextNpcId();
         const regionKey = document.getElementById("region-filter")?.value || "none";
         const species = weightedRandom(speciesData.species, regionWeightFn(regionKey));
-        this.speciesName = formatSpecies(species);
-        this.features = extractFeature(species);
-
-        const dragonLineages = ["kobari", "drakonari"];
-        const lowerName = species.name?.toLowerCase();
-
-        if (dragonLineages.includes(lowerName) && speciesData.dragonTypes?.length) {
-            const dragon = getRandomItem(speciesData.dragonTypes);
-            this.speciesName += ` (${dragon.name})`;
-            if (dragon.features) this.features.push(`🐉 ${dragon.features}`);
-        }
+        applySpecies(this, species, "");
 
         const selectedStyle = document.getElementById("name-style")?.value || "auto";
         let style;
@@ -175,19 +195,92 @@ function splitFeaturesString(str) {
     };
 }
 
+function npcRecord(npc) {
+    return {
+        id: npc.id,
+        name: npc.name,
+        speciesKey: npc.speciesKey || "",
+        speciesName: npc.speciesName,
+        dragonName: npc.dragonName || "",
+        features: npc.features,
+        affinity: npc.affinity,
+        religion: npc.religion,
+        item: npc.item,
+        motivation: npc.motivation,
+    };
+}
+
+function persistNpcs() {
+    localStorage.setItem("check20-npc-cards", JSON.stringify(savedNpcs));
+}
+
+function syncSavedNpc(npc) {
+    const idx = savedNpcs.findIndex(n => n.id === npc.id);
+    if (idx >= 0) savedNpcs[idx] = npcRecord(npc);
+    persistNpcs();
+}
+
+// Species dropdown, grouped by lineage and sorted for scanning.
+function buildSpeciesOptions(selectEl, currentKey) {
+    const byLineage = new Map();
+    speciesData.species.forEach(s => {
+        const lineage = s.lineage || "Other";
+        if (!byLineage.has(lineage)) byLineage.set(lineage, []);
+        byLineage.get(lineage).push(s);
+    });
+
+    selectEl.innerHTML = "";
+    const known = currentKey && findSpeciesByKey(currentKey);
+    if (!known) {
+        // Old saved cards have no species key — keep the select neutral.
+        const ph = document.createElement("option");
+        ph.value = "";
+        ph.textContent = "Change species…";
+        selectEl.appendChild(ph);
+    }
+
+    [...byLineage.keys()].sort().forEach(lineage => {
+        const group = document.createElement("optgroup");
+        group.label = lineage;
+        byLineage.get(lineage)
+            .slice()
+            .sort((a, b) => formatSpecies(a).localeCompare(formatSpecies(b)))
+            .forEach(s => {
+                const opt = document.createElement("option");
+                opt.value = speciesKey(s);
+                opt.textContent = formatSpecies(s);
+                group.appendChild(opt);
+            });
+        selectEl.appendChild(group);
+    });
+
+    selectEl.value = known ? currentKey : "";
+}
+
+function buildDragonOptions(selectEl, currentName) {
+    selectEl.innerHTML = "";
+    (speciesData.dragonTypes || []).forEach(d => {
+        const opt = document.createElement("option");
+        opt.value = d.name;
+        opt.textContent = d.name;
+        selectEl.appendChild(opt);
+    });
+    if (currentName) selectEl.value = currentName;
+}
+
 function createNpcCard(npc) {
     const div = document.createElement("div");
     div.className = "monster-card";
 
-    const featureHTML = npc.features.map(f => {
-        const { name, effect } = splitFeaturesString(f);
-        return `<p><strong>${name}</strong>: ${formatTextWithBreaks(effect)}</p>`;
-    }).join("");
-
     div.innerHTML = `
     <h1 contenteditable="true">${npc.name}</h1>
-    <b>${npc.speciesName}</b>
-    ${featureHTML}
+    <b class="npc-species-name">${npc.speciesName}</b>
+    <div class="npc-features"></div>
+    <div class="npc-species-controls">
+        <select class="gen-select npc-species-select" title="Change species"></select>
+        <select class="gen-select npc-dragon-select" title="Dragon type" hidden></select>
+        <button class="npc-species-reroll" title="Roll a different species">🎲</button>
+    </div>
     <hr>
     <p><strong>Affinity:</strong> ${npc.affinity}</p>
     <p><strong>Religion:</strong> ${npc.religion}</p>
@@ -201,20 +294,57 @@ function createNpcCard(npc) {
     </div>
 `;
 
+    const speciesNameEl = div.querySelector(".npc-species-name");
+    const featuresEl    = div.querySelector(".npc-features");
+    const speciesSelect = div.querySelector(".npc-species-select");
+    const dragonSelect  = div.querySelector(".npc-dragon-select");
+    const rerollBtn     = div.querySelector(".npc-species-reroll");
 
-    div.querySelector(".delete-monster").addEventListener("click", () => {
-        // Remove from DOM
-        div.remove();
+    function renderSpecies() {
+        speciesNameEl.textContent = npc.speciesName;
+        featuresEl.innerHTML = npc.features.map(f => {
+            const { name, effect } = splitFeaturesString(f);
+            return `<p><strong>${name}</strong>: ${formatTextWithBreaks(effect)}</p>`;
+        }).join("");
+        const showDragon = !!npc.dragonName;
+        dragonSelect.hidden = !showDragon;
+        if (showDragon) buildDragonOptions(dragonSelect, npc.dragonName);
+    }
+    renderSpecies();
 
-        // Remove from savedNpcs
-        savedNpcs = savedNpcs.filter(n =>
-            n.name !== npc.name || n.speciesName !== npc.speciesName
-        );
+    function swapSpecies(species, dragonName) {
+        if (!species) return;
+        applySpecies(npc, species, dragonName);
+        renderSpecies();
+        speciesSelect.value = npc.speciesKey;
+        syncSavedNpc(npc);
+    }
 
-        // Update localStorage
-        localStorage.setItem("check20-npc-cards", JSON.stringify(savedNpcs));
+    npcDataReady.then(() => buildSpeciesOptions(speciesSelect, npc.speciesKey));
+
+    speciesSelect.addEventListener("change", () => {
+        swapSpecies(findSpeciesByKey(speciesSelect.value), "");
     });
 
+    dragonSelect.addEventListener("change", () => {
+        swapSpecies(findSpeciesByKey(npc.speciesKey), dragonSelect.value);
+    });
+
+    rerollBtn.addEventListener("click", () => {
+        const regionKey = document.getElementById("region-filter")?.value || "none";
+        swapSpecies(weightedRandom(speciesData.species, regionWeightFn(regionKey)), "");
+    });
+
+    div.querySelector("h1").addEventListener("input", (e) => {
+        npc.name = e.target.textContent.trim();
+        syncSavedNpc(npc);
+    });
+
+    div.querySelector(".delete-monster").addEventListener("click", () => {
+        div.remove();
+        savedNpcs = savedNpcs.filter(n => n.id !== npc.id);
+        persistNpcs();
+    });
 
     div.querySelector(".npc-seed-quest").addEventListener("click", () => {
         document.dispatchEvent(new CustomEvent("worldgen:seed-quest", { detail: { giver: npc.name } }));
@@ -241,27 +371,19 @@ function createNpcCard(npc) {
     // Copy button
     div.querySelector(".copy-npc").addEventListener("click", () => {
         const copyBtn = div.querySelector(".copy-npc");
-        const deleteBtn = div.querySelector(".delete-monster");
+        const controls = div.querySelector(".npc-species-controls");
+        const buttonRow = div.querySelector(".button-row");
 
-        // Temporarily hide buttons during copy
-        copyBtn.style.display = "none";
-        deleteBtn.style.display = "none";
+        // Temporarily hide controls so they stay out of the copied text
+        controls.style.display = "none";
+        buttonRow.style.display = "none";
 
-        // Grab just the visible text without buttons
         const text = div.innerText.trim();
 
-        // Restore buttons
-        copyBtn.style.display = "";
-        deleteBtn.style.display = "";
-
-        // Copy text
-        navigator.clipboard.writeText(text).then(() => {
-            copyBtn.textContent = "Copied!";
-            setTimeout(() => (copyBtn.textContent = "Copy"), 1500);
-        });
+        controls.style.display = "";
+        buttonRow.style.display = "";
 
         navigator.clipboard.writeText(text).then(() => {
-            const copyBtn = div.querySelector(".copy-npc");
             copyBtn.textContent = "Copied!";
             setTimeout(() => (copyBtn.textContent = "Copy"), 1500);
         });
@@ -275,30 +397,25 @@ let savedNpcs = JSON.parse(localStorage.getItem("check20-npc-cards") || "[]");
 document.addEventListener("DOMContentLoaded", () => {
     const outputEl = document.getElementById("npc-output");
 
-    // Render stored NPCs
-    savedNpcs.forEach(npc => {
-        const safeNpc = { ...npc, features: npc.features.map(f => `${f}`) };
-        const card = createNpcCard(safeNpc);
-        outputEl.prepend(card);
-    });
+    // Older saves have no id/speciesKey — backfill so cards stay editable.
+    savedNpcs = savedNpcs.map(npc => ({
+        ...npc,
+        id: npc.id || nextNpcId(),
+        speciesKey: npc.speciesKey || "",
+        dragonName: npc.dragonName || "",
+        features: (npc.features || []).map(f => `${f}`),
+    }));
+    persistNpcs();
+    savedNpcs.forEach(npc => outputEl.prepend(createNpcCard({ ...npc })));
 
     document.getElementById("generate-npc").addEventListener("click", () => {
         const count = parseInt(document.getElementById("batch-npc")?.value || "1", 10);
         for (let i = 0; i < count; i++) {
             const npc = new NPC();
-            const card = createNpcCard(npc);
-            outputEl.prepend(card);
-            savedNpcs.push({
-                name: npc.name,
-                speciesName: npc.speciesName,
-                features: npc.features,
-                affinity: npc.affinity,
-                religion: npc.religion,
-                item: npc.item,
-                motivation: npc.motivation,
-            });
+            outputEl.prepend(createNpcCard(npc));
+            savedNpcs.push(npcRecord(npc));
         }
-        localStorage.setItem("check20-npc-cards", JSON.stringify(savedNpcs));
+        persistNpcs();
     });
 
     document.getElementById("clear-npcs").addEventListener("click", () => {

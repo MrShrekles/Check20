@@ -17,10 +17,10 @@
   padding: 1rem;
   font-size: 1.2rem;
   font-weight: bold;
-  background: var(--theme-1);
+  background: var(--teal-deep);
   color: var(--white);
   border: 2px solid var(--green-2);
-  border-radius: var(--border-radius);
+  border-radius: var(--radius-md);
   cursor: pointer;
   transition: background 0.2s ease, transform 0.2s ease;
   text-align: center;
@@ -28,7 +28,7 @@
 }
 
 .tab:hover {
-  background: var(--dark-1);
+  background: var(--bg);
   transform: scale(1.02);
 }
 
@@ -44,6 +44,6 @@
 #special {
     background-color: var(--warm-1);
     padding: 10px;
-    border-radius: var(--border-radius);
-    box-shadow: var(--box-shadow);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow);
 }

@@ -1,0 +1,2268 @@
+/* ============ sidebar ============ */
+
+/* Width lives on the root so the drag handle and the sidebar agree, and so a
+   saved width can be restored before first paint. */
+:root {
+  --side-w: 318px;
+}
+
+.sidegrip {
+  width: 6px;
+  flex: none;
+  cursor: col-resize;
+  background: var(--teal-deep);
+  border-left: 1px solid var(--bg);
+  position: relative
+}
+
+.sidegrip::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 1px;
+  width: 2px;
+  height: 34px;
+  margin-top: calc(var(--space-4) * -1);
+  border-radius: var(--radius-xs);
+  background: var(--teal-soft);
+  opacity: .7
+}
+
+.sidegrip:hover,
+.sidegrip.dragging {
+  background: var(--teal)
+}
+
+.sidegrip:hover::after,
+.sidegrip.dragging::after {
+  background: var(--gold-bright);
+  opacity: 1
+}
+
+/* While dragging, stop the canvas and text from grabbing the pointer. */
+body.resizing-side {
+  cursor: col-resize;
+  user-select: none
+}
+
+body.resizing-side canvas {
+  pointer-events: none
+}
+
+.side {
+  width: var(--side-w);
+  flex: none;
+  background: var(--surface);
+  border-left: 2px solid var(--teal);
+  display: flex;
+  flex-direction: column;
+  min-height: 0
+}
+
+.tabs {
+  display: flex;
+  border-bottom: 1px solid var(--teal)
+}
+
+.tabs button {
+  flex: 1;
+  padding: var(--space-2) var(--space-half);
+  font-size: calc(11px * var(--fs));
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--cream);
+  border-bottom: 2px solid transparent;
+  transition: color .12s, border-color .12s
+}
+
+.tabs button:hover:not(.on) {
+  color: var(--gold-bright);
+  border-bottom-color: var(--line-strong)
+}
+
+/* The ring would sit across the underline; inset keeps it inside the tab. */
+.tabs button:focus-visible {
+  outline-offset: -3px
+}
+
+.tabs button.on {
+  color: var(--gold-bright);
+  border-bottom-color: var(--gold-bright)
+}
+
+.tabpane {
+  flex: 1;
+  display: none;
+  flex-direction: column;
+  min-height: 0
+}
+
+.tabpane.on {
+  display: flex
+}
+
+/* chat */
+.chatlog {
+  flex: 1;
+  overflow-y: auto;
+  padding: var(--space-2);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2)
+}
+
+.msg {
+  font-size: calc(13px * var(--fs));
+  position: relative
+}
+
+/* The narrator's delete. Out of the way until the message is hovered, so a
+   log being read does not look like a row of buttons. */
+.msgdel {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 18px;
+  height: 18px;
+  line-height: 1;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-faint);
+  opacity: 0;
+  cursor: pointer;
+  transition: opacity .12s
+}
+
+.msg:hover .msgdel,
+.msgdel:focus-visible {
+  opacity: .7
+}
+
+.msgdel:hover {
+  opacity: 1;
+  color: var(--rust-text, #a45e3b);
+  background: rgba(164, 94, 59, .14)
+}
+
+.msg .c20-who {
+  font-size: calc(11px * var(--fs));
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--gold-bright);
+  margin-right: var(--space-1);
+  font-weight: 600
+}
+
+.msg .c20-time {
+  color: var(--edge);
+  font-family: var(--font-mono);
+  font-size: calc(9px * var(--fs));
+  float: right;
+  text-shadow: none
+}
+
+.msg.sys {
+  color: var(--cream);
+  font-style: italic;
+  font-size: calc(12px * var(--fs))
+}
+
+.chatctl {
+  border-top: 1px solid var(--teal);
+  padding: var(--space-2);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1)
+}
+
+.dicebtns {
+  display: flex;
+  gap: var(--space-1)
+}
+
+.dicebtns button {
+  flex: 1;
+  padding: var(--space-1) 0;
+  border: 1px solid var(--teal-soft);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-mono);
+  font-size: calc(11px * var(--fs));
+  color: var(--cream);
+  background: var(--bg)
+}
+
+.dicebtns button:hover {
+  color: var(--gold-bright);
+  border-color: var(--gold-dark)
+}
+
+.checkrow {
+  display: flex;
+  gap: var(--space-1);
+  align-items: center
+}
+
+.checkrow .modbtn {
+  width: 24px;
+  height: 26px;
+  border: 1px solid var(--teal-soft);
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+  color: var(--cream);
+  font-size: calc(14px * var(--fs))
+}
+
+.checkrow .modbtn:hover {
+  color: var(--gold-bright);
+  border-color: var(--gold-dark)
+}
+
+.checkrow input {
+  width: 44px;
+  text-align: center;
+  font-family: var(--font-mono)
+}
+
+.checkrow select {
+  flex: 1;
+  font-size: calc(12px * var(--fs))
+}
+
+.checkrow .go {
+  border: 1px solid var(--gold-dark);
+  border-radius: var(--radius-sm);
+  background: var(--gold-deep);
+  color: var(--gold-bright);
+  padding: var(--space-1) var(--space-3);
+  font-weight: 600
+}
+
+.checkrow .go:hover {
+  box-shadow: 0 0 8px rgba(255, 215, 0, .3)
+}
+
+.chatrow {
+  display: flex;
+  gap: var(--space-1);
+  align-items: center
+}
+
+.chatrow select {
+  max-width: 96px;
+  font-size: calc(11.5px * var(--fs))
+}
+
+.chatrow input {
+  flex: 1;
+  font-size: calc(13px * var(--fs))
+}
+
+/* ── the box you type in ──────────────────────────────────────────
+   Most of what crosses this chat is sentences, not dice notation, and a
+   one-line field made a paragraph unreadable while you wrote it. The dice fold
+   away behind a button; the writing gets the room they were taking. */
+
+#chatInput {
+  width: 100%;
+  min-height: 56px;
+  max-height: 180px;
+  padding: var(--space-1) var(--space-2);
+  font-family: inherit;
+  font-size: calc(13px * var(--fs));
+  line-height: 1.4;
+  color: var(--cream);
+  background: var(--bg);
+  border: 1px solid var(--teal-soft);
+  border-radius: var(--radius-sm);
+  resize: vertical
+}
+
+#chatInput:focus {
+  outline: none;
+  border-color: var(--gold-dark)
+}
+
+.dicetoggle {
+  margin-left: auto;
+  padding: var(--space-half) var(--space-2);
+  font-family: var(--font-mono);
+  font-size: calc(11px * var(--fs));
+  letter-spacing: .5px;
+  color: var(--cream);
+  background: var(--bg);
+  border: 1px solid var(--teal-soft);
+  border-radius: var(--radius-sm);
+  cursor: pointer
+}
+
+.dicetoggle:hover,
+.dicetoggle[aria-expanded="true"] {
+  color: var(--gold-bright);
+  border-color: var(--gold-dark)
+}
+
+.chattools {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1)
+}
+
+.chattools[hidden] {
+  display: none
+}
+
+.hint {
+  font-size: calc(10.5px * var(--fs));
+  color: var(--cream);
+  opacity: .75
+}
+
+/* journal + chars + rules */
+.listpane {
+  flex: 1;
+  overflow-y: auto;
+  padding: var(--space-2);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2)
+}
+
+.addrow {
+  padding: var(--space-2);
+  border-top: 1px solid var(--teal)
+}
+
+.addbtn {
+  width: 100%;
+  padding: var(--space-1);
+  border: 1px dashed var(--teal-soft);
+  border-radius: var(--radius-sm);
+  font-size: calc(11px * var(--fs));
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--cream)
+}
+
+.addbtn:hover {
+  color: var(--gold-bright);
+  border-color: var(--gold-dark)
+}
+
+.card {
+  background: var(--teal-deep);
+  border: 1px solid var(--teal);
+  border-radius: var(--radius-pointer);
+  overflow: hidden;
+  box-shadow: var(--shadow)
+}
+
+.cardhead {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  cursor: pointer
+}
+
+.cardhead .title {
+  flex: 1;
+  font-size: calc(13px * var(--fs));
+  letter-spacing: .3px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-weight: 600
+}
+
+.cardhead .icobtn {
+  opacity: 0
+}
+
+.card:hover .cardhead .icobtn {
+  opacity: .8
+}
+
+.cardbody {
+  padding: 0 var(--space-3) var(--space-3);
+  display: none;
+  flex-direction: column;
+  gap: var(--space-2)
+}
+
+.card.open .cardbody {
+  display: flex
+}
+
+.cardbody textarea {
+  width: 100%;
+  min-height: 100px;
+  resize: vertical;
+  font-size: calc(12.5px * var(--fs));
+  line-height: 1.5
+}
+
+.cardbody input.full {
+  width: 100%
+}
+
+.dot {
+  width: 12px;
+  height: 12px;
+  border-radius: var(--radius-round);
+  flex: none;
+  border: 1px solid rgb(var(--ink-rgb) / .3)
+}
+
+.res {
+  background: var(--bg);
+  border: 1px solid var(--teal);
+  border-radius: var(--radius-sm);
+  padding: var(--space-1);
+  text-align: center
+}
+
+.res .rl {
+  font-size: calc(8.5px * var(--fs));
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--cream)
+}
+
+.res .rv {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-half);
+  font-family: var(--font-mono)
+}
+
+.res input {
+  width: 30px;
+  border: none;
+  background: none;
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: calc(13px * var(--fs));
+  padding: 0
+}
+
+.res .rmax {
+  font-size: calc(11px * var(--fs));
+  color: var(--cream)
+}
+
+.woundbar {
+  height: 7px;
+  background: var(--bg);
+  border: 1px solid var(--teal-deep);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  margin: var(--space-half) var(--space-half)
+}
+
+.woundbar i {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, var(--rust), var(--gold-dark));
+  transition: .2s
+}
+
+/* rules tab */
+.rulesearch {
+  padding: var(--space-2);
+  border-bottom: 1px solid var(--teal);
+  display: flex;
+  gap: var(--space-1)
+}
+
+.rulesearch input {
+  flex: 1
+}
+
+.rulesearch select {
+  max-width: 110px;
+  font-size: calc(12px * var(--fs))
+}
+
+.gcard {
+  background: var(--teal-deep);
+  border: 1px solid var(--teal);
+  border-radius: var(--radius-sm);
+  padding: var(--space-2) var(--space-2)
+}
+
+.gcard b {
+  color: var(--gold-bright);
+  font-size: calc(13px * var(--fs))
+}
+
+.gcard .gcat {
+  font-size: calc(9px * var(--fs));
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--teal-text);
+  margin-left: var(--space-1)
+}
+
+.gcard p {
+  font-size: calc(12px * var(--fs));
+  color: var(--text-soft);
+  margin-top: var(--space-half)
+}
+
+.gcard .gdur {
+  font-size: calc(11px * var(--fs));
+  color: var(--cream);
+  font-style: italic
+}
+
+/* modal */
+
+.modal {
+  width: 280px;
+  background: var(--surface);
+  border: 1px solid var(--gold-dark);
+  border-radius: var(--radius-pointer);
+  padding: var(--space-3);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, .8)
+}
+
+.modal h4 {
+  font-family: var(--font-head);
+  font-size: calc(12px * var(--fs));
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--gold-bright)
+}
+
+.modal .frow input,
+.modal .frow select {
+  flex: 1
+}
+
+@media (max-width:900px) {
+  .side {
+    width: 272px
+  }
+
+  .tool span {
+    display: none
+  }
+}
+
+/* derived distances, styled to match the resource tiles above them */
+.derivedrow {
+  display: grid;
+  grid-template-columns: 1fr 1fr auto;
+  gap: var(--space-1)
+}
+
+.derivedrow span {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: var(--space-1);
+  background: var(--bg);
+  border: 1px solid var(--teal-deep);
+  border-radius: var(--radius-sm);
+  padding: var(--space-half) var(--space-1);
+  font-size: calc(9.5px * var(--fs));
+  letter-spacing: .6px;
+  text-transform: uppercase;
+  color: var(--cream)
+}
+
+.derivedrow b {
+  color: var(--gold-bright);
+  font-family: var(--font-mono);
+  font-size: calc(12px * var(--fs));
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none
+}
+
+/* unread chat messages while another tab is showing */
+.tabs button {
+  position: relative
+}
+
+.tabbadge {
+  position: absolute;
+  top: 4px;
+  right: 6px;
+  min-width: 15px;
+  height: 15px;
+  padding: 0 var(--space-1);
+  border-radius: var(--radius-pointer);
+  background: var(--rust);
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: calc(9px * var(--fs));
+  line-height: 15px;
+  text-align: center;
+  text-shadow: none
+}
+
+/* ============ journal notes ============
+   The entry is the narrator's; the notes under it belong to the table. */
+
+.jcount {
+  flex: none;
+  min-width: 17px;
+  padding: 0 var(--space-1);
+  font-family: var(--font-mono);
+  font-size: calc(9.5px * var(--fs));
+  line-height: 15px;
+  text-align: center;
+  color: var(--gold-bright);
+  background: var(--teal-deep);
+  border: 1px solid var(--teal);
+  border-radius: var(--radius-pointer)
+}
+
+/* Who can read an entry. Muted while it is the narrator's, gold once the party
+   can read it, so a shared entry stands out in a list of private ones. */
+.jvis {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-half) var(--space-1);
+  font-size: calc(9.5px * var(--fs));
+  letter-spacing: .4px;
+  color: var(--teal-soft);
+  background: transparent;
+  border: 1px solid var(--teal);
+  border-radius: var(--radius-pointer);
+  cursor: pointer
+}
+
+.jvis svg {
+  width: 12px;
+  height: 12px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7
+}
+
+.jvis.party {
+  color: var(--gold-bright);
+  border-color: var(--gold-dark)
+}
+
+.jvis:hover {
+  color: var(--cream)
+}
+
+.jnotes {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1)
+}
+
+.jnotes:not(:empty) {
+  margin-top: var(--space-2)
+}
+
+.jnote {
+  padding: var(--space-1) var(--space-2);
+  background: var(--bg);
+  border-left: 2px solid var(--teal-soft);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0
+}
+
+.jnotehead {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-1)
+}
+
+.jnotehead b {
+  font-size: calc(11px * var(--fs));
+  color: var(--gold-bright)
+}
+
+.jnotehead span {
+  flex: 1;
+  font-family: var(--font-mono);
+  font-size: calc(9px * var(--fs));
+  color: var(--teal-text)
+}
+
+.jnotehead .icobtn {
+  flex: none
+}
+
+.jnote p {
+  margin-top: var(--space-half);
+  font-size: calc(11.5px * var(--fs));
+  line-height: 1.45;
+  color: var(--text-soft)
+}
+
+/* The Narrator's hidden box on an entry (R11): set apart from the body so it
+   is never mistaken for what the players read. */
+.jsecret {
+  display: block;
+  margin-top: var(--space-2);
+  padding: var(--space-1);
+  border: 1px dashed var(--edge);
+  border-radius: var(--radius-sm)
+}
+
+.jsecret span {
+  display: block;
+  margin-bottom: var(--space-half);
+  font-size: calc(9.5px * var(--fs));
+  letter-spacing: .8px;
+  text-transform: uppercase;
+  color: var(--cream)
+}
+
+.jsecret textarea {
+  width: 100%;
+  min-height: 0
+}
+
+.jnoteadd {
+  display: flex;
+  gap: var(--space-1);
+  margin-top: var(--space-2)
+}
+
+.jnoteadd input {
+  flex: 1;
+  min-width: 0;
+  font-size: calc(11.5px * var(--fs))
+}
+
+/* The thread under a shared entry (batch 7): short lines, one after another,
+   lighter than a note so the two read as different things. */
+.jthread {
+  margin-top: var(--space-2);
+  padding-top: var(--space-1);
+  border-top: 1px dashed var(--teal-soft)
+}
+
+.jthread > label {
+  display: block;
+  margin-bottom: var(--space-1);
+  font-size: calc(9.5px * var(--fs));
+  letter-spacing: .6px;
+  text-transform: uppercase;
+  color: var(--teal-text)
+}
+
+.jlines {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-half)
+}
+
+.jline {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-1);
+  font-size: calc(11.5px * var(--fs));
+  line-height: 1.4;
+  color: var(--text-soft)
+}
+
+.jline b {
+  flex: none;
+  color: var(--gold-bright)
+}
+
+.jline span {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere
+}
+
+.jline .icobtn {
+  flex: none
+}
+
+.jlineadd {
+  display: flex;
+  gap: var(--space-1);
+  margin-top: var(--space-1)
+}
+
+.jlineadd input {
+  flex: 1;
+  min-width: 0;
+  font-size: calc(11.5px * var(--fs))
+}
+
+/* The log keeps only its recent end in the page; this asks for more of it. */
+.chatmore {
+  display: block;
+  width: 100%;
+  margin-bottom: var(--space-2);
+  padding: var(--space-1);
+  font-size: calc(10.5px * var(--fs));
+  letter-spacing: .6px;
+  color: var(--cream);
+  background: var(--bg);
+  border: 1px dashed var(--teal);
+  border-radius: var(--radius-pointer)
+}
+
+.chatmore:hover {
+  color: var(--gold-bright);
+  border-color: var(--gold-dark)
+}
+
+/* ── journal folders ───────────────────────────────────────────────
+   A folder is a field on the entry, so this is a grouping header, not a
+   container. It collapses for the session only. */
+
+.jfolder {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-2);
+  margin-top: var(--space-1);
+  cursor: pointer;
+  background: var(--surface, #1a1a1a);
+  border: 1px solid var(--teal-deep, #2f4f4f);
+  border-radius: var(--radius-sm);
+  user-select: none
+}
+
+.jfolder:hover {
+  border-color: var(--gold-dark, #af8000)
+}
+
+.jfcaret {
+  font-size: calc(10px * var(--fs));
+  color: var(--gold-dark, #af8000);
+  flex: none;
+  width: 9px
+}
+
+.jfname {
+  flex: 1;
+  font-size: calc(10.5px * var(--fs));
+  font-weight: 700;
+  letter-spacing: 1.6px;
+  text-transform: uppercase;
+  color: var(--gold-bright, #ffd700);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis
+}
+
+.jfcount {
+  flex: none;
+  font-family: var(--font-mono);
+  font-size: calc(10px * var(--fs));
+  color: var(--cream, #d9b382);
+  opacity: .75
+}
+
+.jfolderpick {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin: var(--space-1) 0
+}
+
+.jfolderpick label {
+  flex: none;
+  font-size: calc(9.5px * var(--fs));
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--cream, #d9b382)
+}
+
+.jfolderpick input {
+  flex: 1;
+  min-width: 0;
+  padding: var(--space-half) var(--space-2);
+  font-size: calc(12px * var(--fs));
+  color: var(--text-soft, #f0e5c5);
+  background: var(--bg, #111);
+  border: 1px solid var(--edge, #333);
+  border-radius: var(--radius-sm)
+}
+
+.jfolderpick input:focus {
+  outline: none;
+  border-color: var(--gold-dark, #af8000)
+}
+
+/* Batch 6: who can read an entry, and Show. Laid out like the folder row. */
+.jshare {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin: var(--space-1) 0
+}
+
+.jshare label {
+  flex: none;
+  font-size: calc(9.5px * var(--fs));
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--cream)
+}
+
+.jsharebtns {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1)
+}
+
+.jsharebtns button {
+  font-size: calc(11px * var(--fs));
+  color: var(--text-soft);
+  background: var(--bg);
+  border: 1px solid var(--edge);
+  cursor: pointer
+}
+
+.jsb {
+  padding: var(--space-half) var(--space-2);
+  border-radius: var(--radius-pill)
+}
+
+/* A player's pip: their initials in a dot, their name on hover. */
+.jsharebtns .jpip {
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border-radius: var(--radius-round);
+  font-family: var(--font-mono);
+  font-size: calc(9.5px * var(--fs))
+}
+
+.jsharebtns button:hover {
+  border-color: var(--teal-soft)
+}
+
+.jsharebtns button.on {
+  color: var(--gold-bright);
+  background: var(--teal-deep);
+  border-color: var(--gold-dark)
+}
+
+.jshare .tbbtn[disabled] {
+  opacity: .5;
+  cursor: default
+}
+
+/* ── who is in the room ───────────────────────────────────────────────────
+   From the room's own `players` collection — the one the companion app writes
+   when someone joins from their phone. Presence and a summary, not a
+   character: the character itself lives on their device. */
+
+.rosterhead {
+  margin: var(--space-2) 0 var(--space-1);
+  padding: 0 var(--space-2);
+  font-size: calc(9px * var(--fs));
+  letter-spacing: 1.6px;
+  text-transform: uppercase;
+  color: var(--cream);
+  opacity: .7
+}
+
+.rosterhead b {
+  font-family: var(--font-mono);
+  color: var(--gold-bright)
+}
+
+.rosterrow.present {
+  cursor: default;
+  opacity: .9
+}
+
+/* Connected, as opposed to a character somebody wrote down. */
+.rdot.live {
+  background: var(--ok);
+  box-shadow: 0 0 0 2px rgb(var(--ok-rgb) / .18)
+}
+
+.rjoined {
+  font-size: calc(9px * var(--fs));
+  letter-spacing: .6px;
+  color: var(--rust-text);
+  opacity: .9
+}
+
+/* A number a player is not entitled to. Held open rather than removed, so the
+   row does not reflow between narrator and player view. */
+.rhp.hidden {
+  color: var(--cream);
+  opacity: .4
+}
+
+/* ── the journal's search and its folders ─────────────────────────────────
+   Folders answer "where did I put it"; search answers "what did I call it",
+   and past a couple of dozen entries the second question is the common one. */
+
+.jsearchrow {
+  padding: var(--space-2) var(--space-2) 0
+}
+
+.jsearchrow input {
+  width: 100%;
+  font-size: calc(11.5px * var(--fs))
+}
+
+/* Dragging one entry onto another files them together, the same as the scene
+   strip \u2014 a narrator should not have to learn filing twice. */
+.card.jdragging {
+  opacity: .4
+}
+
+.card.jdrop,
+.jfolder.jdrop {
+  outline: 1px solid var(--gold-bright);
+  outline-offset: -1px;
+  background: var(--teal-deep)
+}
+
+/* The list itself takes a drop, which is how an entry comes back out. */
+.listpane.jdrop {
+  outline: 1px dashed var(--gold-dark);
+  outline-offset: -3px;
+  border-radius: var(--radius-pointer)
+}
+
+/* A folder's name is a field. Renaming renames it for everything inside,
+   which is free — a folder is a string on each entry, not an object. */
+.jfname[contenteditable] {
+  outline: none;
+  border-radius: var(--radius-xs);
+  padding: 0 var(--space-half)
+}
+
+.jfname[contenteditable]:hover {
+  background: var(--teal-deep)
+}
+
+.jfname[contenteditable]:focus {
+  color: var(--text);
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--gold-dark)
+}
+
+/* Renaming a folder is a mode you enter on purpose.
+
+   An always-editable name fought everything else the header does: a click to
+   collapse put a caret in it, and a drag selected the text instead of moving
+   the folder. The pencil opens it, the tick closes it. */
+.jfedit {
+  width: 18px;
+  height: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  margin-left: var(--space-1);
+  color: var(--cream);
+  background: none;
+  border: 0;
+  border-radius: var(--radius-sm);
+  opacity: .55;
+  cursor: pointer
+}
+
+.jfolder:hover .jfedit {
+  opacity: 1
+}
+
+.jfedit svg {
+  width: 11px;
+  height: 11px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round
+}
+
+.jfedit:hover {
+  color: var(--gold-bright);
+  background: var(--teal-deep)
+}
+
+/* A folder drags by its header, which moves every entry under it. */
+.jfolder[draggable="true"] {
+  cursor: grab
+}
+
+.jfolder.jdragging {
+  opacity: .45
+}
+
+/* Folders inside folders. One string with `/` between the levels, so there is
+   no tree to keep in step and every table saved before nesting existed is
+   already a valid one-level path. The indent is the only thing that says so. */
+.jfolder {
+  transition: padding-left .12s
+}
+
+.jfolder .jfname {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap
+}
+
+/* ── nesting you can see ──────────────────────────────────────────────────
+   Folders inside folders worked for a while and looked like they did not:
+   only the header was indented, by 13px, so a nested folder's entries sat
+   exactly where a top-level folder's did and two levels read as one flat
+   list with wobbly headers.
+
+   `--jdepth` is set on the header and on every entry under it, so a level
+   moves as one block, and the rule down the left is what makes the block
+   traceable back to the folder it belongs to. */
+
+.jfolder,
+.listpane .card {
+  --jdepth: 0;
+  margin-left: calc(var(--jdepth) * var(--space-4));
+  position: relative
+}
+
+/* One rule per level of nesting, down the left of everything inside it. */
+.jfolder[data-depth]::before,
+.listpane .card[data-depth]::before {
+  content: '';
+  position: absolute;
+  left: -9px;
+  top: -1px;
+  bottom: -1px;
+  width: 1px;
+  background: var(--teal)
+}
+
+/* Depth 0 is the margin, not a level, so it gets no rule. */
+.jfolder[data-depth="0"]::before,
+.listpane .card[data-depth="0"]::before {
+  display: none
+}
+
+/* A parent is the brighter thing, and each level inside it recedes.
+
+   The first cut had this the wrong way round: the outermost folder was the
+   darkest row on the board and its children lit up, so the eye read the
+   deepest level as the heading. Brightness is doing the same job as the
+   indent, so it has to point the same way. */
+.jfolder {
+  background: var(--bg)
+}
+
+.jfolder[data-depth="0"] {
+  background: var(--teal);
+  border-color: var(--gold-dark)
+}
+
+.jfolder[data-depth="0"] .jfname {
+  color: var(--text)
+}
+
+.jfolder[data-depth="1"] {
+  background: var(--teal-deep)
+}
+
+.jfolder[data-depth="2"],
+.jfolder[data-depth="3"] {
+  background: var(--surface)
+}
+
+/* ── the party, as a group ────────────────────────────────────────
+   Above this the roster says who is here. This says what they own between
+   them: loot, loyalty, minions and the notes anyone may read. Five
+   sections, shut by default, because a sidebar is narrow and only one of
+   them matters at a time. */
+
+.partygroup {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-1) 0 var(--space-2)
+}
+
+.psec {
+  background: var(--bg);
+  border: 1px solid var(--teal-deep);
+  border-radius: var(--radius-pointer);
+  overflow: hidden
+}
+
+.psec > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-2);
+  font-size: calc(10px * var(--fs));
+  letter-spacing: 1.3px;
+  text-transform: uppercase;
+  color: var(--gold-dark);
+  background: var(--teal-deep);
+  cursor: pointer;
+  list-style: none
+}
+
+.psec > summary::-webkit-details-marker {
+  display: none
+}
+
+/* The count beside a name, so a shut section still answers the question
+   you opened it to ask. */
+.psec > summary b {
+  flex: none;
+  font-size: calc(10px * var(--fs));
+  letter-spacing: .4px;
+  text-transform: none;
+  color: var(--cream)
+}
+
+.psec[open] > summary {
+  border-bottom: 1px solid var(--teal-deep)
+}
+
+.psbody {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-half);
+  padding: var(--space-2) var(--space-2)
+}
+
+.prow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-width: 0
+}
+
+.prow .plbl {
+  flex: none;
+  width: 44px;
+  font-size: calc(10px * var(--fs));
+  letter-spacing: .8px;
+  text-transform: uppercase;
+  color: var(--gold-dark)
+}
+
+.prow .pname {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-half);
+  font-size: calc(11px * var(--fs));
+  color: var(--text);
+  overflow-wrap: anywhere
+}
+
+.prow .pname small {
+  font-size: calc(9px * var(--fs));
+  color: var(--cream)
+}
+
+.pdesc {
+  font-size: calc(9px * var(--fs));
+  color: var(--teal-text)
+}
+
+.pbig {
+  font-size: calc(13px * var(--fs));
+  color: var(--text)
+}
+
+.pnone {
+  margin: var(--space-half) 0;
+  font-size: calc(10px * var(--fs));
+  font-style: italic;
+  color: var(--teal-text)
+}
+
+/* The scale named at the top of Loyalty, and the line a player gets instead
+   of the controls. Minus 5 to plus 5 means nothing without its ends. */
+.phint {
+  margin: 0 0 var(--space-1);
+  font-size: calc(9px * var(--fs));
+  line-height: 1.4;
+  color: var(--teal-text)
+}
+
+.phint.top {
+  margin: var(--space-1) var(--space-half) var(--space-1);
+  color: var(--cream)
+}
+
+/* ── controls ── */
+
+.psbody input,
+.psbody textarea,
+.psbody select {
+  min-width: 0;
+  padding: var(--space-half) var(--space-1);
+  font: inherit;
+  font-size: calc(11px * var(--fs));
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--teal);
+  border-radius: var(--radius-sm)
+}
+
+.psbody input:focus,
+.psbody textarea:focus {
+  outline: none;
+  border-color: var(--gold-dark)
+}
+
+.psbody .pnum {
+  width: 56px;
+  flex: none
+}
+
+.psbody .pby {
+  width: 44px;
+  flex: none
+}
+
+.psbody .pwide {
+  flex: 1
+}
+
+.pstep,
+.pdel,
+.pbtn {
+  flex: none;
+  padding: 0 var(--space-1);
+  height: 22px;
+  font: inherit;
+  font-size: calc(11px * var(--fs));
+  line-height: 1;
+  color: var(--cream);
+  background: var(--teal-deep);
+  border: 1px solid var(--teal);
+  border-radius: var(--radius-sm);
+  cursor: pointer
+}
+
+.pstep {
+  width: 22px;
+  padding: 0
+}
+
+.pstep.sm {
+  width: 18px;
+  height: 18px
+}
+
+.pbtn {
+  color: var(--gold-bright)
+}
+
+.pstep:hover,
+.pdel:hover,
+.pbtn:hover {
+  background: var(--teal)
+}
+
+/* At either end of the scale there is nothing to press, and the tooltip on
+   the button already says which way it goes. */
+.pstep:disabled {
+  opacity: .3;
+  cursor: default
+}
+
+.pdel:hover {
+  color: var(--danger)
+}
+
+.padd {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1);
+  margin-top: var(--space-1);
+  padding-top: var(--space-1);
+  border-top: 1px solid var(--teal-deep)
+}
+
+/* ── loot ── */
+
+.prow.loot {
+  padding: var(--space-half) 0;
+  border-bottom: 1px solid var(--teal-deep)
+}
+
+.prow.loot:last-of-type {
+  border-bottom: 0
+}
+
+/* ── progression ── */
+
+.pxp {
+  flex: none;
+  min-width: 30px;
+  padding: var(--space-half) var(--space-1);
+  text-align: right;
+  font-size: calc(11px * var(--fs));
+  color: var(--cream);
+  background: var(--surface);
+  border-radius: var(--radius-sm)
+}
+
+/* Enough for a step, which is the only thing a narrator is looking for in
+   this list. */
+.pxp.ready {
+  color: var(--bg);
+  background: var(--gold-dark)
+}
+
+/* ── loyalty ──
+   The bands and their colours are the companion's, so a number carried
+   from a phone to the laptop reads the same on both. */
+
+.ploy {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-half) var(--space-1);
+  font-size: calc(10px * var(--fs));
+  border-radius: var(--radius-md);
+  border: 1px solid currentColor
+}
+
+.prow.loyal {
+  flex-wrap: wrap
+}
+
+.ploy b {
+  font-size: calc(10px * var(--fs))
+}
+
+.loy-hostile {
+  color: #d16a6a
+}
+
+.loy-suspicious {
+  color: #cf8b5b
+}
+
+.loy-wary {
+  color: #c9a95e
+}
+
+.loy-neutral {
+  color: var(--teal-text)
+}
+
+.loy-friendly {
+  color: #85b06a
+}
+
+.loy-loyal {
+  color: #5fa98a
+}
+
+.loy-devoted {
+  color: #5fa3c4
+}
+
+/* The same seven bands, dark enough to read on parchment. */
+:root[data-theme="light"] .loy-hostile { color: #a33a3a }
+:root[data-theme="light"] .loy-suspicious { color: #95501c }
+:root[data-theme="light"] .loy-wary { color: #765e12 }
+:root[data-theme="light"] .loy-friendly { color: #46692b }
+:root[data-theme="light"] .loy-loyal { color: #2c664f }
+:root[data-theme="light"] .loy-devoted { color: #275f7e }
+
+.pnote {
+  width: 100%;
+  margin: 0 0 var(--space-1);
+  font-size: calc(10px * var(--fs));
+  color: var(--cream)
+}
+
+input.pnote {
+  margin-bottom: var(--space-1)
+}
+
+/* ── minions ── */
+
+.prow.minion {
+  padding: var(--space-half) 0
+}
+
+.prow.minion.open {
+  color: var(--text)
+}
+
+/* ── notes ── */
+
+.pnotes {
+  width: 100%;
+  resize: vertical;
+  line-height: 1.45
+}
+
+/* ── placing somebody from the roster ──
+   Only the narrator sees it. It says Place when there is nothing on the map
+   and Bring when there is, because one body each means the second press
+   cannot mean what the first one did.
+
+   It lives inside .rmeta rather than beside it: the row is a three-column
+   grid whose .rmeta already spans the whole second line, so a fifth child
+   would be auto-placed onto a third line in the 13px column the dot sits in. */
+
+/* Pushes the button to the end of a present player's line, which has no
+   progress bar to take up the slack. */
+.rgap {
+  flex: 1
+}
+
+.rplace {
+  flex: none;
+  padding: var(--space-half) var(--space-1);
+  font: inherit;
+  font-size: calc(9px * var(--fs));
+  letter-spacing: .6px;
+  text-transform: uppercase;
+  color: var(--gold-bright);
+  background: var(--teal-deep);
+  border: 1px solid var(--teal);
+  border-radius: var(--radius-sm);
+  opacity: .6;
+  cursor: pointer
+}
+
+.rosterrow:hover .rplace {
+  opacity: 1
+}
+
+.rplace:hover {
+  color: var(--bg);
+  background: var(--gold-dark)
+}
+
+/* ── somebody sent you something ──────────────────────────────────
+   The companion applies a gift the moment it arrives. This side asks,
+   because an item landing on your sheet unannounced is a nice surprise
+   when it is a sword and a bad one when it is cursed or meant for
+   somebody else. Centred and over the map: it is a question, and the
+   answer is two words away. */
+
+.giftdlg {
+  position: fixed;
+  left: 50%;
+  top: 22%;
+  transform: translateX(-50%);
+  display: none;
+  width: min(340px, calc(100vw - 32px));
+  z-index: 60
+}
+
+.giftdlg.on {
+  display: block
+}
+
+.giftbox {
+  padding: var(--space-3);
+  background: var(--glass-solid);
+  border: 1px solid var(--gold-dark);
+  border-radius: var(--radius-pointer);
+  box-shadow: var(--shadow-lg)
+}
+
+.gifthead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-bottom: var(--space-2)
+}
+
+.giftfrom {
+  font-size: calc(10px * var(--fs));
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: var(--gold-dark)
+}
+
+/* Three arriving at once is three questions, one at a time. Saying how
+   many are behind this one stops the second popup looking like a bug. */
+.giftmore {
+  flex: none;
+  font-size: calc(9px * var(--fs));
+  color: var(--teal-text)
+}
+
+.giftitem {
+  padding: var(--space-2) var(--space-2);
+  background: var(--bg);
+  border: 1px solid var(--teal);
+  border-radius: var(--radius-pointer)
+}
+
+.giftitem b {
+  display: block;
+  font-size: calc(15px * var(--fs));
+  color: var(--text)
+}
+
+.giftitem small {
+  display: block;
+  margin-top: var(--space-half);
+  font-size: calc(11px * var(--fs));
+  color: var(--cream)
+}
+
+.giftitem p {
+  margin: var(--space-1) 0 0;
+  font-size: calc(11px * var(--fs));
+  line-height: 1.45;
+  color: var(--text-soft)
+}
+
+.giftcat {
+  display: inline-block;
+  margin-top: var(--space-2);
+  padding: var(--space-half) var(--space-2);
+  font-size: calc(9px * var(--fs));
+  letter-spacing: .8px;
+  text-transform: uppercase;
+  color: var(--gold-bright);
+  border: 1px solid var(--gold-deep);
+  border-radius: var(--radius-pointer)
+}
+
+.giftacts {
+  display: flex;
+  gap: var(--space-2);
+  margin-top: var(--space-3)
+}
+
+.giftacts .tbbtn {
+  flex: 1
+}
+
+/* Said before either button is pressed, because "No thanks" reads like a
+   bin and is not one. */
+.gifthint {
+  margin: var(--space-2) 0 0;
+  font-size: calc(10px * var(--fs));
+  line-height: 1.45;
+  color: var(--teal-text)
+}
+
+/* ── handing one item to one person ──
+   Presence, not the roster: a gift is addressed to a browser, and a
+   character written down in the party list may belong to nobody here. */
+
+.pgive {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1);
+  margin: 0 0 var(--space-1) var(--space-2);
+  padding: var(--space-1) var(--space-1);
+  background: var(--surface);
+  border-left: 2px solid var(--gold-dark);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0
+}
+
+/* The minion editor borrows the stat block's three lists from statlists.js,
+   so it borrows their styling too (unscoped, in sheet.css). All it adds is
+   the room they need inside a form that is already indented. */
+
+/* ── reactions, and the flavour that came with them ───────────────
+   Borrowed from the companion app, which has had all of this for a while
+   and is the more characterful of the two chats. The restraint is this
+   app's: everything here is invisible until it is wanted, so a log nobody
+   has touched reads exactly as clean as it did before.
+
+   That is the whole trick. The companion shows its controls because a
+   phone has no hover; a laptop does, so the quiet state can be the
+   default and the flavour can be opt-in. */
+
+.rbar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin-top: var(--space-half);
+  min-height: 16px;
+  position: relative
+}
+
+.rchips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-half)
+}
+
+/* A chip stays once somebody has pressed it: it is a record, and a record
+   that hides when you look away is not one. */
+.rchip {
+  display: flex;
+  align-items: center;
+  gap: var(--space-half);
+  padding: 0 var(--space-1);
+  height: 18px;
+  font-size: calc(11px * var(--fs));
+  line-height: 1;
+  color: var(--text-soft);
+  background: var(--surface);
+  border: 1px solid var(--teal-deep);
+  border-radius: var(--radius-pointer);
+  cursor: pointer
+}
+
+.rchip b {
+  font-size: calc(9px * var(--fs));
+  font-family: var(--font-mono);
+  color: var(--cream)
+}
+
+.rchip:hover {
+  border-color: var(--teal-soft)
+}
+
+/* Yours is ringed rather than recoloured, so the count stays readable and
+   a row of other people's reactions does not light up as if it were. */
+.rchip.mine {
+  border-color: var(--gold-dark);
+  background: var(--teal-deep)
+}
+
+/* The + is the part that hides. One button per message, always on screen,
+   would turn a quiet log into a column of controls. */
+.radd {
+  width: 17px;
+  height: 17px;
+  padding: 0;
+  font-size: calc(12px * var(--fs));
+  line-height: 1;
+  color: var(--cream);
+  background: none;
+  border: 1px dashed var(--teal);
+  border-radius: var(--radius-round);
+  opacity: 0;
+  cursor: pointer;
+  transition: opacity .12s
+}
+
+.msg:hover .radd,
+.msg:focus-within .radd {
+  opacity: .75
+}
+
+.radd:hover {
+  opacity: 1;
+  color: var(--gold-bright);
+  border-color: var(--gold-dark)
+}
+
+/* Over the log rather than in it, so opening one does not shove every
+   message below it down the page. */
+.rpick {
+  position: absolute;
+  left: 0;
+  bottom: 100%;
+  z-index: 5;
+  display: flex;
+  gap: var(--space-half);
+  padding: var(--space-1);
+  background: var(--glass-solid);
+  border: 1px solid var(--gold-dark);
+  border-radius: var(--radius-pointer);
+  box-shadow: var(--shadow-lg)
+}
+
+.rpick[hidden] {
+  display: none
+}
+
+.rpickbtn {
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  font-size: calc(14px * var(--fs));
+  line-height: 1;
+  background: none;
+  border: 0;
+  border-radius: var(--radius-sm);
+  cursor: pointer
+}
+
+.rpickbtn:hover {
+  background: var(--teal-deep);
+  transform: scale(1.15)
+}
+
+/* ── a message that is nothing but emoji ──
+   The companion's best idea and the cheapest: somebody answering a roll
+   with a skull has said something, and saying it at body-text size buries
+   it. */
+
+.c20-bigemoji {
+  display: block;
+  margin: var(--space-half) 0;
+  font-size: calc(34px * var(--fs));
+  line-height: 1.15
+}
+
+/* The six animations, offered only where there is an emoji for them to
+   happen to. Hidden until hover, like everything else here. */
+.ranim {
+  display: flex;
+  gap: var(--space-half);
+  opacity: 0;
+  transition: opacity .12s
+}
+
+.msg:hover .ranim,
+.msg:focus-within .ranim {
+  opacity: 1
+}
+
+.ranimbtn {
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  font-size: calc(12px * var(--fs));
+  line-height: 1;
+  background: var(--surface);
+  border: 1px solid var(--teal-deep);
+  border-radius: var(--radius-sm);
+  cursor: pointer
+}
+
+.ranimbtn:hover {
+  background: var(--teal-deep);
+  transform: scale(1.1)
+}
+
+/* ── who is talking ──
+   A diamond on the narrator, borrowed from the companion. The log reads
+   completely differently once you can see at a glance which lines are the
+   world talking and which are the people at the table. */
+
+.msg .c20-who--nar {
+  color: var(--cream)
+}
+
+.msg.narrating .c20-text {
+  color: var(--text-soft);
+  font-style: italic
+}
+
+/* ── the animations themselves ──
+   Copied from the companion so the same press looks the same on a phone
+   and on the laptop. A table watching one screen react differently from
+   another would read it as a bug. */
+
+@media (prefers-reduced-motion: no-preference) {
+  .anim-dance { animation: emoji-dance 1.1s ease-in-out }
+  .anim-spin { animation: emoji-spin 1.1s ease-in-out }
+  .anim-shake { animation: emoji-shake .8s ease-in-out }
+  .anim-boing { animation: emoji-boing 1.1s ease-out }
+  .anim-pop { animation: emoji-pop .7s ease-out }
+  .anim-flip { animation: emoji-flip 1.2s ease-in-out }
+}
+
+/* Somebody who has asked their system for less movement gets a single
+   quiet pulse instead of nothing at all: the reaction still happened and
+   they should still be able to tell. */
+@media (prefers-reduced-motion: reduce) {
+  .anim-dance,
+  .anim-spin,
+  .anim-shake,
+  .anim-boing,
+  .anim-pop,
+  .anim-flip {
+    animation: emoji-nudge .5s ease-out
+  }
+}
+
+@keyframes emoji-nudge {
+  0%, 100% { transform: scale(1) }
+  50% { transform: scale(1.18) }
+}
+
+@keyframes emoji-dance {
+  0% { transform: scale(1) rotate(0deg) translateY(0) }
+  10% { transform: scale(1.35) rotate(-20deg) translateY(-14px) }
+  20% { transform: scale(.9) rotate(18deg) translateY(-3px) }
+  30% { transform: scale(1.3) rotate(-14deg) translateY(-18px) }
+  40% { transform: scale(.95) rotate(14deg) translateY(-4px) }
+  50% { transform: scale(1.25) rotate(-10deg) translateY(-14px) }
+  60% { transform: scale(1) rotate(10deg) translateY(-5px) }
+  70% { transform: scale(1.15) rotate(-6deg) translateY(-10px) }
+  80% { transform: scale(1.05) rotate(6deg) translateY(-3px) }
+  90% { transform: scale(1.02) rotate(-2deg) translateY(-2px) }
+  100% { transform: scale(1) rotate(0deg) translateY(0) }
+}
+
+@keyframes emoji-spin {
+  0% { transform: rotate(0deg) scale(1) }
+  20% { transform: rotate(360deg) scale(1.25) }
+  40% { transform: rotate(720deg) scale(.85) }
+  60% { transform: rotate(1080deg) scale(1.15) }
+  80% { transform: rotate(1440deg) scale(.95) }
+  100% { transform: rotate(1800deg) scale(1) }
+}
+
+@keyframes emoji-shake {
+  0%, 100% { transform: translateX(0) rotate(0deg) }
+  10% { transform: translateX(-14px) rotate(-6deg) }
+  20% { transform: translateX(14px) rotate(6deg) }
+  30% { transform: translateX(-11px) rotate(-4deg) }
+  40% { transform: translateX(11px) rotate(4deg) }
+  50% { transform: translateX(-8px) rotate(-3deg) }
+  60% { transform: translateX(8px) rotate(3deg) }
+  70% { transform: translateX(-5px) rotate(-1deg) }
+  80% { transform: translateX(5px) rotate(1deg) }
+  90% { transform: translateX(-2px) }
+}
+
+@keyframes emoji-boing {
+  0% { transform: scaleX(1) scaleY(1) translateY(0) }
+  12% { transform: scaleX(1.4) scaleY(.65) translateY(4px) }
+  28% { transform: scaleX(.75) scaleY(1.4) translateY(-32px) }
+  44% { transform: scaleX(1.15) scaleY(.85) translateY(0) }
+  58% { transform: scaleX(.9) scaleY(1.15) translateY(-16px) }
+  72% { transform: scaleX(1.05) scaleY(.95) translateY(0) }
+  84% { transform: scaleX(.97) scaleY(1.05) translateY(-6px) }
+  100% { transform: scaleX(1) scaleY(1) translateY(0) }
+}
+
+@keyframes emoji-pop {
+  0% { transform: scale(1) }
+  15% { transform: scale(.2) rotate(-10deg) }
+  45% { transform: scale(1.7) rotate(5deg) }
+  65% { transform: scale(.88) rotate(-3deg) }
+  80% { transform: scale(1.12) }
+  100% { transform: scale(1) }
+}
+
+@keyframes emoji-flip {
+  0% { transform: perspective(300px) rotateY(0deg) scale(1) }
+  25% { transform: perspective(300px) rotateY(180deg) scale(.8) }
+  50% { transform: perspective(300px) rotateY(360deg) scale(1) }
+  75% { transform: perspective(300px) rotateY(540deg) scale(1.1) }
+  100% { transform: perspective(300px) rotateY(720deg) scale(1) }
+}
+
+/* ── the log answers the pointer ───────────────────────────────────
+   The controls on a message - the delete, the +, the animation row -
+   were all hiding until hover, and hovering gave them nothing to appear
+   ON. A button fading in over bare text reads as a glitch; the same
+   button fading in on a row that has lifted reads as the row offering
+   it.
+
+   So the row lifts first, and everything else is a detail on top of
+   that. The shared budget is one background and one left rule: a log is
+   read in long stretches and a row that did more would be shouting at
+   whatever the pointer happened to cross. */
+
+.msg {
+  padding: var(--space-half) var(--space-1) var(--space-half) var(--space-2);
+  margin-left: calc(var(--space-2) * -1);
+  border-left: 2px solid transparent;
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  transition: background .12s, border-color .12s
+}
+
+.msg:hover,
+.msg:focus-within {
+  background: var(--teal-deep);
+  border-left-color: var(--teal-soft)
+}
+
+/* The narrator's own lines keep their colour when lifted, so the thing
+   the diamond says is not undone by the pointer. */
+.msg.narrating:hover,
+.msg.narrating:focus-within {
+  border-left-color: var(--gold-dark)
+}
+
+/* ── the time ──
+   Near-invisible while reading, which is right: nobody scans a log for
+   timestamps. But "when was this" is a real question and the answer was
+   effectively unreadable, so hovering sharpens it. */
+.msg .c20-time {
+  transition: color .12s
+}
+
+.msg:hover .c20-time {
+  color: var(--cream)
+}
+
+/* ── who said it ──
+   Brightens, and tells you it is live: hovering the row rings that
+   speaker's token on the map, the same ring the initiative order uses.
+   One way of saying "this one", working from both places. */
+.msg:hover .c20-who {
+  color: var(--text);
+  text-shadow: 0 0 10px rgba(255, 215, 0, .25)
+}
+
+/* ── cards ──
+   A roll card is a thing rather than a line, so it answers separately:
+   the edge warms and it lifts a little off the log. */
+.msg .c20-card {
+  transition: border-color .12s, box-shadow .12s
+}
+
+.msg:hover .c20-card {
+  border-color: var(--gold-dark);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, .35)
+}
+
+/* Anything in a card that can be pressed says so under the pointer. */
+.msg .tbbtn {
+  transition: background .12s, color .12s, border-color .12s
+}
+
+/* ── the way back through the log ──
+   It is one button at the top of a long scroll and it used to look like
+   a label. */
+.chatmore {
+  transition: background .12s, color .12s, border-color .12s
+}
+
+.chatmore:hover {
+  color: var(--gold-bright);
+  background: var(--teal-deep);
+  border-color: var(--gold-dark)
+}
+
+/* ── terms ──
+   A glossary word in the log is already underlined; hovering says it is
+   a thing you can read rather than a thing that is merely marked. */
+.msg .gterm:hover {
+  color: var(--gold-bright);
+  background: var(--teal);
+  border-radius: var(--radius-xs)
+}
+
+/* ── minions, in the Party tab ────────────────────────────────────
+   The list lives where somebody looks for it. One line per creature, its
+   attacks beside it as buttons, and everything else in a block you pull
+   out - because rolling an attack is the thing a player does every round
+   and it should never be behind an edit mode. */
+
+.mnrow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-1) 0;
+  min-width: 0
+}
+
+/* What it will look like on the map, shown before it is placed - a party
+   running four creatures needs to tell them apart in the list too. */
+.mndot {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: calc(11px * var(--fs));
+  line-height: 1;
+  color: var(--bg);
+  border: 1px solid rgba(0, 0, 0, .55);
+  border-radius: var(--radius-round)
+}
+
+.mnwho {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-half)
+}
+
+.mnwho b {
+  font-size: calc(12px * var(--fs));
+  color: var(--text);
+  overflow-wrap: anywhere
+}
+
+.mnwho small {
+  font-size: calc(9px * var(--fs));
+  color: var(--teal-text)
+}
+
+/* The attacks, under the row they belong to and indented past the dot, so
+   the column still reads as one creature per block. One line each: the first
+   cut gave every attack a bordered box with two lines in it, which turned
+   four attacks into four cards in a 250px column. */
+.mnatks {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-half);
+  margin: 0 0 var(--space-2) var(--space-5)
+}
+
+.mnatk {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  width: 100%;
+  padding: var(--space-half) var(--space-1);
+  text-align: left;
+  background: none;
+  border: 0;
+  border-radius: var(--radius-sm);
+  cursor: pointer
+}
+
+.mnatk:hover {
+  background: var(--teal-deep)
+}
+
+.mnatk em {
+  flex: none;
+  width: 30px;
+  font-style: normal;
+  font-size: calc(8px * var(--fs));
+  letter-spacing: .8px;
+  text-transform: uppercase;
+  color: var(--gold-dark)
+}
+
+.mnatk span {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: calc(10px * var(--fs));
+  color: var(--text)
+}
+
+.mnatk b {
+  flex: none;
+  font-family: var(--font-mono);
+  font-size: calc(10px * var(--fs));
+  color: var(--cream)
+}
+
+/* ── borrowing a minion out of the book ───────────────────────────
+   A minion is a creature with a stat block and the book already holds 99
+   of them, so writing a bonded rat from nothing is work nobody needs to
+   do. Eight hits, by name: this is a shortcut, and the book's own window
+   is where you browse it. */
+
+.mnbook {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-half);
+  margin-top: var(--space-1);
+  padding: var(--space-1);
+  background: var(--bg);
+  border: 1px solid var(--teal);
+  border-radius: var(--radius-sm)
+}
+
+.mnbook input {
+  width: 100%;
+  padding: var(--space-1) var(--space-1);
+  font: inherit;
+  font-size: calc(11px * var(--fs));
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--teal);
+  border-radius: var(--radius-sm)
+}
+
+.mnbook input:focus {
+  outline: none;
+  border-color: var(--gold-dark)
+}
+
+.mnbookhit {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-2);
+  text-align: left;
+  font-size: calc(11px * var(--fs));
+  color: var(--text);
+  background: var(--teal-deep);
+  border: 0;
+  border-radius: var(--radius-sm);
+  cursor: pointer
+}
+
+.mnbookhit:hover {
+  background: var(--teal)
+}
+
+.mnbookhit small {
+  flex: none;
+  font-family: var(--font-mono);
+  font-size: calc(9px * var(--fs));
+  color: var(--gold-bright)
+}
+
+/* The muted/banned banner the companion's chat-cards.js puts above the chat
+   box, with its appeal button. Its markup is the companion's, so are its
+   class names. */
+.chat-ban-notice {
+  font-size: calc(12px * var(--fs));
+  font-weight: 700;
+  text-align: center;
+  color: var(--danger);
+  background: rgb(var(--danger-rgb) / .08);
+  border: 1px solid rgb(var(--danger-rgb) / .3);
+  border-radius: var(--radius-pointer);
+  padding: var(--space-1) var(--space-2);
+  margin-bottom: var(--space-1);
+}
+.chat-ban-notice[hidden] { display: none; }
+.chat-appeal-btn {
+  display: block;
+  margin: var(--space-1) auto 0;
+  font: inherit;
+  font-size: calc(11px * var(--fs));
+  color: var(--text);
+  background: transparent;
+  border: 1px solid currentColor;
+  border-radius: var(--radius-pointer);
+  padding: var(--space-half) var(--space-2);
+  cursor: pointer;
+}
+
+/* Rules tab: the glossary and the phone's Ref lists, one search for all four.
+   The bar is the sheet's sub-tab bar, so it reads as the same control. */
+.ruletabs {
+  margin: var(--space-2) var(--space-2) 0
+}
+
+.ruletabs button {
+  padding: var(--space-1) var(--space-1);
+  font-size: calc(11px * var(--fs))
+}
+
+.rulesearch select[hidden] {
+  display: none
+}
+
+.ruleaction {
+  margin-bottom: 0
+}

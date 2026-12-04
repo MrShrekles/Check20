@@ -1,0 +1,217 @@
+/* ==========================================================================
+   Check20 design tokens — one file, both apps.
+
+   Imported first by the Gaslight table (gaslight/*.html) and by the companion
+   (companion/*.html), so the two cannot drift. The website loads it too, just
+   before main.css, whose older names are now aliases of these (spec S3, notes
+   gaslight/docs/notes/s3-colours.md). --gold is goldenrod everywhere; the apps'
+   darker accent gold is --gold-dark.
+
+   Two themes. Dark is the standard; light is a parchment palette applied by
+   data-theme="light" on <html>. Every colour below is redefined for light, so
+   no rule anywhere needs to know which theme is on.
+
+   The theme and the text size are per-viewer choices, kept in localStorage as
+   `gaslight.theme` and `gaslight.textsize` by both apps, and applied by an
+   inline script in each page's <head> before first paint.
+
+   Rules of the road:
+   - A colour used as TEXT on a panel uses a name that passes WCAG AA (4.5:1)
+     on --surface, --surface-2 and --glass in both themes. The *-text names
+     exist for the palette colours that are too dim for words but right for
+     borders and fills (teal-soft, rust).
+   - Font sizes are written calc(Npx * var(--fs)) so one number scales them.
+   - Two corners: --radius-touch for things a thumb presses, --radius-pointer
+     for things a mouse does.
+   ========================================================================== */
+
+:root {
+  color-scheme: dark;
+
+  /* ---- surfaces, deepest first ---- */
+  --bg: #0a0a0a;              /* page behind everything; the table's stage */
+  --surface: #1e1e1e;         /* inputs, wells; the companion's page */
+  --surface-2: #282828;       /* a card on --surface */
+  --surface-3: #323232;       /* a card on a card */
+  --edge: #3a3a3a;            /* plain borders, input outlines */
+  --glass: rgba(10, 10, 10, .93);   /* floating panels over the map */
+  --glass-solid: #0f1414;
+
+  /* ---- slate teal ---- */
+  --teal-deep: #1b2c2c;
+  --teal: #2f4f4f;
+  --teal-soft: #4c6e6e;
+  --teal-text: #7aa6a6;       /* teal for words: AA where --teal-soft is not */
+
+  /* ---- gold ---- */
+  --gold-deep: #664900;
+  --gold-dark: #af8000;        /* the apps' darker accent gold (was --gold) */
+  --gold: #daa520;             /* goldenrod: the website's gold and the companion's highlight */
+  --gold-bright: #ffd700;
+
+  /* ---- warm ---- */
+  --cream: #d9b382;
+  --rust: #a45e3b;
+  --rust-text: #cf8a66;
+
+  /* ---- words ---- */
+  --text: #fffaf0;
+  --text-soft: #f0e5c5;
+  --text-muted: rgba(220, 205, 185, .72);
+  --text-faint: #8a8a8a;      /* placeholders, disabled — still 5:1 on --glass */
+
+  /* ---- chat: one soft look for the table's log and the Companion's ----
+     Off-white on a soft teal-grey, never white on black. Read by
+     styles/chat.css; every word pair is checked for AA by
+     gaslight/tests/chat-style.test.mjs in both themes. */
+  --chat-bubble: #1c2121;     /* a plain message */
+  --chat-bubble-hover: #232a2a;
+  --chat-card: #202525;       /* a roll card */
+  --chat-note: #1a1f1f;       /* the words a card carries */
+  --chat-rule: rgba(122, 166, 166, .2);         /* soft card edge */
+  --chat-rule-strong: rgba(122, 166, 166, .38);
+  --chat-text: #e4dccd;
+  --chat-text-soft: #b5ab98;
+  --chat-who: #dcc07a;
+  --chat-nar: #d9b382;
+  --chat-time: #9c9384;
+
+  /* ---- states ---- */
+  --danger: #ff7a7a;
+  --danger-bg: #5a1616;
+  --danger-bg-strong: #7a1c1c;
+  --danger-deep: #b41e1e;     /* critical failure, down, condition fills */
+  --warn: #ff9060;
+  --ok: #7fd17f;
+  --info: #8fbde0;
+  --arcane: #b88ae0;
+  /* The same four as channels, for washes: rgb(var(--danger-rgb) / .12). */
+  --danger-rgb: 255 122 122;
+  --warn-rgb: 255 144 96;
+  --ok-rgb: 127 209 127;
+  --info-rgb: 143 189 224;
+  --danger-deep-rgb: 180 30 30;
+
+  /* ---- lines and focus ---- */
+  --line: rgba(70, 100, 100, .35);         /* teal hairline between rows */
+  --line-strong: rgba(70, 100, 100, .6);
+  --focus: #ffd700;                        /* the keyboard ring */
+  /* Washes: a whisper of the text colour over whatever is behind it.
+     rgb(var(--ink-rgb) / .05) is a light film on dark and a dark one on light. */
+  --ink-rgb: 255 250 240;
+  --teal-rgb: 70 100 100;
+  --gold-rgb: 218 165 32;
+
+  /* ---- depth ---- */
+  --shadow: 0 2px 4px rgba(0, 0, 0, .5);
+  --shadow-lg: 0 10px 34px rgba(0, 0, 0, .6);
+  --shadow-panel: -10px 6px 30px rgba(0, 0, 0, .66);
+  --ink-shadow: 1px 1px 1px black;        /* the faint letterpress on dark */
+
+  /* ---- shape ---- */
+  /* One radius scale for the table, the companion and (once main.css points
+     here) the website. Smallest first. A corner off the scale is either 0,
+     or a shape bigger than a card (the stage's 17 to 20px bars). */
+  --radius-xs: 3px;           /* ticks, swatches, small badges */
+  --radius-sm: 5px;           /* inputs, chips */
+  --radius-pointer: 8px;      /* pointer-sized: the table's panels and cards */
+  --radius-md: 10px;          /* the companion's rows and buttons */
+  --radius-lg: 12px;          /* the companion's cards */
+  --radius-touch: 14px;       /* thumb-sized: the companion's sheets */
+  --radius-pill: 999px;
+  --radius-round: 50%;        /* dots, avatars */
+
+  /* ---- spacing: a 4px scale, with a 2px half step for dense rows ---- */
+  --space-half: 2px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+
+  /* ---- type ---- */
+  --font-body: 'Candara', 'Gill Sans', 'Optima', 'Segoe UI', system-ui, sans-serif;
+  /* Headings use the body face (2026-12-01): Playfair Display was hard to read
+     at sheet sizes. The token stays so headings can change in one place. */
+  --font-head: var(--font-body);
+  --font-mono: ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  /* The chat's reading face: Atkinson Hyperlegible, made for low vision and
+     easy on dyslexic readers. Loaded from Google Fonts by the pages with a
+     chat; offline it falls back to a clean sans. */
+  --font-read: 'Atkinson Hyperlegible', Verdana, Tahoma, sans-serif;
+  --fs: 1;                    /* text size: .9 / 1 / 1.12 / 1.26 */
+
+  --ease: cubic-bezier(.2, .7, .2, 1);
+}
+
+/* Parchment. Every value above, redefined. Text pairs checked numerically
+   against --bg, --surface, --surface-2 and --glass: see gaslight/docs/notes/G0.5.md. */
+:root[data-theme="light"] {
+  color-scheme: light;
+
+  --bg: #f4ecd9;
+  --surface: #e9dfc6;
+  --surface-2: #f6efdd;
+  --surface-3: #fbf7ec;
+  --edge: #8f7a55;
+  --glass: rgba(249, 243, 229, .96);
+  --glass-solid: rgba(249, 243, 229, .99);
+
+  --teal-deep: #dde6e1;
+  --teal: #b4ccc4;
+  --teal-soft: #4a6861;
+  --teal-text: #4a6861;
+
+  --gold-deep: #e2d2a0;
+  --gold-dark: #7d5f0e;
+  --gold: #82620c;
+  --gold-bright: #5c4400;
+
+  --cream: #6b5a3c;
+  --rust: #8c4a2b;
+  --rust-text: #8c4a2b;
+
+  --text: #241d12;
+  --text-soft: #3a3020;
+  --text-muted: rgba(58, 44, 24, .74);
+  --text-faint: #675c4b;
+
+  --chat-bubble: #ece2c9;
+  --chat-bubble-hover: #e4d9bd;
+  --chat-card: #f7f0df;
+  --chat-note: #f1e8d4;
+  --chat-rule: rgba(70, 95, 90, .2);
+  --chat-rule-strong: rgba(70, 95, 90, .36);
+  --chat-text: #2e271b;
+  --chat-text-soft: #54493a;
+  --chat-who: #6b4f08;
+  --chat-nar: #6b5a3c;
+  --chat-time: #62584a;
+
+  --danger: #a02424;
+  --danger-bg: #f0cfcf;
+  --danger-bg-strong: #e3b4b4;
+  --danger-deep: #7a1414;
+  --warn: #9a4418;
+  --ok: #2e6b2e;
+  --info: #2a5f8a;
+  --arcane: #6b3d99;
+  --danger-rgb: 160 36 36;
+  --warn-rgb: 154 68 24;
+  --ok-rgb: 46 107 46;
+  --info-rgb: 42 95 138;
+  --danger-deep-rgb: 122 20 20;
+
+  --line: rgba(70, 95, 90, .32);
+  --line-strong: rgba(70, 95, 90, .55);
+  --focus: #5c4400;
+  --ink-rgb: 60 45 20;
+  --teal-rgb: 70 100 100;
+  --gold-rgb: 150 110 20;
+
+  --shadow: 0 2px 4px rgba(90, 70, 35, .25);
+  --shadow-lg: 0 8px 26px rgba(90, 70, 35, .22);
+  --shadow-panel: -10px 6px 30px rgba(90, 70, 35, .22);
+  --ink-shadow: none;
+}

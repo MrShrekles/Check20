@@ -20,6 +20,9 @@ document.addEventListener("DOMContentLoaded", async () => {
       let classContent = renderBaseClassInfo(baseClass);
       classContent += renderPathTalentUI(entries);
       contentContainer.innerHTML = classContent;
+      // Long-form extras kept on the page as a <template> (the Merchant's downtime).
+      const extra = document.getElementById(`class-extra-${classType.toLowerCase()}`);
+      if (extra) contentContainer.appendChild(extra.content.cloneNode(true));
 
       setupDropdownHandlers(entries);
 
@@ -28,8 +31,15 @@ document.addEventListener("DOMContentLoaded", async () => {
     tabContainer.appendChild(tab);
   });
 
-  // After appending all tabs
-  tabContainer.querySelector(".tab")?.click();
+  // After appending all tabs: the class a link names (class.html#merchant), or the first.
+  const tabFor = hash => [...tabContainer.querySelectorAll(".tab")]
+    .find(t => t.textContent.toLowerCase() === decodeURIComponent(hash || "").replace(/^#/, "").toLowerCase());
+  (tabFor(location.hash) || tabContainer.querySelector(".tab"))?.click();
+  // The class list at the top links #tank, #merchant...: open that tab and bring it into view.
+  window.addEventListener("hashchange", () => {
+    const tab = tabFor(location.hash);
+    if (tab) { tab.click(); tabContainer.scrollIntoView({ behavior: "smooth", block: "start" }); }
+  });
 });
 
 async function fetchClassData() {
@@ -116,22 +126,26 @@ function renderOriginGrid(kind, entries) {
 }
 
 function renderPathTalentUI(entries = []) {
-  const paths = entries.filter(e => e.path?.steps?.length);
-  const talents = entries.filter(e => e.talent?.steps?.length);
+  // draft:true entries are scaffolds waiting to be written - the Forge lists
+  // them so they can be filled in, the site does not show them until the flag
+  // comes off. Steps exist but are blank, so a length check alone won't do it.
+  const live = entries.filter(e => !e.draft);
+  const paths = live.filter(e => e.path?.steps?.length);
+  const talents = live.filter(e => e.talent?.steps?.length);
 
   return `
   <section class="path-talent-section">
     <div class="two-column">
       <div class="column">
         <h1>Path</h1>
-        <p class="picker-hint">Linear progression &mdash; steps unlock in order. ${paths.length} to choose from, one per origin.</p>
+        <p class="picker-hint">Linear progression. At each Step, gain one of: +1 to any check (max 15), +1 Mana, or +1 Class Resource.</p>
         ${renderOriginGrid("path", paths)}
         <div class="path-info"></div>
       </div>
 
       <div class="column">
         <h1>Talent</h1>
-        <p class="picker-hint">Steps may be taken in any order, +1 per talent chosen. ${talents.length} to choose from, one per origin.</p>
+        <p class="picker-hint">Steps may be taken in any order.</p>
         ${renderOriginGrid("talent", talents)}
         <div class="talent-info"></div>
       </div>

@@ -147,7 +147,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const name = (concat && modName) ? `${modName} ${baseName}` : baseName;
 
         const origins = [...new Set(
-            [base?.origin, mod?.origin].filter(nonEmpty).map(s => s.trim().toLowerCase())
+            [base?.origin, mod?.origin].filter(nonEmpty).flatMap(originList).map(s => s.toLowerCase())
         )];
 
         // Movement: base is absolute, mod is delta
@@ -183,6 +183,7 @@ document.addEventListener('DOMContentLoaded', () => {
             size:        base?.size        || "Medium",
             rarity:      base?.rarity      || "Common",
             behavior:    base?.behavior    || "",
+            silver:      !!(base?.silver || mod?.silver),
             environment: mod?.environment  || "",
             lairType:    mod?.lairType     || "",
             motivation:  mod?.motivation   || "",
@@ -213,6 +214,7 @@ document.addEventListener('DOMContentLoaded', () => {
             mon.behavior    && `<span><strong>Behavior:</strong> ${esc(mon.behavior)}</span>`,
             mon.environment && `<span><strong>Env:</strong> ${esc(mon.environment)}</span>`,
             mon.lairType    && `<span><strong>Lair:</strong> ${esc(mon.lairType)}</span>`,
+            mon.silver      && `<span><strong>Silver:</strong> vulnerable</span>`,
         ].filter(Boolean).join("");
 
         const motivationHTML = mon.motivation

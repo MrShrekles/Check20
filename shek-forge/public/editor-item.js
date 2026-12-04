@@ -1,18 +1,6 @@
 // ── ITEM EDITOR (items.json) ───────────────────────────────────────────────────
 
 // ── DUPLICATE ─────────────────────────────────────────────────────────────────
-function duplicateItem(idx) {
-    const original = state.data[idx];
-    if (!original) return;
-    const copy = JSON.parse(JSON.stringify(original));
-    copy.name = (original.name || 'Item') + ' (Copy)';
-    state.data.splice(idx + 1, 0, copy);
-    state.filteredData = getVisibleData();
-    state.currentIndex = idx + 1;
-    renderGroupSelector(); renderEntryList(); renderEditor(); markUnsaved(); updateStatus();
-    showToast(`Duplicated "${original.name || 'entry'}"`, 'success');
-}
-
 // ── ITEM TABLE ────────────────────────────────────────────────────────────────
 const IT_COLS = [
     { label: '#', key: null, style: 'width:28px' },
@@ -215,7 +203,6 @@ registerEditor('item', {
     groupKey: () => 'category',
     entryTitle: (entry) => entry.name || '(unnamed)',
     entryRow: itemEntryRow,
-    headerActions: (entry, idx) => `<button class="btn btn-ghost" onclick="duplicateItem(${idx})" title="Duplicate this item">⧉ Duplicate</button>`,
     newEntry: (group) => ({
         name: '', category: group || '', description: '', effect: '',
         checkBonus: '', checkPenalty: '', cost: 0, rarity: 'common', bulk: null,

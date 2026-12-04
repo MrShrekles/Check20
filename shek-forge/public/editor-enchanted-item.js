@@ -4,25 +4,13 @@
 
 const ENCHANTED_ITEM_TYPES = ['Amulet', 'Armor', 'Gear', 'Item', 'Lantern', 'Weapon'];
 
-// Same check vocabulary class/species use (editor-class.js's CD.checks), kept as
-// its own list rather than importing CD directly so this editor doesn't depend
-// on class-editor internals - just the shared game vocabulary.
-const ENCHANTED_ITEM_CHECKS = [
-    'Agility', 'Crafting', 'Influence', 'Intellect', 'Luck',
-    'Observation', 'Spirit', 'Stealth', 'Strength', 'Survival', 'Mental', 'Physical',
-];
-
-// Matches data/damage.json's type keys (the same list weapons and class/species
-// damage-type fields draw from).
-const ENCHANTED_ITEM_DAMAGE_TYPES = [
-    'Impact', 'Piercing', 'Slashing', 'Acid', 'Eclipse', 'Fire', 'Fluid', 'Ice', 'Lightning', 'Solar', 'Thunder', 'Toxic', 'Nature', 'Psychic', 'Vozian', 'Elemental', 'Healing',
-];
-
-// Same action-type vocabulary class/species use (CD.actions / SPD.fetAction).
-const ENCHANTED_ITEM_ACTIONS = ['Passive', 'Action', 'Half Action', 'Off-Action', 'Resource', 'Special'];
-
-// Same range vocabulary class/species use (CD.ranges / SPD.fetRange).
-const ENCHANTED_ITEM_RANGES = ['Self', 'Melee', 'Reach', 'Short', 'Medium', 'Long', 'Area'];
+// Vocabulary lists are functions, not constants: FORGE_VOCAB loads after this
+// script runs, so they are read at render time (when the datalists are built).
+const enchantedItemChecks      = () => FORGE_VOCAB.checks();
+const enchantedItemDamageTypes = () => FORGE_VOCAB.damageTypes();
+const enchantedItemActions     = () => FORGE_VOCAB.extra('itemActions');
+// Glossary ranges plus the non-glossary ones items use.
+const enchantedItemRanges      = () => [...new Set([...FORGE_VOCAB.ranges(), 'Self', 'Area'])];
 
 // Conditions are pulled live from glossary.json (via editor-qc-shared.js's shared
 // fetch/cache) instead of a hardcoded list, so this stays in sync with the
@@ -34,35 +22,23 @@ function enchantedItemConditionOptions() {
 function enchantedItemDatalists(idSuffix) {
     return `
         <datalist id="ei-type-opts${idSuffix}">${ENCHANTED_ITEM_TYPES.map(t => `<option value="${t}">`).join('')}</datalist>
-        <datalist id="ei-check-opts${idSuffix}">${ENCHANTED_ITEM_CHECKS.map(c => `<option value="${c}">`).join('')}</datalist>
-        <datalist id="ei-dmg-opts${idSuffix}">${ENCHANTED_ITEM_DAMAGE_TYPES.map(d => `<option value="${d}">`).join('')}</datalist>
+        <datalist id="ei-check-opts${idSuffix}">${enchantedItemChecks().map(c => `<option value="${c}">`).join('')}</datalist>
+        <datalist id="ei-dmg-opts${idSuffix}">${enchantedItemDamageTypes().map(d => `<option value="${d}">`).join('')}</datalist>
         <datalist id="ei-cond-opts${idSuffix}">${enchantedItemConditionOptions().map(c => `<option value="${escAttr(c)}">`).join('')}</datalist>
-        <datalist id="ei-action-opts${idSuffix}">${ENCHANTED_ITEM_ACTIONS.map(a => `<option value="${a}">`).join('')}</datalist>
-        <datalist id="ei-range-opts${idSuffix}">${ENCHANTED_ITEM_RANGES.map(r => `<option value="${r}">`).join('')}</datalist>`;
+        <datalist id="ei-action-opts${idSuffix}">${enchantedItemActions().map(a => `<option value="${a}">`).join('')}</datalist>
+        <datalist id="ei-range-opts${idSuffix}">${enchantedItemRanges().map(r => `<option value="${r}">`).join('')}</datalist>`;
 }
 
 // ── DUPLICATE ────────────────────────────────────────────────────────────────
-function duplicateEnchantedItem(idx) {
-    const original = state.data[idx];
-    if (!original) return;
-    const copy = JSON.parse(JSON.stringify(original));
-    copy.name = (original.name || 'Item') + ' (Copy)';
-    state.data.splice(idx + 1, 0, copy);
-    state.filteredData = getVisibleData();
-    state.currentIndex = idx + 1;
-    renderGroupSelector(); renderEntryList(); renderEditor(); markUnsaved(); updateStatus();
-    showToast(`Duplicated "${original.name || 'entry'}"`, 'success');
-}
-
 // ── QUALITY CHECK ────────────────────────────────────────────────────────────
 // Reuses the shared prose analyzer (AI-wording, grammar, broken [monster] links,
 // dice-syntax checks) that glossary/spell/weapon/armor already use, instead of
 // reimplementing it - only the field list is specific to this data shape.
 function enchantedItemQCFields(entry) {
     return [
-        { label: 'Description', get: e => e.description, required: true },
-        { label: 'Effect', get: e => e.effect, required: true },
-        { label: 'Upgrade', get: e => e.upgrade, required: true },
+        { label: 'Description', path: 'description', get: e => e.description, required: true },
+        { label: 'Effect', path: 'effect', get: e => e.effect, required: true },
+        { label: 'Upgrade', path: 'upgrade', get: e => e.upgrade, required: true },
     ];
 }
 function enchantedItemQCAnalyze(entry) {
@@ -356,7 +332,6 @@ registerEditor('enchantedItem', {
         meta: entry.effectName ? `${entry.effectName} — ${entry.effect || ''}` : (entry.effect || ''),
         badges: [entry.type ? { label: entry.type, color: '#cc4d7a' } : null].filter(Boolean),
     }),
-    headerActions: (entry, idx) => `<button class="btn btn-ghost" onclick="duplicateEnchantedItem(${idx})" title="Duplicate this item">⧉ Duplicate</button>`,
     newEntry: (group) => ({
         name: '', type: group || 'Item', 'Damage, Armor': '', check: '', actionType: '', range: '',
         damage: '', damageType: '', armor: '', condition: '',

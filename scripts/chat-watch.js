@@ -72,11 +72,7 @@ function chatNotifyBody(m) {
         const room = localStorage.getItem('arc-room');
         if (!arc?.db || !room) return;   // left the room - stay torn down
 
-        const q = arc.query(
-            arc.collection(arc.db, 'rooms', room, 'chat'),
-            arc.orderBy('postedAt', 'desc'),
-            arc.limit(20)
-        );
+        const q = arc.roomChatQuery(room, 20);   // scripts/firebase.js
         // The first snapshot is the existing backlog, not news - skip it, and
         // never gate on doc count: the query is capped, so the count stops
         // growing once the room is busy and comparisons stop firing for good.

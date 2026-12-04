@@ -123,6 +123,8 @@ function normalizeSpecies(arr) {
                 : null;
             o.images = [placeholder || `assets/species/${o.slug}.jpg`];
         }
+        // The small web copies (S12, scripts/web-images.js).
+        if (typeof webImage === 'function') o.images = o.images.map(webImage);
         return o;
     });
 }

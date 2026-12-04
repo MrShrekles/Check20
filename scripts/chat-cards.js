@@ -1,18 +1,11 @@
 // chat-cards.js - shared chat card renderers
 // Loaded by active-sheet.html and narrator.html before their respective scripts.
 
-const CONDITION_ICONS = {
-    'Bleeding':    '🩸', 'Broken':      '🦴', 'Concussion':  '💫', 'Coughing':    '🤧',
-    'Dislocation': '↕',  'Slowed':      '🐌', 'Pinned':      '📌', 'Prone':       '⬇',
-    'Blind':       '🚫', 'Charmed':     '💞', 'Confused':    '❓', 'Deaf':        '🔇',
-    'Fear':        '😨', 'Intangible':  '👻', 'Invisible':   '👤', 'Stunned':     '⚡',
-    'Exhaustion':  '💤', 'Constrained': '⛓', 'Unconscious': '😵', 'Exposed':     '🎯',
-    'Injured':     '🩹', 'Death':       '☠',
-};
-
+// The icons are the shared card model's (scripts/check20/cards.js), so a
+// condition looks the same on a card, in the encounter list and at the table.
 function condChip(name) {
-    const icon = CONDITION_ICONS[name];
-    return icon ? `${icon} ${name}` : name;
+    const icon = window.Check20?.CONDITION_ICONS?.[name];
+    return icon ? `${icon} ${name}` : name;
 }
 
 // Elapsed encounter time (minutes) from the round number - shared by narrator's
@@ -24,7 +17,11 @@ function encTime(round) {
 // Groups all type==='enemy' encounter entries into a single "Enemy Turn" pseudo-entry
 // for turn-order display - shared by narrator's encounter tracker and the player's
 // read-only Initiative panel so both compute the same active-turn index.
+// The rule itself is groupedOrder() in scripts/check20/rules.js, which Gaslight
+// uses too; this hands over to it once the bridge has loaded. The body below is
+// the fallback for a page where it has not, and a test keeps it identical.
 function groupedTurnOrder(encounter) {
+    if (typeof window !== 'undefined' && window.Check20?.groupedOrder) return window.Check20.groupedOrder(encounter);
     const enemies = encounter.filter(c => !c.type || c.type === 'enemy');
     const npcs    = encounter.filter(c => c.type === 'npc');
     const others  = encounter.filter(c => c.type && c.type !== 'enemy' && c.type !== 'npc');
@@ -67,22 +64,27 @@ function chatTimestamp() {
     return new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 }
 
-// Returns true when a string contains only emoji (and whitespace / joiners)
+// True when a message is nothing but emoji: the shared rule, which does not
+// count digits as emoji (they are the bases of the keycap ones).
 function isEmojiOnly(str) {
-    const t = (str || '').trim();
-    return t.length > 0 && t.replace(/\p{Extended_Pictographic}|️|︎|‍|\s/gu, '').length === 0;
+    return window.Check20 ? window.Check20.isEmojiOnly(str) : false;
 }
 
-// Escape HTML then render *bold*, _italic_, `code` markdown-lite
-function parseInline(text) {
-    if (!text) return '';
-    return text
-        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+// *bold*, _italic_, ~~struck~~ and `code` on text that is already escaped -
+// which is what the shared card renderer hands over.
+function inlineMarkup(escaped) {
+    return String(escaped || '')
         .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
         .replace(/~~(.+?)~~/g, '<del>$1</del>')
         .replace(/\*(.+?)\*/g, '<em>$1</em>')
         .replace(/_(.+?)_/g, '<em>$1</em>')
         .replace(/`(.+?)`/g, '<code class="chat-code">$1</code>');
+}
+
+// Escape HTML then render the markdown-lite above.
+function parseInline(text) {
+    if (!text) return '';
+    return inlineMarkup(text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'));
 }
 
 // Block-level markdown for Handouts: headers, lists, paragraphs.
@@ -194,7 +196,9 @@ function parseHandoutMarkdown(text) {
 // Modal handout reveal - fired on the narrator's own screen and on every player's
 // screen when the narrator taps "Show All". The dialog is built on first use so
 // neither page needs the markup in its HTML.
-function openHandoutPopup(title, body) {
+/* opts.kicker replaces "Handout"; opts.reply(text), when given, adds a Reply
+   line under the text (a whisper, S20). */
+function openHandoutPopup(title, body, opts = {}) {
     let dlg = document.getElementById('handout-popup');
     if (!dlg) {
         dlg = document.createElement('dialog');
@@ -209,12 +213,50 @@ function openHandoutPopup(title, body) {
                 </div>
                 <p class="handout-popup-title"></p>
                 <div class="handout-popup-body"></div>
+                <form class="handout-popup-reply" hidden>
+                    <input type="text" maxlength="280" placeholder="Reply to the Narrator" aria-label="Reply to the Narrator">
+                    <button type="submit">Send</button>
+                </form>
+                <p class="handout-popup-sent" hidden>Sent to the Narrator.</p>
                 <button class="handout-popup-dismiss" type="button">Close</button>
             </div>`;
         document.body.appendChild(dlg);
         dlg.querySelector('.handout-popup-x').addEventListener('click', () => dlg.close());
         dlg.querySelector('.handout-popup-dismiss').addEventListener('click', () => dlg.close());
+        dlg.querySelector('.handout-popup-reply').addEventListener('submit', async e => {
+            e.preventDefault();
+            const input = e.currentTarget.querySelector('input');
+            const note = dlg.querySelector('.handout-popup-sent');
+            const text = input.value.trim();
+            if (!text || typeof dlg._reply !== 'function') return;
+            note.textContent = 'Sending...';
+            note.hidden = false;
+            // opts.reply resolves false when the line did not reach the room
+            // (the entry was taken back, or the write was refused).
+            let ok = false;
+            try { ok = (await dlg._reply(text)) !== false; } catch (_) { ok = false; }
+            if (ok) input.value = '';
+            note.textContent = ok ? 'Sent to the Narrator.' : 'That did not reach the Narrator. Try again.';
+        });
+        // Close, the x and Escape all end in 'close': show the next one waiting.
+        dlg._queue = [];
+        dlg.addEventListener('close', () => {
+            const next = dlg._queue.shift();
+            if (next) fillHandoutPopup(dlg, next.title, next.body, next.opts);
+        });
     }
+    // One open at a time: a pop-up that arrives while another is open (a
+    // whisper with a reply half typed) waits its turn instead of replacing it.
+    if (dlg.open) { dlg._queue.push({ title, body, opts }); return; }
+    fillHandoutPopup(dlg, title, body, opts);
+}
+
+function fillHandoutPopup(dlg, title, body, opts = {}) {
+    dlg.querySelector('.handout-popup-kicker').textContent = opts.kicker || 'Handout';
+    dlg._reply = typeof opts.reply === 'function' ? opts.reply : null;
+    dlg.querySelector('.handout-popup-reply').hidden = !dlg._reply;
+    dlg.querySelector('.handout-popup-reply input').value = '';
+    dlg.querySelector('.handout-popup-sent').hidden = true;
     dlg.querySelector('.handout-popup-title').textContent = title || 'Handout';
     dlg.querySelector('.handout-popup-body').innerHTML    = parseHandoutMarkdown(body || '');
     dlg.querySelector('.handout-popup-body').scrollTop     = 0;
@@ -225,24 +267,6 @@ function openHandoutPopup(title, body) {
 // every page loading this file also loads.
 
 const CHAT_TEXT_CLAMP_LENGTH = 240; // chars; above this, clamp + offer "Show more"
-
-// Renders a chat message's text span, clamping long messages with a "Show more" toggle.
-function renderChatText(text) {
-    const html = parseInline(text);
-    if (!text || text.length <= CHAT_TEXT_CLAMP_LENGTH) {
-        return `<span class="chat-text">${html}</span>`;
-    }
-    return `<span class="chat-text chat-text--clamped">${html}</span><button class="chat-show-more" type="button">Show more</button>`;
-}
-
-document.addEventListener('click', e => {
-    const btn = e.target.closest('.chat-show-more');
-    if (!btn) return;
-    const span = btn.previousElementSibling;
-    if (!span?.classList.contains('chat-text--clamped')) return;
-    const expanded = span.classList.toggle('is-expanded');
-    btn.textContent = expanded ? 'Show less' : 'Show more';
-});
 
 // ── PERSISTENT REACTIONS ──────────────────────────────────────────────────────
 
@@ -275,20 +299,51 @@ function buildReactionBar(m, myUid) {
         `<button class="reaction-pick-btn" data-emoji="${e}" type="button">${e}</button>`
     ).join('');
 
-    const canReport   = arcIsNarrator() && myUid && m.uid !== myUid;
-    const reportBtn   = canReport ? `<button class="chat-report-btn" data-msg-id="${m.id}" type="button" title="Report message">🚩</button>` : '';
-    const reportPicker = canReport
-        ? `<div class="report-reason-picker" hidden>${REPORT_REASONS.map(r =>
-            `<button class="report-reason-pick-btn" data-reason="${r.key}" type="button">${r.label}</button>`
-          ).join('')}</div>`
-        : '';
+    const canReport = arcIsNarrator() && myUid && m.uid !== myUid;
+    return `<div class="chat-reactions" data-msg-id="${m.id}"><div class="reaction-chips">${chips}<button class="reaction-add-btn" type="button" title="Add reaction">＋</button></div>${canReport ? buildReportControl(m.id) : ''}<div class="reaction-picker" hidden>${picker}</div></div>`;
+}
 
-    return `<div class="chat-reactions" data-msg-id="${m.id}"><div class="reaction-chips">${chips}<button class="reaction-add-btn" type="button" title="Add reaction">＋</button></div>${reportBtn}<div class="reaction-picker" hidden>${picker}</div>${reportPicker}</div>`;
+// The flag and its reasons, for one message. Its own wrapper, so the Gaslight
+// table can put it under its log's rows without the phone's reaction bar
+// (G0.6); `display: contents` in the phone's sheet keeps its old place there.
+function buildReportControl(msgId) {
+    return `<span class="chat-report" data-report-id="${msgId}"><button class="chat-report-btn" type="button" title="Report message">🚩</button><div class="report-reason-picker" hidden>${REPORT_REASONS.map(r =>
+        `<button class="report-reason-pick-btn" data-reason="${r.key}" type="button">${r.label}</button>`).join('')}</div></span>`;
+}
+
+// Write a report for The Seven: a denormalized snapshot of the message, so it
+// can be judged after the message itself is gone. Every page that listens for
+// 'chat-report' hands its own copy of the message here.
+async function arcSubmitReport(room, msg, reason, reasonNote) {
+    const arc = window.__arc;
+    if (!arc?.db || !arc?.uid || !room || !msg) return false;
+    try {
+        await arc.setDoc(arc.doc(arc.db, 'reports', crypto.randomUUID()), {
+            status:        'open',
+            reason,
+            reasonNote:    reasonNote || null,
+            chatRoom:      room,
+            chatMsgId:     msg.id ?? msg.rid ?? null,
+            chatMsgText:   msg.text ?? null,
+            chatMsgAuthor: msg.author ?? msg.charName ?? null,
+            chatMsgUid:    msg.uid ?? null,
+            chatMsgType:   msg.type ?? null,
+            reportedBy:    arc.uid,
+            reportedAt:    arc.serverTimestamp(),
+            resolvedBy:    null,
+            resolvedAt:    null,
+            resolutionNote: null,
+        });
+        return true;
+    } catch (e) {
+        console.error('[ARC] report failed:', e);
+        return false;
+    }
 }
 
 // Close open reaction/report pickers when clicking outside
 document.addEventListener('click', e => {
-    if (!e.target.closest('.chat-reactions')) {
+    if (!e.target.closest('.chat-reactions, .chat-report')) {
         document.querySelectorAll('.reaction-picker:not([hidden]), .report-reason-picker:not([hidden])').forEach(p => { p.hidden = true; });
     }
 });
@@ -298,7 +353,7 @@ document.addEventListener('click', e => {
     const reportBtn = e.target.closest('.chat-report-btn');
     if (reportBtn) {
         e.stopPropagation();
-        const picker = reportBtn.closest('.chat-reactions')?.querySelector('.report-reason-picker');
+        const picker = reportBtn.closest('.chat-report')?.querySelector('.report-reason-picker');
         if (picker) {
             document.querySelectorAll('.reaction-picker:not([hidden]), .report-reason-picker:not([hidden])').forEach(p => { if (p !== picker) p.hidden = true; });
             picker.hidden = !picker.hidden;
@@ -307,9 +362,9 @@ document.addEventListener('click', e => {
     }
     const reasonBtn = e.target.closest('.report-reason-pick-btn');
     if (reasonBtn) {
-        const bar = reasonBtn.closest('.chat-reactions');
+        const bar = reasonBtn.closest('.chat-report');
         const picker = reasonBtn.closest('.report-reason-picker');
-        const chatMsgId = bar?.dataset.msgId;
+        const chatMsgId = bar?.dataset.reportId;
         const reason = reasonBtn.dataset.reason;
         let reasonNote = null;
         if (reason === 'other') {
@@ -373,7 +428,22 @@ function arcInitBanNotice(containerId) {
 
     const update = () => {
         if (!arcCanSendChat()) {
-            notice.textContent = arcBanMessage();
+            notice.innerHTML = '';
+            const text = document.createElement('span');
+            text.textContent = arcBanMessage();
+            notice.appendChild(text);
+
+            // An auto-mod sanction is a word-list match, not a judgement. With
+            // durable accounts, being wrongly flagged costs someone their
+            // characters and their table - so there has to be a way to say so.
+            if (_arcBanStatus?.createdBy === 'auto-mod' && !arcAppealSent()) {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'chat-appeal-btn';
+                btn.textContent = 'Ask The Seven to review this';
+                btn.addEventListener('click', () => arcRequestReview(btn));
+                notice.appendChild(btn);
+            }
             notice.hidden = false;
         } else {
             notice.hidden = true;
@@ -382,6 +452,39 @@ function arcInitBanNotice(containerId) {
     update();
     document.addEventListener('arc:ban-status-changed', update);
     setInterval(update, 30000);
+}
+
+// ── APPEALS ──────────────────────────────────────────────────────────────────
+
+function arcAppealSent() {
+    try { return !!localStorage.getItem('arc-appeal-sent'); } catch { return false; }
+}
+
+async function arcRequestReview(btn) {
+    const arc = window.__arc;
+    if (!arc?.db || !arc?.uid) { alert('You need a connection to send this.'); return; }
+
+    btn.disabled = true;
+    btn.textContent = 'Sending…';
+    try {
+        // Same reports collection The Seven already work from, so an appeal
+        // lands in the queue they actually read rather than somewhere new.
+        await arc.setDoc(arc.doc(arc.db, 'reports', crypto.randomUUID()), {
+            status: 'open', reason: 'appeal',
+            reasonNote: `Appeal against: ${_arcBanStatus?.reason || 'unknown sanction'}`,
+            chatRoom: null, chatMsgId: null, chatMsgText: null,
+            chatMsgAuthor: null, chatMsgUid: arc.uid, chatMsgType: null,
+            reportedBy: arc.uid, reportedAt: arc.serverTimestamp(),
+            resolvedBy: null, resolvedAt: null, resolutionNote: null,
+        });
+        try { localStorage.setItem('arc-appeal-sent', String(Date.now())); } catch {}
+        btn.textContent = 'Review requested';
+    } catch (e) {
+        console.error('[ARC] appeal failed:', e);
+        btn.disabled = false;
+        btn.textContent = 'Ask The Seven to review this';
+        alert('Could not send that - try again.');
+    }
 }
 
 // ── AUTO-MODERATION: WORD FILTER, STRIKES, TIMED BANS ────────────────────────
@@ -413,11 +516,13 @@ function automodScan(text) {
     return null;
 }
 
-const AUTOMOD_DURATIONS = [10 * 60 * 1000, 10 * 60 * 60 * 1000, null]; // strike 1,2,3 -> 10min,10hr,perma
+const AUTOMOD_LONG_BAN   = 30 * 24 * 60 * 60 * 1000;   // 30 days
+const AUTOMOD_DURATIONS  = [10 * 60 * 1000, 10 * 60 * 60 * 1000, AUTOMOD_LONG_BAN]; // strike 1,2,3
 
 function automodAlertText(hit, status, expiresAt) {
-    if (hit === 'severe') return 'Your message contained language that is not tolerated here. You have been permanently banned.';
-    if (status === 'banned') return 'That was your 3rd strike for inappropriate language - you have been permanently banned.';
+    const days = Math.ceil((expiresAt - Date.now()) / 86400000);
+    if (hit === 'severe') return `Your message contained language that is not tolerated here. You are banned for ${days} days. If this was a mistake, you can ask The Seven to review it.`;
+    if (status === 'banned') return `That was your 3rd strike for inappropriate language - you are banned for ${days} days. If this was a mistake, you can ask The Seven to review it.`;
     const mins = Math.ceil((expiresAt - Date.now()) / 60000);
     const time = mins >= 60 ? `${Math.ceil(mins / 60)} hour(s)` : `${mins} minute(s)`;
     return `Your message was blocked for inappropriate language (strike). You are muted for ${time}.`;
@@ -435,7 +540,7 @@ async function arcAutomodGate(text, room, author) {
 
     let status, reason, expiresAt;
     if (hit === 'severe') {
-        status = 'banned'; expiresAt = null; reason = 'auto-mod: severe language';
+        status = 'banned'; expiresAt = Date.now() + AUTOMOD_LONG_BAN; reason = 'auto-mod: severe language';
     } else {
         const strikeRef = arc.doc(arc.db, 'automodStrikes', arc.uid);
         let count = 1;
@@ -513,66 +618,71 @@ function authorBadge(m) {
 const REF_ACTIONS = [
     { group: 'Actions' },
     { name: 'Attack',           desc: 'Make a melee or ranged attack against a creature or object within range.' },
+    { name: 'Unarmed Strike',   desc: 'Action or Off-Action: Make an Agility or Strength check to deal 2 Impact damage.' },
     { name: 'Stealth',          desc: 'Make a Stealth check. On success, you are unseen and your next attack has Advantage. Attacking, casting, or revealing yourself ends Stealth unless a feature says otherwise.' },
-    { name: 'Dash',             desc: 'Use your action to move again after moving, doubling your distance this turn.' },
+    { name: 'Dash',             desc: 'Gain movement equal to your Movement until the end of your turn.' },
     { name: 'Cast a Spell',     desc: 'Requires sound, movement, and a Spellcasting check (usually Spirit). Spend the listed Mana cost.' },
-    { name: 'Grab or Hold',     desc: 'Make an opposed Strength check to impose the Pinned condition.' },
-    { name: 'Administer Potion',desc: 'Give a potion to a downed ally. Drinking one yourself is a Half-Action.' },
+    { name: 'Seize',            desc: 'Grab or hold a creature up to one size larger than you. Make opposed Strength or Agility checks; on a success it takes the Pinned condition.' },
+    { name: 'Administer Potion',desc: 'Have another creature drink a potion or tonic. Drinking one yourself is a Half-Action.' },
     { group: 'Half-Actions' },
     { name: 'Disarm',           desc: 'Make an opposed Strength or Agility check to disarm a creature.' },
     { name: 'Help',             desc: 'Give a creature +1 to their next check this turn.' },
     { name: 'Pick Up Item',     desc: 'Pick up a dropped or nearby item.' },
     { name: 'Use an Object',    desc: 'Interact with levers, buttons, or similar objects.' },
-    { name: 'Disengage',        desc: "Move out of a creature's range without provoking opportunity attacks." },
-    { name: 'Unarmed Strike',   desc: 'Deals 1 BPorS damage. Can also be taken as an Off-Action.' },
+    { name: 'Disengage',        desc: 'Move without triggering Provoke.' },
+    { name: 'Drink a Potion',   desc: 'Drink a potion or tonic yourself. Giving one to another creature is an Action.' },
     { group: 'Stances (Half-Action)' },
     { name: 'Advantage Stance',    desc: 'Gain advantage on your next attack.' },
     { name: 'Disadvantage Stance', desc: 'Give disadvantage to enemies attacking you or allies within Reach.' },
     { name: 'Guard Stance',        desc: 'When a creature attacks you, Provoke without using an Off-Action once. On all failed attacks, you may also Provoke at disadvantage.' },
     { group: 'Off-Actions' },
-    { name: 'Provoke',    desc: 'Attack creatures leaving your melee range without disengaging, when they fail a check against you, or per a specific ability.' },
-    { name: 'Drink',      desc: 'Drink or hand off a potion.' },
-    { name: 'Disrupt',    desc: "Impose Disadvantage on an enemy's attack with a successful check." },
-    { name: 'Block',      desc: 'Reduce incoming melee damage by half using a shield.' },
-    { name: 'Demoralize', desc: 'Force enemies to make a morale check with an Influence (Intimidate) roll.' },
+    { name: 'Provoke',    desc: 'When a creature misses an attack against you, or willingly moves out of your melee range without Disengaging, make a counterattack against it.' },
+    { name: 'Disrupt',    desc: 'Make an Agility, Strength, Influence or Stealth check to reduce a check by 4.' },
+    { name: 'Block',      desc: 'If you have Armor from a shield, reduce incoming damage by half.' },
+    { name: 'Demoralize',     desc: 'Target a creature at half health or less, or of PL 6 or lower. Make contested Influence or Intellect checks. If you succeed, it takes the Fear condition.' },
     { name: 'Switch Weapons', desc: 'Drop a weapon and draw another as an Off-Action.' },
     { group: 'Non-Actions' },
-    { name: 'Stress Push',    desc: 'Take 4 stress damage to gain a +3 bonus on a low roll.' },
+    { name: 'Stress Push',    desc: 'In response to a failed roll, take 4 damage to increase the check by 3, only to bring the total up to 15.' },
     { name: 'Roleplay',       desc: 'Briefly communicate or give orders without consequence.' },
     { group: 'Special' },
     { name: 'Called Shot',    desc: 'Declare before attacking. Accept a −10 to hit. On success, inflict a condition instead of normal damage.' },
-    { name: 'Finisher',       desc: 'Instantly eliminate a helpless, sleeping, or completely unaware target. Cannot be used on an active or aware opponent.' },
-    { name: 'Surprise Turn',  desc: 'Attacking from Stealth grants one extra action. Reveals your position unless an ability says otherwise.' },
+    { name: 'Finisher',       desc: 'End a creature that is Locked Out, Pinned and Constrained, or has given up. Usually takes an Action and comes with a scene.' },
+    { name: 'Stealth Approach', desc: 'If you approach a creature after a Stealth check, you have Advantage on your next check against it and gain an additional Half-Action.' },
 ];
 
-// Poll card - used by both narrator and player chat renderers
-function renderPollCard(m, currentUid) {
-    const votes  = m.votes || {};
-    const myVote = currentUid ? votes[currentUid] : null;
-    const counts = {};
-    Object.values(votes).forEach(v => { counts[v] = (counts[v] || 0) + 1; });
-    const total = Object.keys(votes).length;
-    const opts  = (m.options || []).map(opt => {
-        const count   = counts[opt] || 0;
-        const pct     = total ? Math.round((count / total) * 100) : 0;
-        const voted   = myVote === opt;
-        return `<button class="poll-opt-btn${voted ? ' poll-opt-btn--voted' : ''}" data-poll-id="${m.id || ''}" data-choice="${opt}" type="button">
-            <span class="poll-opt-label">${opt}</span>
-            <span class="poll-opt-track"><span class="poll-opt-fill" style="width:${pct}%"></span></span>
-            <span class="poll-opt-count">${count || ''}</span>
-        </button>`;
-    }).join('');
-    return `<div class="poll-card">
-        <div class="poll-question">${parseInline(m.text || '')}</div>
-        <div class="poll-options">${opts}</div>
-        <div class="poll-footer">${total} vote${total !== 1 ? 's' : ''} · ${m.time || ''}</div>
-    </div>`;
+/* Spec S6: the Actions, Half-Actions and Off-Actions groups come from
+   data/glossary.json, the one copy (the How To Play page and the sidebar fill
+   theirs from it too, scripts/glossary-lists.js). The hand list above is what
+   shows until it loads, or offline on a first run. Stances, Non-Actions and
+   Special have no glossary category and stay as written. Changed in place,
+   because every reader holds this array. */
+const GLOSSARY_GROUPS = [['Actions', 'Action'], ['Half-Actions', 'Half-Action'], ['Off-Actions', 'Off-Action']];
+function refActionsFrom(glossary, hand) {
+    const out = [];
+    let fromGlossary = false;
+    for (const row of hand) {
+        if (row.group) {
+            const g = GLOSSARY_GROUPS.find(([label]) => label === row.group);
+            fromGlossary = !!g;
+            out.push(row);
+            if (g) for (const e of glossary) if (e.category === g[1]) out.push({ name: e.term, desc: e.definition });
+        } else if (!fromGlossary) out.push(row);
+    }
+    return out;
 }
+(() => {
+    const src = document.currentScript?.src;
+    if (!src || typeof fetch !== 'function') return;
+    fetch(new URL('../data/glossary.json', src))
+        .then(r => (r.ok ? r.json() : Promise.reject(r.status)))
+        .then(g => { if (Array.isArray(g)) REF_ACTIONS.splice(0, REF_ACTIONS.length, ...refActionsFrom(g, REF_ACTIONS)); })
+        .catch(() => { /* offline first run: the hand list stands */ });
+})();
 
 // Trigger an emoji animation by chat message ID - called by Firebase reaction listener
 function triggerEmojiReaction(chatMsgId, anim) {
     const li    = document.querySelector(`[data-chat-id="${chatMsgId}"]`);
-    const emoji = li?.querySelector('.chat-emoji-big');
+    const emoji = li?.querySelector('.c20-bigemoji');
     if (!emoji || [...emoji.classList].some(c => c.startsWith('is-anim-'))) return;
     const cls = `is-anim-${anim}`;
     emoji.classList.add(cls);
@@ -583,7 +693,7 @@ function triggerEmojiReaction(chatMsgId, anim) {
 document.addEventListener('click', e => {
     const btn = e.target.closest('[data-emoji-anim]');
     if (!btn) return;
-    const emoji     = btn.closest('.chat-emoji-block')?.querySelector('.chat-emoji-big');
+    const emoji     = btn.closest('.c20-emoji')?.querySelector('.c20-bigemoji');
     const chatMsgId = btn.closest('[data-chat-id]')?.dataset.chatId;
     if (!emoji) return;
     if ([...emoji.classList].some(c => c.startsWith('is-anim-'))) return;
@@ -602,87 +712,12 @@ document.addEventListener('click', e => {
 
 function fmtSigned(n) { const v = Number(n) || 0; return v >= 0 ? `+${v}` : `${v}`; }
 
-function naturalRoll(rollNote) {
-    return parseRollNote(rollNote).kept;
-}
-
-// "adv(14,3)" / "dis(5,18)" / "d20(11)" -> which die was kept, and which was thrown out
-function parseRollNote(rollNote) {
-    if (!rollNote) return { kept: null, dropped: null };
-    const nums = rollNote.match(/\d+/g)?.map(Number) || [];
-    if (!nums.length) return { kept: null, dropped: null };
-    if (rollNote.startsWith('adv') || rollNote.startsWith('dis')) {
-        if (nums.length < 2) return { kept: nums[0], dropped: null };
-        const hi = Math.max(nums[0], nums[1]), lo = Math.min(nums[0], nums[1]);
-        return rollNote.startsWith('adv') ? { kept: hi, dropped: lo } : { kept: lo, dropped: hi };
-    }
-    // "d20(14)" - the real result is inside the parens, not the "20" from "d20"
-    const paren = rollNote.match(/\((\d+)\)/);
-    return { kept: paren ? parseInt(paren[1], 10) : nums[0], dropped: null };
-}
-
-// A row of the faces that actually landed, so every total shows its work.
-function diceTrayHtml(faces, { kind = 'plain', lead = '', drop = null, mod = 0, extra = '' } = {}) {
-    const list = faces || [];
-    const body = list.length > 8
-        ? `<span class="chat-die-count">${list.length} dice</span>`
-        : list.map(f => `<span class="chat-die chat-die--${kind}">${f}</span>`).join('');
-    const dropHtml = drop != null ? `<span class="chat-die chat-die--drop">${drop}</span>` : '';
-    const modHtml  = mod ? `<span class="chat-die-mod">${fmtSigned(mod)}</span>` : '';
-    const inner = `${lead}${body}${dropHtml}${modHtml}${extra}`;
-    return inner ? `<div class="chat-dice-tray">${inner}</div>` : '';
-}
-
-// Left half of a roll card: the d20 that was thrown.
-function checkStatHtml({ label, total, rollNote, mod = 0, note = '' }) {
-    const { kept, dropped } = parseRollNote(rollNote);
-    const faceCls = kept === 20 ? ' is-nat20' : kept === 1 ? ' is-nat1' : '';
-    const valCls  = kept === 20 ? ' chat-res--nat20' : kept === 1 ? ' chat-res--nat1' : '';
-    const lead = kept != null ? `<span class="chat-die chat-die--d20${faceCls}">${kept}</span>` : '';
-    const labelHtml = (label || note)
-        ? `<div class="chat-stat-label">${label}${note ? `<span class="chat-stat-note">${note}</span>` : ''}</div>`
-        : '';
-    return `<div class="chat-stat chat-stat--check">
-        ${labelHtml}
-        <div class="chat-stat-val${valCls}">${total}</div>
-        ${diceTrayHtml([], { lead, drop: dropped, mod })}
-    </div>`;
-}
-
-// Right half: the damage. Deliberately the loudest number on the card.
-function damageStatHtml(roll, { isCrit = false, type = '', empty = '' } = {}) {
-    if (!roll) {
-        return `<div class="chat-stat chat-stat--dmg is-empty">
-            <div class="chat-stat-label">Damage</div>
-            <div class="chat-stat-none">${empty || '&mdash;'}</div>
-            ${type ? `<div class="chat-dmg-type">${type}</div>` : ''}
-        </div>`;
-    }
-    const total = isCrit ? roll.total * 2 : roll.total;
-    const crit  = isCrit ? '<span class="chat-die-mod chat-die-mod--crit">&times;2</span>' : '';
-    return `<div class="chat-stat chat-stat--dmg${isCrit ? ' is-crit' : ''}">
-        <div class="chat-stat-label">Damage<span class="chat-stat-note">${roll.notation}</span></div>
-        <div class="chat-stat-val chat-stat-val--dmg">${total}</div>
-        ${diceTrayHtml(roll.rolls, { kind: 'dmg', mod: roll.bonus, extra: crit })}
-        ${type ? `<div class="chat-dmg-type">${type}</div>` : ''}
-    </div>`;
-}
-
-// Tags carry meaning, so let them carry a colour too.
-function featTagHtml(t) {
-    const kind = /^Dmg:/i.test(t) ? ' chat-feat-tag--dmg'
-        : /^Check:/i.test(t) ? ' chat-feat-tag--check'
-        : /\bMN\b|\bcost\b/i.test(t) ? ' chat-feat-tag--cost' : '';
-    return `<span class="chat-feat-tag${kind}">${t}</span>`;
-}
-
-function featTagsHtml(tags) {
-    return tags?.length
-        ? `<div class="chat-feat-tags">${tags.map(featTagHtml).join('')}</div>` : '';
-}
-
+// The shared Check20 rule (scripts/check20/dice.js), which every page that loads
+// this file also loads through check20/bridge.js. Cards are drawn long after
+// boot, so it is there by then; a page without the bridge shows no successes
+// rather than a second copy of the rule.
 function successCount(total) {
-    return total >= 15 ? Math.floor((total - 10) / 5) : 0;
+    return window.Check20 ? window.Check20.successCount(total) : 0;
 }
 
 // Parses a full damage expression: any number of dice terms plus flat modifiers,
@@ -762,245 +797,47 @@ function autoTableRolls(d20Total, damageType) {
     });
 }
 
-function successHtml(total) {
-    const n = successCount(total);
-    if (n === 0) return `<div class="roll-outcome roll-outcome--fail">No Success</div>`;
-    const label = n === 1 ? '1 Success' : `${n} Successes`;
-    const pips = Array.from({ length: Math.min(n, 6) },
-        (_, i) => `<span class="roll-pip" style="--i:${i}"></span>`).join('');
-    return `<div class="roll-outcome roll-outcome--success">
-        <span class="roll-outcome-pips">${pips}</span>${label}
-    </div>`;
+// ── ONE CARD, BOTH APPS ───────────────────────────────────────────────────────
+// What a chat card says is decided once, in scripts/check20/cards.js, and drawn
+// the same here and at the Gaslight table (G0.6). This file used to hold its own
+// renderer for each type, and the table had a second set: a weapon attack from
+// the phone was an empty line at the table, and a note from the table was
+// nothing at all here. What is left is the phone's say in how a card looks:
+// *bold* and _italic_ in text, long prose folded, Provoke as a button, the
+// damage table offered when this page has it loaded.
+
+// The damage table's name as this page has it, or null when there is none.
+function arcTableKey(type) {
+    const want = String(type || '').replace(/[^A-Za-z]/g, '').toLowerCase();
+    return Object.keys(window.damageData || {}).find(k => k.toLowerCase() === want) || null;
 }
 
-// The narrator can lock provoking. When locked the card still says the roll was
-// low enough to provoke - it just stops being a button.
-function provokeHtml(total) {
-    if (total >= 15) return '';
-    return window.arcProvokeLocked?.()
-        ? '<div class="provoke-locked">⚡ Can Provoke</div>'
-        : '<button class="provoke-btn" type="button">⚡ Provoke!</button>';
+// One message, any type either app posts, as card HTML. `opts` can override the
+// defaults below; the narrator page has no Provoke post of its own, so it turns
+// the button off.
+function renderChatCard(m, opts = {}) {
+    const C = window.Check20;
+    if (!C?.cardHtml) return `<span class="chat-text">${parseInline(m?.text || '')}</span>`;
+    return C.cardHtml(m, {
+        uid: window.__arc?.uid || null,
+        inline: inlineMarkup,
+        clamp: CHAT_TEXT_CLAMP_LENGTH,
+        provokeButton: !window.arcProvokeLocked?.(),
+        tableKey: arcTableKey,
+        initiative: true,
+        // The phone names the speaker in its own badge above the card.
+        showWho: false,
+        emojiTools: EMOJI_REACTIONS_HTML,
+        ...opts,
+    });
 }
 
-function damageTableBtnHtml(total, damageType) {
-    const n = successCount(total);
-    if (n < 2 || !damageType || !window.damageData?.[damageType]) return '';
-    const rolls = n - 1;
-    return `<button class="dmg-table-btn" type="button"
-        data-dmg-type="${damageType}" data-rolls="${rolls}">
-        ⚄ Roll ${damageType} Table${rolls > 1 ? ` ×${rolls}` : ''}
-    </button>`;
-}
-
-function expandableDesc(desc) {
-    if (!desc) return '';
-    const isLong = desc.length > 160;
-    const html = desc.replace(/\[\[([^\]]+)\]\]/g, '<span class="inline-dice">$1</span>');
-    return `<div class="chat-desc-body${isLong ? ' is-clamped' : ''}">
-        <p class="chat-feat-desc">${html}</p>
-    </div>${isLong ? `<button class="chat-expand-btn" type="button">▼ Show more</button>` : ''}`;
-}
-
-function diceChipsHtml(diceRolls) {
-    if (!diceRolls?.length) return '';
-    return `<div class="chat-feat-dice">${diceRolls.map(r => `<div class="chat-dice-chip">
-            <div class="chat-dice-chip-head">
-                <span class="chat-dice-notation">${r.notation}</span>
-                <span class="chat-dice-total">${r.total}</span>
-            </div>
-            ${diceTrayHtml(r.rolls, { kind: 'dmg', mod: r.bonus })}
-        </div>`).join('')}</div>`;
-}
-
-// ── RENDER FUNCTIONS ──────────────────────────────────────────────────────────
-
-function renderWeaponAttackEntry(entry) {
-    const nat        = naturalRoll(entry.rollNote);
-    const isCrit     = nat === 20, isFumble = nat === 1;
-    const stateClass = isCrit ? ' chat-roll--crit' : isFumble ? ' chat-roll--fumble' : '';
-    const typeNote   = entry.rollType === 'adv' ? 'Adv' : entry.rollType === 'dis' ? 'Dis' : '';
-    const condHtml   = entry.conditions?.length
-        ? `<div class="chat-roll-cond">${entry.conditions.map(condChip).join(' · ')}</div>` : '';
-    const meta = [entry.range, entry.properties].filter(Boolean).join(' · ');
-
-    const tableRows = entry.tableRolls?.length
-        ? entry.tableRolls.map(r => `<div class="chat-inline-table-row">
-                <span class="chat-table-type">${entry.damageType} Table</span>
-                <span class="chat-table-die">d6→${r.roll}</span>
-                <span class="chat-table-result">${r.result}</span>
-              </div>`).join('')
-        : '';
-
-    return `<div class="chat-roll-card chat-roll--weapon${stateClass}">
-        <div class="chat-card-head">
-            <span class="chat-card-title">⚔ ${entry.charName ? `${entry.charName} · ` : ''}${entry.weaponName || ''}</span>
-            ${isCrit ? '<span class="chat-crit-tag">CRIT</span>' : isFumble ? '<span class="chat-fumble-tag">FUMBLE</span>' : ''}
-            <span class="chat-time">${entry.time || ''}</span>
-        </div>
-        <div class="chat-duel">
-            ${checkStatHtml({
-                label: entry.checkLabel || 'Check',
-                total: entry.d20Total,
-                rollNote: entry.rollNote,
-                mod: (entry.checkMod || 0) + (entry.attackBonus || 0),
-                note: typeNote,
-            })}
-            ${damageStatHtml(entry.damageRoll, { isCrit, type: entry.damageType, empty: entry.damage })}
-        </div>
-        ${meta ? `<div class="chat-wep-meta">${meta}</div>` : ''}
-        ${successHtml(entry.d20Total)}
-        ${tableRows}
-        ${entry.target ? `<div class="chat-roll-target">↠ ${entry.target}</div>` : ''}
-        ${entry.desc ? expandableDesc(entry.desc) : ''}
-        ${tableRows ? '' : damageTableBtnHtml(entry.d20Total, entry.damageType)}
-        ${provokeHtml(entry.d20Total)}
-        ${condHtml}
-    </div>`;
-}
-
-function renderRollEntry(entry) {
-    const fc         = entry.featureContext;
-    const nat        = naturalRoll(entry.rollNote);
-    const stateClass = nat === 20 ? ' chat-roll--crit' : nat === 1 ? ' chat-roll--fumble' : '';
-    const critTag    = nat === 20 ? '<span class="chat-crit-tag">CRIT</span>'
-        : nat === 1 ? '<span class="chat-fumble-tag">FUMBLE</span>' : '';
-    const typeNote   = entry.rollType === 'adv' ? 'Adv' : entry.rollType === 'dis' ? 'Dis' : '';
-    const borderClass = entry.rollType === 'adv' ? ' chat-roll--adv'
-        : entry.rollType === 'dis' ? ' chat-roll--dis' : '';
-    const condHtml   = entry.conditions?.length
-        ? `<div class="chat-roll-cond">${entry.conditions.map(condChip).join(' · ')}</div>` : '';
-    const charLabel  = entry.charName ? `${entry.charName} · ` : '';
-
-    if (fc) {
-        const fcDice     = fc.diceRolls?.length ? fc.diceRolls : [];
-        const checkTag   = fc.tags?.find(t => t.startsWith('Check:'));
-        const checkLabel = checkTag ? checkTag.replace('Check: ', '') : (entry.label || 'Check');
-        const dmgTag     = fc.tags?.find(t => t.startsWith('Dmg:'));
-        const dmgType    = dmgTag?.match(/\(([^)]+)\)/)?.[1] || '';
-        // The damage half of the duel already spells out Dmg: - don't say it twice
-        const displayTags = fc.tags?.filter(t =>
-            !t.startsWith('Check:') && !(fcDice.length === 1 && t === dmgTag)) || [];
-
-        const checkHtml = checkStatHtml({
-            label: checkLabel, total: entry.total, rollNote: entry.rollNote,
-            mod: entry.mod || 0, note: typeNote,
-        });
-        // One damage roll gets the big treatment; several stay chips so the card can breathe
-        const duelHtml = fcDice.length === 1
-            ? `<div class="chat-duel">${checkHtml}${damageStatHtml(fcDice[0], { type: dmgType })}</div>`
-            : `<div class="chat-duel chat-duel--solo">${checkHtml}</div>${diceChipsHtml(fcDice)}`;
-
-        return `<div class="chat-roll-card${borderClass}${stateClass}">
-            <div class="chat-card-head">
-                <span class="chat-card-title">⚡ ${charLabel}${fc.name}</span>
-                ${critTag}
-                <span class="chat-time">${entry.time || ''}</span>
-            </div>
-            ${featTagsHtml(displayTags)}
-            ${duelHtml}
-            ${successHtml(entry.total)}
-            ${fc.desc ? expandableDesc(fc.desc) : ''}
-            ${damageTableBtnHtml(entry.total, dmgType)}
-            ${provokeHtml(entry.total)}
-            ${condHtml}
-        </div>`;
-    }
-
-    return `<div class="chat-roll-card chat-roll--solo${borderClass}${stateClass}">
-        <div class="chat-card-head">
-            <span class="chat-card-title">${charLabel}${entry.label || 'Roll'}</span>
-            ${critTag}
-            <span class="chat-time">${entry.time || ''}</span>
-        </div>
-        <div class="chat-duel chat-duel--solo">
-            ${checkStatHtml({
-                label: '', total: entry.total,
-                rollNote: entry.rollNote, mod: entry.mod || 0, note: typeNote,
-            })}
-        </div>
-        ${entry.label !== 'Initiative' ? successHtml(entry.total) : ''}
-        ${entry.target ? `<div class="chat-roll-target">↠ ${entry.target}</div>` : ''}
-        ${entry.label !== 'Initiative' ? provokeHtml(entry.total) : ''}
-        ${condHtml}
-    </div>`;
-}
-
-function renderRecoveryEntry(entry) {
-    const rows = (entry.gains || []).map(g =>
-        `<div class="chat-rec-row">
-            <span class="chat-rec-label">${g.label}</span>
-            <span class="chat-rec-val${g.rolled ? ' chat-rec-val--rolled' : ''}">${g.value}</span>
-        </div>`
-    ).join('');
-    return `<div class="chat-recovery-card">
-        <div class="chat-card-head">
-            <span class="chat-card-title">⟳ ${entry.charName ? `${entry.charName} · ` : ''}${entry.title || ''}</span>
-            <span class="chat-time">${entry.time || ''}</span>
-        </div>
-        <div class="chat-rec-rows">${rows}</div>
-    </div>`;
-}
-
-function renderDiceEntry(entry) {
-    return `<div class="chat-dice-card">
-        <div class="chat-card-head">
-            <span class="chat-card-title">${entry.charName ? `${entry.charName} · ` : ''}${entry.notation || ''}</span>
-            <span class="chat-time">${entry.time || ''}</span>
-        </div>
-        <div class="dice-card-total">${entry.total}</div>
-        ${diceTrayHtml(entry.rolls, { kind: 'dmg', mod: entry.bonus })}
-    </div>`;
-}
-
-function renderDmgTableEntry(entry) {
-    return `<div class="chat-dmg-table-row">
-        <span class="chat-table-type">${entry.damageType} Table</span>
-        <span class="chat-table-sep">·</span>
-        <span class="chat-table-die">d6→${entry.roll}</span>
-        <span class="chat-table-sep">·</span>
-        <span class="chat-table-result">${entry.result}</span>
-        <span class="chat-time">${entry.time || ''}</span>
-    </div>`;
-}
-
-function renderInitiativeCallEntry(entry) {
-    return `<div class="chat-init-call">
-        <span class="chat-init-call-icon">🎲</span>
-        <span class="chat-init-call-label">ROLL INITIATIVE</span>
-        <button class="chat-init-roll-btn" type="button">Roll d20</button>
-        <span class="chat-time">${entry.time || ''}</span>
-    </div>`;
-}
-
-function renderTurnEntry(entry) {
-    return `<div class="chat-turn-card">
-        <span class="chat-turn-round">Round ${entry.round}</span>
-        <span class="chat-turn-sep">·</span>
-        <span class="chat-turn-name">${entry.name}</span>
-        <span class="chat-time">${entry.time || ''}</span>
-    </div>`;
-}
-
-function renderFeatureEntry(entry) {
-    const upgradesHtml = entry.upgrades?.length
-        ? `<div class="chat-feat-upgrades">
-            <div class="chat-feat-upgrades-label">Upgrades</div>
-            ${entry.upgrades.map(u => `<div class="chat-feat-upgrade">
-                <div class="chat-feat-upgrade-name">${u.name || ''}</div>
-                ${featTagsHtml(u.tags)}
-                ${u.desc ? `<p class="chat-feat-upgrade-desc">${u.desc}</p>` : ''}
-            </div>`).join('')}
-        </div>`
-        : '';
-
-    return `<div class="chat-feat-card">
-        <div class="chat-card-head">
-            <span class="chat-card-title">⚡ ${entry.name || ''}</span>
-            <span class="chat-time">${entry.time || ''}</span>
-        </div>
-        ${featTagsHtml(entry.tags)}
-        ${diceChipsHtml(entry.diceRolls)}
-        ${expandableDesc(entry.desc)}
-        ${upgradesHtml}
-    </div>`;
-}
+// Prose too long for the log folds behind Show more. One handler for every
+// page that loads this file, the table included.
+document.addEventListener('click', e => {
+    const btn = e.target.closest('[data-c20="expand"]');
+    if (!btn) return;
+    const body = btn.previousElementSibling;
+    if (!body) return;
+    btn.textContent = body.classList.toggle('is-clamped') ? 'Show more' : 'Show less';
+});

@@ -4,14 +4,16 @@
 
 /* ── Domain values ─────────────────────────────────────────── */
 const D = {
-    size:      ['', 'Tiny', 'Small', 'Medium', 'Large', 'Giant', 'Monolithic'],
-    rarity:    ['', 'Common', 'Uncommon', 'Rare', 'Epic', 'Legendary'],
-    behavior:  ['', 'Aggressive', 'Trickster', 'Mindless', 'Neutral', 'Cowardly', 'Territorial', 'Pack Hunter', 'Solitary', 'Social', 'Predator', 'Scavenger'],
-    origin:    ['', 'basic', 'arcane', 'tech', 'crystal', 'nature', 'vozian', 'chrono', 'chaos', 'life', 'elemental', 'dragon', 'celestial'],
-    featType:  ['', 'Action', 'Half Action', 'Off Action', 'Non-Action', 'Passive', 'Reaction', 'Free', 'Special', 'Press On', 'Long Rest', 'Start of turn', 'End of turn'],
-    featRange: ['', 'Self', 'Melee', 'Reach', 'Short', 'Medium', 'Long'],
-    featDur:   ['', 'Instant', 'Until end of their next turn', 'Until end of your next turn', '1 minute', '1 hour', 'Permanent'],
-    dmgType:   ['', 'Physical', 'Impact', 'Piercing', 'Slashing', 'Acid', 'Arcane', 'Chaos', 'Cold', 'Crystal', 'Chrono', 'Eclipse', 'Elemental', 'Fire', 'Fluid', 'Healing', 'Lightning', 'Nature', 'Psychic', 'Radiant', 'Solar', 'Tech', 'Thunder', 'Toxic', 'Vozian'],
+    // Vocabulary-driven lists are getters: FORGE_VOCAB loads after this script runs.
+    // No blank entry - vocabSelectOptions adds it and keeps unknown values selected.
+    get size()      { return FORGE_VOCAB.sizes(); },
+    get rarity()    { return FORGE_VOCAB.rarities(); },   // stored lowercase; see rarityOptions for display
+    get behavior()  { return FORGE_VOCAB.extra('monsterBehaviors'); },
+    origin:    ['', ...ORIGINS_ALL],
+    get featType()  { return FORGE_VOCAB.extra('monsterFeatureTypes'); },
+    get featRange() { return [...FORGE_VOCAB.extra('monsterRangeExtras'), ...FORGE_VOCAB.ranges()]; },
+    get featDur()   { return FORGE_VOCAB.extra('featureDurations'); },
+    get dmgType()   { return FORGE_VOCAB.damageTypes(); },
 };
 
 /* ── State ─────────────────────────────────────────────────── */
@@ -26,17 +28,20 @@ const MF = {
     baseTimer: null,
     modTimer:  null,
     bookTimer: null,
+    versions: {},   // filename -> content hash at last load/save, sent back so stale saves are refused
     dialogCallback: null,
 };
 
 /* ── Init ──────────────────────────────────────────────────── */
 async function init() {
+    await FORGE_VOCAB.load();
     try {
         const [bd, md, bk] = await Promise.all([
             fetch('/api/file/monsterbase.json').then(r=>r.json()),
             fetch('/api/file/monstermod.json').then(r=>r.json()),
             fetch('/api/file/monsterbook.json').then(r=>r.json()),
         ]);
+        MF.versions = { 'monsterbase.json': bd.version, 'monstermod.json': md.version, 'monsterbook.json': bk.version };
         MF.bases = bd.data || [];
         MF.mods  = md.data || [];
         MF.book  = bk.data || [];
@@ -50,6 +55,22 @@ async function init() {
     renderEditor();
     renderBook();
 }
+
+/* ── Live reload ───────────────────────────────────────────────
+   The server pushes file changes (another device, Dropbox, the main Forge). Reload
+   our three files when one changes - unless a save is still pending, in which case
+   reloading would throw away the edit; the version check will flag the conflict. */
+(function watchDisk() {
+    const mine = new Set(['monsterbase.json', 'monstermod.json', 'monsterbook.json']);
+    const es = new EventSource('/api/events');
+    es.onmessage = ev => {
+        let msg; try { msg = JSON.parse(ev.data); } catch (e) { return; }
+        if (msg.type !== 'file-changed' || !mine.has(msg.name)) return;
+        if (MF.baseTimer || MF.modTimer || MF.bookTimer) { toast(msg.name + ' changed elsewhere - save will ask what to do', 'info'); return; }
+        toast(msg.name + ' changed - reloading', 'info');
+        init();
+    };
+})();
 
 /* ── Filters ───────────────────────────────────────────────── */
 function populateFilters() {
@@ -242,15 +263,15 @@ function renderBaseForm(entry, idx) {
             </div>
             <div class="fd-field">
                 <label class="fd-label">Size</label>
-                <select onchange="setBase(${idx},'size',this.value)">${buildSelect(D.size, entry.size||'')}</select>
+                <select onchange="setBase(${idx},'size',this.value)">${vocabSelectOptions(D.size, entry.size||'')}</select>
             </div>
             <div class="fd-field">
                 <label class="fd-label">Rarity</label>
-                <select onchange="setBase(${idx},'rarity',this.value)">${buildSelect(D.rarity, entry.rarity||'')}</select>
+                <select onchange="setBase(${idx},'rarity',this.value)">${rarityOptions(entry.rarity||'')}</select>
             </div>
             <div class="fd-field">
                 <label class="fd-label">Behavior</label>
-                <select onchange="setBase(${idx},'behavior',this.value)">${buildSelect(D.behavior, entry.behavior||'')}</select>
+                <select onchange="setBase(${idx},'behavior',this.value)">${vocabSelectOptions(D.behavior, entry.behavior||'')}</select>
             </div>
         </div>
     </div>
@@ -407,7 +428,7 @@ function renderAttackRow(entry, idx, key, type, isOverride) {
             value="${esc(atk.damage||'')}" ${!active?'disabled':''}
             onchange="${onDmg}" oninput="${type==='base'?'scheduleBase()':'scheduleMod()'}">
         <select ${!active?'disabled':''} onchange="${onType}">
-            ${buildSelectInsensitive(D.dmgType, atk.type||'')}
+            ${vocabSelectCI(D.dmgType, atk.type||'')}
         </select>
     </div>`;
 }
@@ -427,8 +448,8 @@ function renderFeatureRow(f, fi, idx, type) {
         <div class="fd-feature-top">
             <input type="text" placeholder="Feature name…" value="${esc(f.name||'')}"
                 onchange="${update},'name',this.value)" oninput="${sched}">
-            <select onchange="${update},'type',this.value)">${buildSelectInsensitive(D.featType, f.type||'')}</select>
-            <select onchange="${update},'range',this.value)">${buildSelectInsensitive(D.featRange, f.range||'')}</select>
+            <select onchange="${update},'type',this.value)">${vocabSelectCI(D.featType, f.type||'')}</select>
+            <select onchange="${update},'range',this.value)">${vocabSelectCI(D.featRange, f.range||'')}</select>
             <button class="fd-feat-del" onclick="removeFeature('${type}',${idx},${fi})">✕</button>
         </div>
         <textarea placeholder="Effect…" onchange="${update},'effect',this.value)" oninput="${sched}">${esc(f.effect||'')}</textarea>
@@ -479,7 +500,7 @@ function renderBook() {
 function renderBookRow(entry, idx) {
     const id = `book-${idx}`;
     const isOpen = MF.openRow === id;
-    const origin = (entry.origin||'none').toLowerCase().split('/')[0].trim();
+    const origin = (entry.origin||'none').toLowerCase().split(/[\/,]/)[0].trim();
 
     const head = `
     <div class="spell-row-head" onclick="toggleRow('${id}')">
@@ -539,11 +560,11 @@ function renderBookForm(entry, idx) {
             </div>
             <div class="fd-field">
                 <label class="fd-label">Size</label>
-                <select onchange="setBook(${idx},'size',this.value)">${buildSelect(D.size, entry.size||'')}</select>
+                <select onchange="setBook(${idx},'size',this.value)">${vocabSelectOptions(D.size, entry.size||'')}</select>
             </div>
             <div class="fd-field">
                 <label class="fd-label">Rarity</label>
-                <select onchange="setBook(${idx},'rarity',this.value)">${buildSelect(D.rarity, entry.rarity||'')}</select>
+                <select onchange="setBook(${idx},'rarity',this.value)">${rarityOptions(entry.rarity||'')}</select>
             </div>
             <div class="fd-field">
                 <label class="fd-label">Environment</label>
@@ -552,7 +573,7 @@ function renderBookForm(entry, idx) {
             </div>
             <div class="fd-field">
                 <label class="fd-label">Behavior</label>
-                <select onchange="setBook(${idx},'behavior',this.value)">${buildSelect(D.behavior, entry.behavior||'')}</select>
+                <select onchange="setBook(${idx},'behavior',this.value)">${vocabSelectOptions(D.behavior, entry.behavior||'')}</select>
             </div>
             <div class="fd-field fd-full">
                 <label class="fd-label">Motivation</label>
@@ -931,11 +952,11 @@ function removeBookSpell(idx, si) {
 /* ── Add / Duplicate / Delete ──────────────────────────────── */
 function addNew(type) {
     if (type === 'base') {
-        MF.bases.push({ name: 'New Base', baseType: '', origin: 'basic', description: '', size: 'Medium', rarity: 'Common', behavior: 'Neutral', movement: { walk: 30 }, melee: null, ranged: null, spell: null, spells: [], features: [] });
+        MF.bases.push({ name: 'New Base', baseType: '', origin: 'pure', description: '', size: 'Medium', rarity: 'Common', behavior: 'Neutral', movement: { walk: 30 }, melee: null, ranged: null, spell: null, spells: [], features: [] });
         scheduleBase();
         MF.openRow = `base-${MF.bases.length - 1}`;
     } else {
-        MF.mods.push({ name: 'New Mod', origin: 'basic', environment: '', lairType: '', motivation: '', movementMod: {}, melee: null, ranged: null, spell: null, spells: [], features: [] });
+        MF.mods.push({ name: 'New Mod', origin: 'pure', environment: '', lairType: '', motivation: '', movementMod: {}, melee: null, ranged: null, spell: null, spells: [], features: [] });
         scheduleMod();
         MF.openRow = `mod-${MF.mods.length - 1}`;
     }
@@ -979,17 +1000,17 @@ function deleteEntry(type, idx) {
 function scheduleBase() {
     clearTimeout(MF.baseTimer);
     setSaveStatus('saving');
-    MF.baseTimer = setTimeout(saveBases, 900);
+    MF.baseTimer = setTimeout(() => { MF.baseTimer = null; saveBases(); }, 900);
 }
 function scheduleMod() {
     clearTimeout(MF.modTimer);
     setSaveStatus('saving');
-    MF.modTimer = setTimeout(saveMods, 900);
+    MF.modTimer = setTimeout(() => { MF.modTimer = null; saveMods(); }, 900);
 }
 function scheduleBook() {
     clearTimeout(MF.bookTimer);
     setSaveStatus('saving');
-    MF.bookTimer = setTimeout(() => saveBook(false), 900);
+    MF.bookTimer = setTimeout(() => { MF.bookTimer = null; saveBook(false); }, 900);
 }
 
 async function saveBases() {
@@ -1008,9 +1029,16 @@ async function writeFile(filename, data) {
         const res = await fetch(`/api/file/${filename}`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ data }),
+            body: JSON.stringify({ data, baseVersion: MF.versions[filename] }),
         });
+        const json = await res.json().catch(() => ({}));
+        if (res.status === 409 && json.error === 'changed') {
+            setSaveStatus('error');
+            toast(`${filename} changed elsewhere - reload this page before saving again.`, 'error');
+            return;
+        }
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        if (json.version) MF.versions[filename] = json.version;
         setSaveStatus('saved');
     } catch(e) {
         console.error('[MonsterForge] Save failed:', e);
@@ -1045,12 +1073,23 @@ function buildSelect(opts, current) {
     return opts.map(o => `<option value="${esc(o)}"${o === cur ? ' selected' : ''}>${o || '-'}</option>`).join('');
 }
 
-function buildSelectInsensitive(opts, current) {
-    const cur = String(current ?? '').toLowerCase().replace(/[\s_-]/g, '');
-    return opts.map(o => {
-        const norm = o.toLowerCase().replace(/[\s_-]/g, '');
-        return `<option value="${esc(o)}"${norm === cur ? ' selected' : ''}>${o || '-'}</option>`;
-    }).join('');
+// Case-insensitive match onto the vocabulary (legacy 'fire' shows as Fire); anything else stays flagged.
+function vocabSelectCI(list, current) {
+    const cur = String(current ?? '');
+    const hit = list.find(o => o.toLowerCase() === cur.toLowerCase());
+    return vocabSelectOptions(list, hit || cur);
+}
+
+// Rarity values are stored lowercase ('very rare'); only the label is title-cased.
+// Retired rarities (epic, mythic) appear only when the entry already has one, flagged.
+function rarityOptions(current) {
+    const cur = String(current ?? '');
+    const label = r => (window.ARC_VOCAB ? ARC_VOCAB.rarityLabel(r) : r);
+    const opts = [`<option value="" ${cur === '' ? 'selected' : ''}>-</option>`];
+    for (const r of D.rarity) opts.push(`<option value="${esc(r)}" ${r === cur ? 'selected' : ''}>${esc(label(r))}</option>`);
+    if (cur !== '' && !D.rarity.includes(cur))
+        opts.push(`<option value="${esc(cur)}" selected>${esc(cur)} (not in vocabulary)</option>`);
+    return opts.join('');
 }
 
 function setNested(obj, path, val) {

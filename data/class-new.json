@@ -318,7 +318,7 @@
       {
         "class": "tank",
         "name": "Child of Fenrir",
-        "origin": "nature",
+        "origin": "chaos",
         "desc": "The Child of Fenrir is a path shrouded in the ancient and formidable legacy of the legendary wolf Fenrir. Those who walk this path channel the untamed might and the deep-rooted spirituality of the wolf, embodying a force that is both awe-inspiring and fearsome. As a Child of Fenrir, you are not just a warrior; you are a symbol of primal power and freedom, a living testament to the wild spirit that Fenrir represents. Your presence on the battlefield is more than physical - it is a manifestation of the raw essence of nature’s most revered and mystical predator. This path is a calling for those who resonate with the strength, agility, and spiritual depth of the wolf, transcending species and form to tap into something ancient and powerful at the very core of existence.",
         "path": {
           "steps": [
@@ -453,7 +453,8 @@
               "damage": "",
               "damageType": "",
               "armor": 10,
-              "condition": ""
+              "condition": "",
+              "checkType": "self"
             },
             {
               "step": 10,
@@ -477,7 +478,7 @@
       {
         "class": "tank",
         "name": "Conviction",
-        "origin": "celestial",
+        "origin": "divine",
         "desc": "The Conviction path represents an unshakable will, where the power of belief, whether in a god, an ideal, or oneself, becomes a force that shapes reality. Champions of Conviction channel this inner strength to protect, heal, and inspire, drawing on the tension between faith and self-reliance. Each action they take reflects their unwavering resolve and empowers them and their allies to stand firm against any threat.",
         "path": {
           "steps": [
@@ -791,7 +792,7 @@
       {
         "class": "tank",
         "name": "Forsaken",
-        "origin": "chaos",
+        "origin": "void",
         "desc": "The Forsaken was once a devout believer in the gods, but their faith was shattered when they were betrayed and abandoned by the very deities they worshiped. This deep betrayal has fueled their desire for revenge and a vow to end the tyranny of the gods. They have vowed to become more powerful than any god and bring justice to the world.",
         "path": {
           "steps": [
@@ -1422,7 +1423,7 @@
       {
         "class": "tank",
         "name": "Plaguebringer",
-        "origin": "life",
+        "origin": "nature",
         "desc": "The Plaguebringer is a master of disease, decay, and the darker aspects of nature. They understand the delicate balance between life and death and can manipulate it to their advantage. This path is perfect for players who enjoy using cunning and strategy over brute force, affecting entire battlefields with debilitating diseases and wielding the fear of contagion as a weapon.",
         "path": {
           "steps": [
@@ -1495,6 +1496,19 @@
             },
             {
               "step": 5,
+              "name": "Relentless",
+              "action": "Passive",
+              "check": "",
+              "range": "",
+              "description": "You can make melee attacks as a Half-Action instead of an action",
+              "duration": "",
+              "damage": "",
+              "damageType": "",
+              "armor": "",
+              "condition": ""
+            },
+            {
+              "step": 6,
               "name": "Carrion Call",
               "action": "Action",
               "check": "",
@@ -1507,7 +1521,7 @@
               "condition": ""
             },
             {
-              "step": 6,
+              "step": 7,
               "name": "Infectious IV",
               "action": "Upgrade",
               "check": "Survival",
@@ -1521,7 +1535,7 @@
               "checkType": "enemy"
             },
             {
-              "step": 7,
+              "step": 8,
               "name": "Infectious V",
               "action": "Upgrade",
               "check": "",
@@ -1534,25 +1548,12 @@
               "condition": ""
             },
             {
-              "step": 8,
-              "name": "Relentless",
-              "action": "Passive",
-              "check": "",
-              "range": "",
-              "description": "You can make melee attacks as a Half-Action instead of an action",
-              "duration": "",
-              "damage": "",
-              "damageType": "",
-              "armor": "",
-              "condition": ""
-            },
-            {
               "step": 9,
               "name": "Relentless II",
               "action": "Upgrade",
               "check": "",
               "range": "",
-              "description": "When you make a melee attack against a creature with your disease, receive healing",
+              "description": "When you make a melee attack against a creature with your disease, receive +2 healing",
               "duration": "",
               "damage": 2,
               "damageType": "Healing",
@@ -1565,7 +1566,7 @@
               "action": "Upgrade",
               "check": "",
               "range": "Reach",
-              "description": "When you plague burst, allies within range receive healing",
+              "description": "When you plague burst, allies within reach range receive 1d6 healing",
               "duration": "Instant",
               "damage": "1d6",
               "damageType": "Healing",
@@ -1737,7 +1738,7 @@
       {
         "class": "tank",
         "name": "Titanblood",
-        "origin": "basic",
+        "origin": "pure",
         "desc": "Titanblood warriors are the living embodiment of their colossal ancestry, channeling the raw might of ancient giants to dominate the battlefield. Their bodies adapt to their surroundings, becoming unyielding as stone or expanding to titanic proportions. Through sheer physical power, they unleash seismic destruction, shatter the ground beneath their foes, and reshape the battlefield to their will. Driven by a primal rage and boundless strength, Titanbloods leap into combat with apocalyptic force, creating devastating fissures and leaving entire landscapes scarred by their might. They are immovable forces, unstoppable powers, and avatars of their titanic lineage.",
         "path": {
           "steps": [
@@ -1782,7 +1783,7 @@
               "condition": "Pinned, Prone"
             },
             {
-              "step": 4,
+              "step": 3,
               "name": "Titan Slam III",
               "action": "Upgrade",
               "check": "",
@@ -1795,7 +1796,7 @@
               "condition": ""
             },
             {
-              "step": 3,
+              "step": 4,
               "name": "Colossus II",
               "action": "Upgrade",
               "check": "",
@@ -1866,7 +1867,7 @@
               "action": "Upgrade",
               "check": "Strength",
               "range": "",
-              "description": "When you make a melee attack, gain +1 strength bonus until the end of your next turn. This bonus stacks if you hit with the same attack again before the end of your next turn. The bonus resets if you fail to hit before the duration ends.",
+              "description": "Making a melee attack grants +1 damage to your next melee attack before the end of your next turn, stacking the damage per attack made. If you fail to strike before the duration ends, the bonus damage is reset",
               "duration": "",
               "damage": "",
               "damageType": "",
@@ -2381,7 +2382,7 @@
       {
         "class": "tank",
         "name": "Detective",
-        "origin": "basic",
+        "origin": "pure",
         "desc": "The Gritty Detective talent harnesses the hard-boiled, relentless determination of a detective, weaving an intricate balance between brawn and brains. As a Gritty Detective, you combine your muscular might with a sharp intellect to penetrate the murkiest mysteries and hold the frontline in any battle.",
         "path": {
           "steps": []
@@ -3169,7 +3170,7 @@
       {
         "class": "tank",
         "name": "Savage",
-        "origin": "life",
+        "origin": "malform",
         "desc": "The Savage is a primal force of nature, unshackled by civilization and driven by raw instinct. Whether forged in the untamed wilds or drawn to its feral ways, you embody the essence of the beast. Your combat style is relentless and chaotic, channeling the fury of the wilderness to overwhelm foes and protect what is yours. With every strike, roar, and pounce, the Savage unleashes unbridled power, leaving devastation in their wake",
         "path": {
           "steps": []
@@ -3645,7 +3646,7 @@
       {
         "class": "tank",
         "name": "Virtuoso",
-        "origin": "celestial",
+        "origin": "divine",
         "desc": "Virtuosos are living expressions of Dumda’s truth: that all things move in relation to one another. To them, battle is not chaos but composition, a shifting score of footsteps, steel, breath, and intent. They do not overpower their enemies so much as outpace the discord, guiding motion and momentum until resistance falters. Where a Virtuoso stands, rhythm asserts itself.\nIn taverns and halls, Virtuosos are effortless, magnetic, and familiar, slipping between crowds as easily as they do between strikes. On the battlefield, that same grace becomes authority. Allies find their footing steadier, their timing truer. Enemies, whether they realize it or not, begin to move off-beat, stumbling into openings they did not know they created. Faint echoes of celestial light ripple across a Virtuoso’s form when they dance or fight in Dumda’s name, a reminder that music is not entertainment, but the oldest law binding the world together.",
         "path": {
           "steps": []
@@ -3797,13 +3798,685 @@
             }
           ]
         }
+      },
+      {
+        "class": "tank",
+        "name": "Malguard",
+        "origin": "malform",
+        "desc": "You have plunged deep into the writhing crucible of the Malform, tearing away the fragile blueprint of your original humanity to become something far greater than anyone has ever been before. Mutation is no longer a curse or a side effect; it is your religion, your armor, and your absolute purpose. The agonizing whispers of your former mind have burned away to ash, leaving behind a creature of pure, single-minded biological optimization. Your mind is lost, hollowed out by the constant cellular scream, but your body is an absolute, unstoppable temple of strength.",
+        "path": {
+          "steps": [
+            {
+              "step": 0,
+              "name": "Grapplex",
+              "action": "Passive",
+              "check": "",
+              "checkType": "",
+              "range": "",
+              "description": "You have +2 when attempting to grappling a creature up to one size larger than you, and when you successfully creature you deal 1d4 impact damage",
+              "duration": "",
+              "damage": "1d4",
+              "damageType": "Impact",
+              "armor": "",
+              "condition": ""
+            },
+            {
+              "step": 1,
+              "name": "Bloodthrash",
+              "action": "Action",
+              "check": "Survival",
+              "checkType": "self",
+              "range": "",
+              "description": "As an action make a Survival Check then rupture your own blood vessels to project a line of caustic, boiling blood across a short-range dealing 1d6 fluid damage",
+              "duration": "",
+              "damage": "1d6",
+              "damageType": "Fluid",
+              "armor": "",
+              "condition": ""
+            },
+            {
+              "step": 2,
+              "name": "Mind Thrash",
+              "action": "Passive",
+              "check": "",
+              "checkType": "",
+              "range": "",
+              "description": "You have +1 bonus to all physical stats but -1 bonus to all mental stats",
+              "duration": "",
+              "damage": "",
+              "damageType": "",
+              "armor": "",
+              "condition": ""
+            },
+            {
+              "step": 3,
+              "name": "Relentless",
+              "action": "Passive",
+              "check": "",
+              "checkType": "",
+              "range": "",
+              "description": "You can make melee attacks as a Half-Action instead of an action",
+              "duration": "",
+              "damage": "",
+              "damageType": "",
+              "armor": "",
+              "condition": ""
+            },
+            {
+              "step": 4,
+              "name": "Grapplex II",
+              "action": "Upgrade",
+              "check": "",
+              "checkType": "",
+              "range": "",
+              "description": "Your grapple attempts count as an attack, and therefore can be made as a Half Action. When you grapple you can move the creature to any point within your melee range",
+              "duration": "",
+              "damage": "",
+              "damageType": "",
+              "armor": "",
+              "condition": ""
+            },
+            {
+              "step": 5,
+              "name": "Terrormold",
+              "action": "Off-Action",
+              "check": "Spirit",
+              "checkType": "enemy",
+              "range": "",
+              "description": "As an off-action, contort your posture and face into a horrific configuration, forcing all enemies within short range to make a Spirit check or gain the Fear condition",
+              "duration": "",
+              "damage": "",
+              "damageType": "",
+              "armor": "",
+              "condition": "Fear"
+            },
+            {
+              "step": 6,
+              "name": "Ultra Heavy",
+              "action": "Passive",
+              "check": "",
+              "checkType": "",
+              "range": "",
+              "description": "You have +10 wounds and can carry twice the bulk.",
+              "duration": "",
+              "damage": "",
+              "damageType": "",
+              "armor": "10",
+              "condition": ""
+            },
+            {
+              "step": 7,
+              "name": "Mind Thrash II",
+              "action": "Upgrade",
+              "check": "",
+              "checkType": "",
+              "range": "",
+              "description": "As an action you become Mind Trashed for 1 minute, while mind thrashed you gain advantage on Physical checks but you have the Concussion and Confused conditions. ",
+              "duration": "1 minute",
+              "damage": "",
+              "damageType": "",
+              "armor": "",
+              "condition": "Concussion, Confused"
+            },
+            {
+              "step": 8,
+              "name": "Mind Thrash III",
+              "action": "Upgrade",
+              "check": "",
+              "checkType": "",
+              "range": "",
+              "description": "While in mind thrash, you can adjust your bone structure to create any melee weapon of your choice or increase or decrease your size by 1 value.",
+              "duration": "",
+              "damage": "",
+              "damageType": "",
+              "armor": "",
+              "condition": ""
+            },
+            {
+              "step": 9,
+              "name": "Terrormold II",
+              "action": "Upgrade",
+              "check": "",
+              "checkType": "",
+              "range": "",
+              "description": "Adapt your form to develop whatever transport you need, gaining a climb and swim speed equal to your movement, and your movement does not Provoke.",
+              "duration": "",
+              "damage": "",
+              "damageType": "",
+              "armor": "",
+              "condition": ""
+            },
+            {
+              "step": 10,
+              "name": "Hibernation",
+              "action": "Passive",
+              "check": "",
+              "checkType": "",
+              "range": "",
+              "description": "When you take the death condition, heal for +10 Wounds and take an immediate action; this feature cannot be used again until you speak to Bhaal in a nightmare. ",
+              "duration": "",
+              "damage": "",
+              "damageType": "",
+              "armor": "",
+              "condition": "Death"
+            }
+          ]
+        },
+        "talent": {
+          "steps": []
+        },
+        "draft": false
+      },
+      {
+        "class": "tank",
+        "name": "Reclaimer",
+        "origin": "death",
+        "desc": "Keep what you kill. Death is a conduit, and you are the wire.\nThe screams used to keep you up at night. You drank, you prayed, you paid for silence in every back room in the city. None of it worked. Then you stopped fighting the noise and started listening, and somewhere in the screaming you found the tune. It has been playing ever since.\nEveryone else sees a body hit the floor. You see the thread that tied the soul to it, still humming and still warm. A quick cut and it is yours: a spirit in your shroud, a skeleton on your shoulders, a voice that answers when you ask. The dead do not rest around you. They work.",
+        "path": {
+          "steps": [
+            {
+              "step": 0,
+              "name": "Shroud",
+              "action": "Half-Action",
+              "check": "",
+              "checkType": "",
+              "range": "",
+              "description": "When you kill a creature, its spirit binds to you as a visible shroud. You can hold spirits equal to your Spirit modifier (minimum 1) until a long rest. While you hold one, you have advantage on mental checks. As a half-action you can expend a spirit and give your next attack +4 damage",
+              "duration": "",
+              "damage": "",
+              "damageType": "",
+              "armor": "",
+              "condition": ""
+            },
+            {
+              "step": 1,
+              "name": "Mantle",
+              "action": "Passive",
+              "check": "",
+              "checkType": "",
+              "range": "",
+              "description": "When you kill a creature, its skeleton crawls onto you. Each medium size skeleton gives you +4 armor. You can have up to 4 skeletons at a time, they remain until a long rest",
+              "duration": "",
+              "damage": "",
+              "damageType": "",
+              "armor": "",
+              "condition": ""
+            },
+            {
+              "step": 2,
+              "name": "Shroud II",
+              "action": "Upgrade",
+              "check": "",
+              "checkType": "",
+              "range": "",
+              "description": "When you expend a spirit remove the confused condition if you have it, and you gain a memory from it: its surface thoughts and feelings at the moment of death, plus a rumor or a location of interest. ",
+              "duration": "",
+              "damage": "",
+              "damageType": "",
+              "armor": "",
+              "condition": "Confused, Death"
+            },
+            {
+              "step": 3,
+              "name": "Mantle II",
+              "action": "Upgrade",
+              "check": "",
+              "checkType": "",
+              "range": "",
+              "description": "When you have 4 skeletons you are counted as one size larger, you can carry double the bulk and hefty items.",
+              "duration": "",
+              "damage": "",
+              "damageType": "",
+              "armor": "",
+              "condition": ""
+            },
+            {
+              "step": 4,
+              "name": "Dominus Mortis",
+              "action": "Resource",
+              "check": "Spirit",
+              "checkType": "enemy",
+              "range": "",
+              "description": "During a Long Rest, imbue a weapon with Death, you can only have one weapon imbued at a time. It deals an extra 1d6 Eclipse damage and is bound to you, so you can’t be disarmed of it. A creature that tries to take it makes a Spirit check or takes 3d6 Eclipse damage, or half per success.",
+              "duration": "",
+              "damage": "1d6",
+              "damageType": "Eclipse",
+              "armor": "",
+              "condition": ""
+            },
+            {
+              "step": 5,
+              "name": "Relentless",
+              "action": "Passive",
+              "check": "",
+              "checkType": "",
+              "range": "",
+              "description": "You can make melee attacks as a Half-Action instead of an action",
+              "duration": "",
+              "damage": "",
+              "damageType": "",
+              "armor": "",
+              "condition": ""
+            },
+            {
+              "step": 6,
+              "name": "Shroud III",
+              "action": "Upgrade",
+              "check": "",
+              "checkType": "",
+              "range": "",
+              "description": "When you bolster while you have spirits, your spirits deal 1 eclipse damage per spirit you hold to all creature you choose within reach range.",
+              "duration": "",
+              "damage": "",
+              "damageType": "",
+              "armor": "",
+              "condition": ""
+            },
+            {
+              "step": 7,
+              "name": "Mantle III",
+              "action": "Upgrade",
+              "check": "",
+              "checkType": "",
+              "range": "",
+              "description": "When a creature moves into your melee range you Provoke at advantage against them. ",
+              "duration": "",
+              "damage": "",
+              "damageType": "",
+              "armor": "",
+              "condition": ""
+            },
+            {
+              "step": 8,
+              "name": "Dominus Mortis II",
+              "action": "Upgrade",
+              "check": "Spirit",
+              "checkType": "",
+              "range": "",
+              "description": "When you kill a creature with Dominus Mortis, you can +1 Spirit check bonus that resets on a long rest. You deal additional damage equal to your total spirit check.",
+              "duration": "Until a Long Rest",
+              "damage": "",
+              "damageType": "",
+              "armor": "",
+              "condition": ""
+            },
+            {
+              "step": 9,
+              "name": "Shroud IV",
+              "action": "Upgrade",
+              "check": "",
+              "checkType": "",
+              "range": "",
+              "description": "When you expend a spirit gain advantage on your next attack, gain an additional Bolster, and creatures have disadvantage to hit you until the end of your next turn as you swirl with death.",
+              "duration": "",
+              "damage": "",
+              "damageType": "",
+              "armor": "",
+              "condition": ""
+            },
+            {
+              "step": 10,
+              "name": "Dominus Impera",
+              "action": "Passive",
+              "check": "",
+              "checkType": "",
+              "range": "",
+              "description": "Once per day, when you kill a creature, you can raise it as undead at its PL and name it your Impera. It is under your complete control and remains until you take a long rest.",
+              "duration": "",
+              "damage": "",
+              "damageType": "",
+              "armor": "",
+              "condition": ""
+            }
+          ]
+        },
+        "talent": {
+          "steps": []
+        },
+        "draft": false
+      },
+      {
+        "class": "tank",
+        "name": "Zealot",
+        "origin": "death",
+        "desc": "An unkillable nightmare - death does not stop your pursuit.",
+        "path": {
+          "steps": []
+        },
+        "talent": {
+          "steps": [
+            {
+              "step": 0,
+              "name": "Revenant",
+              "action": "Special",
+              "check": "",
+              "checkType": "",
+              "range": "",
+              "description": "When you take the death condition, remove it. Cannot use this feature again until you take a long rest",
+              "duration": "",
+              "damage": "",
+              "damageType": "",
+              "armor": "",
+              "condition": "Death"
+            },
+            {
+              "step": 1,
+              "name": "Revenant: Heal",
+              "action": "Upgrade",
+              "check": "",
+              "checkType": "",
+              "range": "",
+              "description": "When you use revenant, heal for 1d6",
+              "duration": "",
+              "damage": "1d6",
+              "damageType": "Healing",
+              "armor": "",
+              "condition": ""
+            },
+            {
+              "step": 2,
+              "name": "Revenant: Condition",
+              "action": "Upgrade",
+              "check": "",
+              "checkType": "",
+              "range": "",
+              "description": "When you use revenant, remove a condition",
+              "duration": "",
+              "damage": "",
+              "damageType": "",
+              "armor": "",
+              "condition": ""
+            },
+            {
+              "step": 3,
+              "name": "Revenant: Call to Action",
+              "action": "Upgrade",
+              "check": "",
+              "checkType": "",
+              "range": "",
+              "description": "When you use revenant, immediately make an attack action",
+              "duration": "",
+              "damage": "",
+              "damageType": "",
+              "armor": "",
+              "condition": ""
+            },
+            {
+              "step": 4,
+              "name": "Revenant: Rest",
+              "action": "Upgrade",
+              "check": "",
+              "checkType": "",
+              "range": "",
+              "description": "You can use revenant after a Press On and after a Long Rest",
+              "duration": "",
+              "damage": "",
+              "damageType": "",
+              "armor": "",
+              "condition": ""
+            },
+            {
+              "step": 5,
+              "name": "Cold Bond",
+              "action": "Passive",
+              "check": "",
+              "checkType": "",
+              "range": "",
+              "description": "You always know precisely where your allies are if they are on the same plane as you",
+              "duration": "",
+              "damage": "",
+              "damageType": "",
+              "armor": "",
+              "condition": ""
+            },
+            {
+              "step": 6,
+              "name": "Death Glare",
+              "action": "Action",
+              "check": "Spirit",
+              "checkType": "self",
+              "range": "Short",
+              "description": "as an action make a spirit check on a creature within short range you can see, on a success deal 1d6 eclipse damage",
+              "duration": "",
+              "damage": "1d6",
+              "damageType": "Eclipse",
+              "armor": "",
+              "condition": ""
+            },
+            {
+              "step": 7,
+              "name": "Revenant Stare",
+              "action": "Action",
+              "check": "Spirit",
+              "checkType": "self",
+              "range": "Reach",
+              "description": "As an action make a spirit check on a creature within reach, on a success deal 1 psychic damage and cause the fear condition",
+              "duration": "",
+              "damage": "1",
+              "damageType": "Psychic",
+              "armor": "",
+              "condition": "Fear"
+            },
+            {
+              "step": 8,
+              "name": "Undead Vigor",
+              "action": "Passive",
+              "check": "",
+              "checkType": "",
+              "range": "Self",
+              "description": "You no longer need to eat, sleep or breath but while in direct sunlight take 1 solar damage per round.",
+              "duration": "",
+              "damage": "1",
+              "damageType": "Solar",
+              "armor": "",
+              "condition": ""
+            },
+            {
+              "step": 9,
+              "name": "Deadsight",
+              "action": "Passive",
+              "check": "",
+              "checkType": "",
+              "range": "",
+              "description": "You have lowlight vision equal to your normal vision. You can see up to short range in pure darkness",
+              "duration": "",
+              "damage": "",
+              "damageType": "",
+              "armor": "",
+              "condition": ""
+            },
+            {
+              "step": 10,
+              "name": "Deathspeaker",
+              "action": "Action",
+              "check": "Spirit",
+              "checkType": "self",
+              "range": "",
+              "description": "As an action, You can speak with the dead whose souls haven’t yet entered the Ordealis for 1 hour once per day. For souls already on the path, make a spirit check to call them back briefly. Disadvantage if they’ve been gone over a year. Locked if the soul has been altered or destroyed.",
+              "duration": "1 hour",
+              "damage": "",
+              "damageType": "",
+              "armor": "",
+              "condition": ""
+            }
+          ]
+        },
+        "draft": false
+      },
+      {
+        "class": "tank",
+        "name": "Spellbreak",
+        "origin": "void",
+        "desc": "From the void you pull your power. Nothing is a calm to you where to others its a pain.",
+        "path": {
+          "steps": []
+        },
+        "talent": {
+          "steps": [
+            {
+              "step": 0,
+              "name": "Mana Devour",
+              "action": "Off-Action",
+              "check": "",
+              "checkType": "",
+              "range": "",
+              "description": "As an off-action, When a spell you did not cast is cast within your reach, you can devour it. The spell effects and damage are halved, and you gain +1 Bolster.",
+              "duration": "",
+              "damage": "",
+              "damageType": "",
+              "armor": "",
+              "condition": ""
+            },
+            {
+              "step": 1,
+              "name": "Mana Sense",
+              "action": "Action",
+              "check": "",
+              "checkType": "",
+              "range": "",
+              "description": "Once per day as an action, detect all Mana based magical effects within long range. You can clearly sense them for 1 hour and while within melee range you innately know the Origin of the effect.",
+              "duration": "",
+              "damage": "",
+              "damageType": "",
+              "armor": "",
+              "condition": ""
+            },
+            {
+              "step": 2,
+              "name": "Void Origin",
+              "action": "Passive",
+              "check": "",
+              "checkType": "",
+              "range": "",
+              "description": "As an action once per day, set an Origin to VOID. While your Void is active, all features, spell effects, and damage from that chosen Origin are halved.",
+              "duration": "",
+              "damage": "",
+              "damageType": "",
+              "armor": "",
+              "condition": ""
+            },
+            {
+              "step": 3,
+              "name": "Mana Devour: Companions",
+              "action": "Upgrade",
+              "check": "",
+              "checkType": "",
+              "range": "",
+              "description": "When an ally uses a spell within medium range, the spell is not negated but you gain the effects of a Mana Devour",
+              "duration": "",
+              "damage": "",
+              "damageType": "",
+              "armor": "",
+              "condition": ""
+            },
+            {
+              "step": 4,
+              "name": "Mana Devour: Momentum",
+              "action": "Upgrade",
+              "check": "",
+              "checkType": "",
+              "range": "",
+              "description": "When you use Mana Devour, immediately make an additional Half-Action.",
+              "duration": "",
+              "damage": "",
+              "damageType": "",
+              "armor": "",
+              "condition": ""
+            },
+            {
+              "step": 5,
+              "name": "Mana Devour: Innate",
+              "action": "Upgrade",
+              "check": "",
+              "checkType": "",
+              "range": "",
+              "description": "When you use Mana Devour, it does not require an Off-Action. When used outside of combat you remove a non-major Condition.",
+              "duration": "",
+              "damage": "",
+              "damageType": "",
+              "armor": "",
+              "condition": ""
+            },
+            {
+              "step": 6,
+              "name": "Voidpush",
+              "action": "Action",
+              "check": "",
+              "checkType": "",
+              "range": "Medium",
+              "description": "As an action once per day, negate all spell effects within a medium range from your for 1 minute. Once you do this you take the confused and pinned conditions. ",
+              "duration": "1 minute",
+              "damage": "",
+              "damageType": "",
+              "armor": "",
+              "condition": "Confused, Pinned"
+            },
+            {
+              "step": 7,
+              "name": "",
+              "action": "",
+              "check": "",
+              "checkType": "",
+              "range": "",
+              "description": "",
+              "duration": "",
+              "damage": "",
+              "damageType": "",
+              "armor": "",
+              "condition": ""
+            },
+            {
+              "step": 8,
+              "name": "",
+              "action": "",
+              "check": "",
+              "checkType": "",
+              "range": "",
+              "description": "",
+              "duration": "",
+              "damage": "",
+              "damageType": "",
+              "armor": "",
+              "condition": ""
+            },
+            {
+              "step": 9,
+              "name": "",
+              "action": "",
+              "check": "",
+              "checkType": "",
+              "range": "",
+              "description": "",
+              "duration": "",
+              "damage": "",
+              "damageType": "",
+              "armor": "",
+              "condition": ""
+            },
+            {
+              "step": 10,
+              "name": "",
+              "action": "",
+              "check": "",
+              "checkType": "",
+              "range": "",
+              "description": "",
+              "duration": "",
+              "damage": "",
+              "damageType": "",
+              "armor": "",
+              "condition": ""
+            }
+          ]
+        },
+        "draft": true
       }
     ],
     "support": [
       {
         "class": "support",
         "name": "Boneclad",
-        "origin": "life",
+        "origin": "death",
         "desc": "As a Boneclad, you walk a delicate line between life and death, channeling the powers of the afterlife to heal and protect your allies while siphoning strength from the souls of the departed. Your role is to empower your comrades through both restorative necromancy and the tactical manipulation of life force. You bolster your party by weaving between the boundaries of the living and the dead, granting aid in unexpected ways and ensuring that even in death, there is utility. Unlike traditional necromancers, you serve as both a healer and a protector, turning the energies of decay into a force for good.",
         "path": {
           "steps": [
@@ -4450,7 +5123,7 @@
       {
         "class": "support",
         "name": "Shepherd",
-        "origin": "celestial",
+        "origin": "divine",
         "desc": "Shepherds of Souls are itinerant mystics who bridge the realms of the living and the dead. They guide lost spirits to their final rest, ward off malevolent entities, and provide solace to those who mourn. Through rituals and spectral tools, they manipulate the fragile boundary between life and death, balancing mercy and might.",
         "path": {
           "steps": [
@@ -4768,7 +5441,7 @@
       {
         "class": "support",
         "name": "Tactician",
-        "origin": "basic",
+        "origin": "pure",
         "desc": "The Tactician is a master of battlefield strategy, precision strikes, and adaptability. With sharp instincts and an intimate understanding of combat dynamics, they analyze their enemies' weaknesses, exploit vulnerabilities, and provide critical support to allies. Whether leading the charge or operating independently, the Tactician turns the tide of battle with calculated precision and tactical brilliance",
         "path": {
           "steps": [
@@ -4799,7 +5472,7 @@
               "condition": ""
             },
             {
-              "step": 7,
+              "step": 2,
               "name": "Commanding Shout",
               "action": "Action",
               "check": "",
@@ -4812,7 +5485,7 @@
               "condition": ""
             },
             {
-              "step": 2,
+              "step": 3,
               "name": "Assault",
               "action": "Passive",
               "check": "",
@@ -4825,7 +5498,7 @@
               "condition": ""
             },
             {
-              "step": 3,
+              "step": 4,
               "name": "Cloaked Medic",
               "action": "Special",
               "check": "",
@@ -4838,7 +5511,7 @@
               "condition": "Invisible"
             },
             {
-              "step": 4,
+              "step": 5,
               "name": "Exploit Weakness II",
               "action": "Upgrade",
               "check": "",
@@ -4851,7 +5524,7 @@
               "condition": ""
             },
             {
-              "step": 5,
+              "step": 6,
               "name": "Tactical Evasion II",
               "action": "Upgrade",
               "check": "",
@@ -4864,7 +5537,7 @@
               "condition": "Prone"
             },
             {
-              "step": 6,
+              "step": 7,
               "name": "Assault II",
               "action": "Upgrade",
               "check": "",
@@ -5560,7 +6233,7 @@
       {
         "class": "support",
         "name": "Lifeweaver",
-        "origin": "life",
+        "origin": "malform",
         "desc": "With hands that can both heal and harm, Lifeweavers are revered for their unique ability to manipulate the very essence of life. Drawing upon the interconnectedness of all beings, they redistribute health, siphon vigor from foes to fortify friends, and bind adversaries in shared fates of suffering. Their presence is a balm to allies and a bane to enemies, embodying the duality of creation and destruction.",
         "path": {
           "steps": []
@@ -5719,7 +6392,7 @@
       {
         "class": "support",
         "name": "Medic",
-        "origin": "basic",
+        "origin": "pure",
         "desc": "The Medic is a versatile class that seamlessly blends the healing prowess of a traditional medic with the martial skills of a warrior. They excel at rapidly treating wounds and injuries during combat, ensuring their allies remain in fighting shape. In addition to their potent healing capabilities, Medics are well-trained in combat. They can skillfully wield weapons and armor, holding their own against formidable opponents",
         "path": {
           "steps": []
@@ -6224,8 +6897,8 @@
               "action": "Action",
               "check": "Survival",
               "range": "Short",
-              "description": "As an acttion, Make a Survival check to call a PL 3 skittering swarm to a 10ft area within short range that remains until the end of your next turn. Per success, all enemies in the area take [[1d6]] piercing damage and are Confused until the end of their next turn.",
-              "duration": "Until the end of their next turn",
+              "description": "As an acttion, Make a Survival check to call a PL 3 skittering swarm to a 10ft area within short range that remains for 1 minute. Per success, all enemies in the area take [[1d6]] piercing damage and are Confused until the end of their next turn.",
+              "duration": "1 minute",
               "damage": "1d6",
               "damageType": "Piercing",
               "armor": "",
@@ -6290,8 +6963,8 @@
               "action": "Upgrade",
               "check": "",
               "range": "",
-              "description": "Your Gutter Swarm now summons one PL6 swarm or 2 PL3 swarms that remains for 1 minute, you can have up to 4 Gutter Swarms at a time.",
-              "duration": "1 minute",
+              "description": "Your Gutter Swarm now summons one PL6 swarm or 2 PL3 swarms that remains for 1 hour, you can have up to 4 Gutter Swarms at a time.",
+              "duration": "1 hour",
               "damage": "",
               "damageType": "",
               "armor": "",
@@ -6429,7 +7102,7 @@
               "condition": ""
             },
             {
-              "step": 9,
+              "step": 6,
               "name": "Ash Cloud",
               "action": "Action",
               "check": "Survival",
@@ -6443,7 +7116,7 @@
               "checkType": "enemy"
             },
             {
-              "step": 6,
+              "step": 7,
               "name": "Ashform IV",
               "action": "Upgrade",
               "check": "",
@@ -6456,7 +7129,7 @@
               "condition": "Invisible"
             },
             {
-              "step": 7,
+              "step": 8,
               "name": "Cinder Step",
               "action": "Passive",
               "check": "",
@@ -6469,7 +7142,7 @@
               "condition": ""
             },
             {
-              "step": 8,
+              "step": 9,
               "name": "Ashform V",
               "action": "Upgrade",
               "check": "",
@@ -6973,7 +7646,7 @@
       {
         "class": "support",
         "name": "Tender",
-        "origin": "celestial",
+        "origin": "divine",
         "desc": "They have been in the fields, in the wards, in the places where people go when everything else has run out. The Tender does not perform miracles. They show up, they lay hands on what is hurting, and they stay until it is better. Their faith is not loud. It does not need to be. It has seen too much to waste breath on doubt.",
         "path": {
           "steps": []
@@ -7595,6 +8268,678 @@
             }
           ]
         }
+      },
+      {
+        "class": "support",
+        "name": "Witcher-Brewer",
+        "origin": "malform",
+        "desc": "Bio-Brewer crossed with a witcher - a virus held within. A little gross.",
+        "path": {
+          "steps": [
+            {
+              "step": 0,
+              "name": "",
+              "action": "",
+              "check": "",
+              "checkType": "",
+              "range": "",
+              "description": "",
+              "duration": "",
+              "damage": "",
+              "damageType": "",
+              "armor": "",
+              "condition": ""
+            },
+            {
+              "step": 1,
+              "name": "",
+              "action": "",
+              "check": "",
+              "checkType": "",
+              "range": "",
+              "description": "",
+              "duration": "",
+              "damage": "",
+              "damageType": "",
+              "armor": "",
+              "condition": ""
+            },
+            {
+              "step": 2,
+              "name": "",
+              "action": "",
+              "check": "",
+              "checkType": "",
+              "range": "",
+              "description": "",
+              "duration": "",
+              "damage": "",
+              "damageType": "",
+              "armor": "",
+              "condition": ""
+            },
+            {
+              "step": 3,
+              "name": "",
+              "action": "",
+              "check": "",
+              "checkType": "",
+              "range": "",
+              "description": "",
+              "duration": "",
+              "damage": "",
+              "damageType": "",
+              "armor": "",
+              "condition": ""
+            },
+            {
+              "step": 4,
+              "name": "",
+              "action": "",
+              "check": "",
+              "checkType": "",
+              "range": "",
+              "description": "",
+              "duration": "",
+              "damage": "",
+              "damageType": "",
+              "armor": "",
+              "condition": ""
+            },
+            {
+              "step": 5,
+              "name": "",
+              "action": "",
+              "check": "",
+              "checkType": "",
+              "range": "",
+              "description": "",
+              "duration": "",
+              "damage": "",
+              "damageType": "",
+              "armor": "",
+              "condition": ""
+            },
+            {
+              "step": 6,
+              "name": "",
+              "action": "",
+              "check": "",
+              "checkType": "",
+              "range": "",
+              "description": "",
+              "duration": "",
+              "damage": "",
+              "damageType": "",
+              "armor": "",
+              "condition": ""
+            },
+            {
+              "step": 7,
+              "name": "",
+              "action": "",
+              "check": "",
+              "checkType": "",
+              "range": "",
+              "description": "",
+              "duration": "",
+              "damage": "",
+              "damageType": "",
+              "armor": "",
+              "condition": ""
+            },
+            {
+              "step": 8,
+              "name": "",
+              "action": "",
+              "check": "",
+              "checkType": "",
+              "range": "",
+              "description": "",
+              "duration": "",
+              "damage": "",
+              "damageType": "",
+              "armor": "",
+              "condition": ""
+            },
+            {
+              "step": 9,
+              "name": "",
+              "action": "",
+              "check": "",
+              "checkType": "",
+              "range": "",
+              "description": "",
+              "duration": "",
+              "damage": "",
+              "damageType": "",
+              "armor": "",
+              "condition": ""
+            },
+            {
+              "step": 10,
+              "name": "",
+              "action": "",
+              "check": "",
+              "checkType": "",
+              "range": "",
+              "description": "",
+              "duration": "",
+              "damage": "",
+              "damageType": "",
+              "armor": "",
+              "condition": ""
+            }
+          ]
+        },
+        "talent": {
+          "steps": []
+        },
+        "draft": true
+      },
+      {
+        "class": "support",
+        "name": "Prevention",
+        "origin": "void",
+        "desc": "Negate harm before it lands. Prevention rather than barriers.",
+        "path": {
+          "steps": [
+            {
+              "step": 0,
+              "name": "",
+              "action": "",
+              "check": "",
+              "checkType": "",
+              "range": "",
+              "description": "",
+              "duration": "",
+              "damage": "",
+              "damageType": "",
+              "armor": "",
+              "condition": ""
+            },
+            {
+              "step": 1,
+              "name": "",
+              "action": "",
+              "check": "",
+              "checkType": "",
+              "range": "",
+              "description": "",
+              "duration": "",
+              "damage": "",
+              "damageType": "",
+              "armor": "",
+              "condition": ""
+            },
+            {
+              "step": 2,
+              "name": "",
+              "action": "",
+              "check": "",
+              "checkType": "",
+              "range": "",
+              "description": "",
+              "duration": "",
+              "damage": "",
+              "damageType": "",
+              "armor": "",
+              "condition": ""
+            },
+            {
+              "step": 3,
+              "name": "",
+              "action": "",
+              "check": "",
+              "checkType": "",
+              "range": "",
+              "description": "",
+              "duration": "",
+              "damage": "",
+              "damageType": "",
+              "armor": "",
+              "condition": ""
+            },
+            {
+              "step": 4,
+              "name": "",
+              "action": "",
+              "check": "",
+              "checkType": "",
+              "range": "",
+              "description": "",
+              "duration": "",
+              "damage": "",
+              "damageType": "",
+              "armor": "",
+              "condition": ""
+            },
+            {
+              "step": 5,
+              "name": "",
+              "action": "",
+              "check": "",
+              "checkType": "",
+              "range": "",
+              "description": "",
+              "duration": "",
+              "damage": "",
+              "damageType": "",
+              "armor": "",
+              "condition": ""
+            },
+            {
+              "step": 6,
+              "name": "",
+              "action": "",
+              "check": "",
+              "checkType": "",
+              "range": "",
+              "description": "",
+              "duration": "",
+              "damage": "",
+              "damageType": "",
+              "armor": "",
+              "condition": ""
+            },
+            {
+              "step": 7,
+              "name": "",
+              "action": "",
+              "check": "",
+              "checkType": "",
+              "range": "",
+              "description": "",
+              "duration": "",
+              "damage": "",
+              "damageType": "",
+              "armor": "",
+              "condition": ""
+            },
+            {
+              "step": 8,
+              "name": "",
+              "action": "",
+              "check": "",
+              "checkType": "",
+              "range": "",
+              "description": "",
+              "duration": "",
+              "damage": "",
+              "damageType": "",
+              "armor": "",
+              "condition": ""
+            },
+            {
+              "step": 9,
+              "name": "",
+              "action": "",
+              "check": "",
+              "checkType": "",
+              "range": "",
+              "description": "",
+              "duration": "",
+              "damage": "",
+              "damageType": "",
+              "armor": "",
+              "condition": ""
+            },
+            {
+              "step": 10,
+              "name": "",
+              "action": "",
+              "check": "",
+              "checkType": "",
+              "range": "",
+              "description": "",
+              "duration": "",
+              "damage": "",
+              "damageType": "",
+              "armor": "",
+              "condition": ""
+            }
+          ]
+        },
+        "talent": {
+          "steps": []
+        },
+        "draft": true
+      },
+      {
+        "class": "support",
+        "name": "Collector",
+        "origin": "death",
+        "desc": "When you need a helping hand, it’s always there. Even when you don’t. It follows you down alleys, waits at the foot of your bed, and taps on the window when you’ve been gone too long. Whose hand is it? Where did it come from? Why does it smell like grave dirt and old pennies? You ask these questions often. The hand never answers. It just reaches, farther than any arm should, and pulls your friends out of trouble before they know they were in it.",
+        "path": {
+          "steps": []
+        },
+        "talent": {
+          "steps": [
+            {
+              "step": 0,
+              "name": "Metacarpus",
+              "action": "Passive",
+              "check": "",
+              "checkType": "",
+              "range": "Medium",
+              "description": "When you are awake, you have a spectral hand. The hand can move to medium range from you. It can hold and move light objects that are not hefty. You can give it one simple task. Only dispel or divine magic can negate the hand. The hand is pl2.",
+              "duration": "",
+              "damage": "",
+              "damageType": "",
+              "armor": "",
+              "condition": ""
+            },
+            {
+              "step": 1,
+              "name": "Metacarpus: Twin",
+              "action": "Upgrade",
+              "check": "",
+              "checkType": "",
+              "range": "",
+              "description": "You get one more hand. Increase your hand pl by +1.",
+              "duration": "",
+              "damage": "",
+              "damageType": "",
+              "armor": "",
+              "condition": ""
+            },
+            {
+              "step": 2,
+              "name": "Metacarpus: Defender",
+              "action": "Upgrade",
+              "check": "",
+              "checkType": "",
+              "range": "",
+              "description": "Your hand can hold a shield. It can use the shield to protect you or an ally, or to bash an enemy.",
+              "duration": "",
+              "damage": "",
+              "damageType": "",
+              "armor": "",
+              "condition": ""
+            },
+            {
+              "step": 3,
+              "name": "Metacarpus: Warrior",
+              "action": "Upgrade",
+              "check": "",
+              "checkType": "",
+              "range": "",
+              "description": "Your hand can use non-hefty weapons. Increase your hand pl by +1.",
+              "duration": "",
+              "damage": "",
+              "damageType": "",
+              "armor": "",
+              "condition": ""
+            },
+            {
+              "step": 4,
+              "name": "Metacarpus: Packrat",
+              "action": "Upgrade",
+              "check": "",
+              "checkType": "",
+              "range": "",
+              "description": "Your hand has a small inventory. It can also carry one hefty item.",
+              "duration": "",
+              "damage": "",
+              "damageType": "",
+              "armor": "",
+              "condition": ""
+            },
+            {
+              "step": 5,
+              "name": "Metacarpus: Traveller",
+              "action": "Upgrade",
+              "check": "",
+              "checkType": "",
+              "range": "",
+              "description": "Your hand can move any distance from you. It must stay on the same plane as you. Your hand stays when you sleep. It can protect you and your allies, or it can wake you as an alarm.",
+              "duration": "",
+              "damage": "",
+              "damageType": "",
+              "armor": "",
+              "condition": ""
+            },
+            {
+              "step": 6,
+              "name": "Headhunter",
+              "action": "Action",
+              "check": "",
+              "checkType": "",
+              "range": "",
+              "description": "Once per day as an action, You can summon a PL6 floating skull that remains for 1 hour. The skull has a part of your personality. It follows you and can speak for you. It can cast a spell with a cost of 1 or less. Use your spirit for its spellcasting check.",
+              "duration": "1 hour",
+              "damage": "",
+              "damageType": "",
+              "armor": "",
+              "condition": ""
+            },
+            {
+              "step": 7,
+              "name": "Metacarpus: Possess",
+              "action": "Upgrade",
+              "check": "",
+              "checkType": "",
+              "range": "",
+              "description": "As an action, your hand can possess a corpse. The possessed corpse is pl5.",
+              "duration": "",
+              "damage": "",
+              "damageType": "",
+              "armor": "",
+              "condition": ""
+            },
+            {
+              "step": 8,
+              "name": "Metacarpus: Black Flame",
+              "action": "Upgrade",
+              "check": "",
+              "checkType": "",
+              "range": "",
+              "description": "Your hand has a black flame. When a creature hits your hand, that creature takes 1 eclipse or fire damage. When your hand grabs a creature, that creature takes 1d4 eclipse or fire damage at the start of its turn.",
+              "duration": "",
+              "damage": "1",
+              "damageType": "Eclipse",
+              "armor": "",
+              "condition": ""
+            },
+            {
+              "step": 9,
+              "name": "Metacarpus: Empower",
+              "action": "Upgrade",
+              "check": "",
+              "checkType": "",
+              "range": "",
+              "description": "As an action, use 1 inspiration to double your hand's PL for one minute.",
+              "duration": "1 minute",
+              "damage": "",
+              "damageType": "",
+              "armor": "",
+              "condition": ""
+            },
+            {
+              "step": 10,
+              "name": "Corpus Lord",
+              "action": "Resource",
+              "check": "",
+              "checkType": "",
+              "range": "",
+              "description": "You can use 2 inspirations to remove one major condition from a creature. The creature feels the cold hands of death and a whisper from the darkness beyond. ",
+              "duration": "",
+              "damage": "",
+              "damageType": "",
+              "armor": "",
+              "condition": "Major"
+            }
+          ]
+        },
+        "draft": false
+      },
+      {
+        "class": "support",
+        "name": "Living Vault",
+        "origin": "void",
+        "desc": "You are the party equipment store - everyone has access to your void.",
+        "path": {
+          "steps": []
+        },
+        "talent": {
+          "steps": [
+            {
+              "step": 0,
+              "name": "",
+              "action": "",
+              "check": "",
+              "checkType": "",
+              "range": "",
+              "description": "",
+              "duration": "",
+              "damage": "",
+              "damageType": "",
+              "armor": "",
+              "condition": ""
+            },
+            {
+              "step": 1,
+              "name": "",
+              "action": "",
+              "check": "",
+              "checkType": "",
+              "range": "",
+              "description": "",
+              "duration": "",
+              "damage": "",
+              "damageType": "",
+              "armor": "",
+              "condition": ""
+            },
+            {
+              "step": 2,
+              "name": "",
+              "action": "",
+              "check": "",
+              "checkType": "",
+              "range": "",
+              "description": "",
+              "duration": "",
+              "damage": "",
+              "damageType": "",
+              "armor": "",
+              "condition": ""
+            },
+            {
+              "step": 3,
+              "name": "",
+              "action": "",
+              "check": "",
+              "checkType": "",
+              "range": "",
+              "description": "",
+              "duration": "",
+              "damage": "",
+              "damageType": "",
+              "armor": "",
+              "condition": ""
+            },
+            {
+              "step": 4,
+              "name": "",
+              "action": "",
+              "check": "",
+              "checkType": "",
+              "range": "",
+              "description": "",
+              "duration": "",
+              "damage": "",
+              "damageType": "",
+              "armor": "",
+              "condition": ""
+            },
+            {
+              "step": 5,
+              "name": "",
+              "action": "",
+              "check": "",
+              "checkType": "",
+              "range": "",
+              "description": "",
+              "duration": "",
+              "damage": "",
+              "damageType": "",
+              "armor": "",
+              "condition": ""
+            },
+            {
+              "step": 6,
+              "name": "",
+              "action": "",
+              "check": "",
+              "checkType": "",
+              "range": "",
+              "description": "",
+              "duration": "",
+              "damage": "",
+              "damageType": "",
+              "armor": "",
+              "condition": ""
+            },
+            {
+              "step": 7,
+              "name": "",
+              "action": "",
+              "check": "",
+              "checkType": "",
+              "range": "",
+              "description": "",
+              "duration": "",
+              "damage": "",
+              "damageType": "",
+              "armor": "",
+              "condition": ""
+            },
+            {
+              "step": 8,
+              "name": "",
+              "action": "",
+              "check": "",
+              "checkType": "",
+              "range": "",
+              "description": "",
+              "duration": "",
+              "damage": "",
+              "damageType": "",
+              "armor": "",
+              "condition": ""
+            },
+            {
+              "step": 9,
+              "name": "",
+              "action": "",
+              "check": "",
+              "checkType": "",
+              "range": "",
+              "description": "",
+              "duration": "",
+              "damage": "",
+              "damageType": "",
+              "armor": "",
+              "condition": ""
+            },
+            {
+              "step": 10,
+              "name": "",
+              "action": "",
+              "check": "",
+              "checkType": "",
+              "range": "",
+              "description": "",
+              "duration": "",
+              "damage": "",
+              "damageType": "",
+              "armor": "",
+              "condition": ""
+            }
+          ]
+        },
+        "draft": true
       }
     ],
     "professional": [
@@ -8006,7 +9351,7 @@
               "action": "Upgrade",
               "check": "",
               "range": "",
-              "description": "You are immune to Vozian origin and damage but take double damage and effects from Celestial origin and solar damage",
+              "description": "You are immune to Vozian origin and damage but take double damage and effects from Divine origin and solar damage",
               "duration": "",
               "damage": "",
               "damageType": "",
@@ -8087,7 +9432,7 @@
       {
         "class": "professional",
         "name": "Exiled Inquisitor",
-        "origin": "basic",
+        "origin": "pure",
         "desc": "Once agents of absolute judgment, Exiled Inquisitors now walk without sanction, stripped of authority but not conviction. They are living weapons trained to dismantle belief, magic, and ideology at their source. Their exile did not soften them. It sharpened them. Every mark they place, every rite they break, and every spell they interrupt is driven by memory, failure, and unresolved oath. The mask they wear is both a warning and a sentence. They no longer ask permission to judge. They simply act, carrying the weight of verdicts passed long ago and never forgotten.",
         "path": {
           "steps": [
@@ -8402,7 +9747,7 @@
       {
         "class": "professional",
         "name": "Luminary",
-        "origin": "life",
+        "origin": "malform",
         "desc": "The Luminary is a living beacon of bioluminescent power and reactive evolution, embodying the raw potential of life itself. Whether inspiring allies with radiant energy, shielding them with adaptive defenses, or disorienting foes with dazzling transformations, the Luminary thrives as a dynamic force on the battlefield. Their ever-changing abilities reflect their connection to the primal forces of nature, adapting to challenges in real-time. Beyond combat, their glowing presence captivates and influences, making them both a formidable protector and an awe-inspiring figure. The Luminary doesn't just survive”they evolve, illuminating the path for others while reshaping the world around them",
         "path": {
           "steps": [
@@ -8512,7 +9857,7 @@
               "condition": ""
             },
             {
-              "step": 9,
+              "step": 8,
               "name": "Catalyst V",
               "action": "Upgrade",
               "check": "",
@@ -8525,7 +9870,7 @@
               "condition": ""
             },
             {
-              "step": 8,
+              "step": 9,
               "name": "Dual Hearts",
               "action": "Passive",
               "check": "",
@@ -8723,7 +10068,7 @@
       {
         "class": "professional",
         "name": "Reaper",
-        "origin": "celestial",
+        "origin": "death",
         "desc": "The night is heavy with rain. You crouch atop the roof across from a corrupt banker's home, watching through the glass as he swirls fine brandy by the fire. The window sits nearly open. You slip through it and drop into the room without a sound.\nYour blade finds his throat before he knows you were ever there. You notice the other creature in the room, but your work is already done, and you are already gone.\nThey turn. They see the blood pooling across the floor. They scream.\nYou are the angel of death.",
         "path": {
           "steps": [
@@ -8747,7 +10092,7 @@
               "check": "",
               "range": "",
               "description": "Summon a shroud of death as off-action when an attack is hitting you, reducing the damage by half",
-              "duration": "",
+              "duration": "Instant",
               "damage": "",
               "damageType": "",
               "armor": "",
@@ -9677,7 +11022,7 @@
       {
         "class": "professional",
         "name": "Banished God",
-        "origin": "celestial",
+        "origin": "divine",
         "desc": "You were once a god. Not metaphorically. Not in the inspirational sense. Proper worship, real authority, the whole catastrophic responsibility package. Then something went wrong, or right, depending on your perspective, and now you are here. Mortal. Smaller. Still immortal, technically, but without the infrastructure.\nYou remember shaping worlds. You remember being prayed to. You also remember why you stopped. These days, you operate on instinct, experience, and a deep, weary understanding of how things tend to fall apart. You do not seek power. You have had enough of it. What remains is perspective, restraint, and an uncanny ability to recognize mistakes while they are still happening.\nYou are not a prophecy. You are not a chosen one. You are a former cosmic authority who has decided that participation is preferable to dominance. It is not humility. It is fatigue. And somehow, that makes you dangerous in an entirely different way.",
         "path": {
           "steps": []
@@ -9704,7 +11049,7 @@
               "action": "Resource",
               "check": "",
               "range": "",
-              "description": "Gods used to shape reality with a gesture. You get +3 Mana and may cast Basic and Celestial spells, though doing so now feels like trying to write poetry with a crayon.",
+              "description": "Gods used to shape reality with a gesture. You get +3 Mana and may cast Pure and Divine spells, though doing so now feels like trying to write poetry with a crayon.",
               "duration": "",
               "damage": "",
               "damageType": "",
@@ -10149,7 +11494,7 @@
       {
         "class": "professional",
         "name": "Ghostborn",
-        "origin": "life",
+        "origin": "death",
         "desc": "As a Ghostborn, you exist between the mortal and ethereal planes. You have the ability to phase through objects, move unseen and unheard, and are practically a ghost to those around you. However, you are haunted by phantom pains of a body that is no longer yours, making it difficult to fully embrace your ethereal nature",
         "path": {
           "steps": []
@@ -10306,7 +11651,7 @@
       {
         "class": "professional",
         "name": "Gunslinger",
-        "origin": "basic",
+        "origin": "pure",
         "desc": "As a Gunslinger, you are a master of firearms and have honed your skills in the art of shooting to perfection. You possess an extensive knowledge of guns and are always equipped with the necessary ammunition to carry out your job effectively. With your steady aim and quick reflexes, you are a force to be reckoned with on the battlefield.",
         "path": {
           "steps": []
@@ -11429,6 +12774,678 @@
             }
           ]
         }
+      },
+      {
+        "class": "professional",
+        "name": "Interceptor",
+        "origin": "divine",
+        "desc": "Primus, King of Angels, has agents all across the realms of Shek. Most people picture them as shining figures with wings and swords. Most people are wrong. Plenty of them are just a person in a decent suit with a badge in their pocket and a way with words. They don’t glow. They don’t sing. They walk into a hotel lobby, a union hall, or a back room at a club, and nobody looks twice. That’s the point. A seraph can’t slip into a mob wedding. A demon would never let an archangel through the door of his speakeasy. But a polite stranger with the right papers? Come on in.\n\nThat’s where the Interceptor comes in. They take the jobs the angels won’t touch. A cursed heirloom sitting in a widow’s attic. A ghost playing trumpet on the wrong side of the street without a permit. A minor devil running a card game that’s a little too lucky. Some of it is dangerous. Most of it is just beneath the dignity of anyone with a halo. Interceptors don’t mind. Somebody has to take out the trash, and the work keeps the heavens free for bigger things. Most of them will tell you they like it better this way. Less glory, sure. But a lot more freedom, and nobody upstairs is watching that closely.",
+        "path": {
+          "steps": [
+            {
+              "step": 0,
+              "name": "Divine Badge",
+              "action": "Resource",
+              "check": "",
+              "checkType": "",
+              "range": "",
+              "description": "Show it and doors open, bouncers step aside, and cops suddenly remember they’re on break, all as a matter of realm security. Creatures who know what it means will treat you like a fed: politely, and with something to hide",
+              "duration": "",
+              "damage": "",
+              "damageType": "",
+              "armor": "",
+              "condition": ""
+            },
+            {
+              "step": 1,
+              "name": "Safehouse",
+              "action": "Resource",
+              "check": "",
+              "checkType": "",
+              "range": "",
+              "description": "In every city, there’s a door that leads to one of your Safehouses. Each is a different place, but somehow they all feel like yours. No one can find a safehouse unless you invite them in. Anyone who rests there for a full night fully recovers their armor and removes all negative conditions. Every safehouse has a phone that only rings for you and a cot nobody admits to using before you.",
+              "duration": "",
+              "damage": "",
+              "damageType": "",
+              "armor": "",
+              "condition": ""
+            },
+            {
+              "step": 2,
+              "name": "Contact",
+              "action": "Resource",
+              "check": "",
+              "checkType": "",
+              "range": "",
+              "description": "You’re introduced to a Contact, a celestial supplier working out of a front of the narrator’s choosing (pawn shop, florist, the back of a church). You gain access to their stock of consumables and gear, at a reduced cost. Stock changes between missions, and they always keep a few enchanted items ready.",
+              "duration": "",
+              "damage": "",
+              "damageType": "",
+              "armor": "",
+              "condition": ""
+            },
+            {
+              "step": 3,
+              "name": "Divine Car",
+              "action": "Resource",
+              "check": "",
+              "checkType": "",
+              "range": "",
+              "description": "You’re issued a Car. It seats your crew, never needs gas, and is always parked out front when you walk outside. Nobody gives it a ticket, nobody steals it, and nobody wants to explain why the radio picks up hymns at night.",
+              "duration": "",
+              "damage": "",
+              "damageType": "",
+              "armor": "",
+              "condition": ""
+            },
+            {
+              "step": 4,
+              "name": "Divine Badge II",
+              "action": "Upgrade",
+              "check": "Spirit",
+              "checkType": "self",
+              "range": "",
+              "description": "Your badge carries the weight of the Throne. As an action once per Press On, show it and make a spirit check to give a command to a creature that can see it. On a success, they answer a question truthfully, hand something over, or stand down. Powerful creatures roll against you",
+              "duration": "",
+              "damage": "",
+              "damageType": "",
+              "armor": "",
+              "condition": ""
+            },
+            {
+              "step": 5,
+              "name": "Safehouse II",
+              "action": "Upgrade",
+              "check": "",
+              "checkType": "",
+              "range": "",
+              "description": "Your safehouses are now one place. Every door leads to the same room, no matter what city you walk in from. You gain a spirit-locked stash that only you can open, and whatever you leave in it is there the next time you walk in, wherever you are. A second room opens off the hall, and your Contact keeps shop there now. They’re always in when you arrive, coffee on, stock laid out, already knowing what you came for.",
+              "duration": "",
+              "damage": "",
+              "damageType": "",
+              "armor": "",
+              "condition": ""
+            },
+            {
+              "step": 6,
+              "name": "Divine Badge III",
+              "action": "Upgrade",
+              "check": "",
+              "checkType": "",
+              "range": "",
+              "description": "Your allies are issued Divine Badges of their own, carrying the full authority of Primus. Every badge, yours included, now grants 3 armor. Agents wear them over the heart, and more than one has the dent to prove why.",
+              "duration": "",
+              "damage": "",
+              "damageType": "",
+              "armor": "3",
+              "condition": ""
+            },
+            {
+              "step": 7,
+              "name": "Safehouse III",
+              "action": "Upgrade",
+              "check": "",
+              "checkType": "",
+              "range": "",
+              "description": "The building has grown, and it has staff. The Secretary keeps a desk by the front door and a filing cabinet that never seems to run out of drawers. Name anyone and she’ll pull their dossier: who they are, who they answer to, where they’ve been, and one thing they’d rather nobody knew. If the Office has never heard of them, she’ll say so, and then quietly start a new file.\nThe Tinker works somewhere in the back, though you rarely see them. Each session you return to the safehouse, there’s something waiting on the workbench with your name tagged to it. Roll once on the enchanted item table to see what you got. Nobody knows where the Tinker finds this stuff, and the Tinker isn’t saying.",
+              "duration": "",
+              "damage": "",
+              "damageType": "",
+              "armor": "",
+              "condition": ""
+            },
+            {
+              "step": 8,
+              "name": "Divine Car II",
+              "action": "Upgrade",
+              "check": "",
+              "checkType": "",
+              "range": "",
+              "description": "Your safehouse now has a parking garage. Drive into any garage, alley, or carriage house in any city to arrive there, and leave through any garage in a city you’ve visited. \nYour car is armed. Twin machine guns behind the grille deal 4d4! piercing, using the driver’s check. A rear rig lays holy oil on the road behind you, and creatures or vehicles crossing it make a check or lose control. Ignite the oil to create a wall of sacred fire. Creatures take 4d6 fire damage when it enters the fire and again at the end of each turn it stays inside.",
+              "duration": "",
+              "damage": "4d4!",
+              "damageType": "Piercing",
+              "armor": "",
+              "condition": ""
+            },
+            {
+              "step": 9,
+              "name": "Divine Support",
+              "action": "Action",
+              "check": "",
+              "checkType": "",
+              "range": "",
+              "description": "As an action, once per day, summon a pl10 Lesser Angel of Primus for 1 hour. It has white wings, a white and gold suit, marble skin, and gold eyes, teeth, and nails. Its face never moves. It rarely speaks. Give it one task and the narrator decides how it carries it out. The angel is hostile to any vozain creature nearby, unless that creature carries a badge.",
+              "duration": "1 hour",
+              "damage": "",
+              "damageType": "",
+              "armor": "",
+              "condition": ""
+            },
+            {
+              "step": 10,
+              "name": "Divine Spirit",
+              "action": "Resource",
+              "check": "",
+              "checkType": "",
+              "range": "",
+              "description": "Spirit is your Spellcasting check. You have +6 Mana. You regain 1 Mana on Press On and all on a long rest. When you cast Divine origin spells, do so a 1 less cost to a minimum of 1",
+              "duration": "",
+              "damage": "",
+              "damageType": "",
+              "armor": "",
+              "condition": ""
+            }
+          ]
+        },
+        "talent": {
+          "steps": []
+        },
+        "draft": false
+      },
+      {
+        "class": "professional",
+        "name": "Planeswalker",
+        "origin": "void",
+        "desc": "No reality is real to you. Teleport, and pull demons or elementals depending where you go.",
+        "path": {
+          "steps": [
+            {
+              "step": 0,
+              "name": "",
+              "action": "",
+              "check": "",
+              "checkType": "",
+              "range": "",
+              "description": "",
+              "duration": "",
+              "damage": "",
+              "damageType": "",
+              "armor": "",
+              "condition": ""
+            },
+            {
+              "step": 1,
+              "name": "",
+              "action": "",
+              "check": "",
+              "checkType": "",
+              "range": "",
+              "description": "",
+              "duration": "",
+              "damage": "",
+              "damageType": "",
+              "armor": "",
+              "condition": ""
+            },
+            {
+              "step": 2,
+              "name": "",
+              "action": "",
+              "check": "",
+              "checkType": "",
+              "range": "",
+              "description": "",
+              "duration": "",
+              "damage": "",
+              "damageType": "",
+              "armor": "",
+              "condition": ""
+            },
+            {
+              "step": 3,
+              "name": "",
+              "action": "",
+              "check": "",
+              "checkType": "",
+              "range": "",
+              "description": "",
+              "duration": "",
+              "damage": "",
+              "damageType": "",
+              "armor": "",
+              "condition": ""
+            },
+            {
+              "step": 4,
+              "name": "",
+              "action": "",
+              "check": "",
+              "checkType": "",
+              "range": "",
+              "description": "",
+              "duration": "",
+              "damage": "",
+              "damageType": "",
+              "armor": "",
+              "condition": ""
+            },
+            {
+              "step": 5,
+              "name": "",
+              "action": "",
+              "check": "",
+              "checkType": "",
+              "range": "",
+              "description": "",
+              "duration": "",
+              "damage": "",
+              "damageType": "",
+              "armor": "",
+              "condition": ""
+            },
+            {
+              "step": 6,
+              "name": "",
+              "action": "",
+              "check": "",
+              "checkType": "",
+              "range": "",
+              "description": "",
+              "duration": "",
+              "damage": "",
+              "damageType": "",
+              "armor": "",
+              "condition": ""
+            },
+            {
+              "step": 7,
+              "name": "",
+              "action": "",
+              "check": "",
+              "checkType": "",
+              "range": "",
+              "description": "",
+              "duration": "",
+              "damage": "",
+              "damageType": "",
+              "armor": "",
+              "condition": ""
+            },
+            {
+              "step": 8,
+              "name": "",
+              "action": "",
+              "check": "",
+              "checkType": "",
+              "range": "",
+              "description": "",
+              "duration": "",
+              "damage": "",
+              "damageType": "",
+              "armor": "",
+              "condition": ""
+            },
+            {
+              "step": 9,
+              "name": "",
+              "action": "",
+              "check": "",
+              "checkType": "",
+              "range": "",
+              "description": "",
+              "duration": "",
+              "damage": "",
+              "damageType": "",
+              "armor": "",
+              "condition": ""
+            },
+            {
+              "step": 10,
+              "name": "",
+              "action": "",
+              "check": "",
+              "checkType": "",
+              "range": "",
+              "description": "",
+              "duration": "",
+              "damage": "",
+              "damageType": "",
+              "armor": "",
+              "condition": ""
+            }
+          ]
+        },
+        "talent": {
+          "steps": []
+        },
+        "draft": true
+      },
+      {
+        "class": "professional",
+        "name": "Prototype",
+        "origin": "malform",
+        "desc": "You are an evolved being. Change your form to suit the need.",
+        "path": {
+          "steps": []
+        },
+        "talent": {
+          "steps": [
+            {
+              "step": 0,
+              "name": "Form",
+              "action": "Resource",
+              "check": "",
+              "checkType": "",
+              "range": "",
+              "description": "As an off action, you can take a form or change to a different form. You can only be in one form at a time. Each form has its own benefits, and some have downsides. You start with Bruiser. While in Bruiser, you have +2 to attack checks and damage, and disadvantage on spellcasting checks.",
+              "duration": "",
+              "damage": "",
+              "damageType": "",
+              "armor": "",
+              "condition": ""
+            },
+            {
+              "step": 1,
+              "name": "Form: Conduit",
+              "action": "Upgrade",
+              "check": "",
+              "checkType": "",
+              "range": "",
+              "description": "While in Conduit, your spells cannot fully fail. When a spellcasting check fails, the spell still takes effect at half strength: half damage, half duration, or the target gets a check to escape. Each spell cast in Conduit deals 1 psychic damage to you",
+              "duration": "",
+              "damage": "1",
+              "damageType": "Psychic",
+              "armor": "",
+              "condition": ""
+            },
+            {
+              "step": 2,
+              "name": "Form: Ironside",
+              "action": "Upgrade",
+              "check": "",
+              "checkType": "",
+              "range": "",
+              "description": "When you take Ironside, gain +10 armor that remains while you are in this form. You can only gain this armor once per press on. While in this form, you have advantage on survival checks. If you take the death condition while in Ironside, heal 1 and become formless. While formless, you cannot take any form until you complete a long rest.",
+              "duration": "",
+              "damage": "",
+              "damageType": "",
+              "armor": "10",
+              "condition": "Death"
+            },
+            {
+              "step": 3,
+              "name": "Form: Jackrabbit",
+              "action": "Upgrade",
+              "check": "",
+              "checkType": "",
+              "range": "",
+              "description": "While in Jackrabbit, you have +20 movement speed, and you gain an additional 30 movement speed when you take the dash action. You do not provoke while moving. If you do not move on your turn, you become formless. While formless, you cannot take any form until you complete a long rest.",
+              "duration": "",
+              "damage": "",
+              "damageType": "",
+              "armor": "",
+              "condition": ""
+            },
+            {
+              "step": 4,
+              "name": "Form: Undertow",
+              "action": "Upgrade",
+              "check": "Observation, Survival",
+              "checkType": "self",
+              "range": "",
+              "description": "While in Undertow, water is not difficult terrain for you. Your attacks are not affected by being underwater, and you can cast spells underwater. Additionally you have advantage on observation and survival checks while underwater",
+              "duration": "",
+              "damage": "",
+              "damageType": "",
+              "armor": "",
+              "condition": ""
+            },
+            {
+              "step": 5,
+              "name": "Form: Wing Graft",
+              "action": "Upgrade",
+              "check": "",
+              "checkType": "",
+              "range": "",
+              "description": "While in Wing Graft, you have a fly speed equal to half your movement speed. You can carry up to 2 willing Medium creatures or 1 willing Large creature without penalty.",
+              "duration": "",
+              "damage": "",
+              "damageType": "",
+              "armor": "",
+              "condition": ""
+            },
+            {
+              "step": 6,
+              "name": "Form: Bloodhound",
+              "action": "Upgrade",
+              "check": "Observation, Survival",
+              "checkType": "",
+              "range": "",
+              "description": "While in Bloodhound, you have advantage on observation and survival checks. You can mark one creature you can see within medium range. You always know its general direction while you are in the same realm, and you have advantage on attack checks against it. You can only have one creature marked at a time.",
+              "duration": "",
+              "damage": "",
+              "damageType": "",
+              "armor": "",
+              "condition": ""
+            },
+            {
+              "step": 7,
+              "name": "Form: Petrification",
+              "action": "Upgrade",
+              "check": "",
+              "checkType": "",
+              "range": "",
+              "description": "When you take Petrification, gain +10 armor that remains while you are in this form. You can only gain this armor once per press on. You have a burrow speed equal to your movement speed, and you do not need to breathe while inside rock, stone, or similar materials. Natural difficult terrain does not slow you.",
+              "duration": "",
+              "damage": "",
+              "damageType": "",
+              "armor": "10",
+              "condition": ""
+            },
+            {
+              "step": 8,
+              "name": "Form: Flypaper",
+              "action": "Upgrade",
+              "check": "",
+              "checkType": "",
+              "range": "",
+              "description": "While in Flypaper, you have advantage on grapple checks. When you grab a creature of large size or smaller, it also gains the confused condition. You have a climb speed equal to your movement speed and can climb walls and other vertical surfaces as if they were flat ground. Particles stick in your lungs, so you have the coughing condition while in this form.",
+              "duration": "",
+              "damage": "",
+              "damageType": "",
+              "armor": "",
+              "condition": "Coughing, Confused"
+            },
+            {
+              "step": 9,
+              "name": "Form: Lazarus",
+              "action": "Upgrade",
+              "check": "",
+              "checkType": "",
+              "range": "",
+              "description": "While in Lazarus, heal 5 at the start of your turn. When you press on while in this form, remove one additional condition and repair double the armor.",
+              "duration": "",
+              "damage": "5",
+              "damageType": "Healing",
+              "armor": "",
+              "condition": ""
+            },
+            {
+              "step": 10,
+              "name": "Formless Recovery",
+              "action": "Special",
+              "check": "",
+              "checkType": "",
+              "range": "",
+              "description": "When you become formless, you can use a press on to recover and take a form again.",
+              "duration": "",
+              "damage": "",
+              "damageType": "",
+              "armor": "",
+              "condition": ""
+            }
+          ]
+        },
+        "draft": false
+      },
+      {
+        "class": "professional",
+        "name": "Void Cartographer",
+        "origin": "void",
+        "desc": "They have not been there exactly, but they know what is not there - and that is enough.",
+        "path": {
+          "steps": []
+        },
+        "talent": {
+          "steps": [
+            {
+              "step": 0,
+              "name": "",
+              "action": "",
+              "check": "",
+              "checkType": "",
+              "range": "",
+              "description": "",
+              "duration": "",
+              "damage": "",
+              "damageType": "",
+              "armor": "",
+              "condition": ""
+            },
+            {
+              "step": 1,
+              "name": "",
+              "action": "",
+              "check": "",
+              "checkType": "",
+              "range": "",
+              "description": "",
+              "duration": "",
+              "damage": "",
+              "damageType": "",
+              "armor": "",
+              "condition": ""
+            },
+            {
+              "step": 2,
+              "name": "",
+              "action": "",
+              "check": "",
+              "checkType": "",
+              "range": "",
+              "description": "",
+              "duration": "",
+              "damage": "",
+              "damageType": "",
+              "armor": "",
+              "condition": ""
+            },
+            {
+              "step": 3,
+              "name": "",
+              "action": "",
+              "check": "",
+              "checkType": "",
+              "range": "",
+              "description": "",
+              "duration": "",
+              "damage": "",
+              "damageType": "",
+              "armor": "",
+              "condition": ""
+            },
+            {
+              "step": 4,
+              "name": "",
+              "action": "",
+              "check": "",
+              "checkType": "",
+              "range": "",
+              "description": "",
+              "duration": "",
+              "damage": "",
+              "damageType": "",
+              "armor": "",
+              "condition": ""
+            },
+            {
+              "step": 5,
+              "name": "",
+              "action": "",
+              "check": "",
+              "checkType": "",
+              "range": "",
+              "description": "",
+              "duration": "",
+              "damage": "",
+              "damageType": "",
+              "armor": "",
+              "condition": ""
+            },
+            {
+              "step": 6,
+              "name": "",
+              "action": "",
+              "check": "",
+              "checkType": "",
+              "range": "",
+              "description": "",
+              "duration": "",
+              "damage": "",
+              "damageType": "",
+              "armor": "",
+              "condition": ""
+            },
+            {
+              "step": 7,
+              "name": "",
+              "action": "",
+              "check": "",
+              "checkType": "",
+              "range": "",
+              "description": "",
+              "duration": "",
+              "damage": "",
+              "damageType": "",
+              "armor": "",
+              "condition": ""
+            },
+            {
+              "step": 8,
+              "name": "",
+              "action": "",
+              "check": "",
+              "checkType": "",
+              "range": "",
+              "description": "",
+              "duration": "",
+              "damage": "",
+              "damageType": "",
+              "armor": "",
+              "condition": ""
+            },
+            {
+              "step": 9,
+              "name": "",
+              "action": "",
+              "check": "",
+              "checkType": "",
+              "range": "",
+              "description": "",
+              "duration": "",
+              "damage": "",
+              "damageType": "",
+              "armor": "",
+              "condition": ""
+            },
+            {
+              "step": 10,
+              "name": "",
+              "action": "",
+              "check": "",
+              "checkType": "",
+              "range": "",
+              "description": "",
+              "duration": "",
+              "damage": "",
+              "damageType": "",
+              "armor": "",
+              "condition": ""
+            }
+          ]
+        },
+        "draft": true
       }
     ],
     "merchant": [
@@ -11912,7 +13929,7 @@
       {
         "class": "merchant",
         "name": "Incantatore",
-        "origin": "life",
+        "origin": "malform",
         "desc": "In the shadows of grandeur and the limelight of intrigue, you've navigated the treacherous waters of ambition and desire. Known to many as the Incantatore, your journey has been one of cunning and allure, a path carved by the sheer force of your presence and the magnetic charm you wield like a blade. Yet, beneath the surface of calculated smiles and strategic flirtations lies a soul weary of the facade, a spirit yearning for authenticity beyond the roles you've played. Your expertise in the art of seduction has always been your weapon and your shield, guiding you through the complexities of human desires, twisting intentions to your will with a mere glance, a whisper",
         "path": {
           "steps": [
@@ -12374,7 +14391,7 @@
               "action": "Resource",
               "check": "",
               "range": "",
-              "description": "You may spend 2 Merchant Tokens at your Union to purchase a factory or warehouse. When you do, choose the type of facility (e.g., vehicle yard, weapons shop, golem forge) and set the primary item or service it produces. This location becomes part of your trade empire. Once per in-game month, when you visit or check in, the facility provides 1d100 Ã- 10 gp and 1 Merchant Token as income, contract returns, or supply credit. You may only operate one investment of this type at a time.",
+              "description": "You may spend 2 Merchant Tokens at your Union to purchase a factory or warehouse. When you do, choose the type of facility (e.g., vehicle yard, weapons shop, golem forge) and set the primary item or service it produces. This location becomes part of your trade empire. Once per in-game month, when you visit or check in, the facility provides 1d100 × 10 gp and 1 Merchant Token as income, contract returns, or supply credit. You may only operate one investment of this type at a time.",
               "duration": "",
               "damage": "",
               "damageType": "",
@@ -12448,7 +14465,7 @@
               "condition": "Fear"
             },
             {
-              "step": 9,
+              "step": 4,
               "name": "Dreadspawn",
               "action": "Action",
               "check": "",
@@ -12461,7 +14478,7 @@
               "condition": "Fear"
             },
             {
-              "step": 4,
+              "step": 5,
               "name": "Dread II",
               "action": "Upgrade",
               "check": "Physical",
@@ -12475,7 +14492,7 @@
               "checkType": "enemy"
             },
             {
-              "step": 5,
+              "step": 6,
               "name": "Fearmonger",
               "action": "Passive",
               "check": "",
@@ -12488,7 +14505,7 @@
               "condition": "Fear"
             },
             {
-              "step": 6,
+              "step": 7,
               "name": "Dread III",
               "action": "Upgrade",
               "check": "Physical",
@@ -12502,7 +14519,7 @@
               "checkType": "enemy"
             },
             {
-              "step": 7,
+              "step": 8,
               "name": "Fearmonger II",
               "action": "Upgrade",
               "check": "",
@@ -12515,7 +14532,7 @@
               "condition": "Fear"
             },
             {
-              "step": 8,
+              "step": 9,
               "name": "Dread IV",
               "action": "Upgrade",
               "check": "Survival",
@@ -12706,7 +14723,7 @@
       {
         "class": "merchant",
         "name": "Equilibrist ",
-        "origin": "celestial",
+        "origin": "divine",
         "desc": "The universe tends toward balance. The Equilibrist has simply learned to bill for it. Devoted to Exembar and armed with divine blueprints that no earthly forge could produce, they move through conflict with the quiet confidence of someone who has already calculated the outcome. Their allies fight better, last longer, and hit harder, not out of luck or blessing, but because the Equilibrist has decided that their survival is cosmically necessary and has equipped them accordingly. They do not see generosity in what they do. They see investment. The scales demand it.",
         "path": {
           "steps": [
@@ -12867,7 +14884,7 @@
       {
         "class": "merchant",
         "name": "Warlord",
-        "origin": "basic",
+        "origin": "pure",
         "desc": "Profitable Warlords are merchants of violence, who understand that the clashing of steel is just another form of negotiation. They bring a keen business acumen to the battlefield, turning a profit on their victories and using their wealth to bolster their strength. They are shrewd tacticians and capable fighters, able to broker deals and break bones with equal skill. Their unique understanding of both warfare and commerce makes them formidable adversaries, capable of turning even the direst of situations into opportunities for profit.",
         "path": {
           "steps": [
@@ -13154,7 +15171,7 @@
               "action": "Resource",
               "check": "",
               "range": "",
-              "description": "You may spend 1 Merchant Token to establish a small archive, reading room, or research scriptorium in a settlement you've visited. Choose a focus (e.g., historical records, arcane theory, local folklore). Once per in-game month, when you visit or check in with your Archive Branch, gain [[1d100 Ã- 5]] gp in research stipends, transcription fees, or scholar donations. You also receive one of the following (choose each time): a lost page, forbidden rumor, or a minor research request (quest hook). You may operate 1 Archive Branch at a time.",
+              "description": "You may spend 1 Merchant Token to establish a small archive, reading room, or research scriptorium in a settlement you've visited. Choose a focus (e.g., historical records, arcane theory, local folklore). Once per in-game month, when you visit or check in with your Archive Branch, gain [[1d100 × 5]] gp in research stipends, transcription fees, or scholar donations. You also receive one of the following (choose each time): a lost page, forbidden rumor, or a minor research request (quest hook). You may operate 1 Archive Branch at a time.",
               "duration": "",
               "damage": "",
               "damageType": "",
@@ -13943,7 +15960,7 @@
               "action": "Resource",
               "check": "",
               "range": "",
-              "description": "You may spend 1 Merchant Token to establish a small smithy, workshop, or parts depot in a settlement you've visited. Choose a specialty (e.g., armor repair, bladework, mechanical fittings). Once per in-game month, when you visit or check in with your Forgefront, gain [[1d100 Ã- 5]] gp in local commissions, repair fees, or special orders. You also receive one of the following (chosen each time): A damaged item you can restore for value, A local order request (sidequest or contract), A blueprint or rare part (ingredient or story hook)\nYou may operate 1 Forgefront at a time",
+              "description": "You may spend 1 Merchant Token to establish a small smithy, workshop, or parts depot in a settlement you've visited. Choose a specialty (e.g., armor repair, bladework, mechanical fittings). Once per in-game month, when you visit or check in with your Forgefront, gain [[1d100 × 5]] gp in local commissions, repair fees, or special orders. You also receive one of the following (chosen each time): A damaged item you can restore for value, A local order request (sidequest or contract), A blueprint or rare part (ingredient or story hook)\nYou may operate 1 Forgefront at a time",
               "duration": "",
               "damage": "",
               "damageType": "",
@@ -13969,7 +15986,7 @@
       {
         "class": "merchant",
         "name": "Undertaker",
-        "origin": "life",
+        "origin": "death",
         "desc": "The Undertaker is a master of tragic relics and supernatural connections, trading not only in goods but also in memories, spirits, and stories that linger beyond the grave. Their abilities allow them to profit from their unique connection to the afterlife, assisting others in achieving closure or using spectral influence to gather secrets and sway the living.",
         "path": {
           "steps": []
@@ -14102,7 +16119,7 @@
               "action": "Resource",
               "check": "",
               "range": "",
-              "description": "You may spend 1 Merchant Token to establish a memorial site, spirit shrine, or burial marker tied to a death you've witnessed or honored. These quiet places draw the grieving, the curious, and the cursed. Once per in-game month, when you visit or send offerings to any of your memorials, gain [[1d10 Ã- 5]] gp in gifts, mementos, or payment for services rendered in your name. You also receive a request from the dead like a haunting, dream, or message asking you to intervene, retrieve, or resolve something unfinished nearby.",
+              "description": "You may spend 1 Merchant Token to establish a memorial site, spirit shrine, or burial marker tied to a death you've witnessed or honored. These quiet places draw the grieving, the curious, and the cursed. Once per in-game month, when you visit or send offerings to any of your memorials, gain [[1d10 × 5]] gp in gifts, mementos, or payment for services rendered in your name. You also receive a request from the dead like a haunting, dream, or message asking you to intervene, retrieve, or resolve something unfinished nearby.",
               "duration": "",
               "damage": "",
               "damageType": "",
@@ -14265,7 +16282,7 @@
               "action": "Resource",
               "check": "",
               "range": "",
-              "description": "You may spend 1 Merchant Token to establish a sacred grove, herbal hut, or forest shrine near a settlement you've visited. This place becomes a point of power, superstition, or healing in your name. Once per in-game month, when you visit or check in with any grove, gain [[1d10 Ã- 5]] gp in herbal offerings, spiritual donations, or charm sales. You also receive a local omen, whispered secret, or wilderness lead tied to the area. Each additional grove increases the multiplier by +1 (Ã-6 for 2 groves, Ã-7 for 3, etc.)",
+              "description": "You may spend 1 Merchant Token to establish a sacred grove, herbal hut, or forest shrine near a settlement you've visited. This place becomes a point of power, superstition, or healing in your name. Once per in-game month, when you visit or check in with any grove, gain [[1d10 × 5]] gp in herbal offerings, spiritual donations, or charm sales. You also receive a local omen, whispered secret, or wilderness lead tied to the area. Each additional grove increases the multiplier by +1 (×6 for 2 groves, ×7 for 3, etc.)",
               "duration": "",
               "damage": "",
               "damageType": "",
@@ -14590,7 +16607,7 @@
               "action": "Action",
               "check": "",
               "range": "Reach",
-              "description": "As an action, once per long rest, call on the memory of a primordial beast. Name which beast you invoke: the Phoenix erupts in a 10-foot ring of fire around you dealing [[2d6]] fire damage to all enemies in reach and granting you flight speed equal to your movement for 1 minute; the Dragon Turtle sends a shockwave through the ground in a short range line knocking all creatures Prone and Pinned until the end of their next turn; the Storm Whale releases a concussive burst pushing all enemies within short range back 15 feet and giving you and all allies within short range the Invisible  condition until the end of your next turn. You may only invoke each beast once per long rest.",
+              "description": "As an action, once per long rest, call on the memory of a primordial beast. Name which beast you invoke: the Phoenix erupts in a 10-foot ring of fire around you dealing [[2d6]] fire damage to all enemies in reach and granting you flight speed equal to your movement for 1 minute; the Dragon Turtle sends a shockwave through the ground in a short range line knocking all creatures Prone and Pinned until the end of their next turn; the Storm Whale releases a concussive burst pushing all enemies within short range back 15 feet and giving you and all allies within short range the Invisible condition until the end of your next turn. You may only invoke each beast once per long rest.",
               "duration": "1 minute",
               "damage": "2d6",
               "damageType": "Fire",
@@ -14763,7 +16780,7 @@
       {
         "class": "merchant",
         "name": "Silvertongue",
-        "origin": "basic",
+        "origin": "pure",
         "desc": "You have never started a riot. You have simply said the right thing at the right time to the right crowd and let physics do the rest. The silver is incidental, a quirk of chemistry that happens to make certain creatures deeply uncomfortable in your presence, which you have never once exploited on purpose. You are, at your core, a conversationalist. A gifted, dangerous, occasionally wanted conversationalist who has talked their way out of more situations than they have ever talked their way into. Allegedly",
         "path": {
           "steps": []
@@ -15082,7 +17099,7 @@
       {
         "class": "merchant",
         "name": "Godtouched",
-        "origin": "celestial",
+        "origin": "divine",
         "desc": "The bag was a gift. You did not earn it so much as end up in the right place at the right moment with the right attitude toward money, which, as it turns out, is all the god of commerce has ever asked of anyone. Every morning something is in it. Some days it is gold. Some days it is a meal that tastes better than anything you have cooked yourself. You have stopped questioning the mechanism and started planning around it. The god of commerce does not ask for worship. She asks for circulation. Keep the money moving, keep the blessings coming, and try not to sit on anything too long.",
         "path": {
           "steps": []
@@ -15234,6 +17251,678 @@
             }
           ]
         }
+      },
+      {
+        "class": "merchant",
+        "name": "Reaper-Dealer",
+        "origin": "death",
+        "desc": "They deal in death. A card given to a creature; when it takes the Death condition, you are paid.",
+        "path": {
+          "steps": [
+            {
+              "step": 0,
+              "name": "",
+              "action": "",
+              "check": "",
+              "checkType": "",
+              "range": "",
+              "description": "",
+              "duration": "",
+              "damage": "",
+              "damageType": "",
+              "armor": "",
+              "condition": ""
+            },
+            {
+              "step": 1,
+              "name": "",
+              "action": "",
+              "check": "",
+              "checkType": "",
+              "range": "",
+              "description": "",
+              "duration": "",
+              "damage": "",
+              "damageType": "",
+              "armor": "",
+              "condition": ""
+            },
+            {
+              "step": 2,
+              "name": "",
+              "action": "",
+              "check": "",
+              "checkType": "",
+              "range": "",
+              "description": "",
+              "duration": "",
+              "damage": "",
+              "damageType": "",
+              "armor": "",
+              "condition": ""
+            },
+            {
+              "step": 3,
+              "name": "",
+              "action": "",
+              "check": "",
+              "checkType": "",
+              "range": "",
+              "description": "",
+              "duration": "",
+              "damage": "",
+              "damageType": "",
+              "armor": "",
+              "condition": ""
+            },
+            {
+              "step": 4,
+              "name": "",
+              "action": "",
+              "check": "",
+              "checkType": "",
+              "range": "",
+              "description": "",
+              "duration": "",
+              "damage": "",
+              "damageType": "",
+              "armor": "",
+              "condition": ""
+            },
+            {
+              "step": 5,
+              "name": "",
+              "action": "",
+              "check": "",
+              "checkType": "",
+              "range": "",
+              "description": "",
+              "duration": "",
+              "damage": "",
+              "damageType": "",
+              "armor": "",
+              "condition": ""
+            },
+            {
+              "step": 6,
+              "name": "",
+              "action": "",
+              "check": "",
+              "checkType": "",
+              "range": "",
+              "description": "",
+              "duration": "",
+              "damage": "",
+              "damageType": "",
+              "armor": "",
+              "condition": ""
+            },
+            {
+              "step": 7,
+              "name": "",
+              "action": "",
+              "check": "",
+              "checkType": "",
+              "range": "",
+              "description": "",
+              "duration": "",
+              "damage": "",
+              "damageType": "",
+              "armor": "",
+              "condition": ""
+            },
+            {
+              "step": 8,
+              "name": "",
+              "action": "",
+              "check": "",
+              "checkType": "",
+              "range": "",
+              "description": "",
+              "duration": "",
+              "damage": "",
+              "damageType": "",
+              "armor": "",
+              "condition": ""
+            },
+            {
+              "step": 9,
+              "name": "",
+              "action": "",
+              "check": "",
+              "checkType": "",
+              "range": "",
+              "description": "",
+              "duration": "",
+              "damage": "",
+              "damageType": "",
+              "armor": "",
+              "condition": ""
+            },
+            {
+              "step": 10,
+              "name": "",
+              "action": "",
+              "check": "",
+              "checkType": "",
+              "range": "",
+              "description": "",
+              "duration": "",
+              "damage": "",
+              "damageType": "",
+              "armor": "",
+              "condition": ""
+            }
+          ]
+        },
+        "talent": {
+          "steps": []
+        },
+        "draft": true
+      },
+      {
+        "class": "merchant",
+        "name": "Conductor",
+        "origin": "void",
+        "desc": "Realm travel that grows into a train. Not of the realm but of the world - set the path, create industry where there was none.",
+        "path": {
+          "steps": [
+            {
+              "step": 0,
+              "name": "",
+              "action": "",
+              "check": "",
+              "checkType": "",
+              "range": "",
+              "description": "",
+              "duration": "",
+              "damage": "",
+              "damageType": "",
+              "armor": "",
+              "condition": ""
+            },
+            {
+              "step": 1,
+              "name": "",
+              "action": "",
+              "check": "",
+              "checkType": "",
+              "range": "",
+              "description": "",
+              "duration": "",
+              "damage": "",
+              "damageType": "",
+              "armor": "",
+              "condition": ""
+            },
+            {
+              "step": 2,
+              "name": "",
+              "action": "",
+              "check": "",
+              "checkType": "",
+              "range": "",
+              "description": "",
+              "duration": "",
+              "damage": "",
+              "damageType": "",
+              "armor": "",
+              "condition": ""
+            },
+            {
+              "step": 3,
+              "name": "",
+              "action": "",
+              "check": "",
+              "checkType": "",
+              "range": "",
+              "description": "",
+              "duration": "",
+              "damage": "",
+              "damageType": "",
+              "armor": "",
+              "condition": ""
+            },
+            {
+              "step": 4,
+              "name": "",
+              "action": "",
+              "check": "",
+              "checkType": "",
+              "range": "",
+              "description": "",
+              "duration": "",
+              "damage": "",
+              "damageType": "",
+              "armor": "",
+              "condition": ""
+            },
+            {
+              "step": 5,
+              "name": "",
+              "action": "",
+              "check": "",
+              "checkType": "",
+              "range": "",
+              "description": "",
+              "duration": "",
+              "damage": "",
+              "damageType": "",
+              "armor": "",
+              "condition": ""
+            },
+            {
+              "step": 6,
+              "name": "",
+              "action": "",
+              "check": "",
+              "checkType": "",
+              "range": "",
+              "description": "",
+              "duration": "",
+              "damage": "",
+              "damageType": "",
+              "armor": "",
+              "condition": ""
+            },
+            {
+              "step": 7,
+              "name": "",
+              "action": "",
+              "check": "",
+              "checkType": "",
+              "range": "",
+              "description": "",
+              "duration": "",
+              "damage": "",
+              "damageType": "",
+              "armor": "",
+              "condition": ""
+            },
+            {
+              "step": 8,
+              "name": "",
+              "action": "",
+              "check": "",
+              "checkType": "",
+              "range": "",
+              "description": "",
+              "duration": "",
+              "damage": "",
+              "damageType": "",
+              "armor": "",
+              "condition": ""
+            },
+            {
+              "step": 9,
+              "name": "",
+              "action": "",
+              "check": "",
+              "checkType": "",
+              "range": "",
+              "description": "",
+              "duration": "",
+              "damage": "",
+              "damageType": "",
+              "armor": "",
+              "condition": ""
+            },
+            {
+              "step": 10,
+              "name": "",
+              "action": "",
+              "check": "",
+              "checkType": "",
+              "range": "",
+              "description": "",
+              "duration": "",
+              "damage": "",
+              "damageType": "",
+              "armor": "",
+              "condition": ""
+            }
+          ]
+        },
+        "talent": {
+          "steps": []
+        },
+        "draft": true
+      },
+      {
+        "class": "merchant",
+        "name": "Biologist",
+        "origin": "malform",
+        "desc": "A study of the form. How do they change it?",
+        "path": {
+          "steps": []
+        },
+        "talent": {
+          "steps": [
+            {
+              "step": 0,
+              "name": "",
+              "action": "",
+              "check": "",
+              "checkType": "",
+              "range": "",
+              "description": "",
+              "duration": "",
+              "damage": "",
+              "damageType": "",
+              "armor": "",
+              "condition": ""
+            },
+            {
+              "step": 1,
+              "name": "",
+              "action": "",
+              "check": "",
+              "checkType": "",
+              "range": "",
+              "description": "",
+              "duration": "",
+              "damage": "",
+              "damageType": "",
+              "armor": "",
+              "condition": ""
+            },
+            {
+              "step": 2,
+              "name": "",
+              "action": "",
+              "check": "",
+              "checkType": "",
+              "range": "",
+              "description": "",
+              "duration": "",
+              "damage": "",
+              "damageType": "",
+              "armor": "",
+              "condition": ""
+            },
+            {
+              "step": 3,
+              "name": "",
+              "action": "",
+              "check": "",
+              "checkType": "",
+              "range": "",
+              "description": "",
+              "duration": "",
+              "damage": "",
+              "damageType": "",
+              "armor": "",
+              "condition": ""
+            },
+            {
+              "step": 4,
+              "name": "",
+              "action": "",
+              "check": "",
+              "checkType": "",
+              "range": "",
+              "description": "",
+              "duration": "",
+              "damage": "",
+              "damageType": "",
+              "armor": "",
+              "condition": ""
+            },
+            {
+              "step": 5,
+              "name": "",
+              "action": "",
+              "check": "",
+              "checkType": "",
+              "range": "",
+              "description": "",
+              "duration": "",
+              "damage": "",
+              "damageType": "",
+              "armor": "",
+              "condition": ""
+            },
+            {
+              "step": 6,
+              "name": "",
+              "action": "",
+              "check": "",
+              "checkType": "",
+              "range": "",
+              "description": "",
+              "duration": "",
+              "damage": "",
+              "damageType": "",
+              "armor": "",
+              "condition": ""
+            },
+            {
+              "step": 7,
+              "name": "",
+              "action": "",
+              "check": "",
+              "checkType": "",
+              "range": "",
+              "description": "",
+              "duration": "",
+              "damage": "",
+              "damageType": "",
+              "armor": "",
+              "condition": ""
+            },
+            {
+              "step": 8,
+              "name": "",
+              "action": "",
+              "check": "",
+              "checkType": "",
+              "range": "",
+              "description": "",
+              "duration": "",
+              "damage": "",
+              "damageType": "",
+              "armor": "",
+              "condition": ""
+            },
+            {
+              "step": 9,
+              "name": "",
+              "action": "",
+              "check": "",
+              "checkType": "",
+              "range": "",
+              "description": "",
+              "duration": "",
+              "damage": "",
+              "damageType": "",
+              "armor": "",
+              "condition": ""
+            },
+            {
+              "step": 10,
+              "name": "",
+              "action": "",
+              "check": "",
+              "checkType": "",
+              "range": "",
+              "description": "",
+              "duration": "",
+              "damage": "",
+              "damageType": "",
+              "armor": "",
+              "condition": ""
+            }
+          ]
+        },
+        "draft": true
+      },
+      {
+        "class": "merchant",
+        "name": "Lorekeeper",
+        "origin": "void",
+        "desc": "Write history, or your version of it.",
+        "path": {
+          "steps": []
+        },
+        "talent": {
+          "steps": [
+            {
+              "step": 0,
+              "name": "",
+              "action": "",
+              "check": "",
+              "checkType": "",
+              "range": "",
+              "description": "",
+              "duration": "",
+              "damage": "",
+              "damageType": "",
+              "armor": "",
+              "condition": ""
+            },
+            {
+              "step": 1,
+              "name": "",
+              "action": "",
+              "check": "",
+              "checkType": "",
+              "range": "",
+              "description": "",
+              "duration": "",
+              "damage": "",
+              "damageType": "",
+              "armor": "",
+              "condition": ""
+            },
+            {
+              "step": 2,
+              "name": "",
+              "action": "",
+              "check": "",
+              "checkType": "",
+              "range": "",
+              "description": "",
+              "duration": "",
+              "damage": "",
+              "damageType": "",
+              "armor": "",
+              "condition": ""
+            },
+            {
+              "step": 3,
+              "name": "",
+              "action": "",
+              "check": "",
+              "checkType": "",
+              "range": "",
+              "description": "",
+              "duration": "",
+              "damage": "",
+              "damageType": "",
+              "armor": "",
+              "condition": ""
+            },
+            {
+              "step": 4,
+              "name": "",
+              "action": "",
+              "check": "",
+              "checkType": "",
+              "range": "",
+              "description": "",
+              "duration": "",
+              "damage": "",
+              "damageType": "",
+              "armor": "",
+              "condition": ""
+            },
+            {
+              "step": 5,
+              "name": "",
+              "action": "",
+              "check": "",
+              "checkType": "",
+              "range": "",
+              "description": "",
+              "duration": "",
+              "damage": "",
+              "damageType": "",
+              "armor": "",
+              "condition": ""
+            },
+            {
+              "step": 6,
+              "name": "",
+              "action": "",
+              "check": "",
+              "checkType": "",
+              "range": "",
+              "description": "",
+              "duration": "",
+              "damage": "",
+              "damageType": "",
+              "armor": "",
+              "condition": ""
+            },
+            {
+              "step": 7,
+              "name": "",
+              "action": "",
+              "check": "",
+              "checkType": "",
+              "range": "",
+              "description": "",
+              "duration": "",
+              "damage": "",
+              "damageType": "",
+              "armor": "",
+              "condition": ""
+            },
+            {
+              "step": 8,
+              "name": "",
+              "action": "",
+              "check": "",
+              "checkType": "",
+              "range": "",
+              "description": "",
+              "duration": "",
+              "damage": "",
+              "damageType": "",
+              "armor": "",
+              "condition": ""
+            },
+            {
+              "step": 9,
+              "name": "",
+              "action": "",
+              "check": "",
+              "checkType": "",
+              "range": "",
+              "description": "",
+              "duration": "",
+              "damage": "",
+              "damageType": "",
+              "armor": "",
+              "condition": ""
+            },
+            {
+              "step": 10,
+              "name": "",
+              "action": "",
+              "check": "",
+              "checkType": "",
+              "range": "",
+              "description": "",
+              "duration": "",
+              "damage": "",
+              "damageType": "",
+              "armor": "",
+              "condition": ""
+            }
+          ]
+        },
+        "draft": true
       }
     ],
     "mage": [
@@ -15398,8 +18087,8 @@
       {
         "class": "mage",
         "name": "Mystic",
-        "origin": "basic",
-        "desc": "Basic magic is earned through patience, discipline, and harmony of spirit. It is not granted by any higher power but cultivated over years of dedication. Casters of this path often carry a focus stone or simple staff, carved or found during their long journey of mastery.",
+        "origin": "pure",
+        "desc": "Pure magic is earned through patience, discipline, and harmony of spirit. It is not granted by any higher power but cultivated over years of dedication. Casters of this path often carry a focus stone or simple staff, carved or found during their long journey of mastery.",
         "path": {
           "steps": [
             {
@@ -15496,11 +18185,11 @@
             },
             {
               "step": 7,
-              "name": "Efficient Casting: Basic",
+              "name": "Efficient Casting: Pure",
               "action": "Upgrade",
               "check": "",
               "range": "",
-              "description": "Basic Origin spells cost 1 less to cast",
+              "description": "Pure Origin spells cost 1 less to cast",
               "duration": "",
               "damage": "",
               "damageType": "",
@@ -15509,11 +18198,11 @@
             },
             {
               "step": 8,
-              "name": "Efficient Casting: Basic II",
+              "name": "Efficient Casting: Pure II",
               "action": "Upgrade",
               "check": "",
               "range": "",
-              "description": "When you cast a basic spell and get a success+, regain +1 Mana.",
+              "description": "When you cast a pure spell and get a success+, regain +1 Mana.",
               "duration": "",
               "damage": "",
               "damageType": "",
@@ -15555,13 +18244,13 @@
       {
         "class": "mage",
         "name": "Cardinal",
-        "origin": "celestial",
+        "origin": "divine",
         "desc": "You were blessed by angels or gods, and your power radiates from you even when you're not casting spells. There is a glow about you, and good-aligned creatures say you smell like fresh food and a hug from a lost love. Often, creatures begin to cry around you without explanation",
         "path": {
           "steps": [
             {
               "step": 0,
-              "name": "Celestial Mage",
+              "name": "Divine Mage",
               "action": "Resource",
               "check": "Spirit",
               "range": "",
@@ -15631,7 +18320,7 @@
               "action": "Upgrade",
               "check": "",
               "range": "Reach",
-              "description": "You emit a soft glow in reach range at all times if you choose. Radiance and your Celestial spells deal an additional +2 Solar damage",
+              "description": "You emit a soft glow in reach range at all times if you choose. Radiance and your Divine spells deal an additional +2 Solar damage",
               "duration": "",
               "damage": "2d6",
               "damageType": "Solar",
@@ -15657,7 +18346,7 @@
               "action": "Upgrade",
               "check": "",
               "range": "",
-              "description": "You understand divine patterns. You may cast Celestial spells silently or without gestures, Vozian origin spells and features cannot stop your Spellcasting",
+              "description": "You understand divine patterns. You may cast Divine spells silently or without gestures, Vozian origin spells and features cannot stop your Spellcasting",
               "duration": "",
               "damage": "",
               "damageType": "",
@@ -16503,13 +19192,13 @@
       {
         "class": "mage",
         "name": "Occultist",
-        "origin": "life",
+        "origin": "death",
         "desc": "Whether it be your life or another’s, you wield it as a power of your own. This can be your blood or the plants and animals around you. After you cast spells, you and things around you have a little less brightness to them",
         "path": {
           "steps": [
             {
               "step": 0,
-              "name": "Life Mage",
+              "name": "Death Mage",
               "action": "Resource",
               "check": "Survival",
               "range": "",
@@ -16842,8 +19531,8 @@
               "action": "Action",
               "check": "",
               "range": "",
-              "description": "You have a Forge Workbench that can be summoned and set as an action. You can perform crafting actions on the go, without the need for a physical workshop. This mobile smithy allows for the repair and creation of items anywhere",
-              "duration": "",
+              "description": "You have a Forge Workbench that can be summoned and set as an action and remains until you retrieve it. It cannot be permanently destroyed, it reforms in your inventory after a long rest if destroyed. You can perform crafting actions on the go, without the need for a physical workshop. This mobile smithy allows for the repair and creation of items anywhere",
+              "duration": "Permanent",
               "damage": "",
               "damageType": "",
               "armor": "",
@@ -17451,7 +20140,7 @@
       {
         "class": "mage",
         "name": "Chainbinder",
-        "origin": "celestial",
+        "origin": "divine",
         "desc": "You have walked the galactic lattice and come back with prisoners. Most mages study power from a safe distance. You went to where the celestial things live, looked them in the eye, and wrapped chains around their throats. The spirits in your deck are not constructs or illusions. They are real, they remember what they were, and they hate you for what you did to them. You do not mind. Brakkus taught you that the hierarchy of the cosmos is decided the same way as everything else: whoever wins, rules.",
         "path": {
           "steps": []
@@ -17766,7 +20455,7 @@
       {
         "class": "mage",
         "name": "Hypnarch",
-        "origin": "basic",
+        "origin": "pure",
         "desc": "Hypnarchs draw their power from the threshold between waking thought and dream-state consciousness. To them, sleep is not vulnerability but leverage, a gateway they use to shape illusions, manifest nightmare constructs, and forge mental tethers between minds. A Hypnarch can drag enemies into fog-laced half-dreams that dull movement and fracture focus, or shield allies with woven thought and shared will. They remain dangerous even while unconscious, channeling influence through slumber to distort perception, bind cognition, and blur the boundary between reality and imagination. Wherever a Hypnarch operates, the divide between mind and magic thins, and sleep becomes contested ground.",
         "path": {
           "steps": []
@@ -17922,7 +20611,7 @@
       {
         "class": "mage",
         "name": "Ghostgrifter",
-        "origin": "life",
+        "origin": "death",
         "desc": "Ghostgrifters are sly manipulators of the veil between life and death. They move like whispers, vanish with flair, and cheat fate with uncanny ease. While others fear the dead, Ghostgrifters bargain with them, mimic them, or wear them like costumes. They treat the afterlife like a con”slipping through walls, dodging blades, and leaving behind hollow echoes and false promises. Whether conjuring a second shadow or vanishing mid-blink, a Ghostgrifter never plays fair”and never plays the same trick twice.",
         "path": {
           "steps": []
@@ -19023,6 +21712,678 @@
             }
           ]
         }
+      },
+      {
+        "class": "mage",
+        "name": "Colossus",
+        "origin": "malform",
+        "desc": "A mage built for big.",
+        "path": {
+          "steps": [
+            {
+              "step": 0,
+              "name": "",
+              "action": "",
+              "check": "",
+              "checkType": "",
+              "range": "",
+              "description": "",
+              "duration": "",
+              "damage": "",
+              "damageType": "",
+              "armor": "",
+              "condition": ""
+            },
+            {
+              "step": 1,
+              "name": "",
+              "action": "",
+              "check": "",
+              "checkType": "",
+              "range": "",
+              "description": "",
+              "duration": "",
+              "damage": "",
+              "damageType": "",
+              "armor": "",
+              "condition": ""
+            },
+            {
+              "step": 2,
+              "name": "",
+              "action": "",
+              "check": "",
+              "checkType": "",
+              "range": "",
+              "description": "",
+              "duration": "",
+              "damage": "",
+              "damageType": "",
+              "armor": "",
+              "condition": ""
+            },
+            {
+              "step": 3,
+              "name": "",
+              "action": "",
+              "check": "",
+              "checkType": "",
+              "range": "",
+              "description": "",
+              "duration": "",
+              "damage": "",
+              "damageType": "",
+              "armor": "",
+              "condition": ""
+            },
+            {
+              "step": 4,
+              "name": "",
+              "action": "",
+              "check": "",
+              "checkType": "",
+              "range": "",
+              "description": "",
+              "duration": "",
+              "damage": "",
+              "damageType": "",
+              "armor": "",
+              "condition": ""
+            },
+            {
+              "step": 5,
+              "name": "",
+              "action": "",
+              "check": "",
+              "checkType": "",
+              "range": "",
+              "description": "",
+              "duration": "",
+              "damage": "",
+              "damageType": "",
+              "armor": "",
+              "condition": ""
+            },
+            {
+              "step": 6,
+              "name": "",
+              "action": "",
+              "check": "",
+              "checkType": "",
+              "range": "",
+              "description": "",
+              "duration": "",
+              "damage": "",
+              "damageType": "",
+              "armor": "",
+              "condition": ""
+            },
+            {
+              "step": 7,
+              "name": "",
+              "action": "",
+              "check": "",
+              "checkType": "",
+              "range": "",
+              "description": "",
+              "duration": "",
+              "damage": "",
+              "damageType": "",
+              "armor": "",
+              "condition": ""
+            },
+            {
+              "step": 8,
+              "name": "",
+              "action": "",
+              "check": "",
+              "checkType": "",
+              "range": "",
+              "description": "",
+              "duration": "",
+              "damage": "",
+              "damageType": "",
+              "armor": "",
+              "condition": ""
+            },
+            {
+              "step": 9,
+              "name": "",
+              "action": "",
+              "check": "",
+              "checkType": "",
+              "range": "",
+              "description": "",
+              "duration": "",
+              "damage": "",
+              "damageType": "",
+              "armor": "",
+              "condition": ""
+            },
+            {
+              "step": 10,
+              "name": "",
+              "action": "",
+              "check": "",
+              "checkType": "",
+              "range": "",
+              "description": "",
+              "duration": "",
+              "damage": "",
+              "damageType": "",
+              "armor": "",
+              "condition": ""
+            }
+          ]
+        },
+        "talent": {
+          "steps": []
+        },
+        "draft": true
+      },
+      {
+        "class": "mage",
+        "name": "Psionic",
+        "origin": "void",
+        "desc": "",
+        "path": {
+          "steps": [
+            {
+              "step": 0,
+              "name": "",
+              "action": "",
+              "check": "",
+              "checkType": "",
+              "range": "",
+              "description": "",
+              "duration": "",
+              "damage": "",
+              "damageType": "",
+              "armor": "",
+              "condition": ""
+            },
+            {
+              "step": 1,
+              "name": "",
+              "action": "",
+              "check": "",
+              "checkType": "",
+              "range": "",
+              "description": "",
+              "duration": "",
+              "damage": "",
+              "damageType": "",
+              "armor": "",
+              "condition": ""
+            },
+            {
+              "step": 2,
+              "name": "",
+              "action": "",
+              "check": "",
+              "checkType": "",
+              "range": "",
+              "description": "",
+              "duration": "",
+              "damage": "",
+              "damageType": "",
+              "armor": "",
+              "condition": ""
+            },
+            {
+              "step": 3,
+              "name": "",
+              "action": "",
+              "check": "",
+              "checkType": "",
+              "range": "",
+              "description": "",
+              "duration": "",
+              "damage": "",
+              "damageType": "",
+              "armor": "",
+              "condition": ""
+            },
+            {
+              "step": 4,
+              "name": "",
+              "action": "",
+              "check": "",
+              "checkType": "",
+              "range": "",
+              "description": "",
+              "duration": "",
+              "damage": "",
+              "damageType": "",
+              "armor": "",
+              "condition": ""
+            },
+            {
+              "step": 5,
+              "name": "",
+              "action": "",
+              "check": "",
+              "checkType": "",
+              "range": "",
+              "description": "",
+              "duration": "",
+              "damage": "",
+              "damageType": "",
+              "armor": "",
+              "condition": ""
+            },
+            {
+              "step": 6,
+              "name": "",
+              "action": "",
+              "check": "",
+              "checkType": "",
+              "range": "",
+              "description": "",
+              "duration": "",
+              "damage": "",
+              "damageType": "",
+              "armor": "",
+              "condition": ""
+            },
+            {
+              "step": 7,
+              "name": "",
+              "action": "",
+              "check": "",
+              "checkType": "",
+              "range": "",
+              "description": "",
+              "duration": "",
+              "damage": "",
+              "damageType": "",
+              "armor": "",
+              "condition": ""
+            },
+            {
+              "step": 8,
+              "name": "",
+              "action": "",
+              "check": "",
+              "checkType": "",
+              "range": "",
+              "description": "",
+              "duration": "",
+              "damage": "",
+              "damageType": "",
+              "armor": "",
+              "condition": ""
+            },
+            {
+              "step": 9,
+              "name": "",
+              "action": "",
+              "check": "",
+              "checkType": "",
+              "range": "",
+              "description": "",
+              "duration": "",
+              "damage": "",
+              "damageType": "",
+              "armor": "",
+              "condition": ""
+            },
+            {
+              "step": 10,
+              "name": "",
+              "action": "",
+              "check": "",
+              "checkType": "",
+              "range": "",
+              "description": "",
+              "duration": "",
+              "damage": "",
+              "damageType": "",
+              "armor": "",
+              "condition": ""
+            }
+          ]
+        },
+        "talent": {
+          "steps": []
+        },
+        "draft": true
+      },
+      {
+        "class": "mage",
+        "name": "Monster Maker",
+        "origin": "malform",
+        "desc": "",
+        "path": {
+          "steps": []
+        },
+        "talent": {
+          "steps": [
+            {
+              "step": 0,
+              "name": "",
+              "action": "",
+              "check": "",
+              "checkType": "",
+              "range": "",
+              "description": "",
+              "duration": "",
+              "damage": "",
+              "damageType": "",
+              "armor": "",
+              "condition": ""
+            },
+            {
+              "step": 1,
+              "name": "",
+              "action": "",
+              "check": "",
+              "checkType": "",
+              "range": "",
+              "description": "",
+              "duration": "",
+              "damage": "",
+              "damageType": "",
+              "armor": "",
+              "condition": ""
+            },
+            {
+              "step": 2,
+              "name": "",
+              "action": "",
+              "check": "",
+              "checkType": "",
+              "range": "",
+              "description": "",
+              "duration": "",
+              "damage": "",
+              "damageType": "",
+              "armor": "",
+              "condition": ""
+            },
+            {
+              "step": 3,
+              "name": "",
+              "action": "",
+              "check": "",
+              "checkType": "",
+              "range": "",
+              "description": "",
+              "duration": "",
+              "damage": "",
+              "damageType": "",
+              "armor": "",
+              "condition": ""
+            },
+            {
+              "step": 4,
+              "name": "",
+              "action": "",
+              "check": "",
+              "checkType": "",
+              "range": "",
+              "description": "",
+              "duration": "",
+              "damage": "",
+              "damageType": "",
+              "armor": "",
+              "condition": ""
+            },
+            {
+              "step": 5,
+              "name": "",
+              "action": "",
+              "check": "",
+              "checkType": "",
+              "range": "",
+              "description": "",
+              "duration": "",
+              "damage": "",
+              "damageType": "",
+              "armor": "",
+              "condition": ""
+            },
+            {
+              "step": 6,
+              "name": "",
+              "action": "",
+              "check": "",
+              "checkType": "",
+              "range": "",
+              "description": "",
+              "duration": "",
+              "damage": "",
+              "damageType": "",
+              "armor": "",
+              "condition": ""
+            },
+            {
+              "step": 7,
+              "name": "",
+              "action": "",
+              "check": "",
+              "checkType": "",
+              "range": "",
+              "description": "",
+              "duration": "",
+              "damage": "",
+              "damageType": "",
+              "armor": "",
+              "condition": ""
+            },
+            {
+              "step": 8,
+              "name": "",
+              "action": "",
+              "check": "",
+              "checkType": "",
+              "range": "",
+              "description": "",
+              "duration": "",
+              "damage": "",
+              "damageType": "",
+              "armor": "",
+              "condition": ""
+            },
+            {
+              "step": 9,
+              "name": "",
+              "action": "",
+              "check": "",
+              "checkType": "",
+              "range": "",
+              "description": "",
+              "duration": "",
+              "damage": "",
+              "damageType": "",
+              "armor": "",
+              "condition": ""
+            },
+            {
+              "step": 10,
+              "name": "",
+              "action": "",
+              "check": "",
+              "checkType": "",
+              "range": "",
+              "description": "",
+              "duration": "",
+              "damage": "",
+              "damageType": "",
+              "armor": "",
+              "condition": ""
+            }
+          ]
+        },
+        "draft": true
+      },
+      {
+        "class": "mage",
+        "name": "Spellnegate",
+        "origin": "void",
+        "desc": "Negate spell words and origins.",
+        "path": {
+          "steps": []
+        },
+        "talent": {
+          "steps": [
+            {
+              "step": 0,
+              "name": "",
+              "action": "",
+              "check": "",
+              "checkType": "",
+              "range": "",
+              "description": "",
+              "duration": "",
+              "damage": "",
+              "damageType": "",
+              "armor": "",
+              "condition": ""
+            },
+            {
+              "step": 1,
+              "name": "",
+              "action": "",
+              "check": "",
+              "checkType": "",
+              "range": "",
+              "description": "",
+              "duration": "",
+              "damage": "",
+              "damageType": "",
+              "armor": "",
+              "condition": ""
+            },
+            {
+              "step": 2,
+              "name": "",
+              "action": "",
+              "check": "",
+              "checkType": "",
+              "range": "",
+              "description": "",
+              "duration": "",
+              "damage": "",
+              "damageType": "",
+              "armor": "",
+              "condition": ""
+            },
+            {
+              "step": 3,
+              "name": "",
+              "action": "",
+              "check": "",
+              "checkType": "",
+              "range": "",
+              "description": "",
+              "duration": "",
+              "damage": "",
+              "damageType": "",
+              "armor": "",
+              "condition": ""
+            },
+            {
+              "step": 4,
+              "name": "",
+              "action": "",
+              "check": "",
+              "checkType": "",
+              "range": "",
+              "description": "",
+              "duration": "",
+              "damage": "",
+              "damageType": "",
+              "armor": "",
+              "condition": ""
+            },
+            {
+              "step": 5,
+              "name": "",
+              "action": "",
+              "check": "",
+              "checkType": "",
+              "range": "",
+              "description": "",
+              "duration": "",
+              "damage": "",
+              "damageType": "",
+              "armor": "",
+              "condition": ""
+            },
+            {
+              "step": 6,
+              "name": "",
+              "action": "",
+              "check": "",
+              "checkType": "",
+              "range": "",
+              "description": "",
+              "duration": "",
+              "damage": "",
+              "damageType": "",
+              "armor": "",
+              "condition": ""
+            },
+            {
+              "step": 7,
+              "name": "",
+              "action": "",
+              "check": "",
+              "checkType": "",
+              "range": "",
+              "description": "",
+              "duration": "",
+              "damage": "",
+              "damageType": "",
+              "armor": "",
+              "condition": ""
+            },
+            {
+              "step": 8,
+              "name": "",
+              "action": "",
+              "check": "",
+              "checkType": "",
+              "range": "",
+              "description": "",
+              "duration": "",
+              "damage": "",
+              "damageType": "",
+              "armor": "",
+              "condition": ""
+            },
+            {
+              "step": 9,
+              "name": "",
+              "action": "",
+              "check": "",
+              "checkType": "",
+              "range": "",
+              "description": "",
+              "duration": "",
+              "damage": "",
+              "damageType": "",
+              "armor": "",
+              "condition": ""
+            },
+            {
+              "step": 10,
+              "name": "",
+              "action": "",
+              "check": "",
+              "checkType": "",
+              "range": "",
+              "description": "",
+              "duration": "",
+              "damage": "",
+              "damageType": "",
+              "armor": "",
+              "condition": ""
+            }
+          ]
+        },
+        "draft": true
       }
     ]
   }

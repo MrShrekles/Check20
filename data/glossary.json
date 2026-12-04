@@ -1,164 +1,171 @@
 [
   {
-    "term": "Bleeding",
-    "type": "condition",
-    "category": "Corpus",
-    "definition": "Cannot recover wounds or receive healing.",
-    "duration": "Lasts 1 minute"
+    "term": "Action",
+    "type": "action",
+    "category": "Action Economy",
+    "definition": "The primary activity on your turn - attacking, casting a spell, etc. Generally one per turn."
   },
   {
-    "term": "Broken",
-    "type": "condition",
-    "category": "Corpus",
-    "definition": "Physical Disadvantage.",
-    "duration": "Lasts 6 weeks"
+    "term": "Half-Action",
+    "type": "action",
+    "category": "Action Economy",
+    "definition": "A smaller action. Two Half-Actions can replace one full Action."
   },
   {
-    "term": "Concussion",
-    "type": "condition",
-    "category": "Corpus",
-    "definition": "Mental Disadvantage; Spellcasting Disadvantage.",
-    "duration": "Until a Long Rest"
+    "term": "Off-Action",
+    "type": "action",
+    "category": "Action Economy",
+    "definition": "A quick reaction usable on or off your turn without spending your main action."
   },
   {
-    "term": "Coughing",
-    "type": "condition",
-    "category": "Corpus",
-    "definition": "Mental Disadvantage.",
-    "duration": "Until a Press On or irritant is removed"
+    "term": "Free-Action",
+    "type": "action",
+    "category": "Action Economy",
+    "definition": "Minor tasks or brief communication that do not consume any part of your action economy."
   },
   {
-    "term": "Dislocation",
-    "type": "condition",
-    "category": "Corpus",
-    "definition": "Physical Disadvantage.",
-    "duration": "Off-Action Survival Check, or until a Long Rest"
+    "term": "Attack",
+    "type": "action",
+    "category": "Action",
+    "definition": "Make a melee or ranged attack against a creature or object within range."
   },
   {
-    "term": "Pinned",
-    "type": "condition",
-    "category": "Corpus",
-    "definition": "Cannot move; restrained by an object or creature.",
-    "duration": "Off-Action Physical Check"
+    "term": "Stealth",
+    "type": "action",
+    "category": "Action",
+    "definition": "Make a Stealth check. If successful, you are unseen and your next attack has Advantage."
   },
   {
-    "term": "Prone",
-    "type": "condition",
-    "category": "Corpus",
-    "definition": "Disadvantage on ranged attacks; advantage for melee attacks against you.",
-    "duration": "Requires 15ft of movement to stand"
+    "term": "Unarmed Strike",
+    "type": "action",
+    "category": "Action",
+    "definition": "Action or Off-Action: Make an Agility or Strength check to deal 2 Impact damage."
   },
   {
-    "term": "Slowed",
-    "type": "condition",
-    "category": "Corpus",
-    "definition": "Movement halved.",
-    "duration": "Until source is removed or until the end of your next turn"
+    "term": "Dash",
+    "type": "action",
+    "category": "Action",
+    "definition": "Gain movement equal to your Movement until the end of your turn."
   },
   {
-    "term": "Blind",
-    "type": "condition",
-    "category": "Cognition",
-    "definition": "Disadvantage on attack checks; attacks against you have advantage.",
-    "duration": "Off-Action removal unless permanent"
+    "term": "Seize",
+    "type": "action",
+    "category": "Action",
+    "definition": "Grab or hold. As an Action, target a creature up to one size larger than you and make opposed Strength or Agility checks. On a success the target takes the Pinned condition. You may Seize again on your next turn: on a success you take the Pinned condition and the creature takes the Constrained condition. The creature can repeat the check on its turns to escape."
   },
   {
-    "term": "Charmed",
-    "type": "condition",
-    "category": "Cognition",
-    "definition": "Mental Disadvantage; cannot attack the source of the charm.",
-    "duration": "Ends based on the charm's source"
+    "term": "Cast a Spell",
+    "type": "action",
+    "category": "Action",
+    "definition": "Casting a spell is an Action. It needs full use of your hands and speech to incant and bring about the magic of the universe. Every spell has an Origin, and spells usually cost Mana. Make a spellcasting check (usually Spirit)."
   },
   {
-    "term": "Confused",
-    "type": "condition",
-    "category": "Cognition",
-    "definition": "Mental Disadvantage; attacks against you have +1.",
-    "duration": "Until end of next turn"
+    "term": "Administer a Potion",
+    "type": "action",
+    "category": "Action",
+    "definition": "Have another creature drink a potion or tonic as an Action. Drinking one yourself is a Half-Action (see Drink a Potion)."
   },
   {
-    "term": "Deaf",
-    "type": "condition",
-    "category": "Cognition",
-    "definition": "Stealth Disadvantage; Provoke Disadvantage.",
-    "duration": "Until end of next turn"
+    "term": "Disengage",
+    "type": "action",
+    "category": "Half-Action",
+    "definition": "As a Half-Action, move without triggering Provoke."
   },
   {
-    "term": "Fear",
-    "type": "condition",
-    "category": "Cognition",
-    "definition": "Must dash away or hide until the end of your next turn. Cannot be triggered by the same source twice.",
-    "duration": "Ends if you cannot see the source until the start of your next turn"
+    "term": "Drink a Potion",
+    "type": "action",
+    "category": "Half-Action",
+    "definition": "Drink a potion or tonic yourself as a Half-Action. Giving one to another creature is an Action (see Administer a Potion)."
   },
   {
-    "term": "Intangible",
-    "type": "condition",
-    "category": "Special",
-    "definition": "Immune to physical damage. Cannot attack non-intangible creatures. Cannot move through inorganic material. Half Movement.",
-    "duration": "Ends after the effect's duration or through magical disruption"
+    "term": "Help",
+    "type": "action",
+    "category": "Half-Action",
+    "definition": "Give a nearby creature +1 to their next check."
   },
   {
-    "term": "Invisible",
-    "type": "condition",
-    "category": "Special",
-    "definition": "Cannot be targeted by Provoke; checks against you have disadvantage.",
-    "duration": "Ends after making an aggressive action or when revealed by powder or oil"
+    "term": "Disarm",
+    "type": "action",
+    "category": "Half-Action",
+    "definition": "Make an opposed Strength or Agility check to disarm a creature."
   },
   {
-    "term": "Constrained",
-    "type": "condition",
-    "category": "Major",
-    "definition": "Cannot make attack actions; attacks against you have advantage.",
-    "duration": "Off-Action removal if possible; escape from restraints"
+    "term": "Pick up an Item",
+    "type": "action",
+    "category": "Half-Action",
+    "definition": "Pick up an item within reach."
   },
   {
-    "term": "Death",
-    "type": "condition",
-    "category": "Major",
-    "definition": "Character dies and cannot interact with the living world.",
-    "duration": "An ally may touch you before the end of their next turn and make a Mental check to return you to Injured. Otherwise only resurrection magic can remove this condition."
+    "term": "Use an Object",
+    "type": "action",
+    "category": "Half-Action",
+    "definition": "Interact with objects like levers or buttons."
   },
   {
-    "term": "Exhaustion",
-    "type": "condition",
-    "category": "Major",
-    "definition": "-3 on all checks; movement halved.",
-    "duration": "Persists until a Long Rest, magical recovery, or specific intervention"
+    "term": "Stances",
+    "type": "action",
+    "category": "Half-Action",
+    "definition": "Choose a combat stance lasting until your next turn: Advantage Stance (gain advantage on your next attack), Disadvantage Stance (give disadvantage to enemies attacking you or allies within Reach), or Guard Stance (when a creature attacks you, Provoke without using an Off-Action once; on all failed attacks, you may also Provoke at disadvantage)."
   },
   {
-    "term": "Exhausted",
-    "type": "condition",
-    "category": "Major",
-    "definition": "-3 on all checks; movement halved.",
-    "duration": "Persists until a Long Rest, magical recovery, or specific intervention"
+    "term": "Rally",
+    "type": "action",
+    "category": "Half-Action",
+    "definition": "Spend 1 loyalty you have with a nearby creature. That creature gains an extra Off-Action this round."
   },
   {
-    "term": "Exposed",
-    "type": "condition",
-    "category": "Major",
-    "definition": "Take double damage.",
-    "duration": "Until end of next turn"
+    "term": "Got Your Back",
+    "type": "action",
+    "category": "Half-Action",
+    "definition": "Spend any amount of loyalty you have with a nearby creature. That creature gains a bonus equal to the loyalty spent on their next check."
   },
   {
-    "term": "Injured",
-    "type": "condition",
-    "category": "Major",
-    "definition": "At 0 wounds, any further damage causes immediate Death.",
-    "duration": "Healing removes the condition. Excess damage does not carry over unless the Narrator determines instant death."
+    "term": "Provoke",
+    "type": "mechanic",
+    "category": "Off-Action",
+    "definition": "An Off-Action. Triggered when a creature misses an attack against you, or willingly moves out of your melee range without Disengaging. Make a counterattack against it."
   },
   {
-    "term": "Stunned",
-    "type": "condition",
-    "category": "Major",
-    "definition": "-3 on all checks; movement halved.",
-    "duration": "Until end of next turn or Press On"
+    "term": "Block",
+    "type": "action",
+    "category": "Off-Action",
+    "definition": "If you have Armor from a shield, as an Off-Action reduce incoming damage by half."
   },
   {
-    "term": "Unconscious",
-    "type": "condition",
-    "category": "Major",
-    "definition": "Unable to act; vulnerable to critical hits and Finishers.",
-    "duration": "Ends after a set duration, damage taken, or Off-Action ally assistance"
+    "term": "Disrupt",
+    "type": "action",
+    "category": "Off-Action",
+    "definition": "As an Off-Action, make an Agility, Strength, Influence or Stealth check to reduce a check by 4."
+  },
+  {
+    "term": "Demoralize",
+    "type": "action",
+    "category": "Off-Action",
+    "definition": "As an Off-Action, target a creature at half health or less, or of PL 6 or lower. Make contested Influence or Intellect checks. If you succeed, the creature takes the Fear condition."
+  },
+  {
+    "term": "Switch Weapons",
+    "type": "action",
+    "category": "Off-Action",
+    "definition": "Drop a weapon and draw another."
+  },
+  {
+    "term": "Toss an Item",
+    "type": "action",
+    "category": "Off-Action",
+    "definition": "Toss a non-Hefty item you hold to a creature within Short range. Throwing an item to hit a creature is an attack."
+  },
+  {
+    "term": "Press On",
+    "type": "action",
+    "category": "Rest",
+    "definition": "After combat: regain 1 class resource and 1 Mana, repair armor (1d6 + Crafting), heal (1d6 + Survival), and remove all conditions lasting 1 minute or less. Usable twice per day, not consecutively."
+  },
+  {
+    "term": "Long Rest",
+    "type": "action",
+    "category": "Rest",
+    "definition": "10 hours of uninterrupted downtime. Fully restores wounds, class resources, and Mana. Repairs armor to at least half. Removes conditions lasting one day or less."
   },
   {
     "term": "Agility",
@@ -230,7 +237,13 @@
     "term": "Armor",
     "type": "resource",
     "category": "Character",
-    "definition": "Absorbs damage before wounds. Repaired via Crafting on Press On, or restored to at least half on Long Rest."
+    "definition": "When you take damage, reduce your Armor first. You can repair your Armor for 1d6 over 1 hour with a successful Crafting check. It is also repaired on a Press On and a Long Rest. Armor is the total of all your armor, including shields and spell effects that add armor."
+  },
+  {
+    "term": "Class Resource",
+    "type": "resource",
+    "category": "Character",
+    "definition": "Given to your character by your class or by class options such as a Path or Talent. Most class resources are replenished on a Long Rest, and some on a Press On."
   },
   {
     "term": "Mana",
@@ -239,28 +252,28 @@
     "definition": "Magical energy used to cast spells. Every 2 Spirit grants 1 Max Mana. Restored on Press On and Long Rest."
   },
   {
-    "term": "Class Resource",
-    "type": "resource",
-    "category": "Character",
-    "definition": "A limited per-class pool that powers special abilities. Replenished by Press On or Long Rest."
-  },
-  {
-    "term": "Bolster",
-    "type": "resource",
-    "category": "Character",
-    "definition": "A class resource charge used to amplify effects. Spending it triggers stronger outcomes in certain abilities."
-  },
-  {
     "term": "Bulk",
     "type": "resource",
     "category": "Character",
-    "definition": "Measures the weight and encumbrance of carried items. Exceeding your Strength in Bulk causes Pinned; exceeding 2x Strength adds Exhaustion."
+    "definition": "A creature can carry Bulk equal to 1 plus their Strength check. A backpack usually adds 5 to your Bulk limit. Ammunition, gold and other consumables often have no Bulk. Carrying more than your limit causes Pinned; more than double adds Exhaustion."
   },
   {
-    "term": "Loyalty",
-    "type": "resource",
-    "category": "Social",
-    "definition": "A scale from -5 (Hostile) to +5 (Devoted) tracking trust with NPCs and factions. Starts at 0 (Neutral). Shifts through meaningful actions, gifts, and betrayals."
+    "term": "Path",
+    "type": "setting",
+    "category": "Character",
+    "definition": "Each Path has an initial feature and 10 progression steps. Each step costs 20 XP and must be taken in order. See Talent."
+  },
+  {
+    "term": "Talent",
+    "type": "setting",
+    "category": "Character",
+    "definition": "Each Talent has an initial feature and 10 progression steps. Each step costs 20 XP and can be taken in any order. See Path."
+  },
+  {
+    "term": "Progression",
+    "type": "mechanic",
+    "category": "Character",
+    "definition": "At each Path or Talent Progression Step, gain one of: +1 to any check (max 15), +1 Mana, or +1 Class Resource."
   },
   {
     "term": "Advantage",
@@ -290,37 +303,25 @@
     "term": "Group Check",
     "type": "mechanic",
     "category": "Rolls",
-    "definition": "The whole party attempts the same action. Total successes needed equal the number of participants."
+    "definition": "When the Narrator calls for a group check, they set the number of successes needed to continue. Usually that equals the number of characters in the party."
   },
   {
     "term": "Critical Success",
     "type": "mechanic",
     "category": "Rolls",
-    "definition": "An extreme high roll. In combat: double damage, a bonus damage table roll, or instantly finishing a weakened foe. Outside combat: perfect timing or bonus information."
+    "definition": "An extreme high roll. Double all the damage of the attack, including damage table values. On checks outside combat, make the situation more glorious."
   },
   {
     "term": "Critical Failure",
     "type": "mechanic",
     "category": "Rolls",
-    "definition": "An extreme low roll. In combat: half damage, a weapon slip, or a new complication. Spells may backfire or fizzle."
+    "definition": "An extreme low roll. If the total still succeeds, the Narrator chooses whether the attack is halved or fails."
   },
   {
     "term": "Stress Push",
     "type": "mechanic",
     "category": "Rolls",
-    "definition": "Non-Action: take 4 stress damage to gain +3 on a low roll."
-  },
-  {
-    "term": "Progression",
-    "type": "mechanic",
-    "category": "Character",
-    "definition": "At each Path Progression Step, gain one of: +1 to any check (max 15), +1 Mana, or +1 Class Resource."
-  },
-  {
-    "term": "Provoke",
-    "type": "mechanic",
-    "category": "Combat",
-    "definition": "Triggered when a creature misses an attack or willingly moves out of melee range without Disengaging. Grants the target a counterattack."
+    "definition": "As a Free-Action in response to a failed roll, take 4 damage to increase the check by 3, only to bring the total up to 15."
   },
   {
     "term": "Initiative",
@@ -329,22 +330,16 @@
     "definition": "Determines turn order in combat. Roll a d20 + Agility; highest goes first."
   },
   {
-    "term": "Morale Check",
-    "type": "mechanic",
-    "category": "Combat",
-    "definition": "A check made by enemies and NPCs when threatened. A failed check may cause them to flee combat."
-  },
-  {
     "term": "Called Shot",
     "type": "mechanic",
     "category": "Combat",
-    "definition": "When you make an attack, you may choose to suffer a -10 penalty to the attack check. If the attack succeeds, inflict a chosen non-major condition instead of dealing damage. Then per success deal the damage you would have inflicted"
+    "definition": "Make an attack or check with a -10 and choose a logical non-major condition to inflict instead of damage. On a success you inflict the condition. Then, per additional success, deal the damage and roll damage tables as normal."
   },
   {
     "term": "Finisher",
     "type": "mechanic",
     "category": "Combat",
-    "definition": "Instantly eliminate a helpless, sleeping, or completely unaware foe without full combat. Cannot be used on an active or aware opponent."
+    "definition": "If a creature is completely Locked Out, Pinned and Constrained, or gives up, you can choose to use a finisher. It usually takes an Action and has a scene to go with it. It can be as simple as slitting a throat, an execution shot to the back of the head, or a quick suffocation."
   },
   {
     "term": "Cover",
@@ -353,172 +348,213 @@
     "definition": "Half cover: Disadvantage to hit the target. Full cover: target cannot be targeted at all."
   },
   {
-    "term": "Surprise Turn",
+    "term": "Stealth Approach",
     "type": "mechanic",
     "category": "Combat",
-    "definition": "When attacking from stealth, gain one extra action on the first turn. Reveals your position unless an ability says otherwise."
+    "definition": "If you approach a creature after a Stealth check, you have Advantage on your next check against it and gain an additional Half-Action."
   },
   {
     "term": "Knockback",
     "type": "mechanic",
-    "category": "Combat",
+    "category": "Roll Table",
     "definition": "A damage result that pushes the target a set distance (10ft or 20ft depending on the source)."
   },
   {
     "term": "Cleave",
     "type": "mechanic",
-    "category": "Combat",
-    "definition": "A damage result that causes your attack to also strike creatures adjacent to your original target."
+    "category": "Roll Table",
+    "definition": "Deal half damage to all creatures in melee range."
   },
   {
     "term": "Feint",
     "type": "mechanic",
-    "category": "Combat",
+    "category": "Roll Table",
     "definition": "A damage result that lets you take a Stance, repositioning your combat advantage."
   },
   {
     "term": "Disarm",
     "type": "mechanic",
-    "category": "Combat",
-    "definition": "Knock a weapon from a creature's hand. As a Half-Action: make an opposed Strength or Agility check. Also a possible damage result from Slashing and Thunder attacks."
+    "category": "Roll Table",
+    "definition": "As a Half-Action, make an opposed Strength or Agility check to knock a weapon from a creature's hand."
   },
   {
     "term": "Siphon",
     "type": "mechanic",
-    "category": "Combat",
-    "definition": "A damage result: deal half the rolled damage and restore that amount to yourself as wounds."
+    "category": "Roll Table",
+    "definition": "Receive half the damage dealt as healing."
   },
   {
-    "term": "Raise upon Death",
+    "term": "Raise on Death",
     "type": "mechanic",
-    "category": "Combat",
-    "definition": "A damage result: a slain creature rises under the attacker's control or as an undead."
+    "category": "Roll Table",
+    "definition": "Mark a creature. If it dies or is slain within 1 minute, it becomes undead with half its PL for 1 minute."
   },
   {
-    "term": "Evil Banishment",
+    "term": "Banishment",
     "type": "mechanic",
-    "category": "Combat",
-    "definition": "A damage result: force evil or undead creatures to be banished or driven back from the area."
+    "category": "Roll Table",
+    "definition": "A non-native creature is sent to its home realm: a Vozian origin to Ordealis, Divine to Celestia, Death to Eclipse, and so on."
   },
   {
-    "term": "Action",
-    "type": "action",
-    "category": "Action Economy",
-    "definition": "The primary activity on your turn - attacking, casting a spell, etc. Generally one per turn."
+    "term": "Bleeding",
+    "type": "condition",
+    "category": "Corpus",
+    "definition": "Cannot recover wounds or receive healing.",
+    "duration": "Lasts 1 minute"
   },
   {
-    "term": "Half-Action",
-    "type": "action",
-    "category": "Action Economy",
-    "definition": "A smaller action. Two Half-Actions can replace one full Action."
+    "term": "Broken",
+    "type": "condition",
+    "category": "Corpus",
+    "definition": "Physical Disadvantage.",
+    "duration": "Lasts 6 weeks"
   },
   {
-    "term": "Off-Action",
-    "type": "action",
-    "category": "Action Economy",
-    "definition": "A quick reaction usable on or off your turn without spending your main action."
+    "term": "Concussion",
+    "type": "condition",
+    "category": "Corpus",
+    "definition": "Mental Disadvantage; Spellcasting Disadvantage.",
+    "duration": "Until a Long Rest"
   },
   {
-    "term": "Free-Action",
-    "type": "action",
-    "category": "Action Economy",
-    "definition": "Minor tasks or brief communication that do not consume any part of your action economy."
+    "term": "Coughing",
+    "type": "condition",
+    "category": "Corpus",
+    "definition": "Mental Disadvantage.",
+    "duration": "Until a Press On or irritant is removed"
   },
   {
-    "term": "Attack",
-    "type": "action",
-    "category": "Action",
-    "definition": "Make a melee or ranged attack against a creature or object within range."
+    "term": "Dislocation",
+    "type": "condition",
+    "category": "Corpus",
+    "definition": "Physical Disadvantage.",
+    "duration": "Off-Action Survival Check, or until a Long Rest"
   },
   {
-    "term": "Unarmed Strike",
-    "type": "action",
-    "category": "Action",
-    "definition": "Action or Off-Action: Make an Agility or Strength check to deal 2 Impact damage."
+    "term": "Pinned",
+    "type": "condition",
+    "category": "Corpus",
+    "definition": "Cannot move; restrained by an object or creature.",
+    "duration": "Off-Action Physical Check"
   },
   {
-    "term": "Dash",
-    "type": "action",
-    "category": "Action",
-    "definition": "Use your action to double your movement distance for the turn."
+    "term": "Prone",
+    "type": "condition",
+    "category": "Corpus",
+    "definition": "Ranged attacks against you have disadvantage; melee attacks against you have advantage.",
+    "duration": "Requires 15ft of movement to stand"
   },
   {
-    "term": "Grab or Hold",
-    "type": "action",
-    "category": "Action",
-    "definition": "Make an opposed Strength check to impose the Pinned condition on a creature."
+    "term": "Slowed",
+    "type": "condition",
+    "category": "Corpus",
+    "definition": "Movement halved.",
+    "duration": "Until source is removed or until the end of your next turn"
   },
   {
-    "term": "Cast a Spell",
-    "type": "action",
-    "category": "Action",
-    "definition": "Requires sound, movement, and a spellcasting check (usually Spirit). Costs Mana."
+    "term": "Blind",
+    "type": "condition",
+    "category": "Cognition",
+    "definition": "Disadvantage on attack checks; attacks against you have advantage.",
+    "duration": "Off-Action removal unless permanent"
   },
   {
-    "term": "Administer a Potion",
-    "type": "action",
-    "category": "Action",
-    "definition": "Give a potion to a downed ally as a full action. Drinking a potion yourself is a Half-Action."
+    "term": "Charmed",
+    "type": "condition",
+    "category": "Cognition",
+    "definition": "Mental Disadvantage; cannot attack the source of the charm.",
+    "duration": "Ends based on the charm's source"
   },
   {
-    "term": "Disengage",
-    "type": "action",
-    "category": "Half-Action",
-    "definition": "Move out of a creature's melee range without triggering Provoke."
+    "term": "Confused",
+    "type": "condition",
+    "category": "Cognition",
+    "definition": "Mental Disadvantage; attacks against you have +1.",
+    "duration": "Until end of next turn"
   },
   {
-    "term": "Help",
-    "type": "action",
-    "category": "Half-Action",
-    "definition": "Give a nearby creature +1 to their next check."
+    "term": "Deaf",
+    "type": "condition",
+    "category": "Cognition",
+    "definition": "Stealth Disadvantage; Provoke Disadvantage.",
+    "duration": "Until end of next turn"
   },
   {
-    "term": "Stances",
-    "type": "action",
-    "category": "Half-Action",
-    "definition": "Choose a combat stance lasting until your next turn: Advantage Stance (gain advantage on your next attack), Disadvantage Stance (give disadvantage to enemies attacking you or allies within Reach), or Guard Stance (when a creature attacks you, Provoke without using an Off-Action once; on all failed attacks, you may also Provoke at disadvantage)."
+    "term": "Fear",
+    "type": "condition",
+    "category": "Cognition",
+    "definition": "Must dash away or hide until the end of your next turn. Cannot be triggered by the same source twice.",
+    "duration": "Ends if you cannot see the source until the start of your next turn"
   },
   {
-    "term": "Reaction",
-    "type": "action",
-    "category": "Off-Action",
-    "definition": "A special action taken out of turn, such as an opportunity attack or a response to a trigger."
+    "term": "Constrained",
+    "type": "condition",
+    "category": "Major",
+    "definition": "Cannot make attack actions; attacks against you have advantage.",
+    "duration": "Off-Action removal if possible; escape from restraints"
   },
   {
-    "term": "Block",
-    "type": "action",
-    "category": "Off-Action",
-    "definition": "Reduce incoming melee damage by half using a shield."
+    "term": "Death",
+    "type": "condition",
+    "category": "Major",
+    "definition": "Character dies and cannot interact with the living world.",
+    "duration": "An ally may touch you before the end of their next turn and make a Mental check to return you to Injured. Otherwise only resurrection magic can remove this condition."
   },
   {
-    "term": "Disrupt",
-    "type": "action",
-    "category": "Off-Action",
-    "definition": "Impose Disadvantage on an enemy's attack with a successful check."
+    "term": "Exhaustion",
+    "type": "condition",
+    "category": "Major",
+    "definition": "-3 on all checks; movement halved.",
+    "duration": "Persists until a Long Rest, magical recovery, or specific intervention"
   },
   {
-    "term": "Demoralize",
-    "type": "action",
-    "category": "Off-Action",
-    "definition": "Force enemies to make a Morale Check using an Influence (Intimidate) roll."
+    "term": "Exhausted",
+    "type": "condition",
+    "category": "Major",
+    "definition": "-3 on all checks; movement halved.",
+    "duration": "Persists until a Long Rest, magical recovery, or specific intervention"
   },
   {
-    "term": "Drink Something",
-    "type": "action",
-    "category": "Off-Action",
-    "definition": "Drink or hand off a potion as an Off-Action."
+    "term": "Exposed",
+    "type": "condition",
+    "category": "Major",
+    "definition": "Take double damage.",
+    "duration": "Until end of next turn"
   },
   {
-    "term": "Press On",
-    "type": "action",
-    "category": "Rest",
-    "definition": "After combat: regain 1 class resource and 1 Mana, repair armor (1d6 + Crafting), heal (1d6 + Survival), and remove all conditions lasting 1 minute or less. Usable twice per day, not consecutively."
+    "term": "Injured",
+    "type": "condition",
+    "category": "Major",
+    "definition": "At 0 wounds, any further damage causes immediate Death.",
+    "duration": "Healing removes the condition. Excess damage does not carry over unless the Narrator determines instant death."
   },
   {
-    "term": "Long Rest",
-    "type": "action",
-    "category": "Rest",
-    "definition": "10 hours of uninterrupted downtime. Fully restores wounds, class resources, and Mana. Repairs armor to at least half. Removes conditions lasting one day or less."
+    "term": "Stunned",
+    "type": "condition",
+    "category": "Major",
+    "definition": "-3 on all checks; movement halved.",
+    "duration": "Until end of next turn or Press On"
+  },
+  {
+    "term": "Unconscious",
+    "type": "condition",
+    "category": "Major",
+    "definition": "Unable to act; vulnerable to critical hits and Finishers.",
+    "duration": "Ends after a set duration, damage taken, or Off-Action ally assistance"
+  },
+  {
+    "term": "Intangible",
+    "type": "condition",
+    "category": "Special",
+    "definition": "Immune to physical damage. Cannot attack non-intangible creatures. Cannot move through inorganic material. Half Movement.",
+    "duration": "Ends after the effect's duration or through magical disruption"
+  },
+  {
+    "term": "Invisible",
+    "type": "condition",
+    "category": "Special",
+    "definition": "Cannot be targeted by Provoke; checks against you have disadvantage.",
+    "duration": "Ends after making an aggressive action or when revealed by powder or oil"
   },
   {
     "term": "Melee Range",
@@ -578,7 +614,7 @@
     "term": "Teleport",
     "type": "movement",
     "category": "Movement",
-    "definition": "Move to another unoccupied space without provoking. Only available to certain creatures or abilities."
+    "definition": "Move to another unoccupied space without provoking. Only available to certain creatures or abilities. Deals 1 Psychic damage to Dragon origin creatures."
   },
   {
     "term": "Tiny",
@@ -590,43 +626,91 @@
     "term": "Small",
     "type": "size",
     "category": "Size",
-    "definition": "1-4ft. Examples: gnomes, goblins, Klienkin."
+    "definition": "1-4ft. Examples: gnomes, goblins, Kleinkin."
   },
   {
     "term": "Medium",
     "type": "size",
     "category": "Size",
-    "definition": "5-7ft. Examples: humans, beastfolk."
+    "definition": "5-9ft. Examples: humans, beastfolk."
   },
   {
     "term": "Large",
     "type": "size",
     "category": "Size",
-    "definition": "8-15ft. Examples: ogres, dire bears, golem enforcers."
+    "definition": "10-19ft. Examples: ogres, dire bears, golem enforcers."
   },
   {
     "term": "Giant",
     "type": "size",
     "category": "Size",
-    "definition": "15-25ft. Examples: clockwork titans."
+    "definition": "20-99ft. Examples: clockwork titans."
   },
   {
     "term": "Monolithic",
     "type": "size",
     "category": "Size",
-    "definition": "25-100ft. Examples: war zeppelins, cathedral domes."
+    "definition": "100-299ft. Examples: war zeppelins, cathedral domes."
   },
   {
     "term": "Environmental",
     "type": "size",
     "category": "Size",
-    "definition": "Over 100ft. Examples: floating citadels, mountain elementals."
+    "definition": "300-2000ft and beyond. Examples: floating citadels, mountain elementals."
   },
   {
     "term": "Narrator",
     "type": "setting",
     "category": "Roles",
     "definition": "The game master in Check20. Creates the world, controls NPCs, runs scenes, and responds to player actions."
+  },
+  {
+    "term": "Player",
+    "type": "setting",
+    "category": "Roles",
+    "definition": "A person at the table controlling a character."
+  },
+  {
+    "term": "The Party",
+    "type": "setting",
+    "category": "Roles",
+    "definition": "The players' characters who travel as a group. They are innately drawn to each other, and loyalty between party members never drops below Neutral."
+  },
+  {
+    "term": "Creature",
+    "type": "setting",
+    "category": "Roles",
+    "definition": "A living thing a character or effect can target or interact with."
+  },
+  {
+    "term": "Minion",
+    "type": "setting",
+    "category": "Roles",
+    "definition": "A creature summoned by a player character. It can take 1 Action on its turn. If minions make checks during a Group Check, the successes needed rise by the number of minions used."
+  },
+  {
+    "term": "Loyalty",
+    "type": "resource",
+    "category": "Social",
+    "definition": "Trust you track with each creature or faction you know, from -5 (Hostile) to +5 (Devoted), starting at 0 (Neutral). With party members it never drops below 0; Minions have none. Gain it with each at most once per long rest, and spend it only on the one it is with."
+  },
+  {
+    "term": "Loyalty Scene",
+    "type": "mechanic",
+    "category": "Social",
+    "definition": "During a long rest, play a scene one-on-one or as a group. The players set the scene and choose who rolls: one roll for everyone, or each their own. A success gains +1 loyalty with the others in it; every 5 over DC 15 is an extra degree."
+  },
+  {
+    "term": "Call in a Favor",
+    "type": "action",
+    "category": "Social",
+    "definition": "Downtime. Spend loyalty you have with an NPC or faction to have them do something for you. The Narrator sets the cost based on the risk to them."
+  },
+  {
+    "term": "Downtime",
+    "type": "setting",
+    "category": "Gameplay",
+    "definition": "Time between adventures used for training, business, recovery, and personal projects. Especially important for Merchant characters."
   },
   {
     "term": "Shek",
@@ -639,24 +723,6 @@
     "type": "setting",
     "category": "World",
     "definition": "The in-world unit of distance, abbreviated ft. Slightly smaller than a foot. Use \"ferns\" at the table for short."
-  },
-  {
-    "term": "Path",
-    "type": "setting",
-    "category": "Character",
-    "definition": "A character's chosen specialization within their Class. Defines the step-by-step progression of abilities."
-  },
-  {
-    "term": "Talent",
-    "type": "setting",
-    "category": "Character",
-    "definition": "A further specialization within a Path, fine-tuning a character's role and unique capabilities."
-  },
-  {
-    "term": "Downtime",
-    "type": "setting",
-    "category": "Gameplay",
-    "definition": "Time between adventures used for training, business, recovery, and personal projects. Especially important for Merchant characters."
   },
   {
     "term": "1 Hand",
@@ -686,13 +752,7 @@
     "term": "Hefty",
     "type": "property",
     "category": "Weapon",
-    "definition": "You can carry up to 2 Hefty items before becoming Pinned."
-  },
-  {
-    "term": "Reach",
-    "type": "property",
-    "category": "Weapon",
-    "definition": "Can attack targets up to 10 ft away."
+    "definition": "You can carry up to 2 Hefty items before becoming Pinned. A Hefty Pack lets you carry 1 more."
   },
   {
     "term": "Thrown",
@@ -740,24 +800,6 @@
     "term": "Firearm",
     "type": "property",
     "category": "Weapon",
-    "definition": "Produces a loud gunshot that may attract attention or trigger environmental reactions."
-  },
-  {
-    "term": "Loud",
-    "type": "property",
-    "category": "Weapon",
-    "definition": "Makes significant noise when used and automatically breaks stealth."
-  },
-  {
-    "term": "Tech",
-    "type": "property",
-    "category": "Weapon",
-    "definition": "Tied to the Tech Origin and may interact with abilities or effects that target Tech items."
-  },
-  {
-    "term": "Surprise",
-    "type": "property",
-    "category": "Weapon",
-    "definition": "Your first attack against an unaware target has advantage."
+    "definition": "Loud. Firing it makes a gunshot that breaks stealth and may attract attention or set off the surroundings."
   }
 ]

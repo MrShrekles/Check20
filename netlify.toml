@@ -1,0 +1,36 @@
+# The site is served straight from the repo root - there is no bundler and
+# nothing to compile. The build step only deletes what must not be published:
+# _archive/overlay/ is a shelved Electron app that shares this repo but must never be published
+# as part of the website.
+#
+# Netlify has no ignore file for static publishes, so the "build" is a delete.
+# It runs in Netlify's ephemeral clone and never touches the working tree.
+
+[build]
+  publish = "."
+  command = "rm -rf _archive/overlay data/.backups"
+
+[build.environment]
+  NODE_VERSION = "20"
+
+# The overlay reads data/manifest.json from a different origin, and Netlify
+# would otherwise cache the manifest long enough to hide a data update.
+[[headers]]
+  for = "/data/manifest.json"
+  [headers.values]
+    Cache-Control = "public, max-age=0, must-revalidate"
+    Access-Control-Allow-Origin = "*"
+
+[[headers]]
+  for = "/data/*"
+  [headers.values]
+    Access-Control-Allow-Origin = "*"
+
+# The short link a Narrator pastes into Discord: /j/ABC123 opens the Gaslight
+# table in player mode for that room. inviteUrl() in scripts/check20/invite.js
+# builds it. There is no such redirect on localhost or file:, so inviteUrl()
+# returns the long link there. A 302, so the target can change.
+[[redirects]]
+  from = "/j/:code"
+  to = "/gaslight/table.html?room=:code&mode=player"
+  status = 302

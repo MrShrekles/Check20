@@ -16,21 +16,6 @@ body[data-page-title="Curses & Diseases"] {
     background-attachment: fixed;
 }
 
-/* ── Search input sizing (species.css targets #species-search specifically) ── */
-.species-toolbar-main #curse-search {
-    flex: 1 1 140px;
-    min-width: 0;
-    font-size: .85rem;
-    padding: .3rem .6rem;
-}
-
-#curse-count {
-    font-size: .78rem;
-    color: var(--text-muted, #888);
-    white-space: nowrap;
-    flex-shrink: 0;
-}
-
 .curse-no-results {
     padding: 2rem;
     text-align: center;
@@ -41,9 +26,9 @@ body[data-page-title="Curses & Diseases"] {
 /* ── Intro panel ── */
 .curse-intro-panel {
     margin: .75rem var(--padding, 1rem);
-    background: var(--dark-2, #1a1a1a);
+    background: var(--surface, #1a1a1a);
     border: 1px solid rgba(255, 255, 255, .07);
-    border-radius: var(--border-radius, 4px);
+    border-radius: var(--radius-md, var(--radius-xs));
 }
 
 .curse-intro-panel summary {
@@ -66,14 +51,14 @@ body[data-page-title="Curses & Diseases"] {
     font-size: .78rem;
     text-transform: uppercase;
     letter-spacing: .07em;
-    color: var(--gold-2, #a87820);
+    color: var(--gold-dark, #a87820);
     margin: 0 0 .35rem;
 }
 
 .curse-intro-body p {
     font-size: .83rem;
     line-height: 1.6;
-    color: var(--text-cream, #e8dfc8);
+    color: var(--text-soft, #e8dfc8);
     margin: 0 0 .4rem;
 }
 
@@ -91,7 +76,7 @@ body[data-page-title="Curses & Diseases"] {
 
 /* ── Origin-colored group headers (source groups within a Curses/Diseases section) ── */
 #curse-sections .species-option-header {
-    color: color-mix(in srgb, var(--origin-accent, var(--text-cream)) 75%, white 25%);
+    color: color-mix(in srgb, var(--origin-accent, var(--text-soft)) 75%, white 25%);
     border-bottom-color: color-mix(in srgb, var(--origin-accent, #555) 45%, transparent);
     opacity: 1;
 }
@@ -111,7 +96,7 @@ body[data-page-title="Curses & Diseases"] {
 .curse-desc {
     font-size: var(--codex-effect-size, .85rem);
     line-height: var(--codex-lh, 1.6);
-    color: var(--text-cream, #e8dfc8);
+    color: var(--text-soft, #e8dfc8);
     margin: 0 0 .75rem;
 }
 
@@ -120,16 +105,16 @@ body[data-page-title="Curses & Diseases"] {
     font-size: var(--codex-meta-size, .73rem);
     background: rgba(255, 255, 255, .04);
     border-left: 3px solid var(--row-accent, #555);
-    border-radius: 0 var(--border-radius, 4px) var(--border-radius, 4px) 0;
+    border-radius: 0 var(--radius-md, var(--radius-xs)) var(--radius-md, var(--radius-xs)) 0;
     padding: .4rem .65rem;
     margin-bottom: .75rem;
-    color: var(--text-cream, #e8dfc8);
+    color: var(--text-soft, #e8dfc8);
     line-height: 1.5;
 }
 
 .curse-infection-label {
     font-weight: 700;
-    color: var(--gold-2, #a87820);
+    color: var(--gold-dark, #a87820);
     font-size: .65rem;
     text-transform: uppercase;
     letter-spacing: .07em;
@@ -146,7 +131,7 @@ body[data-page-title="Curses & Diseases"] {
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: .12em;
-    color: var(--gold-2, #a87820);
+    color: var(--gold-dark, #a87820);
     margin: 0 0 .3rem;
     padding-bottom: .2rem;
     border-bottom: 1px solid rgba(255, 255, 255, .07);
@@ -191,7 +176,7 @@ body[data-page-title="Curses & Diseases"] {
     font-weight: 700;
     background: rgba(255, 255, 255, .06);
     color: var(--text-muted, #888);
-    border-radius: 50%;
+    border-radius: var(--radius-round);
     border: 1px solid rgba(255, 255, 255, .1);
     margin-top: .15rem;
 }
@@ -211,13 +196,13 @@ body[data-page-title="Curses & Diseases"] {
 
 .curse-step-name {
     font-weight: 700;
-    color: var(--text-cream, #e8dfc8);
+    color: var(--text-soft, #e8dfc8);
 }
 
 .curse-action-tag {
     font-size: .6rem;
     padding: 1px 5px;
-    border-radius: 3px;
+    border-radius: var(--radius-xs);
     background: rgba(255, 255, 255, .07);
     border: 1px solid rgba(255, 255, 255, .12);
     color: var(--text-muted, #888);
@@ -228,7 +213,7 @@ body[data-page-title="Curses & Diseases"] {
 .curse-step-note {
     font-size: .6rem;
     padding: 1px 5px;
-    border-radius: 3px;
+    border-radius: var(--radius-xs);
     background: rgba(180, 140, 40, .1);
     border: 1px solid rgba(180, 140, 40, .25);
     color: var(--gold, #c8922a);
@@ -253,7 +238,7 @@ body[data-page-title="Curses & Diseases"] {
     gap: .65rem;
     align-items: flex-start;
     padding: .55rem .7rem;
-    border-radius: var(--border-radius, 4px);
+    border-radius: var(--radius-md, var(--radius-xs));
     border: 1px solid color-mix(in srgb, var(--row-accent, #888) 35%, transparent);
     background: color-mix(in srgb, var(--row-accent, #888) 8%, transparent);
 }
@@ -277,7 +262,7 @@ body[data-page-title="Curses & Diseases"] {
     justify-content: center;
     font-size: .8rem;
     font-weight: 800;
-    border-radius: 50%;
+    border-radius: var(--radius-round);
     background: color-mix(in srgb, var(--row-accent, #888) 60%, black 15%);
     color: #fff;
     border: 1px solid color-mix(in srgb, var(--row-accent, #888) 85%, white 15%);
@@ -294,14 +279,14 @@ body[data-page-title="Curses & Diseases"] {
     font-weight: 800;
     text-transform: uppercase;
     letter-spacing: .1em;
-    color: var(--text-cream, #f2ead4);
+    color: var(--text-soft, #f2ead4);
     margin: 0 0 .2rem;
 }
 
 .disease-stage-desc {
     font-size: var(--codex-effect-size, .85rem);
     line-height: var(--codex-lh, 1.6);
-    color: var(--text-cream, #e8dfc8);
+    color: var(--text-soft, #e8dfc8);
     margin: 0;
 }
 
@@ -311,9 +296,9 @@ body[data-page-title="Curses & Diseases"] {
     padding: .4rem .65rem;
     background: rgba(180, 140, 40, .08);
     border: 1px solid rgba(180, 140, 40, .2);
-    border-radius: var(--border-radius, 4px);
+    border-radius: var(--radius-md, var(--radius-xs));
     font-size: var(--codex-meta-size, .73rem);
-    color: var(--text-cream, #e8dfc8);
+    color: var(--text-soft, #e8dfc8);
     line-height: 1.5;
 }
 

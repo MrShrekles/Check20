@@ -5,17 +5,13 @@
 /* ── Toolbar ── */
 .craft-toolbar {
     position: sticky;
-    top: 0;
+    top: var(--site-header-h, 0px);
     z-index: 20;
     display: flex;
     align-items: center;
     gap: .5rem;
     padding: .45rem var(--padding, 1rem);
-    background: var(--dark-1, #0d0d0d);
-    border-bottom: 1px solid rgba(255,255,255,.07);
 }
-
-.craft-toolbar button { font-size: .75rem; padding: 3px 10px; }
 
 /* ── Grid ── */
 .craft-grid {
@@ -32,7 +28,7 @@
 .craft-section .spell-row-detail,
 .craft-workbench .spell-row-detail {
     display: none;
-    background: var(--dark-2, #1a1a1a);
+    background: var(--surface, #1a1a1a);
     padding: .9rem 1rem 1.1rem 1.4rem;
 }
 
@@ -52,7 +48,7 @@
 .craft-tag {
     font-size: var(--codex-tag-size, .65rem);
     padding: 2px 7px;
-    border-radius: 3px;
+    border-radius: var(--radius-xs);
     background: rgba(255,255,255,.06);
     border: 1px solid rgba(255,255,255,.1);
     color: rgba(255,255,255,.45);
@@ -65,7 +61,7 @@
 .craft-section-body p {
     font-size: var(--codex-effect-size, .85rem);
     line-height: var(--codex-lh, 1.6);
-    color: var(--text-cream, #e8dfc8);
+    color: var(--text-soft, #e8dfc8);
     margin: 0 0 .5rem;
 }
 
@@ -73,7 +69,7 @@
     font-size: .75rem;
     text-transform: uppercase;
     letter-spacing: .08em;
-    color: var(--gold-2, #a87820);
+    color: var(--gold-dark, #a87820);
     margin: .75rem 0 .3rem;
     padding-bottom: .2rem;
     border-bottom: 1px solid rgba(255,255,255,.06);
@@ -96,12 +92,12 @@
 
 .craft-section-body li {
     font-size: var(--codex-meta-size, .73rem);
-    color: var(--text-cream, #e8dfc8);
+    color: var(--text-soft, #e8dfc8);
     line-height: 1.55;
     margin-bottom: .15rem;
 }
 
-.craft-section-body strong { color: var(--text-cream, #e8dfc8); }
+.craft-section-body strong { color: var(--text-soft, #e8dfc8); }
 
 /* ── Tables ── */
 .craft-section-body table {
@@ -125,7 +121,7 @@
 .craft-section-body td {
     padding: .28rem .4rem;
     border-bottom: 1px solid rgba(255,255,255,.04);
-    color: var(--text-cream, #e8dfc8);
+    color: var(--text-soft, #e8dfc8);
     vertical-align: top;
 }
 
@@ -160,13 +156,13 @@
     background: rgba(255,255,255,.04);
     border: 1px solid rgba(255,255,255,.08);
     border-left: 3px solid var(--row-accent, transparent);
-    border-radius: var(--border-radius, 4px);
+    border-radius: var(--radius-md, var(--radius-xs));
     padding: .4rem .55rem;
     font-size: var(--codex-meta-size, .73rem);
 }
 
 .craft-station-icon { font-size: 1.1rem; line-height: 1; }
-.craft-station strong { color: var(--text-cream, #e8dfc8); }
+.craft-station strong { color: var(--text-soft, #e8dfc8); }
 .craft-station span   { color: var(--text-muted, #888); }
 
 /* ── Workbench feature list ── */
@@ -192,7 +188,7 @@
 .craft-feature strong {
     flex-shrink: 0;
     min-width: 130px;
-    color: var(--text-cream, #e8dfc8);
+    color: var(--text-soft, #e8dfc8);
     font-weight: 700;
 }
 

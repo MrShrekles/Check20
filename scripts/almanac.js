@@ -1,10 +1,6 @@
 document.addEventListener("DOMContentLoaded", () => {
   console.log("✨ Question generator active.");
 
-  function getRandom(arr) {
-    return arr[Math.floor(Math.random() * arr.length)];
-  }
-
   fetch('data/worldbuilding.json')
     .then(res => res.json())
     .then(data => {
@@ -13,14 +9,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
       if (btn && output) {
         btn.addEventListener("click", () => {
-          const template = getRandom(data.questionTemplates);
-          const filled = template
-            .replaceAll("{person}", getRandom(data.people))
-            .replaceAll("{motivation}", getRandom(data.motivations))
-            .replaceAll("{location}", getRandom(data.locations))
-            .replaceAll("{object}", getRandom(data.objects))
-            .replaceAll("{conflict}", getRandom(data.conflicts));
-          output.textContent = filled;
+          const list = data.questionTemplates;
+          const template = list[Math.floor(Math.random() * list.length)];
+          const { fillVars, worldLookups } = window.Check20Fill;
+          output.textContent = fillVars(template, worldLookups(data));
         });
       }
     })

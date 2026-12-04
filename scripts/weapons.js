@@ -7,6 +7,7 @@ const state = {
         range: new Set(),
         rarity: new Set(),
         properties: new Set(),
+        origin: new Set(),
     },
 };
 // top-level (anywhere above applyFilters)
@@ -54,6 +55,7 @@ function normalizeWeapon(w) {
     c.range = low(c.range || '');        // canonical lower (may be comma list)
     c.damageType = low(c.damageType || '');   // canonical lower
     c.rarity = low(c.rarity || 'common'); // canonical lower
+    c.originKey = originClass(c.origin);   // canonical lower (S5)
 
     c.properties = normalizeProps(toList(c.properties)); // canonical lower
     c.checks = toList(c.check).map(s => s.trim());
@@ -100,7 +102,7 @@ function debounce(fn, ms) { let t; return (...args) => { clearTimeout(t); t = se
 /* ===== Filter buttons ===== */
 function buildToggleFilters(items) {
     const groups = [...document.querySelectorAll('.filter-group')];
-    const uniq = { category: new Set(), type: new Set(), range: new Set(), rarity: new Set(), properties: new Set() };
+    const uniq = { category: new Set(), type: new Set(), range: new Set(), rarity: new Set(), properties: new Set(), origin: new Set() };
     const CATEGORY_ORDER = ["melee", "ranged", "firearm", "magic"];
     const categoryRank = c => {
         const i = CATEGORY_ORDER.indexOf((c || "").toLowerCase());
@@ -113,6 +115,7 @@ function buildToggleFilters(items) {
         if (w.typeKey) uniq.type.add(w.typeKey);              // lower
         w.rangeList.forEach(r => uniq.range.add(r));            // lower
         if (w.rarity) uniq.rarity.add(w.rarity);             // lower
+        if (w.origin) uniq.origin.add(w.originKey);          // lower
         w.properties.forEach(p => uniq.properties.add(p));      // lower
     });
 
@@ -181,6 +184,7 @@ function applyFilters() {
         if (state.include.category.size && !state.include.category.has(w.category)) return false;
         if (state.include.type.size && !state.include.type.has(w.typeKey)) return false;
         if (state.include.rarity.size && !state.include.rarity.has(w.rarity)) return false;
+        if (state.include.origin.size && !state.include.origin.has(w.originKey)) return false;
         if (state.include.range.size && !w.rangeList.some(r => state.include.range.has(r))) return false;
         if (state.include.properties.size && !w.properties.some(p => state.include.properties.has(p))) return false;
 
@@ -228,6 +232,7 @@ function renderCard(w) {
       ${hasProp(/hefty/i) ? tag('Hefty', 'hefty') : ''}
       ${hasProp(/reload/i) ? tag('Reload', 'reload') : ''}
       ${hasProp(/thrown/i) ? tag('Thrown', 'thrown') : ''}
+      ${originChip(w.origin)}
     </div>
   `;
 

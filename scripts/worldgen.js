@@ -12,6 +12,7 @@
         loot:     'worldgen-loot-history',
         question: 'worldgen-question-history',
         board:    'worldgen-board',
+        loyalty:  'worldgen-loyalty-history',
     };
 
     // ── Card builder ───────────────────────────────────────────────────────────
@@ -535,6 +536,7 @@
         bindGenerators();
         bindLootGenerator();
         bindQuestionGenerator();
+        bindLoyaltyScenes();
         loadSavedLoot('loot-output');
         loadSavedQuestions('question-output');
         loadBoard();
@@ -853,16 +855,101 @@
         } catch(_) {}
     }
 
+    // ── Loyalty Scenes (spec S16) ──────────────────────────────────────────────
+    // data/loyalty-scenes.json, read by scripts/check20/loyaltyscenes.js. The
+    // pane rolls one scene; the tables below it print every line as written.
+
+    function loyaltyLookups() {
+        return {
+            ...window.Check20Fill.worldLookups(wbData),
+            // Gold as the loot generator scales it, at the loot pane's party level.
+            gold: () => {
+                const pl = parseInt(document.getElementById('loot-pl-display')?.textContent, 10) || 5;
+                const tiers = lootData.config.tiers;
+                const t = tiers.find(x => pl >= x.min && pl <= x.max) || tiers[tiers.length - 1];
+                return Math.floor((t.goldMin + Math.random() * (t.goldMax - t.goldMin)) * pl);
+            },
+            // A whole person from the NPC generator, met at +1 loyalty.
+            npc: () => {
+                try {
+                    const n = new NPC();
+                    return `${n.name}, ${n.speciesName}, ${n.affinity}, who wants: ${n.motivation.toLowerCase()} (loyalty +1)`;
+                } catch (_) { return 'a stranger (loyalty +1)'; }
+            },
+        };
+    }
+
+    function loyaltyCardData({ tier, scene, twist, meet, consequence }) {
+        const S = window.Check20Scenes;
+        const rows = [{ key: 'Scene', val: scene.text }];
+        if (scene.prompts?.length) rows.push({ key: 'Prompts', val: scene.prompts.join(' ') });
+        rows.push({ key: 'Checks', val: S.checksText(scene.checks) });
+        rows.push({ key: 'Success', val: scene.success || tier.success });
+        if (tier.degrees?.['2']) rows.push({ key: '2nd degree', val: tier.degrees['2'] });
+        if (meet) rows.push({ key: 'You meet', val: meet });
+        const third = scene.bonus || scene.bigWin;
+        if (third) rows.push({ key: '3rd degree', val: third });
+        rows.push({ key: 'Failure', val: scene.failure || tier.failure });
+        if (twist) rows.push({ key: 'Twist', val: twist, muted: true });
+        if (consequence) rows.push({ key: 'Consequence', val: consequence, muted: true });
+        return { theme: 'loyalty', header: tier.name, title: scene.name, rows, tags: [] };
+    }
+
+    function loyaltyTables(data) {
+        const S = window.Check20Scenes;
+        const list = (title, entries) => entries?.length
+            ? `<h5>${title}</h5><ol>${entries.map(e => `<li>${e.text}</li>`).join('')}</ol>` : '';
+        return data.tiers.map(tier => `
+            <h3>${tier.name}s</h3>
+            <p>${tier.text}</p>
+            <p><strong>Success:</strong> ${tier.success} <strong>Failure:</strong> ${tier.failure}</p>
+            ${Object.entries(tier.degrees || {}).map(([n, t]) =>
+                `<p><strong>${n === '2' ? '2nd' : '3rd'} degree (${data.rules.dc + (n - 1) * data.rules.step}+):</strong> ${t}</p>`).join('')}
+            <div class="loyalty-scene-list">${tier.scenes.map(s => `
+                <section class="loyalty-scene">
+                    <h4>${s.name}</h4>
+                    <p>${s.text}</p>
+                    ${s.prompts?.length ? `<p><strong>Prompts:</strong> ${s.prompts.join(' ')}</p>` : ''}
+                    <p><strong>Checks:</strong> ${S.checksText(s.checks)}</p>
+                    ${s.success ? `<p><strong>Success:</strong> ${s.success}</p>` : ''}
+                    ${s.failure ? `<p><strong>Failure:</strong> ${s.failure}</p>` : ''}
+                    ${s.bonus ? `<p><strong>Bonus:</strong> ${s.bonus}</p>` : ''}
+                    ${s.twists?.length ? `<p><strong>Twists:</strong> ${s.twists.join(' ')}</p>` : ''}
+                    ${s.bigWin ? `<p><strong>Big Win:</strong> ${s.bigWin}</p>` : ''}
+                    ${list('d6 Who You Meet', s.meet)}
+                    ${list('d6 Consequences', s.consequences)}
+                </section>`).join('')}
+            </div>`).join('');
+    }
+
+    function bindLoyaltyScenes() {
+        loadSaved(STORE.loyalty, 'loyalty-output');
+        bindClear('clear-loyalty', 'loyalty-output', STORE.loyalty);
+        fetch('data/loyalty-scenes.json').then(r => r.json()).then(data => {
+            const tables = document.getElementById('loyalty-tables');
+            if (tables) tables.innerHTML = loyaltyTables(data);
+            document.getElementById('generate-loyalty')?.addEventListener('click', () => {
+                const count = parseInt(document.getElementById('batch-loyalty')?.value || '1', 10);
+                const pick  = document.getElementById('loyalty-tier-pick')?.value || 'any';
+                for (let i = 0; i < count; i++) {
+                    const tierId = pick === 'any' ? wbPick(data.tiers).id : pick;
+                    const rolled = window.Check20Scenes.rollScene(data, tierId, loyaltyLookups());
+                    if (!rolled) continue;
+                    const d = loyaltyCardData(rolled);
+                    saveCard(STORE.loyalty, d);
+                    const card = buildCard(d.theme, d.header, d.title, d.rows, d.tags);
+                    enhanceCard(card, { type: 'card', data: d });
+                    document.getElementById('loyalty-output')?.prepend(card);
+                }
+            });
+        }).catch(err => console.error('worldgen: loyalty scenes failed to load', err));
+    }
+
     // ── Character Question Generator ───────────────────────────────────────────
 
+    // The variable fill is shared with the loyalty tables (scripts/check20/fill.js).
     function resolveQuestion(template) {
-        const pick = arr => arr && arr.length ? arr[Math.floor(Math.random() * arr.length)] : '???';
-        return template
-            .replace(/\{person\}/g,     () => pick(wbData.people))
-            .replace(/\{location\}/g,   () => pick(wbData.locations))
-            .replace(/\{object\}/g,     () => pick(wbData.objects))
-            .replace(/\{conflict\}/g,   () => pick(wbData.conflicts))
-            .replace(/\{motivation\}/g, () => pick(wbData.motivations));
+        return window.Check20Fill.fillVars(template, window.Check20Fill.worldLookups(wbData));
     }
 
     function buildQuestionCard(text) {

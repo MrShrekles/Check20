@@ -1,0 +1,1428 @@
+/* ============ main ============ */
+.main {
+  display: flex;
+  flex: 1;
+  min-height: 0
+}
+
+/* ============ tool rail ============
+   The tools were a row across the top bar. They are a column down the left
+   edge now, with the narrator's other rails: everything that builds the map
+   is on one side, everything that plays a character is on the other.
+
+   A real flex column rather than an absolute overlay, so it takes its own
+   space and the narrator rail sits beside it rather than under it. */
+.toolrail {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  padding: 8px 6px;
+  background: var(--surface);
+  border-right: 1px solid var(--teal)
+}
+
+.toolrail .toolgroup {
+  display: flex;
+  flex-direction: column;
+  gap: 3px
+}
+
+/* ---- Select and Pan, as one control ----
+   They answer the same question — what does a drag do — so they read as one
+   switch with two halves rather than two buttons that happen to be adjacent. */
+.toolpair {
+  display: flex;
+  flex-direction: column;
+  flex: none;
+  border: 1px solid var(--teal-soft);
+  border-radius: 18px;
+  overflow: hidden;
+  background: var(--bg)
+}
+
+.toolpair .tool {
+  border: 0;
+  border-radius: 0;
+  background: none
+}
+
+.toolpair .tool + .tool {
+  border-top: 1px solid var(--teal)
+}
+
+/* The lit half fills its end of the pill.
+
+   `.tool.on` carries `box-shadow: inset 0 0 0 1px` from the top bar, which
+   follows the element's own radius — square here — and drew a rounded-square
+   ring inside a stadium, with its corners clipped off by the pair's
+   `overflow: hidden`. Hence the crooked-looking selector. The pill's shape is
+   the frame; the lit half only needs to fill it. */
+.toolpair .tool.on {
+  background: var(--teal);
+  color: var(--gold-bright);
+  box-shadow: none
+}
+
+/* Three halves is not a thing, but the question is still one question: what
+   does a drag do. Select moves, Pan slides, Ruler measures. */
+.toolpair .tool:first-child {
+  border-radius: 17px 17px 0 0
+}
+
+.toolpair .tool:last-child {
+  border-radius: 0 0 17px 17px
+}
+
+.toolpair .tool:hover:not(.on) {
+  background: var(--teal-deep)
+}
+
+/* ---- the building tools, folded away ----
+   Shut, one button. Open, the five tools that put something on the map. */
+.toolfold {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  margin-top: 7px
+}
+
+.foldbtn {
+  position: relative;
+  width: 36px;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  color: var(--cream);
+  background: var(--bg);
+  border: 1px solid var(--teal-soft);
+  border-radius: var(--radius-pointer);
+  cursor: pointer
+}
+
+.foldbtn svg {
+  width: 15px;
+  height: 15px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round
+}
+
+.foldcaret {
+  position: absolute;
+  right: 2px;
+  bottom: 0;
+  font-size: calc(8px * var(--fs));
+  color: var(--gold-dark);
+  transition: transform .14s
+}
+
+.toolfold.open .foldcaret {
+  transform: rotate(90deg)
+}
+
+.foldbtn:hover {
+  color: var(--gold-bright);
+  border-color: var(--gold-dark)
+}
+
+/* Lit while one of the tools inside it is the live tool, so a folded rail
+   never claims you are in Select when the map is in Erase. */
+.foldbtn.on {
+  color: var(--gold-bright);
+  border-color: var(--gold-bright);
+  background: var(--teal)
+}
+
+.toolfold:not(.open) .toolgroup.build {
+  display: none
+}
+
+.railrule {
+  flex: none;
+  height: 1px;
+  margin: 9px 2px;
+  background: var(--teal)
+}
+
+/* ---- the window switches ----
+   These stand alone rather than inside a bordered group, so each carries its
+   own edge. Without one they read as icons floating on the rail. */
+.winbuttons {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 3px
+}
+
+.winbtn {
+  background: var(--bg);
+  border: 1px solid var(--teal);
+  border-radius: var(--radius-pointer)
+}
+
+.winbtn:hover {
+  border-color: var(--gold-dark)
+}
+
+.winbtn.on {
+  color: var(--gold-bright);
+  border-color: var(--gold-bright);
+  background: var(--teal)
+}
+
+.winbtn[hidden] {
+  display: none
+}
+
+/* Icon only: a vertical rail has no room for the word, and every button
+   already carries its name and key in a title. */
+.toolrail .tool {
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  justify-content: center
+}
+
+.toolrail .tool span {
+  display: none
+}
+
+.toolrail .tool svg {
+  width: 18px;
+  height: 18px
+}
+
+.stage {
+  flex: 1;
+  position: relative;
+  min-width: 0;
+  background: var(--stage-bg)
+}
+
+/* ---- the map's own card ----
+   The controls for a backdrop lived only in the scene cog, behind a furled
+   bar, a card and a scroll — so a map you had just dropped was a map you could
+   not touch. */
+
+
+#backdropCard .tbbtn.del:hover {
+  color: var(--danger);
+  border-color: var(--danger)
+}
+
+/* The map answers the pointer while the Map layer is unlocked, so say so. */
+canvas.tool-select {
+  cursor: default
+}
+
+/* An image being dragged over the table. The whole stage is the target, so
+   there is nothing small to hit. */
+.stage.mapdrop::after {
+  content: "Drop to put this map on the scene";
+  position: absolute;
+  inset: 8px;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: calc(13px * var(--fs));
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+  color: var(--gold-bright);
+  background: rgba(10, 10, 10, .55);
+  border: 2px dashed var(--gold-dark);
+  border-radius: var(--radius-pointer);
+  pointer-events: none
+}
+
+canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: none
+}
+
+canvas.tool-pan {
+  cursor: grab
+}
+
+canvas.tool-token,
+canvas.tool-place {
+  cursor: copy
+}
+
+canvas.tool-draw,
+canvas.tool-rooms,
+canvas.tool-ruler {
+  cursor: crosshair
+}
+
+canvas.tool-erase {
+  cursor: not-allowed
+}
+
+/* Initiative and Layers are windows now (styles/dock.css). Neither places
+   itself any more: docked, the river lays it out; floating, dock.js writes its
+   coordinates. What is left here is what is inside them. */
+
+.layerlist {
+  max-height: 210px;
+  overflow-y: auto
+}
+
+.lrow {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 9px;
+  border-bottom: 1px solid rgba(47, 79, 79, .35);
+  cursor: pointer
+}
+
+.lrow:hover {
+  background: rgb(var(--ink-rgb) / .04)
+}
+
+.lrow .lname {
+  flex: 1;
+  font-size: calc(12.5px * var(--fs));
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis
+}
+
+.lrow .ltype {
+  font-size: calc(8.5px * var(--fs));
+  letter-spacing: 1px;
+  color: var(--teal-text);
+  text-transform: uppercase;
+  flex: none
+}
+
+.lrow.hiddenL .lname {
+  color: var(--edge);
+  text-decoration: line-through
+}
+
+.icobtn {
+  width: 20px;
+  height: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--cream);
+  border-radius: var(--radius-sm);
+  flex: none;
+  opacity: .75
+}
+
+.icobtn:hover {
+  color: var(--gold-bright);
+  background: rgb(var(--ink-rgb) / .07);
+  opacity: 1
+}
+
+.icobtn.lit {
+  color: var(--gold-bright);
+  opacity: 1
+}
+
+.icobtn svg {
+  width: 13px;
+  height: 13px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round
+}
+
+.layerhint {
+  padding: 6px 9px 8px;
+  margin: 0
+}
+
+.popnar {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer
+}
+
+/* initiative */
+.initbody {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+  padding: 8px 11px
+}
+
+/* a chip tied to something on the map */
+.ipill {
+  font-family: var(--font-mono);
+  font-size: calc(10px * var(--fs));
+  padding: 0 5px;
+  border-radius: var(--radius-pointer);
+  color: var(--text-soft);
+  background: var(--teal-deep)
+}
+
+.ipill.hurt {
+  color: var(--rust-text);
+  background: var(--danger-bg)
+}
+
+.ipill.out {
+  color: var(--danger);
+  background: var(--danger-bg-strong)
+}
+
+.iround {
+  align-self: center;
+  font-family: var(--font-head);
+  font-size: calc(10px * var(--fs));
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--gold-dark);
+  padding-right: 4px
+}
+
+/* the monster token's card */
+.mcpl {
+  font-family: var(--font-mono);
+  font-size: calc(9.5px * var(--fs));
+  letter-spacing: .5px;
+  padding: 1px 6px;
+  border-radius: var(--radius-pointer);
+  color: var(--cream);
+  background: var(--teal-deep);
+  border: 1px solid var(--teal)
+}
+
+.mcchecks {
+  display: flex;
+  gap: 12px;
+  margin: 6px 0 2px;
+  font-size: calc(9.5px * var(--fs));
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--cream)
+}
+
+.mcchecks b {
+  font-family: var(--font-mono);
+  font-size: calc(13px * var(--fs));
+  color: var(--gold-bright);
+  margin-left: 4px
+}
+
+.initadd {
+  display: flex;
+  gap: 4px
+}
+
+.initadd input {
+  width: 88px;
+  font-size: calc(12px * var(--fs));
+  padding: 2px 6px
+}
+
+.initadd input.num {
+  width: 46px;
+  font-family: var(--font-mono)
+}
+
+/* item props popup */
+.pop {
+  position: absolute;
+  z-index: 30;
+  width: 206px;
+  background: var(--surface);
+  border: 1px solid var(--gold-dark);
+  border-radius: var(--radius-pointer);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, .65);
+  padding: 10px;
+  display: none;
+  flex-direction: column;
+  gap: 7px
+}
+
+.pop.on {
+  display: flex
+}
+
+.pop h4 {
+  font-family: var(--font-head);
+  font-size: calc(10px * var(--fs));
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--gold-bright)
+}
+
+.frow {
+  display: flex;
+  gap: 6px;
+  align-items: center
+}
+
+.frow label {
+  font-size: calc(9.5px * var(--fs));
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--cream);
+  flex: none
+}
+
+.frow input,
+.frow select {
+  width: 100%;
+  min-width: 0
+}
+
+.frow input[type=color] {
+  width: 32px;
+  flex: none;
+  height: 24px;
+  padding: 1px
+}
+
+/* the token's mark: quick picks under the field */
+.glyphs {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 3px
+}
+
+.glyphbtn {
+  height: 24px;
+  font-size: calc(14px * var(--fs));
+  line-height: 1;
+  color: var(--text-soft);
+  background: var(--bg);
+  border: 1px solid var(--edge);
+  border-radius: var(--radius-sm)
+}
+
+.glyphbtn.none {
+  font-family: var(--font-mono);
+  font-size: calc(9px * var(--fs));
+  letter-spacing: .5px;
+  color: var(--cream)
+}
+
+.glyphbtn:hover {
+  border-color: var(--gold-dark)
+}
+
+.glyphbtn.on {
+  border-color: var(--gold-bright);
+  background: var(--teal);
+  box-shadow: inset 0 0 0 1px var(--teal-soft)
+}
+
+.pop .del {
+  border-color: var(--rust);
+  color: var(--rust-text)
+}
+
+.pop .del:hover {
+  background: rgba(164, 94, 59, .2)
+}
+
+/* Stack and Lock (fix-table-ui). A button with nowhere to go is greyed; a
+   locked item's button is lit, and says Unlock. */
+.pop .tbbtn:disabled {
+  opacity: .4;
+  cursor: default
+}
+
+.pop .tbbtn.lit {
+  border-color: var(--gold-dark);
+  color: var(--gold-bright)
+}
+
+#popLockHint {
+  font-size: calc(10px * var(--fs))
+}
+
+/* text entry overlay */
+.textentry {
+  position: absolute;
+  z-index: 30;
+  display: none
+}
+
+.textentry input {
+  background: var(--bg);
+  border: 1px solid var(--gold-dark);
+  font-size: calc(14px * var(--fs));
+  min-width: 140px
+}
+
+.toast {
+  position: absolute;
+  left: 50%;
+  bottom: 16px;
+  transform: translateX(-50%);
+  background: var(--surface);
+  border: 1px solid var(--gold-dark);
+  color: var(--gold-bright);
+  font-size: calc(12px * var(--fs));
+  letter-spacing: .5px;
+  padding: 6px 16px;
+  border-radius: 20px;
+  opacity: 0;
+  transition: .25s;
+  pointer-events: none;
+  z-index: 40
+}
+
+.toast.on {
+  opacity: 1
+}
+
+/* "Place your tokens" (B3): a player's banner, held until they place or dismiss it. */
+.arrivalbanner {
+  position: absolute;
+  left: 50%;
+  top: 16px;
+  transform: translateX(-50%);
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  background: var(--glass);
+  border: 1px dashed var(--teal-text);
+  color: var(--text);
+  font-size: calc(13px * var(--fs));
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-pill);
+  box-shadow: var(--shadow-lg)
+}
+
+.arrivalbanner[hidden] {
+  display: none
+}
+
+.arrivalbanner button {
+  background: var(--surface-2);
+  border: 1px solid var(--edge);
+  color: var(--text-soft);
+  font-size: calc(11.5px * var(--fs));
+  padding: 2px 10px;
+  border-radius: var(--radius-sm);
+  cursor: pointer
+}
+
+.arrivalbanner button:hover {
+  border-color: var(--gold-dark)
+}
+
+/* glossary tooltip */
+.gtip {
+  position: fixed;
+  z-index: 60;
+  max-width: 270px;
+  background: var(--surface);
+  border: 1px solid var(--gold-dark);
+  border-radius: var(--radius-sm);
+  padding: 8px 10px;
+  font-size: calc(12px * var(--fs));
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .7);
+  display: none;
+  pointer-events: none
+}
+
+.gtip b {
+  color: var(--gold-bright)
+}
+
+.gtip .gcat {
+  font-size: calc(9px * var(--fs));
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--teal-text);
+  margin-left: 6px
+}
+
+.gtip .gdur {
+  display: block;
+  margin-top: 3px;
+  font-size: calc(11px * var(--fs));
+  color: var(--cream);
+  font-style: italic
+}
+
+.gterm {
+  border-bottom: 1px dotted var(--gold-dark);
+  cursor: help
+}
+
+
+/* Back out of Style to the card the token came from. Only shown when there is
+   a card to return to. */
+.popback {
+  display: block;
+  width: 100%;
+  margin-bottom: 7px;
+  font-size: calc(10px * var(--fs));
+  padding: 3px 8px;
+  opacity: .85
+}
+
+.popback[hidden] {
+  display: none
+}
+
+.popback:hover {
+  opacity: 1
+}
+
+/* ── the order, as a list ─────────────────────────────────────────
+   It was a strip of chips that wrapped onto three lines and changed shape
+   every time a name was added. An order is read top to bottom; make it a
+   column and it stops moving under the eye. */
+
+.initlist {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  max-height: min(46vh, 420px);
+  overflow-y: auto;
+  margin-bottom: 7px
+}
+
+.turncard {
+  display: grid;
+  grid-template-columns: 14px 10px 1fr auto auto auto;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 7px;
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+  border: 1px solid var(--teal-deep);
+  border-left: 2px solid transparent
+}
+
+.turncard.linked {
+  cursor: pointer
+}
+
+.turncard.linked:hover {
+  border-color: var(--gold-dark);
+  background: var(--teal-deep)
+}
+
+/* Whose turn it is, matching the gold glow on the token itself. */
+.turncard.turn {
+  border-left-color: var(--gold-bright);
+  background: var(--teal);
+  box-shadow: inset 0 0 0 1px var(--teal-soft)
+}
+
+.tcorder {
+  font-family: var(--font-mono);
+  font-size: calc(10px * var(--fs));
+  text-align: center;
+  color: var(--cream);
+  opacity: .6
+}
+
+.turncard.turn .tcorder {
+  color: var(--gold-bright);
+  opacity: 1
+}
+
+.tcdot {
+  width: 10px;
+  height: 10px;
+  border-radius: var(--radius-round);
+  border: 1px solid rgba(0, 0, 0, .55)
+}
+
+.tcwho {
+  font-size: calc(12.5px * var(--fs));
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis
+}
+
+/* B14b: the notes on a combatant's token, one short mark, all of them in the
+   hover. Gold when the player's own note leads. */
+.inote {
+  max-width: 14em;
+  padding: 0 5px;
+  font-size: calc(10.5px * var(--fs));
+  color: var(--cream);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  border: 1px solid var(--teal-deep);
+  border-radius: var(--radius-sm)
+}
+
+.inote.mine {
+  color: var(--gold-bright);
+  border-color: var(--gold-dark)
+}
+
+.turncard .iv {
+  font-family: var(--font-mono);
+  font-size: calc(12px * var(--fs));
+  color: var(--gold-bright);
+  min-width: 20px;
+  text-align: right
+}
+
+.turncard .x {
+  width: 16px;
+  height: 16px;
+  line-height: 1;
+  font-size: calc(10px * var(--fs));
+  border: 0;
+  border-radius: var(--radius-xs);
+  background: transparent;
+  color: var(--cream);
+  opacity: 0;
+  cursor: pointer
+}
+
+.turncard:hover .x {
+  opacity: .7
+}
+
+.turncard .x:hover {
+  opacity: 1;
+  color: var(--danger)
+}
+
+.initacts {
+  display: flex;
+  gap: 5px
+}
+
+.initacts .tbbtn {
+  flex: 1
+}
+
+
+/* Round and how long the fight has taken. Ten seconds a round. */
+.iround {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0 2px 3px;
+  font-size: calc(9.5px * var(--fs));
+  letter-spacing: 1.6px;
+  text-transform: uppercase;
+  color: var(--gold-dark)
+}
+
+.ielapsed {
+  font-family: var(--font-mono);
+  font-size: calc(10px * var(--fs));
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--cream);
+  opacity: .75
+}
+
+/* What the combatant whose turn it is can do as they finish. Only ever on the
+   active card, so the order does not turn into a wall of buttons. */
+.turncard .turnacts {
+  grid-column: 1 / -1;
+  display: flex;
+  gap: 4px;
+  margin-top: 5px
+}
+
+.tstate {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 4px 5px;
+  font-size: calc(10px * var(--fs));
+  border-radius: var(--radius-sm);
+  color: var(--cream);
+  background: var(--bg);
+  border: 1px solid var(--teal);
+  cursor: pointer
+}
+
+.tstate svg {
+  width: 12px;
+  height: 12px;
+  flex: none;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round
+}
+
+.tstate:hover:not(:disabled) {
+  border-color: var(--gold-dark);
+  color: var(--gold-bright)
+}
+
+.tstate.on {
+  color: var(--gold-bright);
+  background: var(--teal);
+  border-color: var(--gold-bright)
+}
+
+.tstate:disabled {
+  opacity: .4;
+  cursor: not-allowed
+}
+
+.tstate.end {
+  color: var(--gold-bright);
+  border-color: var(--gold-dark)
+}
+
+.tstate.end:hover {
+  background: var(--gold-deep)
+}
+
+/* The opposition acting as one. Red edge, their colours in a row, and no
+   per-token actions — there is no single "them" to go prone or take cover. */
+.turncard.foes {
+  grid-template-columns: 14px auto 1fr auto;
+  border-left-color: #a8564b
+}
+
+.turncard.foes.turn {
+  border-left-color: var(--gold-bright)
+}
+
+.tcfoes {
+  display: flex;
+  align-items: center;
+  gap: 2px
+}
+
+.tcfoes .tcdot {
+  width: 8px;
+  height: 8px
+}
+
+.turncard.foes .tcwho small {
+  font-family: var(--font-mono);
+  font-size: calc(10px * var(--fs));
+  color: var(--cream);
+  opacity: .7;
+  margin-left: 4px
+}
+
+/* ============ the key reference ============
+   Built from the one table in scripts/hotkeys.js, so a key with no
+   description cannot exist and the card cannot fall behind the handler. */
+
+.hotkeycard {
+  position: absolute;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 18px 22px;
+  overflow-y: auto;
+  background: var(--glass);
+  backdrop-filter: blur(6px)
+}
+
+.hotkeycard[hidden] {
+  display: none
+}
+
+.hkhead {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: none
+}
+
+.hkhead h3 {
+  flex: 1;
+  font-family: var(--font-head);
+  font-size: calc(15px * var(--fs));
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--gold-bright)
+}
+
+/* Columns that fill the space rather than a fixed number: the card is over the
+   map, and the map is whatever width the window left it. */
+.hkgrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 14px 22px;
+  align-content: start
+}
+
+.hkgroup h4 {
+  margin-bottom: 5px;
+  padding-bottom: 3px;
+  font-size: calc(9.5px * var(--fs));
+  letter-spacing: 1.8px;
+  text-transform: uppercase;
+  color: var(--cream);
+  opacity: .8;
+  border-bottom: 1px solid var(--teal)
+}
+
+.hkrow {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 2px 0
+}
+
+.hkrow kbd {
+  flex: none;
+  min-width: 74px;
+  padding: 1px 6px;
+  font-family: var(--font-mono);
+  font-size: calc(10px * var(--fs));
+  text-align: center;
+  color: var(--gold-bright);
+  background: var(--bg);
+  border: 1px solid var(--teal-soft);
+  border-bottom-width: 2px;
+  border-radius: var(--radius-sm)
+}
+
+.hkrow span {
+  font-size: calc(11.5px * var(--fs));
+  color: var(--text-soft)
+}
+
+.hkfoot {
+  flex: none;
+  font-size: calc(10px * var(--fs));
+  color: var(--cream);
+  opacity: .65
+}
+
+/* The way in to the key reference. Bottom left, clear of the river and the
+   cards — a reference nobody can find is not a reference. */
+.keysbtn {
+  position: absolute;
+  left: 10px;
+  bottom: 10px;
+  z-index: 25;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 9px;
+  font-size: calc(10px * var(--fs));
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--cream);
+  background: var(--glass);
+  border: 1px solid var(--teal);
+  border-radius: var(--radius-pointer);
+  box-shadow: var(--shadow);
+  backdrop-filter: blur(4px);
+  cursor: pointer;
+  opacity: .72;
+  transition: opacity .12s, color .12s, border-color .12s
+}
+
+.keysbtn:hover {
+  opacity: 1;
+  color: var(--gold-bright);
+  border-color: var(--gold-dark)
+}
+
+.keysbtn svg {
+  width: 15px;
+  height: 15px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.6;
+  stroke-linecap: round
+}
+
+/* The quick bar (styles/sheet/pins.css) shares the bottom edge with this
+   button. The button has a set width, scaled with the text, so the bar can
+   start just past it: neither covers the other at any window or text size.
+   The text cannot push the button wider than the room the bar leaves. */
+.stage {
+  --keys-w: calc(30px + 44px * var(--fs))
+}
+
+.keysbtn {
+  width: var(--keys-w);
+  justify-content: center;
+  white-space: nowrap;
+  overflow: hidden
+}
+
+.stage > .quickbar {
+  left: calc(10px + var(--keys-w) + var(--space-2))
+}
+
+/* Never thinner than the Sheet button, and the hint stays on one line: a bar
+   squeezed to nothing wrapped its hint a word a line and grew a column tall
+   over the character chip. */
+.stage > .quickbar {
+  min-width: 140px
+}
+
+.stage > .quickbar .qbempty {
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis
+}
+
+/* The river ends above it rather than running underneath. */
+.river {
+  bottom: 44px
+}
+
+/* Off the ground. The number is the one thing on a token card that is not a
+   pool, so it should not look like one. */
+.tcval.aloft {
+  color: var(--gold-bright)
+}
+
+/* ---- active character chip ----
+   Bottom right (the chip only shows while a character is set). The sheet
+   window docks above it, in the river, which stops 44px short of the bottom.
+   z-index is under windows. */
+
+.charchip {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  z-index: 19;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-2);
+  background: var(--surface);
+  border: 1px solid var(--teal);
+  border-radius: var(--radius-pointer);
+  color: var(--text);
+  max-width: 320px
+}
+
+.charchip[hidden] {
+  display: none
+}
+
+/* The character's own pair (theme.js applyAccent sets it on the chip too):
+   the border in the first colour, the name in the second, clamped for text. */
+.charchip.accented {
+  border-color: var(--char-a1)
+}
+
+/* The quick bar (styles/sheet/pins.css) wears the character's colour too (S11). */
+.quickbar.accented {
+  border-color: var(--char-a1)
+}
+
+.charchip.accented .chipname {
+  color: var(--char-a2-text)
+}
+
+.chipname {
+  color: var(--gold-bright);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap
+}
+
+.chippips {
+  display: flex;
+  gap: 3px
+}
+
+.chippip {
+  width: 9px;
+  height: 9px;
+  border-radius: var(--radius-round);
+  border: 1px solid var(--edge)
+}
+
+/* The stance held (B11): a small gold pill beside the condition pips. */
+.chipstance {
+  padding: 0 5px;
+  font-size: calc(10px * var(--fs));
+  line-height: 14px;
+  white-space: nowrap;
+  color: var(--gold-bright);
+  border: 1px solid var(--gold-dark);
+  border-radius: var(--radius-pill)
+}
+
+.chipstance.over {
+  color: var(--warn);
+  border-color: var(--warn)
+}
+
+/* ---- target pick (B12, fix-table-ui) ----
+   While "Pick on map" is open (targeting.js puts .target-picking on the body)
+   the map is the focus: every window and card over it is hidden and the edges
+   are dimmed and do not take clicks. Visibility, not display, so nothing
+   moves and every window comes back exactly where it was when the pick ends.
+   The toast stays, as it says how to cancel. */
+body.target-picking .gwin,
+body.target-picking .pop,
+body.target-picking .tokencard,
+body.target-picking .minioncards,
+body.target-picking .tokenedit,
+body.target-picking .giftdlg,
+body.target-picking .textentry,
+body.target-picking .hotkeycard,
+body.target-picking .settingspop,
+body.target-picking .sheetwin {
+  visibility: hidden !important
+}
+
+body.target-picking .topbar,
+body.target-picking .subbar,
+body.target-picking .toolrail,
+body.target-picking .scenebar,
+body.target-picking .sidegrip,
+body.target-picking .side,
+body.target-picking .quickbar,
+body.target-picking .charchip,
+body.target-picking .keysbtn {
+  opacity: .3;
+  pointer-events: none;
+  transition: opacity .15s
+}
+
+/* An arrow-key move hides the token's cards for three seconds (cardfade.js):
+   gone at once, fading back in. */
+.tokencard,
+.pop {
+  transition: opacity .5s
+}
+
+body.cards-quiet .tokencard,
+body.cards-quiet .pop {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .1s
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tokencard,
+  .pop {
+    transition: none
+  }
+}
+
+/* ============ a token's picture, and the stored-images gallery (S1) ============ */
+
+/* The Picture panel: down the right side of the map, over the river. */
+.tokenart {
+  position: absolute;
+  right: 12px;
+  top: 90px;
+  width: 288px;
+  z-index: 45;
+  display: none;
+  background: var(--glass-solid);
+  border: 1px solid var(--gold-dark);
+  border-radius: var(--radius-pointer);
+  box-shadow: var(--shadow-lg)
+}
+
+.tokenart.on {
+  display: block
+}
+
+.tahead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-2);
+  border-bottom: 1px solid var(--teal)
+}
+
+.tahead b {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--gold-bright)
+}
+
+.tabody {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-2)
+}
+
+/* The stage gives every canvas the whole stage (the map's own rule above), so
+   this one says it is an ordinary box: a square, in the panel's flow. */
+.tapreview {
+  position: static;
+  inset: auto;
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  background: var(--bg);
+  border: 1px solid var(--teal-deep);
+  border-radius: var(--radius-sm);
+  cursor: grab;
+  touch-action: none
+}
+
+.tapreview:active {
+  cursor: grabbing
+}
+
+.tarow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2)
+}
+
+.tarow input[type=range] {
+  flex: 1;
+  min-width: 0
+}
+
+.taend {
+  justify-content: flex-end
+}
+
+.taok {
+  color: var(--gold-bright);
+  border-color: var(--gold-dark)
+}
+
+.taval {
+  min-width: 3.2em;
+  text-align: right;
+  color: var(--cream)
+}
+
+/* The gallery: a list in the middle of the screen. */
+.gallerydlg {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, .5)
+}
+
+.gallerydlg.on {
+  display: flex
+}
+
+.galbox {
+  width: min(640px, calc(100vw - 32px));
+  max-height: calc(100vh - 64px);
+  display: flex;
+  flex-direction: column;
+  background: var(--glass-solid);
+  border: 1px solid var(--gold-dark);
+  border-radius: var(--radius-pointer);
+  box-shadow: var(--shadow-lg)
+}
+
+.galhead {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border-bottom: 1px solid var(--teal)
+}
+
+.galhead b {
+  color: var(--gold-bright)
+}
+
+.galtotal {
+  flex: 1;
+  color: var(--cream)
+}
+
+.galbar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-3)
+}
+
+.galhint {
+  font-size: calc(11px * var(--fs));
+  color: var(--text-muted)
+}
+
+.gallist {
+  overflow-y: auto;
+  padding: 0 var(--space-3) var(--space-3);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1)
+}
+
+.galrow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-1) var(--space-2);
+  background: var(--bg);
+  border: 1px solid var(--teal-deep);
+  border-radius: var(--radius-sm)
+}
+
+.galthumb {
+  width: 44px;
+  height: 44px;
+  flex: none;
+  object-fit: cover;
+  border-radius: var(--radius-sm);
+  background: var(--surface)
+}
+
+.galinfo {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column
+}
+
+.galinfo b {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap
+}
+
+.galinfo small {
+  color: var(--text-muted)
+}
+
+.galempty {
+  padding: var(--space-3);
+  color: var(--text-muted)
+}
+
+/* A picture dragged over a token will go to the token, not become a scene. */
+.stage.mapdrop.droptoken::after {
+  content: "Drop to give this token its picture"
+}

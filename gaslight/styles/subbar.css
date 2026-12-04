@@ -1,0 +1,129 @@
+/* ============ sub bar (contextual tool options) ============ */
+.subbar {
+  display: none;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 12px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--edge);
+  flex-wrap: wrap
+}
+
+.subbar.on {
+  display: flex
+}
+
+.subbar .lbl {
+  font-size: calc(10px * var(--fs));
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--gold-dark)
+}
+
+.subgroup {
+  display: flex;
+  gap: 2px;
+  background: var(--bg);
+  border: 1px solid var(--edge);
+  border-radius: var(--radius-sm);
+  padding: 2px
+}
+
+.subgroup .tool {
+  padding: 3px 8px;
+  font-size: calc(11.5px * var(--fs))
+}
+
+.subbar input[type=color] {
+  width: 28px;
+  height: 24px;
+  padding: 1px;
+  border-radius: var(--radius-sm);
+  cursor: pointer
+}
+
+.subbar input[type=range] {
+  accent-color: var(--gold-dark);
+  width: 90px
+}
+
+/* A lone button in the bar (B3's arrival controls), sized like the modes. */
+.subbar .subbtn {
+  padding: 3px 8px;
+  font-size: calc(11.5px * var(--fs))
+}
+
+.subbar .subbtn:disabled {
+  opacity: .45;
+  cursor: default
+}
+
+.subbar .hintline {
+  font-size: calc(11px * var(--fs));
+  color: var(--cream);
+  opacity: .8
+}
+
+
+/* ── the palette ──────────────────────────────────────────────────
+   Ten colours a table reaches for, so the common case is one click rather
+   than a trip through the operating system's colour dialog - which on some
+   of them is a modal window that stops the whole table. The picker beside
+   it is still there for everything else, which is why this row is short: a
+   long one is a colour picker with extra steps. */
+
+.swatches {
+  display: flex;
+  gap: 3px;
+  padding: 2px;
+  background: var(--bg);
+  border: 1px solid var(--teal-deep);
+  border-radius: var(--radius-sm)
+}
+
+.swatch {
+  width: 17px;
+  height: 17px;
+  padding: 0;
+  border: 1px solid rgb(var(--ink-rgb) / .22);
+  border-radius: var(--radius-sm);
+  cursor: pointer
+}
+
+.swatch:hover {
+  transform: scale(1.14)
+}
+
+/* Ringed rather than outlined, so a swatch the same colour as the ring is
+   still obviously the chosen one. */
+.swatch.on {
+  box-shadow: 0 0 0 2px var(--gold-bright);
+  border-color: var(--bg)
+}
+
+/* The fill strength sits beside its toggle and is narrower than the width
+   slider, because it is a finer thing to say. */
+#fillStrength {
+  width: 70px
+}
+
+/* ── the Place palette (B18) ──────────────────────────────────────
+   One button per object, the object's own picture over its name. The
+   pictures are canvases drawn by fixtureart.js in the map palette. */
+
+.fxpalette {
+  flex-wrap: wrap
+}
+
+.fxpalette .fxbtn {
+  flex-direction: column;
+  gap: var(--space-half);
+  padding: var(--space-half) var(--space-1);
+  font-size: calc(10px * var(--fs))
+}
+
+.fxpalette .fxbtn canvas {
+  width: 30px;
+  height: 30px;
+  display: block
+}

@@ -1,18 +1,6 @@
 // ── VEHICLE EDITOR (vehicles.json) ────────────────────────────────────────────
 
 // ── DUPLICATE ─────────────────────────────────────────────────────────────────
-function duplicateVehicle(idx) {
-    const original = state.data[idx];
-    if (!original) return;
-    const copy = JSON.parse(JSON.stringify(original));
-    copy.name = (original.name || 'Vehicle') + ' (Copy)';
-    state.data.splice(idx + 1, 0, copy);
-    state.filteredData = getVisibleData();
-    state.currentIndex = idx + 1;
-    renderGroupSelector(); renderEntryList(); renderEditor(); markUnsaved(); updateStatus();
-    showToast(`Duplicated "${original.name || 'entry'}"`, 'success');
-}
-
 // ── DOMAIN VALUES ─────────────────────────────────────────────────────────────
 const VEH_RARITY = ['', 'common', 'uncommon', 'rare', 'very rare', 'legendary'];
 // Suggested tiers - formula tying PL to an exact ft/mph value isn't locked in yet,
@@ -277,7 +265,6 @@ registerEditor('vehicle', {
     groupKey:   () => 'category',
     entryTitle: (entry) => entry.name || '(unnamed)',
     entryRow:   vehicleEntryRow,
-    headerActions: (entry, idx) => `<button class="btn btn-ghost" onclick="duplicateVehicle(${idx})" title="Duplicate this vehicle">⧉ Duplicate</button>`,
     newEntry: (group) => ({
         name: '', category: group || '', subtitle: '', rarity: 'common', cost: 0, color: '#4c6e6e',
         stats: { speed: '', speedTier: '', pl: null, capacity: '' },

@@ -12,7 +12,7 @@ const LOOT_POOL_CFG = {
     enchanted: { icon: '✧', label: 'Enchanted', color: '#aa77cc', desc: 'from enchanted.json + gen' },
 };
 
-const RARITY_OPTIONS = ['common', 'uncommon', 'rare', 'very rare', 'legendary', 'mythic'];
+// The rarity ladder comes from vocab.json; retired tiers are only shown when a tier still has one.
 
 function escL(s) { return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
 
@@ -20,7 +20,7 @@ function escL(s) { return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&l
 function lootFindIssues(data) {
     const out = [];
     data.forEach((e, i) => {
-        if (e._group !== 'tiers') return;
+        if (!lootIsTier(e)) return;
         if (Number(e.min) > Number(e.max)) out.push({ index: i, message: 'PL min is greater than PL max' });
         if (!(e.pools || []).length) out.push({ index: i, message: 'No pools set - this tier will never drop anything' });
     });
@@ -29,8 +29,10 @@ function lootFindIssues(data) {
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
-function lootTiers()       { return state.data.filter(e => e._group === 'tiers'); }
-function lootTierIndices() { return state.data.map((e,i) => e._group === 'tiers' ? i : -1).filter(i => i >= 0); }
+// loot.json is { "tiers": [...] }, so entries carry no _group; older shapes tagged them.
+function lootIsTier(e)     { return !e._group || e._group === 'tiers'; }
+function lootTiers()       { return state.data.filter(lootIsTier); }
+function lootTierIndices() { return state.data.map((e,i) => lootIsTier(e) ? i : -1).filter(i => i >= 0); }
 
 // ── Render ────────────────────────────────────────────────────────────────────
 
@@ -63,10 +65,13 @@ function renderLootEditor() {
 
         // Rarities editor
         const currentRarities = t.rarities || [];
-        const rarityChips = RARITY_OPTIONS.map(r => {
+        const retired = FORGE_VOCAB.retiredRarities();
+        const rarityChips = FORGE_VOCAB.rarities().map(r => {
             const on = currentRarities.includes(r);
-            return `<button class="loot-rarity-btn${on ? ' is-on' : ''}" data-si="${si}" data-rarity="${r}">${r}</button>`;
-        }).join('');
+            return `<button class="loot-rarity-btn${on ? ' is-on' : ''}" data-si="${si}" data-rarity="${escL(r)}">${escL(r)}</button>`;
+        }).join('') + currentRarities.filter(r => retired[r]).map(r =>
+            `<button class="loot-rarity-btn is-on" data-si="${si}" data-retired="${escL(r)}" title="Click to replace with ${escL(retired[r])}">${escL(r)} (retired → ${escL(retired[r])})</button>`
+        ).join('');
 
         const warnings = lootFindIssues(state.data).filter(w => w.index === si).map(w => w.message);
         const warnHtml = warnings.length
@@ -155,6 +160,14 @@ function lootAfterRender() {
     fe.querySelectorAll('.loot-rarity-btn').forEach(btn => {
         btn.addEventListener('click', () => {
             const si  = parseInt(btn.dataset.si, 10);
+            if (btn.dataset.retired) {   // swap a retired tier for its replacement
+                const old = btn.dataset.retired, repl = FORGE_VOCAB.retiredRarities()[old];
+                const next = (state.data[si].rarities || []).filter(x => x !== old);
+                if (!next.includes(repl)) next.push(repl);
+                updateField(si, 'rarities', next);
+                renderEditor();
+                return;
+            }
             const r   = btn.dataset.rarity;
             const cur = [...(state.data[si].rarities || [])];
             const idx = cur.indexOf(r);
@@ -206,7 +219,7 @@ function lootAfterRender() {
         const lastMax  = tiers.length ? (tiers[tiers.length - 1].max ?? 1) : 0;
         const firstIdx = lootTierIndices()[0] ?? 0;
         state.data.splice(firstIdx, 0, {
-            _group: 'tiers', label: 'New Tier',
+            label: 'New Tier',
             min: lastMax + 1, max: lastMax + 4,
             rolls: 1, bonus: 0.3, goldMin: 1, goldMax: 5,
             rarities: ['common'],
@@ -227,8 +240,8 @@ registerEditor('loot', {
         meta:   `PL ${e.min}–${e.max} · ${e.rolls} roll${e.rolls !== 1 ? 's' : ''} · ${(e.pools||[]).length} pool slots`,
         badges: [{ label: 'tier', color: '#e8c060' }],
     }),
-    groupKey:  () => '_group',
-    newEntry:  () => ({ _group: 'tiers', label: 'New Tier', min: 1, max: 5, rolls: 1, bonus: 0.3, goldMin: 1, goldMax: 5, rarities: ['common'], pools: ['item', 'medicine'] }),
+    groupKey:  (data) => data.some(e => e._group) ? '_group' : null,
+    newEntry:  () => ({ label: 'New Tier', min: 1, max: 5, rolls: 1, bonus: 0.3, goldMin: 1, goldMax: 5, rarities: ['common'], pools: ['item', 'medicine'] }),
     qcCount: (data) => lootFindIssues(data).length,
     render:      () => renderLootEditor(),
     afterRender: () => lootAfterRender(),

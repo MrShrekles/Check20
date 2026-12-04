@@ -1,1064 +1,166 @@
-/* ============================================================
-   ARMORED NOIR - CHARACTER SHEET STYLES
-   ============================================================
-   TABLE OF CONTENTS
-   1.  Tokens (CSS custom properties)
-   2.  Base reset & element defaults
-   3.  Form controls
-   4.  Layout helpers
-   5.  Character details section
-   6.  Notes & resources block
-   7.  Feature list & pills
-   8.  Dragon type
-   9.  Health / checks / resources tables
-   10. Reference grids & cards
-   11. Damage blocks
-   12. Conditions table
-   13. Progression page
-   14. Gear tables (page 2)
-   15. Page shells & navigation
-   16. Charsheet header (screen only)
-   17. Miscellaneous utilities
-   18. Print styles (consolidated)
-   ============================================================ */
+/* The printable sheet (charsheet.html), drawn by scripts/check20/sheet/paper.js.
+
+   On screen it wears the site's palette, only through the variables in
+   styles/tokens.css. In print it is black ink on white whatever the theme:
+   the print block at the end spells its colours out, because paper has one
+   theme. The character's own accents arrive as --ps-a1 and --ps-a2 on the
+   sheet element; they tint headings on screen and in a colour print, and the
+   "Print in black and white" switch (.ps-bw) turns that off. */
+
+.ps-page {
+  --ps-a1: var(--gold);
+  --ps-a2: var(--teal-soft);
+  max-width: 230mm;
+  margin: 0 auto;
+  padding: 0 var(--space-4) var(--space-6);
+  color: var(--text);
+  font: 9.5pt/1.3 var(--font-body);
+}
+body.ps-body { background: var(--bg); margin: 0; }
+
+/* ---- the picker and switches (never printed) ---- */
+.ps-bar {
+  max-width: 230mm; margin: var(--space-4) auto; padding: var(--space-3) var(--space-4);
+  background: var(--surface); border: 1px solid var(--edge); border-radius: var(--radius-pointer);
+  color: var(--text); font: 10pt/1.4 var(--font-body);
+  display: flex; flex-wrap: wrap; gap: var(--space-3) var(--space-5); align-items: center;
+}
+.ps-bar h1 { font: 700 14pt var(--font-head); color: var(--gold); margin: 0; flex: 1 1 100%; }
+.ps-bar label { display: inline-flex; gap: var(--space-2); align-items: center; }
+.ps-bar select, .ps-bar button, .ps-bar input[type="file"] {
+  background: var(--surface-2); color: var(--text); border: 1px solid var(--edge);
+  border-radius: var(--radius-sm); padding: var(--space-1) var(--space-2); font: inherit;
+}
+.ps-bar button { cursor: pointer; }
+.ps-bar button.ps-go { background: var(--gold-deep); border-color: var(--gold-dark); font-weight: 700; }
+.ps-bar button:focus-visible, .ps-bar select:focus-visible { outline: 2px solid var(--focus); }
+.ps-pages { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); flex: 1 1 100%; }
+.ps-note { flex: 1 1 100%; color: var(--text-muted); margin: 0; font-size: 9pt; }
+
+/* ---- a printed page ---- */
+.ps-group {
+  background: var(--surface-3); border: 1px solid var(--edge); border-radius: var(--radius-pointer);
+  padding: var(--space-4); margin-bottom: var(--space-4);
+}
+.ps-head h1 { margin: 0 0 var(--space-2); font: 700 18pt var(--font-head); color: var(--ps-a1); min-height: 1.3em; border-bottom: 2px solid var(--ps-a1); }
+.ps-blank-name { display: inline-block; min-width: 40%; }
+.ps-ident { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2mm 3mm; margin-bottom: 3mm; }
+
+.ps-sec { margin: 0 0 3mm; }
+.ps-sec > h2 {
+  margin: 0 0 1.5mm; font: 700 11pt var(--font-head); letter-spacing: .04em; text-transform: uppercase;
+  color: var(--ps-a1); border-bottom: 1px solid var(--ps-a1);
+}
+.ps-sec.ps-sub > h2 { font-size: 9.5pt; color: var(--ps-a2); border-bottom-color: var(--ps-a2); }
+.ps-sec h3, .ps-group h3 { margin: 2mm 0 1mm; font: 700 9.5pt var(--font-body); color: var(--ps-a2); }
+
+.ps-label { display: block; font-size: 7.5pt; text-transform: uppercase; letter-spacing: .05em; color: var(--text-muted); }
+.ps-val { display: block; min-height: 6mm; padding: 0 1mm; border-bottom: 1px solid var(--edge); overflow-wrap: anywhere; }
+.ps-num { text-align: center; }
+.ps-field { margin-bottom: 1.5mm; }
+.ps-hint { color: var(--text-muted); font-size: 8pt; margin: 0 0 1.5mm; }
+
+.ps-two { display: grid; grid-template-columns: 1fr 1fr; gap: 4mm; align-items: start; }
+.ps-playgrid { display: grid; grid-template-columns: 1.1fr 1fr; gap: 5mm; align-items: start; }
+
+/* tables: ruled rows, never split */
+.ps-table { width: 100%; border-collapse: collapse; table-layout: auto; }
+.ps-table caption { text-align: left; font: 700 9.5pt var(--font-body); color: var(--ps-a2); padding-bottom: 1mm; }
+.ps-table th { text-align: left; font-size: 7.5pt; text-transform: uppercase; letter-spacing: .04em; color: var(--text-muted); font-weight: 600; border-bottom: 1px solid var(--edge); padding: .5mm 1mm; }
+.ps-table td, .ps-table tbody th { border-bottom: 1px solid var(--line-strong); padding: 0 1mm; height: 6.5mm; vertical-align: top; font-weight: 400; text-transform: none; font-size: 9.5pt; letter-spacing: 0; color: inherit; }
+.ps-table tr { break-inside: avoid; }
+.ps-c { text-align: center; }
+.ps-from { width: 17%; font-size: 8pt; }
+.ps-strong { font-weight: 700; white-space: nowrap; }
+.ps-checks td { width: 16mm; }
+.ps-checks .ps-val { border: 1px solid var(--edge); min-height: 5.5mm; }
+.ps-ref td { height: auto; padding: .8mm 1mm; }
+.ps-weapons td:nth-child(2), .ps-weapons td:nth-child(3), .ps-weapons td:nth-child(4) { width: 18%; }
+.ps-pack td:nth-child(2) { width: 12mm; text-align: center; }
+
+.ps-health { display: grid; grid-template-columns: 1fr 1fr; gap: 2mm 4mm; }
+.ps-meter { display: grid; grid-template-columns: 1fr auto auto auto; align-items: end; gap: 1mm; }
+.ps-meter .ps-label { grid-column: 1 / -1; }
+.ps-meter .ps-val { min-width: 11mm; border: 1px solid var(--edge); }
+.ps-of { font-size: 8pt; color: var(--text-muted); }
+
+.ps-tick {
+  display: inline-block; width: 4.5mm; height: 4.5mm; border: 1px solid var(--text); border-radius: 1mm;
+  text-align: center; line-height: 4.2mm; font-size: 8pt; font-weight: 700; vertical-align: middle; margin-right: 1mm;
+}
+.ps-conds { list-style: none; margin: 0; padding: 0; columns: 2; column-gap: 4mm; }
+.ps-conds li { break-inside: avoid; margin-bottom: .6mm; font-size: 9pt; }
+.ps-recovery > div { display: flex; align-items: center; gap: 3mm; margin-bottom: 1.5mm; }
+.ps-recovery .ps-label { min-width: 24mm; font-size: 8.5pt; }
+.ps-hands { display: flex; align-items: end; gap: 2mm; margin-bottom: 2mm; }
+.ps-hands .ps-val { width: 12mm; border: 1px solid var(--edge); }
+.ps-xp { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4mm; }
+.ps-bio { display: grid; grid-template-columns: 1fr 1fr; gap: 1mm 5mm; }
+.ps-box { border: 1px solid var(--edge); padding: 1mm 2mm; white-space: pre-wrap; overflow-wrap: anywhere; }
+.ps-tall { min-height: 45mm; }
+
+.ps-features { columns: 2; column-gap: 4mm; margin-bottom: 3mm; }
+.ps-feature { break-inside: avoid; border: 1px solid var(--edge); border-radius: 1.5mm; padding: 1mm 2mm; margin-bottom: 2mm; }
+.ps-feature p { margin: .5mm 0 0; font-size: 8.5pt; }
+.ps-fhead { display: flex; justify-content: space-between; gap: 2mm; }
+.ps-ftag { font-size: 7.5pt; text-transform: uppercase; letter-spacing: .05em; color: var(--ps-a2); }
+.ps-fmeta { font-size: 8pt; color: var(--text-muted); display: flex; flex-wrap: wrap; gap: 0 3mm; }
+.ps-lines i { display: block; height: 6mm; border-bottom: 1px solid var(--line-strong); }
+.ps-gains { list-style: none; margin: 0; padding: 0; }
+.ps-gains li { min-height: 6mm; border-bottom: 1px solid var(--line-strong); }
+
+.ps-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2mm; }
+.ps-card { break-inside: avoid; border: 1px solid var(--edge); border-radius: 1.5mm; padding: 1mm 2mm; font-size: 8.5pt; }
+.ps-card p { margin: 0 0 1mm; color: var(--text-muted); font-size: 8pt; }
+.ps-card ol { margin: 0; padding-left: 5mm; }
+
+@media (max-width: 640px) {
+  .ps-playgrid, .ps-two, .ps-bio { grid-template-columns: 1fr; }
+  .ps-ident { grid-template-columns: 1fr 1fr; }
+  .ps-features { columns: 1; }
+  .ps-cards { grid-template-columns: 1fr 1fr; }
+}
+
+/* ---- paper: black ink on white, no site chrome, whatever the theme ---- */
+@page { margin: 10mm; }
 
-
-/* ============================================================
-   1. TOKENS
-   ============================================================ */
-:root {
-    /* colors */
-    --black: #000;
-    --white: whitesmoke;
-    --medium: #e6e6e6;
-    --dark-1: #0a0a0a;
-    --dark-2: #1e1e1e;
-    --dark-3: #3a3a3a;
-
-    /* surfaces */
-    --card: var(--white);
-    --border: #ddd;
-
-    /* radius */
-    --radius-1: 4px;
-
-    /* spacing */
-    --space-1: .4vw;
-
-    /* typography */
-    --font-body-size: .7em;
-    --font-small: .9em;
-
-    /* effects */
-    --box-hover: 0 2px 8px rgba(0, 0, 0, .7);
-}
-
-
-/* ============================================================
-   2. BASE RESET & ELEMENT DEFAULTS
-   ============================================================ */
-*,
-*::before,
-*::after {
-    box-sizing: border-box;
-}
-
-body {
-    font: var(--font-body-size) Verdana, sans-serif;
-    color: var(--black);
-    background: none;
-}
-
-label {
-    font-weight: 700;
-}
-
-h2,
-h4 {
-    text-transform: uppercase;
-    margin-bottom: 0;
-}
-
-h2 {
-    text-align: center;
-    font-size: 1em;
-    background: #1e1e1e;
-    color: #fff;
-    padding: 4px 10px;
-    margin: 0 0 5px;
-    letter-spacing: 1px;
-}
-
-h4 {
-    background: #444;
-    color: #fff;
-    padding: 2px 6px;
-    font-size: .75em;
-    letter-spacing: .5px;
-    margin: 5px 0 2px;
-}
-
-table {
-    width: 100%;
-    border-collapse: collapse;
-}
-
-th,
-td {
-    padding: var(--space-1);
-    border: 1px solid var(--black);
-}
-
-legend {
-    font-weight: 600;
-    margin-bottom: var(--space-1);
-}
-
-
-/* ============================================================
-   3. FORM CONTROLS
-   ============================================================ */
-input,
-select,
-textarea {
-    width: 100%;
-    padding: 3px 1px;
-    border: 1px solid var(--black);
-    border-radius: var(--radius-1);
-    background: none;
-    color: var(--black);
-    text-align: left;
-}
-
-.circle-input {
-    text-align: center;
-    font-weight: 700;
-}
-
-input:focus,
-select:focus,
-textarea:focus {
-    background-color: var(--medium);
-    outline: none;
-}
-
-textarea {
-    height: 40px;
-    resize: vertical;
-}
-
-.square-input {
-    width: 100%;
-    height: 20px;
-    text-align: start;
-    padding: 3px;
-}
-
-.input-row {
-    display: flex;
-    gap: .1in;
-    justify-content: start;
-}
-
-.input-row--pair>div {
-    flex: 1;
-}
-
-/* input paired with a button or adjacent control */
-.input-with-button {
-    display: flex;
-    gap: 0.25rem;
-    align-items: flex-start;
-}
-
-.input-with-button input {
-    flex: 1;
-}
-
-.input-with-button textarea {
-    flex: 1;
-    min-height: 3rem;
-    resize: vertical;
-}
-
-.input-with-button button {
-    flex: 0 0 auto;
-}
-
-
-/* ============================================================
-   4. LAYOUT HELPERS
-   ============================================================ */
-.section {
-    margin-block: var(--space-1);
-}
-
-.form-row {
-    display: flex;
-    flex-direction: column;
-    margin-bottom: var(--space-1);
-}
-
-.grid {
-    display: grid;
-}
-
-.grid--2 {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-
-.flex-container,
-.two-column {
-    display: flex;
-    flex-wrap: wrap;
-    padding: 0;
-    margin: 0;
-    justify-content: space-between;
-    align-items: start;
-}
-
-.column,
-.flex-item {
-    flex: 1;
-    padding: var(--space-1);
-}
-
-/* visibility */
-.hide,
-.hidden,
-.is-hidden {
-    display: none !important;
-}
-
-.sr-only {
-    position: absolute !important;
-    width: 1px;
-    height: 1px;
-    padding: 0;
-    margin: -1px;
-    overflow: hidden;
-    clip: rect(0, 0, 0, 0);
-    white-space: nowrap;
-    border: 0;
-}
-
-
-/* ============================================================
-   5. CHARACTER DETAILS SECTION
-   ============================================================ */
-.section--char .char-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-}
-
-.section--char .char-additional {
-    grid-column: 1 / -1;
-}
-
-.section--char .form-row--tall textarea {
-    min-height: 4rem;
-}
-
-.section--char input[type="text"],
-.section--char input[type="number"],
-.section--char select {
-    height: 2rem;
-    line-height: 2rem;
-    padding: 0 .5rem;
-}
-
-@media (max-width: 720px) {
-    .section--char .char-grid {
-        grid-template-columns: 1fr;
-    }
-
-    .section--char .char-additional {
-        grid-column: auto;
-    }
-}
-
-
-/* ============================================================
-   6. NOTES & RESOURCES BLOCK
-   ============================================================ */
-.nr-block {
-    display: grid;
-    grid-template-columns: 22ch 1fr;
-}
-
-.nr-row {
-    display: contents;
-}
-
-.nr-label {
-    align-self: start;
-    font-weight: 700;
-    text-transform: uppercase;
-}
-
-.nr-field {
-    align-self: start;
-}
-
-.nr-divider {
-    grid-column: 1 / -1;
-    border: 0;
-    height: var(--space-1);
-}
-
-.nr-input {
-    width: 100%;
-    height: 2rem;
-    padding: 0 .6rem;
-    border: 1px solid var(--black);
-    border-radius: var(--radius-1);
-    background: none;
-    font: inherit;
-}
-
-.nr-textarea {
-    width: 100%;
-    min-height: 5.5rem;
-    resize: vertical;
-}
-
-.nr-duo {
-    display: flex;
-    align-items: center;
-    gap: .5rem;
-}
-
-.nr-sep {
-    display: inline-block;
-    min-width: 1rem;
-    text-align: center;
-    opacity: .7;
-}
-
-
-/* ============================================================
-   7. FEATURE LIST & PILLS
-   ============================================================ */
-.feature-list {
-    list-style: none;
-    margin: var(--space-1) 0;
-    padding: 0;
-}
-
-.feature-list li {
-    padding: var(--space-1);
-    margin: var(--space-1) 0;
-    background: none;
-    border-left: 5px solid var(--medium);
-    border-radius: var(--radius-1);
-}
-
-.feature-list ul {
-    margin: 0;
-    padding: 0;
-    list-style: none;
-}
-
-.feature-list ul li {
-    border-bottom: 2px solid var(--medium);
-}
-
-.pill {
-    display: inline-block;
-    padding: 0 .4em;
-    margin-inline-end: .4em;
-    border: 1px solid currentColor;
-    border-radius: 999px;
-    font-size: .75em;
-    opacity: .8;
-}
-
-.origin-pill {
-    display: inline-block;
-    padding: 1px 7px;
-    border-radius: 999px;
-    font-size: .65em;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: .6px;
-    background: #2a2a2a;
-    color: #fff;
-    vertical-align: middle;
-    line-height: 1.6;
-}
-
-.origin-pill:empty {
-    display: none;
-}
-
-
-/* ============================================================
-   8. DRAGON TYPE
-   ============================================================ */
-.dragon-type {
-    margin-top: var(--space-1);
-    padding: var(--space-1);
-    border: 1px solid #444;
-    border-radius: var(--radius-1);
-}
-
-.dt-feature {
-    margin-top: var(--space-1);
-    font-size: var(--font-small);
-    line-height: 1.35;
-}
-
-
-/* ============================================================
-   9. HEALTH / CHECKS / RESOURCES TABLES
-   ============================================================ */
-.health-section,
-.checks-section,
-.resources-section {
-    padding: 0;
-    border-radius: var(--radius-1);
-    page-break-inside: avoid;
-}
-
-.health-table th,
-.checks-table th,
-.resources-table th {
-    background-color: var(--medium);
-    font-weight: 700;
-    text-transform: uppercase;
-}
-
-.formula {
-    font-size: 10px;
-    color: gray;
-    display: block;
-}
-
-.section--resources {
-    margin-top: auto;
-}
-
-.resources-table {
-    width: 100%;
-    border-collapse: collapse;
-}
-
-.resources-table th {
-    background-color: var(--medium);
-    font-weight: 700;
-    text-transform: uppercase;
-}
-
-.resources-table td,
-.resources-table th {
-    padding: var(--space-1);
-    border: 1px solid var(--black);
-}
-
-
-/* ============================================================
-   10. REFERENCE GRIDS & CARDS
-   ============================================================ */
-.ref-card {
-    border: 1px solid var(--black);
-    border-radius: var(--radius-1);
-    background: #fff;
-}
-
-.ref-card h3 {
-    margin-top: 0;
-    font-size: .85rem;
-    background: #2a2a2a;
-    color: #fff;
-    padding: 3px 8px;
-    text-transform: uppercase;
-    letter-spacing: .5px;
-    border-bottom: none;
-}
-
-.ref-card ul,
-.ref-list {
-    list-style: none;
-    padding: 0;
-    margin: 0;
-}
-
-/* page 3: column flow instead of grid - fills height, no wasted row gaps */
-#page3 .reference-grid {
-    display: block;
-    column-count: 3;
-    line-height: 1.3;
-}
-
-#page3 .ref-card {
-    break-inside: avoid;
-    margin-bottom: 10px;
-    padding: 10px;
-}
-
-#page3 .ref-card h3 {
-    margin-bottom: 2px;
-    padding-bottom: 1px;
-}
-
-/* ============================================================
-   11. DAMAGE BLOCKS
-   ============================================================ */
-.damage-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-    gap: 0;
-    margin: 0;
-    padding: 0;
-}
-
-.damage-box {
-    border: 1px solid var(--black);
-    border-radius: var(--radius-1);
-    background: none;
-    margin: 0;
-    padding: 0;
-    page-break-inside: avoid;
-    break-inside: avoid;
-}
-
-.damage-box h3 {
-    text-align: center;
-    margin: 0;
-    padding: 0;
-    border-bottom: 1px solid var(--medium);
-}
-
-.damage-box ol {
-    list-style: decimal inside;
-    margin: 0;
-    padding: 0;
-}
-
-
-/* ============================================================
-   12. CONDITIONS TABLE
-   ============================================================ */
-#conditions {
-    page-break-inside: avoid;
-}
-
-#conditions h1 {
-    border-bottom: 1px solid var(--black);
-    margin: 0;
-}
-
-#conditions th,
-#conditions td {
-    border: 1px solid var(--black);
-    padding: 2px 4px;
-    vertical-align: top;
-}
-
-#conditions th {
-    background-color: var(--medium);
-    text-transform: uppercase;
-}
-
-#conditions .category-row {
-    background-color: #333;
-    color: #fff;
-    font-weight: 700;
-}
-
-
-/* ============================================================
-   13. PROGRESSION PAGE
-   ============================================================ */
-.progression-columns {
-    align-items: start;
-}
-
-.progression-group h3 {
-    font-size: .85em;
-    margin: 0 0 2px;
-    padding-bottom: 2px;
-    border-bottom: 1px solid var(--medium);
-    text-transform: uppercase;
-}
-
-.step-list {
-    margin: 0;
-    padding-left: 1.2em;
-}
-
-.step-list li {
-    margin-bottom: 4px;
-    line-height: 1.3;
-}
-
-.step-list li p.desc {
-    margin: 1px 0 0;
-}
-
-.progression-placeholder {
-    color: #999;
-    font-style: italic;
-    text-align: center;
-    margin-top: 1in;
-}
-
-
-/* ============================================================
-   14. GEAR TABLES (page 2)
-   ============================================================ */
-#page2 h2 {
-    margin-top: 0;
-}
-
-#page2 .form-row {
-    margin-bottom: calc(var(--space-1) * 2);
-}
-
-#page2 textarea {
-    height: 50px;
-}
-
-/* Make both columns stretch to the same height */
-#page2 .two-column {
-    align-items: stretch;
-}
-
-/* Right column becomes a flex column so items can fill remaining space */
-#page2 .column:last-child {
-    display: flex;
-    flex-direction: column;
-}
-
-.items-section {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    min-height: 0;
-}
-
-.items-section > h4 {
-    flex: none;
-}
-
-.items-section > .gear-table {
-    flex: 1;
-    margin-bottom: 0;
-}
-
-/* NPC TRACKER */
-.section--npcs {
-    margin-top: 10px;
-    border-top: 2px solid #1e1e1e;
-    padding-top: 4px;
-}
-
-.npc-table {
-    width: 100%;
-    border-collapse: collapse;
-}
-
-.npc-table col.col-name    { width: 22%; }
-.npc-table col.col-faction { width: 20%; }
-.npc-table col.col-status  { width: 10%; }
-.npc-table col.col-notes   { width: 48%; }
-
-.npc-table th {
-    background: #333;
-    color: #fff;
-    padding: 3px 5px;
-    font-size: .72em;
-    text-transform: uppercase;
-    letter-spacing: .5px;
-    border: 1px solid #222;
-}
-
-.npc-table td {
-    border: 1px solid var(--black);
-    padding: 0 2px;
-    height: 1.6em;
-}
-
-.npc-table td input {
-    border: none;
-    border-radius: 0;
-    padding: 1px 3px;
-}
-
-.npc-status-cell {
-    text-align: center;
-    font-size: .65em;
-    letter-spacing: 2px;
-    color: #555;
-    white-space: nowrap;
-}
-
-/* Session notes lined area */
-#session-notes {
-    height: 160px;
-    resize: none;
-    line-height: 2em;
-    background-image: repeating-linear-gradient(
-        transparent,
-        transparent calc(2em - 1px),
-        #ddd calc(2em - 1px),
-        #ddd 2em
-    );
-    background-size: 100% 2em;
-    padding: 0 4px;
-    overflow: hidden;
-}
-
-.gear-table {
-    width: 100%;
-    border-collapse: collapse;
-    margin-bottom: .15in;
-}
-
-.gear-table th {
-    background-color: #444;
-    color: #fff;
-    text-transform: uppercase;
-    font-weight: 700;
-    padding: 2px 4px;
-    border: 1px solid #222;
-    font-size: .72em;
-    letter-spacing: .5px;
-}
-
-.gear-table td {
-    border: 1px solid var(--black);
-    padding: 1px 2px;
-}
-
-.gear-table input {
-    border: none;
-    border-radius: 0;
-    padding: 1px 2px;
-    font-size: 1em;
-}
-
-
-/* ============================================================
-   15. PAGE SHELLS & NAVIGATION
-   ============================================================ */
-.char-page {
-    padding: .2in;
-    background: none;
-    page-break-after: always;
-    width: 8.5in;
-}
-
-.char-page:last-of-type {
-    page-break-after: auto;
-}
-
-@media (max-width: 690px) {
-    .char-page {
-        width: auto;
-    }
-}
-
-.nav-button {
-    background-color: darkslategray;
-    color: white;
-    border-radius: var(--radius-1);
-    border: 2px solid var(--black);
-}
-
-.nav-button:hover {
-    background-color: darkcyan;
-}
-
-
-/* ============================================================
-   16. CHARSHEET HEADER (screen only - not printed)
-   ============================================================ */
-#header-placeholder .main-header {
-    background: #111;
-    color: #fff;
-    border-bottom: 2px solid #333;
-    padding: 6px 14px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-}
-
-#header-placeholder .header-title {
-    font-family: Verdana, sans-serif;
-    font-size: .85rem;
-    font-weight: 700;
-    color: #fff;
-    letter-spacing: 3px;
-    text-transform: uppercase;
-    margin: 0;
-    white-space: nowrap;
-    cursor: default;
-}
-
-/* hide the dropdown nav - not needed on the sheet */
-#header-placeholder .flex-item:has(details) {
-    display: none;
-}
-
-#header-placeholder .flex-container {
-    display: flex;
-    gap: 6px;
-    flex-wrap: nowrap;
-    padding: 0;
-    margin: 0;
-}
-
-#header-placeholder .nav-button,
-#header-placeholder .header-cta {
-    background: #222;
-    color: #aaa;
-    border: 1px solid #444;
-    border-radius: 3px;
-    padding: 3px 10px;
-    font-size: .7rem;
-    font-family: Verdana, sans-serif;
-    text-decoration: none;
-    white-space: nowrap;
-    transition: background .15s, color .15s;
-}
-
-#header-placeholder .nav-button:hover,
-#header-placeholder .header-cta:hover {
-    background: #333;
-    color: #fff;
-}
-
-#header-placeholder .header-cta--sheet {
-    border-color: #888;
-    color: #fff;
-}
-
-/* ============================================================
-   17. MISCELLANEOUS UTILITIES
-   ============================================================ */
-.item-entry {
-    display: flex;
-    align-items: center;
-}
-
-#extras textarea {
-    height: 50px;
-}
-
-#movement-desc,
-#half-action,
-#size-desc {
-    font-size: smaller;
-}
-
-.notes {
-    list-style: none;
-    padding-left: 0;
-    margin: 0;
-    font-family: monospace;
-    font-size: 10px;
-}
-
-.notes li {
-    border-bottom: 1px solid lightgray;
-    padding: 2px 0;
-    height: 1em;
-    color: #ccc;
-}
-
-/* compact print mode */
-body.compact-print ol li {
-    margin: 0 0 6px;
-}
-
-
-/* ============================================================
-   18. PAGE BANNERS
-   ============================================================ */
-.page-banner {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    background: #111;
-    color: #fff;
-    padding: 5px 10px;
-    margin-bottom: 8px;
-    font-family: Verdana, sans-serif;
-    font-size: .65em;
-    letter-spacing: 2px;
-    text-transform: uppercase;
-}
-
-.page-banner .banner-title {
-    font-size: 1.3em;
-    font-weight: 700;
-    letter-spacing: 3px;
-}
-
-.page-banner .banner-sys {
-    opacity: .6;
-}
-
-.page-banner .banner-pg {
-    opacity: .6;
-}
-
-
-/* ============================================================
-   19. COMBAT FOOTER - conditions checklist + press on
-   ============================================================ */
-.section--combat-footer {
-    margin-top: 8px;
-    padding-top: 6px;
-    border-top: 2px solid #1e1e1e;
-}
-
-.combat-footer-grid {
-    display: grid;
-    grid-template-columns: 3fr 1fr;
-    gap: 12px;
-    align-items: start;
-}
-
-.conditions-checklist {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 0 10px;
-    margin-top: 4px;
-}
-
-.cond-col {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-}
-
-.cond-cat {
-    font-size: .6em;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: .5px;
-    color: #555;
-    border-bottom: 1px solid #ccc;
-    margin-bottom: 3px;
-    padding-bottom: 1px;
-}
-
-.cond-col label {
-    display: flex;
-    align-items: center;
-    gap: 4px;
-    font-size: .68em;
-    font-weight: normal;
-    cursor: pointer;
-    line-height: 1.4;
-}
-
-.cond-col input[type="checkbox"] {
-    width: auto;
-    flex: none;
-    cursor: pointer;
-}
-
-.cond-desc {
-    color: #777;
-    font-style: italic;
-}
-
-.press-on-tracker {
-    display: flex;
-    gap: 10px;
-    margin: 6px 0 10px;
-}
-
-.press-on-tracker label {
-    display: flex;
-    align-items: center;
-    gap: 4px;
-    font-size: .7em;
-    font-weight: normal;
-    cursor: pointer;
-}
-
-.press-on-tracker input[type="checkbox"] {
-    width: 1.3em;
-    height: 1.3em;
-    cursor: pointer;
-    flex: none;
-}
-
-.combat-notes {
-    width: 100%;
-    min-height: 55px;
-    resize: vertical;
-    font-size: .7em;
-    border: 1px solid var(--black);
-    padding: 3px;
-}
-
-
-/* ============================================================
-   20. PRINT STYLES (CONSOLIDATED)
-   ============================================================ */
 @media print {
-
-    /* --- hide screen-only chrome --- */
-    .hide,
-    .hidden,
-    .is-hidden,
-    .nav-button,
-    .no-print,
-    .online-only,
-    button,
-    .recalc-button,
-    .add-resource,
-    .add-bonus,
-    #dice-roller,
-    #sidebar,
-    #open-sidebar,
-    #toggle-sidebar {
-        display: none !important;
-    }
-
-    /* --- page setup --- */
-    html,
-    body {
-        width: 100%;
-        height: 100%;
-        margin: 0;
-        padding: 0;
-    }
-
-    @page {
-        margin: .3in;
-        width: 98%;
-    }
-
-    /* --- suppress placeholder ink --- */
-    input::placeholder,
-    textarea::placeholder {
-        color: transparent !important;
-    }
-
-    /* --- notes & resources block: collapse grid for print --- */
-    .nr-block {
-        display: block;
-    }
-
-    .nr-row {
-        display: block;
-        page-break-inside: avoid;
-        break-inside: avoid;
-    }
-
-    .nr-label,
-    .nr-field {
-        display: block;
-    }
-
-    .nr-divider {
-        page-break-after: avoid;
-    }
+  html, body, body.ps-body { background: #fff !important; color: #000 !important; }
+  #header-placeholder, #footer-placeholder, .ps-bar, .no-print { display: none !important; }
+  .ps-page { max-width: none; padding: 0; color: #000; font-size: 9pt; }
+  .ps-group {
+    background: #fff; border: 0; border-radius: 0; padding: 0; margin: 0;
+    break-before: page; page-break-before: always;
+  }
+  .ps-group:first-child { break-before: auto; page-break-before: auto; }
+  /* Two sides by default (S6b B7): only the core pages force a break; a page
+     ticked on flows after them, and everything is a little tighter. */
+  .ps-group.ps-flow { break-before: auto; page-break-before: auto; margin-top: 4mm; }
+  .ps-page { font-size: 8.5pt; }
+  .ps-head h1 { font-size: 14pt; margin-bottom: 1mm; }
+  .ps-ident { margin-bottom: 2mm; }
+  .ps-sec { margin-bottom: 2mm; }
+  .ps-sec > h2 { font-size: 10pt; margin-bottom: 1mm; }
+  .ps-sec h3, .ps-group h3 { margin: 1.2mm 0 .6mm; font-size: 9pt; }
+  .ps-table td, .ps-table tbody th { height: 5.5mm; font-size: 8.5pt; }
+  .ps-val { min-height: 5mm; }
+  .ps-feature { margin-bottom: 1.2mm; padding: .6mm 1.5mm; }
+  .ps-feature p { font-size: 8pt; }
+  .ps-features { margin-bottom: 2mm; }
+  .ps-conds { columns: 3; }
+  .ps-conds li { font-size: 8.5pt; margin-bottom: .3mm; }
+  .ps-lines i, .ps-gains li { height: 5mm; min-height: 5mm; }
+  .ps-tall { min-height: 28mm; }
+  .ps-sec, .ps-feature, .ps-card, .ps-table tr, .ps-meter, .ps-recovery > div { break-inside: avoid; page-break-inside: avoid; }
+  .ps-sec > h2, .ps-group h3, .ps-table caption { break-after: avoid; }
+  .ps-label, .ps-hint, .ps-of, .ps-fmeta, .ps-card p, .ps-table th { color: #333; }
+  .ps-val, .ps-meter .ps-val, .ps-checks .ps-val, .ps-hands .ps-val, .ps-box, .ps-feature, .ps-card, .ps-tick { border-color: #000; }
+  .ps-table th, .ps-table td, .ps-table tbody th, .ps-lines i, .ps-gains li { border-bottom-color: #555; }
+  .ps-tick { background: #fff; color: #000; }
+  /* Accents tint headings only, and only when asked for: darkened so they stay readable on white. */
+  .ps-head h1, .ps-sec > h2 { color: color-mix(in srgb, var(--ps-a1) 70%, #000); border-color: color-mix(in srgb, var(--ps-a1) 70%, #000); }
+  .ps-sec.ps-sub > h2, .ps-sec h3, .ps-group h3, .ps-table caption, .ps-ftag { color: color-mix(in srgb, var(--ps-a2) 70%, #000); border-color: color-mix(in srgb, var(--ps-a2) 70%, #000); }
+  .ps-page.ps-bw .ps-head h1, .ps-page.ps-bw .ps-sec > h2, .ps-page.ps-bw .ps-sec.ps-sub > h2,
+  .ps-page.ps-bw h3, .ps-page.ps-bw .ps-table caption, .ps-page.ps-bw .ps-ftag { color: #000; border-color: #000; }
+  .ps-page { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }

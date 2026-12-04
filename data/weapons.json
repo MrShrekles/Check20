@@ -2,6 +2,7 @@
   {
     "name": "Assault Rifle",
     "category": "firearm",
+    "origin": "Tech",
     "check": "Agility, Luck, Observation",
     "range": "Medium",
     "damage": "2d4!",
@@ -15,6 +16,7 @@
   {
     "name": "Divine Carbine",
     "category": "magic",
+    "origin": "Divine",
     "check": "Agility, Luck, Observation",
     "range": "Medium",
     "damage": "2d4!",
@@ -28,6 +30,7 @@
   {
     "name": "Blunderbuss",
     "category": "firearm",
+    "origin": "Tech",
     "check": "Agility, Luck, Observation",
     "range": "Medium",
     "damage": "2d4!",
@@ -41,6 +44,7 @@
   {
     "name": "Bolt-Action Rifle",
     "category": "firearm",
+    "origin": "Tech",
     "check": "Agility, Luck, Observation",
     "range": "Medium",
     "damage": "2d4!",
@@ -54,6 +58,7 @@
   {
     "name": "Flamethrower",
     "category": "firearm",
+    "origin": "Tech",
     "check": "Strength",
     "range": "Short",
     "damage": "2d4!",
@@ -67,6 +72,7 @@
   {
     "name": "Flapper's Purse Pistol",
     "category": "firearm",
+    "origin": "Tech",
     "check": "Agility, Luck, Observation",
     "range": "Medium",
     "damage": "1d4!",
@@ -80,6 +86,7 @@
   {
     "name": "Flintlock Pistol",
     "category": "firearm",
+    "origin": "Tech",
     "check": "Agility, Luck, Observation",
     "range": "Medium",
     "damage": "1d4!",
@@ -93,6 +100,7 @@
   {
     "name": "Grapple Gun",
     "category": "firearm",
+    "origin": "Tech",
     "check": "Agility, Luck, Observation",
     "range": "Medium",
     "damage": "1d4",
@@ -106,6 +114,7 @@
   {
     "name": "Gut Shredder LMG",
     "category": "firearm",
+    "origin": "Tech",
     "check": "Strength",
     "range": "Short",
     "damage": "4d4!",
@@ -119,6 +128,7 @@
   {
     "name": "Lever-Action Rifle",
     "category": "firearm",
+    "origin": "Tech",
     "check": "Agility, Luck, Observation",
     "range": "Medium",
     "damage": "4d4!",
@@ -132,6 +142,7 @@
   {
     "name": "Machine Gun",
     "category": "firearm",
+    "origin": "Tech",
     "check": "Agility, Luck, Observation",
     "range": "Medium",
     "damage": "4d4!",
@@ -145,6 +156,7 @@
   {
     "name": "Pen Gun",
     "category": "firearm",
+    "origin": "Tech",
     "check": "Agility, Luck, Observation",
     "range": "Medium",
     "damage": "1d4!",
@@ -158,6 +170,7 @@
   {
     "name": "Pistol",
     "category": "firearm",
+    "origin": "Tech",
     "check": "Agility, Luck, Observation",
     "range": "Medium",
     "damage": "1d4!",
@@ -171,6 +184,7 @@
   {
     "name": "Railway Rifle",
     "category": "firearm",
+    "origin": "Tech",
     "check": "Agility, Luck, Observation",
     "range": "Short",
     "damage": "4d4!",
@@ -184,6 +198,7 @@
   {
     "name": "Revolver",
     "category": "firearm",
+    "origin": "Tech",
     "check": "Agility, Luck, Observation",
     "range": "Medium",
     "damage": "1d4!",
@@ -197,6 +212,7 @@
   {
     "name": "Rifle",
     "category": "firearm",
+    "origin": "Tech",
     "check": "Agility, Luck, Observation",
     "range": "Long",
     "damage": "4d4!",
@@ -210,6 +226,7 @@
   {
     "name": "Semi-Automatic Pistol",
     "category": "firearm",
+    "origin": "Tech",
     "check": "Agility, Luck",
     "range": "Short",
     "damage": "2d4!",
@@ -223,6 +240,7 @@
   {
     "name": "Shotgun",
     "category": "firearm",
+    "origin": "Tech",
     "check": "Strength",
     "range": "Short",
     "damage": "4d4!",
@@ -236,6 +254,7 @@
   {
     "name": "Sniper Rifle",
     "category": "firearm",
+    "origin": "Tech",
     "check": "Agility, Luck, Observation",
     "range": "Long",
     "damage": "4d4!",
@@ -249,6 +268,7 @@
   {
     "name": "Submachine Gun",
     "category": "firearm",
+    "origin": "Tech",
     "check": "Agility, Luck",
     "range": "Short",
     "damage": "2d4!",
@@ -262,6 +282,7 @@
   {
     "name": "Tommy Gun",
     "category": "firearm",
+    "origin": "Tech",
     "check": "Agility, Luck, Observation",
     "range": "Medium",
     "damage": "2d4!",
@@ -275,6 +296,7 @@
   {
     "name": "Umbrella Gun",
     "category": "firearm",
+    "origin": "Tech",
     "check": "Agility, Luck, Observation",
     "range": "Short",
     "damage": "2d4!",
@@ -288,6 +310,7 @@
   {
     "name": "Arcane Staff",
     "category": "magic",
+    "origin": "Arcane",
     "check": "Spirit",
     "range": "Medium",
     "damage": "1d6",
@@ -301,8 +324,9 @@
     "description": "A long, ornate staff used to channel potent magical energies with precision and flair."
   },
   {
-    "name": "Basic Magic Staff",
+    "name": "Pure Magic Staff",
     "category": "magic",
+    "origin": "Pure",
     "check": "Spirit",
     "range": "Medium",
     "damage": "1d6",
@@ -312,12 +336,13 @@
     "properties": "1 hand, light",
     "bulk": 1,
     "featureName": "Basic Empowerment",
-    "featureEffect": "Gain +1 Mana. You have +1 to the check while casting basic spells",
+    "featureEffect": "Gain +1 Mana. You have +1 to the check while casting pure spells",
     "description": "A simple wooden staff that amplifies spells and helps maintain focus."
   },
   {
     "name": "Gravedigger's Shovel",
     "category": "magic",
+    "origin": "Death",
     "check": "Agility, Spirit, Strength",
     "range": "Melee",
     "damage": "1d6",
@@ -327,12 +352,13 @@
     "properties": "1 hand, light",
     "bulk": 1,
     "featureName": "Gravedigger",
-    "featureEffect": "Deal an additional +3 damage to Life Origin creatures",
+    "featureEffect": "Deal an additional +3 damage to Death Origin creatures",
     "description": "A heavy iron shovel, often sharpened and repurposed as a brutal, symbolic weapon."
   },
   {
     "name": "Psi Blade",
     "category": "magic",
+    "origin": "Arcane",
     "check": "Intellect, Spirit",
     "range": "Melee",
     "damage": "1d4",
@@ -346,6 +372,7 @@
   {
     "name": "Soul Jar Mace",
     "category": "magic",
+    "origin": "Death",
     "check": "Agility, Spirit, Strength",
     "range": "Melee",
     "damage": "1d6",
@@ -359,6 +386,7 @@
   {
     "name": "Lumber Axe",
     "category": "melee",
+    "origin": "Pure",
     "check": "Agility, Strength",
     "range": "Melee",
     "damage": "1d6",
@@ -372,6 +400,7 @@
   {
     "name": "Blackjack Sap",
     "category": "melee",
+    "origin": "Pure",
     "check": "agility, strength",
     "range": "Melee",
     "damage": "1d4",
@@ -385,6 +414,7 @@
   {
     "name": "Iron Knuckles",
     "category": "melee",
+    "origin": "Pure",
     "check": "Agility, Strength",
     "range": "Melee",
     "damage": "1d4",
@@ -398,6 +428,7 @@
   {
     "name": "Cane Sword",
     "category": "melee",
+    "origin": "Pure",
     "check": "Agility, Strength",
     "range": "Melee",
     "damage": "1d6",
@@ -411,6 +442,7 @@
   {
     "name": "Cattle Prod",
     "category": "melee",
+    "origin": "Tech",
     "check": "Agility, Strength",
     "range": "Melee",
     "damage": "1d6",
@@ -424,6 +456,7 @@
   {
     "name": "Baton",
     "category": "melee",
+    "origin": "Pure",
     "check": "Agility, Strength",
     "range": "Melee",
     "damage": "1d6",
@@ -437,6 +470,7 @@
   {
     "name": "Pirate Hook",
     "category": "melee",
+    "origin": "Pure",
     "check": "Agility, Strength",
     "range": "Melee",
     "damage": "1d6",
@@ -450,6 +484,7 @@
   {
     "name": "Dagger",
     "category": "melee",
+    "origin": "Pure",
     "check": "Agility, Observation, Stealth, Strength",
     "range": "Melee, Short",
     "damage": "1d4",
@@ -463,6 +498,7 @@
   {
     "name": "Deckblade",
     "category": "melee",
+    "origin": "Pure",
     "check": "Agility, Strength",
     "range": "Melee",
     "damage": "1d6",
@@ -476,6 +512,7 @@
   {
     "name": "Dual Daggers",
     "category": "melee",
+    "origin": "Pure",
     "check": "Agility, Stealth, Strength",
     "range": "Melee",
     "damage": "2d4",
@@ -489,6 +526,7 @@
   {
     "name": "Fang Dagger",
     "category": "magic",
+    "origin": "Nature",
     "check": "Agility, Stealth, Strength",
     "range": "Melee",
     "damage": "1d4+2",
@@ -504,6 +542,7 @@
   {
     "name": "Glaive",
     "category": "melee",
+    "origin": "Pure",
     "check": "Agility, Strength",
     "range": "Reach",
     "damage": "1d6",
@@ -517,6 +556,7 @@
   {
     "name": "Halberd",
     "category": "melee",
+    "origin": "Pure",
     "check": "Agility, Strength",
     "range": "Reach",
     "damage": "3d6",
@@ -530,6 +570,7 @@
   {
     "name": "Heavy Axe",
     "category": "melee",
+    "origin": "Pure",
     "check": "Agility, Strength",
     "range": "Melee",
     "damage": "4d6",
@@ -543,6 +584,7 @@
   {
     "name": "Heavy Quarterstaff",
     "category": "melee",
+    "origin": "Pure",
     "check": "Agility, Strength",
     "range": "Reach",
     "damage": "4d6",
@@ -556,6 +598,7 @@
   {
     "name": "Heavy Spear",
     "category": "melee",
+    "origin": "Pure",
     "check": "Agility, Strength",
     "range": "Reach",
     "damage": "4d6",
@@ -569,6 +612,7 @@
   {
     "name": "Heavy Whip",
     "category": "melee",
+    "origin": "Pure",
     "check": "Agility, Strength",
     "range": "Reach",
     "damage": "3d6",
@@ -582,6 +626,7 @@
   {
     "name": "Heel Knife",
     "category": "melee",
+    "origin": "Pure",
     "check": "Agility, Observation, Stealth, Strength",
     "range": "Melee",
     "damage": "1d4",
@@ -595,6 +640,7 @@
   {
     "name": "Hookblade",
     "category": "melee",
+    "origin": "Pure",
     "check": "Agility, Observation, Stealth, Strength",
     "range": "Melee",
     "damage": "1d6",
@@ -610,6 +656,7 @@
   {
     "name": "Ice Pick",
     "category": "melee",
+    "origin": "Pure",
     "check": "Agility, Observation, Stealth, Strength",
     "range": "Melee, Short",
     "damage": "1d4",
@@ -623,6 +670,7 @@
   {
     "name": "Javelin",
     "category": "melee",
+    "origin": "Pure",
     "check": "Agility, Strength",
     "range": "Melee, Short",
     "damage": "1d6",
@@ -636,6 +684,7 @@
   {
     "name": "Knuckle Dusters",
     "category": "melee",
+    "origin": "Pure",
     "check": "Agility, Stealth, Strength",
     "range": "Melee",
     "damage": "1d4",
@@ -649,6 +698,7 @@
   {
     "name": "Lance",
     "category": "melee",
+    "origin": "Pure",
     "check": "Agility, Strength",
     "range": "Reach",
     "damage": "3d6",
@@ -662,6 +712,7 @@
   {
     "name": "Light Lance",
     "category": "magic",
+    "origin": "Divine",
     "check": "Agility, Strength",
     "range": "Reach",
     "damage": "3d6",
@@ -675,6 +726,7 @@
   {
     "name": "Lantern Mace",
     "category": "melee",
+    "origin": "Divine",
     "check": "Agility, Strength",
     "range": "Melee",
     "damage": "1d6",
@@ -688,6 +740,7 @@
   {
     "name": "Light Hammer",
     "category": "melee",
+    "origin": "Pure",
     "check": "Agility, Observation, Stealth, Strength",
     "range": "Melee, Short",
     "damage": "1d4",
@@ -701,6 +754,7 @@
   {
     "name": "Light Whip",
     "category": "melee",
+    "origin": "Divine",
     "check": "Agility, Strength",
     "range": "Reach",
     "damage": "1d4",
@@ -714,19 +768,21 @@
   {
     "name": "Flail",
     "category": "melee",
+    "origin": "Pure",
     "check": "Agility, Luck, Observation, Strength",
     "range": "Reach",
     "damage": "1d6",
     "damageType": "Impact",
     "cost": 20,
     "rarity": "uncommon",
-    "properties": "1 Hand, Reach",
+    "properties": "1 Hand",
     "bulk": 1,
     "description": "An extended flail with a long chain and spiked head for wide, swinging blows."
   },
   {
     "name": "Townsword",
     "category": "melee",
+    "origin": "Pure",
     "check": "Agility, Strength",
     "range": "Melee",
     "damage": "1d6",
@@ -740,6 +796,7 @@
   {
     "name": "Machete",
     "category": "melee",
+    "origin": "Pure",
     "check": "Agility, Strength",
     "range": "Melee",
     "damage": "1d6",
@@ -753,6 +810,7 @@
   {
     "name": "Morningstar",
     "category": "melee",
+    "origin": "Pure",
     "check": "Agility, Strength",
     "range": "Melee",
     "damage": "1d6",
@@ -766,6 +824,7 @@
   {
     "name": "Naval Cutlass",
     "category": "melee",
+    "origin": "Pure",
     "check": "Agility, Strength",
     "range": "Melee",
     "damage": "1d6",
@@ -779,6 +838,7 @@
   {
     "name": "Net",
     "category": "melee",
+    "origin": "Pure",
     "check": "Agility, Luck, Observation, Strength",
     "range": "Melee, Short",
     "damage": "1d4",
@@ -794,6 +854,7 @@
   {
     "name": "Nunchaku",
     "category": "melee",
+    "origin": "Pure",
     "check": "Agility, Strength",
     "range": "Melee",
     "damage": "1d6",
@@ -807,6 +868,7 @@
   {
     "name": "Pickaxe",
     "category": "melee",
+    "origin": "Pure",
     "check": "Agility, Strength",
     "range": "Melee",
     "damage": "1d6",
@@ -820,6 +882,7 @@
   {
     "name": "Pike",
     "category": "melee",
+    "origin": "Pure",
     "check": "Agility, Strength",
     "range": "Reach",
     "damage": "3d6",
@@ -833,6 +896,7 @@
   {
     "name": "Quarterstaff",
     "category": "melee",
+    "origin": "Pure",
     "check": "Agility, Strength",
     "range": "Reach",
     "damage": "3d6",
@@ -846,6 +910,7 @@
   {
     "name": "Razor Blade",
     "category": "melee",
+    "origin": "Pure",
     "check": "Agility, Strength",
     "range": "Melee",
     "damage": "1d4",
@@ -859,6 +924,7 @@
   {
     "name": "Sai",
     "category": "melee",
+    "origin": "Pure",
     "check": "Agility, Strength",
     "range": "Melee",
     "damage": "1d6",
@@ -872,6 +938,7 @@
   {
     "name": "Sapper's Shovel",
     "category": "melee",
+    "origin": "Pure",
     "check": "Agility, Crafting, Strength",
     "range": "Melee",
     "damage": "1d6",
@@ -887,19 +954,21 @@
   {
     "name": "Saw Blade Gauntlet",
     "category": "melee",
+    "origin": "Tech",
     "check": "Agility, Strength",
     "range": "Melee",
     "damage": "4d6",
     "damageType": "Slashing",
     "cost": 250,
     "rarity": "rare",
-    "properties": "1 hand, tech, hefty",
+    "properties": "1 hand, hefty",
     "bulk": 2,
     "description": "A forearm-mounted weapon with jagged teeth, designed to rip and block."
   },
   {
     "name": "Scalpel",
     "category": "melee",
+    "origin": "Pure",
     "check": "Agility, Intellect, Stealth",
     "range": "Melee",
     "damage": "1d4",
@@ -913,6 +982,7 @@
   {
     "name": "Shiv",
     "category": "melee",
+    "origin": "Pure",
     "check": "Agility, Stealth, Strength",
     "range": "Melee",
     "damage": "1d4",
@@ -926,6 +996,7 @@
   {
     "name": "Sickle",
     "category": "melee",
+    "origin": "Pure",
     "check": "Agility, Strength",
     "range": "Melee",
     "damage": "1d6",
@@ -939,6 +1010,7 @@
   {
     "name": "Stiletto",
     "category": "melee",
+    "origin": "Pure",
     "check": "Agility, Observation, Stealth, Strength",
     "range": "Melee",
     "damage": "1d4",
@@ -952,6 +1024,7 @@
   {
     "name": "Switchblade",
     "category": "melee",
+    "origin": "Pure",
     "check": "Agility, Observation, Stealth, Strength",
     "range": "Melee",
     "damage": "1d4",
@@ -965,6 +1038,7 @@
   {
     "name": "Throwing Axe",
     "category": "melee",
+    "origin": "Pure",
     "check": "Agility, Strength",
     "range": "Melee, Short",
     "damage": "1d6",
@@ -978,6 +1052,7 @@
   {
     "name": "Throwing Knife",
     "category": "melee",
+    "origin": "Pure",
     "check": "Agility, Strength",
     "range": "Melee, Short",
     "damage": "1d4",
@@ -991,6 +1066,7 @@
   {
     "name": "Trick Cane",
     "category": "melee",
+    "origin": "Pure",
     "check": "Agility, Stealth, Strength",
     "range": "Melee",
     "damage": "1d6",
@@ -1004,6 +1080,7 @@
   {
     "name": "Trident",
     "category": "melee",
+    "origin": "Pure",
     "check": "Agility, Strength",
     "range": "Reach",
     "damage": "3d6",
@@ -1017,6 +1094,7 @@
   {
     "name": "Truncheon",
     "category": "melee",
+    "origin": "Pure",
     "check": "Agility, Strength",
     "range": "Melee",
     "damage": "1d6",
@@ -1030,6 +1108,7 @@
   {
     "name": "Whip",
     "category": "melee",
+    "origin": "Pure",
     "check": "Agility, Luck",
     "range": "Reach",
     "damage": "1d4",
@@ -1043,6 +1122,7 @@
   {
     "name": "Bolas",
     "category": "ranged",
+    "origin": "Pure",
     "check": "Agility, Luck, Observation",
     "range": "Short",
     "damage": "1d6",
@@ -1056,6 +1136,7 @@
   {
     "name": "Boomerang",
     "category": "ranged",
+    "origin": "Pure",
     "check": "Agility, Intellect, Luck, Observation",
     "range": "Short",
     "damage": "1d6",
@@ -1069,6 +1150,7 @@
   {
     "name": "Composite Bow",
     "category": "ranged",
+    "origin": "Pure",
     "check": "Agility, Luck, Observation",
     "range": "Medium",
     "damage": "2d6",
@@ -1082,6 +1164,7 @@
   {
     "name": "Crossbow",
     "category": "ranged",
+    "origin": "Pure",
     "check": "Agility, Luck, Observation",
     "range": "Medium",
     "damage": "2d6",
@@ -1095,6 +1178,7 @@
   {
     "name": "Heavy Crossbow",
     "category": "ranged",
+    "origin": "Pure",
     "check": "Strength",
     "range": "Medium",
     "damage": "4d6",
@@ -1108,6 +1192,7 @@
   {
     "name": "Light Crossbow",
     "category": "ranged",
+    "origin": "Pure",
     "check": "Agility, Luck, Observation",
     "range": "Medium",
     "damage": "1d6",
@@ -1121,6 +1206,7 @@
   {
     "name": "Dart",
     "category": "ranged",
+    "origin": "Pure",
     "check": "Agility, Luck, Observation",
     "range": "Short",
     "damage": "1d4",
@@ -1134,6 +1220,7 @@
   {
     "name": "Harpoon",
     "category": "ranged",
+    "origin": "Pure",
     "check": "Agility, Luck, Observation",
     "range": "Short",
     "damage": "1d6",
@@ -1147,6 +1234,7 @@
   {
     "name": "Longbow",
     "category": "ranged",
+    "origin": "Pure",
     "check": "Agility, Luck, Observation",
     "range": "Medium",
     "damage": "1d6",
@@ -1160,6 +1248,7 @@
   {
     "name": "Netcaster",
     "category": "ranged",
+    "origin": "Tech",
     "check": "Agility, Luck, Observation",
     "range": "Short",
     "damage": "1d4",
@@ -1173,6 +1262,7 @@
   {
     "name": "Spear",
     "category": "melee",
+    "origin": "Pure",
     "check": "Agility, Strength",
     "range": "Melee, Short",
     "damage": "1d6",
@@ -1186,6 +1276,7 @@
   {
     "name": "Claw (NPC)",
     "category": "melee",
+    "origin": "Pure",
     "check": "Physical",
     "range": "Melee",
     "damage": "1d6",
@@ -1199,6 +1290,7 @@
   {
     "name": "Bite (NPC)",
     "category": "melee",
+    "origin": "Pure",
     "check": "Physical",
     "range": "Melee",
     "damage": "1d6",
@@ -1212,6 +1304,7 @@
   {
     "name": "Slam (NPC)",
     "category": "melee",
+    "origin": "Pure",
     "check": "Physical",
     "range": "Melee",
     "damage": "1d6",
@@ -1225,6 +1318,7 @@
   {
     "name": "Vile Spit (NPC)",
     "category": "ranged",
+    "origin": "Pure",
     "check": "Physical",
     "range": "Short",
     "damage": "1d6",
@@ -1238,6 +1332,7 @@
   {
     "name": "Sentrygun (NPC)",
     "category": "firearm",
+    "origin": "Tech",
     "check": "Physical",
     "range": "Medium",
     "damage": "1d4!",
@@ -1251,6 +1346,7 @@
   {
     "name": "Flame Whip",
     "category": "magic",
+    "origin": "Elemental",
     "check": "Agility, Strength, Luck",
     "range": "Reach",
     "damage": "1d6",
@@ -1264,6 +1360,7 @@
   {
     "name": "Flare Gun",
     "category": "firearm",
+    "origin": "Tech",
     "check": "Agility, Luck, Observation",
     "range": "Long",
     "damage": "1d4!",
@@ -1277,6 +1374,7 @@
   {
     "name": "Heavy Sword",
     "category": "melee",
+    "origin": "Pure",
     "check": "Agility, Strength",
     "range": "Melee",
     "damage": "4d6",
@@ -1290,6 +1388,7 @@
   {
     "name": "Heavy Baton",
     "category": "melee",
+    "origin": "Pure",
     "check": "Strength",
     "range": "Melee",
     "damage": "4d6",
@@ -1303,6 +1402,7 @@
   {
     "name": "Syringe Spear",
     "category": "magic",
+    "origin": "Tech",
     "check": "Agility, Strength",
     "range": "Melee, Short",
     "damage": "1d6",
@@ -1316,6 +1416,7 @@
   {
     "name": "Shadowblade",
     "category": "magic",
+    "origin": "Death",
     "check": "Agility, Strength",
     "range": "Melee",
     "damage": "1d6",
@@ -1329,6 +1430,7 @@
   {
     "name": "Water Pick",
     "category": "magic",
+    "origin": "Elemental",
     "check": "Agility, Strength",
     "range": "Melee",
     "damage": "1d6",
@@ -1342,6 +1444,7 @@
   {
     "name": "Frosteel",
     "category": "magic",
+    "origin": "Elemental",
     "check": "Agility, Strength",
     "range": "Melee",
     "damage": "1d6",
@@ -1355,6 +1458,7 @@
   {
     "name": "Thundeknuckles",
     "category": "magic",
+    "origin": "Elemental",
     "check": "Agility, Strength",
     "range": "Melee",
     "damage": "1d6",
@@ -1368,6 +1472,7 @@
   {
     "name": "Rot-hate Cudgel",
     "category": "magic",
+    "origin": "Malform",
     "check": "Agility, Strength",
     "range": "Melee",
     "damage": "1d6",
@@ -1381,6 +1486,7 @@
   {
     "name": "Shillelagh",
     "category": "magic",
+    "origin": "Nature",
     "check": "Agility, Spirit, Strength",
     "range": "Melee",
     "damage": "3d6",
@@ -1394,6 +1500,7 @@
   {
     "name": "Jagged Heliron Blade",
     "category": "magic",
+    "origin": "Vozian",
     "check": "Agility, Strength",
     "range": "Melee",
     "damage": "1d6",
@@ -1407,6 +1514,7 @@
   {
     "name": "Shock Rifle",
     "category": "firearm",
+    "origin": "Tech",
     "check": "Intellect, Luck, Observation",
     "range": "Medium",
     "damage": "1d4!",
@@ -1420,6 +1528,7 @@
   {
     "name": "Acid Vial",
     "category": "ranged",
+    "origin": "Elemental",
     "check": "Agility, Strength",
     "range": "Short",
     "damage": "1d6",
@@ -1433,6 +1542,7 @@
   {
     "name": "Firebomb",
     "category": "ranged",
+    "origin": "Elemental",
     "check": "Agility, Strength",
     "range": "Short",
     "damage": "1d6",
@@ -1446,6 +1556,7 @@
   {
     "name": "Frost Flask",
     "category": "ranged",
+    "origin": "Elemental",
     "check": "Agility, Strength",
     "range": "Short",
     "damage": "1d6",
@@ -1459,6 +1570,7 @@
   {
     "name": "Shock Vial",
     "category": "ranged",
+    "origin": "Elemental",
     "check": "Agility, Strength",
     "range": "Short",
     "damage": "1d6",
@@ -1472,6 +1584,7 @@
   {
     "name": "Thunderstone",
     "category": "ranged",
+    "origin": "Elemental",
     "check": "Agility, Strength",
     "range": "Short",
     "damage": "1d4",
@@ -1485,6 +1598,7 @@
   {
     "name": "Toxin Flask",
     "category": "ranged",
+    "origin": "Elemental",
     "check": "Agility, Strength",
     "range": "Short",
     "damage": "1d4",
@@ -1498,6 +1612,7 @@
   {
     "name": "Flashpowder Pouch",
     "category": "ranged",
+    "origin": "Elemental",
     "check": "Agility, Strength",
     "range": "Short",
     "damage": "1d4",
@@ -1511,6 +1626,7 @@
   {
     "name": "Caustic Sludge",
     "category": "ranged",
+    "origin": "Elemental",
     "check": "Agility, Strength",
     "range": "Short",
     "damage": "2d4",
@@ -1519,6 +1635,6 @@
     "rarity": "rare",
     "properties": "1 hand, thrown, consumable",
     "bulk": 1,
-    "description": "A heavy jar of alchemical slag that eats through armour and stone alike."
+    "description": "A heavy jar of alchemical slag that eats through armor and stone alike."
   }
 ]

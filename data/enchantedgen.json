@@ -209,7 +209,15 @@
   },
   {
     "type": "origin",
-    "text": "Life"
+    "text": "Death"
+  },
+  {
+    "type": "origin",
+    "text": "Malform"
+  },
+  {
+    "type": "origin",
+    "text": "Void"
   },
   {
     "type": "origin",

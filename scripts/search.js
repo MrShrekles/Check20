@@ -53,7 +53,7 @@ const SEARCH_SOURCES = [
   {
     file:  "data/species.json",
     label: "Species",
-    page:  "species_new.html",
+    page:  "species.html",
     extract: data => (data.species || []).map(d => ({
       name: d.name,
       sub:  d.lineage || "",
@@ -99,22 +99,38 @@ const SEARCH_SOURCES = [
 // ── Index ─────────────────────────────────────────────────────
 let _index = null;
 
+/* One source's entries, as the index holds them. tools/build-search-index.mjs
+   runs this same function over the data files to write data/search-index.json,
+   so the prebuilt index and the live one cannot disagree. */
+function searchEntries(src, data) {
+  return src.extract(data).map(e => ({
+    name:  String(e.name  || "").trim(),
+    sub:   String(e.sub   || "").trim(),
+    desc:  String(e.desc  || "").trim(),
+    label: src.label,
+    page:  src.page,
+  })).filter(e => e.name);
+}
+
+/* The prebuilt index first (P8): one small file instead of nine data files.
+   If it is missing or unreadable, the nine as before. */
 async function buildSearchIndex() {
   if (_index) return _index;
+
+  try {
+    const res = await fetch("data/search-index.json");
+    if (res.ok) {
+      const pre = await res.json();
+      if (Array.isArray(pre?.entries) && pre.entries.length) return (_index = pre.entries);
+    }
+  } catch { /* fall back to the data files */ }
 
   const results = await Promise.all(
     SEARCH_SOURCES.map(async src => {
       try {
         const res  = await fetch(src.file);
         if (!res.ok) return [];
-        const data = await res.json();
-        return src.extract(data).map(e => ({
-          name:  (e.name  || "").trim(),
-          sub:   (e.sub   || "").trim(),
-          desc:  (e.desc  || "").trim(),
-          label: src.label,
-          page:  src.page,
-        })).filter(e => e.name);
+        return searchEntries(src, await res.json());
       } catch {
         return [];
       }

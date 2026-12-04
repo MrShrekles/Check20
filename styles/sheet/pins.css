@@ -1,0 +1,216 @@
+/* The quick bar and the pin buttons (one-sheet S11).
+
+   Linked from both pages. Every shared section draws a pin button (.qpin) on
+   its rows; it shows only inside a mount whose host can pin (mount.js adds
+   .c20-pins: the table's). The Companion has no quick bar, so there it
+   stays out of the way. The bar itself (.quickbar) is the table's: along the
+   bottom of the stage, left of the active character chip. Colours only
+   through styles/tokens.css. */
+
+.qpin {
+  display: none
+}
+
+.c20-pins .qpin {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  color: var(--teal-text);
+  background: none;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  opacity: .55
+}
+
+.c20-pins .qpin svg {
+  width: 13px;
+  height: 13px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round
+}
+
+.c20-pins .qpin:hover,
+.c20-pins .qpin:focus-visible {
+  opacity: 1;
+  color: var(--gold-bright);
+  border-color: var(--teal)
+}
+
+.c20-pins .qpin.on {
+  opacity: 1;
+  color: var(--gold-bright)
+}
+
+.c20-pins .qpin.on svg {
+  fill: currentColor
+}
+
+/* ---- the bar (the table) ---- */
+
+.quickbar {
+  position: absolute;
+  left: 12px;
+  right: 380px;
+  bottom: 10px;
+  z-index: 19;
+  display: flex;
+  align-items: stretch;
+  gap: var(--space-2);
+  padding: var(--space-1);
+  background: var(--surface);
+  border: 1px solid var(--teal);
+  border-radius: var(--radius-pointer);
+  color: var(--text)
+}
+
+.quickbar[hidden] {
+  display: none
+}
+
+.qbsheet {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  min-width: 48px;
+  padding: 3px 6px;
+  font-size: calc(9.5px * var(--fs));
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--cream);
+  background: var(--teal-deep);
+  border: 1px solid var(--teal);
+  border-radius: var(--radius-sm);
+  cursor: pointer
+}
+
+.qbsheet svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round
+}
+
+.qbsheet:hover,
+.qbsheet.on {
+  color: var(--gold-bright);
+  border-color: var(--gold-dark)
+}
+
+.qbpins {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: stretch;
+  gap: var(--space-1);
+  overflow-x: auto
+}
+
+.qbempty {
+  align-self: center;
+  padding: 0 var(--space-2);
+  font-size: calc(11px * var(--fs));
+  color: var(--cream);
+  opacity: .7
+}
+
+.qbpin {
+  position: relative;
+  flex: none;
+  display: flex
+}
+
+.qbpin.dragging {
+  opacity: .45
+}
+
+.qbuse {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  max-width: 150px;
+  padding: 3px 18px 3px 8px;
+  text-align: left;
+  color: var(--text);
+  background: var(--bg);
+  border: 1px solid var(--teal-deep);
+  border-radius: var(--radius-sm);
+  cursor: pointer
+}
+
+.qbuse:hover {
+  border-color: var(--gold-dark)
+}
+
+.qbuse small {
+  font-size: calc(8.5px * var(--fs));
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--teal-text)
+}
+
+.qbuse b {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: calc(12px * var(--fs));
+  font-weight: 600;
+  color: var(--gold-bright)
+}
+
+.qbuse i {
+  font-style: normal;
+  font-family: var(--font-mono);
+  font-size: calc(11px * var(--fs));
+  color: var(--text-soft)
+}
+
+.qbpin.on .qbuse {
+  border-color: var(--danger)
+}
+
+/* A stance held (B11) is a choice, not harm: gold, not the condition red. */
+.qbpin.kind-stance.on .qbuse {
+  border-color: var(--gold-dark)
+}
+
+.qbx {
+  position: absolute;
+  top: 1px;
+  right: 1px;
+  width: 16px;
+  height: 16px;
+  padding: 0;
+  font-size: calc(12px * var(--fs));
+  line-height: 1;
+  color: var(--cream);
+  background: none;
+  border: none;
+  opacity: 0;
+  cursor: pointer
+}
+
+.qbpin:hover .qbx,
+.qbx:focus-visible {
+  opacity: .8
+}
+
+.qbx:hover {
+  color: var(--danger);
+  opacity: 1
+}

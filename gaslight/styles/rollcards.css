@@ -1,0 +1,944 @@
+/* ============ chat cards, the table's skin ============
+   The cards are drawn by scripts/check20/cards.js, shared with the phone
+   (G0.6), so the class names are the shared c20-* ones and the companion
+   styles the same names its own way. This is the table's look: dark card,
+   teal hairline, gold kept for the kept die, successes and criticals, every
+   stat on one line because the sidebar is narrow and read with a mouse.
+
+   The total is the headline; the tray beside it shows every face that
+   landed, so each number shows its work. */
+
+.c20-card {
+  background: var(--bg);
+  border: 1px solid var(--teal);
+  border-left: 3px solid var(--teal-soft);
+  border-radius: var(--radius-sm);
+  padding: 6px 9px 7px
+}
+
+.c20-card.is-crit {
+  border-left-color: var(--gold-bright);
+  box-shadow: 0 0 0 1px rgba(255, 215, 0, .18), 0 0 14px rgba(255, 215, 0, .08)
+}
+
+.c20-card.is-critfail { border-left-color: var(--danger) }
+.c20-card--note { border-left: 2px solid var(--gold-dark) }
+.c20-card--table { border-left-color: var(--rust) }
+.c20-card--recovery { border-left-color: var(--info) }
+
+.c20-head {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  margin-bottom: 4px
+}
+
+.c20-who {
+  font-size: calc(10.5px * var(--fs));
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--gold-bright);
+  font-weight: 600;
+  white-space: nowrap
+}
+
+.c20-label {
+  flex: 1;
+  font-size: calc(12px * var(--fs));
+  color: var(--text-soft);
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap
+}
+
+.c20-time {
+  color: var(--edge);
+  font-family: var(--font-mono);
+  font-size: calc(9px * var(--fs));
+  text-shadow: none
+}
+
+.c20-tag {
+  font-size: calc(8.5px * var(--fs));
+  letter-spacing: .8px;
+  text-transform: uppercase;
+  padding: 1px 6px;
+  border-radius: var(--radius-pointer);
+  white-space: nowrap
+}
+
+.c20-tag--crit {
+  background: var(--gold-bright);
+  color: var(--bg);
+  text-shadow: none;
+  font-weight: 700
+}
+
+.c20-tag--critfail {
+  background: var(--danger-bg);
+  color: var(--danger)
+}
+
+/* What a roll was aimed at: the phone attaches `target` from its order. */
+.c20-target {
+  font-size: calc(10px * var(--fs));
+  color: var(--cream);
+  border: 1px solid var(--teal);
+  border-radius: var(--radius-pill);
+  padding: 0 6px;
+  white-space: nowrap
+}
+
+/* ---- the stats ----
+   One row per stat: label, the dice that landed, then the total. An attack
+   puts its check and its damage side by side; each asks for 128px and wraps
+   when the sidebar is dragged narrower, so it answers to the sidebar's real
+   width rather than the window's. */
+
+.c20-body {
+  display: flex;
+  flex-direction: column;
+  gap: 4px
+}
+
+.c20-body--duel {
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 5px
+}
+
+.c20-body--duel > .c20-stat {
+  flex: 1 1 128px;
+  min-width: 0;
+  gap: 5px;
+  padding: 4px 6px
+}
+
+.c20-stat {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  background: var(--surface);
+  border: 1px solid var(--teal-deep);
+  border-radius: var(--radius-sm);
+  padding: 4px 8px
+}
+
+.c20-stat-label {
+  font-size: calc(8.5px * var(--fs));
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: var(--cream);
+  opacity: .8;
+  white-space: nowrap
+}
+
+.c20-stat-note {
+  font-family: var(--font-mono);
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--teal-text);
+  margin-left: 4px
+}
+
+.c20-val {
+  font-family: var(--font-mono);
+  font-size: calc(22px * var(--fs));
+  line-height: 1.15;
+  color: var(--text);
+  text-align: right;
+  min-width: 34px
+}
+
+.c20-val.is-nat20 { color: var(--gold-bright) }
+.c20-val.is-nat1 { color: var(--danger) }
+
+.c20-val--none {
+  font-size: calc(14px * var(--fs));
+  color: var(--text-muted)
+}
+
+/* Damage is the loudest number on an attack card. */
+.c20-stat--dmg .c20-val { color: var(--gold-bright) }
+.c20-stat--dmg.is-crit { border-color: var(--gold-dark) }
+.c20-stat--dmg.is-empty { opacity: .6 }
+.c20-stat--solo .c20-val { font-size: calc(20px * var(--fs)) }
+
+.c20-rule {
+  grid-column: 1 / -1;
+  font-size: calc(9.5px * var(--fs));
+  color: var(--teal-text)
+}
+
+/* Several damage rolls on one feature, each its own small stat. */
+.c20-dicechips {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 4px
+}
+
+/* ---- the tray ---- */
+
+.c20-tray {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 3px;
+  row-gap: 2px;
+  min-width: 0
+}
+
+.c20-die {
+  min-width: 20px;
+  height: 20px;
+  padding: 0 4px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-sm);
+  background: var(--teal-deep);
+  border: 1px solid var(--teal);
+  font-family: var(--font-mono);
+  font-size: calc(11px * var(--fs));
+  color: var(--text-soft);
+  text-shadow: none
+}
+
+.c20-die sup {
+  font-size: calc(8px * var(--fs));
+  margin-left: 1px;
+  color: var(--gold-dark)
+}
+
+/* the d20 that counted */
+.c20-die--d20 {
+  color: var(--gold-bright);
+  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+  min-width: 24px;
+  height: 24px;
+  border: none;
+  background: linear-gradient(160deg, var(--teal), var(--teal-deep))
+}
+
+.c20-die--d20.is-nat20 {
+  background: var(--gold-bright);
+  color: var(--bg);
+  font-weight: 700
+}
+
+.c20-die--d20.is-nat1 {
+  background: var(--danger-bg);
+  color: var(--danger)
+}
+
+/* the d20 Advantage or Disadvantage threw away */
+.c20-die--drop {
+  opacity: .45;
+  text-decoration: line-through;
+  background: transparent
+}
+
+/* a die that rolled its top face */
+.c20-die.is-max {
+  border-color: var(--gold-dark);
+  color: var(--gold-bright)
+}
+
+/* an exploding die that went off and rolled again */
+.c20-die.is-boom { box-shadow: 0 0 0 1px var(--rust), 0 0 6px rgba(164, 94, 59, .6) }
+.c20-die.is-neg { color: var(--danger) }
+
+.c20-mod {
+  font-family: var(--font-mono);
+  font-size: calc(11px * var(--fs));
+  color: var(--cream);
+  padding: 0 2px
+}
+
+.c20-mod--crit {
+  color: var(--gold-bright);
+  font-weight: 700
+}
+
+.c20-count {
+  font-family: var(--font-mono);
+  font-size: calc(10px * var(--fs));
+  color: var(--cream)
+}
+
+/* ---- what the total meant ---- */
+
+.c20-outcome {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 5px;
+  font-size: calc(10px * var(--fs));
+  letter-spacing: 1px;
+  text-transform: uppercase
+}
+
+.c20-outcome--ok { color: var(--gold-dark) }
+.c20-outcome--fail { color: var(--teal-text) }
+
+.c20-pips {
+  display: inline-flex;
+  gap: 3px
+}
+
+.c20-pip {
+  width: 7px;
+  height: 7px;
+  border-radius: var(--radius-round);
+  background: var(--gold-bright);
+  box-shadow: 0 0 4px rgba(255, 215, 0, .5)
+}
+
+.c20-provoke {
+  margin-top: 4px;
+  font-size: calc(10.5px * var(--fs));
+  color: var(--rust-text)
+}
+
+.c20-provoke--btn {
+  display: block;
+  padding: 3px 10px;
+  border: 1px solid var(--rust);
+  border-radius: var(--radius-sm);
+  background: transparent
+}
+
+.c20-meta {
+  margin-top: 4px;
+  font-size: calc(10.5px * var(--fs));
+  color: var(--cream)
+}
+
+.c20-conds {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  margin-top: 5px
+}
+
+.c20-cond {
+  font-size: calc(10px * var(--fs));
+  padding: 0 6px;
+  border-radius: var(--radius-pill);
+  background: var(--danger-bg);
+  color: var(--danger)
+}
+
+/* ---- buttons on a card ---- */
+
+.c20-btn {
+  margin-top: 6px;
+  padding: 3px 10px;
+  font-size: calc(11px * var(--fs));
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--gold-dark);
+  background: var(--teal-deep);
+  color: var(--gold-bright);
+  cursor: pointer
+}
+
+.c20-btn:hover:not(:disabled) { background: var(--teal) }
+
+.c20-btn:disabled {
+  opacity: .5;
+  border-color: var(--teal);
+  cursor: default
+}
+
+.c20-rolls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 0 2px
+}
+
+.c20-more {
+  margin-top: 2px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: calc(10.5px * var(--fs));
+  color: var(--teal-text);
+  cursor: pointer
+}
+
+/* ---- tags ---- */
+
+.c20-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 2px 0 4px
+}
+
+.c20-chip {
+  font-family: var(--font-mono);
+  font-size: calc(9.5px * var(--fs));
+  color: var(--teal-text)
+}
+
+.c20-chip--dmg { color: var(--gold-dark) }
+.c20-chip--cost { color: var(--info) }
+
+/* ---- the text a card carries ----
+   A spell or feature's own words, sent with its roll; a note made of named
+   pieces, each with its name above it. */
+
+.c20-note {
+  margin-top: 6px;
+  padding: 6px 8px;
+  font-size: calc(11.5px * var(--fs));
+  line-height: 1.5;
+  color: var(--text-soft);
+  background: var(--bg);
+  border-left: 2px solid var(--teal-soft);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0
+}
+
+.c20-card--note .c20-note {
+  margin-top: 2px;
+  padding: 2px 2px 0;
+  font-size: calc(12.5px * var(--fs));
+  border-left: 0
+}
+
+.c20-note p { margin: 0 }
+.c20-note p + p { margin-top: 6px }
+
+.c20-note.is-clamped {
+  max-height: 6.2em;
+  overflow: hidden
+}
+
+.c20-part + .c20-part {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--teal)
+}
+
+.c20-part-label {
+  display: block;
+  margin-bottom: 3px;
+  font-size: calc(9px * var(--fs));
+  font-weight: 700;
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+  color: var(--gold-dark)
+}
+
+.c20-dice {
+  color: var(--gold-dark);
+  font-family: var(--font-mono)
+}
+
+/* ---- damage tables and recovery ---- */
+
+.c20-tablerow {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  padding: 4px 0
+}
+
+.c20-tablerow + .c20-tablerow { border-top: 1px solid var(--teal-deep) }
+
+.c20-tablerow b {
+  font-size: calc(12.5px * var(--fs));
+  font-weight: 600;
+  color: var(--text)
+}
+
+.c20-tablerow p {
+  margin-top: 2px;
+  font-size: calc(11px * var(--fs));
+  line-height: 1.35;
+  color: var(--text-soft);
+  opacity: .85
+}
+
+.c20-tablerow-type {
+  font-size: calc(9px * var(--fs));
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--rust-text)
+}
+
+.c20-recrow {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: calc(12px * var(--fs));
+  color: var(--text-soft)
+}
+
+.c20-recrow b { font-family: var(--font-mono) }
+.c20-recrow b.is-rolled { color: var(--gold-bright) }
+
+.c20-call {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 9px;
+  border-left: 3px solid var(--info);
+  background: var(--bg);
+  border-radius: var(--radius-sm);
+  font-size: calc(11px * var(--fs));
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--info)
+}
+
+.c20-call-label { flex: 1 }
+
+/* ---- plain words ---- */
+
+/* The box takes several lines, so the log has to keep them: a narrator's
+   paragraph break is part of what they wrote. */
+.c20-text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere
+}
+
+.c20-msg .c20-time { float: right }
+
+.c20-text.is-clamped {
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  line-clamp: 4;
+  -webkit-box-orient: vertical;
+  overflow: hidden
+}
+
+.c20-sys {
+  color: var(--cream);
+  font-style: italic;
+  font-size: calc(12px * var(--fs))
+}
+
+/* Narrow enough that a row no longer fits: stack label, dice and total. */
+@media (max-width: 460px) {
+  .c20-stat {
+    grid-template-columns: 1fr;
+    gap: 2px
+  }
+
+  .c20-val { text-align: left }
+}
+
+/* ---- Report ----
+   The companion's flag and reason picker (chat-cards.js), under a room
+   message for the narrator. Out of the way until the row is hovered, like
+   the delete beside it: a misfired report is worse than a misfired emoji. */
+.chat-report {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 4px;
+  margin-top: 2px
+}
+
+.chat-report-btn {
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  font-size: calc(11px * var(--fs));
+  line-height: 1;
+  background: transparent;
+  border: 1px dashed var(--teal);
+  border-radius: var(--radius-pill);
+  opacity: 0;
+  cursor: pointer;
+  transition: opacity .12s
+}
+
+.msg:hover .chat-report-btn,
+.chat-report-btn:focus-visible { opacity: .7 }
+.chat-report-btn:hover { opacity: 1 }
+
+.report-reason-picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  width: 100%;
+  justify-content: flex-end
+}
+
+.report-reason-picker[hidden] { display: none }
+
+.report-reason-pick-btn {
+  padding: 2px 8px;
+  font-size: calc(11px * var(--fs));
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--teal);
+  border-radius: var(--radius-pill);
+  cursor: pointer
+}
+
+.report-reason-pick-btn:hover { border-color: var(--danger) }
+
+/* ── the fight's own beats ────────────────────────────────────────
+   A turn and a round were prose among the rolls, which made them the hardest
+   lines to find when scrolling back. Each is a card now, and which side is
+   acting is readable without reading. */
+
+.c20-turn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 9px;
+  border-radius: var(--radius-sm);
+  border-left: 3px solid var(--side, var(--teal-soft));
+  background: var(--bg)
+}
+
+.c20-turn--party { --side: #4c8f6e }
+.c20-turn--enemy { --side: #a8564b }
+.c20-turn--other { --side: #7a7f88 }
+
+.c20-turn-dot {
+  width: 11px;
+  height: 11px;
+  flex: none;
+  border-radius: var(--radius-round);
+  border: 1px solid rgba(0, 0, 0, .55)
+}
+
+.c20-turn-who {
+  flex: 1;
+  font-size: calc(13px * var(--fs));
+  font-weight: 600;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis
+}
+
+.c20-turn-round {
+  flex: none;
+  font-family: var(--font-mono);
+  font-size: calc(9.5px * var(--fs));
+  color: var(--cream)
+}
+
+.c20-turn-word {
+  flex: none;
+  font-size: calc(9px * var(--fs));
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--side)
+}
+
+/* A round is a divider with a label in it: the log's chapter break. */
+.c20-round {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 3px 0
+}
+
+.c20-round-line {
+  flex: 1;
+  height: 1px;
+  background: var(--teal)
+}
+
+.c20-round-label {
+  flex: none;
+  font-family: var(--font-head);
+  font-size: calc(10px * var(--fs));
+  font-weight: 700;
+  letter-spacing: 2.2px;
+  text-transform: uppercase;
+  color: var(--gold-dark)
+}
+
+.c20-round-time {
+  flex: none;
+  font-family: var(--font-mono);
+  font-size: calc(9.5px * var(--fs));
+  color: var(--cream);
+  opacity: .7
+}
+
+/* ---- polls ----
+   One tap is a vote, a second tap moves it. The bar is the share of the votes
+   cast, the number beside it the count. */
+.c20-poll {
+  background: var(--bg);
+  border: 1px solid var(--teal);
+  border-left: 3px solid var(--gold-dark);
+  border-radius: var(--radius-sm);
+  padding: 7px 9px
+}
+
+.c20-poll-q {
+  font-weight: 700;
+  color: var(--text-soft);
+  margin-bottom: 6px
+}
+
+.c20-poll-opt {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 70px 18px;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  margin: 3px 0;
+  padding: 4px 7px;
+  font: inherit;
+  font-size: calc(12px * var(--fs));
+  text-align: left;
+  color: var(--text);
+  background: transparent;
+  border: 1px solid var(--teal);
+  border-radius: var(--radius-sm);
+  cursor: pointer
+}
+
+.c20-poll-opt:hover { border-color: var(--teal-soft) }
+.c20-poll-opt.is-mine { border-color: var(--gold-dark); background: rgba(175, 128, 0, .1) }
+.c20-poll-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.c20-poll-track { height: 5px; border-radius: var(--radius-xs); background: var(--edge); overflow: hidden }
+.c20-poll-fill { display: block; height: 100%; background: var(--gold-dark) }
+.c20-poll-count { text-align: right; color: var(--cream) }
+
+.c20-poll-foot {
+  margin-top: 4px;
+  font-size: calc(10px * var(--fs));
+  color: var(--cream);
+  opacity: .8
+}
+
+/* ---- chat notifications ---- */
+
+.notifytoast {
+  position: absolute;
+  left: 50%;
+  bottom: 54px;
+  transform: translate(-50%, 8px);
+  max-width: min(460px, 80%);
+  padding: 8px 14px;
+  border-radius: 20px;
+  background: var(--glass-solid);
+  border: 1px solid var(--gold-dark);
+  box-shadow: var(--shadow-lg);
+  backdrop-filter: blur(4px);
+  font-size: calc(12.5px * var(--fs));
+  color: var(--text);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .16s, transform .16s;
+  z-index: 30
+}
+
+.notifytoast.on {
+  opacity: 1;
+  transform: translate(-50%, 0)
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .notifytoast {
+    transition: none
+  }
+}
+
+
+/* ---- the handout pop-up ----
+   Built by the companion's openHandoutPopup() in chat-cards.js, so the markup
+   and class names are its; this is how they look at the table. */
+.handout-popup {
+  width: min(460px, calc(100vw - 32px));
+  max-height: min(80vh, 640px);
+  padding: 0;
+  color: var(--text);
+  background: var(--glass-solid);
+  border: 1px solid var(--gold-dark);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-lg)
+}
+.handout-popup::backdrop { background: rgba(0, 0, 0, .55) }
+/* The same look as the Companion's (hand check 2026-11-28): gold kicker, a
+   rule under the title, a plain x, a full-width gold Close. */
+.handout-popup-inner { display: flex; flex-direction: column; padding: 14px 16px 16px }
+.handout-popup-head { display: flex; align-items: center; gap: 8px }
+.handout-popup-kicker {
+  flex: 1;
+  font-size: calc(10px * var(--fs));
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  color: var(--gold)
+}
+.handout-popup-x {
+  font: inherit;
+  font-size: calc(15px * var(--fs));
+  line-height: 1;
+  color: var(--text-muted);
+  background: none;
+  border: 0;
+  border-radius: var(--radius-sm);
+  padding: 4px 6px;
+  cursor: pointer
+}
+.handout-popup-x:hover { background: var(--surface-3) }
+.handout-popup-title {
+  margin: 6px 0 10px;
+  font-family: var(--font-head);
+  font-size: calc(18px * var(--fs));
+  font-weight: 700;
+  color: var(--text)
+}
+.handout-popup-body {
+  overflow-y: auto;
+  max-height: 55vh;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+  font-size: calc(14px * var(--fs));
+  line-height: 1.55;
+  white-space: normal
+}
+.handout-popup-dismiss {
+  margin-top: 14px;
+  padding: 10px;
+  width: 100%;
+  font: inherit;
+  font-weight: 700;
+  color: var(--gold);
+  background: rgb(var(--gold-rgb) / .12);
+  border: 1px solid var(--gold);
+  border-radius: var(--radius-md);
+  cursor: pointer
+}
+.handout-popup-dismiss:hover { background: rgb(var(--gold-rgb) / .22) }
+/* A whisper's Reply line, and the Narrator's whisper box (S20). */
+.handout-popup-reply { display: flex; gap: var(--space-2); margin-top: var(--space-3) }
+.handout-popup-reply input, .whisper-text {
+  flex: 1;
+  min-width: 0;
+  padding: var(--space-2);
+  font: inherit;
+  color: var(--text);
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm)
+}
+.handout-popup-reply button {
+  padding: 0 var(--space-3);
+  font: inherit;
+  font-weight: 700;
+  color: var(--gold);
+  background: rgb(var(--gold-rgb) / .12);
+  border: 1px solid var(--gold-dark);
+  border-radius: var(--radius-sm);
+  cursor: pointer
+}
+.handout-popup-sent { margin: var(--space-2) 0 0; font-size: calc(12px * var(--fs)); color: var(--text-muted) }
+.whisper-text { resize: vertical; line-height: 1.5 }
+
+/* ---- the X-card (S20) ----
+   The button sits with the room; the line goes across the top of every screen
+   in the room until it is cleared. */
+.xcardbtn { font-weight: 700; color: var(--text-muted); border-color: var(--line); background: none }
+.xcardbtn:hover { color: var(--danger); border-color: rgb(var(--danger-rgb) / .5); box-shadow: none }
+/* The raised hand, beside the X (2026-12-01): lit while a hand is up. */
+.handbtn { color: var(--text-muted); border-color: var(--line); background: none }
+.handbtn small { margin-left: var(--space-1); font-weight: 700; color: var(--gold-bright) }
+.handbtn.on { color: var(--gold-bright); border-color: var(--gold-dark) }
+.xcard-banner {
+  position: fixed;
+  top: var(--space-3);
+  left: 50%;
+  z-index: 9000;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  max-width: calc(100vw - 32px);
+  padding: var(--space-3) var(--space-4);
+  transform: translateX(-50%);
+  color: var(--text);
+  background: var(--danger-bg-strong);
+  border: 2px solid var(--danger);
+  border-radius: var(--radius-md);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, .5)
+}
+.xcard-banner[hidden] { display: none }
+.xcard-mark { font-size: calc(22px * var(--fs)); font-weight: 900; color: var(--danger) }
+.xcard-text { font-family: var(--font-head); font-size: calc(16px * var(--fs)); font-weight: 700 }
+.xcard-btn {
+  padding: var(--space-1) var(--space-3);
+  font: inherit;
+  font-weight: 700;
+  color: var(--text);
+  background: none;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  cursor: pointer
+}
+
+/* ---- success glow ----
+   c20-s1..c20-s4 on the card (4 means four or more degrees). One success is
+   barely there; each degree after it a little more gold. Light theme swaps the
+   glow for a stronger border and ink. Only a short one-off transition. */
+
+.c20-card.c20-s1 { box-shadow: 0 0 4px rgb(var(--gold-rgb) / .15); transition: box-shadow .25s ease-out }
+.c20-card.c20-s2 { box-shadow: 0 0 8px rgb(var(--gold-rgb) / .3); transition: box-shadow .25s ease-out }
+.c20-card.c20-s3 { box-shadow: 0 0 12px 1px rgb(var(--gold-rgb) / .45); transition: box-shadow .25s ease-out }
+.c20-card.c20-s4 { box-shadow: 0 0 16px 2px rgb(var(--gold-rgb) / .6); transition: box-shadow .25s ease-out }
+
+:root[data-theme="light"] .c20-card.c20-s1 { box-shadow: none; border-color: var(--gold-dark) }
+:root[data-theme="light"] .c20-card.c20-s2 { box-shadow: none; border-color: var(--gold-dark); border-width: 2px }
+:root[data-theme="light"] .c20-card.c20-s3 { box-shadow: none; border-color: var(--gold-bright); border-width: 2px }
+:root[data-theme="light"] .c20-card.c20-s4 { box-shadow: none; border-color: var(--gold-bright); border-width: 3px }
+:root[data-theme="light"] .c20-card.c20-s3 .c20-outcome--ok,
+:root[data-theme="light"] .c20-card.c20-s4 .c20-outcome--ok { color: var(--text); font-weight: 800 }
+
+@media (prefers-reduced-motion: reduce) {
+  .c20-card.c20-s1, .c20-card.c20-s2, .c20-card.c20-s3, .c20-card.c20-s4 { transition: none }
+}
+
+/* ============ the Narrator's read-only sheet view ============
+   Drawn by scripts/check20/sheetview.js, shared by the table and the phone.
+   The same rules sit in companion/styles/active-sheet.css (the Narrator page
+   loads that one). Tokens only, so the light theme follows. */
+
+.c20-sv-body { max-height: 62vh; overflow-y: auto }
+.c20-sv { display: flex; flex-direction: column; gap: var(--space-3); color: var(--text); font-size: calc(13px * var(--fs)) }
+.c20-sv-head h3 { margin: 0; font-family: var(--font-head); color: var(--gold-bright); font-size: calc(17px * var(--fs)) }
+.c20-sv-head p { margin: 2px 0 0; color: var(--text-muted) }
+.c20-sv-asof { font-size: calc(11px * var(--fs)); color: var(--text-faint) }
+.c20-sv-sec h4 { margin: 0 0 var(--space-1); font-size: calc(11px * var(--fs)); letter-spacing: 1px; text-transform: uppercase; color: var(--teal-text) }
+.c20-sv-sec h4 small { color: var(--text-faint); letter-spacing: 0 }
+.c20-sv-vitals { display: grid; grid-template-columns: auto 1fr auto 1fr; gap: 2px var(--space-3) }
+.c20-sv-vk { color: var(--text-muted) }
+.c20-sv-vv { font-weight: 700 }
+.c20-sv-conds, .c20-sv-checks { display: flex; flex-wrap: wrap; gap: var(--space-1); margin-top: var(--space-2) }
+.c20-sv-checks { margin-top: 0 }
+.c20-sv-check, .c20-sv-cond, .c20-sv-tag, .c20-sv-badge {
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-pill);
+  padding: 1px 8px;
+  background: var(--surface-2)
+}
+.c20-sv-check b { color: var(--gold) }
+.c20-sv-cond { border-color: var(--warn); color: var(--warn) }
+.c20-sv-badge { border-color: var(--gold-dark); color: var(--gold) }
+.c20-sv-tag { color: var(--teal-text) }
+.c20-sv-list, .c20-sv-hist { list-style: none; margin: 0; padding: 0 }
+.c20-sv-item { padding: 5px 0; border-bottom: 1px solid var(--line); display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px var(--space-2) }
+.c20-sv-iname { font-weight: 700 }
+.c20-sv-qty { color: var(--text-muted) }
+.c20-sv-fav { color: var(--gold-bright) }
+.c20-sv-detail { flex-basis: 100%; color: var(--text-muted); font-size: calc(12px * var(--fs)) }
+.c20-sv-hist { flex-basis: 100%; color: var(--text-muted); font-size: calc(11.5px * var(--fs)); padding-left: var(--space-3) }
+.c20-sv-none { margin: 0; color: var(--text-faint) }
+.c20-sv-bar { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2) }

@@ -8,27 +8,27 @@
 
 #class-tabs .tab {
     padding: 6px 12px;
-    background: var(--dark-2);
+    background: var(--surface);
     color: var(--white, #fff);
     border: none;
-    border-radius: 4px;
+    border-radius: var(--radius-xs);
     cursor: pointer;
     font-weight: bold;
     transition: background 0.2s ease;
 }
 
 #class-tabs .tab.active {
-    background: var(--theme-2);
+    background: var(--teal);
 }
 
 /* ─── Section Layout ─── */
 .class-info,
 .feature-block {
-    background: var(--dark-3, #222);
+    background: var(--edge, #222);
     padding: 1rem;
     margin-bottom: 1rem;
-    border-radius: 6px;
-    box-shadow: var(--box-shadow, 0 0 8px rgba(0, 0, 0, 0.3));
+    border-radius: var(--radius-sm);
+    box-shadow: var(--shadow, 0 0 8px rgba(0, 0, 0, 0.3));
 }
 
 /* ─── Two Columns ─── */
@@ -49,8 +49,8 @@ select {
     color: var(--white, #fff);
     padding: 6px;
     margin-top: 4px;
-    border: 1px solid var(--theme-2, #5a9);
-    border-radius: 4px;
+    border: 1px solid var(--teal, #5a9);
+    border-radius: var(--radius-xs);
     width: 100%;
 }
 
@@ -76,12 +76,12 @@ select {
 
 .tag {
     display: inline-block;
-    background: var(--theme-2);
-    border-radius: var(--border-radius);
+    background: var(--teal);
+    border-radius: var(--radius-md);
     font-size: 0.75rem;
     font-weight: bold;
     padding: 2px 6px;
-    border-radius: 3px;
+    border-radius: var(--radius-xs);
     margin-right: 4px;
 }
 
@@ -98,7 +98,7 @@ select {
     top: 2rem;
     right: 1rem;
     padding: 3px 9px;
-    border-radius: var(--border-radius);
+    border-radius: var(--radius-md);
     font-size: 0.75rem;
     font-weight: bold;
     text-transform: uppercase;
@@ -108,33 +108,33 @@ select {
 
 .feature-block {
     position: relative;
-    border: 1px solid var(--theme-2);
-    border-radius: 6px;
-    background-color: var(--dark-3);
+    border: 1px solid var(--teal);
+    border-radius: var(--radius-sm);
+    background-color: var(--edge);
 }
 
 .path-talent-section {
     margin-top: 2rem;
     padding: 1rem 0;
-    border-top: 2px solid var(--theme-2);
+    border-top: 2px solid var(--teal);
 }
 
 .collapsible-box {
-    border: 1px solid var(--theme-2);
-    border-radius: 6px;
-    background: var(--dark-3);
+    border: 1px solid var(--teal);
+    border-radius: var(--radius-sm);
+    background: var(--edge);
     margin: 1rem 0;
     overflow: hidden;
 }
 
 .collapsible-box[open] summary {
-    border-bottom: 1px solid var(--theme-2);
+    border-bottom: 1px solid var(--teal);
 }
 
 .collapsible-box summary {
     cursor: pointer;
     padding: 1rem;
-    background: var(--theme-2);
+    background: var(--teal);
     color: var(--white);
     font-weight: bold;
     display: flex;
@@ -192,17 +192,17 @@ select {
     text-align: left;
     cursor: pointer;
     color: var(--white, #fff);
-    background: color-mix(in srgb, var(--pill-accent, #666) 22%, var(--dark-3, #222));
+    background: color-mix(in srgb, var(--pill-accent, #666) 22%, var(--edge, #222));
     border: 1px solid color-mix(in srgb, var(--pill-accent, #666) 55%, transparent);
     border-left: 4px solid var(--pill-accent, #666);
-    border-radius: var(--border-radius, 4px);
+    border-radius: var(--radius-md, var(--radius-xs));
     box-shadow: none;
     transform: none !important;
     transition: background .15s ease, border-color .15s ease;
 }
 
 .origin-opt:hover {
-    background: color-mix(in srgb, var(--pill-accent, #666) 45%, var(--dark-3, #222));
+    background: color-mix(in srgb, var(--pill-accent, #666) 45%, var(--edge, #222));
     border-color: var(--pill-accent, #666);
 }
 

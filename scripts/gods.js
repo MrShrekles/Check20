@@ -14,6 +14,8 @@
         'ordealis': 'Ordealis',
         'void': 'Void', 'the void': 'Void', 'realm of void': 'Void',
         'abyss': 'Abyss',
+        // places on the material plane file under Prime; add new ones here
+        'ostrio': 'Prime', 'kingslands': 'Prime', 'dwelfmire': 'Prime', 'khunfaris': 'Prime',
     };
     const REALM_ORDER = ['Universal', 'Prime', 'Fey', 'Celestial', 'Eclipse', 'Dreamsea', 'Ordealis', 'Void', 'Abyss', 'Other'];
 
@@ -33,24 +35,56 @@
     }
 
     // ---------- Lookup maps ----------
-    const byName = new Map(gods.map(g => [g.name.toLowerCase(), g]));
     const bySlug = new Map(gods.map(g => [g.slug, g]));
     const godsBySlug = bySlug;
 
-    // Build children map: parentSlug → [childSlugs]  (self-correcting from lineage field)
-    const childrenMap = new Map();
-    gods.forEach(child => {
-        child.lineages.forEach(L => {
-            const p = byName.get(String(L).toLowerCase());
-            if (!p) return;
-            const arr = childrenMap.get(p.slug) || [];
-            arr.push(child.slug);
-            childrenMap.set(p.slug, arr);
+    // ---------- Family links (self-correcting) ----------
+    // A parent/child link counts if EITHER side records it: the child's
+    // `lineage` or the parent's `children`. Names are matched loosely, because
+    // entries are titled "Hamsa, Soul Archfey" but referred to as "Hamsa", and
+    // spellings drift (Bosk / Bøsk, Heimdall / Heimdallr). Anything that still
+    // doesn't resolve is listed in the browser console so the data can be fixed.
+    const resolveName = buildResolver(gods);
+    const parentsMap = new Map();   // childSlug  → Set(parentSlug)
+    const childrenMap = new Map();  // parentSlug → [childSlug]
+    const linkSides = new Map();    // "parent>child" → Set('lineage' | 'children')
+    const unresolved = [];
+
+    const link = (parent, child, side) => {
+        if (!parent || !child || parent === child) return;
+        const key = parent.slug + '>' + child.slug;
+        if (!linkSides.has(key)) {
+            linkSides.set(key, new Set());
+            if (!parentsMap.has(child.slug)) parentsMap.set(child.slug, new Set());
+            parentsMap.get(child.slug).add(parent.slug);
+            if (!childrenMap.has(parent.slug)) childrenMap.set(parent.slug, []);
+            childrenMap.get(parent.slug).push(child.slug);
+        }
+        linkSides.get(key).add(side);
+    };
+
+    gods.forEach(g => {
+        g.lineageRefs = splitRefs(g.rawLineage).map(ref => ({ ref, god: resolveName(ref) }));
+        g.lineageRefs.forEach(({ ref, god }) => god ? link(god, g, 'lineage') : unresolved.push(`${g.name}: parent "${ref}"`));
+        splitRefs(g.rawChildren).forEach(ref => {
+            const kid = resolveName(ref);
+            kid ? link(g, kid, 'children') : unresolved.push(`${g.name}: child "${ref}"`);
         });
     });
 
+    const oneSided = [...linkSides].filter(([, sides]) => sides.size === 1).map(([key, sides]) => {
+        const [p, c] = key.split('>').map(sl => bySlug.get(sl).name);
+        return sides.has('lineage') ? `${p} → ${c} (only in ${c}'s lineage)` : `${p} → ${c} (only in ${p}'s children)`;
+    });
+    if (oneSided.length || unresolved.length) {
+        console.groupCollapsed(`Important Creatures: ${oneSided.length} links auto-connected, ${unresolved.length} names not found`);
+        if (oneSided.length) console.log('Auto-connected (recorded on one side only):\n  ' + oneSided.join('\n  '));
+        if (unresolved.length) console.log('Not found (no matching creature):\n  ' + unresolved.join('\n  '));
+        console.groupEnd();
+    }
+
     // ---------- Elements ----------
-    const q = $('#q'), linSel = $('#lin'), sortSel = $('#sort'),
+    const q = $('#q'), linSel = $('#lin'), sortSel = $('#sort'), tierSel = $('#tier'),
         clearBtn = $('#clear'), list = $('#list'), count = $('#count'),
         collapseAllBtn = $('#collapse-all'), treeWrap = $('#tree-wrap'),
         btnCard = $('#btn-card-view'), btnTree = $('#btn-tree-view');
@@ -78,7 +112,10 @@
     });
 
     // ---------- Lineage filter ----------
-    fillSelect(linSel, uniq(gods.flatMap(g => g.lineages)));
+    [...childrenMap.keys()].map(sl => bySlug.get(sl))
+        .sort((a, b) => COLLATE.compare(a.name, b.name))
+        .forEach(p => { const o = document.createElement('option'); o.value = p.slug; o.textContent = p.name; linSel.appendChild(o); });
+    const hasParent = (g, slug) => parentsMap.get(g.slug)?.has(slug);
 
     // ---------- Rank stats ----------
     const rankStats = (() => {
@@ -121,9 +158,9 @@
     });
 
     // ---------- Events ----------
-    [q, linSel, sortSel].forEach(el => el.addEventListener('input', scheduleRender));
+    [q, linSel, sortSel, tierSel].forEach(el => el && el.addEventListener('input', scheduleRender));
     clearBtn.addEventListener('click', () => {
-        q.value = ''; linSel.value = ''; sortSel.value = 'rank';
+        q.value = ''; linSel.value = ''; sortSel.value = 'rank'; if (tierSel) tierSel.value = '';
         activeRealm = '';
         realmTabBar.querySelectorAll('.realm-tab').forEach((t, i) => t.classList.toggle('active', i === 0));
         document.querySelectorAll('.card').forEach(c => { c.classList.remove('collapsed'); c.style.outline = ''; });
@@ -185,8 +222,10 @@
 
         let data = gods;
         if (activeRealm) data = data.filter(g => g.realms.includes(activeRealm));
-        if (lin) data = data.filter(g => g.lineages.includes(lin));
+        if (lin) data = data.filter(g => g.slug === lin || hasParent(g, lin));
         if (term) data = data.filter(g => g.hay.includes(term));
+        const tierVal = tierSel ? tierSel.value : '';
+        if (tierVal) data = data.filter(g => tierIdOf(g.rank) === tierVal);
 
         if (sortSel.value === 'rank') data = data.slice().sort((a, b) => (a.rank ?? 999) - (b.rank ?? 999));
         else if (sortSel.value === 'origin') data = data.slice().sort((a, b) => (a.origins[0] || '').localeCompare(b.origins[0] || '') || a.name.localeCompare(b.name));
@@ -201,7 +240,16 @@
             div.className = 'card'; div.textContent = 'No matches.';
             frag.appendChild(div);
         } else {
-            for (const g of data) frag.appendChild(cardNode(g));
+            // Sorted by rank: a heading (name + description) opens each tier.
+            let lastTier;
+            for (const g of data) {
+                if (sortSel.value === 'rank') {
+                    const t = tierOf(g.rank);
+                    const id = t ? t.id : 'gap';
+                    if (id !== lastTier) { frag.appendChild(tierHeadNode(t)); lastTier = id; }
+                }
+                frag.appendChild(cardNode(g));
+            }
         }
         list.replaceChildren(frag);
     }
@@ -213,7 +261,7 @@
         const art = document.createElement('article');
         art.className = 'card';
         art.id = g.slug;
-        art.style.cssText = rankStyle(g.rank);
+        art.style.cssText = rankStyle(g.rank) + originStyle(g);
 
         const head = document.createElement('div');
         head.className = 'head';
@@ -234,12 +282,8 @@
 
         art.insertAdjacentHTML('beforeend', `
     <div class="row meta">
-      Rank: ${g.rank ?? '-'} &bull; ${g.realms.join(', ') || '-'} &bull;
-      ${g.lineages.map(L => {
-            const target = byName.get(String(L).toLowerCase());
-            const href = target ? `#${target.slug}` : '';
-            return `<a class="chip chip-lineage" ${href ? `href="${href}" data-goto="${target.slug}"` : ''}>${L}</a>`;
-        }).join('')}
+      ${tierLabel(g.rank)} &bull; ${g.locations.join(', ') || '-'} &bull;
+      ${lineageChips(g)}
     </div>
     <div class="row chips">${g.words.map(w => `<span class="chip">${w}</span>`).join('')}</div>
     <div class="row god-body collapsed">${g.desc}</div>
@@ -291,18 +335,14 @@
         // Determine which gods to include
         let pool = gods;
         if (activeRealm) pool = pool.filter(g => g.realms.includes(activeRealm));
-        if (lin) pool = pool.filter(g => g.lineages.includes(lin));
+        if (lin) pool = pool.filter(g => g.slug === lin || hasParent(g, lin));
         if (term) pool = pool.filter(g => g.hay.includes(term));
 
         const poolSlugs = new Set(pool.map(g => g.slug));
 
         // Find roots: gods in pool whose lineages don't resolve to any god in pool
         const roots = pool.filter(g =>
-            g.lineages.every(L => {
-                if (NON_GOD_LINEAGES.has(L.toLowerCase())) return true;
-                const p = byName.get(L.toLowerCase());
-                return !p || !poolSlugs.has(p.slug);
-            })
+            ![...(parentsMap.get(g.slug) || [])].some(sl => poolSlugs.has(sl))
         ).sort((a, b) => (a.rank ?? 999) - (b.rank ?? 999));
 
         // Track placed slugs to avoid rendering the same node twice
@@ -347,10 +387,10 @@
             // Node pill
             const node = document.createElement('div');
             node.className = 'tree-node';
-            node.style.cssText = rankStyle(g.rank);
+            node.style.cssText = rankStyle(g.rank) + originStyle(g);
             node.innerHTML = `
         <a class="tree-name" href="#${g.slug}" data-goto="${g.slug}">${g.name}</a>
-        <span class="tree-rank">Rank ${g.rank ?? '-'}</span>
+        <span class="tree-rank">${tierLabel(g.rank)}</span>
         ${g.origins.map(o => `<span class="origin-tag ${originKey(o)}">${o}</span>`).join('')}
       `;
             li.appendChild(node);
@@ -388,14 +428,92 @@
         ).toLowerCase();
 
         return { name, slug: slugged, words, desc: String(g.desc || '').trim(),
+            rawLineage: String(g.lineage || ''), rawChildren: String(g.children || ''),
             cover: `assets/gods/${slugged}.jpg`, locations, location: locations[0] || '',
-            realms, lineages, lineage: lineages[0] || '', origins, rank: numOrNull(g.rank), hay };
+            realms, locations, lineages, lineage: lineages[0] || '', origins, rank: numOrNull(g.rank), hay };
+    }
+
+    // ---------- Name resolver ----------
+    function normName(s) {
+        return String(s || '').toLowerCase()
+            .replace(/ø/g, 'o').replace(/æ/g, 'ae')
+            .normalize('NFD').replace(/[̀-ͯ]/g, '')
+            .replace(/["“”'’]/g, '')
+            .replace(/[^a-z0-9]+/g, ' ').trim()
+            .replace(/^the /, '');
+    }
+
+    // every name a creature answers to: full name, before a comma, before "(",
+    // the parenthetical, and its first word, unless another creature shares it
+    function buildResolver(all) {
+        const index = new Map(), clash = new Set();
+        const add = (key, g) => {
+            if (!key) return;
+            if (index.has(key) && index.get(key) !== g) clash.add(key);
+            else index.set(key, g);
+        };
+        all.forEach(g => {
+            const n = g.name;
+            add(normName(n), g);
+            if (n.includes(',')) add(normName(n.split(',')[0]), g);
+            if (n.includes('(')) { add(normName(n.split('(')[0]), g); add(normName((n.match(/\(([^)]*)\)/) || [])[1]), g); }
+            add(normName(n.split(/[\s,(]/)[0]), g);
+        });
+        clash.forEach(k => index.delete(k));
+        const keys = [...index.keys()];
+
+        return function resolve(ref) {
+            const raw = String(ref || '').trim();
+            const n = normName(raw);
+            if (!n || NON_GOD_LINEAGES.has(raw.toLowerCase())) return null;
+            if (index.has(n)) return index.get(n);
+            const quoted = raw.match(/"([^"]+)"/);                    // Jesus "Tiamat" Christ
+            if (quoted && index.has(normName(quoted[1]))) return index.get(normName(quoted[1]));
+            if (n.length < 5) return null;                            // too short to guess at
+            const limit = n.length >= 9 ? 2 : 1;                      // small typos only
+            let best = null, bestD = limit + 1, tie = false;
+            for (const k of keys) {
+                if (Math.abs(k.length - n.length) > limit) continue;
+                const d = editDistance(n, k, limit);
+                if (d < bestD) { best = index.get(k); bestD = d; tie = false; }
+                else if (d === bestD && index.get(k) !== best) tie = true;
+            }
+            return best && !tie ? best : null;
+        };
+    }
+
+    function editDistance(a, b, cap) {
+        let prev = Array.from({ length: b.length + 1 }, (_, i) => i);
+        for (let i = 1; i <= a.length; i++) {
+            const cur = [i];
+            let rowMin = i;
+            for (let j = 1; j <= b.length; j++) {
+                cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+                rowMin = Math.min(rowMin, cur[j]);
+            }
+            if (rowMin > cap) return cap + 1;
+            prev = cur;
+        }
+        return prev[b.length];
+    }
+
+    // split a name list on commas and line breaks; keep "Primus, King of Angels"
+    // together when the joined form is itself a full creature name
+    function splitRefs(v) {
+        const parts = String(v || '').split(/[,\n;]/).map(s => s.trim()).filter(Boolean);
+        const out = [];
+        for (let i = 0; i < parts.length; i++) {
+            const joined = i + 1 < parts.length ? `${parts[i]}, ${parts[i + 1]}` : null;
+            if (joined && gods.some(g => normName(g.name) === normName(joined))) { out.push(joined); i++; }
+            else out.push(parts[i]);
+        }
+        return out.filter(r => !NON_GOD_LINEAGES.has(r.toLowerCase()));
     }
 
     // ---------- Utilities ----------
     function buildClean(g) {
         return [
-            `${g.name} (Rank ${g.rank ?? '-'})`,
+            `${g.name} (${tierLabel(g.rank)})`,
             `Origins: ${g.origins.join(', ') || '-'}`,
             `Lineage: ${g.lineages.join(', ') || '-'}`,
             `Location: ${g.locations.join(', ') || '-'}`,
@@ -404,18 +522,40 @@
         ].join('\n');
     }
 
+    // ---------- Tiers (scripts/god-tiers.js) ----------
+    // A god's tier comes from its rank. Ranks between tiers show as "Unranked tier".
+    function tierOf(rank) { return typeof godTier === 'function' ? godTier(rank) : null; }
+    function tierIdOf(rank) { const t = tierOf(rank); return t ? t.id : 'gap'; }
+    function tierLabel(rank) {
+        const t = tierOf(rank);
+        return `${t ? t.name : 'Unranked tier'} &middot; Rank ${rank ?? '-'}`;
+    }
+    function tierHeadNode(t) {
+        const div = document.createElement('div');
+        div.className = 'tier-head';
+        div.innerHTML = t
+            ? `<h2>${t.name}</h2><p>${t.blurb}</p>`
+            : `<h2>Unranked tier</h2><p>These ranks fall between tiers.</p>`;
+        return div;
+    }
+    if (tierSel && typeof GOD_TIERS !== 'undefined') {
+        const used = new Set(gods.map(g => tierIdOf(g.rank)));
+        GOD_TIERS.filter(t => used.has(t.id)).forEach(t => tierSel.add(new Option(t.name, t.id)));
+        if (used.has('gap')) tierSel.add(new Option('Unranked tier', 'gap'));
+    }
+
     function originKey(s) { return String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, ''); }
 
     const RANK_COLOR = {
-        MIN_RANK: 1, MAX_RANK: 200,
+        MIN_RANK: 1, MAX_RANK: 500,
         HUE_START: 120, HUE_RANGE: 999,
         SAT_START: 50, SAT_END: 30,
         LIGHT_START: 30, LIGHT_END: 9
     };
 
     function rankStyle(rank) {
-        if (rank === 999) return 'background:#000; border-color:#000;';
-        if (rank === 0 || rank == null || isNaN(rank)) return 'background:var(--gold-1); border-color:#d4af37;';
+        if (rank === 999) return 'background-color:#000; border-color:#000;';
+        if (rank === 0 || rank == null || isNaN(rank)) return 'background-color:var(--gold-deep); border-color:#d4af37;';
         const cfg = RANK_COLOR;
         const clamped = clamp(rank, cfg.MIN_RANK, cfg.MAX_RANK);
         const r = (clamped - cfg.MIN_RANK) / (cfg.MAX_RANK - cfg.MIN_RANK || 1);
@@ -423,7 +563,29 @@
         const sat = cfg.SAT_START + (cfg.SAT_END - cfg.SAT_START) * r;
         const light = cfg.LIGHT_START + (cfg.LIGHT_END - cfg.LIGHT_START) * r;
         const H = Math.round(hue), S = Math.round(sat), L = Math.round(light);
-        return `background:hsl(${H} ${S}% ${L}%); border-color:hsl(${H} ${Math.max(0,S-15)}% ${Math.max(0,L-12)}%);`;
+        return `background-color:hsl(${H} ${S}% ${L}%); border-color:hsl(${H} ${Math.max(0,S-15)}% ${Math.max(0,L-12)}%);`;
+    }
+
+    // Origin tint: colours from origin-tokens.css. gods.css turns --origin-a/-b
+    // into a wash over the rank colour. "all" (the Seven) and blanks stay untinted.
+    function originStyle(g) {
+        const keys = g.origins.map(originKey).filter(k => k && k !== 'all' && k !== 'none');
+        if (!keys.length) return '';
+        return ` --origin-a: var(--origin-${keys[0]}); --origin-b: var(--origin-${keys[1] || keys[0]});`;
+    }
+
+    // Lineage chips: every parent, whichever side recorded the link. Words that
+    // aren't creatures ("Self", "Primordial") and names that match no one stay
+    // as plain, unlinked chips.
+    function lineageChips(g) {
+        const parents = [...(parentsMap.get(g.slug) || [])].map(sl => bySlug.get(sl));
+        const linked = parents.map(p =>
+            `<a class="chip chip-lineage" href="#${p.slug}" data-goto="${p.slug}">${p.name.split(',')[0]}</a>`);
+        const plain = g.lineageRefs.filter(r => !r.god).map(r => `<span class="chip chip-lineage">${r.ref}</span>`);
+        const words = g.rawLineage.split(',').map(s => s.trim())
+            .filter(s => s && NON_GOD_LINEAGES.has(s.toLowerCase()))
+            .map(s => `<span class="chip chip-lineage">${s}</span>`);
+        return [...linked, ...plain, ...words].join('');
     }
 
     // ---------- Random god ----------
