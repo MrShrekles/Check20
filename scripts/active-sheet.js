@@ -335,6 +335,7 @@ async function loadClassData() {
         mountSpellsPanel();
         mountProgressionPanel();
         mountRulesPanel();
+        watchEditModeOnce();
     } catch (e) { console.warn('Could not load class data', e); }
 }
 
@@ -1583,6 +1584,20 @@ function mountBioPanel() {
     }
     const colours = document.getElementById('theme-swatches')?.closest('.settings-section');
     if (colours) colours.hidden = true;
+}
+
+// Edit mode (shared with the table, scripts/check20/sheet/editmode.js): an Edit
+// button reads as pressed while its editor is open, and an attack, roll or any
+// other row action leaves edit mode first. Watches the whole panel stack, so
+// it covers every mounted section. A module, so asked for by import().
+let _editWatch = false;
+function watchEditModeOnce() {
+    const stack = document.getElementById('panel-stack');
+    if (_editWatch || !stack) return;
+    _editWatch = true;
+    import('./check20/sheet/editmode.js')
+        .then(m => m.watchEditMode(stack))
+        .catch(e => console.warn('[ARC] edit mode could not be watched:', e.message || e));
 }
 
 // ── LOYALTY: THE SHARED SECTION (S18) ────────────────────────────────────────
@@ -3288,9 +3303,6 @@ function setActivePanel(key) {
     if (key !== 'actions') closeFeaturePicker();
     Object.entries(els.panels).forEach(([k, el]) => el?.classList.toggle('is-active', k === key));
     els.navBtns.forEach(b => b.classList.toggle('is-active', b.dataset.nav === key));
-    // play-tab-bio sits outside panel-play in the DOM; manually sync its visibility
-    const bioCont = document.getElementById('play-tab-bio');
-    if (bioCont) bioCont.hidden = key !== 'play';
     if (key === 'chat') {
         renderChat();
         const notif = document.getElementById('chat-notif');

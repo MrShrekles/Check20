@@ -421,6 +421,10 @@ function recoveryHtml(ch) {
   </div>`;
 }
 
+/* The small shield after a stance's name: it says "Stance" once, so the word
+   need not be said on every chip. */
+const SHIELD = '<svg class="stanceico" viewBox="0 0 24 24" width="12" height="12" role="img" aria-label="Stance" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 5-3 8.5-7 10-4-1.5-7-5-7-10V6z"/></svg>';
+
 /* Stance (B11): a chip per stance, on when held, each with its pin; a box to
    take one by name (a class stance such as Shimmer Stance); the cap in a cog. */
 function stanceBlock(host, ch) {
@@ -430,7 +434,7 @@ function stanceBlock(host, ch) {
   const over = held.size > cap;
   const chips = opts.map(o => `
       <span class="sstance"><button type="button" class="scond${held.has(o.name) ? ' on' : ''}" data-stance="${esc(o.name)}"
-        aria-pressed="${held.has(o.name)}" title="${esc(o.desc || o.name)}">${esc(o.name)}</button>${qpin(ch, makePin('stance', o.name, o.name))}</span>`).join('');
+        aria-pressed="${held.has(o.name)}" aria-label="${esc(o.name)}" title="${esc(o.desc || o.name)}">${esc(o.name.replace(/\s*stance$/i, '') || o.name)}${SHIELD}</button>${qpin(ch, makePin('stance', o.name, o.name))}</span>`).join('');
   const drawer = ui.stance ? `
     <div class="smods">
       <div class="smodgrid">

@@ -46,6 +46,7 @@ import { TABS, defaultView, cloneView, tabOf, showSection, subOf } from './sheet
 // The Companion's nav pictures, found from this file so the table and the popped-out sheet page both reach them.
 const TAB_ICONS = new URL('../../assets/icons/', import.meta.url).href;
 import { mountSection } from '../../scripts/check20/sheet/mount.js';
+import { watchEditMode } from '../../scripts/check20/sheet/editmode.js';
 import { resetPlayUi, hasMana } from '../../scripts/check20/sheet/sections/play.js';
 import { resetLoyaltyUi } from '../../scripts/check20/sheet/sections/loyalty.js';
 
@@ -186,6 +187,7 @@ function windowFor(ch) {
     subs: el.querySelector('.sheetsubs'),
     scroll: el.querySelector('.sheetscroll'),
   };
+  watchEditMode(w.scroll);   // the Edit button stays lit; an action leaves edit mode
   /* A second window opens floating and a little off the first, so two sheets do
      not land on the same spot; the first docks where the rail used to be. */
   const n = sheetWins.size;
