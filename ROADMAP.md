@@ -30,14 +30,15 @@ Player feedback of 2026-12-05 (what each report is and where the code is: N/play
 - [ ] Companion Settings still prints "Room: CODE" when the code is hidden.
 
 User's notes of 2026-12-05
-- [ ] Companion on a phone: inputs in Edit, Bio and the like are too big, crowded and overlap; make them flex and wrap (Companion's own styles and the shared sheet's touch styles).
-- [ ] Companion: Loyalty shows at the end of Inventory and of Spells (a bug).
-- [ ] Companion: pressing an attack or any roll while editing leaves edit mode.
-- [ ] The Edit button stays lit while editing.
-- [ ] Stances: no "Stance" label on each; a small shield icon after the name instead.
-- [ ] The Identity section shows which origins come from species, path and talent.
-- [ ] An equipped shield offers the shield actions.
-- [ ] Items like Iron Knuckles need no equip slot: a "No slot" checkbox on the item instead of a property.
+- [x] Companion on a phone: inputs 36 to 40 px, at least 16px text (no iOS zoom), rows wrap at 360 px (84d9a9f Companion styles, 069bbfc shared sheet touch styles).
+- [x] Companion: Loyalty trailed other tabs because stray close tags left the Bio and Loyalty panes outside Play (`companion/active-sheet.html`).
+- [x] An attack or roll while editing leaves edit mode first (`scripts/check20/sheet/editmode.js`, both apps).
+- [x] The Edit button stays lit while editing (teal, not the gold attack look).
+- [x] Stances: the chip drops "Stance" and shows a shield icon.
+- [x] Identity shows the origin tag of species, path and talent (4d68b7a).
+- [x] An equipped shield offers Block (the only shield action the glossary names; it posts the rule, it does not halve damage itself).
+- [x] "No slot" checkbox on items (`noSlot`): equips with no hand or slot; set on Iron Knuckles, Pirate Hook, Knuckle Dusters, Thundeknuckles.
+- [ ] Hand check the user's notes batch on a phone (no browser check was run).
 - [B] The choices F1 to F6 below, once made.
 
 Paper sheet (S22)
@@ -86,6 +87,7 @@ From the player feedback of 2026-12-05:
 - F4 Drag to remove: which key held while dragging removes, the way a plain drag adds. Recommended: Alt.
 - F5 Resizable windows. Recommended: every window resizes from its edge, docked ones along their free edge; the token pop-up stays sized to its content.
 - F6 Non-player tokens with sheets, for the Narrator. Recommended: an NPCs group on the Party tab of the Narrator sheet.
+- F7 Iron Knuckles is now No slot but its properties still say "2 Hand": 1 Hand, or no hand text?
 
 ---
 

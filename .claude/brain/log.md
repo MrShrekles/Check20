@@ -11,3 +11,6 @@ One dated line each, newest at the bottom. Move durable ones into `map.md` or `p
 - 2026-12-05: A drag that re-parents its window (dock snap) loses pointer capture: listen on window and re-take capture (dock.js).
 - 2026-12-05: Items that hold pixel positions (tokens, lamps, fixtures, drawings) must go through `gaslight/scripts/gridconvert.js` whenever the grid changes; rooms, walls and doors are keyed by cell.
 - 2026-12-05: The toast has pointer-events none, so hover is a rect check (dom.js). A card button with no `act` case fails silently.
+- 2026-12-05: A stray close tag in a Companion page silently moves a pane out of its panel (Loyalty trailed Inventory and Spells).
+- 2026-12-05: font-size must contain var(--fs) (css-tokens test); for the iOS 16px floor write max(16px, calc(14px * var(--fs))).
+- 2026-12-05: --focus is gold; a lit-but-not-gold accent uses --teal-text. `.rowact` is styled in gaslight/styles/sheet.css.
