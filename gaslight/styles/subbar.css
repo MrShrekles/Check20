@@ -107,6 +107,11 @@
   width: 70px
 }
 
+.subbar .fillpct {
+  min-width: 4ch;
+  text-align: right
+}
+
 /* ── the Place palette (B18) ──────────────────────────────────────
    One button per object, the object's own picture over its name. The
    pictures are canvases drawn by fixtureart.js in the map palette. */

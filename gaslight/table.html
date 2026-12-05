@@ -115,8 +115,10 @@
       <span class="lbl">Width</span><input type="range" id="drawWidth" min="1" max="10" value="3">
       <span class="lbl">Fill</span>
       <div class="toggle on" id="fillToggle" title="Fill rectangles, ellipses and polygons. Off draws the outline only."></div>
+      <label class="lbl" for="fillStrength">Fill strength</label>
       <input type="range" id="fillStrength" min="5" max="100" value="35"
         title="How strongly a shape is filled. Low enough to read the map through it.">
+      <span class="lbl fillpct" id="fillPct" aria-hidden="true">35%</span>
       <span class="lbl">Snap</span>
       <div class="toggle on" id="snapToggle" title="Snap lines and shapes to the grid. Pencil is always freeform."></div>
       <span class="hintline" id="drawHint">Snap on: shapes snap to the grid. Pencil never does.</span>

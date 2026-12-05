@@ -199,6 +199,32 @@ a.wordmark:hover {
   border-color: var(--gold-dark)
 }
 
+.rbeye {
+  display: flex;
+  align-items: center;
+  padding: 2px 4px;
+  background: none;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  color: var(--cream)
+}
+
+.rbeye svg {
+  width: 15px;
+  height: 15px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round
+}
+
+.rbeye:hover,
+.rbeye[aria-pressed=true] {
+  color: var(--gold-bright);
+  border-color: var(--gold-dark)
+}
+
 .rbname {
   font-size: calc(12px * var(--fs));
   color: var(--text-soft);
@@ -310,6 +336,9 @@ body.mode-player .winbuttons {
   right: 0;
   z-index: 60;
   width: 272px;
+  max-height: calc(100vh - 76px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
   padding: 12px;
   display: flex;
   flex-direction: column;

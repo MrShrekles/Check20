@@ -69,8 +69,39 @@ export const LEGACY_AUTOSAVE = 'gaslight.autosave';
 export const autosaveKey = () => (isPlayerMode() ? 'gaslight.player'
   : session.room ? `${LEGACY_AUTOSAVE}.${session.room}` : LEGACY_AUTOSAVE);
 
+/* The room code can be hidden for a stream or a shared screen. The choice is
+   kept on this device only; copying and Invite still use the real code. */
+const HIDE_KEY = 'arc-room-code-hidden';
+const readHidden = () => { try { return localStorage.getItem(HIDE_KEY) === '1'; } catch { return false; } };
+const keepHidden = h => { try { localStorage.setItem(HIDE_KEY, h ? '1' : '0'); } catch { /* not kept */ } };
+const EYE_OPEN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="2.8"/></svg>';
+const EYE_SHUT = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="2.8"/><path d="M4 4l16 16"/></svg>';
+
+/* The fill slider's percent, beside its label. */
+function wireFillPercent() {
+  const s = $('fillStrength'), p = $('fillPct');
+  if (!s || !p) return;
+  const paint = () => { p.textContent = `${s.value}%`; };
+  s.addEventListener('input', paint);
+  paint();
+}
+
+/* The settings menu is as tall as the window below the top bar, and scrolls. */
+function wireSettingsFit() {
+  const btn = $('settingsBtn'), pop = $('settingsPop');
+  if (!btn || !pop) return;
+  const fit = () => {
+    if (pop.hidden) return;
+    pop.style.maxHeight = `${Math.max(160, window.innerHeight - pop.getBoundingClientRect().top - 12)}px`;
+  };
+  btn.addEventListener('click', () => requestAnimationFrame(fit));
+  window.addEventListener('resize', fit);
+}
+
 /** Called before the first render. Sets up anything that changes the layout. */
 export function applySessionChrome() {
+  wireFillPercent();
+  wireSettingsFit();
   /* A link with a room in it that is not a room code. Better a plain message
      than the narrator's offline table, which is what this used to open. */
   if (params.has('room') && !session.room && params.get('mode') === 'player') {
@@ -87,6 +118,7 @@ export function applySessionChrome() {
   badge.innerHTML = `
     <span class="rbmode">${isPlayerMode() ? 'Player' : 'Narrator'}</span>
     <button class="rbcode" type="button" title="Copy the room code">${esc(session.room)}</button>
+    <button class="rbeye" type="button"></button>
     ${isPlayerMode() ? '' : `<button class="rbinvite" type="button"
       title="Copy a link that joins this room. Paste it anywhere.">Invite</button>`}
     <span class="rbname" id="rbName"></span>
@@ -104,9 +136,21 @@ export function applySessionChrome() {
     await Promise.race([gone, new Promise(r => setTimeout(r, 1500))]);
     location.href = to;
   });
-  badge.querySelector('.rbcode').onclick = async e => {
+  const codeBtn = badge.querySelector('.rbcode'), eyeBtn = badge.querySelector('.rbeye');
+  const paintCode = () => {
+    const h = readHidden();
+    codeBtn.textContent = h ? '\u2022'.repeat(session.room.length) : session.room;
+    codeBtn.setAttribute('aria-label', h ? 'Room code hidden. Copy the room code' : `Room ${session.room}. Copy the room code`);
+    eyeBtn.innerHTML = h ? EYE_SHUT : EYE_OPEN;
+    eyeBtn.setAttribute('aria-pressed', String(h));
+    eyeBtn.title = h ? 'Show the room code' : 'Hide the room code (for streaming or a shared screen)';
+    eyeBtn.setAttribute('aria-label', eyeBtn.title);
+  };
+  eyeBtn.addEventListener('click', e => { keepHidden(!readHidden()); paintCode(); e.currentTarget.blur(); });
+  paintCode();
+  codeBtn.onclick = async e => {
     try { await navigator.clipboard.writeText(session.room); toast('Room code copied'); }
-    catch { toast(`Room ${session.room}`); }
+    catch { toast(readHidden() ? 'Could not copy the room code' : `Room ${session.room}`); }
     e.target.blur();
   };
 

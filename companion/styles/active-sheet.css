@@ -4913,6 +4913,31 @@ body[data-page-title="Active-Sheet"] {
 
 .topbar-room-code { font-family: monospace; letter-spacing: 0.08em; }
 
+.topbar-room-eye {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    padding: 0;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--accent-mid);
+    background: transparent;
+    color: var(--accent-text);
+}
+
+.topbar-room-eye svg {
+    width: 15px;
+    height: 15px;
+    stroke: currentColor;
+    fill: none;
+    stroke-width: 1.7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.topbar-room-eye[aria-pressed="true"] { background: var(--accent-dim); }
+
 .room-pip {
     width: 8px;
     height: 8px;

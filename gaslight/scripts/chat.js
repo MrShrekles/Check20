@@ -103,9 +103,10 @@ export function addMsg(m) {
   state.chat.push(m);
   const log = $('chatlog');
   log.appendChild(renderMsg(m, state.chat.length - 1));
-  log.scrollTop = log.scrollHeight;
-  // A roll you just made is worth seeing straight away.
+  // A roll you just made is worth seeing straight away. Switch first: a hidden
+  // pane has no height to scroll (switchTab also lands on the newest line).
   if (['roll', 'dice', 'table', 'note'].includes(m.type)) switchTab('chat');
+  log.scrollTop = log.scrollHeight;
   notifyMessage(m);
   postHook(m);
   trimLog();

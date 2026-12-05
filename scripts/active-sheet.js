@@ -1826,15 +1826,30 @@ function showRoomStrip(room) {
     const el = document.getElementById('topbar-room');
     if (!el || !room) return;
     const link = { online: navigator.onLine, heard: false, fromCache: true };
+    // Hiding the code (a stream, a shared screen) is kept on this device only.
+    const HIDE_KEY = 'arc-room-code-hidden';
+    const isHidden = () => { try { return localStorage.getItem(HIDE_KEY) === '1'; } catch (_) { return false; } };
+    const EYE_PATH = '<path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="2.8"/>';
+    const eye = el.querySelector('[data-room="eye"]');
+    const paintEye = () => {
+        const h = isHidden();
+        el.querySelector('[data-room-text]').textContent = h ? '\u2022'.repeat(room.length) : room;
+        if (eye) {
+            eye.querySelector('svg').innerHTML = EYE_PATH + (h ? '<path d="M4 4l16 16"/>' : '');
+            eye.setAttribute('aria-pressed', String(h));
+            eye.title = h ? 'Show the room code' : 'Hide the room code (for streaming or a shared screen)';
+            eye.setAttribute('aria-label', eye.title);
+        }
+    };
     const paint = () => {
         const r = C20()?.roomLink?.(link) || { state: link.online ? 'connecting' : 'offline', label: '', title: '' };
         el.dataset.state = r.state;
         const code = el.querySelector('[data-room="code"]');
         code.title = `${r.label ? r.label + '. ' : ''}${r.title ? r.title + '. ' : ''}Tap to copy the room code`;
-        code.setAttribute('aria-label', `Room ${room}, ${r.label || r.state}`);
+        code.setAttribute('aria-label', `${isHidden() ? 'Room code hidden' : `Room ${room}`}, ${r.label || r.state}`);
     };
-    el.querySelector('[data-room-text]').textContent = room;
     el.hidden = false;
+    paintEye();
     paint();
     window.addEventListener('online', () => { link.online = true; paint(); });
     window.addEventListener('offline', () => { link.online = false; paint(); });
@@ -1843,7 +1858,11 @@ function showRoomStrip(room) {
         const what = e.target.closest('[data-room]')?.dataset.room;
         if (what === 'code') {
             try { await navigator.clipboard.writeText(room); hostToast('Room code copied'); }
-            catch (_) { hostToast(`Room ${room}`); }
+            catch (_) { hostToast(isHidden() ? 'Could not copy the room code' : `Room ${room}`); }
+        } else if (what === 'eye') {
+            try { localStorage.setItem(HIDE_KEY, isHidden() ? '0' : '1'); } catch (_) { }
+            paintEye();
+            paint();
         } else if (what === 'invite') {
             // The table's address, so a local copy builds a working long link too.
             const url = C20()?.inviteUrl?.(room, new URL('../gaslight/table.html', location.href).href);
