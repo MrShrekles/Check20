@@ -13,6 +13,21 @@ Goal: pen-and-paper players have as good a time as the apps' players. Print from
 
 ## 1. Queue (top down; `/next` takes the first `[ ]`)
 
+Player feedback of 2026-12-05 (what each report is and where the code is: N/player-feedback-2026-12-05.md)
+- [ ] Settings menu scrolls instead of running off the screen.
+- [ ] Toasts stay long enough to read (timed by length, held on hover).
+- [ ] Chat shows the newest message after a roll switches to it.
+- [ ] Token card: the ⋯ button toggles the setup menu shut again.
+- [ ] The gear icon on a token pop-up does something, or goes.
+- [ ] The Fill strength slider on the drawing bar gets a label.
+- [ ] Switching a scene between square and isometric keeps tokens, lamps, fixtures and drawn walls on their cells.
+- [ ] Placed items follow a change of cell size (reproduce first).
+- [ ] Windows no longer stick when dragged fast (reproduce first).
+- [ ] Offline says plainly what is kept, and a reconnect sends it.
+- [ ] Find the "player sheet window" a player asked about; make it useful or remove it.
+- [ ] Small features: hide the room code (eye in the top bar), brush size circle, notes on fixtures, condition dots coloured by kind, pop out the Rules window.
+- [B] The choices F1 to F6 below, once made.
+
 Paper sheet (S22)
 - [ ] S22.1 The field register measures paper: a paper evidence column, and the test fails on a paper gap.
 - [B] S22.2 Close the gaps, Filled and Blank: Movement, Low Light, Stance, Bulk and bags, item origins, Contact details, what Press On and Long Rest give. Waits P1, P3.
@@ -52,6 +67,14 @@ Reasons and options: `docs/plans/paper-play-design.md`, last section. When the u
 - R1 Which Roll20 sheet ships. Recommended: the Player Sheet; v8 stays on Downloads as the older sheet with NPC and starship modes until the new one has an NPC mode.
 - R2 Companion to Roll20 import through the API (needs Pro). Recommended: later, after a live table.
 
+From the player feedback of 2026-12-05:
+- F1 Text size: two players found it small (one zoomed to 125% on a 1440p screen). Recommended: Large becomes the default for anyone who has not picked a size.
+- F2 Moods are one for the table. Recommended: a scene can keep its own mood, used when the table switches to it; the table mood stays the default.
+- F3 Spelling in UI text: "Colour" or "Color". Recommended: Color, as the game says Armor.
+- F4 Drag to remove: which key held while dragging removes, the way a plain drag adds. Recommended: Alt.
+- F5 Resizable windows. Recommended: every window resizes from its edge, docked ones along their free edge; the token pop-up stays sized to its content.
+- F6 Non-player tokens with sheets, for the Narrator. Recommended: an NPCs group on the Party tab of the Narrator sheet.
+
 ---
 
 ## 3. The user's own jobs
@@ -74,6 +97,8 @@ Reasons and options: `docs/plans/paper-play-design.md`, last section. When the u
 - [ ] Folder restructure: each app owns its scripts and styles; shared code, data and assets stay single (target tree: archived roadmap, 7.E; takes in the `/shared` move).
 - [P] Stress test and player cap: fine at 8 players, warn at 12 (guess); needs the emulator and a go.
 - [P] Companion mini map tab (spec S9).
+- [ ] Edit the key bindings (player request 2026-12-05).
+- [ ] Scene folders: nest scenes in groups, as in Roll20 (player request 2026-12-05).
 
 ---
 
