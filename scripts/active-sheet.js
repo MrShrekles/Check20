@@ -1819,6 +1819,15 @@ window.addEventListener('storage', e => {
 });
 const roomNow = () => _joinedRoom || localStorage.getItem('arc-room');
 
+/* The party panel's room code follows the top bar's eye (kept on this device). */
+function paintPartyBadge(room) {
+    const badge = document.getElementById('player-room-badge');
+    if (!badge || !room) return;
+    let hidden = false;
+    try { hidden = localStorage.getItem('arc-room-code-hidden') === '1'; } catch (_) { }
+    badge.textContent = hidden ? '\u2022'.repeat(room.length) : room;
+}
+
 /* The room strip in the top bar: the code (tap copies it), live or offline,
    and Invite, like the table's header. Live means the room document answered
    from the server; the phone's own copy, or no connection, is not live. */
@@ -1834,6 +1843,7 @@ function showRoomStrip(room) {
     const paintEye = () => {
         const h = isHidden();
         el.querySelector('[data-room-text]').textContent = h ? '\u2022'.repeat(room.length) : room;
+        paintPartyBadge(room);
         if (eye) {
             eye.querySelector('svg').innerHTML = EYE_PATH + (h ? '<path d="M4 4l16 16"/>' : '');
             eye.setAttribute('aria-pressed', String(h));
@@ -2150,8 +2160,7 @@ document.addEventListener('arc:firebase-ready', () => {
 
     const arc = window.__arc;
     _joinedRoom = room;
-    const badgeEl = document.getElementById('player-room-badge');
-    if (badgeEl) badgeEl.textContent = room;
+    paintPartyBadge(room);
     showRoomStrip(room);
     document.getElementById('journal-empty').hidden = true;
     document.getElementById('journal-session').hidden = false;

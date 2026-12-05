@@ -5,7 +5,8 @@
 
 import { esc } from './dom.js';
 import { activeCharacter, onRailRender, placeToken } from './sheet.js';
-import { conditionColor } from './conditions.js';
+import { conditionStyle } from './conditions.js';
+import { conditionLook } from '../../scripts/check20/condcolors.js';
 import { applyAccent } from './theme.js';
 import { stancePip } from '../../scripts/check20/stances.js';
 
@@ -18,7 +19,7 @@ function draw() {
   applyAccent(chip, ch?.theme);
   if (!ch) { chip.innerHTML = ''; return; }
   const pips = (ch.conditions || []).map(name =>
-    `<span class="chippip" title="${esc(name)}" style="background:${conditionColor(name)}"></span>`).join('');
+    `<span class="chippip" title="${esc(name)}" style="background:${conditionLook(name, conditionStyle(name)).fill}"></span>`).join('');
   const st = stancePip(ch);
   const stance = st ? `<span class="chipstance${st.over ? ' over' : ''}" title="${esc(`Stance: ${st.title}`)}">${esc(st.text)}</span>` : '';
   chip.innerHTML = `

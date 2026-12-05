@@ -9,8 +9,19 @@ import { esc } from './dom.js';
 import { session, isPlayerMode } from './session.js';
 import { openWin, render } from './dock.js';
 import { sheetHtml } from '../../scripts/check20/sheetview.js';
+import { inTheRoom } from './sync.js';
 
 let view = { uid: '', name: '', html: '', note: '' };
+
+/* Nobody chosen yet: the room's players, one button each. With none in the
+   room, the old hint. */
+function pickerHTML() {
+  const here = inTheRoom();
+  if (!here.length) return '<p class="pnone">Choose View sheet on a player in the Party tab.</p>';
+  return `<p class="pnone">Choose a player.</p>
+    <div class="c20-sv-bar" style="justify-content:flex-start;flex-wrap:wrap">${here.map(p =>
+      `<button type="button" class="pbtn sm" data-sv-uid="${esc(p.uid)}" data-sv-name="${esc(p.name || 'Player')}">${esc(p.name || 'Player')}</button>`).join('')}</div>`;
+}
 
 export function renderSheetWin(body) {
   if (!body) return;
@@ -18,8 +29,10 @@ export function renderSheetWin(body) {
     ? `<div class="c20-sv-bar"><b>${esc(view.name)}</b>
         <button class="pbtn sm" data-sv="refresh" title="Read the latest copy">Refresh</button></div>
       ${view.html || `<p class="pnone">${esc(view.note)}</p>`}`
-    : '<p class="pnone">Choose View sheet on a player in the Party tab.</p>';
+    : pickerHTML();
   body.querySelector('[data-sv="refresh"]')?.addEventListener('click', loadSheet);
+  body.querySelectorAll('[data-sv-uid]').forEach(b =>
+    b.addEventListener('click', () => viewPlayerSheet(b.dataset.svUid, b.dataset.svName)));
 }
 
 async function loadSheet() {

@@ -265,10 +265,15 @@ const isArt = it => it?.kind === 'image';
 const LONG_PRESS_MS = 500;
 const LONG_PRESS_PX = 6;
 
-/** The token under a screen point that this hand may reach, or null. */
+/** The token under a screen point that this hand may reach, or null. For the
+    menu paths only: a placed object (a fixture) has the Narrator's menu too,
+    so the Narrator's press finds whichever of the two is on top (the stack's
+    own order). A player gets tokens only, as before. */
 function tokenAt(sx, sy) {
   const w = s2w(sx, sy);
-  return pickStack(w.x, w.y, { allow: handAllows(), locked: true }).find(i => i.kind === 'token') || null;
+  const stack = pickStack(w.x, w.y, { allow: handAllows(), locked: true });
+  const player = isPlayerMode();
+  return stack.find(i => i.kind === 'token' || (!player && i.kind === 'fixture')) || null;
 }
 
 function menuOn(it, sx, sy) {

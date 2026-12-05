@@ -93,7 +93,9 @@ ok(tray.includes('function ensure(doc = document)') && tray.includes('opts?.home
 ok(read('gaslight/scripts/sheethost.js').includes('home: homeOf(homeId)'), 'the table host tells the tray where the sheet is');
 ok(read('gaslight/scripts/dom.js').includes('toastDocs'), 'toasts reach a popped-out sheet');
 ok(read('gaslight/scripts/glossary.js').includes('export function attachGlossaryTips'), 'hover terms work in a popped-out sheet');
-ok(sheet.includes('window.open(POP_URL') && sheet.includes("window.addEventListener('pagehide'") && sheet.includes('function popIn(id)'), 'the sheet pops out from a click, comes home, and closes with the table');
+const popwin = read('gaslight/scripts/popwin.js');
+ok(sheet.includes('openPopWindow(') && sheet.includes('function popIn(id)') && !sheet.includes('window.open(')
+  && popwin.includes('window.open(POP_URL') && popwin.includes("window.addEventListener('pagehide'"), 'the sheet pops out from a click through popwin.js, comes home, and closes with the table');
 ok(read('gaslight/scripts/dock.js').includes('export function setWinPopped') && read('gaslight/scripts/dock.js').includes('data-gw="pop"'), 'the window system has the pop out button and the popped state');
 ok(read('gaslight/sheet-pop.html').includes('<body></body>'), 'the page the second window opens exists');
 ok(Number(read('companion/service-worker.js').match(/arc20-v(\d+)/)?.[1]) >= 85, 'the Companion cache was bumped for the shared sheet code');
