@@ -28,6 +28,16 @@ Player feedback of 2026-12-05 (what each report is and where the code is: N/play
 - [ ] Hand check the above (no browser check was run): N/player-feedback-2026-12-05.md has what each was.
 - [ ] Closing the browser while offline loses chat lines, token moves and notes on shared entries: Firestore's write queue lives in page memory. `persistentLocalCache` with the multi-tab manager in `scripts/firebase.js` (both apps load it) would keep it on disk; check two tabs and the Companion first.
 - [ ] Companion Settings still prints "Room: CODE" when the code is hidden.
+
+User's notes of 2026-12-05
+- [ ] Companion on a phone: inputs in Edit, Bio and the like are too big, crowded and overlap; make them flex and wrap (Companion's own styles and the shared sheet's touch styles).
+- [ ] Companion: Loyalty shows at the end of Inventory and of Spells (a bug).
+- [ ] Companion: pressing an attack or any roll while editing leaves edit mode.
+- [ ] The Edit button stays lit while editing.
+- [ ] Stances: no "Stance" label on each; a small shield icon after the name instead.
+- [ ] The Identity section shows which origins come from species, path and talent.
+- [ ] An equipped shield offers the shield actions.
+- [ ] Items like Iron Knuckles need no equip slot: a "No slot" checkbox on the item instead of a property.
 - [B] The choices F1 to F6 below, once made.
 
 Paper sheet (S22)
@@ -94,13 +104,15 @@ From the player feedback of 2026-12-05:
 - [ ] Normalise origin casing across the data files (mechanical; say go).
 - [P] 155 species have no picture; `species_sample.png` as the default needs the user's OK.
 - [ ] Website speed: P13 Lighthouse baseline (index, species, monster, spellcasting); [P] P7 Netlify cache headers; P10 a service worker for the rulebook, after P7. `docs/plans/PERF-ROADMAP.md`.
-- [ ] Companion: more than one room per player; push notifications (FCM, opt-in); room invites and looking for group (low); visual polish; per-room spell and ability filters (Campaign Settings).
+- [ ] Companion: more than one room per player; push notifications (FCM, opt-in); room invites and looking for group (low); visual polish; per-room spell and ability filters, e.g. no Tech (Campaign Settings; asked for again 2026-12-05).
 - [ ] Forge: item origins in its schema and QC; origins on vehicles.
 - [ ] Folder restructure: each app owns its scripts and styles; shared code, data and assets stay single (target tree: archived roadmap, 7.E; takes in the `/shared` move).
 - [P] Stress test and player cap: fine at 8 players, warn at 12 (guess); needs the emulator and a go.
 - [P] Companion mini map tab (spec S9).
 - [ ] Edit the key bindings (player request 2026-12-05).
 - [ ] Scene folders: nest scenes in groups, as in Roll20 (player request 2026-12-05).
+- [ ] A spellbook for monsters: when one casts, the card shows the caster and offers a target (user 2026-12-05; which page, the table's monster book or the Companion's Narrator page, is open).
+- [ ] Premade modules and encounters, maybe with a purchase page (user 2026-12-05, long term).
 
 ---
 
