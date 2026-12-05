@@ -36,6 +36,10 @@
      order   { id, from, to }      an item moved in the drawing order (To
                                    back, To front): its index before and after
      flip    { id, to }            a token mirrored (S17)
+     grid    { before, after, poses }  the scene's cell shape and size, and
+                                   where every placed item stood before and
+                                   after (gridconvert.js): one step for the
+                                   whole switch from square to isometric
      light   { before, after }     the rooms and doors: `state.light`'s cells,
                                    doors and nextRegion, whole, before and
                                    after a room was added or cut or a door
@@ -62,7 +66,8 @@
    you undid is not one you can step back into. */
 
 import { state, ui, groupOf } from './state.js';
-import { moveItem, normaliseItem, placementOf, setPlacement } from './geometry.js';
+import { moveItem, normaliseItem, placementOf, setPlacement, invalidateBounds } from './geometry.js';
+import { applyPose } from './gridconvert.js';
 import { affectsLight, fixturePose } from './fixtures.js';
 import { setFlip } from './tokenart.js';
 
@@ -248,6 +253,17 @@ export function fixtureAction(before, it) {
   const after = fixturePose(it);
   const same = Object.keys(after).every(k => before[k] === after[k]);
   return same ? null : { type: 'fixture', id: it.id, before: { ...before }, after };
+}
+
+/**
+ * The grid changed shape or size and the placed items moved to the same cells
+ * (gridconvert.js). `before` and `after` are { type, size }; `poses` is what
+ * convertItems returned. Null when nothing about the grid changed.
+ */
+export function gridAction(before, after, poses) {
+  if (!before || !after) return null;
+  if (before.type === after.type && before.size === after.size) return null;
+  return { type: 'grid', before: { ...before }, after: { ...after }, poses: copy(poses || []) };
 }
 
 /** A token flipped (S17). Pass the item AFTER the flip. */
@@ -465,6 +481,24 @@ export function applyAction(a, items, back, light = null) {
         out.maps = put.some(art);
       }
     }
+    return out;
+  }
+
+  if (a.type === 'grid') {
+    /* The history belongs to the open scene, whose grid is `state.grid`. It is
+       written in place: the scene entry holds the same object. */
+    const g = back ? a.before : a.after;
+    if (state.grid) { state.grid.type = g.type; state.grid.size = g.size; }
+    for (const p of a.poses) {
+      const it = byId(items, p.id);
+      if (!it) continue;
+      applyPose(it, back ? p.before : p.after);
+      if (it.kind === 'stroke') invalidateBounds(it);
+    }
+    out.changed = true;
+    out.light = true;
+    out.rooms = true;
+    out.maps = true;          // the Map window and the scene strip show the grid
     return out;
   }
 

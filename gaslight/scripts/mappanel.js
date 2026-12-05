@@ -514,7 +514,9 @@ export function renderMapPanel(body) {
     if (kind === 'aligngo') return applyAlign(body);
     if (kind === 'gridshow') return setSceneGrid(scene, { show: !(scene.grid?.show !== false) });
     if (kind === 'gridink') return setSceneGrid(scene, { ink: arg || '' });
-    if (kind === 'gridtype') return setSceneGrid(scene, { type: arg });
+    /* A new cell shape carries the placed items to the same cells, so the room
+       is told too. */
+    if (kind === 'gridtype') { setSceneGrid(scene, { type: arg }); publishSoon(); return; }
     if (kind === 'light') return setSceneLight(scene, !(scene.light?.enabled !== false));
     if (kind === 'tint') {
       const [color, amount] = arg.split('|');
@@ -576,7 +578,9 @@ export function renderMapPanel(body) {
       return renderMapPanel(body);
     }
     if (e.target.matches('[data-mp-gridsize]')) {
-      return setSceneGrid(scene, { size: Math.max(20, Math.min(200, +e.target.value || 50)) });
+      setSceneGrid(scene, { size: Math.max(20, Math.min(200, +e.target.value || 50)) });
+      publishSoon();
+      return;
     }
     if (e.target.matches('[data-mp-per]')) {
       return setSceneScale(scene, +e.target.value, scene.scale?.unit || 'ft');

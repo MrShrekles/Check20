@@ -173,6 +173,21 @@ because a diamond has no side that is "left" or "top", and the distance to a
 midpoint answers the same question for both shapes without knowing which it is
 looking at.
 
+### Changing the grid carries the placed things with it
+
+Rooms, walls, doors, the arrival spot and what the party has seen are keyed by
+cell, so they stay on their cells when the grid changes shape or size. Tokens,
+lamps, fixtures and drawings hold world pixels, and used to keep them, so they
+landed on other cells (found 2026-12-05). `setSceneGrid()` now carries each one
+over with `scripts/gridconvert.js`: a point is read in cell space on the old
+grid and written from cell space on the new one, so the middle of a cell stays
+the middle of the same cell, and a drawing's points move as a drawing. A change
+of cell size works the same way, so tokens, fixtures and drawings follow it
+(a drawing's pen width and a label's text grow with the cell). A rectangle or an
+ellipse keeps its middle on the same cell and scales with the cell width; a diamond lattice cannot
+hold a rectangle's sides. Map art does not move: the grid is laid on it. The
+whole change is one undo step (`grid` in `undo.js`).
+
 **Still missing:** a **diagonal measurement** rule for what a diagonal step
 costs, as Roll20's Page Settings has. It is a rules question before it is a
 code one: Check20 does not say (D8). The other half of what was listed here, an

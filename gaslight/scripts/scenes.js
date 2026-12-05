@@ -30,9 +30,10 @@ import {
 } from './storage.js';
 import { centreOnView, forgetImage, releaseLocal, cancelAlign } from './backdrop.js';
 import {
-  clearHistory, remember, createAction, removeAction, imagesHeldBy, setDropHook,
+  clearHistory, remember, createAction, removeAction, gridAction, imagesHeldBy, setDropHook,
 } from './undo.js';
-import { fitToCells, normaliseItem, s2w } from './geometry.js';
+import { fitToCells, normaliseItem, s2w, invalidateBounds } from './geometry.js';
+import { gridKey, gridDiffers, convertItems } from './gridconvert.js';
 import { hitTest } from './hittest.js';
 import { setTokenArt } from './tokenartpanel.js';
 import { carryLooks } from './tokenart.js';
@@ -706,10 +707,24 @@ export function setSceneLight(sc, on) {
    live field and the top bar only when it IS the open scene. Room lighting is
    flood-filled per cell, so a size change has to recompute it. */
 export function setSceneGrid(sc, patch, { quiet = false } = {}) {
+  const was = gridKey(sc.grid);
   sc.grid = { show: true, size: 50, ink: '', weight: 1, ...(sc.grid || {}), ...patch };
+  const now = gridKey(sc.grid);
+  /* A new cell shape or size: rooms, walls and doors are keyed by cell and
+     stay put, but tokens, lamps, fixtures and drawings hold pixels, so each is
+     carried to the same cell on the new grid (gridconvert.js). One undo step
+     for the whole change. A map's art stays where it is: the grid is laid on it. */
+  if (gridDiffers(was, now)) {
+    const poses = convertItems(itemsOf(sc), was, now);
+    for (const p of poses) {
+      const it = itemsOf(sc).find(i => i.id === p.id);
+      if (it?.kind === 'stroke') invalidateBounds(it);
+    }
+    if (sc.id === state.sceneId && !isPlayerMode()) remember(gridAction(was, now, poses));
+  }
   if (sc.id === state.sceneId) {
     state.grid = sc.grid;
-    if (patch.size !== undefined) computeLight();
+    if (patch.size !== undefined || patch.type !== undefined) { invalidateRooms(); computeLight(); }
     requestDraw();
   }
   /* `quiet` is for a control being dragged: repaint the map, but leave the
