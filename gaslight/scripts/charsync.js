@@ -71,6 +71,7 @@ const WRITER = `table-${Math.random().toString(36).slice(2, 10)}`;
 let charId = null;
 let looked = false;         // whichCharacter has answered (so "none" is known)
 let creating = false;
+let failed = false;         // the listener was given an error and will not recover itself
 let fresh = false;          // the next copy replaces this character outright
 let latest = null;          // the newest cloud copy, canonical
 let base = null;            // the copy this table last settled on, canonical
@@ -117,6 +118,7 @@ export async function startCharSync() {
 
 function follow() {
   unsub?.();
+  failed = false;
   unsub = arc().onSnapshot(charDoc(charId), snap => {
     if (snap.metadata?.hasPendingWrites || !snap.exists()) return;
     const d = snap.data() || {};
@@ -127,7 +129,19 @@ function follow() {
     latest = remote;
     if (d.device === WRITER) return;   // our own write, already applied here
     received(remote);
-  }, err => console.warn('[gaslight] your character could not be followed:', err));
+  }, err => { console.warn('[gaslight] your character could not be followed:', err); failed = true; });
+}
+
+/**
+ * The room link is back (the browser's online event): follow the character
+ * again if the listener died, and send what is waiting once: the character,
+ * the summary and the Narrator's read-only copy.
+ */
+export function resumeMyCharacter() {
+  if (!usable() || !looked) return;
+  if (failed && charId) follow();
+  sheetPub?.reset();
+  publishMyCharacter({ force: true });
 }
 
 /* A copy from the phone (or another table) arrived. */

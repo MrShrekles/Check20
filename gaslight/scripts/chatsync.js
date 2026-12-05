@@ -37,6 +37,7 @@ const BACKLOG = 80;
 let unsub = null;
 let roomUnsub = null;
 let primed = false;
+let failed = false;      // the listener was given an error and stopped itself
 
 /* The last broadcast this browser has played, so a room document that changes
    for any other reason — the gold, the open scene — does not replay the
@@ -193,6 +194,11 @@ export function stopChatSync() {
   primed = false;
 }
 
+/** The room link is back: listen again if the chat listener stopped on an error. */
+export function resumeChat() {
+  if (failed && ready()) startChatSync();
+}
+
 export function startChatSync() {
   if (!ready()) return false;
   stopChatSync();
@@ -214,9 +220,11 @@ export function startChatSync() {
   const a = arc();
   const q = a.roomChatQuery(session.room, BACKLOG);   // scripts/firebase.js
 
+  failed = false;
   unsub = a.onSnapshot(q, apply, err => {
     console.warn('[gaslight] chat listener:', err);
     stopChatSync();
+    failed = true;
   });
 
   /* The animation channel. One field on the room document rather than

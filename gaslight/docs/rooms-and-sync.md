@@ -240,6 +240,63 @@ v1 `light` items are dropped, and the id ceiling is computed across **every**
 scene: or a new item on page one could be handed an id page three is already
 using. D&D-style characters still become Check20 shells.
 
+## Offline
+
+Found by reading the code, 2026-12-05 (a player asked: will my edits be sent
+when I am back online, and can I close the browser?). Not seen on two devices.
+
+**What the browser holds.** The table itself: the autosave writes it to
+localStorage every two seconds while it changes, and once more as the tab
+closes. Firestore (`scripts/firebase.js` calls `getFirestore` with no cache
+option) keeps its own queue of waiting writes **in the page's memory only**,
+not in IndexedDB. A write made while the link is down does not fail: it waits,
+and goes out in order when the link is back, as long as the page stays open.
+Close the page and that queue is gone.
+
+**While the link is down.**
+
+| Change | Kept here | Sent when back | If the page is closed first |
+|---|---|---|---|
+| Narrator: the board | The table (autosave) | The waiting write goes out; on the online event the board is sent again | Sent when the Narrator reopens the room (the first publish sends the whole board) |
+| Narrator: journal entries, deletions | The table; a deletion also in a per-room list in localStorage | The waiting writes go out; the plan is run again on the online event | Sent on reopening: the room's first snapshot runs the plan again |
+| Player: own character | The table, with the edit stamps | The waiting write goes out; on the online event the character, summary and Narrator's copy are sent again | Sent on reopening: the stamped edits are merged with the cloud copy and win where newer |
+| Chat lines | The table's log | The waiting line goes out | Lost to the room. The line keeps its `rid`, so it is never sent again |
+| A player's token move, note or flip | The token's place in the table | The waiting write goes out (the last position) | Lost to the room until the player moves again |
+| A player's note or thread line on a shared entry | Nowhere but the waiting write | The waiting write goes out | Lost |
+
+Reading is the other way round: nothing arrives while the link is down, and the
+table shows the last board it had. Firestore catches the listeners up when the
+link is back.
+
+**Why the badge used to say little.** A write waiting for the network never
+fails, so the Narrator's badge sat on "Sending" and a player's on "Live" for as
+long as the link stayed down. The badge now reads Offline when the browser's
+`navigator.onLine` is false (and on the `offline` event), and "Offline" is also
+what a listener error marks. The hover text says what is kept and what is lost.
+
+**When the link comes back** (the `online` event, wired in `startSync`):
+`resume()` in `scripts/sync.js` clears what the board, the next-scenes list
+and the turn order last sent, so they go again, and then each module sends what
+it holds once, the way a change would:
+
+- the Narrator's board (`publishBoard({ now: true })`);
+- the journal (`resumeJournal`), and the player's own character with its
+  summary and the Narrator's read-only copy (`resumeMyCharacter`);
+- any listener that was given an error is attached again, because Firestore
+  does not recover a listener that has been given an error: `startSync` for the
+  room, board and moves, and `resumeJournal`, `resumeMyCharacter` and
+  `resumeChat` for theirs. Plain loss of network is not an error; those
+  listeners catch up by themselves.
+
+A player's token move is not sent again on reconnect: that would stamp the old
+position as new and could undo a move the Narrator made meanwhile.
+
+**What would make closing the page safe.** Giving Firestore a persistent cache
+(`initializeFirestore(app, { localCache: persistentLocalCache() })` in
+`scripts/firebase.js`) would keep the queue across a close, and with several
+tabs open it needs the multi-tab manager. Not done: it changes the Companion
+too, which loads the same file.
+
 ## Next: a shared room, without a bill
 
 **Status, 2026-10-19:** steps 1–3 are built (see **Sharing a map**), and step

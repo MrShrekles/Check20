@@ -44,6 +44,7 @@ const JOURNAL_MS = 2500;
 
 let unsub = null;
 let primed = false;            // the first snapshot has landed
+let failed = false;            // the listener was given an error and will not recover itself
 let heard = false;             // a snapshot from the server, not the local cache, has landed
 let timer = null;
 let flushing = false;
@@ -175,10 +176,23 @@ export function startJournalSync() {
   const q = isPlayerMode() ? playerJournalQuery(a, session.room, myUid()) : all;
   // Deletions this browser made while away from this room, still owed to it.
   if (!isPlayerMode()) for (const id of storedTombs()) gone.add(id);
+  failed = false;
   unsub = a.onSnapshot(q, apply, err => {
     console.warn('[gaslight] journal listener:', err);
+    failed = true;
   });
   return true;
+}
+
+/**
+ * The room link is back (the browser's online event): listen again if the
+ * listener died, and send what the plan says is owed. Entries sent before the
+ * drop are already in Firestore's own queue and are not written twice.
+ */
+export function resumeJournal() {
+  if (!unsub || !ready()) return;
+  if (failed) { startJournalSync(); return; }   // the first snapshot publishes
+  publishJournal({ now: true });
 }
 
 export function stopJournalSync() {

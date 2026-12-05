@@ -47,7 +47,9 @@ import { session, isPlayerMode, PLAYER_CHAR_ID } from './session.js';
 import { dropToken, bringToCentre } from './placement.js';
 import { theParty, partyIds } from './party.js';
 import { startLoot, stopLoot } from './loot.js';
-import { startJournalSync, stopJournalSync } from './journalsync.js';
+import { startJournalSync, stopJournalSync, resumeJournal } from './journalsync.js';
+import { resumeChat } from './chatsync.js';
+import { resumeMyCharacter } from './charsync.js';
 import { nextFields } from './nextscenes.js';
 import { preloadMaps, stopPreload } from './roommaps.js';
 import { roomTurn } from './encounter.js';
@@ -709,12 +711,16 @@ const SYNC_WORDS = {
   live: ['Live', 'Connected to the room'],
   sending: ['Sending…', 'Publishing the board'],
   following: ['Following', "Showing the narrator's table"],
-  offline: ['Offline', 'Not connected. The table still works, but nobody else sees it'],
+  offline: ['Offline', 'Not connected. Your changes are kept in this browser and sent when the connection is back. Keep this page open until then: chat lines, token moves and notes on shared entries are lost if you close it.'],
 };
 
 function mark(stateName) {
   const el = $('rbName');
   if (!el) return;
+  /* The browser says the network is gone. A write waiting for it never fails,
+     it just waits, so without this the badge would read "Sending" or "Live"
+     for as long as the link stayed down. */
+  if (globalThis.navigator?.onLine === false) stateName = 'offline';
   el.classList.toggle('off', stateName === 'offline');
 
   let dot = document.getElementById('rbSync');
@@ -736,6 +742,42 @@ let onBoard = null;
 export const setBoardHook = fn => { onBoard = fn; };
 
 const ready = () => !!(arc()?.db && arc()?.uid && session.room);
+
+/* ---- when the link drops and comes back ----
+
+   What each kind of change does while the link is down is in
+   docs/rooms-and-sync.md ("Offline"). The short of it: Firestore here keeps
+   its own queue of writes in the page's memory only. A write waiting for the
+   network does not fail, it waits, and goes out when the link is back if the
+   page is still open. A listener that is given an error is gone for good.
+
+   So when the browser says it is back online, send what could be waiting
+   once, the same way a change would, and bring back any listener that died. */
+let listenerDown = false;    // a listener was given an error and will not recover itself
+let linkWired = false;
+
+function resume() {
+  if (!syncing() || !ready()) return;
+  lastSent = '';           // a board that failed to go is not "already sent"
+  lastNext = '';
+  lastEncounter = '';
+  if (listenerDown) {
+    startSync();           // listeners again; the Narrator's also publishes now
+  } else {
+    mark('live');
+    if (!isPlayerMode()) publishBoard({ now: true });
+  }
+  resumeJournal();
+  resumeChat();
+  resumeMyCharacter();
+}
+
+function wireLink() {
+  if (linkWired || typeof addEventListener !== 'function') return;
+  linkWired = true;
+  addEventListener('online', resume);
+  addEventListener('offline', () => { if (syncing()) mark('offline'); });
+}
 
 /* ---- starting and stopping ---- */
 
@@ -765,6 +807,8 @@ export function stopSync() {
 export function startSync() {
   if (!ready()) return false;
   stopSync();
+  listenerDown = false;
+  wireLink();
   const a = arc();
   const roomRef = a.doc(a.db, 'rooms', session.room);
 
@@ -791,10 +835,11 @@ export function startSync() {
       boardUnsub?.();
       boardUnsub = a.onSnapshot(a.doc(a.db, 'rooms', session.room, 'board', id), s => {
         if (s.exists()) applyBoard(s.data());
-      }, err => console.warn('[gaslight] board listener:', err));
+      }, err => { console.warn('[gaslight] board listener:', err); listenerDown = true; });
       unsubs.push(() => boardUnsub?.());
     }, err => {
       console.warn('[gaslight] room listener:', err);
+      listenerDown = true;
       mark('offline');
     }));
 
@@ -818,7 +863,7 @@ export function startSync() {
       if (change.type === 'removed') continue;
       applyMove(change.doc.id, change.doc.data());
     }
-  }, err => console.warn('[gaslight] moves listener:', err)));
+  }, err => { console.warn('[gaslight] moves listener:', err); listenerDown = true; }));
 
   /* A player on a phone ends their own turn by writing the index and the
      round to the room. The first snapshot is whatever an earlier session left
@@ -834,7 +879,7 @@ export function startSync() {
     const before = lastTurn;
     lastTurn = t;
     if (onRoomTurn?.(data, before)) publishBoard();
-  }, err => console.warn('[gaslight] room listener:', err)));
+  }, err => { console.warn('[gaslight] room listener:', err); listenerDown = true; }));
 
   unsubs.push(watchPlayers(a));
   startLoot();
