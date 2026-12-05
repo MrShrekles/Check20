@@ -75,7 +75,7 @@ function showPlayerCard(it, p) {
       <button class="tbbtn tb-book" data-tc="sheet">Sheet</button>
     </div>`;
 
-  wireMenuButtons(card, it, hideTokenCard);
+  wireMenuButtons(card, it, hideTokenCard, showTokenCard);
   anchorCardBeside(card, it, w2s(it.x, drawnY(it)), state.grid.size, state.cam.z);
   card.classList.add('on');
   dmg.wire(card, refreshTokenCard);
@@ -173,7 +173,7 @@ export function showTokenCard(it) {
   });
 
   wireConditionPicker(card, ch, condUI, () => syncAfterEdit(ch));
-  wireMenuButtons(card, it, hideTokenCard);
+  wireMenuButtons(card, it, hideTokenCard, showTokenCard);
 
   anchorCardBeside(card, it, w2s(it.x, drawnY(it)), state.grid.size, state.cam.z);
   card.classList.add('on');

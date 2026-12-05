@@ -167,9 +167,11 @@ export function noteHTML(it, { editable, readable }) {
   if (!editable) {
     return text ? `<div class="tcnote ro" title="The narrator's note on your token">${esc(text)}</div>` : '';
   }
-  const hint = it.playerUid
-    ? "A note on this token. Its player can read it."
-    : 'A note on this token. Only you can read it.';
+  const hint = it.kind === 'fixture'
+    ? 'What is in it, or what it does. Only you can read it.'
+    : it.playerUid
+      ? "A note on this token. Its player can read it."
+      : 'A note on this token. Only you can read it.';
   return `<div class="tcnote">
       <textarea data-note rows="3" spellcheck="true" placeholder="${esc(hint)}"
         title="${esc(hint)}">${esc(it.note || '')}</textarea>

@@ -160,7 +160,7 @@ export function showMonsterCard(it) {
   // Conditions live on the token itself: two Brutes take their own.
   it.conditions ||= [];
   wireConditionPicker(card, it, condUI, () => { requestDraw(); refreshMonsterCard(); });
-  wireMenuButtons(card, it, hideMonsterCard);
+  wireMenuButtons(card, it, hideMonsterCard, showMonsterCard);
 
   /* Rename in place. The card is rebuilt on every change, so committing on
      blur rather than on input keeps the caret where the narrator put it. */

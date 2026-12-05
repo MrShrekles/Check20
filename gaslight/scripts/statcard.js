@@ -191,7 +191,7 @@ function wireCard(card, it, stat) {
     if (ev.key === 'Escape') { nameEl.textContent = it.name || 'Token'; nameEl.blur(); }
   });
 
-  wireMenuButtons(card, it, hideStatCard);
+  wireMenuButtons(card, it, hideStatCard, showStatCard);
 
   if (stat) {
     // Conditions live on the token itself: two of these take their own.
@@ -226,6 +226,8 @@ function wireCard(card, it, stat) {
 
 function act(a, it, stat, card) {
   if (a === 'close') return hideStatCard();
+  // The head's damage button: it opens the box, as on the other two cards.
+  if (a === 'hit') { dmg.open = !dmg.open; return refreshStatCard(); }
 
   /* Anything on the map can take a turn. A block adds its Physical check; a
      token without one rolls a flat d20, which is what a narrator would do with

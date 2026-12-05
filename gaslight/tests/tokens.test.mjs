@@ -226,6 +226,22 @@ const byName = new Map(CONDITIONS.map(c => [c.name, c]));
     ok(src.includes('menuButtonsHTML(it)') && src.includes('wireMenuButtons(card, it, hide'), `${f}.js has the note mark and the menu button`);
     ok(!/fly\+|data-\w\w="mark"|noteHTML|narratorOnlyHTML/.test(src), `${f}.js keeps no Height, Style, note or eye`);
   }
+  // The card's ⋯ toggles: the menu's own ⋯ puts the card back (player feedback 2026-12-05).
+  const tmSrc = read('gaslight/scripts/tokenmenu.js');
+  ok(tmSrc.includes('data-tm="back"') && tmSrc.includes("if (a === 'back')") && tmSrc.includes('back: reopen && (() => reopen(it))'),
+    "the menu's ⋯ shuts it and shows the card again");
+  for (const [f, show] of [['tokencard', 'showTokenCard'], ['monstercard', 'showMonsterCard'], ['statcard', 'showStatCard']]) {
+    ok(read(`gaslight/scripts/${f}.js`).includes(`, ${show});`), `${f}.js says which card to put back`);
+  }
+  ok(read('gaslight/scripts/statcard.js').includes("if (a === 'hit') { dmg.open = !dmg.open; return refreshStatCard(); }"),
+    "the stat card's damage button opens the box");
+  // A placed object has the Narrator's menu: note, eye, Style; no Flip, no Height; nobody else's.
+  const chest = { kind: 'fixture' };
+  is(tokenMenuParts(chest, {}), { flip: false, style: true, height: false, narratorOnly: true }, 'a chest: the eye, Style and its note');
+  is(tokenMenuParts(chest, { playerMode: true }), null, 'a player has no menu on an object');
+  is(tokenMenuParts(chest, { playerView: true }), null, 'nor does Player view');
+  ok(noteHTML(chest, { editable: true, readable: true }).includes('What is in it'), 'its note box asks what is in it');
+  is(shareableItems([{ id: 'c', kind: 'fixture', layerId: 'L', note: 'a ring' }]).map(i => 'note' in i), [false], 'and the note never goes to the players');
   const tools = read('gaslight/scripts/tools.js');
   ok(tools.includes("menu: e.button === 2") && tools.includes('drag.menu = false'), 'a right click opens the menu, a right drag pans');
   ok(tools.includes("e.pointerType !== 'touch'") && tools.includes('LONG_PRESS_MS'), 'a long press opens it on touch');

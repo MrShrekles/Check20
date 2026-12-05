@@ -39,6 +39,11 @@ export function setItemLocked(it, on) {
  * preview, so it has no Narrator only.
  */
 export function tokenMenuParts(it, { playerMode = false, playerView = false, ownCharId = '' } = {}) {
+  /* A placed object (furniture, a chest) has the Narrator's menu and nobody
+     else's: its note ("what is in it"), the eye, and the Style panel. */
+  if (it?.kind === 'fixture') {
+    return playerMode || playerView ? null : { flip: false, style: true, height: false, narratorOnly: true };
+  }
   if (!it || it.kind !== 'token') return null;
   if (playerMode) {
     return it.charId && it.charId === ownCharId

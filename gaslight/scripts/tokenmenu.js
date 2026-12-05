@@ -23,8 +23,13 @@ import { publishMyNote, publishMyFlip, publishSoon } from './sync.js';
 import { remember, flipAction } from './undo.js';
 import { setFlip } from './tokenart.js';
 import { moveStamp } from './movesync.js';
+import { fixtureShape, fixtureSpec } from './fixtures.js';
 
 let openId = null;
+/* Set when a card's ⋯ opened the menu: the way back to that card. The menu's
+   own ⋯ is lit while it is set, and pressing it shuts the menu and puts the
+   card back as it was. */
+let back = null;
 
 /** Player view is a preview, so it reads as a player does. */
 const asPlayer = () => isPlayerMode() || state.playerView;
@@ -42,6 +47,7 @@ export function hideTokenMenu() {
   // A note being typed commits on blur, which has to happen before it goes.
   if (el.contains(document.activeElement)) document.activeElement.blur();
   openId = null;
+  back = null;
   el.classList.remove('on');
   el.innerHTML = '';
   return true;
@@ -55,13 +61,15 @@ export function hideTokenMenu() {
  * @param {number} [opts.x]  where, in stage pixels
  * @param {number} [opts.y]
  * @param {boolean} [opts.note]  put the caret in the note
+ * @param {Function} [opts.back]  puts the card it came from back (the menu's ⋯)
  * @returns {boolean} false when this viewer has no menu on that token
  */
-export function openTokenMenu(it, { x = 0, y = 0, note = false } = {}) {
+export function openTokenMenu(it, { x = 0, y = 0, note = false, back: backTo = null } = {}) {
   hideTokenMenu();
   const el = $('tokenMenu');
   if (!el || !partsFor(it)) return false;
   openId = it.id;
+  back = backTo;
   draw(el, it);
   el.classList.add('on');
   // Placed once it has a size, so it can be kept inside the stage.
@@ -70,6 +78,11 @@ export function openTokenMenu(it, { x = 0, y = 0, note = false } = {}) {
   if (note) el.querySelector('[data-note], [data-pnote]')?.focus();
   return true;
 }
+
+/* A placed object (furniture, a chest) is named by what it is. */
+const titleOf = it => it.kind === 'fixture'
+  ? (fixtureSpec(fixtureShape(it).type)?.label || 'Object')
+  : it.name || 'Token';
 
 function draw(el, it) {
   const parts = partsFor(it);
@@ -84,15 +97,18 @@ function draw(el, it) {
   el.innerHTML = `
     <div class="tchead">
       <span class="rdot" style="background:${safeColor(it.color)}"></span>
-      <b class="tcname">${esc(it.name || 'Token')}</b>
+      <b class="tcname">${esc(titleOf(it))}</b>
+      ${back ? `<button type="button" class="icobtn tcmore lit" data-tm="back" aria-pressed="true" title="Back to the card" aria-label="Back to the card">
+        <svg viewBox="0 0 24 24"><path d="M5 12h.01M12 12h.01M19 12h.01"/></svg>
+      </button>` : ''}
       <button class="icobtn" data-tm="close" title="Close">
         <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>
       </button>
     </div>
     <div class="tmgroup">Look</div>
     <div class="tcbtns">
-      <button class="tbbtn${it.flip ? ' lit' : ''}" data-tm="flip" aria-pressed="${it.flip === true}"
-        title="Mirror the picture left to right">Flip</button>
+      ${parts.flip ? `<button class="tbbtn${it.flip ? ' lit' : ''}" data-tm="flip" aria-pressed="${it.flip === true}"
+        title="Mirror the picture left to right">Flip</button>` : ''}
       ${parts.style ? '<button class="tbbtn tb-style" data-tm="style" title="Mark, colour and size">Style...</button>' : ''}
     </div>
     ${parts.height || eye ? '<div class="tmgroup">Place</div>' : ''}
@@ -125,6 +141,8 @@ function draw(el, it) {
 
 function act(a, el, it) {
   if (a === 'close') return hideTokenMenu();
+  // The ⋯ pressed again: the menu goes and the card it came from returns.
+  if (a === 'back') { const to = back; hideTokenMenu(); return to?.(); }
   // The Style panel, as the card's button opened it.
   if (a === 'style') { hideTokenMenu(); return showPopFor(it); }
   if (a === 'flip') {
@@ -173,12 +191,15 @@ export function menuButtonsHTML(it) {
       </button>`;
 }
 
-/** Wire them. `close` shuts the card, and the menu opens where it was. */
-export function wireMenuButtons(card, it, close) {
+/**
+ * Wire them. `close` shuts the card, and the menu opens where it was.
+ * `reopen` shows the card again: the menu's own ⋯ calls it.
+ */
+export function wireMenuButtons(card, it, close, reopen = null) {
   const open = note => {
     const x = card.offsetLeft, y = card.offsetTop;
     close();
-    openTokenMenu(it, { x, y, note });
+    openTokenMenu(it, { x, y, note, back: reopen && (() => reopen(it)) });
   };
   card.querySelector('[data-tm-more]')?.addEventListener('click', () => open(false));
   card.querySelector('[data-tm-note]')?.addEventListener('click', () => open(true));
