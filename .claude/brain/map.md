@@ -11,11 +11,11 @@
 | Forge (data editor) | `shek-forge/` (its own git repo, ignored here) |
 | Art | `assets/species/`, `assets/images/`, `assets/icons/` |
 | Roll20 sheet export | `downloads/roll20/` (leave alone) |
-| Roll20 sheet working files | `roll20/` (out of the Forge 2026-11-25; overhaul parked, ROADMAP 8) |
-| Plan | `ROADMAP.md` |
+| Roll20 sheet working files | `roll20/` (out of the Forge 2026-11-25; update is spec S24) |
+| Plan | `ROADMAP.md` (from 2026-12-05); design for paper play `docs/plans/paper-play-design.md` |
 | Build notes, one per batch | `gaslight/docs/notes/` |
 | Subsystem docs | `gaslight/docs/*.md` (index in `gaslight/README.md`) |
-| Old plan wording and specs | `gaslight/docs/notes/plan-archive-2026-11-12.md`, `gaslight/ROADMAP.md` |
+| Old plans | `docs/history/ROADMAP-to-2026-12-05.md` (VTT vs Companion table in its 1.6), `gaslight/docs/notes/plan-archive-2026-11-12.md`, `gaslight/ROADMAP.md` |
 | Audit scripts | `tools/audit/` |
 | Edit helper (keeps line endings) | `tools/edit.py` |
 | Specs for the open build jobs | `docs/plans/build-specs.md` |

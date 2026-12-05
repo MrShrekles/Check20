@@ -4,7 +4,7 @@ Loaded at the start of every session. Keep it short. Detail lives in `.claude/br
 
 ## Orientation
 
-- The plan: `ROADMAP.md` (only one; terse on purpose). Start at section 1.1.
+- The plan: `ROADMAP.md` (only one; terse on purpose). Start at section 1. The plan before 2026-12-05 is history: `docs/history/`.
 - The brain: `.claude/brain/`. Read `now.md` first (work in flight). `map.md` where things live, `pitfalls.md` machine and repo traps, `rulings.md` what the user has ruled and where each rule lives in code, `log.md` lessons learned.
 - Commands: `/next` does the top open roadmap item. `/audit` runs the checks in `tools/audit/`.
 - Open build jobs have specs: `docs/plans/build-specs.md`. Follow the spec; if the code no longer matches it, stop and say so.
@@ -14,7 +14,7 @@ Loaded at the start of every session. Keep it short. Detail lives in `.claude/br
 
 - Never touch the `Rulebook Project Clone` folder.
 - Never push or publish. A live campaign runs on the published site.
-- Rulings belong to the user. Settled ones are in `.claude/brain/rulings.md`; open ones in ROADMAP 1.3. If a job needs one that is not settled, skip it and say so. When the user rules, add the line to `rulings.md`.
+- Rulings belong to the user. Settled ones are in `.claude/brain/rulings.md`; open ones in ROADMAP section 2. If a job needs one that is not settled, skip it and say so. When the user rules, add the line to `rulings.md`.
 - Do not edit `firestore.rules` (batch 16 only) or anything under `_archive/`.
 - Art is never deleted or moved out. Find a use for it.
 

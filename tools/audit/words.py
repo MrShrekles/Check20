@@ -44,7 +44,7 @@ for dirpath, dirs, files in os.walk(ROOT):
             continue
         path = os.path.join(dirpath, f)
         rel = os.path.relpath(path, ROOT).replace("\\", "/")
-        if rel in ("CLAUDE.md", "ROADMAP.md"):      # they name the banned words to ban them
+        if rel in ("CLAUDE.md", "ROADMAP.md", "docs/history/ROADMAP-to-2026-12-05.md"):  # they name the banned words to ban them
             continue
         try:
             lines = io.open(path, encoding="utf-8").read().split("\n")

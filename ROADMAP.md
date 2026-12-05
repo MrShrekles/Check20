@@ -1,272 +1,91 @@
 # Check20 / ARC20 roadmap
 
-Single plan for the repo. Trimmed 2026-11-12, reviewed 2026-11-28. Terse on purpose: one line per item.
-Old wording, batch specs and stage tables: `gaslight/docs/notes/plan-archive-2026-11-12.md`.
-Decision history G0 to G4: `gaslight/ROADMAP.md` (history only).
+Started 2026-12-05. The plan before it (all of the VTT and Companion build, done) is `docs/history/ROADMAP-to-2026-12-05.md`. Terse on purpose: one line per item, tick in place.
 
-Key: `[ ]` open, `[x]` done, `[B]` blocked on a ruling (see Rulings owed), `[P]` parked.
-Notes path prefix: `N/` = `gaslight/docs/notes/`.
-Names: VTT = `gaslight/`. Companion = `companion/` + `scripts/active-sheet.js`. Website = root pages + `styles/main.css`. Forge = `shek-forge/` (own repo). Roll20 = `roll20/`.
+Key: `[ ]` open, `[x]` done, `[B]` waits on a choice in section 2, `[P]` parked.
+Specs: `docs/plans/build-specs.md` (open: S22 to S24; S1 to S21 are built history). Design: `docs/plans/paper-play-design.md`.
+Notes: `N/` = `gaslight/docs/notes/`. Names: VTT = `gaslight/`. Companion = `companion/` + `scripts/active-sheet.js`. Website = root pages + `styles/main.css`. Forge = `shek-forge/` (own repo). Roll20 = `roll20/`.
+Verify: `cd gaslight && npm run verify`. Forge: `cd shek-forge && npm test`.
+
+Goal: pen-and-paper players have as good a time as the apps' players. Print from the data, never from a hand copy; a test fails when paper falls behind.
 
 ---
 
-## 1. GASLIGHT VTT + COMPANION
+## 1. Queue (top down; `/next` takes the first `[ ]`)
 
-Direction (2026-11-09): solid and usable over clever. Flat maps, simple rooms, square and iso both stable. A table, not a map maker.
-Branch `auth-accounts`, not pushed. Verify: `cd gaslight && npm run verify` (179 modules, 60 test files, all pass 2026-11-28).
+Paper sheet (S22)
+- [ ] S22.1 The field register measures paper: a paper evidence column, and the test fails on a paper gap.
+- [B] S22.2 Close the gaps, Filled and Blank: Movement, Low Light, Stance, Bulk and bags, item origins, Contact details, what Press On and Long Rest give. Waits P1, P3.
+- [B] S22.3 Blank prints the formula beside each worked-out box. Waits P2.
+- [ ] S22.4 A Paper section on the Downloads page (Blank sheet, printing from Bio); print check A4 and Letter.
 
-### 1.1 Open: to do (user's list from the 2026-11-12 hand check, work this first)
+Printables (S23)
+- [ ] S23.1 Website print basics: one shared print stylesheet, chrome hidden, black on white.
+- [B] S23.2 `print.html` and the first set. Waits P4, P5.
+- [B] S23.3 The other sets, in P4's order.
+- [B] S23.4 Ways in: Downloads section, codex Print buttons, the sheet's Print my spell cards. Waits P6.
 
-Bugs
-- [x] Stance pip (2026-11-17): the chip pip worked (user's screenshot); what was missing was a mark on the map token. Tokens now wear a gold stance disc on the left edge (first letter, or a count; orange over the cap) and the hover plate names it. `render.js`.
+Roll20 sheet (S24; all wait R1)
+- [B] S24.1 Drift guard: `tools/roll20-build.mjs` fills the rule lists from the data; `roll20.test.mjs`.
+- [B] S24.2 Rules sync: Advantage formula, Critical Failure, Movement and Low Light, Mana, Bulk and bags, Stance, Loyalty, origins.
+- [B] S24.3 Attribute map to the one shape, and the updated live test list, in `roll20/README.md`.
+- [B] S24.4 Ship: the Downloads page offers the new sheet. Waits the user's live test (section 3).
+- [B] S24.5 Companion to Roll20 import. Waits R2.
 
-Features
-- [x] Sheet window, phase 1 (built 2026-11-17, notes N/s14-sheet-window.md; the Narrator's read-only View sheet window still has its own frame; designed with the user 2026-11-17): the rail of icon buttons becomes one window with the Companion's tabs (Play, Features & Inventory, Rules, Progression, with their inner tabs), Wounds, Armor, Mana and class resource at the top of every tab, collapse, dock or float, fade while the map is used. One window for a player, as many as needed for the Narrator. Design `docs/plans/sheet-window-design.md`; spec S14.
-- [x] Bulk limit is 1 + Strength check, never below 1 (built 2026-11-17, rulings.test.mjs). `bulkStatus()` in `scripts/check20/character.js`, its tests, the reference page line. Spec S15 step 1.
-- [x] Bags add to the Bulk limit instead of taking bulk off (built 2026-11-17, with a Carry field in the item editor): the data is done (bags have `carry`, bulk 0, so bags do nothing until this is built); old saves with negative bulk read as carry. Spec S15 step 2.
-- [x] (built 2026-11-17) Inventory top shows Bulk (carried / limit, with the Pinned and Exhaustion warning) beside Armor, Wounds and Wealth; the Pack header drops it. Spec S15 step 3.
-- [x] (built 2026-11-17) Hands moves under a cog at the right of the Equipped heading. Spec S15 step 4.
-- [x] Sheet window, phase 2 (built 2026-11-17, notes N/s14-sheet-window.md): pop the sheet out into its own browser window for a second screen; the roll tray opens centred on the sheet. Spec S14, after phase 1.
-- [x] Token editor: drop an image onto a token, with sizing (built 2026-11-17, notes N/s1-token-art.md). Spec S1 (with R14).
-- [P] Companion mini map tab. Late-stage idea (ruled 2026-11-17); where it fits is open. Spec S9.
-- [x] Loyalty (built 2026-11-28, notes N/s16-loyalty.md, spec S16): party and contact loyalty on each sheet, loyalty scenes with take-it cards, Rally, Got Your Back, Call in a Favor, scene tables on Worldbuilding, a Narrator grid in the Party panel. Check by hand: the list in the notes.
+Small fixes
+- [ ] Place `assets/images/Death.png`: S21 left it waiting for the Death origin, which exists since 2026-12-01 (its suggested home: the Death origin on `spellcasting.html`).
+- [ ] `scripts/search.js` labels `data/medicine.json` entries with `reference.html`; medicine lives on `worldbuilding.html`.
+- [ ] `sheetSnapshot`'s check total may leave out step grants, so the Narrator's view reads lower (N/paper-sheet.md, Findings). Check; fix if still true.
 
-Hand check of 2026-11-27 (user's list)
-- [x] PRIORITY Companion chat (fixed 2026-11-27): the phone sent fine but never showed its own posts. The table's chat cleaner rebuilt `serverTimestamp()` into a plain map, so every table message since 2026-09-27 stored a map for `postedAt`; Firestore sorts a map above every timestamp, so they filled the phone's newest 60 in random order. The table now writes the time outside the cleaner, and every reader uses `roomChatQuery()` (scripts/firebase.js), which skips a message with no real time. Old table messages drop off the phone's list. Check: post from the phone; it shows at the top within a second.
-- [x] Sheet tabs: the reading face (Atkinson Hyperlegible) and the Companion's nav icons; icons only when the window is narrow. `sheet.js`, `sheettabs.js`.
-- [x] Movement and Low light: a cog at the right of their row opens the Health drawer at Move mod (the bonuses were already there, under the Health cog).
-- [x] Settings, tool panels and Map panel hints cut to one short line each.
-- [x] Iso walls and standing drawings end round (`render.js`, `fixtureart.js`). Check by eye.
-- [x] Token card: Kit button gone (Sheet opens the same tabs); the note folds shut with its first words showing; Narrator only (Narrator's screen only, as before) is greyed until ticked.
-- [x] Style panel: Picture button beside Edit token.
-- [x] Item editor: short fields three or more across when wide (`.gefields` auto-fill grid), labels and hint shortened.
-- [x] Iso diagonals: not a bug. On a diamond grid a diagonal is the cell touching at a corner (straight left, right, up or down on screen): two are 15 ft. Two steps along diamond edges are a straight line, 10 ft. Pinned in `rulings.test.mjs`.
-- [x] Dotted circle on a token: white dots = pointer over it or pointed at from the order; Narrator-colour dashes hugging the edge = Narrator only; accent dashes = selected. No change.
-- [x] Batch map drop: progress strip and "Loading map 2 of 5" toasts (`addMapScenes`).
-- [x] A character's token keeps its picture, mark and colour in every scene (`carryLooks`, tokenart.js; on scene switch and when placed). Monster tokens stay per scene.
-- [x] Journal Show and handouts open centred: the table's `* { margin: 0 }` reset had removed the dialog's centring (`dialog:modal` in base.css).
-- [x] Equipped items on the token card (settled 2026-11-28: weapons only, Check button gone; the quick bar has the rest): trial built 2026-11-27, every equipped item two to a row (slot icon, name, damage or Armor); weapons attack, the rest open Inventory. Replaces the three attack buttons.
-- [x] Token card header (2026-11-28): Narrator only is an eye beside the name (struck and gold when on; also on the monster and plain token cards), a burst icon opens the damage box (Enter applies, Escape shuts), Armor and Wounds side by side. Check by eye.
-- [x] Monster and plain token cards match the character card (built 2026-11-30, `cardtop.js`): same head with the damage icon and a red Apply, Armor and Wounds side by side; a monster's damage hits its Armor first; Wounds' most moved to the token menu. A token with a picture has no colour disc behind it, so transparent art shows the map. Check by eye.
+---
 
-Hand check of 2026-11-28 (user's list; 1 to 14 and 17 passed)
-- [x] Damage Apply on the token card is red.
-- [x] Style panel: Narrator only gone for tokens (the eye on the card has it); drawings, text and fixtures keep it there.
-- [x] Item editor: Range is a dropdown (the six ranges the data uses), Checks a dropdown of boxes (several allowed; a value that is not a check, like Physical, is kept).
-- [x] Handout pop-up: the table wears the Companion's look (gold kicker, rule under the title, full-width gold Close), both in the heading face.
-- [x] Settings: "Snap panels to the sides" (`dockSnapOn`, dock.js); off, a dragged panel floats where dropped.
-- [x] Rules tab: the Action Economy glossary entries have no pin.
-- [ ] Still the user's: S6 glossary check (item 15), quick-bar re-pins (16). The 2026-11-15 list (19) was retired 2026-12-01.
+## 2. Choices waiting on the user
 
-- [x] Two menus on a token (built 2026-11-29, notes N/s17-token-menus.md, spec S17): the card is for play; a right click, long press or the card's ⋯ opens Flip, Style, Height, Narrator only and the note. Intangible tokens are half see-through (done 2026-11-28). Check by hand: the list in the notes.
+Reasons and options: `docs/plans/paper-play-design.md`, last section. When the user rules, add the line to `.claude/brain/rulings.md`, remove it here, and unblock the queue item.
 
-- [x] Loyalty tab (built 2026-12-01, notes N/s16-loyalty.md, spec S18): Play's inner tabs are Play, Bio, Loyalty in both apps; Party and Contacts moved from Bio, Scene from Play. Rally and Got Your Back stay on Play as well (ruled 2026-12-01).
+- P1 Conditions on paper get a rounds box each. Recommended: yes.
+- P2 The Blank sheet prints formulas beside worked-out boxes. Recommended: yes, Blank only.
+- P3 If the core passes two sides: Features run onto a third page, text stays its size. Recommended.
+- P4 Printable sets and order. Recommended: Player reference, Narrator screen, spell cards, condition cards, monster cards, item cards, loyalty scene cards.
+- P5 Card size. Recommended: 63 x 88 mm, 9 a page (or 3 x 5 in, 4 a page).
+- P6 Print buttons on the website's codex pages. Recommended: yes.
+- R1 Which Roll20 sheet ships. Recommended: the Player Sheet; v8 stays on Downloads as the older sheet with NPC and starship modes until the new one has an NPC mode.
+- R2 Companion to Roll20 import through the API (needs Pro). Recommended: later, after a live table.
 
-- [x] Narrator sheet (built 2026-12-01, notes N/s19-narrator-sheet.md, spec S19): a Narrator-only window with Encounter, Rolls, Party, Prep and Rules, reusing the book, the cards and the party panel. Check by hand: the list in the notes.
+---
 
-- [x] Safety signals (built 2026-12-01, notes N/s20-safety.md, spec S20): an X-card button in both top bars that stops every screen, anonymous; a Narrator Whisper from a player's Party row that pops up on that player only, with a Reply. No rules change. Check by hand: the list in the notes.
+## 3. The user's own jobs
 
-- [x] Unused art on the website (built 2026-12-01, spec S21, notes N/s21-unused-art.md): 15 banners on 10 pages, art over two monster types, lanterns by the front splash, a faint sword for gear items with no art. Look at each page once.
+- [ ] Hand checks: the S6 glossary check and quick-bar re-pins; the check-by-hand lists in N/s16-loyalty.md, N/s17-token-menus.md, N/s19-narrator-sheet.md, N/s20-safety.md, N/s21-unused-art.md.
+- [ ] Hand check the 2026-12-01 changes with no notes file: the quieter X-card, the raised hand (both apps; the Narrator gets a toast and lowers all), no loyalty block on Play, no tick on the Loyalty tab, headings in the body face (Playfair gone).
+- [ ] Roll20 live test: paste the sheet into a throwaway campaign and walk `roll20/README.md`'s test list, after S24.2.
+- [ ] Write Void's 10 class steps and the Crafter class (game content; the model can enter them once written).
+- [ ] When the campaign ends: publish `firestore.rules` (project check20-77406), then copy the working folder to `Rulebook Project Clone` for Netlify with a Companion cache bump.
 
-Model queue (2026-12-01): no open build job. What is open in 1.1 and 1.2 is the user's (hand checks, the S21 page look).
-- [x] Glossary tips on the filled lists (checked 2026-11-28, no change): `tooltips.js` does not bind once; a MutationObserver decorates anything added later, and a fill before it starts is caught by its first whole-page pass, so the How To Play lists get tips. The sidebar never has tips: `#sidebar-placeholder` is skipped as site chrome (since the baseline), for every sidebar list, not just these. Lift that skip only if the user wants tips in the sidebar.
-- [x] Em dashes in developer docs (built 2026-11-28): none left in the `.md` files under `docs/` and `gaslight/docs/` (plan archive skipped); empty table cells became a hyphen. Check: skim one doc, e.g. `gaslight/docs/map.md`.
-- [x] Monsterbase attacks refinement (built 2026-11-28, notes N/monsterbase-attacks.md): 377 attacks renamed to fit their creature, 25 damage types changed. Check the type table in the notes. Kept, but the user ruled after: repeated names are fine (familiar to a Narrator); never rename for variety again (rulings.md).
-- [x] Monster token art from the book (built 2026-11-28, notes N/s1-token-art.md): a dropped book monster wears its `art` (a path from the site's root, e.g. `assets/monsters/ghoul.png`); it shows on this screen only, like any token picture. Check: fill one in the Forge and drop it.
-- [x] Companion Phase 4B (section 3), design only (written 2026-12-01, `docs/plans/safety-signals.md`): ruled 2026-12-01, all five recommendations; build spec S20.
+---
 
-### 1.2 Open: carried over
+## 4. Later (carried over, not queued)
 
-- [x] S6 one copy of the action list (built 2026-11-27): the glossary gained Stealth, Disarm, Pick up an Item, Use an Object, Switch Weapons; Provoke and Demoralize moved into its Off-Actions (Demoralize worded as one). The How To Play page and the sidebar fill their Actions, Half-Actions and Off-Actions from it (`scripts/glossary-lists.js`), and the chat's Rules list rebuilds those three groups from it at load (`refActionsFrom`, chat-cards.js; the hand list is the offline fallback). Check: change one glossary definition; How To Play, the sidebar and the Companion Rules tab all show it after a reload. A quick-bar pin on Pick Up Item or Administer Potion may need re-pinning (renamed to the glossary's names).
+- [ ] Normalise origin casing across the data files (mechanical; say go).
+- [P] 155 species have no picture; `species_sample.png` as the default needs the user's OK.
+- [ ] Website speed: P13 Lighthouse baseline (index, species, monster, spellcasting); [P] P7 Netlify cache headers; P10 a service worker for the rulebook, after P7. `docs/plans/PERF-ROADMAP.md`.
+- [ ] Companion: more than one room per player; push notifications (FCM, opt-in); room invites and looking for group (low); visual polish; per-room spell and ability filters (Campaign Settings).
+- [ ] Forge: item origins in its schema and QC; origins on vehicles.
+- [ ] Folder restructure: each app owns its scripts and styles; shared code, data and assets stay single (target tree: archived roadmap, 7.E; takes in the `/shared` move).
+- [P] Stress test and player cap: fine at 8 players, warn at 12 (guess); needs the emulator and a go.
+- [P] Companion mini map tab (spec S9).
 
-- [x] G3.7: dropped 2026-12-01 (the Style panel is in use; its line under "Known to be missing" was already gone).
-- [x] Light theme check: dropped 2026-12-01, the user does not use the light theme.
-- [x] Batch 9, website half (built 2026-11-21 with S3, notes N/s3-colours.md):
-- [x] One radius scale and one status colour set on the website too (built 2026-11-21, notes N/s3-colours.md): 117 corners on the scale, the danger reds folded; the reference outcome ladder and medicine greens kept.
-- [x] Sweep old-name CSS aliases (done 2026-11-21): 534 uses on the website moved to the token names, main.css and gaslight base.css drop the aliases; the monster and gods page themes now redefine the tokens in their scope. css-tokens.test.mjs fails on an old name.
-- [x] Batch 16, Firestore rules Stage 2 (built 2026-11-21, NOT published; notes N/s7-firestore-rules.md; `npm run test:rules`, 102 checks in the emulator):
-- [B] Batch 13, stress test and player cap (plan in the archive). Waits: Firestore emulator and go-ahead. Working guess: fine at 8 players, warn at 12.
-- [x] G6.1 Skeleton and Ice Elemental (2026-12-01): checks 3 and 3, so they balance at PL 6; the user may retune them. Summon Dragon's Whisper written 2026-11-28 (PL 2 wyrmling), kept 2026-12-01.
-- [P] Batch 8, `/shared` folder move (optional; tree in the archive). See section 7 if the folder restructure goes ahead.
+---
 
-### 1.3 Rulings
+## 5. Decisions that stand
 
-Still owed (the user decides; nobody else)
-- Full text of older D items: `gaslight/ROADMAP.md` section 5.
-
-Settled rulings, with where each lives in code: `.claude/brain/rulings.md`. What was built on 2026-11-15 and how to check it by hand: `docs/plans/hand-check-2026-11-15.md`.
-
-Given 2026-11-15, still to build
-- [x] (built 2026-11-17) R14 Token art lives in token settings, with an image gallery (every stored file with its size, and delete unused). Covers "drop an image onto a token" in 1.1. Spec S1 in `docs/plans/build-specs.md`. D9 closed.
-- [x] R15 Undo (checked 2026-11-21): every map change was already recorded except a drag the browser cancels (touch scroll, focus lost), which kept the change with no undo and blocked Ctrl+Z; now it ends like a release. What is and is not undoable: `gaslight/docs/interface.md`, "Undo covers". Spec S2.
-- [x] (built 2026-11-21, notes N/s3-colours.md) R16, R17, R19, R20 Colours:
-- Specs for every open build job: `docs/plans/build-specs.md` (S1 to S21. Built: S1 to S8, S10 to S21. Parked: S9).
-- [P] R22 Stress test (batch 13): not now.
-- [x] R23 A monster's two checks always sum to its PL (ruled 2026-12-01): Skeleton and Ice Elemental are checks 3 and 3, the test's allow-list is gone. The Forge's monster QC flags it too (2026-12-01).
-- [x] Item origins follow-up (built 2026-11-17, notes N/s5-item-origins.md): shown on the gear pages, the enchanted page and the sheet inventory, with filters. Forge schema and QC (own repo) and vehicles not done. Spec S5. Unsure picks for the user: Somnolent Sconce (Arcane), Hearth-Beacon (Divine), Elixir of Rebirth (Death), Sending Stones (Nature), Storm Line (Chaos).
-
-### 1.4 Done
-
-Hand check: user finished 2026-11-12; anything not marked "checked" comes back as a bug report.
-
-| When | What | Notes (N/) | Hand |
-|---|---|---|---|
-| to 2026-11-09 | G0 one experience, G1 map, G2 live, G3.1/3.4/3.6, G4 durations, rest, end-of-fight, handout; quota meter; 17 review fixes | G0.2 to G3, review-fixes | smoke |
-| 2026-11-09 | B1 sheet quick wins (chip, glow, Level removed) | B1 | no |
-| 2026-11-09 | B10 join link, `/j/CODE`, guest join, phone offered Companion | B10-join-link | no |
-| 2026-11-09 | B11b inventory proper (equipped, fav, qty), Give, Take, item history | B11b | no |
-| 2026-11-09 | Narrator views a player's sheet; sheet parity; paper sheet; character colours | narrator-sheet-view, sheet-parity, paper-sheet, character-colours | no |
-| 2026-11-10 | One sheet S1 to S13: shared sheet sections in both apps, live two-way sync, one Rules, quick bar (VTT only), table mood | one-sheet-s1 to s13, stage0 | S1 to S8 mostly |
-| 2026-11-10 | B3 arrival spot, "Place your tokens", walls hold players | B3-arrival | checked |
-| 2026-11-11 | B4 three fixed groups, per-item Narrator only, iso doors | B4-map-stability | checked |
-| 2026-11-11 | B6 journal Share and Show | B6-journal-share | checked |
-| 2026-11-11 | B7 journal threads, Companion reads room journal, offline | B7-journal-sync | checked |
-| 2026-11-11 | B11 stances | B11-stances | checked (pip bug open) |
-| 2026-11-11 | B12 targeting, range in the tray | B12-targeting | checked |
-| 2026-11-11 | B14a To back / To front, undo gaps | B14a-map-items | skipped |
-| 2026-11-11 | B14b durations from group card, Companion settings ("Ask before rolling"), player token notes | B14b-durations-companion | skipped |
-| 2026-11-11 | B9 style pass, VTT and Companion only | B9-style | no |
-| 2026-11-11 | B17 README split into `gaslight/docs/`, worktrees removed, dead CSS, dmg-table, loyalty bands | B17-housekeeping | no |
-| 2026-11-11 | Follow-ups: hover plate notes, live target readout, thread search, CSS sweep | sections in B7, B12, B14b, B17 | no |
-| 2026-11-12 | Fixes: movement and sync, table UI, character creation, chat restyle (`styles/chat.css`) | fix-movement-sync, fix-table-ui, fix-creation, chat-style | partly |
-| 2026-11-12 | B5 Lamplight: line of sight, Wall tool, seen memory, black dark for players | B5-lamplight | no |
-| 2026-11-12 | B18 fixtures: Place palette, lamps visible to players, own images as props | B18-fixtures | no |
-| 2026-11-12 | B19 iso standing objects, depth order with tokens | B19-iso-standing | no |
-| 2026-11-17 | S11 no em dashes in UI text (45 strings rewritten, 2 GM to Narrator in data); `words.test.mjs` guards it; developer docs still have about 400, left | words.test.mjs | no |
-
-Earlier batch numbers folded elsewhere: 2 = S11, 8b = S4 to S12, 11c = paper sheet, 15 = S2.
-
-### 1.5 Decisions that stand
-
-- A character's colours follow it between VTT and Companion; they never tint roll cards or shared chat.
-- Every sheet change happens on both ends; both apps open at once must work.
-- Quick bar is VTT only.
 - Paper play is first class: no rule that only works digitally (a shield takes a slot, not a hand).
+- Every sheet change happens on both apps; both open at once must work. A character's colours follow it between them and never tint roll cards or shared chat.
+- Quick bar is VTT only.
 - Small gaps are closed on best judgement, without asking.
-- Sight: 30 ft plus 5 ft per 2 Observation. A torch or lamp lights 30 ft, optional. No fuel, no carried light.
-- Stance: half action, one at a time (cap on the character, default 1), ends at the start of your next turn.
 - Over-cap actions (weapon swap, extra stance) are counted and announced, never refused.
-- UI: tight overall, rolls and attack cards get room. Chat is soft, low contrast, dyslexia friendly.
+- UI: tight overall, rolls and attack cards get room; chat is soft, low contrast, dyslexia friendly.
+- Nothing is pushed or published until the current campaign ends (2026-11-12).
+- What each app has (VTT vs Companion table): archived roadmap, 1.6.
 
-### 1.6 VTT vs Companion
-
-| Feature | VTT | Companion |
-|---|---|---|
-| Map, tokens, scenes, lighting | Yes | No |
-| Turn order | Owns it, writes `encounter[]` | Reads it, can end own turn |
-| Condition durations | Counts with the order | Sets and shows rounds; counts only on "Round passed" |
-| Journal | Narrator, party or one player; synced; threads | Reads party and own room entries, posts to threads, offline |
-| Monster book, generators | In the table | Separate Narrator page |
-| Undo, ruler, draw tools | Yes | No |
-| Quick bar | Yes | No (ruled out) |
-| Shared sheet (Play, Features, Inventory, Spells, Progression, Bio, Rules), colours, Mana and casting override, resource rename | Yes | Yes |
-| "Ask before rolling" | Table setting | Per device |
-| Installable, offline | No | Yes |
-| Push notifications | No | Planned (section 3) |
-| Roll tray, roll cards, chat, loot, gifts, polls, handouts | Yes | Yes |
-
-Website style drift: `main.css` has its own `:root` with two generations of names, no light theme, `--border-radius: 10px`, raw status colours, no focus ring. VTT and Companion use `styles/tokens.css`. Values mostly agree; the drift is naming. Fix = batch 9 website half.
-
-### 1.7 Working rules
-
-One copy only: `CLAUDE.md` (rules) and `.claude/brain/pitfalls.md` (traps). Work in flight: `.claude/brain/now.md`.
-Per job: tests for new pure functions, run verify, notes in N/<name>.md with a check-by-hand list when the work needs explaining, tick the item here, commit.
-
-### 1.8 Dropped
-
-README phases 5 to 7. WebRTC. Room levels, floors, linked scenes, transitions. Free-form layers. Roll20 overlay (in `_archive/overlay/`). Sheet as dock window or popout. Join by spoken code. Dice Mode on the phone. Lamp flicker (2026-12-01).
-
----
-
-## 2. WEBSITE RULEBOOK
-
-Done: codex UI on Species, Spells, Gear, Weapons, Armor, Unions, Curses, Enchanted, Crafting, Conditions, Progression Items, Reference; row accents; `makeCodexImage()`; monster and gear accents. Gods page keeps its own card and tree UI on purpose.
-
-Data
-- [x] `monstermod.json` damage types (2026-11-17, ruled: the normal types only): Cold to Ice, Radiant to Solar, Chaos to Vozian, Crystal to Piercing, Tech to Impact, Physical to Slashing, Arcane and Chrono to Psychic. `monster-damage.test.mjs` holds both monster files to `damage.json`.
-- [x] Monsterbase attacks, refinement pass (built 2026-11-28 outside the Forge; see 1.1 and N/monsterbase-attacks.md).
-- [x] Magic Items: the progression tab lists data/progression.json (checked 2026-12-01).
-- [ ] 155 species have no image.
-
-Pages
-- [x] Downtime (2026-11-21): the merchant content (reputation tiers, hooks, quests, party role, activities, guild table) moved unchanged to the class page, a closed box under the Merchant tab (`<template id="class-extra-merchant">`); Downtime keeps a link. `class.html#merchant` (and the class list links) open that tab. Downtime itself is still static HTML.
-- [x] Lore (checked 2026-11-21): two hand-written cards (Eye Knobbler, Demon Orders), too few for the codex treatment. Fixed: the card's shadow (a typo), an empty 40vw column squeezing the card, raw [[2d6]] now a dice badge (the Roll20 copy still writes the roll), two old dashes turned hyphens, game terms capitalised so tooltips fire, Confusion to Confused. Its rules questions (Disoriented, R23) dropped: the user set the Lore page aside.
-
-Performance (from `docs/plans/PERF-ROADMAP.md`, 2026-10-22; P2 to P5, P9, P11, P14 done)
-- [x] P1 / S12 (2026-11-17): `tools/shrink-images.py` (Pillow) made 141 WebP copies in `assets/web/` (about 206 MB of originals to 5 MB; pixel art kept sharp, the splash at 2000 px). Species pictures (site, Companion creator, VTT and sheets) and the splash, lore, reference and monster images use them; originals untouched. Check: species, index, lore, reference, monster pages and the creators show every picture.
-- [x] P6 (2026-11-15): every head script on crafting, enchanted, gear, gods, monster, reference, spellcasting, unions and worldbuilding is deferred; the ones that blocked moved to the front so they still run first, in the same order. Check: each page loads and filters work; worldbuilding generators roll.
-- [P] P7 Netlify cache headers (needs a sit-down; pairs with P1 content hashes).
-- [x] P8 (2026-11-15): `data/search-index.json` (779 entries, 378 KB) built by `tools/build-search-index.mjs` from search.js's own SOURCES; the page falls back to the 9 files if it is missing; a test fails while it is stale. Check: index.html search finds a spell, a weapon and a class.
-- [ ] P10 Service worker for the rulebook (after P7).
-- [x] P12 (2026-11-15): only `.box-button` grows on hover now; every button keeps the hover colour.
-- [ ] P13 Lighthouse baseline on index, species, monster, spellcasting.
-
----
-
-## 3. COMPANION (older phase list)
-
-Done: Phase 1 core sheet; 2 rooms; 2B privacy; 3 initiative; 4 rich chat (crit and Critical Failure cards); 4A moderation; 4D auto-moderation; 4E anti-spam; spells panel; resource editing.
-
-- [x] Phase 4B: in-session safety signals (X-card, Narrator whisper to a player). Built 2026-12-01, spec S20.
-- [ ] Phase 4C: LFG and room invites (low priority).
-- [ ] Phase 5: push notifications (FCM, opt-in, privacy-safe content).
-- [ ] Phase 6: persistence (multiple rooms, session log export). Session log export done 2026-11-15 on the table (Save log in the dice tray, shared `check20/chatlog.js`); multiple rooms still open.
-- [ ] Phase 8: visual polish (themes, animated entry, pull-to-refresh).
-- [ ] Per-room spell and ability filtering: part of Campaign Settings Overhaul, not standalone.
-- [ ] Publish `firestore.rules` to the Firebase console (project check20-77406): ban enforcement on room chat, bans and automodStrikes self-write. The user's job.
-
-Accepted, not changing: `admins/{uid}` self-create has no server-side passcode check (low risk for this player base). XP reduction does not revoke bought steps (by design; red "over budget" only).
-
----
-
-## 4. FORGE (`shek-forge/`, own repo)
-
-Done: editors for Species, Class, Enchanted, Spell, Monster, Gear, Curses, Unions, Progression; QC; `checkType`. `docs/plans/FORGE-ROADMAP.md`: 55 of 55 tasks ticked (2026-10-13). `docs/plans/FORGE-UI-PROPOSAL.md`: built 2026-10-15 (the Forge code cites it by name). God tiers: built 2026-11-05 (`scripts/god-tiers.js`).
-
-- [x] By-eye check of the Forge UI overhaul: dropped 2026-12-01, the user says it looked fine.
-- [x] Gods linking and the rest of the Forge's uncommitted work (2026-10-23 to 2026-11-10: God Ranks, QC marks on fields, auto-commit, column width, hidden eval windows): committed 2026-12-01 (aa5a8c0). Items gained Carry, Bag type and Hefty +, and monster QC flags checks that do not add up to PL (1081f07); Forge tests 108 pass.
-
----
-
-## 5. ORIGIN OVERHAUL (12 origins to 14)
-
-Done 2026-08-25: one source for origin colours (`styles/origin-tokens.css`, `scripts/origin-colors.js`); celestial to Divine, basic to Pure (old names kept in `ORIGIN_ALIAS`).
-Keep: no global `const ORIGIN_COLORS` in any Forge script (breaks the Forge). "Celestial" stays as a realm name. Warswarm III's "basic spellcasting" is not the origin.
-
-Blocked on the Notion rework
-- [x] Split `life` into Malform and Death (done 2026-12-01): no data is Life; `life` left ORIGINS, malform, death and void promoted. Rulings in rulings.md.
-- [B] Add Void (10 class steps to write). Spells done 2026-12-01 (11 moved in); Void is in ORIGINS since 2026-12-01. The 10 class steps are still to write.
-- [B] Normalise origin casing across data files.
-- [x] Monster `baseType: celestial` stays celestial (ruled 2026-12-01).
-- [B] New class: Crafter.
-
----
-
-## 6. USER'S OWN JOBS (cannot be done by a model)
-
-1. Publish `firestore.rules` to the Firebase console.
-2. Paste the Roll20 sheet into Roll20 and test (statically checked, never run). Parked with section 8.
-3. Copy the working folder to `Rulebook Project Clone` for Netlify, with a service worker cache bump.
-4. The rulings in 1.3.
-
----
-
-## 7. REPO CLEAN-UP (proposed 2026-11-12, nothing deleted yet)
-
-See the clean-up plan given in chat on 2026-11-12. Steps, in order of risk:
-- [x] A. Removed files nothing loads (2026-11-15): 7 scripts, 3 pages incl. hexgen.html, 1 component, scratch css, 2 worksheets, rules backup. Kept companion analytics + moderation pages (ruled).
-- [x] B. Finished plan files moved from the root to `docs/plans/` (2026-11-15). The Forge's `checks/README.md` still points at `../../FORGE-UI-PROPOSAL.md` (own repo, not touched).
-- [x] C. Unused art (2026-11-15): 34 images listed with a suggested page each in `docs/plans/unused-art.md`. Nothing placed yet; the user picks.
-- [x] D. Unused CSS (2026-11-15): 112 rules trimmed or removed across 10 stylesheets, 680 lines. Left: the Roll20 export (used inside Roll20) and `c20-s1..4` (built as `c20-s${n}`). Check: species, monster, worldbuilding pages and the Companion sheet look the same.
-- [ ] E. Folder restructure: each app owns its scripts and styles; shared code, data and assets stay single. Website pages may move into `website/` (Netlify reconfig is fine, ruled 2026-11-12). Target: `gaslight/`, `companion/`, `website/`, `shek-forge/` each with own `scripts/` and `styles/`; `shared/`, `data/`, `assets/`, `admin/` at the root.
-
-Ruled 2026-11-12: nothing is pushed or published until the current campaign ends. Never touch the `Rulebook Project Clone` folder. Planning only this week.
-
----
-
-## 8. ROLL20 SHEET (`roll20/`)
-
-Moved out of the Forge 2026-11-25. Working files and the old phase plan: `roll20/README.md`. The website's download, `downloads/roll20/`, is a different build. Parked until the VTT, Companion and print sheet are done (user, 2026-11-25): it needs hand checks inside Roll20.
-
-- [P] Overhaul to current rules: Advantage is d20+4 and d20 (the sheet rolls 2d20kh1), Critical Failure wording, Bulk and bags, Off-Actions, Loyalty, item origins. Then the README's Phase 1 live test in a throwaway Roll20 campaign.
-- [P] When it passes, replace the download copy in `downloads/roll20/` and its links on `downloads.html`.
+Dropped: README phases 5 to 7, WebRTC, room levels and linked scenes, free-form layers, the Roll20 overlay (`_archive/overlay/`), join by spoken code, Dice Mode on the phone, lamp flicker.

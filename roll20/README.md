@@ -1,6 +1,6 @@
 # ARC20 Roll20 sheet: working files and the old build plan
 
-Moved here from `shek-forge/Roll20/` on 2026-11-25 (it was never Forge code). The overhaul waits until the VTT, Companion and print sheet are done: ROADMAP.md section 8. The website's download copy is `downloads/roll20/` and is a different build.
+Moved here from `shek-forge/Roll20/` on 2026-11-25 (it was never Forge code). The update is spec S24 (`docs/plans/build-specs.md`; design `docs/plans/paper-play-design.md` section 3), after the paper sheet and printables. The website's download copy is `downloads/roll20/` and is a different build.
 This plan dates from 2026-08-02 and predates later rulings: Advantage is d20+4 and d20 keep the higher (not 2d20kh1), Critical Failure never Fumble, Bulk and bags, Loyalty, Demoralize and Unarmed Strike as Off-Actions.
 
 Files: `ARC20 Player Sheet.html`, `ARC20 Player Sheet.css`, `ARC20 API v8.js`

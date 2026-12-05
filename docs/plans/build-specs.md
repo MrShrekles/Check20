@@ -6,7 +6,7 @@ How to use: pick a spec, write your line in `.claude/brain/now.md`, build it, ru
 
 Sizes: S = under an hour. M = a few hours. L = a day or more.
 
-Order that makes sense: S14 (the user's next job), S15, then S4, S10, S13, S5, S3, S1, S2, S7, S6, S8, S9, S11, S12. S16 (Loyalty, 2026-11-25) after S6 and its rulings.
+S1 to S21 are built (S9 parked) and kept as history: notes files and rulings cite them by number. Open from 2026-12-05: S22 to S24, for paper play. Their design and the choices they wait on: `docs/plans/paper-play-design.md`; the order is ROADMAP.md section 1.
 
 ---
 
@@ -367,3 +367,45 @@ Checks: `cd gaslight && npm run verify` (css-tokens and web-images tests). By ha
 - New pure logic gets a test. UI wiring gets a one-line `read(...).includes(...)` check at most.
 - A data edit needs a new `version` in `data/manifest.json` and a Companion cache bump (`arc20-vNN`). A change to any script the Companion loads needs the cache bump too.
 - If a job needs a ruling that is not written down, skip the job and say which ruling.
+
+---
+
+## S22. The paper sheet keeps up with the apps. M, two steps wait on choices
+
+Design: `docs/plans/paper-play-design.md` section 1. Code: `scripts/check20/sheet/paper.js` (model and HTML), `scripts/charsheet-page.js` (the page), `styles/charsheet.css`. Notes: `gaslight/docs/notes/paper-sheet.md`.
+
+1. Paper in the field register. In `scripts/check20/sheet/fields.js` each row gains a third evidence regex, searched in `paper.js` (and `charsheet-page.js`). `gaslight/tests/sheet-fields.test.mjs` reports and then fails on a paper gap, as it does for the apps. A field paper should not carry gets a reason, never `true` with no evidence. Expect the gaps in the design's table, plus whatever the heuristic list of 2026-12-05 turns up for real (species and path features, item quantity and source may already be there under other names: check, do not assume).
+2. Close the gaps, Filled and Blank (waits P1, P3). Movement and Low Light from `movement()` and `lowLight()` (`scripts/check20/character.js`); Stance held and cap from the stance rules (`scripts/check20/stances.js`); Bulk from `bulkStatus()` and `countedBags()`; origin per item through the same rule the inventory uses (`originTag` logic, Pure blank); Contacts' kind, location and origin; one line each on what Press On and Long Rest give, from `scripts/check20/recovery.js`. With P1: a rounds box beside each condition.
+3. Formulas on Blank (waits P2). Each worked-out box carries its formula in small print, built from the same constants the rules use, so a rule change changes the print. Test: a Blank model holds each formula, and a Filled one holds none.
+4. Ways in and the print check. The Downloads page gets a Paper section (Blank sheet link `charsheet.html?from=blank`, one line on printing from Bio). Update the notes file's check-by-hand list: A4 and Letter, black and white, the core on two sides (or as P3 rules).
+
+Do not touch: the old sheet import (`oldsheet.js`) beyond what a new field needs.
+
+---
+
+## S23. Printables. L, steps 2 to 4 wait on choices
+
+Design: `docs/plans/paper-play-design.md` section 2.
+
+1. Website print basics (no choice needed). One shared print stylesheet loaded by every website page: header, sidebar, footer, toolbars and buttons hidden; black on white; open details print open; nothing split mid row. Split the shared part out of `styles/charsheet.css` (`@page`, ink colours) so the sheet and the printables use one copy. Check: print preview of spells, monster, gear and reference.
+2. `print.html` and the first set (waits P4, P5). The page: pick a set, filter, preview, Print. Renderers are pure functions in `scripts/check20/print/` (one file per set, a shared `cards.js` for the card frame and cut lines), reusing `paper.js`'s small pieces and `referenceGroups`. Card size from P5. Tests: fed the real data file, every entry appears on a card; no card holds anything `tools/audit/words.py` bans.
+3. The rest of the sets, one commit each, in P4's order.
+4. Ways in (waits P6). A Printables section on the Downloads page; with P6, a Print button in each codex toolbar that opens `print.html?set=<set>&<filter>`; on the paper sheet's Spells page, Print my spell cards (`print.html?set=spells&from=<source>`).
+
+Do not touch: the codex pages' own layout beyond the toolbar button.
+
+---
+
+## S24. The Roll20 sheet plays today's rules. M to L, then the user's live test
+
+Design: `docs/plans/paper-play-design.md` section 3. Files: `roll20/` (working copy and README), `downloads/roll20/` and `downloads.html` (what the site offers). The v8 files are reference: do not edit them.
+
+All steps wait on R1 (which sheet ships). Built against the Player Sheet unless R1 says otherwise.
+
+1. The drift guard. `tools/roll20-build.mjs` fills marked blocks in `roll20/ARC20 Player Sheet.html` (`<!-- c20:conditions -->` ... `<!-- /c20:conditions -->` and the like) from `data/conditions.json`, `data/damage.json`, the glossary's action entries, `ORIGINS` (`scripts/check20/sheet/origins.js`) and the outcome ladder. `gaslight/tests/roll20.test.mjs`: the built blocks match a fresh build; nothing `tools/audit/words.py` bans; no Life origin; Advantage is not 2d20kh1. Keep the file's line endings.
+2. Rules sync by hand. Advantage `{1d20+4, 1d20}kh1`, Disadvantage `{1d20-4, 1d20}kl1`; a natural 1 is a Critical Failure, Fail+; Movement and Low Light (30 ft + 5 per 2 Agility, 30 ft + 5 per 2 Observation); Mana from Spirit; Bulk limit and bags; Stance (half action, one at a time, cap); Loyalty as `repeating_party` and `repeating_contacts`; an origin select on weapons, armor, items and spells, from the built origins block. Each rule's source is named in `.claude/brain/rulings.md`.
+3. The attribute map. A table in `roll20/README.md`: each field of the one shape (`scripts/check20/shape.js`) and its Roll20 attribute. Update the README's Phase 1 test list for the new rolls; the kept-die critical is test 1.
+4. Ship (after the user's live test passes). Copy the Player Sheet and its CSS to `downloads/roll20/`, point the Downloads page's cards at them, and handle v8 as R1 says.
+5. Later (waits R2): `!arc20import` in the API script, reading a Companion save pasted into a handout, through the map from step 3.
+
+Do not touch: the API script's existing commands, unless a step above needs them.

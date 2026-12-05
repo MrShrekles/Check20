@@ -1,6 +1,6 @@
 # Rulings on record
 
-What the user has ruled, one line each, with where the rule lives in code. Read this before asking the user a rules question or writing a rule: it may already be settled and built. The user makes rulings; a session only records them here. Open questions are in ROADMAP 1.3 "Still owed".
+What the user has ruled, one line each, with where the rule lives in code. Read this before asking the user a rules question or writing a rule: it may already be settled and built. The user makes rulings; a session only records them here. Open choices are in ROADMAP.md section 2.
 
 ## Characters
 - A class path's steps come in the order they are listed; that order is chosen on purpose (2026-12-01). The only rule is that a numbered feature never comes before a lower one (no II before its I). The `step` numbers follow the list, so the character creator, which sorts by number, shows the same order. `data/class-new.json`, checked by `tools/audit/data.py`.
