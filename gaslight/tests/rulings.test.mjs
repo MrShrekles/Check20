@@ -386,6 +386,74 @@ const read = p => readFileSync(new URL('../../' + p, import.meta.url), 'utf8');
   is(L.loyaltyGrid([{ name: 'A' }, { name: 'B', party: [{ name: 'A', loyalty: 2 }] }]).map(r => [r.who, r.party.length]), [['B', 1]], 'the grid lists those with loyalty written');
 }
 
+/* ---- Items with no slot, shield actions, origins in Identity (user's notes of 2026-12-05) ----
+   A `noSlot` item (or one that says "attached", the glossary's property) is
+   equipped like any other but takes no hand and no slot. A shield gives the
+   actions the glossary words for a shield. Identity shows each origin as the
+   sheet's tag. */
+{
+  const inv = await import('../../scripts/check20/inventory.js');
+  const sec = await import('../../scripts/check20/sheet/sections/inventory.js');
+  const feat = await import('../../scripts/check20/sheet/sections/features.js');
+  const sword = (n = 'Sword') => ({ name: n, category: 'melee', damage: '1d6', check: 'Strength', properties: '1 Hand' });
+  const knuckles = { name: 'Iron Knuckles', category: 'melee', damage: '1d4', check: 'Strength', properties: '2 Hand, Light', noSlot: true };
+
+  is([inv.noSlotOf(knuckles), inv.noSlotOf(sword()), inv.noSlotOf({ ...sword(), properties: '1 hand, light, attached' }), inv.noSlotOf(null)],
+    [true, false, true, false], 'noSlot is the field, or the old word "attached"');
+  is([inv.handsOf(knuckles), inv.handsOf({ ...sword(), properties: '2 hand, light, attached' }), inv.handsOf(sword())],
+    [0, 0, 1], 'a no-slot weapon takes no hand, whatever its properties say');
+
+  const ch = { equipment: [sword('A'), sword('B')] };
+  inv.autoEquip(ch);
+  const [a, b] = ch.equipment;
+  is([a.equipped, b.equipped, inv.handsUsed(ch)], [true, true, 2], 'two swords fill both hands');
+  const k = inv.addToPack(ch, knuckles, 1);
+  const r = inv.equip(ch, k);
+  is([r.ok, r.displaced.length, k.equipped, a.equipped, b.equipped, inv.handsUsed(ch)], [true, 0, true, true, true, 2],
+    'equipping a no-slot weapon sends nothing back and takes no hand');
+  ok(inv.equippedWeapons(ch).includes(k) && inv.activeGear(ch).includes(k), 'it counts as in hand and as active gear');
+  const c = inv.addToPack(ch, sword('C'), 1);
+  const r2 = inv.equip(ch, c);
+  is([r2.displaced.map(d => d.name), k.equipped], [['A'], true], 'a third sword displaces a sword, never the no-slot item');
+  const mail = { name: 'Plate', category: 'armor', armor: 5 };
+  const rings = { name: 'Ward Ring', category: 'armor', armor: 1, noSlot: true };
+  const ch2 = { equipment: [] };
+  const m = inv.addToPack(ch2, mail, 1), g = inv.addToPack(ch2, rings, 1);
+  inv.equip(ch2, m); inv.equip(ch2, g);
+  is([m.equipped, g.equipped], [true, true], 'a no-slot armor piece shares the Armor slot');
+  const fresh = { equipment: [{ ...mail }, { ...rings }, { ...knuckles }] };
+  inv.autoEquip(fresh);
+  is(fresh.equipment.map(x => x.equipped), [true, true, true], 'an old save equips no-slot items alongside');
+
+  const flagged = { name: 'X' };
+  sec.applyFlag(flagged, 'noSlot', true);
+  is(flagged.noSlot, true, 'the editor box sets noSlot');
+  sec.applyFlag(flagged, 'noSlot', false);
+  ok(!('noSlot' in flagged), 'and clears it rather than storing false');
+  ok(read('scripts/check20/sheet/sections/inventory.js').includes('data-gflag="noSlot"'), 'the item editor has a No slot box');
+  const weapons = JSON.parse(read('data/weapons.json'));
+  const set = weapons.filter(w => w.noSlot).map(w => w.name).sort();
+  is(set, ['Iron Knuckles', 'Knuckle Dusters', 'Pirate Hook', 'Thundeknuckles'], 'the catalogue flags Iron Knuckles and the "attached" weapons');
+  ok(weapons.filter(w => /\battached\b/i.test(w.properties || '')).every(w => w.noSlot), 'every "attached" weapon is flagged');
+
+  const glossary = JSON.parse(read('data/glossary.json'));
+  const shield = { name: 'Standard Shield', category: 'shield', armor: 7, equipped: true };
+  const acts = sec.shieldActions(shield, glossary);
+  is(acts.map(x => x.term), ['Block'], 'an equipped shield offers the glossary\'s shield action, Block');
+  ok(acts[0].definition.includes('Off-Action'), 'with its rule as written');
+  is(sec.shieldActions({ ...shield, equipped: false }, glossary), [], 'a packed shield offers none');
+  is(sec.shieldActions({ ...shield, armor: 0 }, glossary), [], 'a shield with no Armor offers none');
+  is(sec.shieldActions({ name: 'Sword', category: 'melee', equipped: true }, glossary), [], 'a sword offers none');
+  is(sec.shieldActions(shield, null), [], 'no glossary, no actions');
+  const note = sec.shieldActionEntry({ name: 'Vex' }, shield, acts[0]);
+  is([note.label, note.tags, note.text === acts[0].definition], ['Block', ['Off-Action', 'Standard Shield'], true], 'using it posts the rule to the table');
+
+  is([feat.originTagsOf('Pure'), feat.originTagsOf(''), feat.originTagsOf(undefined)], ['', '', ''], 'Pure and no origin show no tag');
+  ok(feat.originTagsOf('Tech').includes('>Tech<') && feat.originTagsOf('Tech').includes('origintag'), 'an origin shows as the sheet\'s tag');
+  is((feat.originTagsOf('nature, death').match(/origintag/g) || []).length, 2, 'two origins written "a, b" show two tags');
+  ok(read('scripts/check20/sheet/sections/features.js').includes('${originTagsOf(origin)}'), 'the Identity rows draw it');
+}
+
 console.log(`\n  ${pass} passed, ${fail} failed\n`);
 for (const f of fails) console.log('  FAIL  ' + f + '\n');
 process.exit(fail ? 1 : 0);

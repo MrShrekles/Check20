@@ -31,7 +31,7 @@ import { rowAct, rowActs, rowTags } from '../rowcard.js';
 import { bindDragReorder, TABLE_DRAG } from '../reorder.js';
 import { damageFormulas } from '../formulas.js';
 import {
-  gearKind, slotOf, isEquippable, qtyOf, equip, unequip, equippedGroups, equippedWeapons, packOf,
+  gearKind, slotOf, isEquippable, noSlotOf, qtyOf, equip, unequip, equippedGroups, equippedWeapons, packOf,
   addToPack, bumpQty, setHands, handsAvailable, fromLabel, historyLines,
 } from '../../inventory.js';
 import { bulkStatus, isArmor, checkTotal } from '../../character.js';
@@ -311,6 +311,39 @@ export function applyField(it, key, raw) {
   }
 }
 
+/** Tick or clear the editor's "No slot" box: the item takes no hand and no
+    equip slot. Cleared, the field is removed (not stored as false). */
+export function applyFlag(it, key, on) {
+  if (on) it[key] = true; else delete it[key];
+}
+
+/**
+ * The actions an equipped shield gives, read from the glossary: the action
+ * entries whose rule names a shield (today Block, an Off-Action). Nothing is
+ * written here; no glossary or no such entry means none. A shield counts when
+ * it is equipped and gives Armor.
+ * @returns {{ term: string, category: string, definition: string }[]}
+ */
+export function shieldActions(it, glossary) {
+  if (!it || it.equipped !== true || slotOf(it) !== 'shield') return [];
+  if (!(+it.armor > 0 || +it.armorRating > 0)) return [];
+  return (Array.isArray(glossary) ? glossary : [])
+    .filter(g => g?.type === 'action' && /\bshield\b/i.test(String(g.definition || '')))
+    .map(g => ({ term: g.term, category: g.category || '', definition: g.definition || '' }));
+}
+
+/** What using a shield action posts to the table: the rule, as written. */
+export function shieldActionEntry(ch, it, act) {
+  return {
+    type: 'note',
+    charName: ch.name || 'Unnamed',
+    label: act.term,
+    tags: [act.category, it.name].filter(Boolean),
+    text: act.definition,
+    rolls: [],
+  };
+}
+
 /** How many to give: 1 to what is held, all of it by default. */
 export const giveCount = (have, raw) => Math.min(have, Math.max(1, Math.floor(+raw) || have));
 
@@ -441,6 +474,8 @@ function editorHtml(it, damageTypes, { draft = false } = {}) {
         ${f('heftyCarry', 'Hefty +', '0')}
         <label>Range${selectFor('range', it.range, [['Range', RANGES]])}</label>
         ${f('properties', 'Properties', 'Light')}
+        <label class="wide"><input type="checkbox" data-gflag="noSlot"${noSlotOf(it) ? ' checked' : ''}${it.noSlot !== true && noSlotOf(it) ? ' disabled' : ''}>
+          No slot: worn or strapped on, takes no hand and no equip slot${it.noSlot !== true && noSlotOf(it) ? ' (set by "attached" in Properties)' : ''}</label>
         ${f('moveMod', 'Move ft', '0')}
         ${f('lowlightMod', 'Low Light ft', '0')}
         <label>Category${selectFor('category', it.category, GEAR_CATEGORIES)}</label>
@@ -526,6 +561,8 @@ function rowHtml(host, ch, it, index, section, damageTypes) {
     rowAct('send', `Read ${it.name} out to the table`),
     rowAct('edit', 'Change this item, or remove it'),
   )}
+      ${shieldActions(it, host.data('glossary')).map(g => `<button type="button" class="tbbtn eqbtn" data-act="shieldact"
+        data-term="${esc(g.term)}" title="${esc(`${g.category ? g.category + ': ' : ''}${g.definition} Posts the rule to the table.`)}">${esc(g.term)}</button>`).join('')}
       ${a.equip ? `<button type="button" class="tbbtn eqbtn" data-act="equip"
         title="${it.equipped === true ? 'Put it back in the Pack' : 'Take it in hand or put it on. Whatever is in the way goes back to the Pack.'}">${it.equipped === true ? 'Unequip' : 'Equip'}</button>` : ''}
       <button type="button" class="tbbtn eqbtn" data-act="give"
@@ -689,6 +726,12 @@ function mountInto(host, el) {
   };
   const repaint = () => redrawKeepingFocus(el, draw);
 
+  /* The glossary gives a shield its actions. Asked for once, never waited on:
+     a shield shows them when it has arrived, and nothing breaks without it. */
+  if (host.data('glossary') == null) {
+    try { Promise.resolve(host.load('glossary')).then(() => { if (host.data('glossary') != null) repaint(); }, () => {}); } catch (e) { /* no glossary */ }
+  }
+
   /* Every equip, unequip and swap says so in chat, a burst as one line
      (S6b B6). It used to be only a weapon swap during a fight. */
   const told = (it, on, displaced = []) => queueEquipLine(host, ch.name || 'Unnamed', [
@@ -792,6 +835,12 @@ function mountInto(host, el) {
       case 'attack': return attackWith(host, ch, it);
       case 'roll': { const r = itemRoll(ch, it); return host.roll(r.spec, r.opts); }
       case 'send': host.say(sendEntry(ch, it)); return host.toast(`${it.name} sent to the table`);
+      case 'shieldact': {
+        const act = shieldActions(it, host.data('glossary')).find(g => g.term === btn.dataset.term);
+        if (!act) return;
+        host.say(shieldActionEntry(ch, it, act));
+        return host.toast(`${act.term} sent to the table`);
+      }
       default:
     }
   };
@@ -823,6 +872,17 @@ function mountInto(host, el) {
       const it = itemByKey(ch, t.closest('[data-key]')?.dataset.key);
       if (!it) return;
       applyField(it, 'check', val);
+      ui.editing = rowKey(it, (ch.equipment || []).indexOf(it));
+      return commit();
+    }
+    if (t.matches('[data-gflag]')) {
+      if (t.closest('[data-custom-form]')) {
+        if (ui.custom) applyFlag(ui.custom, t.dataset.gflag, t.checked);
+        return;
+      }
+      const it = itemByKey(ch, t.closest('[data-key]')?.dataset.key);
+      if (!it) return;
+      applyFlag(it, t.dataset.gflag, t.checked);
       ui.editing = rowKey(it, (ch.equipment || []).indexOf(it));
       return commit();
     }

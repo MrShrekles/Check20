@@ -422,6 +422,7 @@
     "cost": 5,
     "rarity": "common",
     "properties": "2 Hand, Light",
+    "noSlot": true,
     "bulk": 1,
     "description": "Small metal grips worn over the fingers to turn a punch into a bone-breaking impact."
   },
@@ -478,6 +479,7 @@
     "cost": 15,
     "rarity": "rare",
     "properties": "1 hand, light, attached",
+    "noSlot": true,
     "bulk": 1,
     "description": "A wicked prosthetic with sharp edges, useful for slashing or catching a foe off guard."
   },
@@ -692,6 +694,7 @@
     "cost": 5,
     "rarity": "common",
     "properties": "1 hand, light, attached",
+    "noSlot": true,
     "bulk": 0,
     "description": "Reinforced rings or metal grips worn on the fists to maximize striking force."
   },
@@ -1466,6 +1469,7 @@
     "cost": 250,
     "rarity": "rare",
     "properties": "2 hand, light, attached",
+    "noSlot": true,
     "bulk": 1,
     "description": "Knuckled forged inside of a storm. They produce a cataclysmic thunderclap on a hit that knocks back the enemies of the storm."
   },

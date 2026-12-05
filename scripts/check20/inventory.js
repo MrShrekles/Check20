@@ -10,6 +10,11 @@
    takes 1), one Armor, one Shield (no hand), one Fashion. Everything else has
    no slot and lives in the Pack.
 
+   An item that is `noSlot` (or says "attached" in its properties, the older
+   way) can still be equipped, so it counts as worn and a weapon of it can
+   attack, but it takes no hand and no slot: it never sends anything back to the
+   Pack and nothing sends it back.
+
    Equipping never refuses: what has been equipped longest in the slot goes
    back to the Pack to make room, and the result says which. */
 
@@ -168,11 +173,18 @@ export function slotOf(it) {
 
 export const isEquippable = it => slotOf(it) !== null;
 
+/** An item worn or strapped on that takes no slot and no hand: Iron Knuckles,
+    a hook. The item's `noSlot` field (the editor's "No slot" box), or the
+    glossary's "Attached" property written in its properties (the older way;
+    saves that have it keep working). */
+export const noSlotOf = it => !!it && (it.noSlot === true || /\battached\b/i.test(String(it.properties || '')));
+
 const HEFTY = /\bhefty\b|\b2[\s-]*hands?\b|\btwo[\s-]*hand(?:ed)?\b/i;
 
-/** Hands a weapon takes: 2 if hefty or "2 Hand", otherwise 1. Not a weapon, 0. */
+/** Hands a weapon takes: 2 if hefty or "2 Hand", otherwise 1. Not a weapon, 0.
+    No slot: 0, whatever its properties say. */
 export function handsOf(it) {
-  if (slotOf(it) !== 'weapon') return 0;
+  if (slotOf(it) !== 'weapon' || noSlotOf(it)) return 0;
   return it.hefty === true || HEFTY.test(String(it.properties || '')) ? 2 : 1;
 }
 
@@ -313,7 +325,7 @@ export function equip(ch, it, { name = '', makeId } = {}) {
     return equip(ch, one, { name, makeId });
   }
   const displaced = [];
-  const others = list(ch).filter(x => x !== it && isOn(x) && slotOf(x) === slot);
+  const others = noSlotOf(it) ? [] : list(ch).filter(x => x !== it && isOn(x) && slotOf(x) === slot && !noSlotOf(x));
   if (slot === 'weapon') {
     const cap = handsAvailable(ch);
     const need = Math.min(handsOf(it), cap);
@@ -358,7 +370,7 @@ export function autoEquip(ch) {
   for (const it of items) {
     if (!it || typeof it !== 'object' || typeof it.equipped === 'boolean') continue;
     const slot = slotOf(it);
-    const others = items.filter(x => x !== it && x?.equipped === true && slotOf(x) === slot);
+    const others = noSlotOf(it) ? [] : items.filter(x => x !== it && x?.equipped === true && slotOf(x) === slot && !noSlotOf(x));
     const fits = slot === 'weapon'
       ? others.reduce((n, x) => n + handsOf(x), 0) + Math.min(handsOf(it), cap) <= cap
       : slot !== null && !others.length;

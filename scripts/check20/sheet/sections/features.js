@@ -36,7 +36,7 @@ import { makePin } from '../../pins.js';
 import { redrawKeepingFocus } from '../redraw.js';
 import { esc, safeColor, detemplate } from '../html.js';
 import { rowAct, rowActs, rowTags } from '../rowcard.js';
-import { originColor } from '../origins.js';
+import { originColor, originTag } from '../origins.js';
 import { damageFormulas } from '../formulas.js';
 import { bindDragReorder, TABLE_DRAG } from '../reorder.js';
 import {
@@ -374,10 +374,14 @@ export function featureNote(ch, f, carried = []) {
 
 /* ---- the screen ---- */
 
+/** An Identity row's origin as the sheet's origin tag (Pure and none draw
+    nothing). An entry written "nature, death" gets one tag for each. */
+export const originTagsOf = origin => String(origin || '').split(',').map(o => originTag(o.trim())).join('');
+
 const idRowsHtml = (data, ch) => identityRows(data, ch).map(([kind, label, value, sub, origin, enabled]) => `
     <button class="idrow" data-pick="${kind}"${enabled ? '' : ' disabled'}>
       <span class="idlbl">${label}</span>
-      ${origin ? `<span class="opip" style="background:${safeColor(originColor(origin))}" title="${esc(origin)}"></span>` : ''}
+      ${originTagsOf(origin)}
       <span class="idval${value ? '' : ' none'}">${esc(value || (enabled ? 'Choose…' : 'Pick a class first'))}</span>
       ${sub ? `<span class="idsub">${esc(sub)}</span>` : ''}
     </button>`).join('');
