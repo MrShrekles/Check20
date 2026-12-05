@@ -5,3 +5,9 @@ One dated line each, newest at the bottom. Move durable ones into `map.md` or `p
 - 2026-11-28: Website glossary tips (`scripts/tooltips.js`) need no re-binding: a MutationObserver decorates any text a page adds later. Site chrome is never tipped (`#sidebar-placeholder`, header, footer, `.codex-toolbar`, headings, buttons, links: the SKIP list).
 - 2026-11-28: A sheet post on the Companion stays on that phone unless the entry says `shared: true` (hostSay then broadcasts it); the table posts everything. A `note` card keeps only the fields `postNote()` lists, so a new field goes there too.
 - 2026-11-29: A player's browser can only write `rooms/{CODE}/moves/{uid}`, so any player token change needs its own fields there and a reader in `applyMove` (position, note, flip); anything else they change (height did not travel) is overwritten by the next board.
+- 2026-12-05: Seven Sonnet agents fixed the player feedback in parallel in the main checkout, one file set each, no clashes; the manager ticked, bumped the cache and ran verify once. Works well for small fixes.
+- 2026-12-05: `git commit -- <paths>` refuses a new untracked file; `git add` it first.
+- 2026-12-05: A Firestore write made offline waits and never fails, so the Offline badge cannot rely on write errors (sync.js listens to the browser's online and offline events).
+- 2026-12-05: A drag that re-parents its window (dock snap) loses pointer capture: listen on window and re-take capture (dock.js).
+- 2026-12-05: Items that hold pixel positions (tokens, lamps, fixtures, drawings) must go through `gaslight/scripts/gridconvert.js` whenever the grid changes; rooms, walls and doors are keyed by cell.
+- 2026-12-05: The toast has pointer-events none, so hover is a rect check (dom.js). A card button with no `act` case fails silently.

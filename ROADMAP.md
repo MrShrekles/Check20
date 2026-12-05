@@ -14,18 +14,20 @@ Goal: pen-and-paper players have as good a time as the apps' players. Print from
 ## 1. Queue (top down; `/next` takes the first `[ ]`)
 
 Player feedback of 2026-12-05 (what each report is and where the code is: N/player-feedback-2026-12-05.md)
-- [ ] Settings menu scrolls instead of running off the screen.
-- [ ] Toasts stay long enough to read (timed by length, held on hover).
-- [ ] Chat shows the newest message after a roll switches to it.
-- [ ] Token card: the ⋯ button toggles the setup menu shut again.
-- [ ] The gear icon on a token pop-up does something, or goes.
-- [ ] The Fill strength slider on the drawing bar gets a label.
-- [ ] Switching a scene between square and isometric keeps tokens, lamps, fixtures and drawn walls on their cells.
-- [ ] Placed items follow a change of cell size (reproduce first).
-- [ ] Windows no longer stick when dragged fast (reproduce first).
-- [ ] Offline says plainly what is kept, and a reconnect sends it.
-- [ ] Find the "player sheet window" a player asked about; make it useful or remove it.
-- [ ] Small features: hide the room code (eye in the top bar), brush size circle, notes on fixtures, condition dots coloured by kind, pop out the Rules window.
+- [x] Settings menu scrolls inside the window (built 2026-12-05, 253ab65).
+- [x] Toasts last by length, held on hover (`scripts/check20/toasttime.js`).
+- [x] Chat lands on the newest message whenever it is switched to.
+- [x] Token card: ⋯ toggles the setup menu shut (1ec5703).
+- [x] The "gear" was the burst damage button: dead on stat-block cards, now opens the damage box.
+- [x] Fill strength slider labelled, with its percent.
+- [x] Square and isometric switch, and a cell size change, carry tokens, lamps, fixtures and drawings to the same cells as one undo step (`gaslight/scripts/gridconvert.js`, 7c3ab47).
+- [x] Fast window drags no longer stick: re-docking dropped pointer capture (afd6404).
+- [x] Offline: the badge reads Offline when the link drops, a reconnect re-sends board, journal and character, the hover text says what is kept and lost (33c42a7, `gaslight/docs/rooms-and-sync.md` Offline).
+- [x] The "player sheet window" is the Narrator's read-only sheet; empty, it now lists the room's players (73d4fe5).
+- [x] Small features: hide the room code (eye, both apps), brush circle, notes on fixtures (right click, Narrator only), a colour per condition on dots and chips (`scripts/check20/condcolors.js`), Rules pops out (`gaslight/scripts/popwin.js`, which the sheet uses too).
+- [ ] Hand check the above (no browser check was run): N/player-feedback-2026-12-05.md has what each was.
+- [ ] Closing the browser while offline loses chat lines, token moves and notes on shared entries: Firestore's write queue lives in page memory. `persistentLocalCache` with the multi-tab manager in `scripts/firebase.js` (both apps load it) would keep it on disk; check two tabs and the Companion first.
+- [ ] Companion Settings still prints "Room: CODE" when the code is hidden.
 - [B] The choices F1 to F6 below, once made.
 
 Paper sheet (S22)
