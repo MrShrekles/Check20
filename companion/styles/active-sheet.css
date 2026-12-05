@@ -78,6 +78,15 @@ textarea {
     font-size: max(16px, 1em);
 }
 
+/* A field has an intrinsic width (about 20 characters). In a flex or grid row
+   that min-content keeps the row from shrinking and pushes it past a 360px
+   screen. Zero specificity: a rule that sets its own width still wins. */
+:where(input, select, textarea) {
+    box-sizing: border-box;
+    min-width: 0;
+    max-width: 100%;
+}
+
 /* Reset main.css interference - active-sheet is a standalone app */
 body[data-page-title="Active-Sheet"] {
     margin: 0;
@@ -237,12 +246,12 @@ body[data-page-title="Active-Sheet"] {
 
 .search {
     width: 100%;
-    min-height: 48px;
-    border-radius: var(--radius-touch);
+    min-height: 40px;
+    border-radius: var(--radius-md);
     border: 1px solid var(--line);
     background: var(--surface);
     color: var(--text);
-    padding: 0 14px;
+    padding: 0 12px;
     font-size: calc(16px * var(--fs));
     /* prevents iOS zoom */
 }
@@ -557,19 +566,20 @@ body[data-page-title="Active-Sheet"] {
 
 .roll-compact-row {
     display: grid;
-    grid-template-columns: 1fr 72px;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 72px);
     gap: 8px;
     margin-bottom: 10px;
 }
+.roll-compact-row > * { min-width: 0; }
 
 .roll-mod-field input {
-    min-height: 40px;
+    min-height: 36px;
     border-radius: var(--radius-md);
     border: 1px solid var(--line);
     background: var(--surface);
     color: var(--text);
-    padding: 0 10px;
-    font-size: calc(15px * var(--fs));
+    padding: 0 8px;
+    font-size: max(16px, calc(15px * var(--fs)));
     width: 100%;
     box-sizing: border-box;
     font-family: inherit;
@@ -613,8 +623,10 @@ body[data-page-title="Active-Sheet"] {
 
 .field {
     display: grid;
-    gap: 6px;
+    gap: 4px;
+    min-width: 0;
 }
+.field > * { min-width: 0; }
 
 .field-label {
     color: var(--text-muted);
@@ -626,13 +638,13 @@ body[data-page-title="Active-Sheet"] {
 .form .field { margin-bottom: 8px; }
 
 .field input {
-    min-height: 48px;
-    border-radius: var(--radius-touch);
+    min-height: 38px;
+    border-radius: var(--radius-md);
     border: 1px solid var(--line);
     background: var(--surface);
     color: var(--text);
-    padding: 0 14px;
-    font-size: calc(16px * var(--fs));
+    padding: 0 10px;
+    font-size: max(16px, calc(15px * var(--fs)));
 }
 
 .toggle-row {
@@ -684,21 +696,21 @@ body[data-page-title="Active-Sheet"] {
     border: 1px solid var(--line);
     background: var(--surface);
     color: var(--text);
-    padding: 0 10px;
-    font-size: calc(14px * var(--fs));
+    padding: 0 8px;
+    font-size: max(16px, calc(14px * var(--fs)));
     width: 100%;
     box-sizing: border-box;
     font-family: inherit;
 }
 
 .form textarea {
-    min-height: 52px;
+    min-height: 48px;
     border-radius: var(--radius-md);
     border: 1px solid var(--line);
     background: var(--surface);
     color: var(--text);
-    padding: 8px 10px;
-    font-size: calc(14px * var(--fs));
+    padding: 6px 8px;
+    font-size: max(16px, calc(14px * var(--fs)));
     resize: vertical;
     font-family: inherit;
     width: 100%;
@@ -751,13 +763,13 @@ body[data-page-title="Active-Sheet"] {
 
 .sheet-select {
     width: 100%;
-    min-height: 44px;
-    border-radius: var(--radius-lg);
+    min-height: 38px;
+    border-radius: var(--radius-md);
     border: 1px solid var(--line);
     background: var(--surface);
     color: var(--text);
-    padding: 0 12px;
-    font-size: calc(15px * var(--fs));
+    padding: 0 8px;
+    font-size: max(16px, calc(15px * var(--fs)));
     margin-bottom: 6px;
 }
 
@@ -929,23 +941,25 @@ body[data-page-title="Active-Sheet"] {
 
 .frm-damage-inputs {
     display: flex;
-    gap: 8px;
+    flex-wrap: wrap;
+    gap: 6px;
 }
 
 .frm-dmg-field {
-    flex: 1;
-    height: 38px;
+    flex: 1 1 120px;
+    min-width: 0;
+    height: 36px;
     background: var(--surface-3);
     border: 1px solid var(--line);
     border-radius: var(--radius-pointer);
     color: var(--text);
-    font-size: calc(14px * var(--fs));
+    font-size: max(16px, calc(14px * var(--fs)));
     font-weight: 700;
     font-family: inherit;
-    padding: 0 10px;
+    padding: 0 8px;
 }
 
-.frm-dmg-type { max-width: 110px; flex: none; }
+.frm-dmg-type { flex: 0 1 110px; max-width: 110px; }
 
 .frm-btn-row {
     display: flex;
@@ -1081,7 +1095,7 @@ body[data-page-title="Active-Sheet"] {
 /* Damage table cards */
 .ref-tables-grid {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 6px;
     align-items: start;
 }
@@ -1763,7 +1777,7 @@ body[data-page-title="Active-Sheet"] {
 .rj-add input {
     flex: 1;
     min-width: 0;
-    padding: 8px 10px;
+    padding: 6px 8px;
     font: inherit;
     color: var(--text);
     background: var(--surface-2);
@@ -1992,7 +2006,7 @@ body[data-page-title="Active-Sheet"] {
 .handout-popup-reply input {
     flex: 1;
     min-width: 0;
-    padding: 8px 10px;
+    padding: 6px 8px;
     font: inherit;
     color: var(--text);
     background: var(--bg);
@@ -2765,19 +2779,21 @@ body[data-page-title="Active-Sheet"] {
 
 .dice-top-row {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 10px;
+    gap: 8px;
 }
 
 .dice-type-select {
-    flex: 1;
+    flex: 1 1 64px;
+    min-width: 0;
     height: 34px;
     border-radius: var(--radius-pointer);
     border: 1px solid var(--line);
     background: var(--surface-3);
     color: var(--text);
-    font-size: calc(15px * var(--fs));
+    font-size: max(16px, calc(15px * var(--fs)));
     font-weight: 700;
     font-family: inherit;
     text-align: center;
@@ -2806,7 +2822,8 @@ body[data-page-title="Active-Sheet"] {
 .dice-count-field {
     display: flex;
     align-items: center;
-    gap: 5px;
+    gap: 4px;
+    flex-shrink: 0;
 }
 
 .dice-mult-label {
@@ -2816,7 +2833,7 @@ body[data-page-title="Active-Sheet"] {
 }
 
 .dice-count-input {
-    width: 52px;
+    width: 48px;
     height: 34px;
     border-radius: var(--radius-pointer);
     border: 1px solid var(--line);
@@ -2832,7 +2849,8 @@ body[data-page-title="Active-Sheet"] {
 .dice-bonus-field {
     display: flex;
     align-items: center;
-    gap: 5px;
+    gap: 4px;
+    flex-shrink: 0;
 }
 
 .dice-bonus-label {
@@ -2842,13 +2860,13 @@ body[data-page-title="Active-Sheet"] {
 }
 
 .dice-bonus-input {
-    width: 52px;
-    height: 32px;
+    width: 48px;
+    height: 34px;
     border-radius: var(--radius-pointer);
     border: 1px solid var(--line);
     background: var(--surface-3);
     color: var(--text);
-    font-size: calc(14px * var(--fs));
+    font-size: max(16px, calc(14px * var(--fs)));
     font-weight: 700;
     font-family: inherit;
     text-align: center;
@@ -2932,19 +2950,20 @@ body[data-page-title="Active-Sheet"] {
 .chat-msg-row input {
     flex: 1;
     min-width: 0;
-    min-height: 44px;
+    min-height: 40px;
     border-radius: var(--radius-lg);
     border: 1px solid var(--line);
     background: var(--surface);
     color: var(--text);
-    padding: 0 12px;
-    font-size: calc(15px * var(--fs));
+    padding: 0 10px;
+    font-size: max(16px, calc(15px * var(--fs)));
     font-family: inherit;
 }
 
 .chat-send-btn {
-    min-height: 44px;
-    padding: 0 16px;
+    min-height: 40px;
+    flex-shrink: 0;
+    padding: 0 14px;
     border-radius: var(--radius-lg);
     border: 1px solid var(--line);
     background: rgba(70, 100, 100, 0.22);
@@ -3659,14 +3678,14 @@ body[data-page-title="Active-Sheet"] {
 }
 .enc-note-field input {
     width: 100%;
-    min-height: 44px;
-    padding: 6px 12px;
-    border-radius: var(--radius-touch);
+    min-height: 38px;
+    padding: 4px 10px;
+    border-radius: var(--radius-md);
     border: 1px solid var(--line);
     background: var(--surface);
     color: var(--text);
     font-family: inherit;
-    font-size: calc(15px * var(--fs));
+    font-size: max(16px, calc(15px * var(--fs)));
 }
 .enc-readonly-note {
     display: block;
@@ -4067,9 +4086,9 @@ body[data-page-title="Active-Sheet"] {
 
 .inv-row {
     display: grid;
-    grid-template-columns: 1fr auto 52px 66px 26px;
+    grid-template-columns: minmax(0, 1fr) auto 48px 56px 26px;
     align-items: center;
-    gap: 6px;
+    gap: 4px;
     padding: 10px 2px;
     border-bottom: 1px solid var(--line);
 }
@@ -4134,7 +4153,7 @@ body[data-page-title="Active-Sheet"] {
    mental arithmetic in the middle of a fight. */
 
 .take-dmg-input {
-    width: 68px;
+    width: 64px;
     text-align: center;
     font-weight: 800;
     background: var(--surface-3);
@@ -4737,14 +4756,14 @@ body[data-page-title="Active-Sheet"] {
 .tray-other {
     width: 100%;
     margin-top: 6px;
-    min-height: 38px;
-    padding: 6px 10px;
+    min-height: 36px;
+    padding: 4px 8px;
     border-radius: var(--radius-pointer);
     border: 1px solid var(--line);
     background: var(--surface-3);
     color: var(--text);
     font-family: inherit;
-    font-size: calc(13px * var(--fs));
+    font-size: max(16px, calc(13px * var(--fs)));
 }
 
 /* Where the offered checks came from: show the default, say why. */
@@ -4814,6 +4833,7 @@ body[data-page-title="Active-Sheet"] {
 
 .inv-take-qty {
     width: 3.2rem;
+    min-width: 0;
 }
 
 /* ============ the Narrator's read-only sheet view ============
