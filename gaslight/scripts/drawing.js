@@ -105,3 +105,15 @@ export function closesPoly(pts, x, y, tol) {
   const [fx, fy] = pts[0];
   return Math.hypot(x - fx, y - fy) <= tol;
 }
+
+/* ---- the brush circle ----
+
+   While the pencil is the tool, a thin circle under the pointer shows how wide
+   the stroke will be. A stroke's width is in map units and is drawn at
+   width * zoom (render.js), so the circle is the same: radius is half of that.
+   Only the freehand pencil gets one. The eraser removes a whole drawing with
+   a click, so it has no brush, and neither have the other draw modes. */
+export function brushRadius(tool, mode, width, z) {
+  if (tool !== 'draw' || mode !== 'pencil') return 0;
+  return Math.max(1, num(width, 3)) * clamp(num(z, 1), 0.05, 20) / 2;
+}

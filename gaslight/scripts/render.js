@@ -15,7 +15,8 @@ import { arrivalCells, inArrival } from './arrival.js';
 import { mapPalette } from './theme.js';
 import { woundsMax } from './character.js';
 import { conditionStyle } from './conditions.js';
-import { fillAlpha, hasFill, arrowHead } from './drawing.js';
+import { fillAlpha, hasFill, arrowHead, brushRadius } from './drawing.js';
+import { conditionLook } from '../../scripts/check20/condcolors.js';
 import { isPlayerMode, PLAYER_CHAR_ID } from './session.js';
 import { currentTurnRefs } from './initiative.js';
 import { safeColor } from './dom.js';
@@ -243,9 +244,9 @@ function conditionsOf(it) {
   return it.conditions || [];
 }
 
-/* Pip colours come from the condition's category in the data: red for Corpus,
-   blue for Cognition, yellow for Special, black for Major. A pip says what
-   kind of trouble this is; the card says which one. */
+/* Pip colours: one status colour per condition (check20/condcolors.js), warm
+   for the body and cool for the mind. A name that table lacks falls back to
+   its category's colour (conditions.js). */
 
 /** A shield outline centred on x,y, about 2r tall. */
 function shieldPath(ctx, x, y, r) {
@@ -355,6 +356,7 @@ export function draw() {
   for (const it of ui.sel.group) if (!(dark && hiddenInDark(it))) drawSelection(it);
   if (ui.sel.item && !ui.sel.group.includes(ui.sel.item) && !(dark && hiddenInDark(ui.sel.item))) drawSelection(ui.sel.item);
   if (ui.temp) drawTemp();
+  drawBrush();
 
   drawPings();
   // The ruler draws over the tokens it is measuring between, and under the
@@ -1177,7 +1179,7 @@ function drawItem(it, layer) {
       const by = p.y + ry + pr + Math.max(2, 2.5 * z);
       shown.forEach((c, i) => {
         const bx = p.x - total / 2 + i * gap;
-        const cs = conditionStyle(c);
+        const cs = conditionLook(c, conditionStyle(c));
         ctx.beginPath(); ctx.arc(bx, by, pr, 0, 7);
         ctx.fillStyle = cs.fill;
         ctx.fill();
@@ -1314,6 +1316,29 @@ function drawSelection(it) {
     const a = w2s(box.x, box.y);
     ctx.strokeRect(a.x - 4, a.y - 4, box.w * z + 8, box.h * z + 8);
   }
+  ctx.restore();
+}
+
+/* The pencil's brush circle: where the pointer is, if it is over the map and
+   the pencil is the tool. tools.js keeps the point current; a repaint with no
+   point (the pointer left, or a touch has lifted) draws nothing. */
+let brushPt = null;
+export function setBrushPoint(x, y) {
+  const was = !!brushPt;
+  brushPt = Number.isFinite(x) && Number.isFinite(y) ? { x, y } : null;
+  return was || !!brushPt;
+}
+
+function drawBrush() {
+  const r = brushRadius(state.tool, state.drawMode, +document.getElementById('drawWidth')?.value, state.cam.z);
+  if (!brushPt || !r) return;
+  const { ctx } = view;
+  ctx.save();
+  // A light ring inside a dark one reads on a dark map and on a light one.
+  ctx.beginPath(); ctx.arc(brushPt.x, brushPt.y, r + .75, 0, 7);
+  ctx.strokeStyle = 'rgba(0,0,0,.55)'; ctx.lineWidth = 1; ctx.stroke();
+  ctx.beginPath(); ctx.arc(brushPt.x, brushPt.y, r, 0, 7);
+  ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.lineWidth = 1; ctx.stroke();
   ctx.restore();
 }
 

@@ -15,7 +15,7 @@ import {
 import { setWall, doorFits } from './walls.js';
 import { pick, pickStack, chooseFromStack, lockedUnder, doorHit, itemFree, lockReason, lockedItemAt } from './hittest.js';
 import { itemLocked } from './itemflags.js';
-import { addPing } from './render.js';
+import { addPing, setBrushPoint } from './render.js';
 import { showPopFor, hidePop } from './props.js';
 import { closesPoly } from './drawing.js';
 import { showTokenCard, hideTokenCard, characterFor, hasTokenCard } from './tokencard.js';
@@ -599,6 +599,9 @@ export function initTools() {
      and it repaints only when the answer changes — a pointermove fires far too
      often to redraw on every one. */
   cv.addEventListener('pointermove', e => {
+    // The pencil's brush circle follows the pointer, mid-stroke too.
+    if (state.tool === 'draw' && state.drawMode === 'pencil') { setBrushPoint(e.offsetX, e.offsetY); requestDraw(); }
+    else if (setBrushPoint(NaN, NaN)) requestDraw();
     if (ui.drag) return;
     const w = s2w(e.offsetX, e.offsetY);
 
@@ -625,6 +628,7 @@ export function initTools() {
   });
 
   cv.addEventListener('pointerleave', () => {
+    if (setBrushPoint(NaN, NaN)) requestDraw();
     if (!ui.hover) return;
     ui.hover = null;
     requestDraw();
