@@ -182,6 +182,40 @@
   overflow-y: auto
 }
 
+/* The Rules tab's pop out button and, while it is out, where it went
+   (scripts/rulespane.js). One slim row. */
+.rulespopbar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  padding: var(--space-half) var(--space-2) 0
+}
+
+.rulespopnote {
+  flex: 1;
+  font-size: calc(11px * var(--fs));
+  color: var(--text-soft)
+}
+
+/* The second window the Rules pops out into: the window is the whole page. */
+html body.rulespop {
+  margin: 0;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--text)
+}
+
+html body.rulespop #rulesMount {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto
+}
+
 /* Folded, the head IS the window: one line you poke to get it back. */
 .gwin.collapsed > .gwinbody {
   display: none

@@ -114,6 +114,25 @@ keeps living in `monsters.js` and the dock never grows an import of it.
   movement: a slow drag reports a run of sub-pixel moves and would never start.
   A window only leaves the river once it has actually moved 3px, so a click on
   the head folds it rather than undocking it.
+- **A fast drag follows the pointer and always ends on release.** Docking a
+  window to the stage takes its head out of the page and puts it back, and the
+  browser drops pointer capture when that happens; the move and release events
+  then never reached the head and the window stuck to the drag. The drag now
+  listens on `window`, takes the capture again after the move, and ends on
+  pointerup, pointercancel, blur or a mouse move with no button down. A cancel
+  drops where the pointer was last seen, not at the 0,0 a cancel reports (the
+  left river).
+
+### The Rules tab pops out
+
+The Rules tab (`scripts/rulespane.js`) has a pop out button on a slim row above
+it. It moves the live Rules mount into its own browser window the way the sheet
+does (`scripts/popwin.js`: opened inside the click, on `sheet-pop.html`, filled
+once loaded, styles and theme copied, toasts and hover tips routed there). The
+pane keeps a one-line note and the button, which now brings it back. Closing
+the window, or reloading the table, brings it home. The roll tray finds the
+window through `homeOf('rules')` in `sheethome.js`. `sheet.js` still carries
+its own copy of the open, copy and close steps; it can move onto `popwin.js`.
 
 ### Two rivers, because the table has two sides
 

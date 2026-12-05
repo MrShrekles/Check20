@@ -433,33 +433,54 @@ export function applyDockMode() { applyAll(); }
 
    One pointer, captured on the head. Near either river docks into that one;
    anywhere else floats. The window is moved to the stage for the duration so it
-   is never half in a flex column and half under the pointer. */
+   is never half in a flex column and half under the pointer.
+
+   Moving a docked window to the stage takes its head out of the page and puts
+   it back, and the browser drops pointer capture when that happens. A slow drag
+   never noticed (the pointer was still over the head); a fast one outran the
+   window, lost its pointermove and pointerup, and left the window stuck to a
+   drag that never ended. So the listeners are on the window, not the head, the
+   capture is taken again after the move, and a button that is no longer down,
+   a cancelled pointer or a lost focus all end the drag. */
 
 let drag = null;
 let dragMoved = false;
 
 function startDrag(w, ev) {
   if (ev.button !== 0 || ev.target.closest('[data-gw]') || w.popped) return;
+  if (drag) endDrag();   // one the browser never finished: let it go first
   const st = lay(w.key);
   const r = w.el.getBoundingClientRect();
   const stageR = $('stage').getBoundingClientRect();
   drag = {
     w, st,
+    id: ev.pointerId,
     dx: ev.clientX - r.left,
     dy: ev.clientY - r.top,
     sx: ev.clientX, sy: ev.clientY,
+    lastX: ev.clientX, lastY: ev.clientY,
     stageR,
   };
   dragMoved = false;
-  w.head.setPointerCapture?.(ev.pointerId);
-  w.head.addEventListener('pointermove', onDrag);
-  w.head.addEventListener('pointerup', endDrag);
-  w.head.addEventListener('pointercancel', endDrag);
+  grabPointer(w, ev.pointerId);
+  window.addEventListener('pointermove', onDrag);
+  window.addEventListener('pointerup', endDrag);
+  window.addEventListener('pointercancel', endDrag);
+  window.addEventListener('blur', endDrag);
+}
+
+function grabPointer(w, id) {
+  try { w.head.setPointerCapture?.(id); } catch { /* the pointer is already gone */ }
 }
 
 function onDrag(ev) {
-  if (!drag) return;
+  if (!drag || ev.pointerId !== drag.id) return;
+  /* A release the page never heard about (outside the browser, or over another
+     window) leaves the drag running: no button down means it is over. */
+  if (ev.pointerType === 'mouse' && ev.buttons === 0) return endDrag(ev);
   const { w, stageR } = drag;
+  drag.lastX = ev.clientX;
+  drag.lastY = ev.clientY;
   if (!dragMoved) {
     // Measured from where the pointer went down, not per-event movement: a
     // slow drag reports a run of sub-pixel moves and would never start.
@@ -471,6 +492,7 @@ function onDrag(ev) {
     w.el.classList.remove('docked');
     $('stage').appendChild(w.el);
     w.el.style.zIndex = String(++zTop);
+    grabPointer(w, drag.id);   // the move above dropped the capture
   }
   const x = ev.clientX - stageR.left - drag.dx;
   const y = ev.clientY - stageR.top - drag.dy;
@@ -517,18 +539,27 @@ function riverAt(clientX) {
 
 function endDrag(ev) {
   if (!drag) return;
+  if (ev?.pointerId !== undefined && ev.pointerId !== drag.id) return;
   const { w } = drag;
-  w.head.removeEventListener('pointermove', onDrag);
-  w.head.removeEventListener('pointerup', endDrag);
-  w.head.removeEventListener('pointercancel', endDrag);
+  window.removeEventListener('pointermove', onDrag);
+  window.removeEventListener('pointerup', endDrag);
+  window.removeEventListener('pointercancel', endDrag);
+  window.removeEventListener('blur', endDrag);
+  try { w.head.releasePointerCapture?.(drag.id); } catch { /* already released */ }
   for (const side of SIDES) riverEl(side)?.classList.remove('target');
 
+  /* Dropped where the pointer was let go. A cancel, a blur or a missed release
+     carries no usable position (a cancel reports 0,0, which is the left river),
+     so those use the last place it was seen. */
+  const dropped = ev?.type === 'pointerup' || ev?.type === 'pointermove';
+  const x = dropped ? ev.clientX : drag.lastX;
+  const y = dropped ? ev.clientY : drag.lastY;
   if (dragMoved) {
-    const side = riverAt(ev.clientX);
+    const side = riverAt(x);
     if (side) {
       lay(w.key).docked = true;
       lay(w.key).side = side;
-      dockInOrder(w, ev.clientY);
+      dockInOrder(w, y);
     }
     apply(w);
     saveLayout();
