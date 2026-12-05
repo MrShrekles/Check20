@@ -13,6 +13,26 @@
   display: contents
 }
 
+/* An Identity row: label, any origin tags, value, and the sub-line under all
+   of it. A grid with an auto column for the tag put the value in a different
+   column on a row with no tag (Class) and wrapped its sub-line differently, so
+   the row is a wrapping flex line instead and every row lays out the same. */
+.c20-feat:not(.c20-feat--touch) .idlist .idrow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-half) var(--space-1)
+}
+
+.c20-feat:not(.c20-feat--touch) .idlist .idrow .idval {
+  flex: 1 1 40px;
+  min-width: 0
+}
+
+.c20-feat:not(.c20-feat--touch) .idlist .idrow .idsub {
+  flex: 1 1 100%
+}
+
 /* ---- both apps: the chooser reads before it picks ---- */
 
 /* Two lines of text under each card (the full text is on hover); it applies
@@ -112,8 +132,8 @@
 }
 
 .c20-feat--touch .tbbtn {
-  min-height: 40px;
-  padding: 6px 14px;
+  min-height: 38px;
+  padding: 4px 12px;
   border: 1px solid var(--teal-soft);
   border-radius: var(--radius-sm);
   font-size: calc(13px * var(--fs));
@@ -129,9 +149,11 @@
 
 .c20-feat--touch input[type=text],
 .c20-feat--touch textarea {
-  min-height: 40px;
-  padding: 6px 8px;
-  font-size: calc(15px * var(--fs));
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: 38px;
+  padding: 4px 8px;
+  font-size: max(16px, calc(15px * var(--fs)));
   color: var(--text-soft);
   background: var(--surface-2);
   border: 1px solid var(--edge);
@@ -155,10 +177,10 @@
 }
 
 .c20-feat--touch .idrow {
-  display: grid;
-  grid-template-columns: 76px auto 1fr;
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
+  gap: var(--space-1) var(--space-2);
   width: 100%;
   min-height: 48px;
   padding: 8px 12px;
@@ -173,6 +195,8 @@
 }
 
 .c20-feat--touch .idlbl {
+  flex: none;
+  width: 76px;
   font-size: calc(11px * var(--fs));
   letter-spacing: 1.2px;
   text-transform: uppercase;
@@ -180,6 +204,8 @@
 }
 
 .c20-feat--touch .idval {
+  flex: 1 1 40px;
+  min-width: 0;
   font-size: calc(15px * var(--fs));
   color: var(--text);
   overflow: hidden;
@@ -193,7 +219,7 @@
 }
 
 .c20-feat--touch .idsub {
-  grid-column: 1 / -1;
+  flex: 1 1 100%;
   font-size: calc(11.5px * var(--fs));
   color: var(--cream);
   opacity: .75
@@ -498,6 +524,13 @@
   border-color: var(--gold-deep)
 }
 
+.c20-feat--touch .rowact.on,
+.c20-feat--touch .rowact[aria-pressed="true"] {
+  color: var(--text);
+  background: var(--teal);
+  border-color: var(--teal-text)
+}
+
 .c20-feat--touch .rowmeta,
 .c20-feat--touch .feattags {
   display: flex;
@@ -551,8 +584,12 @@
 /* The per-feature editor: one column. */
 .c20-feat--touch .gefields {
   display: grid;
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-2)
+}
+
+.c20-feat--touch .gefields :is(input[type=text], textarea) {
+  width: 100%
 }
 
 .c20-feat--touch .gefields label {
@@ -660,11 +697,13 @@
 
 .c20-feat--touch .gainadd {
   display: flex;
+  flex-wrap: wrap;
+  align-items: center;
   gap: var(--space-2);
   margin-top: var(--space-2)
 }
 
 .c20-feat--touch .gainadd input {
-  flex: 1;
+  flex: 1 1 120px;
   min-width: 0
 }

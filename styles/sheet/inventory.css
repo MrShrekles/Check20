@@ -278,6 +278,16 @@
   color: black
 }
 
+/* A row's Edit button while its editor is open: lit in teal, so it is not
+   mistaken for the gold button that rolls. After sheet.css, which styles
+   .rowact for the table. */
+.rowact.on,
+.rowact[aria-pressed="true"] {
+  color: var(--text);
+  background: var(--teal);
+  border-color: var(--teal-text)
+}
+
 .fromtag {
   color: var(--gold-bright)
 }
@@ -351,12 +361,16 @@
   cursor: pointer
 }
 
-.c20-inv--touch input,
+.c20-inv--touch input:where(:not([type="color"], [type="checkbox"], [type="radio"])),
 .c20-inv--touch select,
 .c20-inv--touch textarea {
-  min-height: 40px;
-  padding: 6px 10px;
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 100%;
+  min-height: 38px;
+  padding: 4px 8px;
   font: inherit;
+  font-size: max(16px, calc(15px * var(--fs)));
   color: var(--text-soft);
   background: var(--surface);
   border: 1px solid var(--edge);
@@ -400,8 +414,8 @@
 }
 
 .c20-inv--touch .tbbtn {
-  min-height: 40px;
-  padding: 6px 14px;
+  min-height: 38px;
+  padding: 4px 12px;
   border: 1px solid var(--teal-soft);
   border-radius: var(--radius-sm);
   font-size: calc(13px * var(--fs));
@@ -416,8 +430,8 @@
 }
 
 .c20-inv--touch .tool {
-  min-height: 40px;
-  padding: 6px 10px;
+  min-height: 38px;
+  padding: 4px 10px;
   border: 0;
   border-radius: var(--radius-sm);
   background: transparent;
@@ -492,6 +506,13 @@
 .c20-inv--touch .rowact.atk {
   color: var(--gold-bright);
   border-color: var(--gold-deep)
+}
+
+.c20-inv--touch .rowact.on,
+.c20-inv--touch .rowact[aria-pressed="true"] {
+  color: var(--text);
+  background: var(--teal);
+  border-color: var(--teal-text)
 }
 
 .c20-inv--touch .rowmeta {
@@ -578,7 +599,8 @@
 }
 
 .c20-inv--touch .handsctl input {
-  width: 64px
+  width: 64px;
+  min-height: 34px
 }
 
 .c20-inv--touch .bulkwarn {
@@ -592,7 +614,7 @@
 
 .c20-inv--touch .gefields {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 130px), 1fr));
   gap: var(--space-2)
 }
 
@@ -828,7 +850,7 @@
 
 /* Bigger for a thumb on the Companion. */
 .c20-inv--touch .invstat {
-  padding: 6px 10px;
+  padding: 4px 8px;
   font-size: calc(15px * var(--fs))
 }
 
@@ -838,16 +860,21 @@
 
 .c20-inv--touch .invwealth input {
   min-height: 34px;
-  font-size: calc(15px * var(--fs))
+  padding: 2px 6px;
+  font-size: max(16px, calc(15px * var(--fs)))
 }
 
 .c20-inv--touch .invadd {
   width: 100%
 }
 
+.c20-inv--touch .invadd {
+  flex-wrap: wrap
+}
+
 .c20-inv--touch .invadd .tbbtn {
-  flex: 1 1 0;
-  min-height: 44px
+  flex: 1 1 120px;
+  min-height: 40px
 }
 
 .c20-inv--touch .invdialog {
@@ -855,7 +882,7 @@
 }
 
 .c20-inv--touch .invdialog-add {
-  min-height: 44px;
+  min-height: 40px;
   width: 100%
 }
 

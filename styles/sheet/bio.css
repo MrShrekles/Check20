@@ -268,11 +268,14 @@
   cursor: pointer
 }
 
-:is(.c20-bio--touch, .c20-loyalty--touch) input:not([type="color"]),
+:is(.c20-bio--touch, .c20-loyalty--touch) input:where(:not([type="color"], [type="checkbox"], [type="radio"])),
 :is(.c20-bio--touch, .c20-loyalty--touch) textarea {
-  min-height: 40px;
-  padding: 6px 10px;
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: 38px;
+  padding: 4px 8px;
   font: inherit;
+  font-size: max(16px, calc(15px * var(--fs)));
   color: var(--text-soft);
   background: var(--surface);
   border: 1px solid var(--edge);
@@ -309,8 +312,8 @@
 }
 
 :is(.c20-bio--touch, .c20-loyalty--touch) .tbbtn {
-  min-height: 40px;
-  padding: 6px 14px;
+  min-height: 38px;
+  padding: 4px 12px;
   border: 1px solid var(--teal-soft);
   border-radius: var(--radius-sm);
   font-size: calc(13px * var(--fs));
@@ -337,27 +340,45 @@
 }
 
 :is(.c20-bio--touch, .c20-loyalty--touch) .biogrid {
-  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 120px), 1fr));
   gap: var(--space-2)
+}
+
+:is(.c20-bio--touch, .c20-loyalty--touch) .biofield {
+  min-width: 0;
+  gap: var(--space-1)
 }
 
 :is(.c20-bio--touch, .c20-loyalty--touch) .biofield span {
   font-size: calc(11px * var(--fs))
 }
 
+:is(.c20-bio--touch, .c20-loyalty--touch) .biofield input:not([type="color"]) {
+  width: 100%
+}
+
 :is(.c20-bio--touch, .c20-loyalty--touch) .bionotes {
-  min-height: 140px;
-  font-size: calc(14px * var(--fs))
+  width: 100%;
+  min-height: 120px;
+  font-size: max(16px, calc(14px * var(--fs)))
+}
+
+:is(.c20-bio--touch, .c20-loyalty--touch) .colpresets {
+  gap: var(--space-2)
 }
 
 :is(.c20-bio--touch, .c20-loyalty--touch) .colpreset {
-  width: 40px;
-  height: 40px
+  width: 36px;
+  height: 36px
+}
+
+:is(.c20-bio--touch, .c20-loyalty--touch) .colrow {
+  flex-wrap: wrap
 }
 
 :is(.c20-bio--touch, .c20-loyalty--touch) .colrow input[type="color"] {
   width: 56px;
-  height: 40px
+  height: 38px
 }
 
 :is(.c20-bio--touch, .c20-loyalty--touch) .npclist {
@@ -365,15 +386,24 @@
 }
 
 :is(.c20-bio--touch, .c20-loyalty--touch) .npcrow {
-  gap: var(--space-2)
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-2)
 }
 
 :is(.c20-bio--touch, .c20-loyalty--touch) .npcname {
+  flex: 1 1 64px;
   font-size: calc(14px * var(--fs))
 }
 
 :is(.c20-bio--touch, .c20-loyalty--touch) .npcloy {
+  flex: none;
+  min-width: 0;
+  white-space: nowrap;
   font-size: calc(13px * var(--fs))
+}
+
+:is(.c20-bio--touch, .c20-loyalty--touch) .npcloy:not(.npcloy--n) {
+  min-width: 84px
 }
 
 .c20-loyalty--touch .loyfold {
@@ -381,21 +411,21 @@
 }
 
 .c20-loyalty--touch .loymore {
+  flex: none;
   width: 32px;
-  height: 40px;
+  height: 38px;
   font-size: calc(16px * var(--fs))
 }
 
 :is(.c20-bio--touch, .c20-loyalty--touch) .npcnote {
-  margin-bottom: var(--space-2);
-  font-size: calc(13px * var(--fs));
-  background: transparent
+  margin-bottom: var(--space-1);
+  font-size: max(16px, calc(14px * var(--fs)))
 }
 
 :is(.c20-bio--touch, .c20-loyalty--touch) .pstep {
   flex: none;
-  width: 40px;
-  height: 40px;
+  width: 38px;
+  height: 38px;
   padding: 0;
   font-size: calc(16px * var(--fs));
   line-height: 1;
@@ -412,8 +442,8 @@
 
 :is(.c20-bio--touch, .c20-loyalty--touch) .gaindel {
   flex: none;
-  width: 40px;
-  height: 40px;
+  width: 38px;
+  height: 38px;
   padding: 0;
   font-size: calc(18px * var(--fs));
   line-height: 1;
@@ -430,18 +460,36 @@
 
 :is(.c20-bio--touch, .c20-loyalty--touch) .gainadd {
   display: flex;
+  flex-wrap: wrap;
+  align-items: center;
   gap: var(--space-2);
   margin-top: var(--space-2)
 }
 
 :is(.c20-bio--touch, .c20-loyalty--touch) .gainadd input {
-  flex: 1;
+  flex: 1 1 120px;
   min-width: 0
 }
 
+:is(.c20-bio--touch, .c20-loyalty--touch) .gainadd :is(select, .tbbtn) {
+  flex: none
+}
+
+/* The detail rows and the new-contact form wrap rather than overlap: a field
+   takes at least 110px, a select and a button keep their own size. */
 :is(.c20-bio--touch, .c20-loyalty--touch) .npcaddrow {
+  flex-wrap: wrap;
   gap: var(--space-2);
-  margin-top: var(--space-2)
+  margin-top: var(--space-1)
+}
+
+:is(.c20-bio--touch, .c20-loyalty--touch) .npcaddrow .npcnote {
+  flex: 1 1 110px
+}
+
+:is(.c20-bio--touch, .c20-loyalty--touch) .npcaddrow :is(select, .gaindel) {
+  flex: none;
+  max-width: 100%
 }
 
 /* The loyalty bands, in the Companion's colours. */
@@ -454,9 +502,12 @@
 :is(.c20-bio--touch, .c20-loyalty--touch) .loy-devoted { color: var(--arcane) }
 
 :is(.c20-bio--touch, .c20-loyalty--touch) select {
-  min-height: 40px;
-  padding: 6px 8px;
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: 38px;
+  padding: 4px 8px;
   font: inherit;
+  font-size: max(16px, calc(15px * var(--fs)));
   color: var(--text-soft);
   background: var(--surface);
   border: 1px solid var(--edge);

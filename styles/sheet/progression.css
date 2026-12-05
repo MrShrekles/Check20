@@ -92,8 +92,8 @@
 }
 
 .c20-prog--touch .tbbtn {
-  min-height: 40px;
-  padding: 6px 14px;
+  min-height: 38px;
+  padding: 4px 12px;
   border: 1px solid var(--teal-soft);
   border-radius: var(--radius-sm);
   font-size: calc(13px * var(--fs));
@@ -108,9 +108,11 @@
 
 .c20-prog--touch input[type=text],
 .c20-prog--touch input[type=number] {
-  min-height: 44px;
-  padding: 6px 8px;
-  font-size: calc(16px * var(--fs));
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: 38px;
+  padding: 4px 8px;
+  font-size: max(16px, calc(16px * var(--fs)));
   color: var(--text);
   background: var(--surface-2);
   border: 1px solid var(--edge);
@@ -134,12 +136,12 @@
   min-width: 0;
   text-align: center;
   font-family: var(--font-mono);
-  font-size: calc(20px * var(--fs))
+  font-size: max(16px, calc(20px * var(--fs)))
 }
 
 .c20-prog--touch .xpquick {
-  min-width: 48px;
-  min-height: 44px;
+  min-width: 44px;
+  min-height: 38px;
   padding: 0 6px;
   font-size: calc(15px * var(--fs))
 }
@@ -260,8 +262,8 @@
 }
 
 .c20-prog--touch .progtick {
-  width: 44px;
-  height: 44px;
+  width: 40px;
+  height: 40px;
   flex: none;
   border: 1px solid var(--teal);
   border-radius: var(--radius-sm);
@@ -399,7 +401,7 @@
 .c20-prog--touch .gainchecks,
 .c20-prog--touch .gainothers {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 140px), 1fr));
   gap: var(--space-2)
 }
 
@@ -409,8 +411,9 @@
   align-items: center;
   justify-content: space-between;
   gap: 6px;
-  min-height: 48px;
-  padding: 6px 10px;
+  min-width: 0;
+  min-height: 44px;
+  padding: 4px 10px;
   text-align: left;
   font-size: calc(14px * var(--fs));
   color: var(--text-soft);
@@ -456,9 +459,9 @@
 .c20-prog--touch .gainrow {
   display: flex;
   align-items: center;
-  gap: 8px;
-  min-height: 44px;
-  padding: 6px 8px;
+  gap: var(--space-2);
+  min-height: 40px;
+  padding: 2px 8px;
   background: var(--surface-2);
   border: 1px solid var(--edge);
   border-radius: var(--radius-sm)
@@ -522,11 +525,13 @@
 
 .c20-prog--touch .gainadd {
   display: flex;
+  flex-wrap: wrap;
+  align-items: center;
   gap: var(--space-2);
   margin-top: var(--space-2)
 }
 
 .c20-prog--touch .gainadd input {
-  flex: 1;
+  flex: 1 1 120px;
   min-width: 0
 }

@@ -134,8 +134,8 @@
 }
 
 .c20-play--touch .tbbtn {
-  min-height: 40px;
-  padding: 6px 14px;
+  min-height: 38px;
+  padding: 4px 12px;
   border: 1px solid var(--teal-soft);
   border-radius: var(--radius-sm);
   font-size: calc(13px * var(--fs));
@@ -176,12 +176,14 @@
   line-height: 1
 }
 
-.c20-play--touch input,
+.c20-play--touch input:where(:not([type="color"], [type="checkbox"], [type="radio"])),
 .c20-play--touch select,
 .c20-play--touch textarea {
-  min-height: 36px;
-  padding: 4px 6px;
-  font-size: calc(15px * var(--fs));
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: 38px;
+  padding: 4px 8px;
+  font-size: max(16px, calc(15px * var(--fs)));
   color: var(--text-soft);
   background: var(--surface-2);
   border: 1px solid var(--edge);
@@ -206,7 +208,8 @@
 .c20-play--touch .scheck {
   display: flex;
   align-items: center;
-  gap: 4px;
+  flex-wrap: wrap;
+  gap: 2px 4px;
   margin-bottom: 3px;
   background: var(--bg);
   border: 1px solid var(--teal-deep);
@@ -219,8 +222,9 @@
 }
 
 .c20-play--touch .sckroll {
-  flex: 1;
-  min-height: 32px;
+  flex: 1 1 88px;
+  min-width: 0;
+  min-height: 34px;
   display: flex;
   align-items: center;
   gap: 6px;
@@ -248,6 +252,7 @@
 }
 
 .c20-play--touch .sckparts {
+  flex: none;
   display: flex;
   align-items: center;
   gap: 4px
@@ -255,9 +260,9 @@
 
 .c20-play--touch .sckparts input {
   width: 40px;
-  min-height: 30px;
-  padding: 2px 4px;
-  font-size: calc(14px * var(--fs));
+  min-height: 32px;
+  padding: 2px 2px;
+  font-size: max(16px, calc(14px * var(--fs)));
   text-align: center;
   font-family: var(--font-mono)
 }
@@ -273,7 +278,8 @@
 }
 
 .c20-play--touch .scktotal {
-  width: 34px;
+  flex: none;
+  width: 30px;
   text-align: right;
   font-family: var(--font-mono);
   font-size: calc(15px * var(--fs));
@@ -300,15 +306,16 @@
   background: var(--bg);
   border: 1px solid var(--teal);
   border-radius: var(--radius-sm);
-  padding: 5px 4px;
+  padding: 4px;
   text-align: center
 }
 
 .c20-play--touch .srestile .rl {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  gap: 4px;
+  gap: 2px 4px;
   min-height: 22px;
   font-size: calc(10.5px * var(--fs));
   letter-spacing: 1px;
@@ -321,6 +328,7 @@
   align-items: center;
   justify-content: center;
   gap: 2px;
+  min-width: 0;
   font-family: var(--font-mono)
 }
 
@@ -328,24 +336,27 @@
 .c20-play--touch .srestile .tcstep {
   width: 30px;
   height: 30px;
+  flex: 0 1 30px;
+  min-width: 24px;
   font-size: calc(16px * var(--fs))
 }
 
 .c20-play--touch .srestile .rv input {
+  flex: 0 1 34px;
   width: 34px;
   min-height: 30px;
   border: none;
   background: none;
   text-align: center;
   font-family: var(--font-mono);
-  font-size: calc(17px * var(--fs));
+  font-size: max(16px, calc(17px * var(--fs)));
   padding: 0
 }
 
 /* An editable maximum (the class resource) reads as the maximum, not a box. */
 .c20-play--touch .srestile .rmax + input {
   color: var(--cream);
-  font-size: calc(14px * var(--fs))
+  font-size: max(16px, calc(14px * var(--fs)))
 }
 
 .c20-play--touch .srestile .rmax {
@@ -364,10 +375,10 @@
 
 .c20-play--touch .srestile .rbonus input {
   width: 34px;
-  min-height: 22px;
+  min-height: 24px;
   padding: 0 2px;
   text-align: center;
-  font-size: calc(12px * var(--fs))
+  font-size: max(16px, calc(12px * var(--fs)))
 }
 
 .c20-play--touch .recoverbtn {
@@ -391,14 +402,17 @@
   background: linear-gradient(90deg, var(--rust), var(--gold-dark))
 }
 
+/* On a phone the label has a line to itself, then the two fields each with
+   their button; wide enough, it all sits on one line. */
 .c20-play--touch .sdamagerow {
-  display: grid;
-  grid-template-columns: auto minmax(44px, 1fr) auto minmax(44px, 1fr) auto;
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 4px
+  gap: 4px 6px
 }
 
 .c20-play--touch .sdamagerow label {
+  flex: 1 0 100%;
   padding-right: 4px;
   font-size: calc(10.5px * var(--fs));
   letter-spacing: 1px;
@@ -408,19 +422,27 @@
 
 .c20-play--touch .sdamagerow input,
 .c20-play--touch .sdamagerow .tbbtn {
-  min-height: 34px;
-  height: 34px
+  min-height: 38px;
+  height: 38px
 }
 
 .c20-play--touch .sdamagerow input {
-  width: 100%;
+  flex: 1 1 56px;
+  width: auto;
   min-width: 0;
   text-align: center;
   font-family: var(--font-mono)
 }
 
 .c20-play--touch .sdamagerow .tbbtn {
+  flex: none;
   padding: 0 12px
+}
+
+@media (min-width: 420px) {
+  .c20-play--touch .sdamagerow label {
+    flex: none
+  }
 }
 
 .c20-play--touch .sdamagehint {
@@ -431,13 +453,21 @@
 }
 
 .c20-play--touch .derivedrow {
-  display: grid;
-  grid-template-columns: 1fr 1fr auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
   gap: 6px
 }
 
+.c20-play--touch .derivedrow .cogbtn {
+  align-self: center
+}
+
 .c20-play--touch .derivedrow span {
+  flex: 1 1 110px;
+  min-width: 0;
   display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
   justify-content: center;
   gap: 6px;
@@ -473,8 +503,8 @@
 
 .c20-play--touch .smodgrid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 130px), 1fr));
+  gap: var(--space-2)
 }
 
 .c20-play--touch .smodgrid label,
@@ -482,6 +512,7 @@
   display: flex;
   flex-direction: column;
   gap: 4px;
+  min-width: 0;
   font-size: calc(11px * var(--fs));
   letter-spacing: .8px;
   text-transform: uppercase;
@@ -492,7 +523,9 @@
   margin-top: 8px
 }
 
+.c20-play--touch .smodgrid :is(input, select),
 .c20-play--touch .recdesclbl textarea {
+  width: 100%;
   text-transform: none;
   letter-spacing: normal;
   resize: vertical
@@ -516,12 +549,12 @@
 }
 
 .c20-play--touch .scresrow input[type=text] {
-  flex: 1;
+  flex: 1 1 120px;
   min-width: 0
 }
 
 .c20-play--touch .scresrow input[type=number] {
-  width: 60px
+  width: 56px
 }
 
 .c20-play--touch .scresrow {
@@ -545,8 +578,9 @@
 /* Recovery. */
 .c20-play--touch .recrow {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
+  gap: 4px 8px;
   margin-bottom: 6px
 }
 
@@ -580,7 +614,8 @@
 
 .c20-play--touch .recleft,
 .c20-play--touch .recnote {
-  flex: 1;
+  flex: 1 1 80px;
+  min-width: 0;
   font-size: calc(12px * var(--fs));
   color: var(--cream);
   opacity: .85
@@ -611,7 +646,7 @@
 
 .c20-play--touch .scond {
   min-height: 36px;
-  padding: 4px 12px;
+  padding: 4px 10px;
   font-size: calc(13px * var(--fs));
   border-radius: var(--radius-pill);
   border: 1px solid var(--teal);
@@ -673,6 +708,11 @@
 }
 
 .c20-play .stanceby input {
-  flex: 1;
+  flex: 1 1 120px;
   min-width: 0
+}
+
+.c20-play--touch .stanceby {
+  flex-wrap: wrap;
+  align-items: center
 }

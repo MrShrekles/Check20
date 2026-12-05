@@ -185,8 +185,8 @@
 }
 
 .c20-spells--touch .tbbtn {
-  min-height: 40px;
-  padding: 6px 14px;
+  min-height: 38px;
+  padding: 4px 12px;
   border: 1px solid var(--teal-soft);
   border-radius: var(--radius-sm);
   font-size: calc(13px * var(--fs));
@@ -201,9 +201,12 @@
 
 .c20-spells--touch select,
 .c20-spells--touch input[type=search] {
-  min-height: 40px;
-  padding: 6px 8px;
-  font-size: calc(15px * var(--fs));
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 100%;
+  min-height: 38px;
+  padding: 4px 8px;
+  font-size: max(16px, calc(15px * var(--fs)));
   color: var(--text-soft);
   background: var(--surface-2);
   border: 1px solid var(--edge);
@@ -424,6 +427,13 @@
   border-color: var(--gold-deep)
 }
 
+.c20-spells--touch .rowact.on,
+.c20-spells--touch .rowact[aria-pressed="true"] {
+  color: var(--text);
+  background: var(--teal);
+  border-color: var(--teal-text)
+}
+
 .c20-spells--touch .rowact.short {
   opacity: .6;
   border-style: dashed
@@ -431,7 +441,7 @@
 
 .c20-spells--touch .castpick {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 130px), 1fr));
   gap: var(--space-2);
   margin-top: var(--space-2);
   padding: var(--space-2);
@@ -445,8 +455,9 @@
   flex-direction: column;
   align-items: flex-start;
   gap: 2px;
-  min-height: 48px;
-  padding: 6px 10px;
+  min-width: 0;
+  min-height: 44px;
+  padding: 4px 10px;
   font-size: calc(14px * var(--fs));
   color: var(--text);
   background: var(--teal-deep);

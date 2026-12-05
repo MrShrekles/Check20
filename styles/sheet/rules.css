@@ -74,14 +74,16 @@
 
 .c20-rules--touch .rulesearch {
   display: flex;
+  flex-wrap: wrap;
   gap: var(--space-2)
 }
 
 .c20-rules--touch .rulesearch input,
 .c20-rules--touch .rulesearch select {
-  min-height: 44px;
-  padding: 6px 8px;
-  font-size: calc(15px * var(--fs));
+  box-sizing: border-box;
+  min-height: 38px;
+  padding: 4px 8px;
+  font-size: max(16px, calc(15px * var(--fs)));
   color: var(--text-soft);
   background: var(--surface-2);
   border: 1px solid var(--edge);
@@ -89,7 +91,7 @@
 }
 
 .c20-rules--touch .rulesearch input {
-  flex: 1;
+  flex: 1 1 140px;
   min-width: 0
 }
 
@@ -119,8 +121,8 @@
 }
 
 .c20-rules--touch .tbbtn {
-  min-height: 40px;
-  padding: 6px 14px;
+  min-height: 38px;
+  padding: 4px 12px;
   border: 1px solid var(--teal-soft);
   border-radius: var(--radius-sm);
   font-size: calc(13px * var(--fs));
