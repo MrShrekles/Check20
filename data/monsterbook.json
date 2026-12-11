@@ -48,7 +48,7 @@
         "name": "Ironhide",
         "type": "Passive",
         "range": "",
-        "effect": "Has additional [[5 * PL]] armor",
+        "effect": "Has an additional 30 Armor.",
         "duration": "",
         "damage": ""
       }
@@ -103,7 +103,7 @@
         "name": "Ironhide",
         "type": "Passive",
         "range": "",
-        "effect": "Has additional [[5 * PL]] armor",
+        "effect": "Has an additional 60 Armor.",
         "duration": "",
         "damage": ""
       },
@@ -323,7 +323,7 @@
     ],
     "melee_attack": {
       "equipped": true,
-      "name": "Claw (NPC)",
+      "name": "Claw (NPC, Medium)",
       "damage": "1d6",
       "damage_type": "Slashing"
     },
@@ -437,6 +437,14 @@
         "effect": "Immune to the Coughing condition. Does not need to breathe.",
         "duration": "",
         "damage": ""
+      },
+      {
+        "name": "Undead Resilience",
+        "type": "Passive",
+        "range": "Self",
+        "effect": "Immune to Eclipse damage.",
+        "duration": "",
+        "damage": ""
       }
     ],
     "art": "",
@@ -467,7 +475,7 @@
     "check_physical": 1,
     "check_mental": 0,
     "melee_attack": {
-      "name": "Slam (NPC)",
+      "name": "Slam (NPC, Medium)",
       "equipped": true,
       "damage": "1d6+3",
       "damage_type": "Impact"
@@ -506,6 +514,14 @@
         "type": "Passive",
         "range": "",
         "effect": "Melee attacks deal an additional +3 damage",
+        "duration": "",
+        "damage": ""
+      },
+      {
+        "name": "Undead Resilience",
+        "type": "Passive",
+        "range": "Self",
+        "effect": "Immune to Eclipse damage.",
         "duration": "",
         "damage": ""
       }
@@ -591,10 +607,10 @@
     "swim": 0,
     "climb": 0,
     "feature_name": "Radiant Dispersion",
-    "feature_type": "Special",
+    "feature_type": "Action",
     "feature_range": "Reach",
-    "feature_effect": "When you take Solar damage, deal half damage to all creatures within reach range",
-    "feature_duration": "Instant",
+    "feature_effect": "As an Action, scatter light through your crystal body until the end of your next turn. While it lasts, when you take Solar damage, deal half that damage to all creatures within reach range.",
+    "feature_duration": "Until end of your next turn",
     "feature_damage": "Solar",
     "pl": 6,
     "check_physical": 1,
@@ -620,10 +636,10 @@
     "features": [
       {
         "name": "Radiant Dispersion",
-        "type": "Special",
+        "type": "Action",
         "range": "Reach",
-        "effect": "When you take Solar damage, deal half damage to all creatures within reach range",
-        "duration": "Instant",
+        "effect": "As an Action, scatter light through your crystal body until the end of your next turn. While it lasts, when you take Solar damage, deal half that damage to all creatures within reach range.",
+        "duration": "Until end of your next turn",
         "damage": "Solar"
       },
       {
@@ -947,7 +963,7 @@
     "feature_name": "Metallic Hide",
     "feature_type": "Passive",
     "feature_range": "",
-    "feature_effect": "Has additional [[5 * PL]] armor",
+    "feature_effect": "Has an additional 30 Armor.",
     "feature_duration": "",
     "feature_damage": "",
     "melee_attack": {
@@ -973,7 +989,7 @@
         "name": "Metallic Hide",
         "type": "Passive",
         "range": "",
-        "effect": "Has additional [[5 * PL]] armor",
+        "effect": "Has an additional 30 Armor.",
         "duration": "",
         "damage": ""
       },
@@ -1091,9 +1107,9 @@
     "feature_duration": "Until end of their next turn",
     "feature_damage": "",
     "melee_attack": {
-      "name": "Bite (NPC)",
+      "name": "Bite (NPC, Small)",
       "equipped": true,
-      "damage": "1d6",
+      "damage": "1d4",
       "damage_type": "Piercing"
     },
     "ranged_attack": {
@@ -1147,15 +1163,15 @@
     "swim": 0,
     "climb": 30,
     "feature_name": "Paralyzing Bile",
-    "feature_type": "Passive",
+    "feature_type": "Action",
     "feature_range": "Short",
-    "feature_effect": "When a creature is hit with Vile Spit, they must make a survival check or take the Stunned and Pinned condition until the end of their next turn.",
-    "feature_duration": "Until end of their next turn",
+    "feature_effect": "As an Action, lace your bile with a paralytic until the end of your next turn. While it lasts, when a creature is hit with Vile Spit, they must make a Survival check or gain the Stunned and Pinned conditions until the end of their next turn.",
+    "feature_duration": "Until end of your next turn",
     "feature_damage": "",
     "melee_attack": {
-      "name": "Bite (NPC)",
+      "name": "Bite (NPC, Large)",
       "equipped": true,
-      "damage": "1d6",
+      "damage": "2d6",
       "damage_type": "Piercing"
     },
     "ranged_attack": {
@@ -1173,10 +1189,10 @@
     "features": [
       {
         "name": "Paralyzing Bile",
-        "type": "Passive",
+        "type": "Action",
         "range": "Short",
-        "effect": "When a creature is hit with Vile Spit, they must make a survival check or take the Stunned and Pinned condition until the end of their next turn.",
-        "duration": "Until end of their next turn",
+        "effect": "As an Action, lace your bile with a paralytic until the end of your next turn. While it lasts, when a creature is hit with Vile Spit, they must make a Survival check or gain the Stunned and Pinned conditions until the end of their next turn.",
+        "duration": "Until end of your next turn",
         "damage": ""
       },
       {
@@ -1215,7 +1231,7 @@
     "feature_duration": "",
     "feature_damage": "",
     "melee_attack": {
-      "name": "Bite (NPC)",
+      "name": "Bite (NPC, Small)",
       "equipped": true,
       "damage": "1d4",
       "damage_type": "Piercing"
@@ -1237,7 +1253,7 @@
         "name": "Swarm",
         "type": "Passive",
         "range": "Reach",
-        "effect": "Gain +1 to checks and damage per ally within reach range",
+        "effect": "One token is the whole swarm. It fills a reach range area and can move through other creatures. Immune to the Prone, Pinned and Constrained conditions. Single-target attacks deal half damage to it; area attacks deal full damage. Below half health, its attacks deal half damage.",
         "duration": "",
         "damage": ""
       },
@@ -1351,11 +1367,11 @@
     "feature_name": "Impenetrable Armor",
     "feature_type": "Passive",
     "feature_range": "",
-    "feature_effect": "Has additional [[5 * PL]] armor",
+    "feature_effect": "Has an additional 30 Armor.",
     "feature_duration": "",
     "feature_damage": "",
     "melee_attack": {
-      "name": "Slam (NPC)",
+      "name": "Slam (NPC, Medium)",
       "equipped": true,
       "damage": "1d6",
       "damage_type": "Impact"
@@ -1377,7 +1393,7 @@
         "name": "Impenetrable Armor",
         "type": "Passive",
         "range": "",
-        "effect": "Has additional [[5 * PL]] armor",
+        "effect": "Has an additional 30 Armor.",
         "duration": "",
         "damage": ""
       },
@@ -2112,7 +2128,7 @@
     "feature_duration": "",
     "feature_damage": "",
     "melee_attack": {
-      "name": "Slam (NPC)",
+      "name": "Slam (NPC, Large)",
       "equipped": true,
       "damage": "3d6",
       "damage_type": "Impact"
@@ -2338,9 +2354,9 @@
     "feature_duration": "Instant",
     "feature_damage": "",
     "melee_attack": {
-      "name": "Slam (NPC)",
+      "name": "Slam (NPC, Small)",
       "equipped": true,
-      "damage": "1d6",
+      "damage": "1d4",
       "damage_type": "Fluid"
     },
     "ranged_attack": {
@@ -2366,10 +2382,10 @@
       },
       {
         "name": "Sticky Form",
-        "type": "Passive",
+        "type": "Action",
         "range": "Self",
-        "effect": "When a creature hits you with a melee attack, it must make a Luck check or gain the Slowed condition.\nA creature that is already Slowed instead gains Pinned.\nA creature that is already Slowed and Pinned instead gains Constrained",
-        "duration": "Until end of their next turn",
+        "effect": "As an Action, your body turns sticky until the end of your next turn. While sticky, when a creature hits you with a melee attack, it must make a Luck check or gain the Slowed condition.\nA creature that is already Slowed instead gains Pinned.\nA creature that is already Slowed and Pinned instead gains Constrained.",
+        "duration": "Until end of your next turn",
         "damage": ""
       }
     ],
@@ -2452,10 +2468,10 @@
       },
       {
         "name": "Sticky Form",
-        "type": "Passive",
+        "type": "Action",
         "range": "Self",
-        "effect": "When a creature hits you with a melee attack, it must make a Luck check or gain the Slowed condition.\nA creature that is already Slowed instead gains Pinned.\nA creature that is already Slowed and Pinned instead gains Constrained",
-        "duration": "Until end of their next turn",
+        "effect": "As an Action, your body turns sticky until the end of your next turn. While sticky, when a creature hits you with a melee attack, it must make a Luck check or gain the Slowed condition.\nA creature that is already Slowed instead gains Pinned.\nA creature that is already Slowed and Pinned instead gains Constrained.",
+        "duration": "Until end of your next turn",
         "damage": ""
       }
     ],
@@ -2522,10 +2538,10 @@
       },
       {
         "name": "Sticky Form",
-        "type": "Passive",
+        "type": "Action",
         "range": "Self",
-        "effect": "When a creature hits you with a melee attack, it must make a Luck check or gain the Slowed condition.\nA creature that is already Slowed instead gains Pinned.\nA creature that is already Slowed and Pinned instead gains Constrained",
-        "duration": "Until end of their next turn",
+        "effect": "As an Action, your body turns sticky until the end of your next turn. While sticky, when a creature hits you with a melee attack, it must make a Luck check or gain the Slowed condition.\nA creature that is already Slowed instead gains Pinned.\nA creature that is already Slowed and Pinned instead gains Constrained.",
+        "duration": "Until end of your next turn",
         "damage": ""
       }
     ],
@@ -2794,6 +2810,14 @@
         "effect": "Make an attack check against a creature. On a hit deal [[PL]] piercing damage. The target must make a Survival check or contract the Vampiric Fever Disease. While infected they have the Charmed condition. At the next Press On or Long Rest they make another Survival check, on a failure they gain the Coughing and Slowed conditions. At the following Press On or Long Rest they make a final Survival check, on a failure they remove all previous conditions and permanently gain the Undying Disease and features of the Avuție.",
         "duration": "",
         "damage": ""
+      },
+      {
+        "name": "Undead Resilience",
+        "type": "Passive",
+        "range": "Self",
+        "effect": "Immune to Eclipse damage.",
+        "duration": "",
+        "damage": ""
       }
     ],
     "art": "",
@@ -2902,7 +2926,7 @@
     "feature_duration": "",
     "feature_damage": "",
     "melee_attack": {
-      "name": "Claw (NPC)",
+      "name": "Claw (NPC, Medium)",
       "equipped": true,
       "damage": "1d6",
       "damage_type": "Slashing"
@@ -2949,6 +2973,14 @@
         "type": "Action",
         "range": "Reach",
         "effect": "Make an attack check against a creature. On a hit deal [[PL]] toxic damage. The target must make a Survival check or contract the Vampiric Fever Disease. While infected they have the Coughing and Confused conditions. At the next Press On or Long Rest they make another Survival check, on a failure they gain the Exhaustion condition. At the following Press On or Long Rest they make a final Survival check, on a failure they remove all previous conditions and permanently gain the Undying Disease and features of the Tristețe.",
+        "duration": "",
+        "damage": ""
+      },
+      {
+        "name": "Undead Resilience",
+        "type": "Passive",
+        "range": "Self",
+        "effect": "Immune to Eclipse damage.",
         "duration": "",
         "damage": ""
       }
@@ -3054,6 +3086,14 @@
         "effect": "Make an attack check against a creature. On a hit deal [[PL]] slashing damage. The target must make a Survival check or contract the Vampiric Fever Disease. While infected they have the Bleeding condition. At the next Press On or Long Rest they make another Survival check, on a failure they gain the Exhaustion and Broken conditions. At the following Press On or Long Rest they make a final Survival check, on a failure they remove all previous conditions and permanently gain the Undying Disease and features of the Tărie.",
         "duration": "",
         "damage": ""
+      },
+      {
+        "name": "Undead Resilience",
+        "type": "Passive",
+        "range": "Self",
+        "effect": "Immune to Eclipse damage.",
+        "duration": "",
+        "damage": ""
       }
     ],
     "art": "",
@@ -3084,7 +3124,7 @@
     "feature_duration": "",
     "feature_damage": "",
     "melee_attack": {
-      "name": "Claw (NPC)",
+      "name": "Claw (NPC, Medium)",
       "equipped": true,
       "damage": "2d6",
       "damage_type": "Eclipse"
@@ -3141,6 +3181,14 @@
         "effect": "Wounds inflicted by the ghoul cause the victim's flesh to rot, dealing an additional 1d6 Eclipse damage",
         "duration": "",
         "damage": "Eclipse"
+      },
+      {
+        "name": "Undead Resilience",
+        "type": "Passive",
+        "range": "Self",
+        "effect": "Immune to Eclipse damage.",
+        "duration": "",
+        "damage": ""
       }
     ],
     "art": "",
@@ -3171,9 +3219,9 @@
     "feature_duration": "",
     "feature_damage": "",
     "melee_attack": {
-      "name": "Slam (NPC)",
+      "name": "Slam (NPC, Large)",
       "equipped": true,
-      "damage": "1d6",
+      "damage": "2d6",
       "damage_type": "Impact"
     },
     "ranged_attack": {
@@ -3244,6 +3292,14 @@
         "effect": "Immune to the Coughing condition. Does not need to breathe.",
         "duration": "",
         "damage": ""
+      },
+      {
+        "name": "Undead Resilience",
+        "type": "Passive",
+        "range": "Self",
+        "effect": "Immune to Eclipse damage.",
+        "duration": "",
+        "damage": ""
       }
     ],
     "art": ""
@@ -3273,7 +3329,7 @@
     "feature_duration": "",
     "feature_damage": "",
     "melee_attack": {
-      "name": "Claw (NPC)",
+      "name": "Claw (NPC, Medium)",
       "equipped": true,
       "damage": "1d6 + 1d6",
       "damage_type": "Slashing"
@@ -3333,10 +3389,18 @@
       },
       {
         "name": "Sticky Form",
+        "type": "Action",
+        "range": "Self",
+        "effect": "As an Action, your body turns sticky until the end of your next turn. While sticky, when a creature hits you with a melee attack, it must make a Luck check or gain the Slowed condition.\nA creature that is already Slowed instead gains Pinned.\nA creature that is already Slowed and Pinned instead gains Constrained.",
+        "duration": "Until end of your next turn",
+        "damage": ""
+      },
+      {
+        "name": "Undead Resilience",
         "type": "Passive",
         "range": "Self",
-        "effect": "When a creature hits you with a melee attack, it must make a Luck check or gain the Slowed condition.\nA creature that is already Slowed instead gains Pinned.\nA creature that is already Slowed and Pinned instead gains Constrained",
-        "duration": "Until end of their next turn",
+        "effect": "Immune to Eclipse damage.",
+        "duration": "",
         "damage": ""
       }
     ],
@@ -3368,7 +3432,7 @@
     "feature_duration": "",
     "feature_damage": "",
     "melee_attack": {
-      "name": "Claw (NPC)",
+      "name": "Claw (NPC, Medium)",
       "equipped": true,
       "damage": "1d6 + 1d6",
       "damage_type": "Slashing"
@@ -3428,10 +3492,18 @@
       },
       {
         "name": "Sticky Form",
+        "type": "Action",
+        "range": "Self",
+        "effect": "As an Action, your body turns sticky until the end of your next turn. While sticky, when a creature hits you with a melee attack, it must make a Luck check or gain the Slowed condition.\nA creature that is already Slowed instead gains Pinned.\nA creature that is already Slowed and Pinned instead gains Constrained.",
+        "duration": "Until end of your next turn",
+        "damage": ""
+      },
+      {
+        "name": "Undead Resilience",
         "type": "Passive",
         "range": "Self",
-        "effect": "When a creature hits you with a melee attack, it must make a Luck check or gain the Slowed condition.\nA creature that is already Slowed instead gains Pinned.\nA creature that is already Slowed and Pinned instead gains Constrained",
-        "duration": "Until end of their next turn",
+        "effect": "Immune to Eclipse damage.",
+        "duration": "",
         "damage": ""
       }
     ],
@@ -3502,6 +3574,14 @@
         "type": "Action",
         "range": "Short",
         "effect": "As an Action, target a creature within short range with a Mental Check, on a success burn 1 Mana from them",
+        "duration": "",
+        "damage": ""
+      },
+      {
+        "name": "Undead Resilience",
+        "type": "Passive",
+        "range": "Self",
+        "effect": "Immune to Eclipse damage.",
         "duration": "",
         "damage": ""
       }
@@ -3743,7 +3823,7 @@
     "feature_duration": "",
     "feature_damage": "",
     "melee_attack": {
-      "name": "Claw (NPC)",
+      "name": "Claw (NPC, Medium)",
       "equipped": true,
       "damage": "1d6",
       "damage_type": "Slashing"
@@ -3790,6 +3870,14 @@
         "type": "Passive",
         "range": "",
         "effect": "Immune to the Coughing condition. Does not need to breathe.",
+        "duration": "",
+        "damage": ""
+      },
+      {
+        "name": "Undead Resilience",
+        "type": "Passive",
+        "range": "Self",
+        "effect": "Immune to Eclipse damage.",
         "duration": "",
         "damage": ""
       }
@@ -4718,9 +4806,9 @@
     "feature_duration": "",
     "feature_damage": "",
     "melee_attack": {
-      "name": "Bite (NPC)",
+      "name": "Bite (NPC, Small)",
       "equipped": true,
-      "damage": "1d6",
+      "damage": "1d4",
       "damage_type": "Piercing"
     },
     "ranged_attack": {
@@ -4772,7 +4860,7 @@
     "feature_duration": "",
     "feature_damage": "",
     "melee_attack": {
-      "name": "Claw (NPC)",
+      "name": "Claw (NPC, Medium)",
       "equipped": true,
       "damage": "1d6",
       "damage_type": "Slashing"
@@ -5525,7 +5613,7 @@
     "feature_duration": "Instant",
     "feature_damage": "Fluid",
     "melee_attack": {
-      "name": "Slam (NPC)",
+      "name": "Slam (NPC, Medium)",
       "equipped": true,
       "damage": "1d6",
       "damage_type": "Impact"
@@ -5587,7 +5675,7 @@
     "feature_duration": "Instant",
     "feature_damage": "Fluid",
     "melee_attack": {
-      "name": "Slam (NPC)",
+      "name": "Slam (NPC, Medium)",
       "equipped": true,
       "damage": "1d6",
       "damage_type": "Impact"
@@ -5687,7 +5775,7 @@
         "name": "Impenetrable Armor",
         "type": "Passive",
         "range": "",
-        "effect": "Has additional [[5 * PL]] armor",
+        "effect": "Has an additional 15 Armor.",
         "duration": "",
         "damage": ""
       }
@@ -5719,9 +5807,9 @@
     "feature_duration": "Until end of their next turn",
     "feature_damage": "Ice",
     "melee_attack": {
-      "name": "Claw (NPC)",
+      "name": "Claw (NPC, Small)",
       "equipped": true,
-      "damage": "1d6",
+      "damage": "1d4",
       "damage_type": "Slashing"
     },
     "ranged_attack": {
@@ -5797,7 +5885,7 @@
     "feature_duration": "",
     "feature_damage": "",
     "melee_attack": {
-      "name": "Bite (NPC)",
+      "name": "Bite (NPC, Medium)",
       "equipped": true,
       "damage": "1d6",
       "damage_type": "Piercing"
@@ -5827,7 +5915,7 @@
         "name": "Frost Armor",
         "type": "Passive",
         "range": "",
-        "effect": "Has additional [[5 * PL]] armor",
+        "effect": "Has an additional 30 Armor.",
         "duration": "",
         "damage": ""
       },
@@ -5989,9 +6077,9 @@
     "feature_duration": "",
     "feature_damage": "",
     "melee_attack": {
-      "name": "Claw (NPC)",
+      "name": "Claw (NPC, Large)",
       "equipped": true,
-      "damage": "1d6",
+      "damage": "2d6",
       "damage_type": "Slashing"
     },
     "ranged_attack": {
@@ -6301,9 +6389,9 @@
     "feature_duration": "",
     "feature_damage": "Slashing",
     "melee_attack": {
-      "name": "Claw (NPC)",
+      "name": "Claw (NPC, Large)",
       "equipped": true,
-      "damage": "1d6",
+      "damage": "2d6",
       "damage_type": "Slashing"
     },
     "ranged_attack": {
@@ -6385,10 +6473,10 @@
       },
       {
         "name": "Soul Tax",
-        "type": "Passive",
+        "type": "Action",
         "range": "Short",
-        "effect": "When a creature within short range spends Mana, they take [[1]] Psychic damage.",
-        "duration": "",
+        "effect": "As an Action, tax the souls around you until the end of your next turn. While the tax lasts, when a creature within short range spends Mana, they take [[1]] Psychic damage.",
+        "duration": "Until end of your next turn",
         "damage": ""
       }
     ],
@@ -6419,7 +6507,7 @@
     "feature_duration": "",
     "feature_damage": "",
     "melee_attack": {
-      "name": "Bite (NPC)",
+      "name": "Bite (NPC, Medium)",
       "equipped": true,
       "damage": "1d6",
       "damage_type": "Piercing"
@@ -6489,9 +6577,9 @@
     "feature_duration": "",
     "feature_damage": "",
     "melee_attack": {
-      "name": "Bite (NPC)",
+      "name": "Bite (NPC, Small)",
       "equipped": true,
-      "damage": "1d6",
+      "damage": "1d4",
       "damage_type": "Piercing"
     },
     "ranged_attack": {
@@ -6574,6 +6662,14 @@
         "type": "Passive",
         "range": "",
         "effect": "You possess a hidden and protected Soul Jar that anchors your existence. You may travel any distance from the Soul Jar without penalty. When you die, your body reforms beside the Soul Jar over 3 days.\nIf the Soul Jar is destroyed, you permanently die unless a new Soul Jar is created. Creating a new Soul Jar requires harvested souls equal to your PL.",
+        "duration": "",
+        "damage": ""
+      },
+      {
+        "name": "Undead Resilience",
+        "type": "Passive",
+        "range": "Self",
+        "effect": "Immune to Eclipse damage.",
         "duration": "",
         "damage": ""
       }
@@ -6892,6 +6988,14 @@
         "effect": "If you remain motionless near bones, coffins, or crypts, creatures cannot distinguish you from the environment without succeeding on an Observation check.",
         "duration": "",
         "damage": ""
+      },
+      {
+        "name": "Undead Resilience",
+        "type": "Passive",
+        "range": "Self",
+        "effect": "Immune to Eclipse damage.",
+        "duration": "",
+        "damage": ""
       }
     ],
     "art": ""
@@ -6921,9 +7025,9 @@
     "feature_duration": "",
     "feature_damage": "",
     "melee_attack": {
-      "name": "Bite (NPC)",
+      "name": "Bite (NPC, Large)",
       "equipped": true,
-      "damage": "1d6",
+      "damage": "2d6",
       "damage_type": "Piercing"
     },
     "ranged_attack": {
@@ -6983,9 +7087,9 @@
     "feature_duration": "",
     "feature_damage": "",
     "melee_attack": {
-      "name": "Bite (NPC)",
+      "name": "Bite (NPC, Large)",
       "equipped": true,
-      "damage": "1d6",
+      "damage": "2d6",
       "damage_type": "Piercing"
     },
     "ranged_attack": {
@@ -7005,7 +7109,7 @@
         "name": "Chitin Plates",
         "type": "Passive",
         "range": "",
-        "effect": "Has additional [[5 * PL]] armor",
+        "effect": "Has an additional 50 Armor.",
         "duration": "",
         "damage": ""
       },
@@ -7045,9 +7149,9 @@
     "feature_duration": "",
     "feature_damage": "",
     "melee_attack": {
-      "name": "Bite (NPC)",
+      "name": "Bite (NPC, Large)",
       "equipped": true,
-      "damage": "1d6",
+      "damage": "2d6",
       "damage_type": "Piercing"
     },
     "ranged_attack": {
@@ -7099,9 +7203,9 @@
     "feature_duration": "1 minute",
     "feature_damage": "",
     "melee_attack": {
-      "name": "Claw (NPC)",
+      "name": "Claw (NPC, Large)",
       "equipped": true,
-      "damage": "1d6",
+      "damage": "2d6",
       "damage_type": "Slashing"
     },
     "ranged_attack": {
@@ -7161,7 +7265,7 @@
         "name": "Impenetrable Armor",
         "type": "Passive",
         "range": "",
-        "effect": "Has additional [[5 * PL]] armor",
+        "effect": "Has an additional 100 Armor.",
         "duration": "",
         "damage": ""
       }
@@ -7313,9 +7417,9 @@
     "feature_duration": "1 minute",
     "feature_damage": "",
     "melee_attack": {
-      "name": "Bite (NPC)",
+      "name": "Bite (NPC, Large)",
       "equipped": true,
-      "damage": "1d6",
+      "damage": "2d6",
       "damage_type": "Piercing"
     },
     "ranged_attack": {
@@ -7460,9 +7564,9 @@
     "feature_duration": "",
     "feature_damage": "",
     "melee_attack": {
-      "name": "Bite (NPC)",
+      "name": "Bite (NPC, Small)",
       "equipped": true,
-      "damage": "1d6",
+      "damage": "1d4",
       "damage_type": "Piercing"
     },
     "ranged_attack": {
@@ -7514,9 +7618,9 @@
     "feature_duration": "",
     "feature_damage": "",
     "melee_attack": {
-      "name": "Bite (NPC)",
+      "name": "Bite (NPC, Large)",
       "equipped": true,
-      "damage": "1d6",
+      "damage": "2d6",
       "damage_type": "Piercing"
     },
     "ranged_attack": {
@@ -7592,7 +7696,7 @@
     "feature_duration": "",
     "feature_damage": "",
     "melee_attack": {
-      "name": "Bite (NPC)",
+      "name": "Bite (NPC, Medium)",
       "equipped": true,
       "damage": "1d6",
       "damage_type": "Piercing"
@@ -7670,7 +7774,7 @@
     "feature_duration": "",
     "feature_damage": "",
     "melee_attack": {
-      "name": "Bite (NPC)",
+      "name": "Bite (NPC, Medium)",
       "equipped": true,
       "damage": "1d6",
       "damage_type": "Piercing"
@@ -7758,10 +7862,10 @@
     "swim": 0,
     "climb": 0,
     "feature_name": "Closed Sky",
-    "feature_type": "Passive",
+    "feature_type": "Action",
     "feature_range": "",
-    "feature_effect": "The sky is closed. Any creature that starts its turn flying must make a Physical check or be Knocked Prone or fall from the air",
-    "feature_duration": "",
+    "feature_effect": "As an Action, close the sky until the end of your next turn. Any creature that starts its turn flying must make a Physical check or be knocked Prone or fall from the air.",
+    "feature_duration": "Until end of your next turn",
     "feature_damage": "",
     "melee_attack": {
       "name": "",
@@ -7784,26 +7888,26 @@
     "features": [
       {
         "name": "Closed Sky",
-        "type": "Passive",
+        "type": "Action",
         "range": "",
-        "effect": "The sky is closed. Any creature that starts its turn flying must make a Physical check or be Knocked Prone or fall from the air",
-        "duration": "",
+        "effect": "As an Action, close the sky until the end of your next turn. Any creature that starts its turn flying must make a Physical check or be knocked Prone or fall from the air.",
+        "duration": "Until end of your next turn",
         "damage": ""
       },
       {
         "name": "Sand Veil",
-        "type": "Passive",
+        "type": "Action",
         "range": "",
-        "effect": "Any creature that starts its turn within long range must make an Observation check or become Blind",
-        "duration": "",
+        "effect": "As an Action, fill the air with sand until the end of your next turn. Any creature that starts its turn within long range must make an Observation check or become Blind.",
+        "duration": "Until end of your next turn",
         "damage": ""
       },
       {
         "name": "Rending Wind",
-        "type": "Passive",
+        "type": "Action",
         "range": "",
-        "effect": "Any non-magical structure or object left in your path takes [[PL]] Slashing damage at the start of every round.",
-        "duration": "",
+        "effect": "As an Action, whip up a rending wind until the end of your next turn. Any non-magical structure or object left in your path takes [[PL]] Slashing damage at the start of every round.",
+        "duration": "Until end of your next turn",
         "damage": ""
       },
       {
@@ -8631,10 +8735,10 @@
     "swim": 0,
     "climb": 0,
     "feature_name": "Summon Reveal",
-    "feature_type": "Passive",
+    "feature_type": "Action",
     "feature_range": "Short",
-    "feature_effect": "While active, all invisible creatures and illusions within short range are revealed and cannot benefit from concealment.",
-    "feature_duration": "",
+    "feature_effect": "As an Action, shine the lantern until the end of your next turn. While it shines, all invisible creatures and illusions within short range are revealed and cannot benefit from concealment.",
+    "feature_duration": "Until end of your next turn",
     "feature_damage": "",
     "melee_attack": {
       "name": "",
@@ -8657,10 +8761,10 @@
     "features": [
       {
         "name": "Summon Reveal",
-        "type": "Passive",
+        "type": "Action",
         "range": "Short",
-        "effect": "While active, all invisible creatures and illusions within short range are revealed and cannot benefit from concealment.",
-        "duration": "",
+        "effect": "As an Action, shine the lantern until the end of your next turn. While it shines, all invisible creatures and illusions within short range are revealed and cannot benefit from concealment.",
+        "duration": "Until end of your next turn",
         "damage": ""
       }
     ],
@@ -8823,9 +8927,9 @@
     "feature_duration": "",
     "feature_damage": "",
     "melee_attack": {
-      "name": "Claw (NPC)",
+      "name": "Claw (NPC, Large)",
       "equipped": true,
-      "damage": "1d6",
+      "damage": "2d6",
       "damage_type": "Slashing"
     },
     "ranged_attack": {
@@ -8862,6 +8966,14 @@
         "type": "Special",
         "range": "",
         "effect": "If you remain motionless near bones, coffins, or crypts, creatures cannot distinguish you from the environment without succeeding on an Observation check.",
+        "duration": "",
+        "damage": ""
+      },
+      {
+        "name": "Undead Resilience",
+        "type": "Passive",
+        "range": "Self",
+        "effect": "Immune to Eclipse damage.",
         "duration": "",
         "damage": ""
       }

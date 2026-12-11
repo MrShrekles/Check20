@@ -80,7 +80,7 @@ What the user has ruled, one line each, with where the rule lives in code. Read 
 - Exception to field wins: a spell effect that lasts (wings for 1 minute, a bell each turn, 24 hours) but has the duration field Instant gets the field set to the text's duration.
 - The condition is Exhaustion, never Exhausted. Condition words not in `data/conditions.json` (Grappled, Restrained, Weakened, Dislocated and the like) are swapped for the nearest real condition.
 - Child of Vassago's Charge is the Beetle Guardian wording (knock Prone in a line); the old +5 damage rule is gone.
-- Monsters have one health pool; the Narrator does not track Armor or Wounds separately for them. A monster heals; it does not gain Armor (2026-12-11).
+- Monsters have one health pool; the Narrator does not track Armor or Wounds separately for them. A monster heals (2026-12-11). Exception: a monster with an Armor feature (Ironhide, Impenetrable Armor and the like) keeps it, as a flat number with no PL formula, easy to add (2026-12-11).
 - Armor is repaired, never healed or regained (2026-12-11).
 - Monster design (2026-12-11): avoid auras and passive negative effects the Narrator must remember on other creatures' turns; give actions instead. High PL monsters act several times a turn, so they get more abilities, not heavier damage.
 - Monster attack damage uses the same standard values as gear (a monster's crossbow hits like a player's). Not too high or too low by PL alone; size may matter (open, proposal pending).
@@ -88,6 +88,13 @@ What the user has ruled, one line each, with where the rule lives in code. Read 
 - Lungless reads "Immune to the Coughing condition. Does not need to breathe."
 - A monster feature with no type: "On hit", "When", "While", "Immune", "Has" and other always-on text is Passive; "As an Action" is Action; reaction wording is Off-Action.
 - Sustenance's Whisper feeds a creature within short range (the field wins).
+- Swarm (2026-12-11), one wording on every swarm: one token is the whole swarm; it fills a reach range area and can move through other creatures; immune to Prone, Pinned and Constrained; single-target attacks deal half damage to it, area attacks full; below half health its attacks deal half damage.
+- Monster natural weapons come by size (2026-12-11): Claw, Bite and Slam (NPC) each have Small, Medium and Large entries in `data/weapons.json`, so size sets the damage, not PL.
+- A monster aura or effect on others' turns becomes an action that lasts until the end of the monster's next turn (2026-12-11).
+- Undead are immune to Eclipse damage (2026-12-11).
+- Spells always need a Spellcasting check when they act on other creatures' magic or devices (2026-12-11).
+- Rewind's Shout undoes a death that happened since the start of the target's last turn; cast on your next turn, it simply works (2026-12-11). Wyrmbreath offers every Elemental damage type.
+- Open, its own pass (Notion Check20 Tasks): no regenerating Armor anywhere (it adds to the Armor total or maximum instead); gear-like body parts (horns) stay Armor; thick hide and the like become extra Wounds. Monster defences beyond Immune (a Check20 vocabulary, not 5e's resist and vulnerable) wait on the user's pick.
 
 - Monster attack names may repeat across monsters (2026-11-28): the same name on the same body plan is familiar and quick for a Narrator. Do not rename for variety. The 2026-11-28 rename (N/monsterbase-attacks.md) stays, but is not a pattern to repeat.
 

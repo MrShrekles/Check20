@@ -237,7 +237,7 @@
     "features": [
       {
         "name": "Ancient Ward",
-        "effect": "At the start of combat, gains [[PL * 2]] temporary armor that lasts until destroyed.",
+        "effect": "At the start of combat, gains 10 temporary Armor that lasts until destroyed.",
         "type": "Passive"
       },
       {
@@ -382,7 +382,7 @@
     "features": [
       {
         "name": "Iron Frame",
-        "effect": "Immune to the Coughing condition. Has additional [[PL * 2]] armor.",
+        "effect": "Immune to the Coughing condition. Has an additional 10 Armor.",
         "type": "Passive"
       },
       {
@@ -589,7 +589,7 @@
       },
       {
         "name": "Dragon Scales",
-        "effect": "Has additional [[PL * 3]] armor. Resistant to the damage type matching its breath weapon.",
+        "effect": "Has an additional 15 Armor. Resistant to the damage type matching its breath weapon.",
         "type": "Passive"
       }
     ]

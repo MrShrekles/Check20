@@ -2,7 +2,7 @@
 
 Nothing in this file is in the data yet. It is a review list. When you approve an item, a later session adds it to `data/spells.json` or `data/monsterbook.json`. I never wrote to the data files.
 
-Round 2 applies your notes. Last Words and Hoardsense are approved and unchanged. Six spells and all 12 monsters are rewritten. Monsters now have one health pool (no Armor or Wounds), no auras or passives that act on other creatures' turns (they are Actions now), and PL / 4 Actions a turn (rounded up, at least 1, as `monsterActions` in `scripts/narrator.js` does), so higher PL monsters get more abilities to choose from, not heavier damage. Group Void is approved for all 12.
+Round 3 applies your rulings of 2026-12-11 (Rewind, Sending, Wyrmbreath, Grave Rot, swarms, Echo Double, natural weapons by size). Round 2 applied your earlier notes. Last Words and Hoardsense are approved and unchanged. Six spells and all 12 monsters are rewritten. Monsters now have one health pool (a flat Armor value only where a feature or a copied sheet gives one), no auras or passives that act on other creatures' turns (they are Actions now), and PL / 4 Actions a turn (rounded up, at least 1, as `monsterActions` in `scripts/narrator.js` does), so higher PL monsters get more abilities to choose from, not heavier damage. Group Void is approved for all 12.
 
 How to approve: tick the box next to a name below, and write any change in a line under it. Unticked items stay out of the data.
 
@@ -36,16 +36,11 @@ How to approve: tick the box next to a name below, and write any change in a lin
 
 ## Open questions for you
 
-1. Wyrmbreath: the element list is the nine Elemental types in damage.json (Acid, Eclipse, Fire, Fluid, Ice, Lightning, Solar, Thunder, Toxic). Trim any (Solar, Eclipse, Thunder)? The data leaves damageType out because the caster picks it.
-2. Grave Rot: undead and constructs are fully unaffected. Half damage instead? And is the spreading rot (1d6 next turn, then 2 turns at Shout) the right size?
-3. Quicken: no Cataclysm added. Want one?
-4. Rewind: undoing a death at Shout (6 Mana), one round only. Keep at 6 or make it a Roar (9)?
-5. Sending: jamming or speaking through a magical device needs a Spellcasting check. Keep that, or drop it?
-6. Echo Double: with no Armor or Wounds on monsters, its copied health is the character's Wounds plus Armor as one pool. OK?
-7. Driftmaw Swarm has no Swarm feature until your swarm proposal. Death Whale's Tail Slam stays 4d6 until the size proposal.
-8. Comet Larva stops at PL 10 and pupates (my call). Null Eel keeps 2d6 for its size.
-9. Orbit Hound's Circle the Prey says its move 'does not provoke'. Is that the right wording for the Provoke rule?
-10. Still open from round 1: terrain is written at the start of each lore as 'Terrain: ...' (monsters have no terrain field), and the old `feature_*` fields are empty in every entry (all features are in `features[]`). Say if either should change.
+1. Grave Rot: is the spreading rot (1d6 next turn, then 2 turns at Shout) the right size?
+2. Quicken: no Cataclysm added. Want one?
+3. Orbit Hound's Circle the Prey says its move 'does not provoke'. Is that the right wording for the Provoke rule?
+4. Death Whale is Environmental, bigger than the Large size entry. Its Tail Slam uses the Large Slam (NPC) value (2d6 Reach). Right, or does the Environmental size get its own entry?
+5. Still open from round 1: terrain is written at the start of each lore as 'Terrain: ...' (monsters have no terrain field), and the old `feature_*` fields are empty in every entry (all features are in `features[]`). Say if either should change.
 
 ---
 
@@ -59,20 +54,20 @@ Shape copied from `data/spells.json` (name, origin, type, manner, transmission, 
 
 Death / Decay / Corpus. A touch that rots living flesh: a big hit, then the rot keeps working.
 
-Changed from the first draft: Armor loss removed (monsters have no Armor to lose). Now a touch spell on living flesh with bigger dice and a rot that spreads.
+Changed from the first draft: Armor loss removed. Now a touch spell on living flesh with bigger dice and a rot that spreads.
 
 - **Whisper** (1 Mana), Touch, Creature Or Object, Instant, 2d4 Eclipse
-  Rot spreads from your hand into whatever you touch. A living creature must make a Physical check or take [[2d4]] Eclipse damage, or half as much on a success. An object of wood, leather, cloth, rope or food is rotted through and falls apart. Magic items and metal are not affected. Undead, constructs and other creatures with no living flesh are unaffected.
+  Rot spreads from your hand into whatever you touch. A living creature must make a Physical check or take [[2d4]] Eclipse damage, or half as much on a success. An object of wood, leather, cloth, rope or food is rotted through and falls apart. Magic items and metal are not affected. Undead are immune (Eclipse). Constructs and other things with no living flesh are unaffected.
 - **Surge** (3 Mana), Touch, Creature, Until the end of its next turn, 3d6 Eclipse
-  Rot sinks into the flesh of a living creature you touch. It must make a Physical check or take [[3d6]] Eclipse damage, and the rot spreads: at the start of its next turn it takes [[1d6]] Eclipse damage again. On a success it takes half as much and the rot does not spread. The rot ends early if the creature receives healing, or if it or an ally spends an Action cutting it out. Undead, constructs and other creatures with no living flesh are unaffected.
+  Rot sinks into the flesh of a living creature you touch. It must make a Physical check or take [[3d6]] Eclipse damage, and the rot spreads: at the start of its next turn it takes [[1d6]] Eclipse damage again. On a success it takes half as much and the rot does not spread. The rot ends early if the creature receives healing, or if it or an ally spends an Action cutting it out. Undead are immune (Eclipse). Constructs and other things with no living flesh are unaffected.
 - **Shout** (6 Mana), Touch, Creature, 1 minute, 4d6 Eclipse
-  Rot takes the whole body of a living creature you touch. It must make a Physical check or take [[4d6]] Eclipse damage and gain the Bleeding condition for 1 minute. The rot spreads: at the start of each of its next 2 turns it takes [[1d6]] Eclipse damage again. On a success it takes half as much, does not bleed and the rot does not spread. A bleeding creature cannot be healed, so the rot ends early only if the creature or an ally spends an Action cutting it out. Undead, constructs and other creatures with no living flesh are unaffected.
+  Rot takes the whole body of a living creature you touch. It must make a Physical check or take [[4d6]] Eclipse damage and gain the Bleeding condition for 1 minute. The rot spreads: at the start of each of its next 2 turns it takes [[1d6]] Eclipse damage again. On a success it takes half as much, does not bleed and the rot does not spread. A bleeding creature cannot be healed, so the rot ends early only if the creature or an ally spends an Action cutting it out. Undead are immune (Eclipse). Constructs and other things with no living flesh are unaffected.
 
 Checked against: No existing spell is a plain Eclipse damage spell. I searched spells.json: the only mention of Eclipse is Teleport (a place a failed teleport can send you). The Ghost monster's Haunt is a 1d6 Eclipse monster spell, not a player spell. The nearest Death spells are Exsanguinate (2 damage that ignores armor and heals you) and Weakness (rotting muscles, melee deals half, no damage). Dark Revival, Bone Bunker raise and build. So Grave Rot is the first Eclipse damage spell, and the flesh theme (living creatures only, rot that spreads, Bleeding) keeps it apart from Exsanguinate's blood drain.
 
 Power compared: Touch range earns about double the dice of ranged spells of the same tier: Whisper 2d4 (ranged Whispers are 1d6), Surge 3d6 (Toll of Time, Aquata and Eruption are 2d6), Shout 4d6 (Toll of Time is 3d6, Gravity 3d6; Razor's medium line is 6d6). The rot adds [[1d6]] next turn at Surge (about 14 total) and [[1d6]] on each of 2 turns at Shout (about 21 total, equal to Razor's 6d6 but on one creature, and it needs a touch). Armor loss is gone, so the old Armor rider is not needed.
 
-Flag: Undead and constructs are fully unaffected, not reduced. Say if you would rather they take half. Bleeding is a real condition (cannot recover wounds or receive healing, 1 minute).
+Note: Undead are immune to Eclipse damage by ruling, and constructs and other non-living things have no living flesh for the rot to take. Bleeding is a real condition (cannot recover wounds or receive healing, 1 minute).
 
 ```json
 {
@@ -88,7 +83,7 @@ Flag: Undead and constructs are fully unaffected, not reduced. Say if you would 
       "target": "Creature Or Object",
       "area": "",
       "duration": "Instant",
-      "effect": "Rot spreads from your hand into whatever you touch. A living creature must make a Physical check or take [[2d4]] Eclipse damage, or half as much on a success. An object of wood, leather, cloth, rope or food is rotted through and falls apart. Magic items and metal are not affected. Undead, constructs and other creatures with no living flesh are unaffected.",
+      "effect": "Rot spreads from your hand into whatever you touch. A living creature must make a Physical check or take [[2d4]] Eclipse damage, or half as much on a success. An object of wood, leather, cloth, rope or food is rotted through and falls apart. Magic items and metal are not affected. Undead are immune (Eclipse). Constructs and other things with no living flesh are unaffected.",
       "cost": 1,
       "damage": "2d4",
       "damageType": "Eclipse"
@@ -99,7 +94,7 @@ Flag: Undead and constructs are fully unaffected, not reduced. Say if you would 
       "target": "Creature",
       "area": "",
       "duration": "Until the end of its next turn",
-      "effect": "Rot sinks into the flesh of a living creature you touch. It must make a Physical check or take [[3d6]] Eclipse damage, and the rot spreads: at the start of its next turn it takes [[1d6]] Eclipse damage again. On a success it takes half as much and the rot does not spread. The rot ends early if the creature receives healing, or if it or an ally spends an Action cutting it out. Undead, constructs and other creatures with no living flesh are unaffected.",
+      "effect": "Rot sinks into the flesh of a living creature you touch. It must make a Physical check or take [[3d6]] Eclipse damage, and the rot spreads: at the start of its next turn it takes [[1d6]] Eclipse damage again. On a success it takes half as much and the rot does not spread. The rot ends early if the creature receives healing, or if it or an ally spends an Action cutting it out. Undead are immune (Eclipse). Constructs and other things with no living flesh are unaffected.",
       "cost": 3,
       "damage": "3d6",
       "damageType": "Eclipse"
@@ -110,7 +105,7 @@ Flag: Undead and constructs are fully unaffected, not reduced. Say if you would 
       "target": "Creature",
       "area": "",
       "duration": "1 minute",
-      "effect": "Rot takes the whole body of a living creature you touch. It must make a Physical check or take [[4d6]] Eclipse damage and gain the Bleeding condition for 1 minute. The rot spreads: at the start of each of its next 2 turns it takes [[1d6]] Eclipse damage again. On a success it takes half as much, does not bleed and the rot does not spread. A bleeding creature cannot be healed, so the rot ends early only if the creature or an ally spends an Action cutting it out. Undead, constructs and other creatures with no living flesh are unaffected.",
+      "effect": "Rot takes the whole body of a living creature you touch. It must make a Physical check or take [[4d6]] Eclipse damage and gain the Bleeding condition for 1 minute. The rot spreads: at the start of each of its next 2 turns it takes [[1d6]] Eclipse damage again. On a success it takes half as much, does not bleed and the rot does not spread. A bleeding creature cannot be healed, so the rot ends early only if the creature or an ally spends an Action cutting it out. Undead are immune (Eclipse). Constructs and other things with no living flesh are unaffected.",
       "cost": 6,
       "damage": "4d6",
       "damageType": "Eclipse"
@@ -230,22 +225,21 @@ Flag: I did not add a Cataclysm: Storm already ends in a payback and a bigger ve
 
 - [ ] Approve
 
-Chrono / Domineer / Material. Time runs back a little: a whole object, repaired Armor, and one turn back for a creature, even from death.
+Chrono / Domineer / Material. Time runs back a little: a whole object, repaired Armor, and one turn back for a creature, even from death since its last turn.
 
-Changed from the first draft: Surge now repairs Armor. Shout can also undo a death, but only within a turn.
+Changed from the first draft: Surge now repairs Armor. Shout can also undo a death that happened since the start of the target's last turn, cast as an Action on your turn.
 
 - **Whisper** (1 Mana), Touch, Object, Instant
   Touch a mundane object that was broken, torn, spilled or scattered within the last minute. Time runs back for it and it is whole again. It does not work on creatures or magic items.
 - **Surge** (3 Mana), Touch, Creature, Instant
   The Armor a creature you touch is wearing runs back to when it was whole. It repairs [[2d6]] Armor, up to its maximum.
 - **Shout** (6 Mana), Short, Creature, Instant
-  Casting this is an Action. A willing creature within short range, or the body of one that died, returns to the space it occupied at the start of its last turn and loses every condition it gained since then. If the creature died since the start of its last turn and you cast this before the end of the next turn after it died, it returns alive with the Wounds it had at the start of that turn, and the Death condition is undone. A creature dead longer than that cannot be rewound. A living creature does not get its lost Wounds back.
+  Casting this is an Action on your turn. A willing creature within short range, or the body of one that died, returns to the space it occupied at the start of its last turn and loses every condition it gained since then. If it died since the start of its last turn, it returns alive with the Wounds it had then, and the Death condition is undone. A living creature does not get its lost Wounds back.
 
-Checked against: Chrono: Forethought gets an item you 'forgot' to pack, Imprison, Summon Chronoform, Toll of Time. None undoes damage, conditions or death. This is time running back for one turn, not resurrection. Resurrection that returns someone as themselves stays Divine by ruling, so a creature dead for more than a turn cannot be rewound. You OKed undoing a death only within a turn.
+Checked against: Chrono: Forethought gets an item you 'forgot' to pack, Imprison, Summon Chronoform, Toll of Time. None undoes damage, conditions or death. This is time, not resurrection (that stays Divine).
 
 Power compared: Surge repairs [[2d6]] Armor (avg 7). Compare Defend (Void, free Light Whisper: 1d4 Armor until end of next turn), the Press On Armor repair (1d6 + Crafting) and Barrier (45 Armor on an object at Surge). Shout removes only conditions gained since the start of the creature's last turn, and a death only if it is that fresh. Cleanse (Pure) only reduces curses and removes disease, so it is a different job.
 
-Flag: Undoing a death at Shout (6 Mana) is cheap for what it does; the one-round limit is the cost. Say if it should be a Roar (9).
 
 ```json
 {
@@ -279,7 +273,7 @@ Flag: Undoing a death at Shout (6 Mana) is cheap for what it does; the one-round
       "target": "Creature",
       "area": "",
       "duration": "Instant",
-      "effect": "Casting this is an Action. A willing creature within short range, or the body of one that died, returns to the space it occupied at the start of its last turn and loses every condition it gained since then. If the creature died since the start of its last turn and you cast this before the end of the next turn after it died, it returns alive with the Wounds it had at the start of that turn, and the Death condition is undone. A creature dead longer than that cannot be rewound. A living creature does not get its lost Wounds back.",
+      "effect": "Casting this is an Action on your turn. A willing creature within short range, or the body of one that died, returns to the space it occupied at the start of its last turn and loses every condition it gained since then. If it died since the start of its last turn, it returns alive with the Wounds it had then, and the Death condition is undone. A living creature does not get its lost Wounds back.",
       "cost": 6
     }
   ]
@@ -305,7 +299,7 @@ Checked against: Dragon already has Whiptail (tail swipe), Dreadwing (wings), Ch
 
 Power compared: Whisper 1d6 matches Summon Dragon's breath (1d6, 15 ft line) and the 1d6 Whispers of Toll of Time and Judgment. Surge 2d6 matches Toll of Time, Aquata and Eruption. Shout 3d6 matches Toll of Time and Gravity, with a medium line; the free second breath makes two 3d6 lines (about 21 in total), level with Razor's 6d6 medium line. Everything is half on a success, so no tier outdamages its peers.
 
-Flag: damageType is left out of the data because the caster picks it at cast, as Summon Dragon does. If a tool needs one type, say so and I will split it into nine spells or add a field. Say if Eclipse, Solar, Thunder or Toxic should come off the list.
+Flag: damageType is left out of the data because the caster picks it at cast, as Summon Dragon does. If a tool needs one type, say so and I will split it into nine spells or add a field. Every Elemental damage type stays on the list, by your ruling.
 
 ```json
 {
@@ -472,20 +466,20 @@ Flag: Overlap with Pure Discern (reveals illusions) is the main thing to rule on
 
 Arcane / Domineer / Aether. Reach into radios, telephones and every other way the world talks: listen, speak through, jam, tap a network.
 
-Changed from the first draft: Reworked to work through radios, telephones and other communication devices.
+Changed from the first draft: Reworked to work through radios, telephones and other communication devices. Every tier needs a Spellcasting check when it acts on a device that is not yours, as spells always do when they act on other creatures' magic or devices.
 
 - **Whisper** (1 Mana), Medium, Device, 1 minute
-  Listen in on any radio, telephone, Vox-Pair or other communication device within medium range, switched on or not. For 1 minute you hear what it carries, as if you held it. You can listen but not speak or be heard.
+  Listen in on any radio, telephone, Vox-Pair or other communication device within medium range, switched on or not. If the device is not yours, make a Spellcasting check; on a failure you hear nothing. On a success, for 1 minute you hear what it carries, as if you held it. You can listen but not speak or be heard.
 - **Surge** (3 Mana), Long, Device, 1 minute
-  Speak through any radio, speaker, telephone or other communication device within long range, so that whoever listens to it hears you, in your own voice or any voice you have heard. Or jam one: it carries only static for 1 minute. A magical device (Sending Stones, a Runecaller, a Hextell and the like) only gives way if you succeed on a Spellcasting check.
+  Speak through any radio, speaker, telephone or other communication device within long range, so that whoever listens to it hears you, in your own voice or any voice you have heard. Or jam one: it carries only static for 1 minute. If the device is not yours, or is magical (Sending Stones, a Runecaller, a Hextell and the like), you must succeed on a Spellcasting check or it is unaffected.
 - **Shout** (6 Mana), Known, Network, 10 Minutes
-  Tap a whole network you know of on this plane: a radio band, a telephone or telegraph exchange, a Storm Line, a Skellephone hub or the like. For 10 minutes you can hear every device on it, speak to every device on it at once, or broadcast to every device in one district. You can also trace any one speaker on it to the device and place they are using.
+  Tap a whole network you know of on this plane: a radio band, a telephone or telegraph exchange, a Storm Line, a Skellephone hub or the like. If the network is not yours, you must succeed on a Spellcasting check or nothing happens. For 10 minutes you can hear every device on it, speak to every device on it at once, or broadcast to every device in one district. You can also trace any one speaker on it to the device and place they are using.
 
 Checked against: The world already has communication devices. items.json has a Communication category: Vox-Pair (Tech: 'Matched earpiece and transceiver... Press to transmit to any paired unit on the same frequency'), Crystal Relay ('Intercepts a given band'), Storm Line (Chaos: 'Broadcasts to every user at once'), Skellephone ('heard by every other Skellephone on the same hub'), Sending Stones (Nature), Runecaller, Hextell, Wyrmvoice, Windcaller, Mana Thread, Echo Line and Clarion Censor. Gramophone Records and a Gramophone exist, and worldbuilding.json lists jobs such as Radio Announcer, Radio Broadcaster, Telegraph Operator, Telephone Operator and Technomancer. There is no written tech level, but the setting reads like the 1920s: radio, telegraph, telephone, gramophone, firearms and machines (Tech origin). The glossary has no entry for radios. A mage who wants plain messages would use those, so Sending now works through them. The old telepathic message and link are gone.
 
 Power compared: No damage. Shout at Known range for 6 Mana matches Pure Discern's Shout (observe a familiar distant place for 1 minute) and Teleport's Known range. Whisper listens only; Surge speaks or jams one device; Shout is a whole network.
 
-Flag: Jamming and speaking through a magical device needs a Spellcasting check, so Sending Stones and the like are not defeated for free. Say if you want that rule dropped or made a contested check.
+Note: The Spellcasting check is kept for magical devices and now applies whenever the spell acts on a device that is not yours (ruled: spells always need one when they act on other creatures' magic or devices).
 
 ```json
 {
@@ -501,7 +495,7 @@ Flag: Jamming and speaking through a magical device needs a Spellcasting check, 
       "target": "Device",
       "area": "",
       "duration": "1 minute",
-      "effect": "Listen in on any radio, telephone, Vox-Pair or other communication device within medium range, switched on or not. For 1 minute you hear what it carries, as if you held it. You can listen but not speak or be heard.",
+      "effect": "Listen in on any radio, telephone, Vox-Pair or other communication device within medium range, switched on or not. If the device is not yours, make a Spellcasting check; on a failure you hear nothing. On a success, for 1 minute you hear what it carries, as if you held it. You can listen but not speak or be heard.",
       "cost": 1
     },
     {
@@ -510,7 +504,7 @@ Flag: Jamming and speaking through a magical device needs a Spellcasting check, 
       "target": "Device",
       "area": "",
       "duration": "1 minute",
-      "effect": "Speak through any radio, speaker, telephone or other communication device within long range, so that whoever listens to it hears you, in your own voice or any voice you have heard. Or jam one: it carries only static for 1 minute. A magical device (Sending Stones, a Runecaller, a Hextell and the like) only gives way if you succeed on a Spellcasting check.",
+      "effect": "Speak through any radio, speaker, telephone or other communication device within long range, so that whoever listens to it hears you, in your own voice or any voice you have heard. Or jam one: it carries only static for 1 minute. If the device is not yours, or is magical (Sending Stones, a Runecaller, a Hextell and the like), you must succeed on a Spellcasting check or it is unaffected.",
       "cost": 3
     },
     {
@@ -519,7 +513,7 @@ Flag: Jamming and speaking through a magical device needs a Spellcasting check, 
       "target": "Network",
       "area": "",
       "duration": "10 Minutes",
-      "effect": "Tap a whole network you know of on this plane: a radio band, a telephone or telegraph exchange, a Storm Line, a Skellephone hub or the like. For 10 minutes you can hear every device on it, speak to every device on it at once, or broadcast to every device in one district. You can also trace any one speaker on it to the device and place they are using.",
+      "effect": "Tap a whole network you know of on this plane: a radio band, a telephone or telegraph exchange, a Storm Line, a Skellephone hub or the like. If the network is not yours, you must succeed on a Spellcasting check or nothing happens. For 10 minutes you can hear every device on it, speak to every device on it at once, or broadcast to every device in one district. You can also trace any one speaker on it to the device and place they are using.",
       "cost": 6
     }
   ]
@@ -530,7 +524,7 @@ Flag: Jamming and speaking through a magical device needs a Spellcasting check, 
 
 # Part 2: Void monsters
 
-Shape copied from `data/monsterbook.json`. Origin written as "Void, X" for dual origins. Rarity lowercase, origins and environments capitalised. Feature types are Action, Half Action, Off-Action, Passive, Special. Damage is dice only. Art is empty. Monsters have one health pool: no Armor, no Wounds, they heal. Nothing here acts on another creature's turn as a passive or aura; what used to be one is an Action, Half Action or Off-Action the Narrator chooses. Every monster keeps Solar Vulnerability (a self-only trait). Lungless reads "Immune to the Coughing condition. Does not need to breathe." everywhere.
+Shape copied from `data/monsterbook.json`. Origin written as "Void, X" for dual origins. Rarity lowercase, origins and environments capitalised. Feature types are Action, Half Action, Off-Action, Passive, Special. Damage is dice only. Art is empty. Monsters have one health pool and they heal; a flat Armor value is allowed where a feature or a copied sheet gives one. Claw, Bite and Slam attacks use the size-based NPC weapons (Small 1d4, Medium 1d6, Large 2d6 Reach), written like 'Bite (NPC, Large)'. Nothing here acts on another creature's turn as a passive or aura; what used to be one is an Action, Half Action or Off-Action the Narrator chooses. Every monster keeps Solar Vulnerability (a self-only trait). Lungless reads "Immune to the Coughing condition. Does not need to breathe." everywhere.
 
 PL spread: 1, 2, 3, 4, 5, 6, 7, 8, 12, 14, 16, 24 (Null Eel moved from 10 to 7).
 
@@ -542,7 +536,7 @@ Void, Death | group Void | Environmental | legendary | Prime, Eclipse, Void | So
 
 PL 24 (Physical 18, Mental 6), 6 Actions per turn. Walk 0, Fly 20, Swim 0, Climb 0. Motivation: Follow the brightest light and swallow it.
 
-Attacks: Melee: Tail Slam 4d6 Impact
+Attacks: Melee: Tail Slam (Slam (NPC, Large)) 2d6 Impact, Reach
 
 Features:
 
@@ -560,7 +554,7 @@ Description: A colossal pale leviathan drifting through the sky, held aloft by v
 
 Lore: Terrain: Eclipse skies and open plains. Death Whales follow light. On its turn a Whale flies toward the brightest light it can see. When one migrates over a settlement, the people dim their lamps and bar their windows, because it dives toward whatever shines and swallows whole sections of terrain, structures, creatures and light together. What it swallows is not digested. It is simply gone, until the whale is.
 
-Design note: PL 24 is the new top (the book tops out at 20) and Environmental is the Whale's size (300 to 2000 ft). PL 24 means 6 Actions a turn, so it gets 7 things to choose from instead of heavy damage. Tail Slam stays 4d6 (avg 14) for now; damage may rise with the size proposal. Light Hunger is gone as a rule: the Whale flies toward the brightest light is a behaviour note in the lore. The swallow damage moved off the victim's turn into Stomach Dark, an Action the Whale chooses. Checks 18/6 pass the usual 15 cap; that cap is for characters and the book's Dragon is 12/8. Hollow Wound and Realm Slip left off on purpose.
+Design note: PL 24 is the new top (the book tops out at 20) and Environmental is the Whale's size (300 to 2000 ft). PL 24 means 6 Actions a turn, so it gets 7 things to choose from instead of heavy damage. Tail Slam is the Large Slam (NPC) value, 2d6 Reach, the biggest size entry; its danger is the swallow and its 6 Actions, not the slam. Light Hunger is gone as a rule: the Whale flies toward the brightest light is a behaviour note in the lore. The swallow damage moved off the victim's turn into Stomach Dark, an Action the Whale chooses. Checks 18/6 pass the usual 15 cap; that cap is for characters and the book's Dragon is 12/8. Hollow Wound and Realm Slip left off on purpose.
 
 ```json
 {
@@ -590,7 +584,7 @@ Design note: PL 24 is the new top (the book tops out at 20) and Environmental is
   "melee_attack": {
     "name": "Tail Slam",
     "equipped": true,
-    "damage": "4d6",
+    "damage": "2d6",
     "damage_type": "Impact"
   },
   "ranged_attack": {
@@ -953,7 +947,7 @@ Void | group Void | Large | rare | Prime, Void | Solitary
 
 PL 7 (Physical 5, Mental 2), 2 Actions per turn. Walk 0, Fly 0, Swim 60, Climb 0. Motivation: Swallow whatever drifts into its outline.
 
-Attacks: Melee: Null Bite 2d6 Eclipse
+Attacks: Melee: Null Bite (Bite (NPC, Large)) 2d6 Eclipse, Reach
 
 Features:
 
@@ -969,7 +963,7 @@ Description: A long eel-shaped hole in the water, ringed by a faint bright edge 
 
 Lore: Terrain: the deep ocean. A Null Eel is not made of anything. Whatever it touches loses its footing in the world and everything hits it harder. Deep-sea crews call a patch of fishless, silent water a hole and steer away.
 
-Design note: PL 7 (Physical 5, Mental 2) gives 2 Actions a turn. Null Bite stays 2d6 (avg 7, a little over PL/2 + 2 = 5.5) because it is Large; it is also its only damage. Null Touch now allows a Physical check to resist Exposed. Drag Under gives the second action something to do. Eclipse is the nearest normal damage type to 'a hole'.
+Design note: PL 7 (Physical 5, Mental 2) gives 2 Actions a turn. Null Bite is the Large Bite (NPC) value, 2d6 Reach; it is also its only damage. Null Touch now allows a Physical check to resist Exposed. Drag Under gives the second action something to do. The damage type stays Eclipse, the nearest normal type to 'a hole'.
 
 ```json
 {
@@ -1084,7 +1078,7 @@ Void, Malform | group Void | Medium | uncommon | Prime, Void | Mindless
 
 PL 8 (Physical 6, Mental 2), 2 Actions per turn. Walk 0, Fly 25, Swim 0, Climb 0. Motivation: Bite holes in everything.
 
-Attacks: Melee: Gaping Bite 2d6 Piercing
+Attacks: Melee: Gaping Bite (Bite (NPC, Medium)) 1d6 Piercing
 
 Features:
 
@@ -1099,7 +1093,7 @@ Description: A wet, lipless mouth hanging in the air with nothing around it: no 
 
 Lore: Terrain: underground. A Gapjaw bites holes in walls, floors, ceilings and people, and the holes stay. Miners who find one wall with a neat round gap leave the mine. A person who survives a bite has a round scar through which you can see their back.
 
-Design note: PL 8 gives 2 Actions a turn: bite, Bite a Hole, or Gape. Best attack Gaping Bite 2d6 avg 7 against PL/2 + 2 = 6. Hollow Wound is reworded plainly and still only concerns what the players lose. Sickened is not a condition, so Gapjaw has Lungless as before; tell me if you want a Sickened condition added.
+Design note: PL 8 gives 2 Actions a turn: bite, Bite a Hole, or Gape. Gaping Bite is the Medium Bite (NPC) value, 1d6: size sets natural weapon damage, not PL. Hollow Wound is reworded plainly and still only concerns what the players lose. Sickened is not a condition, so Gapjaw has Lungless as before; tell me if you want a Sickened condition added.
 
 ```json
 {
@@ -1129,7 +1123,7 @@ Design note: PL 8 gives 2 Actions a turn: bite, Bite a Hole, or Gape. Best attac
   "melee_attack": {
     "name": "Gaping Bite",
     "equipped": true,
-    "damage": "2d6",
+    "damage": "1d6",
     "damage_type": "Piercing"
   },
   "ranged_attack": {
@@ -1319,12 +1313,12 @@ Void | group Void | Small | common | Prime, Void | Mindless
 
 PL 2 (Physical 1, Mental 1), 1 Action per turn. Walk 0, Fly 25, Swim 0, Climb 0. Motivation: Eat mana.
 
-Attacks: Melee: Nibble 1d4 Piercing
+Attacks: Melee: Nibble (Bite (NPC, Small)) 1d4 Piercing
 
 Features:
 
 - **Lungless**, Passive. Immune to the Coughing condition. Does not need to breathe.
-- **Weightless**, Passive. Immune to the Prone and Pinned conditions.
+- **Swarm**, Passive. One token is the whole swarm. It fills a reach range area and can move through other creatures. Immune to the Prone, Pinned and Constrained conditions. Single-target attacks deal half damage to it; area attacks deal full damage. Below half health, its attacks deal half damage.
 - **Mana Eaters**, Action (Reach). Each creature within reach range that has Mana must make a Spirit check or lose 1 Mana.
 - **Solar Vulnerability**, Passive (Self). Take double damage from Solar damage.
 
@@ -1332,7 +1326,7 @@ Description: A drifting cloud of small floating mouths, each no bigger than a fi
 
 Lore: Terrain: mountain peaks. Driftmaws eat mana. Climbers say you can tell one is near because your spells feel thinner and your lantern's magic dims. Casters near a swarm find their Mana running out on its own.
 
-Design note: Swarm rules pending the user's swarm proposal. The Swarm feature is left off until then. PL 2 gives 1 Action a turn. Best attack Nibble 1d4 avg 2.5 against PL/2 + 2 = 3. Mana Eaters is now an Action, not a start-of-turn aura, and is kept to reach range because a short range drain on a whole party at PL 2 would be too much. One Mana per use is the smallest meaningful loss.
+Design note: The Swarm feature is the ruled swarm wording. Weightless is dropped because Swarm already makes it immune to Prone and Pinned. PL 2 gives 1 Action a turn. Best attack Nibble 1d4 avg 2.5 against PL/2 + 2 = 3. Mana Eaters is now an Action, not a start-of-turn aura, and is kept to reach range because a short range drain on a whole party at PL 2 would be too much. One Mana per use is the smallest meaningful loss.
 
 ```json
 {
@@ -1387,10 +1381,10 @@ Design note: Swarm rules pending the user's swarm proposal. The Swarm feature is
       "damage": ""
     },
     {
-      "name": "Weightless",
+      "name": "Swarm",
       "type": "Passive",
       "range": "",
-      "effect": "Immune to the Prone and Pinned conditions.",
+      "effect": "One token is the whole swarm. It fills a reach range area and can move through other creatures. Immune to the Prone, Pinned and Constrained conditions. Single-target attacks deal half damage to it; area attacks deal full damage. Below half health, its attacks deal half damage.",
       "duration": "",
       "damage": ""
     },
@@ -1545,7 +1539,7 @@ Void | group Void | Medium | uncommon | Prime, Void | Pack Hunter
 
 PL 5 (Physical 4, Mental 1), 2 Actions per turn. Walk 50, Fly 0, Swim 0, Climb 0. Motivation: Circle prey and pull it in.
 
-Attacks: Melee: Orbit Bite 2d4 Piercing
+Attacks: Melee: Orbit Bite (Bite (NPC, Medium)) 1d6 Piercing
 
 Features:
 
@@ -1560,7 +1554,7 @@ Description: A lean dog-shaped creature the colour of a night sky, with a faint 
 
 Lore: Terrain: the desert. An Orbit Hound circles its prey and pulls it in like gravity, so you cannot outrun it. Travellers say there is no hiding from it, only getting closer.
 
-Design note: PL 5 gives 2 Actions a turn: bite, pull, or circle. Best attack Orbit Bite 2d4 avg 5 against PL/2 + 2 = 4.5. Gravity Leash lost its lasting Mark and start-of-turn pull, which the Narrator would have to remember; it is now one Action on one creature. Weightless is shared with Driftmaw Swarm so the same name always reads the same. Circle the Prey avoids the Provoke rule by wording; check it reads right.
+Design note: PL 5 gives 2 Actions a turn: bite, pull, or circle. Orbit Bite is the Medium Bite (NPC) value, 1d6: size sets natural weapon damage, not PL. Gravity Leash lost its lasting Mark and start-of-turn pull, which the Narrator would have to remember; it is now one Action on one creature. Circle the Prey avoids the Provoke rule by wording; check it reads right.
 
 ```json
 {
@@ -1590,7 +1584,7 @@ Design note: PL 5 gives 2 Actions a turn: bite, pull, or circle. Best attack Orb
   "melee_attack": {
     "name": "Orbit Bite",
     "equipped": true,
-    "damage": "2d4",
+    "damage": "1d6",
     "damage_type": "Piercing"
   },
   "ranged_attack": {
@@ -1667,7 +1661,7 @@ Void, Elemental | group Void | Small | rare | Prime, Void | Solitary
 
 PL 1 (Physical 1, Mental 0), 1 Action per turn. Walk 15, Fly 0, Swim 0, Climb 0. Motivation: Hatch, feed, grow.
 
-Attacks: Melee: Cinder Nip 1d4 Fire
+Attacks: Melee: Cinder Nip (Bite (NPC, Small)) 1d4 Fire
 
 Features:
 
@@ -1680,7 +1674,7 @@ Description: A pale, soft grub the size of a cat, with a glowing seam along its 
 
 Lore: Terrain: volcanic craters. A Comet Larva falls as a glowing rock, hatches and keeps growing. Left alone for an hour, it is stronger. Left alone for ten hours, it is a disaster, and then it stops growing and pupates into something else. Locals who see a falling star near a crater do not go to look.
 
-Design note: PL 1 at hatching (the low end of the book), capped at PL 10. My call: at the cap it stops and pupates (what it becomes is the Narrator's). Best attack Cinder Nip 1d4 avg 2.5 against PL/2 + 2 = 2.5. Growing Hunger is the spark. PL 1 gives 1 Action a turn, so I kept it plain.
+Design note: PL 1 at hatching (the low end of the book), capped at PL 10. At the cap it stops and pupates (what it becomes is the Narrator's). Best attack Cinder Nip 1d4 avg 2.5 against PL/2 + 2 = 2.5. Growing Hunger is the spark. PL 1 gives 1 Action a turn, so I kept it plain.
 
 ```json
 {
@@ -1888,7 +1882,7 @@ Attacks: Melee: Mirrored Weapon 2d4 Slashing
 
 Features:
 
-- **Borrowed Self**, Special. When it steps out of the dark, it copies one party member: the same checks (the PL is theirs), weapons, spells, Mana and every immunity they have. Its health is that character's Wounds and Armor added together as one pool. Use their sheet in place of the listed attack. It has none of their memories, contacts or class resources.
+- **Borrowed Self**, Special. When it steps out of the dark, it copies one party member: the same checks (the PL is theirs), weapons, spells, Mana and every immunity they have. Its health is that character's Wounds (maximum), and it has their Armor as a flat Armor value. Use their sheet in place of the listed attack. It has none of their memories, contacts or class resources.
 - **Wear Their Face**, Action (Short). One creature within short range must make a Mental check or gain the Confused condition until the end of its next turn, unsure which of you is real.
 - **No Memories**, Passive. You have none of the original's memories, secrets or loyalty. You cannot spend loyalty and do not know anyone's name unless told.
 - **Hollow Mind**, Passive. Immune to Psychic damage.
@@ -1899,7 +1893,7 @@ Description: An exact copy of someone in the party, stepping out of the dark as 
 
 Lore: Terrain: ruins. The Echo Double has the stats of the person it copies and none of their memories. It does not know your name, your debts or your friends. It knows only that it is you, and that there is only room for one of you.
 
-Design note: PL 6 as a stand-in; the real PL is the copied character's, and so is the number of Actions (PL / 4). 6 matches Summon Chronoform's PL 6 version of yourself. Mirrored Weapon 2d4 avg 5 against PL/2 + 2 = 5 is a placeholder for the original's sheet. Monsters keep no separate Armor or Wounds, so the copy's health is their Wounds plus Armor as one pool; say if you want a different rule. Wear Their Face gives it one choice of its own when the copied sheet has no spare actions.
+Design note: PL 6 as a stand-in; the real PL is the copied character's, and so is the number of Actions (PL / 4). 6 matches Summon Chronoform's PL 6 version of yourself. Mirrored Weapon 2d4 avg 5 against PL/2 + 2 = 5 is a placeholder for the original's sheet. The copy's health is the character's Wounds (maximum) and it has their Armor as a flat Armor value (monsters may now have one); the monster data has no Armor field yet, so it lives in the Borrowed Self text. Wear Their Face gives it one choice of its own when the copied sheet has no spare actions.
 
 ```json
 {
@@ -1949,7 +1943,7 @@ Design note: PL 6 as a stand-in; the real PL is the copied character's, and so i
       "name": "Borrowed Self",
       "type": "Special",
       "range": "",
-      "effect": "When it steps out of the dark, it copies one party member: the same checks (the PL is theirs), weapons, spells, Mana and every immunity they have. Its health is that character's Wounds and Armor added together as one pool. Use their sheet in place of the listed attack. It has none of their memories, contacts or class resources.",
+      "effect": "When it steps out of the dark, it copies one party member: the same checks (the PL is theirs), weapons, spells, Mana and every immunity they have. Its health is that character's Wounds (maximum), and it has their Armor as a flat Armor value. Use their sheet in place of the listed attack. It has none of their memories, contacts or class resources.",
       "duration": "",
       "damage": ""
     },

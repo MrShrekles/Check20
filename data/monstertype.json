@@ -4256,7 +4256,7 @@
       "name": "Bearform",
       "description": "Bulky and enraged, these forms crush opposition with brute force.",
       "featureName": "Ursine Shift",
-      "featureEffect": "Shift into a bear form one size larger than your original form. While in this form gain armor and damage equal to double your PL",
+      "featureEffect": "Shift into a bear form one size larger than your original form. While in this form gain 12 Armor and damage equal to double your PL",
       "featureAction": "Action",
       "featureRange": "Self",
       "featureDuration": "1 minute",
