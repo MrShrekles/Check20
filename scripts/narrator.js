@@ -364,11 +364,7 @@ function buildMinionCardHtml(m) {
         </div>`;
     };
 
-    const monFeats = [];
-    if (mon?.feature_name) monFeats.push({ name: mon.feature_name, type: mon.feature_type || '', range: mon.feature_range || '', effect: mon.feature_effect || '' });
-    if (Array.isArray(mon?.features)) mon.features.forEach(f => {
-        if (f.name && f.name !== mon.feature_name) monFeats.push({ name: f.name, type: f.type || '', range: f.range || '', effect: f.effect || '' });
-    });
+    const monFeats = mon ? monsterFeatureList(mon) : [];
     const featsHtml = monFeats.map((f, fi) => `
         <div class="gen-mon-feature">
             <div class="gen-mon-feature-head">
@@ -653,11 +649,7 @@ function renderCharacters() {
                 if (!atk?.name) return;
                 entry = monsterAttackEntry(mon, atk, btn.dataset.atkType);
             } else if (btn.dataset.featIdx !== undefined) {
-                const feats = [];
-                if (mon.feature_name) feats.push({ name: mon.feature_name, type: mon.feature_type || '', range: mon.feature_range || '', effect: mon.feature_effect || '' });
-                if (Array.isArray(mon.features)) mon.features.forEach(f => {
-                    if (f.name && f.name !== mon.feature_name) feats.push({ name: f.name, type: f.type || '', range: f.range || '', effect: f.effect || '' });
-                });
+                const feats = monsterFeatureList(mon);
                 const f = feats[parseInt(btn.dataset.featIdx, 10)];
                 if (!f) return;
                 entry = { type: 'feature', name: f.name, tags: [f.type, f.range].filter(Boolean), desc: subPL(f.effect, mon.pl), time: chatTimestamp(), diceRolls: [] };
@@ -2308,12 +2300,9 @@ document.getElementById('mon-cast-go')?.addEventListener('click', () => {
 // The buttons inside are handled by a delegated listener, so it works anywhere.
 
 function monsterFeatureList(m) {
-    const feats = [];
-    if (m.feature_name) feats.push({ name: m.feature_name, type: m.feature_type || '', range: m.feature_range || '', effect: m.feature_effect || '' });
-    if (Array.isArray(m.features)) m.features.forEach(f => {
-        if (f.name && f.name !== m.feature_name) feats.push({ name: f.name, type: f.type || '', range: f.range || '', effect: f.effect || '' });
-    });
-    return feats;
+    // The main feature is in the list once whether or not `features` holds a copy (check20/monsterfeatures.js).
+    return window.Check20.monsterFeatureList(m).filter(f => f.name)
+        .map(f => ({ name: f.name, type: f.type || '', range: f.range || '', effect: f.effect || '' }));
 }
 
 function monsterStatblockHtml(m) {

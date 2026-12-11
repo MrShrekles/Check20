@@ -2,7 +2,7 @@
   {
     "name": "Switchyard Warden",
     "baseType": "Animaton",
-    "origin": "tech",
+    "origin": "Tech",
     "description": "Rail-bound constructs stuck in an eternal loop of scheduling enforcement.",
     "size": "Medium",
     "rarity": "common",
@@ -27,14 +27,14 @@
         "name": "Command Repeat",
         "effect": "Using the same ability on consecutive turns grants +2 to related checks.",
         "range": "Melee",
-        "type": "passive"
+        "type": "Passive"
       }
     ]
   },
   {
     "name": "Sanctifier Drone",
     "baseType": "Animaton",
-    "origin": "divine",
+    "origin": "Divine",
     "description": "Etched with holy scripts, these drones purge anything flagged as 'unclean'.",
     "size": "Medium",
     "rarity": "uncommon",
@@ -57,17 +57,17 @@
     "features": [
       {
         "name": "Sanctify Pulse",
-        "effect": "Undead and Ordealis creatures must make Spirit check or become stunned until the end of their next turn.",
+        "effect": "Undead and Ordealis creatures must make Spirit check or become Stunned until the end of their next turn.",
         "range": "Short",
         "duration": "Until end of their next turn",
-        "type": "action"
+        "type": "Action"
       }
     ]
   },
   {
     "name": "Crab",
     "baseType": "Aquatic",
-    "origin": "nature",
+    "origin": "Nature",
     "description": "Armored scavenger of shores and reefs.",
     "size": "Small",
     "rarity": "common",
@@ -97,7 +97,7 @@
   {
     "name": "Lobster",
     "baseType": "Aquatic",
-    "origin": "nature",
+    "origin": "Nature",
     "description": "Hard-shelled scavenger with crushing claws.",
     "size": "Medium",
     "rarity": "common",
@@ -127,7 +127,7 @@
   {
     "name": "Octopus",
     "baseType": "Aquatic",
-    "origin": "nature",
+    "origin": "Nature",
     "description": "Intelligent cephalopod with camouflaging skin.",
     "size": "Medium",
     "rarity": "common",
@@ -157,7 +157,7 @@
   {
     "name": "Jellyfish",
     "baseType": "Aquatic",
-    "origin": "nature",
+    "origin": "Nature",
     "description": "Drifting predator with venomous tentacles.",
     "size": "Medium",
     "rarity": "common",
@@ -180,14 +180,14 @@
     "features": [
       {
         "name": "Sting",
-        "effect": "On hit, target takes 1 Poison damage each turn until cured."
+        "effect": "On hit, target takes 1 Toxic damage each turn until cured."
       }
     ]
   },
   {
     "name": "Eel",
     "baseType": "Aquatic",
-    "origin": "nature",
+    "origin": "Nature",
     "description": "Slippery predator, often electric or venomous.",
     "size": "Medium",
     "rarity": "common",
@@ -217,7 +217,7 @@
   {
     "name": "Flying Weapon",
     "baseType": "Arcaniform",
-    "origin": "arcane",
+    "origin": "Arcane",
     "description": "A hovering weapon animated to strike intruders.",
     "size": "Small",
     "rarity": "uncommon",
@@ -248,14 +248,14 @@
         "effect": "Makes a melee attack",
         "range": "Melee",
         "damage": "1d6",
-        "type": "action"
+        "type": "Action"
       }
     ]
   },
   {
     "name": "Swordting Hat",
     "baseType": "Arcaniform",
-    "origin": "arcane",
+    "origin": "Arcane",
     "description": "A sentient hat that bonds with warriors, granting them weapons aligned with their soul.",
     "size": "Medium",
     "rarity": "common",
@@ -289,7 +289,7 @@
   {
     "name": "Rune Hound",
     "baseType": "Arcaniform",
-    "origin": "arcane",
+    "origin": "Arcane",
     "description": "A constructed canine with runes etched into its hide, its bark disrupting spells.",
     "size": "Medium",
     "rarity": "common",
@@ -323,7 +323,7 @@
   {
     "name": "shackle",
     "baseType": "celestial",
-    "origin": "divine",
+    "origin": "Divine",
     "description": "Shackleborn are not forged in glory, but in judgment. They are the hands of Brakkus, the god who does not speak of freedom but of order",
     "size": "Medium",
     "rarity": "legendary",
@@ -347,16 +347,16 @@
     "features": [
       {
         "name": "Chains of Authority",
-        "effect": "Summon ethereal chains to bind an enemy, the target must make a Strength check or take the pinned condition until the end of your next turn.",
+        "effect": "Summon ethereal chains to bind an enemy, the target must make a Strength check or take the Pinned condition until the end of your next turn.",
         "range": "Reach",
-        "type": "action"
+        "type": "Action"
       }
     ]
   },
   {
     "name": "chronal",
     "baseType": "celestial",
-    "origin": "divine",
+    "origin": "Divine",
     "description": "Chronal Wardens are temporal sentinels, angels born not of time, but from the precise tension between what was and what could be",
     "size": "Medium",
     "rarity": "legendary",
@@ -382,14 +382,14 @@
         "name": "Temporal Shift",
         "effect": "give a creature advantage on a check.",
         "range": "Short",
-        "type": "half-action"
+        "type": "Half Action"
       }
     ]
   },
   {
     "name": "resonance",
     "baseType": "celestial",
-    "origin": "divine",
+    "origin": "Divine",
     "description": "Resonance angels are the echoes of Dumda’s will, formed from layered vibration and boundless tone. They do not walk. They hum. Their presence bends the air, their wings shimmer as distortions in reality",
     "size": "Medium",
     "rarity": "legendary",
@@ -416,14 +416,14 @@
         "effect": "expel thunderous energy dealing damage to creatures you chose",
         "range": "Reach",
         "damage": "double PL",
-        "type": "action"
+        "type": "Action"
       }
     ]
   },
   {
-    "name": "Empyreans ",
+    "name": "Empyreans",
     "baseType": "celestial",
-    "origin": "divine",
+    "origin": "Divine",
     "description": "Empyreans do not appear. They arrive. They do not shine. They are simply felt. Serving Exembar, god of Balance, Order, Matter, Ideals, and Ambition, these angels are the divine balance of warmth and clarity",
     "size": "Medium",
     "rarity": "legendary",
@@ -450,14 +450,14 @@
         "effect": "Touch a creature and they take psychic damage equal to PL",
         "range": "Melee",
         "damage": "equal to PL",
-        "type": "action"
+        "type": "Action"
       }
     ]
   },
   {
     "name": "silent",
     "baseType": "celestial",
-    "origin": "divine",
+    "origin": "Divine",
     "description": "The Silent Guardians serve Jesha, the god of Silence, Wisdom, Ignorance, and Prophecy. In the halls of Jesha's realm, there is no voice, no footfall, no sound at all",
     "size": "Medium",
     "rarity": "legendary",
@@ -484,14 +484,14 @@
         "effect": "The area surrounding you is silent, no spells can be cast, words spoken, or screams heard until the end of your next turn",
         "range": "Short",
         "duration": "Until end of their next turn",
-        "type": "off-action"
+        "type": "Off-Action"
       }
     ]
   },
   {
     "name": "librarian",
     "baseType": "celestial",
-    "origin": "divine",
+    "origin": "Divine",
     "description": "Librarians are the angels of Signessen, the god of Understanding, Intelligence, Reason, and Skills. Each carries within them a living index of reality’s secrets.",
     "size": "Medium",
     "rarity": "legendary",
@@ -515,17 +515,17 @@
     "features": [
       {
         "name": "Understanding",
-        "effect": "Give a creature +10 and the stunned condition",
+        "effect": "Give a creature +10 and the Stunned condition",
         "range": "Short",
         "duration": "Until end of their next turn",
-        "type": "action"
+        "type": "Action"
       }
     ]
   },
   {
     "name": "emissary",
     "baseType": "celestial",
-    "origin": "divine",
+    "origin": "Divine",
     "description": "The Emissary of Zuinmuir is not a destroyer. It is a collector. It moves without sound, a shadow in the light, a whisper in a sealed tomb",
     "size": "Medium",
     "rarity": "legendary",
@@ -549,16 +549,16 @@
     "features": [
       {
         "name": "Fear of Death",
-        "effect": "Give all creatures the fear condition",
+        "effect": "Give all creatures the Fear condition",
         "range": "Medium",
-        "type": "action"
+        "type": "Action"
       }
     ]
   },
   {
     "name": "Time Warden",
     "baseType": "Chrono",
-    "origin": "chrono",
+    "origin": "Chrono",
     "description": "A gallant knight, keeper of time and preserver of the proper flow.",
     "size": "Medium",
     "rarity": "legendary",
@@ -588,7 +588,7 @@
   {
     "name": "Repeat",
     "baseType": "Chrono",
-    "origin": "chrono",
+    "origin": "Chrono",
     "description": "A time-twisted creature that replays fragments of past combat.",
     "size": "Medium",
     "rarity": "common",
@@ -618,7 +618,7 @@
   {
     "name": "Guardian",
     "baseType": "Construct",
-    "origin": "tech",
+    "origin": "Tech",
     "description": "A bulky construct bound to a control",
     "size": "Large",
     "rarity": "rare",
@@ -641,16 +641,16 @@
     "features": [
       {
         "name": "Guardian",
-        "effect": "The guardian follows all commands given by the controller while in long range. As an off-action once per day, while within short range of the controller redirect the damage towards the controller to the Guardian",
+        "effect": "The guardian follows all commands given by the controller while in long range. As an Off-Action once per day, while within short range of the controller redirect the damage towards the controller to the Guardian",
         "range": "Short",
-        "type": "off-action"
+        "type": "Off-Action"
       }
     ]
   },
   {
     "name": "Screamer",
     "baseType": "Crystaline",
-    "origin": "crystal",
+    "origin": "Crystal",
     "description": "A shard beast that emits piercing psychic resonance.",
     "size": "Medium",
     "rarity": "common",
@@ -684,7 +684,7 @@
   {
     "name": "Shatterling",
     "baseType": "Crystaline",
-    "origin": "crystal",
+    "origin": "Crystal",
     "description": "Small crystal gremlin that fractures explosively when slain.",
     "size": "Medium",
     "rarity": "common",
@@ -718,7 +718,7 @@
   {
     "name": "Demon Part (Hand)",
     "baseType": "Demon (Ordealis)",
-    "origin": "vozian",
+    "origin": "Vozian",
     "description": "A skittering predator with elongated fingers and claw-like digits. It hunts by clinging to ceilings and walls, dropping silently to choke prey.",
     "size": "Small",
     "rarity": "common",
@@ -744,14 +744,14 @@
         "effect": "Grapple a target, You and the target share any damage taken.",
         "range": "Reach",
         "duration": "Until end of their next turn",
-        "type": "action"
+        "type": "Action"
       }
     ]
   },
   {
     "name": "Demon Part (Foot)",
     "baseType": "Demon (Ordealis)",
-    "origin": "vozian",
+    "origin": "Vozian",
     "description": "Lurches and bounds in erratic stomps. It tracks movement vibrations and crushes targets under sudden leaps.",
     "size": "Small",
     "rarity": "common",
@@ -777,14 +777,14 @@
         "effect": "Leap a short range and land on a target dealing damage",
         "range": "Short",
         "damage": "1d6",
-        "type": "action"
+        "type": "Action"
       }
     ]
   },
   {
     "name": "Demon Part (Jaw)",
     "baseType": "Demon (Ordealis)",
-    "origin": "vozian",
+    "origin": "Vozian",
     "description": "A gnashing maw on spindly limbs, constantly whispering curses. It hunts by mimicking prey’s voice before lunging.",
     "size": "Small",
     "rarity": "common",
@@ -810,14 +810,14 @@
         "effect": "Can scream and cry in the distance mimicking the sounds of loved ones crying for help. At short range the scream deals damage",
         "range": "Short",
         "damage": "equal to PL",
-        "type": "action"
+        "type": "Action"
       }
     ]
   },
   {
     "name": "Demon Part (Skull)",
     "baseType": "Demon (Ordealis)",
-    "origin": "vozian",
+    "origin": "Vozian",
     "description": "Floats or rolls silently. Its eye sockets gleam with infernal fire. Hunts by possessing corpses to animate them.",
     "size": "Small",
     "rarity": "common",
@@ -844,14 +844,14 @@
         "effect": "Animate a corpse within range for 1 hour with PL equal to half your PL",
         "range": "Melee",
         "duration": "1 hour",
-        "type": "action"
+        "type": "Action"
       }
     ]
   },
   {
     "name": "Demon Part (Arm)",
     "baseType": "Demon (Ordealis)",
-    "origin": "vozian",
+    "origin": "Vozian",
     "description": "A powerful limb dragging a sinew trail. It smashes and batters with brute force, hunting in open conflict.",
     "size": "Small",
     "rarity": "common",
@@ -874,17 +874,17 @@
     "features": [
       {
         "name": "Hammerfist",
-        "effect": "When you deal impact damage, creatures your size or smaller are knocked prone",
+        "effect": "When you deal impact damage, creatures your size or smaller are knocked Prone",
         "range": "Reach",
         "damage": "double PL",
-        "type": "action"
+        "type": "Action"
       }
     ]
   },
   {
     "name": "Demon Part (Finger)",
     "baseType": "Demon (Ordealis)",
-    "origin": "vozian",
+    "origin": "Vozian",
     "description": "Tiny and fast, often enters bodies through ears or wounds. It servers nerves, causing tremors or paralysis.",
     "size": "Small",
     "rarity": "common",
@@ -907,17 +907,17 @@
     "features": [
       {
         "name": "Nerve Pierce",
-        "effect": "Cause the slowed condition",
+        "effect": "Cause the Slowed condition",
         "range": "Melee",
         "duration": "Until end of their next turn",
-        "type": "action"
+        "type": "Action"
       }
     ]
   },
   {
     "name": "Demon Part (Leg)",
     "baseType": "Demon (Ordealis)",
-    "origin": "vozian",
+    "origin": "Vozian",
     "description": "Races across terrain with uncanny speed and leaping ability. Prefers hit-and-run tactics.",
     "size": "Small",
     "rarity": "common",
@@ -940,17 +940,17 @@
     "features": [
       {
         "name": "Breakneck Charge",
-        "effect": "Move up to range in a line, dealing damage to each creature in the line. They must make a strength or agility check or be knocked prone",
+        "effect": "Move up to range in a line, dealing damage to each creature in the line. They must make a strength or agility check or be knocked Prone",
         "range": "Short",
         "damage": "1d6",
-        "type": "action"
+        "type": "Action"
       }
     ]
   },
   {
     "name": "Demon Part (Ribcage)",
     "baseType": "Demon (Ordealis)",
-    "origin": "vozian",
+    "origin": "Vozian",
     "description": "A rattling, twisted cage that snaps shut around victims. Hunts by hiding in piles of bones or ruins, ambushing from stillness.",
     "size": "Medium",
     "rarity": "common",
@@ -973,17 +973,17 @@
     "features": [
       {
         "name": "Bone Prison",
-        "effect": "Capture a creature large or smaller, wrapping the ribcage around them causing the pinned and constrained conditions. On their turn they can make a strength or agility check as a half action to break from the rib cage",
+        "effect": "Capture a creature large or smaller, wrapping the ribcage around them causing the Pinned and Constrained conditions. On their turn they can make a strength or agility check as a half action to break from the rib cage",
         "range": "Reach",
         "duration": "1 minute",
-        "type": "action"
+        "type": "Action"
       }
     ]
   },
   {
     "name": "Demon Part (Spine)",
     "baseType": "Demon (Ordealis)",
-    "origin": "vozian",
+    "origin": "Vozian",
     "description": "A serpent of vertebrae, slithering like a whip. It coils and strangles or injects pain through nervous contact.",
     "size": "Medium",
     "rarity": "common",
@@ -1010,14 +1010,14 @@
         "range": "Reach",
         "duration": "Until end of their next turn",
         "damage": "1d6",
-        "type": "action"
+        "type": "Action"
       }
     ]
   },
   {
     "name": "Grey Shade",
     "baseType": "Demon (Ordealis)",
-    "origin": "vozian",
+    "origin": "Vozian",
     "description": "Wreathed in ash and silence, the Grey Shade is a manifestation of despair. It wanders battlefields and graveyards, feeding on hopelessness.",
     "size": "Medium",
     "rarity": "uncommon",
@@ -1040,18 +1040,18 @@
     "features": [
       {
         "name": "Despair",
-        "effect": "Creatures within range must make an Intellect save or take damage and the slowed condition for the duration",
+        "effect": "Creatures within range must make an Intellect save or take damage and the Slowed condition for the duration",
         "range": "Short",
         "duration": "Until end of their next turn",
         "damage": "equal to PL",
-        "type": "action"
+        "type": "Action"
       }
     ]
   },
   {
     "name": "Conflagrations",
     "baseType": "Demon (Ordealis)",
-    "origin": "vozian",
+    "origin": "Vozian",
     "description": "A demon of fire and function, Conflagrations is a walking inferno fueled by broken timepieces and burning gears.",
     "size": "Medium",
     "rarity": "rare",
@@ -1077,14 +1077,14 @@
         "effect": "The demon emits a wave of temporal heat from its burning gears dealing fire damage to all in range. creatures within range must make a Physical check, reducing the damage by half per success",
         "range": "Short",
         "damage": "1d6",
-        "type": "action"
+        "type": "Action"
       }
     ]
   },
   {
     "name": "Custodian",
     "baseType": "Demon (Ordealis)",
-    "origin": "vozian",
+    "origin": "Vozian",
     "description": "With an ink-stained robe and chained books, the Custodian consumes forbidden knowledge and rewrites reality through cursed scripture.",
     "size": "Medium",
     "rarity": "rare",
@@ -1109,14 +1109,14 @@
         "name": "Erase memory",
         "effect": "The Custodian speaks a forbidden word that rends the mind. The target must succeed a Mental check or lose all memory of the last 10 minutes, unable to recall names, plans, or even allegiances made during that time.",
         "range": "Short",
-        "type": "action"
+        "type": "Action"
       }
     ]
   },
   {
     "name": "Conductor",
     "baseType": "Demon (Ordealis)",
-    "origin": "vozian",
+    "origin": "Vozian",
     "description": "This demon appears as a faceless maestro draped in skin-like robes, conducting invisible orchestras of screams and metal.",
     "size": "Medium",
     "rarity": "very rare",
@@ -1139,18 +1139,18 @@
     "features": [
       {
         "name": "Deafening Note",
-        "effect": "The Conductor unleashes a discordant chord that warps the air and ruptures eardrums. Creatures in the area take thunder damage and must pass a Survival check or become Deafened, disoriented by echoing madness.",
+        "effect": "The Conductor unleashes a discordant chord that warps the air and ruptures eardrums. Creatures in the area take thunder damage and must pass a Survival check or become Deaf, disoriented by echoing madness.",
         "range": "Short",
         "duration": "Until end of their next turn",
         "damage": "1d6",
-        "type": "action"
+        "type": "Action"
       }
     ]
   },
   {
     "name": "Silent Hunter",
     "baseType": "Demon (Ordealis)",
-    "origin": "vozian",
+    "origin": "Vozian",
     "description": "From the frozen silence comes this predator, tall and gaunt with eyes of still ice. Its movements cannot be heard, even when it kills.",
     "size": "Large",
     "rarity": "very rare",
@@ -1176,14 +1176,14 @@
         "effect": "When attacking from stealth, the Silent Hunter bypasses armor entirely. The cold of the Silent Void floods the target’s body, numbing them before they can even scream.",
         "range": "Reach",
         "damage": "triple PL",
-        "type": "action"
+        "type": "Action"
       }
     ]
   },
   {
     "name": "Barge Captain",
     "baseType": "Demon (Ordealis)",
-    "origin": "vozian",
+    "origin": "Vozian",
     "description": "A bloated, eyeless mariner who ferries the damned-but always collects a toll. When denied, it drags the living to join its drowned cargo.",
     "size": "Large",
     "rarity": "very rare",
@@ -1209,14 +1209,14 @@
         "name": "Coin Claim",
         "effect": "By pressing a cursed coin against flesh, the Barge Captain anchors a soul to the object. Until the coin is returned or destroyed, the victim takes -1 to all checks as their spirit is slowly drawn toward the River of Forgotten Souls.",
         "range": "Melee",
-        "type": "action"
+        "type": "Action"
       }
     ]
   },
   {
     "name": "Greater Demon",
     "baseType": "Demon (Ordealis)",
-    "origin": "vozian",
+    "origin": "Vozian",
     "description": "Forged in endless war, this behemoth embodies suffering through combat. Scars weep molten ichor. It never ceases swinging.",
     "size": "Giant",
     "rarity": "legendary",
@@ -1242,14 +1242,14 @@
         "name": "Feral Rage",
         "effect": "Each time the Greater Demon takes a wound, its strength grows. Add +1d4 damage to all attacks for each wound it currently suffers, turning pain into relentless fury.",
         "range": "Melee",
-        "type": "action"
+        "type": "Action"
       }
     ]
   },
   {
     "name": "Judgementor",
     "baseType": "Demon (Ordealis)",
-    "origin": "vozian",
+    "origin": "Vozian",
     "description": "An armored arbiter with a gilded scale embedded in its chest. Its gaze weighs the soul. Its blade passes sentence.",
     "size": "Giant",
     "rarity": "legendary",
@@ -1276,14 +1276,14 @@
         "effect": "The Judgementor speaks a ruling aloud. Choose a non-major condition, they take the condition with no save. That condition is imposed on a single creature within range, as divine law takes hold beyond mortal will.",
         "range": "Short",
         "duration": "Until end of their next turn",
-        "type": "action"
+        "type": "Action"
       }
     ]
   },
   {
     "name": "Haunt of Despair",
     "baseType": "Demon (Ordealis)",
-    "origin": "vozian",
+    "origin": "Vozian",
     "description": "A demon from the Fields of Desolation that blankets the battlefield in oppressive fog.",
     "size": "Medium",
     "rarity": "common",
@@ -1306,14 +1306,15 @@
     "features": [
       {
         "name": "Fog of Desolation",
-        "effect": "An action that creates a zone where advantage cannot be gained."
+        "effect": "An action that creates a zone where advantage cannot be gained.",
+        "type": "Action"
       }
     ]
   },
   {
     "name": "enforcer",
     "baseType": "denizen",
-    "origin": "pure",
+    "origin": "Pure",
     "description": "Brawlers, enforcers, and shield-bearers who dominate narrow alleys and doorways",
     "size": "Medium",
     "rarity": "common",
@@ -1334,14 +1335,14 @@
         "name": "blockade",
         "effect": "Creatures that move within your reach range Provoke even if they use disengage",
         "range": "Reach",
-        "type": "passive"
+        "type": "Passive"
       }
     ]
   },
   {
     "name": "Viridian",
     "baseType": "Dragon",
-    "origin": "dragon",
+    "origin": "Dragon",
     "description": "Bile Dragons are the smallest among the elemental dragons, they have streamlined bodies built for slinking through narrow spaces and are often found in caves or marshes. Their scales are smooth, olive-green, transitioning to yellow on their underbelly, and they have forward-curving horns like a ram. Bile Dragons are cunning, territorial, and can be fiercely protective of their habitats.",
     "size": "Large",
     "rarity": "uncommon",
@@ -1371,14 +1372,14 @@
       {
         "name": "Lingering Bile",
         "effect": "When you deal Acid damage, deal half as much damage again at the start of the creatures next turn, THey can make a Survival check to take half of that damage, per success",
-        "type": "passive"
+        "type": "Passive"
       }
     ]
   },
   {
     "name": "Pyre",
     "baseType": "Dragon",
-    "origin": "dragon",
+    "origin": "Dragon",
     "description": "Pyre Dragons are of average size and have muscular bodies. Those with wings have broad wings to help lift their heavy frames. They are covered in red scales that resemble smoldering coals. Their large, curved horns and spines running along their backs give them an intimidating appearance. They are boisterous, proud, and are quick to challenge intruders, which reflects their fiery temperament.",
     "size": "Large",
     "rarity": "uncommon",
@@ -1409,14 +1410,14 @@
         "effect": "Each creature within range takes Fire damage",
         "range": "Reach",
         "damage": "equal to PL",
-        "type": "action"
+        "type": "Action"
       }
     ]
   },
   {
     "name": "Shard",
     "baseType": "Dragon",
-    "origin": "dragon",
+    "origin": "Dragon",
     "description": "Shard Dragons are slightly larger than Pyre Dragons and have more elongated bodies built for speed. They have crystalline, white scales that shimmer like ice in the sun, and their long, spiraled horns are reminiscent of icicles. These dragons are cool-tempered, elusive, and prefer to avoid unnecessary fights, but their piercing ice breath makes them formidable when cornered.",
     "size": "Large",
     "rarity": "uncommon",
@@ -1445,15 +1446,15 @@
     "features": [
       {
         "name": "Frost Scar",
-        "effect": "Your bite attack always inflicts the slowed condition if they fail a Survival check",
-        "type": "passive"
+        "effect": "Your bite attack always inflicts the Slowed condition if they fail a Survival check",
+        "type": "Passive"
       }
     ]
   },
   {
     "name": "Cloudburst",
     "baseType": "Dragon",
-    "origin": "dragon",
+    "origin": "Dragon",
     "description": "Cloudburst Dragons are among the largest of the elemental dragons. They have strong, lean bodies built for enduring long flights, and those that have wings possess sturdy wings to brave the strongest storms. Their black scales are almost metallic, gleaming with an ethereal white along their underbelly. They have a love for music and are known to join in the chorus of a thunderstorm with their deep, resonant roars.",
     "size": "Giant",
     "rarity": "uncommon",
@@ -1484,14 +1485,14 @@
         "effect": "Deal damage to creatures in range and they must make a survival check or take the Deaf condition",
         "range": "Short",
         "damage": "1d6",
-        "type": "action"
+        "type": "Action"
       }
     ]
   },
   {
     "name": "Aquarion",
     "baseType": "Dragon",
-    "origin": "dragon",
+    "origin": "Dragon",
     "description": "Tsunami Dragons are of average size with sleek bodies and fins replacing the usual horns, allowing them to maneuver swiftly in water. Their light blue scales are reminiscent of the ocean, and their pearl bellies shimmer like calm waters. Generally peaceful, they often help sailors navigate, but they can unleash a fearsome torrent of water when provoked.",
     "size": "Large",
     "rarity": "uncommon",
@@ -1523,14 +1524,14 @@
         "effect": "Creatures in a range line must make an Agility or Strength chek and take damage and are pushed 20ft or half as much per success",
         "range": "Short",
         "damage": "1d6",
-        "type": "action"
+        "type": "Action"
       }
     ]
   },
   {
     "name": "Venom",
     "baseType": "Dragon",
-    "origin": "dragon",
+    "origin": "Dragon",
     "description": "Venom Dragons are larger than most, their bodies built for strength and resilience. Their scales are black, transitioning into a sickly lime-yellow along their underbelly. With sharp horns and spines dripping with venom, these dragons often position themselves in power, using their toxic breath to maintain control.",
     "size": "Giant",
     "rarity": "uncommon",
@@ -1562,14 +1563,14 @@
         "range": "Short",
         "duration": "1 minute",
         "damage": "equal to PL",
-        "type": "special"
+        "type": "Special"
       }
     ]
   },
   {
     "name": "Zephyr",
     "baseType": "Dragon",
-    "origin": "dragon",
+    "origin": "Dragon",
     "description": "Bolt Dragons are the leanest among their kind, built for speed and agility. Their scales are dark blue or black, with a contrasting light blue underbelly. Their horns arc backward like lightning bolts. Quick to react and quicker to anger, they are known for their unpredictable and explosive tempers.",
     "size": "Large",
     "rarity": "uncommon",
@@ -1599,14 +1600,14 @@
         "name": "Blink",
         "effect": "As an action, teleport in a flash of light to a location you can see within range",
         "range": "Medium",
-        "type": "action"
+        "type": "Action"
       }
     ]
   },
   {
     "name": "Solarflare",
     "baseType": "Dragon",
-    "origin": "dragon",
+    "origin": "Dragon",
     "description": "The Solarflare Dragons, often revered as the luminous gold dragons, are a rare and splendid sight in the prime material realm. Whispers say they are relentlessly pursued by the empire, their lustrous golden scales coveted for their unmatched purity. These dragons display a magnificent contrast between their gleaming gold scales and the vibrant hues of their underbellies, ranging from the deepest twilight to the brightest dawn. Their breath weapon is a devastating beam of concentrated solar energy, embodying the sun's fury and scorching all in its path.",
     "size": "Large",
     "rarity": "uncommon",
@@ -1636,14 +1637,14 @@
         "name": "Polymage",
         "effect": "Can cast any spell that has been cast in range",
         "range": "Medium",
-        "type": "special"
+        "type": "Special"
       }
     ]
   },
   {
     "name": "Ashen",
     "baseType": "Dragon",
-    "origin": "dragon",
+    "origin": "Dragon",
     "description": "Wisp Dragons are slightly larger than Bile Dragons, with bodies built for Stealth. Their nearly translucent black scales and dark grey belly scales allow them to blend into the shadows. Despite their solitary nature, they're known to assist travelers in need, guiding them safely away from wildfires with their smoke breath.",
     "size": "Large",
     "rarity": "uncommon",
@@ -1671,17 +1672,17 @@
     "features": [
       {
         "name": "Smokeform",
-        "effect": "Exude smoke from yourself and gain the intangible condition until the end of your next turn.",
+        "effect": "Exude smoke from yourself and gain the Intangible condition until the end of your next turn.",
         "range": "Self",
         "duration": "Until end of their next turn",
-        "type": "action"
+        "type": "Action"
       }
     ]
   },
   {
     "name": "Wraith",
     "baseType": "Dragon",
-    "origin": "dragon",
+    "origin": "Dragon",
     "description": "Shadow Wraiths drift like sorrow through twilight, their massive wings trailing plumage made of living smoke. They are the largest of the Planar dragons. Their scales reflect nothing. Their voices carry the hush of funerals and the final breath of old kings. Born in the stillness of the Eclipse, they are not agents of Death, but witnesses to its truth. Gentle by nature, they speak softly and act only when the boundary between life and what waits beyond is disrespected. To look into their eyes is to feel the weight of memories not your own.",
     "size": "Large",
     "rarity": "uncommon",
@@ -1712,14 +1713,14 @@
         "effect": "Animate the corpse of a creature within range for 1 minute with a PL of [[1d6]]",
         "range": "Short",
         "duration": "1 minute",
-        "type": "action"
+        "type": "Action"
       }
     ]
   },
   {
     "name": "Radiance",
     "baseType": "Dragon",
-    "origin": "dragon",
+    "origin": "Dragon",
     "description": "Radiance Dragons are the smallest among the planar dragons. Their scales shimmer with a pearlescent sheen, radiating a soft glow that's comforting to behold. They bear an aloof attitude and often exhibit a sense of superiority over others. Despite their arrogance, their divine heritage cannot be denied, and they often intervene to maintain balance and peace.",
     "size": "Large",
     "rarity": "uncommon",
@@ -1749,14 +1750,14 @@
         "name": "Divine Shield",
         "effect": "Give a creature a radiant shield that protects them from the next instance of damage that glows a faint light",
         "range": "Reach",
-        "type": "action"
+        "type": "Action"
       }
     ]
   },
   {
     "name": "Astraleon",
     "baseType": "Dragon",
-    "origin": "dragon",
+    "origin": "Dragon",
     "description": "Astraleon Dragons are larger than most dragons. Their scales shift in color, reflecting their mood and the energy around them. They are free-spirited and inquisitive, often encroaching on personal boundaries. However, their charismatic demeanor often results in them being forgiven for their lack of tact.",
     "size": "Giant",
     "rarity": "uncommon",
@@ -1785,14 +1786,14 @@
       {
         "name": "Detector",
         "effect": "You know when a creature is lying",
-        "type": "passive"
+        "type": "Passive"
       }
     ]
   },
   {
     "name": "Vozurian",
     "baseType": "Dragon",
-    "origin": "dragon",
+    "origin": "Dragon",
     "description": "Vozian Dragons are the most robust among the planar dragons. They are adorned with numerous large horns, their scales a kaleidoscope of red, purple, and orange hues. Fiercely loyal to those of Vozian heritage, their fiery wrath is a thing to be feared by those who cross them.",
     "size": "Giant",
     "rarity": "uncommon",
@@ -1820,16 +1821,16 @@
     "features": [
       {
         "name": "Nightmare",
-        "effect": "Scream into the mind of a creature in range, They must make a mental check or take the fear condition.",
+        "effect": "Scream into the mind of a creature in range, They must make a mental check or take the Fear condition.",
         "range": "Reach",
-        "type": "action"
+        "type": "Action"
       }
     ]
   },
   {
     "name": "Thornspike",
     "baseType": "Dragon",
-    "origin": "dragon",
+    "origin": "Dragon",
     "description": "Thornspike Dragons are bigger than average dragons and have bulkier bodies. They are covered in muted-hued, thorny scales that not only serve as armor but also as a weapon. These dragons have limited intellect and are driven primarily by instinct and hunger. They are territorial and aggressive towards intruders, who often find themselves faced with a cloud of sharp spikes when encroaching on a Barb Dragon's domain. These dragons have a mouth full of barbs, the large dragon's breath weapon is a spray of these barbs.",
     "size": "Giant",
     "rarity": "uncommon",
@@ -1860,14 +1861,14 @@
         "effect": "When a creature hits you with a melee Attack, they take piercing damage.",
         "range": "Melee",
         "damage": "equal to PL",
-        "type": "passive"
+        "type": "Passive"
       }
     ]
   },
   {
     "name": "Reaver",
     "baseType": "Dragon",
-    "origin": "dragon",
+    "origin": "Dragon",
     "description": "Reaver Dragons are the largest of all these dragon types, their massive bodies covered in metallic scales that gleam in the sunlight. They have large, curved horns and a thick, bladed tail that's as deadly as any weapon. Despite their imposing size and strength, they possess a noble spirit and often intervene to maintain harmony in their territory.",
     "size": "Monolithic",
     "rarity": "uncommon",
@@ -1899,14 +1900,14 @@
         "effect": "When you make a tail attack, make another at disadvantage",
         "range": "Melee",
         "damage": "1d6",
-        "type": "off-action"
+        "type": "Off-Action"
       }
     ]
   },
   {
     "name": "Crystal",
     "baseType": "Dragon",
-    "origin": "dragon",
+    "origin": "Dragon",
     "description": "The largest of all dragons, the Crystal Wyrms are magnificent creatures with scales that resemble an array of gemstones, not limited to emeralds but including sapphires, rubies, and diamonds. These scales glint and shimmer with an ethereal light, casting colorful reflections. Their horns are like crystallized sculptures, and their tails are thick and blunted, used as a powerful weapon. Crystal formations adorn their bodies, adding to their mystical appearance. Known for their wisdom and patience, these creatures often align themselves with the forces of balance and nature.",
     "size": "Monolithic",
     "rarity": "very rare",
@@ -1935,16 +1936,16 @@
     "features": [
       {
         "name": "Heavily Armored",
-        "effect": "You have double the HP",
+        "effect": "You have double the Wounds",
         "range": "Self",
-        "type": "passive"
+        "type": "Passive"
       }
     ]
   },
   {
     "name": "Kobari",
     "baseType": "Dragon",
-    "origin": "dragon",
+    "origin": "Dragon",
     "description": "Small humanoid dragon that is highly creative and adaptable",
     "size": "Small",
     "rarity": "common",
@@ -1971,17 +1972,17 @@
     "features": [
       {
         "name": "Cower",
-        "effect": "You cower and beg at a creatures feet, they must make a Mental check or take the confused condition. The creature is then immune to this effect",
+        "effect": "You cower and beg at a creatures feet, they must make a Mental check or take the Confused condition. The creature is then immune to this effect",
         "range": "Melee",
         "duration": "Until end of their next turn",
-        "type": "action"
+        "type": "Action"
       }
     ]
   },
   {
     "name": "Kobari (Winged)",
     "baseType": "Dragon",
-    "origin": "dragon",
+    "origin": "Dragon",
     "description": "Small humanoid dragon that is highly creative and adaptable, now with flight",
     "size": "Small",
     "rarity": "rare",
@@ -2012,14 +2013,14 @@
         "effect": "Quickly scout an area, you know the approximate location of all creatures in that area if they are not hidden",
         "range": "Long",
         "duration": "Until end of their next turn",
-        "type": "action"
+        "type": "Action"
       }
     ]
   },
   {
     "name": "Shard Drake",
     "baseType": "Dragon",
-    "origin": "dragon",
+    "origin": "Dragon",
     "description": "A crystalline dragon, its scales sharper than forged blades.",
     "size": "Medium",
     "rarity": "common",
@@ -2053,7 +2054,7 @@
   {
     "name": "Rotmaw",
     "baseType": "Dragon",
-    "origin": "dragon",
+    "origin": "Dragon",
     "description": "A carrion-feeding dragon that spreads plague wherever it flies.",
     "size": "Medium",
     "rarity": "common",
@@ -2087,7 +2088,7 @@
   {
     "name": "Aurora",
     "baseType": "Dragon",
-    "origin": "dragon",
+    "origin": "Dragon",
     "description": "A celestial dragon shimmering with ribbons of radiant light.",
     "size": "Medium",
     "rarity": "common",
@@ -2121,7 +2122,7 @@
   {
     "name": "Books",
     "baseType": "Elemental",
-    "origin": "elemental",
+    "origin": "Elemental",
     "description": "A spirit of living tomes that strikes with pages and forgotten words.",
     "size": "Small",
     "rarity": "common",
@@ -2151,7 +2152,7 @@
   {
     "name": "Breath",
     "baseType": "Elemental",
-    "origin": "elemental",
+    "origin": "Elemental",
     "description": "A vaporous being that exhales overwhelming gusts or toxins.",
     "size": "Small",
     "rarity": "common",
@@ -2174,14 +2175,15 @@
     "features": [
       {
         "name": "Exhale Force",
-        "effect": "As an action, pushes all creatures in reach back 10 ft."
+        "effect": "As an action, pushes all creatures in reach back 10 ft.",
+        "type": "Action"
       }
     ]
   },
   {
     "name": "Dirt",
     "baseType": "Elemental",
-    "origin": "elemental",
+    "origin": "Elemental",
     "description": "A crude form of earth elemental, shedding grit and pebbles.",
     "size": "Large",
     "rarity": "common",
@@ -2211,7 +2213,7 @@
   {
     "name": "Empathy",
     "baseType": "Elemental",
-    "origin": "elemental",
+    "origin": "Elemental",
     "description": "An entity that channels raw feelings into psychic waves.",
     "size": "Medium",
     "rarity": "common",
@@ -2241,7 +2243,7 @@
   {
     "name": "Fart",
     "baseType": "Elemental",
-    "origin": "elemental",
+    "origin": "Elemental",
     "description": "A grotesque, gaseous entity fueled by decay and stench.",
     "size": "Small",
     "rarity": "common",
@@ -2271,7 +2273,7 @@
   {
     "name": "Food",
     "baseType": "Elemental",
-    "origin": "elemental",
+    "origin": "Elemental",
     "description": "A strange being born of abundance and gluttony, throwing spoiled meals.",
     "size": "Small",
     "rarity": "common",
@@ -2301,7 +2303,7 @@
   {
     "name": "Magma",
     "baseType": "Elemental",
-    "origin": "elemental",
+    "origin": "Elemental",
     "description": "A molten being of rock and fire, dripping searing stone.",
     "size": "Large",
     "rarity": "common",
@@ -2331,7 +2333,7 @@
   {
     "name": "Metal",
     "baseType": "Elemental",
-    "origin": "elemental",
+    "origin": "Elemental",
     "description": "A shard-born elemental of iron and steel.",
     "size": "Large",
     "rarity": "common",
@@ -2361,7 +2363,7 @@
   {
     "name": "Oil",
     "baseType": "Elemental",
-    "origin": "elemental",
+    "origin": "Elemental",
     "description": "A slick being of black liquid that coats everything it touches.",
     "size": "Medium",
     "rarity": "common",
@@ -2391,7 +2393,7 @@
   {
     "name": "Paper",
     "baseType": "Elemental",
-    "origin": "elemental",
+    "origin": "Elemental",
     "description": "A fragile but quick-folding elemental of parchment.",
     "size": "Small",
     "rarity": "common",
@@ -2421,7 +2423,7 @@
   {
     "name": "Plasma",
     "baseType": "Elemental",
-    "origin": "elemental",
+    "origin": "Elemental",
     "description": "A blazing storm of half-lightning, half-flame.",
     "size": "Medium",
     "rarity": "common",
@@ -2451,7 +2453,7 @@
   {
     "name": "Sand",
     "baseType": "Elemental",
-    "origin": "elemental",
+    "origin": "Elemental",
     "description": "A grinding mass of abrasive grains.",
     "size": "Large",
     "rarity": "common",
@@ -2474,14 +2476,15 @@
     "features": [
       {
         "name": "Sandstorm",
-        "effect": "As an action, blinds all creatures in short range until end of next turn."
+        "effect": "As an action, makes all creatures in short range Blind until end of next turn.",
+        "type": "Action"
       }
     ]
   },
   {
     "name": "Sound",
     "baseType": "Elemental",
-    "origin": "elemental",
+    "origin": "Elemental",
     "description": "A resonant echo made flesh, humming violently.",
     "size": "Small",
     "rarity": "common",
@@ -2504,14 +2507,14 @@
     "features": [
       {
         "name": "Sonic Boom",
-        "effect": "Targets in reach must make Survival check or be Deafened."
+        "effect": "Targets in reach must make Survival check or be Deaf."
       }
     ]
   },
   {
     "name": "Thunder",
     "baseType": "Elemental",
-    "origin": "elemental",
+    "origin": "Elemental",
     "description": "A booming presence that cracks the air itself.",
     "size": "Medium",
     "rarity": "common",
@@ -2534,14 +2537,14 @@
     "features": [
       {
         "name": "Thunderclap",
-        "effect": "On hit, pushes target prone if they fail a Strength check."
+        "effect": "On hit, pushes target Prone if they fail a Strength check."
       }
     ]
   },
   {
     "name": "Water",
     "baseType": "Elemental",
-    "origin": "elemental",
+    "origin": "Elemental",
     "description": "A flowing elemental embodying rivers and tides.",
     "size": "Medium",
     "rarity": "common",
@@ -2564,14 +2567,14 @@
     "features": [
       {
         "name": "Drown Grip",
-        "effect": "Grappled creatures take ongoing 1 water damage each turn."
+        "effect": "Grappled creatures take ongoing 1 Fluid damage each turn."
       }
     ]
   },
   {
     "name": "Wind",
     "baseType": "Elemental",
-    "origin": "elemental",
+    "origin": "Elemental",
     "description": "A whirling mass of air currents.",
     "size": "Medium",
     "rarity": "common",
@@ -2601,7 +2604,7 @@
   {
     "name": "Wire",
     "baseType": "Elemental",
-    "origin": "elemental",
+    "origin": "Elemental",
     "description": "A tangled mess of living cables, sparking with energy.",
     "size": "Small",
     "rarity": "common",
@@ -2631,7 +2634,7 @@
   {
     "name": "Calcium",
     "baseType": "Fairy",
-    "origin": "nature, death",
+    "origin": "Nature, Death",
     "description": "A bone-collecting fey who steals teeth and nails to build its skeletal wings.",
     "size": "Medium",
     "rarity": "common",
@@ -2661,7 +2664,7 @@
   {
     "name": "Centipede",
     "baseType": "Insect",
-    "origin": "nature",
+    "origin": "Nature",
     "description": "Venomous crawler with dozens of snapping legs.",
     "size": "Small",
     "rarity": "common",
@@ -2684,14 +2687,14 @@
     "features": [
       {
         "name": "Venom Bite",
-        "effect": "On hit, target must make Survival check or take 1 ongoing Poison damage."
+        "effect": "On hit, target must make Survival check or take 1 ongoing Toxic damage."
       }
     ]
   },
   {
     "name": "Locust",
     "baseType": "Insect",
-    "origin": "nature",
+    "origin": "Nature",
     "description": "Swarming insect that devours everything in its path.",
     "size": "Medium",
     "rarity": "common",
@@ -2721,7 +2724,7 @@
   {
     "name": "Beetle",
     "baseType": "Insect",
-    "origin": "nature",
+    "origin": "Nature",
     "description": "Thick-shelled insect, often swarming.",
     "size": "Medium",
     "rarity": "common",
@@ -2751,7 +2754,7 @@
   {
     "name": "Wasp",
     "baseType": "Insect",
-    "origin": "nature",
+    "origin": "Nature",
     "description": "Aggressive stinger insect, territorial.",
     "size": "Medium",
     "rarity": "common",
@@ -2781,7 +2784,7 @@
   {
     "name": "Ant",
     "baseType": "Insect",
-    "origin": "nature",
+    "origin": "Nature",
     "description": "Industrious swarmer with powerful mandibles.",
     "size": "Medium",
     "rarity": "common",
@@ -2811,7 +2814,7 @@
   {
     "name": "Locust",
     "baseType": "Insect",
-    "origin": "nature",
+    "origin": "Nature",
     "description": "Grasshopper variant that devours crops.",
     "size": "Medium",
     "rarity": "common",
@@ -2841,7 +2844,7 @@
   {
     "name": "Hellknight",
     "baseType": "Knight",
-    "origin": "vozian",
+    "origin": "Vozian",
     "description": "Clad in rusted armor fused to flesh, the Hellknight serves infernal order through domination and war. It carries a chain-blade that binds both soul and body.",
     "size": "Large",
     "rarity": "uncommon",
@@ -2870,14 +2873,14 @@
         "name": "Rust",
         "effect": "Touch a non magical weapon and reduce its damage by 1d4. This effect can be removed with a 1 minute crafting check",
         "range": "Melee",
-        "type": "action"
+        "type": "Action"
       }
     ]
   },
   {
     "name": "Hollow Knight",
     "baseType": "Knight",
-    "origin": "vozian",
+    "origin": "Vozian",
     "description": "A cursed warrior with an empty shell of armor, echoing the fallen.",
     "size": "Medium",
     "rarity": "common",
@@ -2911,7 +2914,7 @@
   {
     "name": "Blood Leech",
     "baseType": "Leech",
-    "origin": "nature",
+    "origin": "Nature",
     "description": "A parasitic worm that attaches to flesh, drinking its fill.",
     "size": "Medium",
     "rarity": "common",
@@ -2937,7 +2940,7 @@
   {
     "name": "Soul Harvester",
     "baseType": "Leech",
-    "origin": "death",
+    "origin": "Death",
     "description": "A spectral leech feeding not on flesh but on souls.",
     "size": "Medium",
     "rarity": "common",
@@ -2963,7 +2966,7 @@
   {
     "name": "Warlock",
     "baseType": "Lich",
-    "origin": "vozian",
+    "origin": "Vozian",
     "description": "A lich bound to Vozian influence, warping souls with infernal power.",
     "size": "Medium",
     "rarity": "common",
@@ -2993,7 +2996,7 @@
   {
     "name": "Deathmancer",
     "baseType": "Lich",
-    "origin": "death",
+    "origin": "Death",
     "description": "A lich focused on death magic and reanimation of the fallen.",
     "size": "Medium",
     "rarity": "common",
@@ -3023,7 +3026,7 @@
   {
     "name": "Lichdom",
     "baseType": "Lich",
-    "origin": "chaos",
+    "origin": "Chaos",
     "description": "A lich forged of chaos, its form constantly unraveling and reforming.",
     "size": "Medium",
     "rarity": "common",
@@ -3053,7 +3056,7 @@
   {
     "name": "Ash Priest",
     "baseType": "Lich",
-    "origin": "vozian",
+    "origin": "Vozian",
     "description": "A Vozian lich that carries sacred embers, leaving trails of cinders.",
     "size": "Medium",
     "rarity": "common",
@@ -3083,7 +3086,7 @@
   {
     "name": "Civic Enforcer Unit",
     "baseType": "Machinal",
-    "origin": "tech",
+    "origin": "Tech",
     "description": "Bipedal constructs once used for riot suppression, still enforcing long-abandoned laws.",
     "size": "Medium",
     "rarity": "common",
@@ -3108,14 +3111,14 @@
         "name": "Crowd Control Gauntlet",
         "effect": "Slam the ground, forcing nearby creatures to move 10 ft or become Pinned on a failed Strength check.",
         "range": "Short",
-        "type": "action"
+        "type": "Action"
       }
     ]
   },
   {
     "name": "Furnace Walker",
     "baseType": "Machinal",
-    "origin": "tech",
+    "origin": "Tech",
     "description": "Boiler-based constructs used in foundries, now dangerously unstable and overheating.",
     "size": "Large",
     "rarity": "uncommon",
@@ -3141,14 +3144,14 @@
         "effect": "Deals fire damage to all creatures within 10 ft at the start of each of its turns.",
         "range": "Melee",
         "damage": "1d6",
-        "type": "special"
+        "type": "Special"
       }
     ]
   },
   {
     "name": "Mirrorshard",
     "baseType": "Mimic",
-    "origin": "vozian",
+    "origin": "Vozian",
     "description": "A creature made from a reflection of another creature. If the creature was right handed, they are left and so on.",
     "size": "Medium",
     "rarity": "rare",
@@ -3171,16 +3174,16 @@
     "features": [
       {
         "name": "Reflect",
-        "effect": "When taking damage, as an off-action reflect half the damage back at the attacker",
+        "effect": "When taking damage, as an Off-Action reflect half the damage back at the attacker",
         "range": "Self",
-        "type": "off-action"
+        "type": "Off-Action"
       }
     ]
   },
   {
     "name": "Hauntshape",
     "baseType": "Mimic",
-    "origin": "vozian",
+    "origin": "Vozian",
     "description": "Born from abandoned homes and empty camps, Hauntshapes mimic the posture and voices of those long dead.",
     "size": "Medium",
     "rarity": "very rare",
@@ -3206,14 +3209,14 @@
         "effect": "Transform into a figure from a target's past. Until struck, you appear harmless and may speak as that person.",
         "range": "Self",
         "duration": "1 minute",
-        "type": "action"
+        "type": "Action"
       }
     ]
   },
   {
     "name": "Limbclutch",
     "baseType": "Mimic",
-    "origin": "vozian",
+    "origin": "Vozian",
     "description": "A mass of limbs and mimic flesh that rapidly molds into anything it touches.",
     "size": "Medium",
     "rarity": "very rare",
@@ -3236,17 +3239,17 @@
     "features": [
       {
         "name": "Consume",
-        "effect": "Creatures within melee range who inspect the Lureshell must pass a Mental check or be pulled inside and pinned and constrained",
+        "effect": "Creatures within melee range who inspect the Lureshell must pass a Mental check or be pulled inside and Pinned and Constrained",
         "range": "Melee",
         "duration": "Until end of their next turn",
-        "type": "special"
+        "type": "Special"
       }
     ]
   },
   {
     "name": "Swordting Hat",
     "baseType": "Mimic",
-    "origin": "arcane",
+    "origin": "Arcane",
     "description": "A smug, enchanted hat that lands on a warrior’s head and loudly declares their “true” weapon. It bonds psychically and resists removal.",
     "size": "Tiny",
     "rarity": "legendary",
@@ -3276,7 +3279,7 @@
   {
     "name": "Door",
     "baseType": "Mimic",
-    "origin": "chaos",
+    "origin": "Chaos",
     "description": "A warped door that lures intruders before snapping shut to trap them.",
     "size": "Medium",
     "rarity": "common",
@@ -3299,14 +3302,14 @@
     "features": [
       {
         "name": "Snap Shut",
-        "effect": "When a creature enters its space, the mimic may grapple as a free action."
+        "effect": "When a creature enters its space, the mimic may grapple as an Off-Action."
       }
     ]
   },
   {
     "name": "Chest",
     "baseType": "Mimic",
-    "origin": "chaos",
+    "origin": "Chaos",
     "description": "A classic mimic posing as a treasure chest, dripping saliva instead of gold.",
     "size": "Medium",
     "rarity": "common",
@@ -3336,7 +3339,7 @@
   {
     "name": "Treasure",
     "baseType": "Mimic",
-    "origin": "chaos",
+    "origin": "Chaos",
     "description": "Mimics that scatter into coins and jewels, reforming around prey.",
     "size": "Medium",
     "rarity": "common",
@@ -3366,7 +3369,7 @@
   {
     "name": "Map",
     "baseType": "Mimic",
-    "origin": "chaos",
+    "origin": "Chaos",
     "description": "A mimic disguised as parchment, leading adventurers astray.",
     "size": "Medium",
     "rarity": "common",
@@ -3396,7 +3399,7 @@
   {
     "name": "Rug",
     "baseType": "Mimic",
-    "origin": "chaos",
+    "origin": "Chaos",
     "description": "A mimic stretched into a rug, coiling to entangle prey.",
     "size": "Medium",
     "rarity": "common",
@@ -3426,7 +3429,7 @@
   {
     "name": "Radio",
     "baseType": "Mimic",
-    "origin": "chaos",
+    "origin": "Chaos",
     "description": "A mimic shaped like an old radio, whispering false broadcasts to lure prey.",
     "size": "Medium",
     "rarity": "common",
@@ -3456,7 +3459,7 @@
   {
     "name": "Car",
     "baseType": "Mimic",
-    "origin": "chaos",
+    "origin": "Chaos",
     "description": "A mimic disguised as an automobile, devouring those who enter.",
     "size": "Medium",
     "rarity": "common",
@@ -3486,7 +3489,7 @@
   {
     "name": "Truck",
     "baseType": "Mimic",
-    "origin": "chaos",
+    "origin": "Chaos",
     "description": "The largest mimic forms, posing as trucks that swallow whole groups.",
     "size": "Medium",
     "rarity": "common",
@@ -3516,7 +3519,7 @@
   {
     "name": "Voltcleaver Interceptor",
     "baseType": "Motron",
-    "origin": "tech",
+    "origin": "Tech",
     "description": "Arc-disrupting constructs designed to sever magical conduits and suppress rogue casters.",
     "size": "Medium",
     "rarity": "rare",
@@ -3541,14 +3544,14 @@
         "name": "Mana Severance",
         "effect": "Disrupt nearby spellcasting. Caster makes a Luck check or the spell fizzles.",
         "range": "Short",
-        "type": "off-action"
+        "type": "Off-Action"
       }
     ]
   },
   {
     "name": "Narrowlight Mirror",
     "baseType": "Motron",
-    "origin": "tech",
+    "origin": "Tech",
     "description": "Two-way surveillance constructs storing memory in mirrored crystal discs.",
     "size": "Medium",
     "rarity": "rare",
@@ -3573,14 +3576,14 @@
         "name": "Memory Pulse",
         "effect": "Force targets to witness stored memory. Cognition check or become Dazed.",
         "range": "Short",
-        "type": "action"
+        "type": "Action"
       }
     ]
   },
   {
     "name": "Phoenix",
     "baseType": "Mythic",
-    "origin": "elemental",
+    "origin": "Elemental",
     "description": "An immortal bird of flame, reborn from its ashes.",
     "size": "Medium",
     "rarity": "common",
@@ -3614,7 +3617,7 @@
   {
     "name": "Kirin",
     "baseType": "Mythic",
-    "origin": "dragon",
+    "origin": "Dragon",
     "description": "A radiant dragon-like beast, omen of prosperity and storms.",
     "size": "Medium",
     "rarity": "common",
@@ -3648,7 +3651,7 @@
   {
     "name": "Ammit",
     "baseType": "Mythic",
-    "origin": "nature",
+    "origin": "Nature",
     "description": "A devourer of souls, crocodile-lion hybrid of judgment.",
     "size": "Medium",
     "rarity": "common",
@@ -3682,7 +3685,7 @@
   {
     "name": "Jackalope",
     "baseType": "Mythic",
-    "origin": "nature",
+    "origin": "Nature",
     "description": "A horned hare trickster blending prey and predator.",
     "size": "Medium",
     "rarity": "common",
@@ -3712,7 +3715,7 @@
   {
     "name": "Griffon",
     "baseType": "Mythic",
-    "origin": "nature",
+    "origin": "Nature",
     "description": "A lion-eagle hybrid, proud hunter of the skies.",
     "size": "Medium",
     "rarity": "common",
@@ -3742,7 +3745,7 @@
   {
     "name": "Behemoth",
     "baseType": "Mythic",
-    "origin": "dragon",
+    "origin": "Dragon",
     "description": "A titanic dragon-beast embodying unstoppable force.",
     "size": "Medium",
     "rarity": "common",
@@ -3776,7 +3779,7 @@
   {
     "name": "Gravitas",
     "baseType": "Mythic",
-    "origin": "arcane",
+    "origin": "Arcane",
     "description": "An entity embodying the force of gravity, from inversions to black holes.",
     "size": "Medium",
     "rarity": "common",
@@ -3810,7 +3813,7 @@
   {
     "name": "Gloomspawn (un-hosted)",
     "baseType": "Ooze",
-    "origin": "malform",
+    "origin": "Malform",
     "description": "Parasitic Symbiotes are a mysterious and ancient species that have evolved to form powerful and aggressive symbiotic relationships with various hosts. Found deep within the darkest corners of the world, they are drawn to strong and capable creatures, forming bonds to enhance their host's abilities while feeding on their energy",
     "size": "Small",
     "rarity": "very rare",
@@ -3829,17 +3832,17 @@
     "features": [
       {
         "name": "Control",
-        "effect": "Grapple a creature with a contested Physical check, on a success they are pinned or constrained",
+        "effect": "Grapple a creature with a contested Physical check, on a success they are Pinned or Constrained",
         "range": "Melee",
         "duration": "Until end of their next turn",
-        "type": "action"
+        "type": "Action"
       }
     ]
   },
   {
     "name": "Gloomspawn (symbiosis)",
     "baseType": "Ooze",
-    "origin": "malform",
+    "origin": "Malform",
     "description": "Parasitic Symbiotes are a mysterious and ancient species that have evolved to form powerful and aggressive symbiotic relationships with various hosts. Found deep within the darkest corners of the world, they are drawn to strong and capable creatures, forming bonds to enhance their host's abilities while feeding on their energy",
     "size": "Medium",
     "rarity": "very rare",
@@ -3860,14 +3863,14 @@
         "name": "Dual Mind",
         "effect": "Gain [[1d4]] on a check, but take 1 stress damage",
         "range": "Self",
-        "type": "off-action"
+        "type": "Off-Action"
       }
     ]
   },
   {
     "name": "Gloomspawn (devour)",
     "baseType": "Ooze",
-    "origin": "malform",
+    "origin": "Malform",
     "description": "Parasitic Symbiotes are a mysterious and ancient species that have evolved to form powerful and aggressive symbiotic relationships with various hosts. Found deep within the darkest corners of the world, they are drawn to strong and capable creatures, forming bonds to enhance their host's abilities while feeding on their energy",
     "size": "Large",
     "rarity": "very rare",
@@ -3888,14 +3891,14 @@
         "name": "Devour",
         "effect": "When you attack or grapple a creature gain healing equal to PL. If you kill a creature in this way you take their form",
         "range": "Self",
-        "type": "passive"
+        "type": "Passive"
       }
     ]
   },
   {
     "name": "Gloomspawn (passenger)",
     "baseType": "Ooze",
-    "origin": "malform",
+    "origin": "Malform",
     "description": "Parasitic Symbiotes are a mysterious and ancient species that have evolved to form powerful and aggressive symbiotic relationships with various hosts. Found deep within the darkest corners of the world, they are drawn to strong and capable creatures, forming bonds to enhance their host's abilities while feeding on their energy",
     "size": "Medium",
     "rarity": "very rare",
@@ -3914,17 +3917,17 @@
     "features": [
       {
         "name": "Blend",
-        "effect": "grant your host Invisibility until the end of their next turn",
+        "effect": "grant your host the Invisible condition until the end of their next turn",
         "range": "Self",
         "duration": "Until end of their next turn",
-        "type": "action"
+        "type": "Action"
       }
     ]
   },
   {
     "name": "Bilez",
     "baseType": "Ooze",
-    "origin": "nature",
+    "origin": "Nature",
     "description": "A squirming smear of olive-green slime, the Bile Slick seeps through cracks and clings to walls like moss with malice. Its acidic body bubbles with digestive enzymes, leaving trails of sizzling corrosion. Though small, it lurks with patient cunning, waiting for prey to step too close.",
     "size": "Small",
     "rarity": "rare",
@@ -3947,14 +3950,14 @@
         "range": "Melee",
         "duration": "1 minute",
         "damage": "double PL",
-        "type": "action"
+        "type": "Action"
       }
     ]
   },
   {
     "name": "Pyre Sludge",
     "baseType": "Ooze",
-    "origin": "nature",
+    "origin": "Nature",
     "description": "Thick and ember-flecked, this ooze radiates heat like coals on the verge of combustion. The Pyre Sludge undulates in angry pulses, releasing fire bursts when threatened. It’s drawn to metal, ash, and the scent of blood, sloshing toward anything that disturbs its scorched lair.",
     "size": "Small",
     "rarity": "rare",
@@ -3976,14 +3979,14 @@
         "effect": "Release a sudden burst of flame in range. All creatures in range take fire damage",
         "range": "Melee",
         "damage": "equal to PL",
-        "type": "action"
+        "type": "Action"
       }
     ]
   },
   {
     "name": "Spell Eater",
     "baseType": "Ooze",
-    "origin": "arcane",
+    "origin": "Arcane",
     "description": "A gelatinous mass that digests lingering magic and feeds on spell energy.",
     "size": "Medium",
     "rarity": "common",
@@ -4009,7 +4012,7 @@
   {
     "name": "Tiger",
     "baseType": "Predator",
-    "origin": "nature",
+    "origin": "Nature",
     "description": "Apex jungle predator, silent stalker with powerful leaps.",
     "size": "Medium",
     "rarity": "common",
@@ -4039,7 +4042,7 @@
   {
     "name": "Bear",
     "baseType": "Predator",
-    "origin": "nature",
+    "origin": "Nature",
     "description": "Towering brute of the forest, mixing raw strength and endurance.",
     "size": "Large",
     "rarity": "common",
@@ -4069,7 +4072,7 @@
   {
     "name": "Wolf",
     "baseType": "Predator",
-    "origin": "nature",
+    "origin": "Nature",
     "description": "Pack-hunting predator that coordinates attacks with allies.",
     "size": "Medium",
     "rarity": "common",
@@ -4099,7 +4102,7 @@
   {
     "name": "Boar",
     "baseType": "Predator",
-    "origin": "nature",
+    "origin": "Nature",
     "description": "Aggressive tusked beast that charges recklessly.",
     "size": "Medium",
     "rarity": "common",
@@ -4129,7 +4132,7 @@
   {
     "name": "Bird",
     "baseType": "Predator",
-    "origin": "nature",
+    "origin": "Nature",
     "description": "Aggressive hunting bird, fast and sharp-beaked.",
     "size": "Tiny",
     "rarity": "common",
@@ -4159,7 +4162,7 @@
   {
     "name": "Hawk",
     "baseType": "Predator",
-    "origin": "nature",
+    "origin": "Nature",
     "description": "Keen-eyed raptor that strikes with speed and precision.",
     "size": "Tiny",
     "rarity": "common",
@@ -4189,7 +4192,7 @@
   {
     "name": "Panther",
     "baseType": "Predator",
-    "origin": "nature",
+    "origin": "Nature",
     "description": "A sleek jungle predator, ambushing prey with silent strikes.",
     "size": "Medium",
     "rarity": "common",
@@ -4219,7 +4222,7 @@
   {
     "name": "Crocodile",
     "baseType": "Predator",
-    "origin": "nature",
+    "origin": "Nature",
     "description": "Semi-aquatic ambusher with crushing jaws.",
     "size": "Medium",
     "rarity": "common",
@@ -4249,7 +4252,7 @@
   {
     "name": "Shark",
     "baseType": "Predator",
-    "origin": "nature",
+    "origin": "Nature",
     "description": "Apex sea predator, drawn to blood in the water.",
     "size": "Medium",
     "rarity": "common",
@@ -4279,7 +4282,7 @@
   {
     "name": "Eagle",
     "baseType": "Predator",
-    "origin": "nature",
+    "origin": "Nature",
     "description": "Majestic sky hunter with keen vision.",
     "size": "Medium",
     "rarity": "common",
@@ -4309,7 +4312,7 @@
   {
     "name": "Spider",
     "baseType": "Predator",
-    "origin": "nature",
+    "origin": "Nature",
     "description": "Venomous web-weaver, patient and cunning.",
     "size": "Medium",
     "rarity": "common",
@@ -4339,7 +4342,7 @@
   {
     "name": "Nesting Snail",
     "baseType": "prey",
-    "origin": "nature",
+    "origin": "Nature",
     "description": "Looks harmless, but reveals elemental mutations when attacked. Shell layers correspond to elemental defenses.",
     "size": "Medium",
     "rarity": "uncommon",
@@ -4362,14 +4365,14 @@
         "effect": "Elemental breath weapon deals damaage to creatures in a cone. When hit with a new elemental they gain additional damage dice and that element",
         "range": "Short",
         "damage": "1d4",
-        "type": "action"
+        "type": "Action"
       }
     ]
   },
   {
     "name": "Puffer",
     "baseType": "prey",
-    "origin": "nature",
+    "origin": "Nature",
     "description": "Spiny and bloated, it defends itself with violent escalation.",
     "size": "Medium",
     "rarity": "uncommon",
@@ -4392,14 +4395,14 @@
         "effect": "When the Puffer Beast takes a wound, all creatures within reach must make an Agility check or take piercing damage.",
         "range": "Reach",
         "damage": "1d6",
-        "type": "special"
+        "type": "Special"
       }
     ]
   },
   {
     "name": "Swine",
     "baseType": "Prey",
-    "origin": "nature",
+    "origin": "Nature",
     "description": "Hardy foragers, easily spooked but dangerous in herds.",
     "size": "Small",
     "rarity": "common",
@@ -4425,7 +4428,7 @@
   {
     "name": "Fowl",
     "baseType": "Prey",
-    "origin": "nature",
+    "origin": "Nature",
     "description": "Domestic or wild birds, more nuisance than threat.",
     "size": "Tiny",
     "rarity": "common",
@@ -4451,7 +4454,7 @@
   {
     "name": "Pigeon",
     "baseType": "Prey",
-    "origin": "nature",
+    "origin": "Nature",
     "description": "Common city-dwelling bird, thrives in swarms.",
     "size": "Tiny",
     "rarity": "common",
@@ -4477,7 +4480,7 @@
   {
     "name": "Deer",
     "baseType": "Prey",
-    "origin": "nature",
+    "origin": "Nature",
     "description": "Agile herd animal, quick to flee danger.",
     "size": "Medium",
     "rarity": "common",
@@ -4503,7 +4506,7 @@
   {
     "name": "Rabbit",
     "baseType": "Prey",
-    "origin": "nature",
+    "origin": "Nature",
     "description": "Small forager, prized prey for predators.",
     "size": "Medium",
     "rarity": "common",
@@ -4529,7 +4532,7 @@
   {
     "name": "Fish",
     "baseType": "Prey",
-    "origin": "nature",
+    "origin": "Nature",
     "description": "Common aquatic prey, usually defenseless.",
     "size": "Medium",
     "rarity": "common",
@@ -4555,7 +4558,7 @@
   {
     "name": "Goat",
     "baseType": "Prey",
-    "origin": "nature",
+    "origin": "Nature",
     "description": "Hardy climber, often kept as livestock.",
     "size": "Medium",
     "rarity": "common",
@@ -4574,14 +4577,14 @@
     "features": [
       {
         "name": "Kick Back",
-        "effect": "On hit, may knock target prone."
+        "effect": "On hit, may knock target Prone."
       }
     ]
   },
   {
     "name": "Duck",
     "baseType": "Prey",
-    "origin": "nature",
+    "origin": "Nature",
     "description": "Aquatic bird, easily startled.",
     "size": "Medium",
     "rarity": "common",
@@ -4600,14 +4603,14 @@
     "features": [
       {
         "name": "Splash Scatter",
-        "effect": "On death or fright, flock scatters causing confusion (disadvantage to Perception checks nearby)."
+        "effect": "On death or fright, flock scatters causing nearby creatures to become Confused (disadvantage to Perception checks)."
       }
     ]
   },
   {
     "name": "Red Mold",
     "baseType": "Rot",
-    "origin": "nature",
+    "origin": "Nature",
     "description": "Pathogenic mold that seeks to infect living bodies.",
     "size": "Tiny",
     "rarity": "common",
@@ -4641,7 +4644,7 @@
   {
     "name": "Black Mold",
     "baseType": "Rot",
-    "origin": "nature",
+    "origin": "Nature",
     "description": "Deadliest mold, kills slowly with airborne toxins.",
     "size": "Tiny",
     "rarity": "common",
@@ -4675,7 +4678,7 @@
   {
     "name": "White Mold",
     "baseType": "Rot",
-    "origin": "nature",
+    "origin": "Nature",
     "description": "Common plant mold, harmless to most creatures.",
     "size": "Tiny",
     "rarity": "common",
@@ -4705,7 +4708,7 @@
   {
     "name": "Yellow Mold",
     "baseType": "Rot",
-    "origin": "nature",
+    "origin": "Nature",
     "description": "Irritating mold that causes respiratory distress.",
     "size": "Tiny",
     "rarity": "common",
@@ -4735,7 +4738,7 @@
   {
     "name": "Green Mold",
     "baseType": "Rot",
-    "origin": "nature",
+    "origin": "Nature",
     "description": "Common rot, spreads over damp surfaces.",
     "size": "Medium",
     "rarity": "common",
@@ -4765,7 +4768,7 @@
   {
     "name": "Violet Mold",
     "baseType": "Rot",
-    "origin": "nature",
+    "origin": "Nature",
     "description": "Rare mold glowing faintly, disorienting nearby.",
     "size": "Medium",
     "rarity": "common",
@@ -4795,7 +4798,7 @@
   {
     "name": "Bone Mold",
     "baseType": "Rot",
-    "origin": "nature",
+    "origin": "Nature",
     "description": "Mold that feeds on remains, creating brittle husks.",
     "size": "Medium",
     "rarity": "common",
@@ -4825,7 +4828,7 @@
   {
     "name": "Spore Carpet",
     "baseType": "Rot",
-    "origin": "nature",
+    "origin": "Nature",
     "description": "A vast creeping layer of spores that covers terrain.",
     "size": "Medium",
     "rarity": "common",
@@ -4855,7 +4858,7 @@
   {
     "name": "Iron Saber-Tooth",
     "baseType": "Rust",
-    "origin": "vozian",
+    "origin": "Vozian",
     "description": "Flesh fused with cursed steel. Its saber teeth glint with infernal heat and carry the weight of ages.",
     "size": "Large",
     "rarity": "rare",
@@ -4876,14 +4879,14 @@
       {
         "name": "Shatter Fang",
         "effect": "Deal double damage to non-magical armor",
-        "type": "passive"
+        "type": "Passive"
       }
     ]
   },
   {
     "name": "Rust Crow",
     "baseType": "Rust",
-    "origin": "tech",
+    "origin": "Tech",
     "description": "Rusted mimicry of carrion birds, scavengers that feast on gear and greed.",
     "size": "Small",
     "rarity": "rare",
@@ -4905,14 +4908,14 @@
         "name": "Oxidize",
         "effect": "Peck a metallic item. Craft or Survival check or the item is disarmed and -1 to checks with that item",
         "range": "Melee",
-        "type": "action"
+        "type": "Action"
       }
     ]
   },
   {
     "name": "Iron Gnasher",
     "baseType": "Rust",
-    "origin": "tech",
+    "origin": "Tech",
     "description": "A centipede-like rust beast with snapping jaws and iron vertebrae it rattles like drums before a hunt.",
     "size": "Large",
     "rarity": "rare",
@@ -4932,17 +4935,17 @@
     "features": [
       {
         "name": "Spinal Surge",
-        "effect": "Rushes in a line. Each creature hit must pass a Strength check or fall prone and take damage.",
+        "effect": "Rushes in a line. Each creature hit must pass a Strength check or fall Prone and take damage.",
         "range": "Short",
         "damage": "1d6",
-        "type": "action"
+        "type": "Action"
       }
     ]
   },
   {
     "name": "Slag Hound",
     "baseType": "Rust",
-    "origin": "elemental",
+    "origin": "Elemental",
     "description": "Molten slag fused with iron bones. These creatures trail scorched rust behind them.",
     "size": "Medium",
     "rarity": "very rare",
@@ -4964,14 +4967,14 @@
         "effect": "Leaves behind burning terrain. Entering the space causes fire damage",
         "range": "Short",
         "damage": "1d4",
-        "type": "passive"
+        "type": "Passive"
       }
     ]
   },
   {
     "name": "Avatar of Visage",
     "baseType": "Shifter",
-    "origin": "chaos",
+    "origin": "Chaos",
     "description": "A creature with many faces that move and change across their form.",
     "size": "Large",
     "rarity": "common",
@@ -5001,7 +5004,7 @@
   {
     "name": "Death Song",
     "baseType": "Siren",
-    "origin": "nature",
+    "origin": "Nature",
     "description": "A siren-like predator that lures prey with its deadly song and crustacean armor.",
     "size": "Medium",
     "rarity": "common",
@@ -5028,14 +5031,14 @@
     "features": [
       {
         "name": "Harvest Song",
-        "effect": "Creatures lured must save or be stunned."
+        "effect": "Creatures lured must save or be Stunned."
       }
     ]
   },
   {
     "name": "Seductress",
     "baseType": "Siren",
-    "origin": "pure",
+    "origin": "Pure",
     "description": "A classic alluring siren that bends wills with beauty and song.",
     "size": "Medium",
     "rarity": "common",
@@ -5065,7 +5068,7 @@
   {
     "name": "Succubus",
     "baseType": "Siren",
-    "origin": "vozian",
+    "origin": "Vozian",
     "description": "A Vozian siren twisted into a demon of lust and control.",
     "size": "Medium",
     "rarity": "common",
@@ -5099,7 +5102,7 @@
   {
     "name": "Soul Shepherd",
     "baseType": "Siren",
-    "origin": "death",
+    "origin": "Death",
     "description": "A gentle siren guiding souls but consuming strays in secret.",
     "size": "Medium",
     "rarity": "common",
@@ -5133,7 +5136,7 @@
   {
     "name": "Ghost",
     "baseType": "Undead",
-    "origin": "death",
+    "origin": "Death",
     "description": "A hollow echo of a soul that never moved on. It phases in and out of reality, clinging to regrets.",
     "size": "Medium",
     "rarity": "uncommon",
@@ -5157,18 +5160,18 @@
     "features": [
       {
         "name": "Scream",
-        "effect": "Creatures near the Phantom hear whispers of their worst memories. The phantom screams and all creatures in range must pass a Mental check or take psychic damage and lose one off-action.",
+        "effect": "Creatures near the Phantom hear whispers of their worst memories. The phantom screams and all creatures in range must pass a Mental check or take psychic damage and lose one Off-Action.",
         "range": "Short",
         "duration": "Until end of their next turn",
         "damage": "1d6",
-        "type": "action"
+        "type": "Action"
       }
     ]
   },
   {
     "name": "Skeleton",
     "baseType": "Undead",
-    "origin": "death",
+    "origin": "Death",
     "description": "Common Undead Soldier, animated bones bound by dark memory",
     "size": "Medium",
     "rarity": "common",
@@ -5193,14 +5196,14 @@
         "name": "Just Bones",
         "effect": "Immune to Piercing, Eclipse, Toxic, and Fluid damage.",
         "range": "Melee",
-        "type": "special"
+        "type": "Special"
       }
     ]
   },
   {
     "name": "Ghoul",
     "baseType": "Undead",
-    "origin": "death",
+    "origin": "Death",
     "description": "Rot-hungry corpse that moves in twitching bursts, always biting",
     "size": "Medium",
     "rarity": "common",
@@ -5225,14 +5228,14 @@
         "name": "Rot Slash",
         "effect": "When the ghoul deals melee damage, they deal an additional [[1d4]] toxic damage",
         "range": "Melee",
-        "type": "special"
+        "type": "Special"
       }
     ]
   },
   {
     "name": "Zombie",
     "baseType": "Undead",
-    "origin": "death",
+    "origin": "Death",
     "description": "Slow, heavy corpse animated by stubborn refusal to rest",
     "size": "Medium",
     "rarity": "common",
@@ -5257,14 +5260,14 @@
         "name": "Undying",
         "effect": "When you take the death condition, make a Physical check to prevent the condition. This can be repeated but at disadvantage",
         "range": "Self",
-        "type": "special"
+        "type": "Special"
       }
     ]
   },
   {
     "name": "Undead Part (Hand)",
     "baseType": "Undead",
-    "origin": "death",
+    "origin": "Death",
     "description": "A twitching, skeletal hand that skitters along walls and ceilings, strangling victims in their sleep.",
     "size": "Tiny",
     "rarity": "uncommon",
@@ -5294,7 +5297,7 @@
   {
     "name": "Undead Part (Foot)",
     "baseType": "Undead",
-    "origin": "death",
+    "origin": "Death",
     "description": "A cracked, rotting foot that lurches and stomps erratically, drawn to tremors and vibrations.",
     "size": "Tiny",
     "rarity": "uncommon",
@@ -5324,7 +5327,7 @@
   {
     "name": "Undead Part (Jaw)",
     "baseType": "Undead",
-    "origin": "death",
+    "origin": "Death",
     "description": "A chattering jawbone on spindly tendons that whispers your name in a loved one's voice before screaming in your face.",
     "size": "Tiny",
     "rarity": "uncommon",
@@ -5354,7 +5357,7 @@
   {
     "name": "Undead Part (Skull)",
     "baseType": "Undead",
-    "origin": "death",
+    "origin": "Death",
     "description": "A cracked skull with glowing eyes that floats or rolls until it finds a corpse to animate.",
     "size": "Tiny",
     "rarity": "uncommon",
@@ -5385,7 +5388,7 @@
   {
     "name": "Undead Part (Arm)",
     "baseType": "Undead",
-    "origin": "death",
+    "origin": "Death",
     "description": "A severed arm still clutching its weapon, dragged by rage and undeath.",
     "size": "Small",
     "rarity": "uncommon",
@@ -5415,7 +5418,7 @@
   {
     "name": "Undead Part (Finger)",
     "baseType": "Undead",
-    "origin": "death",
+    "origin": "Death",
     "description": "A blackened finger that snakes toward warm bodies and slips inside wounds to disrupt nerves.",
     "size": "Tiny",
     "rarity": "uncommon",
@@ -5445,7 +5448,7 @@
   {
     "name": "Undead Part (Leg)",
     "baseType": "Undead",
-    "origin": "death",
+    "origin": "Death",
     "description": "A leg that sprints and bounds with disturbing speed, leaving clawed tracks through dust and blood.",
     "size": "Small",
     "rarity": "uncommon",
@@ -5475,7 +5478,7 @@
   {
     "name": "Undead Part (Ribcage)",
     "baseType": "Undead",
-    "origin": "death",
+    "origin": "Death",
     "description": "A loose rib cage that rattles from shadows, snapping shut around prey to trap them in a prison of bone.",
     "size": "Small",
     "rarity": "uncommon",
@@ -5505,7 +5508,7 @@
   {
     "name": "Undead Part (Spine)",
     "baseType": "Undead",
-    "origin": "death",
+    "origin": "Death",
     "description": "A serpent of vertebrae that slithers along walls, whispering through bone.",
     "size": "Small",
     "rarity": "uncommon",
@@ -5535,7 +5538,7 @@
   {
     "name": "Tristeţe (Arm)",
     "baseType": "Vampire",
-    "origin": "death",
+    "origin": "Death",
     "description": "In the spectral hierarchy of strigoi, the Tristeţe are the outcasts, the forsaken. Their name, translating to 'sadness', poignantly mirrors their existence. These unfortunate vampires, transformed into lesser beings by disease, foul magic, or tragic incidents, bear grotesque deformities. Their skin, weak and light-sensitive, compels them to lurk in the shadows, away from the sun's harsh judgment and society's scorn. Immortal, their existence is an endless nocturnal cycle.",
     "size": "Medium",
     "rarity": "uncommon",
@@ -5561,14 +5564,14 @@
         "effect": "Can instantly grapple a medium or smaller creature as an action without a check. They can make a check on their turn to escape. On subsequent turns you can deal damage as an action",
         "range": "Melee",
         "damage": "1d6",
-        "type": "action"
+        "type": "Action"
       }
     ]
   },
   {
     "name": "Tristeţe (Stench)",
     "baseType": "Vampire",
-    "origin": "death",
+    "origin": "Death",
     "description": "In the spectral hierarchy of strigoi, the Tristeţe are the outcasts, the forsaken. Their name, translating to 'sadness', poignantly mirrors their existence. These unfortunate vampires, transformed into lesser beings by disease, foul magic, or tragic incidents, bear grotesque deformities. Their skin, weak and light-sensitive, compels them to lurk in the shadows, away from the sun's harsh judgment and society's scorn. Immortal, their existence is an endless nocturnal cycle.",
     "size": "Medium",
     "rarity": "uncommon",
@@ -5594,14 +5597,14 @@
         "effect": "Make your stench exude from you, dealing damage to creatures in range",
         "range": "Reach",
         "damage": "1d6",
-        "type": "action"
+        "type": "Action"
       }
     ]
   },
   {
     "name": "Tristeţe (Brain Sacs)",
     "baseType": "Vampire",
-    "origin": "death",
+    "origin": "Death",
     "description": "In the spectral hierarchy of strigoi, the Tristeţe are the outcasts, the forsaken. Their name, translating to 'sadness', poignantly mirrors their existence. These unfortunate vampires, transformed into lesser beings by disease, foul magic, or tragic incidents, bear grotesque deformities. Their skin, weak and light-sensitive, compels them to lurk in the shadows, away from the sun's harsh judgment and society's scorn. Immortal, their existence is an endless nocturnal cycle.",
     "size": "Medium",
     "rarity": "rare",
@@ -5626,14 +5629,14 @@
         "name": "Brain Sacs",
         "effect": "Reach into the mind of a creature and collect thoughts and memories of the creature in range",
         "range": "Reach",
-        "type": "action"
+        "type": "Action"
       }
     ]
   },
   {
     "name": "Tristeţe (Second Heart)",
     "baseType": "Vampire",
-    "origin": "death",
+    "origin": "Death",
     "description": "In the spectral hierarchy of strigoi, the Tristeţe are the outcasts, the forsaken. Their name, translating to 'sadness', poignantly mirrors their existence. These unfortunate vampires, transformed into lesser beings by disease, foul magic, or tragic incidents, bear grotesque deformities. Their skin, weak and light-sensitive, compels them to lurk in the shadows, away from the sun's harsh judgment and society's scorn. Immortal, their existence is an endless nocturnal cycle.",
     "size": "Medium",
     "rarity": "uncommon",
@@ -5658,14 +5661,14 @@
         "name": "Second Heart",
         "effect": "When you take a Corpus condition, make a check to remove it.",
         "range": "Self",
-        "type": "passive"
+        "type": "Passive"
       }
     ]
   },
   {
     "name": "Tărie",
     "baseType": "Vampire",
-    "origin": "death",
+    "origin": "Death",
     "description": "The Tărie, the embodiment of raw, unyielding strength, are a formidable sight to behold. These Dravin-kin are the epitome of physical prowess among the strigoi, their bodies honed to perfection through centuries of relentless training and battle. Their skin, ashen and cold, is a stark contrast to the vibrant crimson of the blood that sustains them. Their eyes, a piercing silver, radiate an intimidating presence, a clear warning to any who dare to cross their path.",
     "size": "Medium",
     "rarity": "rare",
@@ -5692,14 +5695,14 @@
         "effect": "You can wield a massive 3 handed weapon using your wings. It deals massive damage but cannot be used as an Off-Action",
         "range": "Self",
         "damage": "triple PL",
-        "type": "action"
+        "type": "Action"
       }
     ]
   },
   {
-    "name": "Avuţie ",
+    "name": "Avuţie",
     "baseType": "Vampire",
-    "origin": "death",
+    "origin": "Death",
     "description": "the Avuţie stand as the epitome of vampire nobility. They are the embodiment of the timeless allure and chilling dread that has become synonymous with the vampire legend. The Avuţie are not mere predators of the night, but sophisticated rulers who have held the reins of power for centuries. They have been kings and queens, lords and ladies, their rule extending over vast lands shrouded in Fear and mystery",
     "size": "Medium",
     "rarity": "rare",
@@ -5723,17 +5726,17 @@
     "features": [
       {
         "name": "Charm",
-        "effect": "Make a contested influence check on a creature in range, on a failure they take the charmed condition and will give secrets or give you blood or healing",
+        "effect": "Make a contested influence check on a creature in range, on a failure they take the Charmed condition and will give secrets or give you blood or healing",
         "range": "Reach",
         "duration": "Until end of their next turn",
-        "type": "action"
+        "type": "Action"
       }
     ]
   },
   {
     "name": "Zeiţă",
     "baseType": "Vampire",
-    "origin": "death",
+    "origin": "Death",
     "description": "A radiant, terrifying vampire deity who feeds not on blood, but the essence of existence itself.",
     "size": "Large",
     "rarity": "legendary",
@@ -5760,14 +5763,14 @@
         "effect": "Target makes a Spirit check or lose a portion of their soul, If this kills them they resurrect and become Undead",
         "range": "Short",
         "damage": "double PL",
-        "type": "action"
+        "type": "Action"
       }
     ]
   },
   {
     "name": "Soul Siphon",
     "baseType": "Vampire",
-    "origin": "death",
+    "origin": "Death",
     "description": "An ultimate vampire form that drinks souls rather than blood.",
     "size": "Medium",
     "rarity": "very rare",
@@ -5791,14 +5794,14 @@
       {
         "name": "Soul Drain",
         "effect": "Every kill restores health and grants a temporary PL bonus until dawn.",
-        "type": "passive"
+        "type": "Passive"
       }
     ]
   },
   {
     "name": "War Engine",
     "baseType": "Vehicle",
-    "origin": "tech",
+    "origin": "Tech",
     "description": "Once a noble construct, now a broken titan leaking rust and smoke. Still fights with fragmented purpose.",
     "size": "Giant",
     "rarity": "common",
@@ -5824,14 +5827,14 @@
         "effect": "Fires a line of acidic energy. Affects all creatures and objects within range",
         "range": "Medium",
         "damage": "double PL",
-        "type": "action"
+        "type": "Action"
       }
     ]
   },
   {
     "name": "Tribal Mech",
     "baseType": "Vehicle",
-    "origin": "tech",
+    "origin": "Tech",
     "description": "A mech that has become the carrier and guardian of a tribe of people.",
     "size": "Giant",
     "rarity": "common",

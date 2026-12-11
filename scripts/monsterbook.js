@@ -22,23 +22,9 @@ function saveOverrides(overrides) {
     localStorage.setItem(STORAGE_KEY_OVERRIDE, JSON.stringify(overrides));
 }
 
-// Merges the legacy flat "main feature" fields with the m.features array
-// instead of picking one or the other, so the primary feature isn't lost
-// whenever a monster also has extra features listed.
-function getFeatureList(m) {
-    const extras = Array.isArray(m.features) ? m.features : [];
-    if (m.feature_name || m.feature_effect) {
-        return [{
-            name:     m.feature_name,
-            type:     m.feature_type,
-            range:    m.feature_range,
-            damage:   m.feature_damage,
-            duration: m.feature_duration,
-            effect:   m.feature_effect,
-        }, ...extras];
-    }
-    return extras;
-}
+// The monster's features, the old flat "main feature" included but never twice
+// (scripts/check20/monsterfeatures.js, loaded as a module before this file).
+const getFeatureList = m => window.Check20Monster.monsterFeatureList(m);
 
 function toggleEditMode() {
     bookEditMode = !bookEditMode;
@@ -377,13 +363,8 @@ function sanitizeForRoll20(str) {
 function buildMonsterPacket(m) {
     const meleeAtk  = m.melee  || m.melee_attack  || {};
     const rangedAtk = m.ranged || m.ranged_attack  || {};
-    // If flat feature fields are set, use them as primary and keep all of m.features as extras.
-    // Otherwise fall back to features[0] as primary and slice it off.
-    const hasLegacy = !!(m.feature_name || m.feature_effect);
-    const f0 = (!hasLegacy && Array.isArray(m.features) && m.features.length) ? m.features[0] : {};
-    const extraFeatures = Array.isArray(m.features)
-        ? (hasLegacy ? m.features : m.features.slice(1))
-        : [];
+    // The first feature (the old main one) is the packet's primary, the rest are extras.
+    const [f0 = {}, ...extraFeatures] = getFeatureList(m);
     return {
         name:           m.name            || "Unknown Monster",
         size:           m.size            || "",
@@ -404,11 +385,11 @@ function buildMonsterPacket(m) {
         ranged: { name: rangedAtk.name || "", damage: rangedAtk.damage || "1d6", type: rangedAtk.type || rangedAtk.damage_type || "", equipped: !!rangedAtk.equipped },
         spell:  m.spell ? { name: m.spell.name || "", damage: m.spell.damage || "", type: m.spell.type || m.spell.damage_type || "" } : null,
         feature: {
-            name:   m.feature_name   || f0.name   || "",
-            action: m.feature_type   || f0.type   || "Action",
-            range:  m.feature_range  || f0.range  || "Melee",
-            effect: sanitizeForRoll20(m.feature_effect || f0.effect || ""),
-            damage: m.feature_damage || f0.damage || "",
+            name:   f0.name   || "",
+            action: f0.type   || "Action",
+            range:  f0.range  || "Melee",
+            effect: sanitizeForRoll20(f0.effect || ""),
+            damage: f0.damage || "",
         },
         features: extraFeatures.map(f => ({
             name:   f.name   || "",

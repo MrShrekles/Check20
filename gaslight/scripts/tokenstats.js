@@ -19,6 +19,8 @@
    Mental is whatever is left, which makes the rule unbreakable rather than
    merely enforced: there is no second number to drift out of step. */
 
+import { monsterFeatureList } from '../../scripts/check20/monsterfeatures.js';
+
 export const MAX_PL = 40;
 export const CHECK_KEYS = ['physical', 'mental'];
 export const CHECK_LABEL = { physical: 'Physical', mental: 'Mental' };
@@ -212,12 +214,9 @@ export function statFromMonster(m) {
     }));
   }
 
-  const features = (m.features || [])
+  const features = monsterFeatureList(m)
     .filter(f => f?.name || f?.effect || f?.description)
     .map(f => makeFeature({ name: f.name, text: f.effect || f.description || '' }));
-  if (m.feature_name || m.feature_effect) {
-    features.unshift(makeFeature({ name: m.feature_name, text: m.feature_effect }));
-  }
 
   const attrs = [];
   for (const [key, label] of TAGS) {

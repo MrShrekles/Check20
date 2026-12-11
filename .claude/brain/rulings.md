@@ -68,6 +68,16 @@ What the user has ruled, one line each, with where the rule lives in code. Read 
 - Sizes: Medium 5 to 9 ft, Large 10 to 19, Giant 20 to 99, Monolithic 100 to 299, Environmental 300 to 2000 and beyond.
 - Bulk limit is 1 + the Strength check, never below 1; bags (Side Pack, Backpack, Hefty Pack, Demi-bag, Void-bag) add to the limit rather than taking bulk off (2026-11-17). Limit built 2026-11-17 (S15 step 1); bags built the same day (S15 step 2, `carryOf()`); lives in `bulkStatus()` in `scripts/check20/character.js`. Bags, ruled 2026-11-28: each bag names its `bagType` in its own data and text ("You can only have 1 Back bag."), only the biggest of each type counts (Side, Back, Magic today; more types can come), carried is enough. The Hefty Pack is not Hefty: it adds 1 to the Hefty limit (`heftyCarry`). `countedBags()` and `bulkStatus()` in `scripts/check20/character.js`.
 
+## Spells and monsters (2026-12-11, from the Notion fix pages)
+- A Whisper always costs 1. When a spell's duration or range field disagrees with its text, the field wins and the text is rewritten; target and area fields follow the text. `data/spells.json`.
+- Razor's wind disc (6d6, medium line) is a Shout (6). Light's javelin is its Shout and the 1d6 + Blind is its Surge. Summon Chronoform's PL 14 paradox is a Cataclysm (24). Wild Hunt's Storm bonus needs all 6 beasts on one creature. Fallout is Malform. Verdancy's roots give Pinned. Whiptail deals Slashing.
+- A monster's listed attack damage is its full damage: dice only, no check added. Balance outliers are flagged for the user, not retuned.
+- Monster feature types are Action, Half Action, Off-Action, Passive, Special. Once per Long Rest or Press On is Special with the timing in the effect; start or end of turn is Passive with the timing in the effect.
+- A feature name used on two monsters reads the same on both. Sticky Form, Unending Hunger, Lungless and Undeath read the same everywhere; no glossary entry.
+- Case in monster data: origins and environments capitalized (Death, Void), rarity lowercase (common, very rare).
+- Vessle is spelled Vessel (group and names). The old main-feature fields stay for now; the feature is copied into the features list and readers show it once.
+- New spells for thin origins and the Void monsters go to a review list first, never straight into the data.
+
 - Monster attack names may repeat across monsters (2026-11-28): the same name on the same body plan is familiar and quick for a Narrator. Do not rename for variety. The 2026-11-28 rename (N/monsterbase-attacks.md) stays, but is not a pattern to repeat.
 
 ## Loyalty (2026-11-28; draft docs/plans/loyalty-draft.md, spec S16)

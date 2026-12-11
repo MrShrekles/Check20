@@ -1,7 +1,7 @@
 [
   {
     "name": "Forest",
-    "origin": "nature",
+    "origin": "Nature",
     "environment": "Forest",
     "lairType": "Hollow Tree / Root Den",
     "motivation": "Protecting its territory from those who wander too deep",
@@ -16,19 +16,19 @@
       {
         "name": "Canopy Stalker",
         "effect": "Attacks made from elevated terrain or trees have advantage.",
-        "type": "passive"
+        "type": "Passive"
       },
       {
         "name": "Root Net",
         "effect": "Once per combat, may cause roots to erupt beneath a creature within reach range. Target must succeed a Physical check or be Restrained until end of their next turn.",
-        "range": "reach",
-        "type": "off-action"
+        "range": "Reach",
+        "type": "Off-Action"
       }
     ]
   },
   {
     "name": "Tundra",
-    "origin": "elemental",
+    "origin": "Elemental",
     "environment": "Tundra",
     "lairType": "Frozen Cave / Permafrost Den",
     "motivation": "Hunting scarce prey across a harsh frozen land",
@@ -47,20 +47,20 @@
     "features": [
       {
         "name": "Frozen Coat",
-        "effect": "Resistant to cold damage. Immune to the Frozen condition.",
-        "type": "passive"
+        "effect": "Resistant to Ice damage. Immune to the Frozen condition.",
+        "type": "Passive"
       },
       {
         "name": "Blizzard Surge",
         "effect": "When in an open outdoor environment, may spend an action to create a 10 ft radius snow squall. Creatures inside have disadvantage on ranged attacks until the start of this creature's next turn.",
-        "range": "short",
-        "type": "action"
+        "range": "Short",
+        "type": "Action"
       }
     ]
   },
   {
     "name": "Desert",
-    "origin": "nature",
+    "origin": "Nature",
     "environment": "Desert",
     "lairType": "Sand Burrow / Ruin Shelter",
     "motivation": "Guarding a rare water source or oasis",
@@ -74,19 +74,19 @@
     "features": [
       {
         "name": "Heat Endurance",
-        "effect": "Ignores difficult terrain from sand or extreme heat. Never suffers the Exhausted condition from environmental heat.",
-        "type": "passive"
+        "effect": "Ignores difficult terrain from sand or extreme heat. Never suffers the Exhaustion condition from environmental heat.",
+        "type": "Passive"
       },
       {
         "name": "Sand Strike",
-        "effect": "Once per round, may kick up a cloud of sand as part of a melee attack. On hit, target must also succeed an Agility check or be Blinded until end of their next turn.",
-        "type": "passive"
+        "effect": "Once per round, may kick up a cloud of sand as part of a melee attack. On hit, target must also succeed an Agility check or be Blind until end of their next turn.",
+        "type": "Passive"
       }
     ]
   },
   {
     "name": "Coastal",
-    "origin": "nature",
+    "origin": "Nature",
     "environment": "Coastal",
     "lairType": "Tidal Cave / Rocky Shore Nest",
     "motivation": "Feeding from tide pools and stalking the shallows",
@@ -101,18 +101,18 @@
       {
         "name": "Amphibious",
         "effect": "Breathes air and water equally. Does not suffer movement penalties in shallow water.",
-        "type": "passive"
+        "type": "Passive"
       },
       {
         "name": "Undertow Pull",
         "effect": "On a successful melee hit while in water, target must succeed a Physical check or be dragged 10 ft toward deeper water.",
-        "type": "passive"
+        "type": "Passive"
       }
     ]
   },
   {
     "name": "Abyssal",
-    "origin": "nature",
+    "origin": "Nature",
     "environment": "Deep Ocean",
     "lairType": "Underwater Trench / Sunken Ruin",
     "motivation": "Rising from crushing depths to hunt surface dwellers",
@@ -131,18 +131,18 @@
       {
         "name": "Deep Pressure",
         "effect": "Ignores all effects of water pressure. Has darkvision in underwater environments.",
-        "type": "passive"
+        "type": "Passive"
       },
       {
         "name": "Crushing Grip",
         "effect": "When this creature grapples a target, the target takes [[1d4]] Impact damage at the start of each of its turns while grappled.",
-        "type": "passive"
+        "type": "Passive"
       }
     ]
   },
   {
     "name": "Swamp",
-    "origin": "nature",
+    "origin": "Nature",
     "environment": "Swamp",
     "lairType": "Bog Hollow / Root Mat Den",
     "motivation": "Ambushing prey drawn by the smell of rot and decay",
@@ -157,18 +157,18 @@
       {
         "name": "Bog Camouflage",
         "effect": "In swamp or marsh terrain, attacks against this creature have disadvantage.",
-        "type": "passive"
+        "type": "Passive"
       },
       {
         "name": "Fetid Aura",
         "effect": "Creatures that start their turn within reach must succeed a Survival check or gain the Sickened condition until they move out of range.",
-        "type": "passive"
+        "type": "Passive"
       }
     ]
   },
   {
     "name": "Cavernous",
-    "origin": "pure",
+    "origin": "Pure",
     "environment": "Underground",
     "lairType": "Cave System / Fungal Warren",
     "motivation": "Nesting deep in the dark, guarding its clutch from light-bringers",
@@ -183,19 +183,19 @@
     "features": [
       {
         "name": "Darkvision",
-        "effect": "Sees perfectly in complete darkness. Immune to the Blinded condition from magical darkness.",
-        "type": "passive"
+        "effect": "Sees perfectly in complete darkness. Immune to the Blind condition from magical darkness.",
+        "type": "Passive"
       },
       {
         "name": "Tremorsense",
         "effect": "Detects any creature touching the ground within reach range, even through walls and rock.",
-        "type": "passive"
+        "type": "Passive"
       }
     ]
   },
   {
     "name": "Urban",
-    "origin": "pure",
+    "origin": "Pure",
     "environment": "Urban",
     "lairType": "Abandoned Building / Sewer Network",
     "motivation": "Scavenging the discarded remnants of civilization",
@@ -210,18 +210,18 @@
       {
         "name": "Crowd Cover",
         "effect": "While in an area with 3 or more non-hostile creatures, attacks targeting this creature have disadvantage.",
-        "type": "passive"
+        "type": "Passive"
       },
       {
         "name": "Scavenge",
         "effect": "Once per short rest, may find or improvise a weapon, shield, or useful item from surrounding debris. Narrator determines what is available.",
-        "type": "action"
+        "type": "Action"
       }
     ]
   },
   {
     "name": "Ruins",
-    "origin": "arcane",
+    "origin": "Arcane",
     "environment": "Ruins",
     "lairType": "Collapsed Hall / Ancient Crypt",
     "motivation": "Bound by ancient oath or lingering curse to guard against all who enter",
@@ -238,18 +238,18 @@
       {
         "name": "Ancient Ward",
         "effect": "At the start of combat, gains [[PL * 2]] temporary armor that lasts until destroyed.",
-        "type": "passive"
+        "type": "Passive"
       },
       {
         "name": "Haunt",
-        "effect": "Once per combat, may flicker and reappear up to 20 ft away as a free action, appearing as though it briefly ceased to exist.",
-        "type": "free"
+        "effect": "Once per combat, may flicker and reappear up to 20 ft away as an Off-Action, appearing as though it briefly ceased to exist.",
+        "type": "Off-Action"
       }
     ]
   },
   {
     "name": "Highland",
-    "origin": "nature",
+    "origin": "Nature",
     "environment": "Mountain",
     "lairType": "Cliffside Nest / Peak Cave",
     "motivation": "Defending the high ground as sovereign, unchallenged territory",
@@ -265,18 +265,18 @@
       {
         "name": "Sure-Footed",
         "effect": "Immune to difficult terrain from rocky or elevated surfaces. Cannot be knocked Prone by wind or Impact on mountainous terrain.",
-        "type": "passive"
+        "type": "Passive"
       },
       {
         "name": "Dive Strike",
         "effect": "If this creature moves at least 20 ft downward before attacking, the attack deals +[[1d6]] damage and target must succeed a Physical check or be knocked Prone.",
-        "type": "passive"
+        "type": "Passive"
       }
     ]
   },
   {
     "name": "Volcanic",
-    "origin": "elemental",
+    "origin": "Elemental",
     "environment": "Volcanic",
     "lairType": "Lava Tube / Caldera Lair",
     "motivation": "Drawn to geothermal heat, feeding on magma flows",
@@ -299,18 +299,18 @@
       {
         "name": "Heat Body",
         "effect": "Creatures that hit this creature with a melee attack take [[1d4]] Fire damage from the heat.",
-        "type": "passive"
+        "type": "Passive"
       },
       {
         "name": "Magma Plating",
         "effect": "Immune to fire damage. Resistant to physical damage from non-magical weapons.",
-        "type": "passive"
+        "type": "Passive"
       }
     ]
   },
   {
     "name": "Steppe",
-    "origin": "nature",
+    "origin": "Nature",
     "environment": "Grassland",
     "lairType": "Prairie Den / Tall Grass Burrow",
     "motivation": "Migrating across open plains, following the herd or the season",
@@ -325,18 +325,18 @@
       {
         "name": "Open Field Sprint",
         "effect": "May move an additional 15 ft when moving in a straight line on open terrain without obstacles.",
-        "type": "passive"
+        "type": "Passive"
       },
       {
         "name": "Stampede",
         "effect": "Once per combat, may move up to full speed in a straight line. Every creature in its path must succeed a Physical check or be knocked Prone and take [[1d6]] Impact damage.",
-        "type": "action"
+        "type": "Action"
       }
     ]
   },
   {
     "name": "Arcane Touched",
-    "origin": "arcane",
+    "origin": "Arcane",
     "environment": "Prime",
     "lairType": "Arcane Nexus / Ley Line Convergence",
     "motivation": "Drawn to sources of magical power to feed, guard, or corrupt",
@@ -355,18 +355,18 @@
       {
         "name": "Spell Resistance",
         "effect": "When targeted by a spell, may make a Spirit check. On a success, reduce the spell's damage or effect by half.",
-        "type": "reaction"
+        "type": "Off-Action"
       },
       {
         "name": "Arcane Leech",
         "effect": "When a spell is cast within short range, this creature gains [[1d4]] temporary wounds.",
-        "type": "passive"
+        "type": "Passive"
       }
     ]
   },
   {
     "name": "Mechanized",
-    "origin": "tech",
+    "origin": "Tech",
     "environment": "Prime",
     "lairType": "Factory Floor / Abandoned Workshop",
     "motivation": "Executing its last programmed directive without pause or mercy",
@@ -383,18 +383,18 @@
       {
         "name": "Iron Frame",
         "effect": "Immune to Poison and Disease conditions. Has additional [[PL * 2]] armor.",
-        "type": "passive"
+        "type": "Passive"
       },
       {
         "name": "Overclock",
-        "effect": "Once per combat, may take an additional off-action on its turn.",
-        "type": "off-action"
+        "effect": "Once per combat, may take an additional Off-Action on its turn.",
+        "type": "Off-Action"
       }
     ]
   },
   {
     "name": "Crystal Bound",
-    "origin": "crystal",
+    "origin": "Crystal",
     "environment": "Prime",
     "lairType": "Crystal Vein / Geode Chamber",
     "motivation": "Defending the crystal formation it was born from or bonded to",
@@ -411,18 +411,18 @@
       {
         "name": "Crystal Shell",
         "effect": "When struck by a physical attack, the attacker takes [[1d4]] Piercing damage from crystal fragments.",
-        "type": "passive"
+        "type": "Passive"
       },
       {
         "name": "Resonance",
         "effect": "Crystal and Arcane damage dealt by this creature ignores [[PL]] points of armor.",
-        "type": "passive"
+        "type": "Passive"
       }
     ]
   },
   {
     "name": "Vozian",
-    "origin": "vozian",
+    "origin": "Vozian",
     "environment": "Prime",
     "lairType": "Vozian Ruin / Corrupted Ground",
     "motivation": "Furthering Vozian will - spreading its influence across the living world",
@@ -439,18 +439,18 @@
       {
         "name": "Vozian Resilience",
         "effect": "Immune to fear and charm effects. Cannot be moved against its will by spells.",
-        "type": "passive"
+        "type": "Passive"
       },
       {
         "name": "Infect",
         "effect": "On a successful melee hit, target must succeed a Survival check or gain the Corrupted condition for 1 hour.",
-        "type": "passive"
+        "type": "Passive"
       }
     ]
   },
   {
     "name": "Timeworn",
-    "origin": "chrono",
+    "origin": "Chrono",
     "environment": "Prime",
     "lairType": "Temporal Rift / Time-Locked Chamber",
     "motivation": "Trapped between moments, lashing out at anything that disturbs its fractured timeline",
@@ -466,19 +466,19 @@
     "features": [
       {
         "name": "Phase Step",
-        "effect": "Once per round, may teleport up to 15 ft as a free action.",
-        "type": "free"
+        "effect": "Once per round, may teleport up to 15 ft as an Off-Action.",
+        "type": "Off-Action"
       },
       {
         "name": "Time Anchor",
         "effect": "At the start of its turn, roll a d6. On a 1, it acts twice this turn. On a 6, it skips its turn entirely.",
-        "type": "passive"
+        "type": "Passive"
       }
     ]
   },
   {
     "name": "Chaos Warped",
-    "origin": "chaos",
+    "origin": "Chaos",
     "environment": "Prime",
     "lairType": "Chaos Rift / Unstable Pocket Plane",
     "motivation": "Spreading disorder - it exists to unravel structure and reason",
@@ -497,18 +497,18 @@
       {
         "name": "Unstable Form",
         "effect": "At the start of each turn, roll a d6. 1–2: attacks against it have disadvantage this turn. 3–4: normal. 5–6: attacks against it have advantage this turn.",
-        "type": "passive"
+        "type": "Passive"
       },
       {
         "name": "Chaos Aura",
         "effect": "Spells cast within reach of this creature have a 1-in-6 chance to trigger a wild surge effect chosen by the Narrator.",
-        "type": "passive"
+        "type": "Passive"
       }
     ]
   },
   {
     "name": "Life Surge",
-    "origin": "death",
+    "origin": "Death",
     "environment": "Prime",
     "lairType": "Necrotic Shrine / Life Well",
     "motivation": "Consuming vitality to sustain its own unnatural existence",
@@ -525,18 +525,18 @@
       {
         "name": "Vampiric",
         "effect": "When this creature deals damage, it heals for half the damage dealt (rounded down).",
-        "type": "passive"
+        "type": "Passive"
       },
       {
         "name": "Death Defiance",
         "effect": "The first time this creature would drop to 0 wounds per day, it instead drops to 1. Once per day.",
-        "type": "passive"
+        "type": "Passive"
       }
     ]
   },
   {
     "name": "Elemental",
-    "origin": "elemental",
+    "origin": "Elemental",
     "environment": "Prime",
     "lairType": "Elemental Rift / Planar Seam",
     "motivation": "Anchoring its elemental essence to the material plane - it does not belong, and it knows it",
@@ -555,18 +555,18 @@
       {
         "name": "Elemental Nature",
         "effect": "Immune to environmental effects of its native element. Attacks using that element deal +[[1d4]] additional damage.",
-        "type": "passive"
+        "type": "Passive"
       },
       {
         "name": "Planar Instability",
         "effect": "When reduced below half wounds, its elemental attacks deal +[[1d6]] damage but it loses 5 ft of movement each round as it destabilizes.",
-        "type": "passive"
+        "type": "Passive"
       }
     ]
   },
   {
     "name": "Draconic",
-    "origin": "dragon",
+    "origin": "Dragon",
     "environment": "Prime",
     "lairType": "Dragon Hoard / Ancient Lair",
     "motivation": "Accumulating power and wealth - every intruder is an insult",
@@ -585,18 +585,18 @@
       {
         "name": "Fearsome Presence",
         "effect": "At the start of combat, all enemies within short range must succeed a Spirit check or gain the Fear condition for 1 round.",
-        "type": "passive"
+        "type": "Passive"
       },
       {
         "name": "Dragon Scales",
         "effect": "Has additional [[PL * 3]] armor. Resistant to the damage type matching its breath weapon.",
-        "type": "passive"
+        "type": "Passive"
       }
     ]
   },
   {
     "name": "Celestial",
-    "origin": "divine",
+    "origin": "Divine",
     "environment": "Prime",
     "lairType": "Sacred Shrine / Consecrated Ground",
     "motivation": "Guarding holy ground - corruption cannot be permitted to touch this place",
@@ -615,18 +615,18 @@
       {
         "name": "Aura of Purity",
         "effect": "Undead and Corrupted creatures within reach have disadvantage on attacks and Spirit checks.",
-        "type": "passive"
+        "type": "Passive"
       },
       {
         "name": "Divine Resilience",
         "effect": "Resistant to Eclipse and Chaos damage.",
-        "type": "passive"
+        "type": "Passive"
       }
     ]
   },
   {
     "name": "Feral",
-    "origin": "nature",
+    "origin": "Nature",
     "environment": "Wilderness",
     "lairType": "Animal Den / Hidden Burrow",
     "motivation": "Driven by primal hunger and territorial instinct - reason left long ago",
@@ -645,18 +645,18 @@
       {
         "name": "Frenzy",
         "effect": "When below half wounds, gains advantage on all melee attacks.",
-        "type": "passive"
+        "type": "Passive"
       },
       {
         "name": "Primal Sense",
         "effect": "Cannot be surprised. Advantage on all Perception checks.",
-        "type": "passive"
+        "type": "Passive"
       }
     ]
   },
   {
     "name": "Demonic",
-    "origin": "chaos",
+    "origin": "Chaos",
     "environment": "Abyss",
     "lairType": "Infernal Gate / Desecrated Ground",
     "motivation": "Breaking through to the mortal realm to feast on fear and flesh",
@@ -679,12 +679,12 @@
       {
         "name": "Infernal Resistance",
         "effect": "Resistant to Fire and Physical damage from non-magical weapons.",
-        "type": "passive"
+        "type": "Passive"
       },
       {
         "name": "Soul Hunger",
         "effect": "When this creature kills an enemy, all allied creatures within reach gain [[1d4]] temporary wounds.",
-        "type": "passive"
+        "type": "Passive"
       }
     ]
   }

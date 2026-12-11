@@ -17,6 +17,7 @@ import { s2w, snapCenter } from './geometry.js';
 import { computeLight } from './lighting.js';
 import { rollCheck, rollDice, postNote } from './chat.js';
 import { originColor } from './origins.js';
+import { monsterFeatureList } from '../../scripts/check20/monsterfeatures.js';
 import { remember, createAction } from './undo.js';
 import { isPlayerMode } from './session.js';
 
@@ -577,14 +578,7 @@ function monsterCard(m, { open = false, collapsible = false } = {}) {
     body.appendChild(row);
   }
 
-  const feats = [];
-  if (m.feature_name) {
-    feats.push({
-      name: m.feature_name, type: m.feature_type, range: m.feature_range,
-      effect: m.feature_effect, duration: m.feature_duration, damage: m.feature_damage,
-    });
-  }
-  for (const f of m.features || []) feats.push(f);
+  const feats = monsterFeatureList(m);
 
   for (const f of feats) {
     const el = document.createElement('div');

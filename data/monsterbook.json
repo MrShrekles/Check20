@@ -23,7 +23,7 @@
     "melee_attack": {
       "name": "Broadsword",
       "damage": "1d6",
-      "damage_type": "⚔️ Slashing",
+      "damage_type": "Slashing",
       "equipped": true
     },
     "ranged_attack": {
@@ -36,6 +36,14 @@
     "check_physical": 6,
     "check_mental": 0,
     "features": [
+      {
+        "name": "Ironhide Charge",
+        "type": "Action",
+        "range": "Melee",
+        "effect": "Charge up to your full movement speed in a straight line. Each creature in its path must succeed on a Physical check or be knocked Prone and take [[1+PL]] Physical damage.",
+        "duration": "Instant",
+        "damage": "Impact"
+      },
       {
         "name": "Ironhide",
         "type": "Passive",
@@ -84,6 +92,14 @@
     "check_mental": 4,
     "features": [
       {
+        "name": "Charge",
+        "type": "Action",
+        "range": "Melee",
+        "effect": "Charge up to your full movement speed in a straight line. Each creature in its path must succeed on a Physical check or be knocked Prone and take [[1+PL]] Physical damage.",
+        "duration": "Instant",
+        "damage": "Impact"
+      },
+      {
         "name": "Ironhide",
         "type": "Passive",
         "range": "",
@@ -93,7 +109,7 @@
       },
       {
         "name": "Keep what you Kill",
-        "type": "Off Action",
+        "type": "Off-Action",
         "range": "",
         "effect": "When you kill a creature you resurrect them with temporary life for 1 hour at PL3 with the same abilities it had in life except spellcasting.",
         "duration": "1 hour",
@@ -185,7 +201,7 @@
             "area": "reach",
             "damage": "",
             "type": "",
-            "effect": "Create a zone of oppressive silence. Targets in the range gain the Deaf condition and cannot speak or use verbal components. Blind creatures suffer Confusion on failed Survival checks as they lose their bearings."
+            "effect": "Create a zone of oppressive silence. Targets in the range gain the Deaf condition and cannot speak or use verbal components. Blind creatures gain the Confused condition on failed Survival checks as they lose their bearings."
           },
           {
             "intent": "Surge",
@@ -194,7 +210,7 @@
             "area": "",
             "damage": "",
             "type": "",
-            "effect": "Choose a creature to envelope in a sphere of total silence so intense it causes mental strain. The target gains Deaf condition and takes [[1d6]] psychic damage at the start of each turn it remains in the zone. Verbal casting fails automatically. Blind creatures suffer Confusion on failed Survival checks as they lose their bearings."
+            "effect": "Choose a creature to envelope in a sphere of total silence so intense it causes mental strain. The target gains Deaf condition and takes [[1d6]] psychic damage at the start of each turn it remains in the zone. Verbal casting fails automatically. Blind creatures gain the Confused condition on failed Survival checks as they lose their bearings."
           },
           {
             "intent": "Roar",
@@ -203,7 +219,7 @@
             "area": "short",
             "damage": "",
             "type": "",
-            "effect": "The area becomes a maddening void where sound is crushed. All creatures in the zone gain Deaf and must succeed a Survival check at the start of their turn or suffer Confusion and Fear conditions as they experience auditory hallucinations (whispers, screams, distortions)"
+            "effect": "The area becomes a maddening void where sound is crushed. All creatures in the zone gain Deaf and must succeed a Survival check at the start of their turn or gain the Confused and Fear conditions as they experience auditory hallucinations (whispers, screams, distortions)"
           }
         ]
       }
@@ -212,7 +228,7 @@
   {
     "name": "Gloomwing Siren",
     "_group": "Siren",
-    "origin": "fey",
+    "origin": "Fey",
     "size": "Medium",
     "rarity": "uncommon",
     "environment": "Prime, Fey",
@@ -244,12 +260,22 @@
       "name": "Agitate",
       "damage": "1d4",
       "damage_type": "Psychic"
-    }
+    },
+    "features": [
+      {
+        "name": "Luring Song",
+        "type": "Action",
+        "range": "Short",
+        "effect": "One creature within short range that can hear the Gloomwing must succeed on a Spirit check or be Charmed until the end of their next turn. While Charmed, they must move toward the Gloomwing on their turn.",
+        "duration": "Until end of their next turn",
+        "damage": ""
+      }
+    ]
   },
   {
     "name": "Ashveil Rot",
     "_group": "Rot",
-    "origin": "chaos",
+    "origin": "Chaos",
     "size": "Medium",
     "rarity": "rare",
     "environment": "Prime, Eclipse",
@@ -267,6 +293,9 @@
     "feature_duration": "Until end of their next turn",
     "feature_damage": "Toxic",
     "motivation": "Wandering aimlessly",
+    "pl": 6,
+    "check_physical": 4,
+    "check_mental": 2,
     "spells": [
       {
         "name": "Sickness",
@@ -303,12 +332,22 @@
       "name": "Vile Spit (NPC)",
       "damage": "1d6",
       "damage_type": "Acid"
-    }
+    },
+    "features": [
+      {
+        "name": "Ash Cloud",
+        "type": "Off-Action",
+        "range": "Short",
+        "effect": "The Ashveil releases a burst of choking ash in a short radius. Creatures in range must succeed on a Survival check or gain the Coughing condition until the end of their next turn.",
+        "duration": "Until end of their next turn",
+        "damage": "Toxic"
+      }
+    ]
   },
   {
     "name": "Booy",
     "_group": "Weirdo",
-    "origin": "arcane",
+    "origin": "Arcane",
     "size": "Medium",
     "rarity": "rare",
     "environment": "Space",
@@ -316,6 +355,9 @@
     "description": "",
     "lore": "",
     "motivation": "is a guy",
+    "pl": 3,
+    "check_physical": 1,
+    "check_mental": 2,
     "walk": 2,
     "fly": 4,
     "swim": 0,
@@ -325,7 +367,17 @@
     "feature_range": "Melee",
     "feature_effect": "be hurppin",
     "feature_duration": "1 minute",
-    "feature_damage": "Fire"
+    "feature_damage": "Fire",
+    "features": [
+      {
+        "name": "Hurp",
+        "type": "Action",
+        "range": "Melee",
+        "effect": "be hurppin",
+        "duration": "1 minute",
+        "damage": "Fire"
+      }
+    ]
   },
   {
     "name": "Skeleton",
@@ -336,7 +388,7 @@
     "environment": "Prime, Fey, Dreamsea, Void, Ordealis, Eclipse",
     "behavior": "Mindless",
     "description": "",
-    "lore": "Most creatures have bones, and many powerful mages and magical effects can cause skeletons to return and serve a great power. ",
+    "lore": "Most creatures have bones, and many powerful mages and magical effects can cause skeletons to return and serve a great power.",
     "motivation": "serving a greater power",
     "walk": 25,
     "fly": 0,
@@ -371,10 +423,18 @@
     },
     "features": [
       {
+        "name": "Undeath",
+        "type": "Special",
+        "range": "Self",
+        "effect": "If brought to 0 wounds, make a Physical check if you haven't taken solar damage or damage from silvered weapons. Per success gain [[PL]] healing, on a failure the undead is destroyed.",
+        "duration": "Instant",
+        "damage": ""
+      },
+      {
         "name": "Lungless",
         "type": "Passive",
         "range": "",
-        "effect": "Immune to the coughing condition",
+        "effect": "Immune to the Coughing condition",
         "duration": "",
         "damage": ""
       }
@@ -391,7 +451,7 @@
     "environment": "Prime, Fey, Dreamsea, Void, Ordealis, Eclipse",
     "behavior": "Mindless",
     "description": "",
-    "lore": "Most creatures have bones, and many powerful mages and magical effects can cause skeletons to return and serve a great power. ",
+    "lore": "Most creatures have bones, and many powerful mages and magical effects can cause skeletons to return and serve a great power.",
     "motivation": "brainz...",
     "walk": 20,
     "fly": 0,
@@ -426,6 +486,14 @@
     },
     "features": [
       {
+        "name": "Undeath",
+        "type": "Special",
+        "range": "Self",
+        "effect": "If brought to 0 wounds, make a Physical check if you haven't taken solar damage or damage from silvered weapons. Per success gain [[PL]] healing, on a failure the undead is destroyed.",
+        "duration": "Instant",
+        "damage": ""
+      },
+      {
         "name": "Unending Hunger",
         "type": "Special",
         "range": "",
@@ -455,7 +523,7 @@
     "behavior": "Neutral",
     "description": "",
     "lore": "",
-    "motivation": "",
+    "motivation": "Guarding frozen ground and freezing intruders",
     "walk": 30,
     "fly": 0,
     "swim": 45,
@@ -489,10 +557,18 @@
     },
     "features": [
       {
+        "name": "Splinter",
+        "type": "Passive",
+        "range": "Melee",
+        "effect": "When struck with a physical melee attack, deal [[PL]] piercing damage to the melee attacker",
+        "duration": "",
+        "damage": "Piercing"
+      },
+      {
         "name": "Encase",
         "type": "Action",
         "range": "Melee",
-        "effect": "As an action make a contested physical check with a creature you touch. if the creature fails they are encased inside your ice and take [[1d6]] ice damage at the start of each of your turns and they are constrained and pinned. On their turn they can attempt to escape as a half-action",
+        "effect": "As an action make a contested physical check with a creature you touch. if the creature fails they are encased inside your ice and take [[1d6]] ice damage at the start of each of your turns and they are Constrained and Pinned. On their turn they can attempt to escape as a half-action",
         "duration": "1 minute",
         "damage": "Ice"
       }
@@ -509,7 +585,7 @@
     "behavior": "Solitary",
     "description": "",
     "lore": "",
-    "motivation": "",
+    "motivation": "Feeding on thought and psychic energy",
     "walk": 0,
     "fly": 30,
     "swim": 0,
@@ -542,6 +618,14 @@
       "damage_type": "Psychic"
     },
     "features": [
+      {
+        "name": "Radiant Dispersion",
+        "type": "Special",
+        "range": "Reach",
+        "effect": "When you take Solar damage, deal half damage to all creatures within reach range",
+        "duration": "Instant",
+        "damage": "Solar"
+      },
       {
         "name": "Solar Siphon",
         "type": "Special",
@@ -597,10 +681,18 @@
     },
     "features": [
       {
+        "name": "Reckless",
+        "type": "Special",
+        "range": "Self",
+        "effect": "At the start of its turn, you gain advantage on all melee weapon attack rolls you make during that turn, but attack rolls against you have advantage until the end of your next turn.",
+        "duration": "Until end of your next turn",
+        "damage": ""
+      },
+      {
         "name": "Charge",
-        "type": "Passive",
+        "type": "Action",
         "range": "",
-        "effect": "When you move at least 15 ft on your turn, gain +5 damage on your next attack check on that turn.",
+        "effect": "As an Action, charge your full movement in a line. All enemies within that line are knocked Prone on a failed Agility check.",
         "duration": "",
         "damage": ""
       },
@@ -625,7 +717,7 @@
     "behavior": "Aggressive",
     "description": "",
     "lore": "",
-    "motivation": "",
+    "motivation": "Protecting its lair and its queen",
     "walk": 50,
     "fly": 0,
     "swim": 0,
@@ -659,6 +751,14 @@
     },
     "features": [
       {
+        "name": "Fire Immunity",
+        "type": "Passive",
+        "range": "Self",
+        "effect": "Immune to fire damage",
+        "duration": "",
+        "damage": "Fire"
+      },
+      {
         "name": "Magma Queen",
         "type": "Action",
         "range": "Short",
@@ -675,11 +775,11 @@
     "origin": "Chaos",
     "size": "Medium",
     "rarity": "common",
-    "environment": "",
+    "environment": "Prime",
     "behavior": "Aggressive",
     "description": "",
     "lore": "",
-    "motivation": "",
+    "motivation": "Fighting for the thrill of battle",
     "pl": 6,
     "check_physical": 6,
     "check_mental": 0,
@@ -713,6 +813,14 @@
     },
     "features": [
       {
+        "name": "Destroyer",
+        "type": "Passive",
+        "range": "",
+        "effect": "deal an additional 1d6 melee damage",
+        "duration": "",
+        "damage": ""
+      },
+      {
         "name": "Fury",
         "type": "Special",
         "range": "",
@@ -733,7 +841,7 @@
     "behavior": "Territorial",
     "description": "A powerful creature changed by a curse to resemble that of a predatory beast",
     "lore": "",
-    "motivation": "",
+    "motivation": "Hunting to feed the beast of its curse",
     "pl": 6,
     "check_physical": 6,
     "check_mental": 0,
@@ -767,6 +875,14 @@
     },
     "features": [
       {
+        "name": "Leap",
+        "type": "Action",
+        "range": "Short",
+        "effect": "As an action, leap at a creature within short range, they must make a Physical check and take [[2d6]] impact damage, reducing by half per success",
+        "duration": "",
+        "damage": "Impact"
+      },
+      {
         "name": "Mundane Protection",
         "type": "Passive",
         "range": "",
@@ -794,7 +910,7 @@
         "name": "Howl of Terror",
         "type": "Action",
         "range": "Short",
-        "effect": "You let out a fearsome howl, all creatures within short range must make a Mental check or take the fear condition. The next time they heal the howl they do so at advantage. After they succeed on the howl they are immune to the howl",
+        "effect": "You let out a fearsome howl, all creatures within short range must make a Mental check or take the Fear condition. The next time they heal the howl they do so at advantage. After they succeed on the howl they are immune to the howl",
         "duration": "Instant",
         "damage": ""
       },
@@ -854,6 +970,14 @@
     },
     "features": [
       {
+        "name": "Metallic Hide",
+        "type": "Passive",
+        "range": "",
+        "effect": "Has additional [[5 * PL]] armor",
+        "duration": "",
+        "damage": ""
+      },
+      {
         "name": "Metal Hound",
         "type": "Passive",
         "range": "",
@@ -863,7 +987,7 @@
       },
       {
         "name": "Spell Reflect",
-        "type": "Off Action",
+        "type": "Off-Action",
         "range": "Short",
         "effect": "Can make a physical check to reduce the damage by half on spells.",
         "duration": "",
@@ -890,7 +1014,7 @@
     "behavior": "Pack Hunter",
     "description": "",
     "lore": "",
-    "motivation": "",
+    "motivation": "Eating metal to grow",
     "pl": 3,
     "check_physical": 3,
     "check_mental": 0,
@@ -922,7 +1046,24 @@
       "damage": "",
       "damage_type": ""
     },
-    "features": [],
+    "features": [
+      {
+        "name": "Metal Hound",
+        "type": "Passive",
+        "range": "",
+        "effect": "Deals double damage to armor or metal",
+        "duration": "",
+        "damage": ""
+      },
+      {
+        "name": "Pack Hunter",
+        "type": "Passive",
+        "range": "Reach",
+        "effect": "Gain +1 to checks and damage per ally within reach range",
+        "duration": "",
+        "damage": ""
+      }
+    ],
     "art": ""
   },
   {
@@ -935,7 +1076,7 @@
     "behavior": "Territorial",
     "description": "",
     "lore": "",
-    "motivation": "",
+    "motivation": "Trapping prey in its webs",
     "pl": 4,
     "check_physical": 3,
     "check_mental": 1,
@@ -969,6 +1110,14 @@
     },
     "features": [
       {
+        "name": "Pinning Webs",
+        "type": "Action",
+        "range": "Short",
+        "effect": "As an action spit a web at a creature within short range to pin them until the end of their next turn. This web can be broken with a physical check as an Off-Action",
+        "duration": "Until end of their next turn",
+        "damage": ""
+      },
+      {
         "name": "Summon Spiderlings (PL 10)",
         "type": "Action",
         "range": "",
@@ -989,7 +1138,7 @@
     "behavior": "Territorial",
     "description": "",
     "lore": "",
-    "motivation": "",
+    "motivation": "Feeding on corpses",
     "pl": 6,
     "check_physical": 6,
     "check_mental": 0,
@@ -1000,7 +1149,7 @@
     "feature_name": "Paralyzing Bile",
     "feature_type": "Passive",
     "feature_range": "Short",
-    "feature_effect": "When a creature is hit with Vile Spit, they must make a survival check or take the Stunned and Pinned condition until the end of their next turn. ",
+    "feature_effect": "When a creature is hit with Vile Spit, they must make a survival check or take the Stunned and Pinned condition until the end of their next turn.",
     "feature_duration": "Until end of their next turn",
     "feature_damage": "",
     "melee_attack": {
@@ -1022,6 +1171,14 @@
       "damage_type": ""
     },
     "features": [
+      {
+        "name": "Paralyzing Bile",
+        "type": "Passive",
+        "range": "Short",
+        "effect": "When a creature is hit with Vile Spit, they must make a survival check or take the Stunned and Pinned condition until the end of their next turn.",
+        "duration": "Until end of their next turn",
+        "damage": ""
+      },
       {
         "name": "Summon Spiderlings (PL 10)",
         "type": "Action",
@@ -1075,7 +1232,24 @@
       "damage": "",
       "damage_type": ""
     },
-    "features": [],
+    "features": [
+      {
+        "name": "Swarm",
+        "type": "Passive",
+        "range": "Reach",
+        "effect": "Gain +1 to checks and damage per ally within reach range",
+        "duration": "",
+        "damage": ""
+      },
+      {
+        "name": "Sticky Web",
+        "type": "Action",
+        "range": "Short",
+        "effect": "As an Action, spit a web at a creature within short range. The target must make a Physical check or be Pinned until the end of their next turn.",
+        "duration": "Until end of their next turn",
+        "damage": ""
+      }
+    ],
     "art": ""
   },
   {
@@ -1122,8 +1296,16 @@
     },
     "features": [
       {
+        "name": "Eye Snatch (Action)",
+        "type": "Action",
+        "range": "Melee",
+        "effect": "Choose a creature to make an Observation check, On a failure, the target loses an eye and gains Confused permanently. A second success leaves them Blind permanently. Lost eyes can be reattached or replaced with another creature's eye if treated within 24 hours.",
+        "duration": "",
+        "damage": ""
+      },
+      {
         "name": "The Collector",
-        "type": "Long Rest",
+        "type": "Special",
         "range": "",
         "effect": "After each long rest, if any creature within the region is missing an eye taken by this monster, the Narrator rolls a Luck check. On a failure, another creature in the party wakes without an eye. No sound, no struggle, no memory. A trail of faint tracks and the smell of something wet leads away from camp.",
         "duration": "",
@@ -1141,7 +1323,7 @@
         "name": "Glimmering Gaze",
         "type": "Action",
         "range": "Short",
-        "effect": "target a creature, they must make an Observation check or take the blind condition until the end of their next turn",
+        "effect": "target a creature, they must make an Observation check or take the Blind condition until the end of their next turn",
         "duration": "",
         "damage": ""
       }
@@ -1158,7 +1340,7 @@
     "behavior": "Territorial",
     "description": "",
     "lore": "",
-    "motivation": "",
+    "motivation": "Guarding its nest and territory",
     "pl": 6,
     "check_physical": 6,
     "check_mental": 0,
@@ -1192,6 +1374,14 @@
     },
     "features": [
       {
+        "name": "Impenetrable Armor",
+        "type": "Passive",
+        "range": "",
+        "effect": "Has additional [[5 * PL]] armor",
+        "duration": "",
+        "damage": ""
+      },
+      {
         "name": "Luminescent Eyes",
         "type": "Action",
         "range": "Short",
@@ -1203,7 +1393,7 @@
         "name": "Charge",
         "type": "Action",
         "range": "",
-        "effect": "As an action charge your full movement in a line, all enemies within that line are knocked prone on a failed Agility check",
+        "effect": "As an Action, charge your full movement in a line. All enemies within that line are knocked Prone on a failed Agility check.",
         "duration": "",
         "damage": ""
       }
@@ -1211,7 +1401,7 @@
     "art": ""
   },
   {
-    "name": "Wisp ",
+    "name": "Wisp",
     "_group": "Spirit",
     "origin": "Nature",
     "size": "Tiny",
@@ -1220,7 +1410,7 @@
     "behavior": "Trickster",
     "description": "",
     "lore": "",
-    "motivation": "",
+    "motivation": "Leading travelers astray for fun",
     "pl": 6,
     "check_physical": 0,
     "check_mental": 6,
@@ -1231,7 +1421,7 @@
     "feature_name": "Ethereal Shift",
     "feature_type": "Action",
     "feature_range": "Self",
-    "feature_effect": "As an action gain the intangible condition or remove it",
+    "feature_effect": "As an action gain the Intangible condition or remove it",
     "feature_duration": "",
     "feature_damage": "",
     "melee_attack": {
@@ -1254,6 +1444,14 @@
     },
     "features": [
       {
+        "name": "Ethereal Shift",
+        "type": "Action",
+        "range": "Self",
+        "effect": "As an action gain the Intangible condition or remove it",
+        "duration": "",
+        "damage": ""
+      },
+      {
         "name": "Roots of Protection",
         "type": "Action",
         "range": "",
@@ -1274,7 +1472,7 @@
     "behavior": "Trickster",
     "description": "",
     "lore": "",
-    "motivation": "",
+    "motivation": "Spreading fear and madness for laughs",
     "pl": 10,
     "check_physical": 5,
     "check_mental": 5,
@@ -1308,15 +1506,23 @@
     },
     "features": [
       {
+        "name": "Illusionist's Gambit",
+        "type": "Action",
+        "range": "Short",
+        "effect": "The clown conjures a PL 3 illusion of itself within short range for up to 1 minute. While active, the clown occupies both locations simultaneously. Both bodies draw from a shared PL 3 health pool. When that pool reaches zero, the illusion collapses and the clown returns to a single location with whatever health remains.",
+        "duration": "1 minute",
+        "damage": ""
+      },
+      {
         "name": "Manic Laughter",
         "type": "Action",
         "range": "Short",
-        "effect": "As an Action, The clown lets out a chilling, hysterical laugh. All enemies within Short range must succeed on a Spirit check or be inflicted with Confusion until the end of their next turn.",
+        "effect": "As an Action, The clown lets out a chilling, hysterical laugh. All enemies within Short range must succeed on a Spirit check or gain the Confused condition until the end of their next turn.",
         "duration": "Until end of their next turn",
         "damage": ""
       },
       {
-        "name": "Unsettling ",
+        "name": "Unsettling",
         "type": "Passive",
         "range": "",
         "effect": "the clown contorts their body in unnatural ways, attacks against the clown have -2 to hit",
@@ -1344,7 +1550,7 @@
     "behavior": "Solitary",
     "description": "",
     "lore": "",
-    "motivation": "",
+    "motivation": "Protecting the forest from those who harm it",
     "pl": 10,
     "check_physical": 6,
     "check_mental": 4,
@@ -1377,6 +1583,14 @@
       "damage_type": "Nature"
     },
     "features": [
+      {
+        "name": "Return To Nature",
+        "type": "Passive",
+        "range": "",
+        "effect": "Deal double damage to vehicles and structures",
+        "duration": "",
+        "damage": ""
+      },
       {
         "name": "Summon Rootlings",
         "type": "Action",
@@ -1413,7 +1627,7 @@
         "name": "Entomb",
         "type": "Action",
         "range": "Melee",
-        "effect": "While in nature or on dirt as an action, touch a creature and make a Physical check. On a success, roots and soil surge up around them, leaving the target Pinned and Constrained until the end of your next turn.",
+        "effect": "While in nature or on dirt, as an Action, touch a creature and make a Physical check. On a success, roots and soil surge up around them, leaving the target Pinned and Constrained until the end of your next turn.",
         "duration": "Until end of your next turn",
         "damage": ""
       }
@@ -1430,7 +1644,7 @@
     "behavior": "Mindless",
     "description": "",
     "lore": "",
-    "motivation": "",
+    "motivation": "Serving and guarding the Treant",
     "pl": 3,
     "check_physical": 3,
     "check_mental": 0,
@@ -1464,6 +1678,14 @@
     },
     "features": [
       {
+        "name": "Verdant Veil",
+        "type": "Special",
+        "range": "",
+        "effect": "While in a natural environment or within reach range of plant life, this creature is treated as invisible. This effect ends immediately if the creature attacks or is touched by another creature. It resumes at the start of this creature's next turn if the conditions are still met.",
+        "duration": "",
+        "damage": ""
+      },
+      {
         "name": "Root",
         "type": "Action",
         "range": "",
@@ -1484,7 +1706,7 @@
     "behavior": "Mindless",
     "description": "",
     "lore": "",
-    "motivation": "",
+    "motivation": "Defending the grove it was woken in",
     "pl": 6,
     "check_physical": 6,
     "check_mental": 0,
@@ -1518,11 +1740,19 @@
     },
     "features": [
       {
-        "name": "Entomb",
-        "type": "",
+        "name": "Verdant Veil",
+        "type": "Special",
         "range": "",
-        "effect": "While in nature or on dirt, as an Action touch a creature and make a Physical check. On a success cause the Pinned and Constrained conditions until the end of your next turn",
+        "effect": "While in a natural environment or within reach range of plant life, this creature is treated as invisible. This effect ends immediately if the creature attacks or is touched by another creature. It resumes at the start of this creature's next turn if the conditions are still met.",
         "duration": "",
+        "damage": ""
+      },
+      {
+        "name": "Entomb",
+        "type": "Action",
+        "range": "Melee",
+        "effect": "While in nature or on dirt, as an Action, touch a creature and make a Physical check. On a success, roots and soil surge up around them, leaving the target Pinned and Constrained until the end of your next turn.",
+        "duration": "Until end of your next turn",
         "damage": ""
       }
     ],
@@ -1538,7 +1768,7 @@
     "behavior": "Aggressive",
     "description": "",
     "lore": "",
-    "motivation": "",
+    "motivation": "Luring victims into the bog",
     "pl": 6,
     "check_physical": 1,
     "check_mental": 5,
@@ -1572,6 +1802,14 @@
     },
     "features": [
       {
+        "name": "Bog Grasp",
+        "type": "Action",
+        "range": "Melee",
+        "effect": "As an Action touch a creature and make a Mental check. On a success cause the Pinned condition",
+        "duration": "",
+        "damage": ""
+      },
+      {
         "name": "Mimicry",
         "type": "Passive",
         "range": "Medium",
@@ -1583,7 +1821,7 @@
         "name": "False Look",
         "type": "Special",
         "range": "",
-        "effect": "Hidden behind an illusion usually of a beautiful woman. Mental checks to perceive reveal the falseness of the illusion. ",
+        "effect": "Hidden behind an illusion usually of a beautiful woman. Mental checks to perceive reveal the falseness of the illusion.",
         "duration": "",
         "damage": ""
       },
@@ -1591,7 +1829,7 @@
         "name": "Bog Bubble",
         "type": "Action",
         "range": "Self",
-        "effect": "As an action blends into natural environments or dark shadows. ",
+        "effect": "As an action blends into natural environments or dark shadows.",
         "duration": "Until end of your next turn",
         "damage": ""
       }
@@ -1726,7 +1964,7 @@
     "behavior": "Solitary",
     "description": "",
     "lore": "",
-    "motivation": "",
+    "motivation": "Protecting her grove",
     "pl": 6,
     "check_physical": 1,
     "check_mental": 5,
@@ -1760,10 +1998,18 @@
     },
     "features": [
       {
+        "name": "Tree Hop",
+        "type": "Action",
+        "range": "Short",
+        "effect": "As an Action, walk into a solid tree and appear in another tree within short range",
+        "duration": "Instant",
+        "damage": ""
+      },
+      {
         "name": "Dryad Charm",
         "type": "Action",
         "range": "Short",
-        "effect": "Target one creature within short range that can see you. The target makes a Spirit check. On a failure, it becomes Charmed for 24 hours or until harmed by you or your allies. While charmed, the creature treats you as a trusted friend and tries to act in your favor but is not directly controlled. When the effect ends, the creature remembers the experience but not the magic. You can charm only 1 humanoid and up to 3 beasts at a time.",
+        "effect": "Target one creature within short range that can see you. The target makes a Spirit check. On a failure, it becomes Charmed for 24 hours or until harmed by you or your allies. While Charmed, the creature treats you as a trusted friend and tries to act in your favor but is not directly controlled. When the effect ends, the creature remembers the experience but not the magic. You can charm only 1 humanoid and up to 3 beasts at a time.",
         "duration": "1 hour",
         "damage": ""
       }
@@ -1851,7 +2097,7 @@
     "behavior": "Mindless",
     "description": "",
     "lore": "",
-    "motivation": "",
+    "motivation": "Consuming everything it can engulf",
     "pl": 10,
     "check_physical": 10,
     "check_mental": 0,
@@ -1885,6 +2131,14 @@
     },
     "features": [
       {
+        "name": "Giant",
+        "type": "Passive",
+        "range": "",
+        "effect": "All attacks deal an additional 2d6 damage",
+        "duration": "",
+        "damage": ""
+      },
+      {
         "name": "Fluid Weakness",
         "type": "Passive",
         "range": "",
@@ -1904,7 +2158,7 @@
         "name": "oOzeling",
         "type": "Action",
         "range": "",
-        "effect": "As an Action, deal [[2d6 ]]damage to self and Summon [[1d4]] PL3 [oOzeling]",
+        "effect": "As an Action, deal [[2d6]] damage to self and Summon [[1d4]] PL3 [oOzeling]",
         "duration": "",
         "damage": ""
       },
@@ -1912,7 +2166,7 @@
         "name": "Split",
         "type": "Action",
         "range": "Self",
-        "effect": "As an action, split into 2 identical copies with half your current health each. ",
+        "effect": "As an action, split into 2 identical copies with half your current health each.",
         "duration": "Instant",
         "damage": ""
       }
@@ -1929,7 +2183,7 @@
     "behavior": "Territorial",
     "description": "",
     "lore": "",
-    "motivation": "",
+    "motivation": "Holding a high perch and picking off targets",
     "pl": 6,
     "check_physical": 1,
     "check_mental": 5,
@@ -1963,6 +2217,14 @@
     },
     "features": [
       {
+        "name": "Sniper Rifle",
+        "type": "Action",
+        "range": "Long",
+        "effect": "As an Action, fire the sniper rifle with a Mental Check, dealing [[3d4!]] per success",
+        "duration": "Instant",
+        "damage": "Piercing"
+      },
+      {
         "name": "Perch",
         "type": "Special",
         "range": "",
@@ -1991,7 +2253,7 @@
     "behavior": "Neutral",
     "description": "",
     "lore": "",
-    "motivation": "",
+    "motivation": "Protecting comrades and finishing the job",
     "pl": 10,
     "check_physical": 6,
     "check_mental": 4,
@@ -2000,9 +2262,9 @@
     "swim": 0,
     "climb": 0,
     "feature_name": "Parry",
-    "feature_type": "Off Action",
+    "feature_type": "Off-Action",
     "feature_range": "Melee",
-    "feature_effect": "As an Off Action, When hit by a melee attack, make a contested Physical check. On success, reduce the damage by [[PL]].",
+    "feature_effect": "As an Off-Action, When hit by a melee attack, make a contested Physical check. On success, reduce the damage by [[PL]].",
     "feature_duration": "",
     "feature_damage": "",
     "melee_attack": {
@@ -2025,6 +2287,14 @@
     },
     "features": [
       {
+        "name": "Parry",
+        "type": "Off-Action",
+        "range": "Melee",
+        "effect": "As an Off-Action, When hit by a melee attack, make a contested Physical check. On success, reduce the damage by [[PL]].",
+        "duration": "",
+        "damage": ""
+      },
+      {
         "name": "Focus Fire",
         "type": "Passive",
         "range": "",
@@ -2033,7 +2303,7 @@
         "damage": ""
       },
       {
-        "name": "Rally ",
+        "name": "Rally",
         "type": "Action",
         "range": "Reach",
         "effect": "As an Action, remove a corpus condition from an ally within reach",
@@ -2053,7 +2323,7 @@
     "behavior": "Mindless",
     "description": "",
     "lore": "",
-    "motivation": "",
+    "motivation": "Growing by absorbing whatever it touches",
     "pl": 3,
     "check_physical": 3,
     "check_mental": 0,
@@ -2064,7 +2334,7 @@
     "feature_name": "Split",
     "feature_type": "Action",
     "feature_range": "Self",
-    "feature_effect": "As an action, split into 2 identical copies with half your current health each and 1 less PL ",
+    "feature_effect": "As an action, split into 2 identical copies with half your current health each and 1 less PL",
     "feature_duration": "Instant",
     "feature_damage": "",
     "melee_attack": {
@@ -2087,6 +2357,14 @@
     },
     "features": [
       {
+        "name": "Split",
+        "type": "Action",
+        "range": "Self",
+        "effect": "As an action, split into 2 identical copies with half your current health each and 1 less PL",
+        "duration": "Instant",
+        "damage": ""
+      },
+      {
         "name": "Sticky Form",
         "type": "Passive",
         "range": "Self",
@@ -2107,7 +2385,7 @@
     "behavior": "Solitary",
     "description": "",
     "lore": "",
-    "motivation": "",
+    "motivation": "Smothering whatever it touches",
     "pl": 6,
     "check_physical": 6,
     "check_mental": 0,
@@ -2118,7 +2396,7 @@
     "feature_name": "Split",
     "feature_type": "Action",
     "feature_range": "Self",
-    "feature_effect": "As an action, split into 2 identical copies with half your current health each and 1 less PL ",
+    "feature_effect": "As an action, split into 2 identical copies with half your current health each and 1 less PL",
     "feature_duration": "Instant",
     "feature_damage": "",
     "melee_attack": {
@@ -2141,10 +2419,18 @@
     },
     "features": [
       {
+        "name": "Split",
+        "type": "Action",
+        "range": "Self",
+        "effect": "As an action, split into 2 identical copies with half your current health each and 1 less PL",
+        "duration": "Instant",
+        "damage": ""
+      },
+      {
         "name": "Fire Exposure",
         "type": "Passive",
         "range": "",
-        "effect": "When you take fire damage, take the exposed condition until the end of your next turn",
+        "effect": "When you take fire damage, take the Exposed condition until the end of your next turn",
         "duration": "",
         "damage": ""
       },
@@ -2152,7 +2438,7 @@
         "name": "Sticky Striker",
         "type": "Action",
         "range": "",
-        "effect": "When you hit a creature with Fluid Flail, it must make a Luck check or gain Fire Exposure until the end of the encounter.\nFire Exposure: When you take fire damage, gain the Exposed condition until the end of your next turn.",
+        "effect": "When you hit a creature with Fluid Flail, it must make a Luck check or gain Fire Exposure until the end of the encounter.",
         "duration": "1 minute",
         "damage": ""
       },
@@ -2181,11 +2467,11 @@
     "origin": "Elemental",
     "size": "Medium",
     "rarity": "common",
-    "environment": "Prime, void",
+    "environment": "Prime, Void",
     "behavior": "Solitary",
     "description": "",
     "lore": "",
-    "motivation": "",
+    "motivation": "Burning through whatever it touches",
     "pl": 8,
     "check_physical": 8,
     "check_mental": 0,
@@ -2196,7 +2482,7 @@
     "feature_name": "Split",
     "feature_type": "Action",
     "feature_range": "Self",
-    "feature_effect": "As an action, split into 2 identical copies with half your current health each and 1 less PL ",
+    "feature_effect": "As an action, split into 2 identical copies with half your current health each and 1 less PL",
     "feature_duration": "Instant",
     "feature_damage": "",
     "melee_attack": {
@@ -2219,10 +2505,18 @@
     },
     "features": [
       {
+        "name": "Split",
+        "type": "Action",
+        "range": "Self",
+        "effect": "As an action, split into 2 identical copies with half your current health each and 1 less PL",
+        "duration": "Instant",
+        "damage": ""
+      },
+      {
         "name": "Psychic Exposure",
         "type": "Passive",
         "range": "",
-        "effect": "When you take psychic damage, take the exposed condition until the end of your next turn",
+        "effect": "When you take psychic damage, take the Exposed condition until the end of your next turn",
         "duration": "",
         "damage": ""
       },
@@ -2281,10 +2575,18 @@
     },
     "features": [
       {
+        "name": "Vozian Slash",
+        "type": "Action",
+        "range": "Melee",
+        "effect": "As an Action, your claws glow with hate and darkness. Make a melee strike against a target within melee and deal [[6d6]] Vozian damage, and half as much to you",
+        "duration": "Instant",
+        "damage": "Vozian"
+      },
+      {
         "name": "Dark Cure",
         "type": "Action",
         "range": "",
-        "effect": "As an Action, remove a corpus condition and take the pinned condition",
+        "effect": "As an Action, remove a corpus condition and take the Pinned condition",
         "duration": "",
         "damage": ""
       },
@@ -2389,7 +2691,16 @@
       "damage": "",
       "damage_type": ""
     },
-    "features": [],
+    "features": [
+      {
+        "name": "Hide",
+        "type": "Action",
+        "range": "Self",
+        "effect": "As an action become invisible for 1 minute",
+        "duration": "1 minute",
+        "damage": ""
+      }
+    ],
     "art": "",
     "spells": [
       {
@@ -2419,7 +2730,7 @@
     "behavior": "Social",
     "description": "",
     "lore": "Vampires started in the Kingslands, 3 powerful tribes formed from undead lords of necromantic magic. Powerful as it made them they were cursed by the sun.",
-    "motivation": "",
+    "motivation": "Charming the living to feed on them",
     "pl": 8,
     "check_physical": 3,
     "check_mental": 5,
@@ -2453,6 +2764,14 @@
     },
     "features": [
       {
+        "name": "Undying Disease",
+        "type": "Passive",
+        "range": "Self",
+        "effect": "While in sunlight you have the Exhausted condition and take [[1]] solar damage every round. As an off-action, heal for [[PL]] if you have no major conditions",
+        "duration": "",
+        "damage": ""
+      },
+      {
         "name": "Invitation (Avuţie)",
         "type": "Passive",
         "range": "",
@@ -2462,7 +2781,7 @@
       },
       {
         "name": "Pierced Heart",
-        "type": "",
+        "type": "Passive",
         "range": "",
         "effect": "When you take piercing damage, take an additional +3 damage",
         "duration": "",
@@ -2472,7 +2791,7 @@
         "name": "Vampire Kiss (Avuţie)",
         "type": "Action",
         "range": "",
-        "effect": "Make an attack check against a creature. On a hit deal  [[PL]] piercing damage. The target must make a Survival check or contract the Vampiric Fever Disease. While infected they have the Charmed condition. At the next Press On or Long Rest they make another Survival check, on a failure they gain the Coughing and Slowed conditions. At the following Press On or Long Rest they make a final Survival check, on a failure they remove all previous conditions and permanently gain the Undying Disease and features of the Avuție.",
+        "effect": "Make an attack check against a creature. On a hit deal [[PL]] piercing damage. The target must make a Survival check or contract the Vampiric Fever Disease. While infected they have the Charmed condition. At the next Press On or Long Rest they make another Survival check, on a failure they gain the Coughing and Slowed conditions. At the following Press On or Long Rest they make a final Survival check, on a failure they remove all previous conditions and permanently gain the Undying Disease and features of the Avuție.",
         "duration": "",
         "damage": ""
       }
@@ -2536,7 +2855,7 @@
             "range": "short",
             "damage": "",
             "type": "",
-            "effect": "Summon 3 PL 2 hunting beasts that act together as a pack, attacking enemies you indicate. They vanish when reduced to 0 HP or if dismissed as an off-action."
+            "effect": "Summon 3 PL 2 hunting beasts that act together as a pack, attacking enemies you indicate. They vanish when reduced to 0 Wounds or if dismissed as an off-action."
           },
           {
             "intent": "Shout",
@@ -2544,7 +2863,7 @@
             "range": "short",
             "damage": "",
             "type": "",
-            "effect": "Summon 4 PL 4 hunting beasts that act together as a pack, attacking enemies you indicate. When all 4 attack the same creature they have +4 to the checks and damage. They vanish when reduced to 0 HP or if dismissed as an off-action."
+            "effect": "Summon 4 PL 4 hunting beasts that act together as a pack, attacking enemies you indicate. When all 4 attack the same creature they have +4 to the checks and damage. They vanish when reduced to 0 Wounds or if dismissed as an off-action."
           },
           {
             "intent": "Storm",
@@ -2552,7 +2871,7 @@
             "range": "medium",
             "damage": "",
             "type": "",
-            "effect": "Summon 6 PL 6 hunting beasts that act together as a pack, attacking enemies you indicate. When all 4 attack the same creature they have +4 to the checks and damage. When they circle a creature, the creature must make a Mental check or take the fear condition. They vanish when reduced to 0 HP or if dismissed as an off-action."
+            "effect": "Summon 6 PL 6 hunting beasts that act together as a pack, attacking enemies you indicate. When all 4 attack the same creature they have +4 to the checks and damage. When they circle a creature, the creature must make a Mental check or take the Fear condition. They vanish when reduced to 0 Wounds or if dismissed as an off-action."
           }
         ]
       }
@@ -2568,7 +2887,7 @@
     "behavior": "Social",
     "description": "",
     "lore": "Vampires started in the Kingslands, 3 powerful tribes formed from undead lords of necromantic magic. Powerful as it made them they were cursed by the sun.",
-    "motivation": "",
+    "motivation": "Spreading plague and sickness",
     "pl": 8,
     "check_physical": 4,
     "check_mental": 4,
@@ -2602,6 +2921,14 @@
     },
     "features": [
       {
+        "name": "Undying Disease",
+        "type": "Passive",
+        "range": "Self",
+        "effect": "While in sunlight you have the Exhausted condition and take [[1]] solar damage every round. As an off-action, heal for [[PL]] if you have no major conditions",
+        "duration": "",
+        "damage": ""
+      },
+      {
         "name": "Invitation",
         "type": "Passive",
         "range": "",
@@ -2611,11 +2938,11 @@
       },
       {
         "name": "Pierced Heart",
-        "type": "End of turn",
+        "type": "Passive",
         "range": "",
         "effect": "When you take piercing damage, take an additional +3 damage",
         "duration": "",
-        "damage": ""
+        "damage": "Piercing"
       },
       {
         "name": "Plagued Breath",
@@ -2663,7 +2990,7 @@
     "behavior": "Social",
     "description": "",
     "lore": "Vampires started in the Kingslands, 3 powerful tribes formed from undead lords of necromantic magic. Powerful as it made them they were cursed by the sun.",
-    "motivation": "",
+    "motivation": "Dominating rivals and claiming territory",
     "pl": 8,
     "check_physical": 8,
     "check_mental": 0,
@@ -2697,6 +3024,14 @@
     },
     "features": [
       {
+        "name": "Undying Disease",
+        "type": "Passive",
+        "range": "Self",
+        "effect": "While in sunlight you have the Exhausted condition and take [[1]] solar damage every round. As an off-action, heal for [[PL]] if you have no major conditions",
+        "duration": "",
+        "damage": ""
+      },
+      {
         "name": "Invitation (Tărie)",
         "type": "Passive",
         "range": "Long",
@@ -2706,7 +3041,7 @@
       },
       {
         "name": "Running Water",
-        "type": "",
+        "type": "Passive",
         "range": "",
         "effect": "When you take fluid damage, take an additional +3 damage",
         "duration": "",
@@ -2734,7 +3069,7 @@
     "behavior": "Pack Hunter",
     "description": "",
     "lore": "",
-    "motivation": "",
+    "motivation": "Feeding on corpses in the dark",
     "pl": 5,
     "check_physical": 5,
     "check_mental": 0,
@@ -2768,6 +3103,14 @@
     },
     "features": [
       {
+        "name": "Pack Tactics",
+        "type": "Passive",
+        "range": "",
+        "effect": "Gain +1 to checks and damage per ally within reach of a target",
+        "duration": "",
+        "damage": ""
+      },
+      {
         "name": "Eclipse Breath",
         "type": "Action",
         "range": "Reach",
@@ -2795,7 +3138,7 @@
         "name": "Foul Claws",
         "type": "Passive",
         "range": "",
-        "effect": "Wounds inflicted by the ghoul cause the victim's flesh to rot dealing additional 1d6 Eclipse damage",
+        "effect": "Wounds inflicted by the ghoul cause the victim's flesh to rot, dealing an additional 1d6 Eclipse damage",
         "duration": "",
         "damage": "Eclipse"
       }
@@ -2813,7 +3156,7 @@
     "behavior": "Pack Hunter",
     "description": "",
     "lore": "",
-    "motivation": "",
+    "motivation": "Hunting living creatures for their moisture",
     "pl": 6,
     "check_physical": 5,
     "check_mental": 1,
@@ -2847,6 +3190,14 @@
     },
     "features": [
       {
+        "name": "Pack Tactics",
+        "type": "Passive",
+        "range": "",
+        "effect": "Gain +1 to checks and damage per ally within reach of a target",
+        "duration": "",
+        "damage": ""
+      },
+      {
         "name": "Eclipse Breath",
         "type": "Action",
         "range": "Reach",
@@ -2856,7 +3207,7 @@
       },
       {
         "name": "Deadwood",
-        "type": "Start of turn",
+        "type": "Passive",
         "range": "Self",
         "effect": "At the start of each round you have a shield of deadwood that prevents the next instance of damage.",
         "duration": "Until end of their next turn",
@@ -2882,7 +3233,7 @@
         "name": "Chaos Collapse",
         "type": "Special",
         "range": "Reach",
-        "effect": "When you are reduced to 0 HP, you do not leave a corpse. You explode into a pile of white sand and splinters; all creatures within reach must make  a Physical check or be Knocked Prone.",
+        "effect": "When you are reduced to 0 Wounds, you do not leave a corpse. You explode into a pile of white sand and splinters; all creatures within reach must make a Physical check or be Knocked Prone.",
         "duration": "",
         "damage": ""
       },
@@ -2890,7 +3241,7 @@
         "name": "Lungless",
         "type": "Passive",
         "range": "",
-        "effect": "Immune to the coughing condition",
+        "effect": "Immune to the Coughing condition",
         "duration": "",
         "damage": ""
       }
@@ -2907,7 +3258,7 @@
     "behavior": "Pack Hunter",
     "description": "",
     "lore": "",
-    "motivation": "",
+    "motivation": "Feeding on corpses and spreading tar",
     "pl": 8,
     "check_physical": 8,
     "check_mental": 0,
@@ -2941,12 +3292,20 @@
     },
     "features": [
       {
+        "name": "Pack Tactics",
+        "type": "Passive",
+        "range": "",
+        "effect": "Gain +1 to checks and damage per ally within reach of a target",
+        "duration": "",
+        "damage": ""
+      },
+      {
         "name": "Tar Spit",
         "type": "Action",
         "range": "Reach",
         "effect": "As an Action, belch sticky tar at a creature within reach. The target takes [[1d6]] fluid damage and must make a Survival check or gain the Pinned condition.",
         "duration": "Instant",
-        "damage": "Toxic"
+        "damage": "Fluid"
       },
       {
         "name": "Undeath",
@@ -2968,9 +3327,9 @@
         "name": "Foul Claws",
         "type": "Passive",
         "range": "",
-        "effect": "Wounds inflicted by the ghoul cause the victim's flesh to rot dealing additional 1d6 Fluid damage",
+        "effect": "Wounds inflicted by the ghoul cause the victim's flesh to rot, dealing an additional 1d6 Fluid damage",
         "duration": "",
-        "damage": "Eclipse"
+        "damage": "Fluid"
       },
       {
         "name": "Sticky Form",
@@ -2990,11 +3349,11 @@
     "origin": "Dragon",
     "size": "Medium",
     "rarity": "rare",
-    "environment": "Prime, Eclipse, fey",
+    "environment": "Prime, Eclipse, Fey",
     "behavior": "Pack Hunter",
     "description": "",
     "lore": "",
-    "motivation": "",
+    "motivation": "Feeding on corpses with a dragon's hunger",
     "pl": 14,
     "check_physical": 10,
     "check_mental": 4,
@@ -3028,12 +3387,20 @@
     },
     "features": [
       {
+        "name": "Pack Tactics",
+        "type": "Passive",
+        "range": "",
+        "effect": "Gain +1 to checks and damage per ally within reach of a target",
+        "duration": "",
+        "damage": ""
+      },
+      {
         "name": "Tar Spit",
         "type": "Action",
         "range": "Reach",
         "effect": "As an Action, belch sticky tar at a creature within reach. The target takes [[1d6]] fluid damage and must make a Survival check or gain the Pinned condition.",
         "duration": "Instant",
-        "damage": "Toxic"
+        "damage": "Fluid"
       },
       {
         "name": "Undeath",
@@ -3055,9 +3422,9 @@
         "name": "Foul Claws",
         "type": "Passive",
         "range": "",
-        "effect": "Wounds inflicted by the ghoul cause the victim's flesh to rot dealing additional 1d6 Fluid damage",
+        "effect": "Wounds inflicted by the ghoul cause the victim's flesh to rot, dealing an additional 1d6 Fluid damage",
         "duration": "",
-        "damage": "Eclipse"
+        "damage": "Fluid"
       },
       {
         "name": "Sticky Form",
@@ -3090,7 +3457,7 @@
     "swim": 0,
     "climb": 0,
     "feature_name": "Skeletal Defense",
-    "feature_type": "Off Action",
+    "feature_type": "Off-Action",
     "feature_range": "Reach",
     "feature_effect": "When you would take damage and you have Undead at your command within reach, they take the damage instead",
     "feature_duration": "Until end of their next turn",
@@ -3114,6 +3481,14 @@
       "damage_type": "Eclipse"
     },
     "features": [
+      {
+        "name": "Skeletal Defense",
+        "type": "Off-Action",
+        "range": "Reach",
+        "effect": "When you would take damage and you have Undead at your command within reach, they take the damage instead",
+        "duration": "Until end of their next turn",
+        "damage": ""
+      },
       {
         "name": "Summon Skeletons",
         "type": "Action",
@@ -3387,10 +3762,18 @@
     },
     "features": [
       {
+        "name": "Intangible",
+        "type": "Action",
+        "range": "",
+        "effect": "Has the Intangible condition. Your attacks deal half damage to non-Intangible targets, and you may move through solid materials and objects.",
+        "duration": "",
+        "damage": ""
+      },
+      {
         "name": "Haunting Moan",
         "type": "Action",
         "range": "Short",
-        "effect": "Emits a terrifying moan, causing fear in those who hear it. Opponents must succeed on a Spirit check or gain the fear condition",
+        "effect": "Emits a terrifying moan, causing fear in those who hear it. Opponents must succeed on a Spirit check or gain the Fear condition",
         "duration": "",
         "damage": ""
       },
@@ -3398,7 +3781,7 @@
         "name": "Return",
         "type": "Action",
         "range": "Self",
-        "effect": "As an action remove the intangible condition until the end of your next turn. This happens automatically when your true name is called for the first time by a creature",
+        "effect": "As an action remove the Intangible condition until the end of your next turn. This happens automatically when your true name is called for the first time by a creature",
         "duration": "",
         "damage": ""
       },
@@ -3406,7 +3789,7 @@
         "name": "Lungless",
         "type": "Passive",
         "range": "",
-        "effect": "Immune to the coughing condition",
+        "effect": "Immune to the Coughing condition",
         "duration": "",
         "damage": ""
       }
@@ -3532,7 +3915,16 @@
       "damage": "1d4",
       "damage_type": "Acid"
     },
-    "features": [],
+    "features": [
+      {
+        "name": "Hollowhost Infestation",
+        "type": "Action",
+        "range": "Melee",
+        "effect": "As an Action, attempt to infest a sleeping, unaware, or willing Medium-sized creature within melee range. Make a Stealth check contested by the target’s Observation. If you succeed, you infest the creature without alerting them.\n\nWhile infested, you hide within the host’s body and cannot normally be targeted. You may perceive through the host’s senses, speak in their mind, and cast spells or use abilities through their space. The host is unaware of the infestation unless given reason to suspect it or they succeed a Survival check during a Long Rest. If discovered, the host may attempt to expel you during a Long Rest with a contested Physical or Survival check.",
+        "duration": "1 minute",
+        "damage": ""
+      }
+    ],
     "art": ""
   },
   {
@@ -3578,6 +3970,14 @@
       "damage_type": "Acid"
     },
     "features": [
+      {
+        "name": "Hostbind",
+        "type": "Action",
+        "range": "Melee",
+        "effect": "As an Action, leap onto a Medium-sized creature and attempt to burrow into their body. Both of you make contested Physical checks. If you began this action from Stealth, make your check with Advantage. On a success, the target gains the Slowed condition as you cling to them.\nAt the start of the target’s next turn, repeat the contested Physical check. On a second success, you successfully infest the creature and become its host. While hosted, the creature loses control of its body and cannot attempt to resist again until after a Long Rest.",
+        "duration": "1 minute",
+        "damage": ""
+      },
       {
         "name": "Devourer",
         "type": "Passive",
@@ -3633,8 +4033,16 @@
     },
     "features": [
       {
+        "name": "Hostbind",
+        "type": "Action",
+        "range": "Melee",
+        "effect": "As an Action, leap onto a Medium-sized creature and attempt to burrow into their body. Both of you make contested Physical checks. If you began this action from Stealth, make your check with Advantage. On a success, the target gains the Slowed condition as you cling to them.\nAt the start of the target’s next turn, repeat the contested Physical check. On a second success, you successfully infest the creature and become its host. While hosted, the creature loses control of its body and cannot attempt to resist again until after a Long Rest.",
+        "duration": "1 minute",
+        "damage": ""
+      },
+      {
         "name": "Nightvein",
-        "type": "Off Action",
+        "type": "Off-Action",
         "range": "",
         "effect": "While hosted, the host gains +10 Armor that regenerates on a press on or long rest. You may create weapons, tendrils, or armor from the host’s body as an Off-Action.",
         "duration": "",
@@ -3653,7 +4061,7 @@
     "behavior": "Mindless",
     "description": "",
     "lore": "",
-    "motivation": "",
+    "motivation": "Guarding its post",
     "pl": 2,
     "check_physical": 2,
     "check_mental": 0,
@@ -3685,7 +4093,24 @@
       "damage": "",
       "damage_type": ""
     },
-    "features": [],
+    "features": [
+      {
+        "name": "Mounted",
+        "type": "Passive",
+        "range": "",
+        "effect": "Can be fixed to a metal wall, floor, or ceiling. Cannot move.",
+        "duration": "",
+        "damage": ""
+      },
+      {
+        "name": "Hidden (Tech)",
+        "type": "Special",
+        "range": "",
+        "effect": "If you remain motionless near technology and equipment, creatures cannot distinguish you from the environment without succeeding on an Observation check.",
+        "duration": "",
+        "damage": ""
+      }
+    ],
     "art": ""
   },
   {
@@ -3698,7 +4123,7 @@
     "behavior": "Mindless",
     "description": "Large enough to carry 2 medium creatures. Has 2 long legs capable of melee strikes and a sentrygun",
     "lore": "",
-    "motivation": "",
+    "motivation": "Guarding its post and carrying its crew",
     "pl": 6,
     "check_physical": 6,
     "check_mental": 0,
@@ -3730,7 +4155,16 @@
       "damage": "",
       "damage_type": ""
     },
-    "features": [],
+    "features": [
+      {
+        "name": "Suppressive Fire",
+        "type": "Action",
+        "range": "",
+        "effect": "As an action,target an area. All enemies must pass a Mental check or suffer Disadvantage until end of turn.",
+        "duration": "",
+        "damage": ""
+      }
+    ],
     "art": ""
   },
   {
@@ -3752,7 +4186,7 @@
     "swim": 0,
     "climb": 0,
     "feature_name": "Uphold the Law",
-    "feature_type": "Off Action",
+    "feature_type": "Off-Action",
     "feature_range": "Short",
     "feature_effect": "When you directly witness a creature committing a crime, you may confront them with lawful authority. The target must make an Influence check. On a failure, they can confess, comply with lawful demands, law of combat, or submit to detainment.",
     "feature_duration": "Instant",
@@ -3776,6 +4210,14 @@
       "damage_type": ""
     },
     "features": [
+      {
+        "name": "Uphold the Law",
+        "type": "Off-Action",
+        "range": "Short",
+        "effect": "When you directly witness a creature committing a crime, you may confront them with lawful authority. The target must make an Influence check. On a failure, they can confess, comply with lawful demands, law of combat, or submit to detainment.",
+        "duration": "Instant",
+        "damage": ""
+      },
       {
         "name": "Guard",
         "type": "Action",
@@ -3871,6 +4313,14 @@
     },
     "features": [
       {
+        "name": "Smoke Screen",
+        "type": "Action",
+        "range": "Short",
+        "effect": "As part of a Dash, create a cloud of smoke within short range that lasts until the end of your next turn. Creatures inside the smoke are Blind while within it.",
+        "duration": "Until end of your next turn",
+        "damage": ""
+      },
+      {
         "name": "Mechanical Expert",
         "type": "Passive",
         "range": "",
@@ -3958,7 +4408,7 @@
             "area": "",
             "damage": "",
             "type": "",
-            "effect": "Deploy a compact breach device on the ground within reach. When triggered by pressure, it erupts outward with force and sparks. Creatures that pass within reach make a Physical check and are knocked back short range and become Stunned until the end of their next turn or half as much per success and are not stunned"
+            "effect": "Deploy a compact breach device on the ground within reach. When triggered by pressure, it erupts outward with force and sparks. Creatures that pass within reach make a Physical check and are knocked back short range and become Stunned until the end of their next turn or half as much per success and are not Stunned"
           }
         ]
       }
@@ -4008,6 +4458,14 @@
     },
     "features": [
       {
+        "name": "Plea Bargin",
+        "type": "Action",
+        "range": "Short",
+        "effect": "Make a Mental check contested against a creature’s Influence check. On a success, the target gains the Charmed condition toward you for 1 minute. On a failure, you instead gain the Charmed condition toward the target until the end of your next turn",
+        "duration": "Until end of your next turn",
+        "damage": ""
+      },
+      {
         "name": "Time to Focus",
         "type": "Action",
         "range": "Self",
@@ -4044,7 +4502,7 @@
     "behavior": "Aggressive",
     "description": "Humanoids infused with the power of flame are among the most common elemental-touched beings. Many creatures drawn toward elemental power favor fire for its immediate strength, destruction, warmth, and survival benefits. Flame-touched individuals are often passionate, impulsive, and quick-tempered, their emotions flaring as easily as the fires they command. Many live solitary lives, struggling to control both their abilities and their volatile personalities, though some gather into fierce warbands, cults, or wandering clans built around strength and dominance.",
     "lore": "",
-    "motivation": "",
+    "motivation": "Chasing fire and conflict",
     "pl": 6,
     "check_physical": 3,
     "check_mental": 3,
@@ -4076,7 +4534,16 @@
       "damage": "1d6",
       "damage_type": "Fire"
     },
-    "features": [],
+    "features": [
+      {
+        "name": "Fire Immunity",
+        "type": "Passive",
+        "range": "Self",
+        "effect": "Immune to fire damage",
+        "duration": "",
+        "damage": "Fire"
+      }
+    ],
     "art": ""
   },
   {
@@ -4097,7 +4564,7 @@
     "fly": 0,
     "swim": 0,
     "climb": 0,
-    "feature_name": "Frontline ",
+    "feature_name": "Frontline",
     "feature_type": "Passive",
     "feature_range": "",
     "feature_effect": "advantage on checks against Fear or Intimidation effects",
@@ -4121,7 +4588,16 @@
       "damage": "1d4",
       "damage_type": "Healing"
     },
-    "features": [],
+    "features": [
+      {
+        "name": "Frontline",
+        "type": "Passive",
+        "range": "",
+        "effect": "advantage on checks against Fear or Intimidation effects",
+        "duration": "",
+        "damage": ""
+      }
+    ],
     "art": "",
     "spells": [
       {
@@ -4227,7 +4703,7 @@
     "behavior": "Pack Hunter",
     "description": "",
     "lore": "",
-    "motivation": "",
+    "motivation": "Feeding on mana",
     "pl": 6,
     "check_physical": 3,
     "check_mental": 3,
@@ -4259,7 +4735,16 @@
       "damage": "",
       "damage_type": ""
     },
-    "features": [],
+    "features": [
+      {
+        "name": "Siphon",
+        "type": "Passive",
+        "range": "",
+        "effect": "When you bite a creature with Mana, they burn 1 Mana and your bite deals +[[PL]] damage",
+        "duration": "",
+        "damage": ""
+      }
+    ],
     "art": ""
   },
   {
@@ -4272,7 +4757,7 @@
     "behavior": "Solitary",
     "description": "",
     "lore": "",
-    "motivation": "",
+    "motivation": "Guarding its perch",
     "pl": 6,
     "check_physical": 5,
     "check_mental": 1,
@@ -4306,10 +4791,18 @@
     },
     "features": [
       {
+        "name": "Strone Regeneration",
+        "type": "Action",
+        "range": "Self",
+        "effect": "As an action, turn to stone. While transformed, gain +10 Healing, reduced by 1 each round. You take half damage and have the Pinned and Constrained conditions.",
+        "duration": "",
+        "damage": ""
+      },
+      {
         "name": "Hidden (Stone)",
         "type": "Special",
         "range": "",
-        "effect": "If you remain motionless near stone or masonry, creatures cannot distinguish you from the environment without succeeding on an Observation check.",
+        "effect": "If you remain motionless near stone or rocks, creatures cannot distinguish you from the environment without succeeding on an Observation check.",
         "duration": "",
         "damage": ""
       }
@@ -4326,7 +4819,7 @@
     "behavior": "Trickster",
     "description": "",
     "lore": "",
-    "motivation": "",
+    "motivation": "Earning coin with dazzling shows",
     "pl": 4,
     "check_physical": 3,
     "check_mental": 1,
@@ -4359,6 +4852,14 @@
       "damage_type": "Fire"
     },
     "features": [
+      {
+        "name": "Ribbon Snare",
+        "type": "Action",
+        "range": "Short",
+        "effect": "As an action, target a creature within short range with an Agility check, on a success the target becomes Pinned until the end of its next turn.",
+        "duration": "",
+        "damage": ""
+      },
       {
         "name": "Dazzle Step",
         "type": "Action",
@@ -4412,7 +4913,16 @@
       "damage": "",
       "damage_type": ""
     },
-    "features": [],
+    "features": [
+      {
+        "name": "Foresight",
+        "type": "Action",
+        "range": "Short",
+        "effect": "As an Action, target a creature within short range, they must make a Spirit check or have disadvantage on their next check",
+        "duration": "Until end of their next turn",
+        "damage": ""
+      }
+    ],
     "art": "",
     "spells": [
       {
@@ -4554,7 +5064,7 @@
     "behavior": "Social",
     "description": "",
     "lore": "",
-    "motivation": "",
+    "motivation": "Staying safe and calling the Patrol when trouble starts",
     "pl": 4,
     "check_physical": 2,
     "check_mental": 2,
@@ -4586,7 +5096,16 @@
       "damage": "1d4",
       "damage_type": "Fire"
     },
-    "features": [],
+    "features": [
+      {
+        "name": "Call for Patrol",
+        "type": "Action",
+        "range": "Long",
+        "effect": "While in a town or city, as an Action, make a luck check and the Patrol will arrive in 1 minute or less depending on proximity",
+        "duration": "1 minute",
+        "damage": ""
+      }
+    ],
     "art": "",
     "spells": [
       {
@@ -4610,7 +5129,7 @@
             "area": "",
             "damage": "",
             "type": "",
-            "effect": "Ping the Guild relay from outside city limits. A driver will come to you for an additional mana surcharge on top of the standard fare.\n"
+            "effect": "Ping the Guild relay from outside city limits. A driver will come to you for an additional mana surcharge on top of the standard fare."
           },
           {
             "intent": "Shout",
@@ -4646,7 +5165,7 @@
     "feature_name": "Steal",
     "feature_type": "Action",
     "feature_range": "Melee",
-    "feature_effect": "As an Action, target a creature within melee with a Physical check. On a success, steal [[1d20 ]] currency",
+    "feature_effect": "As an Action, target a creature within melee with a Physical check. On a success, steal [[1d20]] currency",
     "feature_duration": "",
     "feature_damage": "",
     "melee_attack": {
@@ -4668,6 +5187,14 @@
       "damage_type": "Toxic"
     },
     "features": [
+      {
+        "name": "Steal",
+        "type": "Action",
+        "range": "Melee",
+        "effect": "As an Action, target a creature within melee with a Physical check. On a success, steal [[1d20]] currency",
+        "duration": "",
+        "damage": ""
+      },
       {
         "name": "Pack Tactics",
         "type": "Passive",
@@ -4708,12 +5235,12 @@
     "_group": "Celestial",
     "origin": "Divine",
     "size": "Medium",
-    "rarity": "",
+    "rarity": "rare",
     "environment": "Prime",
     "behavior": "Aggressive",
     "description": "",
     "lore": "",
-    "motivation": "",
+    "motivation": "Protecting the worthy from the dark",
     "pl": 10,
     "check_physical": 8,
     "check_mental": 2,
@@ -4747,6 +5274,14 @@
     },
     "features": [
       {
+        "name": "Smite",
+        "type": "Action",
+        "range": "Melee",
+        "effect": "As an action, fill your weapon with sacred energy. The next attack you make on your next turn deals triple damage.",
+        "duration": "",
+        "damage": "Solar"
+      },
+      {
         "name": "Radiant Presence",
         "type": "Action",
         "range": "Short",
@@ -4775,7 +5310,7 @@
     "behavior": "Neutral",
     "description": "",
     "lore": "",
-    "motivation": "",
+    "motivation": "Testing new brews on whoever is nearby",
     "pl": 6,
     "check_physical": 0,
     "check_mental": 6,
@@ -4807,7 +5342,24 @@
       "damage": "1d6",
       "damage_type": "Acid"
     },
-    "features": [],
+    "features": [
+      {
+        "name": "Healing Tonic",
+        "type": "Action",
+        "range": "Reach",
+        "effect": "As an Action, give a creature within reach a tonic. They receive [[1d6]] Healing.",
+        "duration": "Instant",
+        "damage": "Healing"
+      },
+      {
+        "name": "Volatile Flask",
+        "type": "Action",
+        "range": "Short",
+        "effect": "As an Action, hurl a flask at a creature within short range. The target must make an Agility check or take [[2d6]] Acid damage, or half as much per success.",
+        "duration": "Instant",
+        "damage": "Acid"
+      }
+    ],
     "art": ""
   },
   {
@@ -4820,7 +5372,7 @@
     "behavior": "Neutral",
     "description": "",
     "lore": "",
-    "motivation": "",
+    "motivation": "Disrupting and breaking down Tech",
     "pl": 8,
     "check_physical": 4,
     "check_mental": 4,
@@ -4853,6 +5405,14 @@
       "damage_type": "Lightning"
     },
     "features": [
+      {
+        "name": "Superior Crafter",
+        "type": "Action",
+        "range": "Reach",
+        "effect": "As an action, tune or disrupt a Tech Origin spell, construct, or machine within short range. Its next check gains Advantage or Disadvantage.",
+        "duration": "Until end of their next turn",
+        "damage": ""
+      },
       {
         "name": "Perfect Aim",
         "type": "Action",
@@ -4909,7 +5469,7 @@
             "area": "",
             "damage": "",
             "type": "",
-            "effect": "Deploy a compact breach device on the ground within reach. When triggered by pressure, it erupts outward with force and sparks. Creatures that pass within reach make a Physical check and are knocked back short range and become Stunned until the end of their next turn or half as much per success and are not stunned"
+            "effect": "Deploy a compact breach device on the ground within reach. When triggered by pressure, it erupts outward with force and sparks. Creatures that pass within reach make a Physical check and are knocked back short range and become Stunned until the end of their next turn or half as much per success and are not Stunned"
           }
         ]
       },
@@ -4950,7 +5510,7 @@
     "behavior": "Mindless",
     "description": "",
     "lore": "",
-    "motivation": "",
+    "motivation": "Obeying its last command",
     "pl": 3,
     "check_physical": 3,
     "check_mental": 0,
@@ -4984,6 +5544,14 @@
     },
     "features": [
       {
+        "name": "Steam Burst",
+        "type": "Action",
+        "range": "Melee",
+        "effect": "As an action burst your steam veins dealing [[1d6]] fluid damage to creatures within melee",
+        "duration": "Instant",
+        "damage": "Fluid"
+      },
+      {
         "name": "Hidden (Tech)",
         "type": "Special",
         "range": "",
@@ -4995,8 +5563,8 @@
     "art": ""
   },
   {
-    "name": "Coreless (Vessle)",
-    "_group": "Vessle",
+    "name": "Coreless (Vessel)",
+    "_group": "Vessel",
     "origin": "Tech",
     "size": "Medium",
     "rarity": "uncommon",
@@ -5004,7 +5572,7 @@
     "behavior": "Mindless",
     "description": "",
     "lore": "",
-    "motivation": "",
+    "motivation": "Searching for the soul it lost",
     "pl": 3,
     "check_physical": 3,
     "check_mental": 0,
@@ -5038,6 +5606,14 @@
     },
     "features": [
       {
+        "name": "Vein Burst",
+        "type": "Action",
+        "range": "Melee",
+        "effect": "As an action burst your ichor veins dealing [[1d6]] fluid damage to creatures within melee",
+        "duration": "Instant",
+        "damage": "Fluid"
+      },
+      {
         "name": "Hidden (Tech)",
         "type": "Special",
         "range": "",
@@ -5066,7 +5642,7 @@
     "behavior": "Mindless",
     "description": "",
     "lore": "",
-    "motivation": "",
+    "motivation": "Guarding what it was made to protect",
     "pl": 3,
     "check_physical": 3,
     "check_mental": 0,
@@ -5100,6 +5676,14 @@
     },
     "features": [
       {
+        "name": "Reassemble",
+        "type": "Special",
+        "range": "Self",
+        "effect": "If brought to 0 wounds, make a Physical check if you haven't taken lightning or acid damage. Per success gain [[PL]] healing, on a failure the undead is destroyed.",
+        "duration": "Instant",
+        "damage": ""
+      },
+      {
         "name": "Impenetrable Armor",
         "type": "Passive",
         "range": "",
@@ -5120,7 +5704,7 @@
     "behavior": "Trickster",
     "description": "",
     "lore": "",
-    "motivation": "",
+    "motivation": "Hunting from the cold sky",
     "pl": 3,
     "check_physical": 0,
     "check_mental": 3,
@@ -5154,6 +5738,14 @@
     },
     "features": [
       {
+        "name": "Frozen Gust",
+        "type": "Action",
+        "range": "Short",
+        "effect": "As an action, create a frozen gust of wind in a short range cone. Creatures in the area take [[PL]] Frost damage and gain the Slowed condition. Creatures may prevent both the damage and condition with a successful Survival check.",
+        "duration": "Until end of their next turn",
+        "damage": "Ice"
+      },
+      {
         "name": "Cold Snap",
         "type": "Special",
         "range": "Melee",
@@ -5165,7 +5757,7 @@
         "name": "Ice Form",
         "type": "Action",
         "range": "",
-        "effect": "As an action become translucent ice and gain the invisible condition until the end of your next turn",
+        "effect": "As an action become translucent ice and gain the Invisible condition until the end of your next turn",
         "duration": "Until end of their next turn",
         "damage": ""
       },
@@ -5190,7 +5782,7 @@
     "behavior": "Aggressive",
     "description": "",
     "lore": "",
-    "motivation": "",
+    "motivation": "Hunting with its pack",
     "pl": 6,
     "check_physical": 6,
     "check_mental": 0,
@@ -5223,6 +5815,14 @@
       "damage_type": ""
     },
     "features": [
+      {
+        "name": "Frozen Pack Hunter",
+        "type": "Passive",
+        "range": "Reach",
+        "effect": "Gain +1 to checks and damage per ally within short range of a target",
+        "duration": "",
+        "damage": ""
+      },
       {
         "name": "Frost Armor",
         "type": "Passive",
@@ -5293,6 +5893,14 @@
       "damage_type": ""
     },
     "features": [
+      {
+        "name": "Predatory Loop",
+        "type": "Special",
+        "range": "",
+        "effect": "If a creature repeats the same action on consecutive turns, you gain Advantage against that creature until the end of combat.",
+        "duration": "",
+        "damage": ""
+      },
       {
         "name": "Temporal Blindspot",
         "type": "Passive",
@@ -5366,7 +5974,7 @@
     "behavior": "Trickster",
     "description": "",
     "lore": "",
-    "motivation": "",
+    "motivation": "Driving others mad",
     "pl": 15,
     "check_physical": 5,
     "check_mental": 10,
@@ -5400,10 +6008,18 @@
     },
     "features": [
       {
+        "name": "Aura of Madness",
+        "type": "Action",
+        "range": "Reach",
+        "effect": "As an action, unleash a pulse of madness. Creatures within reach range must make a Spirit check or take [[2d6]] Psychic damage and gain the Confused condition until the end of their next turn. On a success, they take half damage and prevent the condition.",
+        "duration": "",
+        "damage": ""
+      },
+      {
         "name": "Ethereal Shift",
         "type": "Action",
         "range": "Self",
-        "effect": "As an action gain the intangible condition or remove it",
+        "effect": "As an action gain the Intangible condition or remove it",
         "duration": "",
         "damage": ""
       },
@@ -5608,7 +6224,7 @@
     "behavior": "Social",
     "description": "",
     "lore": "",
-    "motivation": "",
+    "motivation": "Getting paid and getting out alive",
     "pl": 6,
     "check_physical": 6,
     "check_mental": 0,
@@ -5642,6 +6258,14 @@
     },
     "features": [
       {
+        "name": "Burst Fire",
+        "type": "Passive",
+        "range": "",
+        "effect": "When you attack with a firearm, make an additional firearm attack at disadvantage.",
+        "duration": "",
+        "damage": ""
+      },
+      {
         "name": "Shot on the Run",
         "type": "Action",
         "range": "",
@@ -5653,8 +6277,8 @@
     "art": ""
   },
   {
-    "name": "Vessle (Daemontek)",
-    "_group": "Vessle",
+    "name": "Vessel (Daemontek)",
+    "_group": "Vessel",
     "origin": "Vozian",
     "size": "Large",
     "rarity": "uncommon",
@@ -5696,6 +6320,14 @@
     },
     "features": [
       {
+        "name": "Sweeping Claw",
+        "type": "Action",
+        "range": "Reach",
+        "effect": "As an Action, sweep your claws dealing [[1d6]] slashing damage to creatures within reach, they make an agility check to take half the damage per success",
+        "duration": "",
+        "damage": "Slashing"
+      },
+      {
         "name": "Soul Furnace",
         "type": "Passive",
         "range": "Short",
@@ -5707,7 +6339,7 @@
         "name": "Dustwake",
         "type": "Action",
         "range": "Short",
-        "effect": "Dash as an action and create a cloud of burning sand behind you that remains until the end of your next turn. \nCreatures moving through it take [[1d6 ]] Fire damage.",
+        "effect": "Dash as an action and create a cloud of burning sand behind you that remains until the end of your next turn. \nCreatures moving through it take [[1d6]] Fire damage.",
         "duration": "Until end of your next turn",
         "damage": "Fire"
       },
@@ -5747,7 +6379,7 @@
         "name": "Soul Anchor",
         "type": "Passive",
         "range": "",
-        "effect": "Creatures killed by you cannot be resurrected  unless powerful magic from gods is used.",
+        "effect": "Creatures killed by you cannot be resurrected unless powerful magic from gods is used.",
         "duration": "",
         "damage": ""
       },
@@ -5772,7 +6404,7 @@
     "behavior": "Solitary",
     "description": "Shadow Beasts are the remnants of souls that failed to move on, spirits that lingered too long in the half-light of purgatory until the darkness reshaped them. Time and isolation erode what they once were, twisting memory into hunger and identity into absence. They are not driven by malice so much as entropy and loneliness, drawn to the living as proof that something still exists beyond the dark. In the Eclipse and other light-starved places, Shadow Beasts drift like stains in the air, barely defined until acknowledged. To notice one is to invite it closer. Their most unsettling trait is perceptual reciprocity",
     "lore": "Shadow Beasts can only perceive creatures that perceive them. Averted eyes and deliberate ignorance offer a strange kind of protection, while fear and curiosity act as beacons. Many victims swear the creature was not there until the moment they realized it was watching them. Scholars argue whether this is a curse of awareness or a survival mechanism, a final echo of the soul’s need to be recognized before it fully dissolves.",
-    "motivation": "",
+    "motivation": "Drawing close to those who notice it",
     "pl": 10,
     "check_physical": 10,
     "check_mental": 0,
@@ -5807,9 +6439,9 @@
     "features": [
       {
         "name": "In Sights",
-        "type": "Press On",
+        "type": "Special",
         "range": "Short",
-        "effect": "Double damage on targets that can see you",
+        "effect": "Once per Press On. Double damage on targets that can see you",
         "duration": "",
         "damage": ""
       },
@@ -5834,7 +6466,7 @@
     "behavior": "Social",
     "description": "(Squirrel Moth): These creatures are a warning sign of light. they start as dark furred squirrel like creatures with soft mothlike wings that allow them to glide short distance. they seek high places to find sources of light. When they find the light they turn their back to it allowing the light to be absorbed though their wings.",
     "lore": "",
-    "motivation": "",
+    "motivation": "Hunting for sources of light",
     "pl": 4,
     "check_physical": 3,
     "check_mental": 1,
@@ -5868,6 +6500,14 @@
     },
     "features": [
       {
+        "name": "Lantern Hunter",
+        "type": "Passive",
+        "range": "Short",
+        "effect": "You instinctively target creatures carrying light sources. Gain Advantage on attacks against illuminated creatures.",
+        "duration": "",
+        "damage": ""
+      },
+      {
         "name": "Wingflare",
         "type": "Passive",
         "range": "Melee",
@@ -5888,7 +6528,7 @@
     "behavior": "Social",
     "description": "",
     "lore": "",
-    "motivation": "",
+    "motivation": "Preserving its unlife and gathering souls",
     "pl": 12,
     "check_physical": 3,
     "check_mental": 9,
@@ -5920,7 +6560,16 @@
       "damage": "1d6",
       "damage_type": "Eclipse"
     },
-    "features": [],
+    "features": [
+      {
+        "name": "Soul Jar",
+        "type": "Passive",
+        "range": "",
+        "effect": "You possess a hidden and protected Soul Jar that anchors your existence. You may travel any distance from the Soul Jar without penalty. When you die, your body reforms beside the Soul Jar over 3 days.\nIf the Soul Jar is destroyed, you permanently die unless a new Soul Jar is created. Creating a new Soul Jar requires harvested souls equal to your PL.",
+        "duration": "",
+        "damage": ""
+      }
+    ],
     "art": "",
     "spells": [
       {
@@ -6187,7 +6836,7 @@
     "behavior": "Territorial",
     "description": "A graveyard crypt made living that summons undead",
     "lore": "",
-    "motivation": "",
+    "motivation": "Raising the dead to guard its graves",
     "pl": 6,
     "check_physical": 3,
     "check_mental": 3,
@@ -6219,11 +6868,28 @@
       "damage": "",
       "damage_type": ""
     },
-    "features": [],
+    "features": [
+      {
+        "name": "Raise the Dead",
+        "type": "Action",
+        "range": "Short",
+        "effect": "As an Action, Summon [[1d4]] PL3 [Skeleton] within short range that remain until the end of combat or when destroyed. MAX Skeletons: 6",
+        "duration": "Until end of combat",
+        "damage": ""
+      },
+      {
+        "name": "Hidden (Bone)",
+        "type": "Special",
+        "range": "",
+        "effect": "If you remain motionless near bones, coffins, or crypts, creatures cannot distinguish you from the environment without succeeding on an Observation check.",
+        "duration": "",
+        "damage": ""
+      }
+    ],
     "art": ""
   },
   {
-    "name": "Termite  (Worker)",
+    "name": "Termite (Worker)",
     "_group": "Insect",
     "origin": "Nature",
     "size": "Large",
@@ -6232,7 +6898,7 @@
     "behavior": "Territorial",
     "description": "",
     "lore": "",
-    "motivation": "",
+    "motivation": "Gnawing and building for the colony",
     "pl": 6,
     "check_physical": 6,
     "check_mental": 0,
@@ -6264,11 +6930,28 @@
       "damage": "",
       "damage_type": ""
     },
-    "features": [],
+    "features": [
+      {
+        "name": "Wood Chewer",
+        "type": "Passive",
+        "range": "",
+        "effect": "Deals double damage to wood, vehicles, and structures",
+        "duration": "",
+        "damage": ""
+      },
+      {
+        "name": "Tunneler",
+        "type": "Passive",
+        "range": "",
+        "effect": "You can burrow through wood and loose earth at half speed.",
+        "duration": "",
+        "damage": ""
+      }
+    ],
     "art": ""
   },
   {
-    "name": "Termite  (Soldier)",
+    "name": "Termite (Soldier)",
     "_group": "Insect",
     "origin": "Nature",
     "size": "Large",
@@ -6277,7 +6960,7 @@
     "behavior": "Territorial",
     "description": "",
     "lore": "",
-    "motivation": "",
+    "motivation": "Defending the colony",
     "pl": 10,
     "check_physical": 9,
     "check_mental": 1,
@@ -6309,11 +6992,28 @@
       "damage": "",
       "damage_type": ""
     },
-    "features": [],
+    "features": [
+      {
+        "name": "Chitin Plates",
+        "type": "Passive",
+        "range": "",
+        "effect": "Has additional [[5 * PL]] armor",
+        "duration": "",
+        "damage": ""
+      },
+      {
+        "name": "Alarm Scent",
+        "type": "Off-Action",
+        "range": "Long",
+        "effect": "As an Off-Action, release an alarm scent. Termites within long range gain Advantage on their next attack check.",
+        "duration": "Until end of their next turn",
+        "damage": ""
+      }
+    ],
     "art": ""
   },
   {
-    "name": "Termite  (Swarmer)",
+    "name": "Termite (Swarmer)",
     "_group": "Insect",
     "origin": "Nature",
     "size": "Large",
@@ -6322,7 +7022,7 @@
     "behavior": "Territorial",
     "description": "",
     "lore": "",
-    "motivation": "",
+    "motivation": "Founding a new colony",
     "pl": 6,
     "check_physical": 1,
     "check_mental": 5,
@@ -6354,7 +7054,16 @@
       "damage": "1d4",
       "damage_type": "Psychic"
     },
-    "features": [],
+    "features": [
+      {
+        "name": "Colony Seeker",
+        "type": "Special",
+        "range": "",
+        "effect": "",
+        "duration": "",
+        "damage": ""
+      }
+    ],
     "art": ""
   },
   {
@@ -6400,6 +7109,14 @@
       "damage_type": ""
     },
     "features": [
+      {
+        "name": "Top Speed",
+        "type": "Special",
+        "range": "Long",
+        "effect": "After 1 minute of continuous flight you can reach your top speed of 60 mph (880 ft per round)",
+        "duration": "1 minute",
+        "damage": ""
+      },
       {
         "name": "Tail Sweep",
         "type": "Action",
@@ -6607,6 +7324,14 @@
     },
     "features": [
       {
+        "name": "Top Speed",
+        "type": "Special",
+        "range": "Long",
+        "effect": "After 1 minute of continuous flight you can reach your top speed of 60 mph (880 ft per round)",
+        "duration": "1 minute",
+        "damage": ""
+      },
+      {
         "name": "Tail Sweep",
         "type": "Action",
         "range": "Reach",
@@ -6626,7 +7351,7 @@
         "name": "Grave Collection",
         "type": "Passive",
         "range": "",
-        "effect": "You always sense every piece of your collection. Corpses, bones, preserved husks, molted shells, and cocooned victims remain within your awareness. You know when a body is disturbed, stolen, consumed, or begins to rot beyond usefulness. Even beneath dirt, webs, fungus, or swarming insects, your collection calls to you. Distance does not weaken this connection. ",
+        "effect": "You always sense every piece of your collection. Corpses, bones, preserved husks, molted shells, and cocooned victims remain within your awareness. You know when a body is disturbed, stolen, consumed, or begins to rot beyond usefulness. Even beneath dirt, webs, fungus, or swarming insects, your collection calls to you. Distance does not weaken this connection.",
         "duration": "",
         "damage": ""
       },
@@ -6634,7 +7359,7 @@
         "name": "Summon Swarm",
         "type": "Action",
         "range": "Self",
-        "effect": "As an Action once per day, summon [[1d4]] PL3 [Centipede] on you. ",
+        "effect": "As an Action once per day, summon [[1d4]] PL3 [Centipede] on you.",
         "duration": "",
         "damage": ""
       }
@@ -6712,7 +7437,7 @@
     "behavior": "Aggressive",
     "description": "",
     "lore": "",
-    "motivation": "",
+    "motivation": "Hunting prey in the dark",
     "pl": 3,
     "check_physical": 3,
     "check_mental": 0,
@@ -6766,7 +7491,7 @@
     "behavior": "Territorial",
     "description": "",
     "lore": "",
-    "motivation": "",
+    "motivation": "Hunting whatever walks across its sands",
     "pl": 6,
     "check_physical": 6,
     "check_mental": 0,
@@ -6799,6 +7524,14 @@
       "damage_type": ""
     },
     "features": [
+      {
+        "name": "Stonesense",
+        "type": "Passive",
+        "range": "Long",
+        "effect": "You can sense creatures moving across stone and sand within Long range. Repeated rhythmic footsteps agitate you, making marching, drilling, and synchronized movement impossible to ignore.",
+        "duration": "",
+        "damage": ""
+      },
       {
         "name": "Burrower",
         "type": "Passive",
@@ -6836,7 +7569,7 @@
     "behavior": "Pack Hunter",
     "description": "",
     "lore": "",
-    "motivation": "",
+    "motivation": "Hunting in a pack across the dunes",
     "pl": 6,
     "check_physical": 6,
     "check_mental": 0,
@@ -6869,6 +7602,14 @@
       "damage_type": ""
     },
     "features": [
+      {
+        "name": "Hidden (Sand)",
+        "type": "Special",
+        "range": "",
+        "effect": "If you remain motionless in or on sand, creatures cannot distinguish you from the environment without succeeding on an Observation check.",
+        "duration": "",
+        "damage": ""
+      },
       {
         "name": "Pack Hunter",
         "type": "Passive",
@@ -6906,7 +7647,7 @@
     "behavior": "Solitary",
     "description": "",
     "lore": "",
-    "motivation": "",
+    "motivation": "Squeezing prey to death",
     "pl": 3,
     "check_physical": 3,
     "check_mental": 0,
@@ -6917,7 +7658,7 @@
     "feature_name": "Constrict",
     "feature_type": "Action",
     "feature_range": "Reach",
-    "feature_effect": "As an Action, target a creature within Reach and make contested Physical checks. On a success, the target becomes constricted. Constricted creatures are Pinned and Constrained. While constricting a creature, you are Pinned, and cannot target another target. ",
+    "feature_effect": "As an Action, target a creature within Reach and make contested Physical checks. On a success, the target becomes constricted. Constricted creatures are Pinned and Constrained. While constricting a creature, you are Pinned, and cannot target another target.",
     "feature_duration": "",
     "feature_damage": "",
     "melee_attack": {
@@ -6939,6 +7680,14 @@
       "damage_type": ""
     },
     "features": [
+      {
+        "name": "Constrict",
+        "type": "Action",
+        "range": "Reach",
+        "effect": "As an Action, target a creature within Reach and make contested Physical checks. On a success, the target becomes constricted. Constricted creatures are Pinned and Constrained. While constricting a creature, you are Pinned, and cannot target another target.",
+        "duration": "",
+        "damage": ""
+      },
       {
         "name": "Binding Death",
         "type": "Passive",
@@ -6988,7 +7737,7 @@
     "origin": "Elemental",
     "size": "Giant",
     "rarity": "legendary",
-    "environment": "Prime, void",
+    "environment": "Prime, Void",
     "behavior": "Mindless",
     "description": "The horizon doesn't just vanish; it becomes a memory as the sand washes the world away. The storm informs you of your doom, a wall of grinding rust that ensures this is the last thing you will ever see. Within this swirling void, there is no escape and no flight; the sky is closed. You can only pray your shelter is mana-reinforced, or the wind will tear the structure to shreds in a heartbeat. A creature caught in this gale is no threat to the storm. You are a mere ant beneath the wheels of a truck, waiting to be ground into the silica.",
     "lore": "",
@@ -7043,7 +7792,7 @@
       },
       {
         "name": "Sandblasted",
-        "type": "",
+        "type": "Action",
         "range": "",
         "effect": "Direct a concentrated jet of abrasive sand at a target within short range. The target must make a Physical check or take [[3d6 + PL]] Slashing damage and have their Armor permanently reduced by 2 permanently",
         "duration": "",
@@ -7062,7 +7811,7 @@
     "behavior": "Social",
     "description": "",
     "lore": "",
-    "motivation": "",
+    "motivation": "Growing her coven's power",
     "pl": 6,
     "check_physical": 1,
     "check_mental": 5,
@@ -7094,7 +7843,16 @@
       "damage": "1d6",
       "damage_type": "Vozian"
     },
-    "features": [],
+    "features": [
+      {
+        "name": "Coven",
+        "type": "Passive",
+        "range": "Long",
+        "effect": "Your power grows with your coven. Gain +1 to checks and damage for each coven member within Long range.",
+        "duration": "",
+        "damage": ""
+      }
+    ],
     "art": "",
     "spells": [
       {
@@ -7127,7 +7885,7 @@
             "area": "",
             "damage": "",
             "type": "",
-            "effect": "Conjure a wave of water that crashes forward in a short range line. Each creature in the line takes [[2d6]] fluid damage and must succeed on a Physical check or be knocked back 20ft, half per success. The area becomes difficult terrain and extinguishes flames and exposed light sources until the end of your next turn.\n"
+            "effect": "Conjure a wave of water that crashes forward in a short range line. Each creature in the line takes [[2d6]] fluid damage and must succeed on a Physical check or be knocked back 20ft, half per success. The area becomes difficult terrain and extinguishes flames and exposed light sources until the end of your next turn."
           },
           {
             "intent": "Shout",
@@ -7136,7 +7894,7 @@
             "area": "",
             "damage": "",
             "type": "",
-            "effect": "Conjure a massive wave that crashes outward in a short range around you. Each creature in the area takes [[4d6 ]] fluid damage and must succeed on a Physical check or be knocked back 60ft and gain the Prone condition, half damage and knockback per success. The area becomes difficult terrain for 1 minute and extinguishes all flames and light sources until the end of your next turn."
+            "effect": "Conjure a massive wave that crashes outward in a short range around you. Each creature in the area takes [[4d6]] fluid damage and must succeed on a Physical check or be knocked back 60ft and gain the Prone condition, half damage and knockback per success. The area becomes difficult terrain for 1 minute and extinguishes all flames and light sources until the end of your next turn."
           }
         ]
       },
@@ -7293,6 +8051,14 @@
     },
     "features": [
       {
+        "name": "Mana Seeker",
+        "type": "Action",
+        "range": "Long",
+        "effect": "As an action, teleport to a creature within long range with a high mana capacity",
+        "duration": "",
+        "damage": ""
+      },
+      {
         "name": "Mana Siphon",
         "type": "Action",
         "range": "Reach",
@@ -7374,7 +8140,7 @@
             "area": "",
             "damage": "",
             "type": "",
-            "effect": "You conjure a javelin of light and hurl it at a target within medium range. On a hit, it deals solar damage equal to your spellcasting check (Default Spirit). If the attack misses, the javelin detonates in a flare, forcing all creatures in reach range of the target to make a Survival check or take the blind condition until the end of their next turn."
+            "effect": "You conjure a javelin of light and hurl it at a target within medium range. On a hit, it deals solar damage equal to your spellcasting check (Default Spirit). If the attack misses, the javelin detonates in a flare, forcing all creatures in reach range of the target to make a Survival check or take the Blind condition until the end of their next turn."
           },
           {
             "intent": "Shout",
@@ -7404,11 +8170,11 @@
     "origin": "Elemental",
     "size": "Tiny",
     "rarity": "uncommon",
-    "environment": "",
-    "behavior": "",
+    "environment": "Prime, Void",
+    "behavior": "Mindless",
     "description": "",
     "lore": "",
-    "motivation": "",
+    "motivation": "Following its summoner's commands",
     "pl": 2,
     "check_physical": 2,
     "check_mental": 0,
@@ -7440,7 +8206,16 @@
       "damage": "",
       "damage_type": ""
     },
-    "features": [],
+    "features": [
+      {
+        "name": "Formless",
+        "type": "Passive",
+        "range": "",
+        "effect": "Cannot take physical damage.",
+        "duration": "",
+        "damage": ""
+      }
+    ],
     "art": ""
   },
   {
@@ -7453,7 +8228,7 @@
     "behavior": "Neutral",
     "description": "",
     "lore": "",
-    "motivation": "",
+    "motivation": "Serving whoever summoned him",
     "pl": 6,
     "check_physical": 6,
     "check_mental": 0,
@@ -7485,7 +8260,16 @@
       "damage": "",
       "damage_type": ""
     },
-    "features": [],
+    "features": [
+      {
+        "name": "Summon Slash",
+        "type": "Special",
+        "range": "Reach",
+        "effect": "When summoned slash one creature within reach for [[1d6]] solar damage",
+        "duration": "Instant",
+        "damage": "Solar"
+      }
+    ],
     "art": ""
   },
   {
@@ -7498,7 +8282,7 @@
     "behavior": "Neutral",
     "description": "A six-winged angel whose wings Brakkus burned to cinders",
     "lore": "",
-    "motivation": "",
+    "motivation": "Burning for its summoner's cause",
     "pl": 6,
     "check_physical": 6,
     "check_mental": 0,
@@ -7530,7 +8314,16 @@
       "damage": "",
       "damage_type": ""
     },
-    "features": [],
+    "features": [
+      {
+        "name": "Summon Slash",
+        "type": "Special",
+        "range": "Reach",
+        "effect": "When summoned slash one creature within reach for [[1d6]] fire damage. When unsummoned or killed, deal [[1d4]] fire damage to all creatures in reach.",
+        "duration": "Instant",
+        "damage": "Fire"
+      }
+    ],
     "art": ""
   },
   {
@@ -7543,7 +8336,7 @@
     "behavior": "Neutral",
     "description": "A six-winged angel whose wings Brakkus burned to cinders",
     "lore": "",
-    "motivation": "",
+    "motivation": "Ruling the battlefield for its summoner",
     "pl": 6,
     "check_physical": 6,
     "check_mental": 0,
@@ -7575,11 +8368,20 @@
       "damage": "",
       "damage_type": ""
     },
-    "features": [],
+    "features": [
+      {
+        "name": "Summon Fear",
+        "type": "Special",
+        "range": "Medium",
+        "effect": "On arrival, one creature in medium range must pass a Spirit check or gain the Fear condition. When it fades, the ground within reach becomes difficult terrain until the end of your next turn.",
+        "duration": "Instant",
+        "damage": ""
+      }
+    ],
     "art": ""
   },
   {
-    "name": "Anchorborn ",
+    "name": "Anchorborn",
     "_group": "Chainbinder",
     "origin": "Divine",
     "size": "Medium",
@@ -7588,7 +8390,7 @@
     "behavior": "Neutral",
     "description": "A collapsed star-spirit trailing gravitational chain",
     "lore": "",
-    "motivation": "",
+    "motivation": "Dragging foes into its summoner's reach",
     "pl": 6,
     "check_physical": 6,
     "check_mental": 0,
@@ -7620,7 +8422,16 @@
       "damage": "",
       "damage_type": ""
     },
-    "features": [],
+    "features": [
+      {
+        "name": "Summon Anchor",
+        "type": "Special",
+        "range": "Short",
+        "effect": "On arrival, one creature within short range makes a Physical Check and is dragged 10 ft towards you and takes [[1d6]] piercing damage or half the damage and distance per success. When you fade, the ground within reach spiked and deals [[2]] piercing damage when entered.",
+        "duration": "Instant",
+        "damage": ""
+      }
+    ],
     "art": ""
   },
   {
@@ -7633,7 +8444,7 @@
     "behavior": "Neutral",
     "description": "A towering armored angel whose sword Brakkus snapped and reforged into a shackle",
     "lore": "",
-    "motivation": "",
+    "motivation": "Shielding its summoner",
     "pl": 6,
     "check_physical": 6,
     "check_mental": 0,
@@ -7665,7 +8476,16 @@
       "damage": "",
       "damage_type": ""
     },
-    "features": [],
+    "features": [
+      {
+        "name": "Summon Armored",
+        "type": "Special",
+        "range": "Short",
+        "effect": "On arrival, give the summoner +10 armor until the end of their next turn. While active, allies within short range may use your summoner's armor instead of their own.",
+        "duration": "Until end of their next turn",
+        "damage": ""
+      }
+    ],
     "art": ""
   },
   {
@@ -7678,7 +8498,7 @@
     "behavior": "Neutral",
     "description": "A geometric construct of interlocking rings and chain-gears built from the bones of a defeated chaos god",
     "lore": "",
-    "motivation": "",
+    "motivation": "Grinding down whatever its summoner points at",
     "pl": 6,
     "check_physical": 0,
     "check_mental": 6,
@@ -7710,11 +8530,20 @@
       "damage": "1d6",
       "damage_type": "Slashing"
     },
-    "features": [],
+    "features": [
+      {
+        "name": "Summon Armored",
+        "type": "Special",
+        "range": "Reach",
+        "effect": "On arrival, one creature in reach must pass a Survival check or gain the Stunned condition. When you fade, deal [[1d6]] solar damage to all creatures in reach.",
+        "duration": "Until end of their next turn",
+        "damage": ""
+      }
+    ],
     "art": ""
   },
   {
-    "name": "Shatterhorn ",
+    "name": "Shatterhorn",
     "_group": "Chainbinder",
     "origin": "Divine",
     "size": "Medium",
@@ -7723,7 +8552,7 @@
     "behavior": "Neutral",
     "description": "an elemental bull made from stone and ore plates",
     "lore": "",
-    "motivation": "",
+    "motivation": "Charging whatever its summoner points at",
     "pl": 6,
     "check_physical": 6,
     "check_mental": 0,
@@ -7755,7 +8584,16 @@
       "damage": "",
       "damage_type": ""
     },
-    "features": [],
+    "features": [
+      {
+        "name": "Summon Armored",
+        "type": "Special",
+        "range": "Reach",
+        "effect": "On Arrival, you charge in a short range in a line, dealing [[1d6]] Impact damage to the first creature struck and knocking them Prone",
+        "duration": "Until end of their next turn",
+        "damage": ""
+      }
+    ],
     "art": ""
   },
   {
@@ -7768,7 +8606,7 @@
     "behavior": "Neutral",
     "description": "A martyred celestial whose skull Brakkus hollowed and filled with divine light",
     "lore": "",
-    "motivation": "",
+    "motivation": "Lighting the way for its summoner",
     "pl": 6,
     "check_physical": 0,
     "check_mental": 6,
@@ -7800,7 +8638,16 @@
       "damage": "1d6",
       "damage_type": "Slashing"
     },
-    "features": [],
+    "features": [
+      {
+        "name": "Summon Reveal",
+        "type": "Passive",
+        "range": "Short",
+        "effect": "While active, all invisible creatures and illusions within short range are revealed and cannot benefit from concealment.",
+        "duration": "",
+        "damage": ""
+      }
+    ],
     "art": ""
   },
   {
@@ -7813,7 +8660,7 @@
     "behavior": "Aggressive",
     "description": "",
     "lore": "",
-    "motivation": "",
+    "motivation": "Guarding the hours of Celestia",
     "pl": 3,
     "check_physical": 3,
     "check_mental": 0,
@@ -7845,7 +8692,24 @@
       "damage": "",
       "damage_type": ""
     },
-    "features": [],
+    "features": [
+      {
+        "name": "Toll of Time",
+        "type": "Action",
+        "range": "Short",
+        "effect": "As an Action, ring the bell. Each creature within short range must make a Spirit check or gain the Slowed condition until the end of their next turn.",
+        "duration": "Until end of their next turn",
+        "damage": ""
+      },
+      {
+        "name": "Clockwork Wings",
+        "type": "Passive",
+        "range": "",
+        "effect": "Gain Advantage on Agility checks while flying.",
+        "duration": "",
+        "damage": ""
+      }
+    ],
     "art": ""
   },
   {
@@ -7853,12 +8717,12 @@
     "_group": "Insect",
     "origin": "Nature",
     "size": "Giant",
-    "rarity": "Common",
+    "rarity": "common",
     "environment": "Prime",
     "behavior": "Territorial",
     "description": "",
     "lore": "",
-    "motivation": "",
+    "motivation": "Trampling intruders on its range",
     "pl": 10,
     "check_physical": 10,
     "check_mental": 0,
@@ -7892,6 +8756,14 @@
     },
     "features": [
       {
+        "name": "Tusk Charge",
+        "type": "Action",
+        "range": "Medium",
+        "effect": "Charge up to your full movement speed in a straight line. Each creature in its path must succeed on a Physical check or be knocked Prone and take 10 Piercing",
+        "duration": "",
+        "damage": "Piercing"
+      },
+      {
         "name": "Hidden (Stone)",
         "type": "Special",
         "range": "",
@@ -7913,7 +8785,7 @@
   {
     "name": "Ossa Demon",
     "_group": "Undead",
-    "origin": "death",
+    "origin": "Death",
     "size": "Large",
     "rarity": "rare",
     "environment": "Eclipse, Ordealis, Void",
@@ -7963,7 +8835,7 @@
       },
       {
         "name": "Death Sense",
-        "type": "",
+        "type": "Passive",
         "range": "",
         "effect": "The Ossa Demon senses which creature is closest to death and pursues aggressively",
         "duration": "",
