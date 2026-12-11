@@ -1793,7 +1793,7 @@
         "target": "Creature",
         "area": "",
         "duration": "Instant",
-        "effect": "Conjure a small flavorless meal and enough water to count as one meal for yourself. Must be cast three times per day to remain fully nourished.",
+        "effect": "Conjure a small flavorless meal and enough water to count as one meal for a creature within short range. Must be cast three times per day to remain fully nourished.",
         "cost": 1
       },
       {

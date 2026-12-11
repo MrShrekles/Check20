@@ -80,6 +80,14 @@ What the user has ruled, one line each, with where the rule lives in code. Read 
 - Exception to field wins: a spell effect that lasts (wings for 1 minute, a bell each turn, 24 hours) but has the duration field Instant gets the field set to the text's duration.
 - The condition is Exhaustion, never Exhausted. Condition words not in `data/conditions.json` (Grappled, Restrained, Weakened, Dislocated and the like) are swapped for the nearest real condition.
 - Child of Vassago's Charge is the Beetle Guardian wording (knock Prone in a line); the old +5 damage rule is gone.
+- Monsters have one health pool; the Narrator does not track Armor or Wounds separately for them. A monster heals; it does not gain Armor (2026-12-11).
+- Armor is repaired, never healed or regained (2026-12-11).
+- Monster design (2026-12-11): avoid auras and passive negative effects the Narrator must remember on other creatures' turns; give actions instead. High PL monsters act several times a turn, so they get more abilities, not heavier damage.
+- Monster attack damage uses the same standard values as gear (a monster's crossbow hits like a player's). Not too high or too low by PL alone; size may matter (open, proposal pending).
+- Aura Sight has no free tier. Quicken starts at 9 Mana. Rewind repairs Armor and may undo a death only within a turn. Sending works through radios and other communication systems.
+- Lungless reads "Immune to the Coughing condition. Does not need to breathe."
+- A monster feature with no type: "On hit", "When", "While", "Immune", "Has" and other always-on text is Passive; "As an Action" is Action; reaction wording is Off-Action.
+- Sustenance's Whisper feeds a creature within short range (the field wins).
 
 - Monster attack names may repeat across monsters (2026-11-28): the same name on the same body plan is familiar and quick for a Narrator. Do not rename for variety. The 2026-11-28 rename (N/monsterbase-attacks.md) stays, but is not a pattern to repeat.
 

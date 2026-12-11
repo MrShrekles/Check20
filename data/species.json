@@ -406,7 +406,7 @@
       "fetRange": "Short",
       "fetDuration": "Until the end of their next turn",
       "fetCondition": "Prone, Fear",
-      "sub-fet-effect": "Your horns give +3 Armor, restored by healing, repairs, or a Long Rest. Natural weapon (Str or Agi; Light; 1d4 Physical; Piercing/Impact).",
+      "sub-fet-effect": "Your horns give +3 Armor, repaired like other Armor or by a Long Rest. Natural weapon (Str or Agi; Light; 1d4 Physical; Piercing/Impact).",
       "sub-fet-name": "Heavy Horns"
     },
     {
@@ -475,7 +475,7 @@
       "feature_effect": "If you move at least 20 ft toward a target before attacking, you have advantage on your next melee Attack. On a success+, you may choose to pin the target instead of rolling on the success table.",
       "fetAction": "Special",
       "fetDamage": "1d4",
-      "sub-fet-effect": "Your horns give +3 Armor, restored by healing, repairs, or a Long Rest. Natural weapon (Str or Agi; Light; 1d4 Physical; Piercing/Impact).",
+      "sub-fet-effect": "Your horns give +3 Armor, repaired like other Armor or by a Long Rest. Natural weapon (Str or Agi; Light; 1d4 Physical; Piercing/Impact).",
       "sub-fet-name": "Heavy Horns"
     },
     {
@@ -502,7 +502,7 @@
       "fetDuration": "1 minute",
       "fetDamage": "1d4",
       "sub-fet-name": "Heavy Horns",
-      "sub-fet-effect": "Your horns give +3 Armor, restored by healing, repairs, or a Long Rest. Natural weapon (Str or Agi; Light; 1d4 Physical; Piercing/Impact)."
+      "sub-fet-effect": "Your horns give +3 Armor, repaired like other Armor or by a Long Rest. Natural weapon (Str or Agi; Light; 1d4 Physical; Piercing/Impact)."
     },
     {
       "lineage": "Apex",
@@ -948,7 +948,7 @@
       "region": "Prime, Fey",
       "origin": "nature",
       "feature_name": "River’s Resilience",
-      "feature_effect": "Gain an additional +5 armor that can be healed or repaired. While submerged in water, you have advantage on Physical checks and can hold your breath for up to 1 hour.",
+      "feature_effect": "Gain an additional +5 armor that can be repaired. While submerged in water, you have advantage on Physical checks and can hold your breath for up to 1 hour.",
       "fetAction": "Special",
       "fetDuration": "1 hour"
     },
@@ -970,7 +970,7 @@
       "region": "Prime, Fey",
       "origin": "nature",
       "feature_name": "Rhino Charge",
-      "feature_effect": "Gain an additional +10 armor that can be healed or repaired If you move at least 20 ft toward a target before attacking, you have advantage on your next melee Attack.",
+      "feature_effect": "Gain an additional +10 armor that can be repaired. If you move at least 20 ft toward a target before attacking, you have advantage on your next melee Attack.",
       "fetAction": "Special"
     },
     {
@@ -1250,7 +1250,7 @@
       "fetCheck": "Influence",
       "fetRange": "Short",
       "fetDuration": "Until the end of their next turn",
-      "sub-fet-effect": "Your horns give +3 Armor, restored by healing, repairs, or a Long Rest. Natural weapon (Str or Agi; Light; 1d4 Physical; Piercing/Impact).",
+      "sub-fet-effect": "Your horns give +3 Armor, repaired like other Armor or by a Long Rest. Natural weapon (Str or Agi; Light; 1d4 Physical; Piercing/Impact).",
       "sub-fet-name": "Heavy Horns"
     },
     {
@@ -1326,7 +1326,7 @@
       "fetDuration": "Until start of your next turn",
       "fetDamage": 1,
       "fetDamagetype": "Fire",
-      "sub-fet-effect": "Your horns give +3 Armor, restored by healing, repairs, or a Long Rest. Natural weapon (Str or Agi; Light; 1d4 Physical; Piercing/Impact).",
+      "sub-fet-effect": "Your horns give +3 Armor, repaired like other Armor or by a Long Rest. Natural weapon (Str or Agi; Light; 1d4 Physical; Piercing/Impact).",
       "sub-fet-name": "Heavy Horns"
     },
     {
@@ -1377,7 +1377,7 @@
       "fetRange": "Reach",
       "fetDuration": "Until end of next turn",
       "fetCondition": "Deaf",
-      "sub-fet-effect": "Your horns give +3 Armor, restored by healing, repairs, or a Long Rest. Natural weapon (Str or Agi; Light; 1d4 Physical; Piercing/Impact).",
+      "sub-fet-effect": "Your horns give +3 Armor, repaired like other Armor or by a Long Rest. Natural weapon (Str or Agi; Light; 1d4 Physical; Piercing/Impact).",
       "sub-fet-name": "Heavy Horns"
     },
     {
@@ -1495,7 +1495,7 @@
       "feature_effect": "You can communicate freely with undead creatures. If an undead is uncommanded, it recognizes you as a rightful guide and will follow your will. If the undead is under another’s command, it must speak the name of its master to you when addressed",
       "fetAction": "Passive",
       "fetRange": "Short",
-      "sub-fet-effect": "Your horns give +3 Armor, restored by healing, repairs, or a Long Rest. Natural weapon (Str or Agi; Light; 1d4 Physical; Piercing/Impact).",
+      "sub-fet-effect": "Your horns give +3 Armor, repaired like other Armor or by a Long Rest. Natural weapon (Str or Agi; Light; 1d4 Physical; Piercing/Impact).",
       "sub-fet-name": "Heavy Horns"
     },
     {
@@ -1899,7 +1899,7 @@
       "fetRange": "Short",
       "fetDuration": "Until next attack",
       "fetDamage": 1,
-      "sub-fet-effect": "Your horns give +3 Armor, restored by healing, repairs, or a Long Rest. Natural weapon (Str or Agi; Light; 1d4 Physical; Piercing/Impact).",
+      "sub-fet-effect": "Your horns give +3 Armor, repaired like other Armor or by a Long Rest. Natural weapon (Str or Agi; Light; 1d4 Physical; Piercing/Impact).",
       "sub-fet-name": "Heavy Horns"
     },
     {
@@ -2185,7 +2185,7 @@
       "region": "global",
       "origin": "arcane",
       "feature_name": "Arcane Core",
-      "feature_effect": "At the end of character creation, convert all your wounds into armor. Your armor regenerates at a rate of 1 point per hour. As an action, you may repair yourself, restoring [[2d6]] armor.\nIf your armor is ever reduced to 0, you enter a dormant state: you cannot act or respond, though your regeneration continues uninterrupted until you wake at full armor.\nWhile dormant, your core is exposed. Removing it resets your personality and erases all memories. Damaging it risks rendering you permanently inoperable.",
+      "feature_effect": "At the end of character creation, convert all your wounds into armor. Your armor regenerates at a rate of 1 point per hour. As an action, you may repair yourself, repairing [[2d6]] armor.\nIf your armor is ever reduced to 0, you enter a dormant state: you cannot act or respond, though your regeneration continues uninterrupted until you wake at full armor.\nWhile dormant, your core is exposed. Removing it resets your personality and erases all memories. Damaging it risks rendering you permanently inoperable.",
       "fetAction": "Resource",
       "sub-fet-name": "New Core",
       "sub-fet-effect": "When you take the death condition, your core enters self-preservation: it severs every connection to the body and locks away your memories. You retain only your name. If your core is later installed into a new frame, such as a suit of armor, the frame grows you new organs around it, and with them, a new personality. Your name is the only thread that survives the transition."
@@ -2957,7 +2957,7 @@
       "fetCheck": "Survival",
       "fetDuration": "Until the end of their next turn",
       "fetCondition": "Confused",
-      "sub-fet-effect": "Your horns give +3 Armor, restored by healing, repairs, or a Long Rest. Natural weapon (Str or Agi; Light; 1d4 Physical; Piercing/Impact).",
+      "sub-fet-effect": "Your horns give +3 Armor, repaired like other Armor or by a Long Rest. Natural weapon (Str or Agi; Light; 1d4 Physical; Piercing/Impact).",
       "sub-fet-name": "Heavy Horns"
     },
     {
@@ -2982,7 +2982,7 @@
       "fetAction": "Action",
       "fetDuration": "Until the end of their next turn",
       "fetCondition": "Slowed, Pinned",
-      "sub-fet-effect": "Your horns give +3 Armor, restored by healing, repairs, or a Long Rest. Natural weapon (Str or Agi; Light; 1d4 Physical; Piercing/Impact).",
+      "sub-fet-effect": "Your horns give +3 Armor, repaired like other Armor or by a Long Rest. Natural weapon (Str or Agi; Light; 1d4 Physical; Piercing/Impact).",
       "sub-fet-name": "Heavy Horns"
     },
     {
@@ -3051,7 +3051,7 @@
       "fetAction": "Action",
       "fetRange": "Reach",
       "sub-fet-name": "Heavy Horns",
-      "sub-fet-effect": "Your horns give +3 Armor, restored by healing, repairs, or a Long Rest. Natural weapon (Str or Agi; Light; 1d4 Physical; Piercing/Impact)."
+      "sub-fet-effect": "Your horns give +3 Armor, repaired like other Armor or by a Long Rest. Natural weapon (Str or Agi; Light; 1d4 Physical; Piercing/Impact)."
     },
     {
       "lineage": "Realmsplit",
@@ -3123,7 +3123,7 @@
       "feature_effect": "When a spell targets you directly, you may make a Luck check as an Off-Action. On a success, reflect half the damage or primary effect of the spell back at the caster.",
       "fetAction": "Off-Action",
       "fetCheck": "Luck",
-      "sub-fet-effect": "Your horns give +3 Armor, restored by healing, repairs, or a Long Rest. Natural weapon (Str or Agi; Light; 1d4 Physical; Piercing/Impact).",
+      "sub-fet-effect": "Your horns give +3 Armor, repaired like other Armor or by a Long Rest. Natural weapon (Str or Agi; Light; 1d4 Physical; Piercing/Impact).",
       "sub-fet-name": "Heavy Horns"
     },
     {
@@ -3146,7 +3146,7 @@
       "feature_name": "War Fury",
       "feature_effect": "When you take the attack action, you may make one additional melee attack at disadvantage. You may use this ability once per turn.",
       "fetAction": "Action",
-      "sub-fet-effect": "Your horns give +3 Armor, restored by healing, repairs, or a Long Rest. Natural weapon (Str or Agi; Light; 1d4 Physical; Piercing/Impact).",
+      "sub-fet-effect": "Your horns give +3 Armor, repaired like other Armor or by a Long Rest. Natural weapon (Str or Agi; Light; 1d4 Physical; Piercing/Impact).",
       "sub-fet-name": "Heavy Horns"
     },
     {

@@ -90,7 +90,8 @@
     "features": [
       {
         "name": "Shell Defense",
-        "effect": "May reduce incoming damage by half once per round."
+        "effect": "May reduce incoming damage by half once per round.",
+        "type": "Off-Action"
       }
     ]
   },
@@ -120,7 +121,8 @@
     "features": [
       {
         "name": "Clamp",
-        "effect": "On hit, target must succeed a Strength check or be Pinned."
+        "effect": "On hit, target must succeed a Strength check or be Pinned.",
+        "type": "Passive"
       }
     ]
   },
@@ -150,7 +152,8 @@
     "features": [
       {
         "name": "Ink Cloud",
-        "effect": "May obscure short range for 1 turn, allowing disengage."
+        "effect": "May obscure short range for 1 turn, allowing disengage.",
+        "type": "Action"
       }
     ]
   },
@@ -180,7 +183,8 @@
     "features": [
       {
         "name": "Sting",
-        "effect": "On hit, target takes 1 Toxic damage each turn until cured."
+        "effect": "On hit, target takes 1 Toxic damage each turn until cured.",
+        "type": "Passive"
       }
     ]
   },
@@ -210,7 +214,8 @@
     "features": [
       {
         "name": "Electric Shock",
-        "effect": "On hit, deals 1d6 lightning damage; ignores armor."
+        "effect": "On hit, deals 1d6 lightning damage; ignores armor.",
+        "type": "Passive"
       }
     ]
   },
@@ -282,7 +287,8 @@
     "features": [
       {
         "name": "Weapon Manifest",
-        "effect": "Once per day, produces a weapon with an ability tied to the wearer’s traits."
+        "effect": "Once per day, produces a weapon with an ability tied to the wearer’s traits.",
+        "type": "Special"
       }
     ]
   },
@@ -316,7 +322,8 @@
     "features": [
       {
         "name": "Disruptive Bark",
-        "effect": "Once per fight, cancels a spell being cast within short range."
+        "effect": "Once per fight, cancels a spell being cast within short range.",
+        "type": "Off-Action"
       }
     ]
   },
@@ -581,7 +588,8 @@
     "features": [
       {
         "name": "Chrono Lock",
-        "effect": "When a creature casts a time-altering effect, the Warden can freeze them in stasis until their next turn."
+        "effect": "When a creature casts a time-altering effect, the Warden can freeze them in stasis until their next turn.",
+        "type": "Off-Action"
       }
     ]
   },
@@ -611,7 +619,8 @@
     "features": [
       {
         "name": "Replay Strike",
-        "effect": "Once per turn, repeats its last attack against the same target."
+        "effect": "Once per turn, repeats its last attack against the same target.",
+        "type": "Action"
       }
     ]
   },
@@ -677,7 +686,8 @@
     "features": [
       {
         "name": "Shard Cry",
-        "effect": "Forces all nearby to make Intellect checks or take Confused."
+        "effect": "Forces all nearby to make Intellect checks or take Confused.",
+        "type": "Action"
       }
     ]
   },
@@ -711,7 +721,8 @@
     "features": [
       {
         "name": "Death Shards",
-        "effect": "On death, deals 1d6 piercing damage to all adjacent creatures."
+        "effect": "On death, deals 1d6 piercing damage to all adjacent creatures.",
+        "type": "Passive"
       }
     ]
   },
@@ -2047,7 +2058,8 @@
     "features": [
       {
         "name": "Fracture Breath",
-        "effect": "Cone attack deals piercing and slashing damage, ignoring armor."
+        "effect": "Cone attack deals piercing and slashing damage, ignoring armor.",
+        "type": "Action"
       }
     ]
   },
@@ -2081,7 +2093,8 @@
     "features": [
       {
         "name": "Plague Cloud",
-        "effect": "Emits aura of disease; enemies nearby must make Survival checks or gain the Coughing condition."
+        "effect": "Emits aura of disease; enemies nearby must make Survival checks or gain the Coughing condition.",
+        "type": "Passive"
       }
     ]
   },
@@ -2115,7 +2128,8 @@
     "features": [
       {
         "name": "Radiant Veil",
-        "effect": "Allies in short range gain +2 to checks while it lives"
+        "effect": "Allies in short range gain +2 to checks while it lives",
+        "type": "Passive"
       }
     ]
   },
@@ -2145,7 +2159,8 @@
     "features": [
       {
         "name": "Knowledge Burst",
-        "effect": "On hit, target makes an Intellect check or becomes Confused for 1 turn."
+        "effect": "On hit, target makes an Intellect check or becomes Confused for 1 turn.",
+        "type": "Passive"
       }
     ]
   },
@@ -2206,7 +2221,8 @@
     "features": [
       {
         "name": "Dust Cloud",
-        "effect": "Creates a choking cloud that inflicts the Coughing condition."
+        "effect": "Creates a choking cloud that inflicts the Coughing condition.",
+        "type": "Action"
       }
     ]
   },
@@ -2236,7 +2252,8 @@
     "features": [
       {
         "name": "Heart Pulse",
-        "effect": "Forces nearby creatures to make a Spirit check or take the Charmed condition."
+        "effect": "Forces nearby creatures to make a Spirit check or take the Charmed condition.",
+        "type": "Action"
       }
     ]
   },
@@ -2266,7 +2283,8 @@
     "features": [
       {
         "name": "Noxious Blast",
-        "effect": "On melee hit, releases a burst of toxic gas that deals 1 damage to all adjacent."
+        "effect": "On melee hit, releases a burst of toxic gas that deals 1 damage to all adjacent.",
+        "type": "Passive"
       }
     ]
   },
@@ -2296,7 +2314,8 @@
     "features": [
       {
         "name": "Spoil Touch",
-        "effect": "On hit, target gains the Coughing condition until end of next turn."
+        "effect": "On hit, target gains the Coughing condition until end of next turn.",
+        "type": "Passive"
       }
     ]
   },
@@ -2326,7 +2345,8 @@
     "features": [
       {
         "name": "Molten Core",
-        "effect": "On death, explodes dealing fire + impact damage in reach range."
+        "effect": "On death, explodes dealing fire + impact damage in reach range.",
+        "type": "Passive"
       }
     ]
   },
@@ -2356,7 +2376,8 @@
     "features": [
       {
         "name": "Magnetic Pull",
-        "effect": "Once per fight, can pull weapons/armor off one creature within short range."
+        "effect": "Once per fight, can pull weapons/armor off one creature within short range.",
+        "type": "Action"
       }
     ]
   },
@@ -2386,7 +2407,8 @@
     "features": [
       {
         "name": "Slippery Film",
-        "effect": "Melee attackers must succeed on Agility or drop their weapon."
+        "effect": "Melee attackers must succeed on Agility or drop their weapon.",
+        "type": "Passive"
       }
     ]
   },
@@ -2416,7 +2438,8 @@
     "features": [
       {
         "name": "Razor Sheets",
-        "effect": "Ranged attack that deals slashing damage equal to 1d6."
+        "effect": "Ranged attack that deals slashing damage equal to 1d6.",
+        "type": "Action"
       }
     ]
   },
@@ -2446,7 +2469,8 @@
     "features": [
       {
         "name": "Plasma Arc",
-        "effect": "Deals both fire and lightning damage, ignoring armor."
+        "effect": "Deals both fire and lightning damage, ignoring armor.",
+        "type": "Passive"
       }
     ]
   },
@@ -2507,7 +2531,8 @@
     "features": [
       {
         "name": "Sonic Boom",
-        "effect": "Targets in reach must make Survival check or be Deaf."
+        "effect": "Targets in reach must make Survival check or be Deaf.",
+        "type": "Action"
       }
     ]
   },
@@ -2537,7 +2562,8 @@
     "features": [
       {
         "name": "Thunderclap",
-        "effect": "On hit, pushes target Prone if they fail a Strength check."
+        "effect": "On hit, pushes target Prone if they fail a Strength check.",
+        "type": "Passive"
       }
     ]
   },
@@ -2567,7 +2593,8 @@
     "features": [
       {
         "name": "Drown Grip",
-        "effect": "Pinned creatures take ongoing 1 Fluid damage each turn."
+        "effect": "Pinned creatures take ongoing 1 Fluid damage each turn.",
+        "type": "Passive"
       }
     ]
   },
@@ -2597,7 +2624,8 @@
     "features": [
       {
         "name": "Gale Rush",
-        "effect": "Can move through enemy spaces without provoking reactions."
+        "effect": "Can move through enemy spaces without provoking reactions.",
+        "type": "Passive"
       }
     ]
   },
@@ -2627,7 +2655,8 @@
     "features": [
       {
         "name": "Constricting Shock",
-        "effect": "On grapple, deals 1 lightning damage per turn."
+        "effect": "On grapple, deals 1 lightning damage per turn.",
+        "type": "Passive"
       }
     ]
   },
@@ -2657,7 +2686,8 @@
     "features": [
       {
         "name": "Bonecraft",
-        "effect": "Can shape stolen bone into weapons or armor, granting +2 armor or +1 damage."
+        "effect": "Can shape stolen bone into weapons or armor, granting +2 armor or +1 damage.",
+        "type": "Action"
       }
     ]
   },
@@ -2687,7 +2717,8 @@
     "features": [
       {
         "name": "Venom Bite",
-        "effect": "On hit, target must make Survival check or take 1 ongoing Toxic damage."
+        "effect": "On hit, target must make Survival check or take 1 ongoing Toxic damage.",
+        "type": "Passive"
       }
     ]
   },
@@ -2717,7 +2748,8 @@
     "features": [
       {
         "name": "Famine Wave",
-        "effect": "Destroys crops, rations, and plants wherever it passes."
+        "effect": "Destroys crops, rations, and plants wherever it passes.",
+        "type": "Passive"
       }
     ]
   },
@@ -2747,7 +2779,8 @@
     "features": [
       {
         "name": "Carapace",
-        "effect": "Reduces physical damage taken by 1 per hit."
+        "effect": "Reduces physical damage taken by 1 per hit.",
+        "type": "Passive"
       }
     ]
   },
@@ -2777,7 +2810,8 @@
     "features": [
       {
         "name": "Swarm Sting",
-        "effect": "Multiple wasps add +1 damage per attacker."
+        "effect": "Multiple wasps add +1 damage per attacker.",
+        "type": "Passive"
       }
     ]
   },
@@ -2807,7 +2841,8 @@
     "features": [
       {
         "name": "Colony Assault",
-        "effect": "In swarms, doubles damage output."
+        "effect": "In swarms, doubles damage output.",
+        "type": "Passive"
       }
     ]
   },
@@ -2837,7 +2872,8 @@
     "features": [
       {
         "name": "Famine Wave",
-        "effect": "Destroys plant-based resources in area after combat."
+        "effect": "Destroys plant-based resources in area after combat.",
+        "type": "Passive"
       }
     ]
   },
@@ -2907,7 +2943,8 @@
     "features": [
       {
         "name": "Hollow Echo",
-        "effect": "On death, releases a phantom copy that fights 1 more round but deals half damag"
+        "effect": "On death, releases a phantom copy that fights 1 more round but deals half damag",
+        "type": "Passive"
       }
     ]
   },
@@ -2933,7 +2970,8 @@
     "features": [
       {
         "name": "Blood Drain",
-        "effect": "On grapple, drains 1 wound each round and heals itself."
+        "effect": "On grapple, drains 1 wound each round and heals itself.",
+        "type": "Passive"
       }
     ]
   },
@@ -2959,7 +2997,8 @@
     "features": [
       {
         "name": "Spirit Drain",
-        "effect": "On hit, forces Spirit check or target loses 1 Mana or class resource"
+        "effect": "On hit, forces Spirit check or target loses 1 Mana or class resource",
+        "type": "Passive"
       }
     ]
   },
@@ -2989,7 +3028,8 @@
     "features": [
       {
         "name": "Hexfire",
-        "effect": "On spell hit, target must save or be Cursed."
+        "effect": "On spell hit, target must save or be Cursed.",
+        "type": "Passive"
       }
     ]
   },
@@ -3019,7 +3059,8 @@
     "features": [
       {
         "name": "Grave Surge",
-        "effect": "Raises slain enemies as skeletal thralls for 1d4 turns."
+        "effect": "Raises slain enemies as skeletal thralls for 1d4 turns.",
+        "type": "Action"
       }
     ]
   },
@@ -3049,7 +3090,8 @@
     "features": [
       {
         "name": "Entropy Aura",
-        "effect": "At the start of each round, random condition affects all nearby creatures."
+        "effect": "At the start of each round, random condition affects all nearby creatures.",
+        "type": "Passive"
       }
     ]
   },
@@ -3079,7 +3121,8 @@
     "features": [
       {
         "name": "Ember Curse",
-        "effect": "On hit, ignites target for ongoing 1 fire damage each turn."
+        "effect": "On hit, ignites target for ongoing 1 fire damage each turn.",
+        "type": "Passive"
       }
     ]
   },
@@ -3302,7 +3345,8 @@
     "features": [
       {
         "name": "Snap Shut",
-        "effect": "When a creature enters its space, the mimic may grapple as an Off-Action."
+        "effect": "When a creature enters its space, the mimic may grapple as an Off-Action.",
+        "type": "Off-Action"
       }
     ]
   },
@@ -3332,7 +3376,8 @@
     "features": [
       {
         "name": "False Prize",
-        "effect": "First attack against it is made with disadvantage."
+        "effect": "First attack against it is made with disadvantage.",
+        "type": "Passive"
       }
     ]
   },
@@ -3362,7 +3407,8 @@
     "features": [
       {
         "name": "Reform",
-        "effect": "Can disperse into scattered coins, immune to melee until reformed."
+        "effect": "Can disperse into scattered coins, immune to melee until reformed.",
+        "type": "Action"
       }
     ]
   },
@@ -3392,7 +3438,8 @@
     "features": [
       {
         "name": "False Guidance",
-        "effect": "Creatures reading the map must make a Spirit check or become Confused for 1 turn."
+        "effect": "Creatures reading the map must make a Spirit check or become Confused for 1 turn.",
+        "type": "Passive"
       }
     ]
   },
@@ -3422,7 +3469,8 @@
     "features": [
       {
         "name": "Smothering Wrap",
-        "effect": "On grapple, target is Pinned until escape."
+        "effect": "On grapple, target is Pinned until escape.",
+        "type": "Passive"
       }
     ]
   },
@@ -3452,7 +3500,8 @@
     "features": [
       {
         "name": "Broadcast Lure",
-        "effect": "Transmits false orders; targets must save or waste an action following them."
+        "effect": "Transmits false orders; targets must save or waste an action following them.",
+        "type": "Action"
       }
     ]
   },
@@ -3482,7 +3531,8 @@
     "features": [
       {
         "name": "Hood Maw",
-        "effect": "On grapple, automatically deals double bite damage first round."
+        "effect": "On grapple, automatically deals double bite damage first round.",
+        "type": "Passive"
       }
     ]
   },
@@ -3512,7 +3562,8 @@
     "features": [
       {
         "name": "Cargo Hold",
-        "effect": "Can swallow up to 3 Medium creatures, keeping them trapped."
+        "effect": "Can swallow up to 3 Medium creatures, keeping them trapped.",
+        "type": "Action"
       }
     ]
   },
@@ -3610,7 +3661,8 @@
     "features": [
       {
         "name": "Rebirth",
-        "effect": "On death, revives at half wounds, creating a firestorm in reach."
+        "effect": "On death, revives at half wounds, creating a firestorm in reach.",
+        "type": "Passive"
       }
     ]
   },
@@ -3644,7 +3696,8 @@
     "features": [
       {
         "name": "Storm Blessing",
-        "effect": "Grants allies in reach +2 to checks when it roars."
+        "effect": "Grants allies in reach +2 to checks when it roars.",
+        "type": "Action"
       }
     ]
   },
@@ -3678,7 +3731,8 @@
     "features": [
       {
         "name": "Soul Weigh",
-        "effect": "On hit, forces Spirit check; on failure, victim takes massive Vozian damage."
+        "effect": "On hit, forces Spirit check; on failure, victim takes massive Vozian damage.",
+        "type": "Passive"
       }
     ]
   },
@@ -3708,7 +3762,8 @@
     "features": [
       {
         "name": "Bounding Charge",
-        "effect": "Gains +1 damage when moving before attacking."
+        "effect": "Gains +1 damage when moving before attacking.",
+        "type": "Passive"
       }
     ]
   },
@@ -3738,7 +3793,8 @@
     "features": [
       {
         "name": "Aerial Pounce",
-        "effect": "Deals double damage if attacking from flight."
+        "effect": "Deals double damage if attacking from flight.",
+        "type": "Passive"
       }
     ]
   },
@@ -3772,7 +3828,8 @@
     "features": [
       {
         "name": "Worldbreaker Step",
-        "effect": "Movement creates shockwaves, dealing damage in area."
+        "effect": "Movement creates shockwaves, dealing damage in area.",
+        "type": "Passive"
       }
     ]
   },
@@ -3806,7 +3863,8 @@
     "features": [
       {
         "name": "Gravity Pulse",
-        "effect": "Forces all creatures in range to make checks or be hurled in random directions."
+        "effect": "Forces all creatures in range to make checks or be hurled in random directions.",
+        "type": "Action"
       }
     ]
   },
@@ -4005,7 +4063,8 @@
     "features": [
       {
         "name": "Arcane Absorb",
-        "effect": "On contact with a spell, regains wounds equal to Mana spent."
+        "effect": "On contact with a spell, regains wounds equal to Mana spent.",
+        "type": "Passive"
       }
     ]
   },
@@ -4035,7 +4094,8 @@
     "features": [
       {
         "name": "Pounce",
-        "effect": "On a success+, leap up to short range and Pin the target."
+        "effect": "On a success+, leap up to short range and Pin the target.",
+        "type": "Passive"
       }
     ]
   },
@@ -4065,7 +4125,8 @@
     "features": [
       {
         "name": "Maul",
-        "effect": "On grapple, deals ongoing 1d6 physical damage each turn."
+        "effect": "On grapple, deals ongoing 1d6 physical damage each turn.",
+        "type": "Passive"
       }
     ]
   },
@@ -4095,7 +4156,8 @@
     "features": [
       {
         "name": "Pack Tactics",
-        "effect": "Gains +1 to attacks when adjacent to another wolf."
+        "effect": "Gains +1 to attacks when adjacent to another wolf.",
+        "type": "Passive"
       }
     ]
   },
@@ -4125,7 +4187,8 @@
     "features": [
       {
         "name": "Gore",
-        "effect": "Charge attack deals double damage if it moves at least 20 ft. first."
+        "effect": "Charge attack deals double damage if it moves at least 20 ft. first.",
+        "type": "Passive"
       }
     ]
   },
@@ -4155,7 +4218,8 @@
     "features": [
       {
         "name": "Dive Strike",
-        "effect": "Gains advantage when attacking from above."
+        "effect": "Gains advantage when attacking from above.",
+        "type": "Passive"
       }
     ]
   },
@@ -4185,7 +4249,8 @@
     "features": [
       {
         "name": "Sky Talons",
-        "effect": "On a success+, target must make a Strength check or be Pinned and lifted."
+        "effect": "On a success+, target must make a Strength check or be Pinned and lifted.",
+        "type": "Passive"
       }
     ]
   },
@@ -4215,7 +4280,8 @@
     "features": [
       {
         "name": "Shadow Stalk",
-        "effect": "Gains advantage on first attack made from stealth or darkness."
+        "effect": "Gains advantage on first attack made from stealth or darkness.",
+        "type": "Passive"
       }
     ]
   },
@@ -4245,7 +4311,8 @@
     "features": [
       {
         "name": "Death Roll",
-        "effect": "On grapple, deals 2d6 physical damage each round until broken."
+        "effect": "On grapple, deals 2d6 physical damage each round until broken.",
+        "type": "Passive"
       }
     ]
   },
@@ -4275,7 +4342,8 @@
     "features": [
       {
         "name": "Blood Frenzy",
-        "effect": "Gains +2 damage against wounded targets."
+        "effect": "Gains +2 damage against wounded targets.",
+        "type": "Passive"
       }
     ]
   },
@@ -4305,7 +4373,8 @@
     "features": [
       {
         "name": "Piercing Dive",
-        "effect": "Attack ignores armor if descending from above."
+        "effect": "Attack ignores armor if descending from above.",
+        "type": "Passive"
       }
     ]
   },
@@ -4335,7 +4404,8 @@
     "features": [
       {
         "name": "Web Snare",
-        "effect": "May Pin a creature in reach with a web attack."
+        "effect": "May Pin a creature in reach with a web attack.",
+        "type": "Action"
       }
     ]
   },
@@ -4421,7 +4491,8 @@
     "features": [
       {
         "name": "Stampede",
-        "effect": "If 3+ swine act together, all creatures in their path must make Agility checks or be knocked Prone."
+        "effect": "If 3+ swine act together, all creatures in their path must make Agility checks or be knocked Prone.",
+        "type": "Passive"
       }
     ]
   },
@@ -4447,7 +4518,8 @@
     "features": [
       {
         "name": "Flurry",
-        "effect": "On death, releases a burst of feathers that obscure sight until end of turn."
+        "effect": "On death, releases a burst of feathers that obscure sight until end of turn.",
+        "type": "Passive"
       }
     ]
   },
@@ -4473,7 +4545,8 @@
     "features": [
       {
         "name": "Swarm Peck",
-        "effect": "If 5+ pigeons act together, deal 1d4 damage to all in swarm area."
+        "effect": "If 5+ pigeons act together, deal 1d4 damage to all in swarm area.",
+        "type": "Passive"
       }
     ]
   },
@@ -4499,7 +4572,8 @@
     "features": [
       {
         "name": "Flight Instinct",
-        "effect": "Gains advantage on Agility checks when fleeing combat."
+        "effect": "Gains advantage on Agility checks when fleeing combat.",
+        "type": "Passive"
       }
     ]
   },
@@ -4525,7 +4599,8 @@
     "features": [
       {
         "name": "Burrow Escape",
-        "effect": "May disengage by burrowing if terrain allows."
+        "effect": "May disengage by burrowing if terrain allows.",
+        "type": "Action"
       }
     ]
   },
@@ -4551,7 +4626,8 @@
     "features": [
       {
         "name": "Schooling",
-        "effect": "In swarms, gain +1 to defense per 5 fish."
+        "effect": "In swarms, gain +1 to defense per 5 fish.",
+        "type": "Passive"
       }
     ]
   },
@@ -4577,7 +4653,8 @@
     "features": [
       {
         "name": "Kick Back",
-        "effect": "On hit, may knock target Prone."
+        "effect": "On hit, may knock target Prone.",
+        "type": "Passive"
       }
     ]
   },
@@ -4603,7 +4680,8 @@
     "features": [
       {
         "name": "Splash Scatter",
-        "effect": "On death or fright, flock scatters causing nearby creatures to become Confused (disadvantage to Perception checks)."
+        "effect": "On death or fright, flock scatters causing nearby creatures to become Confused (disadvantage to Perception checks).",
+        "type": "Passive"
       }
     ]
   },
@@ -4637,7 +4715,8 @@
     "features": [
       {
         "name": "Spore Infection",
-        "effect": "On contact, forces Survival check or target gains the Coughing condition."
+        "effect": "On contact, forces Survival check or target gains the Coughing condition.",
+        "type": "Passive"
       }
     ]
   },
@@ -4671,7 +4750,8 @@
     "features": [
       {
         "name": "Death Spores",
-        "effect": "All creatures within reach range must make Survival checks each round or take ongoing Toxic damage."
+        "effect": "All creatures within reach range must make Survival checks each round or take ongoing Toxic damage.",
+        "type": "Passive"
       }
     ]
   },
@@ -4701,7 +4781,8 @@
     "features": [
       {
         "name": "Plant Rot",
-        "effect": "Deals 1d4 damage per round to wooden or plant creatures/structures."
+        "effect": "Deals 1d4 damage per round to wooden or plant creatures/structures.",
+        "type": "Passive"
       }
     ]
   },
@@ -4731,7 +4812,8 @@
     "features": [
       {
         "name": "Choking Spores",
-        "effect": "Creatures in short range must make Survival checks or gain the Coughing condition."
+        "effect": "Creatures in short range must make Survival checks or gain the Coughing condition.",
+        "type": "Passive"
       }
     ]
   },
@@ -4761,7 +4843,8 @@
     "features": [
       {
         "name": "Spread",
-        "effect": "Doubles area of effect each day unless treated."
+        "effect": "Doubles area of effect each day unless treated.",
+        "type": "Passive"
       }
     ]
   },
@@ -4791,7 +4874,8 @@
     "features": [
       {
         "name": "Dazzle Spores",
-        "effect": "Forces Intellect check or inflicts Confused condition."
+        "effect": "Forces Intellect check or inflicts Confused condition.",
+        "type": "Action"
       }
     ]
   },
@@ -4821,7 +4905,8 @@
     "features": [
       {
         "name": "Husk Rot",
-        "effect": "Targets killed nearby crumble, cannot be raised or revived."
+        "effect": "Targets killed nearby crumble, cannot be raised or revived.",
+        "type": "Passive"
       }
     ]
   },
@@ -4851,7 +4936,8 @@
     "features": [
       {
         "name": "Suffocating Blanket",
-        "effect": "Anyone standing on it must succeed a Survival check or gain the Coughing condition."
+        "effect": "Anyone standing on it must succeed a Survival check or gain the Coughing condition.",
+        "type": "Passive"
       }
     ]
   },
@@ -4997,7 +5083,8 @@
     "features": [
       {
         "name": "Face Shift",
-        "effect": "At the start of each round, it shifts visages, gaining a new ability or condition effect."
+        "effect": "At the start of each round, it shifts visages, gaining a new ability or condition effect.",
+        "type": "Passive"
       }
     ]
   },
@@ -5031,7 +5118,8 @@
     "features": [
       {
         "name": "Harvest Song",
-        "effect": "Creatures lured must save or be Stunned."
+        "effect": "Creatures lured must save or be Stunned.",
+        "type": "Action"
       }
     ]
   },
@@ -5061,7 +5149,8 @@
     "features": [
       {
         "name": "Beguiling Song",
-        "effect": "Forces Spirit check or target is Charmed for 1 turn."
+        "effect": "Forces Spirit check or target is Charmed for 1 turn.",
+        "type": "Action"
       }
     ]
   },
@@ -5095,7 +5184,8 @@
     "features": [
       {
         "name": "Draining Kiss",
-        "effect": "On grapple, drains both wounds and Spirit, healing itself."
+        "effect": "On grapple, drains both wounds and Spirit, healing itself.",
+        "type": "Passive"
       }
     ]
   },
@@ -5129,7 +5219,8 @@
     "features": [
       {
         "name": "Mercy’s Bite",
-        "effect": "On grapple, heals itself for half damage dealt to target."
+        "effect": "On grapple, heals itself for half damage dealt to target.",
+        "type": "Passive"
       }
     ]
   },
@@ -5290,7 +5381,8 @@
     "features": [
       {
         "name": "Grasping Hand",
-        "effect": "Grapples a target with skeletal grip. While the target is Pinned, both you and the target take shared damage from any source."
+        "effect": "Grapples a target with skeletal grip. While the target is Pinned, both you and the target take shared damage from any source.",
+        "type": "Action"
       }
     ]
   },
@@ -5320,7 +5412,8 @@
     "features": [
       {
         "name": "Stomp",
-        "effect": "Leap forward and land on a target with undead weight. On hit, the target must pass a Body check or fall Prone."
+        "effect": "Leap forward and land on a target with undead weight. On hit, the target must pass a Body check or fall Prone.",
+        "type": "Action"
       }
     ]
   },
@@ -5350,7 +5443,8 @@
     "features": [
       {
         "name": "Wail",
-        "effect": "Mimics cries of help or familiar voices. If within short range, it unleashes a psychic scream that deals damage."
+        "effect": "Mimics cries of help or familiar voices. If within short range, it unleashes a psychic scream that deals damage.",
+        "type": "Action"
       }
     ]
   },
@@ -5381,7 +5475,8 @@
     "features": [
       {
         "name": "Posses",
-        "effect": "Animates a corpse within reach. The animated husk has a PL equal to half yours and crumbles when time expires."
+        "effect": "Animates a corpse within reach. The animated husk has a PL equal to half yours and crumbles when time expires.",
+        "type": "Action"
       }
     ]
   },
@@ -5411,7 +5506,8 @@
     "features": [
       {
         "name": "Swing",
-        "effect": "On hit, creatures your size or smaller must pass a Body check or be knocked Prone by the brutal blow."
+        "effect": "On hit, creatures your size or smaller must pass a Body check or be knocked Prone by the brutal blow.",
+        "type": "Passive"
       }
     ]
   },
@@ -5441,7 +5537,8 @@
     "features": [
       {
         "name": "Crawl",
-        "effect": "Target gains the Slowed condition as their nerves are disrupted with ghostly cold."
+        "effect": "Target gains the Slowed condition as their nerves are disrupted with ghostly cold.",
+        "type": "Action"
       }
     ]
   },
@@ -5471,7 +5568,8 @@
     "features": [
       {
         "name": "Bound",
-        "effect": "Charge in a straight line, hitting all creatures in path. Each must pass Strength or Agility or be knocked Prone."
+        "effect": "Charge in a straight line, hitting all creatures in path. Each must pass Strength or Agility or be knocked Prone.",
+        "type": "Action"
       }
     ]
   },
@@ -5501,7 +5599,8 @@
     "features": [
       {
         "name": "Trap",
-        "effect": "Traps a creature Large or smaller, inflicting Pinned and Constrained. Escape requires Strength or Agility check (half-action)."
+        "effect": "Traps a creature Large or smaller, inflicting Pinned and Constrained. Escape requires Strength or Agility check (half-action).",
+        "type": "Action"
       }
     ]
   },
@@ -5531,7 +5630,8 @@
     "features": [
       {
         "name": "Constrict",
-        "effect": "Wraps around the target, infecting their mind. They must pass a Mental check or have Disadvantage on their next action."
+        "effect": "Wraps around the target, infecting their mind. They must pass a Mental check or have Disadvantage on their next action.",
+        "type": "Action"
       }
     ]
   },
@@ -5857,7 +5957,8 @@
     "features": [
       {
         "name": "Totem Enhancements",
-        "effect": "Gains unique upgrades depending on the tribe (extra armor, weapons, or healing)."
+        "effect": "Gains unique upgrades depending on the tribe (extra armor, weapons, or healing).",
+        "type": "Passive"
       }
     ]
   }

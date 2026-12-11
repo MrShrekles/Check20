@@ -434,7 +434,7 @@
         "name": "Lungless",
         "type": "Passive",
         "range": "",
-        "effect": "Immune to the Coughing condition",
+        "effect": "Immune to the Coughing condition. Does not need to breathe.",
         "duration": "",
         "damage": ""
       }
@@ -3241,7 +3241,7 @@
         "name": "Lungless",
         "type": "Passive",
         "range": "",
-        "effect": "Immune to the Coughing condition",
+        "effect": "Immune to the Coughing condition. Does not need to breathe.",
         "duration": "",
         "damage": ""
       }
@@ -3789,7 +3789,7 @@
         "name": "Lungless",
         "type": "Passive",
         "range": "",
-        "effect": "Immune to the Coughing condition",
+        "effect": "Immune to the Coughing condition. Does not need to breathe.",
         "duration": "",
         "damage": ""
       }
@@ -5425,7 +5425,7 @@
         "name": "Manafused Plates",
         "type": "Action",
         "range": "Self",
-        "effect": "As an action spend 1 mana to regain [[2d6]] armor",
+        "effect": "As an action spend 1 mana to repair [[2d6]] armor",
         "duration": "Instant",
         "damage": ""
       }
@@ -6331,7 +6331,7 @@
         "name": "Soul Furnace",
         "type": "Passive",
         "range": "Short",
-        "effect": "When a creature dies within short range, restore [[1d6]] Armor and gain +1 damage on your next attack check and damage.",
+        "effect": "When a creature dies within short range, repair [[1d6]] Armor and gain +1 damage on your next attack check and damage.",
         "duration": "",
         "damage": ""
       },
@@ -6412,8 +6412,8 @@
     "fly": 0,
     "swim": 0,
     "climb": 0,
-    "feature_name": "",
-    "feature_type": "",
+    "feature_name": "Reciprocal Sight",
+    "feature_type": "Passive",
     "feature_range": "",
     "feature_effect": "You can only sense creatures that perceive you in return. Creatures outside line of sight or in full cover are Invisible to you. Any creature that observes you immediately reveals their location to you.",
     "feature_duration": "",
@@ -6437,6 +6437,14 @@
       "damage_type": ""
     },
     "features": [
+      {
+        "name": "Reciprocal Sight",
+        "type": "Passive",
+        "range": "",
+        "effect": "You can only sense creatures that perceive you in return. Creatures outside line of sight or in full cover are Invisible to you. Any creature that observes you immediately reveals their location to you.",
+        "duration": "",
+        "damage": ""
+      },
       {
         "name": "In Sights",
         "type": "Special",
@@ -7749,8 +7757,8 @@
     "fly": 50,
     "swim": 0,
     "climb": 0,
-    "feature_name": "",
-    "feature_type": "",
+    "feature_name": "Closed Sky",
+    "feature_type": "Passive",
     "feature_range": "",
     "feature_effect": "The sky is closed. Any creature that starts its turn flying must make a Physical check or be Knocked Prone or fall from the air",
     "feature_duration": "",
@@ -7774,6 +7782,14 @@
       "damage_type": ""
     },
     "features": [
+      {
+        "name": "Closed Sky",
+        "type": "Passive",
+        "range": "",
+        "effect": "The sky is closed. Any creature that starts its turn flying must make a Physical check or be Knocked Prone or fall from the air",
+        "duration": "",
+        "damage": ""
+      },
       {
         "name": "Sand Veil",
         "type": "Passive",
