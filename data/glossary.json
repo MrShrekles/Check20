@@ -508,13 +508,6 @@
     "duration": "Persists until a Long Rest, magical recovery, or specific intervention"
   },
   {
-    "term": "Exhausted",
-    "type": "condition",
-    "category": "Major",
-    "definition": "-3 on all checks; movement halved.",
-    "duration": "Persists until a Long Rest, magical recovery, or specific intervention"
-  },
-  {
     "term": "Exposed",
     "type": "condition",
     "category": "Major",

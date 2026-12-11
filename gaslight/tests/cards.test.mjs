@@ -229,7 +229,7 @@ both('an unknown type', { type: 'mystery', text: 'Still readable' }, ['Still rea
   is(blind.rollType, 'dis', 'Blind forces every check');
   is(tray.disadvantageFrom(['Deaf'], 'ste'), 'Deaf', 'Deaf hits Stealth');
   is(tray.disadvantageFrom(['Deaf'], 'agi'), null, 'and not Agility');
-  is(disadvantageFor({ conditions: ['Exhausted'] }, 'agi'), 'Exhausted', 'the table reads the shared table, Exhausted included');
+  is(disadvantageFor({ conditions: ['Exhaustion'] }, 'agi'), 'Exhaustion', 'the table reads the shared table, Exhaustion included');
   ok(CONDITION_DISADVANTAGE === tray.CONDITION_DISADVANTAGE, 'one table, not two');
   const out = tray.trayResult(m, roll, { key: 'lck', extra: 2, rollType: 'flat', formula: ' ', type: '' });
   is([out.label, out.mod, out.damage, out.rollType], ['Shiv (Luck)', 3, null, 'flat'], 'an emptied damage field rolls no damage');

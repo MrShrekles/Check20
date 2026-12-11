@@ -20,7 +20,7 @@
       },
       {
         "name": "Root Net",
-        "effect": "Once per combat, may cause roots to erupt beneath a creature within reach range. Target must succeed a Physical check or be Restrained until end of their next turn.",
+        "effect": "Once per combat, may cause roots to erupt beneath a creature within reach range. Target must succeed a Physical check or be Pinned until end of their next turn.",
         "range": "Reach",
         "type": "Off-Action"
       }
@@ -47,7 +47,7 @@
     "features": [
       {
         "name": "Frozen Coat",
-        "effect": "Resistant to Ice damage. Immune to the Frozen condition.",
+        "effect": "Resistant to Ice damage. Immune to the Slowed condition.",
         "type": "Passive"
       },
       {
@@ -135,7 +135,7 @@
       },
       {
         "name": "Crushing Grip",
-        "effect": "When this creature grapples a target, the target takes [[1d4]] Impact damage at the start of each of its turns while grappled.",
+        "effect": "When this creature grapples a target, the target takes [[1d4]] Impact damage at the start of each of its turns while Pinned.",
         "type": "Passive"
       }
     ]
@@ -161,7 +161,7 @@
       },
       {
         "name": "Fetid Aura",
-        "effect": "Creatures that start their turn within reach must succeed a Survival check or gain the Sickened condition until they move out of range.",
+        "effect": "Creatures that start their turn within reach must succeed a Survival check or gain the Coughing condition until they move out of range.",
         "type": "Passive"
       }
     ]
@@ -382,7 +382,7 @@
     "features": [
       {
         "name": "Iron Frame",
-        "effect": "Immune to Poison and Disease conditions. Has additional [[PL * 2]] armor.",
+        "effect": "Immune to the Coughing condition. Has additional [[PL * 2]] armor.",
         "type": "Passive"
       },
       {

@@ -378,7 +378,7 @@
       "region": "Prime, Fey",
       "origin": "nature",
       "feature_name": "Lazy Shrug",
-      "feature_effect": "Once per day, as an off-action, negate any amount of damage. However, you take the Exhausted condition.",
+      "feature_effect": "Once per day, as an off-action, negate any amount of damage. However, you take the Exhaustion condition.",
       "fetAction": "Off-Action",
       "fetDuration": "Until the end of their next turn"
     },
@@ -3448,7 +3448,7 @@
       "feature_effect": "You do not need to eat, drink, sleep, or breathe, and you are immune to disease and magic can't put you to sleep. Once per month when you take the Death condition, remove it but it leaves a wound, scar, or disfigurement.\n---\nYou have the smell of Death, your body is rotten and cold. You have disadvantage on Influence checks on creatures that can smell you.",
       "fetAction": "Passive",
       "sub-fet-name": "Undying Disease",
-      "sub-fet-effect": "While in sunlight you have the Exhausted condition and take [[1]] solar damage every round. As an off-action, heal for [[1]] if you have no major conditions",
+      "sub-fet-effect": "While in sunlight you have the Exhaustion condition and take [[1]] solar damage every round. As an off-action, heal for [[1]] if you have no major conditions",
       "images": "assets/species/inviere",
       "fetCondition": "Death"
     },
@@ -3476,7 +3476,7 @@
       "fetRange": "Reach",
       "fetDuration": "1 hour",
       "sub-fet-name": "Undying Disease",
-      "sub-fet-effect": "While in sunlight you have the Exhausted condition and take [[1]] solar damage every round. As an off-action, heal for [[1]] if you have no major conditions.",
+      "sub-fet-effect": "While in sunlight you have the Exhaustion condition and take [[1]] solar damage every round. As an off-action, heal for [[1]] if you have no major conditions.",
       "images": "assets/species/Avutie",
       "fetCondition": "Broken, Concussion, Charmed"
     },
@@ -3501,7 +3501,7 @@
       "feature_effect": "You have a fly speed equal to half your movement speed. You can carry up to 2 willing Medium creatures or 1 willing Large creature without penalty. While on the ground, your wings function as an additional pair of arms capable of manipulating objects, wielding weapons, or performing tasks. You cannot use your wings to manipulate objects while flying.",
       "fetAction": "Passive",
       "sub-fet-name": "Undying Disease",
-      "sub-fet-effect": "While in sunlight you have the Exhausted condition and take [[1]] solar damage every round. As an off-action, heal for [[1]] if you have no major conditions",
+      "sub-fet-effect": "While in sunlight you have the Exhaustion condition and take [[1]] solar damage every round. As an off-action, heal for [[1]] if you have no major conditions",
       "images": "assets/species/Tărie"
     },
     {
@@ -3525,7 +3525,7 @@
       "feature_effect": "You have a massive arm that gives +3 Strength and a second heart. As an off-action when you take a Corpus condition, make a Survival check to remove it on a success. Your rotting body gives -3 Influence and emits a short range smell of death.",
       "fetAction": "Special",
       "sub-fet-name": "Undying Disease",
-      "sub-fet-effect": "While in sunlight you have the Exhausted condition and take [[1]] solar damage every round. As an off-action, heal for [[1]] if you have no major conditions",
+      "sub-fet-effect": "While in sunlight you have the Exhaustion condition and take [[1]] solar damage every round. As an off-action, heal for [[1]] if you have no major conditions",
       "images": "assets/species/tristete",
       "fetCondition": "Death",
       "fetCheck": "Survival"
@@ -3691,7 +3691,7 @@
       "region": "Prime, Fey",
       "origin": "nature",
       "feature_name": "Blood Feast",
-      "feature_effect": "You need to feed on blood, draining 1 pint in 1 minute from a living creature. After drinking, you heal [[1d6]], gain +10 armor and gain +1 to all checks for 1 hour. If you drink more than 1 pint from a creature, they gain the Exhausted condition for 1 hour.",
+      "feature_effect": "You need to feed on blood, draining 1 pint in 1 minute from a living creature. After drinking, you heal [[1d6]], gain +10 armor and gain +1 to all checks for 1 hour. If you drink more than 1 pint from a creature, they gain the Exhaustion condition for 1 hour.",
       "fetAction": "Special",
       "fetDuration": "1 minute",
       "fetDamage": "1d6",

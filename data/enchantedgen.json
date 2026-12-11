@@ -368,10 +368,6 @@
   },
   {
     "type": "condition",
-    "text": "Exhausted"
-  },
-  {
-    "type": "condition",
     "text": "Exposed"
   },
   {

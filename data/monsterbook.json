@@ -185,7 +185,7 @@
             "area": "",
             "damage": "",
             "type": "",
-            "effect": "The target’s body rapidly decays beneath waves of necrotic force. Muscles rot, and bones creak. The target’s melee attacks deal half damage for 1 minute. They must make a survival check or take the Exhausted condition. At the end of each of their turns, they may make a Survival check to end the effects early."
+            "effect": "The target’s body rapidly decays beneath waves of necrotic force. Muscles rot, and bones creak. The target’s melee attacks deal half damage for 1 minute. They must make a survival check or take the Exhaustion condition. At the end of each of their turns, they may make a Survival check to end the effects early."
           }
         ]
       },
@@ -308,7 +308,7 @@
             "range": "Short",
             "damage": "",
             "type": "",
-            "effect": "Choose a target within short range. They must succeed on a Survival check or become Sickened. While Sickened, the target has the Coughing, Confused, and Exhausted conditions. Each successful Survival check removes one condition of their choice. The sickness remains until all the conditions are cleared"
+            "effect": "Choose a target within short range. They must succeed on a Survival check or become Sickened. While Sickened, the target has the Coughing, Confused, and Exhaustion conditions. Each successful Survival check removes one condition of their choice. The sickness remains until all the conditions are cleared"
           },
           {
             "intent": "Storm",
@@ -316,7 +316,7 @@
             "range": "Short",
             "damage": "",
             "type": "",
-            "effect": "Choose a reach range area within short range. Each creature in the area makes a Survival check. On a failure, the creature becomes Plagued and immediately gains the Coughing, Confused, Exhausted, Blind, and Stunned conditions. On each of their turns, a Plagued creature may make a Survival check, removing one condition of their choice on a success. Plagued ends only when all five conditions have been cleared. While any conditions remain, if a Plagued creature moves within reach range of any living creature, that creature must make a Survival check or become Plagued under the same rules."
+            "effect": "Choose a reach range area within short range. Each creature in the area makes a Survival check. On a failure, the creature becomes Plagued and immediately gains the Coughing, Confused, Exhaustion, Blind, and Stunned conditions. On each of their turns, a Plagued creature may make a Survival check, removing one condition of their choice on a success. Plagued ends only when all five conditions have been cleared. While any conditions remain, if a Plagued creature moves within reach range of any living creature, that creature must make a Survival check or become Plagued under the same rules."
           }
         ]
       }
@@ -497,7 +497,7 @@
         "name": "Unending Hunger",
         "type": "Special",
         "range": "",
-        "effect": "If you have not consumed a Small or larger corpse within 24 hours, you gain the Slowed condition. After 3 days without feeding, you also gain the Exhausted condition. Consuming a Small or larger corpse removes these conditions.",
+        "effect": "If you have not consumed a Small or larger corpse within 24 hours, you gain the Slowed condition. After 3 days without feeding, you also gain the Exhaustion condition. Consuming a Small or larger corpse removes these conditions.",
         "duration": "",
         "damage": ""
       },
@@ -1940,7 +1940,7 @@
             "range": "Short",
             "damage": "",
             "type": "",
-            "effect": "Choose a target within short range. They must succeed on a Survival check or become Sickened. While Sickened, the target has the Coughing, Confused, and Exhausted conditions. Each successful Survival check removes one condition of their choice. The sickness remains until all the conditions are cleared"
+            "effect": "Choose a target within short range. They must succeed on a Survival check or become Sickened. While Sickened, the target has the Coughing, Confused, and Exhaustion conditions. Each successful Survival check removes one condition of their choice. The sickness remains until all the conditions are cleared"
           },
           {
             "intent": "Storm",
@@ -1948,7 +1948,7 @@
             "range": "Short",
             "damage": "",
             "type": "",
-            "effect": "Choose a reach range area within short range. Each creature in the area makes a Survival check. On a failure, the creature becomes Plagued and immediately gains the Coughing, Confused, Exhausted, Blind, and Stunned conditions. On each of their turns, a Plagued creature may make a Survival check, removing one condition of their choice on a success. Plagued ends only when all five conditions have been cleared. While any conditions remain, if a Plagued creature moves within reach range of any living creature, that creature must make a Survival check or become Plagued under the same rules."
+            "effect": "Choose a reach range area within short range. Each creature in the area makes a Survival check. On a failure, the creature becomes Plagued and immediately gains the Coughing, Confused, Exhaustion, Blind, and Stunned conditions. On each of their turns, a Plagued creature may make a Survival check, removing one condition of their choice on a success. Plagued ends only when all five conditions have been cleared. While any conditions remain, if a Plagued creature moves within reach range of any living creature, that creature must make a Survival check or become Plagued under the same rules."
           }
         ]
       }
@@ -2741,7 +2741,7 @@
     "feature_name": "Undying Disease",
     "feature_type": "Passive",
     "feature_range": "Self",
-    "feature_effect": "While in sunlight you have the Exhausted condition and take [[1]] solar damage every round. As an off-action, heal for [[PL]] if you have no major conditions",
+    "feature_effect": "While in sunlight you have the Exhaustion condition and take [[1]] solar damage every round. As an off-action, heal for [[PL]] if you have no major conditions",
     "feature_duration": "",
     "feature_damage": "",
     "melee_attack": {
@@ -2767,7 +2767,7 @@
         "name": "Undying Disease",
         "type": "Passive",
         "range": "Self",
-        "effect": "While in sunlight you have the Exhausted condition and take [[1]] solar damage every round. As an off-action, heal for [[PL]] if you have no major conditions",
+        "effect": "While in sunlight you have the Exhaustion condition and take [[1]] solar damage every round. As an off-action, heal for [[PL]] if you have no major conditions",
         "duration": "",
         "damage": ""
       },
@@ -2898,7 +2898,7 @@
     "feature_name": "Undying Disease",
     "feature_type": "Passive",
     "feature_range": "Self",
-    "feature_effect": "While in sunlight you have the Exhausted condition and take [[1]] solar damage every round. As an off-action, heal for [[PL]] if you have no major conditions",
+    "feature_effect": "While in sunlight you have the Exhaustion condition and take [[1]] solar damage every round. As an off-action, heal for [[PL]] if you have no major conditions",
     "feature_duration": "",
     "feature_damage": "",
     "melee_attack": {
@@ -2924,7 +2924,7 @@
         "name": "Undying Disease",
         "type": "Passive",
         "range": "Self",
-        "effect": "While in sunlight you have the Exhausted condition and take [[1]] solar damage every round. As an off-action, heal for [[PL]] if you have no major conditions",
+        "effect": "While in sunlight you have the Exhaustion condition and take [[1]] solar damage every round. As an off-action, heal for [[PL]] if you have no major conditions",
         "duration": "",
         "damage": ""
       },
@@ -2948,7 +2948,7 @@
         "name": "Plagued Breath",
         "type": "Action",
         "range": "Reach",
-        "effect": "Make an attack check against a creature. On a hit deal [[PL]] toxic damage. The target must make a Survival check or contract the Vampiric Fever Disease. While infected they have the Coughing and Confused conditions. At the next Press On or Long Rest they make another Survival check, on a failure they gain the Exhausted condition. At the following Press On or Long Rest they make a final Survival check, on a failure they remove all previous conditions and permanently gain the Undying Disease and features of the Tristețe.",
+        "effect": "Make an attack check against a creature. On a hit deal [[PL]] toxic damage. The target must make a Survival check or contract the Vampiric Fever Disease. While infected they have the Coughing and Confused conditions. At the next Press On or Long Rest they make another Survival check, on a failure they gain the Exhaustion condition. At the following Press On or Long Rest they make a final Survival check, on a failure they remove all previous conditions and permanently gain the Undying Disease and features of the Tristețe.",
         "duration": "",
         "damage": ""
       }
@@ -2966,7 +2966,7 @@
             "range": "Short",
             "damage": "",
             "type": "",
-            "effect": "Choose a target within short range. They must succeed on a Survival check or become Sickened. While Sickened, the target has the Coughing, Confused, and Exhausted conditions. Each successful Survival check removes one condition of their choice. The sickness remains until all the conditions are cleared"
+            "effect": "Choose a target within short range. They must succeed on a Survival check or become Sickened. While Sickened, the target has the Coughing, Confused, and Exhaustion conditions. Each successful Survival check removes one condition of their choice. The sickness remains until all the conditions are cleared"
           },
           {
             "intent": "Storm",
@@ -2974,7 +2974,7 @@
             "range": "Short",
             "damage": "",
             "type": "",
-            "effect": "Choose a reach range area within short range. Each creature in the area makes a Survival check. On a failure, the creature becomes Plagued and immediately gains the Coughing, Confused, Exhausted, Blind, and Stunned conditions. On each of their turns, a Plagued creature may make a Survival check, removing one condition of their choice on a success. Plagued ends only when all five conditions have been cleared. While any conditions remain, if a Plagued creature moves within reach range of any living creature, that creature must make a Survival check or become Plagued under the same rules."
+            "effect": "Choose a reach range area within short range. Each creature in the area makes a Survival check. On a failure, the creature becomes Plagued and immediately gains the Coughing, Confused, Exhaustion, Blind, and Stunned conditions. On each of their turns, a Plagued creature may make a Survival check, removing one condition of their choice on a success. Plagued ends only when all five conditions have been cleared. While any conditions remain, if a Plagued creature moves within reach range of any living creature, that creature must make a Survival check or become Plagued under the same rules."
           }
         ]
       }
@@ -3001,7 +3001,7 @@
     "feature_name": "Undying Disease",
     "feature_type": "Passive",
     "feature_range": "Self",
-    "feature_effect": "While in sunlight you have the Exhausted condition and take [[1]] solar damage every round. As an off-action, heal for [[PL]] if you have no major conditions",
+    "feature_effect": "While in sunlight you have the Exhaustion condition and take [[1]] solar damage every round. As an off-action, heal for [[PL]] if you have no major conditions",
     "feature_duration": "",
     "feature_damage": "",
     "melee_attack": {
@@ -3027,7 +3027,7 @@
         "name": "Undying Disease",
         "type": "Passive",
         "range": "Self",
-        "effect": "While in sunlight you have the Exhausted condition and take [[1]] solar damage every round. As an off-action, heal for [[PL]] if you have no major conditions",
+        "effect": "While in sunlight you have the Exhaustion condition and take [[1]] solar damage every round. As an off-action, heal for [[PL]] if you have no major conditions",
         "duration": "",
         "damage": ""
       },
@@ -3051,7 +3051,7 @@
         "name": "Vampire Claw (Tărie)",
         "type": "Action",
         "range": "Melee",
-        "effect": "Make an attack check against a creature. On a hit deal [[PL]] slashing damage. The target must make a Survival check or contract the Vampiric Fever Disease. While infected they have the Bleeding condition. At the next Press On or Long Rest they make another Survival check, on a failure they gain the Exhausted and Weakened conditions. At the following Press On or Long Rest they make a final Survival check, on a failure they remove all previous conditions and permanently gain the Undying Disease and features of the Tărie.",
+        "effect": "Make an attack check against a creature. On a hit deal [[PL]] slashing damage. The target must make a Survival check or contract the Vampiric Fever Disease. While infected they have the Bleeding condition. At the next Press On or Long Rest they make another Survival check, on a failure they gain the Exhaustion and Broken conditions. At the following Press On or Long Rest they make a final Survival check, on a failure they remove all previous conditions and permanently gain the Undying Disease and features of the Tărie.",
         "duration": "",
         "damage": ""
       }
@@ -3130,7 +3130,7 @@
         "name": "Unending Hunger",
         "type": "Special",
         "range": "",
-        "effect": "If you have not consumed a Small or larger corpse within 24 hours, you gain the Slowed condition. After 3 days without feeding, you also gain the Exhausted condition. Consuming a Small or larger corpse removes these conditions.",
+        "effect": "If you have not consumed a Small or larger corpse within 24 hours, you gain the Slowed condition. After 3 days without feeding, you also gain the Exhaustion condition. Consuming a Small or larger corpse removes these conditions.",
         "duration": "",
         "damage": ""
       },
@@ -3319,7 +3319,7 @@
         "name": "Unending Hunger",
         "type": "Special",
         "range": "",
-        "effect": "If you have not consumed a Small or larger corpse within 24 hours, you gain the Slowed condition. After 3 days without feeding, you also gain the Exhausted condition. Consuming a Small or larger corpse removes these conditions.",
+        "effect": "If you have not consumed a Small or larger corpse within 24 hours, you gain the Slowed condition. After 3 days without feeding, you also gain the Exhaustion condition. Consuming a Small or larger corpse removes these conditions.",
         "duration": "",
         "damage": ""
       },
@@ -3414,7 +3414,7 @@
         "name": "Unending Hunger",
         "type": "Special",
         "range": "",
-        "effect": "If you have not consumed a Small or larger corpse within 24 hours, you gain the Slowed condition. After 3 days without feeding, you also gain the Exhausted condition. Consuming a Small or larger corpse removes these conditions.",
+        "effect": "If you have not consumed a Small or larger corpse within 24 hours, you gain the Slowed condition. After 3 days without feeding, you also gain the Exhaustion condition. Consuming a Small or larger corpse removes these conditions.",
         "duration": "",
         "damage": ""
       },
@@ -3842,7 +3842,7 @@
             "area": "",
             "damage": "",
             "type": "",
-            "effect": "The target’s body rapidly decays beneath waves of necrotic force. Muscles rot, and bones creak. The target’s melee attacks deal half damage for 1 minute. They must make a survival check or take the Exhausted condition. At the end of each of their turns, they may make a Survival check to end the effects early."
+            "effect": "The target’s body rapidly decays beneath waves of necrotic force. Muscles rot, and bones creak. The target’s melee attacks deal half damage for 1 minute. They must make a survival check or take the Exhaustion condition. At the end of each of their turns, they may make a Survival check to end the effects early."
           }
         ]
       },
@@ -3858,7 +3858,7 @@
             "area": "",
             "damage": "",
             "type": "",
-            "effect": "Choose a target within short range. They must succeed on a Survival check or become Sickened. While Sickened, the target has the Coughing, Confused, and Exhausted conditions. Each successful Survival check removes one condition of their choice. The sickness remains until all the conditions are cleared"
+            "effect": "Choose a target within short range. They must succeed on a Survival check or become Sickened. While Sickened, the target has the Coughing, Confused, and Exhaustion conditions. Each successful Survival check removes one condition of their choice. The sickness remains until all the conditions are cleared"
           },
           {
             "intent": "Storm",
@@ -3867,7 +3867,7 @@
             "area": "",
             "damage": "",
             "type": "",
-            "effect": "Choose a reach range area within short range. Each creature in the area makes a Survival check. On a failure, the creature becomes Plagued and immediately gains the Coughing, Confused, Exhausted, Blind, and Stunned conditions. On each of their turns, a Plagued creature may make a Survival check, removing one condition of their choice on a success. Plagued ends only when all five conditions have been cleared. While any conditions remain, if a Plagued creature moves within reach range of any living creature, that creature must make a Survival check or become Plagued under the same rules."
+            "effect": "Choose a reach range area within short range. Each creature in the area makes a Survival check. On a failure, the creature becomes Plagued and immediately gains the Coughing, Confused, Exhaustion, Blind, and Stunned conditions. On each of their turns, a Plagued creature may make a Survival check, removing one condition of their choice on a success. Plagued ends only when all five conditions have been cleared. While any conditions remain, if a Plagued creature moves within reach range of any living creature, that creature must make a Survival check or become Plagued under the same rules."
           }
         ]
       }
@@ -6752,7 +6752,7 @@
             "area": "",
             "damage": "",
             "type": "",
-            "effect": "Choose a target within short range. They must succeed on a Survival check or become Sickened. While Sickened, the target has the Coughing, Confused, and Exhausted conditions. Each successful Survival check removes one condition of their choice. The sickness remains until all the conditions are cleared"
+            "effect": "Choose a target within short range. They must succeed on a Survival check or become Sickened. While Sickened, the target has the Coughing, Confused, and Exhaustion conditions. Each successful Survival check removes one condition of their choice. The sickness remains until all the conditions are cleared"
           },
           {
             "intent": "Storm",
@@ -6761,7 +6761,7 @@
             "area": "",
             "damage": "",
             "type": "",
-            "effect": "Choose a reach range area within short range. Each creature in the area makes a Survival check. On a failure, the creature becomes Plagued and immediately gains the Coughing, Confused, Exhausted, Blind, and Stunned conditions. On each of their turns, a Plagued creature may make a Survival check, removing one condition of their choice on a success. Plagued ends only when all five conditions have been cleared. While any conditions remain, if a Plagued creature moves within reach range of any living creature, that creature must make a Survival check or become Plagued under the same rules."
+            "effect": "Choose a reach range area within short range. Each creature in the area makes a Survival check. On a failure, the creature becomes Plagued and immediately gains the Coughing, Confused, Exhaustion, Blind, and Stunned conditions. On each of their turns, a Plagued creature may make a Survival check, removing one condition of their choice on a success. Plagued ends only when all five conditions have been cleared. While any conditions remain, if a Plagued creature moves within reach range of any living creature, that creature must make a Survival check or become Plagued under the same rules."
           }
         ]
       },
@@ -7700,7 +7700,7 @@
         "name": "Breaking Bind",
         "type": "Action",
         "range": "Self",
-        "effect": "As an Action, violently tighten your constriction. A creature you are constricting gains the Broken or Dislocated condition.",
+        "effect": "As an Action, violently tighten your constriction. A creature you are constricting gains the Broken or Dislocation condition.",
         "duration": "",
         "damage": ""
       },

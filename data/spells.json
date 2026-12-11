@@ -374,7 +374,7 @@
         "intent": "Shout",
         "range": "Known",
         "target": "Area",
-        "duration": "Instant",
+        "duration": "1 minute",
         "effect": "Observe a familiar distant location, object, or creature for up to 1 minute.",
         "cost": 6
       }
@@ -763,7 +763,7 @@
         "intent": "Whisper",
         "range": "Short",
         "target": "one target",
-        "duration": "Instant",
+        "duration": "Until the burn fades",
         "effect": "Ignite a creature within short range, dealing 4 fire damage immediately. At the start of each of their turns, they take 1 less fire damage than the previous round (3, then 2, etc.) until the burn fades. They can spend an Off-Action to reduce the remaining burn by 4, ending the effect early if it drops to 0.",
         "cost": 1
       },
@@ -866,7 +866,7 @@
         "intent": "Surge",
         "range": "Short",
         "target": "One Creature",
-        "duration": "Instant",
+        "duration": "Until the end of their next turn",
         "effect": "Deal [[1d6]] solar damage to a creature within short range and cause the Blind condition until the end of their next turn.",
         "cost": 3
       },
@@ -874,7 +874,7 @@
         "intent": "Shout",
         "range": "Short",
         "target": "One Creature",
-        "duration": "Instant",
+        "duration": "Until the end of their next turn",
         "effect": "You conjure a javelin of light and hurl it at a target within short range. On a hit, it deals solar damage equal to your spellcasting check (Default Spirit). If the attack misses, the javelin detonates in a flare, forcing all creatures in reach range of the target to make a Survival check or take the Blind condition until the end of their next turn.",
         "cost": 6
       },
@@ -1092,7 +1092,7 @@
         "range": "Melee",
         "target": "creature",
         "effect": "Touch a creature and then plant a glowing life-seed. It heals [[1d6]] wounds now, and another [[1d6]] at the start of the next round unless the creature takes damage.",
-        "duration": "Instant",
+        "duration": "Until the start of the next round",
         "cost": 3
       }
     ]
@@ -1484,7 +1484,7 @@
         "intent": "Surge",
         "range": "Short",
         "target": "Object Or Creature",
-        "duration": "Instant",
+        "duration": "Until the end of your next turn",
         "effect": "Lift a Medium or smaller creature within short range into the air until the end of your next turn. You may move them up to reach range on the turn you cast this spell and again on your next turn. At the end of your next turn, or earlier if you choose, the creature floats to the ground or short range. After that, they fall.",
         "cost": 3
       }
@@ -1765,8 +1765,8 @@
         "range": "Short",
         "target": "Creature",
         "area": "",
-        "duration": "Instant",
-        "effect": "Choose a target within short range. They must succeed on a Survival check or become Sickened. While Sickened, the target has the Coughing, Confused, and Exhausted conditions. Each successful Survival check removes one condition of their choice. The sickness remains until all the conditions are cleared",
+        "duration": "Until all conditions are cleared",
+        "effect": "Choose a target within short range. They must succeed on a Survival check or become Sickened. While Sickened, the target has the Coughing, Confused, and Exhaustion conditions. Each successful Survival check removes one condition of their choice. The sickness remains until all the conditions are cleared",
         "cost": 6
       },
       {
@@ -1774,8 +1774,8 @@
         "range": "Short",
         "target": "Area",
         "area": "reach",
-        "duration": "Instant",
-        "effect": "Choose a reach range area within short range. Each creature in the area makes a Survival check. On a failure, the creature becomes Plagued and immediately gains the Coughing, Confused, Exhausted, Blind, and Stunned conditions. On each of their turns, a Plagued creature may make a Survival check, removing one condition of their choice on a success. Plagued ends only when all five conditions have been cleared. While any conditions remain, if a Plagued creature moves within reach range of any living creature, that creature must make a Survival check or become Plagued under the same rules.",
+        "duration": "Until all five conditions are cleared",
+        "effect": "Choose a reach range area within short range. Each creature in the area makes a Survival check. On a failure, the creature becomes Plagued and immediately gains the Coughing, Confused, Exhaustion, Blind, and Stunned conditions. On each of their turns, a Plagued creature may make a Survival check, removing one condition of their choice on a success. Plagued ends only when all five conditions have been cleared. While any conditions remain, if a Plagued creature moves within reach range of any living creature, that creature must make a Survival check or become Plagued under the same rules.",
         "cost": 12
       }
     ]
@@ -1828,8 +1828,8 @@
         "range": "Short",
         "target": "Creature",
         "area": "",
-        "duration": "Instant",
-        "effect": "Suppress all symptoms of menstruation for 24 hours. Removes Exhausted and any pain related conditions. No cramps, no bloating, no inconvenient timing.",
+        "duration": "24 hours",
+        "effect": "Suppress all symptoms of menstruation for 24 hours. Removes Exhaustion and any pain related conditions. No cramps, no bloating, no inconvenient timing.",
         "cost": 1
       }
     ]
@@ -1954,7 +1954,7 @@
         "range": "Short",
         "target": "Creature",
         "area": "",
-        "duration": "Instant",
+        "duration": "Until the end of their next turn",
         "effect": "Target a creature within short range. They must succeed on a Survival check or produce a loud and odorous emission. Creatures within reach range of the target have -1 Loyalty with the target until the end of their next turn.",
         "cost": 1
       }
@@ -2116,7 +2116,7 @@
         "range": "Short",
         "target": "Area",
         "area": "reach",
-        "duration": "Instant",
+        "duration": "Until the end of their next turn",
         "effect": "Throw a compact explosive device into a reach range area within short range. Creatures in the area must make a Mental check or gain the Slowed, Blind and Deaf conditions, preventing one per success until the end of their next turn.",
         "cost": 1
       }
@@ -2162,7 +2162,7 @@
         "target": "Creature",
         "area": "",
         "duration": "1 minute",
-        "effect": "The target’s body rapidly decays beneath waves of necrotic force. Muscles rot, and bones creak. The target’s melee attacks deal half damage for 1 minute. They must make a survival check or take the Exhausted condition. At the end of each of their turns, they may make a Survival check to end the effects early.",
+        "effect": "The target’s body rapidly decays beneath waves of necrotic force. Muscles rot, and bones creak. The target’s melee attacks deal half damage for 1 minute. They must make a survival check or take the Exhaustion condition. At the end of each of their turns, they may make a Survival check to end the effects early.",
         "cost": 6
       }
     ]
@@ -2244,7 +2244,7 @@
         "range": "Reach",
         "target": "Area",
         "area": "reach",
-        "duration": "Instant",
+        "duration": "Until the end of their next turn",
         "effect": "Deploy a compact breach device on the ground within reach. When triggered by pressure, it erupts outward with force and sparks. Creatures that pass within reach make a Physical check and are knocked back short range and become Stunned until the end of their next turn or half as much per success and are not stunned",
         "cost": 1
       }
@@ -2374,7 +2374,7 @@
         "range": "Reach",
         "target": "Creature",
         "area": "",
-        "duration": "Instant",
+        "duration": "Until the end of their next turn",
         "effect": "Grant a creature within Reach immunity to Psychic damage until the end of its next turn. If it would take Psychic damage during this time, it learns who caused the damage and where they are.",
         "cost": 3
       },
@@ -2410,7 +2410,7 @@
         "range": "Self",
         "target": "Self",
         "area": "",
-        "duration": "Instant",
+        "duration": "1 minute",
         "effect": "Massive dragon wings burst from your back and remain for 1 minute. Gain +10 Armor and a 60 ft flying speed while they persist.",
         "cost": 3
       }
@@ -2461,7 +2461,7 @@
         "range": "Medium",
         "target": "Area",
         "area": "Medium",
-        "duration": "Instant",
+        "duration": "1 minute",
         "effect": "Summon the giant Bell of Splintered Futures above the battlefield for 1 minute. At the start of each of your turns, it gongs, dealing [[2d6]] Thunder damage to creatures you choose within Medium range. A creature with no missing Wounds takes twice as much damage. Each damaged creature must make a Mental check. On a failure, a PL 3 temporal echo appears beside it and immediately attacks. The echo resembles a version of the creature drawn from a failed or abandoned future.",
         "cost": 9,
         "damage": "2d6",
@@ -2481,7 +2481,7 @@
         "range": "Short",
         "target": "Point",
         "area": "",
-        "duration": "Instant",
+        "duration": "1 hour",
         "cost": 1,
         "effect": "Manifest a melee weapon of your choice within short range that lasts for 1 hour"
       },
@@ -2490,7 +2490,7 @@
         "range": "Short",
         "target": "Point",
         "area": "",
-        "duration": "Instant",
+        "duration": "1 hour",
         "effect": "Manifest a ranged weapon of your choice within short range that lasts for 1 hour",
         "cost": 3
       },
@@ -2499,7 +2499,7 @@
         "range": "Short",
         "target": "Point",
         "area": "",
-        "duration": "Instant",
+        "duration": "1 hour",
         "effect": "Manifest a firearm of your choice within short range that lasts for 1 hour",
         "cost": 6
       }

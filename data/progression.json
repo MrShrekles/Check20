@@ -1730,7 +1730,7 @@
           "action": "Action",
           "check": "",
           "range": "",
-          "description": "Once per long rest, go all in. For 1 minute, gain advantage on all rolls AND all attacks deal maximum damage. At the end of the minute, roll a d6. On a 1, you immediately take the Exhausted condition."
+          "description": "Once per long rest, go all in. For 1 minute, gain advantage on all rolls AND all attacks deal maximum damage. At the end of the minute, roll a d6. On a 1, you immediately take the Exhaustion condition."
         }
       ]
     },

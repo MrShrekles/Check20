@@ -14,3 +14,4 @@ One dated line each, newest at the bottom. Move durable ones into `map.md` or `p
 - 2026-12-05: A stray close tag in a Companion page silently moves a pane out of its panel (Loyalty trailed Inventory and Spells).
 - 2026-12-05: font-size must contain var(--fs) (css-tokens test); for the iOS 16px floor write max(16px, calc(14px * var(--fs))).
 - 2026-12-05: --focus is gold; a lit-but-not-gold accent uses --teal-text. `.rowact` is styled in gaslight/styles/sheet.css.
+- 2026-12-11: Renaming a condition in the data (Exhausted to Exhaustion) must keep the old name as an alias in code (rules.js, tray.js, the MAJOR sets): saved characters still carry the old name.

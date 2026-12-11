@@ -120,7 +120,7 @@
     "features": [
       {
         "name": "Clamp",
-        "effect": "On hit, target must succeed a Strength check or be grappled."
+        "effect": "On hit, target must succeed a Strength check or be Pinned."
       }
     ]
   },
@@ -2081,7 +2081,7 @@
     "features": [
       {
         "name": "Plague Cloud",
-        "effect": "Emits aura of disease; enemies nearby must make Survival checks or gain Diseased."
+        "effect": "Emits aura of disease; enemies nearby must make Survival checks or gain the Coughing condition."
       }
     ]
   },
@@ -2296,7 +2296,7 @@
     "features": [
       {
         "name": "Spoil Touch",
-        "effect": "On hit, target gains the Sickened condition until end of next turn."
+        "effect": "On hit, target gains the Coughing condition until end of next turn."
       }
     ]
   },
@@ -2567,7 +2567,7 @@
     "features": [
       {
         "name": "Drown Grip",
-        "effect": "Grappled creatures take ongoing 1 Fluid damage each turn."
+        "effect": "Pinned creatures take ongoing 1 Fluid damage each turn."
       }
     ]
   },
@@ -3574,7 +3574,7 @@
     "features": [
       {
         "name": "Memory Pulse",
-        "effect": "Force targets to witness stored memory. Cognition check or become Dazed.",
+        "effect": "Force targets to witness stored memory. Cognition check or become Confused.",
         "range": "Short",
         "type": "Action"
       }
@@ -4185,7 +4185,7 @@
     "features": [
       {
         "name": "Sky Talons",
-        "effect": "On a success+, target must make a Strength check or be grappled and lifted."
+        "effect": "On a success+, target must make a Strength check or be Pinned and lifted."
       }
     ]
   },
@@ -4335,7 +4335,7 @@
     "features": [
       {
         "name": "Web Snare",
-        "effect": "May restrain a creature in reach with a web attack."
+        "effect": "May Pin a creature in reach with a web attack."
       }
     ]
   },
@@ -4637,7 +4637,7 @@
     "features": [
       {
         "name": "Spore Infection",
-        "effect": "On contact, forces Survival check or target becomes Diseased."
+        "effect": "On contact, forces Survival check or target gains the Coughing condition."
       }
     ]
   },
@@ -5290,7 +5290,7 @@
     "features": [
       {
         "name": "Grasping Hand",
-        "effect": "Grapples a target with skeletal grip. While grappled, both you and the target take shared damage from any source."
+        "effect": "Grapples a target with skeletal grip. While the target is Pinned, both you and the target take shared damage from any source."
       }
     ]
   },

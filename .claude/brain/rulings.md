@@ -77,6 +77,9 @@ What the user has ruled, one line each, with where the rule lives in code. Read 
 - Case in monster data: origins and environments capitalized (Death, Void), rarity lowercase (common, very rare).
 - Vessle is spelled Vessel (group and names). The old main-feature fields stay for now; the feature is copied into the features list and readers show it once.
 - New spells for thin origins and the Void monsters go to a review list first, never straight into the data.
+- Exception to field wins: a spell effect that lasts (wings for 1 minute, a bell each turn, 24 hours) but has the duration field Instant gets the field set to the text's duration.
+- The condition is Exhaustion, never Exhausted. Condition words not in `data/conditions.json` (Grappled, Restrained, Weakened, Dislocated and the like) are swapped for the nearest real condition.
+- Child of Vassago's Charge is the Beetle Guardian wording (knock Prone in a line); the old +5 damage rule is gone.
 
 - Monster attack names may repeat across monsters (2026-11-28): the same name on the same body plan is familiar and quick for a Narrator. Do not rename for variety. The 2026-11-28 rename (N/monsterbase-attacks.md) stays, but is not a pattern to repeat.
 
