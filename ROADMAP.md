@@ -39,22 +39,23 @@ User's notes of 2026-12-05
 - [x] An equipped shield offers Block (the only shield action the glossary names; it posts the rule, it does not halve damage itself).
 - [x] "No slot" checkbox on items (`noSlot`): equips with no hand or slot; set on Iron Knuckles, Pirate Hook, Knuckle Dusters, Thundeknuckles.
 - [ ] Hand check the user's notes batch on a phone (no browser check was run).
+- [ ] Hand check the 2026-12-16 batch: text sizes, scene moods, Alt drag on Rooms, window resizing, NPCs on Party, website print preview, the Paper section.
 Ruled 2026-12-16 (F1 to F6; rulings.md)
-- [ ] F1 Text sizes step up: Normal becomes what Large was, Large and the rest larger again, in both apps.
-- [ ] F2 Moods per scene: a scene keeps its own mood, applied when the table switches to it; the table mood is the default.
-- [ ] F3 Color, never Colour, in every UI string and doc (code names may keep theirs); `tools/audit/words.py` flags it.
-- [ ] F4 Alt held while dragging removes, the way a plain drag adds (a trial).
-- [ ] F5 Every window resizes from its edge, docked ones along their free edge; the token pop-up stays sized to its content.
-- [ ] F6 An NPCs group on the Narrator sheet's Party tab: non-player tokens that have sheets.
+- [x] F1 Text sizes step up (f7b1fae): Small 1, Normal 1.12, Large 1.26, Larger 1.42; a saved size keeps its name. The list lives in `gaslight/scripts/theme.js`, `scripts/appearance.js` and six page heads, held together by `textsize.test.mjs`.
+- [x] F2 Moods per scene (6564345): switching scene applies its mood; the Map window's "Table default" clears a scene's own mood. `moodOnArrive` in `scripts/check20/mood.js`.
+- [x] F3 Color in UI strings and docs (95a832d, about 310 words); words.py bans Colour. Code comments and keys still say colour; held files (data, active-sheet.js) after that session commits.
+- [x] F4 Alt drag removes in the Rooms tool, rooms and walls (1740bb3); no fog painting tool exists. A trial: say if it should go.
+- [x] F5 Windows resize (f20bc31): floating from every edge and corner, docked along the free edge (sets the river width); sizes saved per window.
+- [x] F6 NPCs group on the Narrator sheet's Party tab (8714216): stat-block tokens and minions on the scene, plus characters marked with a new NPC button on Party rows.
 
 Paper sheet (S22)
-- [ ] S22.1 The field register measures paper: a paper evidence column, and the test fails on a paper gap.
+- [x] S22.1 Paper measured (a53e016): 52 of 70 fields; the 18 gaps are `KNOWN_PAPER_GAPS` in `sheet-fields.test.mjs`, which S22.2 empties.
 - [B] S22.2 Close the gaps, Filled and Blank: Movement, Low Light, Stance, Bulk and bags, item origins, Contact details, what Press On and Long Rest give. Waits P1, P3.
 - [B] S22.3 Blank prints the formula beside each worked-out box. Waits P2.
-- [ ] S22.4 A Paper section on the Downloads page (Blank sheet, printing from Bio); print check A4 and Letter.
+- [x] S22.4 Paper section on Downloads with the Blank sheet (f097b09). Print check by hand still to do.
 
 Printables (S23)
-- [ ] S23.1 Website print basics: one shared print stylesheet, chrome hidden, black on white.
+- [x] S23.1 Website print basics in `styles/main.css` (f097b09). Not done: moving the shared `@page` and ink rules out of `styles/charsheet.css` (held then).
 - [B] S23.2 `print.html` and the first set. Waits P4, P5.
 - [B] S23.3 The other sets, in P4's order.
 - [B] S23.4 Ways in: Downloads section, codex Print buttons, the sheet's Print my spell cards. Waits P6.
@@ -67,9 +68,9 @@ Roll20 sheet (S24; all wait R1)
 - [B] S24.5 Companion to Roll20 import. Waits R2.
 
 Small fixes
-- [ ] Place `assets/images/Death.png`: S21 left it waiting for the Death origin, which exists since 2026-12-01 (its suggested home: the Death origin on `spellcasting.html`).
+- [x] Death.png placed on spellcasting.html (f097b09).
 - [ ] `scripts/search.js` labels `data/medicine.json` entries with `reference.html`; medicine lives on `worldbuilding.html`.
-- [ ] `sheetSnapshot`'s check total may leave out step grants, so the Narrator's view reads lower (N/paper-sheet.md, Findings). Check; fix if still true.
+- [x] sheetSnapshot's total already used checkTotal; a test pins it (a53e016).
 
 ---
 
@@ -87,7 +88,6 @@ Reasons and options: `docs/plans/paper-play-design.md`, last section. When the u
 - R2 Companion to Roll20 import through the API (needs Pro). Recommended: later, after a live table.
 
 From the player feedback of 2026-12-05:
-- F7 Iron Knuckles is now No slot but its properties still say "2 Hand": 1 Hand, or no hand text?
 
 ---
 

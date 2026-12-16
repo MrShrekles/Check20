@@ -26,7 +26,7 @@ Loaded at the start of every session. Keep it short. Detail lives in `.claude/br
 - Words: Narrator (never GM), Companion, Off-Action, Armor (never Armour), ft. Never "Fumble": say "Critical Failure" or "Fail+". No em dashes in UI text or docs.
 - UI: tight overall; rolls and attack cards get room; chat is soft and easy to read.
 - Shared logic lives once in `scripts/check20/`. Never write a rule twice.
-- CSS colours, spacing and corners come from `styles/tokens.css` variables. Tests enforce it.
+- CSS colors, spacing and corners come from `styles/tokens.css` variables. Tests enforce it.
 - Keep each file's line endings (most are CRLF). Use `tools/edit.py` for scripted edits.
 
 ## Keep the brain alive
