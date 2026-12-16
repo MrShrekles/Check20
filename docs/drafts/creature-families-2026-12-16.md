@@ -1,6 +1,6 @@
 # Draft review list: creature families by origin (2026-12-16)
 
-Nothing in this file is in the data yet. Each family follows the Wolf entry in `data/monsterbook.json`: a base creature, size variations, then one variation per origin. Each variation stores only what differs from the base. Base features are shared, and a variation feature with the same name replaces the base one. Features are typed (Action, Half Action, Off-Action, Passive, Special), have no auras (anything aura-like is an Action lasting until the end of its next turn), and natural weapon damage follows the size (Small 1d4, Medium 1d6, Large and Giant 2d6 Reach). Armor is flat, repaired, never healed. Undead are immune to Eclipse and use the Undeath wording from Grave Hound.
+**Applied 2026-12-16: all four families approved and merged into `data/monsterbook.json` (Ice Bird and Suffocating Serpent merged in as variations).** This file is now a record. Each family follows the Wolf entry in `data/monsterbook.json`: a base creature, size variations, then one variation per origin. Each variation stores only what differs from the base. Base features are shared, and a variation feature with the same name replaces the base one. Features are typed (Action, Half Action, Off-Action, Passive, Special), have no auras (anything aura-like is an Action lasting until the end of its next turn), and natural weapon damage follows the size (Small 1d4, Medium 1d6, Large and Giant 2d6 Reach). Armor is flat, repaired, never healed. Undead are immune to Eclipse and use the Undeath wording from Grave Hound.
 
 How to approve: tick the box, and write any change in a line under it. Changes by name (rename a variation, move a PL) are fine.
 
@@ -8,10 +8,10 @@ Notes for applying: legacy single-feature fields (`feature_name` and friends) ar
 
 ## Checklist
 
-- [ ] Approve Bird (19 variations)
-- [ ] Approve Snake (20 variations)
-- [ ] Approve Boar (19 variations)
-- [ ] Approve Wolf (7 variations)
+- [x] Approve Bird (19 variations)
+- [x] Approve Snake (20 variations)
+- [x] Approve Boar (19 variations)
+- [x] Approve Wolf (7 variations)
 
 ## Bird
 
