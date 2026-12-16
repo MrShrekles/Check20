@@ -35,4 +35,4 @@ export function monsterFeatureList(m) {
   return copied ? [...list] : [main, ...list];
 }
 
-if (typeof window !== 'undefined') window.Check20Monster = { legacyMainFeature, monsterFeatureList };
+if (typeof window !== 'undefined') window.Check20Monster = { ...(window.Check20Monster || {}), legacyMainFeature, monsterFeatureList };

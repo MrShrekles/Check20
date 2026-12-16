@@ -62,79 +62,294 @@ body[data-page-title="Monsters"] .monster-card:hover {
 }
 
 /* ═══════════════════════════════════════════════════════════
-   MONSTER CODEX - Codex View rows inside bookOutput
+   MONSTER BOOK - a list and the open monster's page
+   Desktop: two panes under the toolbar; the page never scrolls, the panes do.
+   Phone (860px and under): the list fills the space; an open monster takes the
+   bottom 70% with the list kept above in the other 30% (scripts/monsterbook.js
+   sets .mb-open). While one is open, the tab row and filters step aside.
    ═══════════════════════════════════════════════════════════ */
 
-#bookOutput {
-    display: block !important;
-    width: 100%;
+#tab-monsterbook[hidden] { display: none; }
+
+/* the window is the frame: header, tabs, toolbar, panes */
+body.mb-fixed {
+    height: 100dvh;
+    overflow: hidden;
 }
-
-#bookOutput .spell-grid {
-    width: 100%;
-    box-sizing: border-box;
-    padding: 0.5rem var(--padding);
-    grid-template-columns: repeat(auto-fill, minmax(min(var(--codex-min, 260px), 100%), 1fr));
-}
-
-/* PL / Ph / Mt chips in collapsed head */
-.mb-pl-row {
-    display: inline-flex;
-    gap: 2px;
-    margin-left: auto;
-    flex-shrink: 0;
-}
-
-.mb-seg {
-    font-size: 0.68rem;
-    font-weight: bold;
-    padding: 2px 5px;
-    border-radius: var(--radius-xs);
-    font-family: monospace;
-    letter-spacing: 0.04em;
-}
-
-.mb-seg-pl { background: var(--warm-2);  color: #fff; }
-.mb-seg-ph { background: var(--teal); color: #fff; }
-.mb-seg-mt { background: var(--edge);  color: #fff; border: 1px solid var(--teal-soft); }
-
-/* ── Two-line row head ── */
-.mb-row-head {
-    align-items: flex-start;
-    flex-wrap: nowrap;
-}
-
-.mb-head-content {
-    flex: 1;
-    min-width: 0;
+html:has(body.mb-fixed) { overflow: hidden; }
+body.mb-fixed #footer-placeholder { display: none; }
+body.mb-fixed main {
+    height: calc(100dvh - var(--site-header-h, 60px));
     display: flex;
     flex-direction: column;
-    gap: 0.25rem;
+    min-height: 0;
+}
+body.mb-fixed #monster-tabs { flex: none; }
+body.mb-fixed #tab-monsterbook {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+}
+body.mb-fixed .book-top-bar { position: static; flex: none; }
+
+.mb-layout {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: minmax(280px, 360px) minmax(0, 1fr);
+    gap: var(--space-3);
+    padding: var(--space-2) 0 var(--space-3);
 }
 
-.mb-head-top {
+.mb-list,
+.mb-detail-pane {
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: var(--teal-soft) transparent;
+}
+
+.mb-empty { opacity: .6; padding: var(--space-4); margin: 0; }
+
+/* ── The list ── */
+.mb-list { padding-right: var(--space-1); }
+
+.mb-group-head {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    margin: 0;
+    padding: var(--space-2) var(--space-1) var(--space-1);
+    background: var(--dark);
+    font-size: 0.72rem;
+    font-weight: bold;
+    text-transform: uppercase;
+    letter-spacing: 4px;
+    color: var(--gold);
+    border-bottom: 2px solid var(--green-3);
+}
+
+.mb-group-art {
+    display: block;
+    width: 100%;
+    max-height: 96px;
+    object-fit: cover;
+    margin: var(--space-1) 0;
+    border-radius: var(--radius-md);
+}
+.mb-group-art--top { object-position: top; }
+
+.mb-row {
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: 0.5rem;
-    min-width: 0;
+    gap: var(--space-2);
+    width: 100%;
+    margin: var(--space-1) 0 0;
+    padding: 0.4rem 0.6rem;
+    text-align: left;
+    font: inherit;
+    cursor: pointer;
+    background: var(--surface);
+    color: var(--white);
+    border: 1px solid rgba(255, 255, 255, .07);
+    border-left: 3px solid var(--row-accent, transparent);
+    border-radius: var(--radius-md);
+    transition: background .15s ease, border-color .15s ease;
 }
+.mb-row:hover { background: var(--edge); border-color: var(--gold); }
+.mb-row.active { background: var(--teal); border-color: var(--gold); }
+.mb-row:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
 
-.mb-head-top .spell-row-name {
-    min-width: 0;
+.mb-row-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+
+.mb-row-name {
+    font-weight: bold;
+    font-size: 0.88rem;
+    color: var(--gold);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-    flex: 1;
 }
 
-.mb-head-bottom {
+.mb-row-sub {
+    font-size: 0.7rem;
+    color: var(--text-soft);
+    opacity: .7;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.mb-row-pl {
+    flex: none;
+    font-size: 0.68rem;
+    font-weight: bold;
+    font-family: monospace;
+    padding: 2px 6px;
+    border-radius: var(--radius-pill);
+    background: var(--warm-2);
+    color: var(--text);
+}
+
+.mb-row-size {
+    flex: none;
+    min-width: 1.3rem;
+    text-align: center;
+    font-size: 0.7rem;
+    font-weight: bold;
+    color: var(--text-soft);
+    opacity: .8;
+}
+
+/* ── The open monster ── */
+.mb-detail-pane { padding: 0 var(--space-1) var(--space-4); }
+
+.mb-sticky-bar { display: none; }
+
+.mb-page {
     display: flex;
-    flex-wrap: wrap;
-    gap: 3px;
+    flex-direction: column;
+    gap: var(--space-3);
+    max-width: 880px;
 }
 
-/* Tags in head */
+.mb-hero {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    padding: var(--space-3) var(--space-4);
+    border: 1px solid rgba(255, 255, 255, .08);
+    border-left: 4px solid var(--hero, var(--teal-soft));
+    border-radius: var(--radius-md);
+    background: linear-gradient(120deg, color-mix(in srgb, var(--hero, var(--teal)) 45%, var(--surface)), var(--surface) 85%);
+}
+
+.mb-hero-art {
+    flex: none;
+    width: 84px;
+    height: 84px;
+    object-fit: cover;
+    border-radius: var(--radius-md);
+}
+
+.mb-hero-text { min-width: 0; display: flex; flex-direction: column; gap: var(--space-2); }
+
+.mb-title {
+    margin: 0;
+    font-size: 1.5rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--gold);
+}
+
+.mb-tags { display: flex; flex-wrap: wrap; gap: 4px; }
+
+.mb-vars { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.mb-vars .mb-section-label { margin: 0 var(--space-1) 0 0; }
+
+.mb-var-btn {
+    padding: 4px 10px;
+    font: inherit;
+    font-size: 0.8rem;
+    cursor: pointer;
+    background: var(--surface);
+    color: var(--text-soft);
+    border: 1px solid var(--teal-soft);
+    border-radius: var(--radius-pill);
+}
+.mb-var-btn:hover { border-color: var(--gold); }
+.mb-var-btn.active { background: var(--warm-2); color: var(--text); border-color: var(--gold); }
+
+.mb-tiles { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+
+.mb-tile {
+    flex: 1 1 74px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: var(--space-2) var(--space-1);
+    background: var(--surface);
+    border: 1px solid rgba(255, 255, 255, .08);
+    border-radius: var(--radius-md);
+}
+.mb-tile-v { font-size: 1.4rem; font-weight: bold; color: var(--text); line-height: 1.1; }
+.mb-tile-k { font-size: 0.62rem; text-transform: uppercase; letter-spacing: 0.12em; color: var(--gold); opacity: .8; }
+
+.mb-feature--variation { border-left-color: var(--gold); }
+.mb-feature-tag {
+    font-size: 0.6rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    padding: 1px 5px;
+    border-radius: var(--radius-xs);
+    background: var(--warm-2);
+    color: var(--text);
+}
+
+.mb-editcard { position: relative; }
+body[data-page-title="Monsters"] .mb-detail-pane .monster-card.mb-editcard {
+    width: auto;
+    max-width: 760px;
+    max-height: none;
+    margin: var(--space-2) 0;
+}
+
+/* ── Phone: list above (30%), the open monster below (70%) ── */
+@media (max-width: 860px) {
+    .mb-layout { display: flex; flex-direction: column; gap: var(--space-2); }
+    .mb-list { flex: 1 1 0; }
+    .mb-detail-pane { display: none; }
+
+    #tab-monsterbook.mb-open .mb-list { flex: 3 1 0; }
+    #tab-monsterbook.mb-open .mb-detail-pane {
+        display: block;
+        flex: 7 1 0;
+        border-top: 2px solid var(--gold);
+        background: var(--dark);
+    }
+
+    .mb-sticky-bar {
+        position: sticky;
+        top: 0;
+        z-index: 3;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--space-2);
+        padding: var(--space-1) var(--space-2);
+        margin: 0 calc(-1 * var(--space-1)) var(--space-2);
+        background: var(--surface);
+        border-bottom: 1px solid var(--gold);
+    }
+    .mb-sticky-name {
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        font-weight: bold;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: var(--gold);
+    }
+    .mb-close { flex: none; }
+
+    .mb-hero { padding: var(--space-2) var(--space-3); }
+    .mb-hero-art { width: 56px; height: 56px; }
+    .mb-title { font-size: 1.15rem; }
+
+    /* the monster gets the room: no tab row, no filters, just the search */
+    body.mb-fixed.mb-open #monster-tabs,
+    body.mb-fixed.mb-open .book-top-bar .toolbar-toggle-btn,
+    body.mb-fixed.mb-open .book-top-bar .toolbar-collapsible { display: none; }
+
+    .book-top-bar { max-height: 45dvh; overflow-y: auto; }
+}
+
+/* Tags */
 .mb-tag {
     font-size: 0.6rem;
     padding: 2px 5px;
@@ -665,6 +880,14 @@ body[data-page-title="Monsters"] .monster-card:hover {
     .book-top-bar .toolbar-collapsible { display: flex; }
 }
 
+/* wide: search beside the filters, so the toolbar stays a short band */
+@media (min-width: 861px) {
+    .book-top-bar { flex-direction: row; align-items: flex-start; }
+    .book-top-bar > .book-search { flex: 0 0 240px; }
+    .book-top-bar .toolbar-collapsible { flex: 1 1 auto; min-width: 0; }
+    .book-group-pills { max-height: 5.2rem; overflow-y: auto; scrollbar-width: thin; }
+}
+
 @media (max-width: 680px) {
     .book-top-bar .toolbar-collapsible.open { display: flex; }
 }
@@ -682,6 +905,9 @@ body[data-page-title="Monsters"] .monster-card:hover {
     max-width: 340px;
     min-width: 160px;
 }
+
+/* in the bar itself (a column), so phones show it without opening Filters */
+.book-top-bar > .book-search { flex: none; max-width: none; }
 
 .book-dropdowns,
 .book-actions {
@@ -709,7 +935,7 @@ body[data-page-title="Monsters"] .monster-card:hover {
 .spell-entry[open] .spell-arrow { transform: rotate(90deg); }
 
 /* ===== Type pills, grouped by origin =====
-   Each origin cluster: a colour bar from origin-tokens.css (--pill-accent),
+   Each origin cluster: a color bar from origin-tokens.css (--pill-accent),
    a small origin label, then that origin's types as one segmented control. */
 .book-group-pills {
     display: flex;

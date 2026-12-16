@@ -16,6 +16,7 @@
     <script src="scripts/origin-colors.js" defer></script>
     <script src="scripts/monster-builder.js" defer></script>
     <script type="module" src="scripts/check20/monsterfeatures.js"></script>
+    <script type="module" src="scripts/check20/monstervariations.js"></script>
     <script src="scripts/monsterbook.js" defer></script>
     <script src="scripts/sidebar.js" defer></script>
     <script type="module" src="scripts/check20/fill.js"></script>
@@ -26,7 +27,7 @@
     <script src="scripts/footer.js" defer></script>
 </head>
 
-<body data-page-title="Monsters">
+<body data-page-title="Monsters" class="mb-fixed">
     <div id="header-placeholder"></div>
     <div id="sidebar-placeholder"></div>
 
@@ -86,6 +87,8 @@
         <!-- ===== Monster Book Tab ===== -->
         <div id="tab-monsterbook">
             <div class="book-top-bar codex-toolbar">
+                <!-- Outside the Filters drawer, so a phone always shows it. -->
+                <input type="search" id="bookSearch" class="book-search" placeholder="Search monsters…" oninput="filterBook()">
                 <button class="toolbar-toggle-btn" aria-label="Toggle filters">
                     <span class="toolbar-toggle-left">
                         <span class="toolbar-toggle-pip"></span>
@@ -95,7 +98,6 @@
                 </button>
                 <div class="toolbar-collapsible">
                     <div class="book-controls-row">
-                        <input type="search" id="bookSearch" class="book-search" placeholder="Search monsters…" oninput="filterBook()">
                         <div class="book-dropdowns">
                             <select id="filterBookOrigin" onchange="filterBook()"><option value="">All Origins</option></select>
                             <select id="filterBookSize" onchange="filterBook()"><option value="">Any Size</option></select>
@@ -103,23 +105,18 @@
                         </div>
                         <div class="book-actions">
                             <button class="book-bar-btn" onclick="clearBookFilters()">Clear</button>
-                            <button class="book-bar-btn" id="btnCollapseAll" onclick="toggleCollapseAll()">Collapse All</button>
                             <button class="book-bar-btn" onclick="exportMonsterBook()">↓ JSON</button>
-                        </div>
-                        <div class="codex-size-wrap">
-                            <span>Size</span>
-                            <div class="codex-size-btns" id="codex-size-btns">
-                                <button class="codex-size-btn" data-size="small">S</button>
-                                <button class="codex-size-btn active" data-size="medium">M</button>
-                                <button class="codex-size-btn" data-size="large">L</button>
-                            </div>
                         </div>
                     </div>
                     <div id="filterBookGroup" class="book-group-pills"></div>
                 </div>
             </div>
 
-            <div id="bookOutput" class="monster-grid" style="padding:8px"></div>
+            <!-- The list (left; on a phone, the top) and the open monster's page. -->
+            <div id="bookOutput" class="mb-layout">
+                <nav id="bookList" class="mb-list" aria-label="Monsters"></nav>
+                <section id="bookDetail" class="mb-detail-pane"></section>
+            </div>
         </div>
     </main>
     <div id="footer-placeholder"></div>

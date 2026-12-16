@@ -1,0 +1,84 @@
+/* Monster variations (2026-12-16).
+   A monster may list variations; scripts/check20/monstervariations.js builds
+   the monster as one of them without touching the book's entry. */
+import { readFileSync } from 'node:fs';
+import { resolveVariation, defaultVariationIndex, findVariation } from '../../scripts/check20/monstervariations.js';
+import { monsterFeatureList } from '../../scripts/check20/monsterfeatures.js';
+
+let pass = 0, fail = 0;
+const fails = [];
+function is(actual, expected, what) {
+  const a = JSON.stringify(actual), e = JSON.stringify(expected);
+  if (a === e) { pass++; return; }
+  fail++; fails.push(`${what}\n    expected ${e}\n    got      ${a}`);
+}
+function ok(cond, what) { if (cond) pass++; else { fail++; fails.push(what); } }
+
+const wolf = {
+  name: 'Wolf', pl: 4, size: 'Medium', origin: 'Pure', description: 'A grey hunter.', art: 'wolf.png',
+  check_physical: 3, check_mental: 1,
+  melee_attack: { name: 'Bite (NPC, Medium)', damage: '1d6', damage_type: 'Piercing', equipped: true },
+  features: [{ name: 'Pack Tactics', type: 'Passive', effect: 'Allies help.' }],
+  variations: [
+    { name: 'Wolf', pl: 4, size: 'Medium' },
+    { name: 'Dire Wolf', pl: 8, size: 'Large', look: 'Big as a horse.', damage_type: 'Slashing', art: 'dire.png',
+      features: [{ name: 'Rend', type: 'Action', effect: 'Tear.' }] },
+    { name: 'Wolf Pup', pl: 1, size: 'Tiny', origin: 'Wild' },
+  ],
+};
+const snapshot = JSON.stringify(wolf);
+
+const dire = resolveVariation(wolf, 1);
+is(JSON.stringify(wolf), snapshot, 'resolving does not change the monster');
+ok(dire !== wolf && dire.melee_attack !== wolf.melee_attack, 'the result is a new object with a new attack');
+is([dire.name, dire.pl, dire.size, dire.origin, dire.art], ['Dire Wolf', 8, 'Large', 'Pure', 'dire.png'], 'name, PL, size, origin (kept) and art come from the variation');
+is(dire.description, 'Big as a horse.', 'look replaces the description');
+is(resolveVariation(wolf, 2).description, 'A grey hunter.', 'no look keeps the description');
+is(resolveVariation(wolf, 2).origin, 'Wild', 'a variation origin replaces the origin');
+is(resolveVariation(wolf, 0).art, 'wolf.png', 'no art keeps the monster art');
+
+/* checks re-split to the new PL, keeping the lean (3 of 4 physical) */
+is([dire.check_physical, dire.check_mental], [6, 2], 'PL 8 splits 6 and 2');
+is([resolveVariation(wolf, 2).check_physical, resolveVariation(wolf, 2).check_mental], [1, 0], 'PL 1 splits 1 and 0');
+for (const i of [0, 1, 2]) { const r = resolveVariation(wolf, i); is(r.check_physical + r.check_mental, r.pl, `variation ${i}: the checks sum to PL`); }
+const noPl = resolveVariation({ name: 'X', check_physical: 2, check_mental: 1, variations: [{ name: 'Y', pl: 6 }] }, 0);
+is([noPl.check_physical, noPl.check_mental], [2, 1], 'a monster with no PL keeps its checks');
+
+/* natural NPC weapons follow the size; damage_type overrides */
+is([dire.melee_attack.name, dire.melee_attack.damage, dire.melee_attack.range], ['Bite (NPC, Large)', '2d6', 'Reach'], 'a Bite becomes the Large one with Reach');
+is(dire.melee_attack.damage_type, 'Slashing', 'the variation damage type replaces the attack one');
+is(wolf.melee_attack.damage_type, 'Piercing', 'and the monster keeps its own');
+const pup = resolveVariation(wolf, 2).melee_attack;
+is([pup.name, pup.damage, pup.damage_type, 'range' in pup], ['Bite (NPC, Small)', '1d4', 'Piercing', false], 'Tiny gets the Small bite');
+is(resolveVariation(wolf, 0).melee_attack, wolf.melee_attack, 'the same size leaves the attack alone');
+const giant = resolveVariation({ ...wolf, melee_attack: { name: 'Slam (NPC, Large)', damage: '3d6' }, variations: [{ name: 'G', pl: 9, size: 'Giant' }] }, 0);
+is([giant.melee_attack.name, giant.melee_attack.damage], ['Slam (NPC, Large)', '3d6'], 'Giant keeps a Large weapon and its own dice');
+const other = resolveVariation({ ...wolf, melee_attack: { name: 'Broadsword', damage: '1d6' }, ranged_attack: { name: 'Vile Spit (NPC)', damage: '1d6' } }, 1);
+is([other.melee_attack.name, other.ranged_attack.name], ['Broadsword', 'Vile Spit (NPC)'], 'attacks without a size in the name are left alone');
+
+/* features: the monster's, then the variation's, marked */
+is(dire.features.map(f => f.name), ['Pack Tactics', 'Rend'], 'variation features follow the monster features');
+is(dire.features.map(f => !!f._variation), [false, true], 'only the variation ones are marked');
+is(monsterFeatureList(dire).map(f => f.name), ['Pack Tactics', 'Rend'], 'the feature reader still lists them once');
+is(wolf.features.length, 1, 'the monster feature list is not appended to');
+
+/* default index and find */
+is(defaultVariationIndex(wolf), 0, 'the default is the variation named like the monster');
+is(defaultVariationIndex({ name: 'Dire Wolf', variations: wolf.variations }), 1, 'a monster named like a later variation opens on it');
+is(defaultVariationIndex({ name: 'Nobody', variations: wolf.variations }), 0, 'no match gives 0');
+is(defaultVariationIndex({ name: 'Plain' }), 0, 'no variations gives 0');
+is(findVariation(wolf, 'dire'), 1, 'find is case-insensitive');
+is(findVariation(wolf, 'wolf'), 0, 'find returns the first match');
+is(findVariation(wolf, 'pup'), 2, 'find matches part of a name');
+is(findVariation(wolf, 'zzz'), -1, 'no match is -1');
+is(findVariation({ name: 'Plain' }, 'x'), -1, 'no variations is -1');
+is(resolveVariation({ name: 'Plain' }, 0).name, 'Plain', 'a monster with no variations resolves to itself');
+
+/* wiring */
+const read = f => readFileSync(new URL('../../' + f, import.meta.url), 'utf8');
+ok(read('monster.html').includes('check20/monstervariations.js'), 'the monster page loads the module');
+ok(read('scripts/monsterbook.js').includes('Check20Monster.resolveVariation'), 'the monster book page uses the module');
+
+console.log(`\n  ${pass} passed, ${fail} failed`);
+for (const f of fails) console.log('  FAIL  ' + f);
+process.exit(fail ? 1 : 0);

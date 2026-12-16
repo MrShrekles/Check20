@@ -1,7 +1,6 @@
 // ===== Monster Book =====
 let bookData = [];
 let bookFiltered = [];
-const bookCollapsed = new Set();
 let activeGroupFilter = "";
 let bookEditMode = false;
 const STORAGE_KEY          = "monsterbook_custom";
@@ -43,11 +42,23 @@ async function loadMonsterBook() {
         bookData = [...base, ...custom];
         bookFiltered = [...bookData];
         populateBookFilters();
-        renderBook();
+        renderBookList();
+        initialSelection();
     } catch (e) {
         console.error("Failed to load monsterbook.json:", e);
-        document.getElementById("bookOutput").innerHTML = "<p>Failed to load monster book.</p>";
+        document.getElementById("bookList").innerHTML = `<p class="mb-empty">Failed to load monster book.</p>`;
     }
+}
+
+// A hash (#dire_wolf) or ?open=Name from search opens that monster; otherwise
+// the desktop opens the first one and a phone opens none.
+function initialSelection() {
+    const hash = decodeURIComponent(location.hash.slice(1));
+    const open = new URLSearchParams(location.search).get("open");
+    if ((hash && openMonsterByName(hash, { hash: false })) || (open && openMonsterByName(open, { hash: false }))) return;
+    bookSel = null;
+    if (!PHONE.matches && bookOrder.length) selectMonster(bookOrder[0], { hash: false });
+    else { renderDetail(); syncOpenState(); }
 }
 
 // ── Monster types grouped by origin ──────────────────────────────────────────
@@ -145,12 +156,30 @@ function clearBookFilters() {
     filterBook();
 }
 
+// The page: a list of every monster (left) and the open monster's page (right).
+// On a phone the open page takes the bottom of the screen and the list stays above.
+let bookSel = null;     // the book's own entry for the open monster
+let bookVar = 0;        // which of its variations is showing
+let bookOrder = [];     // the listed monsters, in list order
+const PHONE = window.matchMedia("(max-width: 860px)");
+
+const bookEsc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const bookSlug = name => (typeof codexSlug === "function" ? codexSlug(name) : String(name || "").toLowerCase().replace(/[^a-z0-9]+/g, "_"));
+const SIZE_LETTER = { Tiny: "T", Small: "S", Medium: "M", Large: "L", Giant: "G", Monolithic: "Mo" };
+const variationsOf = m => (Array.isArray(m?.variations) ? m.variations : []);
+const resolveBook = (m, i) => variationsOf(m).length ? window.Check20Monster.resolveVariation(m, i) : m;
+
+function bookQuery() {
+    return (document.getElementById("bookSearch")?.value || "").trim().toLowerCase();
+}
+
 function filterBook() {
-    const q  = document.getElementById("bookSearch").value.toLowerCase();
+    const q  = bookQuery();
     const oF = document.getElementById("filterBookOrigin")?.value || "";
     const sF = document.getElementById("filterBookSize")?.value   || "";
     const rF = document.getElementById("filterBookRarity")?.value || "";
 
+    // the whole entry is searched, so variation and feature names match too
     bookFiltered = bookData.filter(m => {
         if (q              && !JSON.stringify(m).toLowerCase().includes(q)) return false;
         if (activeGroupFilter && (m._group || "") !== activeGroupFilter)    return false;
@@ -159,21 +188,12 @@ function filterBook() {
         if (rF             && (m.rarity || "") !== rF)                      return false;
         return true;
     });
-    renderBook();
-}
-
-function toggleCollapseAll() {
-    const btn = document.getElementById("btnCollapseAll");
-    const allKeys = [...new Set(bookFiltered.map(m => m._group || m.origin || "Other"))];
-    const anyExpanded = allKeys.some(k => !bookCollapsed.has(k));
-    if (anyExpanded) {
-        allKeys.forEach(k => bookCollapsed.add(k));
-        if (btn) btn.textContent = "Expand All";
-    } else {
-        bookCollapsed.clear();
-        if (btn) btn.textContent = "Collapse All";
-    }
-    renderBook();
+    renderBookList();
+    if (!PHONE.matches) {
+        if (!bookFiltered.length) { bookSel = null; renderDetail(); }
+        else if (!bookFiltered.includes(bookSel)) selectMonster(bookOrder[0], { hash: false });
+        else markActiveRow(false);
+    } else if (bookSel) markActiveRow(false);
 }
 
 /* Art over a type's header (S21). Pictures in assets/, web copies where big. */
@@ -182,10 +202,11 @@ const GROUP_ART = {
     Dragon: { src: "assets/web/images/Check20%20Dragons%202.webp", alt: "Dragons", top: true },
 };
 
-function renderBook() {
-    const out = document.getElementById("bookOutput");
+function renderBookList() {
+    const list = document.getElementById("bookList");
+    bookOrder = [];
     if (!bookFiltered.length) {
-        out.innerHTML = `<p style="opacity:0.5">No monsters found.</p>`;
+        list.innerHTML = `<p class="mb-empty">No monsters found.</p>`;
         return;
     }
 
@@ -196,34 +217,28 @@ function renderBook() {
         groups.get(key).push(m);
     });
 
-    const sortedKeys = [...groups.keys()].sort(compareGroups);
-
-    out.innerHTML = "";
-
-    const grid = document.createElement("div");
-    grid.className = "spell-grid";
-
-    sortedKeys.forEach(key => {
+    list.innerHTML = "";
+    [...groups.keys()].sort(compareGroups).forEach(key => {
+        const sec = document.createElement("section");
+        sec.className = "mb-group";
         const header = document.createElement("h3");
-        header.className = "spell-group-header";
-        const count = groups.get(key).length;
-        header.textContent = `${key}  (${count})`;
+        header.className = "mb-group-head";
+        header.textContent = `${key}  (${groups.get(key).length})`;
+        sec.appendChild(header);
         const art = GROUP_ART[key];
         if (art) {
             const img = document.createElement("img");
-            img.className = "page-art" + (art.top ? " page-art--top" : "");
+            img.className = "mb-group-art" + (art.top ? " mb-group-art--top" : "");
             img.src = art.src;
             img.alt = art.alt;
             img.loading = "lazy";
             img.decoding = "async";
-            grid.appendChild(img);
+            sec.appendChild(img);
         }
-        grid.appendChild(header);
-
-        groups.get(key).forEach(m => grid.appendChild(createBookRow(m)));
+        groups.get(key).forEach(m => { bookOrder.push(m); sec.appendChild(createBookRow(m)); });
+        list.appendChild(sec);
     });
-
-    out.appendChild(grid);
+    markActiveRow(false);
 }
 
 function groupAccentColor(group) {
@@ -237,13 +252,106 @@ function groupAccentColor(group) {
     return `hsl(${hue}, 55%, 30%)`;
 }
 
-function createBookRow(m) {
-    const row = document.createElement("div");
-    row.className = "spell-row";
-    const accent = m.origin ? originColor(m.origin) : groupAccentColor(m._group);
-    if (accent) row.style.setProperty('--row-accent', accent);
+const accentOf = m => (m.origin ? originColor(m.origin) : groupAccentColor(m._group)) || "";
 
-    // ── Collapsed head ──
+function createBookRow(m) {
+    const row = document.createElement("button");
+    row.type = "button";
+    row.className = "mb-row";
+    row._monster = m;
+    const accent = accentOf(m);
+    if (accent) row.style.setProperty("--row-accent", accent);
+    const nVar = variationsOf(m).length;
+    const sub = [m.origin && originLabel(m.origin), m.rarity, nVar ? `${nVar} variation${nVar === 1 ? "" : "s"}` : ""].filter(Boolean).join(" · ");
+    row.innerHTML = `
+        <span class="mb-row-main">
+            <span class="mb-row-name">${bookEsc(m.name)}${m._custom ? ' <span class="mb-custom-badge">custom</span>' : ""}</span>
+            <span class="mb-row-sub">${bookEsc(sub)}</span>
+        </span>
+        ${m.pl != null ? `<span class="mb-row-pl">PL ${bookEsc(m.pl)}</span>` : ""}
+        ${m.size ? `<span class="mb-row-size" title="${bookEsc(m.size)}">${bookEsc(SIZE_LETTER[m.size] || m.size[0])}</span>` : ""}`;
+    row.addEventListener("click", () => selectMonster(m));
+    return row;
+}
+
+/* Which variation a monster opens on: the one a search names, else its own. */
+function landingVariation(m) {
+    const q = bookQuery();
+    if (q && variationsOf(m).length && !String(m.name).toLowerCase().includes(q)) {
+        const i = window.Check20Monster.findVariation(m, q);
+        if (i >= 0) return i;
+    }
+    return window.Check20Monster.defaultVariationIndex(m);
+}
+
+function markActiveRow(scroll) {
+    const list = document.getElementById("bookList");
+    let active = null;
+    list.querySelectorAll(".mb-row").forEach(r => {
+        const on = r._monster === bookSel;
+        r.classList.toggle("active", on);
+        if (on) active = r;
+    });
+    if (!active || !scroll) return;
+    const head = list.querySelector(".mb-group-head")?.offsetHeight || 0;
+    const r = active.getBoundingClientRect(), b = list.getBoundingClientRect();
+    if (r.top < b.top + head) list.scrollTop += r.top - b.top - head;
+    else if (r.bottom > b.bottom) list.scrollTop += r.bottom - b.bottom;
+}
+
+/* The tab's open state: on a phone it gives the page the bottom of the screen
+   and hides the tab row and filters; desktop always shows both panes. */
+function syncOpenState() {
+    const open = !!bookSel;
+    document.getElementById("tab-monsterbook")?.classList.toggle("mb-open", open);
+    document.body.classList.toggle("mb-open", open);
+}
+
+function selectMonster(m, opts = {}) {
+    if (!m) return;
+    bookSel = m;
+    bookVar = opts.vi != null ? opts.vi : landingVariation(m);
+    renderDetail();
+    syncOpenState();
+    markActiveRow(true);
+    if (opts.hash !== false) history.replaceState(null, "", "#" + bookSlug(m.name));
+}
+
+function closeMonster() {
+    bookSel = null;
+    renderDetail();
+    syncOpenState();
+    markActiveRow(false);
+    history.replaceState(null, "", location.pathname + location.search);
+}
+
+/* Open a monster by name (or by a variation's name); true if the book has it. */
+function openMonsterByName(name, opts = {}) {
+    const want = String(name || "").trim().toLowerCase();
+    if (!want) return false;
+    let found = bookData.find(b => String(b.name).toLowerCase() === want);
+    if (found) { selectMonster(found, opts); return true; }
+    for (const b of bookData) {
+        const i = variationsOf(b).findIndex(v => String(v.name).toLowerCase() === want);
+        if (i >= 0) { selectMonster(b, { ...opts, vi: i }); return true; }
+    }
+    found = bookData.find(b => bookSlug(b.name) === bookSlug(name));
+    if (found) { selectMonster(found, opts); return true; }
+    return false;
+}
+
+function renderDetail(keepScroll) {
+    const pane = document.getElementById("bookDetail");
+    const scroll = keepScroll ? pane.scrollTop : 0;
+    if (!bookSel) {
+        pane.innerHTML = `<p class="mb-empty">${bookFiltered.length ? "Pick a monster from the list." : "No monsters found."}</p>`;
+        return;
+    }
+    const base = bookSel;
+    const vars = variationsOf(base);
+    if (bookVar >= vars.length) bookVar = 0;
+    const m = resolveBook(base, bookVar);
+
     const moveParts = [];
     if (m.walk)  moveParts.push(`Walk ${m.walk}ft`);
     if (m.fly)   moveParts.push(`Fly ${m.fly}ft`);
@@ -251,98 +359,119 @@ function createBookRow(m) {
     if (m.climb) moveParts.push(`Climb ${m.climb}ft`);
     const moveText = moveParts.join(" · ") || "-";
 
-    const plHTML = m.pl != null ? `
-        <span class="mb-pl-row">
-            <span class="mb-seg mb-seg-pl">PL ${m.pl}</span>
-            ${m.check_physical != null ? `<span class="mb-seg mb-seg-ph">Ph ${m.check_physical}</span>` : ""}
-            ${m.check_mental   != null ? `<span class="mb-seg mb-seg-mt">Mt ${m.check_mental}</span>`   : ""}
-        </span>` : "";
+    const pl = m.pl != null ? Number(m.pl) : null;
+    const tiles = [];
+    if (pl != null) tiles.push(["PL", pl], ["Wounds", pl * pl]);
+    if (m.check_physical != null) tiles.push(["Physical", m.check_physical]);
+    if (m.check_mental != null) tiles.push(["Mental", m.check_mental]);
+    if (pl != null) tiles.push(["Actions", Math.max(1, Math.ceil(pl / 4))]);
 
-    const head = document.createElement("div");
-    head.className = "spell-row-head mb-row-head";
-    head.innerHTML = `
-        <span class="spell-row-arrow">▶</span>
-        <div class="mb-head-content">
-            <div class="mb-head-top">
-                <span class="spell-row-name">${m.name}${m._custom ? ' <span class="mb-custom-badge">custom</span>' : ""}</span>
-                ${plHTML}
-            </div>
-            <div class="mb-head-bottom">
-                ${m._group  ? `<span class="mb-tag mb-tag-group">${m._group}</span>`   : ""}
-                ${m.origin  ? `<span class="mb-tag mb-tag-origin">${m.origin}</span>`  : ""}
-                ${m.rarity  ? `<span class="mb-tag mb-tag-rarity">${m.rarity}</span>`  : ""}
-                ${m.size    ? `<span class="mb-tag mb-tag-size">${m.size}</span>`       : ""}
-                ${m.silver  ? `<span class="mb-tag mb-tag-silver" title="Silvered weapons matter to this creature">🜛 Silver</span>` : ""}
-            </div>
-        </div>`;
-
-    head.addEventListener("click", () => {
-        const open = row.classList.toggle("open");
-        head.querySelector(".spell-row-arrow").textContent = open ? "▼" : "▶";
-    });
-
-    // ── Expanded detail ──
     const meleeAtk  = m.melee  || m.melee_attack  || null;
     const rangedAtk = m.ranged || m.ranged_attack || null;
     const spellAtk  = m.spell  || null;
     const attackLine = (atk, label) => atk?.name
-        ? `<div class="mb-attack"><strong>${label}:</strong> ${atk.name}${atk.damage ? ` - ${atk.damage}` : ""}${(atk.type || atk.damage_type) ? ` <em>${atk.type || atk.damage_type}</em>` : ""}</div>`
+        ? `<div class="mb-attack"><strong>${label}:</strong> ${bookEsc(atk.name)}${atk.damage ? ` - ${bookEsc(atk.damage)}` : ""}${(atk.type || atk.damage_type) ? ` <em>${bookEsc(atk.type || atk.damage_type)}</em>` : ""}${atk.range === "Reach" ? ` <em>Reach</em>` : ""}</div>`
         : "";
 
-    const featList = getFeatureList(m);
-
-    const featuresHTML = featList.length ? featList.map(f => {
+    const featuresHTML = getFeatureList(m).map(f => {
         const meta = [f.type, f.range].filter(Boolean).join(" · ");
-        return `<div class="mb-feature">
-            <div class="mb-feature-head"><strong>${f.name}</strong>${meta ? `<span class="mb-feature-meta">${meta}</span>` : ""}</div>
+        return `<div class="mb-feature${f._variation ? " mb-feature--variation" : ""}">
+            <div class="mb-feature-head"><strong>${bookEsc(f.name)}</strong>${meta ? `<span class="mb-feature-meta">${bookEsc(meta)}</span>` : ""}${f._variation ? `<span class="mb-feature-tag">this variation</span>` : ""}</div>
             <p class="mb-feature-body">${parseLinks(f.effect || "")}</p>
         </div>`;
-    }).join("") : "";
+    }).join("");
 
     const spellsHTML = Array.isArray(m.spells) && m.spells.length ? `
         <div class="mb-section-label">Spells · MN: ${m.check_mental != null ? m.check_mental * 2 : "-"}</div>
         ${m.spells.map(s => `
             <details class="mb-spell-entry">
-                <summary><span class="spell-arrow">▶</span> <strong>${s.name}</strong> <span class="mb-spell-meta">${[s.manner, s.transmission].filter(Boolean).join(" · ")}</span></summary>
+                <summary><span class="spell-arrow">▶</span> <strong>${bookEsc(s.name)}</strong> <span class="mb-spell-meta">${bookEsc([s.manner, s.transmission].filter(Boolean).join(" · "))}</span></summary>
                 <ul class="mb-spell-effects">
-                    ${(s.effects || []).map(e => `<li><span class="mb-intent">${e.intent}${e.cost ? ` (${e.cost} MN)` : ""}</span> - ${[e.range, e.damage ? e.damage + (e.type ? " " + e.type : "") : ""].filter(Boolean).join(" · ")}${e.effect ? ": " + parseLinks(e.effect) : ""}</li>`).join("")}
+                    ${(s.effects || []).map(e => `<li><span class="mb-intent">${bookEsc(e.intent)}${e.cost ? ` (${bookEsc(e.cost)} MN)` : ""}</span> - ${bookEsc([e.range, e.damage ? e.damage + (e.type ? " " + e.type : "") : ""].filter(Boolean).join(" · "))}${e.effect ? ": " + parseLinks(e.effect) : ""}</li>`).join("")}
                 </ul>
             </details>`).join("")}` : "";
 
-    const detail = document.createElement("div");
-    detail.className = "spell-row-detail";
-    detail.innerHTML = `
-        <div class="mb-detail">
-            <div class="mb-meta-row">
-                <span><strong>Move:</strong> ${moveText}</span>
-                ${m.environment ? `<span><strong>Env:</strong> ${m.environment}</span>`         : ""}
-                ${m.behavior    ? `<span><strong>Behavior:</strong> ${m.behavior}</span>`   : ""}
-                ${m.lairType    ? `<span><strong>Lair:</strong> ${m.lairType}</span>`       : ""}
-                ${m.motivation  ? `<span><strong>Motif:</strong> ${m.motivation}</span>`    : ""}
-            </div>
-            ${m.description ? `<p class="mb-description">${parseLinks(m.description)}</p>` : ""}
-            ${(meleeAtk?.name || rangedAtk?.name || spellAtk?.name) ? `<div class="mb-attacks">${attackLine(meleeAtk, "Melee")}${attackLine(rangedAtk, "Ranged")}${attackLine(spellAtk, "Spell")}</div>` : ""}
-            ${featuresHTML ? `<div class="mb-features">${featuresHTML}</div>` : ""}
-            ${spellsHTML   ? `<div class="mb-spells">${spellsHTML}</div>`     : ""}
-            ${m.lore ? `<p class="mb-lore">${parseLinks(m.lore)}</p>` : ""}
-            <div class="mb-actions">
-                <button class="btn-edit-row">⚙</button>
-                ${m._custom ? `<button class="btn-remove btn-delete-row">Delete</button>` : ""}
-                <button class="btn-chat-card">✦ Chat</button>
-                <button class="btn-roll20-card">⬡ Roll20</button>
-            </div>
-        </div>`;
+    const tags = [
+        m._group  ? `<span class="mb-tag mb-tag-group">${bookEsc(m._group)}</span>`   : "",
+        m.origin  ? `<span class="mb-tag mb-tag-origin">${bookEsc(m.origin)}</span>`  : "",
+        m.rarity  ? `<span class="mb-tag mb-tag-rarity">${bookEsc(m.rarity)}</span>`  : "",
+        m.size    ? `<span class="mb-tag mb-tag-size">${bookEsc(m.size)}</span>`      : "",
+        m.silver  ? `<span class="mb-tag mb-tag-silver" title="Silvered weapons matter to this creature">🜛 Silver</span>` : "",
+        m._custom ? `<span class="mb-tag mb-tag-size">custom</span>` : "",
+    ].join("");
 
-    detail.querySelector(".btn-edit-row").addEventListener("click", () => openCardEdit(row, m));
-    if (m._custom) {
-        detail.querySelector(".btn-delete-row").addEventListener("click", () => deleteCustomMonster(m.name));
+    pane.innerHTML = `
+        <div class="mb-sticky-bar">
+            <span class="mb-sticky-name">${bookEsc(m.name)}</span>
+            <button type="button" class="mb-close">Close</button>
+        </div>
+        <article class="mb-page" style="--hero:${bookEsc(accentOf(m))}">
+            <header class="mb-hero">
+                ${m.art ? `<img class="mb-hero-art" src="${bookEsc(m.art)}" alt="" onerror="this.remove()">` : ""}
+                <div class="mb-hero-text">
+                    <h2 class="mb-title">${bookEsc(m.name)}</h2>
+                    <div class="mb-tags">${tags}</div>
+                </div>
+            </header>
+            ${vars.length ? `<div class="mb-vars"><span class="mb-section-label">Variations</span>${vars.map((v, i) =>
+                `<button type="button" class="mb-var-btn${i === bookVar ? " active" : ""}" data-vi="${i}" aria-pressed="${i === bookVar}">${bookEsc(v.name)}</button>`).join("")}</div>` : ""}
+            ${tiles.length ? `<div class="mb-tiles">${tiles.map(([k, v]) => `<div class="mb-tile"><span class="mb-tile-v">${bookEsc(v)}</span><span class="mb-tile-k">${k}</span></div>`).join("")}</div>` : ""}
+            <div class="mb-detail">
+                <div class="mb-meta-row">
+                    <span><strong>Move:</strong> ${moveText}</span>
+                    ${m.environment ? `<span><strong>Env:</strong> ${bookEsc(m.environment)}</span>`       : ""}
+                    ${m.behavior    ? `<span><strong>Behavior:</strong> ${bookEsc(m.behavior)}</span>`     : ""}
+                    ${m.lairType    ? `<span><strong>Lair:</strong> ${bookEsc(m.lairType)}</span>`         : ""}
+                    ${m.motivation  ? `<span><strong>Motif:</strong> ${bookEsc(m.motivation)}</span>`      : ""}
+                </div>
+                ${m.description ? `<p class="mb-description">${parseLinks(m.description)}</p>` : ""}
+                ${(meleeAtk?.name || rangedAtk?.name || spellAtk?.name) ? `<div class="mb-attacks">${attackLine(meleeAtk, "Melee")}${attackLine(rangedAtk, "Ranged")}${attackLine(spellAtk, "Spell")}</div>` : ""}
+                ${featuresHTML ? `<div class="mb-features">${featuresHTML}</div>` : ""}
+                ${spellsHTML   ? `<div class="mb-spells">${spellsHTML}</div>`     : ""}
+                ${m.lore ? `<p class="mb-lore">${parseLinks(m.lore)}</p>` : ""}
+                <div class="mb-actions">
+                    <button class="btn-edit-row">⚙</button>
+                    ${base._custom ? `<button class="btn-remove btn-delete-row">Delete</button>` : ""}
+                    <button class="btn-chat-card">✦ Chat</button>
+                    <button class="btn-roll20-card">⬡ Roll20</button>
+                </div>
+            </div>
+        </article>`;
+
+    pane.querySelector(".mb-close").addEventListener("click", closeMonster);
+    pane.querySelectorAll(".mb-var-btn").forEach(b => b.addEventListener("click", () => {
+        bookVar = Number(b.dataset.vi);
+        renderDetail(true);
+    }));
+    pane.querySelector(".btn-edit-row").addEventListener("click", () => {
+        const card = document.createElement("div");
+        card.className = "monster-card mb-editcard";
+        pane.innerHTML = "";
+        pane.appendChild(card);
+        openCardEdit(card, base);
+    });
+    if (base._custom) {
+        pane.querySelector(".btn-delete-row").addEventListener("click", () => deleteCustomMonster(base.name));
     }
-    detail.querySelector(".btn-chat-card").addEventListener("click", function () { copyMonsterForChat(m, this); });
-    detail.querySelector(".btn-roll20-card").addEventListener("click", function () { copyMonsterForRoll20(m, this); });
+    pane.querySelector(".btn-chat-card").addEventListener("click", function () { copyMonsterForChat(m, this); });
+    pane.querySelector(".btn-roll20-card").addEventListener("click", function () { copyMonsterForRoll20(m, this); });
+    pane.scrollTop = scroll;
+}
 
-    row.appendChild(head);
-    row.appendChild(detail);
-    return row;
+/* Arrow Up/Down in the list moves the selection (desktop). */
+function bookArrowKey(e) {
+    if ((e.key !== "ArrowDown" && e.key !== "ArrowUp") || PHONE.matches || e.altKey || e.ctrlKey || e.metaKey) return;
+    if (document.getElementById("tab-monsterbook")?.hidden || !bookOrder.length) return;
+    const t = e.target;
+    if (t.closest?.("textarea, select, #bookDetail") || (t.tagName === "INPUT" && t.id !== "bookSearch")) return;
+    e.preventDefault();
+    const i = bookOrder.indexOf(bookSel);
+    const next = bookOrder[Math.max(0, Math.min(bookOrder.length - 1, i + (e.key === "ArrowDown" ? 1 : -1)))];
+    if (!next || next === bookSel) return;
+    selectMonster(next);
+    if (t.classList?.contains("mb-row")) {
+        [...document.querySelectorAll("#bookList .mb-row")].find(r => r._monster === next)?.focus({ preventScroll: true });
+    }
 }
 
 // ===== Monster Link Utilities =====
@@ -683,7 +812,7 @@ function openCardEdit(card, m) {
     });
 
     // ── Cancel / cog ─────────────────────────────────────────────────────────
-    const cancel = () => { card.classList.remove("editing"); card.replaceWith(createBookCard(m)); };
+    const cancel = () => renderDetail();
     q(".card-edit-cog").addEventListener("click", cancel);
     q(".ce-cancel").addEventListener("click", cancel);
 
@@ -747,10 +876,14 @@ function openCardEdit(card, m) {
             melee_attack:   meleeName  ? { name: meleeName,  damage: get(".ce-melee-damage"),  damage_type: get(".ce-melee-type")  } : undefined,
             ranged_attack:  rangedName ? { name: rangedName, damage: get(".ce-ranged-damage"), damage_type: get(".ce-ranged-type") } : undefined,
             features:       features.length ? features : undefined,
+            // a custom entry is saved whole, so it keeps what this editor has no field for
+            variations:     m._custom ? m.variations : undefined,
+            art:            m._custom ? m.art : undefined,
+            lairType:       m._custom ? m.lairType : undefined,
+            spell:          m._custom ? m.spell : undefined,
+            spells:         m._custom ? m.spells : undefined,
         };
         Object.keys(entry).forEach(k => { if (entry[k] === undefined) delete entry[k]; });
-
-        card.classList.remove("editing");
 
         if (m._custom) {
             const custom = getCustomEntries();
@@ -762,7 +895,7 @@ function openCardEdit(card, m) {
             if (bi !== -1) bookData[bi] = bookEntry;
             const fi = bookFiltered.findIndex(e => e._custom && e.name === m.name);
             if (fi !== -1) bookFiltered[fi] = bookEntry;
-            card.replaceWith(createBookCard(bookEntry));
+            bookSel = bookEntry;
         } else {
             const existing = bookData.find(e => !e._custom && e.name === m.name) || {};
             const merged = { ...existing, ...entry };
@@ -774,8 +907,11 @@ function openCardEdit(card, m) {
             if (bi !== -1) bookData[bi] = merged;
             const fi = bookFiltered.findIndex(e => !e._custom && e.name === m.name);
             if (fi !== -1) bookFiltered[fi] = merged;
-            card.replaceWith(createBookCard(merged));
+            bookSel = merged;
         }
+        renderBookList();
+        renderDetail();
+        history.replaceState(null, "", "#" + bookSlug(bookSel.name));
     });
 }
 
@@ -879,21 +1015,19 @@ function addToBookFromGenerator(mon) {
     saveCustomEntries(custom);
 
     if (bookData.length > 0) {
-        bookData.push({ ...entry, _custom: true });
+        const added = { ...entry, _custom: true };
+        bookData.push(added);
         bookFiltered = [...bookData];
-        renderBook();
+        renderBookList();
+        selectMonster(added);
     }
 
     showTab("monsterbook");
-
-    requestAnimationFrame(() => {
-        document.getElementById("bookOutput").lastElementChild?.scrollIntoView({ behavior: "smooth" });
-    });
 }
 window.addToBookFromGenerator = addToBookFromGenerator;
 
 document.addEventListener('DOMContentLoaded', () => {
-    initCodexSize();
+    document.body.classList.add("mb-fixed");
     loadMonsterBook();
 
     // ===== Monster Link Tooltip & Navigation =====
@@ -932,23 +1066,13 @@ document.addEventListener('DOMContentLoaded', () => {
         tip.style.top  = `${Math.min(y, window.innerHeight - (tip.offsetHeight || 120) - 8)}px`;
     }
 
-    const out = document.getElementById("bookOutput");
+    const out = document.getElementById("bookDetail");
 
+    // a monster link opens that monster
     out.addEventListener("click", e => {
         const link = e.target.closest(".monster-link");
         if (!link) return;
-        const name = link.dataset.target;
-        for (const card of out.querySelectorAll(".monster-card")) {
-            const title = card.querySelector(".title");
-            if (title && title.textContent.trim().startsWith(name)) {
-                card.scrollIntoView({ behavior: "smooth", block: "center" });
-                card.classList.remove("monster-highlight");
-                void card.offsetWidth;
-                card.classList.add("monster-highlight");
-                setTimeout(() => card.classList.remove("monster-highlight"), 1800);
-                return;
-            }
-        }
+        if (openMonsterByName(link.dataset.target)) tip.style.display = "none";
     });
 
     out.addEventListener("mouseover", e => {
@@ -961,6 +1085,17 @@ document.addEventListener('DOMContentLoaded', () => {
     out.addEventListener("mouseout", e => {
         if (!e.relatedTarget?.closest?.(".monster-link")) tip.style.display = "none";
     });
+
+    document.addEventListener("keydown", bookArrowKey);
+    window.addEventListener("hashchange", () => {
+        const h = decodeURIComponent(location.hash.slice(1));
+        if (h && bookSel && bookSlug(bookSel.name) !== bookSlug(h)) openMonsterByName(h, { hash: false });
+    });
+    // a window that crosses the phone width: a desktop never sits with nothing open
+    PHONE.addEventListener("change", () => {
+        if (!PHONE.matches && !bookSel && bookOrder.length) selectMonster(bookOrder[0], { hash: false });
+        syncOpenState();
+    });
 });
 
 // ===== Tab switching =====
@@ -970,5 +1105,8 @@ function showTab(tab) {
     document.querySelectorAll("#monster-tabs .tab-btn").forEach(btn => {
         btn.classList.toggle("active", btn.dataset.tab === tab);
     });
+    // the book fills the window with two panes; the generator is a plain page
+    document.body.classList.toggle("mb-fixed", tab === "monsterbook");
+    document.body.classList.toggle("mb-open", tab === "monsterbook" && !!bookSel);
     if (tab === "monsterbook" && !bookData.length) loadMonsterBook();
 }
