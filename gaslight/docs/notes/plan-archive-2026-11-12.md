@@ -139,8 +139,8 @@ Design picks below were settled with the Narrator on 2026-11-09.
 - [ ] `/shared` module (tree below)
 - [ ] Website loads `tokens.css`; `main.css` keeps its old names as aliases, then drops them (batch 9 left this: `main.css` and 17 site pages have the user's uncommitted edits, and `--gold` needs a ruling; alias block ready in gaslight/docs/notes/B9-style.md)
 - [x] Companion loads Playfair Display; `sheet.css` and `sidebar.css` move to `--space-*` (batch 9, 2026-11-11)
-- [ ] One radius scale and one set of status colours across the website, VTT and Companion (batch 9: radius done on VTT and Companion; status colours partly, rest wait on rulings in B9-style.md; website waits on main.css)
-- [ ] Sweep dead CSS (old Companion modals, old-name aliases); light theme check of the generator colours and chat cards (batch 17: about 960 dead lines swept; old-name aliases wait for the website to load tokens.css; light theme check is by hand)
+- [ ] One radius scale and one set of status colors across the website, VTT and Companion (batch 9: radius done on VTT and Companion; status colors partly, rest wait on rulings in B9-style.md; website waits on main.css)
+- [ ] Sweep dead CSS (old Companion modals, old-name aliases); light theme check of the generator colors and chat cards (batch 17: about 960 dead lines swept; old-name aliases wait for the website to load tokens.css; light theme check is by hand)
 
 **Housekeeping**
 - [ ] G2.7 Hand checks, two browsers and two devices (the Narrator's)
@@ -154,7 +154,7 @@ Design picks below were settled with the Narrator on 2026-11-09.
 
 Goal: the character sheet carries the same information and behaves the same on all three. Function
 first; the look may differ between pointer and touch, but blends toward one style. The player's
-custom colours stay and work in both apps.
+custom colors stay and work in both apps.
 
 Direction: the VTT's sheet modules become the one sheet, moved into `scripts/check20/sheet/` one
 section at a time and mounted by both apps. The Companion keeps its own navigation and touch
@@ -163,7 +163,7 @@ layout and is the master for content. Paper is drawn from the same shared code.
 Section map for all three: **Play** (Checks, Health, Conditions, Recovery), **Features** (species,
 class, path, talent, Resources, Other Gains), **Inventory** (Equipped, Pack), **Spells**,
 **Progression** (Experience, Path, Talent, Custom Gains), **Bio** (Name, Species, details, Wealth,
-Notes, species lore, colours), **Rules**. The room side (Chat, Journal, Party) stays each app's own;
+Notes, species lore, colors), **Rules**. The room side (Chat, Journal, Party) stays each app's own;
 only the cards and Loyalty & NPCs are shared. Level and Specialization are gone everywhere.
 
 Done 2026-11-09, not yet checked by hand:
@@ -171,7 +171,7 @@ Done 2026-11-09, not yet checked by hand:
   the host contract (`host.js`) and the audit. Notes: gaslight/docs/notes/one-sheet-stage0.md
 - [x] Paper sheet rebuilt on the shared code: filled and blank, reference pages from the data files,
   Print sheet in both apps' Bio, one-time import of old paper saves. Notes: gaslight/docs/notes/paper-sheet.md
-- [x] Character colours: picker in the VTT's Bio, eight presets in both apps, one shared rule with a
+- [x] Character colors: picker in the VTT's Bio, eight presets in both apps, one shared rule with a
   readability clamp (`scripts/check20/accent.js`). Notes: gaslight/docs/notes/character-colours.md
 
 Next, in order:
@@ -179,7 +179,7 @@ Next, in order:
 | # | Stage | Tag |
 |---|---|---|
 | S1 | [x] Close the gap list. VTT gains: Other Gains, Custom Gains, Loyalty & NPCs, Press On and Long Rest descriptions, an item's move bonus. Companion gains: Movement and Low Light readouts, Heal, condition durations, a Wealth field, species lore. Fix the Narrator view's check totals (they leave out step grants). Spell it **Armor** everywhere, never Armour: UI text, labels, paper, docs (code identifiers may stay). **Done 2026-11-10**, mostly checked by hand by the user 2026-11-10; notes: gaslight/docs/notes/one-sheet-s1.md | [routine] |
-| S2 | [x] **Live two-way character sync.** Any change to a character, made in the VTT or the Companion, shows in the other within a couple of seconds, including with both open at once: inventory, colours, features, bio, notes, not only vitals. Per-field merge with a per-field timestamp so two edits to different fields both survive; one listener on the player's own cloud character per app; writes debounced. Covers the character picker and cloud create for a character made at the table (was batch 15). **Done 2026-11-10**, mostly checked by hand by the user 2026-11-10; notes: gaslight/docs/notes/one-sheet-s2.md | [hard] |
+| S2 | [x] **Live two-way character sync.** Any change to a character, made in the VTT or the Companion, shows in the other within a couple of seconds, including with both open at once: inventory, colors, features, bio, notes, not only vitals. Per-field merge with a per-field timestamp so two edits to different fields both survive; one listener on the player's own cloud character per app; writes debounced. Covers the character picker and cloud create for a character made at the table (was batch 15). **Done 2026-11-10**, mostly checked by hand by the user 2026-11-10; notes: gaslight/docs/notes/one-sheet-s2.md | [hard] |
 | S3 | [x] Compare the two armor and bulk recalculations (`reconcile` and `recalcArmorBonuses`) and make them one **Done 2026-11-10**, mostly checked by hand by the user 2026-11-10; notes: gaslight/docs/notes/one-sheet-s3.md | [hard] |
 | S4 | [x] Preparation: pull the shared lookups out of the VTT's features code, the Companion mount seam through the bridge, and a redraw that does not drop keyboard focus on a phone **Done 2026-11-10**, mostly checked by hand by the user 2026-11-10; notes: gaslight/docs/notes/one-sheet-s4.md | [hard] |
 | S5 | [x] Inventory mounted in the Companion (pilot) **Done 2026-11-10**, mostly checked by hand by the user 2026-11-10; notes: gaslight/docs/notes/one-sheet-s5.md | [hard] |
@@ -191,13 +191,13 @@ Next, in order:
 | S10 | [x] Rules as one shared data model; one Rules in the VTT **Done 2026-11-10**, not yet checked by hand; notes: gaslight/docs/notes/one-sheet-s10.md | [routine] |
 | S11 | [x] Quick bar, VTT only (was batch 2). Not on the Companion: the Narrator ruled it out for the phone on 2026-11-09. Pins still save with the character. **Done 2026-11-10**, not yet checked by hand; notes: gaslight/docs/notes/one-sheet-s11.md | [hard] |
 | S12 | [x] Retire the Companion's old sheet code and CSS; turn the coverage gaps into failing tests **Done 2026-11-10**, not yet checked by hand; notes: gaslight/docs/notes/one-sheet-s12.md | [routine] |
-| S13 | [x] **Table mood.** The Narrator sets a colour scheme for the whole table to fit the scene (a spooky forest, a flame prison, an ice castle): a few presets plus custom, stored on the room so the VTT and every Companion pick it up, optionally per scene alongside the scene's existing colour wash. It tints the app's frame and backdrop; a player's own character colours stay theirs on their sheet. Readable in light and dark through the same clamp as `accent.js`. Players can switch it off for themselves. **Done 2026-11-10**, not yet checked by hand; notes: gaslight/docs/notes/one-sheet-s13.md | [routine] |
+| S13 | [x] **Table mood.** The Narrator sets a color scheme for the whole table to fit the scene (a spooky forest, a flame prison, an ice castle): a few presets plus custom, stored on the room so the VTT and every Companion pick it up, optionally per scene alongside the scene's existing color wash. It tints the app's frame and backdrop; a player's own character colors stay theirs on their sheet. Readable in light and dark through the same clamp as `accent.js`. Players can switch it off for themselves. **Done 2026-11-10**, not yet checked by hand; notes: gaslight/docs/notes/one-sheet-s13.md | [routine] |
 
 This replaces batches 2, 8, 8b, 11c and 15 in the table below.
 
 Decisions of 2026-11-09 that later sessions must keep:
-- A character's colours are that character's theme and follow it between the VTT and the Companion (needs S2).
-- Colours do not tint roll cards or anything in chat that other players see.
+- A character's colors are that character's theme and follow it between the VTT and the Companion (needs S2).
+- Colors do not tint roll cards or anything in chat that other players see.
 - Every sheet change happens on both ends. However someone wants to play, including both apps open at once, it works.
 - The quick bar is for the VTT only.
 - Small gaps are closed on best judgement, without asking.
@@ -239,7 +239,7 @@ Start a fresh session with "do stage S<n> from ROADMAP.md". Then:
    shared code as `window.Check20` through `scripts/check20/bridge.js`. Never write the same rule twice.
 3. Keep each file's line endings (most are CRLF; check with `file`). Bash heredocs with quotes fail on this machine:
    write helper scripts as .py files and run them.
-4. CSS colours only through the variables in `styles/tokens.css`; raw hex and the old names fail a test.
+4. CSS colors only through the variables in `styles/tokens.css`; raw hex and the old names fail a test.
 5. Words: Narrator (never GM), Companion, Off-Action, Armor, ft. No em dashes in UI text or docs.
 6. Anything the Companion loads: add new shared files to PRECACHE in `companion/service-worker.js` and bump its cache version.
 7. Verify with `cd gaslight && npm run verify` (19 test files on 2026-11-09) and `node --check` on each classic script
@@ -276,7 +276,7 @@ this is the small half of D4).
 | Rename custom resources | Yes | Yes (S7) |
 | "Ask before rolling" switch | Yes, table setting | Yes, per device in Settings (batch 14b) |
 | Class feature list and edits | Carried, not shown | Yes |
-| Character colour picker | No, colours arrive from the Companion | Yes |
+| Character color picker | No, colors arrive from the Companion | Yes |
 | Cloud create for a new character | Yes, on its first save (S2) | Yes |
 | Installable, works offline (service worker) | No | Yes |
 | Push notifications | No | Planned (Phase 5) |
@@ -286,13 +286,13 @@ this is the small half of D4).
 
 | | Website `main.css` | VTT + Companion (`tokens.css`) |
 |---|---|---|
-| Palette source | Its own `:root`, two generations: `--theme`, `--gold` (rgb, named colours) and `--dark-1`, `--theme-1`, `--gold-1` | One set: `--bg`, `--surface`, `--teal`, `--gold` |
+| Palette source | Its own `:root`, two generations: `--theme`, `--gold` (rgb, named colors) and `--dark-1`, `--theme-1`, `--gold-1` | One set: `--bg`, `--surface`, `--teal`, `--gold` |
 | Values | Numbered set matches the tokens; the older set differs (`goldenrod`, `rgb(70,100,100)`) | Canonical |
 | Light theme | None | Yes |
 | Fonts | Candara body, Playfair Display heads | Same stack; the Companion does not load Playfair |
 | Radius | `--border-radius: 10px` | 8px pointer, 14px touch, 5px inputs |
 | Spacing | `--padding: .5vw`, literals | `--space-half`, `--space-1` to `--space-6` (2 to 32px); `sheet.css` and `sidebar.css` on the scale since batch 9 |
-| Status colours | `red`, `pink`, `rgb(255,100,100)` | `--danger`, `--warn`, `--ok`, `--info` at AA contrast |
+| Status colors | `red`, `pink`, `rgb(255,100,100)` | `--danger`, `--warn`, `--ok`, `--info` at AA contrast |
 | Components | Deco header and rail, codex rows | Glass panels, dock windows, shared `c20-` cards |
 | Focus ring | None defined | `--focus` gold ring |
 
@@ -358,7 +358,7 @@ shared/
 | 7 | Journal: discussion thread on entries, Companion reads and writes room entries, offline cache | [routine] | done, checked by hand 2026-11-12 (notes: gaslight/docs/notes/B7-journal-sync.md) |
 | 8 | Extract `/shared`: move `scripts/check20/` and tokens, bridge, tests green | [hard] | |
 | 8b | One sheet, drawn once: shared section renderers for both apps | [hard] | done in S4 to S12 |
-| 9 | Style pass: website loads tokens, one radius scale, Playfair on the Companion, spacing tokens | [routine] | VTT and Companion done 2026-11-11; website half waits on the user's main.css edits and colour rulings (notes: gaslight/docs/notes/B9-style.md) |
+| 9 | Style pass: website loads tokens, one radius scale, Playfair on the Companion, spacing tokens | [routine] | VTT and Companion done 2026-11-11; website half waits on the user's main.css edits and color rulings (notes: gaslight/docs/notes/B9-style.md) |
 | 10 | Join link: `/j/CODE` redirect, straight-in guest join, phone offered the Companion (G6.4) | [routine] | built 2026-11-09, not yet checked by hand |
 | 11 | Stances: one at a time, dropped at turn start, per-character cap, pip and pin | [routine] | done, checked by hand 2026-11-12 (notes: gaslight/docs/notes/B11-stances.md) |
 | 11b | Inventory, proper: `equipped`, `fav`, `qty` in the shared shape, Equipped and Pack sections in both apps, weapon swap as an Off-Action | [hard] | built 2026-11-09, not yet checked by hand |
@@ -539,11 +539,11 @@ resources, Mana and casting check override, "Ask before rolling" switch (logic s
 This batch is wide: split into 14a (VTT map items) and 14b (durations and Companion) if one
 session cannot hold it.
 
-## Batch 9: Style pass [routine], VTT and Companion done 2026-11-11; website half and some status colours wait (see B9-style.md)
+## Batch 9: Style pass [routine], VTT and Companion done 2026-11-11; website half and some status colors wait (see B9-style.md)
 
 Tasks: website loads `styles/tokens.css`, `main.css` keeps old names as aliases; Companion loads
 Playfair Display; `sheet.css` and `sidebar.css` move to `--space-*`; one radius scale and one set
-of status colours across website, VTT and Companion; the shared sheet looks alike on the VTT and
+of status colors across website, VTT and Companion; the shared sheet looks alike on the VTT and
 the Companion (side-by-side list in `sheet-parity.md`). Extend `css-tokens.test.mjs`.
 
 ## Batch 16: Firestore rules Stage 2 [hard], Blocked on the health ruling
@@ -572,7 +572,7 @@ Done today, each with a check-by-hand list in its notes: batches 4, 6, 7, 11, 12
 
 Pick up in this order:
 1. Batch 14 is done and ticked. Small leftovers in B14b's "Left to do" (Narrator's note on the Companion, player note on the hover plate). The ROADMAP "VTT vs Companion" rows for renaming resources and Mana/casting overrides say "No" but both exist since S7/S9; fix them.
-2. Batches 9 and 17 ran 2026-11-11 (see B9-style.md, B17-housekeeping.md). What is left of them waits on the user: the website's `main.css` (uncommitted user edits) and colour rulings, the Forge numbers (G6.1), the second opening step ruling (`isFreeStep`), and whether to delete two kept branches at `ed57d18`.
+2. Batches 9 and 17 ran 2026-11-11 (see B9-style.md, B17-housekeeping.md). What is left of them waits on the user: the website's `main.css` (uncommitted user edits) and color rulings, the Forge numbers (G6.1), the second opening step ruling (`isFreeStep`), and whether to delete two kept branches at `ed57d18`.
 4. Batches 3, 4, 6, 7, 11 and 12 were checked by hand 2026-11-12; 14a onward still need it. Batch 5 (Lamplight) is unblocked. Batch 16 waits on the health ruling; batch 13 on the emulator and the go-ahead.
 
 Agents in one checkout: commit with explicit paths only (`git commit -- <files>`); the user has unrelated staged deletions under `data/.backups` and other uncommitted files that must stay out of commits. Isolated worktrees failed on this machine (drive letter case).

@@ -29,7 +29,7 @@ is(originLabel(''), '', 'and nothing prints as nothing');
 is(originTag('Pure'), '', 'Pure draws no tag');
 is(originTag(''), '', 'neither does no origin');
 is(originTag(undefined), '', 'or a missing one');
-ok(originTag('Tech').includes('>Tech<') && originTag('Tech').includes('darkblue'), 'Tech is a tag on its colour');
+ok(originTag('Tech').includes('>Tech<') && originTag('Tech').includes('darkblue'), 'Tech is a tag on its color');
 ok(originTag('divine').includes('origintag light'), 'the palest origin takes dark text');
 ok(!originTag('Arcane').includes('light'), 'and the others do not');
 ok(!originTag('<b>x</b>').includes('<b>'), 'an origin is never written as markup');

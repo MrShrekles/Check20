@@ -16,8 +16,8 @@ Goal: a token can wear a picture. The Narrator can see every stored image with i
 
 What exists
 - `gaslight/scripts/mapstore.js`: IndexedDB store for map images. `putMap(blob, meta)` returns a key, `getMap(key)`, `deleteMap(key)`, `listMaps()`, `mapUsage()`, `prettyBytes(n)`. Reuse it. Do not make a second store.
-- `gaslight/scripts/tokenedit.js`: the token settings popup (colour, size, mark, and the "Show health to players" box). Add the art controls here.
-- `gaslight/scripts/render.js`: tokens are drawn as a coloured disc with a mark. Search `discR(` and `tokenArc(` for the disc.
+- `gaslight/scripts/tokenedit.js`: the token settings popup (color, size, mark, and the "Show health to players" box). Add the art controls here.
+- `gaslight/scripts/render.js`: tokens are drawn as a colored disc with a mark. Search `discR(` and `tokenArc(` for the disc.
 - `gaslight/scripts/mapbatch.js` and `scenes.js` (`addMapScenes`): how a dropped image file becomes a stored map. Copy its file handling.
 
 Steps
@@ -37,31 +37,31 @@ The user said "undo has minor issues, do what feels right". No bug list exists. 
 
 Steps
 1. Read `undo.js` top to bottom and list every user action in `tools.js`, `props.js`, `groupcard.js`, `walls.js`, `fixtures.js` and `mappanel.js` that changes `state.items` or `state.light`. For each, note whether it calls `keep(...)`.
-2. Likely gaps, check each: token edits in the popup (colour, size, mark), damage and conditions from a card, deleting several items at once, room and wall drawing, door toggles, layer moves, a batch map drop.
+2. Likely gaps, check each: token edits in the popup (color, size, mark), damage and conditions from a card, deleting several items at once, room and wall drawing, door toggles, layer moves, a batch map drop.
 3. Fix only what is plainly a hole: an action that changes the map and cannot be undone, or an undo that leaves the light stale (call `computeLight()` after undoing anything `affectsLight`).
 4. Do not make sheet changes (damage to a character, spent Mana) undoable: the sheet is not the map.
 5. Write the list of what is and is not undoable into `gaslight/docs/interface.md` under a short "Undo covers" heading.
 
 Checks: each fixed action undoes and redoes in the browser. Add one test per fix to `undo.test.mjs`.
 
-## S3. Colours (R16, R17, R19, R20; batch 9 website half). M
+## S3. Colors (R16, R17, R19, R20; batch 9 website half). M
 
-Ruled: the website's `--gold` (goldenrod #daa520) keeps the name. The apps' darker gold takes another name. Companion reds fold into `--danger` (one deeper red allowed for critical failure and down). Advantage green and the ally and NPC blues fold into the status colours. Website pure red and pink become `--danger` and a tint of it. The HP bar keeps its strong green, orange and red (R18, done).
+Ruled: the website's `--gold` (goldenrod #daa520) keeps the name. The apps' darker gold takes another name. Companion reds fold into `--danger` (one deeper red allowed for critical failure and down). Advantage green and the ally and NPC blues fold into the status colors. Website pure red and pink become `--danger` and a tint of it. The HP bar keeps its strong green, orange and red (R18, done).
 
 Facts
 - `styles/tokens.css`: `--gold: #af8000` (dark gold), `--gold-mid: #daa520` (goldenrod), `--gold-deep`, `--gold-bright`; `--danger #ff7a7a`, `--warn`, `--ok`; a light theme block lower down repeats them.
 - `styles/main.css` (website): `--gold: goldenrod`, `--gold-1..3`, `--red-1: red`, `--red-2`, `--red-3: pink`.
 - Alias block for the website is ready in `gaslight/docs/notes/B9-style.md`. Read it first.
-- The token test: `gaslight/tests/tokens.test.mjs` (colours must come from variables).
+- The token test: `gaslight/tests/tokens.test.mjs` (colors must come from variables).
 
 Steps
 1. In `tokens.css` rename the dark gold: `--gold` becomes `--gold-dark` (both theme blocks). Then `--gold-mid` becomes `--gold`. Replace across `gaslight/styles/`, `styles/sheet/`, `styles/chat.css`, `styles/mood.css`, `companion/styles/`: every `var(--gold)` to `var(--gold-dark)` first, then every `var(--gold-mid)` to `var(--gold)`. Order matters. Grep for both names in `.js` files too (inline styles).
 2. Website: add `<link rel="stylesheet" href="styles/tokens.css">` before `main.css` on each root page (check `components/` for a shared head first). In `main.css` delete its own `--gold`, map `--gold-1/2/3` to `--gold-deep`, `--gold-dark`, `--gold-bright` as aliases, `--red-1` and `--red-2` to `var(--danger)`, `--red-3` to `rgb(var(--danger-rgb) / .35)`.
-3. Companion: grep `companion/styles/` for hex reds and `red`; replace with `var(--danger)`. Keep one deeper red as `--danger-deep` in `tokens.css` for critical failure and down. Advantage green becomes `var(--ok)`; ally and NPC blues: check `tokens.css` for an info or teal status colour and use it; add `--info` only if nothing fits.
+3. Companion: grep `companion/styles/` for hex reds and `red`; replace with `var(--danger)`. Keep one deeper red as `--danger-deep` in `tokens.css` for critical failure and down. Advantage green becomes `var(--ok)`; ally and NPC blues: check `tokens.css` for an info or teal status color and use it; add `--info` only if nothing fits.
 4. Light theme: every renamed variable exists in the light block too.
 
 Checks: `npm run verify` (token test). Open one page of each app in dark and light and compare by eye with the commit before: gold headings on the website unchanged, app accents unchanged. This one needs the browser.
-Do not: change the HP bar colours; touch `downloads/roll20/`.
+Do not: change the HP bar colors; touch `downloads/roll20/`.
 
 ## S4. Monster checks sum to PL (R23). S, one ruling missing
 
@@ -78,7 +78,7 @@ Steps
 Every entry in `data/weapons.json`, `armor.json`, `items.json`, `enchanted.json` now has `origin` (Title Case: Pure, Tech, Elemental, Arcane, Divine, Nature, Crystal, Vozian, Chrono, Chaos, Dragon, Malform, Death). Nothing shows it yet.
 
 Facts
-- `scripts/origin-colors.js` (classic script, globals): `originClass(name)`, `originColor(name)`, `originLabel(name)`. It lower-cases for you. Malform, Death and Void are "staged" there with fallback colours.
+- `scripts/origin-colors.js` (classic script, globals): `originClass(name)`, `originColor(name)`, `originLabel(name)`. It lower-cases for you. Malform, Death and Void are "staged" there with fallback colors.
 - Page scripts: `scripts/weapons.js`, `scripts/armor.js`, `scripts/gear.js` (items), `scripts/enchanted-data.js`. Sheet inventory rows: `scripts/check20/sheet/sections/inventory.js`; the shared origin helper for modules is `scripts/check20/sheet/origins.js`.
 
 Steps
@@ -164,12 +164,12 @@ What exists
 - `gaslight/table.html`: the rail markup, `#edgeRail` with `#edgePanel` and the `.edgetab` buttons.
 - `gaslight/scripts/dock.js`: the window system (`initDock(defs)`, `openWin`, `closeWin`, `toggleWin`, `revealWin`, `render`). Windows are defined in `gaslight/scripts/main.js` (see `winMonsters`, `winSheet`).
 - `gaslight/scripts/sheetwin.js`: the Narrator's read-only View sheet window.
-- Other places that name the rail: `gaslight/scripts/bio.js` (colour preview on `#edgeRail`), `main.js` (a handler on `#edgeRail`), `minions.js` (the `rail-on` body class, for a gutter), `gaslight/tests/fix-table-ui.test.mjs` (`.edgepanel` in a list of selectors). CSS: about 24 rules in `gaslight/styles/sheet.css`, 4 in `stage.css`, 1 in `styles/sheet/pins.css`.
+- Other places that name the rail: `gaslight/scripts/bio.js` (color preview on `#edgeRail`), `main.js` (a handler on `#edgeRail`), `minions.js` (the `rail-on` body class, for a gutter), `gaslight/tests/fix-table-ui.test.mjs` (`.edgepanel` in a list of selectors). CSS: about 24 rules in `gaslight/styles/sheet.css`, 4 in `stage.css`, 1 in `styles/sheet/pins.css`.
 - Companion nav to copy: `companion/active-sheet.html`, the `nav-btn` row and the inner tab rows (`play-tab`, `feat-tab`).
 
 Phase 1 steps
 1. Tabs: Play (inner Play, Bio), Features & Inventory (inner Class, Inventory, Spells), Rules, Progression. Same names and order as the Companion. Map them onto the existing renderers: Play is today's Checks panel, Bio is `renderBioPanel`, Class is `renderFeaturesPanel`, Inventory is `renderGearPanel`, Spells is `renderSpellsPanel`, Progression is `renderProgressionPanel`, Rules mounts the shared Rules section for this character (the table's own Rules pane stays as it is). Old section names passed to `openSheet` (`checks`, `kit`, `spells`, `prog`, `bio`) keep working by mapping to the new tab and inner tab.
-2. The window: define it in the window system, docking on the right edge by default. Draw the head (colour dot, name, species, class and path, collapse, close; leave a slot for the pop out button), then a resource strip (Wounds, Armor, Mana, the class resource; read them with the shared functions the Play section already uses, never a second copy of the maths), then the tab bar, then the body. Keep the body's scroll position across redraws as `drawRail` does now. Apply the character's accent to the window as the rail does (`applyAccent`).
+2. The window: define it in the window system, docking on the right edge by default. Draw the head (color dot, name, species, class and path, collapse, close; leave a slot for the pop out button), then a resource strip (Wounds, Armor, Mana, the class resource; read them with the shared functions the Play section already uses, never a second copy of the maths), then the tab bar, then the body. Keep the body's scroll position across redraws as `drawRail` does now. Apply the character's accent to the window as the rail does (`applyAccent`).
 3. Collapsed, only the head and the resource strip show.
 4. A player has one window. The Narrator can open one per character: a window per character id, and opening a character's sheet that is already open brings that window forward.
 5. The quick bar's Sheet button opens and closes the active character's window on the tab last used.
@@ -201,7 +201,7 @@ Ruled 2026-11-17 (`.claude/brain/rulings.md`, Items): the limit is 1 + the Stren
    - Reading it: in `scripts/check20/inventory.js`, wherever `bulk` is read off a stat line or description (the `bulk\s*:` matches near lines 75 and 117), also read `carry: N` into `it.carry`, and carry it through the two `entry.bulk = ` places (about lines 517 and 536) as `entry.carry`.
    - The maths, in `bulkStatus()`: an item's carry is `+e.carry`, or, when that is missing and its bulk is negative, `-bulk` (old saves hold a Backpack at bulk -5; no migration needed). A negative bulk never counts toward carried. `carry` counts once per item times its quantity (stacking is still an owed ruling; until then all bags count, as now). Return `{ carried, base, carry, limit: base + carry, over, exhausted }` where `base = Math.max(1, 1 + str)`; Exhausted is still carried over twice the limit.
    - Tests: replace the two bag lines in `s3-armor.test.mjs` with: a Backpack (carry 5) adds 5 to the limit and does not change carried; an old Backpack at bulk -5 does the same; a `fromStatLine` kit Backpack reads carry 5. Add a block to `gaslight/tests/rulings.test.mjs` for "limit is 1 + Strength, never below 1".
-3. Bulk at the top of Inventory. In `topHtml()` (`scripts/check20/sheet/sections/inventory.js`, about line 513) add an `invstat` after Wounds: label Bulk, `<b>` carried (rounded to one decimal), `invmax` "/ limit"; add class `warn` when over and `bad` when exhausted (reuse the colours of `.bulkread.warn` / `.bulkread.bad` in `gaslight/styles/sheet.css`, about line 989, moving them to the new selector; colours from tokens only). Title: "1 + Strength check (S)" plus " + bags (C)" when C > 0. Move the Pinned / Exhaustion warning line (`bulkwarn`) under the vitals row. In `packHtml()` drop the `gearhead` bulk readout. Check the Companion styles too (grep `invstat` in `companion/` and `styles/`) so the fourth stat fits at phone width; wrap rather than scroll.
+3. Bulk at the top of Inventory. In `topHtml()` (`scripts/check20/sheet/sections/inventory.js`, about line 513) add an `invstat` after Wounds: label Bulk, `<b>` carried (rounded to one decimal), `invmax` "/ limit"; add class `warn` when over and `bad` when exhausted (reuse the colors of `.bulkread.warn` / `.bulkread.bad` in `gaslight/styles/sheet.css`, about line 989, moving them to the new selector; colors from tokens only). Title: "1 + Strength check (S)" plus " + bags (C)" when C > 0. Move the Pinned / Exhaustion warning line (`bulkwarn`) under the vitals row. In `packHtml()` drop the `gearhead` bulk readout. Check the Companion styles too (grep `invstat` in `companion/` and `styles/`) so the fourth stat fits at phone width; wrap rather than scroll.
 4. Hands under a cog. In `equippedHtml()` put the `<h4>Equipped</h4>` in a row with a cog button at its right, copying `cog()` from `scripts/check20/sheet/sections/play.js` (about line 229: `cogbtn`, `data-cog`, `aria-expanded`). The Hands label and input show only while that cog is open; keep `data-hands` and its handler (about line 766) as they are. Closed by default. The paper sheet (`scripts/check20/sheet/paper.js`) keeps Hands where it is.
 
 Checks: `cd gaslight && npm run verify`. By hand (one look, Companion or VTT): Inventory top reads e.g. "Bulk 7 / 9" for Strength 3 with a Backpack; Hands is gone until the cog is pressed.
@@ -352,7 +352,7 @@ The user said yes on 2026-12-01 to the homes suggested in `docs/plans/unused-art
 
 Steps, one commit each:
 1. Web copies. Anything over 1 MB gets a copy no wider than 1200 px beside it (Pillow is installed): Magic Origins, Warforged, con-mage, girl-mage, giving-merchant, Ordealis Demons Species Options, Check20 Dragons 2. The originals stay (art is never deleted or moved).
-2. One shared style for a page picture, in the website's shared CSS, colours, spacing and corners from `styles/tokens.css`; pixel art drawn crisp (`image-rendering: pixelated`). Then the banners, one per page, as the table in `unused-art.md` suggests: Combat (reference, Combat), Hospital (reference, Medicine), Sewer 1, Street2 and Forest (worldbuilding generator cards), Sewer 2 (tables), War (unions), Power Line (crafting), jetpakker (vehicles), skyline (lore), Magic Origins and girl-mage (spellcasting), con-mage (class), giving-merchant (downtime), Constructs and Check20 Dragons 2 (monster type headers), Lantern and Lanternflip (either side of the `index.html` hero, or the Gaslight landing). Where the table gives two homes, take the first.
+2. One shared style for a page picture, in the website's shared CSS, colors, spacing and corners from `styles/tokens.css`; pixel art drawn crisp (`image-rendering: pixelated`). Then the banners, one per page, as the table in `unused-art.md` suggests: Combat (reference, Combat), Hospital (reference, Medicine), Sewer 1, Street2 and Forest (worldbuilding generator cards), Sewer 2 (tables), War (unions), Power Line (crafting), jetpakker (vehicles), skyline (lore), Magic Origins and girl-mage (spellcasting), con-mage (class), giving-merchant (downtime), Constructs and Check20 Dragons 2 (monster type headers), Lantern and Lanternflip (either side of the `index.html` hero, or the Gaslight landing). Where the table gives two homes, take the first.
 3. Fallbacks: `no-image-pixel-sword.png` for gear, weapons and enchanted items with no art, only where those pages already show item art.
 
 Not placed: Death.png waits for the Death origin (ROADMAP 5). Changeling, Ensuri, Forsaken Hearal, Warforged, pro-gargoyle, elf-samp and orc-samp match no species today (user, 2026-11-15: leave them). species_sample.png as a default for the 155 species with no picture changes every one of those cards: ask first. The four .psd files are sources, not for the web.
@@ -387,7 +387,7 @@ Do not touch: the old sheet import (`oldsheet.js`) beyond what a new field needs
 
 Design: `docs/plans/paper-play-design.md` section 2.
 
-1. Website print basics (no choice needed). One shared print stylesheet loaded by every website page: header, sidebar, footer, toolbars and buttons hidden; black on white; open details print open; nothing split mid row. Split the shared part out of `styles/charsheet.css` (`@page`, ink colours) so the sheet and the printables use one copy. Check: print preview of spells, monster, gear and reference.
+1. Website print basics (no choice needed). One shared print stylesheet loaded by every website page: header, sidebar, footer, toolbars and buttons hidden; black on white; open details print open; nothing split mid row. Split the shared part out of `styles/charsheet.css` (`@page`, ink colors) so the sheet and the printables use one copy. Check: print preview of spells, monster, gear and reference.
 2. `print.html` and the first set (waits P4, P5). The page: pick a set, filter, preview, Print. Renderers are pure functions in `scripts/check20/print/` (one file per set, a shared `cards.js` for the card frame and cut lines), reusing `paper.js`'s small pieces and `referenceGroups`. Card size from P5. Tests: fed the real data file, every entry appears on a card; no card holds anything `tools/audit/words.py` bans.
 3. The rest of the sets, one commit each, in P4's order.
 4. Ways in (waits P6). A Printables section on the Downloads page; with P6, a Print button in each codex toolbar that opens `print.html?set=<set>&<filter>`; on the paper sheet's Spells page, Print my spell cards (`print.html?set=spells&from=<source>`).

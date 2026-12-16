@@ -302,10 +302,10 @@ for (const type of ['square', 'iso']) {
       catch (e) { fail++; fails.push(`unknown type: ${e.message}`); }
     }
     const missing = [...used].filter(k => typeof k === 'string' && P[k] === undefined);
-    is(missing, [], `${theme}: every palette colour the pictures use is in mapPalette()`);
-    ok([...used].some(k => String(k).startsWith('fix')), `${theme}: the pictures do take their colours from the palette`);
+    is(missing, [], `${theme}: every palette color the pictures use is in mapPalette()`);
+    ok([...used].some(k => String(k).startsWith('fix')), `${theme}: the pictures do take their colors from the palette`);
     const stops = calls.filter(c => c[0] === 'stop').map(c => c[1]);
-    ok(stops.every(c => typeof c === 'string' && c.length), `${theme}: every gradient stop is a colour`);
+    ok(stops.every(c => typeof c === 'string' && c.length), `${theme}: every gradient stop is a color`);
     calls.length = 0;
 
     const fakeCanvas = { width: 0, height: 0, getContext: () => ctx };

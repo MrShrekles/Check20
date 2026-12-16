@@ -54,7 +54,7 @@ as far as git is concerned.
 
 The repo already has a rule for this, written in `data/vocab.json`'s own
 `$comment`: rulebook terms live in `glossary.json`, and machine vocabulary
-(rarity ladder, colours, check keys) lives in `vocab.json`. The site follows it
+(rarity ladder, colors, check keys) lives in `vocab.json`. The site follows it
 through `scripts/arc-vocab.js`. The Forge ignores it:
 
 | Where | Hardcoded | Disagrees with |
@@ -676,9 +676,9 @@ Read this section and then **exactly one task**. Do only that task.
 - **Depends:** F1.4
 - **Files:** `editor-class.js` (`CD.actions` line ~7, `CD.ranges`), `editor-species.js` (`SPD.fetAction` line ~4, `SPD.fetRange`), `editor-enchanted-item.js` (lines ~10–25), `editor-progression.js` (`PG_ACTIONS` line ~23)
 - **Do:** Swap each list for the matching `FORGE_VOCAB` call or
-  `extra(...)` key from F1.4. `editor-class.js` has an action→colour map
+  `extra(...)` key from F1.4. `editor-class.js` has an action→color map
   (around line 74) keyed by spelling, so add the hyphenated keys and keep the
-  old ones as aliases so existing data keeps its colour. Use
+  old ones as aliases so existing data keeps its color. Use
   `vocabSelectOptions`.
 - **Done when:** none of these files contains a literal `'Half Action'` or
   `'Off Action'` option list.
@@ -1096,7 +1096,7 @@ Read this section and then **exactly one task**. Do only that task.
      left, iframe right. Its state is stored in settings. The entry is posted
      to the iframe on select and 300 ms after any `markUnsaved`.
   4. Start with `curses.json` (`renderCurseRow`). Work out what globals the
-     render script needs (`esc` helpers, origin colours, CSS variables) and
+     render script needs (`esc` helpers, origin colors, CSS variables) and
      load those too. Document what you found in a comment at the top of
      `preview.js`, so F4.11 can be done by a cheaper model.
 - **Done when:** editing a curse updates the preview live, styled like the site.
@@ -1228,7 +1228,7 @@ Read this section and then **exactly one task**. Do only that task.
   1. Add devDependency `sharp`. `npm run icons` rasterises
      `public/forge-icon.svg` to `public/icons/192.png` and `512.png` (plus a
      maskable variant with padding).
-  2. Manifest: `name` "Forge", `display` `standalone`, dark theme colours from
+  2. Manifest: `name` "Forge", `display` `standalone`, dark theme colors from
      `:root`.
   3. `sw.js` caches only the app shell (HTML, CSS, JS, fonts), uses
      network-first for everything, and **never** caches `/api/*` or `/data/*`.

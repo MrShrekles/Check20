@@ -24,7 +24,7 @@ Check by hand
 - [ ] Pan, zoom, drag a token, measure, draw: the sheet fades to faint and lets the pointer through, comes back about a third of a second after release. Mouse wheel the same. Settings, Appearance, "Fade the sheet while using the map" off: it stays solid.
 - [ ] Narrator: open two characters from the roster; both windows stay (the second floats). As a player only one opens.
 - [ ] A new character still being made shows the creator in the window, no tabs, no strip. Finish it: lands on Play.
-- [ ] Bio colour picker previews the colours on the window while dragging. Name and colour edits in Play update the head at once.
+- [ ] Bio color picker previews the colors on the window while dragging. Name and color edits in Play update the head at once.
 - [ ] Esc (no field focused) shuts the top window. Target picking hides the sheet and brings it back.
 - [ ] Minion cards and the character chip sit clear of the docked sheet; the quick bar still reads at the bottom.
 
@@ -37,7 +37,7 @@ Where things are: `sheet.js` (`popOut`, `fillPop`, `popIn`), `dock.js` (`setWinP
 Left out: remembering that the sheet was popped out. After a reload it simply comes back docked with the button ready, as the spec asks, so there is nothing to remember. "Pick on map" from a popped sheet hides the tray and waits for a click on a token in the table window.
 
 Check by hand
-- [ ] Click the pop out button: a second window opens with the sheet filling it, same colours, theme and text size. The table's dock is empty of it.
+- [ ] Click the pop out button: a second window opens with the sheet filling it, same colors, theme and text size. The table's dock is empty of it.
 - [ ] Change Settings theme in the table: the popped sheet follows.
 - [ ] Roll an attack from the popped sheet: the tray appears centred in the popped window; Enter rolls, Esc cancels; the card lands in the table's chat.
 - [ ] Take damage in the popped sheet: the token ring on the map changes; the strip updates.

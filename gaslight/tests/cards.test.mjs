@@ -174,7 +174,7 @@ both('a table damage-table card', {
 }, ['🔥', 'Fire table', 'Burning', 'Take 1 damage a turn.']);
 both('a table round', { type: 'round', round: 4, elapsed: '0:40' }, ['Round 4', '0:40']);
 both('a table turn', { type: 'turn', who: 'Vex', side: 'party', color: '#c0392b' }, ['Vex', 'Your turn', '#c0392b']);
-ok(!table({ type: 'turn', who: 'x', color: 'red;background:url(x)' }).includes('url('), 'a turn colour cannot carry anything else into the style');
+ok(!table({ type: 'turn', who: 'x', color: 'red;background:url(x)' }).includes('url('), 'a turn color cannot carry anything else into the style');
 both('a table system line', { type: 'sys', text: 'Welcome back.' }, ['Welcome back.']);
 both('a table message', { type: 'msg', charName: 'Vex', text: 'Hold the <door>', time: '5:00' }, ['Hold the &lt;door&gt;'], { not: ['<door>'] });
 both('an emoji-only message', { type: 'msg', charName: 'Vex', text: '💀' }, ['c20-bigemoji', '💀']);

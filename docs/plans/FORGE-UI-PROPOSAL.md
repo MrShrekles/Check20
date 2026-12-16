@@ -132,7 +132,7 @@ site's scripts parse these strings, so **the storage format must not change**.
     autofill from `weapons.json`, spell autofill, feature autocomplete from other
     monsters, chat copy, Roll20 export.
   - **spell:** intent → mana cost.
-  - **class:** action colours, branch sections.
+  - **class:** action colors, branch sections.
   - **loot:** pool weights.
   - **curses:** numbered / list / table sections.
   - **hexgen / worldbuilding:** per-section sorting.
@@ -227,12 +227,12 @@ You asked for "plain, clean, sleek". The current styling is the opposite:
 - ALL-CAPS letter-spaced labels;
 - monospace in 37 UI rules;
 - Cinzel headings;
-- 57 `body.type-*` overrides that recolour the whole app per file;
+- 57 `body.type-*` overrides that recolor the whole app per file;
 - light mode done with `filter: invert(1)`.
 
 The overhaul gets a token-based design system (§3b). It uses one typeface, four
-sizes, neutral surfaces, one accent colour, and real light and dark themes. The
-per-type colour shrinks to a small dot. The game's flavour stays in the content
+sizes, neutral surfaces, one accent color, and real light and dark themes. The
+per-type color shrinks to a small dot. The game's flavour stays in the content
 and the preview, not in the editing chrome.
 
 ### D9. Out of scope
@@ -333,7 +333,7 @@ listed under the card as **Structured entries**, which open in the sheet.
   "Forge" wordmark.
 - **Four text sizes**, using sentence case. No ALL-CAPS labels and nothing
   below 12px.
-- **Colour has meaning.**
+- **Color has meaning.**
   - Accent = selection and the primary action.
   - Amber = warning.
   - Red = destructive or error.
@@ -384,8 +384,8 @@ values are a starting point that the S-V1 task finalises with contrast checks.
   `lucide-static` npm package, bundled locally). 20px, stroke 1.75, inheriting
   `currentColor`. They replace all emoji and Unicode glyph buttons (↶ ↷ ⚙ ✕ ⧉ ⋯
   ＋ ☠ ⚔ …).
-- **Type identity:** an 8px dot of the type's colour beside the file name and the
-  entry title. That's the only per-type colour left.
+- **Type identity:** an 8px dot of the type's color beside the file name and the
+  entry title. That's the only per-type color left.
 - **Status:** saving and saved status shown as small text with a dot in the
   header, never as a modal. Toasts become a single bottom snackbar.
 - **Loading / empty:** skeleton rows while a file loads. Empty states have one
@@ -418,7 +418,7 @@ Additional rules for this proposal:
   (`normalize.js`, `lines.js`, `sources.js` resolvers) end with
   `if (typeof module !== 'undefined') module.exports = { ... };` and get a test
   in `shek-forge/test/`.
-- **Visual rules.** New CSS uses only the §3b tokens: no hex colours, px font
+- **Visual rules.** New CSS uses only the §3b tokens: no hex colors, px font
   sizes or one-off shadows. No text below `--fs-sm`, no `text-transform:
   uppercase`, and no monospace outside dice, JSON and raw fields. Icons come
   from the `icon(name)` helper (task S-V2), never emoji.
@@ -441,7 +441,7 @@ Additional rules for this proposal:
 - [ ] S-V3 Restyle the shell on tokens (titlebar, sidebar, lists, status bar)
 - [ ] S-V4 Restyle dialogs, settings, palette, toasts → snackbar
 - [ ] S-V5 Shared field classes onto tokens (classic editors look cleaner for free)
-- [ ] S-V6 Per-type colour → a dot; delete the `body.type-*` themes
+- [ ] S-V6 Per-type color → a dot; delete the `body.type-*` themes
 - [ ] S-V7 Skeleton loading + empty states
 - [ ] S-V8 Motion pass
 
@@ -595,7 +595,7 @@ start any time after S1.7.
      Print/B&W toggle. Remove the `forge-invert` CSS.
   5. Electron: set `nativeTheme.themeSource` to follow the setting (via
      preload IPC), so the title bar matches.
-- **Done when:** switching the theme recolours the app with no filter tricks,
+- **Done when:** switching the theme recolors the app with no filter tricks,
   and the smoke test passes.
 
 #### S-V2 Icon set
@@ -633,7 +633,7 @@ start any time after S1.7.
   - selection shown with an accent bar on the left plus `--surface-2`;
   - titlebar: wordmark, file title and save status only. Everything else
     moves into the ⋯ menu or the palette (keep the keyboard shortcuts).
-- **Done when:** a grep of the touched sections finds no hex colours or font
+- **Done when:** a grep of the touched sections finds no hex colors or font
   sizes below 13px.
 
 #### S-V4 Dialogs, settings, palette, snackbar
@@ -664,7 +664,7 @@ start any time after S1.7.
   rewritten.
 - **Done when:** the smoke test passes and no editor's layout breaks (user check).
 
-#### S-V6 Per-type colour becomes a dot
+#### S-V6 Per-type color becomes a dot
 - **Depends:** S-V3
 - **Files:** `public/styles.css`, `public/app.js` (`applyTypeTheme`, `TYPE_CONFIG`)
 - **Do:**
@@ -1029,7 +1029,7 @@ Draft each schema, then port the classic behaviour:
 - **Unions:** pair lists. These are paired arrays of names and descriptions, so
   use a `custom` widget `pairList` ported from `editor-unions.js:55-97` if a
   plain `list` can't express it. `names` is `strings`; `color` is text with a
-  colour swatch (hook widget).
+  color swatch (hook widget).
 - **Vehicles:** stats and features.
 
 #### S3.7 Gods
@@ -1087,8 +1087,8 @@ Draft each schema, then port the classic behaviour:
   steps per entry:
   - `step`: number, read-only, auto-numbered by a hook;
   - `name`, `description` (prose);
-  - chips: `action` (`extra:classStepActions`, coloured using the classic
-    action colours), `check`, `checkType` (literal `self` / `enemy` /
+  - chips: `action` (`extra:classStepActions`, colored using the classic
+    action colors), `check`, `checkType` (literal `self` / `enemy` /
     `contested` / `unneeded`), `range`, `duration`, `damage`, `damageType`,
     `armor`, `condition`, all optional.
 - `draft`: toggle.

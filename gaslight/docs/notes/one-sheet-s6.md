@@ -4,11 +4,11 @@ The table's Bio is now one shared section, `scripts/check20/sheet/sections/bio.j
 
 ## The section: scripts/check20/sheet/sections/bio.js
 
-In this order: Name; Species (shown, with a Change button); Details (Age, Size, Diet, Language, Motivation, Trinket, Wealth); Colours; Notes; Loyalty & NPCs; species lore; Print sheet.
+In this order: Name; Species (shown, with a Change button); Details (Age, Size, Diet, Language, Motivation, Trinket, Wealth); Colors; Notes; Loyalty & NPCs; species lore; Print sheet.
 
 - Name and Species moved into Bio on both apps. The table still edits Name in Play's Character block and Species in Features > Identity; all three edit the same character, so they stay in step.
 - Text fields (Name, Details, Notes, a contact's notes) save as the player types with `host.changed(ch, 'text')`, then once more as a plain change (`'bio.<key>'`, `'npcs'`) when the field is left. Single-line text is trimmed on leaving, Notes never. Wealth saves on change, never below 0.
-- Colours: `accent.js` presets and `normalisePair`; writes `ch.theme = { a1, a2 }`. Dragging a picker calls `host.previewAccent(pair)` when the host has it.
+- Colors: `accent.js` presets and `normalisePair`; writes `ch.theme = { a1, a2 }`. Dragging a picker calls `host.previewAccent(pair)` when the host has it.
 - Loyalty & NPCs: the table's block, plus the Companion's loyalty stepper on the new-contact form and a notes field there. The form's typed name, notes and loyalty are the module's (`resetBioUi`), so a redraw keeps them.
 - Lore: the species entry by name and lineage (the Companion's match), else by name. Species data is asked for once when missing; a file that does not load leaves the lore off.
 - Pure and exported for tests: `BIO_FIELDS`, `BIO_ORDER`, `wealthOf`, `bioValue`, `speciesOf`, `speciesLine`, `bioBlocks`, `pairOf`.
@@ -27,7 +27,7 @@ The scale and bands (`LOYALTY_MIN`, `LOYALTY_MAX`, `loyaltyVal`, `loyaltyLabel`,
 
 ## Judgement calls
 
-- Settings' "Character Colours" on the Companion is hidden once Bio mounts (the code is kept). Bio's colour block uses colour inputs, not the Settings H/S/L sliders.
+- Settings' "Character Colors" on the Companion is hidden once Bio mounts (the code is kept). Bio's color block uses color inputs, not the Settings H/S/L sliders.
 - The Companion's Bio display/edit toggle is gone: fields are always editable, as on the table. Its Export button (inside the old edit form) is hidden with it; Settings still has Export Save File.
 - The species name is shown as stored, not title cased.
 - Motivation and Trinket take a full row in the Details grid on both apps.
@@ -35,7 +35,7 @@ The scale and bands (`LOYALTY_MIN`, `LOYALTY_MAX`, `loyaltyVal`, `loyaltyLabel`,
 
 ## CSS
 
-Bio's rules moved from `gaslight/styles/sheet.css` (`.biogrid`, `.biofield`, `.colpresets`, `.colpreset`, `.colrow`, `.bionotes`, `.npclist`, `.npcrow`, `.npcname`, `.npcloy`, `.npcnote`) to `styles/sheet/bio.css`, linked from both pages and precached. `.gainadd`, `.gaindel`, `.pstep`, `.loy-*` stay where they were (other panels use them); the Companion gets copies under `.c20-bio--touch`, the bands in its own token colours.
+Bio's rules moved from `gaslight/styles/sheet.css` (`.biogrid`, `.biofield`, `.colpresets`, `.colpreset`, `.colrow`, `.bionotes`, `.npclist`, `.npcrow`, `.npcname`, `.npcloy`, `.npcnote`) to `styles/sheet/bio.css`, linked from both pages and precached. `.gainadd`, `.gaindel`, `.pstep`, `.loy-*` stay where they were (other panels use them); the Companion gets copies under `.c20-bio--touch`, the bands in its own token colors.
 
 ## Files
 
@@ -48,16 +48,16 @@ Bio's rules moved from `gaslight/styles/sheet.css` (`.biogrid`, `.biofield`, `.c
 
 ## Check by hand
 
-1. Table: open Bio. Name, Species, Details, Colours, Notes, Loyalty & NPCs, lore, Print sheet, then Your account (player mode). Spacing as before.
+1. Table: open Bio. Name, Species, Details, Colors, Notes, Loyalty & NPCs, lore, Print sheet, then Your account (player mode). Spacing as before.
 2. Table: type a Name in Bio; the caret stays; on leaving, the rail header, roster and Play's Character block show it.
 3. Table: Change opens Features on the species drill; choosing one returns the new species to Bio.
-4. Table: drag a colour picker, the rail previews; a preset saves; Reset.
+4. Table: drag a color picker, the rail previews; a preset saves; Reset.
 5. Table: add a contact with loyalty +2 and a note; step it; edit its note; remove it.
 6. Table: Print sheet opens the paper sheet filled.
-7. Companion: the Bio tab shows the shared section, larger; the old display, edit form, Notes and NPC blocks are gone; Settings has no Character Colours.
+7. Companion: the Bio tab shows the shared section, larger; the old display, edit form, Notes and NPC blocks are gone; Settings has no Character Colors.
 8. Companion: type a Name; the topbar follows as you type; reload keeps it. Wealth saves.
 9. Companion: Change opens the species modal; the choice shows in Bio, its lore appears, Size/Diet/Language fill in; the Inventory still edits correctly after.
-10. Companion: colours preview while dragging and apply to the page; a preset saves.
+10. Companion: colors preview while dragging and apply to the page; a preset saves.
 11. Companion: contacts with the stepper; Print sheet opens the paper sheet.
 12. Both open at once: a Bio edit on either shows on the other (S2).
 13. Companion offline after one online load (cache `arc20-v59`): Bio still mounts.
@@ -65,5 +65,5 @@ Bio's rules moved from `gaslight/styles/sheet.css` (`.biogrid`, `.biofield`, `.c
 ## Known limits
 
 - The table's rail redraws the whole panel on a non-text Bio change, as before.
-- If the class data never loads, the Companion keeps the old Bio and Settings colours.
+- If the class data never loads, the Companion keeps the old Bio and Settings colors.
 - The Companion's old Bio code (bindBio, the NPC form handlers, the Settings sliders) stays for S12.

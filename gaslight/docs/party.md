@@ -213,7 +213,7 @@ four blocks on screen.
 #### Reading is the default; editing is a button
 
 The companion's stat block is clean, and what makes it clean is not its
-colours. **It is a block you read, with an Edit button at the bottom.** Name,
+colors. **It is a block you read, with an Edit button at the bottom.** Name,
 origin, three numbers, the attacks as one line each, the features in their own
 words.
 
@@ -243,12 +243,12 @@ three.
 
 `color`, `glyph` and `size` live on the **minion**, not only on the token it
 becomes: a party running four creatures has to tell them apart in the list as
-well as on the map, and setting the colour again after every summon is the sort
+well as on the map, and setting the color again after every summon is the sort
 of thing nobody does twice.
 
 But three panels wanted those same three controls - the property panel has had
 them since tokens existed, a minion needs them, and the stat card used to send
-you to the property panel for them. Three copies of a colour input, a mark
+you to the property panel for them. Three copies of a color input, a mark
 picker and a size list drift on the first change: a mark added to one list and
 not the others is exactly the kind of difference nobody notices until two tokens
 that should match do not.
@@ -257,7 +257,7 @@ So `tokenedit.js` is one popup, taking anything with `color`, `glyph` and `size`
 on it. It does not know whether that is a token on the map or a minion on a
 list, and it tells the caller something changed rather than deciding what to
 repaint. The property panel now shows one line and a button into it; a shape or
-a line keeps its colour inline, because it has no mark and no size and sending
+a line keeps its color inline, because it has no mark and no size and sending
 it to a token editor would be sending it somewhere to be told two of the three
 things do not apply.
 
@@ -267,7 +267,7 @@ a token falls back to its initials the way every other token does.
 #### Origin is a list
 
 The twelve Check20 origins, from `origins.js`, which is the same list that
-colours paths, talents and species. Anything already stored that is not one of
+colors paths, talents and species. Anything already stored that is not one of
 them keeps its place under "Not an origin" rather than being silently rewritten.
 
 
@@ -385,7 +385,7 @@ and whose token has not been placed yet, and it says so.
 refuses another token's wounds, on the grounds that how hurt the Brute is is
 the narrator's to tell them, and a roster printing the same numbers in a list
 would have made that refusal decorative. So a player sees who is at the table,
-their colour and their conditions, and their own numbers only. The narrator
+their color and their conditions, and their own numbers only. The narrator
 sees everything, and `state.playerView` counts as a player so the preview stays
 honest.
 

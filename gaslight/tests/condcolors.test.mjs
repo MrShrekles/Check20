@@ -20,14 +20,14 @@ const CONDITIONS = JSON.parse(read('data/conditions.json'));
 const TOKENS = read('styles/tokens.css');
 
 // Every condition in the data has a colour of its own.
-for (const c of CONDITIONS) ok(Object.hasOwn(CONDITION_TOKEN, c.name), `${c.name} has a dot colour`);
+for (const c of CONDITIONS) ok(Object.hasOwn(CONDITION_TOKEN, c.name), `${c.name} has a dot color`);
 for (const name of Object.keys(CONDITION_TOKEN)) ok(CONDITIONS.some(c => c.name === name), `${name} is a condition in the data`);
 
 // Within a kind, no two conditions share a colour.
 const seen = new Map();
 for (const c of CONDITIONS) {
   const key = c.category + ':' + conditionLook(c.name).fill;
-  ok(!seen.has(key), `${c.name} and ${seen.get(key)} share a colour in ${c.category}`);
+  ok(!seen.has(key), `${c.name} and ${seen.get(key)} share a color in ${c.category}`);
   seen.set(key, c.name);
 }
 

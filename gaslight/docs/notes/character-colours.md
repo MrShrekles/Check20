@@ -1,6 +1,6 @@
-# Character colours at the table
+# Character colors at the table
 
-A character's two colours (`theme { a1, a2 }`) can now be chosen on the phone and at the table, and both apps interpret the pair with one function.
+A character's two colors (`theme { a1, a2 }`) can now be chosen on the phone and at the table, and both apps interpret the pair with one function.
 
 ## What changed, per file
 
@@ -10,10 +10,10 @@ A character's two colours (`theme { a1, a2 }`) can now be chosen on the phone an
 - `companion/styles/active-sheet.css`: `--accent-text` and `--accent2-text` use the clamped `-text-dark` / `-text-light` values, chosen by `[data-theme]`; the old 62% mix remains as the fallback. Preset swatch styles. `.ghost-btn` and `.primary-btn` radius use `--radius-touch`.
 - `companion/service-worker.js`: accent.js added to PRECACHE, cache `arc20-v51` to `arc20-v52`.
 - `gaslight/scripts/theme.js`: `accentPair` is now `normalisePair`; `applyAccent` calls the shared `applyAccentVars` and keeps the `.accented` class.
-- `gaslight/scripts/bio.js`: new Colours block in Bio (preset swatches, two colour inputs, Reset). Writes `ch.theme = { a1, a2 }` and calls the normal `onChanged`, so it saves and syncs like any other field. The rail previews while a colour input is dragged and saves when the choice is made.
+- `gaslight/scripts/bio.js`: new Colors block in Bio (preset swatches, two color inputs, Reset). Writes `ch.theme = { a1, a2 }` and calls the normal `onChanged`, so it saves and syncs like any other field. The rail previews while a color input is dragged and saves when the choice is made.
 - `gaslight/scripts/charchip.js`: the chip also gets the pair via `applyAccent`.
-- `gaslight/styles/sheet.css`: `.accented` picks `--char-aN-text` per theme; section name and block titles use it (previously a 62% mix); Colours block styles; four `5px` radii to `--radius-sm`, two `11px` pill radii to `--radius-pill`.
-- `gaslight/styles/stage.css`: `.charchip.accented` border in the first colour, name in the second (clamped).
+- `gaslight/styles/sheet.css`: `.accented` picks `--char-aN-text` per theme; section name and block titles use it (previously a 62% mix); Colors block styles; four `5px` radii to `--radius-sm`, two `11px` pill radii to `--radius-pill`.
+- `gaslight/styles/stage.css`: `.charchip.accented` border in the first color, name in the second (clamped).
 - `gaslight/tests/accent.test.mjs`: tests for normalising, presets, contrast clamp (extremes and all presets, both themes), hue kept, variable names, and the surface constants against tokens.css. `css-tokens.test.mjs`: the new runtime variable names are listed.
 
 ## Where the accent is used
@@ -27,7 +27,7 @@ A character's two colours (`theme { a1, a2 }`) can now be chosen on the phone an
 | Dice buttons, focus rings, toggles in a1 or a2 | Active character chip: border a1, name a2 (new) |
 | Header and bottom nav accents | Block borders (`.sblock`) mixed from a1 |
 
-Not tied to the pair at the table: the token on the map uses `ch.color`, a separate token colour, and was left alone.
+Not tied to the pair at the table: the token on the map uses `ch.color`, a separate token color, and was left alone.
 
 ## Style differences left alone
 
@@ -38,15 +38,15 @@ Not tied to the pair at the table: the token on the map uses `ch.color`, a separ
 - Font: both use `--font-body`; sizes are literal per rule and differ by a pixel or two (11 vs 12, 14 vs 15).
 - Companion `.chip` pill is 10px 12px padding at 14px; table chips (`.scond`) are 3px 9px at 11px (touch vs pointer).
 - Companion `.chip[aria-pressed]` uses literal red rgba, not tokens.
-- Companion picker uses HSL sliders; the table's uses native colour inputs (same pair, same presets, same reset).
+- Companion picker uses HSL sliders; the table's uses native color inputs (same pair, same presets, same reset).
 
 ## Check by hand
 
-1. Companion, Settings, Character Colours: tap a preset; the whole sheet recolours and the sliders move. Open the same character at the table: the rail wears it.
-2. Table, Bio, Colours: tap a preset; the rail, chip and phone (after sync) change. Reload: it persists.
-3. Table dark theme: pick a near-black (#0a0a0a) for the second colour. The section name and block titles must stay legible (lifted lighter); the border may stay dark.
-4. Table dark theme: pick a near-white for the first colour; the rail border is bright, titles readable.
-5. Switch to the light theme (appearance menu): pick near-white as the second colour; titles must turn dark and readable on parchment. Pick near-black; titles stay dark.
+1. Companion, Settings, Character Colors: tap a preset; the whole sheet recolors and the sliders move. Open the same character at the table: the rail wears it.
+2. Table, Bio, Colors: tap a preset; the rail, chip and phone (after sync) change. Reload: it persists.
+3. Table dark theme: pick a near-black (#0a0a0a) for the second color. The section name and block titles must stay legible (lifted lighter); the border may stay dark.
+4. Table dark theme: pick a near-white for the first color; the rail border is bright, titles readable.
+5. Switch to the light theme (appearance menu): pick near-white as the second color; titles must turn dark and readable on parchment. Pick near-black; titles stay dark.
 6. Press Reset in Bio: the pair returns to teal and gold. Repeat step 3 in the Companion in both themes: pill numbers and section titles stay readable.
 
 ## Uncertain

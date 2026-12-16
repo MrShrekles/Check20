@@ -312,7 +312,7 @@ function gridBlock(sc) {
     <div class="mprow">
       <span class="mplbl">Lines</span>
       <input type="color" class="mpcolor" data-mp-gridink
-        value="${safeColor(g.ink || THEME_GRID)}" title="Grid colour">
+        value="${safeColor(g.ink || THEME_GRID)}" title="Grid color">
       <button class="tbbtn small${g.ink ? '' : ' on'}" data-mp="gridink:"
         title="Use whatever the current theme draws">Theme</button>
     </div>
@@ -387,7 +387,7 @@ function moodBlock(sc) {
       ${chip('custom', 'Custom', custom?.a1 || '')}
     </div>
     ${custom ? `<div class="mprow">
-      <span class="mplbl">Colours</span>
+      <span class="mplbl">Colors</span>
       <input type="color" data-mp-moodc="a1" value="${safeColor(custom.a1)}" title="The frame">
       <input type="color" data-mp-moodc="a2" value="${safeColor(custom.a2)}" title="The glow and its words">
     </div>` : ''}
@@ -407,7 +407,7 @@ function putMood(m) {
 
 function washBlock(sc) {
   const tint = sc.tint || DEFAULT_TINT();
-  return block('Colour', `
+  return block('Color', `
     <div class="mprow">
       ${TINT_PRESETS.map(([label, color, amount]) => `
         <button class="sctint${tint.amount === amount && (amount === 0 || tint.color === color) ? ' on' : ''}"
@@ -418,7 +418,7 @@ function washBlock(sc) {
       <span class="mplbl">Wash</span>
       ${steps(WASH_STEPS, tint.amount, 'data-mp-wash')}
     </div>
-    <div class="mphint">A colour wash under the darkness. It does not change what players see.</div>`);
+    <div class="mphint">A color wash under the darkness. It does not change what players see.</div>`);
 }
 
 /* ---- the window ---- */

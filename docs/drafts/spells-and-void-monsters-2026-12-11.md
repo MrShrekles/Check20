@@ -411,11 +411,11 @@ Arcane / Discern / Astral. Read the magic in a place: see it, identify it, then 
 Changed from the first draft: No free tier. Costs 1, 3 and 6, with more at each tier.
 
 - **Whisper** (1 Mana), Self, Area, area Short range, 10 Minutes
-  For 10 minutes you see magic. Active spells, enchanted items and magical creatures within short range show as a soft glow in the colour of their origin.
+  For 10 minutes you see magic. Active spells, enchanted items and magical creatures within short range show as a soft glow in the color of their origin.
 - **Surge** (3 Mana), Short, Creature Or Object, Instant
   Study one spell effect, curse or enchantment you can see within short range. You learn its origin, its tier (Whisper to Cataclysm) and how to end it, and you can trace it to the creature that cast it, wherever that creature is on this plane.
 - **Shout** (6 Mana), Self, Area, area Medium range, 10 Minutes
-  For 10 minutes magic is plain to you within medium range. Illusions and magical disguises look transparent to you, magically hidden creatures are outlined, and you see the colour of every active spell and enchantment. You also know whether each caster in range has all, half or little of their Mana.
+  For 10 minutes magic is plain to you within medium range. Illusions and magical disguises look transparent to you, magically hidden creatures are outlined, and you see the color of every active spell and enchantment. You also know whether each caster in range has all, half or little of their Mana.
 
 Checked against: Arcane already has Conjure Familiar, Mark (a rune or one marked target), Spellweave (record and recast one spell), Structure (shelter, mansion, pocket door) and Translate (languages). None reads magic. It sits close to Pure Discern (reveal hidden objects, creatures or illusions), but Aura Sight reads only magic: it identifies origin and tier, names casters and does not find mundane hidden things.
 
@@ -437,7 +437,7 @@ Flag: Overlap with Pure Discern (reveals illusions) is the main thing to rule on
       "target": "Area",
       "area": "Short range",
       "duration": "10 Minutes",
-      "effect": "For 10 minutes you see magic. Active spells, enchanted items and magical creatures within short range show as a soft glow in the colour of their origin.",
+      "effect": "For 10 minutes you see magic. Active spells, enchanted items and magical creatures within short range show as a soft glow in the color of their origin.",
       "cost": 1
     },
     {
@@ -455,7 +455,7 @@ Flag: Overlap with Pure Discern (reveals illusions) is the main thing to rule on
       "target": "Area",
       "area": "Medium range",
       "duration": "10 Minutes",
-      "effect": "For 10 minutes magic is plain to you within medium range. Illusions and magical disguises look transparent to you, magically hidden creatures are outlined, and you see the colour of every active spell and enchantment. You also know whether each caster in range has all, half or little of their Mana.",
+      "effect": "For 10 minutes magic is plain to you within medium range. Illusions and magical disguises look transparent to you, magically hidden creatures are outlined, and you see the color of every active spell and enchantment. You also know whether each caster in range has all, half or little of their Mana.",
       "cost": 6
     }
   ]
@@ -822,7 +822,7 @@ Features:
 - **Realm Slip**, Special (Short). Once per encounter, as an Off-Action, slip between realms and reappear in an unoccupied space within short range.
 - **Solar Vulnerability**, Passive (Self). Take double damage from Solar damage.
 
-Description: A tall, narrow figure the colour of wet ink, with a long coat that has words moving across it and a quill where one hand should be. Where it has walked, shop signs read blank and street names fade.
+Description: A tall, narrow figure the color of wet ink, with a long coat that has words moving across it and a quill where one hand should be. Where it has walked, shop signs read blank and street names fade.
 
 Lore: Terrain: cities. The Unwriter collects names because it believes they are lost things and it is returning them to where lost things go. It takes a name by reading it aloud and crossing it out. Those left behind forget the people standing next to them, and the Unwriter keeps every name it has taken.
 
@@ -837,7 +837,7 @@ Design note: PL 16 gives 4 Actions a turn, so it gets 4 actions to choose from a
   "rarity": "very rare",
   "environment": "Prime, Void",
   "behavior": "Solitary",
-  "description": "A tall, narrow figure the colour of wet ink, with a long coat that has words moving across it and a quill where one hand should be. Where it has walked, shop signs read blank and street names fade.",
+  "description": "A tall, narrow figure the color of wet ink, with a long coat that has words moving across it and a quill where one hand should be. Where it has walked, shop signs read blank and street names fade.",
   "lore": "Terrain: cities. The Unwriter collects names because it believes they are lost things and it is returning them to where lost things go. It takes a name by reading it aloud and crossing it out. Those left behind forget the people standing next to them, and the Unwriter keeps every name it has taken.",
   "motivation": "Collect names it thinks are lost",
   "pl": 16,
@@ -1552,7 +1552,7 @@ Features:
 - **Realm Slip**, Special (Short). Once per encounter, as an Off-Action, slip between realms and reappear in an unoccupied space within short range.
 - **Solar Vulnerability**, Passive (Self). Take double damage from Solar damage.
 
-Description: A lean dog-shaped creature the colour of a night sky, with a faint ring of pale dust slowly turning around it. Where it runs, loose sand and small stones begin to circle too.
+Description: A lean dog-shaped creature the color of a night sky, with a faint ring of pale dust slowly turning around it. Where it runs, loose sand and small stones begin to circle too.
 
 Lore: Terrain: the desert. An Orbit Hound circles its prey and pulls it in like gravity, so you cannot outrun it. Travellers say there is no hiding from it, only getting closer.
 
@@ -1567,7 +1567,7 @@ Design note: PL 5 gives 2 Actions a turn: bite, pull, or circle. Orbit Bite is t
   "rarity": "uncommon",
   "environment": "Prime, Void",
   "behavior": "Pack Hunter",
-  "description": "A lean dog-shaped creature the colour of a night sky, with a faint ring of pale dust slowly turning around it. Where it runs, loose sand and small stones begin to circle too.",
+  "description": "A lean dog-shaped creature the color of a night sky, with a faint ring of pale dust slowly turning around it. Where it runs, loose sand and small stones begin to circle too.",
   "lore": "Terrain: the desert. An Orbit Hound circles its prey and pulls it in like gravity, so you cannot outrun it. Travellers say there is no hiding from it, only getting closer.",
   "motivation": "Circle prey and pull it in",
   "pl": 5,

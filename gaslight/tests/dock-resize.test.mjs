@@ -36,7 +36,7 @@ ok(css.includes('.gwin.docked.dock-l > .gwrz-e') && css.includes('.gwin.docked.d
 ok(css.includes('.gwin:not(.docked):not(.popped) > .gwrz'), 'floating, every handle shows');
 ok(css.includes('.gwin.popped > .gwrz'), 'a popped window has no handles');
 ok(/\.gwin \{\s*resize: none !important/.test(css), 'the browser\'s own corner grip is off so the sheet has one set of handles');
-ok(!/\.gwrz[^{]*\{[^}]*#[0-9a-f]{3,6}/i.test(css), 'the handles take their colours from the tokens');
+ok(!/\.gwrz[^{]*\{[^}]*#[0-9a-f]{3,6}/i.test(css), 'the handles take their colors from the tokens');
 
 console.log(`${pass} passed, ${fail} failed`);
 for (const f of fails) console.log('FAIL: ' + f);

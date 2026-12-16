@@ -23,7 +23,7 @@ Two players' notes on the VTT, as the user passed them on, with what the code sa
 - Hide the room code: an eye beside the code in the top bar (both apps), for streaming or a shared screen.
 - A circle showing the brush size while drawing.
 - Notes on placed fixtures (what is in a chest), the same note the tokens have (S17), Narrator only unless shown.
-- Condition dots on a token coloured by the condition's kind, from `data/conditions.json` and the status colours.
+- Condition dots on a token colored by the condition's kind, from `data/conditions.json` and the status colors.
 - Pop the Rules window out into its own browser window, the way the sheet already pops out (S14 phase 2).
 
 ## Kept for later
@@ -35,7 +35,7 @@ Two players' notes on the VTT, as the user passed them on, with what the code sa
 
 - F1 Text too small: one player zoomed to 125% on a 1440p screen, the other says Normal is tiny and Large should be the default.
 - F2 Moods are one for the whole table; should a scene keep its own?
-- F3 "Colour" in UI text (`tokenedit.js`, `mappanel.js`, `table.html`, the Bio section's Colours) is the British spelling; the game says Armor.
+- F3 "Color" in UI text (`tokenedit.js`, `mappanel.js`, `table.html`, the Bio section's Colors) is the British spelling; the game says Armor.
 - F4 A key held while dragging to remove, the way dragging adds.
 - F5 Resizable windows, docked ones too, and the token pop-up.
 - F6 Where a Narrator finds non-player tokens that have sheets: the Party tab, the Journal, or the Monster book.

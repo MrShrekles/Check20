@@ -8,7 +8,7 @@ From an attack or a spell, pick a token on the map. The roll tray shows how far 
 2. Pick on map hides the tray, sets a crosshair cursor and toasts "Click a token to target it. Escape cancels."
 3. The next plain left click on the map is the pick's. A token there that this screen may pick becomes the target and the tray comes back with it. A click on anything else toasts "Click a token you can see" and the pick stays open. Right and middle drag still pan; Shift still measures.
 4. **Escape** ends the pick with nothing chosen and the tray comes back as it was. A second Escape closes the tray, as before.
-5. In the tray: the target's name, a cross to clear it, and a line such as `35 ft · Short · In range (Short, 50 ft)` (green) or `60 ft · Medium · Out of range (Short, 50 ft)` (warning colour). Pick on map again to change it. The Roll button works either way.
+5. In the tray: the target's name, a cross to clear it, and a line such as `35 ft · Short · In range (Short, 50 ft)` (green) or `60 ft · Medium · Out of range (Short, 50 ft)` (warning color). Pick on map again to change it. The Roll button works either way.
 6. On rolling, the message carries `target: <token name>` (the card's existing target mark, the one the Companion's player target already uses) and one tag with the distance, e.g. `60 ft · Medium · out of range`.
 
 The distance is worked out when the tray draws, from where both tokens stand then.
@@ -61,7 +61,7 @@ The range maths stays in `gaslight/scripts/` rather than `scripts/check20/`: it 
 ## Check by hand
 
 1. Square scene, 5 ft cells. A character token and an Orc 7 cells away in a row. Open the character's sheet, Inventory, attack with a Short weapon. Pick on map, click the Orc: "Orc", `35 ft · Short · In range (Short, 50 ft)` in green. Roll: the card shows the target mark with Orc and a `35 ft · Short` tag.
-2. Move the Orc to 12 cells away and attack again: `60 ft · Medium · Out of range (Short, 50 ft)` in the warning colour; Roll still works and the tag says out of range.
+2. Move the Orc to 12 cells away and attack again: `60 ft · Medium · Out of range (Short, 50 ft)` in the warning color; Roll still works and the tag says out of range.
 3. Pick on map, then Escape: the tray comes back with no target. Escape again closes it. The sheet window stays open and the map selection is unchanged.
 4. Pick on map, click empty floor: a toast asks for a token, the pick stays open; then click a token.
 5. Cast a spell with range Self: the line says "The range is Self". A spell with range Visible: "Visible: no set limit".

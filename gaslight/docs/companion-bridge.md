@@ -6,7 +6,7 @@ such as **One look** is a section heading; the README's index says which file ho
 ## One row, two apps
 
 The companion's equipment list and this app's were doing the same job and
-looking nothing alike, and the difference was not colour. It was the
+looking nothing alike, and the difference was not color. It was the
 right-hand side.
 
 `.actside` was a **72px column of stacked words** - Attack, Damage, Edit, one

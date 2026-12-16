@@ -559,7 +559,7 @@ player downloads whole. `shareableItems(items, layers, inOrder)` in
   showed its name. `isEnemy()` in `initiative.js` reads `foe` for this.
 
 The turn card for a hidden combatant is posted as `???` with a plain grey dot,
-since the token's colour would point at it; the narrator's own toast still
+since the token's color would point at it; the narrator's own toast still
 names it. A visible token's `hpMax`, `taken` and stat block are still in the
 board; see **Known weak points**; that one needs a ruling.
 
@@ -696,7 +696,7 @@ else this browser's `arc-active-save-id`, else the newest in the account.
 **Load and follow.** `startCharSync()` runs in `connectRoom()` for a signed-in
 player (not a guest): one `onSnapshot` on the character's document. A copy
 from another writer is loaded through `fromActiveSheet()` and merged into the
-table's character with `loadInto()`, so the table's colour, overrides and
+table's character with `loadInto()`, so the table's color, overrides and
 durations survive. Vitals changed at the table and not yet sent are kept over
 an incoming copy.
 

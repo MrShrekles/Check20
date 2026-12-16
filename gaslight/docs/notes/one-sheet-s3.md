@@ -63,7 +63,7 @@ No existing assertion pinned the old behaviour (no test held a hand-set armor ma
 5. Table: open a Narrator NPC that had a hand-typed armor maximum and no armor in its gear. It still shows that maximum, and the "extra" box shows the same number.
 6. Equip Heavy Armor (Stealth penalty) on either app. Stealth's armor bonus is the same on both; the check total in the quick checks matches the table's.
 7. Heavy Armor (movePenalty -10 in the catalogue) added from the table's catalogue and equipped: Movement drops 10 ft. Unequip: back. Same on the phone after adding it from the drawer's search.
-8. Phone, Equipment tab: the bulk line shows above Equipped, e.g. "Bulk 6 / 3", in the warning colour when over the Strength check, with "Over your Strength check: Pinned". Compare with the table's Pack header for the same character: the limit matches; carried matches for rows that have bulk.
+8. Phone, Equipment tab: the bulk line shows above Equipped, e.g. "Bulk 6 / 3", in the warning color when over the Strength check, with "Over your Strength check: Pinned". Compare with the table's Pack header for the same character: the limit matches; carried matches for rows that have bulk.
 9. Phone: tap the + on a stack of rope in the Pack. The bulk line goes up by the rope's bulk.
 10. Phone: delete a Silk Scarf (Stealth +1) from the sheet. Stealth drops by 1 straight away.
-11. Phone in both themes: the bulk line and its warning colours read clearly.
+11. Phone in both themes: the bulk line and its warning colors read clearly.

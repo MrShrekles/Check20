@@ -13,7 +13,7 @@ A **character's token** has the sheet behind it: `charId` points at an entry in
 **book monster's token** has the book behind it: `monster` holds a name in
 `data/monsterbook.json`, and the card reads the power level and the attack slots
 out of the entry. A token that was **neither** had nothing behind it at all. It
-opened the property panel - colour, size, a mark - and that was the whole of
+opened the property panel - color, size, a mark - and that was the whole of
 what it could be. It could not be rolled, it could not be hurt, and it could not
 take a turn. It was a sticker.
 

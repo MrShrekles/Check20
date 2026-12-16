@@ -66,7 +66,7 @@ export function showTokenEdit(it, { title = 'Token', changed = () => { }, at, ba
     </div>
     <div class="tebody">
       <div class="terow">
-        <span class="telbl">Colour</span>
+        <span class="telbl">Color</span>
         <input type="color" data-te="color" value="${safeColor(it.color)}">
         <span class="telbl">Size</span>
         <select data-te="size">

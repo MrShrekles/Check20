@@ -12,7 +12,7 @@ The left-click card is for play. How a token looks, where it stands, who sees it
 
 ## Choices made while building
 
-- Flip is one Ctrl+Z, like turning a fixture. Colour, mark, size and the picture are still not in the history.
+- Flip is one Ctrl+Z, like turning a fixture. Color, mark, size and the picture are still not in the history.
 - A player's menu has no Height. The card used to show it to them, but their height never reached the room.
 - Flip mirrors the picture only. A token with no picture looks the same, and a screen without the picture (players, today) shows the plain disc either way.
 - The monster and plain token cards keep their Damage row and Power: only Style, Height, the note and the eye moved out.

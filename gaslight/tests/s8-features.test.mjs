@@ -414,7 +414,7 @@ function mount(ch, over = {}) {
   ok(html.includes('../styles/sheet/features.css'), 'and the Companion');
   ok(html.indexOf('sheet/play.css') < html.indexOf('sheet/features.css'), 'after the other sheet styles');
   const css = read('styles/sheet/features.css');
-  ok(!/#[0-9a-fA-F]{3,8}\b/.test(css), 'no raw colours');
+  ok(!/#[0-9a-fA-F]{3,8}\b/.test(css), 'no raw colors');
   ok(css.includes('.c20-feat--touch') && css.includes('.c20-feat:not(.c20-feat--touch)') && /display: contents/.test(css), 'a touch variant, and the table root passes through');
   ok(/font-size: calc\(\d+(\.\d+)?px \* var\(--fs\)\)/.test(css) && !/font-size: \d+px/.test(css), 'font sizes follow --fs');
 

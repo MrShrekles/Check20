@@ -1049,7 +1049,7 @@ const { withOverride, setOverride, clearOverride, isOverridden } =
   is(b.light.dim, DEFAULT_LIGHT().dim, 'and its dim untouched');
 
   a.tint = { color: '#16284a', amount: .34 };
-  is(b.tint, DEFAULT_TINT(), 'and a colour wash on one is not on the other');
+  is(b.tint, DEFAULT_TINT(), 'and a color wash on one is not on the other');
   is(DEFAULT_TINT().amount, 0, 'a fresh scene has no wash at all, so the pass is skipped');
 }
 
@@ -1332,7 +1332,7 @@ const GLOSS = [
   is(back.grid, { show: false, size: 80, ink: '', weight: 1, type: 'square' },
     'the grid is per scene and comes back whole, with the fields it gained');
   is(back.cam, saved.cam, 'and the camera, so you are looking where you left off');
-  is(back.tint, saved.tint, 'and the colour wash');
+  is(back.tint, saved.tint, 'and the color wash');
   is(back.light.enabled, false, 'lighting off stays off');
   is(back.light.dim, .2, 'at the dim it was set to');
   is(back.light.cells, { '1,1': 3 }, 'with the rooms that were built');
@@ -1366,7 +1366,7 @@ const GLOSS = [
     { show: true, size: 70, ink: '', weight: 1, type: 'square' },
     'a grid saved before it had `show`, `ink` or `weight` keeps its size and gains them');
   is(migrateScene({ ...bare, grid: { size: 70, ink: '#ff0000' } }, 'x').grid.ink, '#ff0000',
-    'and a grid colour set on a scene comes back');
+    'and a grid color set on a scene comes back');
   is(migrateScene({ ...bare, light: { enabled: false } }, 'x').light.dim, DEFAULT_LIGHT().dim,
     'and lighting saved before it had a dim gets the default one');
 
@@ -2060,7 +2060,7 @@ const GLOSS = [
   is(loyaltyLabel(2), 'Friendly', 'and so is +2');
   is(loyaltyLabel(3), 'Loyal', '+3 is Loyal');
   is(loyaltyLabel(4), 'Loyal', 'and so is +4');
-  is(loyaltyBand(2), 'loy-friendly', 'the band is the label, for the colour');
+  is(loyaltyBand(2), 'loy-friendly', 'the band is the label, for the color');
 
   is(loyaltyVal(3), 3, 'a number is a number');
   is(loyaltyVal(99), LOYALTY_MAX, 'clamped at the top');

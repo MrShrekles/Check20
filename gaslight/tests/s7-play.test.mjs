@@ -249,7 +249,7 @@ let roll2;
   ok(read('gaslight/table.html').includes('../styles/sheet/play.css'), 'the table links the stylesheet');
   ok(read('companion/active-sheet.html').includes('../styles/sheet/play.css'), 'and the Companion');
   const css = read('styles/sheet/play.css');
-  ok(!/#[0-9a-fA-F]{3,8}\b/.test(css), 'no raw colours');
+  ok(!/#[0-9a-fA-F]{3,8}\b/.test(css), 'no raw colors');
 }
 
 console.log(`\n  ${pass} passed, ${fail} failed\n`);

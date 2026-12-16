@@ -65,7 +65,7 @@ The Player reference partly exists already as the paper sheet's reference pages 
 ### Layout
 
 - Cards 63 x 88 mm (poker size), 9 to an A4 or Letter page, thin cut lines (choice P5).
-- Black on white. The origin is printed as a word, so nothing relies on colour.
+- Black on white. The origin is printed as a word, so nothing relies on color.
 - Reference sheets are full pages. The Narrator screen is landscape, three panels, folds into a stand.
 - One print stylesheet, shared with the paper sheet (split out of `styles/charsheet.css`).
 

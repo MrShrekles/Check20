@@ -3,7 +3,7 @@
     python tools/audit/words.py            a count per file, then a total
     python tools/audit/words.py -v         every hit with its line
 
-Looks for: "Fumble", "GM" as a word, "Armour", and em dashes. In scripts it only
+Looks for: "Fumble", "GM" as a word, "Armour", "Colour" (any form), and em dashes. In scripts it only
 looks inside quoted strings and templates (comments are left alone, and so are
 code names such as the `armour` enum, which stays by design). In HTML, Markdown
 and JSON data it looks at the whole line.
@@ -21,10 +21,23 @@ SKIP_FILES = {"search-index.json", "words.py", "plan-archive-2026-11-12.md"}
 CODE = (".js", ".mjs")
 TEXT = (".html", ".md", ".json")
 
+class Colour:
+    """Colour, colours, coloured, coloring... Color is the word (ruled 2026-12-16). A lower-case
+    word alone in quotes ('colour', 'colours') is a stored key and is allowed."""
+    rx = re.compile(r"\b[Cc]olour(?:s|ed|ing)?\b")
+    def search(self, text):
+        for m in self.rx.finditer(text):
+            a, b = m.span()
+            keyed = m.group(0)[0] == "c" and 0 < a and b < len(text) and text[a - 1] == text[b] and text[a - 1] in "'\"`"
+            if not keyed:
+                return m
+        return None
+
 RULES = [
     ("Fumble", re.compile(r"\bfumble", re.I)),
     ("GM", re.compile(r"\bGMs?\b")),
     ("Armour", re.compile(r"\bArmour")),          # capitalised: user-facing; the lower-case enum is code
+    ("Colour", Colour()),                         # the word is Color; saveColours-style code names do not match \b
     ("em dash", re.compile("—")),
 ]
 STRING = re.compile(r"""'(?:[^'\\\n]|\\.)*'|"(?:[^"\\\n]|\\.)*"|`(?:[^`\\]|\\.)*`""")

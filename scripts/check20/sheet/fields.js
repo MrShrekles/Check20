@@ -184,9 +184,9 @@ const ROWS = [
   ['bio.wealth', 'inventory', 'Wealth', 'wealth', 'number', T, T, T, T, ['"wealth"|\'wealth\'|data-wealth', 'char-wealth|data-wealth', 'f\\.bio\\.wealth']],
   ['bio.notes', 'bio', 'Notes', 'notes', 'text', T, T, T, T, ['bionotes', 'char-notes', 'f\\.bio\\.notes']],
   ['bio.lore', 'bio', 'Species Lore', 'species', 'derived', false, T, T, T, ['speciesLore', 'lorepart|speciesLore', 'speciesLore|lore']],
-  ['bio.accent1', 'bio', 'Accent Colour 1', 'theme.a1', 'colour', T, T, T, T, ['theme\\.a1|ch\\.theme = \\{ a1', 'theme\\.a1', 'f\\.theme\\.a1']],
-  ['bio.accent2', 'bio', 'Accent Colour 2', 'theme.a2', 'colour', T, T, T, T, ['theme\\.a2|ch\\.theme = \\{ a1, a2', 'theme\\.a2', 'f\\.theme\\.a2']],
-  ['bio.token', 'bio', 'Token Colour', 'color', 'colour', T, T, 'table only', false, ['data-idf="color"', null, null]],
+  ['bio.accent1', 'bio', 'Accent Color 1', 'theme.a1', 'colour', T, T, T, T, ['theme\\.a1|ch\\.theme = \\{ a1', 'theme\\.a1', 'f\\.theme\\.a1']],
+  ['bio.accent2', 'bio', 'Accent Color 2', 'theme.a2', 'colour', T, T, T, T, ['theme\\.a2|ch\\.theme = \\{ a1, a2', 'theme\\.a2', 'f\\.theme\\.a2']],
+  ['bio.token', 'bio', 'Token Color', 'color', 'colour', T, T, 'table only', false, ['data-idf="color"', null, null]],
 
   // ---- Rules ----
   ['rules.conditions', 'rules', 'Conditions Reference', null, 'derived', false, T, T, T, ['filterConditions', 'renderRefConditions', 'ref-conditions']],

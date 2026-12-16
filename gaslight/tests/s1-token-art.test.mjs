@@ -118,7 +118,7 @@ ok(read('gaslight/scripts/mapstore.js').includes("kind: meta.kind || ''"), 'the 
   const here = [{ kind: 'token', charId: 'c1', glyph: 'X', color: '#000000' },
     { kind: 'token', playerUid: 'u1' }, { kind: 'token', name: 'Goblin' }];
   const n = carryLooks(here, [left]);
-  is([here[0].glyph, here[0].color, here[0].art], ['🐺', '#aa0000', art], "a character's token takes the picture, mark and colour from the scene left");
+  is([here[0].glyph, here[0].color, here[0].art], ['🐺', '#aa0000', art], "a character's token takes the picture, mark and color from the scene left");
   ok(here[0].art !== art, 'as its own copy of the picture settings');
   is(here[1].glyph, 'P', "a player's token (by uid) too");
   is(here[2].glyph, undefined, "a monster's token is its own creature in each scene");

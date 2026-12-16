@@ -102,7 +102,7 @@ is(shape.toCanonical('x'), null, 'a string is not loaded as one');
   is(Object.keys(ch.progression.talentChecked).sort(), ['Alchemystic:0', 'Alchemystic:1'], 'and a one-opening-step talent at j + 1');
   is(ch.progression.gains, phone().progression.gains, 'grants are already in this shape and come as they are');
   is(ch.progression.xp, 80, 'xp');
-  is(ch.theme, { a1: '#aa3355', a2: '#33aa55' }, 'the colour pair');
+  is(ch.theme, { a1: '#aa3355', a2: '#33aa55' }, 'the color pair');
   is(ch.chat, [{ type: 'msg', text: 'hi' }], 'the local chat rides along in the local save');
   ok(!('chat' in shape.forCloud(phone())), 'but not to the cloud');
 }
@@ -275,7 +275,7 @@ is(shape.toCanonical('x'), null, 'a string is not loaded as one');
   const next = table.fromActiveSheet(phone(), { id: 'player', stepsOf });
   const merged = table.loadInto(prev, next);
   is([merged.color, merged.castingCheck, merged.res.mana.flat, merged.open], ['#123456', 'int', 6, false],
-    'colour, casting check, Mana override and fold survive a reload');
+    'color, casting check, Mana override and fold survive a reload');
 }
 
 /* ---- the room's summary and the vitals ---- */

@@ -219,7 +219,7 @@ Dependencies run one way, top to bottom. Nothing imports a module below it.
 | `bio.js` | the Bio panel's names: the panel is the shared Bio section (`../scripts/check20/sheet/sections/bio.js`, S6) |
 | `creator.js` | the six-step character creation wizard |
 | `creation-lists.js` | trinket and equipment suggestions, lifted from `create-char.js` |
-| `origins.js` | origin names and their colours, ported from the website |
+| `origins.js` | origin names and their colors, ported from the website |
 | `narrator.js` | the monster book and generator windows: which sub tab each is showing |
 | `monsters.js` | the monster book, the power-level maths its text needs, and the tweaks a narrator makes mid-fight |
 | `generators.js` | loot, people, scenes, doors, curses and gods, ported from the website's rules |
@@ -285,7 +285,7 @@ no DOM, run by both apps:
 | `shape.js` | the one character shape, every older save's converter, the phone adapter, feature keys and overrides, the room summary (`playerSummary`), the vitals and the cloud document |
 | `cards.js` | `cardModel` / `renderCard`: any chat message either app posts, as one description and one set of `c20-*` classes |
 | `tray.js` | `trayModel`: what the roll tray asks; `rollMessage` / `diceMessage`, the message both apps post; `CONDITION_DISADVANTAGE`, `manaPlan` |
-| `accent.js` | a character's colour pair |
+| `accent.js` | a character's color pair |
 | `charmerge.js` | live two-way character sync: the per-field merge (S2) |
 | `durations.js` | conditions with a duration, counted by the table and shown by the Companion (S1) |
 | `featurelist.js` | the features a character's class and species give, as cards |
@@ -296,7 +296,7 @@ no DOM, run by both apps:
 | `journalroom.js` | the room's copy of the journal: its shape, the offline copy, the Narrator's kept deletions and the room access (B7) |
 | `journalthread.js` | the short discussion under a shared journal entry (B7) |
 | `loyalty.js` | the loyalty scale, its bands, and a character's own contacts (S6) |
-| `mood.js` | the table mood's colour schemes (S13) |
+| `mood.js` | the table mood's color schemes (S13) |
 | `narratorset.js` | the Narrator changing a Companion player's wounds and armor from the map (S6b) |
 | `othergains.js` | Other Gains, the pure part (S8) |
 | `pins.js` | the quick bar's pins, the pure part (S11) |

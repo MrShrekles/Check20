@@ -410,7 +410,7 @@ function identityBlock(ch) {
   wrap.className = 'sidrow';
   wrap.innerHTML = `
     <input class="full" data-idf="name" value="${esc(ch.name)}" placeholder="Name">
-    <input type="color" data-idf="color" value="${ch.color}" title="Token colour">
+    <input type="color" data-idf="color" value="${ch.color}" title="Token color">
     <button class="tbbtn" data-act="place">Place token</button>
     <button class="tbbtn" data-act="init" title="d20 + Agility">Initiative</button>`;
   el.appendChild(wrap);

@@ -123,7 +123,7 @@ function detailsHtml(ch) {
 
 function coloursHtml(ch) {
   const pair = pairOf(ch);
-  return block('Colours', `
+  return block('Colors', `
     <div class="colpresets">${PRESETS.map(p => `
       <button type="button" class="colpreset" data-a1="${p.a1}" data-a2="${p.a2}" title="${esc(p.name)}" aria-label="${esc(p.name)}"
         style="background:linear-gradient(135deg, ${p.a1} 50%, ${p.a2} 50%)"></button>`).join('')}</div>

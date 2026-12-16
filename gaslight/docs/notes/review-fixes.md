@@ -14,7 +14,7 @@ chat-cards.js) pass `node --check` as `.cjs` copies.
 
 **1. A hidden combatant's turn** (`initiative.js`). Next posted a turn card
 naming whoever was up, even when their token was on a hidden or narrator-only
-layer. It now posts `???` with a plain grey dot, since the token's colour
+layer. It now posts `???` with a plain grey dot, since the token's color
 would point at it. The narrator's toast still names it: the toast is local.
 Rolling a selection into the order leaves hidden tokens off the `Initiative:`
 line, and leaves the line out entirely if every one was hidden. The toast's

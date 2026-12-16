@@ -33,7 +33,7 @@ const ok = (cond, what) => is(!!cond, true, what);
   ok(mood.MOODS.length >= 6 && mood.MOODS.some(m => m.key === 'forest') && mood.MOODS.some(m => m.key === 'flame') && mood.MOODS.some(m => m.key === 'ice'),
     'presets include a spooky forest, a flame prison and an ice castle');
   const flame = mood.MOODS.find(m => m.key === 'flame');
-  is(mood.normaliseMood({ key: 'flame', a1: '#000000' }), { key: 'flame', a1: flame.a1, a2: flame.a2 }, "a preset wears its own colours, whatever was stored");
+  is(mood.normaliseMood({ key: 'flame', a1: '#000000' }), { key: 'flame', a1: flame.a1, a2: flame.a2 }, "a preset wears its own colors, whatever was stored");
   is(mood.normaliseMood({ key: 'custom', a1: '#AABBCC', a2: '#112233' }), { key: 'custom', a1: '#aabbcc', a2: '#112233' }, 'a custom pair');
   is([mood.normaliseMood({ key: 'custom', a1: '#aabbcc' }), mood.normaliseMood({ key: 'nope' }), mood.normaliseMood(null), mood.normaliseMood('flame')],
     [null, null, null, null], 'anything else is none');
@@ -45,7 +45,7 @@ const ok = (cond, what) => is(!!cond, true, what);
 
   const v = mood.moodVars({ key: 'crypt' });
   for (const k of ['--mood-a1', '--mood-a2', '--mood-a1-dim', '--mood-a2-text-dark', '--mood-a2-text-light', '--mood-veil']) ok(k in v, `sets ${k}`);
-  ok(/^rgba\(\d+,\d+,\d+,0\.28\)$/.test(v['--mood-veil']), 'the veil is the frame colour, faint');
+  ok(/^rgba\(\d+,\d+,\d+,0\.28\)$/.test(v['--mood-veil']), 'the veil is the frame color, faint');
   for (const m of mood.MOODS) {
     const w = mood.moodVars(m);
     ok(contrast(w['--mood-a2-text-dark'], THEME_SURFACE.dark) >= 4.5 && contrast(w['--mood-a2-text-light'], THEME_SURFACE.light) >= 4.5,
@@ -115,7 +115,7 @@ const ok = (cond, what) => is(!!cond, true, what);
 /* ---- wiring ---- */
 {
   const mp = read('gaslight/scripts/mappanel.js');
-  ok(mp.includes('${moodBlock(sc)}') && mp.includes('data-mp="moodclear"') && mp.includes('data-mp-moodc'), 'the Map window: presets, custom colours, table default for this scene');
+  ok(mp.includes('${moodBlock(sc)}') && mp.includes('data-mp="moodclear"') && mp.includes('data-mp-moodc'), 'the Map window: presets, custom colors, table default for this scene');
   ok(mp.includes('publishSoon()'), 'and tells the room');
   const sync = read('gaslight/scripts/sync.js');
   ok(sync.includes('roomFields.mood = currentMood() || null;'), "the Narrator's table publishes the mood on the room document");
@@ -134,7 +134,7 @@ const ok = (cond, what) => is(!!cond, true, what);
 
   const css = read('styles/mood.css');
   ok(css.includes('pointer-events: none') && css.includes('transparent 58%'), 'the veil never catches a click and leaves the middle clear');
-  ok(!/c20-card|char-a|accent/.test(css.replace(/\/\*[\s\S]*?\*\//g, '')), 'it does not touch roll cards or character colours');
+  ok(!/c20-card|char-a|accent/.test(css.replace(/\/\*[\s\S]*?\*\//g, '')), 'it does not touch roll cards or character colors');
 }
 
 console.log(`\n  ${pass} passed, ${fail} failed\n`);

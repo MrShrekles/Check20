@@ -95,7 +95,7 @@ is(bio.bioValue('name', null), '', 'null is empty');
   const withLore = bio.bioBlocks(full, lore);
   ok(withLore.at(-1) === 'print', 'Print sheet last when the host can print');
   is(withLore.length >= 7, true, 'lore shows when the species has some');
-  is(bio.pairOf({}), { a1: '#4c6e6e', a2: '#b8860b' }, 'no colours: the defaults');
+  is(bio.pairOf({}), { a1: '#4c6e6e', a2: '#b8860b' }, 'no colors: the defaults');
   is(bio.pairOf({ theme: { a1: '#112233' } }).a1, '#112233', 'a saved pair');
 }
 
@@ -231,7 +231,7 @@ is(bio.bioValue('name', null), '', 'null is empty');
   ok(/pickSpecies: \(\) => showSpeciesDrill\(\)/.test(as), 'with the shared species drill');
   ok(read('gaslight/scripts/bio.js').includes("mountSection('bio'"), 'the table mounts it');
   const css = read('styles/sheet/bio.css');
-  ok(!/#[0-9a-fA-F]{3,8}\b/.test(css), 'the stylesheet has no raw colours');
+  ok(!/#[0-9a-fA-F]{3,8}\b/.test(css), 'the stylesheet has no raw colors');
   ok(css.includes('.c20-bio--touch') && css.includes('.c20-loyalty--touch'), 'and a touch variant, shared with Loyalty');
   ok(!read('gaslight/styles/sheet.css').includes('.biogrid'), 'the Bio rules left sheet.css');
 }

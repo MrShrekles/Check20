@@ -69,7 +69,7 @@ colliding. A new area gets a new file.
 | `parity.test.mjs` | 79 | what the companion had and the table did not: Recover Mana held to the phone's arithmetic, custom resources, and the Rules lists against the real `damage.json`, `conditions.json` and the phone's own `REF_ACTIONS` |
 | `review-fixes.test.mjs` | 54 | the cross-reference review: what leaves the narrator's machine (hidden layers, order markers, maps), the encounter's health fields, the shared Press On, rest and Mana-recovery rules, the grouping fallback equal to the shared one |
 | `css-tokens.test.mjs` | 121 | the shared look, read as text: every `var(--x)` without a fallback is defined, every dark token has a light value, no old gaslight name outside `base.css`, every companion font size scales |
-| `accent.test.mjs` | 10 | a character's colour pair carried from the phone, and only `#rrggbb` accepted |
+| `accent.test.mjs` | 10 | a character's color pair carried from the phone, and only `#rrggbb` accepted |
 | `tokens.test.mjs` | 106 | notes on tokens and who may read them, condition looks keyed to `conditions.json`, height on the ruler |
 | `align.test.mjs` | 50 | align to grid on square and isometric scenes: every corner of the image's grid lands, not only the two clicked, and the isometric lines on the cells' edges |
 | `undo.test.mjs` | 67 | every kind of action moving and coming back, groups, deletions in order, the fifty-action ceiling, the per-scene rule, the keys |
@@ -359,7 +359,7 @@ panel that has lost its edge, and anything that flashes on load.
 - [ ] Text sizes Small → Larger in both themes: rail, roll cards, tabs.
 - [ ] Tab through the top bar, the sidebar tabs and the rail: a ring on each,
       none on a mouse click. Sidebar tabs light and underline on hover.
-- [ ] Import a companion character with colours set: the rail's panel edge,
+- [ ] Import a companion character with colors set: the rail's panel edge,
       top rule, section name and tab markers wear them; a table-made character
       looks as before. Switch between the two.
 - [ ] The rail's last tab says Rules (tooltip and panel header). The landing
@@ -373,10 +373,10 @@ panel that has lost its edge, and anything that flashes on load.
       another tab.
 - [ ] Companion, light: Play, Features, Party, Rules, Progression, Chat, every
       drawer and modal, Home, create-char, narrator. Watch the washes, status
-      colours and chips. Larger text at 360–390px: the bottom nav, the check
+      colors and chips. Larger text at 360–390px: the bottom nav, the check
       grid, the resource pills, and the desktop layout at ≥ 900px.
 - [ ] Bottom nav reads Chat · Play · Features · Party · Rules · Progression.
-      Character Colours sliders still recolour the sheet in both themes.
+      Character Colors sliders still recolor the sheet in both themes.
 - [ ] moderation.html in light and dark: panels, muted text and the warn button
       read as before, in goldenrod rather than the darker table gold.
 
@@ -446,7 +446,7 @@ Room open on both to watch reads.
 G4), 2026-10-15.**
 
 - [ ] Start a fight with tokens on scene A, switch to scene B: the turn cards
-      keep their wounds pills and colour dots. On B, clicking a card for a token
+      keep their wounds pills and color dots. On B, clicking a card for a token
       on A does nothing and hovering lights nothing; Next onto a combatant on A
       toasts and posts without a jump.
 - [ ] With a phone on the Initiative panel, switching scene on the table does
@@ -541,7 +541,7 @@ saved on A to a slot, signed in.
 - [ ] **A with an unsent change.** Edit notes on A, then within two minutes take
       damage on B: A keeps its notes and takes B's wounds. Change Mana on A and
       background it: B shows the new Mana.
-- [ ] **B reload.** Set a token colour and a Mana override on B and reload: both
+- [ ] **B reload.** Set a token color and a Mana override on B and reload: both
       kept.
 - [ ] **Offline.** B with the network off: damage still applies, and the next
       change writes once it is back. A in airplane mode: the sheet boots and
@@ -604,7 +604,7 @@ without a room, then the narrator page, then the table.
       no damage type sends to the room (it failed before).
 - [ ] Recover Mana (⟳) on the phone: the tray on the casting check; the card
       says how much came back, with no successes line.
-- [ ] Cards: crit and critical failure colours, the struck-through dropped die, success
+- [ ] Cards: crit and critical failure colors, the struck-through dropped die, success
       pips animating on the newest card only, damage ×2 on a natural 20,
       Provoke! posting (a line when the narrator locks it), the damage-table
       button rolling. Long messages fold with Show more; emoji-only messages
@@ -650,7 +650,7 @@ cross-reference review's fixes. Each has its own section above, and
 Scenes and windows, 2026-09-24:
 
 - **A table has pages.** Each scene keeps its own map, layers, grid, camera,
-  lighting and colour wash. The strip across the top of the stage shows each
+  lighting and color wash. The strip across the top of the stage shows each
   one as a preview of how it looked when you left it; the cog on a card opens
   what that scene *is* (name, lighting, dim, wash) rather than what is on
   it. See **Scenes** for the model and the one thing that can go wrong with it.
@@ -675,7 +675,7 @@ Scenes and windows, 2026-09-24:
   See **Maps**.
 - **A scene measures in its own units**, so a world map stops claiming things
   are at Short range.
-- **The grid belongs to the scene**: colour, strength, size and what a cell
+- **The grid belongs to the scene**: color, strength, size and what a cell
   measures, all in its cog. A battlemap and a world map do not want the same
   lines.
 - **`npm run check` has a third pass**, for a name used but never imported.
@@ -730,7 +730,7 @@ Narrator and table work, same day:
   attack uses, all editable and saved per monster. Physical and Mental share
   the power level as one budget, as 97 of the 99 written monsters do.
 - **Monster tokens** dropped straight from the book, sized by the monster and
-  coloured by its origin, and a way back from a token to its stat block.
+  colored by its origin, and a way back from a token to its stat block.
 - **Marks on tokens**: shapes in the token's ink, or an emoji.
 - **Send to chat** on monster features, spell effects, attacks, lore, generator
   results and journal entries, as a card that keeps its formulas rollable.

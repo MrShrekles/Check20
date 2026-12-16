@@ -181,7 +181,7 @@ const SPECIES_MAP = { 0: { name: 'Human' }, 1: { name: 'Vozian' } };
   const og = await import('../scripts/origins.js');
   const sog = await import('../../scripts/check20/sheet/origins.js');
   is(og.originColor === sog.originColor, true, 'origins.js re-exports the shared one');
-  is(sog.originColor('Celestial'), sog.originColor('divine'), 'an alias takes its origin colour');
+  is(sog.originColor('Celestial'), sog.originColor('divine'), 'an alias takes its origin color');
   const fm = await import('../scripts/formulas.js');
   const sfm = await import('../../scripts/check20/sheet/formulas.js');
   is(fm.damageFormulas === sfm.damageFormulas, true, 'formulas.js re-exports the shared one');

@@ -15,7 +15,7 @@ Each group starts a new printed page. Filled and Blank are the same pages; Blank
 
 Not on paper: chat, journal, party, anything about rooms. Level and Specialization appear nowhere.
 
-Print: `@page` margin 10 mm and no fixed paper size, so A4 and Letter both work. Black ink on white regardless of theme; site header, footer and the picker are hidden. Rows, cards and sections do not split across pages. Accents (theme a1, a2) tint headings in a colour print; "Print in black and white" turns that off.
+Print: `@page` margin 10 mm and no fixed paper size, so A4 and Letter both work. Black ink on white regardless of theme; site header, footer and the picker are hidden. Rows, cards and sections do not split across pages. Accents (theme a1, a2) tint headings in a color print; "Print in black and white" turns that off.
 
 ## How a character reaches the page
 
@@ -46,7 +46,7 @@ The picker lists those, "Blank sheet", and "Import old sheet..." (a downloaded `
 1. Open `charsheet.html` with no Companion character stored: it opens on Blank. Print preview at A4 then Letter: Play and Features on page 1, Inventory and Bio on page 2, no site header or footer, nothing cut mid row.
 2. In the Companion, Bio, press Print sheet: the open character appears, totals match the Companion's checks, XP spent matches the Progression tab.
 3. In the table, Bio, press Print sheet: the table's character opens (the handoff).
-4. Tick "Print in black and white" and preview: headings go black. Untick: headings take the character's accent colours.
+4. Tick "Print in black and white" and preview: headings go black. Untick: headings take the character's accent colors.
 5. Untick Spells, Progression and the three reference pages: the preview shrinks to the core two pages. Tick Loyalty & NPCs: one more page.
 6. Choose Import old sheet and pick a file saved by the old page: the sheet fills, the status says Level and Specialization are left behind; press Save to this device and find it on the Companion's home page.
 7. Edit a condition in `data/conditions.json`, reload: the Conditions reference page and the tick list follow.
@@ -55,4 +55,4 @@ The picker lists those, "Blank sheet", and "Import old sheet..." (a downloaded `
 ## Findings
 
 - `sheetSnapshot`'s check `total` once left out step grants, so the Narrator's view could read lower than the apps. Fixed (S1): it is `checkTotal(ch, key)`, the same shared rule the apps and the paper use, and `gaslight/tests/sheetview.test.mjs` holds it (grants, armor bonus and the cap).
-- Paper has no field for check Specialization or Level on purpose. The apps' sheets have things paper lacks: dice, the Press On description fields, drag ordering, token colour, journal, party.
+- Paper has no field for check Specialization or Level on purpose. The apps' sheets have things paper lacks: dice, the Press On description fields, drag ordering, token color, journal, party.

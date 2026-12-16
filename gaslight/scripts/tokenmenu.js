@@ -109,7 +109,7 @@ function draw(el, it) {
     <div class="tcbtns">
       ${parts.flip ? `<button class="tbbtn${it.flip ? ' lit' : ''}" data-tm="flip" aria-pressed="${it.flip === true}"
         title="Mirror the picture left to right">Flip</button>` : ''}
-      ${parts.style ? '<button class="tbbtn tb-style" data-tm="style" title="Mark, colour and size">Style...</button>' : ''}
+      ${parts.style ? '<button class="tbbtn tb-style" data-tm="style" title="Mark, color and size">Style...</button>' : ''}
     </div>
     ${parts.height || eye ? '<div class="tmgroup">Place</div>' : ''}
     ${parts.height ? `<div class="tcrow">

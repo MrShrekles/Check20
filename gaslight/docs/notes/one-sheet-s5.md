@@ -32,7 +32,7 @@ Moved from `gaslight/scripts/gear.js`: Equipped (grouped, Hands, the "what moved
 - Giving: the section asks itself (how many, to whom) in both apps, then calls `host.give`. The Companion's give dialog is no longer used by Inventory.
 - Attack goes straight to the roll tray in both apps. The Companion's weapon button opened the weapon editor with a Roll button; the tray already offers the check and the damage, and editing is the Edit button.
 - The Companion's item detail view (markdown description) is not ported: the editor shows every field and the History.
-- Kind colours are now tokens (`--rust`, `--info`, `--gold-mid`), a small shift in hue on the table.
+- Kind colors are now tokens (`--rust`, `--info`, `--gold-mid`), a small shift in hue on the table.
 
 ## CSS
 

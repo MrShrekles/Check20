@@ -42,7 +42,7 @@ another. There is a test that fails if the list and `makeScene()` disagree.
 | `grid` | size and whether it shows: a battlemap and a world map are not the same scale |
 | `cam` | where you were looking when you left |
 | `light` | `enabled`, `dim`, the room cells and the doors |
-| `tint` | a colour wash, `{ color, amount }` |
+| `tint` | a color wash, `{ color, amount }` |
 | `mood` | the scene's own table mood (S13), if it has one; see below |
 | `name`, `thumb` | what it is called and what it looked like |
 
@@ -107,7 +107,7 @@ missing preview is a grey card and a thrown error is a dead scene bar.
 
 ### The wash
 
-A scene's colour is one `multiply` fill over the whole canvas, drawn in
+A scene's color is one `multiply` fill over the whole canvas, drawn in
 `drawSceneWash()` between the walls and the darkness. The order matters:
 
 - **Under the darkness**, because a wash is scenery and darkness is what a
@@ -115,7 +115,7 @@ A scene's colour is one `multiply` fill over the whole canvas, drawn in
 - **Under the selection, the pings and the hover plate**, because those are the
   app talking, not the room.
 - **Skipped entirely at amount 0**, which is every scene until a narrator picks
-  a colour.
+  a color.
 
 ### Up next
 
@@ -192,7 +192,7 @@ than `next: false`.
   2026-10-15). One fight at a time, and the round count and elapsed clock
   belong to the table. Rather than an order per scene, the one order looks for
   its tokens on the shelf as well as on the open page, so switching away
-  mid-fight no longer blanks the turn cards' wounds and colours. The open scene
+  mid-fight no longer blanks the turn cards' wounds and colors. The open scene
   is searched first and its own shelf entry is skipped, since between switches
   that is either the same array or a stale copy of it. A card whose token is on
   another page still shows everything, but clicking it does not move the view,

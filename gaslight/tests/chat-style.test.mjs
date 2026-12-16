@@ -71,7 +71,7 @@ ok(!/font-style:\s*italic/.test(css), 'nothing in chat.css is italic');
 ok(!/text-transform:\s*uppercase/.test(css), 'nothing in chat.css is set in capitals');
 
 /* No raw colour in the shared sheet: tokens only. */
-ok(!/#[0-9a-f]{3,8}\b|rgba?\(/i.test(css.replace(/\/\*[\s\S]*?\*\//g, '')), 'chat.css names colours only through tokens');
+ok(!/#[0-9a-f]{3,8}\b|rgba?\(/i.test(css.replace(/\/\*[\s\S]*?\*\//g, '')), 'chat.css names colors only through tokens');
 
 /* ---- contrast, both themes ---- */
 

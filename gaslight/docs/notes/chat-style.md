@@ -10,7 +10,7 @@ The messages and roll cards were already one markup (`scripts/check20/cards.js`,
 |---|---|---|
 | Behind the log | `--glass`, near black (#0a0a0a at .93) | `--surface` #1e1e1e |
 | Plain message | No background; teal wash only on hover, 2px left rule on hover | Soft bubble: teal at 6% over the page, no border, `--radius-md` |
-| Roll card | `--bg` #0a0a0a, 1px `--teal` border, 3px left edge, `--radius-sm` | `--surface-3` #323232, 1px `--line` hairline, 3px left in the character colour, `--radius-lg` |
+| Roll card | `--bg` #0a0a0a, 1px `--teal` border, 3px left edge, `--radius-sm` | `--surface-3` #323232, 1px `--line` hairline, 3px left in the character color, `--radius-lg` |
 | Body text | `--text` #fffaf0 on #0a0a0a: 19:1 | `--text` #fffaf0 on a #1f2121 bubble: about 16:1 |
 | Font | `--font-body` (Candara stack), 13px, letter-press text shadow | `--font-body`, 14px, no shadow |
 | Line height | Browser normal (about 1.2); card prose 1.5 | 1.4 on text, 1.55 on card prose |
@@ -27,13 +27,13 @@ So the table was the starker one: white on near black at 19:1, a gold-bright cap
 
 - **`styles/chat.css`**, new, the one chat stylesheet. Loaded last by `gaslight/table.html`, `companion/active-sheet.html` and `companion/narrator.html`, so it sits over each app's older chat rules. It is scoped to the three logs (`.chatlog`, `.chat-log`, `.nar-chat-log`), so a `c20-card` shown anywhere else is untouched.
 - **`styles/tokens.css`**: `--chat-bubble`, `--chat-bubble-hover`, `--chat-card`, `--chat-note`, `--chat-rule`, `--chat-rule-strong`, `--chat-text`, `--chat-text-soft`, `--chat-who`, `--chat-nar`, `--chat-time`, each in both themes, and `--font-read`.
-- **Look**: plain messages are soft bubbles in both apps (the Companion's idea); cards share one soft frame (`--chat-card`, a teal hairline, an 8px corner) with the coloured left edge kept for the kind (crit, critical failure, advantage, disadvantage, note, table, recovery). Density is the table's: log gap 4px, bubble padding 4 by 8px, card padding 4 by 8px.
+- **Look**: plain messages are soft bubbles in both apps (the Companion's idea); cards share one soft frame (`--chat-card`, a teal hairline, an 8px corner) with the colored left edge kept for the kind (crit, critical failure, advantage, disadvantage, note, table, recovery). Density is the table's: log gap 4px, bubble padding 4 by 8px, card padding 4 by 8px.
 - **Readable**: Atkinson Hyperlegible, falling back to Verdana, Tahoma, sans-serif; line height 1.5; letter spacing .015em; word spacing .06em; left aligned; no italics (system lines, Narrator lines, removed lines); no capitals for names or card titles (only the short stat labels inside a card stay small capitals); no text shadow; off-white on a soft dark, never white on black.
 - **Sizes** never went down: messages 14px in both (the table was 13), names 12.5px (10 to 11), times 11px (9 to 10), card titles 13px (11 to 12), card prose 13px (11.5 to 13).
 - The Narrator's own plain lines in the table get a warm left edge instead of italics.
 - **No switch.** Neither app has a per-device chat or font setting to hang a "Readable font" switch on (only theme and text size), so the readable style is simply the default, and the only one.
 - **Companion cache** `arc20-v74` to `arc20-v75`; `../styles/chat.css` is in PRECACHE. The font is remote and is not precached; offline the chat falls back to Verdana.
-- **Tests**: `gaslight/tests/chat-style.test.mjs` (new) checks that the three pages load the font and load `chat.css` last, the service worker precaches it, the log rule sets the font, 1.5 line height and spacing, nothing in `chat.css` is italic, capitals, justified or a raw colour, and every chat word colour passes AA on every chat ground in both themes. `css-tokens.test.mjs` now counts `styles/chat.css` as shared by both apps.
+- **Tests**: `gaslight/tests/chat-style.test.mjs` (new) checks that the three pages load the font and load `chat.css` last, the service worker precaches it, the log rule sets the font, 1.5 line height and spacing, nothing in `chat.css` is italic, capitals, justified or a raw color, and every chat word color passes AA on every chat ground in both themes. `css-tokens.test.mjs` now counts `styles/chat.css` as shared by both apps.
 
 Behaviour and markup are unchanged: no script was edited.
 
@@ -68,7 +68,7 @@ Put the table (`gaslight/table.html`, Chat tab) and the Companion (`companion/ac
 2. The font in both logs is Atkinson Hyperlegible (round, open letters, wide apart; compare with the Candara of the rest of the page). With the network off, the Companion falls back to Verdana and still lays out.
 3. Names read in normal case, soft gold; times are readable now in the table (they were nearly invisible).
 4. Roll a check, an attack with damage, a spell with words, a damage table and a recovery in each app: every card has the same soft frame and an 8px corner; the left edge is gold on a crit, red on a critical failure, green for advantage, orange for disadvantage.
-5. A Narrator line in the table has a warm left edge, not italics. A system line (arrival) in both is plain, left aligned, softer colour.
+5. A Narrator line in the table has a warm left edge, not italics. A system line (arrival) in both is plain, left aligned, softer color.
 6. Switch both to the light theme and repeat 1 to 5: parchment bubbles, dark brown words, nothing pale on pale.
 7. Text size at the largest step: the bubbles grow with it and nothing overlaps; the table's delete (x) still appears top right on hover for the Narrator.
 8. Reactions in the table (the + and the chips) and in the Companion still sit under their message and work.

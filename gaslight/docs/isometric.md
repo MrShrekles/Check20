@@ -38,7 +38,7 @@ in a crowd. Four discs overlapping tell you nothing about which stands where;
 four rings a cell apart, each matching the disc above it, tell you everything.
 
 A flying token leaves **the same mark**, at the same size and in the same ink,
-rather than the smaller accent-coloured ring it used to. Flying is then not a
+rather than the smaller accent-colored ring it used to. Flying is then not a
 second visual language to learn: the mark on the floor is where it *is*, and the
 picture above it is where to look. Standing and flying differ by a dashed line
 and a label, which is the only thing that actually differs.
@@ -136,7 +136,7 @@ a world position, which is true only for squares: on a diamond lattice cell
 hundred pixels away, while changing exactly the right cells. The preview is now
 the same thing the release does, on either grid.
 
-Set it per scene in the Map window, beside the grid colour and size. 64
+Set it per scene in the Map window, beside the grid color and size. 64
 assertions cover it, including a round trip of all 49 cells around the origin
 and the 2:1 ratio: a lattice that drifts off 2:1 stops matching the art it is
 drawn over, which is the entire point of the mode.
@@ -220,7 +220,7 @@ thing stands up from the floor and hides a token behind it: pillars, statues,
 bookshelves and torches on their stands (B18 fixtures, `tall` in `FIXTURES`),
 and any rectangle, ellipse, line or pencil stroke the Narrator marks
 **Stands up** in its panel (`tall: true`, iso only), which is drawn as a solid
-block in its own colour.
+block in its own color.
 
 `scripts/depth.js` holds the rule. `paintOrder()` paints the Room group, then
 the flat Fixtures (rugs, trapdoors, unmarked drawings, props), then the tokens

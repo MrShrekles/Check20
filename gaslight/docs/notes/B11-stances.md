@@ -42,7 +42,7 @@ stanceCap  2                                        absent means 1 (1 to 9)
 
 ## Choices the spec did not settle
 
-- **"Counted"** is read as: the take line and a toast count what is held against the cap ("2 held, over the cap of 1"), and the chip pip and the sheet's `held/cap` turn the warn colour while over. Nothing keeps a running tally of how many times a character has gone over.
+- **"Counted"** is read as: the take line and a toast count what is held against the cap ("2 held, over the cap of 1"), and the chip pip and the sheet's `held/cap` turn the warn color while over. Nothing keeps a running tally of how many times a character has gone over.
 - **Taking a stance already held renews it** for the turn running (a new `at`) and says "renews". The chip toggles, so pressing it again leaves the stance; the box's Take never leaves one.
 - **Leaving a stance** gets a toast but no chat line. Taking one is a Half-Action, so it is announced; leaving is not an action.
 - **The end of a fight.** With no order, a stance taken in a fight is dropped (the turn it was waiting for will not come); one taken outside a fight stays until the first turn start of the next fight. On the table this only happens on the Narrator's screen: a player's order arrives with the board, and before it does the order looks empty when the fight is not over.
@@ -60,8 +60,8 @@ stanceCap  2                                        absent means 1 (1 to 9)
 
 1. Open a character's sheet, Play. A Stance block sits above Conditions with Advantage, Disadvantage and Guard Stance, and `0/1` in its heading. Hover a chip: its words.
 2. Click Guard Stance. The chip lights, the chat says "Name takes Guard Stance (Half-Action)", a toast says "Guard Stance taken", the character chip in the stage's corner shows a gold "Guard" pill.
-3. Click Advantage Stance as well. It is taken; the chat line ends "2 held, over the cap of 1"; the toast says "Over the stance cap"; the heading reads `2/1` and the chip pill reads "2 stances", both in the warn colour.
-4. Cog: set Stances at once to 2. The warn colour goes. Set it back to 1.
+3. Click Advantage Stance as well. It is taken; the chat line ends "2 held, over the cap of 1"; the toast says "Over the stance cap"; the heading reads `2/1` and the chip pill reads "2 stances", both in the warn color.
+4. Cog: set Stances at once to 2. The warn color goes. Set it back to 1.
 5. Type "Shimmer Stance" in the box and press Enter. It is taken and appears as a chip. Click its chip: it is left, with a toast and no chat line.
 6. Pin Guard Stance from its chip. On the quick bar, the pin reads Stance / Guard Stance; press it to take and leave the stance; the pin has a gold border while held.
 7. Roll the character and a monster into the order. Take a stance on the monster's turn, press Next: when the character's turn starts, the stance goes, the chat says "Name's Guard Stance ends as the turn starts", the chip pill goes. Take one during the character's own turn: it stays until Next comes back round to them.

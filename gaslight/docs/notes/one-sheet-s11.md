@@ -7,7 +7,7 @@ A bar along the bottom of the table's stage for the character whose sheet is set
 - **The sheet opens from the bar.** The rail (its tab column too) now shows only while a section is open. The Sheet button opens the section the sheet was last on (Checks the first time) and shuts it again; so does clicking the open tab or Esc. Setting a character (roster, token card) still opens its sheet as before. The roadmap said the full sheet "opens from one button on the bar instead of living in the rail"; this is that, kept small.
 - **What can be pinned**: a check, an item (a wielded weapon attacks; anything else is read out), a spell at one tier (a spell is four spells under one name, so the pin is the tier), a feature (rolls its check, else its dice, else is read out), a damage table, a condition (pressing it puts it on or takes it off; the pin shows when it is held), a glossary rule and an action (read out). Stances do not exist yet (batch 11); they can be a ninth kind.
 - **At most 24 pins.** A pin whose thing has gone (an item given away, a path changed) says "no longer on this sheet" and does nothing; unpin it with its cross.
-- The bar sits bottom left, stopping short of the active character chip, and moves aside for the sheet's panel as the chip does. It wears the character's colour.
+- The bar sits bottom left, stopping short of the active character chip, and moves aside for the sheet's panel as the chip does. It wears the character's color.
 
 ## Code
 

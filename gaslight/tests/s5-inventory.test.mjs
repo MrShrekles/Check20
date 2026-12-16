@@ -237,7 +237,7 @@ const plainOpts = o => ({ ...o, checks: { ...o.checks, why: undefined }, modFor:
   ok(read('companion/active-sheet.html').includes('../styles/sheet/inventory.css'), 'and the Companion');
   ok(read('scripts/active-sheet.js').includes("mountSheetSection('inventory'"), 'the Companion mounts it');
   const css = read('styles/sheet/inventory.css');
-  ok(!/#[0-9a-fA-F]{3,8}\b/.test(css), 'the stylesheet has no raw colours');
+  ok(!/#[0-9a-fA-F]{3,8}\b/.test(css), 'the stylesheet has no raw colors');
   ok(css.includes('.c20-inv--touch'), 'and a touch variant');
   ok(!read('gaslight/styles/sheet.css').includes('.givebox'), 'the gear rules left sheet.css');
   const inv = read('scripts/check20/sheet/sections/inventory.js');

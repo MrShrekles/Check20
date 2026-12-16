@@ -440,7 +440,7 @@ function squareProjector(o, rot) {
    On an isometric map the Narrator may stand a drawn shape up: a rectangle
    or an ellipse becomes a block or a drum, a line a wall piece, a pencil
    stroke or a polygon a run of wall (a polygon gets a lid). It is solid, in
-   the drawing's own colour with the palette's shades on its sides, because
+   the drawing's own color with the palette's shades on its sides, because
    its whole point is to hide what is behind it. */
 
 /**

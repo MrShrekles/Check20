@@ -87,7 +87,7 @@ function appearanceGroup() {
         <input type="checkbox" data-moodon ${moodOff() ? '' : 'checked'}>
         <span>Wear the table's mood</span>
       </label>
-      <p class="sethint">The Narrator's scene colours on the frame. Off: your own (the Companion here follows).</p>
+      <p class="sethint">The Narrator's scene colors on the frame. Off: your own (the Companion here follows).</p>
       <p class="sethint">All of these are yours alone, kept in this browser.</p>
     </div>`;
 }

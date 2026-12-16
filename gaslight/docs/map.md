@@ -37,7 +37,7 @@ Each object is an item `{ kind: 'fixture', fixture, x, y, w, h, rot }`: `x, y`
 the middle of its footprint, `w` by `h` cells before turning, `rot` a quarter
 turn at a time. `scripts/fixtures.js` is what an object is (pure: footprint,
 snapping, picking, light); `scripts/fixtureart.js` draws it, from above on a
-square map and standing on an isometric one, in the map palette's colours.
+square map and standing on an isometric one, in the map palette's colors.
 Objects are in the Fixtures group. Their panel has the footprint, Turn, Stack,
 Lock and Narrator only; placing, moving, taking off, turning and resizing are
 all undoable.
@@ -215,9 +215,9 @@ you cannot grab.
 
 ### Swatches
 
-Ten colours, so the common case is one click instead of a trip through the
-operating system's colour dialog: which on some of them is a modal window that
-stops the whole table. The row is deliberately short: a long one is a colour
+Ten colors, so the common case is one click instead of a trip through the
+operating system's color dialog: which on some of them is a modal window that
+stops the whole table. The row is deliberately short: a long one is a color
 picker with extra steps, and the picker beside it is already that.
 
 ### The preview renders itself
@@ -406,7 +406,7 @@ Then they lived in a floating card, which was too narrow and wrapped `80 cells`
 to one letter a line. They are in the Map window now, with the grid, the scale,
 the lighting and the wash, because those are all the same question: **how does
 the open scene look.** A scene you are not looking at offers none of them, for
-the reason that decided it: you cannot judge a colour wash on a page you
+the reason that decided it: you cannot judge a color wash on a page you
 cannot see.
 
 ### Placing one

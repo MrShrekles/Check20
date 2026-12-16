@@ -28,20 +28,20 @@ browser.
 The table and the companion read one palette: `styles/tokens.css` at the
 site root, loaded before either app's own CSS (`table.html`, `index.html`, and
 the companion's sheet, Home, create-char, narrator and moderation pages; the
-companion's service worker precaches it). One name per colour, a dark
+companion's service worker precaches it). One name per color, a dark
 and a parchment value for each, two named corners (`--radius-touch`, 14px,
 for what a thumb presses; `--radius-pointer`, 8px, for what a mouse
-does), a 4px spacing scale, the shadows and the type. **Add a colour there,
+does), a 4px spacing scale, the shadows and the type. **Add a color there,
 not in a stylesheet**, and give it a light value; `tests/css-tokens.test.mjs`
 fails if a name has a dark value and no light one, or if a stylesheet uses
 a variable nothing defines.
 
-A colour used for words has to pass 4.5:1 on the panels in both themes.
-Where a palette colour is right for a border but too dim for text there is
+A color used for words has to pass 4.5:1 on the panels in both themes.
+Where a palette color is right for a border but too dim for text there is
 a `-text` twin (`--teal-text`, `--rust-text`); use it inside `color:`. Every
 text pair was computed, alpha composited, against WCAG 2.1; the figures are in
 [docs/notes/G0.5.md](notes/G0.5.md), with the full map from old names to
-new. Not checked: a player's own accent colours used as backgrounds, and the
+new. Not checked: a player's own accent colors used as backgrounds, and the
 map canvas, whose two palettes are still in `theme.js`.
 
 **The old names are aliases, for now.** `gaslight/styles/base.css` still
@@ -49,9 +49,9 @@ defines all eighteen old gaslight names and `companion/styles/active-sheet.css`
 seven of the companion's, pointing at the new ones, because other branches were
 editing those stylesheets at the time. The test fails if a gaslight rule outside
 `base.css` uses an old name; once nothing does, delete the aliases. Two
-companion names cannot be aliased: `--bg` and `--gold` mean other colours in
+companion names cannot be aliased: `--bg` and `--gold` mean other colors in
 tokens.css, so a companion rule written with either draws in the table's
-colour: rename it to `--surface` / `--gold-mid`.
+color: rename it to `--surface` / `--gold-mid`.
 
 Dark or light, and the text size, are the viewer's: one pair of
 localStorage keys (`gaslight.theme`, `gaslight.textsize`) read by both apps,
@@ -60,9 +60,9 @@ tab arrives through the `storage` event. Each page applies them from an inline
 script in its `<head>` before first paint; the companion's controls are drawn
 by `scripts/appearance.js` into any `[data-appearance-controls]`.
 
-A character's own two colours (`theme: { a1, a2 }`, set on the phone) come
+A character's own two colors (`theme: { a1, a2 }`, set on the phone) come
 over with the character and tint the sheet window: the first on the chrome,
-the second on the labels, with words in either mixed toward the text colour
+the second on the labels, with words in either mixed toward the text color
 so any pick stays readable. `applyAccent()` in `theme.js` accepts only
 `#rrggbb`, since the value lands in a style attribute; `tests/accent.test.mjs`
 covers the import and the validation. A character made at the table has no
@@ -356,7 +356,7 @@ A drag the browser cancels (a touch that turned into a scroll) keeps its
 move or wall run and its undo, as a release does.
 
 Not undoable, on purpose: anything typed or picked in a card or the token
-editor (name, colour, size, mark, Narrator-only, the picture); a door opened
+editor (name, color, size, mark, Narrator-only, the picture); a door opened
 or shut with Select (a play act the players see; the same click puts it
 back); Map or Prop for an image (a setting); locking a group; deleting a whole
 layer; anything on a sheet (damage, conditions, Mana). A player has no undo:

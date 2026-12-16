@@ -136,7 +136,7 @@ Gear is told apart by kind rather than read: `gearKind()` sorts everything into
 **weapon** (red), **armor** (blue) or **kit** (gold) from its category, with
 what it does as a fallback so a custom item still lands somewhere sensible. All
 216 catalogue entries classify correctly. The hue is a left edge and a tinted
-icon, not a coloured card: a list of saturated blocks is harder to read than
+icon, not a colored card: a list of saturated blocks is harder to read than
 the wall of text it replaced.
 
 Gear is the player's own list: draggable into whatever order they like, saved
@@ -178,7 +178,7 @@ apps save and load it. It is the table's shape with a marker, `shape: 1`:
 checks as a map, `res.mana`, steps keyed `'Entry:index'` counting every step,
 feature edits per field under one key, Press On in `recovery`. Anything a
 reader does not understand is carried, not dropped, so the phone keeps the
-table's colour and overrides and the table keeps the phone's counters. That,
+table's color and overrides and the table keeps the phone's counters. That,
 and every function returning a new object, is what makes "lossless" cheap
 rather than a list of special cases.
 

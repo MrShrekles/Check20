@@ -10,7 +10,7 @@ How to read the tables. VTT and Companion say `present` when the register's evid
 
 Fields in the register: play 31, features 10, inventory 7, spells 3, progression 5, bio 14, rules 3, room 7 (80 in all).
 
-Gaps today, table (8): Press On Description, Long Rest Description, Other Gains, Move Bonus (an item's own move bonus), Custom Gains, Accent Colour 1 and 2 (the other agent is adding these to Bio), Loyalty & NPCs.
+Gaps today, table (8): Press On Description, Long Rest Description, Other Gains, Move Bonus (an item's own move bonus), Custom Gains, Accent Color 1 and 2 (the other agent is adding these to Bio), Loyalty & NPCs.
 Gaps today, Companion (6): Movement, Low Light (the shared functions exist in check20/character.js and the Companion has the Move Mod and Low Light Mod inputs, but never shows the worked-out ft), Heal, Condition Duration (the Companion has no per-condition rounds), Wealth (held in state, no field), Species Lore.
 
 Things the register records that the table's own parity note (sheet-parity.md) did not: the Companion has no Heal button (only Take Damage); the table has no way to add an "Other Gain" at all (progression.otherGains exists in its model and is never read by a section); Press On and Long Rest description text is edited only on the phone.
@@ -111,9 +111,9 @@ Things the register records that the table's own parity note (sheet-parity.md) d
 | Wealth | wealth | present | **missing** | yes |  |
 | Notes | notes | present | present | yes | table: Bio block; Companion: own heading |
 | Species Lore | species | present | **missing** | yes |  |
-| Accent Colour 1 | theme.a1 | **missing** | present | yes |  |
-| Accent Colour 2 | theme.a2 | **missing** | present | yes |  |
-| Token Colour | color | present | table only | no | table only (map token) |
+| Accent Color 1 | theme.a1 | **missing** | present | yes |  |
+| Accent Color 2 | theme.a2 | **missing** | present | yes |  |
+| Token Color | color | present | table only | no | table only (map token) |
 
 #### Rules
 
@@ -188,7 +188,7 @@ The adapter exists and is already exact (character-shape.test.mjs round-trips it
 
 So a Companion host is: `getChar()` returns a canonical character built once per mount or render by `currentCanonical()` and held by the host (it must be held: `canonicalFromPhone` returns a new object each call, and the table's sections mutate in place); `changed(ch)` calls `applyCanonical(ch)` then `saveState()` then the host's re-render. That reuses code that exists today; no new adapter is needed.
 
-What covers: everything in the shape's header comment, the phone's Press On names (poUsesMax to poUses, poHealing to poHeal, and the rest), Mana (`MN` to `mana`), moveMod and lowlightMod, step maps (the phone's own index to 'Entry:i'), the equipment item shape, and anything else on `char` rides along untouched (theme, colour, Mana override, durations).
+What covers: everything in the shape's header comment, the phone's Press On names (poUsesMax to poUses, poHealing to poHeal, and the rest), Mana (`MN` to `mana`), moveMod and lowlightMod, step maps (the phone's own index to 'Entry:i'), the equipment item shape, and anything else on `char` rides along untouched (theme, color, Mana override, durations).
 
 Three cautions found by reading the code, not covered by the round-trip test:
 1. `applySave` merges with `Object.assign`; a key removed from the canonical character (for example a cleared `theme`) is not removed from `state.char`. A shared section that deletes a key would see it come back. Needs `applySave` to replace rather than merge, or sections to blank, not delete.
@@ -212,11 +212,11 @@ Companion line numbers are from the current file and will drift.
 - Main risk: armor and bulk upkeep exists twice (reconcile vs recalcArmorBonuses); equip swaps that cost an Off-Action in a fight; a changed() that redraws the whole list on every keystroke in a phone text field.
 
 ### Bio
-- Moves: bio.js (122, being extended with the colour picker by another agent) and the species lore block.
+- Moves: bio.js (122, being extended with the color picker by another agent) and the species lore block.
 - Table-specific: `speciesEntry` from features.js (needs the shared lookup first); nothing else.
 - Companion replaced: bindBio (4769), the Bio and Notes blocks (393-458), the species picker inside Bio; Loyalty & NPCs (460-490) and renderNpcList (4725) belong to Room, not here.
-- Port first: Wealth field (the Companion has the value in `state.char.wealth` and no input), Species Lore (none today), Companion's Species picker and Name edit, and the two accent colours (table side is in progress elsewhere; the Companion's Settings has "Character Colours" at about 987 and applyTheme near 1234, to be unified).
-- Size: small. Main risk: Name and Species are edited in different sections today (table: Play and Features Identity); the shared Bio edits them and the table's Identity block must stay in step; the colour picker agent's work lands in the same file.
+- Port first: Wealth field (the Companion has the value in `state.char.wealth` and no input), Species Lore (none today), Companion's Species picker and Name edit, and the two accent colors (table side is in progress elsewhere; the Companion's Settings has "Character Colors" at about 987 and applyTheme near 1234, to be unified).
+- Size: small. Main risk: Name and Species are edited in different sections today (table: Play and Features Identity); the shared Bio edits them and the table's Identity block must stay in step; the color picker agent's work lands in the same file.
 
 ### Spells
 - Moves: spells.js (431).
@@ -241,7 +241,7 @@ Companion line numbers are from the current file and will drift.
 
 ### Play
 - Moves: the checks, health and conditions blocks of sheet.js (identityBlock excluded), modifierDrawer, recovery.js (275), conditions.js (224), resources.js (shared with Features), spells.js recoverButton.
-- Table-specific: sheet.js `changed` (reconcile, rail, roster, token card, redraw: all host), `notes` Map for token notes, the Character block (token colour, Place token, Initiative button): those stay in the table's shell as app extras around the shared Play, they are not sheet data.
+- Table-specific: sheet.js `changed` (reconcile, rail, roster, token card, redraw: all host), `notes` Map for token notes, the Character block (token color, Place token, Initiative button): those stay in the table's shell as app extras around the shared Play, they are not sheet data.
 - Companion replaced: renderQuickChecks (3996), renderConditions (3964), bindRecovery (3730), bindResources (3913), bindTakeDamage (5308), calcDerived, renderTray (846); HTML 65-241 (Checks, Health, Recovery, Conditions). The Companion keeps Mana and the class resource pills under Features > Resources today; the target map puts them in Play > Health.
 - Port first: nothing on the Companion side is missing from the table except the Press On / Long Rest description editors (the table lacks them). The reverse is larger: the table's modifier drawer (Mana override, class resource name) and ft readouts must reach the phone (Movement, Low Light), plus Heal and condition durations.
 - Size: large. Main risk: rolling. Every check goes through ask-before-roll, advantage from conditions, armor bonus, the 15 cap; the Companion has its own tray and chat card builder. host.roll must preserve both exactly. Second risk: Play is the screen used mid-combat, so the touch layout needs real testing on a phone.
@@ -258,7 +258,7 @@ Companion line numbers are from the current file and will drift.
 
 1. Room (Chat, Journal, Party, Cast, Handouts, Party Inventory, Loyalty & NPCs) is not made of table sheet modules: chat.js, journal.js, roster.js, partypanel.js, loot.js are table-wide panels bound to table state and Firestore listeners, and the Companion's versions (renderChat 2323, renderSharedChat 2654, renderPlayerParty 3271, and so on) are separate. Alternative: leave each app's Room alone; share only the data cards (cards.js is already shared) and Loyalty & NPCs, which is a small list with no VTT equivalent.
 2. Rules: tables.js is wired to the table's chat and state, and the content is reference data. Alternative: share a pure model (damage tables, condition grouping, glossary entries) and let each app render it; do this last or not at all, since the two already agree.
-3. Play's Character block (Place token, token colour, Initiative) and sheet.js's `changed` fan-out are map concerns. Alternative: the shared Play mounts inside a table shell that adds them; they are not fields.
+3. Play's Character block (Place token, token color, Initiative) and sheet.js's `changed` fan-out are map concerns. Alternative: the shared Play mounts inside a table shell that adds them; they are not fields.
 4. Features' picker: the table's drill-down is modal-less and tied to a 340 px rail; on a phone, three selects are closer to what players use. Alternative: share the pure option model (optionGrid's data, applySpecies, the lookups) and keep the picker UI per app, or build one touch-friendly picker and drop the selects. Needs a decision before the Features stage.
 5. Whole-panel redraw on every `changed()`: the table's sections rebuild the panel and rely on the rail keeping scroll. On a phone that drops keyboard focus mid-typing. Alternative: the shared sections must update in place for text fields, or the host debounces `changed` for text inputs and does not redraw for them (the `what` hint exists for this).
 6. Classic script versus modules: active-sheet.js cannot import. Each stage needs a bridge (bridge.js is the only seam, and the service worker precache list and cache version) so the shared sections arrive as `window.Check20` members or a second `window.Check20Sheet`. Not a reason against, but it makes every stage touch bridge.js and service-worker.js, which this stage was told not to.

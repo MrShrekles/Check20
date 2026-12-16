@@ -5,8 +5,8 @@ Objects on the map: a Place tool with a palette of drawn objects, lamps and torc
 ## What was built, and where
 
 - `scripts/fixtures.js` (new, pure): what an object is. `FIXTURES` (the palette), `fixtureSpec`, `fixtureShape`, `footprintSize`, cell space (`toCell`, `fromCell`), `snapFixture`, `footprintRect`, `footprintCorners`, `standHeight`, `fixtureBounds`, `fixtureHit`, `makeFixture`, `reshapeFixture`, `turnPatch`, `fixturePose`, `givesLight`, `affectsLight`, `fixtureName`.
-- `scripts/fixtureart.js` (new): the pictures. `drawFixture` (one object, or an old lamp item) and `drawFixtureIcon` (a palette button's picture). Vector paths only, colours only from `mapPalette()`.
-- `scripts/theme.js`: the objects' colours (`fix*`: wood, stone, iron, cloth, books, flame, glow, ink, shades) in both map palettes.
+- `scripts/fixtureart.js` (new): the pictures. `drawFixture` (one object, or an old lamp item) and `drawFixtureIcon` (a palette button's picture). Vector paths only, colors only from `mapPalette()`.
+- `scripts/theme.js`: the objects' colors (`fix*`: wood, stone, iron, cloth, books, flame, glow, ink, shades) in both map palettes.
 - `scripts/render.js`: a fixture or an old lamp is drawn with `drawFixture` for everyone (the lamp used to be skipped in Player view); its selection is its footprint (and on iso the box it stands in); the player's darkness finds its cell from its middle on the floor.
 - `scripts/geometry.js`: `itemBounds` gives a fixture's (and an old lamp's) box.
 - `scripts/hittest.js`: a fixture or old lamp is hit on its footprint, and on iso on what stands up from it.
@@ -61,13 +61,13 @@ Nothing new is saved or synced apart from the items themselves, which already tr
 - **Square map**: a glyph from above, drawn in the object's own cell units with the context moved, turned and scaled, so it fills its footprint at any zoom.
 - **Isometric map**: the object stands up. Boxes (chest, crate, table top, bed, bookshelf, plinths, arch posts) draw their two or three sides that face the viewer, darker on the left, then the top with the same glyph from above laid on it. Round things (barrel, pillar shaft, torch stand, lamp) are cylinders with a side shade. A trapdoor is the glyph laid on the diamonds.
 - Lamps and torches carry a soft glow. Outlines scale with the zoom and never drop below a hairline.
-- Narrator-only: a dashed outline round the footprint in the palette's `narrator` colour.
+- Narrator-only: a dashed outline round the footprint in the palette's `narrator` color.
 
 ## Choices the spec did not settle
 
 - The Lamp tool became the Place tool and kept its key (`L`). A new lamp is a lamp fixture; old lamp items stay as they are.
 - The Place tool stays chosen after a click, for furnishing a room in a run. A click on an object already down picks it up instead of placing another (Alt-click places over it).
-- Objects take their colours from the theme, not a colour picker, so the panel has no Colour row for them.
+- Objects take their colors from the theme, not a color picker, so the panel has no Color row for them.
 - Footprints go up to 6 cells a side; size is chosen as two numbers, across and deep, before turning.
 - Turning is allowed on iso too (a quarter turn in cell space), not only on square.
 - A prop is placed two cells across rather than the forty a map gets.

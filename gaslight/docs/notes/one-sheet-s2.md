@@ -1,6 +1,6 @@
 # One sheet, stage S2: live two-way character sync (2026-11-10)
 
-A change to a player's character, made at the table or on the phone, reaches the other within about two seconds, including with both open at once. Everything syncs, not only vitals: inventory, colours, features and feature edits, bio, notes, contacts, recovery settings, progression. Two edits to different parts both survive. Not run in a browser or against Firestore: see the check list at the end. Worked inline rather than split across agents, because both apps hang off one shared rule and the table picker sits in the same file as the sync rewrite.
+A change to a player's character, made at the table or on the phone, reaches the other within about two seconds, including with both open at once. Everything syncs, not only vitals: inventory, colors, features and feature edits, bio, notes, contacts, recovery settings, progression. Two edits to different parts both survive. Not run in a browser or against Firestore: see the check list at the end. Worked inline rather than split across agents, because both apps hang off one shared rule and the table picker sits in the same file as the sync rewrite.
 
 ## The rule: scripts/check20/charmerge.js
 
@@ -9,7 +9,7 @@ A character is cut into units. Resources and checks go down to the field (`res/h
 - `ch.stamps = { unit: ms }` rides in the character, in the cloud blob. An app stamps a unit when its value differs from the copy the app last settled on (its baseline).
 - `mergeChars(local, remote)` goes unit by unit: same value, nothing to do; otherwise the newer stamp wins. It returns what was taken from remote (redraw) and what local holds newer (write).
 - Never a unit: the four maxima and each check's armorBonus (each app works them out, and S3 has not yet made the two agree), and device or load keys (`id`, `open`, `draft`, `chat`, `savedAt`, `featTab`...). `withoutLocal()` strips those before a write, so the table's `id: 'player'` never reaches the phone.
-- Ties go to the copy that came in, except a unit one side lacks with no stamp anywhere: that is a field the other app has never heard of (the table's token colour), not a removal, so it is kept.
+- Ties go to the copy that came in, except a unit one side lacks with no stamp anywhere: that is a field the other app has never heard of (the table's token color), not a removal, so it is kept.
 - After taking a copy, an app settles on what it holds after its own normalising (the table's reconcile, the phone's load), without stamping. So a value the two apps write differently (the table gives items an id, the phone does not) is never an edit and cannot bounce. The test simulates four rounds of this and counts zero writes.
 - `sameUnits(a, b)` lets the table skip a redraw when a merge changed nothing that syncs.
 
@@ -58,7 +58,7 @@ Signed in on both, same account, the phone on the Companion, a laptop on the tab
 4. Both at once: type a note on the phone and, before it saves, change a check on the table. After both settle, each shows both changes.
 5. Same field on both: rename on the phone, then on the table a few seconds later. Both end on the table's name.
 6. Inventory: add an item on the phone; it appears at the table. Equip it at the table; it shows equipped on the phone.
-7. Colours: pick a preset on the phone; the table's rail changes. Reset at the table; the phone changes back.
+7. Colors: pick a preset on the phone; the table's rail changes. Reset at the table; the phone changes back.
 8. Feature edit at the table (rename a feature); the phone's Features shows the new name. Clear it on the phone; the table's goes back.
 9. Typing on the table's Bio Notes while the phone changes Wounds: the text being typed stays, the caret stays, and the note arrives on the phone after you click out.
 10. Typing on the phone's Notes while the table changes Wounds: same.

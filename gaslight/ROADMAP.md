@@ -290,7 +290,7 @@ tables, conditions and actions from the phone's Ref panel in the sidebar's
 Rules tab under one search. Notes: [docs/notes/G0.4.md](docs/notes/G0.4.md).
 
 **G0.5 One look and one set of words.** *Done 2026-10-15, bar one Rules.*
-`styles/tokens.css` with one name per colour and a light value for each; the
+`styles/tokens.css` with one name per color and a light value for each; the
 phone's light theme and text size, on the table's keys; the character's
 accent pair on the rail; `--radius-touch` and `--radius-pointer`; contrast
 fixed to 4.5:1 in both themes; a keyboard focus ring; Party, Rules and Journal
@@ -480,10 +480,10 @@ points** and **Known to be missing** carry the ones a user would meet.
 - The website's `styles/main.css` still has its own palette under the old
   names; load `tokens.css` there.
 - Playfair Display is named in `tokens.css` but the phone does not load it.
-- No colour picker for a character at the table; colours arrive from the phone.
+- No color picker for a character at the table; colors arrive from the phone.
 - Delete the old-name aliases in `gaslight/styles/base.css` and
   `companion/styles/active-sheet.css` once the test shows nothing uses them.
-- `narrator.js`'s inline generator colours and the companion's chat cards are
+- `narrator.js`'s inline generator colors and the companion's chat cards are
   unchecked in light; the map canvas palettes in `theme.js` are unchanged.
 - `sheet.css` / `sidebar.css` still use literal spacings rather than
   `--space-*`.
