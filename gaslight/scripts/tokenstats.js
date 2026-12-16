@@ -20,6 +20,7 @@
    merely enforced: there is no second number to drift out of step. */
 
 import { monsterFeatureList } from '../../scripts/check20/monsterfeatures.js';
+import { DEFENSE_KINDS, defensesOf } from '../../scripts/check20/monsterdefenses.js';
 
 export const MAX_PL = 40;
 export const CHECK_KEYS = ['physical', 'mental'];
@@ -224,6 +225,12 @@ export function statFromMonster(m) {
   }
   for (const [key, label] of SPEEDS) {
     if (num(m[key]) > 0) attrs.push(makeAttr({ name: label, value: `${num(m[key])} ft` }));
+  }
+
+  /* Defenses ride along as attributes: "Immune to: Eclipse, Fear". */
+  const defs = defensesOf(m);
+  for (const k of DEFENSE_KINDS) {
+    if (defs[k.key].length) attrs.push(makeAttr({ name: k.label, value: defs[k.key].join(', ') }));
   }
 
   return makeStat({

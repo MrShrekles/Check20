@@ -56,9 +56,23 @@ const pup = resolveVariation(wolf, 2).melee_attack;
 is([pup.name, pup.damage, pup.damage_type, 'range' in pup], ['Bite (NPC, Small)', '1d4', 'Piercing', false], 'Tiny gets the Small bite');
 is(resolveVariation(wolf, 0).melee_attack, wolf.melee_attack, 'the same size leaves the attack alone');
 const giant = resolveVariation({ ...wolf, melee_attack: { name: 'Slam (NPC, Large)', damage: '3d6' }, variations: [{ name: 'G', pl: 9, size: 'Giant' }] }, 0);
-is([giant.melee_attack.name, giant.melee_attack.damage], ['Slam (NPC, Large)', '3d6'], 'Giant keeps a Large weapon and its own dice');
+is([giant.melee_attack.name, giant.melee_attack.damage, giant.melee_attack.range], ['Slam (NPC, Giant)', '3d6', 'Reach'], 'a Giant gets the Giant weapon: 3d6 Reach');
+const env = resolveVariation({ ...wolf, melee_attack: { name: 'Slam (NPC, Giant)', damage: '3d6', range: 'Reach' }, variations: [{ name: 'E', pl: 20, size: 'Environmental' }] }, 0);
+is([env.melee_attack.name, env.melee_attack.damage, env.melee_attack.range], ['Slam (NPC, Environmental)', '4d6', 'Reach'], 'Environmental gets the Environmental weapon: 4d6 Reach');
+const mid = resolveVariation({ ...wolf, melee_attack: { name: 'Slam (NPC, Giant)', damage: '3d6', range: 'Reach' }, variations: [{ name: 'M', size: 'Medium' }] }, 0);
+is([mid.melee_attack.name, mid.melee_attack.damage, 'range' in mid.melee_attack], ['Slam (NPC, Medium)', '1d6', false], 'a Giant weapon shrinks back to Medium');
 const other = resolveVariation({ ...wolf, melee_attack: { name: 'Broadsword', damage: '1d6' }, ranged_attack: { name: 'Vile Spit (NPC)', damage: '1d6' } }, 1);
 is([other.melee_attack.name, other.ranged_attack.name], ['Broadsword', 'Vile Spit (NPC)'], 'attacks without a size in the name are left alone');
+
+/* defenses: a variation's lists add to the monster's */
+const ghoul = { name: 'Ghoul', pl: 3, size: 'Medium', defenses: { immune: ['Fear', 'Poison'], bane: ['Silver'] },
+  variations: [{ name: 'Ghoul' }, { name: 'Pale Ghoul', defenses: { immune: ['poison', 'Eclipse'], absorbs: ['Eclipse'] } }, { name: 'Bare', defenses: {} }] };
+const pale = resolveVariation(ghoul, 1);
+is(pale.defenses, { immune: ['Fear', 'Poison', 'Eclipse'], absorbs: ['Eclipse'], bane: ['Silver'] }, 'defenses union, no duplicates in any case');
+is(resolveVariation(ghoul, 0).defenses, { immune: ['Fear', 'Poison'], bane: ['Silver'] }, 'a variation without defenses keeps the monster ones');
+is(ghoul.defenses, { immune: ['Fear', 'Poison'], bane: ['Silver'] }, 'the monster own defenses are not changed');
+is(resolveVariation({ name: 'X', variations: [{ name: 'X', defenses: { exposed: ['Fire'] } }] }, 0).defenses, { exposed: ['Fire'] }, 'a variation alone can add defenses');
+ok(!('defenses' in resolveVariation({ name: 'Y', variations: [{ name: 'Y' }] }, 0)), 'no defenses, no defenses field');
 
 /* features: the monster's, then the variation's, marked */
 is(dire.features.map(f => f.name), ['Pack Tactics', 'Rend'], 'variation features follow the monster features');
@@ -142,6 +156,7 @@ is(flattenMonsters([{ name: 'E', variations: [] }]).map(m => m.name), ['E'], 'an
 /* wiring */
 const read = f => readFileSync(new URL('../../' + f, import.meta.url), 'utf8');
 ok(read('monster.html').includes('check20/monstervariations.js'), 'the monster page loads the module');
+ok(read('companion/service-worker.js').includes('check20/monsterdefenses.js'), 'the Companion precaches the defenses module');
 ok(read('scripts/check20/bridge.js').includes('./monstervariations.js'), 'the bridge hands the module to the Companion');
 ok(read('companion/service-worker.js').includes('check20/monstervariations.js'), 'the Companion precaches the module');
 ok(read('gaslight/scripts/monsters.js').includes('flattenMonsters(book)'), 'the VTT lists every variation as a monster');

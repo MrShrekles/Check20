@@ -2306,6 +2306,14 @@ function monsterFeatureList(m) {
         .map(f => ({ name: f.name, type: f.type || '', range: f.range || '', effect: f.effect || '' }));
 }
 
+// One line per defense kind ("Immune to Eclipse, Fear"), the rule on hover (check20/monsterdefenses.js).
+function monsterDefensesHtml(m) {
+    const d = window.Check20.defensesOf(m);
+    const lines = window.Check20.DEFENSE_KINDS.filter(k => d[k.key].length)
+        .map(k => `<div class="gen-mon-defense" title="${escAttr(k.rule)}"><strong>${escAttr(k.label)}</strong> ${d[k.key].map(escAttr).join(', ')}</div>`);
+    return lines.length ? `<div class="gen-mon-defenses">${lines.join('')}</div>` : '';
+}
+
 function monsterStatblockHtml(m) {
     if (!m) return '';
     const moveParts = [
@@ -2370,6 +2378,7 @@ function monsterStatblockHtml(m) {
         ${moveParts.length ? `<div class="gen-mon-move">${moveParts.join(' / ')}</div>` : ''}
         ${m.description ? `<div class="gen-mon-desc">${m.description}</div>` : ''}
         <div class="gen-mon-attacks">${fmtAtk(meleeAtk, 'Melee')}${fmtAtk(rangedAtk, 'Ranged')}</div>
+        ${monsterDefensesHtml(m)}
         ${featsHtml}
         ${spellsHtml}`;
 }

@@ -36,6 +36,7 @@ import { trayModel, trayChoose, trayResult } from '../../scripts/check20/tray.js
 import { tokenFeet, writtenRange, targetReadout, targetTag, scaleOf, readoutLine } from './ranges.js';
 import { rangeBands } from './ruler.js';
 import { startTargetPick, cancelTargetPick } from './targeting.js';
+import { warnDefense } from './defensenotice.js';
 
 let el = null;
 let pending = null;
@@ -90,6 +91,8 @@ function commit() {
     const tag = targetTag(aimed.rd);
     if (tag) out.tags = [...(out.tags || []), tag];
   }
+  // The Narrator is told when the damage type meets the target's defense (non-blocking).
+  if (out.damage?.type) warnDefense(pending.target, out.damage.type);
   const done = pending.done;
   cancel();
   done(out);

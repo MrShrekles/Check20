@@ -366,6 +366,42 @@
     "definition": "If you approach a creature after a Stealth check, you have Advantage on your next check against it and gain an additional Half-Action."
   },
   {
+    "term": "Immune to",
+    "type": "mechanic",
+    "category": "Combat",
+    "definition": "Monster defense. Takes no damage from the named damage type, material or source, or cannot gain the named condition."
+  },
+  {
+    "term": "Exposed to (defense)",
+    "type": "mechanic",
+    "category": "Combat",
+    "definition": "Monster defense. When hit by the named damage type, material or source, it gains Exposed until the end of its next turn."
+  },
+  {
+    "term": "Absorbs",
+    "type": "mechanic",
+    "category": "Combat",
+    "definition": "Monster defense. The named damage type heals the monster instead of hurting it."
+  },
+  {
+    "term": "Staggered by",
+    "type": "mechanic",
+    "category": "Combat",
+    "definition": "Monster defense. When hit by the named damage type, material or source, it loses its next Half-Action."
+  },
+  {
+    "term": "Bane",
+    "type": "mechanic",
+    "category": "Combat",
+    "definition": "Monster defense. When hit by the named damage type, material or source, its healing, death-preventing and realm-moving features stop until the end of its next turn."
+  },
+  {
+    "term": "Hardened against",
+    "type": "mechanic",
+    "category": "Combat",
+    "definition": "Monster defense. The named damage type never triggers damage tables against the monster."
+  },
+  {
     "term": "Knockback",
     "type": "mechanic",
     "category": "Roll Table",

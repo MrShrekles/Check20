@@ -424,6 +424,17 @@ body[data-page-title="Monsters"] .mb-detail-pane .monster-card.mb-editcard {
 
 .mb-attack em { color: var(--cream); font-style: normal; }
 
+.mb-defenses {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    font-size: 0.82rem;
+    color: var(--text-soft);
+}
+
+.mb-defense { cursor: help; }
+.mb-defense strong { color: var(--cream); font-weight: 600; }
+
 .mb-features { display: flex; flex-direction: column; gap: 0.4rem; }
 
 .mb-feature {

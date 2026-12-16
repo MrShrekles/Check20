@@ -243,7 +243,12 @@
             "duration": "1 hour",
             "damage": ""
           }
-        ]
+        ],
+        "defenses": {
+          "immune": [
+            "Eclipse"
+          ]
+        }
       }
     ]
   },
@@ -469,6 +474,16 @@
         "damage": ""
       }
     ],
+    "defenses": {
+      "immune": [
+        "Coughing",
+        "Eclipse"
+      ],
+      "bane": [
+        "Solar",
+        "Silver"
+      ]
+    },
     "art": "",
     "emoji": "💀",
     "silver": true
@@ -500,7 +515,7 @@
     "melee_attack": {
       "name": "Slam (NPC, Medium)",
       "equipped": true,
-      "damage": "1d6+3",
+      "damage": "1d6",
       "damage_type": "Impact"
     },
     "ranged_attack": {
@@ -549,6 +564,15 @@
         "damage": ""
       }
     ],
+    "defenses": {
+      "immune": [
+        "Eclipse"
+      ],
+      "bane": [
+        "Solar",
+        "Silver"
+      ]
+    },
     "art": "",
     "emoji": "🧟",
     "silver": true
@@ -613,6 +637,14 @@
         "damage": "Ice"
       }
     ],
+    "defenses": {
+      "immune": [
+        "Ice"
+      ],
+      "exposed": [
+        "Fire"
+      ]
+    },
     "art": "",
     "emoji": "🧊"
   },
@@ -676,6 +708,14 @@
         "damage": ""
       }
     ],
+    "defenses": {
+      "staggered": [
+        "Thunder"
+      ],
+      "hardened": [
+        "Piercing"
+      ]
+    },
     "art": ""
   },
   {
@@ -808,6 +848,11 @@
         "damage": "Fire"
       }
     ],
+    "defenses": {
+      "immune": [
+        "Fire"
+      ]
+    },
     "art": "",
     "emoji": "🦎"
   },
@@ -903,6 +948,11 @@
         "damage": ""
       }
     ],
+    "defenses": {
+      "bane": [
+        "Silver"
+      ]
+    },
     "art": "",
     "silver": true
   },
@@ -1085,7 +1135,14 @@
             "duration": "Until end of their next turn",
             "damage": ""
           }
-        ]
+        ],
+        "defenses": {
+          "immune": [
+            "Prone",
+            "Pinned",
+            "Constrained"
+          ]
+        }
       },
       {
         "name": "Spider",
@@ -1634,9 +1691,9 @@
         "size": "Giant",
         "behavior": "Solitary",
         "melee_attack": {
-          "name": "Slam (Giant)",
+          "name": "Slam (NPC, Giant)",
           "equipped": true,
-          "damage": "2d6",
+          "damage": "3d6",
           "damage_type": "Impact"
         },
         "ranged_attack": {
@@ -2147,7 +2204,12 @@
             "duration": "Until end of your next turn",
             "damage": ""
           }
-        ]
+        ],
+        "defenses": {
+          "exposed": [
+            "Fire"
+          ]
+        }
       },
       {
         "name": "Red oOze",
@@ -2193,7 +2255,12 @@
             "duration": "Until end of your next turn",
             "damage": ""
           }
-        ]
+        ],
+        "defenses": {
+          "exposed": [
+            "Psychic"
+          ]
+        }
       },
       {
         "name": "oOzestrOsity",
@@ -2205,7 +2272,7 @@
         "walk": 30,
         "climb": 0,
         "melee_attack": {
-          "name": "Slam (NPC, Large)",
+          "name": "Slam (NPC, Giant)",
           "equipped": true,
           "damage": "3d6",
           "damage_type": "Impact"
@@ -2221,7 +2288,7 @@
             "name": "Giant",
             "type": "Passive",
             "range": "",
-            "effect": "All attacks deal an additional 2d6 damage",
+            "effect": "Its size makes its Slam a Giant natural weapon (3d6, Reach).",
             "duration": "",
             "damage": ""
           },
@@ -2257,7 +2324,12 @@
             "duration": "Instant",
             "damage": ""
           }
-        ]
+        ],
+        "defenses": {
+          "exposed": [
+            "Fluid"
+          ]
+        }
       }
     ]
   },
@@ -2887,6 +2959,14 @@
         "damage": ""
       }
     ],
+    "defenses": {
+      "immune": [
+        "Eclipse"
+      ],
+      "bane": [
+        "Solar"
+      ]
+    },
     "art": "",
     "emoji": "🧛",
     "spells": [],
@@ -3156,7 +3236,7 @@
     "feature_duration": "",
     "feature_damage": "",
     "melee_attack": {
-      "damage": "1d6 + 1d6",
+      "damage": "1d6",
       "damage_type": "Slashing",
       "equipped": true,
       "name": "Claw (NPC, Medium)"
@@ -3183,6 +3263,14 @@
         "damage": ""
       },
       {
+        "name": "Foul Claws",
+        "type": "Passive",
+        "range": "",
+        "effect": "Wounds inflicted by the ghoul cause the victim's flesh to rot, dealing an additional 1d6 Slashing damage",
+        "duration": "",
+        "damage": "Slashing"
+      },
+      {
         "name": "Undeath",
         "type": "Special",
         "range": "Self",
@@ -3207,6 +3295,15 @@
         "damage": ""
       }
     ],
+    "defenses": {
+      "immune": [
+        "Eclipse"
+      ],
+      "bane": [
+        "Solar",
+        "Silver"
+      ]
+    },
     "art": "",
     "emoji": "🧟",
     "silver": true,
@@ -3218,7 +3315,7 @@
         "melee_attack": {
           "name": "Claw (NPC, Medium)",
           "equipped": true,
-          "damage": "2d6",
+          "damage": "1d6",
           "damage_type": "Eclipse"
         },
         "features": [
@@ -3432,6 +3529,15 @@
         "damage": ""
       }
     ],
+    "defenses": {
+      "immune": [
+        "Coughing",
+        "Eclipse"
+      ],
+      "bane": [
+        "Solar"
+      ]
+    },
     "art": ""
   },
   {
@@ -3510,6 +3616,14 @@
         "damage": ""
       }
     ],
+    "defenses": {
+      "immune": [
+        "Eclipse"
+      ],
+      "bane": [
+        "Solar"
+      ]
+    },
     "art": "",
     "emoji": "🧙",
     "spells": [
@@ -3807,6 +3921,15 @@
         "damage": ""
       }
     ],
+    "defenses": {
+      "immune": [
+        "Coughing",
+        "Eclipse"
+      ],
+      "bane": [
+        "Solar"
+      ]
+    },
     "art": "",
     "emoji": "👻",
     "spells": [
@@ -4026,6 +4149,14 @@
       "damage_type": ""
     },
     "features": [],
+    "defenses": {
+      "immune": [
+        "Coughing"
+      ],
+      "staggered": [
+        "Lightning"
+      ]
+    },
     "art": "",
     "emoji": "🤖",
     "variations": [
@@ -4465,6 +4596,150 @@
           }
         ],
         "emoji": "🔧"
+      },
+      {
+        "name": "Shopkeep",
+        "pl": 3,
+        "size": "Medium",
+        "look": "Apron, ledger, and a hand never far from the club under the counter.",
+        "features": [
+          {
+            "name": "Under the Counter",
+            "type": "Action",
+            "range": "Reach",
+            "effect": "As an Action, draw a club from under the counter and strike a creature within reach for [[1d6]] Impact damage.",
+            "duration": "Instant",
+            "damage": "Impact"
+          },
+          {
+            "name": "Ring the Bell",
+            "type": "Action",
+            "range": "Long",
+            "effect": "As an Action, ring the shop bell. Allies within long range gain Advantage on their next attack check.",
+            "duration": "Until end of its next turn",
+            "damage": ""
+          }
+        ]
+      },
+      {
+        "name": "Janitor",
+        "pl": 2,
+        "size": "Medium",
+        "look": "Mop, bucket, and the keys to every door in the building.",
+        "features": [
+          {
+            "name": "Slick Floor",
+            "type": "Action",
+            "range": "Short",
+            "effect": "As an Action, spill a bucket over a reach-range area within short range. Each creature in the area makes an Agility check or is knocked Prone.",
+            "duration": "Instant",
+            "damage": ""
+          },
+          {
+            "name": "Master Keys",
+            "type": "Passive",
+            "range": "",
+            "effect": "Opens any ordinary lock in a building it works in without a check.",
+            "duration": "",
+            "damage": ""
+          }
+        ]
+      },
+      {
+        "name": "Judge",
+        "pl": 6,
+        "size": "Medium",
+        "look": "Black robes, a heavy gavel, and a stare that ends arguments.",
+        "features": [
+          {
+            "name": "Order in the Court",
+            "type": "Action",
+            "range": "Short",
+            "effect": "As an Action, each creature within short range makes a Spirit check or cannot take Off-Actions until the end of its next turn.",
+            "duration": "Until end of its next turn",
+            "damage": ""
+          },
+          {
+            "name": "Gavel Strike",
+            "type": "Half Action",
+            "range": "Reach",
+            "effect": "Strike a creature within reach with the gavel for [[1d6]] Impact damage.",
+            "duration": "Instant",
+            "damage": "Impact"
+          }
+        ]
+      },
+      {
+        "name": "Dockhand",
+        "pl": 3,
+        "size": "Medium",
+        "look": "Rope over one shoulder and a cargo hook in the other hand.",
+        "features": [
+          {
+            "name": "Cargo Hook",
+            "type": "Action",
+            "range": "Reach",
+            "effect": "As an Action, hook a creature within reach with a Physical check. On a success it takes [[1d6]] Piercing damage and is pulled 10 ft toward you.",
+            "duration": "Instant",
+            "damage": "Piercing"
+          },
+          {
+            "name": "Heavy Lifter",
+            "type": "Passive",
+            "range": "",
+            "effect": "Advantage on Physical checks to lift, push, drag or haul.",
+            "duration": "",
+            "damage": ""
+          }
+        ]
+      },
+      {
+        "name": "Noble",
+        "pl": 4,
+        "size": "Medium",
+        "look": "Silk, rings, and an escort never more than three steps away.",
+        "features": [
+          {
+            "name": "Do You Know Who I Am?",
+            "type": "Action",
+            "range": "Short",
+            "effect": "As an Action, one creature within short range makes a Spirit check or cannot attack you until the end of its next turn.",
+            "duration": "Until end of its next turn",
+            "damage": ""
+          },
+          {
+            "name": "Silver Tongue",
+            "type": "Passive",
+            "range": "",
+            "effect": "Advantage on checks to persuade, bribe or talk down other civilians.",
+            "duration": "",
+            "damage": ""
+          }
+        ]
+      },
+      {
+        "name": "Street Kid",
+        "pl": 2,
+        "size": "Medium",
+        "look": "Bare feet, quick hands, and eyes on every pocket.",
+        "features": [
+          {
+            "name": "Pickpocket",
+            "type": "Action",
+            "range": "Melee",
+            "effect": "As an Action, target a creature within melee with a Physical check. On a success, steal [[1d6]] currency.",
+            "duration": "Instant",
+            "damage": ""
+          },
+          {
+            "name": "Slip Through",
+            "type": "Half Action",
+            "range": "Self",
+            "effect": "Move up to 15 ft, passing through spaces occupied by creatures.",
+            "duration": "Instant",
+            "damage": ""
+          }
+        ]
       }
     ]
   },
@@ -4599,6 +4874,14 @@
         "damage": "Fire"
       }
     ],
+    "defenses": {
+      "immune": [
+        "Fire"
+      ],
+      "exposed": [
+        "Ice"
+      ]
+    },
     "art": "",
     "emoji": "🔥"
   },
@@ -5101,6 +5384,14 @@
         "damage": ""
       }
     ],
+    "defenses": {
+      "immune": [
+        "Coughing"
+      ],
+      "staggered": [
+        "Lightning"
+      ]
+    },
     "art": "",
     "variations": [
       {
@@ -5204,6 +5495,14 @@
         "damage": ""
       }
     ],
+    "defenses": {
+      "immune": [
+        "Coughing"
+      ],
+      "staggered": [
+        "Lightning"
+      ]
+    },
     "art": ""
   },
   {
@@ -5344,7 +5643,15 @@
             "duration": "",
             "damage": ""
           }
-        ]
+        ],
+        "defenses": {
+          "immune": [
+            "Ice"
+          ],
+          "exposed": [
+            "Fire"
+          ]
+        }
       },
       {
         "name": "Ember Hawk",
@@ -5370,7 +5677,15 @@
             "duration": "",
             "damage": ""
           }
-        ]
+        ],
+        "defenses": {
+          "immune": [
+            "Fire"
+          ],
+          "exposed": [
+            "Ice"
+          ]
+        }
       },
       {
         "name": "Thunderbird",
@@ -5396,6 +5711,12 @@
             "damage": ""
           }
         ],
+        "defenses": {
+          "immune": [
+            "Lightning",
+            "Thunder"
+          ]
+        },
         "emoji": "🦅"
       },
       {
@@ -5438,7 +5759,15 @@
             "duration": "Until end of its next turn",
             "damage": ""
           }
-        ]
+        ],
+        "defenses": {
+          "immune": [
+            "Coughing"
+          ],
+          "staggered": [
+            "Lightning"
+          ]
+        }
       },
       {
         "name": "Arcane Owl",
@@ -5481,7 +5810,15 @@
             "duration": "Until end of its next turn",
             "damage": ""
           }
-        ]
+        ],
+        "defenses": {
+          "staggered": [
+            "Thunder"
+          ],
+          "hardened": [
+            "Piercing"
+          ]
+        }
       },
       {
         "name": "Mad Magpie",
@@ -5558,6 +5895,15 @@
             "damage": ""
           }
         ],
+        "defenses": {
+          "immune": [
+            "Eclipse",
+            "Coughing"
+          ],
+          "bane": [
+            "Solar"
+          ]
+        },
         "emoji": "🐦‍⬛"
       },
       {
@@ -5584,6 +5930,12 @@
             "damage": ""
           }
         ],
+        "defenses": {
+          "immune": [
+            "Fear",
+            "Charmed"
+          ]
+        },
         "emoji": "🕊️"
       },
       {
@@ -5611,6 +5963,11 @@
             "damage": "Fire"
           }
         ],
+        "defenses": {
+          "immune": [
+            "Fire"
+          ]
+        },
         "emoji": "🐉"
       },
       {
@@ -5636,7 +5993,12 @@
             "duration": "",
             "damage": ""
           }
-        ]
+        ],
+        "defenses": {
+          "immune": [
+            "Toxic"
+          ]
+        }
       },
       {
         "name": "Hush Owl",
@@ -5662,6 +6024,12 @@
             "damage": ""
           }
         ],
+        "defenses": {
+          "immune": [
+            "Thunder",
+            "Deaf"
+          ]
+        },
         "emoji": "🦉"
       },
       {
@@ -5891,6 +6259,15 @@
         "damage": ""
       }
     ],
+    "defenses": {
+      "immune": [
+        "Eclipse",
+        "Nature"
+      ],
+      "bane": [
+        "Silver"
+      ]
+    },
     "art": "",
     "spells": [
       {
@@ -6367,6 +6744,14 @@
         "damage": ""
       }
     ],
+    "defenses": {
+      "immune": [
+        "Eclipse"
+      ],
+      "bane": [
+        "Solar"
+      ]
+    },
     "art": "",
     "emoji": "💀",
     "spells": [
@@ -6692,6 +7077,14 @@
         "damage": ""
       }
     ],
+    "defenses": {
+      "immune": [
+        "Eclipse"
+      ],
+      "bane": [
+        "Solar"
+      ]
+    },
     "art": ""
   },
   {
@@ -6848,9 +7241,9 @@
     "feature_duration": "1 minute",
     "feature_damage": "",
     "melee_attack": {
-      "name": "Claw (NPC, Large)",
+      "name": "Claw (NPC, Giant)",
       "equipped": true,
-      "damage": "2d6",
+      "damage": "3d6",
       "damage_type": "Slashing"
     },
     "ranged_attack": {
@@ -7063,9 +7456,9 @@
     "feature_duration": "1 minute",
     "feature_damage": "",
     "melee_attack": {
-      "name": "Bite (NPC, Large)",
+      "name": "Bite (NPC, Giant)",
       "equipped": true,
-      "damage": "2d6",
+      "damage": "3d6",
       "damage_type": "Piercing"
     },
     "ranged_attack": {
@@ -7265,9 +7658,9 @@
     "feature_duration": "",
     "feature_damage": "",
     "melee_attack": {
-      "name": "Bite (NPC, Large)",
+      "name": "Bite (NPC, Giant)",
       "equipped": true,
-      "damage": "2d6",
+      "damage": "3d6",
       "damage_type": "Piercing"
     },
     "ranged_attack": {
@@ -7499,7 +7892,15 @@
             "duration": "",
             "damage": ""
           }
-        ]
+        ],
+        "defenses": {
+          "immune": [
+            "Fire"
+          ],
+          "exposed": [
+            "Ice"
+          ]
+        }
       },
       {
         "name": "Frost Asp",
@@ -7525,7 +7926,15 @@
             "duration": "",
             "damage": ""
           }
-        ]
+        ],
+        "defenses": {
+          "immune": [
+            "Ice"
+          ],
+          "exposed": [
+            "Fire"
+          ]
+        }
       },
       {
         "name": "Acid Spitter",
@@ -7585,7 +7994,15 @@
             "duration": "Until end of its next turn",
             "damage": "Lightning"
           }
-        ]
+        ],
+        "defenses": {
+          "immune": [
+            "Coughing"
+          ],
+          "staggered": [
+            "Lightning"
+          ]
+        }
       },
       {
         "name": "Rune Serpent",
@@ -7610,7 +8027,13 @@
             "duration": "Until end of its next turn",
             "damage": ""
           }
-        ]
+        ],
+        "defenses": {
+          "immune": [
+            "Confused",
+            "Charmed"
+          ]
+        }
       },
       {
         "name": "Glass Adder",
@@ -7635,7 +8058,15 @@
             "duration": "",
             "damage": ""
           }
-        ]
+        ],
+        "defenses": {
+          "staggered": [
+            "Thunder"
+          ],
+          "hardened": [
+            "Piercing"
+          ]
+        }
       },
       {
         "name": "Wild Viper",
@@ -7703,7 +8134,16 @@
             "duration": "Until end of its next turn",
             "damage": ""
           }
-        ]
+        ],
+        "defenses": {
+          "immune": [
+            "Eclipse",
+            "Coughing"
+          ],
+          "bane": [
+            "Solar"
+          ]
+        }
       },
       {
         "name": "Serpent of Dawn",
@@ -7729,7 +8169,15 @@
             "duration": "",
             "damage": "Solar"
           }
-        ]
+        ],
+        "defenses": {
+          "immune": [
+            "Solar"
+          ],
+          "exposed": [
+            "Eclipse"
+          ]
+        }
       },
       {
         "name": "Wyrm",
@@ -7781,7 +8229,12 @@
             "duration": "",
             "damage": ""
           }
-        ]
+        ],
+        "defenses": {
+          "immune": [
+            "Blind"
+          ]
+        }
       },
       {
         "name": "Void Asp",
@@ -7806,7 +8259,13 @@
             "duration": "Until end of its next turn",
             "damage": ""
           }
-        ]
+        ],
+        "defenses": {
+          "immune": [
+            "Coughing",
+            "Deaf"
+          ]
+        }
       },
       {
         "name": "Tempter Serpent",
@@ -8198,6 +8657,14 @@
         "damage": ""
       }
     ],
+    "defenses": {
+      "staggered": [
+        "Thunder"
+      ],
+      "hardened": [
+        "Piercing"
+      ]
+    },
     "art": "",
     "spells": [
       {
@@ -8905,6 +9372,14 @@
         "damage": ""
       }
     ],
+    "defenses": {
+      "immune": [
+        "Eclipse"
+      ],
+      "bane": [
+        "Solar"
+      ]
+    },
     "art": ""
   },
   {
@@ -8932,9 +9407,9 @@
     "feature_duration": "",
     "feature_damage": "",
     "melee_attack": {
-      "name": "Tail Slam",
+      "name": "Tail (NPC, Environmental)",
       "equipped": true,
-      "damage": "2d6",
+      "damage": "4d6",
       "damage_type": "Impact"
     },
     "ranged_attack": {
@@ -9023,6 +9498,16 @@
         "damage": ""
       }
     ],
+    "defenses": {
+      "immune": [
+        "Coughing",
+        "Ice",
+        "Prone"
+      ],
+      "exposed": [
+        "Solar"
+      ]
+    },
     "art": "",
     "emoji": "🐋"
   },
@@ -9118,6 +9603,16 @@
         "damage": ""
       }
     ],
+    "defenses": {
+      "immune": [
+        "Thunder",
+        "Deaf",
+        "Charmed"
+      ],
+      "exposed": [
+        "Solar"
+      ]
+    },
     "art": "",
     "variations": [
       {
@@ -9257,6 +9752,16 @@
         "damage": ""
       }
     ],
+    "defenses": {
+      "immune": [
+        "Psychic",
+        "Confused",
+        "Deaf"
+      ],
+      "exposed": [
+        "Solar"
+      ]
+    },
     "art": ""
   },
   {
@@ -9359,6 +9864,16 @@
         "damage": ""
       }
     ],
+    "defenses": {
+      "immune": [
+        "Coughing",
+        "Fluid",
+        "Pinned"
+      ],
+      "exposed": [
+        "Solar"
+      ]
+    },
     "art": ""
   },
   {
@@ -9453,6 +9968,16 @@
         "damage": ""
       }
     ],
+    "defenses": {
+      "immune": [
+        "Coughing",
+        "Acid",
+        "Toxic"
+      ],
+      "exposed": [
+        "Solar"
+      ]
+    },
     "art": ""
   },
   {
@@ -9539,6 +10064,16 @@
         "damage": ""
       }
     ],
+    "defenses": {
+      "immune": [
+        "Ice",
+        "Blind",
+        "Deaf"
+      ],
+      "exposed": [
+        "Solar"
+      ]
+    },
     "art": ""
   },
   {
@@ -9617,6 +10152,17 @@
         "damage": ""
       }
     ],
+    "defenses": {
+      "immune": [
+        "Coughing",
+        "Prone",
+        "Pinned",
+        "Constrained"
+      ],
+      "exposed": [
+        "Solar"
+      ]
+    },
     "art": ""
   },
   {
@@ -9711,6 +10257,16 @@
         "damage": ""
       }
     ],
+    "defenses": {
+      "immune": [
+        "Psychic",
+        "Fear",
+        "Charmed"
+      ],
+      "exposed": [
+        "Solar"
+      ]
+    },
     "art": ""
   },
   {
@@ -9805,6 +10361,16 @@
         "damage": ""
       }
     ],
+    "defenses": {
+      "immune": [
+        "Prone",
+        "Pinned",
+        "Slowed"
+      ],
+      "exposed": [
+        "Solar"
+      ]
+    },
     "art": "",
     "emoji": "🐕"
   },
@@ -9884,6 +10450,16 @@
         "damage": ""
       }
     ],
+    "defenses": {
+      "immune": [
+        "Fire",
+        "Impact",
+        "Deaf"
+      ],
+      "exposed": [
+        "Solar"
+      ]
+    },
     "art": ""
   },
   {
@@ -9970,6 +10546,16 @@
         "damage": ""
       }
     ],
+    "defenses": {
+      "immune": [
+        "Fear",
+        "Charmed",
+        "Exhaustion"
+      ],
+      "exposed": [
+        "Solar"
+      ]
+    },
     "art": ""
   },
   {
@@ -10064,6 +10650,15 @@
         "damage": ""
       }
     ],
+    "defenses": {
+      "immune": [
+        "Psychic",
+        "Deaf"
+      ],
+      "exposed": [
+        "Solar"
+      ]
+    },
     "art": ""
   },
   {
@@ -10173,7 +10768,15 @@
             "duration": "",
             "damage": ""
           }
-        ]
+        ],
+        "defenses": {
+          "immune": [
+            "Fire"
+          ],
+          "exposed": [
+            "Ice"
+          ]
+        }
       },
       {
         "name": "Lava Wolf",
@@ -10190,7 +10793,15 @@
             "duration": "",
             "damage": ""
           }
-        ]
+        ],
+        "defenses": {
+          "immune": [
+            "Fire"
+          ],
+          "exposed": [
+            "Ice"
+          ]
+        }
       },
       {
         "name": "Iron Wolf",
@@ -10214,7 +10825,15 @@
             "duration": "Until end of its next turn",
             "damage": ""
           }
-        ]
+        ],
+        "defenses": {
+          "immune": [
+            "Coughing"
+          ],
+          "staggered": [
+            "Lightning"
+          ]
+        }
       },
       {
         "name": "Hell Hound",
@@ -10231,7 +10850,12 @@
             "duration": "Until end of its next turn",
             "damage": ""
           }
-        ]
+        ],
+        "defenses": {
+          "immune": [
+            "Fire"
+          ]
+        }
       },
       {
         "name": "Grave Hound",
@@ -10248,7 +10872,16 @@
             "duration": "",
             "damage": ""
           }
-        ]
+        ],
+        "defenses": {
+          "immune": [
+            "Eclipse",
+            "Coughing"
+          ],
+          "bane": [
+            "Solar"
+          ]
+        }
       },
       {
         "name": "Mana Hound",
@@ -10280,7 +10913,15 @@
             "duration": "",
             "damage": "Piercing"
           }
-        ]
+        ],
+        "defenses": {
+          "staggered": [
+            "Thunder"
+          ],
+          "hardened": [
+            "Piercing"
+          ]
+        }
       },
       {
         "name": "Dune Dog",
@@ -10385,7 +11026,15 @@
             "duration": "",
             "damage": ""
           }
-        ]
+        ],
+        "defenses": {
+          "immune": [
+            "Ice"
+          ],
+          "exposed": [
+            "Fire"
+          ]
+        }
       },
       {
         "name": "Rune Wolf",
@@ -10461,7 +11110,12 @@
             "duration": "",
             "damage": ""
           }
-        ]
+        ],
+        "defenses": {
+          "immune": [
+            "Eclipse"
+          ]
+        }
       },
       {
         "name": "Wyrm Wolf",
@@ -10513,7 +11167,12 @@
             "duration": "",
             "damage": ""
           }
-        ]
+        ],
+        "defenses": {
+          "immune": [
+            "Prone"
+          ]
+        }
       },
       {
         "name": "Hollow Wolf",
@@ -10538,7 +11197,13 @@
             "duration": "Until end of its next turn",
             "damage": ""
           }
-        ]
+        ],
+        "defenses": {
+          "immune": [
+            "Coughing",
+            "Deaf"
+          ]
+        }
       },
       {
         "name": "Hexed Wolf",
@@ -10674,7 +11339,15 @@
             "duration": "Until end of its next turn",
             "damage": "Fire"
           }
-        ]
+        ],
+        "defenses": {
+          "immune": [
+            "Fire"
+          ],
+          "exposed": [
+            "Ice"
+          ]
+        }
       },
       {
         "name": "Frost Tusk",
@@ -10700,7 +11373,15 @@
             "duration": "",
             "damage": ""
           }
-        ]
+        ],
+        "defenses": {
+          "immune": [
+            "Ice"
+          ],
+          "exposed": [
+            "Fire"
+          ]
+        }
       },
       {
         "name": "Storm Boar",
@@ -10760,7 +11441,15 @@
             "duration": "",
             "damage": ""
           }
-        ]
+        ],
+        "defenses": {
+          "immune": [
+            "Coughing"
+          ],
+          "staggered": [
+            "Lightning"
+          ]
+        }
       },
       {
         "name": "Runed Boar",
@@ -10810,7 +11499,15 @@
             "duration": "",
             "damage": "Piercing"
           }
-        ]
+        ],
+        "defenses": {
+          "staggered": [
+            "Thunder"
+          ],
+          "hardened": [
+            "Piercing"
+          ]
+        }
       },
       {
         "name": "Frenzied Boar",
@@ -10878,7 +11575,16 @@
             "duration": "Until end of its next turn",
             "damage": ""
           }
-        ]
+        ],
+        "defenses": {
+          "immune": [
+            "Eclipse",
+            "Coughing"
+          ],
+          "bane": [
+            "Solar"
+          ]
+        }
       },
       {
         "name": "Blessed Boar",
@@ -10956,7 +11662,12 @@
             "duration": "",
             "damage": ""
           }
-        ]
+        ],
+        "defenses": {
+          "immune": [
+            "Toxic"
+          ]
+        }
       },
       {
         "name": "Hollow Boar",
@@ -10981,7 +11692,14 @@
             "duration": "",
             "damage": ""
           }
-        ]
+        ],
+        "defenses": {
+          "immune": [
+            "Ice",
+            "Coughing",
+            "Deaf"
+          ]
+        }
       },
       {
         "name": "Infernal Boar",
@@ -11121,7 +11839,15 @@
             "duration": "Until end of its next turn",
             "damage": ""
           }
-        ]
+        ],
+        "defenses": {
+          "immune": [
+            "Fire"
+          ],
+          "exposed": [
+            "Ice"
+          ]
+        }
       },
       {
         "name": "Glacier Bear",
@@ -11147,7 +11873,15 @@
             "duration": "",
             "damage": ""
           }
-        ]
+        ],
+        "defenses": {
+          "immune": [
+            "Ice"
+          ],
+          "exposed": [
+            "Fire"
+          ]
+        }
       },
       {
         "name": "Storm Bear",
@@ -11173,7 +11907,12 @@
             "duration": "",
             "damage": "Lightning"
           }
-        ]
+        ],
+        "defenses": {
+          "immune": [
+            "Lightning"
+          ]
+        }
       },
       {
         "name": "Mana Bear",
@@ -11215,7 +11954,15 @@
             "duration": "Until end of its next turn",
             "damage": ""
           }
-        ]
+        ],
+        "defenses": {
+          "immune": [
+            "Coughing"
+          ],
+          "staggered": [
+            "Lightning"
+          ]
+        }
       },
       {
         "name": "Rune Bear",
@@ -11265,7 +12012,15 @@
             "duration": "",
             "damage": ""
           }
-        ]
+        ],
+        "defenses": {
+          "staggered": [
+            "Thunder"
+          ],
+          "hardened": [
+            "Piercing"
+          ]
+        }
       },
       {
         "name": "Maddened Bear",
@@ -11307,7 +12062,12 @@
             "duration": "Until end of its next turn",
             "damage": ""
           }
-        ]
+        ],
+        "defenses": {
+          "immune": [
+            "Slowed"
+          ]
+        }
       },
       {
         "name": "Barrow Bear",
@@ -11333,7 +12093,16 @@
             "duration": "",
             "damage": ""
           }
-        ]
+        ],
+        "defenses": {
+          "immune": [
+            "Eclipse",
+            "Coughing"
+          ],
+          "bane": [
+            "Solar"
+          ]
+        }
       },
       {
         "name": "Temple Bear",
@@ -11359,7 +12128,13 @@
             "duration": "",
             "damage": ""
           }
-        ]
+        ],
+        "defenses": {
+          "immune": [
+            "Fear",
+            "Eclipse"
+          ]
+        }
       },
       {
         "name": "Wyrmbear",
@@ -11411,7 +12186,12 @@
             "duration": "",
             "damage": ""
           }
-        ]
+        ],
+        "defenses": {
+          "immune": [
+            "Bleeding"
+          ]
+        }
       },
       {
         "name": "Starless Bear",
@@ -11436,7 +12216,14 @@
             "duration": "Until end of its next turn",
             "damage": ""
           }
-        ]
+        ],
+        "defenses": {
+          "immune": [
+            "Fear",
+            "Coughing",
+            "Deaf"
+          ]
+        }
       },
       {
         "name": "Pact Bear",
@@ -11545,7 +12332,14 @@
             "duration": "",
             "damage": ""
           }
-        ]
+        ],
+        "defenses": {
+          "immune": [
+            "Prone",
+            "Pinned",
+            "Constrained"
+          ]
+        }
       },
       {
         "name": "Giant Rat",
@@ -11585,7 +12379,15 @@
             "duration": "",
             "damage": "Fire"
           }
-        ]
+        ],
+        "defenses": {
+          "immune": [
+            "Fire"
+          ],
+          "exposed": [
+            "Ice"
+          ]
+        }
       },
       {
         "name": "Frost Rat",
@@ -11611,7 +12413,15 @@
             "duration": "",
             "damage": ""
           }
-        ]
+        ],
+        "defenses": {
+          "immune": [
+            "Ice"
+          ],
+          "exposed": [
+            "Fire"
+          ]
+        }
       },
       {
         "name": "Spark Rat",
@@ -11637,7 +12447,12 @@
             "duration": "",
             "damage": "Lightning"
           }
-        ]
+        ],
+        "defenses": {
+          "immune": [
+            "Lightning"
+          ]
+        }
       },
       {
         "name": "Mana Rat",
@@ -11679,7 +12494,15 @@
             "duration": "",
             "damage": ""
           }
-        ]
+        ],
+        "defenses": {
+          "immune": [
+            "Coughing"
+          ],
+          "staggered": [
+            "Lightning"
+          ]
+        }
       },
       {
         "name": "Familiar Rat",
@@ -11704,7 +12527,12 @@
             "duration": "Until end of its next turn",
             "damage": ""
           }
-        ]
+        ],
+        "defenses": {
+          "immune": [
+            "Confused"
+          ]
+        }
       },
       {
         "name": "Gem Rat",
@@ -11729,7 +12557,15 @@
             "duration": "",
             "damage": ""
           }
-        ]
+        ],
+        "defenses": {
+          "staggered": [
+            "Thunder"
+          ],
+          "hardened": [
+            "Piercing"
+          ]
+        }
       },
       {
         "name": "Plague Mad Rat",
@@ -11797,7 +12633,16 @@
             "duration": "Until end of its next turn",
             "damage": ""
           }
-        ]
+        ],
+        "defenses": {
+          "immune": [
+            "Eclipse",
+            "Coughing"
+          ],
+          "bane": [
+            "Solar"
+          ]
+        }
       },
       {
         "name": "Temple Mouser",
@@ -11823,7 +12668,13 @@
             "duration": "",
             "damage": "Healing"
           }
-        ]
+        ],
+        "defenses": {
+          "immune": [
+            "Coughing",
+            "Eclipse"
+          ]
+        }
       },
       {
         "name": "Drakeling Rat",
@@ -11900,7 +12751,12 @@
             "duration": "Until end of its next turn",
             "damage": ""
           }
-        ]
+        ],
+        "defenses": {
+          "immune": [
+            "Deaf"
+          ]
+        }
       },
       {
         "name": "Pact Rat",
@@ -11984,6 +12840,11 @@
         "damage": ""
       }
     ],
+    "defenses": {
+      "immune": [
+        "Blind"
+      ]
+    },
     "art": "",
     "emoji": "🦇",
     "variations": [
@@ -12039,7 +12900,15 @@
             "duration": "",
             "damage": "Fire"
           }
-        ]
+        ],
+        "defenses": {
+          "immune": [
+            "Fire"
+          ],
+          "exposed": [
+            "Ice"
+          ]
+        }
       },
       {
         "name": "Rime Bat",
@@ -12065,7 +12934,15 @@
             "duration": "",
             "damage": ""
           }
-        ]
+        ],
+        "defenses": {
+          "immune": [
+            "Ice"
+          ],
+          "exposed": [
+            "Fire"
+          ]
+        }
       },
       {
         "name": "Gale Bat",
@@ -12091,7 +12968,12 @@
             "duration": "Until end of its next turn",
             "damage": "Thunder"
           }
-        ]
+        ],
+        "defenses": {
+          "immune": [
+            "Thunder"
+          ]
+        }
       },
       {
         "name": "Mana Bat",
@@ -12133,7 +13015,15 @@
             "duration": "",
             "damage": ""
           }
-        ]
+        ],
+        "defenses": {
+          "immune": [
+            "Coughing"
+          ],
+          "staggered": [
+            "Lightning"
+          ]
+        }
       },
       {
         "name": "Rune Bat",
@@ -12183,7 +13073,15 @@
             "duration": "",
             "damage": "Thunder"
           }
-        ]
+        ],
+        "defenses": {
+          "staggered": [
+            "Thunder"
+          ],
+          "hardened": [
+            "Piercing"
+          ]
+        }
       },
       {
         "name": "Mad Bat",
@@ -12251,7 +13149,16 @@
             "duration": "",
             "damage": "Healing"
           }
-        ]
+        ],
+        "defenses": {
+          "immune": [
+            "Eclipse",
+            "Coughing"
+          ],
+          "bane": [
+            "Solar"
+          ]
+        }
       },
       {
         "name": "Vesper Bat",
@@ -12277,7 +13184,12 @@
             "duration": "",
             "damage": ""
           }
-        ]
+        ],
+        "defenses": {
+          "immune": [
+            "Eclipse"
+          ]
+        }
       },
       {
         "name": "Wyvern Bat",
@@ -12329,7 +13241,12 @@
             "duration": "",
             "damage": ""
           }
-        ]
+        ],
+        "defenses": {
+          "immune": [
+            "Toxic"
+          ]
+        }
       },
       {
         "name": "Gloam Bat",
@@ -12354,7 +13271,13 @@
             "duration": "Until end of its next turn",
             "damage": ""
           }
-        ]
+        ],
+        "defenses": {
+          "immune": [
+            "Coughing",
+            "Deaf"
+          ]
+        }
       },
       {
         "name": "Pact Bat",
@@ -12525,7 +13448,15 @@
             "duration": "",
             "damage": "Fire"
           }
-        ]
+        ],
+        "defenses": {
+          "immune": [
+            "Fire"
+          ],
+          "exposed": [
+            "Ice"
+          ]
+        }
       },
       {
         "name": "Frost Mare",
@@ -12551,7 +13482,15 @@
             "duration": "",
             "damage": ""
           }
-        ]
+        ],
+        "defenses": {
+          "immune": [
+            "Ice"
+          ],
+          "exposed": [
+            "Fire"
+          ]
+        }
       },
       {
         "name": "Storm Stallion",
@@ -12577,7 +13516,12 @@
             "duration": "Until end of its next turn",
             "damage": "Lightning"
           }
-        ]
+        ],
+        "defenses": {
+          "immune": [
+            "Lightning"
+          ]
+        }
       },
       {
         "name": "Mana Colt",
@@ -12619,7 +13563,16 @@
             "duration": "",
             "damage": ""
           }
-        ]
+        ],
+        "defenses": {
+          "immune": [
+            "Coughing",
+            "Exhaustion"
+          ],
+          "staggered": [
+            "Lightning"
+          ]
+        }
       },
       {
         "name": "Rune Stallion",
@@ -12669,7 +13622,15 @@
             "duration": "",
             "damage": ""
           }
-        ]
+        ],
+        "defenses": {
+          "staggered": [
+            "Thunder"
+          ],
+          "hardened": [
+            "Piercing"
+          ]
+        }
       },
       {
         "name": "Wild Mustang",
@@ -12694,7 +13655,12 @@
             "duration": "",
             "damage": ""
           }
-        ]
+        ],
+        "defenses": {
+          "immune": [
+            "Charmed"
+          ]
+        }
       },
       {
         "name": "Hourglass Mare",
@@ -12745,7 +13711,17 @@
             "duration": "Until end of its next turn",
             "damage": ""
           }
-        ]
+        ],
+        "defenses": {
+          "immune": [
+            "Eclipse",
+            "Exhaustion",
+            "Coughing"
+          ],
+          "bane": [
+            "Solar"
+          ]
+        }
       },
       {
         "name": "Unicorn",
@@ -12772,6 +13748,12 @@
             "damage": "Healing"
           }
         ],
+        "defenses": {
+          "immune": [
+            "Fear",
+            "Charmed"
+          ]
+        },
         "emoji": "🦄"
       },
       {
@@ -12824,7 +13806,12 @@
             "duration": "",
             "damage": "Impact"
           }
-        ]
+        ],
+        "defenses": {
+          "immune": [
+            "Prone"
+          ]
+        }
       },
       {
         "name": "Starless Mare",
@@ -12849,7 +13836,12 @@
             "duration": "Until end of its next turn",
             "damage": ""
           }
-        ]
+        ],
+        "defenses": {
+          "immune": [
+            "Deaf"
+          ]
+        }
       },
       {
         "name": "Nightmare Steed",
@@ -12996,7 +13988,15 @@
             "duration": "",
             "damage": "Fire"
           }
-        ]
+        ],
+        "defenses": {
+          "immune": [
+            "Fire"
+          ],
+          "exposed": [
+            "Ice"
+          ]
+        }
       },
       {
         "name": "Glacier Shark",
@@ -13022,7 +14022,15 @@
             "duration": "",
             "damage": ""
           }
-        ]
+        ],
+        "defenses": {
+          "immune": [
+            "Ice"
+          ],
+          "exposed": [
+            "Fire"
+          ]
+        }
       },
       {
         "name": "Storm Shark",
@@ -13048,7 +14056,12 @@
             "duration": "",
             "damage": "Lightning"
           }
-        ]
+        ],
+        "defenses": {
+          "immune": [
+            "Lightning"
+          ]
+        }
       },
       {
         "name": "Mana Shark",
@@ -13090,7 +14103,15 @@
             "duration": "",
             "damage": "Impact"
           }
-        ]
+        ],
+        "defenses": {
+          "immune": [
+            "Coughing"
+          ],
+          "staggered": [
+            "Lightning"
+          ]
+        }
       },
       {
         "name": "Rune Shark",
@@ -13140,7 +14161,15 @@
             "duration": "",
             "damage": "Piercing"
           }
-        ]
+        ],
+        "defenses": {
+          "staggered": [
+            "Thunder"
+          ],
+          "hardened": [
+            "Piercing"
+          ]
+        }
       },
       {
         "name": "Maelstrom Shark",
@@ -13208,7 +14237,16 @@
             "duration": "Until end of its next turn",
             "damage": ""
           }
-        ]
+        ],
+        "defenses": {
+          "immune": [
+            "Eclipse",
+            "Coughing"
+          ],
+          "bane": [
+            "Solar"
+          ]
+        }
       },
       {
         "name": "Pilgrim Shark",
@@ -13234,7 +14272,13 @@
             "duration": "",
             "damage": "Healing"
           }
-        ]
+        ],
+        "defenses": {
+          "immune": [
+            "Toxic",
+            "Coughing"
+          ]
+        }
       },
       {
         "name": "Sea Drake",
@@ -13261,6 +14305,11 @@
             "damage": "Fire"
           }
         ],
+        "defenses": {
+          "immune": [
+            "Fire"
+          ]
+        },
         "emoji": "🐉"
       },
       {
@@ -13286,7 +14335,12 @@
             "duration": "",
             "damage": ""
           }
-        ]
+        ],
+        "defenses": {
+          "immune": [
+            "Toxic"
+          ]
+        }
       },
       {
         "name": "Abyssal Shark",
@@ -13311,7 +14365,14 @@
             "duration": "Until end of its next turn",
             "damage": ""
           }
-        ]
+        ],
+        "defenses": {
+          "immune": [
+            "Ice",
+            "Blind",
+            "Deaf"
+          ]
+        }
       },
       {
         "name": "Siren Shark",
@@ -13446,7 +14507,15 @@
             "duration": "",
             "damage": ""
           }
-        ]
+        ],
+        "defenses": {
+          "immune": [
+            "Fire"
+          ],
+          "exposed": [
+            "Ice"
+          ]
+        }
       },
       {
         "name": "Rime Crab",
@@ -13472,7 +14541,15 @@
             "duration": "",
             "damage": ""
           }
-        ]
+        ],
+        "defenses": {
+          "immune": [
+            "Ice"
+          ],
+          "exposed": [
+            "Fire"
+          ]
+        }
       },
       {
         "name": "Spark Crab",
@@ -13498,7 +14575,12 @@
             "duration": "",
             "damage": ""
           }
-        ]
+        ],
+        "defenses": {
+          "immune": [
+            "Lightning"
+          ]
+        }
       },
       {
         "name": "Mana Crab",
@@ -13540,7 +14622,15 @@
             "duration": "Until end of its next turn",
             "damage": ""
           }
-        ]
+        ],
+        "defenses": {
+          "immune": [
+            "Coughing"
+          ],
+          "staggered": [
+            "Lightning"
+          ]
+        }
       },
       {
         "name": "Rune Crab",
@@ -13574,7 +14664,15 @@
             "duration": "Until end of its next turn",
             "damage": "Piercing"
           }
-        ]
+        ],
+        "defenses": {
+          "staggered": [
+            "Thunder"
+          ],
+          "hardened": [
+            "Piercing"
+          ]
+        }
       },
       {
         "name": "Mad Crab",
@@ -13650,7 +14748,16 @@
             "duration": "Until end of its next turn",
             "damage": ""
           }
-        ]
+        ],
+        "defenses": {
+          "immune": [
+            "Eclipse",
+            "Coughing"
+          ],
+          "bane": [
+            "Solar"
+          ]
+        }
       },
       {
         "name": "Pilgrim Crab",
@@ -13676,7 +14783,12 @@
             "duration": "",
             "damage": ""
           }
-        ]
+        ],
+        "defenses": {
+          "immune": [
+            "Fear"
+          ]
+        }
       },
       {
         "name": "Drake Crab",
@@ -13726,7 +14838,12 @@
             "duration": "",
             "damage": ""
           }
-        ]
+        ],
+        "defenses": {
+          "immune": [
+            "Toxic"
+          ]
+        }
       },
       {
         "name": "Hollow Crab",
@@ -13751,7 +14868,13 @@
             "duration": "Until end of its next turn",
             "damage": ""
           }
-        ]
+        ],
+        "defenses": {
+          "immune": [
+            "Thunder",
+            "Deaf"
+          ]
+        }
       },
       {
         "name": "Tally Crab",
@@ -13886,7 +15009,15 @@
             "duration": "Until end of its next turn",
             "damage": ""
           }
-        ]
+        ],
+        "defenses": {
+          "immune": [
+            "Ice"
+          ],
+          "exposed": [
+            "Fire"
+          ]
+        }
       },
       {
         "name": "Storm Gator",
@@ -13912,7 +15043,12 @@
             "duration": "",
             "damage": ""
           }
-        ]
+        ],
+        "defenses": {
+          "immune": [
+            "Lightning"
+          ]
+        }
       },
       {
         "name": "Vitriol Croc",
@@ -13938,7 +15074,12 @@
             "duration": "",
             "damage": ""
           }
-        ]
+        ],
+        "defenses": {
+          "immune": [
+            "Acid"
+          ]
+        }
       },
       {
         "name": "Mana Croc",
@@ -13980,7 +15121,15 @@
             "duration": "Until end of its next turn",
             "damage": ""
           }
-        ]
+        ],
+        "defenses": {
+          "immune": [
+            "Coughing"
+          ],
+          "staggered": [
+            "Lightning"
+          ]
+        }
       },
       {
         "name": "Rune Croc",
@@ -14030,7 +15179,15 @@
             "duration": "Until end of its next turn",
             "damage": "Piercing"
           }
-        ]
+        ],
+        "defenses": {
+          "staggered": [
+            "Thunder"
+          ],
+          "hardened": [
+            "Piercing"
+          ]
+        }
       },
       {
         "name": "Madjaw",
@@ -14106,7 +15263,16 @@
             "duration": "",
             "damage": ""
           }
-        ]
+        ],
+        "defenses": {
+          "immune": [
+            "Eclipse",
+            "Coughing"
+          ],
+          "bane": [
+            "Solar"
+          ]
+        }
       },
       {
         "name": "Temple Croc",
@@ -14132,7 +15298,13 @@
             "duration": "",
             "damage": ""
           }
-        ]
+        ],
+        "defenses": {
+          "immune": [
+            "Fear",
+            "Charmed"
+          ]
+        }
       },
       {
         "name": "Drake Croc",
@@ -14182,7 +15354,12 @@
             "duration": "",
             "damage": ""
           }
-        ]
+        ],
+        "defenses": {
+          "immune": [
+            "Toxic"
+          ]
+        }
       },
       {
         "name": "Black-Water Croc",
@@ -14207,7 +15384,13 @@
             "duration": "",
             "damage": ""
           }
-        ]
+        ],
+        "defenses": {
+          "immune": [
+            "Thunder",
+            "Deaf"
+          ]
+        }
       },
       {
         "name": "Toll Croc",
@@ -14342,7 +15525,15 @@
             "duration": "",
             "damage": ""
           }
-        ]
+        ],
+        "defenses": {
+          "immune": [
+            "Fire"
+          ],
+          "exposed": [
+            "Ice"
+          ]
+        }
       },
       {
         "name": "Frost Scorpion",
@@ -14368,7 +15559,15 @@
             "duration": "",
             "damage": ""
           }
-        ]
+        ],
+        "defenses": {
+          "immune": [
+            "Ice"
+          ],
+          "exposed": [
+            "Fire"
+          ]
+        }
       },
       {
         "name": "Thunder Scorpion",
@@ -14394,7 +15593,12 @@
             "duration": "",
             "damage": ""
           }
-        ]
+        ],
+        "defenses": {
+          "immune": [
+            "Thunder"
+          ]
+        }
       },
       {
         "name": "Mana Scorpion",
@@ -14436,7 +15640,15 @@
             "duration": "",
             "damage": ""
           }
-        ]
+        ],
+        "defenses": {
+          "immune": [
+            "Coughing"
+          ],
+          "staggered": [
+            "Lightning"
+          ]
+        }
       },
       {
         "name": "Rune Scorpion",
@@ -14461,7 +15673,12 @@
             "duration": "",
             "damage": ""
           }
-        ]
+        ],
+        "defenses": {
+          "immune": [
+            "Confused"
+          ]
+        }
       },
       {
         "name": "Glass Scorpion",
@@ -14486,7 +15703,15 @@
             "duration": "Until end of its next turn",
             "damage": ""
           }
-        ]
+        ],
+        "defenses": {
+          "staggered": [
+            "Thunder"
+          ],
+          "hardened": [
+            "Piercing"
+          ]
+        }
       },
       {
         "name": "Two-Tail Scorpion",
@@ -14554,7 +15779,16 @@
             "duration": "Until end of its next turn",
             "damage": ""
           }
-        ]
+        ],
+        "defenses": {
+          "immune": [
+            "Eclipse",
+            "Coughing"
+          ],
+          "bane": [
+            "Solar"
+          ]
+        }
       },
       {
         "name": "Sun Scorpion",
@@ -14580,7 +15814,13 @@
             "duration": "",
             "damage": ""
           }
-        ]
+        ],
+        "defenses": {
+          "immune": [
+            "Fear",
+            "Charmed"
+          ]
+        }
       },
       {
         "name": "Wyrm Scorpion",
@@ -14630,7 +15870,12 @@
             "duration": "",
             "damage": ""
           }
-        ]
+        ],
+        "defenses": {
+          "immune": [
+            "Toxic"
+          ]
+        }
       },
       {
         "name": "Hollow Scorpion",
@@ -14655,7 +15900,13 @@
             "duration": "",
             "damage": ""
           }
-        ]
+        ],
+        "defenses": {
+          "immune": [
+            "Thunder",
+            "Deaf"
+          ]
+        }
       },
       {
         "name": "Contract Scorpion",
@@ -14764,7 +16015,14 @@
             "duration": "",
             "damage": "Piercing"
           }
-        ]
+        ],
+        "defenses": {
+          "immune": [
+            "Prone",
+            "Pinned",
+            "Constrained"
+          ]
+        }
       },
       {
         "name": "Worker Bee",
@@ -14826,7 +16084,15 @@
             "duration": "",
             "damage": ""
           }
-        ]
+        ],
+        "defenses": {
+          "immune": [
+            "Fire"
+          ],
+          "exposed": [
+            "Ice"
+          ]
+        }
       },
       {
         "name": "Frost Bee",
@@ -14852,7 +16118,15 @@
             "duration": "",
             "damage": ""
           }
-        ]
+        ],
+        "defenses": {
+          "immune": [
+            "Ice"
+          ],
+          "exposed": [
+            "Fire"
+          ]
+        }
       },
       {
         "name": "Storm Bee",
@@ -14878,7 +16152,12 @@
             "duration": "",
             "damage": ""
           }
-        ]
+        ],
+        "defenses": {
+          "immune": [
+            "Lightning"
+          ]
+        }
       },
       {
         "name": "Mana Bee",
@@ -14928,7 +16207,15 @@
             "duration": "Until end of its next turn",
             "damage": ""
           }
-        ]
+        ],
+        "defenses": {
+          "immune": [
+            "Coughing"
+          ],
+          "staggered": [
+            "Lightning"
+          ]
+        }
       },
       {
         "name": "Rune Bee",
@@ -14978,7 +16265,15 @@
             "duration": "Until end of its next turn",
             "damage": ""
           }
-        ]
+        ],
+        "defenses": {
+          "staggered": [
+            "Thunder"
+          ],
+          "hardened": [
+            "Piercing"
+          ]
+        }
       },
       {
         "name": "Mad Hive Bee",
@@ -15054,7 +16349,16 @@
             "duration": "Until end of its next turn",
             "damage": ""
           }
-        ]
+        ],
+        "defenses": {
+          "immune": [
+            "Eclipse",
+            "Coughing"
+          ],
+          "bane": [
+            "Solar"
+          ]
+        }
       },
       {
         "name": "Sunhoney Bee",
@@ -15080,7 +16384,12 @@
             "duration": "",
             "damage": ""
           }
-        ]
+        ],
+        "defenses": {
+          "immune": [
+            "Fear"
+          ]
+        }
       },
       {
         "name": "Wyrm Bee",
@@ -15130,7 +16439,12 @@
             "duration": "",
             "damage": ""
           }
-        ]
+        ],
+        "defenses": {
+          "immune": [
+            "Toxic"
+          ]
+        }
       },
       {
         "name": "Hollow Bee",
@@ -15155,7 +16469,13 @@
             "duration": "",
             "damage": ""
           }
-        ]
+        ],
+        "defenses": {
+          "immune": [
+            "Thunder",
+            "Deaf"
+          ]
+        }
       },
       {
         "name": "Honeyed Pact Bee",
@@ -15309,7 +16629,12 @@
             "duration": "",
             "damage": ""
           }
-        ]
+        ],
+        "defenses": {
+          "immune": [
+            "Lightning"
+          ]
+        }
       },
       {
         "name": "Glacial Octopus",
@@ -15335,7 +16660,15 @@
             "duration": "",
             "damage": ""
           }
-        ]
+        ],
+        "defenses": {
+          "immune": [
+            "Ice"
+          ],
+          "exposed": [
+            "Fire"
+          ]
+        }
       },
       {
         "name": "Caustic Octopus",
@@ -15361,7 +16694,12 @@
             "duration": "",
             "damage": ""
           }
-        ]
+        ],
+        "defenses": {
+          "immune": [
+            "Acid"
+          ]
+        }
       },
       {
         "name": "Mana Octopus",
@@ -15403,7 +16741,15 @@
             "duration": "",
             "damage": ""
           }
-        ]
+        ],
+        "defenses": {
+          "immune": [
+            "Coughing"
+          ],
+          "staggered": [
+            "Lightning"
+          ]
+        }
       },
       {
         "name": "Sigil Octopus",
@@ -15453,7 +16799,15 @@
             "duration": "Until end of its next turn",
             "damage": ""
           }
-        ]
+        ],
+        "defenses": {
+          "staggered": [
+            "Thunder"
+          ],
+          "hardened": [
+            "Piercing"
+          ]
+        }
       },
       {
         "name": "Many-Minded Octopus",
@@ -15521,7 +16875,16 @@
             "duration": "Until end of its next turn",
             "damage": ""
           }
-        ]
+        ],
+        "defenses": {
+          "immune": [
+            "Eclipse",
+            "Coughing"
+          ],
+          "bane": [
+            "Solar"
+          ]
+        }
       },
       {
         "name": "Pearl Octopus",
@@ -15547,7 +16910,13 @@
             "duration": "",
             "damage": ""
           }
-        ]
+        ],
+        "defenses": {
+          "immune": [
+            "Fear",
+            "Charmed"
+          ]
+        }
       },
       {
         "name": "Sea-Drake Octopus",
@@ -15597,7 +16966,12 @@
             "duration": "",
             "damage": ""
           }
-        ]
+        ],
+        "defenses": {
+          "immune": [
+            "Toxic"
+          ]
+        }
       },
       {
         "name": "Starless Octopus",
@@ -15622,7 +16996,13 @@
             "duration": "",
             "damage": ""
           }
-        ]
+        ],
+        "defenses": {
+          "immune": [
+            "Thunder",
+            "Deaf"
+          ]
+        }
       },
       {
         "name": "Ink-Contract Octopus",

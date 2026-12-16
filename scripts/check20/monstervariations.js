@@ -22,9 +22,11 @@
    - features: the monster's list (shared), then the variation's, each of those
      marked _variation: true; a variation feature with the same name as a shared
      one (any case) replaces it in place;
+   - defenses (immune, exposed, absorbs, staggered, bane, hardened): the variation's
+     lists add to the monster's, no duplicates (monsterdefenses.js);
    - natural NPC weapons (names like "Bite (NPC, Medium)") move to the
-     variation's size (unless the variation sets that attack itself): Tiny/Small 1d4, Medium 1d6, Large/Giant 2d6 with Reach
-     (data/weapons.json, "Claw (NPC, Large)" and the like); a damage_type on
+     variation's size (unless the variation sets that attack itself): Tiny/Small 1d4, Medium 1d6, Large 2d6 Reach, Giant 3d6 Reach,
+     Environmental 4d6 Reach (data/weapons.json, "Claw (NPC, Large)" and the like); a damage_type on
      the variation replaces the attack's own.
 
    flattenMonsters(list) gives every variation as a monster of its own
@@ -33,14 +35,18 @@
    Pure: no DOM, no storage. The website reaches it as window.Check20Monster
    (a module script loaded before the page's own). */
 
+import { mergeDefenses } from './monsterdefenses.js';
+
 /* The natural NPC weapon for a size class: the weapon's size word, its dice and its range. */
 const NPC_WEAPON = {
-  Small:  { size: 'Small',  damage: '1d4', range: 'Melee' },
-  Medium: { size: 'Medium', damage: '1d6', range: 'Melee' },
-  Large:  { size: 'Large',  damage: '2d6', range: 'Reach' },
+  Small:         { size: 'Small',         damage: '1d4', range: 'Melee' },
+  Medium:        { size: 'Medium',        damage: '1d6', range: 'Melee' },
+  Large:         { size: 'Large',         damage: '2d6', range: 'Reach' },
+  Giant:         { size: 'Giant',         damage: '3d6', range: 'Reach' },
+  Environmental: { size: 'Environmental', damage: '4d6', range: 'Reach' },
 };
-const SIZE_CLASS = { Tiny: 'Small', Small: 'Small', Medium: 'Medium', Large: 'Large', Giant: 'Large', Monolithic: 'Large' };
-const NPC_NAME = /^(.*)\(NPC, (Tiny|Small|Medium|Large|Giant)\)$/;
+const SIZE_CLASS = { Tiny: 'Small', Small: 'Small', Medium: 'Medium', Large: 'Large', Giant: 'Giant', Environmental: 'Environmental', Monolithic: 'Giant' };
+const NPC_NAME = /^(.*)\(NPC, (Tiny|Small|Medium|Large|Giant|Environmental)\)$/;
 
 const ATTACK_KEYS = ['melee_attack', 'ranged_attack', 'melee', 'ranged'];
 
@@ -117,6 +123,11 @@ export function resolveVariation(m, index) {
     return extra[i];
   });
   out.features = [...merged, ...extra.filter((e, j) => !taken.has(j))];
+
+  if (m.defenses || v.defenses) {
+    const d = mergeDefenses(m.defenses, v.defenses);
+    if (Object.keys(d).length) out.defenses = d; else delete out.defenses;
+  }
   return out;
 }
 

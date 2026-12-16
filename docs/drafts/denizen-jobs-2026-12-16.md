@@ -1,17 +1,17 @@
 # Draft review list: six new Denizen jobs (2026-12-16)
 
-Nothing in this file is in the data yet. Each job is a variation of the Denizen entry in `data/monsterbook.json`. When you approve one, a later session adds it to the Denizen `variations` list. Checks follow the Denizen lean (2:2) at the job's PL. Features are typed, have no auras (anything aura-like is an Action lasting until the end of its next turn), and use damage dice from standard gear.
+Applied 2026-12-16: all six jobs are now variations of the Denizen entry in `data/monsterbook.json`. The Noble's Silver Tongue names no check, since no Social check exists. Originally: nothing in this file was in the data yet. Each job is a variation of the Denizen entry in `data/monsterbook.json`. When you approve one, a later session adds it to the Denizen `variations` list. Checks follow the Denizen lean (2:2) at the job's PL. Features are typed, have no auras (anything aura-like is an Action lasting until the end of its next turn), and use damage dice from standard gear.
 
 How to approve: tick the box under a job, and write any change in a line under it.
 
 ## Checklist
 
-- [ ] Shopkeep (PL 3)
-- [ ] Janitor (PL 2)
-- [ ] Judge (PL 6)
-- [ ] Dockhand (PL 3)
-- [ ] Noble (PL 4)
-- [ ] Street Kid (PL 2)
+- [x] Shopkeep (PL 3)
+- [x] Janitor (PL 2)
+- [x] Judge (PL 6)
+- [x] Dockhand (PL 3)
+- [x] Noble (PL 4)
+- [x] Street Kid (PL 2)
 
 ## Shopkeep
 
@@ -48,7 +48,7 @@ Look: Apron, ledger, and a hand never far from the club under the counter.
 }
 ```
 
-- [ ] Approve
+- [x] Approve
 
 ## Janitor
 
@@ -85,7 +85,7 @@ Look: Mop, bucket, and the keys to every door in the building.
 }
 ```
 
-- [ ] Approve
+- [x] Approve
 
 ## Judge
 
@@ -122,7 +122,7 @@ Look: Black robes, a heavy gavel, and a stare that ends arguments.
 }
 ```
 
-- [ ] Approve
+- [x] Approve
 
 ## Dockhand
 
@@ -159,7 +159,7 @@ Look: Rope over one shoulder and a cargo hook in the other hand.
 }
 ```
 
-- [ ] Approve
+- [x] Approve
 
 ## Noble
 
@@ -167,7 +167,7 @@ PL 4, Medium.
 Look: Silk, rings, and an escort never more than three steps away.
 
 - **Do You Know Who I Am?** (Action, Short): As an Action, one creature within short range makes a Spirit check or cannot attack you until the end of its next turn.
-- **Silver Tongue** (Passive): Advantage on Social checks to persuade, bribe or talk down other civilians.
+- **Silver Tongue** (Passive): Advantage on checks to persuade, bribe or talk down other civilians.
 
 ```json
 {
@@ -188,7 +188,7 @@ Look: Silk, rings, and an escort never more than three steps away.
       "name": "Silver Tongue",
       "type": "Passive",
       "range": "",
-      "effect": "Advantage on Social checks to persuade, bribe or talk down other civilians.",
+      "effect": "Advantage on checks to persuade, bribe or talk down other civilians.",
       "duration": "",
       "damage": ""
     }
@@ -196,7 +196,7 @@ Look: Silk, rings, and an escort never more than three steps away.
 }
 ```
 
-- [ ] Approve
+- [x] Approve
 
 ## Street Kid
 
@@ -233,4 +233,4 @@ Look: Bare feet, quick hands, and eyes on every pocket.
 }
 ```
 
-- [ ] Approve
+- [x] Approve

@@ -19,6 +19,7 @@ import { rollCheck, rollDice, postNote } from './chat.js';
 import { originColor } from './origins.js';
 import { monsterFeatureList } from '../../scripts/check20/monsterfeatures.js';
 import { flattenMonsters } from '../../scripts/check20/monstervariations.js';
+import { DEFENSE_KINDS, defensesOf } from '../../scripts/check20/monsterdefenses.js';
 import { remember, createAction } from './undo.js';
 import { isPlayerMode } from './session.js';
 
@@ -380,7 +381,7 @@ function browseBlock() {
    so a second one is numbered rather than named the same. Size follows the
    book: a Giant takes three squares, a Tiny one takes half. */
 
-const TOKEN_SIZE = { tiny: .5, small: 1, medium: 1, large: 2, giant: 3 };
+const TOKEN_SIZE = { tiny: .5, small: 1, medium: 1, large: 2, giant: 3, monolithic: 4, environmental: 4 };
 
 /** Called with a freshly placed monster token. main.js points this at the
     property panel; nothing here needs to know that. */
@@ -484,6 +485,14 @@ function checkPicker(m, slot) {
   </span>`;
 }
 
+/** The monster's defenses, one compact line per kind, the rule on hover. */
+function defensesBlock(m) {
+  const d = defensesOf(m);
+  const lines = DEFENSE_KINDS.filter(k => d[k.key].length)
+    .map(k => `<div class="mondefense" title="${esc(k.rule)}"><b>${esc(k.label)}</b> ${d[k.key].map(esc).join(', ')}</div>`);
+  return lines.length ? `<div class="mondefenses">${lines.join('')}</div>` : '';
+}
+
 function monsterCard(m, { open = false, collapsible = false } = {}) {
   const pl = monsterPL(m);
   const adjusted = plAdjusted(m);
@@ -535,7 +544,8 @@ function monsterCard(m, { open = false, collapsible = false } = {}) {
       <button class="tbbtn montoken" data-token title="Put one on the map at the centre of the view">
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg>Token</button>
     </div>
-    ${m.motivation ? `<div class="monmotive">Wants: ${esc(m.motivation)}</div>` : ''}`;
+    ${m.motivation ? `<div class="monmotive">Wants: ${esc(m.motivation)}</div>` : ''}
+    ${defensesBlock(m)}`;
 
   for (const [slot, label] of [['melee_attack', 'Melee'], ['ranged_attack', 'Ranged'], ['spell', 'Spell']]) {
     const a = m[slot];

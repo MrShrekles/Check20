@@ -379,6 +379,11 @@ function renderDetail(keepScroll) {
         ? `<div class="mb-attack"><strong>${label}:</strong> ${bookEsc(atk.name)}${atk.damage ? ` - ${bookEsc(atk.damage)}` : ""}${(atk.type || atk.damage_type) ? ` <em>${bookEsc(atk.type || atk.damage_type)}</em>` : ""}${atk.range === "Reach" ? ` <em>Reach</em>` : ""}</div>`
         : "";
 
+    const defensesHTML = window.Check20Monster.DEFENSE_KINDS.map(k => {
+        const list = window.Check20Monster.defensesOf(m)[k.key];
+        return list.length ? `<div class="mb-defense" title="${bookEsc(k.rule)}"><strong>${bookEsc(k.label)}</strong> ${list.map(bookEsc).join(", ")}</div>` : "";
+    }).join("");
+
     const featuresHTML = getFeatureList(m).map(f => {
         const meta = [f.type, f.range].filter(Boolean).join(" · ");
         return `<div class="mb-feature${f._variation ? " mb-feature--variation" : ""}">
@@ -432,6 +437,7 @@ function renderDetail(keepScroll) {
                 </div>
                 ${m.description ? `<p class="mb-description">${parseLinks(m.description)}</p>` : ""}
                 ${(meleeAtk?.name || rangedAtk?.name || spellAtk?.name) ? `<div class="mb-attacks">${attackLine(meleeAtk, "Melee")}${attackLine(rangedAtk, "Ranged")}${attackLine(spellAtk, "Spell")}</div>` : ""}
+                ${defensesHTML ? `<div class="mb-defenses" aria-label="Defenses">${defensesHTML}</div>` : ""}
                 ${featuresHTML ? `<div class="mb-features">${featuresHTML}</div>` : ""}
                 ${spellsHTML   ? `<div class="mb-spells">${spellsHTML}</div>`     : ""}
                 ${m.lore ? `<p class="mb-lore">${parseLinks(m.lore)}</p>` : ""}

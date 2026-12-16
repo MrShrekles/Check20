@@ -224,6 +224,23 @@
   opacity: .85
 }
 
+.mondefenses {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  font-size: calc(11.5px * var(--fs));
+  color: var(--text-soft)
+}
+
+.mondefense {
+  cursor: help
+}
+
+.mondefense b {
+  color: var(--cream);
+  font-weight: 600
+}
+
 .monattack {
   background: var(--surface);
   border: 1px solid var(--teal-deep);

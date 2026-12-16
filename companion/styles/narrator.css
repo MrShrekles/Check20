@@ -1189,6 +1189,14 @@ body.privacy-mode .prow-name {
     font-style: italic;
 }
 
+.gen-mon-defenses {
+    display: flex; flex-direction: column; gap: 1px;
+    font-size: calc(12px * var(--fs));
+    color: var(--text-muted);
+}
+.gen-mon-defense { cursor: help; }
+.gen-mon-defense strong { color: var(--text); font-weight: 600; }
+
 .gen-mon-section-label {
     font-size: calc(10px * var(--fs)); font-weight: 700; text-transform: uppercase;
     letter-spacing: 0.08em; color: var(--text-muted);
