@@ -4,20 +4,22 @@ Nothing in this file is in the data yet. It is a review list. When you approve a
 
 Round 3 applies your rulings of 2026-12-11 (Rewind, Sending, Wyrmbreath, Grave Rot, swarms, Echo Double, natural weapons by size). Round 2 applied your earlier notes. Last Words and Hoardsense are approved and unchanged. Six spells and all 12 monsters are rewritten. Monsters now have one health pool (a flat Armor value only where a feature or a copied sheet gives one), no auras or passives that act on other creatures' turns (they are Actions now), and PL / 4 Actions a turn (rounded up, at least 1, as `monsterActions` in `scripts/narrator.js` does), so higher PL monsters get more abilities to choose from, not heavier damage. Group Void is approved for all 12.
 
+2026-12-16: all 8 spells are approved and in `data/spells.json`, with the recommended changes (Quicken's Roar reaches 2 allies, Rewind's Shout loses its Action sentence, Aura Sight traces only at Shout). Part 1 below is kept as the record. Only the Void monsters still wait.
+
 How to approve: tick the box next to a name below, and write any change in a line under it. Unticked items stay out of the data.
 
 ## Checklist
 
 ### Part 1: spells (8)
 
-- [ ] Grave Rot (Death)
+- [x] Grave Rot (Death) (approved 2026-12-16)
 - [x] Last Words (Death) (approved)
-- [ ] Quicken (Chrono)
-- [ ] Rewind (Chrono)
-- [ ] Wyrmbreath (Dragon)
+- [x] Quicken (Chrono) (approved 2026-12-16)
+- [x] Rewind (Chrono) (approved 2026-12-16)
+- [x] Wyrmbreath (Dragon) (approved 2026-12-16)
 - [x] Hoardsense (Dragon) (approved)
-- [ ] Aura Sight (Arcane)
-- [ ] Sending (Arcane)
+- [x] Aura Sight (Arcane) (approved 2026-12-16)
+- [x] Sending (Arcane) (approved 2026-12-16)
 
 ### Part 2: Void monsters (12)
 

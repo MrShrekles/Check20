@@ -94,6 +94,7 @@ What the user has ruled, one line each, with where the rule lives in code. Read 
 - Undead are immune to Eclipse damage (2026-12-11).
 - Spells always need a Spellcasting check when they act on other creatures' magic or devices (2026-12-11).
 - Rewind's Shout undoes a death that happened since the start of the target's last turn; cast on your next turn, it simply works (2026-12-11). Wyrmbreath offers every Elemental damage type.
+- The 8 draft spells are in `data/spells.json` (2026-12-16): Grave Rot, Last Words, Quicken, Rewind, Wyrmbreath, Hoardsense, Aura Sight, Sending. Quicken's Roar gives up to 2 allies a Half-Action with no payback; its Storm gives 3, then Slowed. Aura Sight traces a caster only at Shout. Spell text says color, never colour.
 - Open, its own pass (Notion Check20 Tasks): no regenerating Armor anywhere (it adds to the Armor total or maximum instead); gear-like body parts (horns) stay Armor; thick hide and the like become extra Wounds. Monster defences beyond Immune (a Check20 vocabulary, not 5e's resist and vulnerable) wait on the user's pick.
 
 - Monster attack names may repeat across monsters (2026-11-28): the same name on the same body plan is familiar and quick for a Narrator. Do not rename for variety. The 2026-11-28 rename (N/monsterbase-attacks.md) stays, but is not a pattern to repeat.

@@ -2504,5 +2504,292 @@
         "cost": 6
       }
     ]
+  },
+  {
+    "name": "Grave Rot",
+    "origin": "Death",
+    "type": "spell",
+    "manner": "Decay",
+    "transmission": "Corpus",
+    "effects": [
+      {
+        "intent": "Whisper",
+        "range": "Touch",
+        "target": "Creature Or Object",
+        "area": "",
+        "duration": "Instant",
+        "effect": "Rot spreads from your hand into whatever you touch. A living creature must make a Physical check or take [[2d4]] Eclipse damage, or half as much on a success. An object of wood, leather, cloth, rope or food is rotted through and falls apart. Magic items and metal are not affected. Undead are immune (Eclipse). Constructs and other things with no living flesh are unaffected.",
+        "cost": 1,
+        "damage": "2d4",
+        "damageType": "Eclipse"
+      },
+      {
+        "intent": "Surge",
+        "range": "Touch",
+        "target": "Creature",
+        "area": "",
+        "duration": "Until the end of its next turn",
+        "effect": "Rot sinks into the flesh of a living creature you touch. It must make a Physical check or take [[3d6]] Eclipse damage, and the rot spreads: at the start of its next turn it takes [[1d6]] Eclipse damage again. On a success it takes half as much and the rot does not spread. The rot ends early if the creature receives healing, or if it or an ally spends an Action cutting it out. Undead are immune (Eclipse). Constructs and other things with no living flesh are unaffected.",
+        "cost": 3,
+        "damage": "3d6",
+        "damageType": "Eclipse"
+      },
+      {
+        "intent": "Shout",
+        "range": "Touch",
+        "target": "Creature",
+        "area": "",
+        "duration": "1 minute",
+        "effect": "Rot takes the whole body of a living creature you touch. It must make a Physical check or take [[4d6]] Eclipse damage and gain the Bleeding condition for 1 minute. The rot spreads: at the start of each of its next 2 turns it takes [[1d6]] Eclipse damage again. On a success it takes half as much, does not bleed and the rot does not spread. A bleeding creature cannot be healed, so the rot ends early only if the creature or an ally spends an Action cutting it out. Undead are immune (Eclipse). Constructs and other things with no living flesh are unaffected.",
+        "cost": 6,
+        "damage": "4d6",
+        "damageType": "Eclipse"
+      }
+    ]
+  },
+  {
+    "name": "Last Words",
+    "origin": "Death",
+    "type": "spell",
+    "manner": "Discern",
+    "transmission": "Aether",
+    "effects": [
+      {
+        "intent": "Whisper",
+        "range": "Touch",
+        "target": "Creature",
+        "area": "",
+        "duration": "Instant",
+        "effect": "Touch a corpse that died within the last hour. It answers one question in a whisper, as truthfully as it knew in life, in the language it spoke. It is not returned to life and cannot act.",
+        "cost": 1
+      },
+      {
+        "intent": "Surge",
+        "range": "Touch",
+        "target": "Creature",
+        "area": "",
+        "duration": "10 Minutes",
+        "effect": "Touch a corpse that died within the last day. It answers up to 3 questions. You may also see what it saw in its last minute of life, as a memory only you can see.",
+        "cost": 3
+      },
+      {
+        "intent": "Shout",
+        "range": "Short",
+        "target": "Creature",
+        "area": "",
+        "duration": "10 Minutes",
+        "effect": "Call on a corpse or bones of any age within short range. The dead answer up to 5 questions over 10 minutes, and you may let others hear. They know only what they knew in life, and a creature that did not want to answer makes a Spirit check against your Spellcasting check, and on a success it answers with silence. Undead and creatures with no remains cannot be questioned.",
+        "cost": 6
+      }
+    ]
+  },
+  {
+    "name": "Quicken",
+    "origin": "Chrono",
+    "type": "spell",
+    "manner": "Domineer",
+    "transmission": "Corpus",
+    "effects": [
+      {
+        "intent": "Roar",
+        "range": "Short",
+        "target": "Up To 2 Creatures",
+        "area": "",
+        "duration": "Until the end of their next turn",
+        "effect": "Up to 2 willing creatures within short range each gain an extra Half-Action until the end of their next turn. It does not stack with another Quicken.",
+        "cost": 9
+      },
+      {
+        "intent": "Storm",
+        "range": "Short",
+        "target": "Up To 3 Creatures",
+        "area": "",
+        "duration": "Until the end of their next turn",
+        "effect": "Up to 3 willing creatures within short range each gain an extra Half-Action until the end of their next turn. At the end of that turn, each of them gains the Slowed condition, as time collects its debt. It does not stack with another Quicken.",
+        "cost": 12
+      }
+    ]
+  },
+  {
+    "name": "Rewind",
+    "origin": "Chrono",
+    "type": "spell",
+    "manner": "Domineer",
+    "transmission": "Material",
+    "effects": [
+      {
+        "intent": "Whisper",
+        "range": "Touch",
+        "target": "Object",
+        "area": "",
+        "duration": "Instant",
+        "effect": "Touch a mundane object that was broken, torn, spilled or scattered within the last minute. Time runs back for it and it is whole again. It does not work on creatures or magic items.",
+        "cost": 1
+      },
+      {
+        "intent": "Surge",
+        "range": "Touch",
+        "target": "Creature",
+        "area": "",
+        "duration": "Instant",
+        "effect": "The Armor a creature you touch is wearing runs back to when it was whole. It repairs [[2d6]] Armor, up to its maximum.",
+        "cost": 3
+      },
+      {
+        "intent": "Shout",
+        "range": "Short",
+        "target": "Creature",
+        "area": "",
+        "duration": "Instant",
+        "effect": "A willing creature within short range, or the body of one that died, returns to the space it occupied at the start of its last turn and loses every condition it gained since then. If it died since the start of its last turn, it returns alive with the Wounds it had then, and the Death condition is undone. A living creature does not get its lost Wounds back.",
+        "cost": 6
+      }
+    ]
+  },
+  {
+    "name": "Wyrmbreath",
+    "origin": "Dragon",
+    "type": "spell",
+    "manner": "Manifest",
+    "transmission": "Corpus",
+    "effects": [
+      {
+        "intent": "Whisper",
+        "range": "Self",
+        "target": "Area",
+        "area": "15 ft line",
+        "duration": "Instant",
+        "effect": "Your throat glows and you breathe a line 15 ft long, starting at you. When you cast, you choose its damage type from the elemental damage types: Acid, Eclipse, Fire, Fluid, Ice, Lightning, Solar, Thunder or Toxic. Each creature in the line must make an Agility check or take [[1d6]] damage of that type, or half as much on a success.",
+        "cost": 1,
+        "damage": "1d6"
+      },
+      {
+        "intent": "Surge",
+        "range": "Self",
+        "target": "Area",
+        "area": "Short range line",
+        "duration": "Instant",
+        "effect": "Your throat glows and you breathe a line as long as short range (50 ft), starting at you. When you cast, you choose its damage type from the elemental damage types: Acid, Eclipse, Fire, Fluid, Ice, Lightning, Solar, Thunder or Toxic. Each creature in the line must make an Agility check or take [[2d6]] damage of that type, or half as much on a success.",
+        "cost": 3,
+        "damage": "2d6"
+      },
+      {
+        "intent": "Shout",
+        "range": "Self",
+        "target": "Area",
+        "area": "Medium range line",
+        "duration": "Until the end of your next turn",
+        "effect": "Your throat blazes and you breathe a line as long as medium range (up to 200 ft), starting at you. When you cast, you choose its damage type from the elemental damage types: Acid, Eclipse, Fire, Fluid, Ice, Lightning, Solar, Thunder or Toxic. Each creature in the line must make an Agility check or take [[3d6]] damage of that type, or half as much on a success. On your next turn you can breathe the same line again as a Half-Action, without paying Mana, with the same damage type and the same check.",
+        "cost": 6,
+        "damage": "3d6"
+      }
+    ]
+  },
+  {
+    "name": "Hoardsense",
+    "origin": "Dragon",
+    "type": "spell",
+    "manner": "Discern",
+    "transmission": "Corpus",
+    "effects": [
+      {
+        "intent": "Light Whisper",
+        "range": "Self",
+        "target": "Self",
+        "area": "",
+        "duration": "1 minute",
+        "effect": "Your pupils slit and your nose sharpens. For 1 minute you know at once whether any coin, gem or jewel worth at least 1 gold is within reach of you, including in a pocket, a pack or a chest."
+      },
+      {
+        "intent": "Whisper",
+        "range": "Self",
+        "target": "Area",
+        "area": "Short range",
+        "duration": "1 minute",
+        "effect": "Your eyes flare gold. For 1 minute you sense the direction and rough worth of every coin, gem and jeweled item within short range, through walls and earth. A single ring is a faint glow and a heap is blinding.",
+        "cost": 1
+      },
+      {
+        "intent": "Surge",
+        "range": "Self",
+        "target": "Area",
+        "area": "Medium range",
+        "duration": "10 Minutes",
+        "effect": "As Whisper, but within medium range. You also know whether each piece is genuine, cursed or enchanted, and which pieces are carried or guarded by a creature.",
+        "cost": 3
+      }
+    ]
+  },
+  {
+    "name": "Aura Sight",
+    "origin": "Arcane",
+    "type": "spell",
+    "manner": "Discern",
+    "transmission": "Astral",
+    "effects": [
+      {
+        "intent": "Whisper",
+        "range": "Self",
+        "target": "Area",
+        "area": "Short range",
+        "duration": "10 Minutes",
+        "effect": "For 10 minutes you see magic. Active spells, enchanted items and magical creatures within short range show as a soft glow in the color of their origin.",
+        "cost": 1
+      },
+      {
+        "intent": "Surge",
+        "range": "Short",
+        "target": "Creature Or Object",
+        "area": "",
+        "duration": "Instant",
+        "effect": "Study one spell effect, curse or enchantment you can see within short range. You learn its origin, its tier (Whisper to Cataclysm) and how to end it.",
+        "cost": 3
+      },
+      {
+        "intent": "Shout",
+        "range": "Self",
+        "target": "Area",
+        "area": "Medium range",
+        "duration": "10 Minutes",
+        "effect": "For 10 minutes magic is plain to you within medium range. Illusions and magical disguises look transparent to you, magically hidden creatures are outlined, and you see the color of every active spell and enchantment. You also know whether each caster in range has all, half or little of their Mana. You can also trace any active spell you see to the creature that cast it, wherever that creature is on this plane.",
+        "cost": 6
+      }
+    ]
+  },
+  {
+    "name": "Sending",
+    "origin": "Arcane",
+    "type": "spell",
+    "manner": "Domineer",
+    "transmission": "Aether",
+    "effects": [
+      {
+        "intent": "Whisper",
+        "range": "Medium",
+        "target": "Device",
+        "area": "",
+        "duration": "1 minute",
+        "effect": "Listen in on any radio, telephone, Vox-Pair or other communication device within medium range, switched on or not. If the device is not yours, make a Spellcasting check; on a failure you hear nothing. On a success, for 1 minute you hear what it carries, as if you held it. You can listen but not speak or be heard.",
+        "cost": 1
+      },
+      {
+        "intent": "Surge",
+        "range": "Long",
+        "target": "Device",
+        "area": "",
+        "duration": "1 minute",
+        "effect": "Speak through any radio, speaker, telephone or other communication device within long range, so that whoever listens to it hears you, in your own voice or any voice you have heard. Or jam one: it carries only static for 1 minute. If the device is not yours, or is magical (Sending Stones, a Runecaller, a Hextell and the like), you must succeed on a Spellcasting check or it is unaffected.",
+        "cost": 3
+      },
+      {
+        "intent": "Shout",
+        "range": "Known",
+        "target": "Network",
+        "area": "",
+        "duration": "10 Minutes",
+        "effect": "Tap a whole network you know of on this plane: a radio band, a telephone or telegraph exchange, a Storm Line, a Skellephone hub or the like. If the network is not yours, you must succeed on a Spellcasting check or nothing happens. For 10 minutes you can hear every device on it, speak to every device on it at once, or broadcast to every device in one district. You can also trace any one speaker on it to the device and place they are using.",
+        "cost": 6
+      }
+    ]
   }
 ]
