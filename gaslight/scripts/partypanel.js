@@ -34,7 +34,7 @@ import { XP_PER_STEP, xpAvailable } from './progression.js';
 import { refreshSheet, activeCharacterId, openSheet } from './sheet.js';
 import { viewPlayerSheet } from './sheetwin.js';
 import { openWhisper } from './whisper.js';
-import { partyStatus } from './nsheetdata.js';
+import { partyStatus, npcStatus, npcCharsHere, isNpcChar } from './nsheetdata.js';
 import { recoveryOf, pressOnLeft, longRest, resetDay } from './recovery.js';
 import { postNote } from './chat.js';
 import { renderRoster } from './roster.js';
@@ -287,18 +287,44 @@ function loyaltySection(chars) {
    what their app last sent. A name opens the sheet: View sheet for a player in
    the room, the table's own window for a character here. */
 
+const narratorSheet = () => state.narrator?.sheet;
+
+/* The figures a roster row shows, party or NPC: Armor, Wounds, conditions. */
+const rowStats = r => `
+      <span class="pstat">Armor <b>${r.armor ?? '&mdash;'}</b></span>
+      <span class="pstat">Wounds <b>${r.wounds || '&mdash;'}</b></span>
+      ${r.conditions.length ? `<span class="rconds">${r.conditions.map(c => `<span class="cpip">${esc(c)}</span>`).join('')}</span>` : ''}`;
+
+/* Moves a table character between the party and the NPCs group. */
+const npcToggle = (charId, isNpc) => `<button type="button" class="pbtn sm" data-npc-char="${esc(charId)}" data-npc-on="${isNpc ? '' : '1'}"
+        title="${isNpc ? 'Back to the party' : 'Keep this character as an NPC, listed under NPCs while its token is on the scene'}">${isNpc ? 'Party' : 'NPC'}</button>`;
+
 export function partyRosterHTML() {
-  const rows = partyStatus(state.chars, inTheRoom());
+  const sheet = narratorSheet();
+  const rows = partyStatus(state.chars, inTheRoom(), npcCharsHere(sheet, state.items));
   if (!rows.length) return '<p class="pnone">Nobody in the party yet.</p>';
   return rows.map(r => `
     <div class="prow party">
       <button type="button" class="pname plink" ${r.uid ? `data-view-uid="${esc(r.uid)}"` : `data-view-char="${esc(r.charId)}"`}
         data-view-name="${esc(r.name)}" title="${r.uid ? 'View their sheet' : 'Open the sheet'}">${esc(r.name)}${r.uid ? ' <small>in the room</small>' : ''}</button>
-      <span class="pstat">Armor <b>${r.armor ?? '&mdash;'}</b></span>
-      <span class="pstat">Wounds <b>${r.wounds || '&mdash;'}</b></span>
-      ${r.conditions.length ? `<span class="rconds">${r.conditions.map(c => `<span class="cpip">${esc(c)}</span>`).join('')}</span>` : ''}
+      ${rowStats(r)}
       ${r.uid ? `<button type="button" class="pbtn sm" data-whisper-uid="${esc(r.uid)}" data-whisper-name="${esc(r.name)}"
-        title="Write to this player only. No line in the chat.">Whisper</button>` : ''}
+        title="Write to this player only. No line in the chat.">Whisper</button>` : npcToggle(r.charId, isNpcChar(sheet, r.charId))}
+    </div>`).join('');
+}
+
+/* The scene's non-player tokens with a sheet or a stat block (npcStatus). A
+   name opens what the token itself opens: a character's sheet, a stat block's
+   card (nsheetparty.js wires the click). */
+export function npcRosterHTML() {
+  const rows = npcStatus(state.items, state.chars, narratorSheet()?.npcs);
+  if (!rows.length) return '<p class="pnone">No NPC with a sheet or a stat block on this scene.</p>';
+  return rows.map(r => `
+    <div class="prow party npc">
+      <button type="button" class="pname plink" data-npc-item="${esc(r.itemId)}"
+        title="${r.charId ? 'Open the sheet' : 'Open its card'}">${esc(r.name)} <small>${esc(r.tag)}</small></button>
+      ${rowStats(r)}
+      ${r.charId ? npcToggle(r.charId, true) : ''}
     </div>`).join('');
 }
 

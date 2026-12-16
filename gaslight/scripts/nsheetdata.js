@@ -1,6 +1,6 @@
 /* The Narrator sheet's own data, and the sums its tabs need (S19).
 
-   `state.narrator.sheet = { attacks, pins, events, notes }`: saved with the
+   `state.narrator.sheet = { attacks, pins, events, npcs, notes }`: saved with the
    table, never published (`state.narrator` is the Narrator's own).
 
      attacks  { id, name, mod, damage, type, range, text }  quick attacks
@@ -14,10 +14,14 @@
 
 import { woundsMax } from '../../scripts/check20/character.js';
 import { presenceVitals } from '../../scripts/check20/narratorset.js';
+import { tokenWounds } from './cardtop.js';
 
 export const NSHEET_TABS = [
   ['encounter', 'Encounter'], ['rolls', 'Rolls'], ['party', 'Party'], ['prep', 'Prep'], ['rules', 'Rules'],
 ];
+
+/* `npcs` is the ids of table characters the Narrator keeps as NPCs, not as
+   party (the Party tab's NPCs group). */
 
 /* What a new table starts with, the user's blank Roll20 narrator sheet: all
    three can be edited or deleted. */
@@ -27,7 +31,7 @@ export const STARTERS = [
   { id: 'qa3', name: 'Hazard', mod: 0, damage: '1d6', type: 'Impact', range: '', text: 'A trap or an event: its check, then its damage.' },
 ];
 
-export const emptySheet = () => ({ attacks: STARTERS.map(a => ({ ...a })), pins: [], events: [], notes: '' });
+export const emptySheet = () => ({ attacks: STARTERS.map(a => ({ ...a })), pins: [], events: [], npcs: [], notes: '' });
 
 /**
  * The sheet on `narrator`, made when the table has none. A sheet that is
@@ -36,7 +40,7 @@ export const emptySheet = () => ({ attacks: STARTERS.map(a => ({ ...a })), pins:
 export function sheetOf(narrator) {
   const s = narrator.sheet;
   if (!s || typeof s !== 'object') return (narrator.sheet = emptySheet());
-  for (const k of ['attacks', 'pins', 'events']) if (!Array.isArray(s[k])) s[k] = [];
+  for (const k of ['attacks', 'pins', 'events', 'npcs']) if (!Array.isArray(s[k])) s[k] = [];
   if (typeof s.notes !== 'string') s.notes = '';
   return s;
 }
@@ -214,7 +218,7 @@ export function encounterGroups(items, orderIds = []) {
  * @param {object[]} chars    state.chars
  * @param {{uid: string, name: string}[]} present  inTheRoom()
  */
-export function partyStatus(chars, present = []) {
+export function partyStatus(chars, present = [], npcIds = []) {
   const here = (present || []).map(p => {
     const v = presenceVitals(p);
     return {
@@ -225,16 +229,62 @@ export function partyStatus(chars, present = []) {
   });
   const names = new Set(here.map(r => r.name.toLowerCase()));
   const mine = (chars || [])
-    .filter(c => !c.draft && !names.has(String(c.name || '').toLowerCase()))
-    .map(c => {
-      const max = woundsMax(c);
-      return {
-        charId: c.id, name: c.name || 'Unnamed',
-        armor: c.res?.armor?.current ?? 0, wounds: `${c.res?.hp?.current ?? max}/${max}`,
-        conditions: c.conditions || [],
-      };
-    });
+    .filter(c => !c.draft && !names.has(String(c.name || '').toLowerCase()) && !(npcIds || []).includes(c.id))
+    .map(c => ({ charId: c.id, name: c.name || 'Unnamed', ...charVitals(c) }));
   return [...here, ...mine];
+}
+
+/* A table character's Armor, Wounds and conditions, as the party rows show them. */
+function charVitals(c) {
+  const max = woundsMax(c);
+  return {
+    armor: c.res?.armor?.current ?? 0, wounds: `${c.res?.hp?.current ?? max}/${max}`,
+    conditions: c.conditions || [],
+  };
+}
+
+/* ---- the NPCs ---- */
+
+/** Mark a table character as an NPC (or back to the party). True when they are an NPC after. */
+export function setNpc(sheet, charId, on) {
+  sheet.npcs = (sheet.npcs || []).filter(x => x !== charId);
+  if (on && charId) sheet.npcs.push(charId);
+  return !!on && !!charId;
+}
+
+export const isNpcChar = (sheet, charId) => (sheet?.npcs || []).includes(charId);
+
+/** The marked characters that have a token on this scene: only these leave the
+    Party list, so one with no token here is never lost from view. */
+export const npcCharsHere = (sheet, items) => (sheet?.npcs || [])
+  .filter(cid => (items || []).some(it => it?.kind === 'token' && it.charId === cid));
+
+/**
+ * The scene's tokens that carry a sheet or a stat block and are not a player's:
+ * a table character the Narrator marked as an NPC, a stat-block token, a
+ * party minion. A plain book monster (no stat block) is the Encounter tab's.
+ * A row: { itemId, charId?, name, tag, armor, wounds, conditions }.
+ * @param {object[]} items  state.items, this scene's
+ * @param {object[]} chars  state.chars
+ * @param {string[]} npcIds the sheet's `npcs`
+ */
+export function npcStatus(items, chars, npcIds = []) {
+  const rows = [];
+  for (const it of items || []) {
+    if (it?.kind !== 'token' || it.playerUid) continue;
+    if (it.charId) {
+      const c = (chars || []).find(x => x.id === it.charId);
+      if (!c || c.draft || !(npcIds || []).includes(c.id)) continue;
+      rows.push({ itemId: it.id, charId: c.id, name: c.name || it.name || 'Unnamed', tag: 'character', ...charVitals(c) });
+    } else if (it.stat) {
+      rows.push({
+        itemId: it.id, name: it.name || 'Token', tag: it.minionOf ? 'minion' : 'stat block',
+        armor: Math.max(0, Math.round(+it.armor || 0)), wounds: tokenWounds(it).wounds,
+        conditions: (Array.isArray(it.conditions) ? it.conditions : []).filter(c => typeof c === 'string'),
+      });
+    }
+  }
+  return rows.sort((a, b) => String(a.name).localeCompare(String(b.name), undefined, { numeric: true }));
 }
 
 /* ---- the people ---- */

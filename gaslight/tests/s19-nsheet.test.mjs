@@ -10,6 +10,7 @@
 import {
   NSHEET_TABS, STARTERS, emptySheet, sheetOf, entryOf, addEntry, editEntry, removeEntry, moveEntry,
   togglePin, movePin, pinned, attackRoll, eventRoll, spreadRoll, encounterGroups, isDown, partyStatus, isPerson, people,
+  setNpc, isNpcChar, npcCharsHere, npcStatus,
 } from '../scripts/nsheetdata.js';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -41,7 +42,7 @@ ok(STARTERS.every(a => types.includes(a.type) && a.damage), 'each with damage of
   ok(s.attacks[0] !== STARTERS[0], 'its starters are its own copies');
   s.attacks.length = 0;
   is(sheetOf(old).attacks, [], 'deleted starters stay deleted');
-  is(sheetOf({ sheet: { notes: 'x' } }), { notes: 'x', attacks: [], pins: [], events: [] }, 'a part-saved sheet is filled in');
+  is(sheetOf({ sheet: { notes: 'x' } }), { notes: 'x', attacks: [], pins: [], events: [], npcs: [] }, 'a part-saved sheet is filled in');
 }
 
 /* ---- add, edit, remove, move ---- */
@@ -142,6 +143,44 @@ ok(read('gaslight/table.html').includes('id="winNsheetBody"'), 'with a place in 
   is([rows[2].charId, rows[2].armor, rows[2].wounds.startsWith('1/')], ['c1', 2, true], "a table character's from its sheet");
   const pane = read('gaslight/scripts/nsheetparty.js');
   ok(pane.includes('partyRosterHTML()') && pane.includes('loyaltyGridHTML(state.chars)'), "drawn by the Party panel's own functions");
+}
+
+/* ---- Party: the NPCs ---- */
+{
+  const ch = (id, name, extra = {}) => ({ id, name, checks: {}, res: { hp: { current: 4 }, armor: { current: 1 } }, conditions: [], ...extra });
+  const tok = (id, name, extra = {}) => ({ id, kind: 'token', name, ...extra });
+  const chars = [ch('c1', 'Ann'), ch('c2', 'Old Tom'), ch('c3', 'Draft', { draft: true })];
+  const items = [
+    tok('t1', 'Ann', { charId: 'c1' }), tok('t2', 'Tom', { charId: 'c2' }), tok('t3', 'Draft', { charId: 'c3' }),
+    tok('t4', 'Bandit', { stat: {}, armor: 2, hpMax: 6, taken: 1 }), tok('t5', 'Rat', { stat: {}, minionOf: 'm1', taken: 3, conditions: ['Prone'] }),
+    tok('t6', 'Ghoul', { monster: 'Ghoul' }), tok('t7', 'Cal', { playerUid: 'u9' }), tok('t8', 'Marker'), { id: 'l1', kind: 'lamp', charId: 'c2' },
+  ];
+  const sheet = emptySheet();
+  is(sheet.npcs, [], 'a new sheet has nobody marked');
+  is(npcStatus(items, chars, sheet.npcs).map(r => r.name), ['Bandit', 'Rat'], 'with nobody marked: stat-block tokens and minions; no characters, monsters of the book, players or markers');
+  ok(setNpc(sheet, 'c2', true) && isNpcChar(sheet, 'c2') && !isNpcChar(sheet, 'c1'), 'mark a character as an NPC');
+  setNpc(sheet, 'c2', true);
+  is(sheet.npcs, ['c2'], 'marked once');
+  const rows = npcStatus(items, chars, sheet.npcs);
+  is(rows.map(r => r.name), ['Bandit', 'Old Tom', 'Rat'], 'a marked character joins them, by name');
+  const [bandit, tom, rat] = rows;
+  is([tom.charId, tom.armor, tom.wounds.startsWith('4/'), tom.itemId], ['c2', 1, true, 't2'], "a character's Armor and Wounds are the party row's");
+  is([bandit.armor, bandit.wounds, bandit.tag], [2, '5/6', 'stat block'], "a stat block's are the card's: Wounds left of its most");
+  is([rat.wounds, rat.tag, rat.conditions], ['3', 'minion', ['Prone']], 'a minion with no most reads its tally');
+  is(npcStatus(items, chars, ['c3']).some(r => r.charId), false, 'a draft has no row');
+  setNpc(sheet, 'c1', true);
+  is(npcCharsHere(sheet, items), ['c2', 'c1'], 'the marked with a token here');
+  is(npcCharsHere({ npcs: ['c2'] }, items.filter(i => i.id !== 't2')), [], 'one with no token on this scene stays in the Party list');
+  is(partyStatus(chars, [], npcCharsHere({ npcs: ['c2'] }, items)).map(r => r.name), ['Ann'], 'a marked character leaves the Party list while its token is here');
+  is(partyStatus(chars, [], npcCharsHere({ npcs: ['c2'] }, [])).map(r => r.name), ['Ann', 'Old Tom'], 'and comes back when it is not');
+  is(setNpc(sheet, 'c2', false), false, 'back to the party');
+  is(sheet.npcs.includes('c2'), false, 'and unmarked');
+  is(sheetOf({ sheet: { attacks: [], pins: [], events: [] } }).npcs, [], 'an older sheet gets the list');
+
+  const pane = read('gaslight/scripts/nsheetparty.js');
+  ok(pane.includes('npcRosterHTML()') && pane.includes('openSheet(ch)') && pane.includes('showStatCard(it)'),
+    "the NPCs are drawn by the panel's functions and open the sheet or card the token does");
+  ok(pane.includes('const signature = () => partyRosterHTML() + npcRosterHTML()'), 'a token changing redraws the tab');
 }
 
 /* ---- Prep ---- */
