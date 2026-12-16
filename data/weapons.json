@@ -109,6 +109,8 @@
     "rarity": "rare",
     "properties": "2 Hand, Close Range Disadvantage",
     "bulk": 2,
+    "featureName": "Grapple Line",
+    "featureEffect": "On a hit, the target makes an Agility check or is Pinned.",
     "description": "A specialized tool that fires a tethered hook, used for scaling buildings or snagging enemies with surprise."
   },
   {
@@ -163,7 +165,7 @@
     "damageType": "Piercing",
     "cost": 10,
     "rarity": "rare",
-    "properties": "1 hand, 1 shot",
+    "properties": "1 Hand, 1 Shot",
     "bulk": 0,
     "description": "Disguised as a writing implement, this one-shot pistol is the weapon of choice for spies and desperate gamblers."
   },
@@ -277,6 +279,8 @@
     "rarity": "common",
     "properties": "1 Hand, Light",
     "bulk": 1,
+    "featureName": "Run and Gun",
+    "featureEffect": "When you attack, move 10 ft.",
     "description": "A compact automatic weapon built for close-quarters firepower. Easy to control, easy to conceal."
   },
   {
@@ -291,7 +295,9 @@
     "rarity": "common",
     "properties": "2 Hand, Close Range Disadvantage, Light",
     "bulk": 2,
-    "description": "Tommy Gun – Iconic drum-fed submachine gun of gangsters and trench raiders. Unloads bullets as fast as it chews through loyalty."
+    "featureName": "Spray and Pray",
+    "featureEffect": "As an Action, all creatures in a short range cone make an Agility check and take 6 Piercing damage, or half as much per success.",
+    "description": "Iconic drum-fed submachine gun of gangsters and trench raiders. Unloads bullets as fast as it chews through loyalty."
   },
   {
     "name": "Umbrella Gun",
@@ -303,7 +309,7 @@
     "damageType": "Piercing",
     "cost": 150,
     "rarity": "very rare",
-    "properties": "2 Hand, Close Range Disadvantage, hidden",
+    "properties": "2 Hand, Close Range Disadvantage, Hidden",
     "bulk": 1,
     "description": "A concealed firearm hidden in a reinforced umbrella, perfect for assassins in polite company."
   },
@@ -317,7 +323,7 @@
     "damageType": "Impact",
     "cost": 800,
     "rarity": "very rare",
-    "properties": "1 hand, light",
+    "properties": "1 Hand, Light",
     "bulk": 1,
     "featureName": "Arcane Empowerment",
     "featureEffect": "Gain +1 Mana. When you cast arcane spells deal an additional +2 damage",
@@ -333,9 +339,9 @@
     "damageType": "Impact",
     "cost": 800,
     "rarity": "very rare",
-    "properties": "1 hand, light",
+    "properties": "1 Hand, Light",
     "bulk": 1,
-    "featureName": "Basic Empowerment",
+    "featureName": "Pure Empowerment",
     "featureEffect": "Gain +1 Mana. You have +1 to the check while casting pure spells",
     "description": "A simple wooden staff that amplifies spells and helps maintain focus."
   },
@@ -349,7 +355,7 @@
     "damageType": "Impact",
     "cost": 50,
     "rarity": "uncommon",
-    "properties": "1 hand, light",
+    "properties": "1 Hand, Light",
     "bulk": 1,
     "featureName": "Gravedigger",
     "featureEffect": "Deal an additional +3 damage to Death Origin creatures",
@@ -379,7 +385,7 @@
     "damageType": "Eclipse",
     "cost": 800,
     "rarity": "very rare",
-    "properties": "1 Hand, light",
+    "properties": "1 Hand, Light",
     "bulk": 1,
     "description": "A heavy mace with a crystal core that glows faintly, rumored to trap fragments of the souls it strikes."
   },
@@ -395,19 +401,19 @@
     "rarity": "common",
     "properties": "1 Hand, Light",
     "bulk": 1,
-    "description": "A two-handed axe built for cleaving armor and splitting foes in brutal fashion."
+    "description": "A sturdy axe built for cleaving armor and splitting foes in brutal fashion."
   },
   {
     "name": "Blackjack Sap",
     "category": "melee",
     "origin": "Pure",
-    "check": "agility, strength",
+    "check": "Agility, Strength",
     "range": "Melee",
     "damage": "1d4",
-    "damageType": "Slashing",
+    "damageType": "Impact",
     "cost": 10,
     "rarity": "common",
-    "properties": "1 Hand, light",
+    "properties": "1 Hand, Light",
     "bulk": 1,
     "description": "A weighted leather club used to knock targets unconscious with silent efficiency."
   },
@@ -418,13 +424,28 @@
     "check": "Agility, Strength",
     "range": "Melee",
     "damage": "1d4",
-    "damageType": "Slashing",
+    "damageType": "Impact",
     "cost": 5,
     "rarity": "common",
-    "properties": "2 Hand, Light",
+    "properties": "Light",
     "noSlot": true,
     "bulk": 1,
     "description": "Small metal grips worn over the fingers to turn a punch into a bone-breaking impact."
+  },
+  {
+    "name": "Iron Knuckles (Pair)",
+    "category": "melee",
+    "origin": "Pure",
+    "check": "Agility, Strength",
+    "range": "Melee",
+    "damage": "1d6",
+    "damageType": "Impact",
+    "cost": 10,
+    "rarity": "common",
+    "properties": "Light, 2 hand",
+    "noSlot": true,
+    "bulk": 1,
+    "description": "A matched pair of metal grips, one on each hand, to turn a punch into a bone-breaking impact."
   },
   {
     "name": "Cane Sword",
@@ -436,7 +457,7 @@
     "damageType": "Piercing",
     "cost": 30,
     "rarity": "uncommon",
-    "properties": "1 Hand, light, hidden",
+    "properties": "1 Hand, Light, Hidden",
     "bulk": 1,
     "description": "A concealed blade hidden within a gentleman’s cane, perfect for stylish duels and surprise attacks."
   },
@@ -450,7 +471,7 @@
     "damageType": "Lightning",
     "cost": 50,
     "rarity": "rare",
-    "properties": "1 Hand, light",
+    "properties": "1 Hand, Light",
     "bulk": 1,
     "description": "An electrified rod used to shock targets into submission, common among slavers and enforcers."
   },
@@ -464,7 +485,7 @@
     "damageType": "Impact",
     "cost": 5,
     "rarity": "common",
-    "properties": "1 Hand, light",
+    "properties": "1 Hand, Light",
     "bulk": 1,
     "description": "A simple, blunt weapon used to bash, break, or bruise-often improvised, always effective."
   },
@@ -478,7 +499,7 @@
     "damageType": "Slashing",
     "cost": 15,
     "rarity": "rare",
-    "properties": "1 hand, light, attached",
+    "properties": "1 Hand, Light, Attached",
     "noSlot": true,
     "bulk": 1,
     "description": "A wicked prosthetic with sharp edges, useful for slashing or catching a foe off guard."
@@ -507,7 +528,7 @@
     "damageType": "Slashing",
     "cost": 5,
     "rarity": "uncommon",
-    "properties": "1 Hand, light",
+    "properties": "1 Hand, Light",
     "bulk": 1,
     "description": "A curved sailor’s knife designed for cutting ropes, gutting fish, or defending in a pinch."
   },
@@ -535,7 +556,7 @@
     "damageType": "Toxic",
     "cost": 5,
     "rarity": "rare",
-    "properties": "1 Hand, light",
+    "properties": "1 Hand, Light",
     "bulk": 1,
     "featureName": "Venom Fang",
     "featureEffect": "Deal an additional +2 toxic damage",
@@ -635,7 +656,7 @@
     "damageType": "Piercing",
     "cost": 20,
     "rarity": "uncommon",
-    "properties": "1 foot, surprise, light",
+    "properties": "1 Foot, Surprise, Light",
     "bulk": 1,
     "description": "A concealed blade fitted in a shoe heel, designed for hidden stabs at close range."
   },
@@ -649,10 +670,10 @@
     "damageType": "Slashing",
     "cost": 20,
     "rarity": "uncommon",
-    "properties": "1 Hand, light",
+    "properties": "1 Hand, Light",
     "bulk": 1,
     "featureName": "Hookblade",
-    "featureEffect": "When you hit with a success+ you can choose to grapple the target instead of rolling on the success table",
+    "featureEffect": "When you hit with a success+ you can choose to Seize the target instead of rolling on the success table",
     "description": "A curved blade with a hooked end, ideal for pulling or disarming enemies."
   },
   {
@@ -693,7 +714,7 @@
     "damageType": "Impact",
     "cost": 5,
     "rarity": "common",
-    "properties": "1 hand, light, attached",
+    "properties": "1 Hand, Light, Attached",
     "noSlot": true,
     "bulk": 0,
     "description": "Reinforced rings or metal grips worn on the fists to maximize striking force."
@@ -736,7 +757,7 @@
     "damageType": "Solar",
     "cost": 50,
     "rarity": "uncommon",
-    "properties": "1 Hand, light",
+    "properties": "1 Hand, Light",
     "bulk": 1,
     "description": "A mace combined with a lantern, used to blind or bash in low-light conditions."
   },
@@ -764,7 +785,7 @@
     "damageType": "Solar",
     "cost": 5,
     "rarity": "rare",
-    "properties": "1 Hand, light",
+    "properties": "1 Hand, Light",
     "bulk": 1,
     "description": "A light, flexible whip used for snapping attacks and keeping enemies at bay."
   },
@@ -806,7 +827,7 @@
     "damageType": "Slashing",
     "cost": 10,
     "rarity": "common",
-    "properties": "1 Hand, light",
+    "properties": "1 Hand, Light",
     "bulk": 1,
     "description": "A heavy blade built for chopping through brush or foes with equal ease."
   },
@@ -820,7 +841,7 @@
     "damageType": "Impact",
     "cost": 15,
     "rarity": "uncommon",
-    "properties": "1 Hand, light",
+    "properties": "1 Hand, Light",
     "bulk": 2,
     "description": "A spiked ball mounted on a shaft, mixing blunt trauma with piercing pain."
   },
@@ -834,7 +855,7 @@
     "damageType": "Slashing",
     "cost": 20,
     "rarity": "common",
-    "properties": "1 Hand, light",
+    "properties": "1 Hand, Light",
     "bulk": 2,
     "description": "A short, curved sword used by sailors, built for close-quarters combat."
   },
@@ -851,7 +872,7 @@
     "properties": "2 Hand",
     "bulk": 3,
     "featureName": "Net",
-    "featureEffect": "Target must make an Agility check or take the constrained condition until the end of their next turn",
+    "featureEffect": "The target makes an Agility check or is Pinned.",
     "description": "A mesh weapon thrown to entangle and restrict enemies from moving or escaping."
   },
   {
@@ -864,7 +885,7 @@
     "damageType": "Impact",
     "cost": 20,
     "rarity": "very rare",
-    "properties": "1 Hand, light",
+    "properties": "1 Hand, Light",
     "bulk": 1,
     "description": "Twin sticks connected by a chain, used in rapid succession to strike and deflect."
   },
@@ -920,7 +941,7 @@
     "damageType": "Slashing",
     "cost": 2,
     "rarity": "common",
-    "properties": "1 Hand, light",
+    "properties": "1 Hand, Light",
     "bulk": 1,
     "description": "A thin, sharpened blade used for close-up slashes, easy to conceal."
   },
@@ -934,7 +955,7 @@
     "damageType": "Piercing",
     "cost": 30,
     "rarity": "uncommon",
-    "properties": "1 Hand, light",
+    "properties": "1 Hand, Light",
     "bulk": 1,
     "description": "A three-pronged weapon used to trap and redirect enemy attacks."
   },
@@ -948,7 +969,7 @@
     "damageType": "Slashing",
     "cost": 100,
     "rarity": "common",
-    "properties": "1 Hand, light",
+    "properties": "1 Hand, Light",
     "bulk": 1,
     "featureName": "Bomb Shield",
     "featureEffect": "Use the small shovel as a shield against fire, reducing fire damage by half as an off-action",
@@ -964,7 +985,7 @@
     "damageType": "Slashing",
     "cost": 250,
     "rarity": "rare",
-    "properties": "1 hand, hefty",
+    "properties": "1 Hand, Hefty",
     "bulk": 2,
     "description": "A forearm-mounted weapon with jagged teeth, designed to rip and block."
   },
@@ -978,7 +999,7 @@
     "damageType": "Slashing",
     "cost": 2,
     "rarity": "common",
-    "properties": "1 Hand, light",
+    "properties": "1 Hand, Light",
     "bulk": 1,
     "description": "A surgical blade used for fine, precise cuts, often repurposed for silent kills."
   },
@@ -992,7 +1013,7 @@
     "damageType": "Piercing",
     "cost": 2,
     "rarity": "common",
-    "properties": "1 Hand, light",
+    "properties": "1 Hand, Light",
     "bulk": 1,
     "description": "A crude, improvised stabbing tool used in prisons or by desperate hands."
   },
@@ -1006,7 +1027,7 @@
     "damageType": "Slashing",
     "cost": 5,
     "rarity": "uncommon",
-    "properties": "1 Hand, light",
+    "properties": "1 Hand, Light",
     "bulk": 1,
     "description": "A curved farming blade turned weapon, used to hook and slash with ease."
   },
@@ -1017,10 +1038,10 @@
     "check": "Agility, Observation, Stealth, Strength",
     "range": "Melee",
     "damage": "1d4",
-    "damageType": "Slashing",
+    "damageType": "Piercing",
     "cost": 20,
     "rarity": "common",
-    "properties": "1 Hand, light",
+    "properties": "1 Hand, Light",
     "bulk": 1,
     "description": "A narrow-bladed dagger designed for piercing gaps in armor with minimal effort."
   },
@@ -1034,7 +1055,7 @@
     "damageType": "Slashing",
     "cost": 15,
     "rarity": "common",
-    "properties": "1 Hand, light",
+    "properties": "1 Hand, Light",
     "bulk": 1,
     "description": "A folding knife with a spring-loaded blade, quick to deploy in a pinch."
   },
@@ -1048,7 +1069,7 @@
     "damageType": "Slashing",
     "cost": 5,
     "rarity": "common",
-    "properties": "1 hand, light, thrown",
+    "properties": "1 Hand, Light, Thrown",
     "bulk": 1,
     "description": "A small, hand-held axe designed for throwing or close combat."
   },
@@ -1062,7 +1083,7 @@
     "damageType": "Physical",
     "cost": 5,
     "rarity": "common",
-    "properties": "1 hand, light, thrown",
+    "properties": "1 Hand, Light, Thrown",
     "bulk": 1,
     "description": "A balanced blade crafted for precision throws and silent takedowns."
   },
@@ -1076,7 +1097,7 @@
     "damageType": "Impact",
     "cost": 50,
     "rarity": "rare",
-    "properties": "1 Hand, light",
+    "properties": "1 Hand, Light",
     "bulk": 1,
     "description": "A concealed weapon hidden inside a cane, often used by spies or duelists."
   },
@@ -1104,7 +1125,7 @@
     "damageType": "Impact",
     "cost": 20,
     "rarity": "common",
-    "properties": "1 Hand, light",
+    "properties": "1 Hand, Light",
     "bulk": 1,
     "description": "A solid baton used to subdue with blunt force, often used by guards and officers."
   },
@@ -1118,7 +1139,7 @@
     "damageType": "Slashing",
     "cost": 20,
     "rarity": "uncommon",
-    "properties": "1 Hand, light",
+    "properties": "1 Hand, Light",
     "bulk": 1,
     "description": "A flexible weapon used to lash, trip, or disarm opponents from a distance."
   },
@@ -1132,7 +1153,7 @@
     "damageType": "Impact",
     "cost": 20,
     "rarity": "rare",
-    "properties": "1 hand, thrown",
+    "properties": "1 Hand, Thrown",
     "bulk": 1,
     "description": "A pair of weighted cords designed to entangle a target’s legs mid-flight."
   },
@@ -1146,7 +1167,7 @@
     "damageType": "Slashing",
     "cost": 15,
     "rarity": "very rare",
-    "properties": "1 hand, thrown, return",
+    "properties": "1 Hand, Thrown, Return",
     "bulk": 1,
     "description": "A curved, flat weapon that returns when thrown with skill-useful for distraction or strike."
   },
@@ -1160,7 +1181,7 @@
     "damageType": "Piercing",
     "cost": 150,
     "rarity": "rare",
-    "properties": "2 hand",
+    "properties": "2 Hand",
     "bulk": 2,
     "description": "A powerful bow made from layered materials for added tension and range."
   },
@@ -1174,7 +1195,7 @@
     "damageType": "Piercing",
     "cost": 70,
     "rarity": "uncommon",
-    "properties": "2 hand",
+    "properties": "2 Hand",
     "bulk": 2,
     "description": "A mechanical bow that fires bolts with high accuracy and reload effort."
   },
@@ -1188,7 +1209,7 @@
     "damageType": "Piercing",
     "cost": 100,
     "rarity": "common",
-    "properties": "2 hand, hefty",
+    "properties": "2 Hand, Hefty",
     "bulk": 3,
     "description": "A larger version of the crossbow, requiring strength or bracing to operate effectively."
   },
@@ -1202,7 +1223,7 @@
     "damageType": "Piercing",
     "cost": 120,
     "rarity": "uncommon",
-    "properties": "1 hand, light",
+    "properties": "1 Hand, Light",
     "bulk": 1,
     "description": "A lighter crossbow suited for quick shots and easier handling."
   },
@@ -1216,7 +1237,7 @@
     "damageType": "Piercing",
     "cost": 2,
     "rarity": "uncommon",
-    "properties": "1 hand, light, thrown",
+    "properties": "1 Hand, Light, Thrown",
     "bulk": 1,
     "description": "A small, easily concealed projectile thrown by hand for speed and surprise."
   },
@@ -1230,7 +1251,7 @@
     "damageType": "Piercing",
     "cost": 5,
     "rarity": "uncommon",
-    "properties": "2 hand, thrown",
+    "properties": "2 Hand, Thrown",
     "bulk": 2,
     "description": "A barbed spear attached to a line, used to impale and retrieve targets."
   },
@@ -1260,6 +1281,8 @@
     "rarity": "very rare",
     "properties": "2 Hand, Close Range Disadvantage",
     "bulk": 3,
+    "featureName": "Net",
+    "featureEffect": "On a hit, the target makes an Agility check or is Pinned.",
     "description": "A launcher designed to fire weighted nets for capturing or disabling foes."
   },
   {
@@ -1272,7 +1295,7 @@
     "damageType": "Piercing",
     "cost": 5,
     "rarity": "common",
-    "properties": "1 or 2 hand, thrown: short",
+    "properties": "1 or 2 Hand, Thrown",
     "bulk": 1,
     "description": ""
   },
@@ -1288,7 +1311,8 @@
     "rarity": "common",
     "properties": "",
     "bulk": 1,
-    "description": ""
+    "description": "",
+    "npc": true
   },
   {
     "name": "Claw (NPC, Medium)",
@@ -1302,7 +1326,8 @@
     "rarity": "common",
     "properties": "",
     "bulk": 1,
-    "description": ""
+    "description": "",
+    "npc": true
   },
   {
     "name": "Claw (NPC, Large)",
@@ -1316,7 +1341,8 @@
     "rarity": "common",
     "properties": "",
     "bulk": 1,
-    "description": ""
+    "description": "",
+    "npc": true
   },
   {
     "name": "Bite (NPC, Small)",
@@ -1330,7 +1356,8 @@
     "rarity": "common",
     "properties": "",
     "bulk": 1,
-    "description": ""
+    "description": "",
+    "npc": true
   },
   {
     "name": "Bite (NPC, Medium)",
@@ -1344,7 +1371,8 @@
     "rarity": "common",
     "properties": "",
     "bulk": 1,
-    "description": ""
+    "description": "",
+    "npc": true
   },
   {
     "name": "Bite (NPC, Large)",
@@ -1358,7 +1386,8 @@
     "rarity": "common",
     "properties": "",
     "bulk": 1,
-    "description": ""
+    "description": "",
+    "npc": true
   },
   {
     "name": "Slam (NPC, Small)",
@@ -1372,7 +1401,8 @@
     "rarity": "common",
     "properties": "",
     "bulk": 1,
-    "description": ""
+    "description": "",
+    "npc": true
   },
   {
     "name": "Slam (NPC, Medium)",
@@ -1386,7 +1416,8 @@
     "rarity": "common",
     "properties": "",
     "bulk": 1,
-    "description": ""
+    "description": "",
+    "npc": true
   },
   {
     "name": "Slam (NPC, Large)",
@@ -1400,7 +1431,323 @@
     "rarity": "common",
     "properties": "",
     "bulk": 1,
-    "description": ""
+    "description": "",
+    "npc": true
+  },
+  {
+    "name": "Sting (NPC, Small)",
+    "category": "melee",
+    "origin": "Pure",
+    "check": "Physical",
+    "range": "Melee",
+    "damage": "1d4",
+    "damageType": "Piercing",
+    "cost": 0,
+    "rarity": "common",
+    "properties": "",
+    "bulk": 1,
+    "description": "",
+    "npc": true
+  },
+  {
+    "name": "Sting (NPC, Medium)",
+    "category": "melee",
+    "origin": "Pure",
+    "check": "Physical",
+    "range": "Melee",
+    "damage": "1d6",
+    "damageType": "Piercing",
+    "cost": 0,
+    "rarity": "common",
+    "properties": "",
+    "bulk": 1,
+    "description": "",
+    "npc": true
+  },
+  {
+    "name": "Sting (NPC, Large)",
+    "category": "melee",
+    "origin": "Pure",
+    "check": "Physical",
+    "range": "Reach",
+    "damage": "2d6",
+    "damageType": "Piercing",
+    "cost": 0,
+    "rarity": "common",
+    "properties": "",
+    "bulk": 1,
+    "description": "",
+    "npc": true
+  },
+  {
+    "name": "Talon (NPC, Small)",
+    "category": "melee",
+    "origin": "Pure",
+    "check": "Physical",
+    "range": "Melee",
+    "damage": "1d4",
+    "damageType": "Slashing",
+    "cost": 0,
+    "rarity": "common",
+    "properties": "",
+    "bulk": 1,
+    "description": "",
+    "npc": true
+  },
+  {
+    "name": "Talon (NPC, Medium)",
+    "category": "melee",
+    "origin": "Pure",
+    "check": "Physical",
+    "range": "Melee",
+    "damage": "1d6",
+    "damageType": "Slashing",
+    "cost": 0,
+    "rarity": "common",
+    "properties": "",
+    "bulk": 1,
+    "description": "",
+    "npc": true
+  },
+  {
+    "name": "Talon (NPC, Large)",
+    "category": "melee",
+    "origin": "Pure",
+    "check": "Physical",
+    "range": "Reach",
+    "damage": "2d6",
+    "damageType": "Slashing",
+    "cost": 0,
+    "rarity": "common",
+    "properties": "",
+    "bulk": 1,
+    "description": "",
+    "npc": true
+  },
+  {
+    "name": "Gore (NPC, Small)",
+    "category": "melee",
+    "origin": "Pure",
+    "check": "Physical",
+    "range": "Melee",
+    "damage": "1d4",
+    "damageType": "Piercing",
+    "cost": 0,
+    "rarity": "common",
+    "properties": "",
+    "bulk": 1,
+    "description": "",
+    "npc": true
+  },
+  {
+    "name": "Gore (NPC, Medium)",
+    "category": "melee",
+    "origin": "Pure",
+    "check": "Physical",
+    "range": "Melee",
+    "damage": "1d6",
+    "damageType": "Piercing",
+    "cost": 0,
+    "rarity": "common",
+    "properties": "",
+    "bulk": 1,
+    "description": "",
+    "npc": true
+  },
+  {
+    "name": "Gore (NPC, Large)",
+    "category": "melee",
+    "origin": "Pure",
+    "check": "Physical",
+    "range": "Reach",
+    "damage": "2d6",
+    "damageType": "Piercing",
+    "cost": 0,
+    "rarity": "common",
+    "properties": "",
+    "bulk": 1,
+    "description": "",
+    "npc": true
+  },
+  {
+    "name": "Hoof (NPC, Small)",
+    "category": "melee",
+    "origin": "Pure",
+    "check": "Physical",
+    "range": "Melee",
+    "damage": "1d4",
+    "damageType": "Impact",
+    "cost": 0,
+    "rarity": "common",
+    "properties": "",
+    "bulk": 1,
+    "description": "",
+    "npc": true
+  },
+  {
+    "name": "Hoof (NPC, Medium)",
+    "category": "melee",
+    "origin": "Pure",
+    "check": "Physical",
+    "range": "Melee",
+    "damage": "1d6",
+    "damageType": "Impact",
+    "cost": 0,
+    "rarity": "common",
+    "properties": "",
+    "bulk": 1,
+    "description": "",
+    "npc": true
+  },
+  {
+    "name": "Hoof (NPC, Large)",
+    "category": "melee",
+    "origin": "Pure",
+    "check": "Physical",
+    "range": "Reach",
+    "damage": "2d6",
+    "damageType": "Impact",
+    "cost": 0,
+    "rarity": "common",
+    "properties": "",
+    "bulk": 1,
+    "description": "",
+    "npc": true
+  },
+  {
+    "name": "Pincer (NPC, Small)",
+    "category": "melee",
+    "origin": "Pure",
+    "check": "Physical",
+    "range": "Melee",
+    "damage": "1d4",
+    "damageType": "Impact",
+    "cost": 0,
+    "rarity": "common",
+    "properties": "",
+    "bulk": 1,
+    "description": "",
+    "npc": true
+  },
+  {
+    "name": "Pincer (NPC, Medium)",
+    "category": "melee",
+    "origin": "Pure",
+    "check": "Physical",
+    "range": "Melee",
+    "damage": "1d6",
+    "damageType": "Impact",
+    "cost": 0,
+    "rarity": "common",
+    "properties": "",
+    "bulk": 1,
+    "description": "",
+    "npc": true
+  },
+  {
+    "name": "Pincer (NPC, Large)",
+    "category": "melee",
+    "origin": "Pure",
+    "check": "Physical",
+    "range": "Reach",
+    "damage": "2d6",
+    "damageType": "Impact",
+    "cost": 0,
+    "rarity": "common",
+    "properties": "",
+    "bulk": 1,
+    "description": "",
+    "npc": true
+  },
+  {
+    "name": "Tail (NPC, Small)",
+    "category": "melee",
+    "origin": "Pure",
+    "check": "Physical",
+    "range": "Melee",
+    "damage": "1d4",
+    "damageType": "Impact",
+    "cost": 0,
+    "rarity": "common",
+    "properties": "",
+    "bulk": 1,
+    "description": "",
+    "npc": true
+  },
+  {
+    "name": "Tail (NPC, Medium)",
+    "category": "melee",
+    "origin": "Pure",
+    "check": "Physical",
+    "range": "Melee",
+    "damage": "1d6",
+    "damageType": "Impact",
+    "cost": 0,
+    "rarity": "common",
+    "properties": "",
+    "bulk": 1,
+    "description": "",
+    "npc": true
+  },
+  {
+    "name": "Tail (NPC, Large)",
+    "category": "melee",
+    "origin": "Pure",
+    "check": "Physical",
+    "range": "Reach",
+    "damage": "2d6",
+    "damageType": "Impact",
+    "cost": 0,
+    "rarity": "common",
+    "properties": "",
+    "bulk": 1,
+    "description": "",
+    "npc": true
+  },
+  {
+    "name": "Tentacle (NPC, Small)",
+    "category": "melee",
+    "origin": "Pure",
+    "check": "Physical",
+    "range": "Melee",
+    "damage": "1d4",
+    "damageType": "Impact",
+    "cost": 0,
+    "rarity": "common",
+    "properties": "",
+    "bulk": 1,
+    "description": "",
+    "npc": true
+  },
+  {
+    "name": "Tentacle (NPC, Medium)",
+    "category": "melee",
+    "origin": "Pure",
+    "check": "Physical",
+    "range": "Melee",
+    "damage": "1d6",
+    "damageType": "Impact",
+    "cost": 0,
+    "rarity": "common",
+    "properties": "",
+    "bulk": 1,
+    "description": "",
+    "npc": true
+  },
+  {
+    "name": "Tentacle (NPC, Large)",
+    "category": "melee",
+    "origin": "Pure",
+    "check": "Physical",
+    "range": "Reach",
+    "damage": "2d6",
+    "damageType": "Impact",
+    "cost": 0,
+    "rarity": "common",
+    "properties": "",
+    "bulk": 1,
+    "description": "",
+    "npc": true
   },
   {
     "name": "Vile Spit (NPC)",
@@ -1414,7 +1761,8 @@
     "rarity": "common",
     "properties": "",
     "bulk": 1,
-    "description": ""
+    "description": "",
+    "npc": true
   },
   {
     "name": "Sentrygun (NPC)",
@@ -1428,7 +1776,8 @@
     "rarity": "common",
     "properties": "",
     "bulk": 1,
-    "description": ""
+    "description": "",
+    "npc": true
   },
   {
     "name": "Flame Whip",
@@ -1440,7 +1789,7 @@
     "damageType": "Fire",
     "cost": 120,
     "rarity": "rare",
-    "properties": "1 hand, light",
+    "properties": "1 Hand, Light",
     "bulk": 1,
     "description": "A cruel leather whip that stretches unnaturally as it cracks through the air, igniting into searing flame with each strike. The farther it lashes, the hotter the fire burns, leaving scorched trails and the smell of burning ash behind it."
   },
@@ -1454,7 +1803,7 @@
     "damageType": "Fire",
     "cost": 20,
     "rarity": "common",
-    "properties": "1 hand, 1 shot",
+    "properties": "1 Hand, 1 Shot",
     "bulk": 1,
     "description": "Usually only has 1 shot before expended"
   },
@@ -1468,7 +1817,7 @@
     "damageType": "Slashing",
     "cost": 20,
     "rarity": "common",
-    "properties": "2 hand, hefty",
+    "properties": "2 Hand, Hefty",
     "bulk": 3,
     "description": ""
   },
@@ -1482,7 +1831,7 @@
     "damageType": "Impact",
     "cost": 20,
     "rarity": "common",
-    "properties": "2 hand, hefty",
+    "properties": "2 Hand, Hefty",
     "bulk": 3,
     "description": ""
   },
@@ -1496,7 +1845,7 @@
     "damageType": "Acid",
     "cost": 250,
     "rarity": "very rare",
-    "properties": "2 hand, Throw: Short",
+    "properties": "2 Hand, Thrown",
     "bulk": 1,
     "description": "A steel spear filled with acid that releases on impact."
   },
@@ -1510,7 +1859,7 @@
     "damageType": "Eclipse",
     "cost": 250,
     "rarity": "rare",
-    "properties": "1 hand, light",
+    "properties": "1 Hand, Light",
     "bulk": 1,
     "description": "A blade forged in the eclipse form metal bound in shadows."
   },
@@ -1524,7 +1873,7 @@
     "damageType": "Fluid",
     "cost": 250,
     "rarity": "rare",
-    "properties": "1 hand, Light",
+    "properties": "1 Hand, Light",
     "bulk": 1,
     "description": "A pick axe with a water pump built in that deals immense water pressure damage on impact"
   },
@@ -1538,9 +1887,9 @@
     "damageType": "Ice",
     "cost": 250,
     "rarity": "rare",
-    "properties": "1 hand, Light",
+    "properties": "1 Hand, Light",
     "bulk": 1,
-    "description": "The Frosteel can be in any shape desired, often the shape of a1 sword. Forged in the deep frost forge of the crumbling void. "
+    "description": "The Frosteel can be in any shape desired, often the shape of a sword. Forged in the deep frost forge of the crumbling void."
   },
   {
     "name": "Thundeknuckles",
@@ -1552,10 +1901,10 @@
     "damageType": "Thunder",
     "cost": 250,
     "rarity": "rare",
-    "properties": "2 hand, light, attached",
+    "properties": "Light, Attached",
     "noSlot": true,
     "bulk": 1,
-    "description": "Knuckled forged inside of a storm. They produce a cataclysmic thunderclap on a hit that knocks back the enemies of the storm."
+    "description": "Knuckles forged inside of a storm. They produce a cataclysmic thunderclap on a hit that knocks back the enemies of the storm."
   },
   {
     "name": "Rot-hate Cudgel",
@@ -1567,7 +1916,7 @@
     "damageType": "Toxic",
     "cost": 200,
     "rarity": "rare",
-    "properties": "1 hand, light",
+    "properties": "1 Hand, Light",
     "bulk": 1,
     "description": "A hollow cudgel filled with an irradiated rotting heart of a plague lord"
   },
@@ -1581,7 +1930,7 @@
     "damageType": "Nature",
     "cost": 20,
     "rarity": "uncommon",
-    "properties": "2 hand",
+    "properties": "2 Hand",
     "bulk": 1,
     "description": "An old walking stick infused with the pure essence of nature."
   },
@@ -1609,7 +1958,7 @@
     "damageType": "Lightning",
     "cost": 200,
     "rarity": "very rare",
-    "properties": "2 hand, light",
+    "properties": "2 Hand, Light",
     "bulk": 1,
     "description": ""
   },
@@ -1623,7 +1972,7 @@
     "damageType": "Acid",
     "cost": 15,
     "rarity": "common",
-    "properties": "1 hand, thrown, consumable",
+    "properties": "1 Hand, Thrown, Consumable",
     "bulk": 1,
     "description": "A stoppered glass vial of etching acid that shatters on impact."
   },
@@ -1637,7 +1986,7 @@
     "damageType": "Fire",
     "cost": 18,
     "rarity": "common",
-    "properties": "1 hand, thrown, consumable",
+    "properties": "1 Hand, Thrown, Consumable",
     "bulk": 1,
     "description": "A rag-stoppered flask of volatile oil, lit before it leaves the hand."
   },
@@ -1651,7 +2000,7 @@
     "damageType": "Ice",
     "cost": 20,
     "rarity": "uncommon",
-    "properties": "1 hand, thrown, consumable",
+    "properties": "1 Hand, Thrown, Consumable",
     "bulk": 1,
     "description": "Rimed glass that cracks open into a bloom of freezing vapour."
   },
@@ -1665,7 +2014,7 @@
     "damageType": "Lightning",
     "cost": 22,
     "rarity": "uncommon",
-    "properties": "1 hand, thrown, consumable",
+    "properties": "1 Hand, Thrown, Consumable",
     "bulk": 1,
     "description": "Suspended filings arc and spit against the inside of the glass."
   },
@@ -1679,7 +2028,7 @@
     "damageType": "Thunder",
     "cost": 12,
     "rarity": "common",
-    "properties": "1 hand, thrown, consumable",
+    "properties": "1 Hand, Thrown, Consumable",
     "bulk": 1,
     "description": "A fist-sized rock that detonates with a deafening crack when thrown hard."
   },
@@ -1693,7 +2042,7 @@
     "damageType": "Toxic",
     "cost": 25,
     "rarity": "uncommon",
-    "properties": "1 hand, thrown, consumable",
+    "properties": "1 Hand, Thrown, Consumable",
     "bulk": 1,
     "description": "A sealed flask of clinging green sludge that keeps burning after it lands."
   },
@@ -1707,7 +2056,7 @@
     "damageType": "Solar",
     "cost": 30,
     "rarity": "uncommon",
-    "properties": "1 hand, thrown, consumable",
+    "properties": "1 Hand, Thrown, Consumable",
     "bulk": 1,
     "description": "A paper twist of powder that bursts into a blinding white flare."
   },
@@ -1721,7 +2070,7 @@
     "damageType": "Acid",
     "cost": 60,
     "rarity": "rare",
-    "properties": "1 hand, thrown, consumable",
+    "properties": "1 Hand, Thrown, Consumable",
     "bulk": 1,
     "description": "A heavy jar of alchemical slag that eats through armor and stone alike."
   }

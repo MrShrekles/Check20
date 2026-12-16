@@ -1,6 +1,6 @@
 # Draft review list: creature families 3 (2026-12-16)
 
-Nothing in this file is in the data yet. This is the third batch after `docs/drafts/creature-families-2026-12-16.md` (Bird, Snake, Boar, Wolf) and follows the same format and rules: each family is a base creature, size variations, Elemental variations, then one variation per other origin. Each variation stores only what differs from the base. Base features are shared, and a variation feature with the same name replaces the base one. Features are typed (Action, Half Action, Off-Action, Passive, Special), have no auras (anything aura-like is an Action lasting until the end of its next turn), and natural weapon damage follows the size (Small 1d4, Medium 1d6, Large and Giant 2d6 Reach). Armor is flat, repaired, never healed. Undead are immune to Eclipse and use the Undeath wording from Grave Hound.
+Applied 2026-12-16: all ten families are in data/monsterbook.json (natural attacks use the new Sting, Talon, Gore, Hoof, Pincer, Tail and Tentacle NPC weapons where they fit).
 
 How to approve: tick the box, and write any change in a line under it. Changes by name (rename a variation, move a PL) are fine.
 
@@ -8,11 +8,11 @@ Notes for applying: legacy single-feature fields are left out of the base entrie
 
 ## Checklist
 
-- [ ] Approve Crab (19 variations)
-- [ ] Approve Crocodile (19 variations)
-- [ ] Approve Scorpion (19 variations)
-- [ ] Approve Bee (19 variations)
-- [ ] Approve Octopus (19 variations)
+- [x] Approve Crab (19 variations)
+- [x] Approve Crocodile (19 variations)
+- [x] Approve Scorpion (19 variations)
+- [x] Approve Bee (19 variations)
+- [x] Approve Octopus (19 variations)
 
 ## Crab
 

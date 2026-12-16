@@ -5225,7 +5225,7 @@
     "swim": 0,
     "climb": 0,
     "melee_attack": {
-      "name": "Claw (NPC, Small)",
+      "name": "Talon (NPC, Small)",
       "equipped": true,
       "damage": "1d4",
       "damage_type": "Slashing"
@@ -5255,7 +5255,7 @@
         "name": "Dive",
         "type": "Half Action",
         "range": "",
-        "effect": "Fly at least 20 ft straight toward a creature. Its next Claw attack this turn has Advantage.",
+        "effect": "Fly at least 20 ft straight toward a creature. Its next Talon attack this turn has Advantage.",
         "duration": "",
         "damage": ""
       }
@@ -5409,7 +5409,7 @@
             "name": "Mana Peck",
             "type": "Passive",
             "range": "",
-            "effect": "A creature hit by its Claw loses 1 Mana.",
+            "effect": "A creature hit by its Talon loses 1 Mana.",
             "duration": "",
             "damage": ""
           }
@@ -5684,7 +5684,7 @@
             "name": "Pact Mark",
             "type": "Half Action",
             "range": "",
-            "effect": "After a Claw hits, the target gains the Exposed condition until the end of its next turn.",
+            "effect": "After a Talon hits, the target gains the Exposed condition until the end of its next turn.",
             "duration": "Until end of its next turn",
             "damage": ""
           }
@@ -11004,6 +11004,4647 @@
             "type": "Action",
             "range": "Short",
             "effect": "Each enemy within short range makes a Spirit check or gains the Fear condition until the end of its next turn.",
+            "duration": "Until end of its next turn",
+            "damage": ""
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "Bear",
+    "_group": "Predator",
+    "origin": "Nature",
+    "size": "Medium",
+    "rarity": "common",
+    "environment": "Prime",
+    "behavior": "Solitary",
+    "description": "A heavy forager that is gentle until it is not.",
+    "lore": "Bears are slow to anger and slower to forgive. Hikers who meet one learn the difference between a bluff and a charge.",
+    "motivation": "Foraging and guarding its den",
+    "pl": 5,
+    "check_physical": 5,
+    "check_mental": 0,
+    "walk": 40,
+    "fly": 0,
+    "swim": 10,
+    "climb": 15,
+    "melee_attack": {
+      "name": "Claw (NPC, Medium)",
+      "equipped": true,
+      "damage": "1d6",
+      "damage_type": "Slashing"
+    },
+    "ranged_attack": {
+      "name": "",
+      "equipped": false,
+      "damage": "",
+      "damage_type": ""
+    },
+    "spell": {
+      "name": "",
+      "equipped": false,
+      "damage": "",
+      "damage_type": ""
+    },
+    "features": [
+      {
+        "name": "Maul",
+        "type": "Half Action",
+        "range": "",
+        "effect": "After a Claw hits, the target makes a Physical check or gains the Prone condition.",
+        "duration": "",
+        "damage": ""
+      },
+      {
+        "name": "Thick Fur",
+        "type": "Passive",
+        "range": "",
+        "effect": "Armor 2. Armor is repaired, never healed.",
+        "duration": "",
+        "damage": ""
+      }
+    ],
+    "art": "",
+    "emoji": "🐻",
+    "variations": [
+      {
+        "name": "Bear Cub",
+        "pl": 2,
+        "size": "Small",
+        "origin": "Nature",
+        "look": "A round, clumsy cub that growls like a kettle and means every bit of it.",
+        "emoji": "🧸"
+      },
+      {
+        "name": "Bear",
+        "pl": 5,
+        "size": "Medium",
+        "origin": "Nature",
+        "look": "A broad brown bear with a shambling walk and an enormous patience."
+      },
+      {
+        "name": "Grizzly",
+        "pl": 9,
+        "size": "Large",
+        "origin": "Nature",
+        "look": "A humped, silver-tipped bear that stands taller than a doorway."
+      },
+      {
+        "name": "Titan Bear",
+        "pl": 15,
+        "size": "Giant",
+        "origin": "Nature",
+        "look": "A hill with fur. It leaves tree trunks scored to the height of a roof."
+      },
+      {
+        "name": "Magma Bear",
+        "pl": 7,
+        "size": "Medium",
+        "origin": "Elemental",
+        "damage_type": "Fire",
+        "look": "A bear with a pelt of black crust and orange glow cracking through it.",
+        "features": [
+          {
+            "name": "Smoldering Fur",
+            "type": "Passive",
+            "range": "",
+            "effect": "Immune to Fire damage.",
+            "duration": "",
+            "damage": ""
+          },
+          {
+            "name": "Ash Roar",
+            "type": "Action",
+            "range": "Short",
+            "effect": "Short range cone. Each creature in it makes a Physical check or gains the Blind condition until the end of its next turn.",
+            "duration": "Until end of its next turn",
+            "damage": ""
+          }
+        ]
+      },
+      {
+        "name": "Glacier Bear",
+        "pl": 9,
+        "size": "Large",
+        "origin": "Elemental",
+        "damage_type": "Ice",
+        "look": "A white bear rimed in frost, with claws like icicles.",
+        "features": [
+          {
+            "name": "Rime Claws",
+            "type": "Half Action",
+            "range": "",
+            "effect": "After a Claw hits, the target makes a Survival check or gains the Slowed condition until the end of its next turn.",
+            "duration": "Until end of its next turn",
+            "damage": "Ice"
+          },
+          {
+            "name": "Frozen Fur",
+            "type": "Passive",
+            "range": "",
+            "effect": "Immune to Ice damage.",
+            "duration": "",
+            "damage": ""
+          }
+        ]
+      },
+      {
+        "name": "Storm Bear",
+        "pl": 10,
+        "size": "Large",
+        "origin": "Elemental",
+        "damage_type": "Lightning",
+        "look": "A shaggy bear with static in its fur and thunderheads in its wake.",
+        "features": [
+          {
+            "name": "Static Fur",
+            "type": "Passive",
+            "range": "",
+            "effect": "Immune to Lightning damage.",
+            "duration": "",
+            "damage": ""
+          },
+          {
+            "name": "Arc Swipe",
+            "type": "Action",
+            "range": "Reach",
+            "effect": "Each creature within reach makes an Agility check or takes [[1d6]] Lightning damage.",
+            "duration": "",
+            "damage": "Lightning"
+          }
+        ]
+      },
+      {
+        "name": "Mana Bear",
+        "pl": 6,
+        "size": "Medium",
+        "origin": "Pure",
+        "look": "A bear with pale, glowing claws that leave faint trails in the air.",
+        "features": [
+          {
+            "name": "Mana Claws",
+            "type": "Passive",
+            "range": "",
+            "effect": "A creature hit by its Claw loses 1 Mana.",
+            "duration": "",
+            "damage": ""
+          }
+        ]
+      },
+      {
+        "name": "Clockwork Bear",
+        "pl": 9,
+        "size": "Large",
+        "origin": "Tech",
+        "look": "A bear of brass plate and hissing pistons, wound up by a key in its back.",
+        "features": [
+          {
+            "name": "Servo Frame",
+            "type": "Passive",
+            "range": "",
+            "effect": "Armor [[PL]]. Armor is repaired, never healed. Does not breathe.",
+            "duration": "",
+            "damage": ""
+          },
+          {
+            "name": "Hydraulic Grip",
+            "type": "Action",
+            "range": "Reach",
+            "effect": "One creature within reach makes a Physical check or gains the Pinned condition until the end of its next turn.",
+            "duration": "Until end of its next turn",
+            "damage": ""
+          }
+        ]
+      },
+      {
+        "name": "Rune Bear",
+        "pl": 7,
+        "size": "Medium",
+        "origin": "Arcane",
+        "look": "A bear with spell script scorched into its flanks, glowing when it growls.",
+        "features": [
+          {
+            "name": "Runic Fur",
+            "type": "Passive",
+            "range": "",
+            "effect": "Advantage on checks against spells.",
+            "duration": "",
+            "damage": ""
+          },
+          {
+            "name": "Spell Roar",
+            "type": "Action",
+            "range": "Short",
+            "effect": "Each enemy within short range makes a Mental check or gains the Confused condition until the end of its next turn.",
+            "duration": "Until end of its next turn",
+            "damage": ""
+          }
+        ]
+      },
+      {
+        "name": "Geode Bear",
+        "pl": 9,
+        "size": "Large",
+        "origin": "Crystal",
+        "look": "A bear whose back is a ridge of raw crystal clusters that chime as it walks.",
+        "features": [
+          {
+            "name": "Crystal Hide",
+            "type": "Passive",
+            "range": "",
+            "effect": "Armor [[PL]]. Armor is repaired, never healed.",
+            "duration": "",
+            "damage": ""
+          },
+          {
+            "name": "Shard Swipe",
+            "type": "Half Action",
+            "range": "",
+            "effect": "After a Claw hits, the target gains the Bleeding condition.",
+            "duration": "",
+            "damage": ""
+          }
+        ]
+      },
+      {
+        "name": "Maddened Bear",
+        "pl": 6,
+        "size": "Medium",
+        "origin": "Chaos",
+        "look": "A bear with a torn ear and a wild stare, swinging at shadows.",
+        "features": [
+          {
+            "name": "Flailing Rage",
+            "type": "Action",
+            "range": "Reach",
+            "effect": "Make a Claw attack against each creature within reach, allies included.",
+            "duration": "",
+            "damage": ""
+          }
+        ]
+      },
+      {
+        "name": "Dormant Bear",
+        "pl": 7,
+        "size": "Medium",
+        "origin": "Chrono",
+        "look": "A bear that sleeps through seasons and wakes in lurches, a heartbeat out of step.",
+        "features": [
+          {
+            "name": "Stored Years",
+            "type": "Passive",
+            "range": "",
+            "effect": "Immune to the Slowed condition.",
+            "duration": "",
+            "damage": ""
+          },
+          {
+            "name": "Languid Roar",
+            "type": "Action",
+            "range": "Short",
+            "effect": "One creature within short range makes a Spirit check or gains the Slowed condition until the end of its next turn.",
+            "duration": "Until end of its next turn",
+            "damage": ""
+          }
+        ]
+      },
+      {
+        "name": "Barrow Bear",
+        "pl": 6,
+        "size": "Medium",
+        "origin": "Death",
+        "damage_type": "Eclipse",
+        "look": "A bear of matted fur and grey bone, its jaw hanging loose.",
+        "features": [
+          {
+            "name": "Undeath",
+            "type": "Passive",
+            "range": "",
+            "effect": "Immune to Eclipse damage. Does not breathe, eat or sleep.",
+            "duration": "",
+            "damage": ""
+          },
+          {
+            "name": "Rotting Claws",
+            "type": "Half Action",
+            "range": "",
+            "effect": "After a Claw hits, the target makes a Physical check or gains the Bleeding condition.",
+            "duration": "",
+            "damage": ""
+          }
+        ]
+      },
+      {
+        "name": "Temple Bear",
+        "pl": 7,
+        "size": "Medium",
+        "origin": "Divine",
+        "damage_type": "Solar",
+        "look": "A white-pelted bear that guards a shrine and bows its head to pilgrims.",
+        "features": [
+          {
+            "name": "Blessed Fur",
+            "type": "Passive",
+            "range": "",
+            "effect": "Immune to the Fear condition and Eclipse damage.",
+            "duration": "",
+            "damage": ""
+          },
+          {
+            "name": "Guardian Roar",
+            "type": "Action",
+            "range": "Short",
+            "effect": "Each ally within short range gains Advantage on its next Physical check.",
+            "duration": "",
+            "damage": ""
+          }
+        ]
+      },
+      {
+        "name": "Wyrmbear",
+        "pl": 10,
+        "size": "Large",
+        "origin": "Dragon",
+        "damage_type": "Acid",
+        "look": "A bear with scaled shoulders and a stomach that gurgles before it breathes.",
+        "features": [
+          {
+            "name": "Drake Scales",
+            "type": "Passive",
+            "range": "",
+            "effect": "Armor [[PL]]. Armor is repaired, never healed.",
+            "duration": "",
+            "damage": ""
+          },
+          {
+            "name": "Corrosive Breath",
+            "type": "Action",
+            "range": "Short",
+            "effect": "Short range cone. Each creature in it makes a Physical check or takes [[1d6]] Acid damage.",
+            "duration": "",
+            "damage": "Acid"
+          }
+        ],
+        "emoji": "🐉"
+      },
+      {
+        "name": "Many-Armed Bear",
+        "pl": 7,
+        "size": "Medium",
+        "origin": "Malform",
+        "look": "A bear with a second set of forearms folded against its chest.",
+        "features": [
+          {
+            "name": "Extra Arms",
+            "type": "Off-Action",
+            "range": "Reach",
+            "effect": "Claw a creature within reach for [[1d4]] Slashing damage.",
+            "duration": "",
+            "damage": "Slashing"
+          },
+          {
+            "name": "Clotted Blood",
+            "type": "Passive",
+            "range": "",
+            "effect": "Immune to the Bleeding condition.",
+            "duration": "",
+            "damage": ""
+          }
+        ]
+      },
+      {
+        "name": "Starless Bear",
+        "pl": 7,
+        "size": "Medium",
+        "origin": "Void",
+        "look": "A bear-shaped dark with no eyes, where the stars behind it go out.",
+        "features": [
+          {
+            "name": "Absence",
+            "type": "Passive",
+            "range": "",
+            "effect": "Immune to the Fear and Coughing conditions. Does not need to breathe.",
+            "duration": "",
+            "damage": ""
+          },
+          {
+            "name": "Starving Dark",
+            "type": "Action",
+            "range": "Reach",
+            "effect": "Each creature within reach makes a Spirit check or gains the Exposed condition until the end of its next turn.",
+            "duration": "Until end of its next turn",
+            "damage": ""
+          }
+        ]
+      },
+      {
+        "name": "Pact Bear",
+        "pl": 8,
+        "size": "Large",
+        "origin": "Vozian",
+        "damage_type": "Vozian",
+        "look": "A black bear with coals for eyes that walks upright when it thinks it is alone.",
+        "features": [
+          {
+            "name": "Soul Claws",
+            "type": "Passive",
+            "range": "",
+            "effect": "Its Claw deals Vozian damage.",
+            "duration": "",
+            "damage": "Vozian"
+          },
+          {
+            "name": "Dread Hug",
+            "type": "Action",
+            "range": "Reach",
+            "effect": "One creature within reach makes a Spirit check or gains the Fear condition until the end of its next turn.",
+            "duration": "Until end of its next turn",
+            "damage": ""
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "Rat",
+    "_group": "Beast",
+    "origin": "Nature",
+    "size": "Tiny",
+    "rarity": "common",
+    "environment": "Prime",
+    "behavior": "Skittish",
+    "description": "A quick, filthy scavenger that goes where the food goes.",
+    "lore": "Where there are people there are rats, and they are always there first. The wise do not leave grain uncovered.",
+    "motivation": "Scavenging and breeding",
+    "pl": 1,
+    "check_physical": 1,
+    "check_mental": 0,
+    "walk": 30,
+    "fly": 0,
+    "swim": 15,
+    "climb": 20,
+    "melee_attack": {
+      "name": "Bite (NPC, Small)",
+      "equipped": true,
+      "damage": "1d4",
+      "damage_type": "Piercing"
+    },
+    "ranged_attack": {
+      "name": "",
+      "equipped": false,
+      "damage": "",
+      "damage_type": ""
+    },
+    "spell": {
+      "name": "",
+      "equipped": false,
+      "damage": "",
+      "damage_type": ""
+    },
+    "features": [
+      {
+        "name": "Skitter",
+        "type": "Passive",
+        "range": "",
+        "effect": "Can move through the space of larger creatures. Advantage on Agility checks.",
+        "duration": "",
+        "damage": ""
+      },
+      {
+        "name": "Hit and Run",
+        "type": "Half Action",
+        "range": "",
+        "effect": "After a Bite hits, move up to 10 ft.",
+        "duration": "",
+        "damage": ""
+      }
+    ],
+    "art": "",
+    "emoji": "🐀",
+    "variations": [
+      {
+        "name": "Rat",
+        "pl": 1,
+        "size": "Tiny",
+        "origin": "Nature",
+        "look": "A palm-length rat with sharp yellow teeth and a long, naked tail."
+      },
+      {
+        "name": "Rat Swarm",
+        "pl": 3,
+        "size": "Tiny",
+        "origin": "Nature",
+        "look": "A rolling carpet of rats, a hundred small mouths and not one of them afraid.",
+        "features": [
+          {
+            "name": "Swarm",
+            "type": "Passive",
+            "range": "Reach",
+            "effect": "One token is the whole swarm. It fills a reach range area and can move through other creatures. Immune to the Prone, Pinned and Constrained conditions. Single-target attacks deal half damage to it; area attacks deal full damage. Below half health, its attacks deal half damage.",
+            "duration": "",
+            "damage": ""
+          }
+        ]
+      },
+      {
+        "name": "Giant Rat",
+        "pl": 2,
+        "size": "Small",
+        "origin": "Nature",
+        "look": "A rat the size of a dog, fat from the sewers."
+      },
+      {
+        "name": "Dire Rat",
+        "pl": 5,
+        "size": "Medium",
+        "origin": "Nature",
+        "look": "A rat as big as a boar, with chisel teeth and a gnawing hunger."
+      },
+      {
+        "name": "Cinder Rat",
+        "pl": 4,
+        "size": "Small",
+        "origin": "Elemental",
+        "damage_type": "Fire",
+        "look": "A rat with singed fur and a tail that drips sparks.",
+        "features": [
+          {
+            "name": "Smoldering Fur",
+            "type": "Passive",
+            "range": "",
+            "effect": "Immune to Fire damage.",
+            "duration": "",
+            "damage": ""
+          },
+          {
+            "name": "Ember Scurry",
+            "type": "Half Action",
+            "range": "Reach",
+            "effect": "After moving at least 10 ft, the first creature it passes within reach takes [[1d4]] Fire damage.",
+            "duration": "",
+            "damage": "Fire"
+          }
+        ]
+      },
+      {
+        "name": "Frost Rat",
+        "pl": 4,
+        "size": "Small",
+        "origin": "Elemental",
+        "damage_type": "Ice",
+        "look": "A rat with white fur and breath that smokes in any weather.",
+        "features": [
+          {
+            "name": "Cold Gnaw",
+            "type": "Half Action",
+            "range": "",
+            "effect": "After a Bite hits, the target makes a Survival check or gains the Slowed condition until the end of its next turn.",
+            "duration": "Until end of its next turn",
+            "damage": "Ice"
+          },
+          {
+            "name": "Frozen Blood",
+            "type": "Passive",
+            "range": "",
+            "effect": "Immune to Ice damage.",
+            "duration": "",
+            "damage": ""
+          }
+        ]
+      },
+      {
+        "name": "Spark Rat",
+        "pl": 4,
+        "size": "Small",
+        "origin": "Elemental",
+        "damage_type": "Lightning",
+        "look": "A rat whose whiskers stand out stiff, crackling at the tips.",
+        "features": [
+          {
+            "name": "Static Coat",
+            "type": "Passive",
+            "range": "",
+            "effect": "Immune to Lightning damage.",
+            "duration": "",
+            "damage": ""
+          },
+          {
+            "name": "Zap Gnaw",
+            "type": "Half Action",
+            "range": "",
+            "effect": "After a Bite hits, the target makes a Physical check or takes [[1d4]] Lightning damage.",
+            "duration": "",
+            "damage": "Lightning"
+          }
+        ]
+      },
+      {
+        "name": "Mana Rat",
+        "pl": 4,
+        "size": "Small",
+        "origin": "Pure",
+        "look": "A rat with pale, glowing whiskers that nibbles at charged items.",
+        "features": [
+          {
+            "name": "Mana Nibble",
+            "type": "Passive",
+            "range": "",
+            "effect": "A creature hit by its Bite loses 1 Mana.",
+            "duration": "",
+            "damage": ""
+          }
+        ]
+      },
+      {
+        "name": "Scrap Rat",
+        "pl": 5,
+        "size": "Small",
+        "origin": "Tech",
+        "look": "A rat of wire and tin, its eyes two small red lamps.",
+        "features": [
+          {
+            "name": "Servo Frame",
+            "type": "Passive",
+            "range": "",
+            "effect": "Armor [[PL]]. Armor is repaired, never healed. Does not breathe.",
+            "duration": "",
+            "damage": ""
+          },
+          {
+            "name": "Alarm Squeak",
+            "type": "Action",
+            "range": "Long",
+            "effect": "Each ally within long range gains Advantage on its next Observation check.",
+            "duration": "",
+            "damage": ""
+          }
+        ]
+      },
+      {
+        "name": "Familiar Rat",
+        "pl": 5,
+        "size": "Small",
+        "origin": "Arcane",
+        "look": "A rat with a faint glow around its eyes, always sitting on a shoulder.",
+        "features": [
+          {
+            "name": "Familiar Bond",
+            "type": "Passive",
+            "range": "",
+            "effect": "Advantage on Mental checks. Immune to the Confused condition.",
+            "duration": "",
+            "damage": ""
+          },
+          {
+            "name": "Hex Squeak",
+            "type": "Action",
+            "range": "Short",
+            "effect": "One creature within short range makes a Mental check or gains the Confused condition until the end of its next turn.",
+            "duration": "Until end of its next turn",
+            "damage": ""
+          }
+        ]
+      },
+      {
+        "name": "Gem Rat",
+        "pl": 5,
+        "size": "Small",
+        "origin": "Crystal",
+        "look": "A rat whose fur has hardened into faceted shards, glittering in torchlight.",
+        "features": [
+          {
+            "name": "Faceted Hide",
+            "type": "Passive",
+            "range": "",
+            "effect": "Armor [[PL]]. Armor is repaired, never healed.",
+            "duration": "",
+            "damage": ""
+          },
+          {
+            "name": "Splinter Bite",
+            "type": "Half Action",
+            "range": "",
+            "effect": "After a Bite hits, the target gains the Bleeding condition.",
+            "duration": "",
+            "damage": ""
+          }
+        ]
+      },
+      {
+        "name": "Plague Mad Rat",
+        "pl": 5,
+        "size": "Small",
+        "origin": "Chaos",
+        "look": "A rat with foam at its jaws and a twitch it cannot stop.",
+        "features": [
+          {
+            "name": "Chaos Gnaw",
+            "type": "Special",
+            "range": "",
+            "effect": "When its Bite hits, roll 1d4. On a 1 the target gains Bleeding, 2 Slowed, 3 Confused, 4 Deaf, until the end of its next turn.",
+            "duration": "Until end of its next turn",
+            "damage": ""
+          }
+        ]
+      },
+      {
+        "name": "Skipping Rat",
+        "pl": 5,
+        "size": "Small",
+        "origin": "Chrono",
+        "look": "A rat that jerks forward in stutters, as if the world were skipping a record.",
+        "features": [
+          {
+            "name": "Skip Step",
+            "type": "Half Action",
+            "range": "",
+            "effect": "Teleport up to 10 ft to an unoccupied space you can see.",
+            "duration": "",
+            "damage": ""
+          },
+          {
+            "name": "Stale Bite",
+            "type": "Half Action",
+            "range": "",
+            "effect": "After a Bite hits, the target makes a Spirit check or gains the Slowed condition until the end of its next turn.",
+            "duration": "Until end of its next turn",
+            "damage": ""
+          }
+        ]
+      },
+      {
+        "name": "Grave Rat",
+        "pl": 4,
+        "size": "Small",
+        "origin": "Death",
+        "damage_type": "Eclipse",
+        "look": "A rat of bare ribs and clinging fur that nests in coffins.",
+        "features": [
+          {
+            "name": "Undeath",
+            "type": "Passive",
+            "range": "",
+            "effect": "Immune to Eclipse damage. Does not breathe, eat or sleep.",
+            "duration": "",
+            "damage": ""
+          },
+          {
+            "name": "Plague Bite",
+            "type": "Half Action",
+            "range": "",
+            "effect": "After a Bite hits, the target makes a Physical check or gains the Coughing condition until the end of its next turn.",
+            "duration": "Until end of its next turn",
+            "damage": ""
+          }
+        ]
+      },
+      {
+        "name": "Temple Mouser",
+        "pl": 5,
+        "size": "Small",
+        "origin": "Divine",
+        "damage_type": "Solar",
+        "look": "A white rat with a gold collar that keeps the shrine granaries clean.",
+        "features": [
+          {
+            "name": "Blessed Whiskers",
+            "type": "Passive",
+            "range": "",
+            "effect": "Immune to the Coughing condition and Eclipse damage.",
+            "duration": "",
+            "damage": ""
+          },
+          {
+            "name": "Mercy Squeak",
+            "type": "Action",
+            "range": "Short",
+            "effect": "One ally within short range regains [[1d6]] healing.",
+            "duration": "",
+            "damage": "Healing"
+          }
+        ]
+      },
+      {
+        "name": "Drakeling Rat",
+        "pl": 7,
+        "size": "Small",
+        "origin": "Dragon",
+        "damage_type": "Toxic",
+        "look": "A rat with scaled flanks and a long, narrow muzzle that hisses like a kettle.",
+        "features": [
+          {
+            "name": "Scaled Hide",
+            "type": "Passive",
+            "range": "",
+            "effect": "Armor [[PL]]. Armor is repaired, never healed.",
+            "duration": "",
+            "damage": ""
+          },
+          {
+            "name": "Toxic Spit",
+            "type": "Action",
+            "range": "Short",
+            "effect": "One creature within short range makes an Agility check or takes [[1d6]] Toxic damage.",
+            "duration": "",
+            "damage": "Toxic"
+          }
+        ],
+        "emoji": "🐉"
+      },
+      {
+        "name": "Rat King",
+        "pl": 8,
+        "size": "Medium",
+        "origin": "Malform",
+        "look": "A heaving knot of rats joined at the tails, eight heads biting at once.",
+        "features": [
+          {
+            "name": "Knotted Tails",
+            "type": "Action",
+            "range": "Reach",
+            "effect": "One creature within reach makes a Physical check or gains the Pinned condition until the end of its next turn.",
+            "duration": "Until end of its next turn",
+            "damage": ""
+          },
+          {
+            "name": "Many Mouths",
+            "type": "Off-Action",
+            "range": "Reach",
+            "effect": "Bite a creature within reach for [[1d4]] Piercing damage.",
+            "duration": "",
+            "damage": "Piercing"
+          }
+        ]
+      },
+      {
+        "name": "Gloam Rat",
+        "pl": 5,
+        "size": "Small",
+        "origin": "Void",
+        "look": "A rat shaped from shadow, trailing a smear of dark where it runs.",
+        "features": [
+          {
+            "name": "Hush Fur",
+            "type": "Passive",
+            "range": "",
+            "effect": "Makes no sound. Immune to the Deaf condition.",
+            "duration": "",
+            "damage": ""
+          },
+          {
+            "name": "Dim Gnaw",
+            "type": "Half Action",
+            "range": "",
+            "effect": "After a Bite hits, the target makes a Survival check or gains the Slowed condition until the end of its next turn.",
+            "duration": "Until end of its next turn",
+            "damage": ""
+          }
+        ]
+      },
+      {
+        "name": "Pact Rat",
+        "pl": 6,
+        "size": "Small",
+        "origin": "Vozian",
+        "damage_type": "Vozian",
+        "look": "A sleek black rat with ember eyes that follows debtors home.",
+        "features": [
+          {
+            "name": "Cursed Bite",
+            "type": "Passive",
+            "range": "",
+            "effect": "Its Bite deals Vozian damage.",
+            "duration": "",
+            "damage": "Vozian"
+          },
+          {
+            "name": "Dread Squeal",
+            "type": "Action",
+            "range": "Short",
+            "effect": "Each enemy within short range makes a Spirit check or gains the Fear condition until the end of its next turn.",
+            "duration": "Until end of its next turn",
+            "damage": ""
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "Bat",
+    "_group": "Predator",
+    "origin": "Nature",
+    "size": "Small",
+    "rarity": "common",
+    "environment": "Prime, Void",
+    "behavior": "Solitary",
+    "description": "A leathery night flier that hunts by sound.",
+    "lore": "Caves breathe bats at dusk. Most eat insects, but not all of them do.",
+    "motivation": "Hunting in the dark",
+    "pl": 3,
+    "check_physical": 2,
+    "check_mental": 1,
+    "walk": 5,
+    "fly": 40,
+    "swim": 0,
+    "climb": 10,
+    "melee_attack": {
+      "name": "Bite (NPC, Small)",
+      "equipped": true,
+      "damage": "1d4",
+      "damage_type": "Piercing"
+    },
+    "ranged_attack": {
+      "name": "",
+      "equipped": false,
+      "damage": "",
+      "damage_type": ""
+    },
+    "spell": {
+      "name": "",
+      "equipped": false,
+      "damage": "",
+      "damage_type": ""
+    },
+    "features": [
+      {
+        "name": "Echolocation",
+        "type": "Passive",
+        "range": "",
+        "effect": "Immune to the Blind condition. Senses creatures within short range without sight.",
+        "duration": "",
+        "damage": ""
+      },
+      {
+        "name": "Swoop",
+        "type": "Half Action",
+        "range": "",
+        "effect": "Fly at least 10 ft toward a creature. Its next Bite this turn has Advantage.",
+        "duration": "",
+        "damage": ""
+      }
+    ],
+    "art": "",
+    "emoji": "🦇",
+    "variations": [
+      {
+        "name": "Pipistrelle",
+        "pl": 1,
+        "size": "Tiny",
+        "origin": "Nature",
+        "look": "A thumb-sized bat that flickers over the water at dusk."
+      },
+      {
+        "name": "Cave Bat",
+        "pl": 3,
+        "size": "Small",
+        "origin": "Nature",
+        "look": "A brown bat with big ears and a squeak that rings off the walls."
+      },
+      {
+        "name": "Great Bat",
+        "pl": 6,
+        "size": "Medium",
+        "origin": "Nature",
+        "look": "A flying fox with a wingspan wider than a man is tall."
+      },
+      {
+        "name": "Dire Bat",
+        "pl": 9,
+        "size": "Large",
+        "origin": "Nature",
+        "look": "A cave-ceiling horror with a muzzle like a hound and wings like sails."
+      },
+      {
+        "name": "Ember Bat",
+        "pl": 5,
+        "size": "Small",
+        "origin": "Elemental",
+        "damage_type": "Fire",
+        "look": "A bat with ash-grey wings and a glow in its belly like a banked fire.",
+        "features": [
+          {
+            "name": "Smoldering Wings",
+            "type": "Passive",
+            "range": "",
+            "effect": "Immune to Fire damage.",
+            "duration": "",
+            "damage": ""
+          },
+          {
+            "name": "Ember Dive",
+            "type": "Action",
+            "range": "",
+            "effect": "Fly up to 20 ft in a straight line. Each creature in the line makes an Agility check or takes [[1d4]] Fire damage.",
+            "duration": "",
+            "damage": "Fire"
+          }
+        ]
+      },
+      {
+        "name": "Rime Bat",
+        "pl": 5,
+        "size": "Small",
+        "origin": "Elemental",
+        "damage_type": "Ice",
+        "look": "A bat with wings of pale frost, leaving a chill where it passes.",
+        "features": [
+          {
+            "name": "Chill Bite",
+            "type": "Half Action",
+            "range": "",
+            "effect": "After a Bite hits, the target makes a Survival check or gains the Slowed condition until the end of its next turn.",
+            "duration": "Until end of its next turn",
+            "damage": "Ice"
+          },
+          {
+            "name": "Frozen Wings",
+            "type": "Passive",
+            "range": "",
+            "effect": "Immune to Ice damage.",
+            "duration": "",
+            "damage": ""
+          }
+        ]
+      },
+      {
+        "name": "Gale Bat",
+        "pl": 7,
+        "size": "Medium",
+        "origin": "Elemental",
+        "damage_type": "Thunder",
+        "look": "A bat whose every wingbeat cracks like a whip.",
+        "features": [
+          {
+            "name": "Storm Wings",
+            "type": "Passive",
+            "range": "",
+            "effect": "Immune to Thunder damage.",
+            "duration": "",
+            "damage": ""
+          },
+          {
+            "name": "Crack Shriek",
+            "type": "Action",
+            "range": "Short",
+            "effect": "Each creature within short range makes a Physical check or takes [[1d6]] Thunder damage and gains the Deaf condition until the end of its next turn.",
+            "duration": "Until end of its next turn",
+            "damage": "Thunder"
+          }
+        ]
+      },
+      {
+        "name": "Mana Bat",
+        "pl": 5,
+        "size": "Small",
+        "origin": "Pure",
+        "look": "A bat with faintly glowing wings that drinks from enchanted lamps.",
+        "features": [
+          {
+            "name": "Mana Drinker",
+            "type": "Passive",
+            "range": "",
+            "effect": "A creature hit by its Bite loses 1 Mana.",
+            "duration": "",
+            "damage": ""
+          }
+        ]
+      },
+      {
+        "name": "Drone Bat",
+        "pl": 7,
+        "size": "Small",
+        "origin": "Tech",
+        "look": "A bat of folded foil and servos with a small speaker for a mouth.",
+        "features": [
+          {
+            "name": "Servo Frame",
+            "type": "Passive",
+            "range": "",
+            "effect": "Armor [[PL]]. Armor is repaired, never healed. Does not breathe.",
+            "duration": "",
+            "damage": ""
+          },
+          {
+            "name": "Sonar Ping",
+            "type": "Action",
+            "range": "Long",
+            "effect": "Each ally within long range gains Advantage on its next Observation check.",
+            "duration": "",
+            "damage": ""
+          }
+        ]
+      },
+      {
+        "name": "Rune Bat",
+        "pl": 6,
+        "size": "Small",
+        "origin": "Arcane",
+        "look": "A bat with script glowing on the underside of its wings.",
+        "features": [
+          {
+            "name": "Arcane Echo",
+            "type": "Passive",
+            "range": "",
+            "effect": "Advantage on checks against spells.",
+            "duration": "",
+            "damage": ""
+          },
+          {
+            "name": "Mind Squeal",
+            "type": "Action",
+            "range": "Short",
+            "effect": "One creature within short range makes a Mental check or gains the Confused condition until the end of its next turn.",
+            "duration": "Until end of its next turn",
+            "damage": ""
+          }
+        ]
+      },
+      {
+        "name": "Geode Bat",
+        "pl": 6,
+        "size": "Small",
+        "origin": "Crystal",
+        "look": "A bat with wings of thin crystal that ring like a bell when it flies.",
+        "features": [
+          {
+            "name": "Crystal Wings",
+            "type": "Passive",
+            "range": "",
+            "effect": "Armor [[PL]]. Armor is repaired, never healed.",
+            "duration": "",
+            "damage": ""
+          },
+          {
+            "name": "Resonant Shriek",
+            "type": "Action",
+            "range": "Short",
+            "effect": "Each creature within short range makes a Physical check or takes [[1d6]] Thunder damage.",
+            "duration": "",
+            "damage": "Thunder"
+          }
+        ]
+      },
+      {
+        "name": "Mad Bat",
+        "pl": 5,
+        "size": "Small",
+        "origin": "Chaos",
+        "look": "A bat that flies in loops and cannot decide where it is going.",
+        "features": [
+          {
+            "name": "Maddened Screech",
+            "type": "Action",
+            "range": "Short",
+            "effect": "Each creature within short range, friend or foe, makes a Mental check or gains the Confused condition until the end of its next turn.",
+            "duration": "Until end of its next turn",
+            "damage": ""
+          }
+        ]
+      },
+      {
+        "name": "Dusk Bat",
+        "pl": 6,
+        "size": "Small",
+        "origin": "Chrono",
+        "look": "A bat that is always arriving a moment before or after it should.",
+        "features": [
+          {
+            "name": "Quickened Wings",
+            "type": "Half Action",
+            "range": "",
+            "effect": "Fly up to 20 ft.",
+            "duration": "",
+            "damage": ""
+          },
+          {
+            "name": "Stolen Hour",
+            "type": "Action",
+            "range": "Short",
+            "effect": "One creature within short range makes a Spirit check or gains the Slowed condition until the end of its next turn.",
+            "duration": "Until end of its next turn",
+            "damage": ""
+          }
+        ]
+      },
+      {
+        "name": "Gravewing",
+        "pl": 6,
+        "size": "Small",
+        "origin": "Death",
+        "damage_type": "Eclipse",
+        "look": "A bat of torn membrane and bare finger-bones, its eyes burning cold.",
+        "features": [
+          {
+            "name": "Undeath",
+            "type": "Passive",
+            "range": "",
+            "effect": "Immune to Eclipse damage. Does not breathe, eat or sleep.",
+            "duration": "",
+            "damage": ""
+          },
+          {
+            "name": "Blood Drink",
+            "type": "Half Action",
+            "range": "",
+            "effect": "After a Bite hits a creature with the Bleeding condition, it regains [[1d4]] healing.",
+            "duration": "",
+            "damage": "Healing"
+          }
+        ]
+      },
+      {
+        "name": "Vesper Bat",
+        "pl": 6,
+        "size": "Small",
+        "origin": "Divine",
+        "damage_type": "Solar",
+        "look": "A pale bat with a soft halo that sings at the evening bells.",
+        "features": [
+          {
+            "name": "Halo Wings",
+            "type": "Passive",
+            "range": "",
+            "effect": "Immune to Eclipse damage.",
+            "duration": "",
+            "damage": ""
+          },
+          {
+            "name": "Vesper Chime",
+            "type": "Action",
+            "range": "Short",
+            "effect": "Each ally within short range gains Advantage on its next Spirit check.",
+            "duration": "",
+            "damage": ""
+          }
+        ]
+      },
+      {
+        "name": "Wyvern Bat",
+        "pl": 9,
+        "size": "Medium",
+        "origin": "Dragon",
+        "damage_type": "Acid",
+        "look": "A bat with scaled wings and a throat that glows when it screams.",
+        "features": [
+          {
+            "name": "Scaled Hide",
+            "type": "Passive",
+            "range": "",
+            "effect": "Armor [[PL]]. Armor is repaired, never healed.",
+            "duration": "",
+            "damage": ""
+          },
+          {
+            "name": "Acid Breath",
+            "type": "Action",
+            "range": "Short",
+            "effect": "Short range cone. Each creature in it makes a Physical check or takes [[1d6]] Acid damage.",
+            "duration": "",
+            "damage": "Acid"
+          }
+        ],
+        "emoji": "🐉"
+      },
+      {
+        "name": "Long-Tongue",
+        "pl": 6,
+        "size": "Small",
+        "origin": "Malform",
+        "look": "A bat with a tongue longer than its body and too many fingers on each wing.",
+        "features": [
+          {
+            "name": "Barbed Tongue",
+            "type": "Off-Action",
+            "range": "Reach",
+            "effect": "Lash a creature within reach for [[1d4]] Piercing damage.",
+            "duration": "",
+            "damage": "Piercing"
+          },
+          {
+            "name": "Mutant Hardiness",
+            "type": "Passive",
+            "range": "",
+            "effect": "Immune to Toxic damage.",
+            "duration": "",
+            "damage": ""
+          }
+        ]
+      },
+      {
+        "name": "Gloam Bat",
+        "pl": 6,
+        "size": "Small",
+        "origin": "Void",
+        "look": "A bat of dark with no outline, its wings an absence of stars.",
+        "features": [
+          {
+            "name": "Lungless",
+            "type": "Passive",
+            "range": "",
+            "effect": "Immune to the Coughing condition. Does not need to breathe.",
+            "duration": "",
+            "damage": ""
+          },
+          {
+            "name": "Starving Bite",
+            "type": "Half Action",
+            "range": "",
+            "effect": "After a Bite hits, the target gains the Blind condition until the end of its next turn.",
+            "duration": "Until end of its next turn",
+            "damage": ""
+          }
+        ]
+      },
+      {
+        "name": "Pact Bat",
+        "pl": 6,
+        "size": "Small",
+        "origin": "Vozian",
+        "damage_type": "Vozian",
+        "look": "A black bat with ember eyes and a smile too wide for its face.",
+        "features": [
+          {
+            "name": "Corrupt Bite",
+            "type": "Passive",
+            "range": "",
+            "effect": "Its Bite deals Vozian damage.",
+            "duration": "",
+            "damage": "Vozian"
+          },
+          {
+            "name": "Tempting Squeal",
+            "type": "Action",
+            "range": "Short",
+            "effect": "One creature within short range makes a Spirit check or gains the Charmed condition until the end of its next turn.",
+            "duration": "Until end of its next turn",
+            "damage": ""
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "Horse",
+    "_group": "Beast",
+    "origin": "Nature",
+    "size": "Large",
+    "rarity": "common",
+    "environment": "Prime",
+    "behavior": "Herd",
+    "description": "A strong, fast grazer that bolts from danger and kicks when cornered.",
+    "lore": "Horses carried every army that ever marched and outlived most of them. The ones raised wild do not forget it.",
+    "motivation": "Grazing and running with the herd",
+    "pl": 8,
+    "check_physical": 8,
+    "check_mental": 0,
+    "walk": 60,
+    "fly": 0,
+    "swim": 0,
+    "climb": 0,
+    "melee_attack": {
+      "name": "Hoof (NPC, Large)",
+      "equipped": true,
+      "damage": "2d6",
+      "damage_type": "Impact"
+    },
+    "ranged_attack": {
+      "name": "",
+      "equipped": false,
+      "damage": "",
+      "damage_type": ""
+    },
+    "spell": {
+      "name": "",
+      "equipped": false,
+      "damage": "",
+      "damage_type": ""
+    },
+    "features": [
+      {
+        "name": "Mount",
+        "type": "Passive",
+        "range": "",
+        "effect": "Carries one Medium rider, who rides on it and moves at its Walk speed.",
+        "duration": "",
+        "damage": ""
+      },
+      {
+        "name": "Gallop",
+        "type": "Half Action",
+        "range": "",
+        "effect": "After moving at least 20 ft in a straight line, its next Hoof this turn has Advantage.",
+        "duration": "",
+        "damage": ""
+      }
+    ],
+    "art": "",
+    "emoji": "🐎",
+    "variations": [
+      {
+        "name": "Foal",
+        "pl": 2,
+        "size": "Small",
+        "origin": "Nature",
+        "look": "A wobbly-legged foal with huge eyes and a short, hopeful gallop.",
+        "features": [
+          {
+            "name": "Mount",
+            "type": "Passive",
+            "range": "",
+            "effect": "Too small to carry a rider.",
+            "duration": "",
+            "damage": ""
+          }
+        ],
+        "emoji": "🐴"
+      },
+      {
+        "name": "Pony",
+        "pl": 4,
+        "size": "Medium",
+        "origin": "Nature",
+        "look": "A shaggy, stubborn pony with a thick mane and a mind of its own.",
+        "features": [
+          {
+            "name": "Mount",
+            "type": "Passive",
+            "range": "",
+            "effect": "Carries one Small rider, who rides on it and moves at its Walk speed.",
+            "duration": "",
+            "damage": ""
+          }
+        ],
+        "emoji": "🐴"
+      },
+      {
+        "name": "Horse",
+        "pl": 8,
+        "size": "Large",
+        "origin": "Nature",
+        "look": "A sleek, deep-chested horse that runs from dawn to dusk."
+      },
+      {
+        "name": "Great Steed",
+        "pl": 14,
+        "size": "Giant",
+        "origin": "Nature",
+        "look": "A horse the size of a barn, with hooves like anvils and a stride that shakes the road.",
+        "features": [
+          {
+            "name": "Mount",
+            "type": "Passive",
+            "range": "",
+            "effect": "Carries up to two Medium riders, who ride on it and move at its Walk speed.",
+            "duration": "",
+            "damage": ""
+          }
+        ]
+      },
+      {
+        "name": "Cinder Steed",
+        "pl": 10,
+        "size": "Large",
+        "origin": "Elemental",
+        "damage_type": "Fire",
+        "look": "A black horse with a mane of flame and sparks under every hoof.",
+        "features": [
+          {
+            "name": "Burning Mane",
+            "type": "Passive",
+            "range": "",
+            "effect": "Immune to Fire damage.",
+            "duration": "",
+            "damage": ""
+          },
+          {
+            "name": "Flame Gallop",
+            "type": "Action",
+            "range": "",
+            "effect": "Move up to 30 ft in a straight line. Each creature in the path makes an Agility check or takes [[1d6]] Fire damage.",
+            "duration": "",
+            "damage": "Fire"
+          }
+        ]
+      },
+      {
+        "name": "Frost Mare",
+        "pl": 9,
+        "size": "Large",
+        "origin": "Elemental",
+        "damage_type": "Ice",
+        "look": "A pale mare with an icicle mane and breath that fogs the air.",
+        "features": [
+          {
+            "name": "Rime Hooves",
+            "type": "Half Action",
+            "range": "",
+            "effect": "After a Hoof hits, the target makes a Survival check or gains the Slowed condition until the end of its next turn.",
+            "duration": "Until end of its next turn",
+            "damage": "Ice"
+          },
+          {
+            "name": "Frozen Coat",
+            "type": "Passive",
+            "range": "",
+            "effect": "Immune to Ice damage.",
+            "duration": "",
+            "damage": ""
+          }
+        ]
+      },
+      {
+        "name": "Storm Stallion",
+        "pl": 10,
+        "size": "Large",
+        "origin": "Elemental",
+        "damage_type": "Lightning",
+        "look": "A dappled stallion with lightning running along its mane and a whinny like a thunderclap.",
+        "features": [
+          {
+            "name": "Static Coat",
+            "type": "Passive",
+            "range": "",
+            "effect": "Immune to Lightning damage.",
+            "duration": "",
+            "damage": ""
+          },
+          {
+            "name": "Thunder Whinny",
+            "type": "Action",
+            "range": "Short",
+            "effect": "Each creature within short range makes a Physical check or takes [[1d6]] Lightning damage and gains the Deaf condition until the end of its next turn.",
+            "duration": "Until end of its next turn",
+            "damage": "Lightning"
+          }
+        ]
+      },
+      {
+        "name": "Mana Colt",
+        "pl": 5,
+        "size": "Medium",
+        "origin": "Pure",
+        "look": "A young horse with a faintly glowing coat that nuzzles at charged items.",
+        "features": [
+          {
+            "name": "Mana Hooves",
+            "type": "Passive",
+            "range": "",
+            "effect": "A creature hit by its Hoof loses 1 Mana.",
+            "duration": "",
+            "damage": ""
+          }
+        ]
+      },
+      {
+        "name": "Clockwork Steed",
+        "pl": 10,
+        "size": "Large",
+        "origin": "Tech",
+        "look": "A horse of jointed brass with a boiler in its chest and a saddle bolted to its back.",
+        "features": [
+          {
+            "name": "Servo Frame",
+            "type": "Passive",
+            "range": "",
+            "effect": "Armor [[PL]]. Armor is repaired, never healed. Does not breathe.",
+            "duration": "",
+            "damage": ""
+          },
+          {
+            "name": "Tireless",
+            "type": "Passive",
+            "range": "",
+            "effect": "Immune to the Exhaustion condition.",
+            "duration": "",
+            "damage": ""
+          }
+        ]
+      },
+      {
+        "name": "Rune Stallion",
+        "pl": 9,
+        "size": "Large",
+        "origin": "Arcane",
+        "look": "A white stallion with glowing script down its legs, leaving glyphs in the dust.",
+        "features": [
+          {
+            "name": "Runic Barding",
+            "type": "Passive",
+            "range": "",
+            "effect": "Advantage on checks against spells.",
+            "duration": "",
+            "damage": ""
+          },
+          {
+            "name": "Phantom Hoofbeats",
+            "type": "Half Action",
+            "range": "",
+            "effect": "Teleport up to 20 ft to an unoccupied space you can see. A rider comes with it.",
+            "duration": "",
+            "damage": ""
+          }
+        ]
+      },
+      {
+        "name": "Crystalmane",
+        "pl": 9,
+        "size": "Large",
+        "origin": "Crystal",
+        "look": "A grey horse with a mane of clear crystal that throws rainbows on the ground.",
+        "features": [
+          {
+            "name": "Crystal Hide",
+            "type": "Passive",
+            "range": "",
+            "effect": "Armor [[PL]]. Armor is repaired, never healed.",
+            "duration": "",
+            "damage": ""
+          },
+          {
+            "name": "Shattering Hooves",
+            "type": "Half Action",
+            "range": "",
+            "effect": "After a Hoof hits, the target gains the Bleeding condition.",
+            "duration": "",
+            "damage": ""
+          }
+        ]
+      },
+      {
+        "name": "Wild Mustang",
+        "pl": 6,
+        "size": "Large",
+        "origin": "Chaos",
+        "look": "A rolling-eyed horse that has never been ridden and never will be.",
+        "features": [
+          {
+            "name": "Bucking Fury",
+            "type": "Action",
+            "range": "",
+            "effect": "Move up to 20 ft in a straight line. Each creature in the path makes an Agility check or gains the Prone condition.",
+            "duration": "",
+            "damage": ""
+          },
+          {
+            "name": "Unbroken",
+            "type": "Passive",
+            "range": "",
+            "effect": "Immune to the Charmed condition.",
+            "duration": "",
+            "damage": ""
+          }
+        ]
+      },
+      {
+        "name": "Hourglass Mare",
+        "pl": 9,
+        "size": "Large",
+        "origin": "Chrono",
+        "look": "A mare of silver sand and cracked glass, her gait uneven by a heartbeat.",
+        "features": [
+          {
+            "name": "Quickened Stride",
+            "type": "Half Action",
+            "range": "",
+            "effect": "Move up to 20 ft.",
+            "duration": "",
+            "damage": ""
+          },
+          {
+            "name": "Lagging Step",
+            "type": "Action",
+            "range": "Short",
+            "effect": "One creature within short range makes a Spirit check or gains the Slowed condition until the end of its next turn.",
+            "duration": "Until end of its next turn",
+            "damage": ""
+          }
+        ]
+      },
+      {
+        "name": "Pale Steed",
+        "pl": 9,
+        "size": "Large",
+        "origin": "Death",
+        "damage_type": "Eclipse",
+        "look": "A horse of bare ribs and ragged hide, its mane a rotting banner.",
+        "features": [
+          {
+            "name": "Undeath",
+            "type": "Passive",
+            "range": "",
+            "effect": "Immune to Eclipse damage. Does not breathe, eat or sleep. Immune to the Exhaustion condition.",
+            "duration": "",
+            "damage": ""
+          },
+          {
+            "name": "Dread Whinny",
+            "type": "Action",
+            "range": "Short",
+            "effect": "Each enemy within short range makes a Spirit check or gains the Fear condition until the end of its next turn.",
+            "duration": "Until end of its next turn",
+            "damage": ""
+          }
+        ]
+      },
+      {
+        "name": "Unicorn",
+        "pl": 10,
+        "size": "Large",
+        "origin": "Divine",
+        "damage_type": "Solar",
+        "look": "A white horse with a single spiral horn that glows with warm, soft light.",
+        "features": [
+          {
+            "name": "Pure Mane",
+            "type": "Passive",
+            "range": "",
+            "effect": "Immune to the Fear and Charmed conditions.",
+            "duration": "",
+            "damage": ""
+          },
+          {
+            "name": "Healing Horn",
+            "type": "Action",
+            "range": "Short",
+            "effect": "One ally within short range regains [[1d6]] healing.",
+            "duration": "",
+            "damage": "Healing"
+          }
+        ],
+        "emoji": "🦄"
+      },
+      {
+        "name": "Drakehorse",
+        "pl": 10,
+        "size": "Large",
+        "origin": "Dragon",
+        "damage_type": "Acid",
+        "look": "A horse with scaled haunches and a drake's head, smoke trailing from its nostrils.",
+        "features": [
+          {
+            "name": "Drake Scales",
+            "type": "Passive",
+            "range": "",
+            "effect": "Armor [[PL]]. Armor is repaired, never healed.",
+            "duration": "",
+            "damage": ""
+          },
+          {
+            "name": "Acid Breath",
+            "type": "Action",
+            "range": "Short",
+            "effect": "Short range cone. Each creature in it makes a Physical check or takes [[1d6]] Acid damage.",
+            "duration": "",
+            "damage": "Acid"
+          }
+        ],
+        "emoji": "🐉"
+      },
+      {
+        "name": "Eightfoot Mare",
+        "pl": 9,
+        "size": "Large",
+        "origin": "Malform",
+        "look": "A horse with eight legs and a gait that never quite matches itself.",
+        "features": [
+          {
+            "name": "Extra Legs",
+            "type": "Passive",
+            "range": "",
+            "effect": "Immune to the Prone condition.",
+            "duration": "",
+            "damage": ""
+          },
+          {
+            "name": "Second Kick",
+            "type": "Off-Action",
+            "range": "Reach",
+            "effect": "Kick a creature within reach for [[1d4]] Impact damage.",
+            "duration": "",
+            "damage": "Impact"
+          }
+        ]
+      },
+      {
+        "name": "Starless Mare",
+        "pl": 9,
+        "size": "Large",
+        "origin": "Void",
+        "look": "A horse of black with no eyes, her hooves making no sound on the road.",
+        "features": [
+          {
+            "name": "Silent Hooves",
+            "type": "Passive",
+            "range": "",
+            "effect": "Makes no sound. Immune to the Deaf condition.",
+            "duration": "",
+            "damage": ""
+          },
+          {
+            "name": "Blackout Gallop",
+            "type": "Action",
+            "range": "",
+            "effect": "Move up to 30 ft in a straight line. Each creature in the path makes an Observation check or gains the Blind condition until the end of its next turn.",
+            "duration": "Until end of its next turn",
+            "damage": ""
+          }
+        ]
+      },
+      {
+        "name": "Nightmare Steed",
+        "pl": 10,
+        "size": "Large",
+        "origin": "Vozian",
+        "damage_type": "Vozian",
+        "look": "A black horse with a burning mane and eyes like coals in a cold grate.",
+        "features": [
+          {
+            "name": "Corrupt Hooves",
+            "type": "Passive",
+            "range": "",
+            "effect": "Its Hoof deals Vozian damage.",
+            "duration": "",
+            "damage": "Vozian"
+          },
+          {
+            "name": "Dread Charge",
+            "type": "Action",
+            "range": "",
+            "effect": "Move up to 30 ft in a straight line. Each enemy in the path makes a Spirit check or gains the Fear condition until the end of its next turn.",
+            "duration": "Until end of its next turn",
+            "damage": ""
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "Shark",
+    "_group": "Predator",
+    "origin": "Nature",
+    "size": "Medium",
+    "rarity": "common",
+    "environment": "Water",
+    "behavior": "Aggressive",
+    "description": "A sleek sea hunter that tastes blood from a mile away.",
+    "lore": "Sailors say a shark knows when a ship is sinking. The truth is they only follow the smell.",
+    "motivation": "Hunting and feeding",
+    "pl": 5,
+    "check_physical": 5,
+    "check_mental": 0,
+    "walk": 0,
+    "fly": 0,
+    "swim": 60,
+    "climb": 0,
+    "melee_attack": {
+      "name": "Bite (NPC, Medium)",
+      "equipped": true,
+      "damage": "1d6",
+      "damage_type": "Piercing"
+    },
+    "ranged_attack": {
+      "name": "",
+      "equipped": false,
+      "damage": "",
+      "damage_type": ""
+    },
+    "spell": {
+      "name": "",
+      "equipped": false,
+      "damage": "",
+      "damage_type": ""
+    },
+    "features": [
+      {
+        "name": "Water Bound",
+        "type": "Passive",
+        "range": "",
+        "effect": "Moves only through water.",
+        "duration": "",
+        "damage": ""
+      },
+      {
+        "name": "Blood Scent",
+        "type": "Passive",
+        "range": "",
+        "effect": "Advantage on Observation checks to find creatures with the Bleeding condition.",
+        "duration": "",
+        "damage": ""
+      },
+      {
+        "name": "Thrash",
+        "type": "Half Action",
+        "range": "",
+        "effect": "After a Bite hits, the target makes a Physical check or gains the Bleeding condition.",
+        "duration": "",
+        "damage": ""
+      }
+    ],
+    "art": "",
+    "emoji": "🦈",
+    "variations": [
+      {
+        "name": "Reef Shark",
+        "pl": 3,
+        "size": "Small",
+        "origin": "Nature",
+        "look": "A small, quick shark with dark tips on its fins that haunts the shallows."
+      },
+      {
+        "name": "Shark",
+        "pl": 5,
+        "size": "Medium",
+        "origin": "Nature",
+        "look": "A grey, torpedo-shaped hunter with a mouth full of rows."
+      },
+      {
+        "name": "Great White",
+        "pl": 9,
+        "size": "Large",
+        "origin": "Nature",
+        "look": "A white-bellied giant with a mouth like a doorway and an eye that shows nothing."
+      },
+      {
+        "name": "Megalodon",
+        "pl": 15,
+        "size": "Giant",
+        "origin": "Nature",
+        "look": "A shark longer than a ship, with teeth the length of a sword."
+      },
+      {
+        "name": "Cinder Shark",
+        "pl": 7,
+        "size": "Medium",
+        "origin": "Elemental",
+        "damage_type": "Fire",
+        "look": "A black shark with a hide of cooling lava that boils the water around it.",
+        "features": [
+          {
+            "name": "Boiling Hide",
+            "type": "Passive",
+            "range": "",
+            "effect": "Immune to Fire damage.",
+            "duration": "",
+            "damage": ""
+          },
+          {
+            "name": "Steam Burst",
+            "type": "Action",
+            "range": "Short",
+            "effect": "Each creature within short range makes a Physical check or takes [[1d6]] Fire damage.",
+            "duration": "",
+            "damage": "Fire"
+          }
+        ]
+      },
+      {
+        "name": "Glacier Shark",
+        "pl": 7,
+        "size": "Medium",
+        "origin": "Elemental",
+        "damage_type": "Ice",
+        "look": "A pale shark with a hide of rime that carries slush and ice floes in its wake.",
+        "features": [
+          {
+            "name": "Floe Bite",
+            "type": "Half Action",
+            "range": "",
+            "effect": "After a Bite hits, the target makes a Survival check or gains the Slowed condition until the end of its next turn.",
+            "duration": "Until end of its next turn",
+            "damage": "Ice"
+          },
+          {
+            "name": "Frozen Hide",
+            "type": "Passive",
+            "range": "",
+            "effect": "Immune to Ice damage.",
+            "duration": "",
+            "damage": ""
+          }
+        ]
+      },
+      {
+        "name": "Storm Shark",
+        "pl": 8,
+        "size": "Large",
+        "origin": "Elemental",
+        "damage_type": "Lightning",
+        "look": "A bristling shark whose fins flicker with blue arcs, the water around it hissing.",
+        "features": [
+          {
+            "name": "Static Hide",
+            "type": "Passive",
+            "range": "",
+            "effect": "Immune to Lightning damage.",
+            "duration": "",
+            "damage": ""
+          },
+          {
+            "name": "Arc Surge",
+            "type": "Action",
+            "range": "Short",
+            "effect": "Each creature within short range makes a Physical check or takes [[1d6]] Lightning damage.",
+            "duration": "",
+            "damage": "Lightning"
+          }
+        ]
+      },
+      {
+        "name": "Mana Shark",
+        "pl": 6,
+        "size": "Medium",
+        "origin": "Pure",
+        "look": "A shark with pale, glowing gill slits that drinks from enchanted wrecks.",
+        "features": [
+          {
+            "name": "Mana Bite",
+            "type": "Passive",
+            "range": "",
+            "effect": "A creature hit by its Bite loses 1 Mana.",
+            "duration": "",
+            "damage": ""
+          }
+        ]
+      },
+      {
+        "name": "Hull Shark",
+        "pl": 9,
+        "size": "Large",
+        "origin": "Tech",
+        "look": "A shark of riveted plates with a propeller where its tail should be.",
+        "features": [
+          {
+            "name": "Servo Frame",
+            "type": "Passive",
+            "range": "",
+            "effect": "Armor [[PL]]. Armor is repaired, never healed. Does not breathe.",
+            "duration": "",
+            "damage": ""
+          },
+          {
+            "name": "Torpedo Run",
+            "type": "Action",
+            "range": "",
+            "effect": "Swim up to 30 ft in a straight line. Each creature in the path makes an Agility check or takes [[1d6]] Impact damage.",
+            "duration": "",
+            "damage": "Impact"
+          }
+        ]
+      },
+      {
+        "name": "Rune Shark",
+        "pl": 7,
+        "size": "Medium",
+        "origin": "Arcane",
+        "look": "A shark with luminous script around its gills and fins.",
+        "features": [
+          {
+            "name": "Runic Hide",
+            "type": "Passive",
+            "range": "",
+            "effect": "Advantage on checks against spells.",
+            "duration": "",
+            "damage": ""
+          },
+          {
+            "name": "Tide Call",
+            "type": "Action",
+            "range": "Short",
+            "effect": "Each creature within short range makes a Strength check or is pushed 10 ft.",
+            "duration": "",
+            "damage": ""
+          }
+        ]
+      },
+      {
+        "name": "Glassfin Shark",
+        "pl": 7,
+        "size": "Medium",
+        "origin": "Crystal",
+        "look": "A shark with fins of clear crystal that cut the water without a ripple.",
+        "features": [
+          {
+            "name": "Crystal Hide",
+            "type": "Passive",
+            "range": "",
+            "effect": "Armor [[PL]]. Armor is repaired, never healed.",
+            "duration": "",
+            "damage": ""
+          },
+          {
+            "name": "Razor Fins",
+            "type": "Passive",
+            "range": "Melee",
+            "effect": "A creature that hits it with a melee attack takes 1 Piercing damage.",
+            "duration": "",
+            "damage": "Piercing"
+          }
+        ]
+      },
+      {
+        "name": "Maelstrom Shark",
+        "pl": 6,
+        "size": "Medium",
+        "origin": "Chaos",
+        "look": "A shark that circles in a whirlpool of its own making, never twice in the same direction.",
+        "features": [
+          {
+            "name": "Wild Current",
+            "type": "Action",
+            "range": "Short",
+            "effect": "Each creature within short range makes a Strength check or is pushed 10 ft in a direction the Narrator chooses at random.",
+            "duration": "",
+            "damage": ""
+          }
+        ]
+      },
+      {
+        "name": "Ebb Shark",
+        "pl": 7,
+        "size": "Medium",
+        "origin": "Chrono",
+        "look": "A shark that arrives just after the tide turns and leaves just before it does.",
+        "features": [
+          {
+            "name": "Ebb and Flow",
+            "type": "Half Action",
+            "range": "",
+            "effect": "Swim back to where it started its turn.",
+            "duration": "",
+            "damage": ""
+          },
+          {
+            "name": "Slow Tide",
+            "type": "Action",
+            "range": "Short",
+            "effect": "One creature within short range makes a Spirit check or gains the Slowed condition until the end of its next turn.",
+            "duration": "Until end of its next turn",
+            "damage": ""
+          }
+        ]
+      },
+      {
+        "name": "Drowned Shark",
+        "pl": 6,
+        "size": "Medium",
+        "origin": "Death",
+        "damage_type": "Eclipse",
+        "look": "A shark of bare vertebrae and ragged fins, trailing weed like a shroud.",
+        "features": [
+          {
+            "name": "Undeath",
+            "type": "Passive",
+            "range": "",
+            "effect": "Immune to Eclipse damage. Does not breathe, eat or sleep.",
+            "duration": "",
+            "damage": ""
+          },
+          {
+            "name": "Drowning Touch",
+            "type": "Half Action",
+            "range": "",
+            "effect": "After a Bite hits, the target makes a Physical check or gains the Coughing condition until the end of its next turn.",
+            "duration": "Until end of its next turn",
+            "damage": ""
+          }
+        ]
+      },
+      {
+        "name": "Pilgrim Shark",
+        "pl": 7,
+        "size": "Medium",
+        "origin": "Divine",
+        "damage_type": "Solar",
+        "look": "A pale shark with a gold band about its dorsal fin that swims alongside the lost.",
+        "features": [
+          {
+            "name": "Pure Waters",
+            "type": "Passive",
+            "range": "",
+            "effect": "Immune to Toxic damage and the Coughing condition.",
+            "duration": "",
+            "damage": ""
+          },
+          {
+            "name": "Blessed Wake",
+            "type": "Action",
+            "range": "Short",
+            "effect": "One ally within short range regains [[1d6]] healing.",
+            "duration": "",
+            "damage": "Healing"
+          }
+        ]
+      },
+      {
+        "name": "Sea Drake",
+        "pl": 10,
+        "size": "Large",
+        "origin": "Dragon",
+        "damage_type": "Fire",
+        "look": "A shark with scaled flanks and a drake's frill, steam rising where its snout breaks the surface.",
+        "features": [
+          {
+            "name": "Drake Scales",
+            "type": "Passive",
+            "range": "",
+            "effect": "Armor [[PL]]. Armor is repaired, never healed.",
+            "duration": "",
+            "damage": ""
+          },
+          {
+            "name": "Boiling Breath",
+            "type": "Action",
+            "range": "Short",
+            "effect": "Short range cone. Each creature in it makes a Physical check or takes [[1d6]] Fire damage.",
+            "duration": "",
+            "damage": "Fire"
+          }
+        ],
+        "emoji": "🐉"
+      },
+      {
+        "name": "Many-Jaw Shark",
+        "pl": 7,
+        "size": "Medium",
+        "origin": "Malform",
+        "look": "A shark with a second set of jaws jutting from behind its gills.",
+        "features": [
+          {
+            "name": "Extra Jaws",
+            "type": "Off-Action",
+            "range": "Reach",
+            "effect": "Bite a creature within reach for [[1d4]] Piercing damage.",
+            "duration": "",
+            "damage": "Piercing"
+          },
+          {
+            "name": "Mutant Hardiness",
+            "type": "Passive",
+            "range": "",
+            "effect": "Immune to Toxic damage.",
+            "duration": "",
+            "damage": ""
+          }
+        ]
+      },
+      {
+        "name": "Abyssal Shark",
+        "pl": 9,
+        "size": "Large",
+        "origin": "Void",
+        "look": "A shark from the lightless deep, with no eyes and a mouth like a drain.",
+        "features": [
+          {
+            "name": "Deep Dark",
+            "type": "Passive",
+            "range": "",
+            "effect": "Immune to Ice damage and the Blind condition.",
+            "duration": "",
+            "damage": ""
+          },
+          {
+            "name": "Pressure Maw",
+            "type": "Action",
+            "range": "Reach",
+            "effect": "One creature within reach makes a Physical check or gains the Exposed condition until the end of its next turn.",
+            "duration": "Until end of its next turn",
+            "damage": ""
+          }
+        ]
+      },
+      {
+        "name": "Siren Shark",
+        "pl": 7,
+        "size": "Medium",
+        "origin": "Vozian",
+        "damage_type": "Vozian",
+        "look": "A black shark with ember eyes whose hum drifts across the water like a lullaby.",
+        "features": [
+          {
+            "name": "Corrupt Bite",
+            "type": "Passive",
+            "range": "",
+            "effect": "Its Bite deals Vozian damage.",
+            "duration": "",
+            "damage": "Vozian"
+          },
+          {
+            "name": "Honeyed Hum",
+            "type": "Action",
+            "range": "Short",
+            "effect": "One creature within short range makes a Spirit check or gains the Charmed condition until the end of its next turn.",
+            "duration": "Until end of its next turn",
+            "damage": ""
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "Crab",
+    "_group": "Aquatic",
+    "origin": "Nature",
+    "size": "Small",
+    "rarity": "common",
+    "environment": "Prime",
+    "behavior": "Territorial",
+    "description": "A broad-shelled scuttler that guards its patch of shore with raised claws.",
+    "lore": "Every tide pool has a crab that thinks it owns it. Most are right.",
+    "motivation": "Guarding its burrow and its stretch of shore",
+    "pl": 3,
+    "check_physical": 3,
+    "check_mental": 0,
+    "walk": 20,
+    "fly": 0,
+    "swim": 20,
+    "climb": 0,
+    "melee_attack": {
+      "name": "Pincer (NPC, Small)",
+      "equipped": true,
+      "damage": "1d4",
+      "damage_type": "Impact"
+    },
+    "ranged_attack": {
+      "name": "",
+      "equipped": false,
+      "damage": "",
+      "damage_type": ""
+    },
+    "spell": {
+      "name": "",
+      "equipped": false,
+      "damage": "",
+      "damage_type": ""
+    },
+    "features": [
+      {
+        "name": "Hard Shell",
+        "type": "Passive",
+        "range": "",
+        "effect": "Armor [[PL]]. Armor is repaired, never healed.",
+        "duration": "",
+        "damage": ""
+      },
+      {
+        "name": "Pincer Grip",
+        "type": "Half Action",
+        "range": "",
+        "effect": "After a Pincer hits, the target makes a Physical check or gains the Pinned condition until the end of its next turn.",
+        "duration": "Until end of its next turn",
+        "damage": ""
+      }
+    ],
+    "art": "",
+    "emoji": "🦀",
+    "variations": [
+      {
+        "name": "Fiddler Crab",
+        "pl": 1,
+        "size": "Tiny",
+        "look": "A thumb-sized crab that waves one oversized claw at anything that comes near."
+      },
+      {
+        "name": "Rock Crab",
+        "pl": 3,
+        "size": "Small",
+        "look": "A palm-wide crab the color of wet stone, wedged into a crack with only its claws showing."
+      },
+      {
+        "name": "Great Crab",
+        "pl": 9,
+        "size": "Large",
+        "look": "A crab as wide as a cart, with claws that can snap an oar or a leg."
+      },
+      {
+        "name": "Titan Crab",
+        "pl": 15,
+        "size": "Giant",
+        "look": "A crab the size of a hill, its shell crusted with barnacles and the ribs of wrecked ships."
+      },
+      {
+        "name": "Magma Crab",
+        "pl": 6,
+        "size": "Medium",
+        "origin": "Elemental",
+        "damage_type": "Fire",
+        "look": "A crab of cooled black rock with glowing seams, hissing steam in the surf.",
+        "features": [
+          {
+            "name": "Scalding Spray",
+            "type": "Action",
+            "range": "Short",
+            "effect": "Short range cone. Each creature in it makes a Agility check or takes [[1d6]] Fire damage.",
+            "duration": "",
+            "damage": "Fire"
+          },
+          {
+            "name": "Molten Shell",
+            "type": "Passive",
+            "range": "",
+            "effect": "Immune to Fire damage.",
+            "duration": "",
+            "damage": ""
+          }
+        ]
+      },
+      {
+        "name": "Rime Crab",
+        "pl": 6,
+        "size": "Medium",
+        "origin": "Elemental",
+        "damage_type": "Ice",
+        "look": "A crab in a shell of frost-white ice, trailing cold mist across the sand.",
+        "features": [
+          {
+            "name": "Frostbite Grip",
+            "type": "Half Action",
+            "range": "",
+            "effect": "After a Pincer hits, the target makes a Physical check or gains the Slowed condition until the end of its next turn.",
+            "duration": "Until end of its next turn",
+            "damage": ""
+          },
+          {
+            "name": "Ice Shell",
+            "type": "Passive",
+            "range": "",
+            "effect": "Immune to Ice damage.",
+            "duration": "",
+            "damage": ""
+          }
+        ]
+      },
+      {
+        "name": "Spark Crab",
+        "pl": 5,
+        "size": "Small",
+        "origin": "Elemental",
+        "damage_type": "Lightning",
+        "look": "A crab whose claws crackle with blue sparks whenever they click.",
+        "features": [
+          {
+            "name": "Arc Snap",
+            "type": "Action",
+            "range": "Reach",
+            "effect": "One creature within reach makes an Agility check or takes [[1d6]] Lightning damage.",
+            "duration": "",
+            "damage": "Lightning"
+          },
+          {
+            "name": "Insulated Shell",
+            "type": "Passive",
+            "range": "",
+            "effect": "Immune to Lightning damage.",
+            "duration": "",
+            "damage": ""
+          }
+        ]
+      },
+      {
+        "name": "Mana Crab",
+        "pl": 5,
+        "size": "Small",
+        "origin": "Pure",
+        "look": "A crab whose shell shimmers with loose mana.",
+        "features": [
+          {
+            "name": "Mana Pinch",
+            "type": "Passive",
+            "range": "",
+            "effect": "A creature hit by its Pincer loses 1 Mana.",
+            "duration": "",
+            "damage": ""
+          }
+        ]
+      },
+      {
+        "name": "Rivet Crab",
+        "pl": 7,
+        "size": "Medium",
+        "origin": "Tech",
+        "look": "A crab of riveted plates with hydraulic pincers venting steam.",
+        "features": [
+          {
+            "name": "Servo Shell",
+            "type": "Passive",
+            "range": "",
+            "effect": "Armor [[PL]]. Armor is repaired, never healed. Does not breathe.",
+            "duration": "",
+            "damage": ""
+          },
+          {
+            "name": "Vice Claw",
+            "type": "Action",
+            "range": "Reach",
+            "effect": "One creature within reach makes a Physical check or gains the Constrained condition until the end of its next turn.",
+            "duration": "Until end of its next turn",
+            "damage": ""
+          }
+        ]
+      },
+      {
+        "name": "Rune Crab",
+        "pl": 6,
+        "size": "Small",
+        "origin": "Arcane",
+        "look": "A crab with glowing runes etched across its shell.",
+        "features": [
+          {
+            "name": "Rune Bolt",
+            "type": "Action",
+            "range": "Short",
+            "effect": "One creature within short range makes a Spirit check or takes [[1d6]] Psychic damage.",
+            "duration": "",
+            "damage": "Psychic"
+          }
+        ]
+      },
+      {
+        "name": "Geode Crab",
+        "pl": 7,
+        "size": "Medium",
+        "origin": "Crystal",
+        "look": "A crab of rough grey stone that cracks open to show glittering crystal.",
+        "features": [
+          {
+            "name": "Shard Shell",
+            "type": "Action",
+            "range": "",
+            "effect": "Until the end of its next turn, a creature that hits it in melee takes [[1d4]] Piercing damage.",
+            "duration": "Until end of its next turn",
+            "damage": "Piercing"
+          }
+        ]
+      },
+      {
+        "name": "Mad Crab",
+        "pl": 5,
+        "size": "Small",
+        "origin": "Chaos",
+        "look": "A crab that scuttles in loops, one claw huge and one tiny, snapping at nothing.",
+        "features": [
+          {
+            "name": "Frenzied Scuttle",
+            "type": "Half Action",
+            "range": "",
+            "effect": "Walk up to 20 ft in a random direction. Its next Pincer attack this turn has Advantage.",
+            "duration": "",
+            "damage": ""
+          },
+          {
+            "name": "Muddle Snap",
+            "type": "Action",
+            "range": "Reach",
+            "effect": "One creature within reach makes a Spirit check or gains the Confused condition until the end of its next turn.",
+            "duration": "Until end of its next turn",
+            "damage": ""
+          }
+        ]
+      },
+      {
+        "name": "Hourglass Crab",
+        "pl": 7,
+        "size": "Medium",
+        "origin": "Chrono",
+        "look": "A crab whose shell is an hourglass of sand falling upward, claws snapping a moment too early.",
+        "features": [
+          {
+            "name": "Slow Sand",
+            "type": "Action",
+            "range": "Short",
+            "effect": "One creature within short range makes a Spirit check or gains the Slowed condition until the end of its next turn.",
+            "duration": "Until end of its next turn",
+            "damage": ""
+          },
+          {
+            "name": "Backstep",
+            "type": "Half Action",
+            "range": "",
+            "effect": "Walk back to where it stood at the start of its turn.",
+            "duration": "",
+            "damage": ""
+          }
+        ]
+      },
+      {
+        "name": "Bone Crab",
+        "pl": 5,
+        "size": "Small",
+        "origin": "Death",
+        "damage_type": "Eclipse",
+        "look": "A crab of bleached bone with a hollow shell and dark, wet eyes.",
+        "features": [
+          {
+            "name": "Undeath",
+            "type": "Passive",
+            "range": "",
+            "effect": "Immune to Eclipse damage. Does not breathe, eat or sleep.",
+            "duration": "",
+            "damage": ""
+          },
+          {
+            "name": "Clattering Dread",
+            "type": "Action",
+            "range": "Short",
+            "effect": "Each enemy within short range makes a Spirit check or gains the Fear condition until the end of its next turn.",
+            "duration": "Until end of its next turn",
+            "damage": ""
+          }
+        ]
+      },
+      {
+        "name": "Pilgrim Crab",
+        "pl": 6,
+        "size": "Medium",
+        "origin": "Divine",
+        "damage_type": "Solar",
+        "look": "A hermit crab carrying a shell carved like a tiny shrine, ringed in soft light.",
+        "features": [
+          {
+            "name": "Blessed Shell",
+            "type": "Passive",
+            "range": "",
+            "effect": "Armor [[PL]]. Armor is repaired, never healed. Immune to the Fear condition.",
+            "duration": "",
+            "damage": ""
+          },
+          {
+            "name": "Mending Light",
+            "type": "Action",
+            "range": "Short",
+            "effect": "One ally within short range regains [[1d6]] healing.",
+            "duration": "",
+            "damage": ""
+          }
+        ]
+      },
+      {
+        "name": "Drake Crab",
+        "pl": 9,
+        "size": "Medium",
+        "origin": "Dragon",
+        "look": "A crab with a ridged, scaled shell and a smoking throat behind its mouthparts.",
+        "features": [
+          {
+            "name": "Scaled Hide",
+            "type": "Passive",
+            "range": "",
+            "effect": "Armor [[PL]]. Armor is repaired, never healed.",
+            "duration": "",
+            "damage": ""
+          },
+          {
+            "name": "Ember Breath",
+            "type": "Action",
+            "range": "Short",
+            "effect": "Short range cone. Each creature in it makes a Physical check or takes [[1d6]] Fire damage.",
+            "duration": "",
+            "damage": "Fire"
+          }
+        ]
+      },
+      {
+        "name": "Many-Claw Crab",
+        "pl": 6,
+        "size": "Medium",
+        "origin": "Malform",
+        "look": "A crab with six claws of mismatched sizes, each grasping on its own.",
+        "features": [
+          {
+            "name": "Grasping Claws",
+            "type": "Action",
+            "range": "Reach",
+            "effect": "Each creature within reach makes an Agility check or gains the Pinned condition until the end of its next turn.",
+            "duration": "Until end of its next turn",
+            "damage": ""
+          },
+          {
+            "name": "Mutant Hardiness",
+            "type": "Passive",
+            "range": "",
+            "effect": "Immune to Toxic damage.",
+            "duration": "",
+            "damage": ""
+          }
+        ]
+      },
+      {
+        "name": "Hollow Crab",
+        "pl": 6,
+        "size": "Medium",
+        "origin": "Void",
+        "look": "A crab-shaped hole in the shallows, its edges drinking the light.",
+        "features": [
+          {
+            "name": "Silent Scuttle",
+            "type": "Passive",
+            "range": "",
+            "effect": "Makes no sound and leaves no tracks. Immune to Thunder damage and the Deaf condition.",
+            "duration": "",
+            "damage": ""
+          },
+          {
+            "name": "Drinking Dark",
+            "type": "Action",
+            "range": "Short",
+            "effect": "Each creature within short range makes an Observation check or gains the Blind condition until the end of its next turn.",
+            "duration": "Until end of its next turn",
+            "damage": ""
+          }
+        ]
+      },
+      {
+        "name": "Tally Crab",
+        "pl": 7,
+        "size": "Medium",
+        "origin": "Vozian",
+        "damage_type": "Vozian",
+        "look": "A crab with ember eyes that clicks out a count of every debt owed to it.",
+        "features": [
+          {
+            "name": "Tally Claw",
+            "type": "Half Action",
+            "range": "",
+            "effect": "After a Pincer hits, the target makes a Spirit check or gains the Exposed condition until the end of its next turn.",
+            "duration": "Until end of its next turn",
+            "damage": ""
+          },
+          {
+            "name": "Sweet Click",
+            "type": "Action",
+            "range": "Short",
+            "effect": "One creature within short range makes a Spirit check or gains the Charmed condition until the end of its next turn.",
+            "duration": "Until end of its next turn",
+            "damage": ""
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "Crocodile",
+    "_group": "Reptile",
+    "origin": "Nature",
+    "size": "Medium",
+    "rarity": "common",
+    "environment": "Prime",
+    "behavior": "Territorial",
+    "description": "A low, armored river hunter that waits half-sunk for anything that comes to drink.",
+    "lore": "The river is calm right up to the moment it is not. The crocodile has been there the whole time.",
+    "motivation": "Ambushing prey at the water's edge",
+    "pl": 5,
+    "check_physical": 5,
+    "check_mental": 0,
+    "walk": 20,
+    "fly": 0,
+    "swim": 40,
+    "climb": 0,
+    "melee_attack": {
+      "name": "Bite (NPC, Medium)",
+      "equipped": true,
+      "damage": "1d6",
+      "damage_type": "Piercing"
+    },
+    "ranged_attack": {
+      "name": "",
+      "equipped": false,
+      "damage": "",
+      "damage_type": ""
+    },
+    "spell": {
+      "name": "",
+      "equipped": false,
+      "damage": "",
+      "damage_type": ""
+    },
+    "features": [
+      {
+        "name": "Hidden (Water)",
+        "type": "Special",
+        "range": "",
+        "effect": "If you remain motionless in or on water, creatures cannot distinguish you from the environment without succeeding on an Observation check.",
+        "duration": "",
+        "damage": ""
+      },
+      {
+        "name": "Clamp Jaws",
+        "type": "Half Action",
+        "range": "",
+        "effect": "After a Bite hits, the target makes a Physical check or gains the Pinned condition until the end of its next turn.",
+        "duration": "Until end of its next turn",
+        "damage": ""
+      }
+    ],
+    "art": "",
+    "emoji": "🐊",
+    "variations": [
+      {
+        "name": "Hatchling",
+        "pl": 2,
+        "size": "Small",
+        "look": "A forearm-long crocodile with a yellow stripe and a surprisingly serious bite."
+      },
+      {
+        "name": "Crocodile",
+        "pl": 5,
+        "size": "Medium",
+        "look": "A green-grey reptile as long as a rowboat, only its eyes and nostrils above the water."
+      },
+      {
+        "name": "Great Crocodile",
+        "pl": 9,
+        "size": "Large",
+        "look": "A scarred old crocodile as long as a barge, with a jaw that closes on a horse."
+      },
+      {
+        "name": "Titan Caiman",
+        "pl": 15,
+        "size": "Giant",
+        "look": "A drowned-log shape the size of a ship, said to be older than the town on its bank."
+      },
+      {
+        "name": "Glacier Croc",
+        "pl": 8,
+        "size": "Large",
+        "origin": "Elemental",
+        "damage_type": "Ice",
+        "look": "A crocodile in a hide of pale blue ice, breathing frost over the shallows.",
+        "features": [
+          {
+            "name": "Frozen Hide",
+            "type": "Passive",
+            "range": "",
+            "effect": "Armor [[PL]]. Armor is repaired, never healed. Immune to Ice damage.",
+            "duration": "",
+            "damage": ""
+          },
+          {
+            "name": "Ice Snap",
+            "type": "Half Action",
+            "range": "",
+            "effect": "After a Bite hits, the target makes a Physical check or gains the Slowed condition until the end of its next turn.",
+            "duration": "Until end of its next turn",
+            "damage": ""
+          }
+        ]
+      },
+      {
+        "name": "Storm Gator",
+        "pl": 7,
+        "size": "Medium",
+        "origin": "Elemental",
+        "damage_type": "Lightning",
+        "look": "A gator with a thunderhead glowing under its scales, the water around it prickling.",
+        "features": [
+          {
+            "name": "Charged Water",
+            "type": "Action",
+            "range": "Short",
+            "effect": "Each creature in water within short range makes a Physical check or takes [[1d6]] Lightning damage.",
+            "duration": "",
+            "damage": "Lightning"
+          },
+          {
+            "name": "Storm Hide",
+            "type": "Passive",
+            "range": "",
+            "effect": "Immune to Lightning damage.",
+            "duration": "",
+            "damage": ""
+          }
+        ]
+      },
+      {
+        "name": "Vitriol Croc",
+        "pl": 6,
+        "size": "Medium",
+        "origin": "Elemental",
+        "damage_type": "Acid",
+        "look": "A crocodile with green froth on its jaws and pitted, smoking mud where it has been.",
+        "features": [
+          {
+            "name": "Acid Spit",
+            "type": "Action",
+            "range": "Short",
+            "effect": "One creature within short range makes an Agility check or takes [[1d6]] Acid damage.",
+            "duration": "",
+            "damage": "Acid"
+          },
+          {
+            "name": "Etched Hide",
+            "type": "Passive",
+            "range": "",
+            "effect": "Immune to Acid damage.",
+            "duration": "",
+            "damage": ""
+          }
+        ]
+      },
+      {
+        "name": "Mana Croc",
+        "pl": 6,
+        "size": "Medium",
+        "origin": "Pure",
+        "look": "A crocodile whose scales shimmer as if lit from within by loose mana.",
+        "features": [
+          {
+            "name": "Mana Bite",
+            "type": "Passive",
+            "range": "",
+            "effect": "A creature hit by its Bite loses 1 Mana.",
+            "duration": "",
+            "damage": ""
+          }
+        ]
+      },
+      {
+        "name": "Dredger Croc",
+        "pl": 8,
+        "size": "Large",
+        "origin": "Tech",
+        "look": "A crocodile of riveted steel plate with a propeller tail and a bolted jaw.",
+        "features": [
+          {
+            "name": "Servo Frame",
+            "type": "Passive",
+            "range": "",
+            "effect": "Armor [[PL]]. Armor is repaired, never healed. Does not breathe.",
+            "duration": "",
+            "damage": ""
+          },
+          {
+            "name": "Hydro Thruster",
+            "type": "Half Action",
+            "range": "",
+            "effect": "Gain 20 ft of swim speed until the end of its next turn.",
+            "duration": "Until end of its next turn",
+            "damage": ""
+          }
+        ]
+      },
+      {
+        "name": "Rune Croc",
+        "pl": 7,
+        "size": "Medium",
+        "origin": "Arcane",
+        "look": "A crocodile with glowing runes along its spine that flare as it submerges.",
+        "features": [
+          {
+            "name": "Veiled Depths",
+            "type": "Action",
+            "range": "",
+            "effect": "Gain the Invisible condition until the end of its next turn.",
+            "duration": "Until end of its next turn",
+            "damage": ""
+          },
+          {
+            "name": "Arcane Eye",
+            "type": "Passive",
+            "range": "Short",
+            "effect": "Can see creatures with the Invisible condition within short range.",
+            "duration": "",
+            "damage": ""
+          }
+        ]
+      },
+      {
+        "name": "Quartz Croc",
+        "pl": 8,
+        "size": "Large",
+        "origin": "Crystal",
+        "look": "A crocodile whose back is a ridge of raw quartz spines.",
+        "features": [
+          {
+            "name": "Quartz Plates",
+            "type": "Passive",
+            "range": "",
+            "effect": "Armor [[PL]]. Armor is repaired, never healed.",
+            "duration": "",
+            "damage": ""
+          },
+          {
+            "name": "Shard Back",
+            "type": "Action",
+            "range": "",
+            "effect": "Until the end of its next turn, a creature that hits it in melee takes [[1d4]] Piercing damage.",
+            "duration": "Until end of its next turn",
+            "damage": "Piercing"
+          }
+        ]
+      },
+      {
+        "name": "Madjaw",
+        "pl": 6,
+        "size": "Medium",
+        "origin": "Chaos",
+        "look": "A crocodile with a crooked second jaw hinged where it should not be, laughing like a drowning man.",
+        "features": [
+          {
+            "name": "Wild Laugh",
+            "type": "Action",
+            "range": "Short",
+            "effect": "Each enemy within short range makes a Spirit check or gains the Confused condition until the end of its next turn.",
+            "duration": "Until end of its next turn",
+            "damage": ""
+          },
+          {
+            "name": "Thrash",
+            "type": "Half Action",
+            "range": "",
+            "effect": "Walk or swim up to 15 ft in a random direction. Its next Bite attack this turn has Advantage.",
+            "duration": "",
+            "damage": ""
+          }
+        ]
+      },
+      {
+        "name": "Aeon Croc",
+        "pl": 7,
+        "size": "Large",
+        "origin": "Chrono",
+        "look": "A crocodile with weathered scales older than the river and eyes that show a moment not yet here.",
+        "features": [
+          {
+            "name": "Slow Water",
+            "type": "Action",
+            "range": "Short",
+            "effect": "One creature within short range makes a Spirit check or gains the Slowed condition until the end of its next turn.",
+            "duration": "Until end of its next turn",
+            "damage": ""
+          },
+          {
+            "name": "Ancient Eyes",
+            "type": "Passive",
+            "range": "",
+            "effect": "Advantage on Observation checks.",
+            "duration": "",
+            "damage": ""
+          }
+        ]
+      },
+      {
+        "name": "Mummy Croc",
+        "pl": 6,
+        "size": "Medium",
+        "origin": "Death",
+        "damage_type": "Eclipse",
+        "look": "A crocodile of dry bandaged hide and a black tongue, risen from a temple pool.",
+        "features": [
+          {
+            "name": "Undeath",
+            "type": "Passive",
+            "range": "",
+            "effect": "Immune to Eclipse damage. Does not breathe, eat or sleep.",
+            "duration": "",
+            "damage": ""
+          },
+          {
+            "name": "Dry Wrappings",
+            "type": "Passive",
+            "range": "",
+            "effect": "Armor [[PL]]. Armor is repaired, never healed.",
+            "duration": "",
+            "damage": ""
+          }
+        ]
+      },
+      {
+        "name": "Temple Croc",
+        "pl": 7,
+        "size": "Large",
+        "origin": "Divine",
+        "damage_type": "Solar",
+        "look": "A gilded crocodile kept in a temple pool, its scales ringed in soft light.",
+        "features": [
+          {
+            "name": "Sacred Judgment",
+            "type": "Action",
+            "range": "Short",
+            "effect": "One creature within short range makes a Spirit check or gains the Stunned condition until the end of its next turn.",
+            "duration": "Until end of its next turn",
+            "damage": ""
+          },
+          {
+            "name": "Pure Scales",
+            "type": "Passive",
+            "range": "",
+            "effect": "Immune to the Fear and Charmed conditions.",
+            "duration": "",
+            "damage": ""
+          }
+        ]
+      },
+      {
+        "name": "Drake Croc",
+        "pl": 10,
+        "size": "Large",
+        "origin": "Dragon",
+        "look": "A crocodile with swept-back horns and scales to the snout, venting smoke from its nostrils.",
+        "features": [
+          {
+            "name": "Scaled Hide",
+            "type": "Passive",
+            "range": "",
+            "effect": "Armor [[PL]]. Armor is repaired, never healed.",
+            "duration": "",
+            "damage": ""
+          },
+          {
+            "name": "Ember Breath",
+            "type": "Action",
+            "range": "Short",
+            "effect": "Short range cone. Each creature in it makes a Physical check or takes [[1d6]] Fire damage.",
+            "duration": "",
+            "damage": "Fire"
+          }
+        ]
+      },
+      {
+        "name": "Twin-Head Gator",
+        "pl": 7,
+        "size": "Medium",
+        "origin": "Malform",
+        "look": "A gator with a second head grown from its shoulder, snapping on its own.",
+        "features": [
+          {
+            "name": "Twin Jaws",
+            "type": "Half Action",
+            "range": "",
+            "effect": "After a Bite hits, a second head bites the same target, who makes a Survival check or gains the Bleeding condition until the end of its next turn.",
+            "duration": "Until end of its next turn",
+            "damage": ""
+          },
+          {
+            "name": "Mutant Hardiness",
+            "type": "Passive",
+            "range": "",
+            "effect": "Immune to Toxic damage.",
+            "duration": "",
+            "damage": ""
+          }
+        ]
+      },
+      {
+        "name": "Black-Water Croc",
+        "pl": 7,
+        "size": "Large",
+        "origin": "Void",
+        "look": "A crocodile of still black water with no eyes and a mouth that holds only dark.",
+        "features": [
+          {
+            "name": "Swallowing Dark",
+            "type": "Action",
+            "range": "Short",
+            "effect": "Each creature within short range makes an Observation check or gains the Blind condition until the end of its next turn.",
+            "duration": "Until end of its next turn",
+            "damage": ""
+          },
+          {
+            "name": "Silent Wake",
+            "type": "Passive",
+            "range": "",
+            "effect": "Makes no sound. Immune to Thunder damage and the Deaf condition.",
+            "duration": "",
+            "damage": ""
+          }
+        ]
+      },
+      {
+        "name": "Toll Croc",
+        "pl": 8,
+        "size": "Large",
+        "origin": "Vozian",
+        "damage_type": "Vozian",
+        "look": "A crocodile with ember eyes that waits at the ford and names its price.",
+        "features": [
+          {
+            "name": "Toll Mark",
+            "type": "Half Action",
+            "range": "",
+            "effect": "After a Bite hits, the target gains the Exposed condition until the end of its next turn.",
+            "duration": "Until end of its next turn",
+            "damage": ""
+          },
+          {
+            "name": "Fair Offer",
+            "type": "Action",
+            "range": "Short",
+            "effect": "One creature within short range makes a Spirit check or gains the Charmed condition until the end of its next turn.",
+            "duration": "Until end of its next turn",
+            "damage": ""
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "Scorpion",
+    "_group": "Insect",
+    "origin": "Nature",
+    "size": "Small",
+    "rarity": "common",
+    "environment": "Prime",
+    "behavior": "Territorial",
+    "description": "A pale armored hunter with raised pincers and a curled tail.",
+    "lore": "The desert hides things under every stone. The scorpion is the one that hides back.",
+    "motivation": "Hunting from a burrow in the sand",
+    "pl": 3,
+    "check_physical": 3,
+    "check_mental": 0,
+    "walk": 30,
+    "fly": 0,
+    "swim": 0,
+    "climb": 0,
+    "melee_attack": {
+      "name": "Sting (NPC, Small)",
+      "equipped": true,
+      "damage": "1d4",
+      "damage_type": "Piercing"
+    },
+    "ranged_attack": {
+      "name": "",
+      "equipped": false,
+      "damage": "",
+      "damage_type": ""
+    },
+    "spell": {
+      "name": "",
+      "equipped": false,
+      "damage": "",
+      "damage_type": ""
+    },
+    "features": [
+      {
+        "name": "Chitin",
+        "type": "Passive",
+        "range": "",
+        "effect": "Armor [[PL]]. Armor is repaired, never healed.",
+        "duration": "",
+        "damage": ""
+      },
+      {
+        "name": "Venom Sting",
+        "type": "Half Action",
+        "range": "",
+        "effect": "After a Sting hits, the target makes a Survival check or takes [[1d4]] Toxic damage and gains the Slowed condition until the end of its next turn.",
+        "duration": "Until end of its next turn",
+        "damage": "Toxic"
+      }
+    ],
+    "art": "",
+    "emoji": "🦂",
+    "variations": [
+      {
+        "name": "Scorplet",
+        "pl": 1,
+        "size": "Tiny",
+        "look": "A finger-length scorpion, pale as bone, that clings to the underside of rocks."
+      },
+      {
+        "name": "Scorpion",
+        "pl": 3,
+        "size": "Small",
+        "look": "A palm-sized desert scorpion with a pale shell and a tail held high."
+      },
+      {
+        "name": "Great Scorpion",
+        "pl": 9,
+        "size": "Large",
+        "look": "A scorpion as long as a spear, its tail striking over the heads of a caravan guard."
+      },
+      {
+        "name": "Titan Scorpion",
+        "pl": 15,
+        "size": "Giant",
+        "look": "A black-shelled titan that rises out of a dune with a tail like a siege engine."
+      },
+      {
+        "name": "Cinder Scorpion",
+        "pl": 6,
+        "size": "Medium",
+        "origin": "Elemental",
+        "damage_type": "Fire",
+        "look": "A scorpion of dark ash-crust with an ember glow under its seams.",
+        "features": [
+          {
+            "name": "Searing Sting",
+            "type": "Action",
+            "range": "Reach",
+            "effect": "One creature within reach makes an Agility check or takes [[1d6]] Fire damage.",
+            "duration": "",
+            "damage": "Fire"
+          },
+          {
+            "name": "Cinder Shell",
+            "type": "Passive",
+            "range": "",
+            "effect": "Immune to Fire damage.",
+            "duration": "",
+            "damage": ""
+          }
+        ]
+      },
+      {
+        "name": "Frost Scorpion",
+        "pl": 6,
+        "size": "Medium",
+        "origin": "Elemental",
+        "damage_type": "Ice",
+        "look": "A scorpion of clear blue ice, its tail dripping cold.",
+        "features": [
+          {
+            "name": "Rime Sting",
+            "type": "Half Action",
+            "range": "",
+            "effect": "After a Sting hits, the target makes a Physical check or gains the Pinned condition until the end of its next turn, frozen to the ground.",
+            "duration": "Until end of its next turn",
+            "damage": ""
+          },
+          {
+            "name": "Ice Shell",
+            "type": "Passive",
+            "range": "",
+            "effect": "Immune to Ice damage.",
+            "duration": "",
+            "damage": ""
+          }
+        ]
+      },
+      {
+        "name": "Thunder Scorpion",
+        "pl": 7,
+        "size": "Medium",
+        "origin": "Elemental",
+        "damage_type": "Thunder",
+        "look": "A scorpion whose tail cracks like a whip, a rumble following each strike.",
+        "features": [
+          {
+            "name": "Thunder Tail",
+            "type": "Action",
+            "range": "Reach",
+            "effect": "Each creature within reach makes a Physical check or takes [[1d6]] Thunder damage and gains the Deaf condition until the end of its next turn.",
+            "duration": "Until end of its next turn",
+            "damage": "Thunder"
+          },
+          {
+            "name": "Rumbling Shell",
+            "type": "Passive",
+            "range": "",
+            "effect": "Immune to Thunder damage.",
+            "duration": "",
+            "damage": ""
+          }
+        ]
+      },
+      {
+        "name": "Mana Scorpion",
+        "pl": 5,
+        "size": "Small",
+        "origin": "Pure",
+        "look": "A scorpion with a faintly glowing tail tip.",
+        "features": [
+          {
+            "name": "Mana Sting",
+            "type": "Passive",
+            "range": "",
+            "effect": "A creature hit by its Sting loses 1 Mana.",
+            "duration": "",
+            "damage": ""
+          }
+        ]
+      },
+      {
+        "name": "Clockwork Scorpion",
+        "pl": 7,
+        "size": "Medium",
+        "origin": "Tech",
+        "look": "A scorpion of brass plates with a pneumatic tail and a ticking engine under its shell.",
+        "features": [
+          {
+            "name": "Servo Frame",
+            "type": "Passive",
+            "range": "",
+            "effect": "Armor [[PL]]. Armor is repaired, never healed. Does not breathe.",
+            "duration": "",
+            "damage": ""
+          },
+          {
+            "name": "Piston Sting",
+            "type": "Action",
+            "range": "Reach",
+            "effect": "One creature within reach makes a Physical check or gains the Prone condition.",
+            "duration": "",
+            "damage": ""
+          }
+        ]
+      },
+      {
+        "name": "Rune Scorpion",
+        "pl": 6,
+        "size": "Small",
+        "origin": "Arcane",
+        "look": "A scorpion with glowing runes down the length of its tail.",
+        "features": [
+          {
+            "name": "Rune Tail",
+            "type": "Action",
+            "range": "Short",
+            "effect": "One creature within short range makes a Spirit check or takes [[1d6]] Psychic damage.",
+            "duration": "",
+            "damage": "Psychic"
+          },
+          {
+            "name": "Sigil Shell",
+            "type": "Passive",
+            "range": "",
+            "effect": "Immune to the Confused condition.",
+            "duration": "",
+            "damage": ""
+          }
+        ]
+      },
+      {
+        "name": "Glass Scorpion",
+        "pl": 7,
+        "size": "Medium",
+        "origin": "Crystal",
+        "look": "A scorpion of clear glass whose faceted tail throws light in every direction.",
+        "features": [
+          {
+            "name": "Glass Carapace",
+            "type": "Passive",
+            "range": "",
+            "effect": "Armor [[PL]]. Armor is repaired, never healed.",
+            "duration": "",
+            "damage": ""
+          },
+          {
+            "name": "Refracted Light",
+            "type": "Action",
+            "range": "Short",
+            "effect": "Each creature within short range makes an Observation check or gains the Blind condition until the end of its next turn.",
+            "duration": "Until end of its next turn",
+            "damage": ""
+          }
+        ]
+      },
+      {
+        "name": "Two-Tail Scorpion",
+        "pl": 6,
+        "size": "Medium",
+        "origin": "Chaos",
+        "look": "A scorpion with a tail on each end, each as eager as the other.",
+        "features": [
+          {
+            "name": "Wild Venom",
+            "type": "Action",
+            "range": "Reach",
+            "effect": "One creature within reach makes a Survival check. On a failure, roll [[1d4]]: 1 Slowed, 2 Confused, 3 Blind, 4 Fear, until the end of its next turn.",
+            "duration": "Until end of its next turn",
+            "damage": ""
+          }
+        ]
+      },
+      {
+        "name": "Sandglass Scorpion",
+        "pl": 7,
+        "size": "Medium",
+        "origin": "Chrono",
+        "look": "A scorpion with a sandglass in its tail where the sand falls upward.",
+        "features": [
+          {
+            "name": "Time Venom",
+            "type": "Action",
+            "range": "Reach",
+            "effect": "One creature within reach makes a Spirit check or gains the Slowed condition until the end of its next turn.",
+            "duration": "Until end of its next turn",
+            "damage": ""
+          },
+          {
+            "name": "Rewind Scuttle",
+            "type": "Half Action",
+            "range": "",
+            "effect": "Walk back to where it stood at the start of its turn.",
+            "duration": "",
+            "damage": ""
+          }
+        ]
+      },
+      {
+        "name": "Grave Scorpion",
+        "pl": 5,
+        "size": "Small",
+        "origin": "Death",
+        "damage_type": "Eclipse",
+        "look": "A scorpion of yellowed bone with a cold glow in its sockets.",
+        "features": [
+          {
+            "name": "Undeath",
+            "type": "Passive",
+            "range": "",
+            "effect": "Immune to Eclipse damage. Does not breathe, eat or sleep.",
+            "duration": "",
+            "damage": ""
+          },
+          {
+            "name": "Wasting Sting",
+            "type": "Half Action",
+            "range": "",
+            "effect": "After a Sting hits, the target makes a Survival check or gains the Bleeding condition until the end of its next turn.",
+            "duration": "Until end of its next turn",
+            "damage": ""
+          }
+        ]
+      },
+      {
+        "name": "Sun Scorpion",
+        "pl": 7,
+        "size": "Medium",
+        "origin": "Divine",
+        "damage_type": "Solar",
+        "look": "A golden scorpion in a halo of heat shimmer, its tail like a bright needle.",
+        "features": [
+          {
+            "name": "Judging Sting",
+            "type": "Action",
+            "range": "Reach",
+            "effect": "One creature within reach makes a Spirit check or takes [[1d6]] Solar damage.",
+            "duration": "",
+            "damage": "Solar"
+          },
+          {
+            "name": "Pure Chitin",
+            "type": "Passive",
+            "range": "",
+            "effect": "Immune to the Fear and Charmed conditions.",
+            "duration": "",
+            "damage": ""
+          }
+        ]
+      },
+      {
+        "name": "Wyrm Scorpion",
+        "pl": 10,
+        "size": "Large",
+        "origin": "Dragon",
+        "look": "A scorpion with scaled pincers and a smoking tail, its stinger glowing like a coal.",
+        "features": [
+          {
+            "name": "Scaled Hide",
+            "type": "Passive",
+            "range": "",
+            "effect": "Armor [[PL]]. Armor is repaired, never healed.",
+            "duration": "",
+            "damage": ""
+          },
+          {
+            "name": "Ember Breath",
+            "type": "Action",
+            "range": "Short",
+            "effect": "Short range cone. Each creature in it makes a Physical check or takes [[1d6]] Fire damage.",
+            "duration": "",
+            "damage": "Fire"
+          }
+        ]
+      },
+      {
+        "name": "Seven-Tail Scorpion",
+        "pl": 6,
+        "size": "Medium",
+        "origin": "Malform",
+        "look": "A scorpion with seven tails, each tipped with a stinger and each jerking on its own.",
+        "features": [
+          {
+            "name": "Stinger Barrage",
+            "type": "Action",
+            "range": "Reach",
+            "effect": "Each creature within reach makes an Agility check or takes [[1d4]] Toxic damage.",
+            "duration": "",
+            "damage": "Toxic"
+          },
+          {
+            "name": "Mutant Hardiness",
+            "type": "Passive",
+            "range": "",
+            "effect": "Immune to Toxic damage.",
+            "duration": "",
+            "damage": ""
+          }
+        ]
+      },
+      {
+        "name": "Hollow Scorpion",
+        "pl": 6,
+        "size": "Medium",
+        "origin": "Void",
+        "look": "A scorpion outline in empty air, its tail drawing the light into a point.",
+        "features": [
+          {
+            "name": "Slip Between",
+            "type": "Action",
+            "range": "",
+            "effect": "Gain the Intangible condition until the end of its next turn.",
+            "duration": "Until end of its next turn",
+            "damage": ""
+          },
+          {
+            "name": "Silent Scuttle",
+            "type": "Passive",
+            "range": "",
+            "effect": "Makes no sound. Immune to Thunder damage and the Deaf condition.",
+            "duration": "",
+            "damage": ""
+          }
+        ]
+      },
+      {
+        "name": "Contract Scorpion",
+        "pl": 7,
+        "size": "Medium",
+        "origin": "Vozian",
+        "damage_type": "Vozian",
+        "look": "A scorpion with ember eyes and a stinger that drips as if it signs a name.",
+        "features": [
+          {
+            "name": "Contract Sting",
+            "type": "Half Action",
+            "range": "",
+            "effect": "After a Sting hits, the target gains the Exposed condition until the end of its next turn.",
+            "duration": "Until end of its next turn",
+            "damage": ""
+          },
+          {
+            "name": "Honeyed Warning",
+            "type": "Action",
+            "range": "Short",
+            "effect": "One creature within short range makes a Spirit check or gains the Charmed condition until the end of its next turn.",
+            "duration": "Until end of its next turn",
+            "damage": ""
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "Bee",
+    "_group": "Insect",
+    "origin": "Nature",
+    "size": "Small",
+    "rarity": "common",
+    "environment": "Prime, Fey",
+    "behavior": "Aggressive",
+    "description": "A fur-banded flyer the size of a fist that defends its hive without fear.",
+    "lore": "A hive is one mind in a thousand bodies. Where there is one bee, the rest are listening.",
+    "motivation": "Defending the hive",
+    "pl": 3,
+    "check_physical": 2,
+    "check_mental": 1,
+    "walk": 10,
+    "fly": 40,
+    "swim": 0,
+    "climb": 0,
+    "melee_attack": {
+      "name": "Sting (NPC, Small)",
+      "equipped": true,
+      "damage": "1d4",
+      "damage_type": "Piercing"
+    },
+    "ranged_attack": {
+      "name": "",
+      "equipped": false,
+      "damage": "",
+      "damage_type": ""
+    },
+    "spell": {
+      "name": "",
+      "equipped": false,
+      "damage": "",
+      "damage_type": ""
+    },
+    "features": [
+      {
+        "name": "Venomous Sting",
+        "type": "Half Action",
+        "range": "",
+        "effect": "After a Sting hits, the target makes a Survival check or takes [[1d4]] Toxic damage.",
+        "duration": "",
+        "damage": "Toxic"
+      },
+      {
+        "name": "Hive Mind",
+        "type": "Passive",
+        "range": "Reach",
+        "effect": "+1 to attacks for each ally within reach of the target.",
+        "duration": "",
+        "damage": ""
+      }
+    ],
+    "art": "",
+    "emoji": "🐝",
+    "variations": [
+      {
+        "name": "Bee Swarm",
+        "pl": 3,
+        "size": "Tiny",
+        "look": "A humming cloud of bees that moves as one.",
+        "features": [
+          {
+            "name": "Swarm",
+            "type": "Passive",
+            "range": "Reach",
+            "effect": "One token is the whole swarm. It fills a reach range area and can move through other creatures. Immune to the Prone, Pinned and Constrained conditions. Single-target attacks deal half damage to it; area attacks deal full damage. Below half health, its attacks deal half damage.",
+            "duration": "",
+            "damage": ""
+          },
+          {
+            "name": "Stinging Cloud",
+            "type": "Action",
+            "range": "Reach",
+            "effect": "Each creature within reach makes an Agility check or takes [[1d4]] Piercing damage.",
+            "duration": "",
+            "damage": "Piercing"
+          }
+        ]
+      },
+      {
+        "name": "Worker Bee",
+        "pl": 3,
+        "size": "Small",
+        "look": "A fur-banded bee the size of a fist, flying low and fast."
+      },
+      {
+        "name": "Giant Bee",
+        "pl": 5,
+        "size": "Medium",
+        "look": "A bee as large as a hound, its stinger as long as a dagger."
+      },
+      {
+        "name": "Queen Bee",
+        "pl": 9,
+        "size": "Large",
+        "look": "A pale, heavy queen attended by a cloud of workers, her stinger dripping gold.",
+        "features": [
+          {
+            "name": "Summon Bee Swarm (PL 9)",
+            "type": "Action",
+            "range": "",
+            "effect": "summon [[1d4]] PL3 [Bee Swarm]",
+            "duration": "",
+            "damage": ""
+          },
+          {
+            "name": "Royal Pheromone",
+            "type": "Action",
+            "range": "Short",
+            "effect": "Each ally within short range gains +1 to attacks until the end of its next turn.",
+            "duration": "Until end of its next turn",
+            "damage": ""
+          }
+        ]
+      },
+      {
+        "name": "Cinder Bee",
+        "pl": 5,
+        "size": "Small",
+        "origin": "Elemental",
+        "damage_type": "Fire",
+        "look": "A bee of glowing amber with sparks falling from its wings.",
+        "features": [
+          {
+            "name": "Scorching Sting",
+            "type": "Half Action",
+            "range": "",
+            "effect": "After a Sting hits, the target takes [[1d4]] Fire damage.",
+            "duration": "",
+            "damage": "Fire"
+          },
+          {
+            "name": "Burning Wings",
+            "type": "Passive",
+            "range": "",
+            "effect": "Immune to Fire damage.",
+            "duration": "",
+            "damage": ""
+          }
+        ]
+      },
+      {
+        "name": "Frost Bee",
+        "pl": 5,
+        "size": "Small",
+        "origin": "Elemental",
+        "damage_type": "Ice",
+        "look": "A pale bee trailing a cold breath, honey frozen on its legs.",
+        "features": [
+          {
+            "name": "Numbing Sting",
+            "type": "Half Action",
+            "range": "",
+            "effect": "After a Sting hits, the target makes a Physical check or gains the Slowed condition until the end of its next turn.",
+            "duration": "Until end of its next turn",
+            "damage": ""
+          },
+          {
+            "name": "Winter Hive",
+            "type": "Passive",
+            "range": "",
+            "effect": "Immune to Ice damage.",
+            "duration": "",
+            "damage": ""
+          }
+        ]
+      },
+      {
+        "name": "Storm Bee",
+        "pl": 6,
+        "size": "Small",
+        "origin": "Elemental",
+        "damage_type": "Lightning",
+        "look": "A bee with a charge crawling over its fur, its buzz crackling like a struck wire.",
+        "features": [
+          {
+            "name": "Arc Buzz",
+            "type": "Action",
+            "range": "Short",
+            "effect": "One creature within short range makes an Agility check or takes [[1d6]] Lightning damage.",
+            "duration": "",
+            "damage": "Lightning"
+          },
+          {
+            "name": "Storm Fur",
+            "type": "Passive",
+            "range": "",
+            "effect": "Immune to Lightning damage.",
+            "duration": "",
+            "damage": ""
+          }
+        ]
+      },
+      {
+        "name": "Mana Bee",
+        "pl": 5,
+        "size": "Small",
+        "origin": "Pure",
+        "look": "A bee dusted with glowing pollen of loose mana.",
+        "features": [
+          {
+            "name": "Mana Sting",
+            "type": "Passive",
+            "range": "",
+            "effect": "A creature hit by its Sting loses 1 Mana.",
+            "duration": "",
+            "damage": ""
+          },
+          {
+            "name": "Mana Honey",
+            "type": "Action",
+            "range": "Reach",
+            "effect": "One ally within reach regains 1 Mana.",
+            "duration": "",
+            "damage": ""
+          }
+        ]
+      },
+      {
+        "name": "Drone Bee",
+        "pl": 7,
+        "size": "Small",
+        "origin": "Tech",
+        "look": "A bee of brass and glass with a rotor hum and a single needle.",
+        "features": [
+          {
+            "name": "Servo Frame",
+            "type": "Passive",
+            "range": "",
+            "effect": "Armor [[PL]]. Armor is repaired, never healed. Does not breathe.",
+            "duration": "",
+            "damage": ""
+          },
+          {
+            "name": "Swarm Relay",
+            "type": "Action",
+            "range": "Long",
+            "effect": "Mark a creature within long range. Allies gain +1 to attacks against it until the end of its next turn.",
+            "duration": "Until end of its next turn",
+            "damage": ""
+          }
+        ]
+      },
+      {
+        "name": "Rune Bee",
+        "pl": 6,
+        "size": "Small",
+        "origin": "Arcane",
+        "look": "A bee with glowing runes on its abdomen, humming a spell.",
+        "features": [
+          {
+            "name": "Humming Hex",
+            "type": "Action",
+            "range": "Short",
+            "effect": "One creature within short range makes a Spirit check or gains the Confused condition until the end of its next turn.",
+            "duration": "Until end of its next turn",
+            "damage": ""
+          },
+          {
+            "name": "Spell Hum",
+            "type": "Action",
+            "range": "Short",
+            "effect": "Each ally within short range gains Advantage on its next spell attack check.",
+            "duration": "",
+            "damage": ""
+          }
+        ]
+      },
+      {
+        "name": "Amber Bee",
+        "pl": 6,
+        "size": "Small",
+        "origin": "Crystal",
+        "look": "A bee set in living amber, its wings still beating inside the glass.",
+        "features": [
+          {
+            "name": "Amber Shell",
+            "type": "Passive",
+            "range": "",
+            "effect": "Armor [[PL]]. Armor is repaired, never healed.",
+            "duration": "",
+            "damage": ""
+          },
+          {
+            "name": "Sticky Amber",
+            "type": "Action",
+            "range": "Short",
+            "effect": "One creature within short range makes a Physical check or gains the Pinned condition until the end of its next turn.",
+            "duration": "Until end of its next turn",
+            "damage": ""
+          }
+        ]
+      },
+      {
+        "name": "Mad Hive Bee",
+        "pl": 5,
+        "size": "Small",
+        "origin": "Chaos",
+        "look": "A bee that buzzes backward and stings its own hive.",
+        "features": [
+          {
+            "name": "Wild Buzz",
+            "type": "Action",
+            "range": "Short",
+            "effect": "Each enemy within short range makes a Spirit check or gains the Confused condition until the end of its next turn.",
+            "duration": "Until end of its next turn",
+            "damage": ""
+          },
+          {
+            "name": "Erratic Flight",
+            "type": "Half Action",
+            "range": "",
+            "effect": "Fly up to 20 ft in a random direction. Its next Sting attack this turn has Advantage.",
+            "duration": "",
+            "damage": ""
+          }
+        ]
+      },
+      {
+        "name": "Hour Bee",
+        "pl": 6,
+        "size": "Small",
+        "origin": "Chrono",
+        "look": "A bee with a sundial pattern on its back, its buzz ticking out of step.",
+        "features": [
+          {
+            "name": "Slow Honey",
+            "type": "Action",
+            "range": "Short",
+            "effect": "One creature within short range makes a Spirit check or gains the Slowed condition until the end of its next turn.",
+            "duration": "Until end of its next turn",
+            "damage": ""
+          },
+          {
+            "name": "Quickened Buzz",
+            "type": "Half Action",
+            "range": "",
+            "effect": "Gain 15 ft of fly speed until the end of its next turn.",
+            "duration": "Until end of its next turn",
+            "damage": ""
+          }
+        ]
+      },
+      {
+        "name": "Carrion Bee",
+        "pl": 5,
+        "size": "Small",
+        "origin": "Death",
+        "damage_type": "Eclipse",
+        "look": "A bee with a skull pattern on its glossy black husk, the hive spilling out of a ribcage.",
+        "features": [
+          {
+            "name": "Undeath",
+            "type": "Passive",
+            "range": "",
+            "effect": "Immune to Eclipse damage. Does not breathe, eat or sleep.",
+            "duration": "",
+            "damage": ""
+          },
+          {
+            "name": "Death's-Head Drone",
+            "type": "Action",
+            "range": "Short",
+            "effect": "Each enemy within short range makes a Spirit check or gains the Fear condition until the end of its next turn.",
+            "duration": "Until end of its next turn",
+            "damage": ""
+          }
+        ]
+      },
+      {
+        "name": "Sunhoney Bee",
+        "pl": 6,
+        "size": "Small",
+        "origin": "Divine",
+        "damage_type": "Solar",
+        "look": "A golden bee ringed in soft light, leaving drops of honey that mend.",
+        "features": [
+          {
+            "name": "Healing Honey",
+            "type": "Action",
+            "range": "Short",
+            "effect": "One ally within short range regains [[1d6]] healing.",
+            "duration": "",
+            "damage": ""
+          },
+          {
+            "name": "Blessed Hive",
+            "type": "Passive",
+            "range": "",
+            "effect": "Immune to the Fear condition.",
+            "duration": "",
+            "damage": ""
+          }
+        ]
+      },
+      {
+        "name": "Wyrm Bee",
+        "pl": 9,
+        "size": "Medium",
+        "origin": "Dragon",
+        "look": "A bee as big as a hound with scaled wings and a throat that smokes between buzzes.",
+        "features": [
+          {
+            "name": "Scaled Hide",
+            "type": "Passive",
+            "range": "",
+            "effect": "Armor [[PL]]. Armor is repaired, never healed.",
+            "duration": "",
+            "damage": ""
+          },
+          {
+            "name": "Ember Breath",
+            "type": "Action",
+            "range": "Short",
+            "effect": "Short range cone. Each creature in it makes a Physical check or takes [[1d6]] Fire damage.",
+            "duration": "",
+            "damage": "Fire"
+          }
+        ]
+      },
+      {
+        "name": "Wrongbee",
+        "pl": 6,
+        "size": "Small",
+        "origin": "Malform",
+        "look": "A bee with a stinger at both ends and wings that grew from the wrong side.",
+        "features": [
+          {
+            "name": "Second Sting",
+            "type": "Half Action",
+            "range": "",
+            "effect": "After a Sting hits, another sting hits the same target, who makes a Survival check or gains the Bleeding condition until the end of its next turn.",
+            "duration": "Until end of its next turn",
+            "damage": ""
+          },
+          {
+            "name": "Mutant Hardiness",
+            "type": "Passive",
+            "range": "",
+            "effect": "Immune to Toxic damage.",
+            "duration": "",
+            "damage": ""
+          }
+        ]
+      },
+      {
+        "name": "Hollow Bee",
+        "pl": 6,
+        "size": "Small",
+        "origin": "Void",
+        "look": "A bee-shaped gap in the air that hums at a pitch you feel rather than hear.",
+        "features": [
+          {
+            "name": "Hollow Hum",
+            "type": "Action",
+            "range": "Short",
+            "effect": "Each creature within short range makes a Spirit check or gains the Confused condition until the end of its next turn.",
+            "duration": "Until end of its next turn",
+            "damage": ""
+          },
+          {
+            "name": "Silent Wings",
+            "type": "Passive",
+            "range": "",
+            "effect": "Makes no sound. Immune to Thunder damage and the Deaf condition.",
+            "duration": "",
+            "damage": ""
+          }
+        ]
+      },
+      {
+        "name": "Honeyed Pact Bee",
+        "pl": 7,
+        "size": "Small",
+        "origin": "Vozian",
+        "damage_type": "Vozian",
+        "look": "A bee dripping dark red nectar that pools into whispered promises.",
+        "features": [
+          {
+            "name": "Sweet Offer",
+            "type": "Action",
+            "range": "Short",
+            "effect": "One creature within short range makes a Spirit check or gains the Charmed condition until the end of its next turn.",
+            "duration": "Until end of its next turn",
+            "damage": ""
+          },
+          {
+            "name": "Pact Sting",
+            "type": "Half Action",
+            "range": "",
+            "effect": "After a Sting hits, the target gains the Exposed condition until the end of its next turn.",
+            "duration": "Until end of its next turn",
+            "damage": ""
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "Octopus",
+    "_group": "Aquatic",
+    "origin": "Nature",
+    "size": "Medium",
+    "rarity": "common",
+    "environment": "Prime",
+    "behavior": "Solitary",
+    "description": "A boneless, eight-armed hunter that melts into the reef until it strikes.",
+    "lore": "Sailors say the octopus is the cleverest thing in the sea and the only one that is not afraid of them.",
+    "motivation": "Hunting from a den among the rocks",
+    "pl": 5,
+    "check_physical": 3,
+    "check_mental": 2,
+    "walk": 10,
+    "fly": 0,
+    "swim": 40,
+    "climb": 20,
+    "melee_attack": {
+      "name": "Tentacle (NPC, Medium)",
+      "equipped": true,
+      "damage": "1d6",
+      "damage_type": "Impact"
+    },
+    "ranged_attack": {
+      "name": "",
+      "equipped": false,
+      "damage": "",
+      "damage_type": ""
+    },
+    "spell": {
+      "name": "",
+      "equipped": false,
+      "damage": "",
+      "damage_type": ""
+    },
+    "features": [
+      {
+        "name": "Hidden (Reef)",
+        "type": "Special",
+        "range": "",
+        "effect": "If you remain motionless in or on rock or coral, creatures cannot distinguish you from the environment without succeeding on an Observation check.",
+        "duration": "",
+        "damage": ""
+      },
+      {
+        "name": "Ink Cloud",
+        "type": "Action",
+        "range": "Short",
+        "effect": "Each creature within short range makes an Observation check or gains the Blind condition until the end of its next turn.",
+        "duration": "Until end of its next turn",
+        "damage": ""
+      },
+      {
+        "name": "Constricting Arms",
+        "type": "Half Action",
+        "range": "",
+        "effect": "After a Tentacle hits, the target makes a Physical check or gains the Pinned condition until the end of its next turn.",
+        "duration": "Until end of its next turn",
+        "damage": ""
+      }
+    ],
+    "art": "",
+    "emoji": "🐙",
+    "variations": [
+      {
+        "name": "Reef Octopus",
+        "pl": 3,
+        "size": "Small",
+        "look": "A fist-sized octopus that changes color faster than the eye can follow."
+      },
+      {
+        "name": "Octopus",
+        "pl": 5,
+        "size": "Medium",
+        "look": "A mottled, eight-armed hunter that pours itself through a crack in the rock."
+      },
+      {
+        "name": "Great Octopus",
+        "pl": 9,
+        "size": "Large",
+        "look": "A cart-sized octopus whose arms could wrap a rowboat."
+      },
+      {
+        "name": "Kraken",
+        "pl": 15,
+        "size": "Giant",
+        "look": "A vast, many-armed horror that rises under a ship and takes it down by the mast.",
+        "features": [
+          {
+            "name": "Tentacle Storm",
+            "type": "Action",
+            "range": "Reach",
+            "effect": "Each creature within reach makes an Agility check or gains the Prone condition until the end of its next turn.",
+            "duration": "Until end of its next turn",
+            "damage": ""
+          }
+        ],
+        "emoji": "🦑"
+      },
+      {
+        "name": "Storm Octopus",
+        "pl": 7,
+        "size": "Medium",
+        "origin": "Elemental",
+        "damage_type": "Lightning",
+        "look": "An octopus lit by blue arcs that crawl along its arms.",
+        "features": [
+          {
+            "name": "Arc Arms",
+            "type": "Action",
+            "range": "Reach",
+            "effect": "One creature within reach makes an Agility check or takes [[1d6]] Lightning damage.",
+            "duration": "",
+            "damage": "Lightning"
+          },
+          {
+            "name": "Grounded Skin",
+            "type": "Passive",
+            "range": "",
+            "effect": "Immune to Lightning damage.",
+            "duration": "",
+            "damage": ""
+          }
+        ]
+      },
+      {
+        "name": "Glacial Octopus",
+        "pl": 9,
+        "size": "Large",
+        "origin": "Elemental",
+        "damage_type": "Ice",
+        "look": "An octopus of pale blue ice, drifting cold currents ahead of it.",
+        "features": [
+          {
+            "name": "Frozen Grasp",
+            "type": "Half Action",
+            "range": "",
+            "effect": "After a Tentacle hits, the target makes a Physical check or gains the Slowed condition until the end of its next turn.",
+            "duration": "Until end of its next turn",
+            "damage": ""
+          },
+          {
+            "name": "Ice Skin",
+            "type": "Passive",
+            "range": "",
+            "effect": "Immune to Ice damage.",
+            "duration": "",
+            "damage": ""
+          }
+        ]
+      },
+      {
+        "name": "Caustic Octopus",
+        "pl": 6,
+        "size": "Medium",
+        "origin": "Elemental",
+        "damage_type": "Acid",
+        "look": "An octopus with sickly green mottling, its ink hissing where it lands.",
+        "features": [
+          {
+            "name": "Caustic Ink",
+            "type": "Action",
+            "range": "Short",
+            "effect": "Each creature within short range makes an Agility check or takes [[1d6]] Acid damage.",
+            "duration": "",
+            "damage": "Acid"
+          },
+          {
+            "name": "Etched Skin",
+            "type": "Passive",
+            "range": "",
+            "effect": "Immune to Acid damage.",
+            "duration": "",
+            "damage": ""
+          }
+        ]
+      },
+      {
+        "name": "Mana Octopus",
+        "pl": 6,
+        "size": "Medium",
+        "origin": "Pure",
+        "look": "An octopus whose suckers glow with a pale, steady light.",
+        "features": [
+          {
+            "name": "Mana Grasp",
+            "type": "Passive",
+            "range": "",
+            "effect": "A creature hit by its Tentacle loses 1 Mana.",
+            "duration": "",
+            "damage": ""
+          }
+        ]
+      },
+      {
+        "name": "Clockwork Octopus",
+        "pl": 8,
+        "size": "Medium",
+        "origin": "Tech",
+        "look": "An octopus of jointed cables and plate, each arm ending in a different tool.",
+        "features": [
+          {
+            "name": "Servo Frame",
+            "type": "Passive",
+            "range": "",
+            "effect": "Armor [[PL]]. Armor is repaired, never healed. Does not breathe.",
+            "duration": "",
+            "damage": ""
+          },
+          {
+            "name": "Tool Arms",
+            "type": "Action",
+            "range": "Reach",
+            "effect": "Make an Agility check against a creature within reach. On a success, take one small item that is not equipped.",
+            "duration": "",
+            "damage": ""
+          }
+        ]
+      },
+      {
+        "name": "Sigil Octopus",
+        "pl": 7,
+        "size": "Medium",
+        "origin": "Arcane",
+        "look": "An octopus whose suckers glow with rune patterns that shift as it moves.",
+        "features": [
+          {
+            "name": "Illusory Skin",
+            "type": "Action",
+            "range": "",
+            "effect": "Gain the Invisible condition until the end of its next turn.",
+            "duration": "Until end of its next turn",
+            "damage": ""
+          },
+          {
+            "name": "Rune Lash",
+            "type": "Action",
+            "range": "Short",
+            "effect": "One creature within short range makes a Spirit check or takes [[1d6]] Psychic damage.",
+            "duration": "",
+            "damage": "Psychic"
+          }
+        ]
+      },
+      {
+        "name": "Glass Octopus",
+        "pl": 7,
+        "size": "Medium",
+        "origin": "Crystal",
+        "look": "A see-through octopus of clear crystal, seen mostly by the light it bends.",
+        "features": [
+          {
+            "name": "Crystal Skin",
+            "type": "Passive",
+            "range": "",
+            "effect": "Armor [[PL]]. Armor is repaired, never healed.",
+            "duration": "",
+            "damage": ""
+          },
+          {
+            "name": "Dazzling Arms",
+            "type": "Action",
+            "range": "Short",
+            "effect": "Each creature within short range makes an Observation check or gains the Blind condition until the end of its next turn.",
+            "duration": "Until end of its next turn",
+            "damage": ""
+          }
+        ]
+      },
+      {
+        "name": "Many-Minded Octopus",
+        "pl": 7,
+        "size": "Medium",
+        "origin": "Chaos",
+        "look": "An octopus with each arm moving by its own will and an eye in every sucker.",
+        "features": [
+          {
+            "name": "Wild Arms",
+            "type": "Action",
+            "range": "Reach",
+            "effect": "Each creature within reach makes a Spirit check or gains the Confused condition until the end of its next turn.",
+            "duration": "Until end of its next turn",
+            "damage": ""
+          }
+        ]
+      },
+      {
+        "name": "Tide-Clock Octopus",
+        "pl": 7,
+        "size": "Medium",
+        "origin": "Chrono",
+        "look": "An octopus whose arms sweep the water like clock hands, each ticking out of step.",
+        "features": [
+          {
+            "name": "Time Tentacle",
+            "type": "Action",
+            "range": "Short",
+            "effect": "One creature within short range makes a Spirit check or gains the Slowed condition until the end of its next turn.",
+            "duration": "Until end of its next turn",
+            "damage": ""
+          },
+          {
+            "name": "Rewind Jet",
+            "type": "Half Action",
+            "range": "",
+            "effect": "Swim back to where it stood at the start of its turn.",
+            "duration": "",
+            "damage": ""
+          }
+        ]
+      },
+      {
+        "name": "Drowned Horror",
+        "pl": 6,
+        "size": "Medium",
+        "origin": "Death",
+        "damage_type": "Eclipse",
+        "look": "An octopus of grey, waterlogged flesh trailing weed and drowned hair.",
+        "features": [
+          {
+            "name": "Undeath",
+            "type": "Passive",
+            "range": "",
+            "effect": "Immune to Eclipse damage. Does not breathe, eat or sleep.",
+            "duration": "",
+            "damage": ""
+          },
+          {
+            "name": "Cold Dread",
+            "type": "Action",
+            "range": "Short",
+            "effect": "Each enemy within short range makes a Spirit check or gains the Fear condition until the end of its next turn.",
+            "duration": "Until end of its next turn",
+            "damage": ""
+          }
+        ]
+      },
+      {
+        "name": "Pearl Octopus",
+        "pl": 7,
+        "size": "Medium",
+        "origin": "Divine",
+        "damage_type": "Solar",
+        "look": "A pearl-white octopus ringed in soft light, shedding drops that mend.",
+        "features": [
+          {
+            "name": "Healing Tide",
+            "type": "Action",
+            "range": "Short",
+            "effect": "One ally within short range regains [[1d6]] healing.",
+            "duration": "",
+            "damage": ""
+          },
+          {
+            "name": "Pearl Skin",
+            "type": "Passive",
+            "range": "",
+            "effect": "Immune to the Fear and Charmed conditions.",
+            "duration": "",
+            "damage": ""
+          }
+        ]
+      },
+      {
+        "name": "Sea-Drake Octopus",
+        "pl": 10,
+        "size": "Large",
+        "origin": "Dragon",
+        "look": "An octopus with a scaled mantle and a drake's beaked head, steam curling off its arms.",
+        "features": [
+          {
+            "name": "Scaled Hide",
+            "type": "Passive",
+            "range": "",
+            "effect": "Armor [[PL]]. Armor is repaired, never healed.",
+            "duration": "",
+            "damage": ""
+          },
+          {
+            "name": "Steam Breath",
+            "type": "Action",
+            "range": "Short",
+            "effect": "Short range cone. Each creature in it makes a Physical check or takes [[1d6]] Fire damage.",
+            "duration": "",
+            "damage": "Fire"
+          }
+        ]
+      },
+      {
+        "name": "Mutant Octopus",
+        "pl": 6,
+        "size": "Medium",
+        "origin": "Malform",
+        "look": "An octopus with too many arms, some ending in the wrong things.",
+        "features": [
+          {
+            "name": "Writhing Limbs",
+            "type": "Action",
+            "range": "Reach",
+            "effect": "Each creature within reach makes a Physical check or gains the Prone condition until the end of its next turn.",
+            "duration": "Until end of its next turn",
+            "damage": ""
+          },
+          {
+            "name": "Mutant Hardiness",
+            "type": "Passive",
+            "range": "",
+            "effect": "Immune to Toxic damage.",
+            "duration": "",
+            "damage": ""
+          }
+        ]
+      },
+      {
+        "name": "Starless Octopus",
+        "pl": 7,
+        "size": "Large",
+        "origin": "Void",
+        "look": "An octopus-shaped hole in the water, its arms trailing off into the dark.",
+        "features": [
+          {
+            "name": "Undertow",
+            "type": "Action",
+            "range": "Short",
+            "effect": "One creature within short range makes a Physical check or is pulled up to 15 ft toward it and gains the Prone condition.",
+            "duration": "",
+            "damage": ""
+          },
+          {
+            "name": "Hollow Hide",
+            "type": "Passive",
+            "range": "",
+            "effect": "Makes no sound. Immune to Thunder damage and the Deaf condition.",
+            "duration": "",
+            "damage": ""
+          }
+        ]
+      },
+      {
+        "name": "Ink-Contract Octopus",
+        "pl": 7,
+        "size": "Medium",
+        "origin": "Vozian",
+        "damage_type": "Vozian",
+        "look": "An octopus with ember-red eyes, each arm holding a scroll of black ink.",
+        "features": [
+          {
+            "name": "Ink Contract",
+            "type": "Action",
+            "range": "Short",
+            "effect": "One creature within short range makes a Spirit check or gains the Charmed condition until the end of its next turn.",
+            "duration": "Until end of its next turn",
+            "damage": ""
+          },
+          {
+            "name": "Fine Print",
+            "type": "Half Action",
+            "range": "",
+            "effect": "After a Tentacle hits, the target gains the Exposed condition until the end of its next turn.",
             "duration": "Until end of its next turn",
             "damage": ""
           }
