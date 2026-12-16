@@ -214,7 +214,7 @@
       },
       {
         "name": "Scavenge",
-        "effect": "Once per short rest, may find or improvise a weapon, shield, or useful item from surrounding debris. Narrator determines what is available.",
+        "effect": "Once per Press On, may find or improvise a weapon, shield, or useful item from surrounding debris. Narrator determines what is available.",
         "type": "Action"
       }
     ]
@@ -649,7 +649,7 @@
       },
       {
         "name": "Primal Sense",
-        "effect": "Cannot be surprised. Advantage on all Perception checks.",
+        "effect": "Cannot be surprised. Advantage on all Observation checks.",
         "type": "Passive"
       }
     ]

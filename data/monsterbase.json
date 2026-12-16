@@ -851,7 +851,7 @@
     "spells": [],
     "features": [
       {
-        "name": "Posses Husk",
+        "name": "Possess Husk",
         "effect": "Animate a corpse within range for 1 hour with PL equal to half your PL",
         "range": "Melee",
         "duration": "1 hour",
@@ -896,7 +896,7 @@
     "name": "Demon Part (Finger)",
     "baseType": "Demon (Ordealis)",
     "origin": "Vozian",
-    "description": "Tiny and fast, often enters bodies through ears or wounds. It servers nerves, causing tremors or paralysis.",
+    "description": "Tiny and fast, often enters bodies through ears or wounds. It severs nerves, causing tremors or paralysis.",
     "size": "Small",
     "rarity": "common",
     "behavior": "Aggressive",
@@ -1051,7 +1051,7 @@
     "features": [
       {
         "name": "Despair",
-        "effect": "Creatures within range must make an Intellect save or take damage and the Slowed condition for the duration",
+        "effect": "Creatures within range must make an Intellect check or take damage and the Slowed condition for the duration",
         "range": "Short",
         "duration": "Until end of their next turn",
         "damage": "equal to PL",
@@ -1284,7 +1284,7 @@
     "features": [
       {
         "name": "Final Verdict",
-        "effect": "The Judgementor speaks a ruling aloud. Choose a non-major condition, they take the condition with no save. That condition is imposed on a single creature within range, as divine law takes hold beyond mortal will.",
+        "effect": "The Judgementor speaks a ruling aloud. Choose a non-major condition, they take the condition with no check. That condition is imposed on a single creature within range, as divine law takes hold beyond mortal will.",
         "range": "Short",
         "duration": "Until end of their next turn",
         "type": "Action"
@@ -1382,7 +1382,7 @@
     "features": [
       {
         "name": "Lingering Bile",
-        "effect": "When you deal Acid damage, deal half as much damage again at the start of the creatures next turn, THey can make a Survival check to take half of that damage, per success",
+        "effect": "When you deal Acid damage, deal half as much damage again at the start of the creatures next turn. They can make a Survival check to take half of that damage, per success",
         "type": "Passive"
       }
     ]
@@ -1532,7 +1532,7 @@
     "features": [
       {
         "name": "Tidal Screech",
-        "effect": "Creatures in a range line must make an Agility or Strength chek and take damage and are pushed 20ft or half as much per success",
+        "effect": "Creatures in a range line must make an Agility or Strength check and take damage and are pushed 20ft or half as much per success",
         "range": "Short",
         "damage": "1d6",
         "type": "Action"
@@ -2624,7 +2624,7 @@
     "features": [
       {
         "name": "Gale Rush",
-        "effect": "Can move through enemy spaces without provoking reactions.",
+        "effect": "Can move through enemy spaces without triggering Provoke.",
         "type": "Passive"
       }
     ]
@@ -3028,7 +3028,7 @@
     "features": [
       {
         "name": "Hexfire",
-        "effect": "On spell hit, target must save or be Cursed.",
+        "effect": "On spell hit, the target must pass a Mental check or be Cursed.",
         "type": "Passive"
       }
     ]
@@ -3500,7 +3500,7 @@
     "features": [
       {
         "name": "Broadcast Lure",
-        "effect": "Transmits false orders; targets must save or waste an action following them.",
+        "effect": "Transmits false orders; targets must pass a Mental check or waste an action following them.",
         "type": "Action"
       }
     ]
@@ -3625,7 +3625,7 @@
     "features": [
       {
         "name": "Memory Pulse",
-        "effect": "Force targets to witness stored memory. Cognition check or become Confused.",
+        "effect": "Force targets to witness stored memory. Mental check or become Confused.",
         "range": "Short",
         "type": "Action"
       }
@@ -4432,7 +4432,7 @@
     "features": [
       {
         "name": "Shellhound",
-        "effect": "Elemental breath weapon deals damaage to creatures in a cone. When hit with a new elemental they gain additional damage dice and that element",
+        "effect": "Elemental breath weapon deals damage to creatures in a cone. When hit with a new elemental they gain additional damage dice and that element",
         "range": "Short",
         "damage": "1d4",
         "type": "Action"
@@ -4680,7 +4680,7 @@
     "features": [
       {
         "name": "Splash Scatter",
-        "effect": "On death or fright, flock scatters causing nearby creatures to become Confused (disadvantage to Perception checks).",
+        "effect": "On death or fright, flock scatters causing nearby creatures to become Confused (disadvantage to Observation checks).",
         "type": "Passive"
       }
     ]
@@ -5118,7 +5118,7 @@
     "features": [
       {
         "name": "Harvest Song",
-        "effect": "Creatures lured must save or be Stunned.",
+        "effect": "Creatures lured must pass a Mental check or be Stunned.",
         "type": "Action"
       }
     ]
@@ -5412,7 +5412,7 @@
     "features": [
       {
         "name": "Stomp",
-        "effect": "Leap forward and land on a target with undead weight. On hit, the target must pass a Body check or fall Prone.",
+        "effect": "Leap forward and land on a target with undead weight. On hit, the target must pass a Physical check or fall Prone.",
         "type": "Action"
       }
     ]
@@ -5474,7 +5474,7 @@
     "spells": [],
     "features": [
       {
-        "name": "Posses",
+        "name": "Possess",
         "effect": "Animates a corpse within reach. The animated husk has a PL equal to half yours and crumbles when time expires.",
         "type": "Action"
       }
@@ -5506,7 +5506,7 @@
     "features": [
       {
         "name": "Swing",
-        "effect": "On hit, creatures your size or smaller must pass a Body check or be knocked Prone by the brutal blow.",
+        "effect": "On hit, creatures your size or smaller must pass a Physical check or be knocked Prone by the brutal blow.",
         "type": "Passive"
       }
     ]

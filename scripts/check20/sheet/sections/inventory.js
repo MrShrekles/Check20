@@ -276,13 +276,14 @@ export function sendEntry(ch, it) {
   };
 }
 
-/** Catalogue search by name, category or property. */
+/** Catalogue search by name, category or property. NPC gear (npc: true in the
+    data) stays out unless the search says npc. */
 export function browseHits(list, q, max = 60) {
   const s = String(q || '').trim().toLowerCase();
-  const all = (Array.isArray(list) ? list : []).filter(x => !s
+  const all = (Array.isArray(list) ? list : []).filter(x => (!x.npc || s.includes('npc')) && (!s
     || (x.name || '').toLowerCase().includes(s)
     || (x.category || '').toLowerCase().includes(s)
-    || (x.properties || '').toLowerCase().includes(s));
+    || (x.properties || '').toLowerCase().includes(s)));
   return { hits: all.slice(0, max), more: Math.max(0, all.length - max) };
 }
 

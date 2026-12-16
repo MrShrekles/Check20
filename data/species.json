@@ -71,7 +71,7 @@
       "region": "Prime, Fey",
       "origin": "nature",
       "feature_name": "Talon Strike",
-      "feature_effect": "Your talons are considered a Standard Weapon (Agi or Str; 1 hand, Light; 1d6 Slashing). On a success+ Attack roll, you may choose to grapple instead of rolling on the success table.",
+      "feature_effect": "Your talons are considered a Standard Weapon (Agi or Str; 1 hand, Light; 1d6 Slashing). On a success+ Attack roll, you may choose to Seize the target instead of rolling on the success table.",
       "fetAction": "Passive",
       "fetDamage": "1d6",
       "fetDamagetype": "Slashing",
@@ -430,7 +430,7 @@
       "feature_effect": "You ignore movement penalties from natural terrain such as foliage, mud, or undergrowth. Once per round, when a melee Attack against you misses, you may move up to half your speed without Provoking.",
       "fetAction": "Special",
       "sub-fet-name": "Barbed Horns",
-      "sub-fet-effect": "Your antlers grant Advantage on Grapple checks. Natural weapon (Str or Agi; Light; 1d4 Physical; Piercing/Impact)."
+      "sub-fet-effect": "Your antlers grant Advantage on Seize checks. Natural weapon (Str or Agi; Light; 1d4 Physical; Piercing/Impact)."
     },
     {
       "lineage": "Grazer",
@@ -496,11 +496,11 @@
       "region": "Prime, Fey",
       "origin": "nature",
       "feature_name": "Maze Guardian",
-      "feature_effect": "Your horns are natural weapons (Str or Agi; Light; 1d4 Physical, Piercing). You are never lost in a location you have visited before. As an action, you can create illusory walls that match the surrounding area. These walls last for 1 minute and can be used to mislead or redirect creatures in mazes or corridors.",
+      "feature_effect": "You are never lost in a location you have visited before. As an action, you can create illusory walls that match the surrounding area. These walls last for 1 minute and can be used to mislead or redirect creatures in mazes or corridors. A creature that walks through an illusory wall is Slowed and Confused until the end of its next turn.",
       "fetAction": "Action",
       "fetRange": "Short",
       "fetDuration": "1 minute",
-      "fetDamage": "1d4",
+      "fetDamage": "",
       "sub-fet-name": "Heavy Horns",
       "sub-fet-effect": "Your horns give +3 Armor, repaired like other Armor or by a Long Rest. Natural weapon (Str or Agi; Light; 1d4 Physical; Piercing/Impact)."
     },
@@ -923,7 +923,7 @@
       "region": "Prime, Fey",
       "origin": "nature",
       "feature_name": "Trunk Mastery",
-      "feature_effect": "Your trunk functions as both tool and weapon. You can interact with objects, grapple creatures, or make an off-action unarmed Attack that deals [[1d4]] Impact damage.",
+      "feature_effect": "Your trunk functions as both tool and weapon. You can interact with objects, Seize creatures, or make an off-action unarmed Attack that deals [[1d4]] Impact damage.",
       "fetAction": "Off-Action",
       "fetDamage": "1d4",
       "fetDamagetype": "Impact",
@@ -1062,7 +1062,7 @@
       "region": "Prime, Fey",
       "origin": "nature",
       "feature_name": "Crushing Coils",
-      "feature_effect": "You have advantage on Grappling checks. When you maintain a grapple, you may deal [[1d4]] Impact damage as an off-action.",
+      "feature_effect": "You have advantage on Seize checks. When you keep a creature Seized, you may deal [[1d4]] Impact damage as an off-action.",
       "fetAction": "Off-Action",
       "fetDamage": "1d4",
       "fetDamagetype": "Impact"
@@ -1274,7 +1274,7 @@
       "feature_effect": "Take a stance at the end of your turn that remains until the start of your next turn, or until activated. When a creature makes a melee Attack against you and misses, you can use an off-action to move up to half your movement without Provoke.",
       "fetAction": "Off-Action",
       "fetDuration": "Until the start of your next turn",
-      "sub-fet-effect": "Your antlers grant Advantage on Grapple checks. Natural weapon (Str or Agi; Light; 1d4 Physical; Piercing/Impact).",
+      "sub-fet-effect": "Your antlers grant Advantage on Seize checks. Natural weapon (Str or Agi; Light; 1d4 Physical; Piercing/Impact).",
       "sub-fet-name": "Barbed Horns"
     },
     {
@@ -1347,7 +1347,7 @@
       "region": "Prime",
       "origin": "dragon",
       "feature_name": "Winter's Freeze",
-      "feature_effect": "As an action target a large or smaller creature within reach, using your icy breathe they take the Slowed condition until the end of their next turn",
+      "feature_effect": "As an action target a large or smaller creature within reach, using your icy breath they take the Slowed condition until the end of their next turn",
       "fetAction": "Action",
       "fetRange": "Reach",
       "fetDuration": "Until end of target’s next turn",
@@ -1520,8 +1520,8 @@
       "fetAction": "Action",
       "fetRange": "Reach",
       "fetDuration": "Until end of your next turn",
-      "fetDamagetype": "Radiant",
-      "sub-fet-effect": "Your antlers grant Advantage on Grapple checks. Natural weapon (Str or Agi; Light; 1d4 Physical; Piercing/Impact).",
+      "fetDamagetype": "Solar",
+      "sub-fet-effect": "Your horns grant Advantage on Seize checks. Natural weapon (Str or Agi; Light; 1d4 Physical; Piercing/Impact).",
       "sub-fet-name": "Barbed Horns"
     },
     {
@@ -1666,7 +1666,7 @@
       "region": "Prime",
       "origin": "dragon",
       "feature_name": "Untrappable",
-      "feature_effect": "You can escape nearly any restraint or trap that has a physical exit; chains, nets, snares, and grapples cannot fully restrain you, though a completely sealed space still contains you.",
+      "feature_effect": "You can escape nearly any restraint or trap that has a physical exit; chains, nets, snares, and Seize attempts cannot fully restrain you, though a completely sealed space still contains you.",
       "fetAction": "Passive"
     },
     {
@@ -2749,7 +2749,7 @@
       "region": "global, void",
       "origin": "elemental",
       "feature_name": "Fire Control",
-      "feature_effect": "When you deal fire damage, it deals +3 additional damage. Once per short rest, as a half-action, you may cause flames within Short range to surge or shrink, allowing you to either ignite or extinguish a flame or draw it into your hand as a flickering ember. This ember sheds light and warmth, and may be hurled as an off-action to deal [[1d4]] fire damage.",
+      "feature_effect": "When you deal fire damage, it deals +3 additional damage. Once per Press On, as a half-action, you may cause flames within Short range to surge or shrink, allowing you to either ignite or extinguish a flame or draw it into your hand as a flickering ember. This ember sheds light and warmth, and may be hurled as an off-action to deal [[1d4]] fire damage.",
       "fetAction": "Half-Action",
       "fetDamage": "1d4",
       "fetDamagetype": "Fire"
@@ -2772,7 +2772,7 @@
       "region": "global, void",
       "origin": "elemental",
       "feature_name": "Ice Weaponry",
-      "feature_effect": "As a half-action, you may instantly form a melee weapon of solid ice. This weapon functions as a standard melee weapon of your choice dealing physical damage or Frost. If you fail an attack with it, the weapon shatters and must be remade. Additionally as a different half-action, you may summon a shield of ice as a half-action, granting +5 armor and dealing 1 cold damage to melee attackers that lasts for 1 minute",
+      "feature_effect": "As a half-action, you may instantly form a melee weapon of solid ice. This weapon functions as a standard melee weapon of your choice dealing physical damage or Frost. If you fail an attack with it, the weapon shatters and must be remade. Additionally as a different half-action, you may summon a shield of ice as a half-action, granting +5 armor and dealing 1 ice damage to melee attackers that lasts for 1 minute",
       "fetAction": "Half-Action",
       "fetDuration": "1 minute"
     },
@@ -2794,10 +2794,10 @@
       "region": "global, void",
       "origin": "elemental",
       "feature_name": "Blink Travel",
-      "feature_effect": "Once per day, as an action teleport within short range dealing 1 lightning damage to all creatures in reach range of where you arrive and you have immunity to lighting damage until the end of your next turn.",
+      "feature_effect": "Once per day, as an action teleport within short range dealing 1 lightning damage to all creatures in reach range of where you arrive and you have immunity to lightning damage until the end of your next turn.",
       "fetAction": "Action",
       "fetDamage": 1,
-      "fetDamagetype": "Lighting"
+      "fetDamagetype": "Lightning"
     },
     {
       "lineage": "Realmsplit",
@@ -2881,7 +2881,7 @@
       "region": "global, void",
       "origin": "elemental",
       "feature_name": "Water Control",
-      "feature_effect": "As a half-action, you may draw and suspend up to 1 gallon of nearby water within shart range, manipulating it around you. While holding this water, you may, as an action, release a slashing fluid strike that deals [[1d6]] fluid damage and consumes part of the mass. Additionally, once per rest, you may listen to the memory held within water from the past 5 minutes, revealing sounds and movement it has touched.",
+      "feature_effect": "As a half-action, you may draw and suspend up to 1 gallon of nearby water within short range, manipulating it around you. While holding this water, you may, as an action, release a slashing fluid strike that deals [[1d6]] fluid damage and consumes part of the mass. Additionally, once per rest, you may listen to the memory held within water from the past 5 minutes, revealing sounds and movement it has touched.",
       "fetAction": "Half-Action",
       "fetDamage": "1d6",
       "fetDamagetype": "Fluid"
@@ -2904,12 +2904,12 @@
       "region": "global, ordealis",
       "origin": "vozian",
       "feature_name": "Lost in Your Abyss",
-      "feature_effect": "When you have a creature grappled, you can force them to look into your eyes. They must make a Mental check, or their soul is lost into your abyss. This is marked on your skin as a galaxy or scar of some sort. The lost creature can make another check at the start of their next turn, but if they fail again, they are lost to your abyss, and you gain +1 Spirit.",
+      "feature_effect": "When you have a creature Seized, you can force them to look into your eyes. They must make a Mental check, or their soul is lost into your abyss. This is marked on your skin as a galaxy or scar of some sort. The lost creature can make another check at the start of their next turn, but if they fail again, they are lost to your abyss, and you gain +1 Spirit.",
       "fetAction": "Special",
       "fetCheck": "Survival, Observation, Spirit",
       "fetRange": "Melee",
       "fetDuration": "Permanent",
-      "sub-fet-effect": "Your antlers grant Advantage on Grapple checks. Natural weapon (Str or Agi; Light; 1d4 Physical; Piercing/Impact).",
+      "sub-fet-effect": "Your horns grant Advantage on Seize checks. Natural weapon (Str or Agi; Light; 1d4 Physical; Piercing/Impact).",
       "sub-fet-name": "Barbed Horns"
     },
     {
@@ -3830,7 +3830,7 @@
       "region": "Prime, Fey",
       "origin": "nature",
       "feature_name": "Unkillable",
-      "feature_effect": "Once per long day, when you would be reduced to 0 HP, you instead drop to 1 HP. Additionally you are immune to the Poisoned condition and have advantage on Survival checks.",
+      "feature_effect": "Once per Long Rest, when you would be reduced to 0 Wounds, you instead drop to 1 Wound. Additionally you are immune to toxic damage and have advantage on Survival checks.",
       "fetAction": "Special"
     },
     {

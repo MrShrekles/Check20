@@ -356,7 +356,7 @@ async function loadWeapons() {
 
         const datalist = document.createElement('datalist');
         datalist.id = 'items-datalist';
-        weaponsData.forEach(w => {
+        weaponsData.filter(w => !w.npc).forEach(w => {   // no NPC gear in the suggestions
             const opt = document.createElement('option');
             opt.value = w.name;
             datalist.appendChild(opt);

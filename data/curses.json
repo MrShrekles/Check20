@@ -181,8 +181,8 @@
             },
             {
               "name": "Divine Guidance",
-              "action": "Reaction",
-              "desc": "Once per day, call upon your divine patron to give you or anyone else a +3 to any check as a reaction."
+              "action": "Off-Action",
+              "desc": "Once per day, call upon your divine patron to give you or anyone else a +3 to any check as an Off-Action."
             },
             {
               "name": "Eclipse Smite",
@@ -190,8 +190,8 @@
             },
             {
               "name": "Divine Shield",
-              "action": "Reaction",
-              "desc": "As a reaction, activate a divine shield that grants immunity to the next attack. Usable once per long rest."
+              "action": "Off-Action",
+              "desc": "As an Off-Action, activate a divine shield that grants immunity to the next attack. Usable once per long rest."
             },
             {
               "name": "Angelic Form",

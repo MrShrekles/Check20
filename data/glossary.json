@@ -15,7 +15,7 @@
     "term": "Off-Action",
     "type": "action",
     "category": "Action Economy",
-    "definition": "A quick reaction usable on or off your turn without spending your main action."
+    "definition": "A quick action usable on or off your turn without spending your main action."
   },
   {
     "term": "Free-Action",
@@ -340,6 +340,18 @@
     "type": "mechanic",
     "category": "Combat",
     "definition": "If a creature is completely Locked Out, Pinned and Constrained, or gives up, you can choose to use a finisher. It usually takes an Action and has a scene to go with it. It can be as simple as slitting a throat, an execution shot to the back of the head, or a quick suffocation."
+  },
+  {
+    "term": "Physical Damage",
+    "type": "mechanic",
+    "category": "Combat",
+    "definition": "When you hit, choose Slashing, Piercing or Impact and roll on that damage table."
+  },
+  {
+    "term": "Psychic Damage",
+    "type": "mechanic",
+    "category": "Combat",
+    "definition": "Ignores Armor and goes straight to Wounds."
   },
   {
     "term": "Cover",

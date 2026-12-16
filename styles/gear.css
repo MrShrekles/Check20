@@ -5,14 +5,42 @@
 
 /* ── Tab bar: styled by .deco-tabrow in styles/header.css ── */
 
+/* ── Search: one box over the three tabs ──
+   Sticky under the site header, and outside the Filters drawer, so it is
+   always on screen on a phone. Field and button skin: codex-ui.css. */
+.gear-search {
+    position: sticky;
+    top: var(--site-header-h, 0px);
+    z-index: 51;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+    padding: var(--space-2) var(--space-3);
+}
+
+.gear-search input[type="search"] { flex: 1 1 12rem; min-width: 0; }
+.gear-search #gear-npc-toggle { flex: none; }
+
+.gear-search-note {
+    flex-basis: 100%;
+    margin: 0;
+    font-size: .8rem;
+    color: var(--cx-cream);
+}
+
+.gear-search-note a { color: var(--cx-gold); text-decoration: underline; }
+.gear-tab-hits { margin-left: var(--space-1); font-size: .85em; letter-spacing: 0; }
+.gear-tab-hits:empty { display: none; }
+.gear-tag--npc { color: var(--cx-ink, #14100a); background: var(--cx-gold, #c9a04a); }
+
 /* ── Toolbar ──
    Desktop: one compact strip of segmented controls under the tabs.
    Phones (toolbar-mobile.css): the Filters toggle collapses it.
    Buttons, labels and counts are styled by the shared .codex-toolbar
    skin in codex-ui.css; this file only lays the strip out. */
 .gear-toolbar {
-    position: sticky;
-    top: var(--site-header-h, 0px);
+    position: relative;
     z-index: 50;
     display: flex;
     flex-wrap: wrap;

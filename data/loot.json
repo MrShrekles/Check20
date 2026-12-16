@@ -37,7 +37,7 @@
       "min": 16, "max": 999,
       "rolls": 3, "bonus": 0.6,
       "goldMin": 25, "goldMax": 70,
-      "rarities": ["very rare", "legendary", "mythic"],
+      "rarities": ["very rare", "legendary"],
       "pools": ["weapon", "armor", "enchanted", "enchanted", "enchanted", "enchanted"]
     }
   ]

@@ -70,7 +70,7 @@ const gearState = {
 // A chip on each row (not for Pure), and a row of origin buttons on each tab,
 // built from the origins the data actually has. originChip, originsIn and
 // originClass come from scripts/origin-colors.js.
-const matchOrigin = (state, x) => state.activeOrigins.length === 0 || state.activeOrigins.includes(originClass(x.origin));
+const matchOrigin = (state, x) => state.activeOrigins.length === 0 || originList(x.origin).some(o => state.activeOrigins.includes(originClass(o)));
 
 function buildOriginToggles(tab, containerId, render) {
     const wrap = document.getElementById(containerId);
@@ -126,20 +126,114 @@ function flashButton(btn, msg) {
     setTimeout(() => { btn.textContent = orig; btn.classList.remove('copied'); }, 1400);
 }
 
+// ─── Search (one box for all three tabs) ─────────────────────────────────────
+// The box lives in gear.html above the tabs' own toolbars. The old one was in
+// the sidebar and went away with it, which left this page with no search.
+// NPC gear (npc: true in the data) stays hidden until Show NPC is pressed.
+let showNpc = false;
+
+const SEARCH_FIELDS = ['name', 'category', 'description', 'effect', 'featureName', 'featureEffect', 'damageType', 'properties'];
+
 function searchTerm() {
-    return document.getElementById('sidebar-search-input')?.value.toLowerCase().trim() || '';
+    return document.getElementById('gear-search-input')?.value.toLowerCase().trim() || '';
+}
+
+const textMatch = (x, term) => !term || SEARCH_FIELDS.some(f => String(x[f] || '').toLowerCase().includes(term));
+const npcOk = x => showNpc || !x.npc;
+
+// While searching, a name that matches comes before a description that does.
+function nameFirst(list, term) {
+    const rank = x => { const n = x.name.toLowerCase(); return n.startsWith(term) ? 0 : n.includes(term) ? 1 : 2; };
+    return list.sort((a, b) => rank(a) - rank(b) || a.name.localeCompare(b.name));
+}
+
+function renderAll() {
+    renderWeapons();
+    renderArmor();
+    renderItems();
+    renderEnchanted();
+}
+
+const TAB_GRIDS = { weapons: 'weapon-grid', armor: 'armor-grid', items: 'item-grid' };
+const hitsIn = tab => document.querySelectorAll(`#${TAB_GRIDS[tab]} .spell-row`).length;
+
+// How many hits each tab has, a jump to a tab that has some, and a line for
+// what this page does not list (enchanted items, hidden NPC gear).
+function afterSearch() {
+    const term = searchTerm();
+    const hits = {};
+    for (const tab of Object.keys(TAB_GRIDS)) {
+        hits[tab] = hitsIn(tab);
+        const badge = document.querySelector(`[data-hits="${tab}"]`);
+        if (badge) badge.textContent = term ? String(hits[tab]) : '';
+    }
+    const note = document.getElementById('gear-search-note');
+    if (!term) { if (note) note.hidden = true; return; }
+
+    const active = document.querySelector('#gear-tabs .tab-btn.active')?.dataset.tab;
+    if (active && !hits[active]) {
+        const other = Object.keys(TAB_GRIDS).find(tab => hits[tab]);
+        if (other) showTab(other, false);
+    }
+    if (!note) return;
+
+    const ench = gearState.enchanted.data.filter(it => textMatch(it, term)
+        || (it.tags || []).some(t => String(t).toLowerCase().includes(term)));
+    const npc = showNpc ? 0 : ['weapons', 'armor', 'items']
+        .reduce((n, tab) => n + gearState[tab].data.filter(x => x.npc && textMatch(x, term)).length, 0);
+    const parts = [];
+    if (!hits.weapons && !hits.armor && !hits.items) parts.push('Nothing here matches.');
+    if (ench.length) {
+        parts.push(`Enchanted: ${nameFirst(ench, term).slice(0, 3)
+            .map(it => `<a href="enchanted.html?open=${encodeURIComponent(it.name)}">${it.name}</a>`).join(', ')}${ench.length > 3
+            ? ` and <a href="enchanted.html">${ench.length - 3} more</a>` : ''}.`);
+    }
+    if (npc) parts.push(`${npc} NPC ${npc === 1 ? 'entry' : 'entries'} hidden.`);
+    note.innerHTML = parts.join(' ');
+    note.hidden = !parts.length;
+}
+
+function setNpc(on) {
+    showNpc = on;
+    const btn = document.getElementById('gear-npc-toggle');
+    if (!btn) return;
+    btn.setAttribute('aria-pressed', String(on));
+    btn.textContent = on ? 'Hide NPC' : 'Show NPC';
+}
+
+function initSearch() {
+    document.getElementById('gear-search-input')?.addEventListener('input', () => { renderAll(); afterSearch(); });
+    document.getElementById('gear-npc-toggle')?.addEventListener('click', () => { setNpc(!showNpc); renderAll(); afterSearch(); });
+}
+
+// gear.html?open=Soul Jar Mace: show the tab that has it before the rows are
+// drawn. codex-ui.js then opens the row and scrolls to it. ?tab=armor works too.
+function openFromLink() {
+    const params = new URLSearchParams(window.location.search);
+    const name = (params.get('open') || '').toLowerCase();
+    if (name) {
+        for (const tab of Object.keys(TAB_GRIDS)) {
+            const found = gearState[tab].data.find(x => x.name.toLowerCase() === name);
+            if (!found) continue;
+            if (found.npc) setNpc(true);
+            showTab(tab, false);
+            return;
+        }
+    }
+    const tab = params.get('tab');
+    if (tab && TAB_GRIDS[tab]) showTab(tab, false);
 }
 
 // ─── Tab switching ─────────────────────────────────────────────────────────────
+function showTab(tab, remember = true) {
+    document.querySelectorAll('#gear-tabs .tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+    document.querySelectorAll('.tab-content').forEach(p => p.classList.toggle('active', p.id === `tab-${tab}`));
+    if (remember) sessionStorage.setItem('activeGearTab', tab);
+}
+
 function initTabs() {
     document.querySelectorAll('#gear-tabs .tab-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-            document.querySelectorAll('#gear-tabs .tab-btn').forEach(b => b.classList.remove('active'));
-            document.querySelectorAll('.tab-content').forEach(p => p.classList.remove('active'));
-            btn.classList.add('active');
-            document.getElementById(`tab-${btn.dataset.tab}`)?.classList.add('active');
-            sessionStorage.setItem('activeGearTab', btn.dataset.tab);
-        });
+        btn.addEventListener('click', () => showTab(btn.dataset.tab));
     });
     const saved = sessionStorage.getItem('activeGearTab');
     if (saved) document.querySelector(`#gear-tabs .tab-btn[data-tab="${saved}"]`)?.click();
@@ -147,11 +241,13 @@ function initTabs() {
 
 // ─── Toolbar collapsibles ─────────────────────────────────────────────────────
 function initToolbars() {
+    // Open on a desktop. On a phone the open drawer covered the list, so it starts shut.
+    const startOpen = !window.matchMedia('(max-width: 680px)').matches;
     document.querySelectorAll('.gear-toolbar').forEach(toolbar => {
         const col = toolbar.querySelector('.toolbar-collapsible');
         const chevron = toolbar.querySelector('.toolbar-toggle-chevron');
-        col.classList.add('open');
-        if (chevron) chevron.textContent = '▲';
+        col.classList.toggle('open', startOpen);
+        if (chevron) chevron.textContent = startOpen ? '▲' : '▼';
 
         toolbar.querySelector('.toolbar-toggle-btn').addEventListener('click', () => {
             const open = col.classList.toggle('open');
@@ -285,14 +381,16 @@ function renderWeapons() {
     let list = gearState.weapons.data.filter(w => {
         const matchCat    = activeCategory === 'all' || w.category === activeCategory;
         const matchRarity = activeRarities.length === 0 || activeRarities.includes(normalizeRarity(w.rarity));
-        const matchSearch = !term || w.name.toLowerCase().includes(term) || (w.description || '').toLowerCase().includes(term);
-        return matchCat && matchRarity && matchSearch && matchOrigin(gearState.weapons, w);
+        return npcOk(w) && matchCat && matchRarity && textMatch(w, term) && matchOrigin(gearState.weapons, w);
     });
 
     container.innerHTML = '';
     document.getElementById('weapon-count').textContent = `${list.length} Weapons`;
 
-    if (sort === 'name') {
+    if (term) {
+        nameFirst(list, term).forEach(w => container.appendChild(buildWeaponRow(w, term)));
+
+    } else if (sort === 'name') {
         list.sort((a, b) => a.name.localeCompare(b.name));
         list.forEach(w => container.appendChild(buildWeaponRow(w, term)));
 
@@ -327,6 +425,7 @@ function buildWeaponRow(w, term) {
         <span class="spell-row-name">${highlightText(w.name, term)}</span>
         <span class="spell-row-tags">
             <span class="gear-tag gear-tag--rarity gear-rarity--${rarityNorm.replace(' ', '-')}">${w.rarity || 'Common'}</span>
+            ${w.npc ? '<span class="gear-tag gear-tag--npc">NPC</span>' : ''}
             ${originChip(w.origin)}
         </span>
         ${w.cost != null ? `<span class="spell-row-cost">${w.cost} <span class="gear-gp">gp</span></span>` : ''}
@@ -420,13 +519,13 @@ function renderArmor() {
     let list = gearState.armor.data.filter(a => {
         const matchCat   = activeCategory === 'all' || a.category === activeCategory;
         const matchHefty = activeHefty.length === 0  || activeHefty.includes((a.hefty || 'no').toLowerCase());
-        const matchSearch = !term || a.name.toLowerCase().includes(term) || (a.description || '').toLowerCase().includes(term);
-        return matchCat && matchHefty && matchSearch && matchOrigin(gearState.armor, a);
+        return npcOk(a) && matchCat && matchHefty && textMatch(a, term) && matchOrigin(gearState.armor, a);
     });
 
     if (sort === 'name')  list.sort((a, b) => a.name.localeCompare(b.name));
     if (sort === 'armor') list.sort((a, b) => (b.armor || 0) - (a.armor || 0));
     if (sort === 'cost')  list.sort((a, b) => (a.cost || 0) - (b.cost || 0));
+    if (term) nameFirst(list, term);
 
     container.innerHTML = '';
     document.getElementById('armor-count').textContent = `${list.length} Pieces`;
@@ -444,6 +543,7 @@ function buildArmorRow(a, term) {
         <span class="spell-row-name">${highlightText(a.name, term)}</span>
         <span class="spell-row-tags">
             ${a.hefty === 'yes' ? '<span class="gear-tag gear-tag--hefty">Hefty</span>' : ''}
+            ${a.npc ? '<span class="gear-tag gear-tag--npc">NPC</span>' : ''}
             ${originChip(a.origin)}
         </span>
         <span class="spell-row-cost">Armor ${a.armor ?? '-'}${a.cost != null ? ` · ${a.cost} <span class="gear-gp">gp</span>` : ''}</span>`;
@@ -500,18 +600,18 @@ function renderItems() {
 
     let list = gearState.items.data.filter(it => {
         const matchCat   = activeCategory === 'all' || it.category === activeCategory;
-        const matchSearch = !term || it.name.toLowerCase().includes(term) || (it.description || '').toLowerCase().includes(term);
-        return matchCat && matchSearch && matchOrigin(gearState.items, it);
+        return npcOk(it) && matchCat && textMatch(it, term) && matchOrigin(gearState.items, it);
     });
 
     if (sort === 'name')     list.sort((a, b) => a.name.localeCompare(b.name));
     if (sort === 'category') list.sort((a, b) => a.category.localeCompare(b.category) || a.name.localeCompare(b.name));
     if (sort === 'cost')     list.sort((a, b) => (a.cost || 0) - (b.cost || 0));
+    if (term) nameFirst(list, term);
 
     container.innerHTML = '';
     document.getElementById('item-count').textContent = `${list.length} Items`;
 
-    if (sort === 'category') {
+    if (sort === 'category' && !term) {
         renderGrouped(list, container, it => it.category, buildItemRow, term);
     } else {
         list.forEach(it => container.appendChild(buildItemRow(it, term)));
@@ -527,6 +627,7 @@ function buildItemRow(it, term) {
         <span class="spell-row-tags">
             <span class="gear-tag gear-tag--cat">${it.category}</span>
             <span class="gear-tag gear-tag--rarity gear-rarity--${rarityNorm.replace(' ', '-')}">${ARC_VOCAB.rarityLabel(it.rarity)}</span>
+            ${it.npc ? '<span class="gear-tag gear-tag--npc">NPC</span>' : ''}
             ${originChip(it.origin)}
         </span>
         <span class="spell-row-cost">${it.cost != null ? `${it.cost} <span class="gear-gp">gp</span>` : '-'}</span>`;
@@ -578,6 +679,7 @@ function renderEnchanted() {
     const { activeType, sort } = gearState.enchanted;
     const term = searchTerm();
     const container = document.getElementById('enchanted-grid');
+    if (!container) return;   // enchanted items have their own page now
 
     let list = gearState.enchanted.data.filter(it => {
         const matchType   = activeType === 'all' || it.type === activeType;
@@ -655,6 +757,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     initArmorFilters();
     initItemFilters();
     initEnchantedFilters();
+    initSearch();
 
     const [weapons, armor, items, enchanted] = await Promise.all([
         fetch('data/weapons.json').then(r => r.json()),
@@ -672,12 +775,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     buildOriginToggles('armor', 'armor-origin-toggles', renderArmor);
     buildOriginToggles('items', 'item-origin-toggles', renderItems);
 
-    renderWeapons();
-    renderArmor();
-    renderItems();
-    renderEnchanted();
-
-    document.getElementById('sidebar-search-input')?.addEventListener('input', () => {
-        renderWeapons(); renderArmor(); renderItems(); renderEnchanted();
-    });
+    openFromLink();
+    renderAll();
+    afterSearch();   // a phone can put typed text back when you return to the page
 });

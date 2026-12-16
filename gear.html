@@ -26,9 +26,16 @@
     <main>
 
         <div id="gear-tabs" class="deco-tabrow">
-            <button class="tab-btn active" data-tab="weapons"><span class="deco-tabrow__ico">⚔</span> Weapons</button>
-            <button class="tab-btn" data-tab="armor"><span class="deco-tabrow__ico">🛡</span> Armor</button>
-            <button class="tab-btn" data-tab="items"><span class="deco-tabrow__ico">🎒</span> Items</button>
+            <button class="tab-btn active" data-tab="weapons"><span class="deco-tabrow__ico">⚔</span> Weapons<span class="gear-tab-hits" data-hits="weapons"></span></button>
+            <button class="tab-btn" data-tab="armor"><span class="deco-tabrow__ico">🛡</span> Armor<span class="gear-tab-hits" data-hits="armor"></span></button>
+            <button class="tab-btn" data-tab="items"><span class="deco-tabrow__ico">🎒</span> Items<span class="gear-tab-hits" data-hits="items"></span></button>
+        </div>
+
+        <!-- One search for all three tabs. It sits outside the Filters drawer so a phone always shows it. -->
+        <div class="gear-search codex-toolbar" role="search">
+            <input type="search" id="gear-search-input" placeholder="Search all gear" aria-label="Search all gear" autocomplete="off" enterkeyhint="search">
+            <button type="button" id="gear-npc-toggle" aria-pressed="false" title="Show gear and natural weapons that only NPCs use">Show NPC</button>
+            <p class="gear-search-note" id="gear-search-note" aria-live="polite" hidden></p>
         </div>
 
         <!-- ═══════════ WEAPONS TAB ═══════════ -->
@@ -63,6 +70,9 @@
                     <div class="gear-ref-item"><strong>Loud</strong> - Makes significant noise when used and automatically breaks stealth.</div>
                     <div class="gear-ref-item"><strong>Tech</strong> - Tied to the Tech Origin and may interact with abilities or effects that target Tech items.</div>
                     <div class="gear-ref-item"><strong>Surprise</strong> - Your first attack against an unaware target has advantage.</div>
+                    <div class="gear-ref-item"><strong>! (Exploding)</strong> - Each die that rolls its highest number adds another die of the same type. It keeps going as long as you keep rolling the highest number.</div>
+                    <div class="gear-ref-item"><strong>Check Damage</strong> - If a weapon lists Check as its damage, deal damage equal to your check total.</div>
+                    <div class="gear-ref-item"><strong>NPC</strong> - Monster attacks and NPC gear. Hidden until you press Show NPC.</div>
                 </div>
                 <div class="toolbar-collapsible">
                     <div class="gear-filter-row" id="weapon-category-toggles">

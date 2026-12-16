@@ -40,7 +40,8 @@ for f in ("monsterbook.json", "monsterbase.json"):
 ORIGINS = {"Pure", "Arcane", "Tech", "Crystal", "Nature", "Vozian", "Chrono", "Chaos", "Elemental", "Dragon", "Divine", "Malform", "Death", "Void"}
 for f in ("weapons.json", "armor.json", "items.json", "enchanted.json"):
     report(f"{f}: every entry has a known origin", [
-        f"{x.get('name')}: {x.get('origin')!r}" for x in listed(load(f)) if x.get("origin") not in ORIGINS])
+        f"{x.get('name')}: {x.get('origin')!r}" for x in listed(load(f))
+        if not x.get("origin") or any(o.strip() not in ORIGINS for o in x["origin"].split(","))])
 
 # Class steps: the list order is the intended order (ruled 2026-12-01), so the
 # numbers follow it; at most two opening steps; a numbered feature (II, III...)

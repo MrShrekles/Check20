@@ -25,7 +25,7 @@
   {
     "type": "effect",
     "text": "As an off-action once per day, grants advantage on a {check} check to a creature within short range",
-    "prefix": "Abetting "
+    "prefix": "Abetting"
   },
   {
     "type": "effect",
@@ -177,7 +177,7 @@
   },
   {
     "type": "origin",
-    "text": "Celestial"
+    "text": "Divine"
   },
   {
     "type": "origin",
@@ -201,7 +201,7 @@
   },
   {
     "type": "origin",
-    "text": "Basic"
+    "text": "Pure"
   },
   {
     "type": "origin",
@@ -410,7 +410,7 @@
   },
   {
     "type": "effect",
-    "text": "Deal double damage to creature's with a Corpus condition",
+    "text": "Deal double damage to creatures with a Corpus condition",
     "prefix": "Executioner’s"
   },
   {
@@ -430,7 +430,7 @@
   },
   {
     "type": "effect",
-    "text": "While in hand, you are immune to the Charm condition",
+    "text": "While in hand, you are immune to the Charmed condition",
     "prefix": "Jade"
   },
   {
@@ -446,7 +446,7 @@
   {
     "type": "effect",
     "text": "Critical hits deal triple damage, but the item is destroyed on critical failures",
-    "prefix": "Volatile "
+    "prefix": "Volatile"
   },
   {
     "type": "effect",
@@ -546,7 +546,7 @@
   {
     "type": "effect",
     "text": "This item is broken and must be repaired with a Crafting check",
-    "prefix": "ruined"
+    "prefix": "Ruined"
   },
   {
     "type": "effect",

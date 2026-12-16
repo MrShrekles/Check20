@@ -137,10 +137,10 @@
         {
           "step": 4,
           "name": "Reflection",
-          "action": "Reaction",
+          "action": "Off-Action",
           "check": "Spirit",
           "range": "Self",
-          "description": "Once per day, as a reaction, reflect a spell that targets only you back at its caster with the same effect."
+          "description": "Once per day, as an Off-Action, reflect a spell that targets only you back at its caster with the same effect."
         },
         {
           "step": 5,
@@ -308,7 +308,7 @@
           "action": "Passive",
           "check": "",
           "range": "",
-          "description": "The weapon's damage type becomes Radiant."
+          "description": "The weapon's damage type becomes Solar."
         },
         {
           "step": 2,
@@ -356,7 +356,7 @@
           "action": "Action",
           "check": "Spirit",
           "range": "Short",
-          "description": "Once per day, mark a creature as Judged. Your attacks against the Judged target deal +[[1d6]] Radiant damage until the end of combat."
+          "description": "Once per day, mark a creature as Judged. Your attacks against the Judged target deal +[[1d6]] Solar damage until the end of combat."
         },
         {
           "step": 8,
@@ -364,7 +364,7 @@
           "action": "Passive",
           "check": "Spirit",
           "range": "Melee",
-          "description": "Creatures that attack you in melee must make a Spirit check (15+) or become Frightened for 1 round."
+          "description": "Creatures that attack you in melee must make a Spirit check (15+) or take the Fear condition for 1 round."
         },
         {
           "step": 9,
@@ -380,7 +380,7 @@
           "action": "Action",
           "check": "Spirit",
           "range": "Short",
-          "description": "Once per long rest, call down divine light dealing [[3d6]] Radiant damage to all enemies within short range. Allies in range are unaffected."
+          "description": "Once per long rest, call down divine light dealing [[3d6]] Solar damage to all enemies within short range. Allies in range are unaffected."
         }
       ]
     },
@@ -500,7 +500,7 @@
           "action": "Passive",
           "check": "",
           "range": "",
-          "description": "Your attacks with this weapon cannot be blocked, parried, or countered by reactions."
+          "description": "Your attacks with this weapon cannot be blocked, parried, or countered by Off-Actions."
         },
         {
           "step": 2,
@@ -732,7 +732,7 @@
           "action": "Action",
           "check": "",
           "range": "Short",
-          "description": "Once per day, launch yourself up to short range without provoking opportunity attacks."
+          "description": "Once per day, launch yourself up to short range without triggering Provoke."
         },
         {
           "step": 7,
@@ -892,7 +892,7 @@
           "action": "Passive",
           "check": "",
           "range": "",
-          "description": "You have advantage on grapple checks. You cannot be disarmed while the vines hold your weapon."
+          "description": "You have advantage on Seize checks. You cannot be disarmed while the vines hold your weapon."
         },
         {
           "step": 3,
@@ -1100,7 +1100,7 @@
           "action": "Action",
           "check": "",
           "range": "Self",
-          "description": "Once per day, become incorporeal for 1 round. You cannot be hit by physical attacks and can move through solid objects."
+          "description": "Once per day, gain the Intangible condition for 1 round. You cannot be hit by physical attacks and can move through solid objects."
         },
         {
           "step": 5,
@@ -1245,7 +1245,7 @@
           "action": "Action",
           "check": "",
           "range": "Short",
-          "description": "Once per long rest, release the lantern's stored light. All allies in short range are fully healed and remove all conditions. All enemies in short range are Blinded for 1 round."
+          "description": "Once per long rest, release the lantern's stored light. All allies in short range are fully healed and remove all conditions. All enemies in short range are Blind for 1 round."
         }
       ]
     },
@@ -1310,7 +1310,7 @@
           "action": "Action",
           "check": "Influence",
           "range": "Short",
-          "description": "Spend 1 Inspiration: choose one ally within short range. That ally may move up to their movement or make one attack as a reaction."
+          "description": "Spend 1 Inspiration: choose one ally within short range. That ally may move up to their movement or make one attack as an Off-Action."
         },
         {
           "step": 7,
@@ -1488,7 +1488,7 @@
           "action": "Passive",
           "check": "",
           "range": "",
-          "description": "You can attack incorporeal and intangible creatures, dealing full damage. They cannot pass through you."
+          "description": "You can attack Intangible creatures, dealing full damage. They cannot pass through you."
         },
         {
           "step": 5,
@@ -1784,7 +1784,7 @@
         {
           "step": 5,
           "name": "Iron Wall",
-          "action": "Reaction",
+          "action": "Off-Action",
           "check": "",
           "range": "Reach",
           "description": "Once per combat, when an ally in reach would take damage, you take half of it instead."
@@ -1816,7 +1816,7 @@
         {
           "step": 9,
           "name": "Sentinel Protocol",
-          "action": "Reaction",
+          "action": "Off-Action",
           "check": "",
           "range": "Short",
           "description": "Once per combat, when an ally in short range would drop to 0 wounds, they drop to 1 instead. You take 5 damage."
@@ -1852,7 +1852,7 @@
           "action": "Passive",
           "check": "Survival",
           "range": "",
-          "description": "On hit, the target makes a Survival check (15+) or gains 1 Plague Point. At 3 Plague Points, they gain the Weakened condition for 1 round."
+          "description": "On hit, the target makes a Survival check (15+) or gains 1 Plague Point. At 3 Plague Points, they gain the Stunned condition for 1 round."
         },
         {
           "step": 2,
@@ -1973,7 +1973,7 @@
           "action": "Action",
           "check": "Spirit",
           "range": "Short",
-          "description": "Once per day, force a creature within short range to make a Spirit check (15+) or become Frightened for 1 round."
+          "description": "Once per day, force a creature within short range to make a Spirit check (15+) or take the Fear condition for 1 round."
         },
         {
           "step": 5,
@@ -2094,7 +2094,7 @@
           "action": "Passive",
           "check": "",
           "range": "",
-          "description": "Once per day, your movement this turn does not provoke attacks of opportunity."
+          "description": "Once per day, your movement this turn does not trigger Provoke."
         },
         {
           "step": 8,
@@ -2188,7 +2188,7 @@
         {
           "step": 7,
           "name": "Bullet Time",
-          "action": "Reaction",
+          "action": "Off-Action",
           "check": "Agility",
           "range": "",
           "description": "Once per day, when you are targeted by an attack, make one shot against the attacker before their attack resolves."

@@ -6,7 +6,7 @@
     "Damage, Armor": "",
     "check": "Spirit",
     "description": "A fist‑sized sapphire set in living coral; tiny currents swirl inside.",
-    "effect": "Breathe underwater and gain the ability telepathically converse with sea life in short range.",
+    "effect": "Breathe underwater and gain the ability to telepathically converse with sea life in short range.",
     "upgrade": "Tidal Bond: Once per day as an action summon a PL4 water elemental",
     "tags": [
       "Summon",
@@ -83,14 +83,14 @@
     "check": "Spirit",
     "description": "A golden torque suspending a still‑smoldering scarlet feather; faint embers drift around it.",
     "effect": "When you would take the Death condition, prevent the death condition and receive +1 healing, you burst into light dealing 1 fire damage to all creatures within reach range.",
-    "upgrade": "Second Flame: You are immune to heat damage.",
+    "upgrade": "Second Flame: You are immune to fire damage.",
     "tags": [
       "Resurrection",
       "Amulet",
       "Spirit",
       "Death"
     ],
-    "damageType": "Healing",
+    "damageType": "Fire",
     "armor": "",
     "condition": "death",
     "actionType": "Special",
@@ -105,7 +105,7 @@
     "Damage, Armor": "",
     "check": "Stealth",
     "description": "A dark cloak stitched with eclipse-thread, light-absorbing and frayed.",
-    "effect": "As an action once per day, Turn invisible for 1 hour. While in The Eclipse, teleport to a visible point in short rang as a part of that action.",
+    "effect": "As an action once per day, Turn invisible for 1 hour. While in The Eclipse, teleport to a visible point in short range as a part of that action.",
     "upgrade": "Enhanced Cloak: Shadowstep becomes a half-action. Gain resistance to physical damage while invisible.",
     "tags": [
       "Enhance",
@@ -157,7 +157,7 @@
     "check": "",
     "description": "Polished orichalcum gloves buzzing with static.",
     "effect": "As an action cause a flurry of wind to erupt around you and swirl until the end of your next turn, creatures within reach range have disadvantage on attack checks against you while you have +2 to checks against those creatures",
-    "upgrade": "Your Tempest Aura caused the Blind and Deaf condition to all creatures in reach range",
+    "upgrade": "Your Tempest Aura causes the Blind and Deaf condition to all creatures in reach range",
     "tags": [
       "Elemental",
       "Storm",
@@ -231,8 +231,8 @@
     "Damage, Armor": "",
     "check": "",
     "description": "a large brown leather bag with the face of an animal etched into the side.",
-    "effect": "As an action summon a [[1d4-1]] PL animal spirit that remains for 1 hour. You can have a number of forest spirits equal to half your Spirit Check",
-    "upgrade": "When you summon a animal spirit, double its PL",
+    "effect": "As an action summon a [[1d4-1]] PL animal spirit that remains for 1 hour. You can have a number of animal spirits equal to half your Spirit Check",
+    "upgrade": "When you summon an animal spirit, double its PL",
     "tags": [
       "Summon",
       "Fey",
@@ -258,7 +258,6 @@
     "upgrade": "You can store the damage indefinitely, when you take elemental damage you gain +10 armor until the end of your next turn once per day",
     "tags": [
       "Elemental",
-      "Reaction",
       "Enhance",
       "Armor",
       "Item",
@@ -358,7 +357,7 @@
     "check": "",
     "description": "Brass carriage lantern glowing with homely fire.",
     "effect": "Your light cuts through magical darkness. Additionally you and your allies have advantage on intellect and survival checks to navigate",
-    "upgrade": "Beacon’s Shelter: Allies who finish a Press On or Rest inside the light heal an extra +10 wounds and repair +10 more armor",
+    "upgrade": "Beacon’s Shelter: Allies who finish a Press On or Long Rest inside the light heal an extra +10 wounds and repair +10 more armor",
     "tags": [
       "Press-On",
       "Healing",
@@ -429,12 +428,12 @@
     "Damage, Armor": "",
     "check": "Spirit",
     "description": "Seashell lantern that hums with dream‑notes.",
-    "effect": "Once per day as an action, Every creature in short range hears soft chimes. Each must make a Spirit check; on a failure the creature takes the Unconsious condition until the start of their turn",
+    "effect": "Once per day as an action, Every creature in short range hears soft chimes. Each must make a Spirit check; on a failure the creature takes the Unconscious condition until the start of their turn",
     "upgrade": "Dream Shackles: A creature that wakes from Lullaby has disadvantage on its first attack or check.",
     "tags": [
       "Dreamsea",
       "Sleep",
-      "Unconsious",
+      "Unconscious",
       "Lantern",
       "Spirit",
       "Action",
@@ -503,7 +502,7 @@
     "Damage, Armor": "Damage equal to Spirit Check",
     "check": "Spirit",
     "description": "A rune-etched gauntlet that channels unstable elemental force.",
-    "effect": "Once per day as an action, target a creature in short range and make a Spirit check, on a success deal damage equal to your spirit check, You can choose fire, ice, thunder, or lighting.",
+    "effect": "Once per day as an action, target a creature in short range and make a Spirit check, on a success deal damage equal to your spirit check, You can choose fire, ice, thunder, or lightning.",
     "upgrade": "Has 3 charges, recovers 1 charge the first time you enter a storm",
     "tags": [
       "Elemental",
@@ -556,7 +555,7 @@
     "check": "Agility, Spirit, Strength",
     "description": "A jagged dagger carved from a humanoid spine, bound with eclipse twine and dripping faint mist.",
     "effect": "As an action summon a PL1 Spectral Skeleton that remains for 1 hour. Can have a maximum number of Spectral Skeletons equal to half your Spirit Check",
-    "upgrade": "If a skeleton kills a creature it gain +1 PL and remains and does not dissipate after 1 hour.",
+    "upgrade": "If a skeleton kills a creature it gains +1 PL and remains and does not dissipate after 1 hour.",
     "tags": [
       "Eclipse",
       "Summon",
@@ -582,7 +581,7 @@
     "Damage, Armor": "1d6",
     "check": "Strength",
     "description": "Ebony steel whose channels trap wisps of violet light.",
-    "effect": "When a living creature dies within short range of you, you can, as an off-action, Harvest their soul with your soul keeper blade. When you harvest a soul your weapon gain +1 bonus to checks and damage, to a maximum of +3",
+    "effect": "When a living creature dies within short range of you, you can, as an off-action, Harvest their soul with your soul keeper blade. When you harvest a soul your weapon gains +1 bonus to checks and damage, to a maximum of +3",
     "upgrade": "Soul Fury: You can expend a soul from your soul keeper blade and immediately make an attack against a creature in your range with the soulkeeper blade",
     "tags": [
       "Enhance",
@@ -630,7 +629,7 @@
     "damageType": "Slashing",
     "armor": "",
     "condition": "",
-    "description": "A blade made of this sharp edged crystal. the handle is make of wrapped dragon leather around a unicorn horn.",
+    "description": "A blade made of this sharp edged crystal. The handle is made of wrapped dragon leather around a unicorn horn.",
     "effectName": "Truestrike",
     "effect": "Agility, Strength, Spirit; Light, 1 hand; Can attack intangible creatures. Deals +1 psychic damage",
     "upgrade": "",

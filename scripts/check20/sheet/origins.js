@@ -57,6 +57,8 @@ export function originLabel(source) {
  * sword is noise. The two palest origins take dark text (class `light`).
  */
 export function originTag(source) {
+  const parts = String(source || '').split(',').map(s => s.trim()).filter(Boolean);
+  if (parts.length > 1) return parts.map(originTag).join('');   // "Arcane, Void" is two tags
   const key = originKey(source);
   if (!String(source || '').trim() || key === 'pure' || key === 'none') return '';
   const label = escapeText(originLabel(source));

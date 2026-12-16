@@ -97,7 +97,10 @@ function originList(source) {
 // tag on every plain sword is noise, so Pure (and nothing) draws no tag. The
 // colour comes from originColor(); the two palest origins take dark text.
 const ORIGIN_CHIP_LIGHT = ['divine', 'all'];
+// An item with two origins ("Arcane, Void") draws one tag for each.
 function originChip(source) {
+    const parts = originList(source);
+    if (parts.length > 1) return parts.map(originChip).join('');
     const key = originClass(source);
     if (!String(source || '').trim() || key === 'pure' || key === 'none') return '';
     const light = ORIGIN_CHIP_LIGHT.includes(key) ? ' light' : '';
@@ -108,7 +111,7 @@ function originChip(source) {
 // (the canonical list first, then anything else alphabetically). Keys, lower
 // case, for filter buttons.
 function originsIn(items) {
-    const found = new Set((items || []).map(i => originClass(i && i.origin)).filter(k => k && k !== 'none'));
+    const found = new Set((items || []).flatMap(i => originList(i && i.origin).map(originClass)).filter(k => k && k !== 'none'));
     const rank = k => { const i = ORIGINS_ALL.indexOf(k); return i === -1 ? 999 : i; };
     return [...found].sort((a, b) => rank(a) - rank(b) || a.localeCompare(b));
 }
