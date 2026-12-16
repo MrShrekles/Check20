@@ -1262,3 +1262,95 @@ li:hover .lore-copy {
 .card.collapsed {
     opacity: .85;
 }
+
+/* The Death origin's picture is tall: show the kneeling figure, not the sky. */
+.page-art--death { object-position: center 42%; }
+
+/* ── Print (S23 step 1, 2026-12-16) ──
+   Every website page loads this file. Black ink on white, no site chrome, nothing
+   split across pages. The paper sheet (charsheet.html) loads its own print rules
+   in charsheet.css and not this file; body.ps-body is left out here as well. */
+@media print {
+    html, body:not(.ps-body) {
+        background: #fff !important;
+        color: #000 !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        min-height: 0;
+        overflow: visible;
+    }
+    body:not(.ps-body) *,
+    body:not(.ps-body) *::before,
+    body:not(.ps-body) *::after {
+        background: transparent !important;
+        color: #000 !important;
+        text-shadow: none !important;
+        box-shadow: none !important;
+        filter: none !important;
+        backdrop-filter: none !important;
+        animation: none !important;
+        transition: none !important;
+        position: static !important;
+    }
+    /* Site chrome, toolbars, filter panels and every button. */
+    body:not(.ps-body) #header-placeholder,
+    body:not(.ps-body) #sidebar-placeholder,
+    body:not(.ps-body) #sidebar,
+    body:not(.ps-body) #sidebar-strip,
+    body:not(.ps-body) #footer-placeholder,
+    body:not(.ps-body) .site-footer,
+    body:not(.ps-body) .codex-toolbar,
+    body:not(.ps-body) .toolbar-collapsible,
+    body:not(.ps-body) .toolbar-header-row,
+    body:not(.ps-body) .spellbook-filter-panel,
+    body:not(.ps-body) .species-filter-panel,
+    body:not(.ps-body) .deco-tabrow,
+    body:not(.ps-body) .origin-tabs,
+    body:not(.ps-body) .no-print,
+    body:not(.ps-body) button,
+    body:not(.ps-body) select,
+    body:not(.ps-body) input,
+    body:not(.ps-body) textarea {
+        display: none !important;
+    }
+    body:not(.ps-body) main {
+        max-width: none !important;
+        width: auto !important;
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+    /* Links print as plain text. */
+    body:not(.ps-body) a {
+        text-decoration: none !important;
+    }
+    /* Open details print open where the browser lets CSS reach the content. */
+    body:not(.ps-body) details::details-content {
+        content-visibility: visible;
+        display: block;
+    }
+    /* Rows and cards stay whole; headings stay with what follows. */
+    body:not(.ps-body) tr,
+    body:not(.ps-body) li,
+    body:not(.ps-body) details,
+    body:not(.ps-body) blockquote,
+    body:not(.ps-body) figure,
+    body:not(.ps-body) img,
+    body:not(.ps-body) .card,
+    body:not(.ps-body) [class*="-card"],
+    body:not(.ps-body) [class*="card-"],
+    body:not(.ps-body) [class*="entry"] {
+        break-inside: avoid;
+        page-break-inside: avoid;
+    }
+    body:not(.ps-body) h1,
+    body:not(.ps-body) h2,
+    body:not(.ps-body) h3,
+    body:not(.ps-body) h4,
+    body:not(.ps-body) summary {
+        break-after: avoid;
+        page-break-after: avoid;
+    }
+    body:not(.ps-body) thead {
+        display: table-header-group;
+    }
+}
