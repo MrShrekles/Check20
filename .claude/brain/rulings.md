@@ -13,6 +13,8 @@ What the user has ruled, one line each, with where the rule lives in code. Read 
 - Sight: 30 ft plus 5 ft per 2 Observation (low light). Movement: 30 ft plus 5 ft per 2 Agility.
 - Stance: a Half-Action, one at a time (cap on the character, default 1), ends at the start of your next turn.
 - Over-cap actions (weapon swap, extra stance) are counted and announced, never refused.
+- Claimbreaker's Hardlight Platform carries the user and one other creature of Medium size or smaller (2026-12-15).
+- Minotaur's Maze Guardian: a creature that walks through an illusory wall is Slowed and Confused until the end of its next turn (2026-12-15).
 
 ## Rolls and combat
 - Tossing a non-Hefty item to a creature within Short range is an Off-Action; throwing one to hit a creature is an attack (2026-12-01). Glossary "Toss an Item".
@@ -31,6 +33,10 @@ What the user has ruled, one line each, with where the rule lives in code. Read 
 - Finisher: only on a creature that is Locked Out, Pinned and Constrained, or has given up (2026-11-21). `data/glossary.json`, Rules panel in `scripts/chat-cards.js`.
 
 ## The map
+- Moods per scene (2026-12-16): a scene keeps its own mood, applied when the table switches to it; the table mood is the default.
+- Alt held while dragging removes, the way a plain drag adds (2026-12-16, a trial).
+- Every window resizes from its edge, docked ones along their free edge; the token pop-up stays sized to its content (2026-12-16).
+- Non-player tokens that have sheets show in an NPCs group on the Narrator sheet's Party tab (2026-12-16).
 - Kept as built (2026-12-01): a Narrator's undo replays their own drag even over a player's later move; Align to grid works on a locked map layer; the website's Narrator page stays off the encounter for 15 minutes after the table's last change.
 - Diagonals: 5 ft, then 10 ft, alternating (default). A scene may choose 5 ft each or true distance. `cellsAcross` in `gaslight/scripts/ranges.js`; the scene keeps it in `scale.diag`.
 - In the dark a token sees to its low-light distance and no further; the outer half of that is dim. A lamp or torch lights 30 ft. No fuel, no carried light. `gaslight/scripts/sight.js`, `lighting.js`.
@@ -67,6 +73,13 @@ What the user has ruled, one line each, with where the rule lives in code. Read 
 - Banishment sends a non-native creature home: Vozian to Ordealis, Divine to Celestia, Death to Eclipse.
 - Sizes: Medium 5 to 9 ft, Large 10 to 19, Giant 20 to 99, Monolithic 100 to 299, Environmental 300 to 2000 and beyond.
 - Bulk limit is 1 + the Strength check, never below 1; bags (Side Pack, Backpack, Hefty Pack, Demi-bag, Void-bag) add to the limit rather than taking bulk off (2026-11-17). Limit built 2026-11-17 (S15 step 1); bags built the same day (S15 step 2, `carryOf()`); lives in `bulkStatus()` in `scripts/check20/character.js`. Bags, ruled 2026-11-28: each bag names its `bagType` in its own data and text ("You can only have 1 Back bag."), only the biggest of each type counts (Side, Back, Magic today; more types can come), carried is enough. The Hefty Pack is not Hefty: it adds 1 to the Hefty limit (`heftyCarry`). `countedBags()` and `bulkStatus()` in `scripts/check20/character.js`.
+- NPC gear (2026-12-15): `npc: true` on an entry in `data/weapons.json`, `armor.json` or `items.json`. The Gear page hides it behind a Show NPC button; site search, the sheet's gear picker (unless the search says npc) and loot rolls leave it out; monsters and the Narrator still use it.
+- Guns (2026-12-15): no shared Split rule for automatics. Each gun may have one very small feature of its own. Submachine Gun, Run and Gun: "When you attack, move 10 ft." Tommy Gun, Spray and Pray: an Action, a short range cone, 6 Piercing, half as much per Agility success. Assault Rifle, Machine Gun and Gut Shredder are still open.
+- Firearms were lowered by one die because exploding dice ran too high (2026-12-15). The user is balancing guns against Hefty weapons: do not raise gun or Hefty dice, or change their prices, without asking.
+- Net, Netcaster and Grapple Gun: the target makes an Agility check or is Pinned (2026-12-15).
+- Snacks stay at once per hour with no daily limit (2026-12-15).
+- An item may have two origins, written "Arcane, Void" (Void-bag). Each one draws its own tag.
+- `gear.html` is the one gear page. `weapons.html` and `armor.html` only redirect to it (2026-12-15); nothing should link to them.
 
 ## Spells and monsters (2026-12-11, from the Notion fix pages)
 - A Whisper always costs 1. When a spell's duration or range field disagrees with its text, the field wins and the text is rewritten; target and area fields follow the text. `data/spells.json`.
@@ -112,6 +125,9 @@ What the user has ruled, one line each, with where the rule lives in code. Read 
 - Morale Check is dropped from the glossary and the reference page (2026-11-28). Demoralize stays, as an Off-Action.
 
 ## Look and words
+- Iron Knuckles come as two weapons (2026-12-16): one hand 1d4, a pair 1d6 ("Iron Knuckles (Pair)"); both No slot. `data/weapons.json`.
+- Color, never Colour, in UI text and docs (2026-12-16). Code names may keep the old spelling.
+- Text sizes step up (2026-12-16): Normal becomes what Large was, and each size above it larger again. `--fs` in `styles/tokens.css` and the size settings.
 - No Playfair Display (2026-12-01, hard to read): `--font-head` is the body face, and no page loads Playfair. `styles/tokens.css`.
 - The user does not use the light theme (2026-12-01): no hand checks for it. It still has to build and pass the token tests.
 - God family trees are free to add (2026-12-01): Dragon, Insect, Wolf, Fey, Infernal and the like, in `tree` on `data/gods.json` (comma-separated).
@@ -132,3 +148,5 @@ What the user has ruled, one line each, with where the rule lives in code. Read 
 - A character played while signed in is stored on the account without pressing Save (2026-11-17). `ensureSaveSlot` in `scripts/active-sheet.js`.
 - Every sheet change happens on both the VTT and the Companion; both open at once must work.
 - Small gaps are closed on best judgement, without asking. The stress test (batch 13) is parked.
+- Monster variations (2026-12-16): one flat list per monster, sizes and kinds side by side (Puppy, Dire, Ice, Iron, Hell). Each sets name, PL, size, origin, natural weapon damage type, look and art, and may add features; base features always carry over. Code: scripts/check20/monstervariations.js. The website monster book is list and detail; spells and gear keep the codex grid.
+- Emoji token art (2026-12-16): until real art exists a monster or variation may carry an emoji; tokens use art first, then emoji, then the plain colored disc. Common creatures (Wolf, Bird, Snake, Boar) get a variation for every origin for quick play.

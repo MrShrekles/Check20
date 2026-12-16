@@ -15,3 +15,6 @@ One dated line each, newest at the bottom. Move durable ones into `map.md` or `p
 - 2026-12-05: font-size must contain var(--fs) (css-tokens test); for the iOS 16px floor write max(16px, calc(14px * var(--fs))).
 - 2026-12-05: --focus is gold; a lit-but-not-gold accent uses --teal-text. `.rowact` is styled in gaslight/styles/sheet.css.
 - 2026-12-11: Renaming a condition in the data (Exhausted to Exhaustion) must keep the old name as an alias in code (rules.js, tray.js, the MAJOR sets): saved characters still carry the old name.
+- 2026-12-15: A page script that reads an element by id fails silently when the sidebar or a tab is rebuilt (Gear read `#sidebar-search-input`, gone since the new sidebar). After removing a shared element, grep its id across `scripts/`. A phone search box belongs outside `.toolbar-collapsible`.
+- 2026-12-16: Nine Sonnet agents built F1 to F6, S22.1, S22.4, S23.1 and the Color sweep while another session held 39 uncommitted files; listing that session's files as off limits in every brief kept them apart.
+- 2026-12-16: Text sizes are defined in seven places (theme.js, appearance.js, six page heads): `textsize.test.mjs` keeps them in step.

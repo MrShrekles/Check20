@@ -359,7 +359,7 @@
         "target": "Area",
         "area": "Object",
         "duration": "Instant",
-        "effect": "Reveal a hidden object, creature, or illusion within short range per success. If none are found, this spell costs 0 MN.",
+        "effect": "Reveal a hidden object, creature, or illusion within short range per success. If none are found, this spell costs 0 Mana.",
         "cost": 1
       },
       {
@@ -512,7 +512,7 @@
         "range": "Short",
         "target": "Creature",
         "duration": "Instant",
-        "effect": "Draw a thin line of blood from you to a creature within short range. They must make a Physical check or take 2 damage that ignores armor and you heal for 1 healing",
+        "effect": "Draw a thin line of blood from you to a creature within short range. They must make a Physical check or take 2 damage that ignores armor and you heal 1 Wound",
         "cost": 1
       },
       {
@@ -928,7 +928,7 @@
         "range": "Melee",
         "target": "self",
         "duration": "1 minute",
-        "effect": "Your body forces a mutation: your skin hardens and darkens into a living shell and your eyes shift colors rapidly. You gain 40 Armor and the Exposed condition, immunity to the Confused condition and +2 to all checks, but you take double damage.",
+        "effect": "Your body forces a mutation: your skin hardens and darkens into a living shell and your eyes shift colors rapidly. You gain 40 Armor and the Exposed condition, immunity to the Confused condition and +2 to all checks.",
         "cost": 9
       }
     ]
@@ -1715,7 +1715,7 @@
         "target": "area",
         "area": "medium",
         "duration": "Instant",
-        "effect": "Summon a localized lightning storm in a medium range area that pulses of static and roaring thunder. All creatures take 9d6 lightning damage and must make a Survival check to halve the damage per success unless the target is wet or in water",
+        "effect": "Summon a localized lightning storm in a medium range area that pulses with static and roaring thunder. All creatures take 9d6 lightning damage and must make a Survival check to halve the damage per success unless the target is wet or in water",
         "cost": 12
       }
     ]
