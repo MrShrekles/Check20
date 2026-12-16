@@ -43,7 +43,20 @@ another. There is a test that fails if the list and `makeScene()` disagree.
 | `cam` | where you were looking when you left |
 | `light` | `enabled`, `dim`, the room cells and the doors |
 | `tint` | a colour wash, `{ color, amount }` |
+| `mood` | the scene's own table mood (S13), if it has one; see below |
 | `name`, `thumb` | what it is called and what it looked like |
+
+### Moods per scene
+
+The table has one live mood (`state.settings.mood`, which the room document
+and so every Companion follows). A scene keeps its own in `scene.mood`, which
+is not one of `SCENE_FIELDS` (it is never live on `state`). Setting the mood in
+the Map window saves it to the open scene (`setMood`, `gaslight/scripts/
+mood.js`). Switching to a scene that has one makes it the table's
+(`arriveMood`, called by `switchScene`, rule in `moodOnArrive`); a scene with
+none leaves the table's mood as it is, so the table mood is the default. The
+Map window's "Table default" button forgets a scene's own mood. A saved table
+whose scenes have no `mood` loads and plays as before.
 
 ### Folders
 

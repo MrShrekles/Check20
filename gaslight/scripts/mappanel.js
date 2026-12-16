@@ -37,7 +37,7 @@ import {
 } from './geometry.js';
 import { requestDraw } from './view.js';
 import { MOODS, normaliseMood, moodName } from '../../scripts/check20/mood.js';
-import { tableMood, sceneMood, currentMood, setTableMood, setSceneMood } from './mood.js';
+import { tableMood, sceneMood, currentMood, setMood, clearSceneMood } from './mood.js';
 import { publishSoon } from './sync.js';
 
 /* ---- which image ----
@@ -370,24 +370,19 @@ function lightBlock(sc) {
 /* ---- mood (S13) ----
 
    The colours the whole table wears for a scene: the frame and the edges of
-   every screen in the room, the table's and each Companion's. Set for the
-   whole table, or for this scene only (which wins while it is open). */
-let moodScope = 'table';
-
+   every screen in the room, the table's and each Companion's. Setting it saves
+   it to this scene, and switching to the scene brings it back; a scene with
+   none leaves the table's mood as it is. */
 function moodBlock(sc) {
   const own = sceneMood();
-  const cur = moodScope === 'scene' ? own : tableMood();
+  const cur = tableMood();
   const custom = cur?.key === 'custom' ? cur : null;
   const chip = (key, label, a1) => `
     <button class="sctint${(cur?.key || 'none') === key ? ' on' : ''}" data-mp="mood:${key}" title="${esc(label)}">
       <span style="background:${a1 ? safeColor(a1) : 'transparent'};opacity:${a1 ? 1 : .2}"></span>${esc(label)}</button>`;
   return block('Mood', `
     <div class="mprow">
-      <button class="sctint${moodScope === 'table' ? ' on' : ''}" data-mp="moodscope:table">Whole table</button>
-      <button class="sctint${moodScope === 'scene' ? ' on' : ''}" data-mp="moodscope:scene">${esc(sc.name)} only</button>
-    </div>
-    <div class="mprow">
-      ${chip('none', moodScope === 'scene' ? 'As the table' : 'None', '')}
+      ${chip('none', 'None', '')}
       ${MOODS.map(m => chip(m.key, m.name, m.a1)).join('')}
       ${chip('custom', 'Custom', custom?.a1 || '')}
     </div>
@@ -396,13 +391,17 @@ function moodBlock(sc) {
       <input type="color" data-mp-moodc="a1" value="${safeColor(custom.a1)}" title="The frame">
       <input type="color" data-mp-moodc="a2" value="${safeColor(custom.a2)}" title="The glow and its words">
     </div>` : ''}
-    <div class="mphint">Now: <b class="moodname">${esc(moodName(currentMood()))}</b>${own ? ', this scene\u2019s own' : ''}.
+    <div class="mprow">
+      <button class="sctint" data-mp="moodclear"${own ? '' : ' disabled'}
+        title="${esc(sc.name)} stops keeping a mood; the table keeps the one it has">Table default for ${esc(sc.name)}</button>
+    </div>
+    <div class="mphint">Now: <b class="moodname">${esc(moodName(currentMood()))}</b>${own ? ', kept by this scene' : ', this scene has none of its own'}.
       Tints the frame for everyone, on the Companion too. Players can turn it off.</div>`);
 }
 
-/* Set the mood for the scope being edited, and tell the room. */
+/* Set the table's mood (kept by this scene), and tell the room. */
 function putMood(m) {
-  if (moodScope === 'scene') setSceneMood(m); else setTableMood(m);
+  setMood(m);
   publishSoon();
 }
 
@@ -522,9 +521,9 @@ export function renderMapPanel(body) {
       const [color, amount] = arg.split('|');
       return setSceneTint(scene, color, +amount);
     }
-    if (kind === 'moodscope') { moodScope = arg === 'scene' ? 'scene' : 'table'; return renderMapPanel(body); }
+    if (kind === 'moodclear') { clearSceneMood(); return renderMapPanel(body); }
     if (kind === 'mood') {
-      const was = moodScope === 'scene' ? sceneMood() : tableMood();
+      const was = tableMood();
       putMood(arg === 'none' ? null
         : arg === 'custom' ? { key: 'custom', a1: was?.a1 || MOODS[0].a1, a2: was?.a2 || MOODS[0].a2 }
           : { key: arg });
@@ -537,9 +536,8 @@ export function renderMapPanel(body) {
   body.addEventListener('input', e => {
     const c = e.target.closest?.('[data-mp-moodc]');
     if (!c) return;
-    const was = (moodScope === 'scene' ? sceneMood() : tableMood()) || { key: 'custom', a1: MOODS[0].a1, a2: MOODS[0].a2 };
-    const next = normaliseMood({ ...was, key: 'custom', [c.dataset.mpMoodc]: c.value });
-    if (moodScope === 'scene') setSceneMood(next); else setTableMood(next);
+    const was = tableMood() || { key: 'custom', a1: MOODS[0].a1, a2: MOODS[0].a2 };
+    setMood(normaliseMood({ ...was, key: 'custom', [c.dataset.mpMoodc]: c.value }));
   });
   body.addEventListener('change', e => {
     if (e.target.closest?.('[data-mp-moodc]')) { publishSoon(); renderMapPanel(body); }

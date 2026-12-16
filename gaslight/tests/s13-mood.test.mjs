@@ -38,9 +38,9 @@ const ok = (cond, what) => is(!!cond, true, what);
   is([mood.normaliseMood({ key: 'custom', a1: '#aabbcc' }), mood.normaliseMood({ key: 'nope' }), mood.normaliseMood(null), mood.normaliseMood('flame')],
     [null, null, null, null], 'anything else is none');
   is([mood.moodName({ key: 'ice' }), mood.moodName({ key: 'custom', a1: '#111111', a2: '#222222' }), mood.moodName(null)], ['Ice castle', 'Custom', 'None'], 'names');
-  is(mood.effectiveMood({ key: 'ice' }, { key: 'flame' })?.key, 'ice', "a scene's own mood wins");
-  is(mood.effectiveMood(null, { key: 'flame' })?.key, 'flame', 'else the table one');
-  is(mood.effectiveMood({ key: 'bad' }, null), null, 'else none');
+  is(mood.moodOnArrive({ key: 'ice' }, { key: 'flame' })?.key, 'ice', "arriving at a scene with its own mood: it becomes the table's");
+  is(mood.moodOnArrive(null, { key: 'flame' })?.key, 'flame', 'a scene with none leaves the table mood as it is');
+  is(mood.moodOnArrive({ key: 'bad' }, null), null, 'else none');
   ok(mood.sameMood({ key: 'ice', a1: '#000000' }, { key: 'ice' }) && !mood.sameMood({ key: 'ice' }, null), 'sameness by what is worn');
 
   const v = mood.moodVars({ key: 'crypt' });
@@ -83,16 +83,28 @@ const ok = (cond, what) => is(!!cond, true, what);
   state.sceneId = 'a';
   state.settings = { ...SETTING_DEFAULTS };
   is(tableMood.currentMood(), null, 'nothing set: none');
-  tableMood.setTableMood({ key: 'forest' });
-  is([tableMood.tableMood()?.key, tableMood.currentMood()?.key], ['forest', 'forest'], 'the table mood is worn');
+  tableMood.setMood({ key: 'forest' });
+  is([a.mood?.key, tableMood.currentMood()?.key], ['forest', 'forest'], 'setting the mood while on a scene saves it to that scene');
   state.sceneId = 'b';
-  tableMood.setSceneMood({ key: 'flame' });
-  is([b.mood?.key, tableMood.currentMood()?.key], ['flame', 'flame'], "a scene's own wins while it is open");
+  tableMood.arriveMood();
+  is([b.mood, tableMood.currentMood()?.key], [undefined, 'forest'], 'a scene with no mood leaves the table mood as it is');
+  tableMood.setMood({ key: 'flame' });
+  is([b.mood?.key, a.mood?.key, tableMood.currentMood()?.key], ['flame', 'forest', 'flame'], "the other scene keeps its own");
   state.sceneId = 'a';
-  is(tableMood.currentMood()?.key, 'forest', 'another scene follows the table');
+  tableMood.arriveMood();
+  is(tableMood.currentMood()?.key, 'forest', "switching to a scene with its own mood applies it for the table");
   state.sceneId = 'b';
-  tableMood.setSceneMood(null);
-  is(['mood' in b, tableMood.currentMood()?.key], [false, 'forest'], "clearing a scene's own: it follows the table again");
+  tableMood.arriveMood();
+  is(tableMood.currentMood()?.key, 'flame', 'and back');
+  tableMood.clearSceneMood();
+  is(['mood' in b, tableMood.currentMood()?.key], [false, 'flame'], "clearing a scene's own: back to the table default, the mood as it is");
+  state.sceneId = 'a';
+  tableMood.arriveMood();
+  state.sceneId = 'b';
+  tableMood.arriveMood();
+  is(tableMood.currentMood()?.key, 'forest', 'a scene with none now leaves what it came from');
+  tableMood.setMood(null);
+  is([tableMood.currentMood(), 'mood' in b], [null, false], 'none sets no mood and the scene keeps none');
 
   const saved = { ...makeScene('Ice'), id: 'c', mood: { key: 'ice' } };
   const back = migrateScene(JSON.parse(JSON.stringify(saved)), 'x');
@@ -103,12 +115,12 @@ const ok = (cond, what) => is(!!cond, true, what);
 /* ---- wiring ---- */
 {
   const mp = read('gaslight/scripts/mappanel.js');
-  ok(mp.includes('${moodBlock(sc)}') && mp.includes("data-mp=\"moodscope:table\"") && mp.includes('data-mp-moodc'), 'the Map window: presets, custom colours, whole table or this scene');
+  ok(mp.includes('${moodBlock(sc)}') && mp.includes('data-mp="moodclear"') && mp.includes('data-mp-moodc'), 'the Map window: presets, custom colours, table default for this scene');
   ok(mp.includes('publishSoon()'), 'and tells the room');
   const sync = read('gaslight/scripts/sync.js');
   ok(sync.includes('roomFields.mood = currentMood() || null;'), "the Narrator's table publishes the mood on the room document");
   ok(sync.includes('takeRoomMood(snap.data()?.mood)'), "a player's table wears the room's");
-  ok(read('gaslight/scripts/scenes.js').includes('refreshMood();') && read('gaslight/scripts/main.js').includes('refreshMood();'), 'worn on load and on every scene switch');
+  ok(read('gaslight/scripts/scenes.js').includes('refreshMood();') && read('gaslight/scripts/scenes.js').includes('arriveMood();') && read('gaslight/scripts/main.js').includes('refreshMood();'), 'worn on load, and applied from the scene on every scene switch');
   ok(read('gaslight/scripts/settings.js').includes('data-moodon'), 'the table: Settings switches it off for this viewer');
   ok(read('gaslight/table.html').includes('styles/mood.css'), 'the table links the styles');
 

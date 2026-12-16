@@ -4,7 +4,9 @@
    A spooky forest, a flame prison, an ice castle: a few presets and a custom
    pair. It is stored on the room document as `mood` so the table and every
    Companion in the room pick it up; the Narrator's table writes it from the
-   open scene's own mood if the scene has one, else the table-wide one. It
+   table mood, which a scene can set: each scene keeps its own mood, and
+   switching to it makes it the table's (moodOnArrive); a scene with none
+   leaves the table's as it is. It
    tints each app's frame and backdrop (styles/mood.css); a player's own
    character colours stay theirs on their sheet, and roll cards are never
    tinted. Text in a mood colour goes through the same readability clamp as a
@@ -49,8 +51,9 @@ export const moodName = m => {
   return !n ? 'None' : n.key === 'custom' ? 'Custom' : MOODS.find(p => p.key === n.key).name;
 };
 
-/** The mood the table wears: the open scene's own, else the table-wide one. */
-export const effectiveMood = (sceneMood, tableMood) => normaliseMood(sceneMood) || normaliseMood(tableMood);
+/** The mood the table wears after switching to a scene: that scene's own if it
+    has one, else the mood as it was (a scene with none leaves it alone). */
+export const moodOnArrive = (sceneMood, currentMood) => normaliseMood(sceneMood) || normaliseMood(currentMood);
 
 export const sameMood = (a, b) => JSON.stringify(normaliseMood(a)) === JSON.stringify(normaliseMood(b));
 

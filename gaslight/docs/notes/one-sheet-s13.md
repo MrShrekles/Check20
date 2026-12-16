@@ -13,8 +13,8 @@ The Narrator sets a colour scheme for the whole table to fit the scene, and ever
 
 ## Code
 
-- `scripts/check20/mood.js`: `MOODS`, `normaliseMood` (a preset always wears its own colours), `moodName`, `effectiveMood(scene, table)`, `sameMood`, `moodVars` (accent.js's variables under `--mood-a1`/`--mood-a2`, plus `--mood-veil`), `moodOff`/`setMoodOff`, `applyMoodVars(root, mood)` (variables, `c20-mood` and `data-mood` on `<html>`). On `window.Check20` through the bridge.
-- Table: `gaslight/scripts/mood.js` (`tableMood`, `sceneMood`, `currentMood`, `refreshMood`, `takeRoomMood`, `setTableMood`, `setSceneMood`); `mappanel.js` (the Mood block); `scenes.js` (worn on every scene switch); `main.js` (worn after a restore); `sync.js` (published; a player takes the room's); `settings.js` (the switch); `state.js` (`SETTING_DEFAULTS.mood`, `migrateScene`).
+- `scripts/check20/mood.js`: `MOODS`, `normaliseMood` (a preset always wears its own colours), `moodName`, `moodOnArrive(scene, current)`, `sameMood`, `moodVars` (accent.js's variables under `--mood-a1`/`--mood-a2`, plus `--mood-veil`), `moodOff`/`setMoodOff`, `applyMoodVars(root, mood)` (variables, `c20-mood` and `data-mood` on `<html>`). On `window.Check20` through the bridge.
+- Table: `gaslight/scripts/mood.js` (`tableMood`, `sceneMood`, `currentMood`, `refreshMood`, `takeRoomMood`, `setMood`, `clearSceneMood`, `arriveMood`; moods per scene, ruled 2026-12-16); `mappanel.js` (the Mood block); `scenes.js` (worn on every scene switch); `main.js` (worn after a restore); `sync.js` (published; a player takes the room's); `settings.js` (the switch); `state.js` (`SETTING_DEFAULTS.mood`, `migrateScene`).
 - Companion: `wearRoomMood` from the room document listener, the switch in Settings (`#mood-on-toggle`).
 - `styles/mood.css`, linked from both pages and precached (cache `arc20-v68`); `css-tokens.test.mjs` now reads it for both apps, with the `--mood-*` variables listed as set at runtime.
 

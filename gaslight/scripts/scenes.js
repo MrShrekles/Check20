@@ -40,7 +40,7 @@ import { carryLooks } from './tokenart.js';
 import { putMap, getMap, deleteMap, mapUsage } from './mapstore.js';
 import { shareMap, unshareMap } from './roommaps.js';
 import { nextButLocal } from './nextscenes.js';
-import { refreshMood } from './mood.js';
+import { refreshMood, arriveMood } from './mood.js';
 import { syncArrivalControls } from './arrivalspot.js';
 import { lightMode } from './sight.js';
 import { batchSceneNames, imageFiles } from './mapbatch.js';
@@ -151,6 +151,7 @@ export function switchScene(id) {
 
   invalidateRooms();
   onSceneSwitch();
+  arriveMood();   // the scene's own mood becomes the table's, if it has one (S13)
   renderSceneBar();
   computeLight();
   requestDraw();
@@ -426,7 +427,7 @@ function settingsPanel(sc) {
 }
 
 export function renderSceneBar() {
-  // A scene with its own mood wears it while it is open (S13).
+  // The table's mood, which a scene's own sets as it opens (S13).
   refreshMood();
   const bar = $('sceneBar');
   if (!bar) return;
