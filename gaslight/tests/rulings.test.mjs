@@ -433,7 +433,7 @@ const read = p => readFileSync(new URL('../../' + p, import.meta.url), 'utf8');
   ok(read('scripts/check20/sheet/sections/inventory.js').includes('data-gflag="noSlot"'), 'the item editor has a No slot box');
   const weapons = JSON.parse(read('data/weapons.json'));
   const set = weapons.filter(w => w.noSlot).map(w => w.name).sort();
-  is(set, ['Iron Knuckles', 'Knuckle Dusters', 'Pirate Hook', 'Thundeknuckles'], 'the catalogue flags Iron Knuckles and the "attached" weapons');
+  is(set, ['Iron Knuckles', 'Iron Knuckles (Pair)', 'Knuckle Dusters', 'Pirate Hook', 'Thundeknuckles'], 'the catalogue flags Iron Knuckles and the "attached" weapons');
   ok(weapons.filter(w => /\battached\b/i.test(w.properties || '')).every(w => w.noSlot), 'every "attached" weapon is flagged');
 
   const glossary = JSON.parse(read('data/glossary.json'));
