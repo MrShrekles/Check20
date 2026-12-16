@@ -140,7 +140,7 @@
      easy on dyslexic readers. Loaded from Google Fonts by the pages with a
      chat; offline it falls back to a clean sans. */
   --font-read: 'Atkinson Hyperlegible', Verdana, Tahoma, sans-serif;
-  --fs: 1;                    /* text size: .9 / 1 / 1.12 / 1.26 */
+  --fs: 1.12;                 /* text size: Small 1 / Normal 1.12 / Large 1.26 / Larger 1.42 */
 
   --ease: cubic-bezier(.2, .7, .2, 1);
 }

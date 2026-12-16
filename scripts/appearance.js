@@ -5,7 +5,8 @@
    made on one carries to the other on the same device:
 
      gaslight.theme      'dark' | 'light'
-     gaslight.textsize   .9 | 1 | 1.12 | 1.26   (written to --fs on <html>)
+     gaslight.textsize   Small | Normal | Large | Larger   (--fs 1 | 1.12 | 1.26 | 1.42 on <html>)
+                         (until 2026-12-16 a number: .9 | 1 | 1.12 | 1.26, read as the same name)
 
    The inline script in each page's <head> applies both before first paint.
    This file only draws the controls and handles changes: any element with
@@ -18,19 +19,23 @@
 
     const THEME_KEY = 'gaslight.theme';
     const FS_KEY = 'gaslight.textsize';
-    const SIZES = [['Small', 0.9], ['Normal', 1], ['Large', 1.12], ['Larger', 1.26]];
+    const SIZES = [['Small', 1], ['Normal', 1.12], ['Large', 1.26], ['Larger', 1.42]];
+    const DEFAULT_FS = 1.12;
+    // A number saved before 2026-12-16 is on the old scale: it reads as the same-named step.
+    const OLD_SCALE = { '0.9': 'Small', '1': 'Normal', '1.12': 'Large', '1.26': 'Larger' };
+    // A saved name, an old number or a step's number: the size it stands for.
+    const sizeOf = s => {
+        const hit = SIZES.find(([name]) => name === s) || SIZES.find(([name]) => name === OLD_SCALE[String(Number(s))]);
+        return hit ? hit[1] : DEFAULT_FS;
+    };
     // The browser chrome colour, matching each theme's page.
     const CHROME = { dark: '#1b2c2c', light: '#e9dfc6' };
 
-    const clampFs = v => {
-        const n = Number(v);
-        return Number.isFinite(n) && n ? Math.min(1.4, Math.max(0.85, n)) : 1;
-    };
     const read = k => { try { return localStorage.getItem(k); } catch { return null; } };
     const write = (k, v) => { try { localStorage.setItem(k, v); } catch { /* private mode */ } };
 
     const theme = () => (document.documentElement.dataset.theme === 'light' ? 'light' : 'dark');
-    const textSize = () => clampFs(getComputedStyle(document.documentElement).getPropertyValue('--fs') || read(FS_KEY));
+    const textSize = () => Number(getComputedStyle(document.documentElement).getPropertyValue('--fs')) || sizeOf(read(FS_KEY));
 
     function applyTheme(name) {
         const t = name === 'light' ? 'light' : 'dark';
@@ -40,15 +45,17 @@
         return t;
     }
 
+    // v is a step's number (a button) or a saved name (another tab); the step wins.
     function applyTextSize(v) {
-        const n = clampFs(v);
-        document.documentElement.style.setProperty('--fs', String(n));
+        const step = SIZES.find(([name, num]) => name === v || Math.abs(num - Number(v)) < 0.005)
+            || SIZES.find(([, num]) => num === DEFAULT_FS);
+        document.documentElement.style.setProperty('--fs', String(step[1]));
         refresh();
-        return n;
+        return step;
     }
 
     function setTheme(name) { write(THEME_KEY, applyTheme(name)); }
-    function setTextSize(v) { write(FS_KEY, String(applyTextSize(v))); }
+    function setTextSize(v) { write(FS_KEY, applyTextSize(v)[0]); }
 
     function controlsHtml() {
         const t = theme(), fs = textSize();
@@ -88,7 +95,7 @@
     // Another tab (the table, or another companion page) changed it.
     window.addEventListener('storage', e => {
         if (e.key === THEME_KEY) applyTheme(e.newValue);
-        if (e.key === FS_KEY) applyTextSize(e.newValue);
+        if (e.key === FS_KEY) applyTextSize(sizeOf(e.newValue));
     });
 
     function boot() {

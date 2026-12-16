@@ -28,26 +28,40 @@ const CHAR_VARS = { a1: '--char-a1', a2: '--char-a2' };
 const FS_KEY = 'gaslight.textsize';
 
 export const TEXT_SIZES = [
-  ['Small', .9],
-  ['Normal', 1],
-  ['Large', 1.12],
-  ['Larger', 1.26],
+  ['Small', 1],
+  ['Normal', 1.12],
+  ['Large', 1.26],
+  ['Larger', 1.42],
 ];
+const DEFAULT_FS = 1.12;
 
-const clampFs = v => {
-  const n = Number(v);
-  return Number.isFinite(n) ? Math.min(1.4, Math.max(.85, n)) : 1;
-};
+/* The choice is saved by the size's NAME, so Normal stays Normal when the
+   numbers move. Before 2026-12-16 it was saved as the number (.9 / 1 / 1.12 /
+   1.26); those read as the same-named step, which is one step bigger now.
+   scripts/appearance.js and the inline script in each page's head repeat this
+   table: they are classic scripts and cannot import it. */
+const OLD_SCALE = { '0.9': 'Small', '1': 'Normal', '1.12': 'Large', '1.26': 'Larger' };
 
-export function currentTextSize() {
-  try { return clampFs(localStorage.getItem(FS_KEY) ?? 1); } catch { return 1; }
+/** The size a saved value stands for: a name, or an old number. Never throws. */
+export function sizeOf(saved) {
+  const byName = TEXT_SIZES.find(([name]) => name === saved);
+  if (byName) return byName[1];
+  const old = TEXT_SIZES.find(([name]) => name === OLD_SCALE[String(Number(saved))]);
+  return old ? old[1] : DEFAULT_FS;
 }
 
+export function currentTextSize() {
+  try { return sizeOf(localStorage.getItem(FS_KEY)); } catch { return DEFAULT_FS; }
+}
+
+/** Wear a size (a step's number, or a saved name) and keep it by name. */
 export function applyTextSize(v) {
-  const n = clampFs(v);
-  document.documentElement.style.setProperty('--fs', String(n));
-  try { localStorage.setItem(FS_KEY, String(n)); } catch { /* private mode */ }
-  return n;
+  const n = Number(v);
+  const step = TEXT_SIZES.find(([name, num]) => name === v || Math.abs(num - n) < .001)
+    || TEXT_SIZES.find(([, num]) => num === DEFAULT_FS);
+  document.documentElement.style.setProperty('--fs', String(step[1]));
+  try { localStorage.setItem(FS_KEY, step[0]); } catch { /* private mode */ }
+  return step[1];
 }
 
 /* ---- a character's own colours ----

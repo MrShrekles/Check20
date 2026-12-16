@@ -18,8 +18,10 @@
         try {
             const r = document.documentElement;
             r.dataset.theme = localStorage.getItem('gaslight.theme') === 'light' ? 'light' : 'dark';
-            const fs = Number(localStorage.getItem('gaslight.textsize'));
-            if (Number.isFinite(fs) && fs) r.style.setProperty('--fs', String(Math.min(1.4, Math.max(.85, fs))));
+            // Saved by size name; a number is the old scale (.9 / 1 / 1.12 / 1.26), one step up now.
+            const t = localStorage.getItem('gaslight.textsize');
+            const fs = { Small: 1, Normal: 1.12, Large: 1.26, Larger: 1.42 }[t] || { '0.9': 1, '1': 1.12, '1.12': 1.26, '1.26': 1.42 }[String(Number(t))];
+            if (fs) r.style.setProperty('--fs', String(fs));
         } catch { document.documentElement.dataset.theme = 'dark'; }
     </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
