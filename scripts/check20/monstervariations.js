@@ -1,23 +1,33 @@
 /* A monster's variations.
 
    Any monster in data/monsterbook.json may carry
-     "variations": [{ name, pl, size, origin?, damage_type?, look?, features?, art? }]
+     "variations": [{ name, pl?, size?, origin?, damage_type?, look?, features?, art?,
+        check_physical?, check_mental?, rarity?, environment?, behavior?, motivation?,
+        walk?, fly?, swim?, climb?, melee_attack?, ranged_attack?, spell?, spells?,
+        description?, lore? }]
    Each is the same creature in another guise: a Wolf, a Dire Wolf, a Frost
    Wolf. resolveVariation(m, i) builds the monster you would see for one of
    them, as a new object (the book's own entry is never touched).
 
    What a variation changes:
    - name, pl, size, origin, art (the variation's, else the monster's);
-   - description: the variation's "look" when it has one;
-   - the two checks are split again to the new PL, keeping the monster's
-     leaning (Physical share = round(pl * check_physical / m.pl)); a monster
+   - any of rarity, environment, behavior, motivation, walk, fly, swim, climb,
+     spell, spells, lore, melee_attack, ranged_attack the variation sets
+     replaces the monster's;
+   - description: the variation's "description", else its "look", else the monster's;
+   - the two checks: the variation's own when it sets both, else split again
+     to the new PL, keeping the monster's leaning (Physical share = round(pl * check_physical / m.pl)); a monster
      with no PL keeps its checks;
-   - features: the monster's list, then the variation's, each of those marked
-     _variation: true;
+   - features: the monster's list (shared), then the variation's, each of those
+     marked _variation: true; a variation feature with the same name as a shared
+     one (any case) replaces it in place;
    - natural NPC weapons (names like "Bite (NPC, Medium)") move to the
-     variation's size: Tiny/Small 1d4, Medium 1d6, Large/Giant 2d6 with Reach
+     variation's size (unless the variation sets that attack itself): Tiny/Small 1d4, Medium 1d6, Large/Giant 2d6 with Reach
      (data/weapons.json, "Claw (NPC, Large)" and the like); a damage_type on
      the variation replaces the attack's own.
+
+   flattenMonsters(list) gives every variation as a monster of its own
+   (_base, _variationIndex) for code that finds monsters by name.
 
    Pure: no DOM, no storage. The website reaches it as window.Check20Monster
    (a module script loaded before the page's own). */
@@ -53,31 +63,72 @@ function resizeAttack(atk, size, damageType) {
   return out;
 }
 
+/* Fields a variation may set outright; whatever it sets replaces the monster's. */
+const OVERRIDE_KEYS = ['rarity', 'environment', 'behavior', 'motivation', 'walk', 'fly', 'swim', 'climb', 'spell', 'spells', 'lore'];
+const ATTACK_OVERRIDES = { melee_attack: 'melee', ranged_attack: 'ranged' };
+const has = x => x !== undefined && x !== null && x !== '';
+
 /** The monster as its variation `index` (a new object; m is not changed). A bad index gives a copy of m. */
 export function resolveVariation(m, index) {
   const v = m && Array.isArray(m.variations) ? m.variations[index] : null;
   if (!v) return m ? { ...m } : m;
   const out = { ...m };
   out.name = v.name || m.name;
-  if (v.pl != null && v.pl !== '') out.pl = Number(v.pl);
+  if (has(v.pl)) out.pl = Number(v.pl);
   if (v.size) out.size = v.size;
   if (v.origin) out.origin = v.origin;
   out.art = v.art || m.art;
   if (out.art === undefined) delete out.art;
-  out.description = v.look ? v.look : m.description;
+  for (const k of OVERRIDE_KEYS) if (has(v[k])) out[k] = v[k];
+  out.description = has(v.description) ? v.description : has(v.look) ? v.look : m.description;
   if (out.description === undefined) delete out.description;
 
   const basePl = Number(m.pl);
-  if (basePl > 0 && m.check_physical != null && out.pl != null && out.pl !== m.pl) {
+  if (has(v.check_physical) && has(v.check_mental)) {
+    out.check_physical = Number(v.check_physical);
+    out.check_mental = Number(v.check_mental);
+  } else if (basePl > 0 && m.check_physical != null && out.pl != null && out.pl !== m.pl) {
     out.check_physical = Math.round(out.pl * Number(m.check_physical) / basePl);
     out.check_mental = out.pl - out.check_physical;
+  } else {
+    if (has(v.check_physical)) out.check_physical = Number(v.check_physical);
+    if (has(v.check_mental)) out.check_mental = Number(v.check_mental);
   }
 
-  for (const k of ATTACK_KEYS) if (m[k]) out[k] = resizeAttack(m[k], out.size, v.damage_type);
+  // An attack the variation sets is its own, as written; the rest follow its size and damage type.
+  const own = new Set();
+  for (const [k, alias] of Object.entries(ATTACK_OVERRIDES)) {
+    if (v[k] && typeof v[k] === 'object') { out[k] = { ...v[k] }; delete out[alias]; own.add(k); own.add(alias); }
+  }
+  for (const k of ATTACK_KEYS) if (m[k] && !own.has(k)) out[k] = resizeAttack(m[k], out.size, v.damage_type);
 
-  const own = Array.isArray(m.features) ? m.features : [];
+  const shared = Array.isArray(m.features) ? m.features : [];
+  const key = f => String(f?.name ?? '').trim().toLowerCase();
   const extra = Array.isArray(v.features) ? v.features.map(f => ({ ...f, _variation: true })) : [];
-  out.features = [...own, ...extra];
+  // A variation feature named like a shared one takes its place; the others follow.
+  const taken = new Set();
+  const merged = shared.map(f => {
+    const i = extra.findIndex((e, j) => !taken.has(j) && key(e) && key(e) === key(f));
+    if (i < 0) return f;
+    taken.add(i);
+    return extra[i];
+  });
+  out.features = [...merged, ...extra.filter((e, j) => !taken.has(j))];
+  return out;
+}
+
+/** The list with every variation as a monster of its own (_base, _variationIndex); monsters without variations stay as they are. */
+export function flattenMonsters(list) {
+  const out = [];
+  for (const m of Array.isArray(list) ? list : []) {
+    if (m && Array.isArray(m.variations) && m.variations.length) {
+      m.variations.forEach((v, i) => {
+        const r = { ...resolveVariation(m, i), _base: m.name, _variationIndex: i };
+        delete r.variations;
+        out.push(r);
+      });
+    } else out.push(m);
+  }
   return out;
 }
 
@@ -97,5 +148,5 @@ export function findVariation(m, query) {
 }
 
 if (typeof window !== 'undefined') {
-  window.Check20Monster = { ...(window.Check20Monster || {}), resolveVariation, defaultVariationIndex, findVariation };
+  window.Check20Monster = { ...(window.Check20Monster || {}), resolveVariation, flattenMonsters, defaultVariationIndex, findVariation };
 }

@@ -2,7 +2,7 @@
    A monster may list variations; scripts/check20/monstervariations.js builds
    the monster as one of them without touching the book's entry. */
 import { readFileSync } from 'node:fs';
-import { resolveVariation, defaultVariationIndex, findVariation } from '../../scripts/check20/monstervariations.js';
+import { resolveVariation, flattenMonsters, defaultVariationIndex, findVariation } from '../../scripts/check20/monstervariations.js';
 import { monsterFeatureList } from '../../scripts/check20/monsterfeatures.js';
 
 let pass = 0, fail = 0;
@@ -74,9 +74,75 @@ is(findVariation(wolf, 'zzz'), -1, 'no match is -1');
 is(findVariation({ name: 'Plain' }, 'x'), -1, 'no variations is -1');
 is(resolveVariation({ name: 'Plain' }, 0).name, 'Plain', 'a monster with no variations resolves to itself');
 
+/* a variation with almost its own statblock */
+const brute = {
+  name: 'Brute', pl: 6, size: 'Large', origin: 'Wild', rarity: 'Common', description: 'A hulking thing.', lore: 'Old tales.',
+  environment: 'Hills', behavior: 'Aggressive', motivation: 'Hunger', walk: 30,
+  check_physical: 5, check_mental: 1,
+  melee_attack: { name: 'Fist (NPC, Large)', damage: '2d6', range: 'Reach', damage_type: 'Bludgeoning' },
+  ranged_attack: { name: 'Rock', damage: '1d6' },
+  features: [{ name: 'Thick Hide', type: 'Passive', effect: 'Tough.' }],
+  variations: [
+    { name: 'Brute' },
+    { name: 'Necro-Brute', pl: 10, check_physical: 4, check_mental: 6, rarity: 'Rare', environment: 'Crypts', behavior: 'Relentless',
+      motivation: 'Death', walk: 20, fly: 10, swim: 5, climb: 15, description: 'Rotting giant.', look: 'ignored look', lore: 'Raised by a lich.',
+      melee_attack: { name: 'Grave Fist (NPC, Small)', damage: '3d6', damage_type: 'Necrotic' },
+      spell: { name: 'Wither', damage: '2d6', type: 'Necrotic' }, spells: [{ name: 'Rot', effects: [] }],
+      features: [{ name: 'Undead', type: 'Passive', effect: 'Does not breathe.' }] },
+    { name: 'Berserker', size: 'Medium', look: 'Frothing.', pl: 3 },
+  ],
+};
+const bSnap = JSON.stringify(brute);
+const nb = resolveVariation(brute, 1);
+is(JSON.stringify(brute), bSnap, 'overrides do not change the monster');
+is([nb.rarity, nb.environment, nb.behavior, nb.motivation], ['Rare', 'Crypts', 'Relentless', 'Death'], 'rarity, environment, behavior and motivation override');
+is([nb.walk, nb.fly, nb.swim, nb.climb], [20, 10, 5, 15], 'movement overrides');
+is([nb.description, nb.lore], ['Rotting giant.', 'Raised by a lich.'], 'description beats look; lore overrides');
+is([nb.check_physical, nb.check_mental], [4, 6], 'both variation checks are used as written');
+is([nb.pl, nb.size], [10, 'Large'], 'PL from the variation, size from the monster');
+is([nb.melee_attack.name, nb.melee_attack.damage, nb.melee_attack.damage_type], ['Grave Fist (NPC, Small)', '3d6', 'Necrotic'], 'a variation attack is kept as written, not resized');
+is(nb.ranged_attack, brute.ranged_attack, 'an attack the variation does not set stays the monster one');
+is([nb.spell.name, nb.spells[0].name], ['Wither', 'Rot'], 'spell and spells override');
+is(nb.features.map(f => f.name), ['Thick Hide', 'Undead'], 'shared features then the variation ones');
+is(nb.features.map(f => !!f._variation), [false, true], 'only the variation features are marked');
+is(resolveVariation(brute, 0).walk, 30, 'a variation without movement keeps the monster movement');
+is(resolveVariation(brute, 0).description, 'A hulking thing.', 'no description or look keeps the monster description');
+const bz = resolveVariation(brute, 2);
+is([bz.description, bz.size, bz.melee_attack.name, bz.melee_attack.damage], ['Frothing.', 'Medium', 'Fist (NPC, Medium)', '1d6'], 'look still works and unset attacks still follow the size');
+is([bz.check_physical, bz.check_mental], [3, 0], 'with one check set or none, the lean split is used');
+const half = resolveVariation(brute, 0);
+is([half.check_physical, half.check_mental], [5, 1], 'a variation that changes nothing keeps the checks');
+const oneCheck = resolveVariation({ ...brute, variations: [{ name: 'Q', check_mental: 4 }] }, 0);
+is([oneCheck.check_physical, oneCheck.check_mental], [5, 4], 'one variation check alone is applied');
+
+/* a variation feature with a shared name replaces it in place */
+const rep = resolveVariation({ name: 'R', features: [{ name: 'A', effect: 'a' }, { name: 'Thick Hide', effect: 'old' }, { name: 'C', effect: 'c' }],
+  variations: [{ name: 'V', features: [{ name: ' thick hide ', effect: 'new' }, { name: 'D', effect: 'd' }] }] }, 0);
+is(rep.features.map(f => f.name.trim()), ['A', 'thick hide', 'C', 'D'], 'a same-named variation feature keeps the base position and extras append');
+is(rep.features.map(f => f.effect), ['a', 'new', 'c', 'd'], 'the variation version replaces the base one');
+is(rep.features.map(f => !!f._variation), [false, true, false, true], 'replacements and extras are marked');
+
+/* flattenMonsters */
+const plain = { name: 'Rat', pl: 1 };
+const flat = flattenMonsters([plain, brute]);
+const flatSnap = JSON.stringify(brute);
+is(flat.map(m => m.name), ['Rat', 'Brute', 'Necro-Brute', 'Berserker'], 'every variation becomes a monster by name');
+ok(flat[0] === plain, 'a monster without variations is kept as is');
+is(flat.slice(1).map(m => [m._base, m._variationIndex]), [['Brute', 0], ['Brute', 1], ['Brute', 2]], 'each carries _base and _variationIndex');
+ok(flat.slice(1).every(m => !('variations' in m)), 'flattened monsters no longer list variations');
+is(flat.find(m => m.name === 'Necro-Brute').pl, 10, 'a flattened variation is resolved');
+is(JSON.stringify(brute), flatSnap, 'flattening does not change the monsters');
+is(flattenMonsters(undefined), [], 'no list gives an empty list');
+is(flattenMonsters([{ name: 'E', variations: [] }]).map(m => m.name), ['E'], 'an empty variations list keeps the monster');
+
 /* wiring */
 const read = f => readFileSync(new URL('../../' + f, import.meta.url), 'utf8');
 ok(read('monster.html').includes('check20/monstervariations.js'), 'the monster page loads the module');
+ok(read('scripts/check20/bridge.js').includes('./monstervariations.js'), 'the bridge hands the module to the Companion');
+ok(read('companion/service-worker.js').includes('check20/monstervariations.js'), 'the Companion precaches the module');
+ok(read('gaslight/scripts/monsters.js').includes('flattenMonsters(book)'), 'the VTT lists every variation as a monster');
+ok(read('scripts/narrator.js').includes('flattenMonsters'), 'the Narrator lists every variation as a monster');
+ok(read('scripts/search.js').includes('Variation of'), 'search finds a variation by its own name');
 ok(read('scripts/monsterbook.js').includes('Check20Monster.resolveVariation'), 'the monster book page uses the module');
 
 console.log(`\n  ${pass} passed, ${fail} failed`);

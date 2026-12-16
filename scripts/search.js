@@ -13,8 +13,8 @@ const SEARCH_SOURCES = [
   {
     file:  "data/weapons.json",
     label: "Weapon",
-    page:  "weapons.html",
-    extract: data => data.map(d => ({
+    page:  "gear.html",
+    extract: data => data.filter(d => !d.npc).map(d => ({
       name: d.name,
       sub:  d.category || "",
       desc: d.description || "",
@@ -23,22 +23,39 @@ const SEARCH_SOURCES = [
   {
     file:  "data/armor.json",
     label: "Armor",
-    page:  "armor.html",
-    extract: data => data.map(d => ({
+    page:  "gear.html",
+    extract: data => data.filter(d => !d.npc).map(d => ({
       name: d.name,
       sub:  d.category || "",
       desc: d.description || "",
     })),
   },
   {
+    file:  "data/items.json",
+    label: "Item",
+    page:  "gear.html",
+    extract: data => data.filter(d => !d.npc).map(d => ({
+      name: d.name,
+      sub:  d.category || "",
+      desc: ((d.effect || "") + " " + (d.description || "")).trim(),
+    })),
+  },
+  {
     file:  "data/monsterbook.json",
     label: "Monster",
     page:  "monster.html",
-    extract: data => data.map(d => ({
+    // A variation is findable by its own name; the monster page opens on it (?open=Name).
+    extract: data => data.flatMap(d => [{
       name: d.name,
       sub:  d._group || "",
       desc: d.description || d.lore || "",
-    })),
+    }].concat((Array.isArray(d.variations) ? d.variations : [])
+      .filter(v => v && v.name && v.name !== d.name)
+      .map(v => ({
+        name: v.name,
+        sub:  "Variation of " + d.name,
+        desc: v.description || v.look || d.description || d.lore || "",
+      })))),
   },
   {
     file:  "data/gods.json",
@@ -87,7 +104,7 @@ const SEARCH_SOURCES = [
   {
     file:  "data/medicine.json",
     label: "Medicine",
-    page:  "reference.html",
+    page:  "worldbuilding.html",
     extract: data => (Array.isArray(data) ? data : []).map(d => ({
       name: d.name || d.item || "",
       sub:  d.type || d.category || "",
@@ -170,6 +187,7 @@ const LABEL_COLORS = {
   Spell:     "#4a90d9",
   Weapon:    "#c0392b",
   Armor:     "#7f8c8d",
+  Item:      "#b08d57",
   Monster:   "#8e44ad",
   Deity:     "#f39c12",
   Species:   "#27ae60",
@@ -214,7 +232,7 @@ function renderResults(results, container, term) {
     entries.forEach(entry => {
       const card = document.createElement("a");
       card.className = "sr-card";
-      card.href = entry.page;
+      card.href = `${entry.page}?open=${encodeURIComponent(entry.name)}`;
 
       const excerpt = entry.desc.length > 110
         ? entry.desc.slice(0, 110).trim() + "…"

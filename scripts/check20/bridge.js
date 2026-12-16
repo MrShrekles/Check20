@@ -36,6 +36,7 @@ import * as inventory from './inventory.js';
 import * as sheetview from './sheetview.js';
 import * as featurelist from './featurelist.js';
 import * as monsterfeatures from './monsterfeatures.js';
+import * as monstervariations from './monstervariations.js';
 import * as invite from './invite.js';
 import * as accent from './accent.js';
 /* Named, not spread whole: shape.js already exports a pruneDurations that the
@@ -103,6 +104,6 @@ window.Check20Sheet = Object.freeze({
   progression: progressionSection,
   ...html, ...rowcard, ...reorder, ...origins, ...formulas, ...lookups,
 });
-window.Check20 = Object.freeze({ ...dice, ...rules, ...detect, ...character, ...shape, ...cards, ...tray, ...inventory, ...sheetview, ...featurelist, ...monsterfeatures, ...invite, ...accent, ...durations, ...charmerge, ...narratorset, ...lookups, ...rulesref, ...stances, journal, ...tokennotes, loyalty, safety, ...mood });
+window.Check20 = Object.freeze({ ...dice, ...rules, ...detect, ...character, ...shape, ...cards, ...tray, ...inventory, ...sheetview, ...featurelist, ...monsterfeatures, ...monstervariations, ...invite, ...accent, ...durations, ...charmerge, ...narratorset, ...lookups, ...rulesref, ...stances, journal, ...tokennotes, loyalty, safety, ...mood });
 document.dispatchEvent(new CustomEvent('check20-ready'));
 document.dispatchEvent(new CustomEvent('check20-sheet-ready'));

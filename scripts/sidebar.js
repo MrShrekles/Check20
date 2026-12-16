@@ -285,9 +285,10 @@ function highlightRoll(value) {
 
 const SB_SOURCES = [
   { file:"data/spells.json",      label:"Spell",     page:"spellcasting.html", extract: d => d.map(x=>({ name:x.name, sub:x.origin||"",        desc:x.effects?.[0]?.effect||"" })) },
-  { file:"data/weapons.json",     label:"Weapon",    page:"weapons.html",      extract: d => d.map(x=>({ name:x.name, sub:x.category||"",      desc:x.description||"" })) },
-  { file:"data/armor.json",       label:"Armor",     page:"armor.html",        extract: d => d.map(x=>({ name:x.name, sub:x.category||"",      desc:x.description||"" })) },
-  { file:"data/monsterbook.json", label:"Monster",   page:"monster.html",      extract: d => d.map(x=>({ name:x.name, sub:x._group||"",        desc:x.description||x.lore||"" })) },
+  { file:"data/weapons.json",     label:"Weapon",    page:"gear.html",         extract: d => d.filter(x=>!x.npc).map(x=>({ name:x.name, sub:x.category||"",      desc:x.description||"" })) },
+  { file:"data/armor.json",       label:"Armor",     page:"gear.html",         extract: d => d.filter(x=>!x.npc).map(x=>({ name:x.name, sub:x.category||"",      desc:x.description||"" })) },
+  { file:"data/items.json",       label:"Item",      page:"gear.html",         extract: d => d.filter(x=>!x.npc).map(x=>({ name:x.name, sub:x.category||"",      desc:((x.effect||"")+" "+(x.description||"")).trim() })) },
+  { file:"data/monsterbook.json", label:"Monster",   page:"monster.html",      extract: d => d.flatMap(x=>[{ name:x.name, sub:x._group||"", desc:x.description||x.lore||"" }].concat((Array.isArray(x.variations)?x.variations:[]).filter(v=>v&&v.name&&v.name!==x.name).map(v=>({ name:v.name, sub:"Variation of "+x.name, desc:v.description||v.look||x.description||x.lore||"" })))) },
   { file:"data/gods.json",        label:"Deity",     page:"gods.html",         extract: d => d.map(x=>({ name:x.name, sub:x.words||"",         desc:x.desc||"" })) },
   { file:"data/species.json", label:"Species",   page:"species.html",      extract: d => (d.species||[]).map(x=>({ name:x.name, sub:x.lineage||"", desc:x.description?.physical||x.description||"" })) },
   { file:"data/class-new.json",   label:"Class",     page:"class.html",        extract: d => { const a=[];for(const g of Object.values(d.classes||{}))for(const c of(Array.isArray(g)?g:[]))a.push({name:c.name,sub:c.class||"",desc:c.desc||""});return a; } },
@@ -295,7 +296,7 @@ const SB_SOURCES = [
   { file:"data/glossary.json",    label:"Glossary",  page:"glossary.html",     extract: d => d.map(x=>({ name:x.term, sub:x.type||"",          desc:x.definition||"" })) },
 ];
 
-const SB_COLORS = { Spell:"#4a90d9", Weapon:"#c0392b", Armor:"#7f8c8d", Monster:"#8e44ad", Deity:"#f39c12", Species:"#27ae60", Class:"#e67e22", Enchanted:"#1abc9c", Glossary:"#8b6914" };
+const SB_COLORS = { Spell:"#4a90d9", Weapon:"#c0392b", Armor:"#7f8c8d", Item:"#b08d57", Monster:"#8e44ad", Deity:"#f39c12", Species:"#27ae60", Class:"#e67e22", Enchanted:"#1abc9c", Glossary:"#8b6914" };
 
 let _sbIndex = null;
 

@@ -2162,7 +2162,8 @@ async function ensureMonsters() {
     if (monstersLoaded) return;
     try {
         const res = await fetch('../data/monsterbook.json');
-        GEN_MONSTERS = await res.json();
+        const book = await res.json();
+        GEN_MONSTERS = window.Check20?.flattenMonsters ? window.Check20.flattenMonsters(book) : book;
         monstersLoaded = true;
         renderGenMonsterList();
         renderMonBrowse();
@@ -3288,7 +3289,9 @@ async function ensureLoot() {
             fetch('../data/enchantedgen.json').then(r => r.json()),
         ]);
         LOOT_DATA = {
-            config: lootCfg, items, weapons, armor, enchanted,
+            // NPC gear (npc: true) never drops as loot.
+            config: lootCfg, items: items.filter(x => !x.npc), weapons: weapons.filter(x => !x.npc),
+            armor: armor.filter(x => !x.npc), enchanted,
             medData: {
                 prefixes:  medicine.filter(x => x.category === 'prefix').map(x => x.value),
                 bases:     medicine.filter(x => x.category === 'base').map(x => x.value),

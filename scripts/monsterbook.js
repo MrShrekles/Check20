@@ -167,6 +167,8 @@ const bookEsc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<
 const bookSlug = name => (typeof codexSlug === "function" ? codexSlug(name) : String(name || "").toLowerCase().replace(/[^a-z0-9]+/g, "_"));
 const SIZE_LETTER = { Tiny: "T", Small: "S", Medium: "M", Large: "L", Giant: "G", Monolithic: "Mo" };
 const variationsOf = m => (Array.isArray(m?.variations) ? m.variations : []);
+/* The page's hash: the monster, or its variation's name once one is showing. */
+const hashFor = (m, i) => "#" + bookSlug(variationsOf(m).length > 1 && variationsOf(m)[i]?.name || m.name);
 const resolveBook = (m, i) => variationsOf(m).length ? window.Check20Monster.resolveVariation(m, i) : m;
 
 function bookQuery() {
@@ -314,7 +316,7 @@ function selectMonster(m, opts = {}) {
     renderDetail();
     syncOpenState();
     markActiveRow(true);
-    if (opts.hash !== false) history.replaceState(null, "", "#" + bookSlug(m.name));
+    if (opts.hash !== false) history.replaceState(null, "", hashFor(m, bookVar));
 }
 
 function closeMonster() {
@@ -337,6 +339,10 @@ function openMonsterByName(name, opts = {}) {
     }
     found = bookData.find(b => bookSlug(b.name) === bookSlug(name));
     if (found) { selectMonster(found, opts); return true; }
+    for (const b of bookData) {
+        const i = variationsOf(b).findIndex(v => bookSlug(v.name) === bookSlug(name));
+        if (i >= 0) { selectMonster(b, { ...opts, vi: i }); return true; }
+    }
     return false;
 }
 
@@ -441,6 +447,7 @@ function renderDetail(keepScroll) {
     pane.querySelector(".mb-close").addEventListener("click", closeMonster);
     pane.querySelectorAll(".mb-var-btn").forEach(b => b.addEventListener("click", () => {
         bookVar = Number(b.dataset.vi);
+        history.replaceState(null, "", hashFor(base, bookVar));
         renderDetail(true);
     }));
     pane.querySelector(".btn-edit-row").addEventListener("click", () => {
@@ -1089,7 +1096,7 @@ document.addEventListener('DOMContentLoaded', () => {
     document.addEventListener("keydown", bookArrowKey);
     window.addEventListener("hashchange", () => {
         const h = decodeURIComponent(location.hash.slice(1));
-        if (h && bookSel && bookSlug(bookSel.name) !== bookSlug(h)) openMonsterByName(h, { hash: false });
+        if (h && bookSel && hashFor(bookSel, bookVar) !== "#" + bookSlug(h)) openMonsterByName(h, { hash: false });
     });
     // a window that crosses the phone width: a desktop never sits with nothing open
     PHONE.addEventListener("change", () => {

@@ -18,6 +18,7 @@ import { computeLight } from './lighting.js';
 import { rollCheck, rollDice, postNote } from './chat.js';
 import { originColor } from './origins.js';
 import { monsterFeatureList } from '../../scripts/check20/monsterfeatures.js';
+import { flattenMonsters } from '../../scripts/check20/monstervariations.js';
 import { remember, createAction } from './undo.js';
 import { isPlayerMode } from './session.js';
 
@@ -30,7 +31,15 @@ let onChanged = () => { };
 
 export function initMonsters(changedCallback) { onChanged = changedCallback; }
 export const ensureMonsterData = () => load('monsterbook');
-export const allMonsters = () => get('monsterbook') || [];
+/* The book with every variation as a monster of its own, so a name finds it
+   (scripts/check20/monstervariations.js). Rebuilt only when the book changes. */
+let flatFrom = null, flatList = [];
+export const allMonsters = () => {
+  const book = get('monsterbook');
+  if (!book) return [];
+  if (book !== flatFrom) { flatFrom = book; flatList = flattenMonsters(book); }
+  return flatList;
+};
 
 /**
  * Open the book at one monster and return the tab it is on. Pinned monsters

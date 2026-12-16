@@ -4,7 +4,7 @@ Nothing in this file is in the data yet. It is a review list. When you approve a
 
 Round 3 applies your rulings of 2026-12-11 (Rewind, Sending, Wyrmbreath, Grave Rot, swarms, Echo Double, natural weapons by size). Round 2 applied your earlier notes. Last Words and Hoardsense are approved and unchanged. Six spells and all 12 monsters are rewritten. Monsters now have one health pool (a flat Armor value only where a feature or a copied sheet gives one), no auras or passives that act on other creatures' turns (they are Actions now), and PL / 4 Actions a turn (rounded up, at least 1, as `monsterActions` in `scripts/narrator.js` does), so higher PL monsters get more abilities to choose from, not heavier damage. Group Void is approved for all 12.
 
-2026-12-16: all 8 spells are approved and in `data/spells.json`, with the recommended changes (Quicken's Roar reaches 2 allies, Rewind's Shout loses its Action sentence, Aura Sight traces only at Shout). Part 1 below is kept as the record. Only the Void monsters still wait.
+2026-12-16: all 8 spells are approved and in `data/spells.json`, with the recommended changes (Quicken's Roar reaches 2 allies, Rewind's Shout loses its Action sentence, Aura Sight traces only at Shout). Part 1 below is kept as the record. All 12 Void monsters are approved and in `data/monsterbook.json` (2026-12-16).
 
 How to approve: tick the box next to a name below, and write any change in a line under it. Unticked items stay out of the data.
 
@@ -23,18 +23,18 @@ How to approve: tick the box next to a name below, and write any change in a lin
 
 ### Part 2: Void monsters (12)
 
-- [ ] Death Whale (PL 24)
-- [ ] Hollow Choir (PL 14)
-- [ ] The Unwriter (PL 16)
-- [ ] Null Eel (PL 7)
-- [ ] Gapjaw (PL 8)
-- [ ] Lampless (PL 3)
-- [ ] Driftmaw Swarm (PL 2)
-- [ ] Starless Pilgrim (PL 12)
-- [ ] Orbit Hound (PL 5)
-- [ ] Comet Larva (PL 1)
-- [ ] Hollowed (Tainted) (PL 4)
-- [ ] Echo Double (PL 6)
+- [x] Death Whale (PL 24)
+- [x] Hollow Choir (PL 14)
+- [x] The Unwriter (PL 16)
+- [x] Null Eel (PL 7)
+- [x] Gapjaw (PL 8)
+- [x] Lampless (PL 3)
+- [x] Driftmaw Swarm (PL 2)
+- [x] Starless Pilgrim (PL 12)
+- [x] Orbit Hound (PL 5)
+- [x] Comet Larva (PL 1)
+- [x] Hollowed (Tainted) (PL 4)
+- [x] Echo Double (PL 6)
 
 ## Open questions for you
 
@@ -52,7 +52,7 @@ Shape copied from `data/spells.json` (name, origin, type, manner, transmission, 
 
 ## Grave Rot (Death)
 
-- [ ] Approve
+- [x] Approve
 
 Death / Decay / Corpus. A touch that rots living flesh: a big hit, then the rot keeps working.
 
@@ -176,7 +176,7 @@ Flag: Uses a Spirit check as the contest for an unwilling corpse; change to Ment
 
 ## Quicken (Chrono)
 
-- [ ] Approve
+- [x] Approve
 
 Chrono / Domineer / Corpus. Speed an ally up. It starts at Roar (9) because a spare Half-Action is strong.
 
@@ -225,7 +225,7 @@ Flag: I did not add a Cataclysm: Storm already ends in a payback and a bigger ve
 
 ## Rewind (Chrono)
 
-- [ ] Approve
+- [x] Approve
 
 Chrono / Domineer / Material. Time runs back a little: a whole object, repaired Armor, and one turn back for a creature, even from death since its last turn.
 
@@ -284,7 +284,7 @@ Power compared: Surge repairs [[2d6]] Armor (avg 7). Compare Defend (Void, free 
 
 ## Wyrmbreath (Dragon)
 
-- [ ] Approve
+- [x] Approve
 
 Dragon / Manifest / Corpus. The dragon's breath as a quick throat change: a line of an element you choose, longer and heavier at each tier.
 
@@ -404,7 +404,7 @@ Flag: The 1 gold floor in the Light Whisper is a placeholder for what counts as 
 
 ## Aura Sight (Arcane)
 
-- [ ] Approve
+- [x] Approve
 
 Arcane / Discern / Astral. Read the magic in a place: see it, identify it, then see through it. No free tier.
 
@@ -464,7 +464,7 @@ Flag: Overlap with Pure Discern (reveals illusions) is the main thing to rule on
 
 ## Sending (Arcane)
 
-- [ ] Approve
+- [x] Approve
 
 Arcane / Domineer / Aether. Reach into radios, telephones and every other way the world talks: listen, speak through, jam, tap a network.
 
@@ -532,7 +532,7 @@ PL spread: 1, 2, 3, 4, 5, 6, 7, 8, 12, 14, 16, 24 (Null Eel moved from 10 to 7).
 
 ## Death Whale
 
-- [ ] Approve
+- [x] Approve
 
 Void, Death | group Void | Environmental | legendary | Prime, Eclipse, Void | Solitary
 
@@ -681,7 +681,7 @@ Design note: PL 24 is the new top (the book tops out at 20) and Environmental is
 
 ## Hollow Choir
 
-- [ ] Approve
+- [x] Approve
 
 Void | group Void | Large | very rare | Prime, Void | Neutral
 
@@ -803,7 +803,7 @@ Design note: PL 14 gives 4 Actions a turn, so it gets 4 things to choose from an
 
 ## The Unwriter
 
-- [ ] Approve
+- [x] Approve
 
 Void, Arcane | group Void | Medium | very rare | Prime, Void | Solitary
 
@@ -943,7 +943,7 @@ Design note: PL 16 gives 4 Actions a turn, so it gets 4 actions to choose from a
 
 ## Null Eel
 
-- [ ] Approve
+- [x] Approve
 
 Void | group Void | Large | rare | Prime, Void | Solitary
 
@@ -1074,7 +1074,7 @@ Design note: PL 7 (Physical 5, Mental 2) gives 2 Actions a turn. Null Bite is th
 
 ## Gapjaw
 
-- [ ] Approve
+- [x] Approve
 
 Void, Malform | group Void | Medium | uncommon | Prime, Void | Mindless
 
@@ -1196,7 +1196,7 @@ Design note: PL 8 gives 2 Actions a turn: bite, Bite a Hole, or Gape. Gaping Bit
 
 ## Lampless
 
-- [ ] Approve
+- [x] Approve
 
 Void | group Void | Medium | uncommon | Prime, Void | Solitary
 
@@ -1309,7 +1309,7 @@ Design note: PL 3 gives 1 Action a turn. Best attack Cold Grasp 1d6 avg 3.5 agai
 
 ## Driftmaw Swarm
 
-- [ ] Approve
+- [x] Approve
 
 Void | group Void | Small | common | Prime, Void | Mindless
 
@@ -1413,7 +1413,7 @@ Design note: The Swarm feature is the ruled swarm wording. Weightless is dropped
 
 ## Starless Pilgrim
 
-- [ ] Approve
+- [x] Approve
 
 Void, Divine | group Void | Large | rare | Prime, Void | Neutral
 
@@ -1535,7 +1535,7 @@ Design note: PL 12 gives 3 Actions a turn, so it gets staff, Lift the Hood, Road
 
 ## Orbit Hound
 
-- [ ] Approve
+- [x] Approve
 
 Void | group Void | Medium | uncommon | Prime, Void | Pack Hunter
 
@@ -1657,7 +1657,7 @@ Design note: PL 5 gives 2 Actions a turn: bite, pull, or circle. Orbit Bite is t
 
 ## Comet Larva
 
-- [ ] Approve
+- [x] Approve
 
 Void, Elemental | group Void | Small | rare | Prime, Void | Solitary
 
@@ -1761,7 +1761,7 @@ Design note: PL 1 at hatching (the low end of the book), capped at PL 10. At the
 
 ## Hollowed (Tainted)
 
-- [ ] Approve
+- [x] Approve
 
 Void, Vozian | group Void | Medium | uncommon | Prime, Void | Aggressive
 
@@ -1874,7 +1874,7 @@ Design note: PL 4 gives 1 Action a turn. Best attack Grasping Hands 1d6 avg 3.5 
 
 ## Echo Double
 
-- [ ] Approve
+- [x] Approve
 
 Void, Chrono | group Void | Medium | rare | Prime, Void | Aggressive
 
