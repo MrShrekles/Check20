@@ -226,6 +226,12 @@ const SAME_SPOT_PX = 4;
 const DOUBLE_CLICK_MS = 500;
 let lastPress = null;
 
+/* Alt held while a map drag begins (2026-12-16, trial): the same drag that adds
+   removes instead. Rooms cut the cells, the Wall tool takes off the walls it
+   crosses. Read once, on the press, so the preview, the work and the single
+   undo step all agree. */
+export const dragRemoves = e => !!e?.altKey;
+
 function pressedAgain(sx, sy) {
   const p = lastPress;
   if (!p) return false;
@@ -475,7 +481,7 @@ export function initTools() {
         const ek = nearestEdge(w.x, w.y);
         if (!ek) { toast('Click closer to a cell edge'); return; }
         const [x, y, dir] = ek.split(',');
-        const on = !state.light.walls?.[ek];
+        const on = dragRemoves(e) ? false : !state.light.walls?.[ek];
         ui.drag = {
           mode: 'wall', on, dir, before: lightSnapshot(state.light),
           line: dir === 'e' ? +x : +y, at: dir === 'e' ? +y : +x,
@@ -484,14 +490,16 @@ export function initTools() {
         return;
       }
       const c = cellOf(w.x, w.y);
-      ui.drag = { mode: 'room', c0: c };
+      // Alt turns an Add drag into a Cut; the Cut mode already removes.
+      const erase = state.roomMode === 'cut' || dragRemoves(e);
+      ui.drag = { mode: 'room', c0: c, erase };
       /* The cells, not a rectangle where they would be on a square grid. The
          old preview multiplied the cell by the grid size to get a world
          position, which is only true for squares — on a diamond lattice it
          drew the shape hundreds of pixels from the cells it was about to
          change, while changing exactly the right ones. */
       ui.temp = {
-        kind: state.roomMode === 'cut' ? 'roomCut' : 'roomAdd',
+        kind: erase ? 'roomCut' : 'roomAdd',
         c0x: c.cx, c0y: c.cy, c1x: c.cx, c1y: c.cy,
       };
       requestDraw(); return;
@@ -854,7 +862,7 @@ export function initTools() {
       const c1 = drag.c1 || drag.c0;
       // One rectangle, one undo (B14a); a cut over bare floor records nothing.
       const before = lightSnapshot(state.light);
-      if (state.roomMode === 'cut') cutRoomRect(drag.c0.cx, drag.c0.cy, c1.cx, c1.cy);
+      if (drag.erase) cutRoomRect(drag.c0.cx, drag.c0.cy, c1.cx, c1.cy);
       else addRoomRect(drag.c0.cx, drag.c0.cy, c1.cx, c1.cy);
       keep(lightAction(before, state.light));
     }

@@ -100,6 +100,7 @@ export const HOTKEYS = [
     ['Double-click empty map', 'Ping', true],
     ['Shift + drag', 'Measure, from any tool', true],
     ['Alt + double-click a token', 'Straight to the full sheet', true],
+    ['Alt + drag, in Rooms', 'Remove instead of add: cut cells, take off the walls the drag crosses (trial)'],
   ]],
   ['Drawing', [
     ['Click, click, click', 'Polygon corners'],

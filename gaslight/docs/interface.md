@@ -123,6 +123,27 @@ keeps living in `monsters.js` and the dock never grows an import of it.
   drops where the pointer was last seen, not at the 0,0 a cancel reports (the
   left river).
 
+### Every window resizes (ruling 2026-12-16)
+
+Every window pulls out from its edges. **Floating**, all eight handles (four
+edges, four corners) show; a pull from the top or left moves the window too, so
+the far side stays put. The smallest it goes is its own CSS minimum (the sheet
+asks for 340 by 140), never under 180 by 90. The size is remembered per window
+beside its position (`w`, `h` in `gaslight.windows`). **Docked**, only the edge
+facing the map pulls (the right edge of the left river, the left edge of the
+right one), and what it sets is the **river's** width, which the windows in the
+column share. That is stored per side and per kind, `gaslight.riverWidths`: a
+river holding the book or the generators (`wide`) keeps its own number, so
+narrowing the panel column does not shrink the book. It never takes more than
+70% of the map. A popped-out window has no handles.
+
+The handles are children of the window, not of the head, so a resize cannot
+start a move, and `startDrag` and `startResize` each decline while the other is
+live. Same rules as the move: listeners on `window`, ended by pointerup,
+pointercancel, blur or a mouse move with no button down. The browser's own
+corner grip on the sheet (`resize: both`) is switched off in `dock.css`; the
+token pop-up card is not a dock window and stays sized to its content.
+
 ### The Rules tab pops out
 
 The Rules tab (`scripts/rulespane.js`) has a pop out button on a slim row above
@@ -245,6 +266,7 @@ and how they went:
 | `Shift + arrows` | Nudge a tenth of a cell |
 | `Delete` | Remove the selection |
 | `Ctrl + A` | Select everything you may move |
+| `Ctrl + C, Ctrl + V` | Copy the selected monsters and tokens, paste fresh copies beside them |
 
 **Changing your mind**
 
@@ -265,6 +287,7 @@ and how they went:
 | `Double-click empty map` | Ping |
 | `Shift + drag` | Measure, from any tool |
 | `Alt + double-click a token` | Straight to the full sheet |
+| `Alt + drag, in Rooms` | Remove instead of add: cut cells, take off the walls the drag crosses (trial) |
 
 **Drawing**
 
@@ -283,6 +306,13 @@ and how they went:
 | `Escape` | Drop a polygon, then the ruler, then the selection, then close things |
 
 <!-- keys:end -->
+
+**Alt while dragging removes** (ruled 2026-12-16, a trial). In the Rooms tool, the
+drag that adds a room (Add) cuts instead, and a Wall drag takes off the walls it
+crosses instead of drawing them. Alt is read when the press begins, and the
+whole drag is one undo step, the same as adding. Cut mode already removes, and
+Door and Arrival spot are clicks, so Alt changes nothing there. There is no fog
+painting tool, so nothing to re-hide.
 
 A box round several tokens opens the group card. **Roll initiative** there puts
 all of them in at once: characters on Agility, monsters on their Physical
