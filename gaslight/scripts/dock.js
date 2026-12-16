@@ -68,11 +68,23 @@ const SIDES = ['left', 'right'];
 /** Which side a window is on, defaulting old layouts to the left. */
 const sideOf = key => (lay(key).side === 'right' ? 'right' : 'left');
 
+/* How wide each river is, once somebody has pulled it. A river is a column the
+   docked windows share, so its width is one number per side, and a river
+   holding a browser (WIDE) is wider than one holding panels, so that is a
+   second number: pulling the narrow column must not shrink the book's. */
+const RIVER_KEY = 'gaslight.riverWidths';
+let riverW = {};
+try { riverW = JSON.parse(localStorage.getItem(RIVER_KEY) || '{}') || {}; } catch { riverW = {}; }
+const riverSlot = (side, wide) => side + (wide ? 'Wide' : '');
+
 let saveTimer = null;
 function saveLayout() {
   clearTimeout(saveTimer);
   saveTimer = setTimeout(() => {
-    try { localStorage.setItem(LAYOUT_KEY, JSON.stringify(layout)); } catch { /* no store */ }
+    try {
+      localStorage.setItem(LAYOUT_KEY, JSON.stringify(layout));
+      localStorage.setItem(RIVER_KEY, JSON.stringify(riverW));
+    } catch { /* no store */ }
   }, 250);
 }
 
@@ -128,17 +140,6 @@ export function registerWin(d) {
   wins.set(d.key, w);
   order.push(d.key);
   dressWindow(w);
-  if (w.resizable) {
-    /* The corner grip is the browser's own; a release on the window while it
-       floats is the moment to remember the size it was left at. */
-    w.el.addEventListener('pointerup', () => {
-      const st = lay(w.key);
-      if (st.docked || !w.el.style.width) return;
-      st.w = parseInt(w.el.style.width, 10) || 0;
-      st.h = parseInt(w.el.style.height, 10) || 0;
-      saveLayout();
-    });
-  }
   return w;
 }
 
@@ -208,6 +209,18 @@ function dressWindow(w) {
     </button>`;
   w.el.prepend(head);
   w.head = head;
+
+  /* The edges and corners that resize it. Which of them show is CSS: all eight
+     while it floats, only the one facing the map while it is docked. They are
+     children of the window, not of the head, so grabbing one can never start a
+     move, and the head's own listener never hears it. */
+  for (const edge of EDGES) {
+    const h = document.createElement('span');
+    h.className = `gwrz gwrz-${edge}`;
+    h.dataset.edge = edge;
+    h.addEventListener('pointerdown', ev => startResize(w, edge, ev));
+    w.el.append(h);
+  }
 
   head.addEventListener('click', e => {
     const a = e.target.closest('[data-gw]')?.dataset.gw;
@@ -379,6 +392,8 @@ function apply(w) {
   w.el.hidden = !st.open || (w.narratorOnly && isPlayerMode());
   w.el.classList.toggle('collapsed', !!st.collapsed);
   w.el.classList.toggle('docked', !!st.docked);
+  w.el.classList.toggle('dock-l', !!st.docked && sideOf(w.key) === 'left');
+  w.el.classList.toggle('dock-r', !!st.docked && sideOf(w.key) === 'right');
 
   if (st.docked && river) {
     // Docked windows are laid out by the river, so they carry no coordinates.
@@ -391,12 +406,17 @@ function apply(w) {
     const at = onStage(st);
     w.el.style.left = at.x + 'px';
     w.el.style.top = at.y + 'px';
-    if (w.resizable && st.w) {
-      w.el.style.width = st.w + 'px';
-      w.el.style.height = st.h && !st.collapsed ? st.h + 'px' : '';
-    }
+    sizeFloating(w, st);
   }
   syncRiver();
+}
+
+/* A floating window at the size it was left at; none saved, it keeps the
+   width and the content height its CSS gives it. */
+function sizeFloating(w, st) {
+  w.el.classList.toggle('sized', !!st.w);
+  w.el.style.width = st.w ? st.w + 'px' : '';
+  w.el.style.height = st.h && !st.collapsed ? st.h + 'px' : '';
 }
 
 function applyAll() {
@@ -422,8 +442,20 @@ function syncRiver() {
     /* A river holding a browser is as wide as the browser needs. Narrowing the
        book to fit a column of panels made the book unusable to save a strip of
        map that the book was covering anyway. */
-    river.classList.toggle('wide', docked.some(k => WIDE.has(k) || wins.get(k).wide));
+    const wide = docked.some(k => WIDE.has(k) || wins.get(k).wide);
+    river.classList.toggle('wide', wide);
+    const mine = riverW[riverSlot(side, wide)];
+    river.style.width = mine ? clampRiver(mine) + 'px' : '';
   }
+}
+
+const RIVER_MIN = 200;
+/* A river never takes more than most of the map, whatever was saved on a
+   bigger screen. */
+function clampRiver(px) {
+  const stageW = $('stage')?.getBoundingClientRect().width || 0;
+  const top = Math.max(RIVER_MIN, Math.min(760, stageW ? stageW * 0.7 : 760));
+  return Math.round(Math.max(RIVER_MIN, Math.min(top, +px || 0)));
 }
 
 /** Player mode arrives after boot, so the rail and the windows re-evaluate. */
@@ -447,7 +479,7 @@ let drag = null;
 let dragMoved = false;
 
 function startDrag(w, ev) {
-  if (ev.button !== 0 || ev.target.closest('[data-gw]') || w.popped) return;
+  if (ev.button !== 0 || ev.target.closest('[data-gw]') || w.popped || rsz) return;
   if (drag) endDrag();   // one the browser never finished: let it go first
   const st = lay(w.key);
   const r = w.el.getBoundingClientRect();
@@ -489,8 +521,9 @@ function onDrag(ev) {
     // Lift it out of the river the moment it actually moves, not before: a
     // click on the head must not undock anything.
     drag.st.docked = false;
-    w.el.classList.remove('docked');
+    w.el.classList.remove('docked', 'dock-l', 'dock-r');
     $('stage').appendChild(w.el);
+    sizeFloating(w, drag.st);
     w.el.style.zIndex = String(++zTop);
     grabPointer(w, drag.id);   // the move above dropped the capture
   }
@@ -578,4 +611,116 @@ function dockInOrder(w, clientY) {
   const sibs = [...river.children].filter(c => c !== w.el && !c.hidden);
   const before = sibs.find(c => clientY < c.getBoundingClientRect().top + c.offsetHeight / 2);
   river.insertBefore(w.el, before || null);
+}
+
+/* ---- resizing ----
+
+   Every window pulls out from its edges. Floating, all eight (four edges, four
+   corners) change the window's own size, and a pull from the top or left moves
+   it too so the far side stays where it was. Docked, only the edge facing the
+   map pulls, and what it changes is the river's width: the windows in a column
+   share one width, so one pulls them all.
+
+   The same rules as the move, for the same reasons. The listeners are on the
+   window, not the handle, and the capture is taken once more where it could be
+   lost; a release nobody heard, a cancel or a lost focus ends it. A resize and
+   a move exclude each other: the handles are not in the head, startDrag
+   declines while one is live, and startResize declines while a drag is. A
+   window popped out into another browser window has no handles (the second
+   window is the window) and takes none of this. */
+
+const EDGES = ['n', 's', 'e', 'w', 'ne', 'nw', 'se', 'sw'];
+const MIN_W = 180;
+const MIN_H = 90;
+
+let rsz = null;
+
+/** The smallest a window may be: its own CSS minimum where it has one. */
+function minSize(el) {
+  const cs = getComputedStyle(el);
+  return {
+    w: Math.max(parseFloat(cs.minWidth) || 0, MIN_W),
+    h: Math.max(parseFloat(cs.minHeight) || 0, MIN_H),
+  };
+}
+
+function startResize(w, edge, ev) {
+  if (ev.button !== 0 || w.popped || drag) return;
+  ev.preventDefault();
+  ev.stopPropagation();
+  if (rsz) endResize();
+  const st = lay(w.key);
+  const stageR = $('stage').getBoundingClientRect();
+  const r = w.el.getBoundingClientRect();
+  const side = sideOf(w.key);
+  const wide = riverEl(side)?.classList.contains('wide') || false;
+  rsz = {
+    w, st, edge, side, wide,
+    id: ev.pointerId,
+    docked: !!st.docked,
+    handle: ev.currentTarget,
+    sx: ev.clientX, sy: ev.clientY,
+    // where the window is, relative to the map it floats over
+    l: r.left - stageR.left, t: r.top - stageR.top, wd: r.width, ht: r.height,
+    riverStart: riverEl(side)?.getBoundingClientRect().width || r.width,
+    stageR,
+    min: minSize(w.el),
+  };
+  try { rsz.handle.setPointerCapture?.(ev.pointerId); } catch { /* the pointer is already gone */ }
+  document.body.classList.add('gw-resizing');
+  rsz.handle.classList.add('live');
+  window.addEventListener('pointermove', onResize);
+  window.addEventListener('pointerup', endResize);
+  window.addEventListener('pointercancel', endResize);
+  window.addEventListener('blur', endResize);
+}
+
+function onResize(ev) {
+  if (!rsz || ev.pointerId !== rsz.id) return;
+  if (ev.pointerType === 'mouse' && ev.buttons === 0) return endResize(ev);
+  const { w, st, edge, stageR, min } = rsz;
+  const dx = ev.clientX - rsz.sx;
+  const dy = ev.clientY - rsz.sy;
+
+  if (rsz.docked) {
+    /* The free edge is the one facing the map: the right edge of a left river,
+       the left edge of a right one. */
+    const grow = rsz.side === 'left' ? dx : -dx;
+    riverW[riverSlot(rsz.side, rsz.wide)] = clampRiver(rsz.riverStart + grow);
+    syncRiver();
+    return;
+  }
+
+  let { l, t, wd, ht } = rsz;
+  const right = l + rsz.wd;
+  const bottom = t + rsz.ht;
+  const maxW = stageR.width;
+  const maxH = stageR.height;
+  if (edge.includes('e')) wd = Math.max(min.w, Math.min(rsz.wd + dx, maxW - l));
+  if (edge.includes('w')) { wd = Math.max(min.w, Math.min(rsz.wd - dx, right)); l = right - wd; }
+  if (!st.collapsed) {
+    if (edge.includes('s')) ht = Math.max(min.h, Math.min(rsz.ht + dy, maxH - t));
+    if (edge.includes('n')) { ht = Math.max(min.h, Math.min(rsz.ht - dy, bottom)); t = bottom - ht; }
+  }
+  st.x = Math.round(l);
+  st.y = Math.round(t);
+  st.w = Math.round(wd);
+  if (!st.collapsed && (edge.includes('n') || edge.includes('s'))) st.h = Math.round(ht);
+  w.el.style.left = st.x + 'px';
+  w.el.style.top = st.y + 'px';
+  sizeFloating(w, st);
+}
+
+function endResize(ev) {
+  if (!rsz) return;
+  if (ev?.pointerId !== undefined && ev.pointerId !== rsz.id) return;
+  window.removeEventListener('pointermove', onResize);
+  window.removeEventListener('pointerup', endResize);
+  window.removeEventListener('pointercancel', endResize);
+  window.removeEventListener('blur', endResize);
+  try { rsz.handle.releasePointerCapture?.(rsz.id); } catch { /* already released */ }
+  rsz.handle.classList.remove('live');
+  document.body.classList.remove('gw-resizing');
+  rsz = null;
+  saveLayout();
 }

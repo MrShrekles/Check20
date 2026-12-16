@@ -87,7 +87,7 @@
 /* Docked, it is a row in the column and takes its width from the river.
    Floating, it carries its own coordinates and its own width. */
 .gwin.docked {
-  position: static;
+  position: relative;
   flex: 0 1 auto;
   width: auto;
   max-height: 60%
@@ -96,8 +96,98 @@
 .gwin:not(.docked) {
   position: absolute;
   width: 256px;
+  max-width: 100%;
   max-height: calc(100% - 60px);
   z-index: 30
+}
+
+/* Once somebody has pulled it, its size is theirs: the height it was given is
+   not capped by the default. */
+.gwin.sized:not(.docked) {
+  max-height: 100%
+}
+
+/* The sheet window had the browser's own corner grip; every window has the
+   eight below now, so that one goes. */
+.gwin {
+  resize: none !important
+}
+
+/* ---- the resize handles ----
+   Eight, on every window (scripts/dock.js). Which show: all of them while it
+   floats, only the edge facing the map while it is docked, none while it is
+   popped out. They sit inside the window's own edge, over its border, and are
+   invisible until pointed at. */
+
+.gwrz {
+  display: none;
+  position: absolute;
+  z-index: 4;
+  touch-action: none
+}
+
+.gwrz-n,
+.gwrz-s {
+  left: 10px;
+  right: 10px;
+  height: 6px;
+  cursor: ns-resize
+}
+
+.gwrz-n { top: 0 }
+.gwrz-s { bottom: 0 }
+
+.gwrz-e,
+.gwrz-w {
+  top: 10px;
+  bottom: 10px;
+  width: 6px;
+  cursor: ew-resize
+}
+
+.gwrz-e { right: 0 }
+.gwrz-w { left: 0 }
+
+.gwrz-ne,
+.gwrz-nw,
+.gwrz-se,
+.gwrz-sw {
+  width: 10px;
+  height: 10px
+}
+
+.gwrz-ne { top: 0; right: 0; cursor: nesw-resize }
+.gwrz-nw { top: 0; left: 0; cursor: nwse-resize }
+.gwrz-se { bottom: 0; right: 0; cursor: nwse-resize }
+.gwrz-sw { bottom: 0; left: 0; cursor: nesw-resize }
+
+.gwin:not(.docked):not(.popped) > .gwrz,
+.gwin.docked.dock-l > .gwrz-e,
+.gwin.docked.dock-r > .gwrz-w {
+  display: block
+}
+
+/* Docked, the one handle runs the whole edge. */
+.gwin.docked > .gwrz-e,
+.gwin.docked > .gwrz-w {
+  top: 0;
+  bottom: 0
+}
+
+/* Folded to a line it has no height to pull, only a width. */
+.gwin.collapsed:not(.docked) > .gwrz:not(.gwrz-e):not(.gwrz-w) {
+  display: none
+}
+
+.gwrz:hover,
+.gwrz.live {
+  background: rgb(var(--gold-rgb) / .35)
+}
+
+/* While a pull is going the cursor is the pull's, wherever it strays, and
+   nothing underneath gets selected. */
+body.gw-resizing {
+  user-select: none
 }
 
 /* A wide panel is unreadable at river width; the book and the generators say
@@ -231,6 +321,10 @@ html body.rulespop #rulesMount {
 
 .gwin.docked.collapsed {
   flex: none
+}
+
+.gwin.popped > .gwrz {
+  display: none !important
 }
 
 /* The book and the generators keep their own padding; the two older panels
