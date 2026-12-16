@@ -39,7 +39,13 @@ User's notes of 2026-12-05
 - [x] An equipped shield offers Block (the only shield action the glossary names; it posts the rule, it does not halve damage itself).
 - [x] "No slot" checkbox on items (`noSlot`): equips with no hand or slot; set on Iron Knuckles, Pirate Hook, Knuckle Dusters, Thundeknuckles.
 - [ ] Hand check the user's notes batch on a phone (no browser check was run).
-- [B] The choices F1 to F6 below, once made.
+Ruled 2026-12-16 (F1 to F6; rulings.md)
+- [ ] F1 Text sizes step up: Normal becomes what Large was, Large and the rest larger again, in both apps.
+- [ ] F2 Moods per scene: a scene keeps its own mood, applied when the table switches to it; the table mood is the default.
+- [ ] F3 Color, never Colour, in every UI string and doc (code names may keep theirs); `tools/audit/words.py` flags it.
+- [ ] F4 Alt held while dragging removes, the way a plain drag adds (a trial).
+- [ ] F5 Every window resizes from its edge, docked ones along their free edge; the token pop-up stays sized to its content.
+- [ ] F6 An NPCs group on the Narrator sheet's Party tab: non-player tokens that have sheets.
 
 Paper sheet (S22)
 - [ ] S22.1 The field register measures paper: a paper evidence column, and the test fails on a paper gap.
@@ -81,12 +87,6 @@ Reasons and options: `docs/plans/paper-play-design.md`, last section. When the u
 - R2 Companion to Roll20 import through the API (needs Pro). Recommended: later, after a live table.
 
 From the player feedback of 2026-12-05:
-- F1 Text size: two players found it small (one zoomed to 125% on a 1440p screen). Recommended: Large becomes the default for anyone who has not picked a size.
-- F2 Moods are one for the table. Recommended: a scene can keep its own mood, used when the table switches to it; the table mood stays the default.
-- F3 Spelling in UI text: "Colour" or "Color". Recommended: Color, as the game says Armor.
-- F4 Drag to remove: which key held while dragging removes, the way a plain drag adds. Recommended: Alt.
-- F5 Resizable windows. Recommended: every window resizes from its edge, docked ones along their free edge; the token pop-up stays sized to its content.
-- F6 Non-player tokens with sheets, for the Narrator. Recommended: an NPCs group on the Party tab of the Narrator sheet.
 - F7 Iron Knuckles is now No slot but its properties still say "2 Hand": 1 Hand, or no hand text?
 
 ---
