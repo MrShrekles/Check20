@@ -36,6 +36,10 @@ is(dire.description, 'Big as a horse.', 'look replaces the description');
 is(resolveVariation(wolf, 2).description, 'A grey hunter.', 'no look keeps the description');
 is(resolveVariation(wolf, 2).origin, 'Wild', 'a variation origin replaces the origin');
 is(resolveVariation(wolf, 0).art, 'wolf.png', 'no art keeps the monster art');
+/* emoji: the token and book fallback; the variation's wins, else the monster's */
+const emo = { name: 'Wolf', emoji: '\u{1F43A}', variations: [{ name: 'Wolf' }, { name: 'Frost Wolf', emoji: '\u2744\uFE0F' }] };
+is([resolveVariation(emo, 0).emoji, resolveVariation(emo, 1).emoji], ['\u{1F43A}', '\u2744\uFE0F'], 'a variation emoji replaces the monster one, else it is kept');
+ok(!('emoji' in resolveVariation(wolf, 0)), 'no emoji anywhere leaves no emoji field');
 
 /* checks re-split to the new PL, keeping the lean (3 of 4 physical) */
 is([dire.check_physical, dire.check_mental], [6, 2], 'PL 8 splits 6 and 2');

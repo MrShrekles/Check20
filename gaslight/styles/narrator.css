@@ -50,6 +50,8 @@
   gap: 7px
 }
 
+.monemoji { flex: none; font-size: calc(15px * var(--fs)); line-height: 1; }
+
 .monhead b {
   font-family: var(--font-head);
   font-size: calc(13.5px * var(--fs));

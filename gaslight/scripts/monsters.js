@@ -432,6 +432,9 @@ export async function placeMonsterToken(m) {
     color: shadeFor(originColor(m.origin), already),
     name,
     ...(art ? { art } : {}),
+    // No book picture: the monster's emoji is the token's mark (render.js draws a glyph
+    // big and centered on the origin-colored disc; a picture, when one is set, replaces it).
+    ...(!art && m.emoji ? { glyph: String(m.emoji).trim() } : {}),
   });
   const placed = state.items[state.items.length - 1];
   // One Ctrl+Z takes it off again (B14a), as for a token laid by hand.
@@ -491,6 +494,7 @@ function monsterCard(m, { open = false, collapsible = false } = {}) {
   card.innerHTML = `
     <div class="monhead">
       <span class="opip" style="background:${safeColor(originColor(m.origin))}" title="${esc(m.origin || '')}"></span>
+      ${m.emoji ? `<span class="monemoji" aria-hidden="true">${esc(m.emoji)}</span>` : ''}
       <b>${esc(m.name)}</b>
       <span class="plset${adjusted ? ' adj' : ''}">
         ${open ? '<button class="plbtn" data-pl="-1" title="Lower the power level" aria-label="Lower power level">&minus;</button>' : ''}

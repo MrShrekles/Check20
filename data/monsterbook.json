@@ -470,6 +470,7 @@
       }
     ],
     "art": "",
+    "emoji": "💀",
     "silver": true
   },
   {
@@ -549,6 +550,7 @@
       }
     ],
     "art": "",
+    "emoji": "🧟",
     "silver": true
   },
   {
@@ -611,7 +613,8 @@
         "damage": "Ice"
       }
     ],
-    "art": ""
+    "art": "",
+    "emoji": "🧊"
   },
   {
     "name": "Crystal Psion",
@@ -805,7 +808,8 @@
         "damage": "Fire"
       }
     ],
-    "art": ""
+    "art": "",
+    "emoji": "🦎"
   },
   {
     "name": "Were Cursed",
@@ -1052,6 +1056,7 @@
     },
     "features": [],
     "art": "",
+    "emoji": "🕷️",
     "variations": [
       {
         "name": "Spiderlings",
@@ -1269,6 +1274,7 @@
     },
     "features": [],
     "art": "",
+    "emoji": "🪲",
     "variations": [
       {
         "name": "Mana Beetle",
@@ -1524,7 +1530,8 @@
         "damage": ""
       }
     ],
-    "art": ""
+    "art": "",
+    "emoji": "🤡"
   },
   {
     "name": "Treant",
@@ -1573,6 +1580,7 @@
       }
     ],
     "art": "",
+    "emoji": "🌳",
     "variations": [
       {
         "name": "Rootling",
@@ -1598,7 +1606,8 @@
             "duration": "",
             "damage": ""
           }
-        ]
+        ],
+        "emoji": "🌱"
       },
       {
         "name": "Awakened Tree",
@@ -2290,6 +2299,7 @@
     },
     "features": [],
     "art": "",
+    "emoji": "💂",
     "variations": [
       {
         "name": "Gunslinger",
@@ -2507,7 +2517,8 @@
             "duration": "",
             "damage": ""
           }
-        ]
+        ],
+        "emoji": "🧑‍⚕️"
       },
       {
         "name": "Patrol",
@@ -2694,6 +2705,7 @@
       }
     ],
     "art": "",
+    "emoji": "👿",
     "spells": [
       {
         "name": "Fear",
@@ -2796,6 +2808,7 @@
       }
     ],
     "art": "",
+    "emoji": "😈",
     "spells": [
       {
         "name": "I Have a Thing for That",
@@ -2875,6 +2888,7 @@
       }
     ],
     "art": "",
+    "emoji": "🧛",
     "spells": [],
     "variations": [
       {
@@ -3194,6 +3208,7 @@
       }
     ],
     "art": "",
+    "emoji": "🧟",
     "silver": true,
     "variations": [
       {
@@ -3496,6 +3511,7 @@
       }
     ],
     "art": "",
+    "emoji": "🧙",
     "spells": [
       {
         "name": "Dark Revival",
@@ -3792,6 +3808,7 @@
       }
     ],
     "art": "",
+    "emoji": "👻",
     "spells": [
       {
         "name": "Fear",
@@ -4010,6 +4027,7 @@
     },
     "features": [],
     "art": "",
+    "emoji": "🤖",
     "variations": [
       {
         "name": "Sentry",
@@ -4098,6 +4116,7 @@
     },
     "features": [],
     "art": "",
+    "emoji": "🧑",
     "spells": [],
     "variations": [
       {
@@ -4230,7 +4249,8 @@
             "duration": "",
             "damage": ""
           }
-        ]
+        ],
+        "emoji": "🦹"
       },
       {
         "name": "Acrobat",
@@ -4271,7 +4291,8 @@
             "duration": "",
             "damage": ""
           }
-        ]
+        ],
+        "emoji": "🤸"
       },
       {
         "name": "Alchemist",
@@ -4318,7 +4339,8 @@
             "duration": "Instant",
             "damage": "Acid"
           }
-        ]
+        ],
+        "emoji": "⚗️"
       },
       {
         "name": "Inventor",
@@ -4441,7 +4463,8 @@
             "duration": "Instant",
             "damage": ""
           }
-        ]
+        ],
+        "emoji": "🔧"
       }
     ]
   },
@@ -4521,7 +4544,8 @@
         "damage": ""
       }
     ],
-    "art": ""
+    "art": "",
+    "emoji": "👺"
   },
   {
     "name": "Flamebrand",
@@ -4575,7 +4599,8 @@
         "damage": "Fire"
       }
     ],
-    "art": ""
+    "art": "",
+    "emoji": "🔥"
   },
   {
     "name": "Gargoyle",
@@ -5257,7 +5282,8 @@
         "damage": ""
       }
     ],
-    "art": ""
+    "art": "",
+    "emoji": "🐦"
   },
   {
     "name": "Chronovore",
@@ -5934,6 +5960,7 @@
       }
     ],
     "art": "",
+    "emoji": "💀",
     "spells": [
       {
         "name": "Teleport",
@@ -6297,6 +6324,7 @@
     },
     "features": [],
     "art": "",
+    "emoji": "🐜",
     "variations": [
       {
         "name": "Termite Worker",
@@ -6480,6 +6508,7 @@
       }
     ],
     "art": "",
+    "emoji": "🐉",
     "spells": [
       {
         "name": "Fear",
@@ -6800,7 +6829,8 @@
         "damage": ""
       }
     ],
-    "art": ""
+    "art": "",
+    "emoji": "🐛"
   },
   {
     "name": "Sandworm",
@@ -6878,7 +6908,8 @@
         "damage": ""
       }
     ],
-    "art": ""
+    "art": "",
+    "emoji": "🪱"
   },
   {
     "name": "Suffocating Serpent",
@@ -6972,7 +7003,8 @@
         "damage": ""
       }
     ],
-    "art": ""
+    "art": "",
+    "emoji": "🐍"
   },
   {
     "name": "Sandstorm",
@@ -7050,7 +7082,8 @@
         "damage": "Slashing"
       }
     ],
-    "art": ""
+    "art": "",
+    "emoji": "🌪️"
   },
   {
     "name": "Witch",
@@ -7105,6 +7138,7 @@
       }
     ],
     "art": "",
+    "emoji": "🧙‍♀️",
     "spells": [
       {
         "name": "Aquata",
@@ -7467,7 +7501,8 @@
         "damage": ""
       }
     ],
-    "art": ""
+    "art": "",
+    "emoji": "✨"
   },
   {
     "name": "Darren",
@@ -7961,7 +7996,8 @@
         "damage": ""
       }
     ],
-    "art": ""
+    "art": "",
+    "emoji": "👼"
   },
   {
     "name": "Ossa Demon",
@@ -8157,7 +8193,8 @@
         "damage": ""
       }
     ],
-    "art": ""
+    "art": "",
+    "emoji": "🐋"
   },
   {
     "name": "Hollow Choir",
@@ -8938,7 +8975,8 @@
         "damage": ""
       }
     ],
-    "art": ""
+    "art": "",
+    "emoji": "🐕"
   },
   {
     "name": "Comet Larva",
@@ -9259,11 +9297,13 @@
       }
     ],
     "art": "",
+    "emoji": "🐺",
     "variations": [
       {
         "name": "Wolf Puppy",
         "pl": 1,
-        "size": "Small"
+        "size": "Small",
+        "emoji": "🐶"
       },
       {
         "name": "Wolf",

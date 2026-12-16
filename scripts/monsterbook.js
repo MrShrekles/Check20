@@ -267,7 +267,7 @@ function createBookRow(m) {
     const sub = [m.origin && originLabel(m.origin), m.rarity, nVar ? `${nVar} variation${nVar === 1 ? "" : "s"}` : ""].filter(Boolean).join(" · ");
     row.innerHTML = `
         <span class="mb-row-main">
-            <span class="mb-row-name">${bookEsc(m.name)}${m._custom ? ' <span class="mb-custom-badge">custom</span>' : ""}</span>
+            <span class="mb-row-name">${m.emoji ? `<span class="mb-row-emoji" aria-hidden="true">${bookEsc(m.emoji)}</span>` : ""}${bookEsc(m.name)}${m._custom ? ' <span class="mb-custom-badge">custom</span>' : ""}</span>
             <span class="mb-row-sub">${bookEsc(sub)}</span>
         </span>
         ${m.pl != null ? `<span class="mb-row-pl">PL ${bookEsc(m.pl)}</span>` : ""}
@@ -413,7 +413,7 @@ function renderDetail(keepScroll) {
         </div>
         <article class="mb-page" style="--hero:${bookEsc(accentOf(m))}">
             <header class="mb-hero">
-                ${m.art ? `<img class="mb-hero-art" src="${bookEsc(m.art)}" alt="" onerror="this.remove()">` : ""}
+                ${m.art ? `<img class="mb-hero-art" src="${bookEsc(m.art)}" alt="" onerror="this.remove()">` : m.emoji ? `<span class="mb-hero-emoji" aria-hidden="true">${bookEsc(m.emoji)}</span>` : ""}
                 <div class="mb-hero-text">
                     <h2 class="mb-title">${bookEsc(m.name)}</h2>
                     <div class="mb-tags">${tags}</div>

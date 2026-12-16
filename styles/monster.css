@@ -164,6 +164,8 @@ body.mb-fixed .book-top-bar { position: static; flex: none; }
 
 .mb-row-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
 
+.mb-row-emoji { margin-right: 4px; font-size: 0.95em; letter-spacing: 0; text-transform: none; }
+
 .mb-row-name {
     font-weight: bold;
     font-size: 0.88rem;
@@ -234,6 +236,18 @@ body.mb-fixed .book-top-bar { position: static; flex: none; }
     height: 84px;
     object-fit: cover;
     border-radius: var(--radius-md);
+}
+
+.mb-hero-emoji {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 84px;
+    height: 84px;
+    font-size: 3rem;
+    line-height: 1;
+    border-radius: var(--radius-md);
+    background: rgba(0, 0, 0, .25);
 }
 
 .mb-hero-text { min-width: 0; display: flex; flex-direction: column; gap: var(--space-2); }
@@ -339,6 +353,7 @@ body[data-page-title="Monsters"] .mb-detail-pane .monster-card.mb-editcard {
 
     .mb-hero { padding: var(--space-2) var(--space-3); }
     .mb-hero-art { width: 56px; height: 56px; }
+    .mb-hero-emoji { width: 56px; height: 56px; font-size: 2rem; }
     .mb-title { font-size: 1.15rem; }
 
     /* the monster gets the room: no tab row, no filters, just the search */

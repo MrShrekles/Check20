@@ -4,13 +4,14 @@
      "variations": [{ name, pl?, size?, origin?, damage_type?, look?, features?, art?,
         check_physical?, check_mental?, rarity?, environment?, behavior?, motivation?,
         walk?, fly?, swim?, climb?, melee_attack?, ranged_attack?, spell?, spells?,
-        description?, lore? }]
+        description?, lore?, emoji? }]
    Each is the same creature in another guise: a Wolf, a Dire Wolf, a Frost
    Wolf. resolveVariation(m, i) builds the monster you would see for one of
    them, as a new object (the book's own entry is never touched).
 
    What a variation changes:
-   - name, pl, size, origin, art (the variation's, else the monster's);
+   - name, pl, size, origin, art, emoji (the variation's, else the monster's; the
+     emoji is the token and book fallback until real art exists);
    - any of rarity, environment, behavior, motivation, walk, fly, swim, climb,
      spell, spells, lore, melee_attack, ranged_attack the variation sets
      replaces the monster's;
@@ -79,6 +80,8 @@ export function resolveVariation(m, index) {
   if (v.origin) out.origin = v.origin;
   out.art = v.art || m.art;
   if (out.art === undefined) delete out.art;
+  out.emoji = v.emoji || m.emoji;
+  if (out.emoji === undefined) delete out.emoji;
   for (const k of OVERRIDE_KEYS) if (has(v[k])) out[k] = v[k];
   out.description = has(v.description) ? v.description : has(v.look) ? v.look : m.description;
   if (out.description === undefined) delete out.description;

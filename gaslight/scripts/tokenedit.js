@@ -76,7 +76,7 @@ export function showTokenEdit(it, { title = 'Token', changed = () => { }, at, ba
       </div>
       <div class="terow">
         <span class="telbl">Mark</span>
-        <input data-te="glyph" maxlength="3" value="${esc(it.glyph || '')}" placeholder="AB"
+        <input data-te="glyph" maxlength="8" value="${esc(it.glyph || '')}" placeholder="AB"
           title="One emoji, or up to two letters. Empty falls back to the initials.">
       </div>
       <div class="teglyphs">
