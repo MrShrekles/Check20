@@ -54,5 +54,5 @@ The picker lists those, "Blank sheet", and "Import old sheet..." (a downloaded `
 
 ## Findings
 
-- `sheetSnapshot`'s own check `total` is mod + bonus + armor bonus and leaves out step grants, so the Narrator's view can read lower than the apps. The paper's totals come from `checkTotal` instead (in `full.checks`). The wire copy is unchanged here; worth a separate fix.
+- `sheetSnapshot`'s check `total` once left out step grants, so the Narrator's view could read lower than the apps. Fixed (S1): it is `checkTotal(ch, key)`, the same shared rule the apps and the paper use, and `gaslight/tests/sheetview.test.mjs` holds it (grants, armor bonus and the cap).
 - Paper has no field for check Specialization or Level on purpose. The apps' sheets have things paper lacks: dice, the Press On description fields, drag ordering, token colour, journal, party.

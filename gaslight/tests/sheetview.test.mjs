@@ -1,4 +1,5 @@
 import { sheetSnapshot, sheetPrint, sheetPublisher, sheetHtml, sheetModel } from '../../scripts/check20/sheetview.js';
+import { CHECK_CAP } from '../../scripts/check20/rules.js';
 
 let pass = 0, fail = 0;
 const fails = [];
@@ -33,6 +34,22 @@ const snap = sheetSnapshot(base());
 is(snap.name, 'Ash', 'name');
 is(snap.checks.length, 10, 'ten checks');
 is(snap.checks.find(c => c.key === 'agi').total, 3, 'a check total adds its parts');
+/* The Narrator's total is the apps' total: step grants count, and the cap holds. */
+{
+  const g = base();
+  g.progression = { xp: 100, pathChecked: { 'Bulwark:0': true, 'Bulwark:1': true, 'Bulwark:2': true }, talentChecked: {},
+    gains: { 'Bulwark:1': { type: 'check', key: 'agi' }, 'Bulwark:2': { type: 'check', key: 'agi' } } };
+  g.checks.agi = { mod: 2, bonus: 1, armorBonus: -1 };
+  const s = sheetSnapshot(g);
+  const agi = s.checks.find(c => c.key === 'agi');
+  is(agi.total, 4, 'two steps into Agility add 2 to mod + bonus + armor bonus');
+  is(agi.total, sheetSnapshot(g, { full: true }).full.checks.find(c => c.key === 'agi').total, "and it is the paper sheet's total");
+  is(agi.gain, 2, 'and the grants are named');
+  is(s.checks.find(c => c.key === 'str').total, 0, 'a check no step went into has no grant');
+  const capped = base();
+  capped.checks.agi = { mod: 14, bonus: 3, armorBonus: 0 };
+  is(sheetSnapshot(capped).checks.find(c => c.key === 'agi').total, CHECK_CAP, 'the cap holds on the wire copy as on the sheets');
+}
 is(snap.vitals.wounds, { cur: 5, max: 9 }, 'wounds');
 is(snap.vitals.classRes.label, 'Rage', 'class resource label');
 is(snap.conditions, ['Bleeding'], 'conditions');
