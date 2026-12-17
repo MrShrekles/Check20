@@ -3,9 +3,9 @@
 //   one or more .codex-size-btns pickers (kept in sync) and loads codex-ui.css (which owns the --codex-* variables).
 
 const CODEX_SIZE = {
-    small:  { '--codex-min': '220px', '--codex-name-size': '0.8rem',  '--codex-tag-size': '0.58rem', '--codex-cost-size': '0.68rem', '--codex-intent-size': '0.74rem', '--codex-effect-size': '0.76rem', '--codex-meta-size': '0.63rem', '--codex-row-pad': '.35rem .5rem',  '--codex-lh': '1.45', '--codex-icon-size': '14px', '--codex-arrow-size': '0.55rem' },
-    medium: { '--codex-min': '460px', '--codex-name-size': '0.92rem', '--codex-tag-size': '0.68rem', '--codex-cost-size': '0.78rem', '--codex-intent-size': '0.86rem', '--codex-effect-size': '0.88rem', '--codex-meta-size': '0.73rem', '--codex-row-pad': '.55rem .65rem', '--codex-lh': '1.55', '--codex-icon-size': '18px', '--codex-arrow-size': '0.65rem' },
-    large:  { '--codex-min': '760px', '--codex-name-size': '1.2rem',  '--codex-tag-size': '0.85rem', '--codex-cost-size': '1rem',    '--codex-intent-size': '1.08rem', '--codex-effect-size': '1.12rem', '--codex-meta-size': '0.92rem', '--codex-row-pad': '.9rem 1.05rem', '--codex-lh': '1.7',  '--codex-icon-size': '24px', '--codex-arrow-size': '0.8rem' },
+    small:  { '--codex-min': '13.75rem', '--codex-name-size': '0.8rem',  '--codex-tag-size': '0.58rem', '--codex-cost-size': '0.68rem', '--codex-intent-size': '0.74rem', '--codex-effect-size': '0.76rem', '--codex-meta-size': '0.63rem', '--codex-row-pad': '.35rem .5rem',  '--codex-lh': '1.45', '--codex-icon-size': '14px', '--codex-arrow-size': '0.55rem' },
+    medium: { '--codex-min': '28.75rem', '--codex-name-size': '0.92rem', '--codex-tag-size': '0.68rem', '--codex-cost-size': '0.78rem', '--codex-intent-size': '0.86rem', '--codex-effect-size': '0.88rem', '--codex-meta-size': '0.73rem', '--codex-row-pad': '.55rem .65rem', '--codex-lh': '1.55', '--codex-icon-size': '18px', '--codex-arrow-size': '0.65rem' },
+    large:  { '--codex-min': '47.5rem', '--codex-name-size': '1.2rem',  '--codex-tag-size': '0.85rem', '--codex-cost-size': '1rem',    '--codex-intent-size': '1.08rem', '--codex-effect-size': '1.12rem', '--codex-meta-size': '0.92rem', '--codex-row-pad': '.9rem 1.05rem', '--codex-lh': '1.7',  '--codex-icon-size': '24px', '--codex-arrow-size': '0.8rem' },
 };
 
 function applyCodexSize(key) {

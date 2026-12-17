@@ -97,7 +97,8 @@ body.mb-fixed .book-top-bar { position: static; flex: none; }
     flex: 1 1 auto;
     min-height: 0;
     display: grid;
-    grid-template-columns: minmax(280px, 360px) minmax(0, 1fr);
+    /* the list grows with the screen: 280 to 360px as before, wider past 1800px */
+    grid-template-columns: minmax(17.5rem, clamp(22.5rem, 17vw, 40rem)) minmax(0, 1fr);
     gap: var(--space-3);
     padding: var(--space-2) 0 var(--space-3);
 }
@@ -216,7 +217,20 @@ body.mb-fixed .book-top-bar { position: static; flex: none; }
     display: flex;
     flex-direction: column;
     gap: var(--space-3);
-    max-width: 880px;
+    max-width: 55rem;   /* 880px at the default size; this cap left half the pane empty on big screens */
+}
+
+/* Wide screens: the page fills the pane. Features lay out in columns and the
+   prose keeps a readable line length. */
+@media (min-width: 1800px) {
+    .mb-page { max-width: none; }
+    .mb-features {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(30rem, 1fr));
+        align-items: start;
+    }
+    .mb-description,
+    .mb-lore { max-width: 80rem; }
 }
 
 .mb-hero {
@@ -232,8 +246,8 @@ body.mb-fixed .book-top-bar { position: static; flex: none; }
 
 .mb-hero-art {
     flex: none;
-    width: 84px;
-    height: 84px;
+    width: 5.25rem;
+    height: 5.25rem;
     object-fit: cover;
     border-radius: var(--radius-md);
 }
@@ -242,8 +256,8 @@ body.mb-fixed .book-top-bar { position: static; flex: none; }
     flex: none;
     display: grid;
     place-items: center;
-    width: 84px;
-    height: 84px;
+    width: 5.25rem;
+    height: 5.25rem;
     font-size: 3rem;
     line-height: 1;
     border-radius: var(--radius-md);
@@ -307,7 +321,7 @@ body.mb-fixed .book-top-bar { position: static; flex: none; }
 .mb-editcard { position: relative; }
 body[data-page-title="Monsters"] .mb-detail-pane .monster-card.mb-editcard {
     width: auto;
-    max-width: 760px;
+    max-width: 47.5rem;
     max-height: none;
     margin: var(--space-2) 0;
 }
@@ -587,7 +601,7 @@ body[data-page-title="Monsters"] .mb-detail-pane .monster-card.mb-editcard {
 
 .monster-card {
     background: rgba(40, 40, 40, 0.9);
-    width: 300px;
+    width: 18.75rem;
     transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
     will-change: transform;
     transform-origin: center;
@@ -682,7 +696,7 @@ body[data-page-title="Monsters"] .mb-detail-pane .monster-card.mb-editcard {
 /* ===== Generator & outputs ===== */
 #npc-output,
 #business-output {
-    max-height: 600px;
+    max-height: 37.5rem;
     overflow-y: auto;
     overflow-x: hidden;
     padding: var(--padding);
@@ -992,7 +1006,7 @@ body[data-page-title="Monsters"] .mb-detail-pane .monster-card.mb-editcard {
 
 /* ===== Card editing state ===== */
 .monster-card.editing {
-    max-height: 560px;
+    max-height: 35rem;
     overflow-y: auto;
     scrollbar-width: thin;
     scrollbar-color: var(--teal-soft) transparent;

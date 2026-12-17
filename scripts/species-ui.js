@@ -39,9 +39,9 @@ function wireUI() {
     });
 
     const SPECIES_SIZE = {
-        small:  { '--card-min': '300px', '--card-body-size': '0.9rem',  '--card-header-size': '0.9rem',  '--card-lh': '1.5',  '--card-header-pad': '.45rem .6rem', '--card-meta-pad': '.3rem .6rem'  },
-        medium: { '--card-min': '500px', '--card-body-size': '1rem',    '--card-header-size': '1rem',    '--card-lh': '1.6',  '--card-header-pad': '.6rem .7rem',  '--card-meta-pad': '.4rem .7rem'  },
-        large:  { '--card-min': '700px', '--card-body-size': '1.08rem', '--card-header-size': '1.08rem', '--card-lh': '1.65', '--card-header-pad': '.7rem .85rem', '--card-meta-pad': '.5rem .85rem' },
+        small:  { '--card-min': '18.75rem', '--card-body-size': '0.9rem',  '--card-header-size': '0.9rem',  '--card-lh': '1.5',  '--card-header-pad': '.45rem .6rem', '--card-meta-pad': '.3rem .6rem'  },
+        medium: { '--card-min': '31.25rem', '--card-body-size': '1rem',    '--card-header-size': '1rem',    '--card-lh': '1.6',  '--card-header-pad': '.6rem .7rem',  '--card-meta-pad': '.4rem .7rem'  },
+        large:  { '--card-min': '43.75rem', '--card-body-size': '1.08rem', '--card-header-size': '1.08rem', '--card-lh': '1.65', '--card-header-pad': '.7rem .85rem', '--card-meta-pad': '.5rem .85rem' },
     };
     const sizeBtns = document.querySelectorAll('.card-size-wrap .size-btn');
     if (sizeBtns.length) {
