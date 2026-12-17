@@ -47,15 +47,15 @@ Ruled 2026-12-16 (F1 to F6; rulings.md)
 
 Paper sheet (S22)
 - [x] S22.1 Paper measured (a53e016): 52 of 70 fields; the 18 gaps are `KNOWN_PAPER_GAPS` in `sheet-fields.test.mjs`, which S22.2 empties.
-- [B] S22.2 Close the gaps, Filled and Blank: Movement, Low Light, Stance, Bulk and bags, item origins, Contact details, what Press On and Long Rest give. Waits P1, P3.
-- [B] S22.3 Blank prints the formula beside each worked-out box. Waits P2.
+- [x] S22.2 (2026-12-16; `KNOWN_PAPER_GAPS` gone, rounds box per condition, Features overflow to page 3, blank Pack 7 rows for Letter) Close the gaps, Filled and Blank: Movement, Low Light, Stance, Bulk and bags, item origins, Contact details, what Press On and Long Rest give.
+- [x] S22.3 Blank prints the formula beside each worked-out box, from the rules' constants (`scripts/check20/ruleformulas.js`, 2026-12-16).
 - [x] S22.4 Paper section on Downloads with the Blank sheet (f097b09). Print check by hand still to do.
 
 Printables (S23)
 - [x] S23.1 Website print basics in `styles/main.css` (f097b09). The `@page` and ink rules stay in `styles/charsheet.css`: `charsheet.html` never loads main.css, so moving them would write them twice (2026-12-16).
-- [B] S23.2 `print.html` and the first set. Waits P4, P5.
-- [B] S23.3 The other sets, in P4's order.
-- [B] S23.4 Ways in: Downloads section, codex Print buttons, the sheet's Print my spell cards. Waits P6.
+- [x] S23.2 `print.html` (Printables): set picker, filters, preview, `?set=&<filter>`; renderers and SETS registry in `scripts/check20/print/`; tests `print.test.mjs` (2026-12-16).
+- [x] S23.3 All seven sets: reference, Narrator screen, spells, conditions, monsters (a card per variation), items, loyalty scenes (2026-12-16).
+- [x] S23.4 Ways in: Downloads Printables section, Printables in the header nav, Print cards on the codex pages, Print my spell cards on the paper sheet (2026-12-16). `styles/print.css` repeats some of charsheet.css's ink rules; dedupe when convenient.
 
 Roll20 sheet (S24; frozen by the user 2026-12-16, untouched until thawed)
 - [P] S24.1 Drift guard: `tools/roll20-build.mjs` fills the rule lists from the data; `roll20.test.mjs`.
@@ -75,12 +75,6 @@ Small fixes
 
 Reasons and options: `docs/plans/paper-play-design.md`, last section. When the user rules, add the line to `.claude/brain/rulings.md`, remove it here, and unblock the queue item.
 
-- P1 Conditions on paper get a rounds box each. Recommended: yes.
-- P2 The Blank sheet prints formulas beside worked-out boxes. Recommended: yes, Blank only.
-- P3 If the core passes two sides: Features run onto a third page, text stays its size. Recommended.
-- P4 Printable sets and order. Recommended: Player reference, Narrator screen, spell cards, condition cards, monster cards, item cards, loyalty scene cards.
-- P5 Card size. Recommended: 63 x 88 mm, 9 a page (or 3 x 5 in, 4 a page).
-- P6 Print buttons on the website's codex pages. Recommended: yes.
 - [P] R1 (frozen) Which Roll20 sheet ships. Recommended: the Player Sheet; v8 stays on Downloads as the older sheet with NPC and starship modes until the new one has an NPC mode.
 - [P] R2 (frozen) Companion to Roll20 import through the API (needs Pro). Recommended: later, after a live table.
 
@@ -88,7 +82,7 @@ Reasons and options: `docs/plans/paper-play-design.md`, last section. When the u
 
 ## 3. The user's own jobs
 
-- [ ] Hand check the batches built without a browser check: player feedback of 2026-12-05 (N/player-feedback-2026-12-05.md), the user's notes of 2026-12-05 on a phone, the 2026-12-16 batch (text sizes, scene moods, Alt drag on Rooms (F4 trial: keep or drop), window resizing, NPCs on Party, website print preview, the Paper section), and the 2026-12-16 clean slate (offline queue on disk, hidden room code in Companion Settings).
+- [ ] Hand check the batches built without a browser check: player feedback of 2026-12-05 (N/player-feedback-2026-12-05.md), the user's notes of 2026-12-05 on a phone, the 2026-12-16 batch (text sizes, scene moods, Alt drag on Rooms (F4 trial: keep or drop), window resizing, NPCs on Party, website print preview, the Paper section), and the 2026-12-16 clean slate (offline queue on disk, hidden room code in Companion Settings), and paper and printables (print the Blank sheet on A4 and Letter, a filled sheet with lots of features, each card set on `print.html`, Narrator screen in landscape, card text not spilling).
 - [ ] Hand checks: the S6 glossary check and quick-bar re-pins; the check-by-hand lists in N/s16-loyalty.md, N/s17-token-menus.md, N/s19-narrator-sheet.md, N/s20-safety.md, N/s21-unused-art.md.
 - [ ] Hand check the 2026-12-01 changes with no notes file: the quieter X-card, the raised hand (both apps; the Narrator gets a toast and lowers all), no loyalty block on Play, no tick on the Loyalty tab, headings in the body face (Playfair gone).
 - [P] Roll20 live test (frozen): paste the sheet into a throwaway campaign and walk `roll20/README.md`'s test list, after S24.2.

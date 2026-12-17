@@ -25,11 +25,14 @@
 import { toCanonical, withOverride, speciesFeatureKey, speciesSubKey } from './shape.js';
 import { ALL_CHECKS, stepKey, isFreeStep, isFreeKey, gainText } from './rules.js';
 import { equippedOf, packOf, qtyOf, cleanFrom, cleanHistory, fromLabel, historyLines, equippedGroups, handsAvailable } from './inventory.js';
-import { checkTotal, checkGain } from './character.js';
+import { checkTotal, checkGain, movement, lowLight, bulkStatus, countedBags, carryOf } from './character.js';
+import { stanceNames, stanceCap } from './stances.js';
+import { roundsLeft } from './durations.js';
+import { recoveryOf } from './recovery.js';
 import { classFeatureList, speciesFeatureList } from './featurelist.js';
-import { spellcastingSources, detectCastingCheck } from './detect.js';
+import { spellcastingSources, detectCastingCheck, detectNoArmorPenalty } from './detect.js';
 import { escHtml } from './cards.js';
-import { loyaltyVal, loyaltyText } from './loyalty.js';
+import { loyaltyVal, loyaltyText, CONTACT_KINDS } from './loyalty.js';
 
 export const SHEET_VERSION = 1;
 /** Quiet time after the last change before the copy is written. */
@@ -253,9 +256,10 @@ function fullOf(ch, data) {
   const spent = (paid(prog.pathChecked) + paid(prog.talentChecked)) * STEP_COST;
 
   /* Spells: the favourites, with what the spell list says about each. */
-  const cast = detectCastingCheck(spellcastingSources({
+  const sources = spellcastingSources({
     className: key, classFeatures: classRaw || [], path: pathE, talent: talentE, held: heldAt,
-  }))?.label || 'Spirit';
+  });
+  const cast = detectCastingCheck(sources)?.label || 'Spirit';
   const spellList = (Array.isArray(ch.favoriteSpells) ? ch.favoriteSpells : [])
     .map(s => str(isObj(s) ? s.name : s, NAME_MAX)).filter(Boolean).slice(0, MAX_SPELLS)
     .map(name => {
@@ -270,8 +274,10 @@ function fullOf(ch, data) {
       };
     });
 
-  const gear = it => ({ ...itemOut(it), range: str(it?.range, 40), damageType: str(it?.damageType, 40) });
-  const r = ch.recovery || {};
+  const gear = it => ({ ...itemOut(it), range: str(it?.range, 40), damageType: str(it?.damageType, 40), origin: str(it?.origin, 80) });
+  const r = recoveryOf({ recovery: { ...ch.recovery } });   // a copy: reading never writes to the character
+  const bulk = bulkStatus(ch);
+  const held = new Set(Array.isArray(ch.conditions) ? ch.conditions : []);
   return {
     checks: ALL_CHECKS.map(c => {
       const mod = num(ch.checks?.[c.key]?.mod), total = checkTotal(ch, c.key);
@@ -299,8 +305,28 @@ function fullOf(ch, data) {
       talent: stepsOfEntry(talentE, 'talent', ch.talentName, prog.talentChecked),
       customGains: arr(prog.otherGains).map(g => str(g, 160)).filter(Boolean).slice(0, 60),
     },
-    recovery: { poUses: num(r.poUses ?? r.poUsesMax) || 2, pressOnUsed: num(r.pressOnUsed), longRestUsed: r.longRestUsed === true },
-    npcs: arr(ch.npcs).slice(0, 40).map(n => ({ name: str(n?.name, NAME_MAX), loyalty: num(n?.loyalty), notes: str(n?.notes, LINE_MAX), ...(n?.kind === 'faction' ? { kind: 'faction' } : {}) })),
+    recovery: {
+      poUses: num(r.poUses ?? r.poUsesMax) || 2, pressOnUsed: num(r.pressOnUsed), longRestUsed: r.longRestUsed === true,
+      // what each gives, for the one line on paper (recovery.js words it)
+      settings: { poResource: r.poResource, poMana: r.poMana, poArmor: str(r.poArmor, 20), poHeal: str(r.poHeal, 20), poDesc: str(r.poDesc, LINE_MAX), lrResource: str(r.lrResource, 20), lrDesc: str(r.lrDesc, LINE_MAX) },
+    },
+    // Movement and Low Light as the apps work them out (the class text may free armor's penalty), with the hand-set mods.
+    reach: {
+      movement: movement(ch, { noArmorPenalty: !!detectNoArmorPenalty(sources) }), lowLight: lowLight(ch),
+      moveMod: num(ch.moveMod), lowlightMod: num(ch.lowlightMod),
+    },
+    stances: { held: stanceNames(ch), cap: stanceCap(ch) },
+    condRounds: Object.fromEntries([...held].map(n => [n, roundsLeft(ch, n)]).filter(([, n]) => n > 0)),
+    bulk: {
+      carried: Math.round(bulk.carried * 10) / 10, limit: bulk.limit,
+      bags: countedBags(ch.equipment).map(([e, q]) => ({ name: str(e?.name, NAME_MAX), carry: carryOf(e), qty: q })),
+    },
+    npcs: arr(ch.npcs).slice(0, 40).map(n => ({
+      name: str(n?.name, NAME_MAX), loyalty: num(n?.loyalty), notes: str(n?.notes, LINE_MAX),
+      // kind, where they are and what they are: the Loyalty page's own details (S18)
+      ...(CONTACT_KINDS.some(k => k[0] === n?.kind) && n.kind !== 'npc' ? { kind: n.kind } : {}),
+      location: str(n?.location, 80), origin: str(n?.origin, 80),
+    })),
     party: arr(ch.party).slice(0, 12).map(n => ({ name: str(n?.name, NAME_MAX), loyalty: Math.max(0, loyaltyVal(n?.loyalty)) })),
   };
 }

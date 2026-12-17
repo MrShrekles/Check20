@@ -99,6 +99,11 @@ function render() {
   document.title = state.blank ? 'Blank Character Sheet' : `${r.model.name || 'Character'} - Character Sheet`;
   buildPageToggles(r.groups);
   $('ps-save').hidden = !(state.old && state.ch && !state.blank);
+  // Print my spell cards: the printables page reads the same source by id.
+  const cards = $('ps-spellcards');
+  const src = !state.blank && !state.old && state.sources.some(s => s.id === state.sourceId) ? state.sourceId : '';
+  cards.hidden = !src || state.off.has('spells');
+  if (src) cards.href = `print.html?set=spells&from=${encodeURIComponent(src)}`;
 }
 
 function buildPageToggles(groups) {
@@ -129,6 +134,7 @@ function buildPageToggles(groups) {
 function choose(id) {
   $('ps-import-wrap').hidden = id !== 'import';
   state.old = false;
+  state.sourceId = id;
   if (id === 'blank') { state.blank = true; state.ch = null; say('Blank sheet: empty boxes and lines to fill in by hand.'); }
   else if (id === 'import') {
     state.blank = true; state.ch = null;
@@ -171,7 +177,7 @@ async function importFile(file) {
   try { obj = JSON.parse(await file.text()); } catch { obj = null; }
   const r = obj ? toChar(obj) : null;
   if (!r?.ch) { say('That file is not a character sheet this page can read.'); return; }
-  state.blank = false; state.ch = r.ch; state.old = r.old;
+  state.blank = false; state.ch = r.ch; state.old = r.old; state.sourceId = 'import';
   say(r.old ? 'Converted from the old sheet. Press Save to this device to keep it in the apps.' : 'Opened.');
   render();
 }

@@ -69,6 +69,37 @@ export const LR_TEXT = 'A long rest requires 10 hours of uninterrupted downtime,
   + 'recharging class resources, repairing all Armor to at least half, and removing any conditions '
   + 'that last one day or less. Once per day, somewhere safe.';
 
+/* What each recovery gives, as one line, for the paper sheet. `rec` is the
+   character's `recovery` as it stands (or nothing: the rule as written, the
+   defaults above). An empty `resLabel` means the character has no class resource. Read-only: it never writes to the character. The player's
+   own description, if they wrote one, follows the line. */
+const settings = rec => {
+  const r = { ...(rec && typeof rec === 'object' ? rec : {}) };
+  for (const [k, v] of Object.entries(RECOVERY_DEFAULTS)) if (r[k] === undefined) r[k] = v;
+  return r;
+};
+const sentence = (gives, clears, own) => [gives, clears, String(own || '').trim()].filter(Boolean).map(s => s.replace(/\.?$/, '.')).join(' ');
+
+/** What Press On gives: "1 Rage, 1 Mana, d6 + Crafting Armor, d6 + Survival Wounds. Clears conditions of 1 minute or less." */
+export function pressOnLine(rec, resLabel = 'class resource') {
+  const r = settings(rec);
+  const parts = [];
+  if (resLabel && r.poResource > 0) parts.push(`${r.poResource} ${resLabel}`);
+  if (r.poMana > 0) parts.push(`${r.poMana} Mana`);
+  if (String(r.poArmor || '').trim()) parts.push(`${String(r.poArmor).trim()} + Crafting Armor`);
+  if (String(r.poHeal || '').trim()) parts.push(`${String(r.poHeal).trim()} + Survival Wounds`);
+  return sentence(parts.join(', ') || 'No gain', 'Clears conditions of 1 minute or less', r.poDesc);
+}
+
+/** What a Long Rest gives: "Wounds and Mana full, Rage full, Armor to at least half. Clears conditions of a day or less." */
+export function longRestLine(rec, resLabel = 'class resource') {
+  const r = settings(rec);
+  const spec = String(r.lrResource ?? '').trim().toLowerCase();
+  const n = Math.floor(+spec);
+  const res = !resLabel ? '' : !spec || spec === 'full' || spec === 'all' ? `${resLabel} full` : n > 0 ? `${n} ${resLabel}` : '';
+  return sentence(['Wounds and Mana full', res, 'Armor to at least half'].filter(Boolean).join(', '), 'Clears conditions of a day or less', r.lrDesc);
+}
+
 /** The character's recovery settings, defaults filled in on first read. */
 export function recoveryOf(ch) {
   const r = ch.recovery ||= {};

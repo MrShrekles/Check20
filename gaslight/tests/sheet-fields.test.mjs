@@ -172,47 +172,19 @@ for (const s of ['vtt', 'companion']) {
   is(report[s].length, 0, `coverage: no gaps on ${s}`);
 }
 
-/* ---- coverage on paper (S22 step 1) ----
-   Paper is measured like the apps, in paper.js and charsheet-page.js. It is
-   behind the apps today, so its gaps are listed and only a NEW one fails: a
-   field that should be on paper, has no evidence there, and is not below.
-   S22 step 2 builds those fields and empties this list; a gap that has been
-   closed is reported so its line can be deleted. */
-
-const KNOWN_PAPER_GAPS = [
-  // [field id, what S22 step 2 does about it]
-  ['move.mod', 'Movement and Low Light, with their mods, under Health'],
-  ['lowlight.mod', 'Movement and Low Light, with their mods, under Health'],
-  ['movement', 'Movement from movement() under Health'],
-  ['lowlight', 'Low Light from lowLight() under Health'],
-  ['stance', 'Stance held, a line under Recovery'],
-  ['stance.cap', 'the Stance cap, beside it'],
-  ['conditions.duration', 'a rounds box beside each condition (choice P1)'],
-  ['press.resource', 'one line on what Press On gives, from recovery.js'],
-  ['press.mana', 'the same line'],
-  ['press.armor', 'the same line'],
-  ['press.heal', 'the same line'],
-  ['press.desc', 'the same line'],
-  ['rest.desc', 'one line on what a Long Rest gives'],
-  ['rest.resource', 'the same line'],
-  ['bulk', 'Bulk carried and limit, and bags, beside Hands'],
-  ['item.origin', 'an Origin column on Equipped and Pack (Pure blank)'],
-  ['loyalty.details', 'Contacts: kind, location and origin'],
-  ['bio.lore', 'not in the design: decide whether species lore goes on paper, or give the field a reason'],
-];
+/* ---- coverage on paper (S22) ----
+   Paper is measured like the apps, in paper.js and charsheet-page.js. Since
+   S22 step 2 it has no gaps: a field that should be on paper and shows no
+   evidence there fails, so a new field cannot be left off the sheet. A field
+   paper should not carry gets a reason in the register, never a bare false. */
 
 {
   const should = fieldsOn('paper').length;
   const gaps = coverageGaps('paper', read);
   console.log(`\n  coverage, paper: ${should - gaps.length} of ${should} fields show evidence, ${gaps.length} gap(s)`);
-  const known = new Set(KNOWN_PAPER_GAPS.map(([id]) => id));
-  for (const g of gaps) console.log(`    gap  ${g.section.padEnd(12)} ${g.label}  (${g.id})${known.has(g.id) ? '' : '  NEW'}`);
-  for (const g of gaps) if (!known.has(g.id)) ok(false, `new paper gap: ${g.section} ${g.label} (${g.id}): ${g.why}. Build it on paper, or give the field a reason, or (only if S22 step 2 will build it) list it in KNOWN_PAPER_GAPS`);
-  const open = new Set(gaps.map(g => g.id));
-  for (const [id] of KNOWN_PAPER_GAPS) {
-    ok(FIELDS.some(f => f.id === id), `KNOWN_PAPER_GAPS names a field that is not in the register: ${id}`);
-    if (!open.has(id)) console.log(`    closed: ${id} now shows evidence on paper; delete it from KNOWN_PAPER_GAPS`);
-  }
+  for (const g of gaps) console.log(`    gap  ${g.section.padEnd(12)} ${g.label}  (${g.id})`);
+  for (const g of gaps) ok(false, `coverage gap on paper: ${g.section} ${g.label} (${g.id}): ${g.why}. Build it on paper, or give the field a reason`);
+  is(gaps.length, 0, 'coverage: no gaps on paper');
 }
 
 console.log(`\n  ${pass} passed, ${fail} failed`);

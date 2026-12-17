@@ -15,7 +15,7 @@
    what the tests and an unloaded page both want. */
 
 import {
-  CHECK_KEYS, ALL_CHECKS, capCheck, checkLabel, woundsFrom, manaFrom, movementFrom, lowLightFrom,
+  CHECK_KEYS, ALL_CHECKS, capCheck, checkLabel, woundsFrom, manaFrom, movementFrom, lowLightFrom, bulkBaseFrom,
   throughArmour, healTo, gainsHeld, checkGainIn, manaGainIn, classResGainIn, unassignedIn,
   CHECK_CAP,
 } from './rules.js';
@@ -101,7 +101,7 @@ export function woundsMax(ch) {
 }
 
 /** Base 30 ft, +5 ft per 2 Agility. */
-export const movement = ch => movementFrom(mod(ch, 'agi'), (ch?.moveMod || 0) + equipMoveBonus(ch));
+export const movement = (ch, opts) => movementFrom(mod(ch, 'agi'), (ch?.moveMod || 0) + equipMoveBonus(ch, opts));
 
 /** Base 30 ft, +5 ft per 2 Observation. */
 export const lowLight = ch => lowLightFrom(mod(ch, 'obs'), (ch?.lowlightMod || 0) + equipLowlightBonus(ch));
@@ -255,7 +255,7 @@ export function bulkStatus(ch, strTotal) {
   const bags = countedBags(items);
   const carry = bags.reduce((n, [e, q]) => n + carryOf(e) * q, 0);
   const str = Number.isFinite(strTotal) ? strTotal : checkTotal(ch, 'str');
-  const base = Math.max(1, 1 + str);
+  const base = bulkBaseFrom(str);
   const limit = base + carry;
   const hefty = items.reduce((n, e) => n + (isHefty(e) ? qtyOf(e) : 0), 0);
   const heftyLimit = HEFTY_LIMIT + bags.reduce((n, [e, q]) => n + heftyCarryOf(e) * q, 0);

@@ -51,6 +51,14 @@ export function originLabel(source) {
   return s ? s.charAt(0).toUpperCase() + s.slice(1).toLowerCase() : '';
 }
 
+/** Nothing, Pure and no known origin are left blank on an item (the tag and the paper agree). */
+const plainOrigin = source => !String(source || '').trim() || ['pure', 'none'].includes(originKey(source));
+
+/** The same rule as originTag, as plain words for paper: "Arcane, Void"; '' for Pure or nothing. */
+export function originText(source) {
+  return String(source || '').split(',').map(s => s.trim()).filter(s => s && !plainOrigin(s)).map(originLabel).join(', ');
+}
+
 /**
  * The small tag on an inventory row (S5): the origin's name on its colour.
  * Pure, and nothing, draw none: Pure is the standard and a tag on every plain
@@ -59,8 +67,8 @@ export function originLabel(source) {
 export function originTag(source) {
   const parts = String(source || '').split(',').map(s => s.trim()).filter(Boolean);
   if (parts.length > 1) return parts.map(originTag).join('');   // "Arcane, Void" is two tags
+  if (plainOrigin(source)) return '';
   const key = originKey(source);
-  if (!String(source || '').trim() || key === 'pure' || key === 'none') return '';
   const label = escapeText(originLabel(source));
   const light = key === 'divine' || key === 'all' ? ' light' : '';
   return `<span class="origintag${light}" style="background:${originColor(source)}" title="Origin: ${label}">${label}</span>`;

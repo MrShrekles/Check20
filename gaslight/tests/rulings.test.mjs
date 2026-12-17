@@ -381,7 +381,7 @@ const read = p => readFileSync(new URL('../../' + p, import.meta.url), 'utf8');
   const { paperModel, paperGroups } = await import('../../scripts/check20/sheet/paper.js');
   if (paperModel) {
     const page = paperGroups(paperModel(toCanonical({ shape: 1, party: [{ name: 'Ragnar', loyalty: 3 }], npcs: [{ name: 'Spiders', loyalty: 2, kind: 'faction' }] }), {})).find(g => g.id === 'npcs').html;
-    ok(page.includes('Ragnar') && page.includes('Spiders (faction)') && page.includes('Friendly (+2)'), 'the paper sheet prints the party grid and the contacts with their bands');
+    ok(page.includes('Ragnar') && page.includes('Spiders') && page.includes('Faction') && page.includes('Friendly (+2)'), 'the paper sheet prints the party grid and the contacts with their bands');
   }
   is(L.loyaltyGrid([{ name: 'A' }, { name: 'B', party: [{ name: 'A', loyalty: 2 }] }]).map(r => [r.who, r.party.length]), [['B', 1]], 'the grid lists those with loyalty written');
 }

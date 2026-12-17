@@ -8,10 +8,15 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import { sheetSnapshot, sheetDataFrom, sheetPublisher } from '../../scripts/check20/sheetview.js';
-import { paperModel, paperGroups, referenceGroups, paperHtml } from '../../scripts/check20/sheet/paper.js';
+import { paperModel, paperGroups, referenceGroups, paperHtml, featuresMm } from '../../scripts/check20/sheet/paper.js';
 import { fromOldSheet, isOldSheet } from '../../scripts/check20/sheet/oldsheet.js';
 import { shapeOf } from '../../scripts/check20/shape.js';
-import { checkTotal } from '../../scripts/check20/character.js';
+import { checkTotal, movement, lowLight, bulkStatus } from '../../scripts/check20/character.js';
+import { toCanonical } from '../../scripts/check20/shape.js';
+import { BASE_FEET, FEET_PER, MANA_PER_SPIRIT, WOUNDS_CHECKS, BULK_BASE } from '../../scripts/check20/rules.js';
+import { ruleFormulas } from '../../scripts/check20/ruleformulas.js';
+import { pressOnLine, longRestLine, RECOVERY_DEFAULTS } from '../../scripts/check20/recovery.js';
+import { originText, originTag } from '../../scripts/check20/sheet/origins.js';
 
 let pass = 0, fail = 0;
 const fails = [];
@@ -107,7 +112,7 @@ const ch = () => ({
   is(m.inventory.armour[0].armor, '3', 'armor rating');
   is(m.inventory.pack.find(r => r && r.qty === '3').name, 'Rope', 'pack count');
   is(m.inventory.pack.find(r => r && r.from).from, 'from Mara', 'gift shows who it came from');
-  is(m.inventory.pack.length >= 10, true, 'pack padded with writing rows (10 since S6b B7)');
+  is(m.inventory.pack.length >= 7, true, 'pack padded with writing rows (7 since 2026-12-16, so Inventory fits a Letter side)');
   is(m.spells[0].fav, true, 'favourite marked');
   is(m.accent, { a1: '#aa3322', a2: '' }, 'a bad accent color is dropped');
   const html = paperHtml(ch(), { data, refs });
@@ -155,6 +160,113 @@ const ch = () => ({
   const acts = referenceGroups({ actions: [{ group: 'Actions' }, { name: 'Attack', desc: 'Hit it.' }] });
   ok(acts[0].html.includes('Attack'), 'actions read the phone list');
   is(referenceGroups({}).length, 0, 'no data, no reference pages');
+}
+
+/* ---- S22 step 2: what the apps show and paper lacked ---- */
+{
+  const c = () => ({
+    ...ch(), moveMod: 5, lowlightMod: 0, stances: [{ name: 'Guard Stance', at: '' }, { name: 'Shimmer Stance', at: '' }], stanceCap: 2,
+    conditions: ['Bleeding', 'Dazed'], condRounds: { Bleeding: 3 },
+    recovery: { poUses: 3, pressOnUsed: 1, poResource: 2, poMana: 0, poArmor: 'd8', poHeal: '', lrResource: '1', lrDesc: 'Sleep it off' },
+    equipment: [
+      { name: 'Sword', category: 'weapon', damage: '1d6', equipped: true, origin: 'Arcane, Void' },
+      { name: 'Dagger', category: 'weapon', damage: '1d4', equipped: true, origin: 'Pure' },
+      { name: 'Plate', category: 'armor', armor: 3, equipped: true, movePenalty: '-10' },
+      { name: 'Rope', category: 'gear', qty: 2, bulk: 1, origin: 'Nature' },
+      { name: 'Backpack', category: 'gear', carry: 3, bagType: 'Back' },
+      { name: 'Hefty Pack', category: 'gear', carry: 5, bagType: 'Back', heftyCarry: 1 },
+    ],
+    npcs: [{ name: 'Mara', loyalty: 2, notes: 'Friend', kind: 'business', location: 'The docks', origin: 'Void' }, { name: 'Ola', loyalty: 0 }],
+  });
+  const m = paperModel(c(), { data });
+  const canon = toCanonical(c());
+  const [mv, ll] = m.play.reach;
+  // The tank's class text frees it from armor's movement penalty; the page has no class hook, so the model reads the class itself.
+  is(mv.total, String(movement(canon, { noArmorPenalty: true })), 'Movement is the apps\' number');
+  is([mv.label, mv.mod, ll.label, ll.total, ll.mod], ['Movement', '5', 'Low Light', String(lowLight(canon)), ''], 'Movement and Low Light, with the hand bonus');
+  is(m.play.stance, { held: 'Guard Stance, Shimmer Stance', cap: '2', hint: '' }, 'stances held and the cap');
+  is(m.play.conditions.find(x => x.name === 'Bleeding').rounds, '3', 'a condition with rounds left shows them');
+  is(m.play.conditions.find(x => x.name === 'Dazed').rounds, '', 'a condition with none leaves the box empty');
+  ok(m.play.conditions.filter(x => !x.on).every(x => x.rounds === ''), 'a condition not held has an empty box');
+  is(m.play.recovery.pressLine, pressOnLine(c().recovery, 'Rage'), 'the Press On line is recovery.js\'s');
+  ok(/^2 Rage, d8 \+ Crafting Armor\. /.test(m.play.recovery.pressLine) && !/Mana|Wounds/.test(m.play.recovery.pressLine), 'Press On names only what it gives');
+  ok(/^Wounds and Mana full, 1 Rage, Armor to at least half\. .*Sleep it off\.$/.test(m.play.recovery.restLine), 'the Long Rest line says 1 Rage, and the player\'s own words follow');
+  const b = bulkStatus(canon);
+  is([m.inventory.bulk.carried, m.inventory.bulk.limit], [String(b.carried), String(b.limit)], 'Bulk carried and the limit');
+  is(m.inventory.bulk.bags, 'Hefty Pack +5', 'only the biggest bag of a type counts, named with what it adds');
+  is(m.inventory.weapons.map(r => r?.origin).slice(0, 2), ['Arcane, Void', ''], 'item origin; Pure is left blank');
+  is(m.inventory.pack.find(r => r?.name === 'Rope').origin, 'Nature', 'the pack has its origin column');
+  is(m.npcs[0].kind, 'business', 'a contact\'s kind');
+  const html = paperGroups(m).find(g => g.id === 'npcs').html;
+  ok(html.includes('Business') && html.includes('The docks') && html.includes('Void'), 'Contacts show kind, location and origin');
+  ok(html.includes('NPC'), 'a contact with no kind is an NPC');
+  const play = paperGroups(m).find(g => g.id === 'play').html;
+  for (const w of ['Movement', 'Low Light', 'Stance held', 'Cap', 'Guard Stance'])
+    ok(play.includes(w), `the Play side says ${w}`);
+  const inv = paperGroups(m).find(g => g.id === 'inventory').html;
+  ok(inv.includes('Bulk') && inv.includes('Bags') && inv.includes('Origin') && inv.includes('Hefty Pack +5'), 'the Inventory side has Bulk, Bags and Origin');
+  // The origin words are the inventory tag's own rule.
+  for (const o of ['Pure', '', 'none', 'Arcane', 'Arcane, Void', 'pure, Nature'])
+    is(originText(o) === '', originTag(o) === '', `originText and originTag agree on ${JSON.stringify(o)}`);
+  // Reading a character to print it never writes to it.
+  const c2 = c(); delete c2.recovery.poHeal;
+  paperModel(c2, { data });
+  ok(!('poHeal' in c2.recovery), 'printing does not fill in the character\'s recovery settings');
+  // A character with no class resource has none named in the lines.
+  const plain = paperModel({ ...c(), res: { ...c().res, classRes: { current: 0, max: 0, label: 'Rage' } } }, { data });
+  ok(!/Rage/.test(plain.play.recovery.pressLine + plain.play.recovery.restLine), 'no class resource, none named');
+}
+
+/* ---- P3: Features stay on the first side while they fit, else take a third page ---- */
+{
+  const ids = m => paperGroups(m).filter(g => !g.optional).map(g => g.id);
+  is(ids(paperModel({ ...ch(), talentName: '' }, { data })), ['play', 'inventory'], 'a small set of features stays under Play');
+  is(ids(paperModel(null, { blank: true, data })), ['play', 'inventory'], 'Blank keeps its four boxes under Play');
+  const all = n => Object.fromEntries(Array.from({ length: n }, (_, i) => [`${tank.name}:${i}`, true]));
+  const heavy = { ...ch(), progression: { ...ch().progression, xp: 900, pathChecked: all(tank.path.steps.length), talentChecked: all(tank.talent.steps.length) } };
+  const m = paperModel(heavy, { data });
+  ok(m.features.cards.length > 6, 'a character with every step has many feature cards');
+  is(ids(m), ['play', 'inventory', 'features'], 'many features run onto a third page, after the two sides');
+  const g = paperGroups(m);
+  ok(!g[0].html.includes('ps-feature"') && g[2].html.includes('ps-feature"') && g[2].html.includes('Other Gains'), 'the Play side lets them go; the third page holds them with Other Gains');
+  ok(g[2].html.includes('Ash &lt;b&gt;Vex'), 'the third page carries the name');
+  ok(!g[2].optional, 'the third page is part of the core, not a page the player ticks');
+  // The text keeps its size: nothing is cut or shortened to make it fit.
+  const printed = paperHtml(heavy, { data }).html;
+  ok(m.features.cards.every(c => !c.effect || printed.includes(c.effect.slice(0, 30).replace(/&/g, '&amp;'))), 'every feature\'s text is printed in full');
+  ok(featuresMm([], 9, 6) > 0 && featuresMm([], 4, 4) === 0, 'extra rows in Other Gains and Resources take room too');
+}
+
+/* ---- S22 step 3: Blank carries its formulas; a filled sheet holds none ---- */
+{
+  const f = ruleFormulas();
+  const blank = paperModel(null, { blank: true, data });
+  const [wounds, , mana] = blank.play.health;
+  const [mv, ll] = blank.play.reach;
+  is([wounds.formula, mana.formula, mv.formula, ll.formula, blank.inventory.bulk.formula.split('. ')[0]],
+    [f.wounds, f.mana, f.movement, f.lowLight, f.bulk], 'Blank holds each formula');
+  ok(blank.inventory.bulk.formula.endsWith(f.hefty), 'and the Hefty limit beside the Bulk one');
+  // Built from the constants the rules use, so a rule change changes the print.
+  is(f.movement, `${BASE_FEET} ft + ${FEET_PER.feet} ft per ${FEET_PER.points} Agility`, 'Movement reads off the rules\' constants');
+  is(f.lowLight, `${BASE_FEET} ft + ${FEET_PER.feet} ft per ${FEET_PER.points} Observation`, 'Low Light reads off them too');
+  is(f.wounds, 'Agility + Strength + Survival (at least 1)', 'Wounds');
+  ok(WOUNDS_CHECKS.length === 3 && f.mana.startsWith(`${MANA_PER_SPIRIT.mana} per ${MANA_PER_SPIRIT.points} Spirit`), 'Mana reads off Spirit\'s constant');
+  ok(f.bulk.startsWith(`${BULK_BASE} + Strength (at least ${BULK_BASE})`), 'Bulk reads off its base');
+  // The formulas are the rules, not a copy: a character on the edge agrees with the print.
+  is(movement({ checks: { agi: { mod: 4 } } }), BASE_FEET + 2 * FEET_PER.feet, 'the rule the print describes');
+  // Filled: none of them, anywhere in the model.
+  for (const m of [paperModel(ch(), { data }), paperModel(null, { blank: false, data })]) {
+    const all = [...m.play.health, ...m.play.reach].map(x => x.formula).concat(m.inventory.bulk.formula);
+    ok(all.every(x => !x), 'a filled sheet holds no formula');
+    ok(!JSON.stringify(m).includes(f.movement) && !JSON.stringify(m).includes(f.wounds), 'nor anywhere else in it');
+  }
+  const bh = paperHtml(null, { blank: true, data }).html;
+  ok(bh.includes(f.movement) && bh.includes(f.wounds) && bh.includes(f.bulk), 'the formulas are on the printed Blank');
+  ok(!paperHtml(ch(), { data }).html.includes(f.movement), 'and not on a printed Filled sheet');
+  // Blank's lines are the rule as written.
+  is(blank.play.recovery.pressLine, pressOnLine(RECOVERY_DEFAULTS, 'class resource'), 'Blank\'s Press On line is the default rule');
+  ok(longRestLine(undefined, 'class resource').startsWith('Wounds and Mana full, class resource full'), 'and so is the Long Rest line');
+  is(blank.play.stance, { held: '', cap: '', hint: 'default 1' }, 'Blank\'s Stance cap says its default');
 }
 
 /* ---- the old sheet's save ---- */

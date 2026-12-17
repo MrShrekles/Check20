@@ -51,20 +51,31 @@ export const capCheck = n => Math.min(CHECK_CAP, Number(n) || 0);
 
 /** Wounds = Agility + Strength + Survival + any bonus (a Tank's +10). Floored at
     1, as the glossary says, so a wound bar always has a denominator. */
-export const woundsFrom = ({ agi = 0, str = 0, sur = 0, bonus = 0 } = {}) =>
-  Math.max(1, (agi || 0) + (str || 0) + (sur || 0) + (bonus || 0));
+export const woundsFrom = (o = {}) =>
+  Math.max(WOUNDS_MIN, WOUNDS_CHECKS.reduce((n, k) => n + (o?.[k] || 0), 0) + (o?.bonus || 0));
+
+/** The checks Wounds adds up, and the floor. The paper sheet prints its formula from these. */
+export const WOUNDS_CHECKS = ['agi', 'str', 'sur'];
+export const WOUNDS_MIN = 1;
 
 /** Every 2 Spirit grants 1 Mana. */
-export const manaFromSpirit = spirit => Math.floor((Number(spirit) || 0) / 2);
+export const MANA_PER_SPIRIT = { points: 2, mana: 1 };
+export const manaFromSpirit = spirit => Math.floor((Number(spirit) || 0) / MANA_PER_SPIRIT.points) * MANA_PER_SPIRIT.mana;
 
 /* Feet, both of them: 30 to start, 5 more for every 2 points of the check. */
 export const BASE_FEET = 30;
+/** Every `points` of the check add `feet` more. */
+export const FEET_PER = { points: 2, feet: 5 };
+
+/** Bulk limit: this plus the Strength check (at least this), plus what bags add. */
+export const BULK_BASE = 1;
+export const bulkBaseFrom = str => Math.max(BULK_BASE, BULK_BASE + (Number(str) || 0));
 
 /** Movement: 30 ft + 5 per 2 Agility, plus whatever else moves it. */
-export const movementFrom = (agi, extra = 0) => BASE_FEET + Math.floor((agi || 0) / 2) * 5 + (extra || 0);
+export const movementFrom = (agi, extra = 0) => BASE_FEET + Math.floor((agi || 0) / FEET_PER.points) * FEET_PER.feet + (extra || 0);
 
 /** Low light: 30 ft + 5 per 2 Observation, plus whatever else moves it. */
-export const lowLightFrom = (obs, extra = 0) => BASE_FEET + Math.floor((obs || 0) / 2) * 5 + (extra || 0);
+export const lowLightFrom = (obs, extra = 0) => BASE_FEET + Math.floor((obs || 0) / FEET_PER.points) * FEET_PER.feet + (extra || 0);
 
 /**
  * Maximum Mana, and the parts it is made of, for showing where it came from.

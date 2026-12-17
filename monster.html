@@ -25,6 +25,7 @@
     <script src="scripts/header.js" defer></script>
     <script src="scripts/tooltips.js" defer></script>
     <script src="scripts/toolbar-mobile.js" defer></script>
+    <script src="scripts/print-link.js" defer></script>
     <script src="scripts/footer.js" defer></script>
 </head>
 
@@ -90,6 +91,7 @@
             <div class="book-top-bar codex-toolbar">
                 <!-- Outside the Filters drawer, so a phone always shows it. -->
                 <input type="search" id="bookSearch" class="book-search" placeholder="Search monsters…" oninput="filterBook()">
+                <button type="button" data-print="monsters" title="Open these as printable cards (a new tab)">Print cards</button>
                 <button class="toolbar-toggle-btn" aria-label="Toggle filters">
                     <span class="toolbar-toggle-left">
                         <span class="toolbar-toggle-pip"></span>

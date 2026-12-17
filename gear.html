@@ -19,6 +19,7 @@
     <script src="scripts/sidebar.js" defer></script>
     <script src="scripts/header.js" defer></script>
     <script src="scripts/tooltips.js" defer></script>
+    <script src="scripts/print-link.js" defer></script>
     <script src="scripts/footer.js" defer></script>
 </head>
 <body data-page-title="Gear">
@@ -51,6 +52,7 @@
                         <span class="toolbar-toggle-chevron">▼</span>
                     </button>
                     <button class="toolbar-ref-toggle" data-ref-target="weapon-properties-ref" aria-expanded="false" aria-label="Weapon properties reference">📋 Properties</button>
+                    <button type="button" data-print="weapons" title="Open these as printable cards (a new tab)">Print cards</button>
                 </div>
                 <div class="gear-ref-grid gear-ref-inline" id="weapon-properties-ref" hidden>
                     <div class="gear-ref-item"><strong>1 Hand</strong> - Can be wielded in one hand, leaving the other hand free.</div>
@@ -135,6 +137,7 @@
                         <span class="toolbar-toggle-chevron">▼</span>
                     </button>
                     <button class="toolbar-ref-toggle" data-ref-target="armor-properties-ref" aria-expanded="false" aria-label="Armor properties reference">📋 Properties</button>
+                    <button type="button" data-print="armor" title="Open these as printable cards (a new tab)">Print cards</button>
                 </div>
                 <div class="gear-ref-grid gear-ref-inline" id="armor-properties-ref" hidden>
                     <div class="gear-ref-item"><strong>Armor Value</strong> - Reduces incoming damage by this amount before wounds are applied.</div>
@@ -196,6 +199,7 @@
                     </span>
                     <span class="toolbar-toggle-chevron">▼</span>
                 </button>
+                <button type="button" data-print="gear" title="Open these as printable cards (a new tab)">Print cards</button>
                 <div class="toolbar-collapsible">
                     <div class="gear-filter-row" id="item-category-toggles">
                         <button class="gear-tab active" data-filter="all">All</button>

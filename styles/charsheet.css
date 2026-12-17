@@ -44,6 +44,8 @@ body.ps-body { background: var(--bg); margin: 0; }
 }
 .ps-head h1 { margin: 0 0 var(--space-2); font: 700 18pt var(--font-head); color: var(--ps-a1); min-height: 1.3em; border-bottom: 2px solid var(--ps-a1); }
 .ps-blank-name { display: inline-block; min-width: 40%; }
+/* Features on a third page (P3) keep the name at the top. */
+.ps-headmini h1 { font-size: 13pt; }
 .ps-ident { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2mm 3mm; margin-bottom: 3mm; }
 
 .ps-sec { margin: 0 0 3mm; }
@@ -89,11 +91,25 @@ body.ps-body { background: var(--bg); margin: 0; }
   text-align: center; line-height: 4.2mm; font-size: 8pt; font-weight: 700; vertical-align: middle; margin-right: 1mm;
 }
 .ps-conds { list-style: none; margin: 0; padding: 0; columns: 2; column-gap: 4mm; }
-.ps-conds li { break-inside: avoid; margin-bottom: .6mm; font-size: 9pt; }
+.ps-conds li { break-inside: avoid; margin-bottom: .6mm; font-size: 9pt; display: flex; align-items: center; gap: 1mm; }
+.ps-cname { flex: 1; }
+.ps-conds .ps-rounds { flex: none; width: 6mm; min-height: 4.5mm; border: 1px solid var(--edge); margin-right: 1mm; }
 .ps-recovery > div { display: flex; align-items: center; gap: 3mm; margin-bottom: 1.5mm; }
 .ps-recovery .ps-label { min-width: 24mm; font-size: 8.5pt; }
+.ps-recovery .ps-stance { gap: 2mm; margin-bottom: 0; }
+.ps-recovery .ps-stance .ps-label { min-width: 0; }
+.ps-recovery .ps-stance .ps-hint { margin: 0; white-space: nowrap; }
+.ps-recovery .ps-stancevals { flex: 1; }
+.ps-recovery .ps-cap { flex: none; width: 9mm; border: 1px solid var(--edge); }
+/* What Press On and a Long Rest give: one small line under each box. */
+.ps-gives { margin: -.5mm 0 1.5mm; font-size: 7.5pt; line-height: 1.2; color: var(--text-muted); }
+/* Blank's formulas, in small print under the box they work out (P2). */
+.ps-formula { grid-column: 1 / -1; font-size: 6.5pt; line-height: 1.15; color: var(--text-muted); }
 .ps-hands { display: flex; align-items: end; gap: 2mm; margin-bottom: 2mm; }
 .ps-hands .ps-val { width: 12mm; border: 1px solid var(--edge); }
+.ps-hands .ps-gap { margin-left: 4mm; }
+.ps-hands .ps-bagsval { width: auto; flex: 1; border: 0; border-bottom: 1px solid var(--edge); }
+.ps-bulkformula { margin: -1mm 0 1.5mm; }
 .ps-xp { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4mm; }
 .ps-bio { display: grid; grid-template-columns: 1fr 1fr; gap: 1mm 5mm; }
 .ps-box { border: 1px solid var(--edge); padding: 1mm 2mm; white-space: pre-wrap; overflow-wrap: anywhere; }
@@ -149,12 +165,14 @@ body.ps-body { background: var(--bg); margin: 0; }
   .ps-features { margin-bottom: 2mm; }
   .ps-conds { columns: 3; }
   .ps-conds li { font-size: 8.5pt; margin-bottom: .3mm; }
+  .ps-conds .ps-rounds { min-height: 4mm; }
+  .ps-gives { margin-bottom: 1mm; }
   .ps-lines i, .ps-gains li { height: 5mm; min-height: 5mm; }
-  .ps-tall { min-height: 28mm; }
+  .ps-tall { min-height: 22mm; }
   .ps-sec, .ps-feature, .ps-card, .ps-table tr, .ps-meter, .ps-recovery > div { break-inside: avoid; page-break-inside: avoid; }
   .ps-sec > h2, .ps-group h3, .ps-table caption { break-after: avoid; }
-  .ps-label, .ps-hint, .ps-of, .ps-fmeta, .ps-card p, .ps-table th { color: #333; }
-  .ps-val, .ps-meter .ps-val, .ps-checks .ps-val, .ps-hands .ps-val, .ps-box, .ps-feature, .ps-card, .ps-tick { border-color: #000; }
+  .ps-label, .ps-hint, .ps-of, .ps-fmeta, .ps-card p, .ps-table th, .ps-formula, .ps-gives { color: #333; }
+  .ps-val, .ps-meter .ps-val, .ps-checks .ps-val, .ps-hands .ps-val, .ps-conds .ps-rounds, .ps-recovery .ps-cap, .ps-box, .ps-feature, .ps-card, .ps-tick { border-color: #000; }
   .ps-table th, .ps-table td, .ps-table tbody th, .ps-lines i, .ps-gains li { border-bottom-color: #555; }
   .ps-tick { background: #fff; color: #000; }
   /* Accents tint headings only, and only when asked for: darkened so they stay readable on white. */

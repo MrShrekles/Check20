@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Printables</title>
+    <link rel="stylesheet" href="styles/tokens.css">
+    <link rel="stylesheet" href="styles/main.css">
+    <link rel="stylesheet" href="styles/print.css">
+    <link rel="icon" href="/assets/icons/favicon.png" type="image/png">
+    <script src="scripts/sidebar.js" defer></script>
+    <script src="scripts/header.js" defer></script>
+    <script src="scripts/tooltips.js" defer></script>
+    <script src="scripts/footer.js" defer></script>
+    <script src="scripts/chat-cards.js" defer></script>
+    <script type="module" src="scripts/print-page.js"></script>
+</head>
+
+<!-- ps-body keeps main.css's "print any page" block off this page: the printables carry their own print rules (styles/print.css). -->
+<body class="ps-body pr-body" data-page-title="Printables">
+    <div id="header-placeholder"></div>
+    <div id="sidebar-placeholder"></div>
+
+    <main class="pr-main">
+        <form class="pr-bar" id="pr-bar" onsubmit="return false">
+            <h1>Printables</h1>
+            <label>Set
+                <select id="pr-set" aria-label="Which set to print"></select>
+            </label>
+            <span id="pr-filters" class="pr-filters"></span>
+            <button type="button" class="pr-go" id="pr-print">Print</button>
+            <button type="button" id="pr-showall" hidden>Show all spells</button>
+            <p class="pr-note" id="pr-blurb"></p>
+            <p class="pr-note" id="pr-status" role="status"></p>
+        </form>
+
+        <div class="pr-stage" id="pr-stage">
+            <div id="pr-out" class="pr-out" aria-live="polite"></div>
+        </div>
+    </main>
+
+    <div id="footer-placeholder"></div>
+</body>
+
+</html>
