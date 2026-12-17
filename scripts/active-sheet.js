@@ -1843,6 +1843,15 @@ function paintPartyBadge(room) {
     badge.textContent = hidden ? '\u2022'.repeat(room.length) : room;
 }
 
+/* Settings > Session names the room, masked like the top bar when the eye hides it. */
+function paintSessionLabel(room) {
+    const label = document.getElementById('settings-session-label');
+    if (!label || !room) return;
+    let hidden = false;
+    try { hidden = localStorage.getItem('arc-room-code-hidden') === '1'; } catch (_) { }
+    label.textContent = `Room: ${hidden ? '\u2022'.repeat(room.length) : room}`;
+}
+
 /* The room strip in the top bar: the code (tap copies it), live or offline,
    and Invite, like the table's header. Live means the room document answered
    from the server; the phone's own copy, or no connection, is not live. */
@@ -1859,6 +1868,7 @@ function showRoomStrip(room) {
         const h = isHidden();
         el.querySelector('[data-room-text]').textContent = h ? '\u2022'.repeat(room.length) : room;
         paintPartyBadge(room);
+        paintSessionLabel(room);
         if (eye) {
             eye.querySelector('svg').innerHTML = EYE_PATH + (h ? '<path d="M4 4l16 16"/>' : '');
             eye.setAttribute('aria-pressed', String(h));
@@ -2025,8 +2035,10 @@ function listenToSharedChat(code) {
         sharedChatMsgs = snap.docs.map(d => ({ id: d.id, ...d.data() }));
         renderSharedChat();
 
+        // The disk cache answers first with whatever this phone last saw, so the
+        // backlog is the first snapshot from the server, not from the cache.
         const wasPrimed = primed;
-        primed = true;
+        if (!snap.metadata.fromCache) primed = true;
         if (!wasPrimed) return;   // first snapshot is the backlog, not news
 
         // Only notify for incoming messages (not own sends, not system/turn types)
@@ -2216,7 +2228,7 @@ document.addEventListener('arc:firebase-ready', () => {
     const sessSection = document.getElementById('settings-session-section');
     const sessLabel   = document.getElementById('settings-session-label');
     if (sessSection) sessSection.hidden = false;
-    if (sessLabel)   sessLabel.textContent = `Room: ${room}`;
+    if (sessLabel)   paintSessionLabel(room);
 
     // Leave session from settings
     document.getElementById('btn-leave-session-sheet')?.addEventListener('click', async () => {

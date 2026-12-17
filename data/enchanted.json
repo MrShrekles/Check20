@@ -130,7 +130,7 @@
     "origin": "Elemental",
     "Damage, Armor": "8 Armor (Light)",
     "check": "Survival",
-    "description": "Iridescent mantle threaded with elemental essence; colours ripple with ambient energy.",
+    "description": "Iridescent mantle threaded with elemental essence; colors ripple with ambient energy.",
     "effect": "Once per day as an action shift into the form of another creature or object your general size and shape for 1 hour",
     "upgrade": "Protective Shift: When you shapeshift you gain +10 armor until the end of your next turn",
     "tags": [

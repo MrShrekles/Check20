@@ -25,9 +25,8 @@ Player feedback of 2026-12-05 (what each report is and where the code is: N/play
 - [x] Offline: the badge reads Offline when the link drops, a reconnect re-sends board, journal and character, the hover text says what is kept and lost (33c42a7, `gaslight/docs/rooms-and-sync.md` Offline).
 - [x] The "player sheet window" is the Narrator's read-only sheet; empty, it now lists the room's players (73d4fe5).
 - [x] Small features: hide the room code (eye, both apps), brush circle, notes on fixtures (right click, Narrator only), a colour per condition on dots and chips (`scripts/check20/condcolors.js`), Rules pops out (`gaslight/scripts/popwin.js`, which the sheet uses too).
-- [ ] Hand check the above (no browser check was run): N/player-feedback-2026-12-05.md has what each was.
-- [ ] Closing the browser while offline loses chat lines, token moves and notes on shared entries: Firestore's write queue lives in page memory. `persistentLocalCache` with the multi-tab manager in `scripts/firebase.js` (both apps load it) would keep it on disk; check two tabs and the Companion first.
-- [ ] Companion Settings still prints "Room: CODE" when the code is hidden.
+- [x] Offline writes survive closing the browser: Firestore's cache is on disk, multi-tab, memory fallback in private browsing (`openFirestore` in `scripts/firebase.js`, 2026-12-16). Backlog gates (VTT turns, Companion chat and chat-watch notifications) wait for the first server snapshot.
+- [x] Companion Settings shows "Room: ••••" while the code is hidden, live with the eye (`paintSessionLabel` in `scripts/active-sheet.js`, 2026-12-16).
 
 User's notes of 2026-12-05
 - [x] Companion on a phone: inputs 36 to 40 px, at least 16px text (no iOS zoom), rows wrap at 360 px (84d9a9f Companion styles, 069bbfc shared sheet touch styles).
@@ -38,8 +37,6 @@ User's notes of 2026-12-05
 - [x] Identity shows the origin tag of species, path and talent (4d68b7a).
 - [x] An equipped shield offers Block (the only shield action the glossary names; it posts the rule, it does not halve damage itself).
 - [x] "No slot" checkbox on items (`noSlot`): equips with no hand or slot; set on Iron Knuckles, Pirate Hook, Knuckle Dusters, Thundeknuckles.
-- [ ] Hand check the user's notes batch on a phone (no browser check was run).
-- [ ] Hand check the 2026-12-16 batch: text sizes, scene moods, Alt drag on Rooms, window resizing, NPCs on Party, website print preview, the Paper section.
 Ruled 2026-12-16 (F1 to F6; rulings.md)
 - [x] F1 Text sizes step up (f7b1fae): Small 1, Normal 1.12, Large 1.26, Larger 1.42; a saved size keeps its name. The list lives in `gaslight/scripts/theme.js`, `scripts/appearance.js` and six page heads, held together by `textsize.test.mjs`.
 - [x] F2 Moods per scene (6564345): switching scene applies its mood; the Map window's "Table default" clears a scene's own mood. `moodOnArrive` in `scripts/check20/mood.js`.
@@ -55,21 +52,21 @@ Paper sheet (S22)
 - [x] S22.4 Paper section on Downloads with the Blank sheet (f097b09). Print check by hand still to do.
 
 Printables (S23)
-- [x] S23.1 Website print basics in `styles/main.css` (f097b09). Not done: moving the shared `@page` and ink rules out of `styles/charsheet.css` (held then).
+- [x] S23.1 Website print basics in `styles/main.css` (f097b09). The `@page` and ink rules stay in `styles/charsheet.css`: `charsheet.html` never loads main.css, so moving them would write them twice (2026-12-16).
 - [B] S23.2 `print.html` and the first set. Waits P4, P5.
 - [B] S23.3 The other sets, in P4's order.
 - [B] S23.4 Ways in: Downloads section, codex Print buttons, the sheet's Print my spell cards. Waits P6.
 
-Roll20 sheet (S24; all wait R1)
-- [B] S24.1 Drift guard: `tools/roll20-build.mjs` fills the rule lists from the data; `roll20.test.mjs`.
-- [B] S24.2 Rules sync: Advantage formula, Critical Failure, Movement and Low Light, Mana, Bulk and bags, Stance, Loyalty, origins.
-- [B] S24.3 Attribute map to the one shape, and the updated live test list, in `roll20/README.md`.
-- [B] S24.4 Ship: the Downloads page offers the new sheet. Waits the user's live test (section 3).
-- [B] S24.5 Companion to Roll20 import. Waits R2.
+Roll20 sheet (S24; frozen by the user 2026-12-16, untouched until thawed)
+- [P] S24.1 Drift guard: `tools/roll20-build.mjs` fills the rule lists from the data; `roll20.test.mjs`.
+- [P] S24.2 Rules sync: Advantage formula, Critical Failure, Movement and Low Light, Mana, Bulk and bags, Stance, Loyalty, origins.
+- [P] S24.3 Attribute map to the one shape, and the updated live test list, in `roll20/README.md`.
+- [P] S24.4 Ship: the Downloads page offers the new sheet. Waits the user's live test (section 3).
+- [P] S24.5 Companion to Roll20 import. Waits R2.
 
 Small fixes
 - [x] Death.png placed on spellcasting.html (f097b09).
-- [ ] `scripts/search.js` labels `data/medicine.json` entries with `reference.html`; medicine lives on `worldbuilding.html`.
+- [x] Medicine search entries point at `worldbuilding.html` (already fixed; found 2026-12-16).
 - [x] sheetSnapshot's total already used checkTotal; a test pins it (a53e016).
 
 ---
@@ -84,18 +81,17 @@ Reasons and options: `docs/plans/paper-play-design.md`, last section. When the u
 - P4 Printable sets and order. Recommended: Player reference, Narrator screen, spell cards, condition cards, monster cards, item cards, loyalty scene cards.
 - P5 Card size. Recommended: 63 x 88 mm, 9 a page (or 3 x 5 in, 4 a page).
 - P6 Print buttons on the website's codex pages. Recommended: yes.
-- R1 Which Roll20 sheet ships. Recommended: the Player Sheet; v8 stays on Downloads as the older sheet with NPC and starship modes until the new one has an NPC mode.
-- R2 Companion to Roll20 import through the API (needs Pro). Recommended: later, after a live table.
-
-From the player feedback of 2026-12-05:
+- [P] R1 (frozen) Which Roll20 sheet ships. Recommended: the Player Sheet; v8 stays on Downloads as the older sheet with NPC and starship modes until the new one has an NPC mode.
+- [P] R2 (frozen) Companion to Roll20 import through the API (needs Pro). Recommended: later, after a live table.
 
 ---
 
 ## 3. The user's own jobs
 
+- [ ] Hand check the batches built without a browser check: player feedback of 2026-12-05 (N/player-feedback-2026-12-05.md), the user's notes of 2026-12-05 on a phone, the 2026-12-16 batch (text sizes, scene moods, Alt drag on Rooms (F4 trial: keep or drop), window resizing, NPCs on Party, website print preview, the Paper section), and the 2026-12-16 clean slate (offline queue on disk, hidden room code in Companion Settings).
 - [ ] Hand checks: the S6 glossary check and quick-bar re-pins; the check-by-hand lists in N/s16-loyalty.md, N/s17-token-menus.md, N/s19-narrator-sheet.md, N/s20-safety.md, N/s21-unused-art.md.
 - [ ] Hand check the 2026-12-01 changes with no notes file: the quieter X-card, the raised hand (both apps; the Narrator gets a toast and lowers all), no loyalty block on Play, no tick on the Loyalty tab, headings in the body face (Playfair gone).
-- [ ] Roll20 live test: paste the sheet into a throwaway campaign and walk `roll20/README.md`'s test list, after S24.2.
+- [P] Roll20 live test (frozen): paste the sheet into a throwaway campaign and walk `roll20/README.md`'s test list, after S24.2.
 - [ ] Write Void's 10 class steps and the Crafter class (game content; the model can enter them once written).
 - [ ] When the campaign ends: publish `firestore.rules` (project check20-77406), then copy the working folder to `Rulebook Project Clone` for Netlify with a Companion cache bump.
 

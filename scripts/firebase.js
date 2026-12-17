@@ -9,7 +9,8 @@
 
 import { initializeApp } from './vendor/firebase/firebase-app.js';
 import {
-    getFirestore, doc, setDoc, getDoc,
+    getFirestore, initializeFirestore, persistentLocalCache, persistentMultipleTabManager,
+    doc, setDoc, getDoc,
     collection, onSnapshot, serverTimestamp, updateDoc, deleteDoc,
     query, orderBy, limit, getDocs, writeBatch, where,
     arrayUnion, arrayRemove,
@@ -33,8 +34,28 @@ const firebaseConfig = {
     appId:             '1:906281015894:web:838a990002ffb93a8a79f7',
 };
 
+// Firestore with a disk cache (IndexedDB), so writes made offline - chat lines,
+// token moves, notes on shared entries - survive closing the page and go out
+// the next time any tab of the app is open. The multi-tab manager lets a table
+// tab and a Companion tab share that cache. If the disk cache cannot start
+// (private browsing, IndexedDB blocked or missing) this falls back to the plain
+// in-memory instance, which is what the app used before, and says so once.
+// The SDK also falls back by itself if IndexedDB fails after this call.
+function openFirestore(app) {
+    try {
+        if (typeof indexedDB === 'undefined' || !indexedDB) throw new Error('IndexedDB is not available');
+        return initializeFirestore(app, {
+            localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }),
+        });
+    } catch (err) {
+        console.warn('[ARC] Firestore disk cache unavailable, using memory cache (offline writes are lost if the page closes):', err);
+        // initializeFirestore throws if the instance already exists; getFirestore returns it.
+        return getFirestore(app);
+    }
+}
+
 const app     = initializeApp(firebaseConfig);
-const db      = getFirestore(app);
+const db      = openFirestore(app);
 const auth    = getAuth(app);
 const storage = getStorage(app);
 

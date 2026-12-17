@@ -711,7 +711,7 @@ const SYNC_WORDS = {
   live: ['Live', 'Connected to the room'],
   sending: ['Sending…', 'Publishing the board'],
   following: ['Following', "Showing the narrator's table"],
-  offline: ['Offline', 'Not connected. Your changes are kept in this browser and sent when the connection is back. Keep this page open until then: chat lines, token moves and notes on shared entries are lost if you close it.'],
+  offline: ['Offline', 'Not connected. Your changes are kept in this browser and sent when the connection is back. They also survive closing the page and opening it again here (private browsing keeps them only while the page stays open).'],
 };
 
 function mark(stateName) {
@@ -875,7 +875,9 @@ export function startSync() {
     takeSafety(data.safety, data.hands);   // the X-card (S20) and raised hands
     const t = roomTurn(data);
     if (!t) return;
-    if (!seen) { seen = true; lastTurn ||= t; return; }
+    /* With the disk cache the first answer can be an old copy from this browser;
+       it is not the room, so the first server answer is the one noted. */
+    if (!seen) { if (snap.metadata?.fromCache) return; seen = true; lastTurn ||= t; return; }
     const before = lastTurn;
     lastTurn = t;
     if (onRoomTurn?.(data, before)) publishBoard();

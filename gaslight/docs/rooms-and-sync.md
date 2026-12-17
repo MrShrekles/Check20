@@ -247,11 +247,15 @@ when I am back online, and can I close the browser?). Not seen on two devices.
 
 **What the browser holds.** The table itself: the autosave writes it to
 localStorage every two seconds while it changes, and once more as the tab
-closes. Firestore (`scripts/firebase.js` calls `getFirestore` with no cache
-option) keeps its own queue of waiting writes **in the page's memory only**,
-not in IndexedDB. A write made while the link is down does not fail: it waits,
-and goes out in order when the link is back, as long as the page stays open.
-Close the page and that queue is gone.
+closes. Firestore (`scripts/firebase.js` opens it with
+`initializeFirestore` and a persistent, multi-tab cache) keeps its queue of
+waiting writes **in IndexedDB**, since 2026-12-16 (before that, in the page's
+memory only). A write made while the link is down does not fail: it waits, and
+goes out in order when the link is back. Close the page and it is still
+waiting: the next time the app opens in that browser, as the same user, it goes
+out. If the disk cache cannot start (private browsing, IndexedDB blocked) the
+file logs a warning once and falls back to the old memory cache, and then a
+closed page does lose the queue, as the rows below say for that case.
 
 **While the link is down.**
 
@@ -260,9 +264,9 @@ Close the page and that queue is gone.
 | Narrator: the board | The table (autosave) | The waiting write goes out; on the online event the board is sent again | Sent when the Narrator reopens the room (the first publish sends the whole board) |
 | Narrator: journal entries, deletions | The table; a deletion also in a per-room list in localStorage | The waiting writes go out; the plan is run again on the online event | Sent on reopening: the room's first snapshot runs the plan again |
 | Player: own character | The table, with the edit stamps | The waiting write goes out; on the online event the character, summary and Narrator's copy are sent again | Sent on reopening: the stamped edits are merged with the cloud copy and win where newer |
-| Chat lines | The table's log | The waiting line goes out | Lost to the room. The line keeps its `rid`, so it is never sent again |
-| A player's token move, note or flip | The token's place in the table | The waiting write goes out (the last position) | Lost to the room until the player moves again |
-| A player's note or thread line on a shared entry | Nowhere but the waiting write | The waiting write goes out | Lost |
+| Chat lines | The table's log | The waiting line goes out | Kept by the browser and sent when the app is next opened here (with the memory fallback: lost to the room) |
+| A player's token move, note or flip | The token's place in the table | The waiting write goes out (the last position) | Kept by the browser and sent when the app is next opened here (with the memory fallback: lost until the player moves again) |
+| A player's note or thread line on a shared entry | Nowhere but the waiting write | The waiting write goes out | Kept by the browser and sent when the app is next opened here (with the memory fallback: lost) |
 
 Reading is the other way round: nothing arrives while the link is down, and the
 table shows the last board it had. Firestore catches the listeners up when the
@@ -291,11 +295,15 @@ it holds once, the way a change would:
 A player's token move is not sent again on reconnect: that would stamp the old
 position as new and could undo a move the Narrator made meanwhile.
 
-**What would make closing the page safe.** Giving Firestore a persistent cache
-(`initializeFirestore(app, { localCache: persistentLocalCache() })` in
-`scripts/firebase.js`) would keep the queue across a close, and with several
-tabs open it needs the multi-tab manager. Not done: it changes the Companion
-too, which loads the same file.
+**Closing the page is safe (2026-12-16).** `scripts/firebase.js` gives
+Firestore `persistentLocalCache` with `persistentMultipleTabManager`, so the
+queue survives a close and a table tab and a Companion tab share one cache.
+Both apps load that file, and it is the only place Firestore is opened. A
+cache snapshot can now carry old room data, so readers that act on a first
+snapshot wait for a server answer (`metadata.fromCache` false) first: the
+journal copy (`heard`) and the room's turn note in `sync.js`. Waiting writes
+belong to the browser profile and the signed-in user; clearing site data or
+signing in as someone else drops them.
 
 ## Next: a shared room, without a bill
 

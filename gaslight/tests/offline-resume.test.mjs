@@ -28,7 +28,7 @@ ok(/function resume\(\)[\s\S]*lastSent = '';[\s\S]*publishBoard\(\{ now: true \}
 ok(sync.includes('if (globalThis.navigator?.onLine === false) stateName = \'offline\';'), 'the badge reads Offline whatever a waiting write says');
 ok(sync.includes('listenerDown = true'), 'a listener given an error is noted, to be attached again');
 ok(/offline: \['Offline', 'Not connected\. Your changes are kept in this browser and sent when the connection is back\./.test(sync), 'the Offline hover text says what is kept and sent');
-ok(sync.includes('chat lines, token moves and notes on shared entries are lost if you close it'), 'and what is lost on closing');
+ok(sync.includes('They also survive closing the page') && !sync.includes('are lost if you close it'), 'and says closing the page keeps them');
 ok(journal.includes('export function resumeJournal()') && journal.includes('failed = true;'), 'the journal resumes');
 ok(chars.includes('export function resumeMyCharacter()') && chars.includes('publishMyCharacter({ force: true })'), 'the player character resumes');
 ok(chat.includes('export function resumeChat()'), 'the chat listener resumes if it stopped on an error');

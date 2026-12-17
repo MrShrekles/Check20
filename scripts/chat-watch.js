@@ -78,8 +78,10 @@ function chatNotifyBody(m) {
         // growing once the room is busy and comparisons stop firing for good.
         let primed = false;
         unsub = arc.onSnapshot(q, snap => {
+            // The disk cache answers first with what this device last saw: the
+            // backlog is the first snapshot from the server.
             const wasPrimed = primed;
-            primed = true;
+            if (!snap.metadata.fromCache) primed = true;
             if (!wasPrimed) return;
 
             const incoming = snap.docChanges()
