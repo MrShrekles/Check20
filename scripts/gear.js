@@ -132,7 +132,7 @@ function flashButton(btn, msg) {
 // NPC gear (npc: true in the data) stays hidden until Show NPC is pressed.
 let showNpc = false;
 
-const SEARCH_FIELDS = ['name', 'category', 'description', 'effect', 'featureName', 'featureEffect', 'damageType', 'properties'];
+const SEARCH_FIELDS = ['name', 'line', 'category', 'description', 'effect', 'featureName', 'featureEffect', 'damageType', 'properties'];
 
 function searchTerm() {
     return document.getElementById('gear-search-input')?.value.toLowerCase().trim() || '';
@@ -527,9 +527,96 @@ function renderArmor() {
     if (sort === 'cost')  list.sort((a, b) => (a.cost || 0) - (b.cost || 0));
     if (term) nameFirst(list, term);
 
+    // A line (Glass Duster, Dragonscale Longcoat) is one row with a pick per
+    // variation, where the first of them sorted. One match shows as itself.
+    const groups = [];
+    const byLine = new Map();
+    for (const a of list) {
+        const key = String(a.line || '').trim().toLowerCase();
+        if (key && byLine.has(key)) { byLine.get(key).push(a); continue; }
+        const g = [a];
+        if (key) byLine.set(key, g);
+        groups.push(g);
+    }
+
     container.innerHTML = '';
-    document.getElementById('armor-count').textContent = `${list.length} Pieces`;
-    list.forEach(a => container.appendChild(buildArmorRow(a, term)));
+    document.getElementById('armor-count').textContent = `${groups.length} Pieces`;
+    groups.forEach(g => container.appendChild(g.length > 1 ? buildArmorLine(g, term) : buildArmorRow(g[0], term)));
+}
+
+// The stats, feature and description of one armor: a row's open part.
+function armorDetailHTML(a, term) {
+    const stats = [
+        a.movePenalty  ? `<span><strong>Move Penalty</strong> ${a.movePenalty}</span>`  : '',
+        a.checkPenalty ? `<span><strong>Penalty</strong> ${a.checkPenalty}</span>`       : '',
+        a.checkBonus   ? `<span><strong>Bonus</strong> ${a.checkBonus}</span>`           : '',
+        a.bulk != null ? `<span><strong>Bulk</strong> ${a.bulk}</span>`                  : '',
+        a.cost != null ? `<span><strong>Cost</strong> ${a.cost} <span class="gear-gp">gp</span></span>` : '',
+        a.rarity       ? `<span><strong>Rarity</strong> ${a.rarity}</span>`              : '',
+    ].filter(Boolean);
+    const how = [a.featureType, +a.featureCost ? `${+a.featureCost} Armor` : ''].filter(Boolean).join(', ');
+    return `
+            <div class="gear-stat-row">${stats.join('')}</div>
+            ${a.featureName ? `<div class="weapon-card-feature">
+                <span class="wc-feature-name">${highlightText(a.featureName, term)}</span>${how ? ` <span class="gear-feature-how">${how}</span>` : ''}
+                ${a.featureEffect ? `<p class="gear-feature-text">${highlightText(a.featureEffect, term)}</p>` : ''}
+            </div>` : ''}
+            ${a.description ? `<p class="gear-desc">${highlightText(a.description, term)}</p>` : ''}`;
+}
+
+const armorCopyText = a => [
+    `**${a.name}**`,
+    `Armor: ${a.armor} · Hefty: ${a.hefty || 'no'}`,
+    a.checkPenalty ? `Penalty: ${a.checkPenalty}` : '',
+    a.checkBonus ? `Bonus: ${a.checkBonus}` : '',
+    a.featureName ? `${a.featureName}: ${a.featureEffect || ''}` : '',
+].filter(Boolean).join('\n');
+
+// One row for a line of variations: pick one to see it.
+function buildArmorLine(g, term) {
+    const want = (new URLSearchParams(window.location.search).get('open') || '').toLowerCase();
+    let pick = Math.max(0, g.findIndex(a => a.name.toLowerCase() === want));
+    const first = g[0];
+    const costs = g.map(a => +a.cost).filter(Number.isFinite);
+    const lo = Math.min(...costs), hi = Math.max(...costs);
+    const costText = costs.length ? (lo === hi ? `${lo}` : `${lo}-${hi}`) : '';
+    const iconHtml = first.category === 'armor'
+        ? `<img src="/assets/icons/kevlar-vest.svg" class="gear-row-icon" title="${first.category}" alt="${first.category}">`
+        : '🛡';
+
+    const headHTML = `
+        <span class="gear-row-icon-wrap">${iconHtml}</span>
+        <span class="spell-row-name">${highlightText(first.line, term)}</span>
+        <span class="spell-row-tags">
+            <span class="gear-tag gear-tag--line">${g.length} kinds</span>
+            ${first.hefty === 'yes' ? '<span class="gear-tag gear-tag--hefty">Hefty</span>' : ''}
+            ${originChip(first.origin)}
+        </span>
+        <span class="spell-row-cost">Armor ${first.armor ?? '-'}${costText ? ` · ${costText} <span class="gear-gp">gp</span>` : ''}</span>`;
+
+    const pills = g.map((a, i) => `<button type="button" class="gear-variant${i === pick ? ' is-on' : ''}" data-variant="${i}">${highlightText(a.name, term)}</button>`).join('');
+    const detailHTML = `
+        <div class="gear-detail-block">
+            <div class="gear-variants" role="group" aria-label="Kinds">${pills}</div>
+            <div class="gear-variant-body">${armorDetailHTML(g[pick], term)}</div>
+        </div>`;
+
+    const row = makeRow(headHTML, detailHTML, btn => {
+        navigator.clipboard.writeText(armorCopyText(g[pick])).then(() => flashButton(btn, 'Copied!'));
+    });
+    // A search link to one variation ("Red Scale Longcoat") opens this row.
+    row.dataset.names = g.map(a => a.name.toLowerCase()).join('|');
+    row.querySelector('.gear-variants').addEventListener('click', e => {
+        const b = e.target.closest('[data-variant]');
+        if (!b) return;
+        e.stopPropagation();
+        pick = +b.dataset.variant;
+        row.querySelectorAll('.gear-variant').forEach(x => x.classList.toggle('is-on', x === b));
+        row.querySelector('.gear-variant-body').innerHTML = armorDetailHTML(g[pick], term);
+    });
+    const catAccent = ARMOR_CATEGORY_COLORS[first.category];
+    if (catAccent) row.style.setProperty('--row-accent', catAccent);
+    return row;
 }
 
 function buildArmorRow(a, term) {
@@ -548,23 +635,12 @@ function buildArmorRow(a, term) {
         </span>
         <span class="spell-row-cost">Armor ${a.armor ?? '-'}${a.cost != null ? ` · ${a.cost} <span class="gear-gp">gp</span>` : ''}</span>`;
 
-    const stats = [
-        a.movePenalty  ? `<span><strong>Move Penalty</strong> ${a.movePenalty}</span>`  : '',
-        a.checkPenalty ? `<span><strong>Penalty</strong> ${a.checkPenalty}</span>`       : '',
-        a.checkBonus   ? `<span><strong>Bonus</strong> ${a.checkBonus}</span>`           : '',
-        a.bulk != null ? `<span><strong>Bulk</strong> ${a.bulk}</span>`                  : '',
-        a.cost != null ? `<span><strong>Cost</strong> ${a.cost} <span class="gear-gp">gp</span></span>` : '',
-    ].filter(Boolean);
-
     const detailHTML = `
-        <div class="gear-detail-block">
-            <div class="gear-stat-row">${stats.join('')}</div>
-            ${a.description ? `<p class="gear-desc">${highlightText(a.description, term)}</p>` : ''}
+        <div class="gear-detail-block">${armorDetailHTML(a, term)}
         </div>`;
 
     const row = makeRow(headHTML, detailHTML, btn => {
-        const text = `**${a.name}**\nArmor: ${a.armor} · Hefty: ${a.hefty || 'no'}\n${a.checkPenalty ? `Penalty: ${a.checkPenalty}` : ''}\n${a.checkBonus ? `Bonus: ${a.checkBonus}` : ''}`.trim();
-        navigator.clipboard.writeText(text).then(() => flashButton(btn, 'Copied!'));
+        navigator.clipboard.writeText(armorCopyText(a)).then(() => flashButton(btn, 'Copied!'));
     });
     const catAccent = ARMOR_CATEGORY_COLORS[a.category];
     if (catAccent) row.style.setProperty('--row-accent', catAccent);

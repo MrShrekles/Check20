@@ -15,6 +15,7 @@
 
 import { prEsc, cardHtml, cardPages, fillCards, linesOf, sameCi, anyCi, hasCi, optionsOf } from './cards.js';
 import { prArr } from './rules.js';
+import { armorFeature } from '../armorfeatures.js';
 
 export const ITEM_TYPES = [
   ['weapons', 'Weapons'], ['armor', 'Armor'], ['gear', 'Gear'], ['enchanted', 'Enchanted'],
@@ -44,7 +45,8 @@ export function itemEntries(data = {}) {
       type: 'armor', name: a.name, origin: a.origin, category: a.category, rarity: a.rarity, npc: false,
       facts: rows([['Armor', a.armor], ['Hefty', a.hefty === 'yes' ? 'yes' : ''], ['Move penalty', a.movePenalty], ['Check bonus', a.checkBonus],
         ['Check penalty', a.checkPenalty], ['Properties', a.properties]]),
-      texts: [a.description ? ['', a.description] : null].filter(Boolean),
+      texts: [(f => (f ? [[f.name, f.type, f.cost ? `${f.cost} Armor` : ''].filter(Boolean).join(', '), f.effect] : null))(armorFeature(a)),
+        a.description ? ['', a.description] : null].filter(Boolean),
       price: priceLine(a),
     });
   }

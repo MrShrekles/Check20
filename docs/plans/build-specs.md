@@ -6,7 +6,7 @@ How to use: pick a spec, write your line in `.claude/brain/now.md`, build it, ru
 
 Sizes: S = under an hour. M = a few hours. L = a day or more.
 
-S1 to S21 are built (S9 parked) and kept as history: notes files and rulings cite them by number. Open from 2026-12-05: S22 to S24, for paper play. Their design and the choices they wait on: `docs/plans/paper-play-design.md`; the order is ROADMAP.md section 1.
+S1 to S21 are built (S9 parked) and kept as history: notes files and rulings cite them by number. Open from 2026-12-05: S22 to S24, for paper play; S25, the shop, from 2026-12-18. Their design and the choices they wait on: `docs/plans/paper-play-design.md`; the order is ROADMAP.md section 1.
 
 ---
 
@@ -409,3 +409,41 @@ All steps wait on R1 (which sheet ships). Built against the Player Sheet unless 
 5. Later (waits R2): `!arc20import` in the API script, reading a Companion save pasted into a handout, through the map from step 3.
 
 Do not touch: the API script's existing commands, unless a step above needs them.
+
+---
+
+## S25. The shop. L, waits on the Shop choices (K1 to K6)
+
+Goal: the Narrator sets up a merchant, opens the shop to the table, and players buy with their own gp or the party's, haggling or calling on Loyalty with that merchant.
+
+What exists
+- Gold: a character's `wealth` (both apps, `wealthOf` in `sections/bio.js`); the party purse is `gold` on the room document (`gaslight/scripts/loot.js` header), which players already write.
+- The room document takes writes from any signed-in player (only ownership fields are guarded), so the shop lives there as `shop`: no change to `firestore.rules`.
+- Loyalty with a contact: `ch.npcs` entries { name, loyalty -5..+5 }, rules in `scripts/check20/loyalty.js` (one gain per long rest).
+- Items land on a sheet with `addToPack` (`scripts/check20/inventory.js`); the catalogues are `data/weapons.json`, `armor.json`, `items.json`, `enchanted.json`. Armor lines pick by coat (`pickArmor`).
+- A generated NPC: the NPC generator and the Shopkeep job (denizen jobs, rulings 2026-12-16); tokens and NPC rows on the Narrator sheet's Party tab.
+
+Shape (room document)
+```
+shop: { open, id, merchant: { name, look, npcId?, tokenId? }, markup: 1.0,
+        favors: [{ kind: 'species'|'class'|'origin', value, pct }],
+        stock: [{ src: 'armor'|'weapons'|'items'|'enchanted', name, qty, price? }],
+        haggled: { [uid]: result }, updatedAt }
+```
+Saved shops (not open) live in the Narrator's prep, like saved scenes.
+
+Steps
+1. `scripts/check20/shop.js`, pure: `priceFor(entry, shop, buyer)` = base cost x markup, less a favor, less a haggle, less Loyalty, never below a floor (half the base, say); `stockFromFilter(catalogues, filter, n, rnd)` for filter stock (sources, origins, rarity at most, price range, how many); `canBuy(buyer, price, purse)`. Tests.
+2. Narrator setup (VTT, Narrator sheet or a Shop window): merchant name and look, or "Generate" (a Shopkeep NPC, optionally placed as a token); stock by hand (search the catalogues, qty, price override) or by filter (roll stock, reroll); markup slider (50% to 200%); favors list. Save, load, open, close.
+3. Players: a Shop window in the VTT and a Shop panel in the Companion, both drawn by one shared section (`scripts/check20/sheet/sections/shop.js`) through the host, like Inventory. Each row shows the buyer's own price and why ("Elf: 10% off"). Buy: pick own gp or party gp; a transaction takes the stock down by one and pays; then `addToPack` on the buyer's sheet. A chat card says who bought what for how much.
+4. Counter: Haggle once per visit (K2), Loyalty (K3), the merchant token opens the shop on a click; a Narrator override for any price.
+
+Not this job: selling loot back unless K6 says so; merchant inventories that restock over time.
+
+Shop choices (K1 to K6), with recommendations
+- K1 Window or scene. Recommended: a window (VTT popwin, Companion panel) over the scene, so the map stays put and the shop can open mid-scene. A scene of its own would hide the map and lose tokens' places.
+- K2 Haggle. Recommended: once per player per visit, an Influence check against the merchant; Success 10% off that player's prices this visit, a critical success 20%, a Fail no change, a Critical Failure 10% more and no second try.
+- K3 Loyalty. Recommended: standing, 5% off per point above 0 with that merchant (25% at +5), 10% more per point below 0, refuses to sell at -3 or lower; plus "call in a favor": spend 1 Loyalty for 25% off one item.
+- K4 Favors. Recommended: a merchant favors up to two species, classes or origins at 10% off, and may dislike one at 10% more. All discounts add up, and the floor is half the base price.
+- K5 Party gp. Recommended: anyone can buy with the party purse; the chat card says so, the table polices it.
+- K6 Selling back. Recommended: yes, at half the base price, if the merchant buys that source.

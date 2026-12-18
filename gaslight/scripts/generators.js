@@ -15,6 +15,7 @@ import { get, load, speciesList } from './data.js';
 import { postNote } from './chat.js';
 import { state, id } from './state.js';
 import { renderJournal } from './journal.js';
+import { pickArmor } from '../../scripts/check20/armorfeatures.js';
 
 let onChanged = () => { };
 let showing = 'loot';
@@ -82,7 +83,7 @@ function rollLoot(pl) {
       const w = pick(byRarity(weapons));
       if (w) res = { cat, name: w.name, desc: [w.damage, w.damageType].filter(Boolean).join(' '), meta: [w.category, w.rarity].filter(Boolean).join(' · ') };
     } else if (cat === 'armor') {
-      const a = pick(byRarity(armor));
+      const a = pickArmor(byRarity(armor));
       if (a) res = { cat, name: a.name, desc: a.description || `+${a.armor} Armor Rating`, meta: a.rarity || '' };
     } else if (cat === 'enchanted') {
       if (Math.random() < .5 && enchanted.length) {

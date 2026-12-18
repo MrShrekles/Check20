@@ -2,7 +2,7 @@
 // every cache whose key differs, so a bump is what clears stale entries; without
 // it, newly added files have no cached copy to fall back on when the network is
 // flaky - which is exactly how the enchanted generator died on mobile.
-const CACHE = 'arc20-v136';
+const CACHE = 'arc20-v137';
 
 // Everything network-first during active development.
 // When data is stable, data/*.json can be moved back to cache-first for offline use.
@@ -58,6 +58,7 @@ const PRECACHE = [
     '../scripts/check20/character.js',
     '../scripts/check20/shape.js',
     '../scripts/check20/inventory.js',
+    '../scripts/check20/armorfeatures.js',
     // One chat card and one roll tray for both apps (G0.6).
     '../scripts/check20/cards.js',
     '../scripts/check20/tray.js',

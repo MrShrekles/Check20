@@ -35,6 +35,7 @@ import {
   addToPack, bumpQty, setHands, handsAvailable, fromLabel, historyLines,
 } from '../../inventory.js';
 import { bulkStatus, isArmor, checkTotal } from '../../character.js';
+import { armorFeature, featureLine, hasFeatureButton, useArmorFeature } from '../../armorfeatures.js';
 import { checkKey, checkLabel, ALL_CHECKS } from '../../rules.js';
 import { disadvantageFrom } from '../../tray.js';
 import { wealthOf } from './bio.js';
@@ -136,7 +137,7 @@ export function rowTagList(it) {
 }
 
 /** The numbers and the words on ONE line: tags, then description, then notes. */
-export const rowMeta = it => [rowTagList(it).join('; '), descOf(it), notesShown(it)].filter(Boolean).join(' - ');
+export const rowMeta = it => [rowTagList(it).join('; '), featureLine(armorFeature(it)), descOf(it), notesShown(it)].filter(Boolean).join(' - ');
 
 /** An item in hand that can attack: a weapon, equipped, naming a check. */
 export const isWielded = it => it?.equipped === true && slotOf(it) === 'weapon' && !!String(it.check || '').trim();
@@ -265,7 +266,7 @@ export function sendEntry(ch, it) {
     it.checkBonus || null,
     it.checkPenalty || null,
   ].filter(Boolean);
-  const text = [descOf(it), notesShown(it)].filter(Boolean).join('\n\n');
+  const text = [featureLine(armorFeature(it)), descOf(it), notesShown(it)].filter(Boolean).join('\n\n');
   return {
     type: 'note',
     charName: ch.name || 'Unnamed',
@@ -564,6 +565,8 @@ function rowHtml(host, ch, it, index, section, damageTypes) {
   )}
       ${shieldActions(it, host.data('glossary')).map(g => `<button type="button" class="tbbtn eqbtn" data-act="shieldact"
         data-term="${esc(g.term)}" title="${esc(`${g.category ? g.category + ': ' : ''}${g.definition} Posts the rule to the table.`)}">${esc(g.term)}</button>`).join('')}
+      ${hasFeatureButton(it, host.data('armor')) ? (f => `<button type="button" class="tbbtn eqbtn" data-act="armorfeat"
+        title="${esc(`${featureLine(f)}${f.cost ? ' Spends the Armor and' : ''} Posts it to the table.`)}">${esc(f.name)}</button>`)(armorFeature(it, host.data('armor'))) : ''}
       ${a.equip ? `<button type="button" class="tbbtn eqbtn" data-act="equip"
         title="${it.equipped === true ? 'Put it back in the Pack' : 'Take it in hand or put it on. Whatever is in the way goes back to the Pack.'}">${it.equipped === true ? 'Unequip' : 'Equip'}</button>` : ''}
       <button type="button" class="tbbtn eqbtn" data-act="give"
@@ -841,6 +844,13 @@ function mountInto(host, el) {
         if (!act) return;
         host.say(shieldActionEntry(ch, it, act));
         return host.toast(`${act.term} sent to the table`);
+      }
+      case 'armorfeat': {
+        const r = useArmorFeature(ch, it, host.data('armor'));
+        if (!r.ok) return host.toast(r.said);
+        host.say(r.entry);
+        host.toast(r.said);
+        return host.changed(ch);
       }
       default:
     }

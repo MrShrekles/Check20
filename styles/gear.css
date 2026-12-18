@@ -471,6 +471,22 @@
     margin-top: 0.1rem;
 }
 
+/* An armor line (Glass Duster): one row, a pick per kind. */
+.gear-variants { display: flex; flex-wrap: wrap; gap: var(--space-1); margin-bottom: var(--space-2); }
+.gear-variant {
+    font: inherit;
+    font-size: 0.72rem;
+    padding: 2px 8px;
+    background: transparent;
+    border: 1px solid var(--teal-soft);
+    border-radius: var(--radius-xs);
+    color: var(--text-soft);
+    cursor: pointer;
+}
+.gear-variant.is-on { color: var(--white); border-color: var(--gold); }
+.gear-feature-how { font-size: 0.7rem; color: var(--text-soft); }
+.gear-feature-text { font-size: 0.8rem; margin: 0.2rem 0 0; line-height: 1.5; }
+
 .wc-feature-name {
     font-size: 0.72rem;
     font-weight: bold;

@@ -64,6 +64,15 @@ Roll20 sheet (S24; frozen by the user 2026-12-16, untouched until thawed)
 - [P] S24.4 Ship: the Downloads page offers the new sheet. Waits the user's live test (section 3).
 - [P] S24.5 Companion to Roll20 import. Waits R2.
 
+Armor (2026-12-18)
+- [x] Features and lines: 21 origin armors in `data/armor.json`, Forge fields, a spend-Armor button on worn armor in both apps' Inventory, the gear page shows a line as one row with a pick per kind, printed cards and VTT loot know them (`scripts/check20/armorfeatures.js`, `armorfeatures.test.mjs`).
+
+Shop (S25, plan in build-specs.md; steps wait on Shop choices in section 2)
+- [ ] S25.1 Pricing rules, pure: base cost, merchant markup, favored species or class, haggle, Loyalty, a floor (`scripts/check20/shop.js`, tests).
+- [ ] S25.2 Narrator sets up a shop: merchant (name, look, or a generated Shopkeep), stock by hand or by filter, markup, favors; saved for reuse.
+- [ ] S25.3 Open it to the table: a shop window in the VTT and the Companion, from the room document; buy with own gp or party gp; stock counts down.
+- [ ] S25.4 Haggle and Loyalty at the counter, a chat card per sale, the merchant as a token that opens the shop.
+
 Small fixes
 - [x] Death.png placed on spellcasting.html (f097b09).
 - [x] Medicine search entries point at `worldbuilding.html` (already fixed; found 2026-12-16).
@@ -77,12 +86,13 @@ Reasons and options: `docs/plans/paper-play-design.md`, last section. When the u
 
 - [P] R1 (frozen) Which Roll20 sheet ships. Recommended: the Player Sheet; v8 stays on Downloads as the older sheet with NPC and starship modes until the new one has an NPC mode.
 - [P] R2 (frozen) Companion to Roll20 import through the API (needs Pro). Recommended: later, after a live table.
+- [ ] Shop choices (S25; options in build-specs.md S25): K1 window or scene; K2 haggle rule; K3 how Loyalty pays; K4 favored and disliked discounts; K5 party gp; K6 selling back.
 
 ---
 
 ## 3. The user's own jobs
 
-- [ ] Hand check the batches built without a browser check: player feedback of 2026-12-05 (N/player-feedback-2026-12-05.md), the user's notes of 2026-12-05 on a phone, the 2026-12-16 batch (text sizes, scene moods, Alt drag on Rooms (F4 trial: keep or drop), window resizing, NPCs on Party, website print preview, the Paper section), and the 2026-12-16 clean slate (offline queue on disk, hidden room code in Companion Settings), and paper and printables (print the Blank sheet on A4 and Letter, a filled sheet with lots of features, each card set on `print.html`, Narrator screen in landscape, card text not spilling).
+- [ ] Hand check the batches built without a browser check: player feedback of 2026-12-05 (N/player-feedback-2026-12-05.md), the user's notes of 2026-12-05 on a phone, the 2026-12-16 batch (text sizes, scene moods, Alt drag on Rooms (F4 trial: keep or drop), window resizing, NPCs on Party, website print preview, the Paper section), and the 2026-12-16 clean slate (offline queue on disk, hidden room code in Companion Settings), and paper and printables (print the Blank sheet on A4 and Letter, a filled sheet with lots of features, each card set on `print.html`, Narrator screen in landscape, card text not spilling), and armor of 2026-12-18 (the Dragonscale and Glass Duster rows on `gear.html`, a feature button on worn Mourner's Suit in both apps spends 4 Armor, the Forge armor editor's new fields).
 - [ ] Hand checks: the S6 glossary check and quick-bar re-pins; the check-by-hand lists in N/s16-loyalty.md, N/s17-token-menus.md, N/s19-narrator-sheet.md, N/s20-safety.md, N/s21-unused-art.md.
 - [ ] Hand check the 2026-12-01 changes with no notes file: the quieter X-card, the raised hand (both apps; the Narrator gets a toast and lowers all), no loyalty block on Play, no tick on the Loyalty tab, headings in the body face (Playfair gone).
 - [P] Roll20 live test (frozen): paste the sheet into a throwaway campaign and walk `roll20/README.md`'s test list, after S24.2.

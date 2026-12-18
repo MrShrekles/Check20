@@ -39,7 +39,9 @@ function handleCodexDeepLink() {
         for (const row of document.querySelectorAll('.spell-row')) {
             const nameEl = row.querySelector('.spell-row-name');
             if (!nameEl) continue;
-            if (nameEl.textContent.trim().toLowerCase() === targetLower) {
+            // A row that stands for several (an armor line) lists them in data-names.
+            const also = (row.dataset.names || '').split('|');
+            if (nameEl.textContent.trim().toLowerCase() === targetLower || also.includes(targetLower)) {
                 row.classList.add('open');
                 const arrow = row.querySelector('.spell-row-arrow');
                 if (arrow) arrow.textContent = '▼';
