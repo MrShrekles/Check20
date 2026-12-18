@@ -144,8 +144,14 @@ function stepHistory(which) {
  * wanted it, because when the third kind of token arrived only two of those
  * places were taught about it.
  */
+/* A merchant's token opens the Shop (S25). shop.js sets this, so this file
+   never imports the shop. */
+let shopOpener = null;
+export const setShopOpener = fn => { shopOpener = fn; };
+
 export function openCardFor(it) {
   if (!it) return;
+  if (it.shopId && shopOpener?.(it)) return;
   if (it.kind === 'image') { revealWin('map'); return renderIfOpen('map'); }
   if (it.kind !== 'token') return showPopFor(it);
   if (hasTokenCard(it)) return showTokenCard(it);

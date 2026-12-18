@@ -1,13 +1,24 @@
 let npcData = {};
 let speciesData = { species: [], dragonTypes: [] };
+let classData = null;
+
+// Every NPC likes and dislikes someone (S25): a lineage or a class, rolled by
+// the shared rules (scripts/check20/shop.js, put on window.Check20Shop by the page).
+function rollNpcTastes() {
+    const S = window.Check20Shop;
+    if (!S) return "";
+    return S.tastesLine(S.rollTastes(S.tastePools(speciesData, classData)));
+}
 
 // Resolves once both data files are in; card species pickers wait on this.
 const npcDataReady = Promise.all([
     fetch("data/worldbuilding.json").then(res => res.json()),
-    fetch("data/species.json").then(res => res.json())
-]).then(([worldbuilding, species]) => {
+    fetch("data/species.json").then(res => res.json()),
+    fetch("data/classes.json").then(res => res.json()).catch(() => null)
+]).then(([worldbuilding, species, classes]) => {
     npcData = worldbuilding;
     speciesData = species;
+    classData = classes;
 }).catch(err => console.error("❌ Error loading data:", err));
 
 // All name styles "Auto" can roll from when no region/species override applies.
@@ -165,6 +176,7 @@ class NPC {
         this.religion = getRandomItem(npcData.gods);
         this.item = getRandomItem(npcData.signatureItems);
         this.motivation = getRandomItem(npcData.motivations);
+        this.tastes = rollNpcTastes();
     }
 }
 
@@ -207,6 +219,7 @@ function npcRecord(npc) {
         religion: npc.religion,
         item: npc.item,
         motivation: npc.motivation,
+        tastes: npc.tastes || "",
     };
 }
 
@@ -286,6 +299,7 @@ function createNpcCard(npc) {
     <p><strong>Religion:</strong> ${npc.religion}</p>
     <p><strong>Signature Item:</strong> ${npc.item}</p>
     <p><strong>Motivation:</strong> ${npc.motivation}</p>
+    ${npc.tastes ? `<p><strong>Tastes:</strong> ${npc.tastes}</p>` : ""}
     <div class="button-row">
         <button class="gc-seed npc-seed-quest">→ Quest</button>
         <button class="gc-pin npc-pin" title="Pin to Session Board">📌</button>
@@ -362,6 +376,7 @@ function createNpcCard(npc) {
                 religion: npc.religion,
                 item: npc.item,
                 motivation: npc.motivation,
+                tastes: npc.tastes || "",
             },
         }}));
         pinBtn.textContent = "✓";

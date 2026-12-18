@@ -34,6 +34,7 @@ import {
   initNarrator, renderMonsters, renderGens, ensureMonsters, ensureGens,
 } from './narrator.js';
 import { initDock, applyDockMode } from './dock.js';
+import { renderShop, ensureShop, shopShown, initShop, startShop, stopShop } from './shop.js';
 import {
   initScenes, initMapDrop, renderSceneBar, setSceneSwitchHook, syncSceneChrome,
   imagesChanged,
@@ -41,7 +42,7 @@ import {
 import { renderMapPanel } from './mappanel.js';
 import { renderSheetWin } from './sheetwin.js';
 import { renderNsheet, nsheetTick } from './nsheet.js';
-import { setZoomHook, setPresenceHook, setBoardHook, setEncounterHooks } from './sync.js';
+import { setZoomHook, setPresenceHook, setBoardHook, setEncounterHooks, setShopHooks } from './sync.js';
 import { setImageHook, openCardFor } from './tools.js';
 import { hideMonsterCard } from './monstercard.js';
 import { hideStatCard } from './statcard.js';
@@ -82,7 +83,12 @@ const ICONS = {
   sheet: '<svg viewBox="0 0 24 24"><path d="M6 3h9l3 3v15H6z"/><path d="M9 10h6M9 14h6M9 18h4"/></svg>',
   nsheet: '<svg viewBox="0 0 24 24"><path d="M5 4h14v17H5z"/><path d="M9 4V2.5h6V4"/><path d="M12 8.5l1.3 2.7 3 .4-2.2 2.1.5 3-2.6-1.4-2.6 1.4.5-3-2.2-2.1 3-.4z"/></svg>',
   map: '<svg viewBox="0 0 24 24"><path d="M3 6.5 9 4l6 2.5L21 4v13.5L15 20l-6-2.5L3 20z"/><path d="M9 4v13.5M15 6.5V20"/></svg>',
+  shop: '<svg viewBox="0 0 24 24"><path d="M4 9.5 5.5 4h13L20 9.5"/><path d="M4 9.5c0 1.4 1.1 2.5 2.7 2.5s2.6-1.1 2.6-2.5c0 1.4 1.1 2.5 2.7 2.5s2.7-1.1 2.7-2.5c0 1.4 1 2.5 2.6 2.5S20 10.9 20 9.5"/><path d="M5.5 12v8h13v-8M10 20v-5h4v5"/></svg>',
 };
+
+/* The Shop listens while the room is live (S25); handed over before any boot
+   step can join a room. */
+setShopHooks({ start: startShop, stop: stopShop });
 
 function wireWindows() {
   initDock([
@@ -118,6 +124,13 @@ function wireWindows() {
       key: 'gens', title: 'Generators', icon: ICONS.gens,
       elId: 'winGens', bodyId: 'winGensBody', narratorOnly: true,
       render: body => renderGens(body), ensure: ensureGens,
+    },
+    {
+      /* S25: the Narrator sets shops up here; a player sees the counter, and
+         the button only while a shop is open. */
+      key: 'shop', title: 'Shop', icon: ICONS.shop,
+      elId: 'winShop', bodyId: 'winShopBody', shown: shopShown,
+      render: body => renderShop(body), ensure: ensureShop,
     },
   ]);
 }
@@ -158,6 +171,7 @@ async function boot() {
      Map window is the scene's. Neither imports the other. */
   setImageHook(imagesChanged);
   wireWindows();
+  initShop();
   // A monster token opens its panel on landing, so it can be named at once.
   setTokenPlacedHook(showPopFor);
   // A tool that changes the active layer repaints the layers panel.

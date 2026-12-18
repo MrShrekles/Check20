@@ -84,6 +84,8 @@
                                itself (the table's turn order does). Play
                                shows its own Round passed button only where
                                this is missing or false (S7).
+     shop()                    the open shop and its room writes, or null
+                               (S25; sections/shop.js says what it returns).
      turnKey()                 the turn running, `${round}:${turn}` from the
                                order, or '' with no fight (B11: a stance is
                                stamped with it, so the order can drop it as
@@ -105,7 +107,7 @@ export const HOST_FUNCTIONS = [
 export const LAYOUTS = ['pointer', 'touch'];
 
 /** Members a host may have; checkHost does not require them. */
-export const HOST_OPTIONAL = ['pickSpecies', 'previewAccent', 'printSheet', 'countsRounds', 'speaker', 'pin', 'turnKey'];
+export const HOST_OPTIONAL = ['pickSpecies', 'previewAccent', 'printSheet', 'countsRounds', 'speaker', 'pin', 'turnKey', 'shop'];
 
 /**
  * Throws, naming every member that is missing or the wrong kind. Returns the

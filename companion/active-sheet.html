@@ -33,6 +33,7 @@
     <link rel="stylesheet" href="../styles/tokens.css" />
     <link rel="stylesheet" href="styles/active-sheet.css" />
     <link rel="stylesheet" href="../styles/sheet/inventory.css" />
+    <link rel="stylesheet" href="../styles/sheet/shop.css" />
     <link rel="stylesheet" href="../styles/sheet/bio.css" />
     <link rel="stylesheet" href="../styles/sheet/play.css" />
     <link rel="stylesheet" href="../styles/sheet/features.css" />
@@ -80,6 +81,16 @@
             <button class="topbar-hand-btn" id="btn-hand" type="button" hidden title="Raise your hand to be heard next" aria-label="Raise hand">&#9995;</button>
             <a href="../../index.html" class="topbar-settings-btn topbar-settings-btn--link" aria-label="Main Site">Site↗</a>
             <button class="topbar-settings-btn" id="btn-settings" type="button" aria-label="Settings">⚙</button>
+        </div>
+
+        <!-- S25: shown while the Narrator has a shop open. Never forced: tap to go in, Leave to come out. -->
+        <button class="shop-bar" id="shop-bar" type="button" hidden></button>
+        <div class="shop-panel" id="shop-panel" hidden role="dialog" aria-label="Shop">
+            <div class="shop-panel-head">
+                <button class="shop-leave" id="shop-leave" type="button">&larr; Leave</button>
+                <b class="shop-panel-title" id="shop-panel-title">Shop</b>
+            </div>
+            <div class="shop-panel-body" id="shop-mount"></div>
         </div>
 
         <!-- Page panels (switch via bottom nav) -->

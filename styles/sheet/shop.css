@@ -1,0 +1,51 @@
+/* The shop counter (S25), the shared section's look.
+
+   Drawn by scripts/check20/sheet/sections/shop.js in both apps: the VTT's
+   Shop window and the Companion's Shop panel. Rows borrow Inventory's
+   (.gearrow, .gearmain, .invstat, .tbbtn, .feattag). Colors only through
+   styles/tokens.css. */
+
+.c20-shop .shophead { margin-bottom: var(--space-2); }
+.c20-shop .shoptitle b { font-size: calc(15px * var(--fs)); }
+.c20-shop .shopwho { color: var(--text-soft); margin-left: var(--space-1); }
+.c20-shop .shoplook,
+.c20-shop .shoptastes { margin: var(--space-1) 0 0; color: var(--text-soft); font-size: calc(12px * var(--fs)); line-height: 1.5; }
+.c20-shop .shopstats { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-bottom: var(--space-2); }
+.c20-shop .shopacts { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin-bottom: var(--space-2); }
+.c20-shop .shopnote { color: var(--text-soft); font-size: calc(12px * var(--fs)); }
+.c20-shop .shopfavor { display: inline-flex; align-items: center; gap: var(--space-1); font-size: calc(12px * var(--fs)); }
+.c20-shop .shopprice { margin-left: auto; white-space: nowrap; }
+.c20-shop .shopprice s { color: var(--text-soft); }
+.c20-shop .shopprice b { color: var(--gold); }
+.c20-shop .shopmeta { font-size: calc(11.5px * var(--fs)); color: var(--text-soft); line-height: 1.5; margin-top: 2px; }
+.c20-shop .shopwhy { font-size: calc(11px * var(--fs)); color: var(--text-soft); margin-top: 2px; }
+.c20-shop .shoprefused { color: var(--rust-text); }
+.c20-shop .shopbuy { display: flex; gap: var(--space-2); justify-content: flex-end; margin-top: var(--space-1); }
+.c20-shop .shopsub { color: var(--text-soft); font-size: calc(12px * var(--fs)); margin-bottom: var(--space-2); }
+.c20-shop .shopsellbtn { margin-left: auto; }
+.c20-shop .gearmain { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1); }
+
+/* A phone: room for a thumb. */
+.c20-shop--touch .tbbtn { min-height: 38px; padding: 0 var(--space-3); }
+.c20-shop--touch .shopbuy .tbbtn { flex: 1; }
+
+/* The Narrator's setup in the VTT's Shop window (gaslight/scripts/shop.js). */
+.shopn .shopn-bar,
+.shopn .shopn-acts,
+.shopn .shopn-merch,
+.shopn .shopn-add { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin: var(--space-2) 0; }
+.shopn .shopn-live { display: flex; align-items: center; gap: var(--space-2); padding: var(--space-2); border: 1px solid var(--gold); border-radius: var(--radius-sm); margin-bottom: var(--space-2); }
+.shopn .shopn-open { border-color: var(--gold); color: var(--gold); }
+.shopn .shopn-fields { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: var(--space-2); }
+.shopn .shopn-fields label { display: flex; flex-direction: column; gap: 2px; font-size: calc(11px * var(--fs)); color: var(--text-soft); }
+.shopn .shopn-fields .shopn-wide { grid-column: 1 / -1; }
+.shopn .shopn-check { flex-direction: row; align-items: center; gap: var(--space-2); flex-wrap: wrap; }
+.shopn .shopn-tastes { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1); margin: var(--space-1) 0; }
+.shopn .shopn-tastes .invlbl { margin-right: var(--space-1); }
+.shopn .shopn-h { font-weight: bold; margin-bottom: var(--space-1); }
+.shopn .shopn-qty { display: inline-flex; align-items: center; gap: var(--space-1); margin-left: auto; }
+.shopn .shopn-qty button,
+.shopn .shopn-x { font: inherit; background: transparent; border: 1px solid var(--teal-soft); border-radius: var(--radius-xs); color: var(--text); cursor: pointer; padding: 0 6px; }
+.shopn .shopn-price input { width: 70px; }
+.shopn .shopn-del { margin-left: auto; }
+.shopn .gearmain { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1); }

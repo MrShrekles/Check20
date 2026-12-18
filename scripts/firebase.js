@@ -13,7 +13,7 @@ import {
     doc, setDoc, getDoc,
     collection, onSnapshot, serverTimestamp, updateDoc, deleteDoc,
     query, orderBy, limit, getDocs, writeBatch, where,
-    arrayUnion, arrayRemove,
+    arrayUnion, arrayRemove, runTransaction,
 } from './vendor/firebase/firebase-firestore.js';
 import {
     getAuth, onAuthStateChanged, signInAnonymously,
@@ -64,6 +64,8 @@ window.__arc = {
     db, uid: null, isAnonymous: false, user: null,
     doc, setDoc, getDoc, collection, onSnapshot, serverTimestamp, updateDoc, deleteDoc,
     query, orderBy, limit, getDocs, writeBatch, where, arrayUnion, arrayRemove,
+    // The shop's buys and sales (scripts/check20/shoproom.js): all or nothing.
+    runTransaction,
     auth, GoogleAuthProvider, linkWithPopup, signInWithPopup,
     signInWithRedirect, getRedirectResult, signInAnonymously, signOut,
     onAuthStateChanged, updateProfile, deleteUser,

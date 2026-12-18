@@ -68,10 +68,10 @@ Armor (2026-12-18)
 - [x] Features and lines: 21 origin armors in `data/armor.json`, Forge fields, a spend-Armor button on worn armor in both apps' Inventory, the gear page shows a line as one row with a pick per kind, printed cards and VTT loot know them (`scripts/check20/armorfeatures.js`, `armorfeatures.test.mjs`).
 
 Shop (S25, plan in build-specs.md; all choices ruled 2026-12-18)
-- [ ] S25.1 Pricing rules, pure: base cost, merchant markup, favored species or class, haggle, Loyalty, a floor (`scripts/check20/shop.js`, tests).
-- [ ] S25.2 Narrator sets up a shop: merchant (name, look, or a generated Shopkeep), stock by hand or by filter, markup, favors; saved for reuse.
-- [ ] S25.3 Open it to the table: a shop window in the VTT and the Companion, from the room document; buy with own gp or party gp; stock counts down.
-- [ ] S25.4 Haggle and Loyalty at the counter, a chat card per sale, the merchant as a token that opens the shop.
+- [x] S25.1 Pricing rules, pure (2026-12-18): markup, likes and dislikes, haggle, Loyalty, a favor, the half-price floor, selling back, stock filters, themed enchanted items (`scripts/check20/shop.js`, `shop.test.mjs`).
+- [x] S25.2 Narrator setup (2026-12-18): the VTT's Shop window (`gaslight/scripts/shop.js`), saved shops in `state.narrator.shops`, Generate merchant, stock by hand or rolled, markup, enchanting fee, theme. Every NPC generator rolls likes and dislikes (VTT, Companion Narrator, worldbuilding page).
+- [x] S25.3 Open to the table (2026-12-18): `shop` on the room document (`scripts/check20/shoproom.js`, transactions), the shared counter (`sections/shop.js`) in the VTT window and the Companion's Shop bar and panel; own gp or party gp.
+- [x] S25.4 Haggle once a visit, Loyalty and a favor, sell back at half, a chat card per sale, Place as token (a click opens the shop) (2026-12-18). Known gap: a Narrator edit to an open shop within half a second of a sale can put the sold one back.
 
 Small fixes
 - [x] Death.png placed on spellcasting.html (f097b09).
@@ -91,7 +91,7 @@ Reasons and options: `docs/plans/paper-play-design.md`, last section. When the u
 
 ## 3. The user's own jobs
 
-- [ ] Hand check the batches built without a browser check: player feedback of 2026-12-05 (N/player-feedback-2026-12-05.md), the user's notes of 2026-12-05 on a phone, the 2026-12-16 batch (text sizes, scene moods, Alt drag on Rooms (F4 trial: keep or drop), window resizing, NPCs on Party, website print preview, the Paper section), and the 2026-12-16 clean slate (offline queue on disk, hidden room code in Companion Settings), and paper and printables (print the Blank sheet on A4 and Letter, a filled sheet with lots of features, each card set on `print.html`, Narrator screen in landscape, card text not spilling), and armor of 2026-12-18 (the Dragonscale and Glass Duster rows on `gear.html`, a feature button on worn Mourner's Suit in both apps spends 4 Armor, the Forge armor editor's new fields).
+- [ ] Hand check the batches built without a browser check: player feedback of 2026-12-05 (N/player-feedback-2026-12-05.md), the user's notes of 2026-12-05 on a phone, the 2026-12-16 batch (text sizes, scene moods, Alt drag on Rooms (F4 trial: keep or drop), window resizing, NPCs on Party, website print preview, the Paper section), and the 2026-12-16 clean slate (offline queue on disk, hidden room code in Companion Settings), and paper and printables (print the Blank sheet on A4 and Letter, a filled sheet with lots of features, each card set on `print.html`, Narrator screen in landscape, card text not spilling), and armor of 2026-12-18 (the Dragonscale and Glass Duster rows on `gear.html`, a feature button on worn Mourner's Suit in both apps spends 4 Armor, the Forge armor editor's new fields), and the shop of 2026-12-18 (make, roll stock and open a shop in the VTT; buy with own and party gp, haggle, call a favor and sell back from a VTT player and a phone; Leave and the Shop bar; closing saves the stock; a merchant token opens it; NPC tastes on all three generators).
 - [ ] Hand checks: the S6 glossary check and quick-bar re-pins; the check-by-hand lists in N/s16-loyalty.md, N/s17-token-menus.md, N/s19-narrator-sheet.md, N/s20-safety.md, N/s21-unused-art.md.
 - [ ] Hand check the 2026-12-01 changes with no notes file: the quieter X-card, the raised hand (both apps; the Narrator gets a toast and lowers all), no loyalty block on Play, no tick on the Loyalty tab, headings in the body face (Playfair gone).
 - [P] Roll20 live test (frozen): paste the sheet into a throwaway campaign and walk `roll20/README.md`'s test list, after S24.2.

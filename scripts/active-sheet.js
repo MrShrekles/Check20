@@ -1452,6 +1452,76 @@ async function hostGive(item, count, to) {
 }
 
 /** This page as a sheet host (scripts/check20/sheet/host.js). */
+// ── THE SHOP (S25) ─────────────────────────────────────────────────────────────
+// The Narrator opens a shop on the room document; the bar shows while it is
+// open, and the panel is the shared counter (scripts/check20/sheet/sections/
+// shop.js). Never forced: Leave closes the panel, the bar brings it back.
+let _roomShop = null;
+let _roomGold = 0;
+let _shopMount = null;
+let _shopSeen = false;   // the first snapshot is what was already so: no toast
+
+function companionShopApi() {
+    const room = localStorage.getItem('arc-room');
+    const arc = window.__arc;
+    const R = C20()?.shop;
+    if (!_roomShop?.open || !room || !arc?.db || !R) return null;
+    const visit = _roomShop.visit;
+    return {
+        shop: _roomShop, gold: _roomGold, uid: arc.uid || '',
+        buy: (rowId, price, party) => R.buyFromShop(arc, room, { visit, rowId, price, party }),
+        sell: item => R.sellToShop(arc, room, { visit, item }),
+        haggle: (pct, total) => R.saveHaggle(arc, room, { visit, uid: arc.uid, pct, total, name: state.char.name || '' }),
+    };
+}
+
+function shopPanelOpen() { return !document.getElementById('shop-panel')?.hidden; }
+
+function openShopPanel() {
+    if (!_roomShop?.open) return;
+    const panel = document.getElementById('shop-panel');
+    if (!panel) return;
+    panel.hidden = false;
+    document.getElementById('shop-panel-title').textContent = _roomShop.name;
+    if (!_shopMount) _shopMount = mountSheetSection('shop', document.getElementById('shop-mount'));
+    else _shopMount.redraw();
+}
+
+function closeShopPanel() {
+    const panel = document.getElementById('shop-panel');
+    if (panel) panel.hidden = true;
+}
+
+// The room document said something: the shop and the party gp.
+function wearShop(data) {
+    const R = C20()?.shop;
+    if (!R) return;
+    const before = _roomShop;
+    _roomShop = R.shopFromRoom(data);
+    _roomGold = Math.max(0, Math.round(+data.gold || 0));
+    const open = !!_roomShop?.open;
+    const bar = document.getElementById('shop-bar');
+    if (bar) {
+        bar.hidden = !open;
+        bar.textContent = open ? `Shop open: ${_roomShop.name}. Tap to go in.` : '';
+    }
+    if (open && (!before?.open || before.visit !== _roomShop.visit) && _shopSeen) hostToast(`${_roomShop.name} is open.`);
+    if (!open && before?.open) {
+        if (shopPanelOpen()) hostToast(`${before.name} closed.`);
+        closeShopPanel();
+    }
+    if (open && shopPanelOpen()) {
+        document.getElementById('shop-panel-title').textContent = _roomShop.name;
+        _shopMount?.redraw();
+    }
+    _shopSeen = true;
+}
+
+document.addEventListener('click', e => {
+    if (e.target.closest?.('#shop-bar')) openShopPanel();
+    else if (e.target.closest?.('#shop-leave')) closeShopPanel();
+});
+
 function companionHost() {
     return {
         getChar: hostChar,
@@ -1484,6 +1554,8 @@ function companionHost() {
         // B11: the turn a stance is taken in, read off the room's order, so a
         // stance can be dropped as this character's next turn starts.
         turnKey: () => companionTurnKey(_lastEncounterData),
+        // S25: the open shop and its room writes (the Shop panel).
+        shop: companionShopApi,
         pickSpecies: () => showSpeciesDrill(),
         previewAccent: pair => C20().applyAccentVars(document.documentElement, pair),
         printSheet: () => {
@@ -2303,6 +2375,9 @@ document.addEventListener('arc:firebase-ready', () => {
 
             // The Narrator's table mood (S13).
             wearRoomMood(data.mood);
+
+            // The shop, if one is open (S25).
+            wearShop(data);
 
             // Narrator can pull the provoke button when the table gets silly
             const locked = !!data.provokeLocked;

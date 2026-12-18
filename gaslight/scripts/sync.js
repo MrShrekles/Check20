@@ -784,11 +784,18 @@ function wireLink() {
 /* The chat is its own collection with its own listener, and it is shared with
    the companion app rather than owned by this one — so it starts and stops
    here but lives in its own module. */
+/* The Shop (S25) listens to the room document while the table is live. main.js
+   hands its start and stop over, so this file never imports the shop (which
+   brings the windows, and Node's tests cannot load those). */
+let shopHooks = { start() { }, stop() { } };
+export const setShopHooks = h => { shopHooks = { ...shopHooks, ...h }; };
+
 export function stopSync() {
   for (const u of unsubs) { try { u(); } catch { /* already gone */ } }
   unsubs = [];
   clearTimeout(publishTimer);
   stopLoot();
+  shopHooks.stop();
   stopJournalSync();
   stopPreload();
   setXCardLive(false);
@@ -849,6 +856,7 @@ export function startSync() {
        one the companion app already reads, so a phone and a laptop are
        looking at the same loot. */
     startLoot();
+    shopHooks.start();
     // The narrator's party entries, and everybody's notes on them.
     startJournalSync();
     mark('live');
@@ -885,6 +893,7 @@ export function startSync() {
 
   unsubs.push(watchPlayers(a));
   startLoot();
+  shopHooks.start();
   /* The journal publishes its party entries once the room has said what it
      already holds, so it starts listening and does the rest itself. */
   startJournalSync();

@@ -2914,19 +2914,30 @@ document.getElementById('btn-gen-mon-random')?.addEventListener('click', () => {
 
 let GEN_WORLD    = null;
 let GEN_SPECIES  = null;
+let GEN_CLASSES  = null;
 let worldLoaded  = false;
+
+// Every NPC likes and dislikes someone (S25): a lineage or a class, rolled by
+// the shared rules (scripts/check20/shop.js), so a merchant's prices follow it.
+function genTastes() {
+    const S = window.Check20?.shop;
+    if (!S) return '';
+    return S.tastesLine(S.rollTastes(S.tastePools(GEN_SPECIES, GEN_CLASSES)));
+}
 
 const DISPOSITION_TABLE = ['Loyal', 'Friendly', 'Neutral', 'Wary', 'Suspicious', 'Hostile', 'Conflicted', 'Opportunistic'];
 
 async function ensureWorld() {
     if (worldLoaded) return;
     try {
-        const [world, species] = await Promise.all([
+        const [world, species, classes] = await Promise.all([
             fetch('../data/worldbuilding.json').then(r => r.json()),
             fetch('../data/species.json').then(r => r.json()),
+            fetch('../data/classes.json').then(r => r.json()).catch(() => null),
         ]);
         GEN_WORLD   = world;
         GEN_SPECIES = species;
+        GEN_CLASSES = classes;
         worldLoaded = true;
         renderGenNpcList();
         renderGenLocList();
@@ -2994,6 +3005,7 @@ function generateNpc() {
         item:       pick(GEN_WORLD.signatureItems),
         motivation: pick(GEN_WORLD.motivations),
         disposition: pick(DISPOSITION_TABLE),
+        tastes:     genTastes(),
     };
 }
 
@@ -3010,7 +3022,7 @@ function generateLocation() {
 }
 
 function npcToJournalText(n) {
-    return `\n--- NPC: ${n.name} ---\nSpecies: ${n.species}\nFaction: ${n.faction} from ${n.habitat}\nReligion: ${n.religion}\nItem: ${n.item}\nMotivation: ${n.motivation}\nDisposition: ${npcDisposition(n)}\n`;
+    return `\n--- NPC: ${n.name} ---\nSpecies: ${n.species}\nFaction: ${n.faction} from ${n.habitat}\nReligion: ${n.religion}\nItem: ${n.item}\nMotivation: ${n.motivation}\nDisposition: ${npcDisposition(n)}\n${n.tastes ? `Tastes: ${n.tastes}\n` : ''}`;
 }
 
 function locationToJournalText(l) {
@@ -3024,7 +3036,7 @@ function saveNpcToJournal(n) {
         pl: '', phys: '', ment: '', hp: '',
         notes:         `${n.species} · ${n.faction}`,
         equipment:     n.item || '',
-        narratorNotes: `${n.motivation} · ${npcDisposition(n)}`,
+        narratorNotes: [`${n.motivation} · ${npcDisposition(n)}`, n.tastes].filter(Boolean).join(' · '),
     });
     saveNar(); renderCharacters();
     setActivePanel('party');
@@ -3138,6 +3150,7 @@ function renderGenNpcList() {
                 ${ROWS.map(([label, field]) =>
                     `<div class="gen-npc-row"><span class="gen-npc-label">${label}</span>${dropdown(n.id, field, n[field])}</div>`
                 ).join('')}
+                <div class="gen-npc-row"><span class="gen-npc-label">Tastes</span>${textField(n.id, 'tastes', n.tastes || '')}</div>
             </div>
         </details>`).join('');
 
@@ -3174,6 +3187,8 @@ function renderGenNpcList() {
             if (field === 'name') {
                 if (!GEN_WORLD) return;
                 n.name = genNpcName();
+            } else if (field === 'tastes') {
+                n.tastes = genTastes();
             } else {
                 const pool = npcFieldPool(field);
                 if (!pool.length) return;

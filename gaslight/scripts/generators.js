@@ -16,6 +16,7 @@ import { postNote } from './chat.js';
 import { state, id } from './state.js';
 import { renderJournal } from './journal.js';
 import { pickArmor } from '../../scripts/check20/armorfeatures.js';
+import { rollTastes, tastePools, tastesLine } from '../../scripts/check20/shop.js';
 
 let onChanged = () => { };
 let showing = 'loot';
@@ -26,7 +27,7 @@ export function initGenerators(changedCallback) { onChanged = changedCallback; }
 
 export const ensureGeneratorData = () => load(
   'loot', 'items', 'weapons', 'armor', 'enchanted', 'medicine', 'enchantedgen',
-  'worldbuilding', 'species', 'traps', 'curses', 'gods',
+  'worldbuilding', 'species', 'classes', 'traps', 'curses', 'gods',
 );
 
 export function resetGenerators() { showing = 'loot'; }
@@ -153,6 +154,9 @@ function rollNPC(opts = {}) {
   const item = pick(w.signatureItems) || '';
   const trade = pick(w.affinities) || '';
   const from = opts.from || pick(w.habitats) || '';
+  // Every NPC likes and dislikes someone (S25): a merchant's prices follow it.
+  const tastes = rollTastes(tastePools(get('species'), get('classes')));
+  const likes = tastesLine(tastes);
   return {
     id: uid(),
     title: name,
@@ -162,8 +166,10 @@ function rollNPC(opts = {}) {
       ['To the party', role],
       ['Wants', want],
       item ? ['Carries', item] : null,
+      likes ? ['Tastes', likes] : null,
     ].filter(Boolean),
-    text: `${name}, ${species}${trade ? ` (${trade})` : ''}${from ? ` out of ${from}` : ''}: ${role}. Wants: ${want}.${item ? ` Carries ${item}.` : ''}`,
+    tastes,
+    text: `${name}, ${species}${trade ? ` (${trade})` : ''}${from ? ` out of ${from}` : ''}: ${role}. Wants: ${want}.${item ? ` Carries ${item}.` : ''}${likes ? ` ${likes}` : ''}`,
   };
 }
 

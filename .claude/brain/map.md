@@ -52,3 +52,4 @@ Big files: grep, do not read whole. `scripts/active-sheet.js` (about 3,500 lines
 - Bulk and bags: `bulkStatus()` returns `{ carried, base, carry, limit }` (`scripts/check20/character.js`).
 - Token pictures: `mapstore.js` (kind `token`) and `urlForImage`/`imageFor` in `backdrop.js`; `tokenart.js` is the pure part (fit, rect, `imageUsage`), the one place the gallery and renderer agree.
 - Companion saves: a signed-in character gets an account slot on its first push (`ensureSaveSlot`, `scripts/active-sheet.js`).
+- Shop (S25): rules `scripts/check20/shop.js`, room writes `shoproom.js` (`shop` on the room document, transactions through `__arc.runTransaction`), the counter `sheet/sections/shop.js` (host member `shop()`), the Narrator's setup `gaslight/scripts/shop.js` (saved in `state.narrator.shops`), the Companion's bar and panel `wearShop` in `scripts/active-sheet.js`, styles `styles/sheet/shop.css`.

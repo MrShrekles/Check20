@@ -15,6 +15,8 @@
     <link rel="stylesheet" href="styles/worldbuilding-hub.css">
     <link rel="icon" href="/assets/icons/favicon.png" type="image/png">
     <!-- generators - load order matters: npcGenerator defines rarityWeight, hexgen uses hexRarityWeight -->
+    <!-- S25: NPC tastes come from the shared shop rules. -->
+    <script type="module">import * as S from './scripts/check20/shop.js'; window.Check20Shop = S;</script>
     <script src="scripts/npcGenerator.js" defer></script>
     <script src="scripts/businessGenerator.js" defer></script>
     <script src="scripts/hexgen.js" defer></script>

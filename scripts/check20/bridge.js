@@ -77,6 +77,10 @@ import * as spellsSection from './sheet/sections/spells.js';
 import * as progressionSection from './sheet/sections/progression.js';
 /* S10: Rules, and its model (on Check20 too, for the Companion's table roll). */
 import './sheet/sections/rules.js';
+/* S25: the shop counter, and its rules and room writes. */
+import './sheet/sections/shop.js';
+import * as shop from './shop.js';
+import * as shoproom from './shoproom.js';
 import * as rulesref from './rulesref.js';
 /* S13: the table mood, worn from the room document. */
 import * as mood from './mood.js';
@@ -105,6 +109,6 @@ window.Check20Sheet = Object.freeze({
   progression: progressionSection,
   ...html, ...rowcard, ...reorder, ...origins, ...formulas, ...lookups,
 });
-window.Check20 = Object.freeze({ ...dice, ...rules, ...detect, ...character, ...shape, ...cards, ...tray, ...inventory, ...sheetview, ...featurelist, ...monsterfeatures, ...monstervariations, ...monsterdefenses, ...invite, ...accent, ...durations, ...charmerge, ...narratorset, ...lookups, ...rulesref, ...stances, journal, ...tokennotes, loyalty, safety, ...mood });
+window.Check20 = Object.freeze({ ...dice, ...rules, ...detect, ...character, ...shape, ...cards, ...tray, ...inventory, ...sheetview, ...featurelist, ...monsterfeatures, ...monstervariations, ...monsterdefenses, ...invite, ...accent, ...durations, ...charmerge, ...narratorset, ...lookups, ...rulesref, ...stances, journal, ...tokennotes, shop: { ...shop, ...shoproom }, loyalty, safety, ...mood });
 document.dispatchEvent(new CustomEvent('check20-ready'));
 document.dispatchEvent(new CustomEvent('check20-sheet-ready'));

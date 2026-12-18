@@ -260,9 +260,14 @@ function syncRailButtons() {
     const st = lay(k);
     b.classList.toggle('on', st.open);
     b.setAttribute('aria-pressed', String(st.open));
-    b.hidden = !!wins.get(k).narratorOnly && isPlayerMode();
+    const w = wins.get(k);
+    // `shown` (the Shop): a button that is there only some of the time.
+    b.hidden = (!!w.narratorOnly && isPlayerMode()) || (typeof w.shown === 'function' && !w.shown());
   }
 }
+
+/** Show or hide rail buttons again: a window's `shown` changed (the Shop opened). */
+export const refreshRail = () => syncRailButtons();
 
 /* ---- opening, closing, folding ---- */
 
