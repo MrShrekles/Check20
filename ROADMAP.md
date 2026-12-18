@@ -86,7 +86,7 @@ Reasons and options: `docs/plans/paper-play-design.md`, last section. When the u
 
 - [P] R1 (frozen) Which Roll20 sheet ships. Recommended: the Player Sheet; v8 stays on Downloads as the older sheet with NPC and starship modes until the new one has an NPC mode.
 - [P] R2 (frozen) Companion to Roll20 import through the API (needs Pro). Recommended: later, after a live table.
-- [ ] Shop choices (S25; options in build-specs.md S25): K1 window or scene; K2 haggle rule; K3 how Loyalty pays; K4 favored and disliked discounts; K5 party gp; K6 selling back.
+- [ ] Shop choices left (S25; K1 to K4 ruled 2026-12-18): K5 party gp; K6 selling back; K7 haggle once a visit or again and again; K8 leave and return (recommended in build-specs.md S25).
 
 ---
 

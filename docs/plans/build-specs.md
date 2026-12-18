@@ -412,7 +412,7 @@ Do not touch: the API script's existing commands, unless a step above needs them
 
 ---
 
-## S25. The shop. L, waits on the Shop choices (K1 to K6)
+## S25. The shop. L, K1 to K4 ruled 2026-12-18 (rulings.md); waits on K5 to K8
 
 Goal: the Narrator sets up a merchant, opens the shop to the table, and players buy with their own gp or the party's, haggling or calling on Loyalty with that merchant.
 
@@ -447,3 +447,9 @@ Shop choices (K1 to K6), with recommendations
 - K4 Favors. Recommended: a merchant favors up to two species, classes or origins at 10% off, and may dislike one at 10% more. All discounts add up, and the floor is half the base price.
 - K5 Party gp. Recommended: anyone can buy with the party purse; the chat card says so, the table polices it.
 - K6 Selling back. Recommended: yes, at half the base price, if the merchant buys that source.
+
+Ruled 2026-12-18 (rulings.md, which wins over the recommendations above): a window; haggle 3% off per success, 5% more on a Fail, per player; Loyalty as recommended; favors and dislikes rolled for every generated NPC (one shared roller in `scripts/check20/`, used by the VTT generator, the website's `npcGenerator.js` and the Narrator page's `generateNpc`); every shop saved and reopenable; stock can roll themed enchanted items (a theme of origin or damage type feeds `data/enchantedgen.json`'s fill-ins).
+
+Still open
+- K7 Haggle again. Recommended: again and again, each try a new check, the percentages stacking; a Critical Failure ends haggling for the visit. The 5% risk is the brake.
+- K8 Leave and return. Recommended: never forced. The Narrator opens and closes; while open, the VTT shows a Shop window players can close and reopen from a "Shop open" chip, and the Companion shows a "Shop open: <merchant>" bar over the tabs that opens a full-screen panel with a Leave button. Closing the shop takes the bar away and tells anyone inside. A visit is one opening: haggle results reset, stock carries over.
