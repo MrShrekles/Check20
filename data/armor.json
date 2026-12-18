@@ -11,7 +11,7 @@
     "cost": 2,
     "rarity": "common",
     "properties": "",
-    "description": "Plain clothes worn by any creature living in a society",
+    "description": "Plain clothes. Everyone in the city owns a set, and nobody looks twice.",
     "origin": "Pure"
   },
   {
@@ -27,7 +27,7 @@
     "rarity": "common",
     "properties": "",
     "bulk": 1,
-    "description": ""
+    "description": "A sharp suit with padding sewn into the lining. It turns a knife, mostly."
   },
   {
     "name": "Duster",
@@ -42,7 +42,7 @@
     "rarity": "common",
     "properties": "",
     "bulk": 1,
-    "description": ""
+    "description": "A long oilcloth coat for rain, road and dust. Deep pockets, made for long watches."
   },
   {
     "name": "Scout's Armor",
@@ -57,7 +57,7 @@
     "rarity": "common",
     "properties": "",
     "bulk": 2,
-    "description": ""
+    "description": "Dark leathers cut close to the body, made for rooftops and alleys."
   },
   {
     "name": "Riveted Three-Piece",
@@ -72,7 +72,7 @@
     "rarity": "common",
     "properties": "",
     "bulk": 2,
-    "description": ""
+    "description": "Vest, jacket and trousers with steel rivets under the lining. It clinks when you run."
   },
   {
     "name": "Arcane Greatcoat",
@@ -83,11 +83,11 @@
     "checkPenalty": "Stealth -2, Survival -2",
     "checkBonus": "",
     "hefty": "yes",
-    "cost": 100,
+    "cost": 150,
     "rarity": "common",
     "properties": "",
     "bulk": 2,
-    "description": ""
+    "description": "A heavy coat stitched with warding sigils. The wards are strong, and so is the weight."
   },
   {
     "name": "Knight's Tuxedo",
@@ -98,11 +98,11 @@
     "checkPenalty": "Stealth -3, Magic -3",
     "checkBonus": "",
     "hefty": "yes",
-    "cost": 500,
+    "cost": 250,
     "rarity": "common",
     "properties": "",
     "bulk": 4,
-    "description": ""
+    "description": "Full plate under black tailoring, for bodyguards who also attend the gala."
   },
   {
     "name": "Light Shield",
@@ -173,10 +173,10 @@
     "checkBonus": "",
     "hefty": "yes",
     "bulk": 4,
-    "cost": 1000,
-    "rarity": "common",
+    "cost": 400,
+    "rarity": "uncommon",
     "properties": "",
-    "description": "A suit made with heavy metal bands that move well enough for most situations but prevent a fair amount of damage. Most are willing to sacrifice movement for protection.",
+    "description": "Thick metal bands under a plain coat. Slow, loud, and very hard to put down.",
     "origin": "Pure"
   },
   {
@@ -188,11 +188,11 @@
     "checkBonus": "",
     "hefty": "yes",
     "bulk": 3,
-    "cost": 2500,
+    "cost": 500,
     "rarity": "uncommon",
     "properties": "",
-    "description": "Suit made with iron spider silk from the Vozian Sea. Its lightweight and weaved tight so it prevents most damage. ",
-    "origin": "Nature"
+    "description": "Woven from the iron silk of Vozian Sea spiders. Light for what it stops, but stiff as a door.",
+    "origin": "Vozian"
   },
   {
     "name": "Manaweave Fatigues",
@@ -203,11 +203,11 @@
     "checkBonus": "",
     "hefty": "no",
     "bulk": 2,
-    "cost": 10000,
+    "cost": 800,
     "rarity": "very rare",
     "properties": "",
-    "description": "These manaweave fatigues are the peak of innovation. They are lightweight and are woven with protection crystals. They come in a number of fantastic colors as well. ",
-    "origin": "Crystal"
+    "description": "The peak of modern tailoring: light fatigues woven with protection spells. Comes in several loud colors.",
+    "origin": "Arcane"
   },
   {
     "name": "Masterwork Godsilk Overcoat",
@@ -218,10 +218,11 @@
     "checkBonus": "Influence +1, Spirit +1",
     "hefty": "no",
     "bulk": 1,
-    "cost": 100000,
+    "cost": 2000,
     "rarity": "legendary",
     "properties": "",
-    "description": "Silk woven from a god spider, a rare find and worth every gp."
+    "description": "Silk from a god spider. Rare, beautiful, and worth every gp.",
+    "origin": "Divine"
   },
   {
     "name": "Automa-Rig",
@@ -229,12 +230,13 @@
     "armor": 15,
     "movePenalty": "+10",
     "checkPenalty": "Stealth -5",
-    "checkBonus": "Agility +2, Strength +2,",
+    "checkBonus": "Agility +2, Strength +2",
     "hefty": "yes",
     "bulk": 4,
-    "cost": 20000,
+    "cost": 750,
     "rarity": "very rare",
     "properties": "",
-    "description": "A powerful rig of tech that allows the user increased physical attributes, at the cost of being a walking servo sound machine."
+    "description": "A frame of servos and pistons strapped over the body. Stronger and faster, and you can hear it from a block away.",
+    "origin": "Tech"
   }
 ]
