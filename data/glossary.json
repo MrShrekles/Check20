@@ -842,5 +842,89 @@
     "type": "property",
     "category": "Weapon",
     "definition": "Loud. Firing it makes a gunshot that breaks stealth and may attract attention or set off the surroundings."
+  },
+  {
+    "term": "Pure",
+    "type": "setting",
+    "category": "Origin",
+    "definition": "Raw mana with no flavor, and the standard origin of ordinary gear. Any weapon, armor or item without another origin is Pure."
+  },
+  {
+    "term": "Arcane",
+    "type": "setting",
+    "category": "Origin",
+    "definition": "Studied magic: spells learned, written, spoken and carved into runes. The craft of wizards and schools. Opposes Chaos."
+  },
+  {
+    "term": "Tech",
+    "type": "setting",
+    "category": "Origin",
+    "definition": "Magic run through engineering. Firearms, machines, engines and devices are Tech."
+  },
+  {
+    "term": "Crystal",
+    "type": "setting",
+    "category": "Origin",
+    "definition": "Mana condensed into solid form. Gems, resonance and grown crystals that hold great but unstable power."
+  },
+  {
+    "term": "Nature",
+    "type": "setting",
+    "category": "Origin",
+    "definition": "The living wild: plants, beasts, weather, and the plagues and diseases that spread through them. Opposes Dragon."
+  },
+  {
+    "term": "Vozian",
+    "type": "setting",
+    "category": "Origin",
+    "definition": "Infernal magic of demons, pacts and Ordealis. Opposes Divine."
+  },
+  {
+    "term": "Chrono",
+    "type": "setting",
+    "category": "Origin",
+    "definition": "Magic of time: speeding, slowing, foresight and bending the moment."
+  },
+  {
+    "term": "Chaos",
+    "type": "setting",
+    "category": "Origin",
+    "definition": "Entropy and wild magic that unmakes and remakes things in ways no one can predict. Opposes Arcane."
+  },
+  {
+    "term": "Malform",
+    "type": "setting",
+    "category": "Origin",
+    "definition": "Lasting, costly change to the body, always with a drawback. Healing and flesh-shaping are Malform."
+  },
+  {
+    "term": "Death",
+    "type": "setting",
+    "category": "Origin",
+    "definition": "Necromancy: raising the dead, draining life and rot. Spirits, bone and the Eclipse are Death."
+  },
+  {
+    "term": "Elemental",
+    "type": "setting",
+    "category": "Origin",
+    "definition": "The primal elements: Air, Fire, Frost, Lightning, Smoke, Stone, Toxic and Water. Alchemy is Elemental."
+  },
+  {
+    "term": "Dragon",
+    "type": "setting",
+    "category": "Origin",
+    "definition": "Draconic power and quick, temporary shifts of the body, like wings for a jump or a tail for a swipe. Opposes Nature."
+  },
+  {
+    "term": "Divine",
+    "type": "setting",
+    "category": "Origin",
+    "definition": "The power of the gods: light, solar fire, angels and Celestia. Bringing someone back as themselves is Divine. Opposes Vozian."
+  },
+  {
+    "term": "Void",
+    "type": "setting",
+    "category": "Origin",
+    "definition": "Spell denial, blocking and defense, space and stars, other planes and pocket dimensions."
   }
 ]
