@@ -451,5 +451,5 @@ Shop choices (K1 to K6), with recommendations
 Ruled 2026-12-18 (rulings.md, which wins over the recommendations above): a window; haggle 3% off per success, 5% more on a Fail, per player; Loyalty as recommended; favors and dislikes rolled for every generated NPC (one shared roller in `scripts/check20/`, used by the VTT generator, the website's `npcGenerator.js` and the Narrator page's `generateNpc`); every shop saved and reopenable; stock can roll themed enchanted items (a theme of origin or damage type feeds `data/enchantedgen.json`'s fill-ins).
 
 Still open
-- K7 Haggle again. Recommended: again and again, each try a new check, the percentages stacking; a Critical Failure ends haggling for the visit. The 5% risk is the brake.
+- K7 Haggle again: ruled 2026-12-18, one haggle per player per visit.
 - K8 Leave and return. Recommended: never forced. The Narrator opens and closes; while open, the VTT shows a Shop window players can close and reopen from a "Shop open" chip, and the Companion shows a "Shop open: <merchant>" bar over the tabs that opens a full-screen panel with a Leave button. Closing the shop takes the bar away and tells anyone inside. A visit is one opening: haggle results reset, stock carries over.
