@@ -67,7 +67,7 @@ Roll20 sheet (S24; frozen by the user 2026-12-16, untouched until thawed)
 Armor (2026-12-18)
 - [x] Features and lines: 21 origin armors in `data/armor.json`, Forge fields, a spend-Armor button on worn armor in both apps' Inventory, the gear page shows a line as one row with a pick per kind, printed cards and VTT loot know them (`scripts/check20/armorfeatures.js`, `armorfeatures.test.mjs`).
 
-Shop (S25, plan in build-specs.md; steps wait on Shop choices in section 2)
+Shop (S25, plan in build-specs.md; all choices ruled 2026-12-18)
 - [ ] S25.1 Pricing rules, pure: base cost, merchant markup, favored species or class, haggle, Loyalty, a floor (`scripts/check20/shop.js`, tests).
 - [ ] S25.2 Narrator sets up a shop: merchant (name, look, or a generated Shopkeep), stock by hand or by filter, markup, favors; saved for reuse.
 - [ ] S25.3 Open it to the table: a shop window in the VTT and the Companion, from the room document; buy with own gp or party gp; stock counts down.
@@ -86,7 +86,6 @@ Reasons and options: `docs/plans/paper-play-design.md`, last section. When the u
 
 - [P] R1 (frozen) Which Roll20 sheet ships. Recommended: the Player Sheet; v8 stays on Downloads as the older sheet with NPC and starship modes until the new one has an NPC mode.
 - [P] R2 (frozen) Companion to Roll20 import through the API (needs Pro). Recommended: later, after a live table.
-- [ ] Shop choices left (S25; K1 to K4 ruled 2026-12-18): K5 party gp; K6 selling back; K8 leave and return (K7 ruled: one haggle a visit) (recommended in build-specs.md S25).
 
 ---
 

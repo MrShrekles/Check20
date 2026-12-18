@@ -412,7 +412,7 @@ Do not touch: the API script's existing commands, unless a step above needs them
 
 ---
 
-## S25. The shop. L, K1 to K4 ruled 2026-12-18 (rulings.md); waits on K5 to K8
+## S25. The shop. L, every choice ruled 2026-12-18 (rulings.md)
 
 Goal: the Narrator sets up a merchant, opens the shop to the table, and players buy with their own gp or the party's, haggling or calling on Loyalty with that merchant.
 
