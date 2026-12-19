@@ -578,6 +578,358 @@
     "silver": true
   },
   {
+    "name": "Undead Part",
+    "_group": "Undead",
+    "origin": "Death",
+    "size": "Small",
+    "rarity": "uncommon",
+    "environment": "Prime, Eclipse",
+    "behavior": "Aggressive",
+    "description": "",
+    "lore": "When an undead is destroyed, or a necromancer raises what is left of a corpse, a single piece can rise on its own: a hand, a jaw, a spine.",
+    "motivation": "Strangling the living",
+    "pl": 1,
+    "check_physical": 1,
+    "check_mental": 0,
+    "walk": 20,
+    "fly": 0,
+    "swim": 0,
+    "climb": 0,
+    "melee_attack": {
+      "name": "Claw (NPC, Small)",
+      "equipped": true,
+      "damage": "1d4",
+      "damage_type": "Eclipse"
+    },
+    "ranged_attack": {
+      "name": "",
+      "equipped": false,
+      "damage": "",
+      "damage_type": ""
+    },
+    "spell": {
+      "name": "",
+      "equipped": false,
+      "damage": "",
+      "damage_type": ""
+    },
+    "features": [
+      {
+        "name": "Undead Resilience",
+        "type": "Passive",
+        "range": "Self",
+        "effect": "Immune to Eclipse damage.",
+        "duration": "",
+        "damage": ""
+      }
+    ],
+    "defenses": {
+      "immune": [
+        "Eclipse"
+      ],
+      "bane": [
+        "Solar",
+        "Silver"
+      ]
+    },
+    "art": "",
+    "emoji": "💀",
+    "silver": true,
+    "spells": [],
+    "variations": [
+      {
+        "name": "Undead Hand",
+        "pl": 1,
+        "size": "Tiny",
+        "emoji": "✋",
+        "look": "A twitching, skeletal hand that skitters along walls and ceilings, strangling victims in their sleep.",
+        "walk": 20,
+        "fly": 0,
+        "climb": 20,
+        "melee_attack": {
+          "name": "Claw (NPC, Small)",
+          "equipped": true,
+          "damage": "1d4",
+          "damage_type": "Eclipse"
+        },
+        "spell": {
+          "name": "Chokehold from Beyond",
+          "equipped": true,
+          "damage": "1d4",
+          "damage_type": "Eclipse"
+        },
+        "features": [
+          {
+            "name": "Grasping Hand",
+            "type": "Action",
+            "range": "Reach",
+            "effect": "Grab a creature within reach with a skeletal grip. It gains the Pinned condition. While it is Pinned, you and it share any damage either of you takes.",
+            "duration": "",
+            "damage": ""
+          }
+        ]
+      },
+      {
+        "name": "Undead Foot",
+        "pl": 1,
+        "size": "Tiny",
+        "emoji": "🦶",
+        "look": "A cracked, rotting foot that lurches and stomps erratically, drawn to tremors and vibrations.",
+        "walk": 30,
+        "fly": 0,
+        "climb": 0,
+        "melee_attack": {
+          "name": "Slam (NPC, Small)",
+          "equipped": true,
+          "damage": "1d4",
+          "damage_type": "Eclipse"
+        },
+        "spell": {
+          "name": "Stamping Dead",
+          "equipped": true,
+          "damage": "1d4",
+          "damage_type": "Eclipse"
+        },
+        "features": [
+          {
+            "name": "Stomp",
+            "type": "Action",
+            "range": "Short",
+            "effect": "Leap up to short range onto a creature with undead weight. On a hit, it must make a Physical check or be knocked Prone.",
+            "duration": "Instant",
+            "damage": ""
+          }
+        ]
+      },
+      {
+        "name": "Undead Jaw",
+        "pl": 1,
+        "size": "Tiny",
+        "emoji": "🦷",
+        "look": "A chattering jawbone on spindly tendons that whispers your name in a loved one's voice before screaming in your face.",
+        "walk": 20,
+        "fly": 0,
+        "climb": 0,
+        "melee_attack": {
+          "name": "Bite (NPC, Small)",
+          "equipped": true,
+          "damage": "1d4",
+          "damage_type": "Eclipse"
+        },
+        "spell": {
+          "name": "Loved One's Whisper",
+          "equipped": true,
+          "damage": "1d4",
+          "damage_type": "Thunder"
+        },
+        "features": [
+          {
+            "name": "Wail",
+            "type": "Action",
+            "range": "Short",
+            "effect": "Mimic cries for help or familiar voices, then scream. Each creature within short range takes [[PL]] Psychic damage.",
+            "duration": "Instant",
+            "damage": "Psychic"
+          }
+        ]
+      },
+      {
+        "name": "Undead Skull",
+        "pl": 1,
+        "size": "Tiny",
+        "emoji": "💀",
+        "look": "A cracked skull with glowing eyes that floats or rolls until it finds a corpse to animate.",
+        "walk": 30,
+        "fly": 30,
+        "climb": 0,
+        "melee_attack": {
+          "name": "Slam (NPC, Small)",
+          "equipped": true,
+          "damage": "1d4",
+          "damage_type": "Eclipse"
+        },
+        "spell": {
+          "name": "Corpse-Seeking Gaze",
+          "equipped": true,
+          "damage": "1d4",
+          "damage_type": "Eclipse"
+        },
+        "features": [
+          {
+            "name": "Possess",
+            "type": "Action",
+            "range": "Reach",
+            "effect": "Animate a corpse within reach for 1 hour. It has a PL equal to half yours and crumbles when the hour ends.",
+            "duration": "1 hour",
+            "damage": ""
+          }
+        ],
+        "behavior": "Curious"
+      },
+      {
+        "name": "Undead Arm",
+        "pl": 1,
+        "size": "Small",
+        "emoji": "💪",
+        "look": "A severed arm still clutching its weapon, dragged on by rage and undeath.",
+        "walk": 20,
+        "fly": 0,
+        "climb": 0,
+        "melee_attack": {
+          "name": "Shortsword",
+          "equipped": true,
+          "damage": "1d6",
+          "damage_type": "Slashing"
+        },
+        "spell": {
+          "name": "Raging Clutch",
+          "equipped": true,
+          "damage": "1d4",
+          "damage_type": "Eclipse"
+        },
+        "features": [
+          {
+            "name": "Swing",
+            "type": "Passive",
+            "range": "",
+            "effect": "On a hit, a creature your size or smaller must make a Physical check or be knocked Prone.",
+            "duration": "",
+            "damage": ""
+          }
+        ]
+      },
+      {
+        "name": "Undead Finger",
+        "pl": 1,
+        "size": "Tiny",
+        "emoji": "☝️",
+        "look": "A blackened finger that snakes toward warm bodies and slips inside wounds to disrupt nerves.",
+        "walk": 20,
+        "fly": 0,
+        "climb": 0,
+        "melee_attack": {
+          "name": "Claw (NPC, Small)",
+          "equipped": true,
+          "damage": "1d4",
+          "damage_type": "Eclipse"
+        },
+        "spell": {
+          "name": "Chill in the Wound",
+          "equipped": true,
+          "damage": "1d4",
+          "damage_type": "Ice"
+        },
+        "features": [
+          {
+            "name": "Crawl",
+            "type": "Action",
+            "range": "Melee",
+            "effect": "Slip into a creature's wound. It gains the Slowed condition until the end of its next turn as ghostly cold disrupts its nerves.",
+            "duration": "Until the end of its next turn",
+            "damage": ""
+          }
+        ]
+      },
+      {
+        "name": "Undead Leg",
+        "pl": 1,
+        "size": "Small",
+        "emoji": "🦵",
+        "look": "A leg that sprints and bounds with disturbing speed, leaving clawed tracks through dust and blood.",
+        "walk": 35,
+        "fly": 0,
+        "climb": 0,
+        "melee_attack": {
+          "name": "Slam (NPC, Small)",
+          "equipped": true,
+          "damage": "1d4",
+          "damage_type": "Eclipse"
+        },
+        "spell": {
+          "name": "Running Dead",
+          "equipped": true,
+          "damage": "1d4",
+          "damage_type": "Eclipse"
+        },
+        "features": [
+          {
+            "name": "Bound",
+            "type": "Action",
+            "range": "Short",
+            "effect": "Charge up to short range in a straight line, hitting each creature in the path. Each must make a Strength or Agility check or be knocked Prone.",
+            "duration": "Instant",
+            "damage": ""
+          }
+        ]
+      },
+      {
+        "name": "Undead Ribcage",
+        "pl": 1,
+        "size": "Small",
+        "emoji": "🦴",
+        "look": "A loose ribcage that rattles from the shadows, snapping shut around prey to trap it in a prison of bone.",
+        "walk": 20,
+        "fly": 0,
+        "climb": 0,
+        "melee_attack": {
+          "name": "Bite (NPC, Small)",
+          "equipped": true,
+          "damage": "1d4",
+          "damage_type": "Eclipse"
+        },
+        "spell": {
+          "name": "Marrow Prison",
+          "equipped": true,
+          "damage": "1d4",
+          "damage_type": "Eclipse"
+        },
+        "features": [
+          {
+            "name": "Trap",
+            "type": "Action",
+            "range": "Reach",
+            "effect": "Snap shut around a Large or smaller creature within reach. It gains the Pinned and Constrained conditions for 1 minute. It can make a Strength or Agility check as a Half-Action to break free.",
+            "duration": "1 minute",
+            "damage": ""
+          }
+        ],
+        "behavior": "Territorial"
+      },
+      {
+        "name": "Undead Spine",
+        "pl": 1,
+        "size": "Small",
+        "emoji": "🦴",
+        "look": "A serpent of vertebrae that slithers along walls, whispering through bone.",
+        "walk": 30,
+        "fly": 0,
+        "climb": 30,
+        "melee_attack": {
+          "name": "Slam (NPC, Small)",
+          "equipped": true,
+          "damage": "1d4",
+          "damage_type": "Eclipse"
+        },
+        "spell": {
+          "name": "Bone Whisper",
+          "equipped": true,
+          "damage": "1d4",
+          "damage_type": "Psychic"
+        },
+        "features": [
+          {
+            "name": "Constrict",
+            "type": "Action",
+            "range": "Reach",
+            "effect": "Wrap around a creature within reach and infect its mind. It must make a Mental check or have Disadvantage on its next check.",
+            "duration": "Until the end of its next turn",
+            "damage": ""
+          }
+        ]
+      }
+    ]
+  },
+  {
     "name": "Ice Elemental",
     "_group": "Elemental",
     "origin": "Elemental",
@@ -2894,6 +3246,337 @@
             "damage": "",
             "type": "",
             "effect": "Conjure a simple tool or item no larger than a backpack. It functions normally but vanishes at the end of your next turn. Examples: hammer, rope, lantern, basic weapon."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "Demon Part",
+    "_group": "Demon",
+    "origin": "Vozian",
+    "size": "Small",
+    "rarity": "common",
+    "environment": "Prime, Ordealis",
+    "behavior": "Aggressive",
+    "description": "",
+    "lore": "When a demon is slain its body can break apart, and a piece of it fights on: a hand, a jaw, a spine. Each part hunts on its own.",
+    "motivation": "Seeking to cause pain in others",
+    "pl": 2,
+    "check_physical": 2,
+    "check_mental": 0,
+    "walk": 20,
+    "fly": 0,
+    "swim": 0,
+    "climb": 0,
+    "melee_attack": {
+      "name": "Claw (NPC, Small)",
+      "equipped": true,
+      "damage": "1d4",
+      "damage_type": "Slashing"
+    },
+    "ranged_attack": {
+      "name": "",
+      "equipped": false,
+      "damage": "",
+      "damage_type": ""
+    },
+    "spell": {
+      "name": "",
+      "equipped": false,
+      "damage": "",
+      "damage_type": ""
+    },
+    "features": [],
+    "art": "",
+    "emoji": "👿",
+    "spells": [],
+    "variations": [
+      {
+        "name": "Demon Hand",
+        "pl": 2,
+        "size": "Small",
+        "emoji": "✋",
+        "look": "A skittering predator with elongated fingers and claw-like digits. It hunts by clinging to ceilings and walls, dropping silently to choke prey.",
+        "walk": 20,
+        "fly": 0,
+        "climb": 20,
+        "melee_attack": {
+          "name": "Claw (NPC, Small)",
+          "equipped": true,
+          "damage": "1d4",
+          "damage_type": "Slashing"
+        },
+        "spell": {
+          "name": "Clutching Hex",
+          "equipped": true,
+          "damage": "1d4",
+          "damage_type": "Vozian"
+        },
+        "features": [
+          {
+            "name": "Latch Grip",
+            "type": "Action",
+            "range": "Reach",
+            "effect": "Grab a creature within reach. It gains the Pinned condition until the end of its next turn. While it is Pinned, you and it share any damage either of you takes.",
+            "duration": "Until the end of its next turn",
+            "damage": ""
+          }
+        ]
+      },
+      {
+        "name": "Demon Foot",
+        "pl": 2,
+        "size": "Small",
+        "emoji": "🦶",
+        "look": "Lurches and bounds in erratic stomps. It tracks movement by vibration and crushes targets under sudden leaps.",
+        "walk": 20,
+        "fly": 0,
+        "climb": 0,
+        "melee_attack": {
+          "name": "Slam (NPC, Small)",
+          "equipped": true,
+          "damage": "1d4",
+          "damage_type": "Impact"
+        },
+        "spell": {
+          "name": "Tremor Stomp",
+          "equipped": true,
+          "damage": "1d4",
+          "damage_type": "Impact"
+        },
+        "features": [
+          {
+            "name": "Crushing Leap",
+            "type": "Action",
+            "range": "Short",
+            "effect": "Leap up to short range and land on a creature, dealing [[1d6]] Impact damage.",
+            "duration": "Instant",
+            "damage": "Impact"
+          }
+        ]
+      },
+      {
+        "name": "Demon Jaw",
+        "pl": 2,
+        "size": "Small",
+        "emoji": "🦷",
+        "look": "A gnashing maw on spindly limbs, constantly whispering curses. It hunts by mimicking its prey's voice before lunging.",
+        "walk": 20,
+        "fly": 0,
+        "climb": 0,
+        "melee_attack": {
+          "name": "Bite (NPC, Small)",
+          "equipped": true,
+          "damage": "1d4",
+          "damage_type": "Piercing"
+        },
+        "spell": {
+          "name": "Whispered Curse",
+          "equipped": true,
+          "damage": "1d4",
+          "damage_type": "Thunder"
+        },
+        "features": [
+          {
+            "name": "Mimic Shriek",
+            "type": "Action",
+            "range": "Short",
+            "effect": "Scream and cry from a distance, mimicking the voices of loved ones crying for help. Each creature within short range takes [[PL]] Psychic damage.",
+            "duration": "Instant",
+            "damage": "Psychic"
+          }
+        ]
+      },
+      {
+        "name": "Demon Skull",
+        "pl": 2,
+        "size": "Small",
+        "emoji": "💀",
+        "look": "Floats or rolls silently, its eye sockets gleaming with infernal fire. It hunts by possessing corpses to animate them.",
+        "walk": 30,
+        "fly": 30,
+        "climb": 0,
+        "melee_attack": {
+          "name": "Slam (NPC, Small)",
+          "equipped": true,
+          "damage": "1d4",
+          "damage_type": "Impact"
+        },
+        "spell": {
+          "name": "Infernal Gaze",
+          "equipped": true,
+          "damage": "1d4",
+          "damage_type": "Fire"
+        },
+        "features": [
+          {
+            "name": "Possess Husk",
+            "type": "Action",
+            "range": "Melee",
+            "effect": "Animate a corpse within melee for 1 hour. It has a PL equal to half yours.",
+            "duration": "1 hour",
+            "damage": ""
+          }
+        ]
+      },
+      {
+        "name": "Demon Arm",
+        "pl": 2,
+        "size": "Small",
+        "emoji": "💪",
+        "look": "A powerful limb dragging a sinew trail. It smashes and batters with brute force, hunting in open conflict.",
+        "walk": 20,
+        "fly": 0,
+        "climb": 0,
+        "melee_attack": {
+          "name": "Slam (NPC, Small)",
+          "equipped": true,
+          "damage": "1d4",
+          "damage_type": "Impact"
+        },
+        "spell": {
+          "name": "Dragging Slam",
+          "equipped": true,
+          "damage": "1d4",
+          "damage_type": "Impact"
+        },
+        "features": [
+          {
+            "name": "Hammerfist",
+            "type": "Action",
+            "range": "Reach",
+            "effect": "Smash a creature within reach for Impact damage equal to double your PL. A creature your size or smaller is knocked Prone.",
+            "duration": "Instant",
+            "damage": "Impact"
+          }
+        ]
+      },
+      {
+        "name": "Demon Finger",
+        "pl": 2,
+        "size": "Tiny",
+        "emoji": "☝️",
+        "look": "Tiny and fast, it often enters bodies through ears or wounds and severs nerves, causing tremors or paralysis.",
+        "walk": 20,
+        "fly": 0,
+        "climb": 0,
+        "melee_attack": {
+          "name": "Claw (NPC, Small)",
+          "equipped": true,
+          "damage": "1d4",
+          "damage_type": "Piercing"
+        },
+        "spell": {
+          "name": "Creeping Tremor",
+          "equipped": true,
+          "damage": "1d4",
+          "damage_type": "Vozian"
+        },
+        "features": [
+          {
+            "name": "Nerve Pierce",
+            "type": "Action",
+            "range": "Melee",
+            "effect": "A creature within melee gains the Slowed condition until the end of its next turn.",
+            "duration": "Until the end of its next turn",
+            "damage": ""
+          }
+        ]
+      },
+      {
+        "name": "Demon Leg",
+        "pl": 2,
+        "size": "Small",
+        "emoji": "🦵",
+        "look": "Races across terrain with uncanny speed and leaping ability. It prefers hit-and-run tactics.",
+        "walk": 35,
+        "fly": 0,
+        "climb": 0,
+        "melee_attack": {
+          "name": "Slam (NPC, Small)",
+          "equipped": true,
+          "damage": "1d4",
+          "damage_type": "Impact"
+        },
+        "spell": {
+          "name": "Running Malice",
+          "equipped": true,
+          "damage": "1d4",
+          "damage_type": "Vozian"
+        },
+        "features": [
+          {
+            "name": "Breakneck Charge",
+            "type": "Action",
+            "range": "Short",
+            "effect": "Move up to short range in a line. Each creature in the line takes [[1d6]] Impact damage and must make a Strength or Agility check or be knocked Prone.",
+            "duration": "Instant",
+            "damage": "Impact"
+          }
+        ]
+      },
+      {
+        "name": "Demon Ribcage",
+        "pl": 3,
+        "size": "Medium",
+        "emoji": "🦴",
+        "look": "A rattling, twisted cage that snaps shut around victims. It hides in piles of bones or ruins and ambushes from stillness.",
+        "walk": 0,
+        "fly": 0,
+        "climb": 0,
+        "melee_attack": {
+          "name": "Bite (NPC, Medium)",
+          "equipped": true,
+          "damage": "1d6",
+          "damage_type": "Piercing"
+        },
+        "spell": {
+          "name": "Cage of Dread",
+          "equipped": true,
+          "damage": "1d6",
+          "damage_type": "Vozian"
+        },
+        "features": [
+          {
+            "name": "Bone Prison",
+            "type": "Action",
+            "range": "Reach",
+            "effect": "Close around a Large or smaller creature within reach. It gains the Pinned and Constrained conditions for 1 minute. On its turn it can make a Strength or Agility check as a Half-Action to break free.",
+            "duration": "1 minute",
+            "damage": ""
+          }
+        ]
+      },
+      {
+        "name": "Demon Spine",
+        "pl": 3,
+        "size": "Medium",
+        "emoji": "🦴",
+        "look": "A serpent of vertebrae, slithering like a whip. It coils and strangles, or injects pain through nervous contact.",
+        "walk": 25,
+        "fly": 0,
+        "climb": 0,
+        "melee_attack": {
+          "name": "Slam (NPC, Medium)",
+          "equipped": true,
+          "damage": "1d6",
+          "damage_type": "Impact"
+        },
+        "spell": {
+          "name": "Pain Injection",
+          "equipped": true,
+          "damage": "1d6",
+          "damage_type": "Psychic"
+        },
+        "features": [
+          {
+            "name": "Spinal Coil",
+            "type": "Action",
+            "range": "Reach",
+            "effect": "Wrap around a creature within reach and deal [[1d6]] Psychic damage. It must make a Mental check or have Disadvantage on its next check.",
+            "duration": "Until the end of its next turn",
+            "damage": "Psychic"
           }
         ]
       }
