@@ -3485,7 +3485,7 @@
     "environment": "Prime, Ordealis",
     "behavior": "Aggressive",
     "description": "",
-    "lore": "",
+    "lore": "An Imp is a [Demon Hand] that lived. A severed hand that survives long enough grows a small body back around itself and wakes up clever, spiteful and its own master. It remembers nothing of the demon it was cut from, only that it hates being small.",
     "motivation": "Seeking to cause pain in others",
     "pl": 3,
     "check_physical": 3,
@@ -3525,14 +3525,6 @@
         "range": "Self",
         "effect": "As an action become invisible for 1 minute",
         "duration": "1 minute",
-        "damage": ""
-      },
-      {
-        "name": "Breaks Apart",
-        "type": "Special",
-        "range": "Self",
-        "effect": "When slain, one piece of the body tears free and fights on as a [Demon Part]. The Narrator picks which: a [Demon Hand], [Demon Foot], [Demon Jaw], [Demon Skull], [Demon Arm], [Demon Finger], [Demon Leg], [Demon Ribcage] or [Demon Spine].",
-        "duration": "Instant",
         "damage": ""
       }
     ],
@@ -3627,7 +3619,8 @@
             "duration": "Until the end of its next turn",
             "damage": ""
           }
-        ]
+        ],
+        "lore": "A Demon Hand that escapes and survives grows a small body back around itself and becomes an [Imp]."
       },
       {
         "name": "Demon Foot",
