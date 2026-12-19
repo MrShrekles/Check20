@@ -562,6 +562,14 @@
         "effect": "Immune to Eclipse damage.",
         "duration": "",
         "damage": ""
+      },
+      {
+        "name": "Breaks Apart",
+        "type": "Special",
+        "range": "Self",
+        "effect": "When destroyed, one piece of the body crawls free and fights on as an [Undead Part]. The Narrator picks which: an [Undead Hand], [Undead Foot], [Undead Jaw], [Undead Skull], [Undead Arm], [Undead Finger], [Undead Leg], [Undead Ribcage] or [Undead Spine].",
+        "duration": "Instant",
+        "damage": ""
       }
     ],
     "defenses": {
@@ -1135,6 +1143,14 @@
         "range": "Short",
         "effect": "Recall a thrown Heliron weapon within short range as a Threat point. Doing so causes the creature to be pulled 10ft to you, and take [[PL]] slashing damage as it is torn from the flesh of the target",
         "duration": "",
+        "damage": ""
+      },
+      {
+        "name": "Breaks Apart",
+        "type": "Special",
+        "range": "Self",
+        "effect": "When slain, one piece of the body tears free and fights on as a [Demon Part]. The Narrator picks which: a [Demon Hand], [Demon Foot], [Demon Jaw], [Demon Skull], [Demon Arm], [Demon Finger], [Demon Leg], [Demon Ribcage] or [Demon Spine].",
+        "duration": "Instant",
         "damage": ""
       }
     ],
@@ -2034,6 +2050,14 @@
             "effect": "While in nature or on dirt, as an Action, touch a creature and make a Physical check. On a success, roots and soil surge up around them, leaving the target Pinned and Constrained until the end of your next turn.",
             "duration": "Until end of your next turn",
             "damage": ""
+          },
+          {
+            "name": "Felled",
+            "type": "Special",
+            "range": "Self",
+            "effect": "When slain, one [Sapling] rises from the stump. The Narrator picks which: a [Seedling], [Sproutling], [Thornling], [Branchling], [Leafling], [Mossling], [Barkling] or [Sapling].",
+            "duration": "Instant",
+            "damage": ""
           }
         ]
       },
@@ -2100,8 +2124,273 @@
             "effect": "While in nature or on dirt, as an Action, touch a creature and make a Physical check. On a success, roots and soil surge up around them, leaving the target Pinned and Constrained until the end of your next turn.",
             "duration": "Until end of your next turn",
             "damage": ""
+          },
+          {
+            "name": "Felled",
+            "type": "Special",
+            "range": "Self",
+            "effect": "When slain, [[1d4]] [Sapling] creatures rise from the fallen trunk. The Narrator picks each: a [Seedling], [Sproutling], [Thornling], [Branchling], [Leafling], [Mossling], [Barkling] or [Sapling].",
+            "duration": "Instant",
+            "damage": ""
           }
         ]
+      }
+    ]
+  },
+  {
+    "name": "Sapling",
+    "_group": "Verdance",
+    "origin": "Nature",
+    "size": "Small",
+    "rarity": "common",
+    "environment": "Prime, Fey",
+    "behavior": "Aggressive",
+    "description": "",
+    "lore": "When an [Awakened Tree] or a [Treant] is felled, the forest does not let it go quietly. Its seeds, shoots, thorns, limbs, leaves, moss and bark rise as small walking things. They also gather around a [Dryad] and in any grove a Treant guards.",
+    "motivation": "Guarding the place where the old tree stood",
+    "pl": 2,
+    "check_physical": 2,
+    "check_mental": 0,
+    "walk": 20,
+    "fly": 0,
+    "swim": 0,
+    "climb": 0,
+    "melee_attack": {
+      "name": "Slam (NPC, Small)",
+      "equipped": true,
+      "damage": "1d4",
+      "damage_type": "Impact"
+    },
+    "ranged_attack": {
+      "name": "",
+      "equipped": false,
+      "damage": "",
+      "damage_type": ""
+    },
+    "spell": {
+      "name": "",
+      "equipped": false,
+      "damage": "",
+      "damage_type": ""
+    },
+    "features": [],
+    "defenses": {
+      "exposed": [
+        "Fire"
+      ]
+    },
+    "art": "",
+    "emoji": "🌱",
+    "spells": [],
+    "variations": [
+      {
+        "name": "Seedling",
+        "pl": 1,
+        "size": "Tiny",
+        "emoji": "🌰",
+        "look": "A hard seed pod on root legs, rattling as it runs. It bursts when it dies.",
+        "walk": 20,
+        "fly": 0,
+        "climb": 0,
+        "melee_attack": {
+          "name": "Slam (NPC, Small)",
+          "equipped": true,
+          "damage": "1d4",
+          "damage_type": "Impact"
+        },
+        "features": [
+          {
+            "name": "Seed Burst",
+            "type": "Special",
+            "range": "Reach",
+            "effect": "When slain, the pod bursts. Each creature within reach takes [[1d4]] Piercing damage and the ground there becomes difficult terrain as seeds take root.",
+            "duration": "Instant",
+            "damage": "Piercing"
+          }
+        ]
+      },
+      {
+        "name": "Sproutling",
+        "pl": 1,
+        "size": "Tiny",
+        "emoji": "🌱",
+        "look": "A green shoot with two leaves for arms, pulling itself up out of the soil wherever a tree has fallen.",
+        "walk": 20,
+        "fly": 0,
+        "climb": 0,
+        "melee_attack": {
+          "name": "Slam (NPC, Small)",
+          "equipped": true,
+          "damage": "1d4",
+          "damage_type": "Nature"
+        },
+        "features": [
+          {
+            "name": "Take Root",
+            "type": "Action",
+            "range": "Self",
+            "effect": "Sink into soil or dirt. Until you move, you heal [[1d4]] at the start of each of your turns.",
+            "duration": "Until you move",
+            "damage": ""
+          }
+        ]
+      },
+      {
+        "name": "Thornling",
+        "pl": 2,
+        "size": "Small",
+        "emoji": "🌵",
+        "look": "A knot of brambles that rolls and snags. Every touch draws blood.",
+        "walk": 20,
+        "fly": 0,
+        "climb": 0,
+        "melee_attack": {
+          "name": "Claw (NPC, Small)",
+          "equipped": true,
+          "damage": "1d4",
+          "damage_type": "Piercing"
+        },
+        "features": [
+          {
+            "name": "Briar Hide",
+            "type": "Passive",
+            "range": "",
+            "effect": "A creature that hits you with a melee attack takes 1 Piercing damage.",
+            "duration": "",
+            "damage": "Piercing"
+          }
+        ]
+      },
+      {
+        "name": "Branchling",
+        "pl": 2,
+        "size": "Small",
+        "emoji": "🌿",
+        "look": "A long limb snapped from the trunk, whipping and lashing from a distance.",
+        "walk": 20,
+        "fly": 0,
+        "climb": 0,
+        "melee_attack": {
+          "name": "Slam (NPC, Small)",
+          "equipped": true,
+          "damage": "1d4",
+          "damage_type": "Impact"
+        },
+        "features": [
+          {
+            "name": "Lash",
+            "type": "Action",
+            "range": "Reach",
+            "effect": "Lash a creature within reach for [[1d4]] Impact damage. It must make an Agility check or be knocked Prone.",
+            "duration": "Instant",
+            "damage": "Impact"
+          }
+        ]
+      },
+      {
+        "name": "Leafling",
+        "pl": 1,
+        "size": "Tiny",
+        "emoji": "🍃",
+        "look": "A swirl of leaves around a twig heart, carried on any wind.",
+        "walk": 10,
+        "fly": 30,
+        "climb": 0,
+        "melee_attack": {
+          "name": "Claw (NPC, Small)",
+          "equipped": true,
+          "damage": "1d4",
+          "damage_type": "Slashing"
+        },
+        "features": [
+          {
+            "name": "Leaf Storm",
+            "type": "Action",
+            "range": "Reach",
+            "effect": "Swirl around a creature within reach. It must make an Agility check or gain the Blind condition until the end of its next turn.",
+            "duration": "Until the end of its next turn",
+            "damage": ""
+          }
+        ]
+      },
+      {
+        "name": "Mossling",
+        "pl": 1,
+        "size": "Small",
+        "emoji": "🟢",
+        "look": "A soft green lump of moss and damp soil that clings to whatever it touches.",
+        "walk": 15,
+        "fly": 0,
+        "climb": 15,
+        "melee_attack": {
+          "name": "Slam (NPC, Small)",
+          "equipped": true,
+          "damage": "1d4",
+          "damage_type": "Nature"
+        },
+        "features": [
+          {
+            "name": "Cling",
+            "type": "Action",
+            "range": "Melee",
+            "effect": "Cling to a creature within melee. It gains the Slowed condition until it spends a Half-Action to pull you off.",
+            "duration": "Until pulled off",
+            "damage": ""
+          }
+        ]
+      },
+      {
+        "name": "Barkling",
+        "pl": 3,
+        "size": "Medium",
+        "emoji": "🪵",
+        "look": "A shell of thick bark around a hollow core, slow and hard to break.",
+        "walk": 15,
+        "fly": 0,
+        "climb": 0,
+        "melee_attack": {
+          "name": "Slam (NPC, Medium)",
+          "equipped": true,
+          "damage": "1d6",
+          "damage_type": "Impact"
+        },
+        "features": [
+          {
+            "name": "Bark Shell",
+            "type": "Half-Action",
+            "range": "Self",
+            "effect": "Pull in behind your bark. Until the start of your next turn you cannot move, and Piercing and Slashing damage never triggers damage tables against you.",
+            "duration": "Until the start of your next turn",
+            "damage": ""
+          }
+        ]
+      },
+      {
+        "name": "Sapling",
+        "pl": 2,
+        "size": "Small",
+        "emoji": "🌳",
+        "look": "A young tree pulled up roots and all, walking on them like legs. It guards the spot where its parent fell.",
+        "walk": 20,
+        "fly": 0,
+        "climb": 0,
+        "melee_attack": {
+          "name": "Slam (NPC, Small)",
+          "equipped": true,
+          "damage": "1d4",
+          "damage_type": "Impact"
+        },
+        "features": [
+          {
+            "name": "Root",
+            "type": "Action",
+            "range": "Melee",
+            "effect": "While in nature or on dirt, touch a creature and make a Physical check. On a success it gains the Pinned condition until the end of its next turn.",
+            "duration": "Until the end of its next turn",
+            "damage": ""
+          }
+        ],
+        "behavior": "Territorial"
       }
     ]
   },
@@ -3126,6 +3415,14 @@
         "effect": "As an Action, Commands lesser demons or loyal humans",
         "duration": "",
         "damage": ""
+      },
+      {
+        "name": "Breaks Apart",
+        "type": "Special",
+        "range": "Self",
+        "effect": "When slain, one piece of the body tears free and fights on as a [Demon Part]. The Narrator picks which: a [Demon Hand], [Demon Foot], [Demon Jaw], [Demon Skull], [Demon Arm], [Demon Finger], [Demon Leg], [Demon Ribcage] or [Demon Spine].",
+        "duration": "Instant",
+        "damage": ""
       }
     ],
     "art": "",
@@ -3228,6 +3525,14 @@
         "range": "Self",
         "effect": "As an action become invisible for 1 minute",
         "duration": "1 minute",
+        "damage": ""
+      },
+      {
+        "name": "Breaks Apart",
+        "type": "Special",
+        "range": "Self",
+        "effect": "When slain, one piece of the body tears free and fights on as a [Demon Part]. The Narrator picks which: a [Demon Hand], [Demon Foot], [Demon Jaw], [Demon Skull], [Demon Arm], [Demon Finger], [Demon Leg], [Demon Ribcage] or [Demon Spine].",
+        "duration": "Instant",
         "damage": ""
       }
     ],
@@ -3975,6 +4280,14 @@
         "range": "Self",
         "effect": "Immune to Eclipse damage.",
         "duration": "",
+        "damage": ""
+      },
+      {
+        "name": "Breaks Apart",
+        "type": "Special",
+        "range": "Self",
+        "effect": "When destroyed, one piece of the body crawls free and fights on as an [Undead Part]. The Narrator picks which: an [Undead Hand], [Undead Foot], [Undead Jaw], [Undead Skull], [Undead Arm], [Undead Finger], [Undead Leg], [Undead Ribcage] or [Undead Spine].",
+        "duration": "Instant",
         "damage": ""
       }
     ],
@@ -5679,6 +5992,14 @@
         "range": "Short",
         "effect": "As an Action, target a creature within short range, they must make a Spirit check or have disadvantage on their next check",
         "duration": "Until end of their next turn",
+        "damage": ""
+      },
+      {
+        "name": "Breaks Apart",
+        "type": "Special",
+        "range": "Self",
+        "effect": "When slain, one piece of the body tears free and fights on as a [Demon Part]. The Narrator picks which: a [Demon Hand], [Demon Foot], [Demon Jaw], [Demon Skull], [Demon Arm], [Demon Finger], [Demon Leg], [Demon Ribcage] or [Demon Spine].",
+        "duration": "Instant",
         "damage": ""
       }
     ],
@@ -10052,6 +10373,14 @@
         "range": "Self",
         "effect": "Immune to Eclipse damage.",
         "duration": "",
+        "damage": ""
+      },
+      {
+        "name": "Breaks Apart",
+        "type": "Special",
+        "range": "Self",
+        "effect": "When destroyed, one piece of the body crawls free and fights on as an [Undead Part]. The Narrator picks which: an [Undead Hand], [Undead Foot], [Undead Jaw], [Undead Skull], [Undead Arm], [Undead Finger], [Undead Leg], [Undead Ribcage] or [Undead Spine].",
+        "duration": "Instant",
         "damage": ""
       }
     ],

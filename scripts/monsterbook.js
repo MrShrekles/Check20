@@ -1049,7 +1049,13 @@ document.addEventListener('DOMContentLoaded', () => {
     document.body.appendChild(tip);
 
     function showTip(name, e) {
-        const found = bookData.find(b => b.name === name);
+        // a main entry, else a variation (a [Demon Hand] link shows the hand, not "Not in book")
+        const want = String(name).toLowerCase();
+        let found = bookData.find(b => String(b.name).toLowerCase() === want);
+        for (const b of found ? [] : bookData) {
+            const i = variationsOf(b).findIndex(v => String(v.name).toLowerCase() === want);
+            if (i >= 0) { found = resolveBook(b, i); break; }
+        }
         if (!found) {
             tip.innerHTML = `<span class="mlt-name">${name}</span><span class="mlt-miss">Not in book</span>`;
         } else {
