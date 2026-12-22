@@ -194,3 +194,36 @@
         if (btn) btn.click();
     }, { passive: true });
 })();
+
+// ── KEYBOARD: keep the focused field in view ─────────────────────────────────
+// When the on-screen keyboard opens, scroll the field into the visible strip above
+// it. iOS covers the page without shrinking it, so --kb carries the keyboard's
+// height for the scroll areas' bottom padding (CSS, phone block in ui.css).
+(function () {
+    const vv = window.visualViewport;
+    const narrow = () => window.matchMedia('(max-width: 760px)').matches;
+    const isField = el => el && /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName) && !/^(checkbox|radio|range|color|button)$/.test(el.type);
+    let timer = 0;
+    function reveal() {
+        clearTimeout(timer);
+        timer = setTimeout(() => {
+            const el = document.activeElement;
+            if (!narrow() || !isField(el)) return;
+            const sc = el.closest('.fields-scroll, .entry-scroll, .sidebar-files');
+            if (!sc) return;
+            const box = sc.getBoundingClientRect(), r = el.getBoundingClientRect();
+            const bar = document.getElementById('insertBar');
+            const floor = (vv ? vv.offsetTop + vv.height : window.innerHeight) - (bar && !bar.hidden ? bar.offsetHeight : 0);
+            const top = box.top, bottom = Math.min(box.bottom, floor);
+            if (r.top >= top + 8 && r.bottom <= bottom - 8) return;
+            sc.scrollBy({ top: r.top + r.height / 2 - (top + bottom) / 2, behavior: 'smooth' });
+        }, 250);
+    }
+    document.addEventListener('focusin', reveal);
+    if (vv) {
+        const pad = () => document.documentElement.style.setProperty('--kb', Math.max(0, window.innerHeight - vv.height - vv.offsetTop) + 'px');
+        vv.addEventListener('resize', () => { pad(); reveal(); });
+        vv.addEventListener('scroll', pad);
+        pad();
+    }
+})();

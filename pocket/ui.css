@@ -331,3 +331,64 @@ body.kb-open #mobBottom, body.kb-open .fab-new { display: none !important; }
     .pki-cols { grid-template-columns: 1fr; }
     .pki-detail { padding-left: var(--sp-2); }
 }
+
+/* ── Phone comfort pass (below 760px) ──
+   Every editor on a phone: nothing wider than the screen, fields you can type in,
+   buttons you can hit with a thumb. Desktop is untouched. */
+@media (max-width: 760px) {
+    :root { --fs-sm: 14px; }
+
+    /* Fields are 16px so iOS does not zoom the page on focus (wins over each editor's own size) */
+    body :is(input, select, textarea):not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]) { font-size: 16px; }
+    #fieldEditor #rawFileText { font-size: 16px !important; white-space: pre-wrap !important; overflow-wrap: anywhere; }
+
+    /* Entry header: title and arrows share a row, the issues pill drops under; it scrolls with the page */
+    .field-editor-header.sheet-header { flex-wrap: nowrap; position: static; max-width: 100%; }
+    .sh-head-row { flex-wrap: wrap; gap: var(--sp-1) var(--sp-2); min-width: 0; max-width: 100%; }
+    .sh-head-row .sh-title { flex: 1 1 130px; }
+    .sh-head-row .sh-issues { order: 3; min-height: 40px; }
+    .sh-nav { gap: 0; }
+    .sh-nav .btn-icon { min-width: 40px; width: 40px; padding: 0; }
+    .sh-pos { min-width: 40px; }
+
+    /* Small controls get a thumb-sized hit area without changing how they look */
+    .sh-x { position: relative; }
+    .sh-x::after, .sh-toggle::after { content: ''; position: absolute; inset: -14px -10px; }
+    .sh-toggle::after { inset: -9px -4px; }
+    .sh-fold { min-width: 40px; min-height: 40px; align-items: center; justify-content: center; }
+    .sh-group-head { min-height: 40px; padding: 4px var(--sp-2); }
+    .te-remove, .ench-remove, .extra-feature-delete, button.loot-minus, .gt-btn { min-width: 40px; min-height: 40px; display: inline-flex; align-items: center; justify-content: center; }
+    #fieldEditor input[type="color"] { height: 44px !important; width: 52px !important; }
+    .te-add-btn, .ench-add-btn, .te-add-chip { min-height: 40px; padding-left: var(--sp-4); padding-right: var(--sp-4); }
+    .te-row-input, .ench-row-input, .gt-input { min-height: 40px; }
+
+    /* Generator chip lists flow down the page (no little scroll boxes inside the scroll), two to a row */
+    .te-chips, .te-chips.te-chips--scroll { max-height: none; overflow: visible; }
+    .te-chip { flex: 1 1 140px; min-width: 0; }
+    .te-chip-input, .ench-chip-input { flex: 1; min-width: 0; max-width: none; width: 100%; min-height: 40px; }
+    .te-row-input.te-input--xs { max-width: 64px; flex-basis: 64px; }
+    /* Rows with two number boxes (tier + weight): the name gets a line of its own */
+    .te-row:has(.te-input--xs ~ .te-input--xs) { flex-wrap: wrap; }
+    .te-row:has(.te-input--xs ~ .te-input--xs) > .te-row-input:first-child { flex: 1 1 100%; }
+    .te-rows:has(.te-input--xs ~ .te-input--xs) > .te-col-header { display: none; }
+    .ench-row-input { min-width: 0; }
+    .ench-chip { flex: 1 1 140px; min-width: 0; }
+    /* Enchanted effects: name and remove on one line, the long text under them */
+    .ench-row:has(.ench-row-input--prefix) { flex-wrap: wrap; }
+    .ench-row-input--prefix { flex: 1 1 0; min-width: 0; }
+    .ench-row:has(.ench-row-input--prefix) > .ench-row-input:not(.ench-row-input--prefix) { order: 3; flex: 1 1 100%; }
+
+    /* iOS: the keyboard covers the page without shrinking it (mobile.js sets --kb), so the last field can still scroll clear */
+    .fields-scroll { padding-bottom: calc(var(--sp-8) + var(--kb, 0px)); }
+    .entry-scroll { padding-bottom: calc(120px + var(--kb, 0px)); }
+
+    /* Keyboard up while typing prose: give the text the whole strip, the header comes back after */
+    body.kb-open .field-editor > .sheet-header { display: none; }
+    .sh-head-row .sh-title { min-height: var(--tap); }
+
+    /* One-column grids must be allowed to shrink below their inputs' natural width */
+    .generic-field-grid, .ench-rows--grid, .te-rows, .fd-grid, .fd-grid.fd-grid-wide { grid-template-columns: minmax(0, 1fr); }
+
+    /* Monster movement: two speeds a row, so each box has room for its number */
+    .movement-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

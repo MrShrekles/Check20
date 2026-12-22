@@ -170,7 +170,8 @@ registerEditor('surge', {
         tmRegister('surge', renderSurgeTable);
         tmOnLoad('surge');
         // A roll table is a grid first and a record set second - open it as one.
-        tmOpenInTableMode('surge');
+        // On a phone the grid is too wide to use: open the list and the form instead.
+        if (!window.matchMedia('(max-width: 760px)').matches) tmOpenInTableMode('surge');
     },
 
     render: (entry, idx) => `

@@ -34,6 +34,21 @@
   --padding: 8px;
 }
 
+/* Forge Pocket adds tokens.css to this page, and its legacy aliases (--dark, --gold, --white,
+   --cream, --text-cream ...) would repaint this red palette in the system theme: dark text on
+   dark cards in light mode. Pin the page's own values; the doubled :root outranks the tokens.
+   With no tokens.css (the PC Forge) these are the same values as above, so nothing changes. */
+html:root:root {
+  color-scheme: dark;
+  --dark: #1a0e0e;
+  --gold: goldenrod;
+  --cream: #d9b382;
+  --white: whitesmoke;
+  --text-cream: #f0e5c5;
+  --border-radius: 8px;
+  --box-shadow: 0 2px 6px rgba(0,0,0,0.6);
+}
+
 /* ── Reset / Base ─────────────────────────────────────── */
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -776,3 +791,67 @@ body {
 }
 .mf-dialog-text { font-size: 0.85rem; color: var(--text-cream); opacity: 0.8; }
 .mf-dialog-actions { display: flex; gap: 8px; justify-content: flex-end; }
+
+/* ── Phone (below 760px): the Monster Forge in one narrow column ──────────────
+   Same controls, thumb-sized; nothing wider than the screen. Desktop is untouched. */
+@media (max-width: 760px) {
+  /* Top bar: back, the two tabs, the save light - one row, no wordmark (Pocket's bar says where you are) */
+  .mf-topbar { height: 48px; }
+  .mf-brand { display: none; }
+  .mf-tabs { flex: 1; }
+  .mf-tab { flex: 1; padding: 0 8px; font-size: 0.95rem; }
+  .mf-topbar-right { margin-left: 0; order: -1; gap: 8px; padding: 0 8px 0 4px; }
+  .mf-back { min-width: 44px; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; font-size: 1rem; opacity: 0.9; }
+  .mf-save-text { display: none; }
+  .mf-save-dot { margin-right: 0; width: 10px; height: 10px; }
+
+  /* Filters scroll with the list (three sticky rows would eat the screen) */
+  .mf-filterbar { position: static; padding: 8px 10px; gap: 8px; }
+  .mf-filterbar input[type="text"] { flex: 1 1 100%; min-width: 0; }
+  .mf-filterbar select { flex: 1 1 40%; min-width: 0; }
+  .mf-filterbar input[type="text"], .mf-filterbar select, .mf-compose-bar select { min-height: 44px; font-size: 16px; }
+  .mf-type-pills { flex: 1 1 auto; gap: 6px; }
+  .mf-type-pill { flex: 1; min-height: 44px; padding: 0 14px; font-size: 0.85rem; }
+  .mf-filterbar-right { margin-left: 0; flex: 1 1 100%; }
+  .mf-filterbar-right .mf-btn { flex: 1; }
+  .mf-btn { min-height: 44px; padding: 0 16px; font-size: 1rem; }
+  .mf-compose-bar select { flex: 1 1 100%; }
+  .mf-compose-sep { display: none; }
+
+  /* List rows: bigger names and tags, whole row head is the tap target */
+  .mf-list { padding: 8px 8px 40px; }
+  .spell-row-head { min-height: 48px; padding: 6px 10px; gap: 8px; }
+  .spell-row-name { font-size: 1rem; flex-shrink: 1; min-width: 0; }
+  .mb-tag, .forge-type-pill, .origin-tag { font-size: 0.75rem; padding: 2px 6px; }
+  .mb-tag { flex-shrink: 1; min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
+  .mf-group-header { font-size: 0.8rem; }
+
+  /* Detail form: one column, 16px fields, readable labels */
+  .forge-detail { padding: 10px; }
+  .fd-grid, .fd-grid.fd-grid-wide { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .fd-label, .fd-move-label { font-size: 0.78rem; opacity: 0.9; }
+  .fd-section { font-size: 0.8rem; opacity: 0.9; }
+  .forge-detail input[type="text"], .forge-detail input[type="number"], .forge-detail select, .forge-detail textarea,
+  .forge-detail .fd-name-input { font-size: 16px; min-height: 44px; padding: 6px 10px; }
+  .forge-detail textarea { min-height: 72px; }
+  .fd-move-row { gap: 10px 14px; }
+  .fd-move-cell { min-width: 0; flex: 1 1 130px; }
+  .fd-stepper { width: 100%; }
+  .fd-step-btn { width: 44px; height: 44px; font-size: 1.3rem; }
+  .fd-stepper input[type="number"] { width: auto; flex: 1; min-width: 0; height: 44px; padding: 2px; }
+  .fd-attack-row { grid-template-columns: 1fr 1fr; }
+  .fd-attack-label { grid-column: 1 / -1; }
+  .fd-feature-top { grid-template-columns: 1fr 1fr 44px; }
+  .fd-feature-top > :first-child { grid-column: 1 / -1; }
+  .fd-feature-top input, .fd-feature-top select, .fd-feature textarea { font-size: 16px; }
+  .fd-feat-del { min-width: 44px; min-height: 44px; font-size: 1.2rem; opacity: 0.8; }
+  .fd-feat-add, .fd-row-actions .mf-btn { min-height: 44px; font-size: 1rem; padding: 0 16px; }
+  .fd-attack-toggle { display: flex; font-size: 0.85rem; opacity: 0.9; }
+  .fd-pl-row { gap: 10px; }
+
+  /* Compose preview and toasts */
+  .mf-preview-card { padding: 10px; }
+  .mf-preview-actions .mf-btn { flex: 1; }
+  .mf-toast-container { left: 8px; right: 8px; bottom: calc(12px + env(safe-area-inset-bottom)); }
+  .mf-dialog { max-width: 94vw; }
+}
