@@ -113,6 +113,11 @@ What the user has ruled, one line each, with where the rule lives in code. Read 
 - Monster attack names may repeat across monsters (2026-11-28): the same name on the same body plan is familiar and quick for a Narrator. Do not rename for variety. The 2026-11-28 rename (N/monsterbase-attacks.md) stays, but is not a pattern to repeat.
 - Body parts (2026-12-19): every demon breaks apart when slain into one Demon Part (Narrator picks the part); Zombie and Ghoul into an Undead Part; Skeleton, Vampire, Ghost and Lich keep their own death mechanics. An Imp is a Demon Hand that survived and grew back. Felled Awakened Trees and Treants drop Saplings. Data: `data/monsterbook.json` (Breaks Apart, Felled).
 - The Fey has moved on (2026-12-19): the Fey realm is no longer the fey's home but an excavation site for corporations. Leftover fey (pixies, fairies) remain.
+- Monster base speed is 30 ft. A monster only has 0 movement if a feature says why (2026-12-22).
+- Rarity is for lore. It does not measure strength (2026-12-22).
+- Monsters will be sorted by Origin + Role + Biome, each its own field, never a tags list. Role and biome are not assigned yet; do not add them (2026-12-22).
+- PL is a dial. A PL 3 or PL 20 Skeleton is the same stat block with the PL changed, not a new entry (2026-12-22).
+- Chainbinder summons belong to a player class. Short lore and repeated features are on purpose (2026-12-22).
 
 ## Loyalty (2026-11-28; draft docs/plans/loyalty-draft.md, spec S16)
 - The Loyalty tab is laid out as the user drew it (2026-12-01): the rules collapsed on top (scene ideas inside, read, never rolled), Party rows of name, - n +, note (added from the room's players by autocomplete, showing character and player), Contacts rows of name, type (NPC, Monster, Business, Faction, Other), - n +, location, origin, note. No Gain, Spend or Scene buttons: a step up is the rest's one gain, and no tick marks it. Rally, Got Your Back and Call in a Favor have no buttons anywhere (2026-12-01): they are actions in the rules, used like any other. `scripts/check20/sheet/sections/loyalty.js`.

@@ -497,7 +497,7 @@
     "environment": "Prime, Fey, Dreamsea, Void, Ordealis, Eclipse",
     "behavior": "Mindless",
     "description": "",
-    "lore": "Most creatures have bones, and many powerful mages and magical effects can cause skeletons to return and serve a great power.",
+    "lore": "Ask ten morticians why the dead get up and you'll hear ten answers. A curse, a bad batch of tonic, a debt nobody settled. The reason stops mattering once they're standing. Whoever they were is gone, and what's left is hungry. Most folks can't tell the difference before noon.",
     "motivation": "brainz...",
     "walk": 20,
     "fly": 0,
@@ -1276,10 +1276,10 @@
         "damage": "Impact"
       },
       {
-        "name": "Mundane Protection",
+        "name": "Thick Hide",
         "type": "Passive",
         "range": "",
-        "effect": "Damage from non-nature origin or silvered weapons deals half damage.",
+        "effect": "Armor 5. Armor is repaired, never healed.",
         "duration": "",
         "damage": ""
       },
@@ -1597,7 +1597,7 @@
     "pl": 6,
     "check_physical": 1,
     "check_mental": 5,
-    "walk": 0,
+    "walk": 50,
     "fly": 0,
     "swim": 0,
     "climb": 0,
@@ -1832,7 +1832,7 @@
     "check_physical": 0,
     "check_mental": 6,
     "walk": 0,
-    "fly": 0,
+    "fly": 30,
     "swim": 0,
     "climb": 0,
     "feature_name": "Ethereal Shift",
@@ -1940,10 +1940,10 @@
       },
       {
         "name": "Unsettling",
-        "type": "Passive",
-        "range": "",
-        "effect": "the clown contorts their body in unnatural ways, attacks against the clown have -2 to hit",
-        "duration": "",
+        "type": "Action",
+        "range": "Self",
+        "effect": "As an Action, contort your body in unnatural ways. Until the end of your next turn, attacks against you have Disadvantage.",
+        "duration": "Until end of your next turn",
         "damage": ""
       },
       {
@@ -7124,14 +7124,6 @@
         "effect": "You always know the direction of creatures that manipulated time, rerolled checks, or returned from death within the last day.",
         "duration": "",
         "damage": ""
-      },
-      {
-        "name": "Broken Sequence",
-        "type": "Passive",
-        "range": "",
-        "effect": "Creatures attacking you twice in one combat suffer disadvantage on the second attack.",
-        "duration": "",
-        "damage": ""
       }
     ],
     "art": "",
@@ -7552,7 +7544,7 @@
   {
     "name": "Shadow Beast",
     "_group": "Eclipse",
-    "origin": "Nature",
+    "origin": "Death",
     "size": "Medium",
     "rarity": "uncommon",
     "environment": "Eclipse",
@@ -8020,7 +8012,7 @@
     "pl": 6,
     "check_physical": 3,
     "check_mental": 3,
-    "walk": 0,
+    "walk": 30,
     "fly": 0,
     "swim": 0,
     "climb": 0,
@@ -8244,10 +8236,10 @@
       "damage_type": "Slashing"
     },
     "ranged_attack": {
-      "name": "Breath Attack",
-      "equipped": true,
-      "damage": "1d6",
-      "damage_type": "Fire"
+      "name": "",
+      "equipped": false,
+      "damage": "",
+      "damage_type": ""
     },
     "spell": {
       "name": "",
@@ -8271,6 +8263,14 @@
         "effect": "As an action creatures within reach make an Agility check and take [[3d6]] slashing damage, or half as much per success.",
         "duration": "",
         "damage": "Impact"
+      },
+      {
+        "name": "Breath Attack",
+        "type": "Action",
+        "range": "Short",
+        "effect": "As an Action, breathe fire in a short range cone. Each creature in the cone makes an Agility check and takes [[2d6]] Fire damage, or half as much per success.",
+        "duration": "",
+        "damage": "Fire"
       },
       {
         "name": "Dragon Bite",
@@ -11868,13 +11868,41 @@
         "size": "Medium",
         "origin": "Death",
         "damage_type": "Eclipse",
+        "look": "A lean black wolf with a bare skull for a head. Pale ghostly flame burns in the eye sockets and trails behind it when it runs.",
+        "description": "A lean black wolf with a bare skull for a head. Pale ghostly flame burns in the eye sockets and trails behind it when it runs.",
+        "lore": "No wolf died to make one. A necromancer calls the shape of a wolf, sets a skull on it and lights the eyes. One flame is split across the whole pack. Put one out and the rest burn brighter. Old hunters teach one rule: never turn your back on the last one.",
+        "motivation": "Run down whatever flees",
         "features": [
           {
-            "name": "Undeath",
+            "name": "Undead Resilience",
+            "type": "Passive",
+            "range": "Self",
+            "effect": "Immune to Eclipse damage.",
+            "duration": "",
+            "damage": ""
+          },
+          {
+            "name": "Lungless",
             "type": "Passive",
             "range": "",
-            "effect": "Immune to Eclipse damage. Does not breathe, eat or sleep.",
+            "effect": "Immune to the Coughing condition. Does not need to breathe.",
             "duration": "",
+            "damage": ""
+          },
+          {
+            "name": "Shared Flame",
+            "type": "Special",
+            "range": "Short",
+            "effect": "When another Grave Hound within short range is destroyed, gain 1 PL until the end of combat. Add the point to Physical.",
+            "duration": "Until end of combat",
+            "damage": ""
+          },
+          {
+            "name": "Grave Howl",
+            "type": "Action",
+            "range": "Short",
+            "effect": "Each enemy within short range makes a Spirit check or gains the Fear condition until the end of its next turn.",
+            "duration": "Until end of its next turn",
             "damage": ""
           }
         ],
