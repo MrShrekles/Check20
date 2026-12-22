@@ -212,7 +212,7 @@ textarea.field-input { font-family: var(--font); font-size: var(--fs-md); line-h
     .fab-new:disabled { opacity: 0.4; }
 
     /* Entry list as cards; search and group chips stay put while the list scrolls */
-    .sidebar { background: var(--surface-0); }
+    .sidebar { width: 100%; background: var(--surface-0); }
     .sidebar-panel-entries .sidebar-header { position: sticky; top: 0; z-index: 3; background: var(--surface-0); padding: var(--sp-3) var(--sp-3) var(--sp-2); }
     .group-select { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 calc(var(--sp-3) * -1); padding: 0 var(--sp-3); }
     .group-select::-webkit-scrollbar { display: none; }
@@ -264,16 +264,70 @@ body.kb-open #mobBottom, body.kb-open .fab-new { display: none !important; }
 .dash-continue-name { font-size: var(--fs-lg); font-weight: 700; flex: 1; min-width: 0; }
 .dash-continue .ic { color: var(--text-2); }
 
-/* ── Pocket inbox (pocket-inbox.js): phone changes waiting to be applied ── */
+/* ── Pocket inbox (pocket-inbox.js) ── */
 .pki-overlay { position: fixed; inset: 0; z-index: 300; display: flex; align-items: center; justify-content: center; background: rgba(0, 0, 0, 0.6); }
-.pki-box { width: min(720px, 96vw); max-height: 88dvh; overflow-y: auto; padding: var(--sp-4); background: var(--surface-1); border: 1px solid var(--line); border-radius: var(--r-lg); box-shadow: var(--shadow-2); color: var(--text); }
+.pki-box { width: min(860px, 96vw); max-height: 90dvh; overflow-y: auto; padding: var(--sp-4); background: var(--surface-1); border: 1px solid var(--line); border-radius: var(--r-lg); box-shadow: var(--shadow-2); color: var(--text); outline: none; }
 .pki-title { font-family: var(--font-brand); font-size: var(--fs-lg); color: var(--accent); }
 .pki-head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); margin: var(--sp-2) 0; }
 .pki-head .pki-title { flex: 1; }
-.pki-file { margin-top: var(--sp-3); padding-top: var(--sp-2); border-top: 1px solid var(--line); }
-.pki-row { display: grid; grid-template-columns: 80px 1fr auto; gap: var(--sp-2); align-items: center; padding: var(--sp-1) 0; font-size: var(--fs-sm); }
-.pki-pick { display: flex; gap: var(--sp-3); }
+.pki-box :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.pki-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .pki-dim, .pki-there { color: var(--text-3); }
 .pki-clash { color: var(--warn); }
-.pki-row.pki-clash span:first-child { color: var(--warn); }
 .pki-msg { color: var(--warn); }
+.pki-none { color: var(--text-3); font-style: italic; }
+.pki-account { padding-bottom: var(--sp-2); border-bottom: 1px solid var(--line); }
+.pki-account .pki-dim { flex: 1; }
+.pki-note { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2); margin: var(--sp-2) 0; padding: var(--sp-2) var(--sp-3); border-radius: var(--r-md); }
+.pki-note-ok { background: color-mix(in srgb, var(--ok) 14%, transparent); border: 1px solid color-mix(in srgb, var(--ok) 45%, transparent); color: var(--text); }
+.pki-electron { margin: var(--sp-3) 0; padding: var(--sp-3); border: 1px solid color-mix(in srgb, var(--warn) 55%, transparent); border-radius: var(--r-md); background: color-mix(in srgb, var(--warn) 10%, transparent); }
+.pki-electron p { margin: var(--sp-1) 0 var(--sp-2); color: var(--text-2); font-size: var(--fs-sm); }
+.pki-electron code { color: var(--accent); }
+.pki-summary { margin: var(--sp-3) 0; padding: var(--sp-3); border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface-2); }
+.pki-sumtext { font-size: var(--fs-md); font-weight: 700; color: var(--text); }
+.pki-empty { text-align: center; padding: var(--sp-8) var(--sp-4); }
+.pki-empty h3 { margin: var(--sp-2) 0; font-size: var(--fs-lg); color: var(--text); }
+.pki-empty p { margin: 0 auto; max-width: 36ch; color: var(--text-2); }
+.pki-empty-mark { width: 56px; height: 56px; margin: 0 auto; display: grid; place-items: center; border-radius: 50%; font-size: var(--fs-xl); color: var(--ok); background: color-mix(in srgb, var(--ok) 16%, transparent); border: 1px solid color-mix(in srgb, var(--ok) 45%, transparent); }
+.pki-file { margin-top: var(--sp-3); padding-top: var(--sp-2); border-top: 1px solid var(--line); }
+.pki-fname-big { font-size: var(--fs-md); color: var(--text); }
+.pki-chips { display: flex; gap: var(--sp-1); flex-wrap: wrap; }
+.pki-chip { padding: 1px var(--sp-2); border-radius: 999px; font-size: var(--fs-sm); color: var(--text-2); background: var(--surface-2); border: 1px solid var(--line); }
+.pki-chip-ok { color: var(--ok); border-color: color-mix(in srgb, var(--ok) 45%, transparent); }
+.pki-chip-warn { color: var(--warn); border-color: color-mix(in srgb, var(--warn) 55%, transparent); }
+.pki-foot { margin-top: var(--sp-3); }
+.pki-row { border-radius: var(--r-md); font-size: var(--fs-sm); }
+.pki-row + .pki-row { margin-top: 2px; }
+.pki-row.pki-open { background: var(--surface-2); }
+.pki-rowhead { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); padding: 2px var(--sp-1); }
+.pki-toggle { flex: 1 1 14rem; min-width: 0; display: flex; align-items: center; gap: var(--sp-2); padding: var(--sp-2); border: 0; border-radius: var(--r-sm); background: transparent; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.pki-toggle:hover { background: color-mix(in srgb, var(--accent) 10%, transparent); }
+.pki-chev { flex: none; width: 0; height: 0; border-left: 6px solid var(--text-3); border-top: 5px solid transparent; border-bottom: 5px solid transparent; transition: transform 0.12s; }
+.pki-open .pki-chev { transform: rotate(90deg); }
+.pki-op { flex: none; min-width: 5.5em; font-weight: 700; color: var(--text-2); }
+.pki-op-insert { color: var(--ok); }
+.pki-op-delete { color: var(--danger); }
+.pki-s-clash .pki-op { color: var(--warn); }
+.pki-name { flex: 0 1 auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pki-hint { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-3); }
+.pki-state { color: var(--text-3); padding-right: var(--sp-2); }
+.pki-state-fits { color: var(--ok); }
+.pki-pick { display: flex; flex-wrap: wrap; gap: var(--sp-3); margin: 0; padding: 0 var(--sp-2); border: 0; }
+.pki-pick label { display: inline-flex; align-items: center; gap: var(--sp-1); cursor: pointer; }
+.pki-detail { padding: var(--sp-1) var(--sp-3) var(--sp-3) calc(var(--sp-3) + 14px); }
+.pki-detail > p { margin: var(--sp-1) 0 var(--sp-2); }
+.pki-field { margin: var(--sp-2) 0; }
+.pki-fname { font-weight: 700; color: var(--text-2); margin-bottom: 2px; }
+.pki-tag { margin-left: var(--sp-1); padding: 0 var(--sp-2); border-radius: 999px; font-weight: 400; font-size: 12px; color: var(--text-3); border: 1px solid var(--line); }
+.pki-tag-warn { color: var(--warn); border-color: color-mix(in srgb, var(--warn) 55%, transparent); }
+.pki-val { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 14rem; overflow-y: auto; padding: var(--sp-2); border-radius: var(--r-sm); background: var(--surface-0); color: var(--text); line-height: 1.45; }
+.pki-add { text-decoration: none; color: var(--text); background: color-mix(in srgb, var(--ok) 28%, transparent); border-radius: 3px; }
+.pki-del { color: var(--text-2); background: color-mix(in srgb, var(--danger) 26%, transparent); border-radius: 3px; text-decoration: line-through; }
+.pki-cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-2); }
+.pki-colh { margin-bottom: 2px; font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-3); }
+.pki-moved .pki-val { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 50%, transparent); }
+.pki-conflict > .pki-fname { color: var(--warn); }
+@media (max-width: 640px) {
+    .pki-cols { grid-template-columns: 1fr; }
+    .pki-detail { padding-left: var(--sp-2); }
+}

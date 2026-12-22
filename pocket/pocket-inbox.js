@@ -4,18 +4,25 @@
 // Pocket keeps each file's changes as entry operations (entry-keys.js computeOps)
 // against the published file, in Firestore under users/{uid}/forgePocket/{file}, or
 // as a downloaded file. Here each change is tried on its own against the file as
-// it is now (POST /api/file/:name/ops?dry=1, which changes nothing):
+// it is now (the PC copy):
 //   - fits: it applies as is;
 //   - already there: the PC has it (applied before, or made the same way), skipped;
 //   - clash: the entry also changed on the PC. Pick "Keep PC" (the default) or
-//     "Use phone", which puts the phone's copy over the PC's.
-// Apply writes them in one save (backups and autocommit as usual), then clears the
-// draft, so the phone clears its copy at its next sign-in.
+//     "Use phone" (the phone's copy over the PC's). When the two sides changed
+//     different fields, "Merge both" keeps the PC's changes and adds the phone's.
+// Every change opens up to show exactly which fields moved: a word diff for text,
+// and for a clash three columns (published, PC now, phone).
+// Apply writes them in one save per file (backups and autocommit as usual), then
+// clears the draft, so the phone clears its copy at its next sign-in.
 // Firebase loads only when the inbox is used, never at start-up.
+//
+// The pure helpers (wordDiff, fieldDiff, threeWay, mergeEntry, opsFor, summarize)
+// are on window.PocketInbox and tested in test/pocket-inbox.test.js.
 (function () {
     'use strict';
     const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
     const SEEN = 'forgePocketUsed';
+    const LOCAL_URL = 'http://localhost:3000';
     let arcP = null;
 
     function arc() {
@@ -32,7 +39,8 @@
         return snap.docs.map(d => { const r = d.data(); return { file: d.id, ops: JSON.parse(r.ops || '[]'), at: r.updatedMs || 0, built: r.built || 0, remote: true }; });
     }
 
-    // One change against the file as it is now: fits, already there, or clash.
+    // ── Judging: one change against the file as it is now ────────────────────
+    // fits, already there, or clash.
     function judge(op, byKey) {
         const cur = byKey.get(op.key);
         const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
@@ -53,50 +61,360 @@
         return { op: 'set', key: op.key, name: op.name, entry: op.entry, before: JSON.stringify(cur) };
     }
 
+    // ── Diff helpers (pure, no dependencies) ─────────────────────────────────
+    const isObj = v => v !== null && typeof v === 'object' && !Array.isArray(v);
+    const hasOwn = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
+    const sameJson = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+
+    // A value as readable text: strings as they are, short values compact, long
+    // objects and arrays spread over lines so a line diff reads well.
+    function fmt(v) {
+        if (v === undefined) return '';
+        if (typeof v === 'string') return v;
+        if (v === null || typeof v !== 'object') return String(v);
+        const c = JSON.stringify(v);
+        return c.length > 60 ? JSON.stringify(v, null, 2) : c;
+    }
+
+    // Word-level diff of two strings: [{t:'same'|'del'|'add', s}]. Whitespace stays
+    // with the words, a changed run comes out as one del then one add.
+    function wordDiff(a, b) {
+        const tok = s => String(s ?? '').match(/\s+|\S+/g) || [];
+        const x = tok(a), y = tok(b);
+        let s = 0;
+        while (s < x.length && s < y.length && x[s] === y[s]) s++;
+        let ex = x.length, ey = y.length;
+        while (ex > s && ey > s && x[ex - 1] === y[ey - 1]) { ex--; ey--; }
+        const A = x.slice(s, ex), B = y.slice(s, ey);
+        const raw = [];
+        if (s) raw.push({ t: 'same', s: x.slice(0, s).join('') });
+        if (!A.length || !B.length || A.length * B.length > 4e6) {
+            // Pure insert or delete, or too big to align: treat the middle as replaced.
+            if (A.length) raw.push({ t: 'del', s: A.join('') });
+            if (B.length) raw.push({ t: 'add', s: B.join('') });
+        } else {
+            const n = A.length, m = B.length, w = m + 1;
+            const L = new Uint32Array((n + 1) * w);
+            for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--)
+                L[i * w + j] = A[i] === B[j] ? L[(i + 1) * w + j + 1] + 1 : Math.max(L[(i + 1) * w + j], L[i * w + j + 1]);
+            let i = 0, j = 0;
+            while (i < n && j < m) {
+                if (A[i] === B[j]) { raw.push({ t: 'same', s: A[i] }); i++; j++; }
+                else if (L[(i + 1) * w + j] >= L[i * w + j + 1]) raw.push({ t: 'del', s: A[i++] });
+                else raw.push({ t: 'add', s: B[j++] });
+            }
+            while (i < n) raw.push({ t: 'del', s: A[i++] });
+            while (j < m) raw.push({ t: 'add', s: B[j++] });
+        }
+        if (ex < x.length) raw.push({ t: 'same', s: x.slice(ex).join('') });
+        // Fold: a lone space between two changes belongs to the change.
+        const out = [];
+        let del = '', add = '';
+        const flush = () => { if (del) out.push({ t: 'del', s: del }); if (add) out.push({ t: 'add', s: add }); del = add = ''; };
+        for (let k = 0; k < raw.length; k++) {
+            const p = raw[k];
+            if (p.t === 'same') {
+                const next = raw[k + 1];
+                if ((del || add) && /^\s+$/.test(p.s) && next && next.t !== 'same') { del += p.s; add += p.s; continue; }
+                flush();
+                const last = out[out.length - 1];
+                if (last && last.t === 'same') last.s += p.s; else out.push({ t: 'same', s: p.s });
+            } else if (p.t === 'del') del += p.s;
+            else add += p.s;
+        }
+        flush();
+        return out;
+    }
+
+    // Top-level fields that differ between two entries:
+    // [{field, kind:'added'|'removed'|'changed', a, b}], a's field order first.
+    function fieldDiff(a, b) {
+        a = isObj(a) ? a : {}; b = isObj(b) ? b : {};
+        const keys = Object.keys(a);
+        for (const k of Object.keys(b)) if (!hasOwn(a, k)) keys.push(k);
+        const out = [];
+        for (const k of keys) {
+            const ha = hasOwn(a, k), hb = hasOwn(b, k);
+            if (ha && hb && sameJson(a[k], b[k])) continue;
+            out.push({ field: k, kind: !ha ? 'added' : !hb ? 'removed' : 'changed', a: a[k], b: b[k] });
+        }
+        return out;
+    }
+
+    // Published (before), PC now, and phone side by side, only for fields where any
+    // of them moved. conflict: both sides changed it, and not to the same thing.
+    function threeWay(before, pc, phone) {
+        before = isObj(before) ? before : {}; pc = isObj(pc) ? pc : {}; phone = isObj(phone) ? phone : {};
+        const keys = Object.keys(before);
+        for (const o of [pc, phone]) for (const k of Object.keys(o)) if (!keys.includes(k)) keys.push(k);
+        const out = [];
+        for (const k of keys) {
+            const pcChanged = hasOwn(before, k) !== hasOwn(pc, k) || !sameJson(before[k], pc[k]);
+            const phoneChanged = hasOwn(before, k) !== hasOwn(phone, k) || !sameJson(before[k], phone[k]);
+            if (!pcChanged && !phoneChanged) continue;
+            const agree = hasOwn(pc, k) === hasOwn(phone, k) && sameJson(pc[k], phone[k]);
+            out.push({ field: k, before: before[k], pc: pc[k], phone: phone[k], pcChanged, phoneChanged, agree, conflict: pcChanged && phoneChanged && !agree });
+        }
+        return out;
+    }
+
+    // Keep the PC's entry and add the phone's changes to it (only the fields the
+    // phone moved off the published copy). Null when both changed the same field
+    // to different things: that one needs a real pick.
+    function mergeEntry(before, pc, phone) {
+        if (!isObj(before) || !isObj(pc) || !isObj(phone)) return null;
+        const rows = threeWay(before, pc, phone);
+        if (rows.some(r => r.conflict)) return null;
+        const out = { ...pc };
+        for (const r of rows) {
+            if (!r.phoneChanged) continue;
+            if (hasOwn(phone, r.field)) out[r.field] = phone[r.field]; else delete out[r.field];
+        }
+        return out;
+    }
+
+    // ── Rows, picks and the ops to send ──────────────────────────────────────
+    function parseBefore(op) { try { const v = op.before ? JSON.parse(op.before) : undefined; return isObj(v) ? v : undefined; } catch (e) { return undefined; } }
+
+    // Can this clash be merged field by field?
+    function canMerge(r) {
+        return r.state === 'clash' && r.op.op === 'set' && r.cur !== undefined && r.before !== undefined && !!mergeEntry(r.before, r.cur, r.op.entry);
+    }
+
+    // The op a row sends, given its pick. Null when it sends nothing.
+    function opFor(r, byKey) {
+        if (r.state === 'fits') return r.op;
+        if (r.state !== 'clash') return null;
+        if (r.pick === 'phone') return force(r.op, byKey);
+        if (r.pick === 'merge' && canMerge(r)) {
+            const entry = mergeEntry(r.before, r.cur, r.op.entry);
+            return { op: 'set', key: r.op.key, name: r.op.name, entry, before: JSON.stringify(r.cur) };
+        }
+        return null;
+    }
+    function opsFor(rows, byKey) { return rows.map(r => opFor(r, byKey)).filter(Boolean); }
+
+    // Counts across drafts (files with an error are not counted).
+    function summarize(list) {
+        const c = { files: 0, total: 0, fits: 0, there: 0, clash: 0, mergeable: 0 };
+        for (const d of list) {
+            if (d.error || !d.rows) continue;
+            c.files++;
+            for (const r of d.rows) { c.total++; c[r.state === 'fits' ? 'fits' : r.state === 'there' ? 'there' : 'clash']++; if (canMerge(r)) c.mergeable++; }
+        }
+        return c;
+    }
+    function summaryText(c) {
+        if (!c.total) return 'Nothing waiting from your phone';
+        const parts = [`${c.total} change${c.total === 1 ? '' : 's'} from your phone`];
+        if (c.fits) parts.push(`${c.fits} fit`);
+        if (c.there) parts.push(`${c.there} already there`);
+        if (c.clash) parts.push(`${c.clash} need${c.clash === 1 ? 's' : ''} a pick`);
+        return parts.join(', ');
+    }
+
     async function review(draft) {
         const r = await fetch('/api/file/' + encodeURIComponent(draft.file));
         if (!r.ok) return { ...draft, error: r.status === 404 ? 'This file is not in the data folder.' : 'Could not read it.' };
         const info = await r.json();
         if (info.readOnly) return { ...draft, error: info.readOnlyReason || 'Read-only.' };
         const byKey = new Map(keyEntries(info.data).map(k => [k.key, k.entry]));
-        const rows = draft.ops.map((op, i) => ({ i, op, state: judge(op, byKey), pick: 'pc' }));
+        const rows = draft.ops.map((op, i) => ({ i, op, state: judge(op, byKey), pick: 'pc', open: false, before: parseBefore(op), cur: byKey.get(op.key) }));
         return { ...draft, byKey, rows };
     }
 
+    // ── Drawing ──────────────────────────────────────────────────────────────
     const OP_WORD = { set: 'Changed', insert: 'Added', delete: 'Deleted', reorder: 'Reordered' };
+    const STATE_WORD = { fits: 'applies', there: 'already there', clash: 'needs a pick' };
 
     let drafts = [];
     let overlay = null;
+    let busy = false;
+    let notes = [];
+    let lastFocus = null;
+    let keyHandler = null;
+
+    const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
+    const isElectron = () => typeof navigator !== 'undefined' && /Electron/.test(navigator.userAgent || '');
+    const isSignedIn = () => !!(window.__arc && window.__arc.isSignedIn && window.__arc.isSignedIn());
+
+    function partsHtml(parts, side) {
+        return parts.map(p => {
+            if (p.t === 'same') return esc(p.s);
+            if (p.t === 'del') return side === 'b' ? '' : `<del class="pki-del">${esc(p.s)}</del>`;
+            return side === 'a' ? '' : `<ins class="pki-add">${esc(p.s)}</ins>`;
+        }).join('');
+    }
+    const none = '<span class="pki-none">(none)</span>';
+
+    // One value cell. Shown against `base` when given, so the words that moved glow.
+    function cellHtml(v, base, has = true) {
+        if (!has) return '<span class="pki-none">(removed)</span>';
+        if (v === undefined) return none;
+        const t = fmt(v);
+        if (base === undefined) return t === '' ? none : esc(t);
+        return t === '' ? none : partsHtml(wordDiff(fmt(base), t), 'b');
+    }
+
+    // The fields of one entry, all new (an added entry) or all gone (a deleted one).
+    function whole(entry, kind) {
+        const rows = fieldDiff(kind === 'added' ? {} : entry, kind === 'added' ? entry : {});
+        if (!rows.length) return '<p class="pki-dim">An empty entry.</p>';
+        return rows.map(f => `<div class="pki-field"><div class="pki-fname">${esc(f.field)}</div>
+            <div class="pki-val">${kind === 'added' ? `<ins class="pki-add">${esc(fmt(f.b))}</ins>` : `<del class="pki-del">${esc(fmt(f.a))}</del>`}</div></div>`).join('');
+    }
+
+    // Changed fields, one column, words that moved marked.
+    function inlineFields(a, b) {
+        const rows = fieldDiff(a, b);
+        if (!rows.length) return '<p class="pki-dim">No field differences.</p>';
+        return rows.map(f => {
+            const tag = f.kind === 'added' ? 'new field' : f.kind === 'removed' ? 'removed' : 'changed';
+            const body = f.kind === 'added' ? `<ins class="pki-add">${esc(fmt(f.b))}</ins>`
+                : f.kind === 'removed' ? `<del class="pki-del">${esc(fmt(f.a))}</del>`
+                    : partsHtml(wordDiff(fmt(f.a), fmt(f.b)));
+            return `<div class="pki-field"><div class="pki-fname">${esc(f.field)} <span class="pki-tag">${tag}</span></div><div class="pki-val">${body}</div></div>`;
+        }).join('');
+    }
+
+    function threeHtml(r) {
+        const rows = threeWay(r.before, r.cur, r.op.entry);
+        const anyConflict = rows.some(f => f.conflict);
+        const hint = anyConflict
+            ? 'Some fields changed on both sides. Pick which copy wins.'
+            : 'No field changed on both sides, so Merge both keeps the PC\'s changes and adds the phone\'s.';
+        return `<p class="pki-dim">${hint}</p>` + rows.map(f => {
+            const who = f.conflict ? '<span class="pki-tag pki-tag-warn">both changed</span>'
+                : f.agree ? '<span class="pki-tag">same on both</span>'
+                    : f.pcChanged ? '<span class="pki-tag">PC only</span>' : '<span class="pki-tag">phone only</span>';
+            const bHas = hasOwn(r.before, f.field), cHas = hasOwn(r.cur, f.field), pHas = hasOwn(r.op.entry, f.field);
+            return `<div class="pki-field${f.conflict ? ' pki-conflict' : ''}"><div class="pki-fname">${esc(f.field)} ${who}</div>
+              <div class="pki-cols">
+                <div class="pki-col"><div class="pki-colh">Published</div><div class="pki-val">${bHas ? cellHtml(f.before) : none}</div></div>
+                <div class="pki-col${f.pcChanged ? ' pki-moved' : ''}"><div class="pki-colh">PC now</div><div class="pki-val">${f.pcChanged ? cellHtml(f.pc, bHas ? f.before : '', cHas) : cellHtml(f.pc)}</div></div>
+                <div class="pki-col${f.phoneChanged ? ' pki-moved' : ''}"><div class="pki-colh">Phone</div><div class="pki-val">${f.phoneChanged ? cellHtml(f.phone, bHas ? f.before : '', pHas) : cellHtml(f.phone)}</div></div>
+              </div></div>`;
+        }).join('');
+    }
+
+    function detailHtml(r) {
+        const { op, state, before, cur } = r;
+        if (op.op === 'reorder') return `<p class="pki-dim">${plural((op.keys || []).length, 'entry')} change places. The phone's order is used.</p>`;
+        if (state === 'there') return '<p class="pki-dim">The PC already matches the phone here. Nothing to do.</p>';
+        if (op.op === 'insert') {
+            if (state === 'fits') return '<p class="pki-dim">A new entry from the phone.</p>' + whole(op.entry, 'added');
+            return '<p class="pki-dim">The PC has an entry with this name that is different. Red is the PC copy, green is the phone.</p>' + inlineFields(cur, op.entry);
+        }
+        if (op.op === 'delete') {
+            if (state === 'fits') return '<p class="pki-dim">The phone deleted this entry.</p>' + whole(before, 'removed');
+            return '<p class="pki-dim">The phone deleted this, but the PC changed it since the publish. What the PC changed:</p>' + (before ? inlineFields(before, cur) : '');
+        }
+        // set
+        if (before === undefined) return inlineFields(cur, op.entry);
+        if (state === 'fits') return inlineFields(before, op.entry);
+        return threeHtml(r);
+    }
+
+    function hintFor(r) {
+        const { op, before, cur } = r;
+        if (op.op === 'reorder') return '';
+        if (op.op === 'insert') return r.state === 'clash' ? 'different from the PC copy' : 'new entry';
+        if (op.op === 'delete') return r.state === 'clash' ? 'PC changed it too' : '';
+        if (before === undefined) return '';
+        const names = (r.state === 'clash' ? threeWay(before, cur, op.entry).map(f => f.field) : fieldDiff(before, op.entry).map(f => f.field));
+        return names.length > 3 ? names.slice(0, 3).join(', ') + ` +${names.length - 3}` : names.join(', ');
+    }
+
+    function rowHtml(r, di) {
+        const picks = r.state === 'clash' ? `<fieldset class="pki-pick"><legend class="pki-sr">Pick for ${esc(r.op.name || r.op.key)}</legend>
+            ${[['pc', 'Keep PC'], ['phone', 'Use phone'], ...(canMerge(r) ? [['merge', 'Merge both']] : [])].map(([v, t]) =>
+            `<label><input type="radio" name="pk${di}-${r.i}" data-d="${di}" data-r="${r.i}" value="${v}" ${r.pick === v ? 'checked' : ''}${busy ? ' disabled' : ''}> ${t}</label>`).join('')}</fieldset>`
+            : `<span class="pki-state pki-state-${r.state}">${STATE_WORD[r.state]}</span>`;
+        const hint = hintFor(r);
+        return `<div class="pki-row pki-s-${r.state}${r.open ? ' pki-open' : ''}">
+          <div class="pki-rowhead">
+            <button class="pki-toggle" data-pki="toggle" data-d="${di}" data-r="${r.i}" aria-expanded="${r.open}">
+              <span class="pki-chev" aria-hidden="true"></span>
+              <span class="pki-op pki-op-${r.op.op}">${OP_WORD[r.op.op] || esc(r.op.op)}</span>
+              <span class="pki-name">${esc(r.op.op === 'reorder' ? 'entry order' : (r.op.name || r.op.key))}</span>
+              ${hint ? `<span class="pki-hint">${esc(hint)}</span>` : ''}
+            </button>${picks}
+          </div>
+          ${r.open ? `<div class="pki-detail">${detailHtml(r)}</div>` : ''}
+        </div>`;
+    }
+
+    function applyCount(d) { return opsFor(d.rows, d.byKey).length; }
+    const dis = busy => busy ? ' disabled' : '';
+
+    function fileHtml(d, di) {
+        if (d.error) return `<section class="pki-file"><div class="pki-head"><b>${esc(d.file)}</b> <span class="pki-clash">${esc(d.error)}</span>
+            <button class="btn btn-ghost" data-pki="drop" data-d="${di}"${dis(busy)}>Throw these away</button></div></section>`;
+        const c = summarize([d]);
+        const n = applyCount(d);
+        return `<section class="pki-file">
+          <div class="pki-head"><b class="pki-fname-big">${esc(d.file)}</b>
+            <span class="pki-dim">${esc(plural(c.total, 'change'))}${d.at ? ', ' + esc(new Date(d.at).toLocaleString()) : ''}</span>
+            <span class="pki-chips">${c.fits ? `<span class="pki-chip pki-chip-ok">${c.fits} fit</span>` : ''}${c.there ? `<span class="pki-chip">${c.there} already there</span>` : ''}${c.clash ? `<span class="pki-chip pki-chip-warn">${c.clash} to pick</span>` : ''}</span></div>
+          ${d.rows.map(r => rowHtml(r, di)).join('')}
+          <div class="pki-head pki-foot">
+            <button class="btn btn-green" data-pki="apply" data-d="${di}"${dis(busy)}>${busy ? 'Applying…' : n ? `Apply ${n} to ${esc(d.file)}` : `Clear ${esc(d.file)} (nothing to write)`}</button>
+            ${c.clash ? `<button class="btn btn-ghost" data-pki="pickall" data-d="${di}" data-pick="phone"${dis(busy)}>Use phone for all</button>
+              <button class="btn btn-ghost" data-pki="pickall" data-d="${di}" data-pick="pc"${dis(busy)}>Keep PC for all</button>` : ''}
+            <button class="btn btn-ghost" data-pki="drop" data-d="${di}"${dis(busy)}>Throw these away</button>
+          </div></section>`;
+    }
+
+    function emptyHtml(signedIn) {
+        return `<div class="pki-empty">
+          <div class="pki-empty-mark" aria-hidden="true">&#10003;</div>
+          <h3>${signedIn ? 'All caught up' : 'Nothing here yet'}</h3>
+          <p>${signedIn ? 'No changes are waiting from your phone. Edit in Forge Pocket, then come back and check again.'
+            : 'Sign in to see what you changed on your phone, or import the changes file you downloaded from Pocket.'}</p>
+        </div>`;
+    }
 
     function draw(msg = '') {
-        const signedIn = !!(window.__arc && window.__arc.isSignedIn && window.__arc.isSignedIn());
-        const body = drafts.length ? drafts.map((d, di) => {
-            if (d.error) return `<div class="pki-file"><b>${esc(d.file)}</b> <span class="pki-clash">${esc(d.error)}</span></div>`;
-            const counts = { fits: 0, there: 0, clash: 0 };
-            d.rows.forEach(r => counts[r.state]++);
-            return `<div class="pki-file">
-              <div class="pki-head"><b>${esc(d.file)}</b>
-                <span class="pki-dim">${d.rows.length} change${d.rows.length === 1 ? '' : 's'}${d.at ? ', ' + esc(new Date(d.at).toLocaleString()) : ''}</span>
-                <span class="pki-dim">${counts.fits} fit, ${counts.there} already there${counts.clash ? `, <span class="pki-clash">${counts.clash} clash</span>` : ''}</span></div>
-              ${d.rows.map(r => `<div class="pki-row pki-${r.state}">
-                <span>${OP_WORD[r.op.op] || r.op.op}</span><span>${esc(r.op.op === 'reorder' ? 'entry order' : (r.op.name || r.op.key))}</span>
-                ${r.state === 'clash' ? `<span class="pki-pick">
-                    <label><input type="radio" name="pk${di}-${r.i}" data-d="${di}" data-r="${r.i}" value="pc" ${r.pick === 'pc' ? 'checked' : ''}> Keep PC</label>
-                    <label><input type="radio" name="pk${di}-${r.i}" data-d="${di}" data-r="${r.i}" value="phone" ${r.pick === 'phone' ? 'checked' : ''}> Use phone</label></span>`
-                    : `<span class="pki-dim">${r.state === 'fits' ? 'applies' : 'already there'}</span>`}
-              </div>`).join('')}
-              <div class="pki-head"><button class="btn btn-green" data-pki="apply" data-d="${di}">Apply to ${esc(d.file)}</button>
-                <button class="btn btn-ghost" data-pki="drop" data-d="${di}">Throw these away</button></div>
-            </div>`;
-        }).join('') : '<p>No Pocket changes waiting.</p>';
+        if (!overlay) return;
+        const box = overlay.querySelector('.pki-box');
+        const top = box.scrollTop;
+        const ae = document.activeElement;
+        let sig = null;
+        if (ae && overlay.contains(ae) && ae.dataset) {
+            if (ae.type === 'radio') sig = `input[type=radio][data-d="${ae.dataset.d}"][data-r="${ae.dataset.r}"][value="${ae.value}"]`;
+            else if (ae.dataset.pki) sig = `[data-pki="${ae.dataset.pki}"]` + (ae.dataset.d !== undefined ? `[data-d="${ae.dataset.d}"]` : '') + (ae.dataset.r !== undefined ? `[data-r="${ae.dataset.r}"]` : '') + (ae.dataset.pick ? `[data-pick="${ae.dataset.pick}"]` : '');
+        }
+        const signedIn = isSignedIn();
+        const sum = summarize(drafts);
+        const electronBlock = isElectron() && !signedIn;
+        const account = `<div class="pki-head pki-account">
+            ${signedIn ? `<span class="pki-dim">Signed in as ${esc(window.__arc.user?.email || '')}</span><button class="btn btn-ghost" data-pki="refresh"${dis(busy)}>Check again</button>`
+                : electronBlock ? '' : `<button class="btn btn-green" data-pki="signin"${dis(busy)}>Sign in with Google</button>`}
+            <button class="btn btn-ghost" data-pki="pickfile"${dis(busy)}>Import a file</button>
+            <input type="file" accept=".json,application/json" data-pki="import" hidden>
+          </div>`;
+        const electron = electronBlock ? `<div class="pki-electron" role="note">
+            <b>Google sign-in does not work inside this window.</b>
+            <p>Open <code>${LOCAL_URL}</code> in Chrome and use the Pocket inbox there. Or sign in on your phone, download the changes file from Pocket, and use Import a file here.</p>
+            <button class="btn btn-ghost" data-pki="copyurl">Copy ${LOCAL_URL}</button>
+          </div>` : '';
+        const noteHtml = notes.map(n => `<div class="pki-note pki-note-ok"><span>${esc(n.text)}</span>${n.file ? `<button class="btn btn-ghost" data-pki="openfile" data-f="${esc(n.file)}">Open file</button>` : ''}</div>`).join('');
+        const summary = sum.total ? `<div class="pki-summary" role="status">
+            <div class="pki-sumtext">${esc(summaryText(sum))}</div>
+            <div class="pki-head">
+              ${sum.files ? `<button class="btn btn-green" data-pki="applyall"${dis(busy)}>${busy ? 'Applying…' : sum.files > 1 ? `Apply all ${sum.files} files` : 'Apply all'}</button>` : ''}
+              ${sum.clash ? `<button class="btn btn-ghost" data-pki="pickall" data-pick="phone"${dis(busy)}>Use phone for all</button>
+                <button class="btn btn-ghost" data-pki="pickall" data-pick="pc"${dis(busy)}>Keep PC for all</button>` : ''}
+              ${sum.mergeable ? `<button class="btn btn-ghost" data-pki="pickall" data-pick="merge"${dis(busy)}>Merge both where safe (${sum.mergeable})</button>` : ''}
+            </div></div>` : '';
+        const showEmpty = !drafts.length;
         overlay.querySelector('.pki-body').innerHTML = `
-          ${msg ? `<p class="pki-msg">${esc(msg)}</p>` : ''}
-          <div class="pki-head">
-            ${signedIn ? `<span class="pki-dim">Signed in as ${esc(window.__arc.user?.email || '')}</span><button class="btn btn-ghost" data-pki="refresh">Check again</button>`
-                : '<button class="btn btn-green" data-pki="signin">Sign in with Google</button>'}
-            <label class="btn btn-ghost">Import a file<input type="file" accept=".json,application/json" data-pki="import" hidden></label>
-          </div>
-          ${body}`;
+          ${msg ? `<p class="pki-msg" role="alert">${esc(msg)}</p>` : ''}
+          ${noteHtml}${account}${electron}${summary}
+          ${showEmpty ? emptyHtml(signedIn) : drafts.map(fileHtml).join('')}`;
+        overlay.querySelector('.pki-body').setAttribute('aria-busy', busy ? 'true' : 'false');
+        box.scrollTop = top;
+        if (sig) overlay.querySelector(sig)?.focus();
     }
 
     async function load(msg) {
@@ -113,22 +431,49 @@
         return drafts;
     }
 
-    async function apply(di) {
-        const d = drafts[di];
-        const ops = [];
-        for (const r of d.rows) {
-            if (r.state === 'fits') ops.push(r.op);
-            else if (r.state === 'clash' && r.pick === 'phone') { const f = force(r.op, d.byKey); if (f) ops.push(f); }
-        }
+    // ── Applying ─────────────────────────────────────────────────────────────
+    // One file. Returns {ok, file, n} or {ok:false, msg}.
+    async function applyOne(d) {
+        const ops = opsFor(d.rows, d.byKey);
         if (ops.length) {
             const res = await fetch('/api/file/' + encodeURIComponent(d.file) + '/ops', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ops }) });
             const j = await res.json().catch(() => ({}));
-            if (!res.ok) return load(res.status === 409 && j.names ? `${d.file} changed while this was open (${j.names.slice(0, 3).join(', ')}). Look again and apply.` : 'Could not save: ' + (j.error || res.status));
+            if (!res.ok) return { ok: false, msg: res.status === 409 && j.names ? `${d.file} changed while this was open (${j.names.slice(0, 3).join(', ')}). Look again and apply.` : 'Could not save ' + d.file + ': ' + (j.error || res.status) };
         }
         await clear(d);
-        if (typeof showToast === 'function') showToast(`Pocket: ${ops.length} change${ops.length === 1 ? '' : 's'} applied to ${d.file}`, 'success');
-        if (window.state && state.currentFile === d.file && typeof reloadFile === 'function' && !state.unsaved) reloadFile();
-        return load();
+        return { ok: true, file: d.file, n: ops.length };
+    }
+
+    async function runApply(list) {
+        if (busy || !list.length) return;
+        busy = true; notes = []; draw();
+        const done = [];
+        let msg = '';
+        try {
+            for (const d of list) {
+                const r = await applyOne(d);
+                if (!r.ok) { msg = r.msg; break; }
+                done.push(r);
+            }
+        } catch (e) { msg = 'Could not apply: ' + (e.message || e); }
+        busy = false;
+        const n = done.reduce((t, r) => t + r.n, 0);
+        if (done.length) {
+            const wrote = done.filter(r => r.n);
+            const first = (wrote[0] || done[0]).file;
+            const text = n
+                ? `Pocket: ${plural(n, 'change')} applied` + (wrote.length === 1 ? ` to ${wrote[0].file}` : ` across ${plural(wrote.length, 'file')}`)
+                : `Pocket: nothing to write, ${plural(done.length, 'file')} cleared`;
+            notes = wrote.length ? wrote.map(r => ({ text: `${plural(r.n, 'change')} applied to ${r.file}`, file: r.file })) : [{ text }];
+            let shown = false;
+            if (typeof state !== 'undefined' && state) {
+                const cur = state.currentFile;
+                if (!cur && n) { shown = true; if (typeof openFile === 'function') openFile(first); }
+                else if (cur && wrote.some(r => r.file === cur) && !state.unsaved) { shown = true; if (typeof reloadFile === 'function') reloadFile(); }
+            }
+            if (typeof showToast === 'function') showToast(text, 'success', n && !shown && typeof openFile === 'function' ? { action: { label: 'Open file', fn: () => openFile(first) } } : {});
+        }
+        await load(msg);
     }
 
     async function clear(d) {
@@ -139,14 +484,32 @@
         drafts = drafts.filter(x => x !== d);
     }
 
+    function setPicks(di, pick) {
+        const lists = di === undefined ? drafts : [drafts[di]];
+        for (const d of lists) if (d && d.rows) for (const r of d.rows) if (r.state === 'clash' && (pick !== 'merge' || canMerge(r))) r.pick = pick;
+        draw();
+    }
+
     async function signIn() {
         const a = await arc();
         if (!a) return draw('Sign-in could not load. Is there a connection?');
         try { await a.signInWithPopup(a.auth, new a.GoogleAuthProvider()); }
         catch (e) {
-            return draw('Sign-in did not open here' + (/Electron/.test(navigator.userAgent) ? '. In the desktop app, open http://localhost:3000 in Chrome and use the inbox there, or import a downloaded file.' : ': ' + (e.message || e)));
+            return draw('Sign-in did not open here' + (isElectron() ? '. In the desktop app, open ' + LOCAL_URL + ' in Chrome and use the inbox there, or import a downloaded file.' : ': ' + (e.message || e)));
         }
         load();
+    }
+
+    async function copyUrl() {
+        let ok = false;
+        try { await navigator.clipboard.writeText(LOCAL_URL); ok = true; }
+        catch (e) {
+            try {
+                const t = document.createElement('textarea'); t.value = LOCAL_URL; document.body.appendChild(t); t.select();
+                ok = document.execCommand('copy'); t.remove();
+            } catch (e2) { }
+        }
+        if (typeof showToast === 'function') showToast(ok ? `Copied ${LOCAL_URL}` : `Could not copy. Type ${LOCAL_URL} in Chrome.`, ok ? 'success' : 'error');
     }
 
     async function importFile(file) {
@@ -161,36 +524,69 @@
         } catch (e) { draw('Could not import that file: ' + (e.message || e)); }
     }
 
+    // ── Open and close ───────────────────────────────────────────────────────
+    function focusables() {
+        return [...overlay.querySelectorAll('button, input, [href], [tabindex]:not([tabindex="-1"])')]
+            .filter(el => !el.disabled && !el.hidden && el.type !== 'file' && el.offsetParent !== null);
+    }
+
     function open() {
         if (typeof closeSettings === 'function') closeSettings();
         overlay?.remove();
+        lastFocus = document.activeElement;
+        notes = [];
         overlay = document.createElement('div');
         overlay.className = 'pki-overlay';
-        overlay.innerHTML = `<div class="pki-box" role="dialog" aria-label="Pocket inbox">
-          <div class="pki-head"><b class="pki-title">Pocket inbox</b><button class="btn btn-ghost" data-pki="close">Close</button></div>
-          <p class="pki-dim">Changes made in Forge Pocket on a phone. Each is tried against the file as it is now. Publish the site afterwards so Pocket starts from the new entries.</p>
-          <div class="pki-body"><p>Looking…</p></div></div>`;
+        overlay.innerHTML = `<div class="pki-box" role="dialog" aria-modal="true" aria-labelledby="pkiTitle" tabindex="-1">
+          <div class="pki-head"><b class="pki-title" id="pkiTitle">Pocket inbox</b><button class="btn btn-ghost" data-pki="close">Close</button></div>
+          <p class="pki-dim">Changes made in Forge Pocket on a phone. Each is tried against the file as it is now. Tap a change to see what moved. Publish the site afterwards so Pocket starts from the new entries.</p>
+          <div class="pki-body" aria-live="polite"><p>Looking…</p></div></div>`;
         document.body.appendChild(overlay);
-        overlay.addEventListener('click', e => {
+        overlay.addEventListener('click', async e => {
             if (e.target === overlay) return close();
             const b = e.target.closest('[data-pki]');
-            if (!b || b.tagName === 'INPUT') return;
-            const act = b.dataset.pki, d = +b.dataset.d;
+            if (!b || b.tagName === 'INPUT' || b.disabled) return;
+            const act = b.dataset.pki, d = b.dataset.d === undefined ? undefined : +b.dataset.d;
             if (act === 'close') close();
             else if (act === 'signin') signIn();
-            else if (act === 'refresh') load();
-            else if (act === 'apply') { b.disabled = true; apply(d); }
-            else if (act === 'drop' && confirm(`Throw away the Pocket changes to ${drafts[d].file}? The PC file stays as it is.`)) clear(drafts[d]).then(() => load());
+            else if (act === 'refresh') { notes = []; load(); }
+            else if (act === 'pickfile') overlay.querySelector('input[data-pki="import"]')?.click();
+            else if (act === 'copyurl') copyUrl();
+            else if (act === 'toggle') { const r = drafts[d].rows[+b.dataset.r]; r.open = !r.open; draw(); }
+            else if (act === 'pickall') setPicks(d, b.dataset.pick);
+            else if (act === 'apply') runApply([drafts[d]]);
+            else if (act === 'applyall') runApply(drafts.filter(x => !x.error));
+            else if (act === 'openfile') { const f = b.dataset.f; close(); if (typeof openFile === 'function') openFile(f); }
+            else if (act === 'drop' && confirm(`Throw away the Pocket changes to ${drafts[d].file}? The PC file stays as it is.`)) { await clear(drafts[d]); notes = []; load(); }
         });
         overlay.addEventListener('change', e => {
             const t = e.target;
             if (t.dataset.pki === 'import' && t.files[0]) return importFile(t.files[0]);
-            if (t.type === 'radio') { drafts[+t.dataset.d].rows[+t.dataset.r].pick = t.value; }
+            if (t.type === 'radio') { drafts[+t.dataset.d].rows[+t.dataset.r].pick = t.value; draw(); }
         });
+        keyHandler = e => {
+            if (!overlay) return;
+            if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); return close(); }
+            if (e.key !== 'Tab') return;
+            const f = focusables();
+            if (!f.length) return;
+            const first = f[0], last = f[f.length - 1], ae = document.activeElement;
+            if (!overlay.contains(ae)) { e.preventDefault(); first.focus(); }
+            else if (e.shiftKey && (ae === first || ae.classList.contains('pki-box'))) { e.preventDefault(); last.focus(); }
+            else if (!e.shiftKey && ae === last) { e.preventDefault(); first.focus(); }
+        };
+        document.addEventListener('keydown', keyHandler, true);
         draw();
+        overlay.querySelector('.pki-box').focus();
         load();
     }
-    function close() { overlay?.remove(); overlay = null; }
+    function close() {
+        if (keyHandler) document.removeEventListener('keydown', keyHandler, true);
+        keyHandler = null;
+        overlay?.remove(); overlay = null;
+        if (lastFocus && lastFocus.focus && document.contains(lastFocus)) lastFocus.focus();
+        lastFocus = null;
+    }
 
     // Once the inbox has been used, the Forge looks for waiting changes at start-up.
     if (localStorage.getItem(SEEN)) {
@@ -206,5 +602,5 @@
     }
 
     window.openPocketInbox = open;
-    window.PocketInbox = { judge, force };
+    window.PocketInbox = { judge, force, wordDiff, fieldDiff, threeWay, mergeEntry, canMerge, opFor, opsFor, summarize, summaryText, fmt };
 })();

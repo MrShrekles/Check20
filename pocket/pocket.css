@@ -1,34 +1,155 @@
-/* Forge Pocket: the status line, the Changes panel, and the PC-only controls hidden. */
+/* Forge Pocket: the status bar, the Changes panel, the welcome card, and the PC-only controls hidden. */
 
+/* ── the bar: one tight line, never wraps ────────────────────────────────────── */
 #pocketBar {
-    flex-shrink: 0; display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-1) var(--sp-2);
-    padding: var(--sp-1) var(--sp-3); padding-top: calc(var(--sp-1) + env(safe-area-inset-top));
+    position: relative; flex-shrink: 0; display: flex; flex-wrap: nowrap; align-items: center; gap: var(--sp-2);
+    min-width: 0; overflow: hidden; white-space: nowrap;
+    padding: var(--sp-1) max(var(--sp-3), env(safe-area-inset-right)) var(--sp-1) max(var(--sp-3), env(safe-area-inset-left));
+    padding-top: calc(var(--sp-1) + env(safe-area-inset-top));
     background: var(--surface-1); border-bottom: 1px solid var(--line);
-    font-size: var(--fs-sm); color: var(--text-2); line-height: 1.4;
+    font-size: var(--fs-sm); color: var(--text-2); line-height: 1.3;
 }
-.pk-brand { font-family: var(--font-brand); color: var(--accent); letter-spacing: 0.04em; }
-.pk-sep { color: var(--text-3); }
+/* A thin line along the bottom edge fills while files are saved for offline use. */
+#pocketBar::after {
+    content: ''; position: absolute; left: 0; bottom: 0; height: 2px; width: 0; background: var(--accent);
+    transition: width 240ms var(--ease); opacity: 0;
+}
+#pocketBar.pk-saving::after { width: var(--pk-prog, 0%); opacity: 1; }
+.pk-grow { flex: 1 1 0; min-width: 0; }
+.pk-brand { flex: 0 0 auto; font-family: var(--font-brand); color: var(--accent); letter-spacing: 0.04em; }
+.pk-long { display: inline; }
 .pk-ok { color: var(--ok); }
 .pk-wait { color: var(--warn); }
 .pk-err { color: var(--danger); }
 .pk-dim { color: var(--text-3); }
+
+/* The sync pill: a colored dot and a word. Tap for the Changes panel. */
+.pk-pill {
+    position: relative; flex: 0 1 auto; min-width: 0; display: inline-flex; align-items: center; gap: 6px;
+    min-height: 30px; padding: 0 var(--sp-3) 0 var(--sp-2); border: 1px solid var(--line); border-radius: 999px;
+    background: var(--surface-2); color: var(--text); font: inherit; font-weight: 600; cursor: pointer;
+    transition: border-color var(--dur) var(--ease), background var(--dur) var(--ease);
+}
+/* A bigger hit area than the pill looks: 44px tall. */
+.pk-pill::before { content: ''; position: absolute; inset: -7px -4px; }
+.pk-pill:hover, .pk-pill:focus-visible { border-color: var(--accent); }
+.pk-word { overflow: hidden; text-overflow: ellipsis; }
+.pk-count {
+    flex: 0 0 auto; min-width: 18px; padding: 0 5px; border-radius: 999px; text-align: center;
+    background: var(--surface-0); color: var(--text-2); font-size: 11px; font-weight: 700; line-height: 18px;
+}
+.pk-dot { position: relative; flex: 0 0 auto; width: 9px; height: 9px; border-radius: 50%; background: var(--text-3); }
+.pk-k-safe .pk-dot, .pk-s-safe .pk-dot { background: var(--ok); }
+.pk-k-wait .pk-dot, .pk-s-wait .pk-dot, .pk-k-off .pk-dot, .pk-s-off .pk-dot { background: var(--warn); }
+.pk-k-err .pk-dot, .pk-s-err .pk-dot { background: var(--danger); }
+.pk-k-up .pk-dot, .pk-s-up .pk-dot { background: var(--accent); animation: pk-pulse 1.1s ease-in-out infinite; }
+.pk-k-idle .pk-dot, .pk-s-idle .pk-dot { background: var(--text-3); }
+@keyframes pk-pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.4; transform: scale(0.7); } }
+
+/* The small celebration when the last upload lands: the pill pops, a ring leaves the dot. */
+.pk-pop { animation: pk-pop 520ms var(--ease); border-color: var(--ok); }
+.pk-pop .pk-dot::after, .pk-party .pk-s-safe .pk-dot::after {
+    content: ''; position: absolute; inset: 0; border-radius: 50%; border: 2px solid var(--ok);
+    animation: pk-ring 900ms ease-out 1;
+}
+@keyframes pk-pop { 0% { transform: scale(1); } 35% { transform: scale(1.12); background: color-mix(in srgb, var(--ok) 28%, var(--surface-2)); } 100% { transform: scale(1); } }
+@keyframes pk-ring { from { transform: scale(1); opacity: 0.9; } to { transform: scale(3.2); opacity: 0; } }
+
+/* The offline chip on the right. */
+.pk-chip { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; font-size: 12px; color: var(--text-3); }
+.pk-chip-ok { color: var(--ok); }
+.pk-chip-ok::before { content: '\2713\00a0'; }
+.pk-chip-warn { color: var(--warn); }
+.pk-chip-busy { color: var(--accent); font-variant-numeric: tabular-nums; }
+
+/* A newer Pocket build is installed. */
+#pocketUpdate {
+    flex-shrink: 0; width: 100%; min-height: 44px; border: 0; border-bottom: 1px solid var(--line);
+    background: var(--accent); color: var(--accent-ink); font: inherit; font-size: var(--fs-md); font-weight: 700; cursor: pointer;
+}
+#pocketUpdate[hidden] { display: none; }
+
+/* ── buttons ─────────────────────────────────────────────────────────────────── */
 .pk-btn {
-    min-height: 28px; padding: 0 var(--sp-2); border: 1px solid var(--line); border-radius: var(--r-sm);
+    min-height: 36px; padding: 0 var(--sp-3); border: 1px solid var(--line); border-radius: var(--r-sm);
     background: var(--surface-2); color: var(--text); font: inherit; cursor: pointer;
 }
-.pk-btn:hover { border-color: var(--accent); }
+.pk-btn:hover, .pk-btn:focus-visible { border-color: var(--accent); }
+.pk-sm { flex: 0 0 auto; min-height: 28px; padding: 0 var(--sp-2); font-size: 12px; position: relative; }
+.pk-sm::before { content: ''; position: absolute; inset: -8px -4px; }
+.pk-primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 700; }
+.pk-primary:hover, .pk-primary:focus-visible { border-color: var(--text); }
+.pk-danger { color: var(--danger); }
+.pk-wide { width: 100%; }
+.pk-link { background: none; border: 0; padding: 0; color: var(--accent); font: inherit; text-align: left; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
 
+/* ── the panel: a sheet that slides up ───────────────────────────────────────── */
 .pocket-panel { position: fixed; inset: 0; z-index: 400; display: flex; align-items: flex-end; justify-content: center; background: rgba(0, 0, 0, 0.6); }
 .pocket-panel.hidden { display: none; }
+.pocket-panel.pk-enter { animation: pk-fade 200ms ease-out; }
+.pocket-panel.pk-enter .pocket-card { animation: pk-rise 260ms var(--ease); }
+@keyframes pk-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes pk-rise { from { transform: translateY(24px); opacity: 0; } to { transform: none; opacity: 1; } }
 .pocket-card {
-    width: 100%; max-width: 560px; max-height: 80dvh; overflow-y: auto;
-    padding: var(--sp-3) var(--sp-4) calc(var(--sp-4) + env(safe-area-inset-bottom));
-    background: var(--surface-1); border: 1px solid var(--line); border-radius: var(--r-lg) var(--r-lg) 0 0;
+    width: 100%; max-width: 560px; max-height: 85dvh; overflow-y: auto; overscroll-behavior: contain; outline: none;
+    padding: var(--sp-2) var(--sp-4) calc(var(--sp-4) + env(safe-area-inset-bottom));
+    background: var(--surface-1); border: 1px solid var(--line); border-radius: var(--r-lg) var(--r-lg) 0 0; box-shadow: var(--shadow-2);
     color: var(--text); font-size: var(--fs-md); line-height: 1.5;
 }
 .pocket-card p { margin: var(--sp-2) 0; font-size: var(--fs-sm); }
-.pocket-head { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2); margin: var(--sp-2) 0; }
-.pocket-row { display: grid; grid-template-columns: 1fr auto auto auto; align-items: center; gap: var(--sp-2); padding: var(--sp-2) 0; border-top: 1px solid var(--line); font-size: var(--fs-sm); }
+.pk-grab { width: 36px; height: 4px; margin: 0 auto var(--sp-2); border-radius: 2px; background: var(--line); }
+.pocket-head { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2); margin: var(--sp-2) 0; flex-wrap: wrap; }
+.pk-title { font-size: var(--fs-lg); }
+.pk-foot { margin-top: var(--sp-4); justify-content: flex-start; }
+
+/* What is the state of things, in a sentence. */
+.pk-summary {
+    display: flex; align-items: flex-start; gap: var(--sp-3); margin: var(--sp-2) 0 var(--sp-3);
+    padding: var(--sp-3); border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface-2);
+}
+.pk-summary .pk-dot { margin-top: 7px; width: 11px; height: 11px; }
+.pk-summary b { display: block; font-size: var(--fs-md); }
+.pk-summary span { color: var(--text-2); font-size: var(--fs-sm); }
+.pk-s-safe { border-color: color-mix(in srgb, var(--ok) 55%, var(--line)); }
+.pk-s-wait, .pk-s-off { border-color: color-mix(in srgb, var(--warn) 45%, var(--line)); }
+.pk-s-err { border-color: color-mix(in srgb, var(--danger) 55%, var(--line)); }
+.pk-party .pk-s-safe { animation: pk-pop 520ms var(--ease); }
+
+/* Each changed file, with its entries by name. */
+.pk-files { margin: var(--sp-3) 0; border-top: 1px solid var(--line); }
+.pk-file { border-bottom: 1px solid var(--line); }
+.pk-file summary {
+    display: flex; align-items: center; gap: var(--sp-2); min-height: 48px; cursor: pointer; list-style: none; font-size: var(--fs-sm);
+}
+.pk-file summary::-webkit-details-marker { display: none; }
+.pk-file summary::before { content: '\25B8'; color: var(--text-3); width: 1em; transition: transform var(--dur) var(--ease); }
+.pk-file[open] summary::before { transform: rotate(90deg); }
+.pk-fname { flex: 1; min-width: 0; font-size: var(--fs-md); overflow: hidden; text-overflow: ellipsis; }
+.pk-tag { font-size: 12px; font-weight: 600; }
+.pk-ops { list-style: none; margin: 0 0 var(--sp-2); padding: 0 0 0 var(--sp-4); }
+.pk-op { display: flex; align-items: center; gap: var(--sp-2); min-height: 40px; font-size: var(--fs-sm); }
+.pk-opname { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+button.pk-opname { min-height: 40px; }
+.pk-badge { flex: 0 0 auto; min-width: 62px; padding: 1px 6px; border-radius: var(--r-sm); text-align: center; font-style: normal; font-size: 11px; font-weight: 700; background: var(--surface-2); }
+.pk-b-add { color: var(--ok); }
+.pk-b-chg { color: var(--accent); }
+.pk-b-del { color: var(--danger); }
+.pk-b-mov { color: var(--text-2); }
+.pk-file-foot { padding: 0 0 var(--sp-3) var(--sp-4); }
+.pk-note { margin: var(--sp-1) 0 !important; }
+
+/* ── the welcome card ────────────────────────────────────────────────────────── */
+.pk-hello { margin: var(--sp-2) 0 var(--sp-3); font-size: var(--fs-xl); line-height: 1.2; font-weight: 700; }
+.pk-steps { list-style: none; margin: 0 0 var(--sp-4); padding: 0; display: flex; flex-direction: column; gap: var(--sp-3); }
+.pk-steps li { display: flex; align-items: flex-start; gap: var(--sp-3); font-size: var(--fs-md); }
+.pk-steps li i {
+    flex: 0 0 auto; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center;
+    background: var(--surface-2); border: 1px solid var(--accent); color: var(--accent); font-style: normal; font-weight: 700; font-family: var(--font-brand);
+}
+.pk-steps li span { color: var(--text-2); font-size: var(--fs-sm); padding-top: 4px; }
+.pk-steps li b { color: var(--text); font-size: var(--fs-md); }
+.pk-actions { display: flex; flex-direction: column-reverse; gap: var(--sp-2); }
+.pk-actions .pk-btn { min-height: 48px; font-size: var(--fs-md); }
 
 /* What needs the PC: git, backups, the data folder, other devices. */
 .is-pocket #btnChanges, .is-pocket #btnBackups, .is-pocket .folder-change,
@@ -36,9 +157,28 @@
 .is-pocket #pocketInboxLabel, .is-pocket #pocketInboxRow { display: none !important; }
 .is-pocket .folder-info { pointer-events: none; }
 
+@media (max-width: 480px) {
+    .pk-long { display: none; }
+    #pocketBar { gap: var(--sp-1) var(--sp-2); }
+}
 @media (max-width: 760px) {
     /* The bar takes the notch; the phone header under it does not need to. */
     .is-pocket #mobTop { padding-top: 0; }
-    .pk-btn { min-height: 36px; }
-    .pocket-row .pk-btn { min-height: 44px; }
+    .pk-btn { min-height: 44px; }
+    .pk-sm { min-height: 28px; }
+    .pocket-card { max-height: 88dvh; }
+    .pk-file summary { min-height: 52px; }
+    .pk-op { min-height: 44px; }
+    button.pk-opname { min-height: 44px; }
+    .pocket-head .pk-btn { padding: 0 var(--sp-4); }
+}
+@media (min-width: 761px) {
+    .pocket-panel { align-items: center; }
+    .pocket-card { border-radius: var(--r-lg); padding-bottom: var(--sp-4); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .pk-pop, .pk-party .pk-s-safe, .pocket-panel.pk-enter, .pocket-panel.pk-enter .pocket-card, .pk-k-up .pk-dot, .pk-s-up .pk-dot { animation: none; }
+    .pk-pop .pk-dot::after, .pk-party .pk-s-safe .pk-dot::after { display: none; }
+    #pocketBar::after { transition: none; }
 }
