@@ -96,9 +96,61 @@
         lastKind = p.k;
     }
 
+    // ── noir weather ───────────────────────────────────────────────────────────
+    // Rain over everything; in storm mode a lightning strike every 15 to 40 s, and
+    // one when the last upload lands. Saved per phone; reduced motion keeps it still.
+    const WEATHER_KEY = 'pocketUi:weather';
+    const WEATHERS = ['storm', 'rain', 'off'];
+    const WEATHER_WORD = { storm: 'Storm', rain: 'Rain', off: 'Clear skies' };
+    const stillMotion = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let weather = WEATHERS.includes(localStorage.getItem(WEATHER_KEY)) ? localStorage.getItem(WEATHER_KEY) : 'storm';
+    const sky = document.createElement('div');
+    sky.id = 'pocketWeather';
+    sky.setAttribute('aria-hidden', 'true');
+    sky.innerHTML = '<i class="pk-rain pk-rain-far"></i><i class="pk-rain pk-rain-near"></i><i class="pk-sky"></i>'
+        + '<svg class="pk-bolt" viewBox="0 0 120 400" preserveAspectRatio="none"><polyline points=""/></svg>';
+    document.body.appendChild(sky);
+    document.body.dataset.weather = weather;
+
+    // A new jagged bolt each time: down from the top, wandering left and right.
+    function boltPoints() {
+        let x = 60, y = 0;
+        const pts = [[x, y]];
+        while (y < 400) { y += 18 + Math.random() * 34; x = Math.max(8, Math.min(112, x + (Math.random() - 0.5) * 46)); pts.push([x.toFixed(1), Math.min(y, 400).toFixed(1)]); }
+        return pts.map(p => p.join(',')).join(' ');
+    }
+    function strike() {
+        if (weather === 'off' || stillMotion || document.hidden) return;
+        sky.style.setProperty('--pk-bx', (12 + Math.random() * 76).toFixed(0) + '%');
+        sky.querySelector('polyline').setAttribute('points', boltPoints());
+        sky.classList.remove('pk-flash');
+        void sky.offsetWidth;   // restart the animation
+        sky.classList.add('pk-flash');
+        bar.classList.add('pk-lit');
+        setTimeout(() => bar.classList.remove('pk-lit'), 260);
+        setTimeout(() => sky.classList.remove('pk-flash'), 1200);
+    }
+    let stormTimer = 0;
+    function brew() {
+        clearTimeout(stormTimer);
+        if (weather !== 'storm' || stillMotion) return;
+        stormTimer = setTimeout(() => { strike(); brew(); }, 15000 + Math.random() * 25000);
+    }
+    function setWeather(w) {
+        weather = w;
+        localStorage.setItem(WEATHER_KEY, w);
+        document.body.dataset.weather = w;
+        brew();
+        if (w === 'storm') setTimeout(strike, 300);
+    }
+    brew();
+    // First visit gets a welcome strike.
+    if (weather === 'storm') setTimeout(strike, 1400);
+
     function celebrate() {
         const pill = bar.querySelector('.pk-pill');
         if (!pill) return;
+        strike();
         pill.classList.add('pk-pop');
         clearTimeout(celebrateTimer);
         celebrateTimer = setTimeout(() => { pill.classList.remove('pk-pop'); }, 1600);
@@ -171,6 +223,7 @@
           <div class="pocket-head pk-foot">
             <button type="button" class="pk-btn" data-pk="download">Download my changes</button>
             <button type="button" class="pk-btn" data-pk="welcome">How it works</button>
+            <button type="button" class="pk-btn pk-weather-btn" data-pk="weather" title="Change the weather">${WEATHER_WORD[weather]}</button>
             ${s.signedIn ? '<button type="button" class="pk-btn" data-pk="signout">Sign out</button>' : ''}
           </div>
         </div>`;
@@ -253,6 +306,7 @@
         if (act === 'welcome') return openPanel('welcome');
         if (act === 'close') return closePanel();
         if (act === 'reload') return update();
+        if (act === 'weather') { setWeather(WEATHERS[(WEATHERS.indexOf(weather) + 1) % WEATHERS.length]); return drawPanel(); }
         if (act === 'open') return openEntry(b.dataset.file, b.dataset.key);
         if (act === 'discard') {
             if (!confirm(`Throw away every Pocket change to ${b.dataset.file}?`)) return;
