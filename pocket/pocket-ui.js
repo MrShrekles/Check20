@@ -97,20 +97,35 @@
     }
 
     // ── noir weather ───────────────────────────────────────────────────────────
-    // Rain over everything; in storm mode a lightning strike every 15 to 40 s, and
-    // one when the last upload lands. Saved per phone; reduced motion keeps it still.
-    const WEATHER_KEY = 'pocketUi:weather';
-    const WEATHERS = ['storm', 'rain', 'off'];
-    const WEATHER_WORD = { storm: 'Storm', rain: 'Rain', off: 'Clear skies' };
+    // Auto (the default) drifts from one sky to the next every few minutes; or pick
+    // one sky to keep, or Off. Lightning is its own switch: it strikes in a storm,
+    // and once when the last upload lands. Saved per phone; reduced motion keeps
+    // the rain still and the lightning out.
+    const WEATHER_KEY = 'pocketUi:weather', BOLT_KEY = 'pocketUi:lightning';
+    const SKIES = ['drizzle', 'rain', 'downpour', 'storm', 'fog', 'clear'];
+    const MODES = ['auto', ...SKIES, 'off'];
+    const SKY_WORD = { auto: 'Auto', drizzle: 'Drizzle', rain: 'Rain', downpour: 'Downpour', storm: 'Storm', fog: 'Fog', clear: 'Clear', off: 'Off' };
+    // Which sky Auto drifts to next: mostly a neighbour, so the weather builds and eases.
+    const NEXT = {
+        clear: ['drizzle', 'fog', 'drizzle'], fog: ['drizzle', 'clear', 'rain'], drizzle: ['rain', 'fog', 'clear', 'rain'],
+        rain: ['downpour', 'drizzle', 'storm', 'rain'], downpour: ['storm', 'rain', 'storm'], storm: ['downpour', 'rain', 'storm'],
+    };
     const stillMotion = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-    let weather = WEATHERS.includes(localStorage.getItem(WEATHER_KEY)) ? localStorage.getItem(WEATHER_KEY) : 'storm';
+    let wMode = MODES.includes(localStorage.getItem(WEATHER_KEY)) ? localStorage.getItem(WEATHER_KEY) : 'auto';
+    let lightning = localStorage.getItem(BOLT_KEY) !== 'off';
+    let skyNow = wMode === 'auto' ? 'rain' : wMode;
     const sky = document.createElement('div');
     sky.id = 'pocketWeather';
     sky.setAttribute('aria-hidden', 'true');
-    sky.innerHTML = '<i class="pk-rain pk-rain-far"></i><i class="pk-rain pk-rain-near"></i><i class="pk-sky"></i>'
+    sky.innerHTML = '<i class="pk-fog pk-fog-a"></i><i class="pk-fog pk-fog-b"></i>'
+        + '<i class="pk-rain pk-rain-far"></i><i class="pk-rain pk-rain-near"></i><i class="pk-sky"></i>'
         + '<svg class="pk-bolt" viewBox="0 0 120 400" preserveAspectRatio="none"><polyline points=""/></svg>';
     document.body.appendChild(sky);
-    document.body.dataset.weather = weather;
+    function paintSky() {
+        document.body.dataset.weather = wMode;
+        document.body.dataset.sky = wMode === 'off' ? 'off' : skyNow;
+    }
+    paintSky();
 
     // A new jagged bolt each time: down from the top, wandering left and right.
     function boltPoints() {
@@ -120,7 +135,7 @@
         return pts.map(p => p.join(',')).join(' ');
     }
     function strike() {
-        if (weather === 'off' || stillMotion || document.hidden) return;
+        if (wMode === 'off' || !lightning || stillMotion || document.hidden) return;
         sky.style.setProperty('--pk-bx', (12 + Math.random() * 76).toFixed(0) + '%');
         sky.querySelector('polyline').setAttribute('points', boltPoints());
         sky.classList.remove('pk-flash');
@@ -130,22 +145,53 @@
         setTimeout(() => bar.classList.remove('pk-lit'), 260);
         setTimeout(() => sky.classList.remove('pk-flash'), 1200);
     }
-    let stormTimer = 0;
+    let stormTimer = 0, driftTimer = 0;
     function brew() {
         clearTimeout(stormTimer);
-        if (weather !== 'storm' || stillMotion) return;
-        stormTimer = setTimeout(() => { strike(); brew(); }, 15000 + Math.random() * 25000);
+        if (wMode === 'off' || skyNow !== 'storm' || !lightning || stillMotion) return;
+        stormTimer = setTimeout(() => { strike(); brew(); }, 12000 + Math.random() * 25000);
     }
-    function setWeather(w) {
-        weather = w;
-        localStorage.setItem(WEATHER_KEY, w);
-        document.body.dataset.weather = w;
+    // Auto: a new sky every 3 to 7 minutes.
+    function drift() {
+        clearTimeout(driftTimer);
+        if (wMode !== 'auto') return;
+        driftTimer = setTimeout(() => {
+            const opts = NEXT[skyNow] || SKIES;
+            const next = opts[Math.floor(Math.random() * opts.length)];
+            const wasStorm = skyNow === 'storm';
+            skyNow = next;
+            paintSky(); brew();
+            if (next === 'storm' && !wasStorm) setTimeout(strike, 2500);   // the storm announces itself
+            if (!panel.classList.contains('hidden')) drawPanel();
+            drift();
+        }, 180000 + Math.random() * 240000);
+    }
+    function setMode(m) {
+        wMode = m;
+        localStorage.setItem(WEATHER_KEY, m);
+        if (m !== 'auto' && m !== 'off') skyNow = m;
+        paintSky(); brew(); drift();
+        if (skyNow === 'storm' && m !== 'off') setTimeout(strike, 300);
+    }
+    function setLightning(on) {
+        lightning = on;
+        localStorage.setItem(BOLT_KEY, on ? 'on' : 'off');
         brew();
-        if (w === 'storm') setTimeout(strike, 300);
+        if (on) setTimeout(strike, 200);
     }
-    brew();
-    // First visit gets a welcome strike.
-    if (weather === 'storm') setTimeout(strike, 1400);
+    function weatherHtml() {
+        const now = wMode === 'auto' ? `<span class="pk-dim">now ${esc(SKY_WORD[skyNow].toLowerCase())}</span>` : '';
+        return `<div class="pk-weather">
+            <div class="pocket-head"><b>Weather</b>${now}</div>
+            <div class="pk-chips" role="radiogroup" aria-label="Weather">
+              ${MODES.map(m => `<button type="button" class="pk-chip${m === wMode ? ' is-on' : ''}" role="radio" aria-checked="${m === wMode}" data-pk="sky" data-sky="${m}">${SKY_WORD[m]}</button>`).join('')}
+            </div>
+            <button type="button" class="pk-chip pk-bolt-toggle${lightning ? ' is-on' : ''}" role="switch" aria-checked="${lightning}" data-pk="lightning">Lightning ${lightning ? 'on' : 'off'}</button>
+          </div>`;
+    }
+    brew(); drift();
+    // Opening with a storm overhead gets a strike.
+    if (skyNow === 'storm' && wMode !== 'off') setTimeout(strike, 1400);
 
     function celebrate() {
         const pill = bar.querySelector('.pk-pill');
@@ -220,10 +266,10 @@
           ${s.files.length ? `<div class="pk-files">${s.files.map(f => fileHtml(f, single)).join('')}</div>` : ''}
           <p class="pk-dim pk-home">At home: open the Forge on the PC, then Settings, Pocket inbox, and apply them. The published site does not change until you do.</p>
           ${healthHtml()}
+          ${weatherHtml()}
           <div class="pocket-head pk-foot">
             <button type="button" class="pk-btn" data-pk="download">Download my changes</button>
             <button type="button" class="pk-btn" data-pk="welcome">How it works</button>
-            <button type="button" class="pk-btn pk-weather-btn" data-pk="weather" title="Change the weather">${WEATHER_WORD[weather]}</button>
             ${s.signedIn ? '<button type="button" class="pk-btn" data-pk="signout">Sign out</button>' : ''}
           </div>
         </div>`;
@@ -306,7 +352,8 @@
         if (act === 'welcome') return openPanel('welcome');
         if (act === 'close') return closePanel();
         if (act === 'reload') return update();
-        if (act === 'weather') { setWeather(WEATHERS[(WEATHERS.indexOf(weather) + 1) % WEATHERS.length]); return drawPanel(); }
+        if (act === 'sky') { setMode(b.dataset.sky); return drawPanel(); }
+        if (act === 'lightning') { setLightning(!lightning); return drawPanel(); }
         if (act === 'open') return openEntry(b.dataset.file, b.dataset.key);
         if (act === 'discard') {
             if (!confirm(`Throw away every Pocket change to ${b.dataset.file}?`)) return;

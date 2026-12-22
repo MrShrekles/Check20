@@ -183,14 +183,16 @@ button.pk-opname { min-height: 40px; }
     #pocketBar::after { transition: none; }
 }
 
-/* ── Noir weather: rain over everything, lightning in storm mode ─────────────── */
-/* Purely decoration: never takes a tap (pointer-events: none), sits under the
-   grain layer, and stays faint so text reads through it. body[data-weather]
-   is storm, rain or off (pocket-ui.js, saved per phone). */
+/* ── Noir weather ─────────────────────────────────────────────────────────────── */
+/* Purely decoration: never takes a tap, sits under the grain layer, and stays
+   faint so text reads through it. pocket-ui.js sets body[data-weather] (the
+   choice: auto, a sky, or off) and body[data-sky] (what is overhead now).
+   Layers fade in and out, so Auto's changes drift rather than snap. */
 #pocketWeather { position: fixed; inset: 0; z-index: 9990; pointer-events: none; overflow: hidden; contain: strict; }
-body[data-weather="off"] #pocketWeather { display: none; }
-.pk-rain { position: absolute; left: -25%; right: -25%; top: -260px; bottom: -260px; will-change: transform; }
-/* Thin tall ellipses make the streaks; odd tile sizes keep the pattern from looking like a grid. */
+body[data-sky="off"] #pocketWeather { display: none; }
+.pk-rain, .pk-fog { position: absolute; opacity: 0; transition: opacity 4s ease; will-change: transform, opacity; }
+.pk-rain { left: -25%; right: -25%; top: -260px; bottom: -260px; }
+/* Thin tall ellipses make the streaks; odd tile sizes keep it from looking like a grid. */
 .pk-rain-far {
     background-image:
         radial-gradient(0.5px 11px at 20% 30%, rgba(196, 210, 236, 0.30), transparent),
@@ -208,6 +210,23 @@ body[data-weather="off"] #pocketWeather { display: none; }
 @keyframes pk-rain-far { from { transform: rotate(9deg) translateY(-130px); } to { transform: rotate(9deg) translateY(0); } }
 @keyframes pk-rain-near { from { transform: rotate(12deg) translateY(-260px); } to { transform: rotate(12deg) translateY(0); } }
 
+/* Fog: two wide soft banks sliding past each other. */
+.pk-fog { left: -50%; width: 200%; height: 60%; }
+.pk-fog-a { top: 10%; background: radial-gradient(40% 50% at 30% 50%, rgba(170, 180, 200, 0.10), transparent 70%), radial-gradient(35% 45% at 75% 40%, rgba(170, 180, 200, 0.08), transparent 70%); animation: pk-fog 70s linear infinite alternate; }
+.pk-fog-b { top: 45%; background: radial-gradient(45% 50% at 60% 50%, rgba(160, 170, 190, 0.09), transparent 70%), radial-gradient(30% 40% at 15% 60%, rgba(160, 170, 190, 0.07), transparent 70%); animation: pk-fog 95s linear infinite alternate-reverse; }
+@keyframes pk-fog { from { transform: translateX(-12%); } to { transform: translateX(12%); } }
+
+/* Each sky: which layers show, and how hard it comes down. */
+body[data-sky="drizzle"] .pk-rain-far { opacity: 0.6; animation-duration: 1.1s; }
+body[data-sky="drizzle"] .pk-fog-a { opacity: 0.5; }
+body[data-sky="rain"] .pk-rain-far, body[data-sky="rain"] .pk-rain-near { opacity: 1; }
+body[data-sky="downpour"] .pk-rain-far, body[data-sky="downpour"] .pk-rain-near,
+body[data-sky="storm"] .pk-rain-far, body[data-sky="storm"] .pk-rain-near { opacity: 1; }
+body[data-sky="downpour"] .pk-rain-far, body[data-sky="storm"] .pk-rain-far { animation-duration: 0.5s; background-size: 37px 130px; }
+body[data-sky="downpour"] .pk-rain-near, body[data-sky="storm"] .pk-rain-near { animation-duration: 0.36s; background-size: 89px 260px; }
+body[data-sky="storm"] .pk-fog-b { opacity: 0.4; }
+body[data-sky="fog"] .pk-fog { opacity: 1; }
+
 /* Lightning: the sky lights up twice, a bolt cracks down, then dark again. */
 .pk-sky { position: absolute; inset: 0; opacity: 0; background: radial-gradient(130% 70% at var(--pk-bx, 40%) 0%, rgba(222, 232, 255, 0.30), rgba(222, 232, 255, 0.06) 45%, transparent 70%); }
 .pk-bolt { position: absolute; top: 0; left: var(--pk-bx, 40%); width: 120px; height: 46vh; margin-left: -60px; opacity: 0; filter: drop-shadow(0 0 6px rgba(200, 215, 255, 0.9)) drop-shadow(0 0 18px rgba(170, 190, 255, 0.6)); }
@@ -217,15 +236,22 @@ body[data-weather="off"] #pocketWeather { display: none; }
 @keyframes pk-sky { 0% { opacity: 0; } 6% { opacity: 1; } 12% { opacity: 0.15; } 20% { opacity: 0.8; } 45% { opacity: 0; } 100% { opacity: 0; } }
 @keyframes pk-boltf { 0%, 4% { opacity: 0; } 7% { opacity: 1; } 12% { opacity: 0.2; } 19% { opacity: 0.9; } 34% { opacity: 0; } 100% { opacity: 0; } }
 /* The bar catches the light. */
-.pk-lit .pk-brand { text-shadow: 0 0 10px var(--accent), 0 0 2px var(--text); transition: text-shadow 60ms; }
 .pk-brand { transition: text-shadow 900ms var(--ease); }
+.pk-lit .pk-brand { text-shadow: 0 0 10px var(--accent), 0 0 2px var(--text); transition: text-shadow 60ms; }
 #pocketBar { background: linear-gradient(180deg, var(--surface-2), var(--surface-1)); }
 
-.pk-weather-btn::before { content: ''; display: inline-block; width: 0.55em; height: 0.55em; margin-right: var(--sp-1); border-radius: 50%; background: var(--text-3); vertical-align: middle; }
-body[data-weather="storm"] .pk-weather-btn::before { background: var(--accent); box-shadow: 0 0 6px var(--accent); }
-body[data-weather="rain"] .pk-weather-btn::before { background: var(--text-2); }
+/* The Weather picker in Changes. */
+.pk-weather { margin: var(--sp-3) 0; padding-top: var(--sp-2); border-top: 1px solid var(--line); }
+.pk-chips { display: flex; flex-wrap: wrap; gap: var(--sp-1); margin-bottom: var(--sp-2); }
+.pk-chip {
+    min-height: 36px; padding: 0 var(--sp-3); border: 1px solid var(--line); border-radius: 999px;
+    background: var(--surface-2); color: var(--text-2); font: inherit; font-size: var(--fs-sm); cursor: pointer;
+}
+.pk-chip.is-on { border-color: var(--accent); color: var(--text); box-shadow: inset 0 0 0 1px var(--accent); }
+.pk-bolt-toggle.is-on { color: var(--accent); }
+@media (max-width: 760px) { .pk-chip { min-height: 44px; } }
 
 @media (prefers-reduced-motion: reduce) {
-    .pk-rain { animation: none; }
+    .pk-rain, .pk-fog { animation: none; transition: none; }
     .pk-flash .pk-sky, .pk-flash .pk-bolt { animation: none; }
 }
