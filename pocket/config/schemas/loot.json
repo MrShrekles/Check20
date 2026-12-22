@@ -1,0 +1,22 @@
+{
+  "$format": "forge-sheet/1",
+  "type": "loot",
+  "view": "sheet",
+  "title": "label",
+  "chips": ["rarities"],
+  "row": { "meta": ["min", "max", "rolls"] },
+  "hooks": "loot",
+  "css": true,
+  "newEntry": { "label": "New Tier", "min": 1, "max": 5, "rolls": 1, "bonus": 0.3, "goldMin": 1, "goldMax": 5, "rarities": ["common"], "pools": ["item", "medicine"] },
+  "fields": [
+    { "key": "label", "kind": "text", "label": "Label" },
+    { "key": "min", "kind": "number", "label": "PL min" },
+    { "key": "max", "kind": "number", "label": "PL max" },
+    { "key": "rolls", "kind": "number" },
+    { "key": "bonus", "kind": "number", "label": "Bonus roll chance", "help": "0 to 1" },
+    { "key": "goldMin", "kind": "number", "label": "Gold min (x PL)" },
+    { "key": "goldMax", "kind": "number", "label": "Gold max (x PL)" },
+    { "key": "pools", "kind": "custom", "widget": "lootPools", "label": "Pool weights", "help": "Weapons and armor are filtered by the rarities below." },
+    { "key": "rarities", "kind": "multi", "store": "array", "open": true, "options": ["vocab:rarities"], "help": "Applies to weapons and armor." }
+  ]
+}

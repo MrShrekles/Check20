@@ -1,0 +1,120 @@
+{
+  "$format": "forge-sheet/1",
+  "type": "generic",
+  "view": "sheet",
+  "title": "name",
+  "chips": [
+    "origin",
+    "location",
+    "words"
+  ],
+  "row": {
+    "meta": [
+      "origin",
+      "location"
+    ]
+  },
+  "newEntry": {
+    "name": "",
+    "words": "",
+    "desc": "",
+    "worship": "",
+    "blessName": "",
+    "blessFeature": "",
+    "curseName": "",
+    "cursePassive": "",
+    "location": "",
+    "rank": 0,
+    "lineage": "",
+    "children": "",
+    "origin": ""
+  },
+  "fields": [
+    {
+      "key": "name",
+      "kind": "text"
+    },
+    {
+      "key": "words",
+      "kind": "multi",
+      "store": "csv",
+      "open": true,
+      "options": [
+        "file:values"
+      ]
+    },
+    {
+      "key": "desc",
+      "kind": "prose"
+    },
+    {
+      "key": "worship",
+      "kind": "pick",
+      "open": true,
+      "options": [
+        "file:values"
+      ]
+    },
+    {
+      "key": "blessName",
+      "kind": "text"
+    },
+    {
+      "key": "blessFeature",
+      "kind": "pick",
+      "open": true,
+      "options": [
+        "file:values"
+      ]
+    },
+    {
+      "key": "curseName",
+      "kind": "text"
+    },
+    {
+      "key": "cursePassive",
+      "kind": "pick",
+      "open": true,
+      "options": [
+        "file:values"
+      ]
+    },
+    {
+      "key": "location",
+      "kind": "multi",
+      "store": "csv",
+      "open": true,
+      "options": [
+        "file:values"
+      ]
+    },
+    {
+      "key": "rank",
+      "kind": "number"
+    },
+    {
+      "key": "lineage",
+      "kind": "suggest",
+      "options": [
+        "file:values"
+      ]
+    },
+    {
+      "key": "children",
+      "kind": "suggest",
+      "options": [
+        "file:values"
+      ]
+    },
+    {
+      "key": "origin",
+      "kind": "pick",
+      "open": true,
+      "options": [
+        "vocab:origins",
+        "file:values"
+      ],
+      "case": "lower"
+    }
+  ]
+}

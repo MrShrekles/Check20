@@ -1,0 +1,221 @@
+{
+  "$format": "forge-sheet/1",
+  "type": "monster",
+  "view": "sheet",
+  "title": "name",
+  "chips": [
+    "origin",
+    "size",
+    "environment"
+  ],
+  "row": {
+    "meta": [
+      "origin",
+      "size"
+    ]
+  },
+  "newEntry": {
+    "baseType": "",
+    "origin": "",
+    "name": "",
+    "description": "",
+    "featureName": "",
+    "featureEffect": "",
+    "size": "",
+    "environment": "",
+    "behavior": "",
+    "rarity": "",
+    "movement": "",
+    "fly": "",
+    "swim": "",
+    "climb": "",
+    "featureAction": "",
+    "featureRange": "",
+    "featureDuration": "",
+    "featureDamage": ""
+  },
+  "fields": [
+    {
+      "key": "_group",
+      "kind": "hidden"
+    },
+    {
+      "key": "baseType",
+      "kind": "suggest",
+      "options": [
+        "file:values"
+      ]
+    },
+    {
+      "key": "origin",
+      "kind": "pick",
+      "open": true,
+      "options": [
+        "vocab:origins",
+        "file:values"
+      ],
+      "case": "lower"
+    },
+    {
+      "key": "name",
+      "kind": "text"
+    },
+    {
+      "key": "description",
+      "kind": "prose"
+    },
+    {
+      "key": "featureName",
+      "kind": "text"
+    },
+    {
+      "key": "featureEffect",
+      "kind": "prose"
+    },
+    {
+      "key": "size",
+      "kind": "pick",
+      "open": true,
+      "options": [
+        "vocab:sizes",
+        "file:values"
+      ]
+    },
+    {
+      "key": "environment",
+      "kind": "pick",
+      "open": true,
+      "options": [
+        "file:values"
+      ]
+    },
+    {
+      "key": "behavior",
+      "kind": "pick",
+      "open": true,
+      "options": [
+        "file:values"
+      ]
+    },
+    {
+      "key": "rarity",
+      "kind": "pick",
+      "open": true,
+      "options": [
+        "vocab:rarities",
+        "file:values"
+      ],
+      "case": "lower"
+    },
+    {
+      "key": "movement",
+      "kind": "pick",
+      "open": true,
+      "options": [
+        "file:values"
+      ]
+    },
+    {
+      "key": "fly",
+      "kind": "pick",
+      "open": true,
+      "options": [
+        "file:values"
+      ]
+    },
+    {
+      "key": "swim",
+      "kind": "pick",
+      "open": true,
+      "options": [
+        "file:values"
+      ]
+    },
+    {
+      "key": "climb",
+      "kind": "pick",
+      "open": true,
+      "options": [
+        "file:values"
+      ]
+    },
+    {
+      "key": "featureAction",
+      "kind": "pick",
+      "open": true,
+      "options": [
+        "file:values"
+      ],
+      "case": "lower"
+    },
+    {
+      "key": "featureRange",
+      "kind": "pick",
+      "open": true,
+      "options": [
+        "file:values"
+      ]
+    },
+    {
+      "key": "featureDuration",
+      "kind": "pick",
+      "open": true,
+      "options": [
+        "file:values"
+      ]
+    },
+    {
+      "key": "featureDamage",
+      "kind": "pick",
+      "open": true,
+      "options": [
+        "file:values"
+      ]
+    },
+    {
+      "key": "addType",
+      "kind": "pick",
+      "open": true,
+      "options": [
+        "file:values"
+      ],
+      "optional": true
+    },
+    {
+      "key": "movementAdd",
+      "kind": "pick",
+      "open": true,
+      "options": [
+        "file:values"
+      ],
+      "optional": true
+    },
+    {
+      "key": "flyAdd",
+      "kind": "pick",
+      "open": true,
+      "options": [
+        "file:values"
+      ],
+      "optional": true
+    },
+    {
+      "key": "swimAdd",
+      "kind": "pick",
+      "open": true,
+      "options": [
+        "file:values"
+      ],
+      "optional": true
+    },
+    {
+      "key": "climbAdd",
+      "kind": "pick",
+      "open": true,
+      "options": [
+        "file:values"
+      ],
+      "optional": true
+    }
+  ]
+}

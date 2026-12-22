@@ -1,0 +1,39 @@
+{
+  "$format": "forge-sheet/1",
+  "type": "enchanted",
+  "view": "sheet",
+  "title": "text",
+  "chips": [
+    "type"
+  ],
+  "row": {
+    "meta": [
+      "type"
+    ]
+  },
+  "newEntry": {
+    "type": "",
+    "text": ""
+  },
+  "fields": [
+    {
+      "key": "type",
+      "kind": "pick",
+      "open": true,
+      "options": [
+        "vocab:actions",
+        "file:values"
+      ],
+      "case": "lower"
+    },
+    {
+      "key": "text",
+      "kind": "text"
+    },
+    {
+      "key": "prefix",
+      "kind": "text",
+      "optional": true
+    }
+  ]
+}

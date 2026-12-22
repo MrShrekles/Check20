@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <script src="entry-keys.js"></script><script src="forge-lib.js"></script><script src="pocket-shim.js"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>God Ranks</title>
+  <link rel="stylesheet" href="tokens.css">
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--surface-0); color: var(--text); font-family: var(--font, system-ui, sans-serif); }
+    .top { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+           padding: 10px 16px; background: var(--surface-1); border-bottom: 1px solid var(--line); }
+    .top h1 { font-family: var(--font-brand, inherit); font-size: 18px; margin: 0 8px 0 0; letter-spacing: .05em; }
+    .top a { color: var(--text-2); text-decoration: none; font-size: 14px; }
+    .top .grow { flex: 1; }
+    .top input[type=search] { min-width: 0; flex: 1 1 160px; max-width: 260px; padding: 6px 10px; border-radius: 6px;
+           border: 1px solid var(--line); background: var(--surface-0); color: var(--text); }
+    button { font: inherit; cursor: pointer; border-radius: 6px; border: 1px solid var(--line); background: var(--surface-2); color: var(--text); padding: 6px 12px; }
+    button.primary { background: var(--accent); color: var(--accent-ink, #000); border-color: transparent; font-weight: 600; }
+    button:disabled { opacity: .45; cursor: default; }
+    #status { font-size: 13px; color: var(--text-2); }
+    #status.err { color: var(--danger); }
+    main { max-width: 820px; margin: 0 auto; padding: 12px 16px 80px; }
+    .help { font-size: 13px; color: var(--text-2); margin: 4px 0 14px; line-height: 1.45; }
+    h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .08em; color: var(--text-3, var(--text-2)); margin: 22px 0 6px; }
+    ol { list-style: none; margin: 0; padding: 0; }
+    li.row { display: grid; grid-template-columns: 28px 64px 1fr auto; gap: 4px 8px; align-items: center; padding: 6px 8px;
+             margin: 3px 0; border: 1px solid var(--line); border-radius: 8px; background: var(--surface-1); }
+    li.row.locked { grid-template-columns: 64px 1fr auto; }
+    /* Changed rows: a quiet bar on the left edge, not a full outline. */
+    li.row.changed { box-shadow: inset 3px 0 0 color-mix(in srgb, var(--accent) 55%, transparent); }
+    li.row.hit { background: color-mix(in srgb, var(--warn, orange) 14%, var(--surface-1)); }
+    li.row.dragging { opacity: .9; box-shadow: var(--shadow-2, 0 6px 18px rgba(0,0,0,.35)); position: relative; z-index: 3; }
+    .handle { touch-action: none; cursor: grab; text-align: center; color: var(--text-3, var(--text-2)); font-size: 18px; user-select: none; padding: 6px 0; }
+    .rank { width: 64px; padding: 4px 6px; border-radius: 6px; border: 1px solid var(--line); background: var(--surface-0); color: var(--text); font-variant-numeric: tabular-nums; }
+    .who { min-width: 0; cursor: pointer; }
+    .name { font-weight: 600; }
+    .name .caret { display: inline-block; width: 1em; color: var(--text-3, var(--text-2)); font-size: 11px; }
+    .meta { font-size: 12px; color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .was { font-size: 12px; color: var(--text-3, var(--text-2)); margin-left: 6px; font-weight: 400; }
+    .warn { font-size: 12px; color: var(--warn, orange); }
+    .btns { display: flex; gap: 4px; }
+    .btns button { padding: 4px 8px; }
+    .blurb { font-size: 12px; color: var(--text-2); margin: -2px 0 6px; line-height: 1.45; }
+    li.tierhead { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin: 18px 0 6px; padding: 8px 4px 6px;
+                  border-bottom: 2px solid var(--line); }
+    li.tierhead:first-child { margin-top: 4px; }
+    li.tierhead .tname { font-family: var(--font-brand, inherit); font-size: 16px; font-weight: 700; letter-spacing: .04em; }
+    li.tierhead .trange { font-size: 12px; color: var(--text-2); font-variant-numeric: tabular-nums; }
+    li.tierhead .tgrow { flex: 1; }
+    li.tierhead button { padding: 3px 10px; font-size: 12px; }
+    li.tierhead .blurb { flex-basis: 100%; margin: 2px 0 0; }
+    li.tierhead.gap { border-bottom-color: var(--warn, orange); }
+    li.tierhead.gap .tname { color: var(--warn, orange); font-size: 14px; }
+    .card { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 8px 12px; padding: 8px 4px 4px; border-top: 1px solid var(--line); margin-top: 4px; }
+    .card label { display: flex; flex-direction: column; gap: 3px; font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--text-2); }
+    .card label.wide { grid-column: 1 / -1; }
+    .card input, .card textarea { font: inherit; font-size: 14px; text-transform: none; letter-spacing: 0; color: var(--text); background: var(--surface-0);
+                                  border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; width: 100%; }
+    .card textarea { resize: vertical; min-height: 140px; line-height: 1.45; }
+    .card .issues { grid-column: 1 / -1; font-size: 13px; color: var(--warn, orange); line-height: 1.5; }
+    /* Chip fields (origin, lineage, children, tree): tap to open the picker. */
+    .chips { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; min-height: 34px; padding: 4px 6px; border: 1px solid var(--line);
+             border-radius: 6px; background: var(--surface-0); cursor: pointer; text-transform: none; letter-spacing: 0; }
+    .chips:hover { border-color: var(--accent); }
+    .chip { font-size: 13px; color: var(--text); background: var(--surface-2); border-radius: 999px; padding: 2px 10px; }
+    .chip.link { background: color-mix(in srgb, var(--accent) 22%, var(--surface-2)); }
+    .chips .add { font-size: 13px; color: var(--text-3, var(--text-2)); padding: 0 4px; }
+    .unlinked { font-size: 11px; padding: 1px 8px; margin-left: 6px; border-radius: 999px; border: 1px dashed var(--warn, orange);
+                background: transparent; color: var(--warn, orange); vertical-align: middle; }
+    .unlinked:hover { background: color-mix(in srgb, var(--warn, orange) 14%, transparent); }
+    .tree { font-size: 11px; margin-left: 6px; padding: 1px 8px; border-radius: 999px; background: color-mix(in srgb, var(--accent) 22%, var(--surface-2)); font-weight: 400; }
+    .top label.only { font-size: 13px; color: var(--text-2); display: flex; gap: 4px; align-items: center; }
+    body.only-unlinked li.row:not(.is-unlinked) { display: none; }
+    /* Picker (copied from the Forge's sheet.css so this page needs no other stylesheet). */
+    .dialog-overlay { position: fixed; inset: 0; z-index: 300; display: flex; }
+    .dialog-box { background: var(--surface-1); border-radius: var(--r-lg, 12px); box-shadow: var(--shadow-2); color: var(--text); }
+    .dialog-title { font-weight: 700; color: var(--text); }
+    .btn-icon { padding: 4px 8px; background: transparent; border-color: transparent; }
+    .btn-gold { background: var(--accent); color: var(--accent-ink, #000); border-color: transparent; font-weight: 600; }
+    .picker-overlay { background: transparent; }
+    .picker-box { position: fixed; display: flex; flex-direction: column; width: min(340px, calc(100vw - 16px)); max-height: min(440px, 70vh); padding: var(--sp-3, 12px); border-radius: var(--r-md, 8px); box-shadow: var(--shadow-1, 0 4px 14px rgba(0,0,0,.35)); border: 1px solid var(--line); opacity: 0; transform: scale(0.98); transition: opacity .12s, transform .12s; }
+    .picker-box.in { opacity: 1; transform: none; }
+    .picker-box.menu { width: min(260px, calc(100vw - 16px)); }
+    .picker-box.as-sheet { left: 0; right: 0; bottom: 0; top: auto; width: 100%; max-height: 82vh; border-radius: 12px 12px 0 0; padding-bottom: calc(16px + env(safe-area-inset-bottom)); }
+    .picker-overlay:has(.as-sheet) { background: rgba(0, 0, 0, 0.45); }
+    .picker-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .picker-search { width: 100%; margin: 8px 0; background: var(--surface-2); border: 1px solid transparent; border-radius: 6px; padding: 8px 12px; color: var(--text); font: inherit; outline: none; }
+    .picker-search:focus { border-color: var(--accent); }
+    .picker-list { overflow-y: auto; flex: 1; min-height: 80px; }
+    .picker-section { font-size: 12px; font-weight: 700; color: var(--text-2); margin: 12px 0 4px; }
+    .picker-items { display: flex; flex-wrap: wrap; gap: 6px; }
+    .picker-item, .picker-use { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 4px 12px; border: 1px solid transparent; border-radius: 999px; background: var(--surface-2); color: var(--text); font: inherit; font-size: 14px; cursor: pointer; }
+    .picker-item:hover, .picker-use:hover { border-color: var(--line); }
+    .picker-item.on { background: var(--accent); color: var(--accent-ink, #000); font-weight: 700; }
+    .picker-use { background: transparent; border: 1px dashed var(--accent); color: var(--accent); margin: 8px 0; }
+    .picker-count { font-size: 12px; color: var(--text-3, var(--text-2)); }
+    .picker-empty { color: var(--text-3, var(--text-2)); padding: 16px 0; text-align: center; }
+    .picker-foot { display: flex; justify-content: space-between; gap: 8px; padding-top: 8px; }
+    .picker-menu { display: flex; flex-direction: column; margin-top: 8px; }
+    .picker-menu-item { display: flex; align-items: center; gap: 10px; min-height: 38px; padding: 8px 12px; border: 0; border-radius: 6px; background: transparent; text-align: left; }
+    .picker-menu-item:hover:not(:disabled) { background: var(--surface-2); }
+    .picker-overlay svg { width: 16px; height: 16px; }
+    /* Tree view */
+    #treeView { display: none; }
+    body.tree-mode #treeView { display: block; }
+    body.tree-mode #listView, body:not(.tree-mode) #treeFilter, body.tree-mode label.only { display: none; }
+    #treeFilter { padding: 6px 8px; border-radius: 6px; border: 1px solid var(--line); background: var(--surface-0); color: var(--text); font: inherit; font-size: 13px; }
+    .gtree, .gtree ul { list-style: none; margin: 0; padding: 0; }
+    .gtree ul { margin-left: 14px; padding-left: 14px; border-left: 1px solid var(--line); }
+    .gtree li { margin: 0; padding: 3px 0; position: relative; }
+    .gtree ul > li::before { content: ''; position: absolute; left: -14px; top: 17px; width: 10px; border-top: 1px solid var(--line); }
+    .gtree > li { margin-top: 10px; }
+    .node { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; padding: 4px 10px; border: 1px solid var(--line);
+            border-radius: 8px; background: var(--surface-1); max-width: 100%; }
+    .node.dup { opacity: .6; border-style: dashed; }
+    .node.flash { outline: 2px solid var(--accent); }
+    .node .gname { font-weight: 600; background: none; border: 0; padding: 0; color: var(--text); }
+    .node .gname:hover { text-decoration: underline; }
+    .node .rk { font-size: 11px; color: var(--text-3, var(--text-2)); font-variant-numeric: tabular-nums; }
+    .node .see { font-size: 11px; color: var(--text-3, var(--text-2)); }
+    .conn { font-size: 11px; padding: 1px 8px; border-radius: 999px; border: 1px dashed var(--accent); background: transparent; color: var(--accent); }
+    .conn.ext { border-color: var(--line); color: var(--text-2); cursor: default; }
+    .tlegend { font-size: 12px; color: var(--text-2); margin: 0 0 8px; }
+    @media (max-width: 520px) { li.row { grid-template-columns: 28px 52px 1fr auto; } .rank { width: 52px; } .meta { white-space: normal; } .card { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="top">
+    <h1>God Ranks</h1>
+    <a href="./">&larr; Forge</a>
+    <span class="grow"></span>
+    <input type="search" id="q" placeholder="Find a god..." autocomplete="off">
+    <label class="only" title="Show only gods with no parents, children or connections"><input type="checkbox" id="onlyUnlinked"> Unlinked only</label>
+    <button id="btnView" title="Switch between the rank list and the family tree">Tree view</button>
+    <select id="treeFilter" title="Show one family tree"></select>
+    <button id="btnUndo" disabled>Undo all</button>
+    <button id="btnSave" class="primary" disabled>Save</button>
+    <span id="status">Loading...</span>
+  </div>
+  <main>
+    <p class="help">Drag the handle or use the arrows to reorder. A lower number means a more powerful god. Moving a god only changes the
+      ranks between its old and new spot. Typing a number moves a god there: 71 lands between 70 and 72, and 0 or 999 moves it into the
+      Rank 0 or deceased group. Dragging a god under another tier's heading moves it into that tier. Click a name to open the full card and
+      edit its words and lore. Origin, Lineage, Children and Tree open a picker. Linking a child also adds the parent to that god's
+      lineage (and the other way round). Connections link gods outside the family (allies, rivals, rumoured kin) and are always
+      mutual. Tree groups gods into families such as Insect or Dragon. Gods with no parents, children or connections show an
+      <em>unlinked</em> badge; tap it to link them.</p>
+    <div id="listView">
+      <h2 id="hTop"></h2><p class="blurb" id="bTop"></p><ol id="top"></ol>
+      <h2>Ladder</h2><ol id="ladder"></ol>
+      <h2 id="hDead"></h2><p class="blurb" id="bDead"></p><ol id="dead"></ol>
+    </div>
+    <div id="treeView"></div>
+  </main>
+<script src="../scripts/god-tiers.js"></script>
+<script src="../scripts/origin-colors.js"></script>
+<script src="icons-data.js"></script>
+<script src="icons.js"></script>
+<script src="sheet/picker.js"></script>
+<script src="editor-qc-shared.js"></script>
+<script>
+const FILE = 'gods.json';
+const FIELDS = [   // [key, label, wide?, textarea?]  ('chips' = picker field)
+  ['name', 'Name'], ['words', 'Words of power'], ['location', 'Location'], ['origin', 'Origin', false, 'chips'],
+  ['lineage', 'Lineage (parents)', false, 'chips'], ['children', 'Children', false, 'chips'],
+  ['connections', 'Connections (not family)', false, 'chips'],
+  ['tree', 'Tree (family)', false, 'chips'], ['worship', 'Worship', true],
+  ['desc', 'Description', true, true],
+  ['blessName', 'Blessing name'], ['blessFeature', 'Blessing feature'],
+  ['curseName', 'Curse name'], ['cursePassive', 'Curse passive'],
+];
+let gods = [], version = null, original = [], originalRank = [], ladder = [], fixedTop = [], dead = [];
+const open = new Set();
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const num = r => (typeof r === 'number' ? r : (r === '' || r == null || isNaN(+r)) ? null : +r);
+
+async function load() {
+  status('Loading...');
+  const res = await fetch('/api/file/' + FILE);
+  const j = await res.json();
+  if (!res.ok) return status(j.error || 'Could not load', true);
+  gods = j.data; version = j.version;
+  snapshot();
+  split();
+  render();
+  status(j.readOnly ? 'Read-only: ' + j.readOnlyReason : gods.length + ' gods', !!j.readOnly);
+}
+function snapshot() { original = gods.map(g => JSON.stringify(g)); originalRank = gods.map(g => g.rank); }
+
+// Partition by current rank: 0 and 999 are fixed groups, everything else is the ladder.
+function split() {
+  const byRank = (a, b) => (num(gods[a].rank) ?? 998) - (num(gods[b].rank) ?? 998) || a - b;
+  const idx = gods.map((_, i) => i);
+  fixedTop = idx.filter(i => num(gods[i].rank) === 0);
+  dead = idx.filter(i => num(gods[i].rank) === 999).sort(byRank);
+  ladder = idx.filter(i => num(gods[i].rank) !== 0 && num(gods[i].rank) !== 999).sort(byRank);
+}
+
+// The ladder's rank numbers are slots. Reordering hands the same slots out in the new
+// order, so only gods between a move's start and end change number and gaps survive.
+function slots() { return ladder.map(i => num(gods[i].rank)).sort((a, b) => a - b); }
+function assign(s) {
+  // Repair collisions (e.g. a god typed onto a taken number) by bumping later slots.
+  for (let n = 1; n < s.length; n++) if (s[n] <= s[n - 1]) s[n] = s[n - 1] + 1;
+  ladder.forEach((i, n) => { gods[i].rank = s[n]; });
+}
+
+function isChanged(i) { return JSON.stringify(gods[i]) !== original[i]; }
+function changedCount() { return gods.reduce((n, _, i) => n + isChanged(i), 0); }
+
+function issuesFor(i) { return godQCAnalyze(gods[i], gods); }
+
+// ── Links, trees and the picker ──────────────────────────────────────────────
+// lineage / children / origin / tree are stored as "a, b" text, like the rest of the file.
+const list = s => String(s ?? '').split(/\s*,\s*/).map(x => x.trim()).filter(Boolean);
+const lc = s => String(s).toLowerCase();
+const godByName = name => gods.find(g => lc(g.name) === lc(name));
+// "Self" means self-made, which still counts as having no parents.
+const isUnlinked = g => !list(g.children).length && !list(g.connections).length && !list(g.lineage).some(p => lc(p) !== 'self');
+const LINKY = ['lineage', 'children', 'connections'];
+const DEFAULT_TREES = ['Insect', 'Dragon'];
+
+function chipsHTML(i, k, label) {
+  const vals = list(gods[i][k]);
+  const linky = LINKY.includes(k);
+  return `<label>${esc(label)}<div class="chips" data-pick="${k}" data-i="${i}" role="button" tabindex="0">
+    ${vals.map(v => `<span class="chip${linky && godByName(v) ? ' link' : ''}">${esc(v)}</span>`).join('')}
+    <span class="add">${vals.length ? 'edit' : '+ add'}</span></div></label>`;
+}
+
+// Every value used at a field across the file, with counts, most used first.
+function used(k, caseLower) {
+  const m = new Map();
+  gods.forEach(g => list(g[k]).forEach(v => { const key = caseLower ? lc(v) : v; m.set(key, (m.get(key) || 0) + 1); }));
+  return [...m].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([value, count]) => ({ value, count }));
+}
+
+function sectionsFor(i, k) {
+  const me = gods[i];
+  if (k === 'origin') {
+    const vocab = typeof ORIGINS_ALL !== 'undefined' ? ORIGINS_ALL : [];
+    const known = new Set(vocab);
+    return [{ section: 'Origins', values: vocab.map(value => ({ value })) },
+            { section: 'Used in this file', values: used('origin', true).filter(v => !known.has(v.value)) }];
+  }
+  if (k === 'tree') {
+    const u = used('tree');
+    const have = new Set(u.map(v => lc(v.value)));
+    return [{ section: 'Trees', values: [...u, ...DEFAULT_TREES.filter(t => !have.has(lc(t))).map(value => ({ value }))] }];
+  }
+  // lineage / children / connections: every other god, then non-god values already used (Self, Primordial...).
+  const names = gods.filter(g => g !== me && g.name).map(g => g.name).sort((a, b) => a.localeCompare(b));
+  const nameSet = new Set(names.map(lc).concat(lc(me.name)));
+  if (k === 'connections') return [{ section: 'Gods', values: names.map(value => ({ value })) },
+                                   { section: 'Other values', values: used('connections').filter(v => !nameSet.has(lc(v.value))) }];
+  const other = [...used('lineage'), ...used('children')].filter((v, n, a) => !nameSet.has(lc(v.value)) && a.findIndex(x => lc(x.value) === lc(v.value)) === n);
+  return [{ section: 'Gods', values: names.map(value => ({ value })) },
+          { section: 'Other values', values: other }];
+}
+
+// Two-way links: a child of A gets A in its lineage, a parent of A gets A in its children,
+// and a connection is mutual (A connected to B means B connected to A).
+function syncLinks(i, k, before, after) {
+  const back = k === 'connections' ? 'connections' : k === 'children' ? 'lineage' : 'children';
+  const name = gods[i].name;
+  const had = new Set(before.map(lc)), has = new Set(after.map(lc));
+  for (const v of after) {
+    if (had.has(lc(v))) continue;
+    const other = godByName(v);
+    if (!other || other === gods[i]) continue;
+    let vals = list(other[back]);
+    if (back === 'lineage') vals = vals.filter(p => lc(p) !== 'self');   // a parent replaces "Self"
+    if (!vals.some(x => lc(x) === lc(name))) other[back] = [...vals, name].join(', ');
+  }
+  for (const v of before) {
+    if (has.has(lc(v))) continue;
+    const other = godByName(v);
+    if (!other) continue;
+    const vals = list(other[back]);
+    if (vals.some(x => lc(x) === lc(name))) other[back] = vals.filter(x => lc(x) !== lc(name)).join(', ');
+  }
+}
+
+async function pick(i, k, anchor) {
+  const before = list(gods[i][k]);
+  const res = await openPicker({
+    title: `${gods[i].name}: ${FIELDS.find(f => f[0] === k)[1]}`,
+    sections: sectionsFor(i, k).filter(s => s.values.length),
+    value: before, multi: true, open: true, anchor, recentKey: 'gods.' + k,
+  });
+  if (!res) return;
+  let after = [].concat(res.value).map(v => String(v).trim()).filter(Boolean);
+  if (k === 'origin') after = after.map(lc);
+  after = after.filter((v, n) => after.findIndex(x => lc(x) === lc(v)) === n);
+  gods[i][k] = after.join(', ');
+  if (LINKY.includes(k)) syncLinks(i, k, before, after);
+  render();
+}
+
+// The unlinked badge: choose how to link, then open that field's picker.
+function linkMenu(i, anchor) {
+  openMenu(anchor, [
+    { label: 'Add a parent', run: () => pick(i, 'lineage', anchor) },
+    { label: 'Add a child', run: () => pick(i, 'children', anchor) },
+    { label: 'Add a connection', run: () => pick(i, 'connections', anchor) },
+    { label: 'Put in a tree', run: () => pick(i, 'tree', anchor) },
+  ]);
+}
+
+function rowHTML(i, locked) {
+  const g = gods[i], was = originalRank[i];
+  const rankMoved = g.rank !== was;
+  const issues = issuesFor(i);
+  const isOpen = open.has(i);
+  const card = !isOpen ? '' : `<div class="card">
+      ${issues.length ? `<div class="issues">${issues.map(x => '&#9888; ' + esc(x.label) + '. ' + esc(x.detail)).join('<br>')}</div>` : ''}
+      ${FIELDS.map(([k, label, wide, area]) => area === 'chips' ? chipsHTML(i, k, label) : `<label class="${wide ? 'wide' : ''}">${esc(label)}
+        ${area ? `<textarea data-i="${i}" data-field="${k}">${esc(g[k])}</textarea>`
+               : `<input data-i="${i}" data-field="${k}" value="${esc(g[k])}">`}</label>`).join('')}
+    </div>`;
+  const lone = isUnlinked(g);
+  return `<li class="row${locked ? ' locked' : ''}${isChanged(i) ? ' changed' : ''}${lone ? ' is-unlinked' : ''}" data-i="${i}">
+    ${locked ? '' : '<span class="handle" title="Drag to reorder">&#8942;&#8942;</span>'}
+    <input class="rank" type="number" value="${esc(g.rank)}" data-i="${i}" aria-label="Rank for ${esc(g.name)}">
+    <div class="who" data-toggle="${i}" role="button" aria-expanded="${isOpen}">
+      <div class="name"><span class="caret">${isOpen ? '&#9660;' : '&#9654;'}</span>${esc(g.name)}${rankMoved ? `<span class="was">was ${esc(was ?? '-')}</span>` : ''}${
+        list(g.tree).map(t => `<span class="tree">${esc(t)}</span>`).join('')}${
+        lone ? `<button class="unlinked" data-link="${i}" title="No parents or children: link this god">unlinked</button>` : ''}</div>
+      <div class="meta">${esc([g.words, g.location, g.origin].filter(Boolean).join(' · '))}</div>
+      ${issues.length ? `<div class="warn">&#9888; ${esc(issues.map(x => x.label.replace(/^Shared word of power: /, 'shares ')).join(', '))}</div>` : ''}
+    </div>
+    <div class="btns">${locked ? '' : `<button data-move="-1" data-i="${i}" aria-label="Move up">&uarr;</button><button data-move="1" data-i="${i}" aria-label="Move down">&darr;</button>`}</div>
+    ${card}
+  </li>`;
+}
+
+// ── Tier bands (from /shared/god-tiers.js) ───────────────────────────────────
+// The ladder covers every tier except the 0 and 999 groups, plus the gaps between
+// tiers, which only get a heading when a god sits in one.
+const TOP_TIER = GOD_TIERS.find(t => t.min === 0), DEAD_TIER = GOD_TIERS.find(t => t.min === 999);
+const BANDS = (() => {
+  const tiers = GOD_TIERS.filter(t => t !== TOP_TIER && t !== DEAD_TIER).sort((a, b) => a.min - b.min);
+  const out = [];
+  tiers.forEach((t, n) => {
+    out.push({ ...t, gap: false });
+    const next = tiers[n + 1], hi = next ? next.min - 1 : 998;
+    if (hi > t.max) out.push({ name: 'Gap', min: t.max + 1, max: hi, gap: true,
+      blurb: 'Ranks here are outside every tier. Drag these gods into a tier, or type a new rank.' });
+  });
+  return out;
+})();
+function bandOf(rank) {
+  const r = num(rank);
+  const b = BANDS.findIndex(x => r >= x.min && r <= x.max);
+  return b < 0 ? 0 : b;
+}
+
+function headHTML(b, count) {
+  const t = BANDS[b];
+  return `<li class="tierhead${t.gap ? ' gap' : ''}" data-band="${b}">
+    <span class="tname">${esc(t.name)}</span><span class="trange">${t.min}&ndash;${t.max} &middot; ${count}</span>
+    <span class="tgrow"></span>
+    ${!t.gap && count > 1 ? `<button data-spread="${b}" title="Spread this tier's gods evenly across ${t.min}-${t.max}, keeping their order">Spread evenly</button>` : ''}
+    <p class="blurb">${esc(t.blurb)}</p></li>`;
+}
+
+function ladderHTML() {
+  const groups = BANDS.map(() => []);
+  ladder.forEach(i => groups[bandOf(gods[i].rank)].push(i));
+  return groups.map((g, b) => (BANDS[b].gap && !g.length) ? ''
+    : headHTML(b, g.length) + g.map(i => rowHTML(i, false)).join('')).join('');
+}
+
+// Even spread inside one tier, keeping order. Whole numbers, unique.
+function spreadBand(b) {
+  const t = BANDS[b];
+  const members = ladder.filter(i => bandOf(gods[i].rank) === b);
+  const n = members.length;
+  if (n < 2) return;
+  if (n > t.max - t.min + 1) return status(`${t.name} has more gods than numbers in ${t.min}-${t.max}`, true);
+  members.forEach((i, k) => { gods[i].rank = Math.round(t.min + (t.max - t.min) * k / (n - 1)); });
+  render();
+}
+
+// Dropped into a different band: take a free number between the new neighbours,
+// then bump any later gods in that band that now collide.
+function placeInBand(i, b, prev, next) {
+  const t = BANDS[b];
+  const lo = prev != null ? num(gods[prev].rank) : t.min - 1;
+  const hi = next != null ? num(gods[next].rank) : t.max + 1;
+  let r = hi - lo >= 2 ? Math.floor((lo + hi) / 2) : lo + 1;
+  r = Math.max(t.min, r);
+  gods[i].rank = r;
+  ladder.sort((a, c) => num(gods[a].rank) - num(gods[c].rank) || (a === i ? -1 : c === i ? 1 : 0));
+  const p = ladder.indexOf(i);
+  for (let k = p + 1; k < ladder.length; k++) {
+    const cur = num(gods[ladder[k]].rank), before = num(gods[ladder[k - 1]].rank);
+    if (cur > before) break;
+    gods[ladder[k]].rank = before + 1;
+  }
+}
+
+function render() {
+  $('hTop').textContent = `${TOP_TIER.name} (${TOP_TIER.min})`; $('bTop').textContent = TOP_TIER.blurb;
+  $('hDead').textContent = `${DEAD_TIER.name} (${DEAD_TIER.min})`; $('bDead').textContent = DEAD_TIER.blurb;
+  $('top').innerHTML = fixedTop.map(i => rowHTML(i, true)).join('');
+  $('ladder').innerHTML = ladderHTML();
+  $('dead').innerHTML = dead.map(i => rowHTML(i, true)).join('');
+  if (document.body.classList.contains('tree-mode')) renderTree();
+  refreshStatus();
+  highlight();
+}
+
+// ── Tree view ────────────────────────────────────────────────────────────────
+// Parent/child edges come from both lineage and children, so a link written on
+// only one side still shows. A god under two parents is drawn in full once and as
+// a faded "see above" stub elsewhere. Connections hang off each node as ↔ chips.
+function treeOptions() {
+  const sel = $('treeFilter'), cur = sel.value;
+  const trees = used('tree').map(v => v.value);
+  sel.innerHTML = `<option value="">All gods</option>${trees.map(t => `<option value="${esc(t)}">Tree: ${esc(t)}</option>`).join('')}<option value="__none">No tree</option>`;
+  sel.value = [...sel.options].some(o => o.value === cur) ? cur : '';
+}
+
+function renderTree() {
+  treeOptions();
+  const f = $('treeFilter').value;
+  const inSet = g => !f || (f === '__none' ? !list(g.tree).length : list(g.tree).some(t => lc(t) === lc(f)));
+  const subset = gods.map((g, i) => i).filter(i => gods[i].name && inSet(gods[i]));
+  const idx = new Map(subset.map(i => [lc(gods[i].name), i]));
+  const byRank = (a, b) => (num(gods[a].rank) ?? 998) - (num(gods[b].rank) ?? 998) || gods[a].name.localeCompare(gods[b].name);
+  const kids = new Map(subset.map(i => [i, new Set()])), parents = new Map(subset.map(i => [i, new Set()]));
+  const edge = (p, c) => { if (p == null || c == null || p === c) return; kids.get(p).add(c); parents.get(c).add(p); };
+  for (const i of subset) {
+    list(gods[i].children).forEach(n => edge(i, idx.get(lc(n))));
+    list(gods[i].lineage).forEach(n => edge(idx.get(lc(n)), i));
+  }
+  const drawn = new Set();
+  const conns = i => list(gods[i].connections).map(n => {
+    const j = godByName(n) ? gods.indexOf(godByName(n)) : -1;
+    return j >= 0 && idx.has(lc(n))
+      ? `<button class="conn" data-jump="${j}" title="Connected (not family): jump to ${esc(n)}">&harr; ${esc(n)}</button>`
+      : `<span class="conn ext" title="${j >= 0 ? 'Not in this tree' : 'Not a god in this file'}">&harr; ${esc(n)}</span>`;
+  }).join('');
+  const node = (i, path) => {
+    const g = gods[i];
+    const dup = drawn.has(i);
+    drawn.add(i);
+    const head = `<span class="node${dup ? ' dup' : ''}" data-node="${i}"${dup ? '' : ` id="tn-${i}"`}>
+      <button class="gname" data-goto="${i}" title="Open in the rank list">${esc(g.name)}</button>
+      <span class="rk">${esc(g.rank)}</span>
+      ${list(g.tree).map(t => `<span class="tree">${esc(t)}</span>`).join('')}
+      ${dup ? `<button class="see conn ext" data-jump="${i}" style="cursor:pointer">see above</button>` : conns(i)}</span>`;
+    const ks = dup || path.has(i) ? [] : [...kids.get(i)].sort(byRank);
+    const p2 = new Set(path).add(i);
+    return `<li>${head}${ks.length ? `<ul>${ks.map(k => node(k, p2)).join('')}</ul>` : ''}</li>`;
+  };
+  const hasAny = i => kids.get(i).size || parents.get(i).size || list(gods[i].connections).length;
+  const roots = subset.filter(i => !parents.get(i).size && hasAny(i)).sort(byRank);
+  let html = roots.map(i => node(i, new Set())).join('');
+  // Anything still undrawn sits in a parent loop: start from its strongest member.
+  for (const i of subset.filter(i => hasAny(i)).sort(byRank)) if (!drawn.has(i)) html += node(i, new Set());
+  const loose = subset.filter(i => !hasAny(i)).sort(byRank);
+  $('treeView').innerHTML = `<p class="tlegend">Lines are parent &rarr; child. <span class="conn">&harr; name</span> is a connection outside the family.
+      Click a name to open it in the rank list.</p>
+    <ul class="gtree">${html || '<li class="tlegend">No linked gods here.</li>'}</ul>
+    ${loose.length ? `<h2>No links (${loose.length})</h2><ul class="gtree">${loose.map(i => node(i, new Set())).join('')}</ul>` : ''}`;
+}
+
+function setMode(tree) {
+  document.body.classList.toggle('tree-mode', tree);
+  $('btnView').textContent = tree ? 'List view' : 'Tree view';
+  render();
+}
+$('btnView').addEventListener('click', () => setMode(!document.body.classList.contains('tree-mode')));
+$('treeFilter').addEventListener('change', renderTree);
+function refreshStatus() {
+  const n = changedCount();
+  $('btnSave').disabled = n === 0;
+  $('btnUndo').disabled = n === 0;
+  if (n) status(n + ' god' + (n === 1 ? '' : 's') + ' changed, not saved');
+}
+
+function status(msg, err) { const s = $('status'); s.textContent = msg; s.classList.toggle('err', !!err); }
+
+// ── Moves ────────────────────────────────────────────────────────────────────
+function move(i, delta) {
+  const p = ladder.indexOf(i), q = p + delta;
+  if (p < 0 || q < 0 || q >= ladder.length) return;
+  const s = slots();
+  [ladder[p], ladder[q]] = [ladder[q], ladder[p]];
+  assign(s); render();
+  document.querySelector(`#ladder [data-i="${i}"] [data-move="${delta}"]`)?.focus();
+}
+
+// Typed rank: place the god before the first ladder god at or above that number.
+function setRank(i, value) {
+  const r = num(value);
+  if (r == null) return render();
+  const wasOnLadder = ladder.includes(i);
+  const oldRank = num(gods[i].rank);
+  let s = slots();
+  for (const list of [ladder, fixedTop, dead]) { const p = list.indexOf(i); if (p >= 0) list.splice(p, 1); }
+  if (wasOnLadder) s.splice(s.indexOf(oldRank), 1);   // free the god's own slot
+  if (r <= 0) { fixedTop.push(i); gods[i].rank = 0; }
+  else if (r >= 999) { dead.push(i); gods[i].rank = 999; }
+  else {
+    // Moving down onto a taken number goes after its holder, so the god still gets r.
+    // Within one tier a taken number is a plain reorder; across tiers it must not
+    // shift gods over a tier line, so the god takes r and later gods are bumped.
+    const sameBand = wasOnLadder && bandOf(r) === bandOf(oldRank);
+    const after = sameBand && r > oldRank && s.includes(r);
+    let p = ladder.findIndex(j => after ? num(gods[j].rank) > r : num(gods[j].rank) >= r);
+    if (p < 0) p = ladder.length;
+    ladder.splice(p, 0, i);
+    // A free number is taken as-is. A taken one becomes a plain reorder: the god
+    // gets that number and the gods in between shift one slot.
+    if (!s.includes(r)) s.push(r);
+    else if (sameBand) s.push(oldRank);
+    else s.push(r);   // new to the ladder onto a taken number: assign() bumps the rest
+    s.sort((a, b) => a - b);
+  }
+  assign(s); render();
+}
+
+$('ladder').addEventListener('click', e => {
+  const b = e.target.closest('[data-move]');
+  if (b) return move(+b.dataset.i, +b.dataset.move);
+  const s = e.target.closest('[data-spread]');
+  if (s) spreadBand(+s.dataset.spread);
+});
+document.addEventListener('click', e => {
+  const jmp = e.target.closest('[data-jump]');
+  if (jmp) {
+    const n = $('tn-' + jmp.dataset.jump);
+    if (n) { n.scrollIntoView({ block: 'center', behavior: 'smooth' }); n.classList.add('flash'); setTimeout(() => n.classList.remove('flash'), 1400); }
+    return;
+  }
+  const go = e.target.closest('[data-goto]');
+  if (go) {
+    const i = +go.dataset.goto;
+    open.add(i);
+    setMode(false);
+    document.querySelector(`li.row[data-i="${i}"]`)?.scrollIntoView({ block: 'center' });
+    return;
+  }
+  const l = e.target.closest('[data-link]');
+  if (l) { e.stopPropagation(); return linkMenu(+l.dataset.link, l); }
+  const p = e.target.closest('[data-pick]');
+  if (p) return pick(+p.dataset.i, p.dataset.pick, p);
+  const t = e.target.closest('[data-toggle]');
+  if (!t) return;
+  const i = +t.dataset.toggle;
+  open.has(i) ? open.delete(i) : open.add(i);
+  render();
+});
+// Card fields: edit in place while typing; re-render on commit so warnings update.
+document.addEventListener('input', e => {
+  const f = e.target.dataset.field;
+  if (!f) return;
+  gods[+e.target.dataset.i][f] = e.target.value;
+  refreshStatus();
+});
+document.addEventListener('change', e => {
+  if (e.target.classList.contains('rank')) return setRank(+e.target.dataset.i, e.target.value);
+  if (e.target.dataset.field) {
+    // Re-render after focus has moved (e.g. Tab to the next field), then put it back.
+    setTimeout(() => {
+      const a = document.activeElement, f = a?.dataset?.field, i = a?.dataset?.i;
+      const sel = f && 'selectionStart' in a ? [a.selectionStart, a.selectionEnd] : null;
+      render();
+      if (f) {
+        const b = document.querySelector(`[data-i="${i}"][data-field="${f}"]`);
+        if (b) { b.focus(); if (sel) b.setSelectionRange(...sel); }
+      }
+    }, 0);
+  }
+});
+$('onlyUnlinked').addEventListener('change', e => document.body.classList.toggle('only-unlinked', e.target.checked));
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') { const o = document.querySelector('.picker-overlay'); if (o) return o.remove(); }
+  if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('.chips')) { e.preventDefault(); return pick(+e.target.dataset.i, e.target.dataset.pick, e.target); }
+  if (e.key === 'Enter' && e.target.matches('.rank, .card input')) e.target.blur();
+});
+
+// ── Drag (pointer events, so touch works too) ────────────────────────────────
+let drag = null;
+$('ladder').addEventListener('pointerdown', e => {
+  const h = e.target.closest('.handle');
+  if (!h) return;
+  const li = h.closest('li');
+  e.preventDefault();
+  h.setPointerCapture(e.pointerId);
+  li.classList.add('dragging');
+  drag = { li, y: e.clientY, scroll: null };
+});
+$('ladder').addEventListener('pointermove', e => {
+  if (!drag) return;
+  drag.y = e.clientY;
+  const over = document.elementFromPoint(e.clientX, e.clientY)?.closest('#ladder > li');
+  if (over && over !== drag.li) {
+    const r = over.getBoundingClientRect();
+    over.parentNode.insertBefore(drag.li, e.clientY < r.top + r.height / 2 ? over : over.nextSibling);
+  }
+  const edge = 60, h = window.innerHeight;
+  const speed = drag.y < edge + 50 ? -12 : drag.y > h - edge ? 12 : 0;
+  if (speed && !drag.scroll) drag.scroll = setInterval(() => window.scrollBy(0, speed), 16);
+  if (!speed && drag.scroll) { clearInterval(drag.scroll); drag.scroll = null; }
+});
+function endDrag() {
+  if (!drag) return;
+  clearInterval(drag.scroll);
+  const i = +drag.li.dataset.i;
+  const kids = [...$('ladder').children];
+  const order = kids.filter(li => li.classList.contains('row')).map(li => +li.dataset.i);
+  // Which band heading the god now sits under, and its neighbours inside that band.
+  let band = 0, prev = null, next = null, seen = false;
+  for (const li of kids) {
+    if (li.classList.contains('tierhead')) { if (seen) break; band = +li.dataset.band; prev = null; continue; }
+    const j = +li.dataset.i;
+    if (j === i) { seen = true; continue; }
+    if (seen) { next = j; break; }
+    prev = j;
+  }
+  const moved = order.some((v, n) => v !== ladder[n]);
+  drag = null;
+  if (band !== bandOf(gods[i].rank)) placeInBand(i, band, prev, next);   // crossed a heading
+  else if (moved) { const s = slots(); ladder = order; assign(s); }      // same tier: reuse its numbers
+  render();
+}
+$('ladder').addEventListener('pointerup', endDrag);
+$('ladder').addEventListener('pointercancel', endDrag);
+
+// ── Search ───────────────────────────────────────────────────────────────────
+function highlight() {
+  const q = $('q').value.trim().toLowerCase();
+  let first = null;
+  document.querySelectorAll('li.row').forEach(li => {
+    const g = gods[+li.dataset.i];
+    const hit = q && (g.name.toLowerCase().includes(q) || String(g.words || '').toLowerCase().includes(q));
+    li.classList.toggle('hit', !!hit);
+    if (hit && !first) first = li;
+  });
+  return first;
+}
+$('q').addEventListener('input', () => { const f = highlight(); if (f) f.scrollIntoView({ block: 'center', behavior: 'smooth' }); });
+
+// ── Save / undo ──────────────────────────────────────────────────────────────
+$('btnUndo').addEventListener('click', () => {
+  gods = original.map(s => JSON.parse(s));
+  split(); render(); status('Changes undone');
+});
+$('btnSave').addEventListener('click', async () => {
+  $('btnSave').disabled = true;
+  status('Saving...');
+  try {
+    const res = await fetch('/api/file/' + FILE, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ data: gods, baseVersion: version }),
+    });
+    const j = await res.json();
+    if (res.status === 409 && j.error === 'changed')
+      return status('gods.json changed elsewhere since this page loaded. Reload the page and redo the changes.', true);
+    if (!res.ok) return status(j.error || 'Save failed', true);
+    version = j.version;
+    const n = changedCount();
+    snapshot();
+    render();
+    status('Saved ' + n + ' god' + (n === 1 ? '' : 's'));
+  } catch (err) {
+    status('Save failed: ' + err.message, true);
+  } finally {
+    $('btnSave').disabled = changedCount() === 0;
+  }
+});
+window.addEventListener('beforeunload', e => { if (changedCount()) { e.preventDefault(); e.returnValue = ''; } });
+
+load();
+</script>
+  <link rel="stylesheet" href="pocket.css"><script type="module" src="../scripts/firebase.js"></script><script src="pocket-ui.js"></script>
+</body>
+</html>

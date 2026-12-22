@@ -1,0 +1,42 @@
+{
+  "$format": "forge-sheet/1",
+  "type": "raw",
+  "view": "sheet",
+  "title": "key",
+  "chips": [
+    "category"
+  ],
+  "row": {
+    "meta": [
+      "category"
+    ]
+  },
+  "newEntry": {
+    "key": "",
+    "label": "",
+    "category": ""
+  },
+  "fields": [
+    {
+      "key": "_group",
+      "kind": "hidden"
+    },
+    {
+      "key": "key",
+      "kind": "text",
+      "case": "lower"
+    },
+    {
+      "key": "label",
+      "kind": "text"
+    },
+    {
+      "key": "category",
+      "kind": "pick",
+      "open": true,
+      "options": [
+        "file:values"
+      ]
+    }
+  ]
+}

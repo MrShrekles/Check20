@@ -1,0 +1,134 @@
+{
+  "$format": "forge-sheet/1",
+  "type": "spell",
+  "view": "sheet",
+  "title": "name",
+  "chips": [
+    "origin",
+    "type",
+    "manner"
+  ],
+  "row": {
+    "meta": [
+      "origin",
+      "type"
+    ]
+  },
+  "newEntry": {
+    "name": "",
+    "origin": "",
+    "type": "",
+    "manner": "",
+    "transmission": "",
+    "effects": []
+  },
+  "fields": [
+    {
+      "key": "name",
+      "kind": "text"
+    },
+    {
+      "key": "origin",
+      "kind": "pick",
+      "open": true,
+      "options": [
+        "vocab:origins",
+        "file:values"
+      ]
+    },
+    {
+      "key": "type",
+      "kind": "pick",
+      "open": true,
+      "options": [
+        "vocab:actions",
+        "file:values"
+      ],
+      "case": "lower"
+    },
+    {
+      "key": "manner",
+      "kind": "pick",
+      "open": true,
+      "options": [
+        "file:values"
+      ]
+    },
+    {
+      "key": "transmission",
+      "kind": "pick",
+      "open": true,
+      "options": [
+        "file:values"
+      ]
+    },
+    {
+      "key": "effects",
+      "kind": "list",
+      "item": [
+        {
+          "key": "intent",
+          "kind": "pick",
+          "open": true,
+          "options": [
+            "file:values"
+          ]
+        },
+        {
+          "key": "range",
+          "kind": "pick",
+          "open": true,
+          "options": [
+            "vocab:ranges",
+            "file:values"
+          ]
+        },
+        {
+          "key": "target",
+          "kind": "pick",
+          "open": true,
+          "options": [
+            "file:values"
+          ]
+        },
+        {
+          "key": "area",
+          "kind": "pick",
+          "open": true,
+          "options": [
+            "file:values"
+          ],
+          "optional": true
+        },
+        {
+          "key": "duration",
+          "kind": "suggest",
+          "options": [
+            "file:values"
+          ]
+        },
+        {
+          "key": "effect",
+          "kind": "prose"
+        },
+        {
+          "key": "cost",
+          "kind": "number"
+        },
+        {
+          "key": "damage",
+          "kind": "dice",
+          "optional": true
+        },
+        {
+          "key": "damageType",
+          "kind": "suggest",
+          "options": [
+            "file:values"
+          ],
+          "optional": true
+        }
+      ]
+    }
+  ]
+}

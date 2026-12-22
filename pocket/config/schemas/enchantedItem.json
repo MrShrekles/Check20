@@ -1,0 +1,31 @@
+{
+  "$format": "forge-sheet/1",
+  "type": "enchantedItem",
+  "view": "sheet",
+  "title": "name",
+  "chips": ["type", "actionType", "check"],
+  "row": { "meta": ["type", "effectName"] },
+  "newEntry": {
+    "name": "", "type": "Item", "Damage, Armor": "", "check": "", "actionType": "", "range": "",
+    "damage": "", "damageType": "", "armor": "", "condition": "",
+    "description": "", "effectName": "", "effect": "", "upgrade": "", "tags": []
+  },
+  "fields": [
+    { "key": "name", "kind": "text" },
+    { "key": "type", "kind": "pick", "open": true, "options": ["file:values"] },
+    { "key": "actionType", "label": "Action type", "kind": "pick", "open": true, "options": ["extra:itemActions", "file:values"] },
+    { "key": "check", "kind": "multi", "store": "csv", "open": true, "options": ["vocab:checks", "file:values"] },
+    { "key": "range", "kind": "pick", "open": true, "optional": true, "options": ["vocab:ranges", "file:values"] },
+    { "key": "damage", "kind": "dice", "optional": true },
+    { "key": "damageType", "label": "Damage type", "kind": "pick", "open": true, "optional": true, "options": ["vocab:damageTypes", "file:values"] },
+    { "key": "armor", "kind": "text", "optional": true },
+    { "key": "condition", "kind": "pick", "open": true, "optional": true, "case": "lower", "options": ["vocab:conditions", "file:values"] },
+    { "key": "Damage, Armor", "label": "Damage / armor notes", "kind": "suggest", "optional": true, "options": ["file:values"], "help": "Freeform: dice, tiers, conditional text" },
+    { "key": "description", "kind": "prose" },
+    { "key": "effectName", "label": "Effect name", "kind": "text", "optional": true, "help": "Leave blank for a plain passive with no named ability" },
+    { "key": "effect", "kind": "prose" },
+    { "key": "upgrade", "kind": "prose" },
+    { "key": "tags", "kind": "multi", "store": "array", "open": true, "options": ["file:values"] },
+    { "key": "image", "kind": "text", "optional": true }
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "$format": "forge-sheet/1",
+  "type": "quest",
+  "view": "lines",
+  "groupBy": ["type"],
+  "lineFields": ["text"],
+  "sep": " | "
+}

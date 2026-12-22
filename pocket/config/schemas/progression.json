@@ -1,0 +1,59 @@
+{
+  "$format": "forge-sheet/1",
+  "type": "progression",
+  "view": "sheet",
+  "title": "name",
+  "hooks": "progression",
+  "chips": ["type", "origin"],
+  "row": { "meta": ["type", "origin"] },
+  "newEntry": {
+    "name": "", "slug": "", "type": "Weapon", "origin": "Pure", "color": "#808080", "desc": "",
+    "itemFeature": { "name": "", "action": "Special", "desc": "" },
+    "points": 10,
+    "steps": [
+      { "step": 1, "name": "", "action": "Passive", "check": "", "range": "", "description": "" },
+      { "step": 2, "name": "", "action": "Passive", "check": "", "range": "", "description": "" },
+      { "step": 3, "name": "", "action": "Passive", "check": "", "range": "", "description": "" },
+      { "step": 4, "name": "", "action": "Passive", "check": "", "range": "", "description": "" },
+      { "step": 5, "name": "", "action": "Passive", "check": "", "range": "", "description": "" },
+      { "step": 6, "name": "", "action": "Passive", "check": "", "range": "", "description": "" },
+      { "step": 7, "name": "", "action": "Passive", "check": "", "range": "", "description": "" },
+      { "step": 8, "name": "", "action": "Passive", "check": "", "range": "", "description": "" },
+      { "step": 9, "name": "", "action": "Passive", "check": "", "range": "", "description": "" },
+      { "step": 10, "name": "", "action": "Passive", "check": "", "range": "", "description": "" }
+    ]
+  },
+  "fields": [
+    { "key": "name", "kind": "text" },
+    { "key": "type", "kind": "pick", "open": true, "options": ["file:values"] },
+    { "key": "origin", "kind": "pick", "open": true, "options": ["vocab:origins", "file:values"] },
+    { "key": "slug", "kind": "text", "help": "The codex uses the slug for anchors and links; it should follow the name" },
+    { "key": "color", "kind": "custom", "widget": "color" },
+    { "key": "inspired", "label": "Inspired by", "kind": "suggest", "optional": true, "options": ["file:values"], "placeholder": "e.g. Warlock (Mage)" },
+    { "key": "desc", "label": "Description", "kind": "prose" },
+    {
+      "key": "itemFeature", "label": "Item feature", "kind": "group",
+      "fields": [
+        { "key": "name", "kind": "text" },
+        { "key": "action", "kind": "pick", "open": true, "options": ["extra:speciesFeatureActions", "file:values"] },
+        { "key": "desc", "label": "Effect", "kind": "prose" }
+      ]
+    },
+    { "key": "points", "label": "Point budget", "kind": "custom", "widget": "budget" },
+    {
+      "key": "steps", "kind": "list", "label": "Steps",
+      "itemTitle": "{step}. {name}",
+      "itemChips": ["action"],
+      "addLabel": "Add step",
+      "newItem": { "step": 0, "name": "", "action": "Passive", "check": "", "range": "", "description": "" },
+      "item": [
+        { "key": "step", "kind": "hidden" },
+        { "key": "name", "kind": "text" },
+        { "key": "action", "kind": "pick", "open": true, "options": ["extra:speciesFeatureActions", "file:values"] },
+        { "key": "check", "kind": "suggest", "optional": true, "options": ["file:values"] },
+        { "key": "range", "kind": "text", "optional": true },
+        { "key": "description", "kind": "prose" }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,55 @@
+{
+  "$format": "forge-sheet/1",
+  "type": "glossary",
+  "view": "sheet",
+  "title": "term",
+  "chips": [
+    "type",
+    "category"
+  ],
+  "row": {
+    "meta": [
+      "type",
+      "category"
+    ]
+  },
+  "newEntry": {
+    "term": "",
+    "type": "",
+    "category": "",
+    "definition": ""
+  },
+  "fields": [
+    {
+      "key": "term",
+      "kind": "text"
+    },
+    {
+      "key": "type",
+      "kind": "pick",
+      "open": true,
+      "options": [
+        "vocab:actions",
+        "file:values"
+      ],
+      "case": "lower"
+    },
+    {
+      "key": "category",
+      "kind": "pick",
+      "open": true,
+      "options": [
+        "file:values"
+      ]
+    },
+    {
+      "key": "definition",
+      "kind": "prose"
+    },
+    {
+      "key": "duration",
+      "kind": "text",
+      "optional": true
+    }
+  ]
+}

@@ -1,0 +1,117 @@
+{
+  "$format": "forge-sheet/1",
+  "type": "weapon",
+  "view": "sheet",
+  "title": "name",
+  "chips": [
+    "category",
+    "rarity",
+    "check"
+  ],
+  "row": {
+    "meta": [
+      "category",
+      "rarity"
+    ]
+  },
+  "newEntry": {
+    "name": "",
+    "category": "",
+    "check": "",
+    "range": "",
+    "damage": "",
+    "damageType": "",
+    "cost": 0,
+    "rarity": "",
+    "properties": "",
+    "bulk": 0,
+    "description": ""
+  },
+  "fields": [
+    {
+      "key": "name",
+      "kind": "text"
+    },
+    {
+      "key": "category",
+      "kind": "pick",
+      "open": true,
+      "options": [
+        "file:values"
+      ],
+      "case": "lower"
+    },
+    {
+      "key": "check",
+      "kind": "multi",
+      "store": "csv",
+      "open": true,
+      "options": [
+        "file:values"
+      ]
+    },
+    {
+      "key": "range",
+      "kind": "pick",
+      "open": true,
+      "options": [
+        "vocab:ranges",
+        "file:values"
+      ]
+    },
+    {
+      "key": "damage",
+      "kind": "dice"
+    },
+    {
+      "key": "damageType",
+      "kind": "pick",
+      "open": true,
+      "options": [
+        "vocab:damageTypes",
+        "file:values"
+      ]
+    },
+    {
+      "key": "cost",
+      "kind": "number"
+    },
+    {
+      "key": "rarity",
+      "kind": "pick",
+      "open": true,
+      "options": [
+        "vocab:rarities",
+        "file:values"
+      ],
+      "case": "lower"
+    },
+    {
+      "key": "properties",
+      "kind": "multi",
+      "store": "csv",
+      "open": true,
+      "options": [
+        "file:values"
+      ]
+    },
+    {
+      "key": "bulk",
+      "kind": "number"
+    },
+    {
+      "key": "description",
+      "kind": "prose"
+    },
+    {
+      "key": "featureName",
+      "kind": "text",
+      "optional": true
+    },
+    {
+      "key": "featureEffect",
+      "kind": "prose",
+      "optional": true
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "$format": "forge-sheet/1",
+  "type": "armor",
+  "view": "sheet",
+  "title": "name",
+  "chips": ["category"],
+  "row": { "meta": ["category", "armor"] },
+  "newEntry": {
+    "name": "", "category": "armor", "armor": 0, "movePenalty": "",
+    "checkPenalty": "", "checkBonus": "", "hefty": "no", "bulk": 1,
+    "cost": 0, "rarity": "common", "properties": "", "description": "", "origin": "Pure"
+  },
+  "fields": [
+    { "key": "name", "kind": "text" },
+    { "key": "category", "kind": "pick", "options": ["extra:gearArmorCategories", "file:values"] },
+    { "key": "rarity", "kind": "pick", "options": ["vocab:rarities", "extra:gearRarities", "file:values"] },
+    { "key": "origin", "kind": "pick", "open": true, "options": ["vocab:origins", "file:values"] },
+    { "key": "armor", "kind": "number" },
+    { "key": "hefty", "kind": "toggle" },
+    { "key": "movePenalty", "kind": "suggest", "placeholder": "e.g. -5", "options": ["file:values"] },
+    { "key": "checkBonus", "kind": "suggest", "placeholder": "e.g. Stealth +1", "options": ["file:values"] },
+    { "key": "checkPenalty", "kind": "suggest", "placeholder": "e.g. Stealth -1, Magic -1", "options": ["file:values"] },
+    { "key": "cost", "kind": "number" },
+    { "key": "bulk", "kind": "number" },
+    { "key": "properties", "kind": "text" },
+    { "key": "description", "kind": "prose" },
+    { "key": "line", "kind": "suggest", "optional": true, "label": "Line (variations)", "placeholder": "e.g. Glass Duster", "options": ["file:values"] },
+    { "key": "featureName", "kind": "text", "optional": true, "label": "Feature" },
+    { "key": "featureType", "kind": "pick", "open": true, "optional": true, "label": "Feature type", "options": ["Passive", "Action", "Half Action", "Off-Action", "On your turn", "file:values"] },
+    { "key": "featureCost", "kind": "number", "optional": true, "label": "Armor spent to use" },
+    { "key": "featureEffect", "kind": "prose", "optional": true, "label": "Feature effect" }
+  ]
+}

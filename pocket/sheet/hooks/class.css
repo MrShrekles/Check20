@@ -1,0 +1,56 @@
+/* Class sheet: the classic editor's action colours (editor-class.js CD_ACTION_COLORS),
+   applied to the action chip and the step's left edge. Attributes are set by hooks/class.js. */
+.sh-body[data-sheet="class"] [data-v="Resource"],     .sh-body[data-sheet="class"] [data-cls-action="Resource"]    { --cls-c: #4a7c59; }
+.sh-body[data-sheet="class"] [data-v="Action"],       .sh-body[data-sheet="class"] [data-cls-action="Action"]      { --cls-c: #c8922a; }
+.sh-body[data-sheet="class"] [data-v="Half-Action"],  .sh-body[data-sheet="class"] [data-cls-action="Half-Action"] { --cls-c: #9a6e20; }
+.sh-body[data-sheet="class"] [data-v="Half Action"],  .sh-body[data-sheet="class"] [data-cls-action="Half Action"] { --cls-c: #9a6e20; }
+.sh-body[data-sheet="class"] [data-v="Off-Action"],   .sh-body[data-sheet="class"] [data-cls-action="Off-Action"]  { --cls-c: #7755aa; }
+.sh-body[data-sheet="class"] [data-v="Off Action"],   .sh-body[data-sheet="class"] [data-cls-action="Off Action"]  { --cls-c: #7755aa; }
+.sh-body[data-sheet="class"] [data-v="Passive"],      .sh-body[data-sheet="class"] [data-cls-action="Passive"]     { --cls-c: #3d7a48; }
+.sh-body[data-sheet="class"] [data-v="Special"],      .sh-body[data-sheet="class"] [data-cls-action="Special"]     { --cls-c: #b85c28; }
+.sh-body[data-sheet="class"] [data-v="Upgrade"],      .sh-body[data-sheet="class"] [data-cls-action="Upgrade"]     { --cls-c: #2e7faa; }
+
+/* Who rolls (classic select colours) */
+.sh-body[data-sheet="class"] [data-cls="who"][data-v="self"]      { --cls-c: #55aa55; }
+.sh-body[data-sheet="class"] [data-cls="who"][data-v="enemy"]     { --cls-c: #cc5544; }
+.sh-body[data-sheet="class"] [data-cls="who"][data-v="contested"] { --cls-c: #5599cc; }
+.sh-body[data-sheet="class"] [data-cls="who"][data-v="unneeded"]  { --cls-c: #888888; }
+
+.sh-body[data-sheet="class"] .sh-chip[data-cls][data-v]:not([data-v=""]) {
+    border-color: var(--cls-c, var(--line));
+    background: color-mix(in srgb, var(--cls-c, transparent) 22%, var(--surface-2));
+}
+.sh-body[data-sheet="class"] .sh-item[data-cls-action] { border-left: 3px solid var(--cls-c, var(--line)); }
+
+/* Classic warnings: no action (red), a check without "who rolls" (amber) */
+.sh-body[data-sheet="class"] .sh-chip.empty[data-cls="action"] { border-color: #cc5544; color: #e08080; }
+.sh-body[data-sheet="class"] .sh-chip.empty[data-warn] { border-color: #cc8833; color: #e0a860; }
+
+/* Collapsed steps show the name and the filled chips only (plus the two warnings). */
+.sh-body[data-sheet="class"] .sh-item.collapsed .sh-chiprow .sh-chip.empty:not([data-cls="action"]):not([data-warn]),
+.sh-body[data-sheet="class"] .sh-item.collapsed .sh-chiprow .sh-chip.add { display: none; }
+.sh-body[data-sheet="class"] .sh-item.collapsed .sh-chiprow:not(:has(.sh-chip:not(.empty):not(.add))):not(:has([data-cls="action"].empty)):not(:has([data-warn])) { display: none; }
+.sh-body[data-sheet="class"] .sh-item-title { cursor: pointer; }
+
+/* Open steps: the name is edited in the header (hooks/class.js headName), not the body. */
+.sh-body[data-sheet="class"] .sh-item:has(> .sh-item-head .cls-headname) > .sh-item-head .sh-item-title,
+.sh-body[data-sheet="class"] .sh-item:has(> .sh-item-head .cls-headname) .sh-field[data-field="name"] { display: none; }
+.sh-body[data-sheet="class"] .cls-headname { flex: 1; min-width: 0; display: flex; align-items: center; gap: var(--sp-2); }
+.sh-body[data-sheet="class"] .cls-headname .sh-input { flex: 1; min-width: 0; font-size: var(--fs-md); font-weight: 700; }
+
+/* Read-only step number and the short damage / armor inputs */
+/* The step number is shown in the step title; the widget stays in the DOM to renumber. */
+.sh-body[data-sheet="class"] .sh-field[data-field="step"] { display: none; }
+.sh-body[data-sheet="class"] .cls-stepno { font-family: var(--font-mono, monospace); font-weight: 700; }
+.sh-body[data-sheet="class"] .cls-stepno-note { color: var(--text-3); font-size: var(--fs-sm); }
+.sh-body[data-sheet="class"] .sh-field[data-field="damage"],
+.sh-body[data-sheet="class"] .sh-field[data-field="armor"] { flex: 0 1 120px; }
+
+/* Damage dice and damage type side by side (hooks/class.js pairDamage) */
+.sh-body[data-sheet="class"] .sh-field[data-field="damage"]:has(.cls-dmgpair) { flex: 0 1 280px; }
+.sh-body[data-sheet="class"] .cls-dmgpair { display: flex; align-items: center; gap: var(--sp-2); }
+.sh-body[data-sheet="class"] .cls-dmgpair .cls-numtext { flex: 0 1 110px; min-width: 0; }
+.sh-body[data-sheet="class"] .cls-dmgpair .sh-chip { flex: none; }
+
+/* Origin chip in the header wears the origin colour */
+.sheet-header .sh-chip[data-path="origin"] { border-color: var(--cls-c, transparent); }

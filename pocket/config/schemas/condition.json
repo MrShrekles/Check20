@@ -1,0 +1,14 @@
+{
+  "$format": "forge-sheet/1",
+  "type": "condition",
+  "view": "sheet",
+  "title": "name",
+  "chips": ["category"],
+  "newEntry": { "name": "", "category": "", "effect": "", "duration": "" },
+  "fields": [
+    { "key": "name", "kind": "text" },
+    { "key": "category", "kind": "pick", "open": true, "options": ["file:values"] },
+    { "key": "effect", "kind": "prose" },
+    { "key": "duration", "kind": "suggest", "options": ["file:values"] }
+  ]
+}

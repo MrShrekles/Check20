@@ -1,0 +1,36 @@
+{
+  "$format": "forge-sheet/1",
+  "type": "vehicle",
+  "view": "sheet",
+  "title": "name",
+  "hooks": "vehicle",
+  "chips": ["category", "rarity"],
+  "row": { "meta": ["subtitle"] },
+  "newEntry": {
+    "name": "", "category": "", "subtitle": "", "rarity": "common", "cost": 0, "color": "",
+    "stats": { "speed": "", "capacity": "" }, "desc": "", "features": []
+  },
+  "fields": [
+    { "key": "name", "kind": "text" },
+    { "key": "category", "kind": "pick", "open": true, "case": "lower", "options": ["file:values"] },
+    { "key": "rarity", "kind": "pick", "case": "lower", "open": true, "options": ["vocab:rarities", "file:values"] },
+    { "key": "subtitle", "kind": "text" },
+    { "key": "cost", "kind": "number" },
+    { "key": "color", "kind": "custom", "widget": "color" },
+    {
+      "key": "stats", "kind": "group",
+      "fields": [
+        { "key": "speed", "kind": "suggest", "options": ["file:values"], "placeholder": "e.g. 60 ft (40 mph)" },
+        { "key": "speedTier", "label": "Speed tier", "kind": "pick", "open": true, "optional": true, "options": ["Slow", "Normal", "Fast", "Very Fast", "Blazing", "file:values"] },
+        { "key": "pl", "label": "PL", "kind": "number", "optional": true },
+        { "key": "capacity", "kind": "text", "placeholder": "e.g. 4 passengers" }
+      ]
+    },
+    { "key": "desc", "label": "Description", "kind": "prose" },
+    {
+      "key": "features", "kind": "list", "itemTitle": "{name}", "addLabel": "Add feature",
+      "newItem": { "name": "", "effect": "" },
+      "item": [ { "key": "name", "kind": "text" }, { "key": "effect", "kind": "prose" } ]
+    }
+  ]
+}

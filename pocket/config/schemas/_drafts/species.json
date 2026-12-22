@@ -1,0 +1,234 @@
+{
+  "$format": "forge-sheet/1",
+  "type": "species",
+  "view": "sheet",
+  "title": "name",
+  "chips": [
+    "lineage",
+    "size",
+    "lifespan"
+  ],
+  "row": {
+    "meta": [
+      "lineage",
+      "size"
+    ]
+  },
+  "newEntry": {
+    "lineage": "",
+    "option": "",
+    "name": "",
+    "description": {},
+    "size": "",
+    "lifespan": "",
+    "language": "",
+    "diet": "",
+    "rarity": "",
+    "region": "",
+    "origin": "",
+    "feature_name": "",
+    "feature_effect": "",
+    "fetAction": ""
+  },
+  "fields": [
+    {
+      "key": "lineage",
+      "kind": "pick",
+      "open": true,
+      "options": [
+        "file:values"
+      ]
+    },
+    {
+      "key": "option",
+      "kind": "suggest",
+      "options": [
+        "file:values"
+      ]
+    },
+    {
+      "key": "name",
+      "kind": "text"
+    },
+    {
+      "key": "description",
+      "kind": "group",
+      "fields": [
+        {
+          "key": "physical",
+          "kind": "prose"
+        },
+        {
+          "key": "environment",
+          "kind": "prose"
+        },
+        {
+          "key": "culture",
+          "kind": "prose"
+        },
+        {
+          "key": "lore",
+          "kind": "prose"
+        }
+      ]
+    },
+    {
+      "key": "size",
+      "kind": "pick",
+      "open": true,
+      "options": [
+        "vocab:sizes",
+        "file:values"
+      ]
+    },
+    {
+      "key": "lifespan",
+      "kind": "pick",
+      "open": true,
+      "options": [
+        "file:values"
+      ]
+    },
+    {
+      "key": "language",
+      "kind": "multi",
+      "store": "csv",
+      "open": true,
+      "options": [
+        "file:values"
+      ]
+    },
+    {
+      "key": "diet",
+      "kind": "pick",
+      "open": true,
+      "options": [
+        "file:values"
+      ]
+    },
+    {
+      "key": "rarity",
+      "kind": "pick",
+      "open": true,
+      "options": [
+        "vocab:rarities",
+        "file:values"
+      ],
+      "case": "lower"
+    },
+    {
+      "key": "region",
+      "kind": "multi",
+      "store": "csv",
+      "open": true,
+      "options": [
+        "file:values"
+      ]
+    },
+    {
+      "key": "origin",
+      "kind": "pick",
+      "open": true,
+      "options": [
+        "vocab:origins",
+        "file:values"
+      ],
+      "case": "lower"
+    },
+    {
+      "key": "feature_name",
+      "kind": "text"
+    },
+    {
+      "key": "feature_effect",
+      "kind": "prose"
+    },
+    {
+      "key": "fetAction",
+      "kind": "pick",
+      "open": true,
+      "options": [
+        "vocab:actions",
+        "file:values"
+      ]
+    },
+    {
+      "key": "fetCheck",
+      "kind": "pick",
+      "open": true,
+      "options": [
+        "vocab:checks",
+        "file:values"
+      ],
+      "optional": true
+    },
+    {
+      "key": "sub-fet-name",
+      "kind": "pick",
+      "open": true,
+      "options": [
+        "file:values"
+      ],
+      "optional": true
+    },
+    {
+      "key": "sub-fet-effect",
+      "kind": "prose",
+      "optional": true
+    },
+    {
+      "key": "fetRange",
+      "kind": "pick",
+      "open": true,
+      "options": [
+        "file:values"
+      ],
+      "optional": true
+    },
+    {
+      "key": "fetDuration",
+      "kind": "pick",
+      "open": true,
+      "options": [
+        "file:values"
+      ],
+      "optional": true
+    },
+    {
+      "key": "fetCondition",
+      "kind": "pick",
+      "open": true,
+      "options": [
+        "vocab:conditions",
+        "file:values"
+      ],
+      "optional": true
+    },
+    {
+      "key": "fetDamage",
+      "kind": "dice",
+      "optional": true
+    },
+    {
+      "key": "fetDamagetype",
+      "kind": "pick",
+      "open": true,
+      "options": [
+        "vocab:damageTypes",
+        "file:values"
+      ],
+      "optional": true
+    },
+    {
+      "key": "images",
+      "kind": "text",
+      "optional": true
+    },
+    {
+      "key": "namingStyle",
+      "kind": "text",
+      "case": "lower",
+      "optional": true
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "$format": "forge-sheet/1",
+  "type": "surge",
+  "view": "sheet",
+  "title": "table",
+  "chips": [],
+  "row": {
+    "meta": []
+  },
+  "newEntry": {
+    "table": "",
+    "roll": 0,
+    "text": ""
+  },
+  "fields": [
+    {
+      "key": "table",
+      "kind": "pick",
+      "open": true,
+      "options": [
+        "file:values"
+      ]
+    },
+    {
+      "key": "roll",
+      "kind": "number"
+    },
+    {
+      "key": "text",
+      "kind": "prose"
+    }
+  ]
+}

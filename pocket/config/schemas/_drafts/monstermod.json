@@ -1,0 +1,177 @@
+{
+  "$format": "forge-sheet/1",
+  "type": "generic",
+  "view": "sheet",
+  "title": "name",
+  "chips": [
+    "origin"
+  ],
+  "row": {
+    "meta": [
+      "origin"
+    ]
+  },
+  "newEntry": {
+    "name": "",
+    "origin": "",
+    "environment": "",
+    "lairType": "",
+    "motivation": "",
+    "movementMod": {},
+    "melee": {},
+    "ranged": {},
+    "spell": {},
+    "spells": [],
+    "features": []
+  },
+  "fields": [
+    {
+      "key": "name",
+      "kind": "text"
+    },
+    {
+      "key": "origin",
+      "kind": "pick",
+      "open": true,
+      "options": [
+        "vocab:origins",
+        "file:values"
+      ],
+      "case": "lower"
+    },
+    {
+      "key": "environment",
+      "kind": "suggest",
+      "options": [
+        "file:values"
+      ]
+    },
+    {
+      "key": "lairType",
+      "kind": "text"
+    },
+    {
+      "key": "motivation",
+      "kind": "text"
+    },
+    {
+      "key": "movementMod",
+      "kind": "group",
+      "fields": [
+        {
+          "key": "climb",
+          "kind": "number",
+          "optional": true
+        },
+        {
+          "key": "swim",
+          "kind": "number",
+          "optional": true
+        },
+        {
+          "key": "burrow",
+          "kind": "number",
+          "optional": true
+        },
+        {
+          "key": "fly",
+          "kind": "number",
+          "optional": true
+        },
+        {
+          "key": "walk",
+          "kind": "number",
+          "optional": true
+        }
+      ]
+    },
+    {
+      "key": "melee",
+      "kind": "group",
+      "fields": [
+        {
+          "key": "name",
+          "kind": "text"
+        },
+        {
+          "key": "damage",
+          "kind": "dice"
+        },
+        {
+          "key": "type",
+          "kind": "text"
+        }
+      ]
+    },
+    {
+      "key": "ranged",
+      "kind": "group",
+      "fields": [
+        {
+          "key": "name",
+          "kind": "text"
+        },
+        {
+          "key": "damage",
+          "kind": "dice"
+        },
+        {
+          "key": "type",
+          "kind": "text"
+        }
+      ]
+    },
+    {
+      "key": "spell",
+      "kind": "group",
+      "fields": [
+        {
+          "key": "name",
+          "kind": "text"
+        },
+        {
+          "key": "damage",
+          "kind": "dice"
+        },
+        {
+          "key": "type",
+          "kind": "text"
+        }
+      ]
+    },
+    {
+      "key": "spells",
+      "kind": "strings"
+    },
+    {
+      "key": "features",
+      "kind": "list",
+      "item": [
+        {
+          "key": "name",
+          "kind": "text"
+        },
+        {
+          "key": "effect",
+          "kind": "prose"
+        },
+        {
+          "key": "type",
+          "kind": "pick",
+          "open": true,
+          "options": [
+            "vocab:actions",
+            "file:values"
+          ],
+          "case": "lower"
+        },
+        {
+          "key": "range",
+          "kind": "text",
+          "case": "lower",
+          "optional": true
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+/* Forge Pocket: the status line, the Changes panel, and the PC-only controls hidden. */
+
+#pocketBar {
+    flex-shrink: 0; display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-1) var(--sp-2);
+    padding: var(--sp-1) var(--sp-3); padding-top: calc(var(--sp-1) + env(safe-area-inset-top));
+    background: var(--surface-1); border-bottom: 1px solid var(--line);
+    font-size: var(--fs-sm); color: var(--text-2); line-height: 1.4;
+}
+.pk-brand { font-family: var(--font-brand); color: var(--accent); letter-spacing: 0.04em; }
+.pk-sep { color: var(--text-3); }
+.pk-ok { color: var(--ok); }
+.pk-wait { color: var(--warn); }
+.pk-err { color: var(--danger); }
+.pk-dim { color: var(--text-3); }
+.pk-btn {
+    min-height: 28px; padding: 0 var(--sp-2); border: 1px solid var(--line); border-radius: var(--r-sm);
+    background: var(--surface-2); color: var(--text); font: inherit; cursor: pointer;
+}
+.pk-btn:hover { border-color: var(--accent); }
+
+.pocket-panel { position: fixed; inset: 0; z-index: 400; display: flex; align-items: flex-end; justify-content: center; background: rgba(0, 0, 0, 0.6); }
+.pocket-panel.hidden { display: none; }
+.pocket-card {
+    width: 100%; max-width: 560px; max-height: 80dvh; overflow-y: auto;
+    padding: var(--sp-3) var(--sp-4) calc(var(--sp-4) + env(safe-area-inset-bottom));
+    background: var(--surface-1); border: 1px solid var(--line); border-radius: var(--r-lg) var(--r-lg) 0 0;
+    color: var(--text); font-size: var(--fs-md); line-height: 1.5;
+}
+.pocket-card p { margin: var(--sp-2) 0; font-size: var(--fs-sm); }
+.pocket-head { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2); margin: var(--sp-2) 0; }
+.pocket-row { display: grid; grid-template-columns: 1fr auto auto auto; align-items: center; gap: var(--sp-2); padding: var(--sp-2) 0; border-top: 1px solid var(--line); font-size: var(--fs-sm); }
+
+/* What needs the PC: git, backups, the data folder, other devices. */
+.is-pocket #btnChanges, .is-pocket #btnBackups, .is-pocket .folder-change,
+.is-pocket #remotePanel, .is-pocket #remoteNote,
+.is-pocket #pocketInboxLabel, .is-pocket #pocketInboxRow { display: none !important; }
+.is-pocket .folder-info { pointer-events: none; }
+
+@media (max-width: 760px) {
+    /* The bar takes the notch; the phone header under it does not need to. */
+    .is-pocket #mobTop { padding-top: 0; }
+    .pk-btn { min-height: 36px; }
+    .pocket-row .pk-btn { min-height: 44px; }
+}

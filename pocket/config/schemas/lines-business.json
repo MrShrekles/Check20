@@ -1,0 +1,9 @@
+{
+  "$format": "forge-sheet/1",
+  "type": "generic",
+  "view": "lines",
+  "files": ["business.json"],
+  "groupBy": ["category"],
+  "lineFields": ["value"],
+  "sep": " | "
+}

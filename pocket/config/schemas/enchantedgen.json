@@ -1,0 +1,9 @@
+{
+  "$format": "forge-sheet/1",
+  "type": "enchanted",
+  "view": "lines",
+  "groupBy": ["type"],
+  "lineFields": ["text"],
+  "lineFieldsByGroup": { "effect": ["prefix", "text"] },
+  "sep": " | "
+}

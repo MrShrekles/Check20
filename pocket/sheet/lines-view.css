@@ -1,0 +1,38 @@
+/* ── LINES VIEW ────────────────────────────────────────────────────────────────
+   One card per group, one line per entry. Tokens only (tokens.css). */
+
+body.lines-view #btnNew { display: none; }
+
+.ln-view { max-width: var(--column); width: 100%; margin: 0 auto; padding: var(--sp-4) var(--sp-6) var(--sp-8); display: flex; flex-direction: column; gap: var(--sp-4); }
+.ln-intro { font-size: var(--fs-sm); color: var(--text-2); }
+
+.ln-card { background: var(--surface-1); border-radius: var(--r-md); padding: var(--sp-3) var(--sp-4); display: flex; flex-direction: column; gap: var(--sp-2); scroll-margin-top: var(--sp-3); }
+.ln-card[hidden] { display: none; }
+.ln-head { display: flex; align-items: baseline; gap: var(--sp-3); }
+.ln-head h3 { margin: 0; font-size: var(--fs-lg); font-weight: 700; color: var(--text); }
+.ln-count { font-size: var(--fs-sm); color: var(--text-2); background: var(--surface-2); border-radius: 999px; padding: 0 var(--sp-2); font-variant-numeric: tabular-nums; }
+.ln-fields { margin-left: auto; font-size: var(--fs-sm); color: var(--text-3); }
+
+.ln-text, .ln-preview { width: 100%; box-sizing: border-box; background: var(--surface-0); border: 1px solid transparent; border-radius: var(--r-sm); padding: var(--sp-2) var(--sp-3); color: var(--text); font-family: var(--font); font-size: var(--fs-md); line-height: 1.5; }
+.ln-text { resize: none; overflow: auto; max-height: 70vh; min-height: 3em; outline: none; transition: border-color var(--dur) var(--ease); }
+.ln-text:hover { border-color: var(--line); }
+.ln-text:focus { border-color: var(--accent); }
+.ln-preview { margin: 0; white-space: pre-wrap; color: var(--text-2); }
+.ln-more { align-self: flex-start; }
+
+.ln-warn { font-size: var(--fs-sm); color: var(--warn); }
+.ln-warn:empty { display: none; }
+
+.ln-structured { display: flex; flex-direction: column; gap: var(--sp-1); border-top: 1px solid var(--line); padding-top: var(--sp-2); }
+.ln-structured-title { font-size: var(--fs-sm); color: var(--text-2); }
+.ln-structured-title span { color: var(--text-3); margin-left: var(--sp-1); }
+.ln-struct { text-align: left; min-height: 32px; background: var(--surface-2); color: var(--text); border: 1px solid transparent; border-radius: var(--r-sm); padding: 4px var(--sp-3); font: inherit; font-size: var(--fs-sm); cursor: pointer; }
+.ln-struct:hover { border-color: var(--line); }
+.ln-struct:focus-visible { outline: 2px solid var(--accent); }
+
+@media (pointer: coarse) {
+    .ln-text { font-size: 16px; }
+}
+@media (max-width: 640px) {
+    .ln-view { padding: var(--sp-3) 16px var(--sp-6); }
+}

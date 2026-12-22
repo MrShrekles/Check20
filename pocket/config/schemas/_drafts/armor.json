@@ -1,0 +1,123 @@
+{
+  "$format": "forge-sheet/1",
+  "type": "armor",
+  "view": "sheet",
+  "title": "name",
+  "chips": [
+    "category",
+    "movePenalty",
+    "checkPenalty"
+  ],
+  "row": {
+    "meta": [
+      "category",
+      "movePenalty"
+    ]
+  },
+  "newEntry": {
+    "name": "",
+    "category": "",
+    "armor": 0,
+    "movePenalty": "",
+    "checkPenalty": "",
+    "checkBonus": "",
+    "hefty": "",
+    "cost": 0,
+    "rarity": "",
+    "properties": "",
+    "bulk": 0,
+    "description": "",
+    "tags": []
+  },
+  "fields": [
+    {
+      "key": "name",
+      "kind": "text"
+    },
+    {
+      "key": "category",
+      "kind": "pick",
+      "open": true,
+      "options": [
+        "file:values"
+      ],
+      "case": "lower"
+    },
+    {
+      "key": "armor",
+      "kind": "number"
+    },
+    {
+      "key": "movePenalty",
+      "kind": "pick",
+      "open": true,
+      "options": [
+        "file:values"
+      ]
+    },
+    {
+      "key": "checkPenalty",
+      "kind": "multi",
+      "store": "csv",
+      "open": true,
+      "options": [
+        "file:values"
+      ]
+    },
+    {
+      "key": "checkBonus",
+      "kind": "pick",
+      "open": true,
+      "options": [
+        "file:values"
+      ]
+    },
+    {
+      "key": "hefty",
+      "kind": "pick",
+      "open": true,
+      "options": [
+        "file:values"
+      ],
+      "case": "lower"
+    },
+    {
+      "key": "cost",
+      "kind": "number"
+    },
+    {
+      "key": "rarity",
+      "kind": "pick",
+      "open": true,
+      "options": [
+        "vocab:rarities",
+        "file:values"
+      ],
+      "case": "lower"
+    },
+    {
+      "key": "properties",
+      "kind": "pick",
+      "open": true,
+      "options": [
+        "file:values"
+      ]
+    },
+    {
+      "key": "bulk",
+      "kind": "number"
+    },
+    {
+      "key": "description",
+      "kind": "pick",
+      "open": true,
+      "options": [
+        "file:values"
+      ]
+    },
+    {
+      "key": "tags",
+      "kind": "strings"
+    }
+  ]
+}

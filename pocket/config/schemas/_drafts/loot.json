@@ -1,0 +1,59 @@
+{
+  "$format": "forge-sheet/1",
+  "type": "loot",
+  "view": "sheet",
+  "title": "label",
+  "chips": [],
+  "row": {
+    "meta": []
+  },
+  "newEntry": {
+    "label": "",
+    "min": 0,
+    "max": 0,
+    "rolls": 0,
+    "bonus": 0,
+    "goldMin": 0,
+    "goldMax": 0,
+    "rarities": [],
+    "pools": []
+  },
+  "fields": [
+    {
+      "key": "label",
+      "kind": "text"
+    },
+    {
+      "key": "min",
+      "kind": "number"
+    },
+    {
+      "key": "max",
+      "kind": "number"
+    },
+    {
+      "key": "rolls",
+      "kind": "number"
+    },
+    {
+      "key": "bonus",
+      "kind": "number"
+    },
+    {
+      "key": "goldMin",
+      "kind": "number"
+    },
+    {
+      "key": "goldMax",
+      "kind": "number"
+    },
+    {
+      "key": "rarities",
+      "kind": "strings"
+    },
+    {
+      "key": "pools",
+      "kind": "strings"
+    }
+  ]
+}

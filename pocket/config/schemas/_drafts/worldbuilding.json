@@ -1,0 +1,33 @@
+{
+  "$format": "forge-sheet/1",
+  "type": "worldbuilding",
+  "view": "sheet",
+  "title": "value",
+  "chips": [],
+  "row": {
+    "meta": []
+  },
+  "newEntry": {
+    "value": ""
+  },
+  "fields": [
+    {
+      "key": "_group",
+      "kind": "hidden"
+    },
+    {
+      "key": "_subgroup",
+      "kind": "pick",
+      "open": true,
+      "options": [
+        "file:values"
+      ],
+      "case": "lower",
+      "optional": true
+    },
+    {
+      "key": "value",
+      "kind": "text"
+    }
+  ]
+}

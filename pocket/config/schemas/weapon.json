@@ -1,0 +1,28 @@
+{
+  "$format": "forge-sheet/1",
+  "type": "weapon",
+  "view": "sheet",
+  "title": "name",
+  "chips": ["category", "damageType"],
+  "row": { "meta": ["damage", "damageType"] },
+  "newEntry": {
+    "name": "", "category": "melee", "check": "", "range": "", "damage": "",
+    "damageType": "", "cost": 0, "rarity": "common", "properties": "", "bulk": 1, "description": "", "origin": "Pure"
+  },
+  "fields": [
+    { "key": "name", "kind": "text" },
+    { "key": "category", "kind": "pick", "case": "lower", "options": ["extra:gearWeaponCategories", "file:values"] },
+    { "key": "rarity", "kind": "pick", "options": ["vocab:rarities", "extra:gearRarities", "file:values"] },
+    { "key": "origin", "kind": "pick", "open": true, "options": ["vocab:origins", "file:values"] },
+    { "key": "damage", "kind": "dice" },
+    { "key": "damageType", "kind": "pick", "open": true, "options": ["vocab:damageTypes", "extra:gearDamageTypes", "file:values"] },
+    { "key": "check", "kind": "multi", "store": "csv", "open": true, "options": ["vocab:checks", "vocab:checkCategories", "extra:gearChecks"] },
+    { "key": "range", "kind": "multi", "store": "csv", "open": true, "options": ["vocab:ranges", "extra:gearRanges"] },
+    { "key": "properties", "kind": "multi", "store": "csv", "open": true, "options": ["vocab:properties", "file:values"] },
+    { "key": "cost", "kind": "number" },
+    { "key": "bulk", "kind": "number" },
+    { "key": "description", "kind": "prose" },
+    { "key": "featureName", "kind": "text", "optional": true, "label": "Magic feature" },
+    { "key": "featureEffect", "kind": "prose", "optional": true, "label": "Magic feature effect" }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "$format": "forge-sheet/1",
+  "type": "item",
+  "view": "sheet",
+  "title": "name",
+  "hooks": "item",
+  "chips": ["category"],
+  "row": { "meta": ["category", "rarity"] },
+  "newEntry": {
+    "name": "", "category": "", "description": "", "effect": "",
+    "checkBonus": "", "checkPenalty": "", "cost": 0, "rarity": "common", "bulk": null, "origin": "Pure"
+  },
+  "fields": [
+    { "key": "name", "kind": "text" },
+    { "key": "category", "kind": "pick", "open": true, "options": ["file:values"] },
+    { "key": "rarity", "kind": "pick", "options": ["vocab:rarities", "extra:gearRarities", "file:values"] },
+    { "key": "origin", "kind": "pick", "open": true, "options": ["vocab:origins", "file:values"] },
+    { "key": "cost", "kind": "number" },
+    { "key": "bulk", "kind": "number", "help": "Leave empty for no bulk." },
+    { "key": "carry", "kind": "number", "optional": true, "label": "Carry", "help": "A bag: what it adds to the Bulk limit." },
+    { "key": "bagType", "kind": "pick", "optional": true, "open": true, "label": "Bag type", "options": ["file:values"], "help": "A bag: only the biggest bag of each type counts (Side, Back, Magic). Say so in its effect too." },
+    { "key": "heftyCarry", "kind": "number", "optional": true, "label": "Hefty +", "help": "Extra Hefty items before you are Pinned (the Hefty Pack: 1)." },
+    { "key": "effect", "kind": "prose", "help": "Rules text; leave blank for plain gear." },
+    { "key": "checkBonus", "kind": "custom", "widget": "checkMod", "label": "Check bonus", "placeholder": "Stealth +1" },
+    { "key": "checkPenalty", "kind": "custom", "widget": "checkMod", "label": "Check penalty", "placeholder": "Observation -4" },
+    { "key": "description", "kind": "prose", "help": "Flavour only." }
+  ]
+}

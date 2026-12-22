@@ -1,0 +1,12 @@
+{
+  "$format": "forge-sheet/1",
+  "type": "raw",
+  "view": "sheet",
+  "title": "name",
+  "chips": [],
+  "row": {
+    "meta": []
+  },
+  "newEntry": {},
+  "fields": []
+}

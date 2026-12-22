@@ -1,0 +1,140 @@
+{
+  "$format": "forge-sheet/1",
+  "type": "enchantedItem",
+  "view": "sheet",
+  "title": "name",
+  "chips": [
+    "type",
+    "Damage, Armor",
+    "check"
+  ],
+  "row": {
+    "meta": [
+      "type",
+      "Damage, Armor"
+    ]
+  },
+  "newEntry": {
+    "name": "",
+    "type": "",
+    "Damage, Armor": "",
+    "check": "",
+    "description": "",
+    "effect": "",
+    "upgrade": "",
+    "tags": [],
+    "damageType": "",
+    "armor": "",
+    "condition": "",
+    "actionType": "",
+    "effectName": "",
+    "damage": "",
+    "range": ""
+  },
+  "fields": [
+    {
+      "key": "name",
+      "kind": "text"
+    },
+    {
+      "key": "type",
+      "kind": "pick",
+      "open": true,
+      "options": [
+        "vocab:actions",
+        "file:values"
+      ]
+    },
+    {
+      "key": "Damage, Armor",
+      "kind": "pick",
+      "open": true,
+      "options": [
+        "file:values"
+      ]
+    },
+    {
+      "key": "check",
+      "kind": "pick",
+      "open": true,
+      "options": [
+        "vocab:checks",
+        "file:values"
+      ]
+    },
+    {
+      "key": "description",
+      "kind": "prose"
+    },
+    {
+      "key": "effect",
+      "kind": "prose"
+    },
+    {
+      "key": "upgrade",
+      "kind": "prose"
+    },
+    {
+      "key": "tags",
+      "kind": "strings"
+    },
+    {
+      "key": "damageType",
+      "kind": "pick",
+      "open": true,
+      "options": [
+        "vocab:damageTypes",
+        "file:values"
+      ]
+    },
+    {
+      "key": "armor",
+      "kind": "pick",
+      "open": true,
+      "options": [
+        "file:values"
+      ]
+    },
+    {
+      "key": "condition",
+      "kind": "pick",
+      "open": true,
+      "options": [
+        "vocab:conditions",
+        "file:values"
+      ],
+      "case": "lower"
+    },
+    {
+      "key": "actionType",
+      "kind": "pick",
+      "open": true,
+      "options": [
+        "vocab:actions",
+        "file:values"
+      ]
+    },
+    {
+      "key": "effectName",
+      "kind": "text"
+    },
+    {
+      "key": "damage",
+      "kind": "dice"
+    },
+    {
+      "key": "range",
+      "kind": "pick",
+      "open": true,
+      "options": [
+        "vocab:ranges",
+        "file:values"
+      ]
+    },
+    {
+      "key": "image",
+      "kind": "text",
+      "optional": true
+    }
+  ]
+}

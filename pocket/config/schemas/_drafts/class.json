@@ -1,0 +1,256 @@
+{
+  "$format": "forge-sheet/1",
+  "type": "class",
+  "view": "sheet",
+  "title": "name",
+  "chips": [
+    "class",
+    "origin"
+  ],
+  "row": {
+    "meta": [
+      "class",
+      "origin"
+    ]
+  },
+  "newEntry": {
+    "class": "",
+    "name": "",
+    "origin": "",
+    "desc": "",
+    "path": {},
+    "talent": {}
+  },
+  "fields": [
+    {
+      "key": "_group",
+      "kind": "hidden"
+    },
+    {
+      "key": "class",
+      "kind": "pick",
+      "open": true,
+      "options": [
+        "file:values"
+      ],
+      "case": "lower"
+    },
+    {
+      "key": "name",
+      "kind": "text"
+    },
+    {
+      "key": "origin",
+      "kind": "pick",
+      "open": true,
+      "options": [
+        "vocab:origins",
+        "file:values"
+      ],
+      "case": "lower"
+    },
+    {
+      "key": "desc",
+      "kind": "prose"
+    },
+    {
+      "key": "path",
+      "kind": "group",
+      "fields": [
+        {
+          "key": "steps",
+          "kind": "list",
+          "item": [
+            {
+              "key": "step",
+              "kind": "number"
+            },
+            {
+              "key": "name",
+              "kind": "text"
+            },
+            {
+              "key": "action",
+              "kind": "pick",
+              "open": true,
+              "options": [
+                "vocab:actions",
+                "file:values"
+              ]
+            },
+            {
+              "key": "check",
+              "kind": "pick",
+              "open": true,
+              "options": [
+                "vocab:checks",
+                "file:values"
+              ]
+            },
+            {
+              "key": "range",
+              "kind": "pick",
+              "open": true,
+              "options": [
+                "vocab:ranges",
+                "file:values"
+              ]
+            },
+            {
+              "key": "description",
+              "kind": "prose"
+            },
+            {
+              "key": "duration",
+              "kind": "pick",
+              "open": true,
+              "options": [
+                "file:values"
+              ]
+            },
+            {
+              "key": "damage",
+              "kind": "dice"
+            },
+            {
+              "key": "damageType",
+              "kind": "pick",
+              "open": true,
+              "options": [
+                "vocab:damageTypes",
+                "file:values"
+              ]
+            },
+            {
+              "key": "armor",
+              "kind": "pick",
+              "open": true,
+              "options": [
+                "file:values"
+              ]
+            },
+            {
+              "key": "condition",
+              "kind": "suggest",
+              "options": [
+                "file:values"
+              ]
+            },
+            {
+              "key": "checkType",
+              "kind": "pick",
+              "open": true,
+              "options": [
+                "file:values"
+              ],
+              "case": "lower",
+              "optional": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "talent",
+      "kind": "group",
+      "fields": [
+        {
+          "key": "steps",
+          "kind": "list",
+          "item": [
+            {
+              "key": "step",
+              "kind": "number"
+            },
+            {
+              "key": "name",
+              "kind": "text"
+            },
+            {
+              "key": "action",
+              "kind": "pick",
+              "open": true,
+              "options": [
+                "vocab:actions",
+                "file:values"
+              ]
+            },
+            {
+              "key": "check",
+              "kind": "pick",
+              "open": true,
+              "options": [
+                "vocab:checks",
+                "file:values"
+              ]
+            },
+            {
+              "key": "range",
+              "kind": "pick",
+              "open": true,
+              "options": [
+                "vocab:ranges",
+                "file:values"
+              ]
+            },
+            {
+              "key": "description",
+              "kind": "prose"
+            },
+            {
+              "key": "duration",
+              "kind": "pick",
+              "open": true,
+              "options": [
+                "file:values"
+              ]
+            },
+            {
+              "key": "damage",
+              "kind": "dice"
+            },
+            {
+              "key": "damageType",
+              "kind": "pick",
+              "open": true,
+              "options": [
+                "vocab:damageTypes",
+                "file:values"
+              ]
+            },
+            {
+              "key": "armor",
+              "kind": "pick",
+              "open": true,
+              "options": [
+                "file:values"
+              ]
+            },
+            {
+              "key": "condition",
+              "kind": "suggest",
+              "options": [
+                "file:values"
+              ]
+            },
+            {
+              "key": "checkType",
+              "kind": "pick",
+              "open": true,
+              "options": [
+                "file:values"
+              ],
+              "case": "lower",
+              "optional": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "draft",
+      "kind": "toggle",
+      "optional": true
+    }
+  ]
+}

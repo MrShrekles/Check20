@@ -1,0 +1,125 @@
+{
+  "$format": "forge-sheet/1",
+  "type": "union",
+  "view": "sheet",
+  "title": "name",
+  "chips": [],
+  "row": {
+    "meta": []
+  },
+  "newEntry": {
+    "name": "",
+    "slug": "",
+    "color": "",
+    "tagline": "",
+    "desc": "",
+    "opposition": "",
+    "location": "",
+    "names": [],
+    "leaders": [],
+    "goodsLabel": "",
+    "goods": [],
+    "infoAccess": [],
+    "factions": []
+  },
+  "fields": [
+    {
+      "key": "name",
+      "kind": "text"
+    },
+    {
+      "key": "slug",
+      "kind": "text",
+      "case": "lower"
+    },
+    {
+      "key": "color",
+      "kind": "text"
+    },
+    {
+      "key": "tagline",
+      "kind": "prose"
+    },
+    {
+      "key": "desc",
+      "kind": "prose"
+    },
+    {
+      "key": "opposition",
+      "kind": "text"
+    },
+    {
+      "key": "location",
+      "kind": "prose"
+    },
+    {
+      "key": "names",
+      "kind": "strings"
+    },
+    {
+      "key": "leaders",
+      "kind": "list",
+      "item": [
+        {
+          "key": "name",
+          "kind": "text"
+        },
+        {
+          "key": "desc",
+          "kind": "multi",
+          "store": "csv",
+          "open": true,
+          "options": [
+            "file:values"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "goodsLabel",
+      "kind": "text"
+    },
+    {
+      "key": "goods",
+      "kind": "list",
+      "item": [
+        {
+          "key": "name",
+          "kind": "text"
+        },
+        {
+          "key": "desc",
+          "kind": "multi",
+          "store": "csv",
+          "open": true,
+          "options": [
+            "file:values"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "infoAccess",
+      "kind": "list",
+      "item": [
+        {
+          "key": "name",
+          "kind": "text"
+        },
+        {
+          "key": "desc",
+          "kind": "multi",
+          "store": "csv",
+          "open": true,
+          "options": [
+            "file:values"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "factions",
+      "kind": "strings"
+    }
+  ]
+}

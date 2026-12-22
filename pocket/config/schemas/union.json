@@ -1,0 +1,44 @@
+{
+  "$format": "forge-sheet/1",
+  "type": "union",
+  "view": "sheet",
+  "title": "name",
+  "hooks": "union",
+  "chips": ["opposition"],
+  "row": { "meta": ["tagline"] },
+  "newEntry": {
+    "name": "", "slug": "", "color": "#808080", "tagline": "", "desc": "", "opposition": "", "location": "",
+    "names": [], "leaders": [], "goodsLabel": "", "goods": [], "infoAccess": [], "factions": []
+  },
+  "fields": [
+    { "key": "name", "kind": "text" },
+    { "key": "opposition", "kind": "pick", "open": true, "options": ["file:unions.json:name", "file:values"], "help": "Names another union in this file" },
+    { "key": "slug", "kind": "text", "help": "The codex uses the slug for anchors and links; it should follow the name" },
+    { "key": "color", "kind": "custom", "widget": "color" },
+    { "key": "tagline", "kind": "text" },
+    { "key": "desc", "label": "Description", "kind": "prose" },
+    { "key": "location", "kind": "prose" },
+    { "key": "names", "label": "Example names", "kind": "strings" },
+    {
+      "key": "leaders", "kind": "list", "itemTitle": "{name}", "addLabel": "Add leader",
+      "newItem": { "name": "", "desc": "" },
+      "item": [ { "key": "name", "kind": "text" }, { "key": "desc", "label": "Description", "kind": "prose" } ]
+    },
+    { "key": "goodsLabel", "label": "Goods list heading", "kind": "text", "help": "The heading the codex prints above the goods list" },
+    {
+      "key": "goods", "kind": "list", "itemTitle": "{name}", "addLabel": "Add good",
+      "newItem": { "name": "", "desc": "" },
+      "item": [ { "key": "name", "kind": "text" }, { "key": "desc", "label": "Description", "kind": "prose" } ]
+    },
+    {
+      "key": "infoAccess", "label": "Info access", "kind": "list", "itemTitle": "{name}", "addLabel": "Add info access",
+      "newItem": { "name": "", "desc": "" },
+      "item": [ { "key": "name", "kind": "text" }, { "key": "desc", "label": "Description", "kind": "prose" } ]
+    },
+    {
+      "key": "factions", "kind": "list", "itemTitle": "{name}", "addLabel": "Add faction",
+      "newItem": { "name": "", "desc": "" },
+      "item": [ { "key": "name", "kind": "text" }, { "key": "desc", "label": "Description", "kind": "prose" } ]
+    }
+  ]
+}

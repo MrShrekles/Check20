@@ -1,0 +1,26 @@
+{
+  "$format": "forge-sheet/1",
+  "type": "god",
+  "view": "sheet",
+  "title": "name",
+  "chips": ["origin", "location", "lineage", "tree"],
+  "row": { "meta": ["origin", "location"] },
+  "newEntry": { "name": "", "words": "", "desc": "", "origin": "", "location": "", "lineage": "", "rank": 0 },
+  "fields": [
+    { "key": "name", "kind": "text" },
+    { "key": "origin", "kind": "multi", "store": "csv", "case": "lower", "open": true, "options": ["vocab:origins", "file:values"] },
+    { "key": "location", "kind": "multi", "store": "csv", "open": true, "options": ["file:values"] },
+    { "key": "lineage", "kind": "multi", "store": "csv", "open": true, "options": ["file:gods.json:name", "file:values"] },
+    { "key": "rank", "kind": "number" },
+    { "key": "words", "kind": "text", "label": "Words", "placeholder": "Power, Control, Domination" },
+    { "key": "children", "kind": "multi", "store": "csv", "open": true, "optional": true, "options": ["file:gods.json:name", "file:values"] },
+    { "key": "connections", "kind": "multi", "store": "csv", "open": true, "optional": true, "label": "Connections (not family)", "options": ["file:gods.json:name", "file:values"] },
+    { "key": "tree", "kind": "multi", "store": "csv", "open": true, "optional": true, "label": "Tree (family)", "options": ["Insect", "Dragon", "file:values"] },
+    { "key": "desc", "kind": "prose", "label": "Description" },
+    { "key": "worship", "kind": "prose", "optional": true },
+    { "key": "blessName", "kind": "text", "label": "Blessing name" },
+    { "key": "blessFeature", "kind": "prose", "label": "Blessing feature" },
+    { "key": "curseName", "kind": "text", "label": "Curse name" },
+    { "key": "cursePassive", "kind": "prose", "label": "Curse passive" }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "$format": "forge-sheet/1",
+  "type": "glossary",
+  "view": "sheet",
+  "title": "term",
+  "hooks": "glossary",
+  "chips": ["type"],
+  "newEntry": { "term": "", "type": "", "category": "", "definition": "", "duration": "" },
+  "fields": [
+    { "key": "term", "kind": "text" },
+    { "key": "type", "kind": "pick", "open": true, "options": ["condition", "check", "resource", "mechanic", "action", "range", "movement", "size", "property", "setting", "file:values"] },
+    { "key": "category", "kind": "custom", "widget": "categoryHints" },
+    { "key": "definition", "kind": "prose", "placeholder": "Clear, concise definition..." },
+    { "key": "duration", "kind": "text", "optional": true, "placeholder": "e.g. Until end of next turn" }
+  ]
+}

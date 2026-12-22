@@ -1,0 +1,230 @@
+{
+  "$format": "forge-sheet/1",
+  "$comment": "Bestiary (monsterbook.json) and Monster Types (monstertype.json). monsterbase.json / monstermod.json keep the classic editor (different shape, edited in Monster Forge). Fields only monstertype uses are shown with showIf on its _group (base / add).",
+  "type": "monster",
+  "view": "sheet",
+  "files": ["monsterbook.json", "monstertype.json"],
+  "title": "name",
+  "hooks": "monster",
+  "css": true,
+  "chips": ["origin", "size", "rarity", "behavior"],
+  "fields": [
+    { "key": "name", "kind": "text", "required": true },
+    { "key": "_group", "label": "Group", "kind": "suggest", "options": ["file:values"] },
+    { "key": "baseType", "label": "Base type", "kind": "suggest", "options": ["file:values"], "showIf": { "_group": "base" } },
+    { "key": "addType", "label": "Add type", "kind": "suggest", "options": ["file:values"], "showIf": { "_group": "add" } },
+    { "key": "origin", "kind": "pick", "open": true, "options": ["vocab:origins", "file:values"] },
+    { "key": "size", "kind": "pick", "open": true, "options": ["vocab:sizes", "file:values"] },
+    { "key": "rarity", "kind": "pick", "open": true, "options": ["vocab:rarities", "file:values"] },
+    { "key": "behavior", "kind": "pick", "open": true, "options": ["extra:monsterBehaviors", "file:values"] },
+    { "key": "environment", "kind": "multi", "store": "csv", "open": true, "options": ["vocab:origins", "file:values"] },
+
+    { "key": "pl", "label": "Power level", "kind": "custom", "widget": "budget", "help": "PL splits into Physical + Mental. Actions = PL/4, Threat = PL/2, Mana = Mental x 2." },
+    { "key": "check_physical", "kind": "hidden" },
+    { "key": "check_mental", "kind": "hidden" },
+
+    { "key": "walk", "label": "Movement", "kind": "custom", "widget": "movement" },
+    { "key": "fly", "kind": "hidden" },
+    { "key": "swim", "kind": "hidden" },
+    { "key": "climb", "kind": "hidden" },
+    { "key": "movement", "kind": "hidden" },
+    { "key": "movementAdd", "kind": "hidden" },
+    { "key": "flyAdd", "kind": "hidden" },
+    { "key": "swimAdd", "kind": "hidden" },
+    { "key": "climbAdd", "kind": "hidden" },
+
+    {
+      "key": "melee_attack", "label": "Melee attack", "kind": "group", "optional": true,
+      "fields": [
+        { "key": "name", "kind": "suggest", "options": ["file:weapons.json:name", "file:values"], "derive": { "damage": "weaponDamage", "damage_type": "weaponDamageType" } },
+        { "key": "equipped", "kind": "toggle" },
+        { "key": "damage", "kind": "dice" },
+        { "key": "damage_type", "label": "Damage type", "kind": "pick", "open": true, "options": ["vocab:damageTypes", "file:values"] }
+      ]
+    },
+    {
+      "key": "ranged_attack", "label": "Ranged attack", "kind": "group", "optional": true,
+      "fields": [
+        { "key": "name", "kind": "suggest", "options": ["file:weapons.json:name", "file:values"], "derive": { "damage": "weaponDamage", "damage_type": "weaponDamageType" } },
+        { "key": "equipped", "kind": "toggle" },
+        { "key": "damage", "kind": "dice" },
+        { "key": "damage_type", "label": "Damage type", "kind": "pick", "open": true, "options": ["vocab:damageTypes", "file:values"] }
+      ]
+    },
+    {
+      "key": "spell", "label": "Spell attack", "kind": "group", "optional": true,
+      "fields": [
+        { "key": "name", "kind": "suggest", "options": ["file:values", "file:spells.json:name"], "derive": { "damage": "spellAttackDamage", "damage_type": "spellAttackDamageType" } },
+        { "key": "equipped", "kind": "toggle" },
+        { "key": "damage", "kind": "dice" },
+        { "key": "damage_type", "label": "Damage type", "kind": "pick", "open": true, "options": ["vocab:damageTypes", "file:values"] }
+      ]
+    },
+
+    {
+      "key": "defenses", "label": "Defenses", "kind": "group", "optional": true,
+      "help": "Damage types, conditions or materials (Eclipse, Fear, Silver). On a variation these are added to the monster's own.",
+      "fields": [
+        { "key": "immune", "label": "Immune to", "kind": "multi", "store": "array", "optional": true, "open": true, "options": ["vocab:damageTypes", "file:values"], "help": "Takes no damage from it, or cannot gain the condition." },
+        { "key": "exposed", "label": "Exposed to", "kind": "multi", "store": "array", "optional": true, "open": true, "options": ["vocab:damageTypes", "file:values"], "help": "Hit by it: gains Exposed until the end of its next turn." },
+        { "key": "absorbs", "label": "Absorbs", "kind": "multi", "store": "array", "optional": true, "open": true, "options": ["vocab:damageTypes", "file:values"], "help": "It heals the monster instead of hurting it." },
+        { "key": "staggered", "label": "Staggered by", "kind": "multi", "store": "array", "optional": true, "open": true, "options": ["vocab:damageTypes", "file:values"], "help": "Hit by it: loses its next Half Action." },
+        { "key": "bane", "label": "Bane", "kind": "multi", "store": "array", "optional": true, "open": true, "options": ["vocab:damageTypes", "file:values"], "help": "Hit by it: its healing, death-preventing and realm-moving features stop until the end of its next turn." },
+        { "key": "hardened", "label": "Hardened against", "kind": "multi", "store": "array", "optional": true, "open": true, "options": ["vocab:damageTypes", "file:values"], "help": "It never triggers damage tables against the monster." }
+      ]
+    },
+
+    {
+      "key": "features", "kind": "list", "optional": true,
+      "itemTitle": "{name}",
+      "itemChips": ["type", "range", "duration", "damage"],
+      "addLabel": "Add feature",
+      "newItem": { "name": "", "type": "", "range": "", "effect": "", "duration": "", "damage": "" },
+      "item": [
+        { "key": "name", "kind": "suggest", "options": ["file:values", "file:monsterbook.json:feature_name"], "help": "Picking a feature another monster already has fills its empty fields.",
+          "derive": { "type": "featureType", "range": "featureRange", "damage": "featureDamage", "duration": "featureDuration", "effect": "featureEffect" } },
+        { "key": "type", "label": "Action", "kind": "pick", "open": true, "options": ["extra:monsterFeatureTypes", "file:values"] },
+        { "key": "range", "kind": "pick", "open": true, "options": ["extra:monsterRangeExtras", "vocab:ranges", "file:values"] },
+        { "key": "duration", "kind": "pick", "open": true, "options": ["extra:featureDurations", "file:values"] },
+        { "key": "damage", "label": "Damage type", "kind": "pick", "open": true, "options": ["vocab:damageTypes", "file:values"] },
+        { "key": "effect", "kind": "prose" }
+      ]
+    },
+
+    {
+      "key": "variations", "kind": "list", "optional": true,
+      "itemTitle": "{name} · PL {pl}",
+      "itemChips": ["size", "origin", "damage_type"],
+      "addLabel": "Add variation",
+      "newItem": { "name": "", "pl": 1, "size": "", "origin": "", "damage_type": "", "look": "", "art": "", "features": [] },
+      "help": "The same creature in another guise. Anything you fill in here replaces the monster's own; what you leave empty is kept. PL and size re-split the checks (unless you set both checks) and resize natural NPC weapons you did not write here; its features are added to the monster's own, and one with the same name replaces it.",
+      "item": [
+        { "key": "name", "kind": "text", "required": true },
+        { "key": "pl", "label": "Power level", "kind": "number" },
+        { "key": "size", "kind": "pick", "open": true, "options": ["vocab:sizes", "file:values"] },
+        { "key": "origin", "kind": "pick", "optional": true, "open": true, "options": ["vocab:origins", "file:values"] },
+        { "key": "damage_type", "label": "Damage type", "kind": "pick", "optional": true, "open": true, "options": ["vocab:damageTypes", "file:values"], "help": "Replaces the damage type of the monster's attacks." },
+        { "key": "look", "kind": "prose", "optional": true, "help": "Replaces the description for this variation (used when Description below is empty)." },
+        { "key": "art", "kind": "text", "optional": true },
+        { "key": "emoji", "kind": "text", "optional": true, "help": "Token and book picture until real art exists. Replaces the monster's own emoji." },
+        { "key": "rarity", "kind": "pick", "optional": true, "open": true, "options": ["vocab:rarities", "file:values"] },
+        { "key": "behavior", "kind": "pick", "optional": true, "open": true, "options": ["extra:monsterBehaviors", "file:values"] },
+        { "key": "environment", "kind": "multi", "optional": true, "store": "csv", "open": true, "options": ["vocab:origins", "file:values"] },
+        { "key": "motivation", "kind": "text", "optional": true },
+        { "key": "check_physical", "label": "Physical check", "kind": "number", "optional": true, "help": "Set both checks to write them yourself; otherwise they are split from the PL." },
+        { "key": "check_mental", "label": "Mental check", "kind": "number", "optional": true },
+        { "key": "walk", "kind": "number", "optional": true },
+        { "key": "fly", "kind": "number", "optional": true },
+        { "key": "swim", "kind": "number", "optional": true },
+        { "key": "climb", "kind": "number", "optional": true },
+        { "key": "description", "kind": "prose", "optional": true, "help": "Replaces the description for this variation." },
+        { "key": "lore", "kind": "prose", "optional": true },
+        {
+          "key": "melee_attack", "label": "Melee attack", "kind": "group", "optional": true,
+          "fields": [
+            { "key": "name", "kind": "suggest", "options": ["file:weapons.json:name", "file:values"] },
+            { "key": "equipped", "kind": "toggle" },
+            { "key": "damage", "kind": "dice" },
+            { "key": "damage_type", "label": "Damage type", "kind": "pick", "open": true, "options": ["vocab:damageTypes", "file:values"] }
+          ]
+        },
+        {
+          "key": "ranged_attack", "label": "Ranged attack", "kind": "group", "optional": true,
+          "fields": [
+            { "key": "name", "kind": "suggest", "options": ["file:weapons.json:name", "file:values"] },
+            { "key": "equipped", "kind": "toggle" },
+            { "key": "damage", "kind": "dice" },
+            { "key": "damage_type", "label": "Damage type", "kind": "pick", "open": true, "options": ["vocab:damageTypes", "file:values"] }
+          ]
+        },
+        {
+          "key": "spell", "label": "Spell attack", "kind": "group", "optional": true,
+          "fields": [
+            { "key": "name", "kind": "suggest", "options": ["file:values", "file:spells.json:name"] },
+            { "key": "equipped", "kind": "toggle" },
+            { "key": "damage", "kind": "dice" },
+            { "key": "damage_type", "label": "Damage type", "kind": "pick", "open": true, "options": ["vocab:damageTypes", "file:values"] }
+          ]
+        },
+        {
+          "key": "defenses", "label": "Defenses", "kind": "group", "optional": true,
+          "help": "Damage types, conditions or materials (Eclipse, Fear, Silver). On a variation these are added to the monster's own.",
+          "fields": [
+            { "key": "immune", "label": "Immune to", "kind": "multi", "store": "array", "optional": true, "open": true, "options": ["vocab:damageTypes", "file:values"], "help": "Takes no damage from it, or cannot gain the condition." },
+            { "key": "exposed", "label": "Exposed to", "kind": "multi", "store": "array", "optional": true, "open": true, "options": ["vocab:damageTypes", "file:values"], "help": "Hit by it: gains Exposed until the end of its next turn." },
+            { "key": "absorbs", "label": "Absorbs", "kind": "multi", "store": "array", "optional": true, "open": true, "options": ["vocab:damageTypes", "file:values"], "help": "It heals the monster instead of hurting it." },
+            { "key": "staggered", "label": "Staggered by", "kind": "multi", "store": "array", "optional": true, "open": true, "options": ["vocab:damageTypes", "file:values"], "help": "Hit by it: loses its next Half Action." },
+            { "key": "bane", "label": "Bane", "kind": "multi", "store": "array", "optional": true, "open": true, "options": ["vocab:damageTypes", "file:values"], "help": "Hit by it: its healing, death-preventing and realm-moving features stop until the end of its next turn." },
+            { "key": "hardened", "label": "Hardened against", "kind": "multi", "store": "array", "optional": true, "open": true, "options": ["vocab:damageTypes", "file:values"], "help": "It never triggers damage tables against the monster." }
+          ]
+        },
+        {
+          "key": "features", "kind": "list", "optional": true,
+          "itemTitle": "{name}",
+          "itemChips": ["type", "range", "duration", "damage"],
+          "addLabel": "Add feature",
+          "newItem": { "name": "", "type": "", "range": "", "effect": "", "duration": "", "damage": "" },
+          "item": [
+            { "key": "name", "kind": "text" },
+            { "key": "type", "label": "Action", "kind": "pick", "open": true, "options": ["extra:monsterFeatureTypes", "file:values"] },
+            { "key": "range", "kind": "pick", "open": true, "options": ["extra:monsterRangeExtras", "vocab:ranges", "file:values"] },
+            { "key": "duration", "kind": "pick", "open": true, "options": ["extra:featureDurations", "file:values"] },
+            { "key": "damage", "label": "Damage type", "kind": "pick", "open": true, "options": ["vocab:damageTypes", "file:values"] },
+            { "key": "effect", "kind": "prose" }
+          ]
+        }
+      ]
+    },
+
+    {
+      "key": "spells", "kind": "list", "optional": true,
+      "itemTitle": "{name} · {manner} · {transmission}",
+      "itemChips": ["manner", "transmission"],
+      "addLabel": "Add spell",
+      "newItem": { "name": "", "manner": "", "transmission": "", "effects": [] },
+      "item": [
+        { "key": "name", "kind": "suggest", "options": ["file:spells.json:name", "file:values"], "help": "Picking a spell from spells.json fills its manner, transmission and intent levels when those are empty.",
+          "derive": { "manner": "spellManner", "transmission": "spellTransmission", "effects": "spellEffects" } },
+        { "key": "manner", "kind": "pick", "open": true, "options": ["extra:spellManners", "file:values"] },
+        { "key": "transmission", "kind": "pick", "open": true, "options": ["extra:spellTransmissions", "file:values"] },
+        {
+          "key": "effects", "kind": "list", "label": "Intent levels",
+          "itemTitle": "{intent} · {cost} MN",
+          "itemChips": ["intent", "range"],
+          "addLabel": "Add intent level",
+          "newItem": { "intent": "Whisper", "cost": 1, "range": "Short", "area": "", "damage": "", "type": "", "effect": "" },
+          "item": [
+            { "key": "intent", "kind": "pick", "options": ["extra:spellIntents", "file:values"], "derive": { "cost": "intentCost" } },
+            { "key": "range", "kind": "pick", "open": true, "options": ["vocab:ranges", "extra:spellRangeExtras", "file:values"] },
+            { "key": "area", "kind": "text", "optional": true, "placeholder": "e.g. 10ft cone" },
+            { "key": "damage", "kind": "dice", "optional": true },
+            { "key": "type", "label": "Damage type", "kind": "pick", "optional": true, "open": true, "options": ["vocab:damageTypes", "file:values"] },
+            { "key": "effect", "kind": "prose" },
+            { "key": "cost", "kind": "hidden" }
+          ]
+        }
+      ]
+    },
+
+    { "key": "featureName", "label": "Feature", "kind": "suggest", "options": ["file:values"], "showIf": { "_group": ["base", "add"] } },
+    { "key": "featureAction", "label": "Feature action", "kind": "pick", "open": true, "options": ["extra:monsterFeatureTypes", "file:values"], "showIf": { "_group": ["base", "add"] } },
+    { "key": "featureRange", "label": "Feature range", "kind": "pick", "open": true, "options": ["extra:monsterRangeExtras", "vocab:ranges", "file:values"], "showIf": { "_group": ["base", "add"] } },
+    { "key": "featureDuration", "label": "Feature duration", "kind": "pick", "open": true, "options": ["extra:featureDurations", "file:values"], "showIf": { "_group": ["base", "add"] } },
+    { "key": "featureDamage", "label": "Feature damage type", "kind": "pick", "open": true, "options": ["vocab:damageTypes", "file:values"], "showIf": { "_group": ["base", "add"] } },
+    { "key": "featureEffect", "label": "Feature effect", "kind": "prose", "showIf": { "_group": ["base", "add"] } },
+
+    { "key": "description", "kind": "prose" },
+    { "key": "lore", "kind": "prose", "optional": true },
+    { "key": "motivation", "kind": "suggest", "optional": true, "options": ["file:values"] },
+    { "key": "art", "kind": "text", "optional": true },
+    { "key": "emoji", "kind": "text", "optional": true, "help": "One emoji for the token and the book page until real art exists (art wins when set)." },
+    { "key": "silver", "label": "Silver-vulnerable", "kind": "toggle", "optional": true, "help": "Silvered weapons matter to this creature; the Silvertongue talent chain keys off this." },
+
+    { "key": "feature_name", "label": "Main feature name", "kind": "text", "legacy": true },
+    { "key": "feature_type", "label": "Main feature action", "kind": "pick", "open": true, "legacy": true, "options": ["extra:monsterFeatureTypes", "file:values"] },
+    { "key": "feature_range", "label": "Main feature range", "kind": "pick", "open": true, "legacy": true, "options": ["extra:monsterRangeExtras", "vocab:ranges", "file:values"] },
+    { "key": "feature_duration", "label": "Main feature duration", "kind": "pick", "open": true, "legacy": true, "options": ["extra:featureDurations", "file:values"] },
+    { "key": "feature_damage", "label": "Main feature damage type", "kind": "pick", "open": true, "legacy": true, "options": ["vocab:damageTypes", "file:values"] },
+    { "key": "feature_effect", "label": "Main feature effect", "kind": "prose", "legacy": true }
+  ]
+}

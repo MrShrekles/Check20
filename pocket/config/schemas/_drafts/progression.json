@@ -1,0 +1,137 @@
+{
+  "$format": "forge-sheet/1",
+  "type": "progression",
+  "view": "sheet",
+  "title": "name",
+  "chips": [
+    "type"
+  ],
+  "row": {
+    "meta": [
+      "type"
+    ]
+  },
+  "newEntry": {
+    "name": "",
+    "slug": "",
+    "type": "",
+    "origin": "",
+    "color": "",
+    "desc": "",
+    "itemFeature": {},
+    "points": 0,
+    "steps": []
+  },
+  "fields": [
+    {
+      "key": "name",
+      "kind": "text"
+    },
+    {
+      "key": "slug",
+      "kind": "text",
+      "case": "lower"
+    },
+    {
+      "key": "type",
+      "kind": "pick",
+      "open": true,
+      "options": [
+        "vocab:actions",
+        "file:values"
+      ]
+    },
+    {
+      "key": "origin",
+      "kind": "suggest",
+      "options": [
+        "file:values"
+      ]
+    },
+    {
+      "key": "color",
+      "kind": "text"
+    },
+    {
+      "key": "desc",
+      "kind": "prose"
+    },
+    {
+      "key": "itemFeature",
+      "kind": "group",
+      "fields": [
+        {
+          "key": "name",
+          "kind": "text"
+        },
+        {
+          "key": "action",
+          "kind": "pick",
+          "open": true,
+          "options": [
+            "vocab:actions",
+            "file:values"
+          ]
+        },
+        {
+          "key": "desc",
+          "kind": "prose"
+        }
+      ]
+    },
+    {
+      "key": "points",
+      "kind": "number"
+    },
+    {
+      "key": "steps",
+      "kind": "list",
+      "item": [
+        {
+          "key": "step",
+          "kind": "number"
+        },
+        {
+          "key": "name",
+          "kind": "text"
+        },
+        {
+          "key": "action",
+          "kind": "pick",
+          "open": true,
+          "options": [
+            "vocab:actions",
+            "file:values"
+          ]
+        },
+        {
+          "key": "check",
+          "kind": "pick",
+          "open": true,
+          "options": [
+            "vocab:checks",
+            "file:values"
+          ]
+        },
+        {
+          "key": "range",
+          "kind": "pick",
+          "open": true,
+          "options": [
+            "vocab:ranges",
+            "file:values"
+          ]
+        },
+        {
+          "key": "description",
+          "kind": "prose"
+        }
+      ]
+    },
+    {
+      "key": "inspired",
+      "kind": "text",
+      "optional": true
+    }
+  ]
+}

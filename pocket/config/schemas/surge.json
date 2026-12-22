@@ -1,0 +1,16 @@
+{
+  "$format": "forge-sheet/1",
+  "type": "surge",
+  "view": "sheet",
+  "title": "text",
+  "hooks": "surge",
+  "chips": ["table"],
+  "row": { "meta": ["table"] },
+  "newEntry": { "table": "", "roll": 1, "text": "" },
+  "fields": [
+    { "key": "text", "kind": "prose", "label": "Result" },
+    { "key": "table", "kind": "pick", "open": true, "options": ["file:values"] },
+    { "key": "roll", "kind": "number", "help": "Die face this result sits on. Each face should appear once per table." },
+    { "key": "_coverage", "kind": "custom", "widget": "coverage", "label": "Table coverage" }
+  ]
+}

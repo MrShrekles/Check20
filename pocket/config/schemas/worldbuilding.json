@@ -1,0 +1,8 @@
+{
+  "$format": "forge-sheet/1",
+  "type": "worldbuilding",
+  "view": "lines",
+  "groupBy": ["_group", "_subgroup"],
+  "lineFields": ["value"],
+  "sep": " | "
+}

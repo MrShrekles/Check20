@@ -1,0 +1,151 @@
+/* ── FORGE DESIGN TOKENS ───────────────────────────────────────────────────────
+   One source for colour, type, space, radius, elevation and motion. Everything
+   else in the Forge styles itself from these. Dark is the default; light follows
+   the system unless <html data-theme="light|dark"> says otherwise.
+
+   Contrast (WCAG): --text on every surface >= 7:1, --text-2 >= 4.5:1, --accent
+   as text >= 4.5:1, --text-3 (placeholders only) >= 3:1. test/tokens.test.js
+   checks these, so changing a value here that breaks them fails `npm test`.
+   ───────────────────────────────────────────────────────────────────────────── */
+
+:root {
+    color-scheme: dark;
+
+    /* surfaces */
+    --surface-0: #121212;
+    --surface-1: #1a1a1a;
+    --surface-2: #242424;
+    --line: #2e2e2e;
+
+    /* text */
+    --text: #ececec;
+    --text-2: #a8a8a8;
+    --text-3: #7d7d7d;
+
+    /* meaning */
+    --accent: #d4a24a;
+    --accent-ink: #1a1405;      /* text on a filled accent button */
+    --warn: #e0a040;
+    --danger: #e8685d;
+    --ok: #5fb37a;
+
+    /* type */
+    --font: 'Atkinson Hyperlegible', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --font-mono: 'Share Tech Mono', ui-monospace, Consolas, monospace;
+    --font-brand: 'Cinzel', serif;
+    --fs-sm: 13px;
+    --fs-md: 15px;
+    --fs-lg: 18px;
+    --fs-xl: 24px;
+
+    /* space (4px grid) */
+    --sp-1: 4px;
+    --sp-2: 8px;
+    --sp-3: 12px;
+    --sp-4: 16px;
+    --sp-6: 24px;
+    --sp-8: 32px;
+
+    /* radius */
+    --r-sm: 6px;
+    --r-md: 10px;
+    --r-lg: 16px;
+
+    /* elevation (popovers and sheets only; cards stay flat) */
+    --shadow-1: 0 4px 16px rgba(0, 0, 0, 0.35);
+    --shadow-2: 0 12px 40px rgba(0, 0, 0, 0.5);
+
+    /* motion */
+    --dur: 180ms;
+    --ease: cubic-bezier(.2, .8, .2, 1);
+
+    /* layout */
+    --column: 720px;
+    --tap: 44px;
+
+    /* file-type identity: used only by the small dots and badges, never to recolour the app */
+    --type-monster: #d04a4a;
+    --type-weapon: #4a8fd0;
+    --type-armor: #3aa886;
+    --type-generic: #8a8a8a;
+    --type-spell: #3dd68c;
+    --type-item: #c9973a;
+}
+
+/* Light theme: follows the system unless the user chose dark; the second block
+   is the explicit choice. Keep the two value lists identical. */
+@media (prefers-color-scheme: light) {
+    :root:not([data-theme="dark"]) {
+        color-scheme: light;
+        --surface-0: #fafaf8;
+        --surface-1: #ffffff;
+        --surface-2: #f0efeb;
+        --line: #e4e2dc;
+        --text: #1c1c1a;
+        --text-2: #5c5a54;
+        --text-3: #86837b;
+        --accent: #8f6212;
+        --accent-ink: #ffffff;
+        --warn: #965f0e;
+        --danger: #b3261e;
+        --ok: #1f7a45;
+        --shadow-1: 0 4px 16px rgba(0, 0, 0, 0.10);
+        --shadow-2: 0 12px 40px rgba(0, 0, 0, 0.18);
+    }
+}
+:root[data-theme="light"] {
+    color-scheme: light;
+    --surface-0: #fafaf8;
+    --surface-1: #ffffff;
+    --surface-2: #f0efeb;
+    --line: #e4e2dc;
+    --text: #1c1c1a;
+    --text-2: #5c5a54;
+    --text-3: #86837b;
+    --accent: #8f6212;
+    --accent-ink: #ffffff;
+    --warn: #965f0e;
+    --danger: #b3261e;
+    --ok: #1f7a45;
+    --shadow-1: 0 4px 16px rgba(0, 0, 0, 0.10);
+    --shadow-2: 0 12px 40px rgba(0, 0, 0, 0.18);
+}
+
+/* Motion is opt-in: nothing animates when the system asks for less. */
+@media (prefers-reduced-motion: reduce) {
+    :root { --dur: 0ms; }
+}
+
+/* ── LEGACY ALIASES ────────────────────────────────────────────────────────────
+   The older stylesheets and the classic editors still use these names. Pointing
+   them at the tokens makes the whole app follow the theme without touching every
+   rule. New CSS must use the tokens above, not these. */
+:root {
+    --bg-void: var(--surface-0);
+    --bg-deep: var(--surface-1);
+    --bg-panel: var(--surface-1);
+    --bg-card: var(--surface-1);
+    --bg-hover: var(--surface-2);
+    --bg-active: var(--surface-2);
+    --border: var(--line);
+    --border-bright: var(--line);
+    --accent-bright: var(--accent);
+    --accent-dim: color-mix(in srgb, var(--accent) 55%, var(--surface-0));
+    --accent-blood: var(--danger);
+    --accent-bone: var(--text-2);
+    --text-primary: var(--text);
+    --text-secondary: var(--text);
+    --text-muted: var(--text-2);
+    --text-label: var(--text-2);
+    --text-placeholder: var(--text-3);
+    --green: var(--ok);
+    --green-bright: var(--ok);
+    --gold: var(--accent);
+    --text-cream: var(--text);
+    --cream: var(--text);
+    --white: var(--text);
+    --dark: var(--surface-0);
+    --border-radius: var(--r-sm);
+    --box-shadow: none;
+    --text-dim: var(--text-3);
+}

@@ -1,0 +1,32 @@
+{
+  "$format": "forge-sheet/1",
+  "type": "generic",
+  "view": "sheet",
+  "title": "value",
+  "chips": [
+    "category"
+  ],
+  "row": {
+    "meta": [
+      "category"
+    ]
+  },
+  "newEntry": {
+    "category": "",
+    "value": ""
+  },
+  "fields": [
+    {
+      "key": "category",
+      "kind": "pick",
+      "open": true,
+      "options": [
+        "file:values"
+      ]
+    },
+    {
+      "key": "value",
+      "kind": "text"
+    }
+  ]
+}

@@ -9,6 +9,7 @@
 | Shared look | `styles/tokens.css`, `styles/sheet/`, `styles/chat.css`, `styles/mood.css` |
 | Game data | `data/*.json` (edited through the Forge; `data/.backups/` is local undo history, ignored) |
 | Forge (data editor) | `shek-forge/` (its own git repo, ignored here) |
+| Forge Pocket (the Forge on a phone, PC off) | built into `pocket/` by `cd shek-forge && npm run pocket` from `shek-forge/pocket/` and `public/`; never edit `pocket/` by hand. Drafts go to `users/{uid}/forgePocket/{file}`; the PC applies them in Settings, Pocket inbox (`public/pocket-inbox.js`) |
 | Art | `assets/species/`, `assets/images/`, `assets/icons/` |
 | Roll20 sheet export | `downloads/roll20/` (leave alone) |
 | Roll20 sheet working files | `roll20/` (out of the Forge 2026-11-25; update is spec S24) |

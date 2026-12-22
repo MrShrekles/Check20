@@ -1,0 +1,179 @@
+{
+  "$format": "forge-sheet/1",
+  "type": "curse",
+  "view": "sheet",
+  "title": "name",
+  "chips": [
+    "type"
+  ],
+  "row": {
+    "meta": [
+      "type"
+    ]
+  },
+  "newEntry": {
+    "name": "",
+    "type": "",
+    "source": "",
+    "desc": "",
+    "sections": []
+  },
+  "fields": [
+    {
+      "key": "_group",
+      "kind": "hidden"
+    },
+    {
+      "key": "name",
+      "kind": "text"
+    },
+    {
+      "key": "subtitle",
+      "kind": "text",
+      "optional": true
+    },
+    {
+      "key": "type",
+      "kind": "pick",
+      "open": true,
+      "options": [
+        "vocab:actions",
+        "file:values"
+      ],
+      "case": "lower"
+    },
+    {
+      "key": "source",
+      "kind": "suggest",
+      "options": [
+        "file:values"
+      ]
+    },
+    {
+      "key": "desc",
+      "kind": "prose"
+    },
+    {
+      "key": "sections",
+      "kind": "list",
+      "item": [
+        {
+          "key": "label",
+          "kind": "pick",
+          "open": true,
+          "options": [
+            "file:values"
+          ]
+        },
+        {
+          "key": "type",
+          "kind": "pick",
+          "open": true,
+          "options": [
+            "vocab:actions",
+            "file:values"
+          ],
+          "case": "lower"
+        },
+        {
+          "key": "steps",
+          "kind": "list",
+          "item": [
+            {
+              "key": "name",
+              "kind": "text"
+            },
+            {
+              "key": "action",
+              "kind": "pick",
+              "open": true,
+              "options": [
+                "vocab:actions",
+                "file:values"
+              ],
+              "optional": true
+            },
+            {
+              "key": "desc",
+              "kind": "prose"
+            },
+            {
+              "key": "note",
+              "kind": "pick",
+              "open": true,
+              "options": [
+                "file:values"
+              ],
+              "optional": true
+            }
+          ]
+        },
+        {
+          "key": "reward",
+          "kind": "group",
+          "fields": [
+            {
+              "key": "name",
+              "kind": "text"
+            },
+            {
+              "key": "desc",
+              "kind": "prose"
+            }
+          ],
+          "optional": true
+        },
+        {
+          "key": "intro",
+          "kind": "prose",
+          "optional": true
+        }
+      ]
+    },
+    {
+      "key": "infection",
+      "kind": "prose",
+      "optional": true
+    },
+    {
+      "key": "progression",
+      "kind": "prose",
+      "optional": true
+    },
+    {
+      "key": "stages",
+      "kind": "list",
+      "item": [
+        {
+          "key": "label",
+          "kind": "pick",
+          "open": true,
+          "options": [
+            "file:values"
+          ]
+        },
+        {
+          "key": "desc",
+          "kind": "prose"
+        }
+      ],
+      "optional": true
+    },
+    {
+      "key": "advanced",
+      "kind": "group",
+      "fields": [
+        {
+          "key": "curse",
+          "kind": "text",
+          "optional": true
+        },
+        {
+          "key": "desc",
+          "kind": "prose"
+        }
+      ],
+      "optional": true
+    }
+  ]
+}

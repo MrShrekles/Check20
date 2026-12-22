@@ -1,0 +1,9 @@
+/* Monster sheet widgets: movement steppers and the PL budget. */
+.mon-steppers { display: flex; flex-wrap: wrap; gap: var(--sp-2) var(--sp-4); }
+.mon-cell { display: flex; flex-direction: column; gap: 2px; }
+.mon-cell-label { font-size: var(--fs-sm); color: var(--text-3); }
+.mon-budget-sum { font-family: var(--font-mono); font-size: var(--fs-sm); color: var(--text-2); margin-top: var(--sp-2); }
+.mon-budget-sum.warn { color: var(--warn); }
+.mon-budget-derived { font-size: var(--fs-sm); color: var(--text-3); }
+/* A widget with nothing to show for this file (the budget in monstertype.json) hides its row. */
+.sh-field:has(> .sh-custom:empty) { display: none; }

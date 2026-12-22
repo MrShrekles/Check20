@@ -1,0 +1,84 @@
+{
+  "$format": "forge-sheet/1",
+  "type": "item",
+  "view": "sheet",
+  "title": "name",
+  "chips": [
+    "category",
+    "checkBonus",
+    "checkPenalty"
+  ],
+  "row": {
+    "meta": [
+      "category",
+      "checkBonus"
+    ]
+  },
+  "newEntry": {
+    "name": "",
+    "category": "",
+    "description": "",
+    "effect": "",
+    "checkBonus": "",
+    "checkPenalty": "",
+    "cost": 0,
+    "rarity": "",
+    "bulk": 0
+  },
+  "fields": [
+    {
+      "key": "name",
+      "kind": "text"
+    },
+    {
+      "key": "category",
+      "kind": "pick",
+      "open": true,
+      "options": [
+        "file:values"
+      ]
+    },
+    {
+      "key": "description",
+      "kind": "text"
+    },
+    {
+      "key": "effect",
+      "kind": "text"
+    },
+    {
+      "key": "checkBonus",
+      "kind": "pick",
+      "open": true,
+      "options": [
+        "file:values"
+      ]
+    },
+    {
+      "key": "checkPenalty",
+      "kind": "pick",
+      "open": true,
+      "options": [
+        "file:values"
+      ]
+    },
+    {
+      "key": "cost",
+      "kind": "number"
+    },
+    {
+      "key": "rarity",
+      "kind": "pick",
+      "open": true,
+      "options": [
+        "vocab:rarities",
+        "file:values"
+      ],
+      "case": "lower"
+    },
+    {
+      "key": "bulk",
+      "kind": "number"
+    }
+  ]
+}

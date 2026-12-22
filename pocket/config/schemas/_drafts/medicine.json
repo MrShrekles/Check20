@@ -1,0 +1,38 @@
+{
+  "$format": "forge-sheet/1",
+  "type": "medicine",
+  "view": "sheet",
+  "title": "name",
+  "chips": [
+    "category"
+  ],
+  "row": {
+    "meta": [
+      "category"
+    ]
+  },
+  "newEntry": {
+    "category": "",
+    "value": ""
+  },
+  "fields": [
+    {
+      "key": "category",
+      "kind": "pick",
+      "open": true,
+      "options": [
+        "file:values"
+      ],
+      "case": "lower"
+    },
+    {
+      "key": "value",
+      "kind": "text"
+    },
+    {
+      "key": "name",
+      "kind": "text",
+      "optional": true
+    }
+  ]
+}

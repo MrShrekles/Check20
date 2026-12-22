@@ -1,0 +1,62 @@
+{
+  "$format": "forge-sheet/1",
+  "type": "curse",
+  "view": "sheet",
+  "title": "name",
+  "chips": ["type", "source"],
+  "row": { "meta": ["subtitle", "source"] },
+  "newEntry": { "name": "", "subtitle": "", "type": "curse", "source": "", "desc": "", "sections": [] },
+  "fields": [
+    { "key": "name", "kind": "text" },
+    { "key": "_group", "kind": "hidden" },
+    { "key": "type", "kind": "pick", "options": ["curse", "disease"] },
+    { "key": "source", "kind": "suggest", "case": "lower", "options": ["vocab:origins", "file:values"] },
+    { "key": "subtitle", "kind": "text", "showIf": { "type": "curse" } },
+    { "key": "desc", "kind": "prose", "label": "Description" },
+    { "key": "infection", "kind": "prose", "showIf": { "type": "disease" } },
+    { "key": "progression", "kind": "prose", "showIf": { "type": "disease" }, "help": "Press On and Long Rest, not checks. Avoid letting one turn force the final stage." },
+    {
+      "key": "stages", "kind": "list", "showIf": { "type": "disease" },
+      "itemTitle": "{label}", "addLabel": "Add stage",
+      "newItem": { "label": "", "desc": "" },
+      "item": [
+        { "key": "label", "kind": "text" },
+        { "key": "desc", "kind": "prose", "label": "Description", "placeholder": "What happens while diseased at this stage" }
+      ]
+    },
+    {
+      "key": "advanced", "kind": "group", "label": "Advanced (progressing past Stage 3)", "showIf": { "type": "disease" },
+      "fields": [
+        { "key": "curse", "kind": "pick", "label": "Grants curse", "optional": true, "open": true, "options": ["file:curses.json:name"] },
+        { "key": "desc", "kind": "prose", "label": "Description" }
+      ]
+    },
+    {
+      "key": "sections", "kind": "list", "showIf": { "type": "curse" },
+      "itemTitle": "{label}", "itemChips": ["type"], "addLabel": "Add section",
+      "newItem": { "label": "", "type": "numbered", "steps": [] },
+      "item": [
+        { "key": "label", "kind": "suggest", "options": ["file:values"] },
+        { "key": "type", "kind": "pick", "options": ["numbered", "list", "table"] },
+        { "key": "intro", "kind": "prose", "optional": true },
+        {
+          "key": "reward", "kind": "group", "optional": true,
+          "fields": [
+            { "key": "name", "kind": "text" },
+            { "key": "desc", "kind": "prose", "label": "Description" }
+          ]
+        },
+        {
+          "key": "steps", "kind": "list", "itemTitle": "{name}", "itemChips": ["action"], "addLabel": "Add step",
+          "newItem": { "name": "", "desc": "" },
+          "item": [
+            { "key": "name", "kind": "text" },
+            { "key": "action", "kind": "suggest", "options": ["vocab:actions", "file:values"] },
+            { "key": "desc", "kind": "prose", "label": "Description" },
+            { "key": "note", "kind": "text", "optional": true }
+          ]
+        }
+      ]
+    }
+  ]
+}

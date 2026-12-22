@@ -1,0 +1,249 @@
+{
+  "$format": "forge-sheet/1",
+  "type": "monster",
+  "view": "sheet",
+  "title": "name",
+  "chips": [
+    "origin",
+    "size",
+    "rarity"
+  ],
+  "row": {
+    "meta": [
+      "origin",
+      "size"
+    ]
+  },
+  "newEntry": {
+    "name": "",
+    "baseType": "",
+    "origin": "",
+    "description": "",
+    "size": "",
+    "rarity": "",
+    "behavior": "",
+    "movement": {},
+    "melee": {},
+    "ranged": {},
+    "spell": {},
+    "spells": [],
+    "features": []
+  },
+  "fields": [
+    {
+      "key": "name",
+      "kind": "text"
+    },
+    {
+      "key": "baseType",
+      "kind": "suggest",
+      "options": [
+        "file:values"
+      ]
+    },
+    {
+      "key": "origin",
+      "kind": "pick",
+      "open": true,
+      "options": [
+        "vocab:origins",
+        "file:values"
+      ],
+      "case": "lower"
+    },
+    {
+      "key": "description",
+      "kind": "prose"
+    },
+    {
+      "key": "size",
+      "kind": "pick",
+      "open": true,
+      "options": [
+        "vocab:sizes",
+        "file:values"
+      ]
+    },
+    {
+      "key": "rarity",
+      "kind": "pick",
+      "open": true,
+      "options": [
+        "vocab:rarities",
+        "file:values"
+      ],
+      "case": "lower"
+    },
+    {
+      "key": "behavior",
+      "kind": "pick",
+      "open": true,
+      "options": [
+        "file:values"
+      ]
+    },
+    {
+      "key": "movement",
+      "kind": "group",
+      "fields": [
+        {
+          "key": "walk",
+          "kind": "number"
+        },
+        {
+          "key": "fly",
+          "kind": "number",
+          "optional": true
+        },
+        {
+          "key": "swim",
+          "kind": "number",
+          "optional": true
+        },
+        {
+          "key": "climb",
+          "kind": "number",
+          "optional": true
+        }
+      ]
+    },
+    {
+      "key": "melee",
+      "kind": "group",
+      "fields": [
+        {
+          "key": "name",
+          "kind": "pick",
+          "open": true,
+          "options": [
+            "file:values"
+          ]
+        },
+        {
+          "key": "damage",
+          "kind": "dice"
+        },
+        {
+          "key": "type",
+          "kind": "pick",
+          "open": true,
+          "options": [
+            "vocab:actions",
+            "file:values"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "ranged",
+      "kind": "group",
+      "fields": [
+        {
+          "key": "name",
+          "kind": "pick",
+          "open": true,
+          "options": [
+            "file:values"
+          ]
+        },
+        {
+          "key": "damage",
+          "kind": "dice"
+        },
+        {
+          "key": "type",
+          "kind": "pick",
+          "open": true,
+          "options": [
+            "vocab:actions",
+            "file:values"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "spell",
+      "kind": "group",
+      "fields": [
+        {
+          "key": "name",
+          "kind": "pick",
+          "open": true,
+          "options": [
+            "file:values"
+          ]
+        },
+        {
+          "key": "damage",
+          "kind": "dice"
+        },
+        {
+          "key": "type",
+          "kind": "pick",
+          "open": true,
+          "options": [
+            "vocab:actions",
+            "file:values"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "spells",
+      "kind": "strings"
+    },
+    {
+      "key": "features",
+      "kind": "list",
+      "item": [
+        {
+          "key": "name",
+          "kind": "text"
+        },
+        {
+          "key": "effect",
+          "kind": "prose"
+        },
+        {
+          "key": "range",
+          "kind": "pick",
+          "open": true,
+          "options": [
+            "vocab:ranges",
+            "file:values"
+          ],
+          "optional": true
+        },
+        {
+          "key": "type",
+          "kind": "pick",
+          "open": true,
+          "options": [
+            "vocab:actions",
+            "file:values"
+          ],
+          "case": "lower",
+          "optional": true
+        },
+        {
+          "key": "duration",
+          "kind": "pick",
+          "open": true,
+          "options": [
+            "file:values"
+          ],
+          "optional": true
+        },
+        {
+          "key": "damage",
+          "kind": "pick",
+          "open": true,
+          "options": [
+            "file:values"
+          ],
+          "optional": true
+        }
+      ]
+    }
+  ]
+}

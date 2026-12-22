@@ -1,0 +1,59 @@
+{
+  "$format": "forge-sheet/1",
+  "type": "generic",
+  "view": "sheet",
+  "title": "name",
+  "chips": [],
+  "row": {
+    "meta": []
+  },
+  "newEntry": {
+    "name": "",
+    "description": "",
+    "features": [],
+    "equipment": []
+  },
+  "fields": [
+    {
+      "key": "name",
+      "kind": "text"
+    },
+    {
+      "key": "description",
+      "kind": "prose"
+    },
+    {
+      "key": "features",
+      "kind": "list",
+      "item": [
+        {
+          "key": "name",
+          "kind": "text"
+        },
+        {
+          "key": "description",
+          "kind": "prose"
+        }
+      ]
+    },
+    {
+      "key": "equipment",
+      "kind": "list",
+      "item": [
+        {
+          "key": "name",
+          "kind": "text"
+        },
+        {
+          "key": "description",
+          "kind": "multi",
+          "store": "csv",
+          "open": true,
+          "options": [
+            "file:values"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "$format": "forge-sheet/1",
+  "type": "medicine",
+  "view": "lines",
+  "groupBy": ["category"],
+  "lineFields": ["value"],
+  "sep": " | "
+}

@@ -1,0 +1,59 @@
+{
+  "$format": "forge-sheet/1",
+  "type": "traps",
+  "view": "sheet",
+  "title": "name",
+  "chips": [
+    "type"
+  ],
+  "row": {
+    "meta": [
+      "type"
+    ]
+  },
+  "newEntry": {
+    "type": "",
+    "name": ""
+  },
+  "fields": [
+    {
+      "key": "type",
+      "kind": "pick",
+      "open": true,
+      "options": [
+        "vocab:actions",
+        "file:values"
+      ],
+      "case": "lower"
+    },
+    {
+      "key": "text",
+      "kind": "text",
+      "optional": true
+    },
+    {
+      "key": "name",
+      "kind": "text"
+    },
+    {
+      "key": "key",
+      "kind": "text",
+      "optional": true
+    },
+    {
+      "key": "hint",
+      "kind": "text",
+      "optional": true
+    },
+    {
+      "key": "dmg",
+      "kind": "text",
+      "optional": true
+    },
+    {
+      "key": "effect",
+      "kind": "text",
+      "optional": true
+    }
+  ]
+}

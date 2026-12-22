@@ -1,0 +1,53 @@
+{
+  "$format": "forge-sheet/1",
+  "type": "hexgen",
+  "view": "sheet",
+  "title": "name",
+  "chips": [],
+  "row": {
+    "meta": []
+  },
+  "newEntry": {
+    "name": "",
+    "weight": 0
+  },
+  "fields": [
+    {
+      "key": "_group",
+      "kind": "hidden"
+    },
+    {
+      "key": "name",
+      "kind": "text"
+    },
+    {
+      "key": "weight",
+      "kind": "number"
+    },
+    {
+      "key": "_subgroup",
+      "kind": "pick",
+      "open": true,
+      "options": [
+        "file:values"
+      ],
+      "case": "lower",
+      "optional": true
+    },
+    {
+      "key": "tier",
+      "kind": "number",
+      "optional": true
+    },
+    {
+      "key": "pl",
+      "kind": "number",
+      "optional": true
+    },
+    {
+      "key": "value",
+      "kind": "text",
+      "optional": true
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "$format": "forge-sheet/1",
+  "type": "traps",
+  "view": "sheet",
+  "title": "name",
+  "chips": ["type"],
+  "newEntry": { "type": "door", "text": "" },
+  "fields": [
+    { "key": "type", "kind": "pick", "options": ["door", "lock", "trap"] },
+    { "key": "text", "kind": "text", "label": "Door state", "placeholder": "door state...", "showIf": { "type": "door" } },
+    { "key": "key", "kind": "text", "label": "Key type", "showIf": { "type": "lock" } },
+    { "key": "hint", "kind": "prose", "label": "How to open / bypass", "showIf": { "type": "lock" } },
+    { "key": "dmg", "kind": "pick", "open": true, "label": "Damage type", "options": ["vocab:damageTypes", "file:values"], "showIf": { "type": "trap" } },
+    { "key": "effect", "kind": "prose", "help": "Use {dmg} and {range}", "placeholder": "Effect - use {dmg} and {range}", "showIf": { "type": "trap" } }
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "$format": "forge-sheet/1",
+  "type": "spell",
+  "view": "sheet",
+  "title": "name",
+  "hooks": "spell",
+  "chips": ["origin", "manner", "transmission"],
+  "newEntry": {
+    "name": "",
+    "origin": "",
+    "type": "spell",
+    "manner": "",
+    "transmission": "",
+    "effects": [{ "intent": "Whisper", "range": "Short", "target": "Creature", "area": "", "duration": "Instant", "effect": "", "cost": 1 }]
+  },
+  "fields": [
+    { "key": "name", "kind": "text" },
+    { "key": "origin", "kind": "pick", "open": true, "options": ["vocab:origins", "file:values"] },
+    { "key": "manner", "kind": "pick", "open": true, "options": ["extra:spellManners", "file:values"] },
+    { "key": "transmission", "kind": "pick", "open": true, "options": ["extra:spellTransmissions", "file:values"] },
+    { "key": "type", "kind": "hidden" },
+    {
+      "key": "effects",
+      "kind": "list",
+      "label": "Intent levels",
+      "itemTitle": "{intent} · {cost} MN",
+      "itemChips": ["intent", "range", "target", "duration"],
+      "addLabel": "Add intent level",
+      "newItem": { "intent": "Whisper", "range": "Short", "target": "Creature", "area": "", "duration": "Instant", "effect": "", "cost": 1 },
+      "item": [
+        { "key": "intent", "kind": "pick", "options": ["extra:spellIntents", "file:values"], "derive": { "cost": "intentCost" } },
+        { "key": "range", "kind": "pick", "open": true, "options": ["vocab:ranges", "extra:spellRangeExtras", "file:values"] },
+        { "key": "target", "kind": "pick", "open": true, "options": ["extra:spellTargets", "file:values"] },
+        { "key": "duration", "kind": "pick", "open": true, "options": ["extra:spellDurations", "file:values"] },
+        { "key": "area", "kind": "text", "optional": true, "placeholder": "e.g. 10ft cone" },
+        { "key": "damage", "kind": "dice", "optional": true },
+        { "key": "damageType", "kind": "pick", "optional": true, "options": ["vocab:damageTypes", "extra:spellDamageExtras"] },
+        { "key": "effect", "kind": "prose" },
+        { "key": "cost", "kind": "hidden" }
+      ]
+    }
+  ]
+}

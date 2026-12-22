@@ -1,0 +1,197 @@
+{
+  "$format": "forge-sheet/1",
+  "$comment": "Classes (class-new.json, nested by class). _group is the class tab; class mirrors it via the syncClass derive. Steps are auto-numbered by the stepNo widget hook.",
+  "type": "class",
+  "view": "sheet",
+  "title": "name",
+  "hooks": "class",
+  "css": true,
+  "chips": ["_group", "origin"],
+  "newEntry": {
+    "_group": "tank",
+    "class": "tank",
+    "name": "",
+    "origin": "",
+    "desc": "",
+    "path": {
+      "steps": [
+        {
+          "step": 0,
+          "name": "",
+          "action": "Resource",
+          "check": "",
+          "checkType": "",
+          "range": "",
+          "description": "",
+          "duration": "",
+          "damage": "",
+          "damageType": "",
+          "armor": "",
+          "condition": ""
+        }
+      ]
+    },
+    "talent": {
+      "steps": []
+    }
+  },
+  "fields": [
+    {
+      "key": "_group",
+      "kind": "pick",
+      "label": "Class",
+      "open": true,
+      "case": "lower",
+      "required": true,
+      "options": ["file:values"],
+      "derive": { "class": "syncClass" }
+    },
+    { "key": "class", "kind": "hidden" },
+    { "key": "name", "kind": "text", "required": true },
+    {
+      "key": "origin",
+      "kind": "pick",
+      "open": true,
+      "case": "lower",
+      "options": ["vocab:origins", "file:values"]
+    },
+    { "key": "desc", "kind": "prose", "label": "Description" },
+    {
+      "key": "path",
+      "kind": "group",
+      "label": "Path",
+      "fields": [
+        {
+          "key": "steps",
+          "kind": "list",
+          "label": "Steps",
+          "collapsed": true,
+          "itemTitle": "{step} · {name}",
+          "itemChips": ["action", "check", "checkType", "range", "duration", "condition", "damageType"],
+          "addLabel": "Add step",
+          "newItem": { "step": 0, "name": "", "action": "", "check": "", "checkType": "", "range": "", "description": "", "duration": "", "damage": "", "damageType": "", "armor": "", "condition": "" },
+          "item": [
+            { "key": "step", "kind": "custom", "widget": "stepNo", "label": "Step" },
+            { "key": "name", "kind": "text", "placeholder": "Step name" },
+            {
+              "key": "action",
+              "kind": "pick",
+              "options": ["extra:classStepActions"]
+            },
+            {
+              "key": "check",
+              "kind": "multi",
+              "store": "csv",
+              "open": true,
+              "options": ["vocab:checks", "vocab:checkCategories", "file:values", "file:class-new.json:talent.steps.check"]
+            },
+            {
+              "key": "checkType",
+              "kind": "pick",
+              "label": "Who rolls",
+              "options": ["self", "enemy", "contested", "unneeded"],
+              "help": "self = the ally/caster rolls; enemy = the target rolls; contested = both; unneeded = no roll."
+            },
+            {
+              "key": "range",
+              "kind": "pick",
+              "open": true,
+              "options": ["vocab:ranges", "file:values", "file:class-new.json:talent.steps.range"]
+            },
+            {
+              "key": "duration",
+              "kind": "suggest",
+              "options": ["extra:featureDurations", "file:values", "file:class-new.json:talent.steps.duration"]
+            },
+            {
+              "key": "condition",
+              "kind": "multi",
+              "store": "csv",
+              "open": true,
+              "options": ["vocab:conditions", "file:values", "file:class-new.json:talent.steps.condition"]
+            },
+            {
+              "key": "damageType",
+              "kind": "pick",
+              "open": true,
+              "label": "Damage type",
+              "options": ["vocab:damageTypes", "extra:gearDamageTypes", "file:values"]
+            },
+            { "key": "damage", "kind": "custom", "widget": "numText", "optional": true, "placeholder": "1d6", "help": "Dice or a flat number. A number stays a number." },
+            { "key": "armor", "kind": "custom", "widget": "numText", "optional": true, "placeholder": "10", "help": "A number stays a number." },
+            { "key": "description", "kind": "prose" }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "talent",
+      "kind": "group",
+      "label": "Talent",
+      "fields": [
+        {
+          "key": "steps",
+          "kind": "list",
+          "label": "Steps",
+          "collapsed": true,
+          "itemTitle": "{step} · {name}",
+          "itemChips": ["action", "check", "checkType", "range", "duration", "condition", "damageType"],
+          "addLabel": "Add step",
+          "newItem": { "step": 0, "name": "", "action": "", "check": "", "checkType": "", "range": "", "description": "", "duration": "", "damage": "", "damageType": "", "armor": "", "condition": "" },
+          "item": [
+            { "key": "step", "kind": "custom", "widget": "stepNo", "label": "Step" },
+            { "key": "name", "kind": "text", "placeholder": "Step name" },
+            {
+              "key": "action",
+              "kind": "pick",
+              "options": ["extra:classStepActions"]
+            },
+            {
+              "key": "check",
+              "kind": "multi",
+              "store": "csv",
+              "open": true,
+              "options": ["vocab:checks", "vocab:checkCategories", "file:values", "file:class-new.json:path.steps.check"]
+            },
+            {
+              "key": "checkType",
+              "kind": "pick",
+              "label": "Who rolls",
+              "options": ["self", "enemy", "contested", "unneeded"],
+              "help": "self = the ally/caster rolls; enemy = the target rolls; contested = both; unneeded = no roll."
+            },
+            {
+              "key": "range",
+              "kind": "pick",
+              "open": true,
+              "options": ["vocab:ranges", "file:values", "file:class-new.json:path.steps.range"]
+            },
+            {
+              "key": "duration",
+              "kind": "suggest",
+              "options": ["extra:featureDurations", "file:values", "file:class-new.json:path.steps.duration"]
+            },
+            {
+              "key": "condition",
+              "kind": "multi",
+              "store": "csv",
+              "open": true,
+              "options": ["vocab:conditions", "file:values", "file:class-new.json:path.steps.condition"]
+            },
+            {
+              "key": "damageType",
+              "kind": "pick",
+              "open": true,
+              "label": "Damage type",
+              "options": ["vocab:damageTypes", "extra:gearDamageTypes", "file:values"]
+            },
+            { "key": "damage", "kind": "custom", "widget": "numText", "optional": true, "placeholder": "1d6", "help": "Dice or a flat number. A number stays a number." },
+            { "key": "armor", "kind": "custom", "widget": "numText", "optional": true, "placeholder": "10", "help": "A number stays a number." },
+            { "key": "description", "kind": "prose" }
+          ]
+        }
+      ]
+    },
+    { "key": "draft", "kind": "toggle", "optional": true, "help": "Scaffolded but unwritten: hidden from the site and skipped by QC." }
+  ]
+}

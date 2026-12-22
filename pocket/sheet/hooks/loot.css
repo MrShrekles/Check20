@@ -1,0 +1,6 @@
+.loot-pools { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; }
+.loot-pool { display: inline-flex; align-items: center; gap: 6px; padding: 4px 8px; border-radius: 999px; font-size: 13px;
+  color: var(--pc); background: color-mix(in srgb, var(--pc) 14%, transparent); border: 1px solid color-mix(in srgb, var(--pc) 35%, transparent); }
+.loot-pct { opacity: .55; font-size: 11px; }
+.loot-minus { background: none; border: 0; color: inherit; cursor: pointer; font-size: 16px; line-height: 1; padding: 0 2px; min-width: 24px; min-height: 24px; }
+.loot-adds { display: flex; flex-wrap: wrap; gap: 6px; }
