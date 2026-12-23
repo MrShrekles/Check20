@@ -15,6 +15,13 @@
 // data is compared with the build's stamp once there is signal (dataStale), the search
 // is answered from a parsed copy per file, and a draft that cannot be kept (storage
 // full) or sent (too big for one upload) says so instead of failing silently.
+// Also: Try again (retry: checks signal, nudges Firestore, sends every draft and says
+// the result in plain words; it also runs by itself when signal returns), Undo per change
+// (dropOp, undoOp), discard that really removes the account's copy (a list of pending
+// removals survives being signed out or offline), and Send to PC: the drafts are handed
+// to the PC by opening its address with '#pocket-send=<b64url JSON>', and the PC sends the
+// phone back with '#pocket-applied=<b64url JSON>' (readHash). The PC address is kept in
+// localStorage 'pocketUi:pcUrl'.
 // Root paths the Forge uses ('/config/', '/fonts/', '/shared/', ...) are mapped onto
 // the Pocket folder and the site. Anything that needs the PC (git, backups, folder,
 // other devices) answers "needs the PC".
@@ -29,7 +36,7 @@
     const realFetch = root.fetch ? root.fetch.bind(root) : null;
     // What the page can read: persisted (true/false/null: see keepStorage), dataStale and
     // staleFiles (see checkStale). The functions are added at the end.
-    const FP = { persisted: null, dataStale: false, staleFiles: [] };
+    const FP = { persisted: null, dataStale: false, staleFiles: [], retrying: false, lastRetry: null, flash: null };
 
     // ── paths ──────────────────────────────────────────────────────────────────
     function mapPath(url) {
@@ -68,6 +75,27 @@
             return out.sort();
         },
     };
+
+    // Small settings of Pocket's own, apart from the drafts ('pocketUi:' is not a draft's name).
+    const UI = 'pocketUi:';
+    const kv = {
+        get(k, dflt) { try { const v = JSON.parse(root.localStorage.getItem(UI + k)); return v === null || v === undefined ? dflt : v; } catch (e) { return dflt; } },
+        put(k, v) { try { root.localStorage.setItem(UI + k, JSON.stringify(v)); } catch (e) { /* kept next time */ } },
+    };
+    // Files whose copy on the account still has to be deleted (discarded or undone to nothing).
+    // Kept here so that being signed out or offline at that moment does not bring them back.
+    const tomb = {
+        list() { const v = kv.get('deleted', []); return Array.isArray(v) ? v : []; },
+        add(n) { const l = tomb.list(); if (!l.includes(n)) { l.push(n); kv.put('deleted', l); } },
+        clear(n) { const l = tomb.list(); if (l.includes(n)) kv.put('deleted', l.filter(x => x !== n)); },
+    };
+    // A timer that never keeps a test (or a closing page) waiting.
+    function later(fn, ms) { const t = setTimeout(fn, ms); if (t && t.unref) t.unref(); return t; }
+    // The promise's answer, or `dflt` after ms.
+    function within(p, ms, dflt) {
+        let t;
+        return Promise.race([Promise.resolve(p).catch(() => dflt), new Promise(r => { t = later(() => r(dflt), ms); })]).finally(() => clearTimeout(t));
+    }
 
     const FULL = 'This phone has no room left to keep your changes (the browser storage is full). Free some space, or download your changes first.';
     const isQuota = e => !!e && (e.name === 'QuotaExceededError' || e.name === 'NS_ERROR_DOM_QUOTA_REACHED' || e.code === 22 || e.code === 1014);
@@ -151,11 +179,13 @@
         if (ops === null) ops = JSON.stringify(base) === JSON.stringify(entries) ? []
             : [{ op: 'whole', key: '*', name: 'the whole file', entries, baseHash: root.entriesHash(base), count: wholeCount(base, entries) }];
         const at = Date.now();
-        if (!ops.length) { store.drop(name); sync.forget(name); }
+        const had = !!store.get(name);
+        if (!ops.length) { store.drop(name); if (had) sync.forget(name); }
         else {
             try { store.put(name, { ops, at, pushed: 0 }); }
             catch (e) { sync.fail(name, keepError(e)); changed(); return { status: 507, error: keepError(e) }; }
             sync.fail(name, '');
+            tomb.clear(name);
         }
         found.delete(name);
         if (ops.length) sync.push(name);
@@ -273,24 +303,55 @@
             const all = Object.values(sync.errors);
             sync.lastError = all.length ? all[all.length - 1] : '';
         },
+        inflight: new Map(),
+        // Sends one file's draft. Returns a promise of true (the account has it) or false.
+        // The same draft already on its way is not sent twice.
         push(name) {
             const a = sync.arc();
             const d = store.get(name);
-            if (!a || !d) return changed();
+            if (!a || !d) { changed(); return Promise.resolve(false); }
             const at = d.at;
+            const held = sync.inflight.get(name);
+            if (held && held.at === at) return held.p;
             const ops = JSON.stringify(d.ops);
-            if (byteLength(ops) > MAX_DOC) { sync.fail(name, name + ' has too many changes for one upload. Download them instead.'); return changed(); }
+            if (byteLength(ops) > MAX_DOC) { sync.fail(name, name + ' has too many changes for one upload. Download them instead.'); changed(); return Promise.resolve(false); }
             sync.fail(name, '');
+            tomb.clear(name);
             sync.pending++; changed();
-            a.setDoc(sync.ref(a, name), { file: name, ops, count: d.ops.length, updatedMs: at, updatedAt: a.serverTimestamp(), built: root.__pocketBuilt || 0 })
-                .then(() => { const now = store.get(name); if (now && now.at === at) { now.pushed = at; try { store.put(name, now); } catch (e) { /* marked again next time */ } } sync.fail(name, ''); })
-                .catch(e => { sync.fail(name, 'Upload failed: ' + (e && e.message || e)); })
-                .finally(() => { sync.pending = Math.max(0, sync.pending - 1); changed(); });
+            const p = a.setDoc(sync.ref(a, name), { file: name, ops, count: d.ops.length, updatedMs: at, updatedAt: a.serverTimestamp(), built: root.__pocketBuilt || 0 })
+                .then(() => {
+                    const now = store.get(name);
+                    if (now && now.at === at) { now.pushed = at; try { store.put(name, now); } catch (e) { /* marked again next time */ } }
+                    sync.fail(name, '');
+                    kv.put('lastUpload', Date.now());
+                    return true;
+                })
+                .catch(e => { sync.fail(name, 'Upload failed: ' + (e && e.message || e)); return false; })
+                .finally(() => { sync.inflight.delete(name); sync.pending = Math.max(0, sync.pending - 1); changed(); });
+            sync.inflight.set(name, { at, p });
+            return p;
         },
+        // The account's copy is removed too, not only this phone's. Signed out or offline,
+        // the name waits in the removal list and goes the next time (sweep).
         forget(name) {
             sync.fail(name, '');
+            tomb.add(name);
+            return sync.sweep();
+        },
+        deleting: new Set(),
+        sweep() {
             const a = sync.arc();
-            if (a) a.deleteDoc(sync.ref(a, name)).catch(() => { });
+            const jobs = [];
+            for (const name of tomb.list()) {
+                if (store.get(name)) { tomb.clear(name); continue; }   // edited again since: keep it
+                if (!a || sync.deleting.has(name)) continue;
+                sync.deleting.add(name);
+                jobs.push(Promise.resolve().then(() => a.deleteDoc(sync.ref(a, name)))
+                    .then(() => tomb.clear(name))
+                    .catch(e => sync.fail('*', 'Could not remove ' + name + ' from your account: ' + (e && e.message || e)))
+                    .finally(() => { sync.deleting.delete(name); changed(); }));
+            }
+            return Promise.all(jobs);
         },
         // Sign-in and the first answer can both ask at once: one run at a time, and a
         // second ask while one is running makes exactly one more run after it.
@@ -307,6 +368,8 @@
             let snap;
             try { snap = await a.getDocs(a.collection(a.db, 'users', a.uid, 'forgePocket')); } catch (e) { sync.fail('*', 'Could not read your account: ' + (e.message || e)); return changed(); }
             sync.fail('*', '');
+            sync.sweep();
+            const dead = new Set(tomb.list());
             const remote = new Map(snap.docs.map(d => [d.id, d.data()]));
             const pendingOf = n => { const doc = snap.docs.find(d => d.id === n); return doc && doc.metadata ? !!doc.metadata.hasPendingWrites : true; };
             const fresh = !(snap.metadata && snap.metadata.fromCache);
@@ -332,6 +395,7 @@
                 const d = store.get(name);
                 const ru = r.updatedMs || 0;
                 if (d && d.at >= ru) continue;
+                if (!d && dead.has(name)) continue;   // discarded here; its removal is on its way
                 let rops;
                 try { rops = JSON.parse(r.ops); } catch (e) { continue; }
                 if (!Array.isArray(rops)) continue;
@@ -358,10 +422,13 @@
         const unsent = names.filter(n => { const d = store.get(n); return d && d.pushed !== d.at; });
         return {
             signedIn: !!sync.arc(), email: root.__arc?.user?.email || '',
-            files: names.map(n => ({ name: n, count: (store.get(n)?.ops || []).length, sent: store.get(n)?.pushed === store.get(n)?.at })),
+            files: names.map(n => ({ name: n, count: (store.get(n)?.ops || []).length, sent: store.get(n)?.pushed === store.get(n)?.at, at: store.get(n)?.at || 0, stale: FP.staleFiles.includes(n) })),
             unsent: unsent.length, uploading: sync.pending, error: sync.lastError, notes: notes.slice(-4),
             online: root.navigator ? root.navigator.onLine !== false : true,
             persisted: FP.persisted, dataStale: FP.dataStale, staleFiles: FP.staleFiles,
+            // When an upload last landed (0: never on this phone), the last Try again, the
+            // latest message from the PC hand-over, and the PC's address.
+            lastUploadMs: +kv.get('lastUpload', 0) || 0, retrying: FP.retrying, retry: FP.lastRetry, flash: FP.flash, pcUrl: pcUrl(),
         };
     }
 
@@ -372,7 +439,167 @@
         return { app: 'forge-pocket', exported: Date.now(), files };
     }
 
-    function discard(name) { store.drop(name); found.delete(name); sync.forget(name); changed(); }
+    function discard(name) { store.drop(name); found.delete(name); const done = sync.forget(name); changed(); return done; }
+
+    // ── undo one change ────────────────────────────────────────────────────────
+    // The draft's operations without the one(s) for this entry key ('#reorder' for the
+    // order, '*' for a whole-file change). Pure: nothing is stored here.
+    function dropOp(ops, key) {
+        const list = Array.isArray(ops) ? ops : [];
+        const kept = list.filter(o => keyOf(o) !== key);
+        return { ops: kept, removed: list.length - kept.length };
+    }
+    // Takes one change out of a file's draft. The rest is sent again; with nothing left,
+    // the draft and the account's copy are both removed. Returns { removed, left }.
+    function undoOp(name, key) {
+        const d = store.get(name);
+        if (!d) return { removed: 0, left: 0 };
+        const r = dropOp(d.ops, key);
+        if (!r.removed) return { removed: 0, left: r.ops.length };
+        if (!r.ops.length) { discard(name); return { removed: r.removed, left: 0 }; }
+        try { store.put(name, { ops: r.ops, at: Math.max(Date.now(), (d.at || 0) + 1), pushed: 0 }); }
+        catch (e) { sync.fail(name, keepError(e)); changed(); return { removed: 0, left: r.ops.length + r.removed, error: keepError(e) }; }
+        found.delete(name);
+        sync.push(name);
+        changed();
+        return { removed: r.removed, left: r.ops.length };
+    }
+
+    // ── try again ──────────────────────────────────────────────────────────────
+    // Is there signal? A HEAD to our own address, past every cache (the service worker
+    // leaves anything but GET alone). Any answer at all, even an error page, means yes.
+    async function reachable() {
+        if (!realFetch) return true;
+        return within(realFetch('./', { method: 'HEAD', cache: 'no-store' }).then(() => true), 6000, false);
+    }
+    const unsentNames = () => store.names().filter(n => { const d = store.get(n); return d && d.pushed !== d.at; });
+    let retryRun = null, lastAuto = 0;
+    // Checks signal, nudges Firestore, sends every draft, and says how it went. An
+    // `auto` try (signal came back, the page woke up) is quiet and not repeated within 4 s.
+    function retry(opts) {
+        const auto = !!(opts && opts.auto);
+        if (retryRun) return retryRun;
+        if (auto) { if (Date.now() - lastAuto < 4000) return Promise.resolve(null); lastAuto = Date.now(); }
+        FP.retrying = true; changed();
+        retryRun = (async () => {
+            if (!(await reachable())) return { ok: false, online: false, sent: 0, text: 'Still no signal. Your changes are safe on this phone.' };
+            const names = store.names();
+            const a = sync.arc();
+            if (!names.length) { sync.start(); return { ok: true, online: true, sent: 0, text: 'You have signal. Nothing is waiting to upload.' }; }
+            if (!a) return { ok: false, online: true, sent: 0, text: 'You have signal, but you are not signed in. Sign in to upload. Your changes are safe on this phone.' };
+            if (typeof a.enableNetwork === 'function') await within(a.enableNetwork(a.db), 4000);
+            const before = new Set(unsentNames());
+            await within(Promise.all(names.map(n => sync.push(n))), 10000);
+            let sent = 0, left = 0;
+            for (const n of names) {
+                const d = store.get(n);
+                if (!d) continue;
+                if (d.pushed === d.at) { if (before.has(n)) sent += d.ops.length; } else left += d.ops.length;
+            }
+            sync.start();
+            checkStale().catch(() => { });
+            if (!left) return { ok: true, online: true, sent, text: sent ? 'Uploaded ' + plainCount(sent) + '.' : 'Everything is already uploaded.' };
+            const why = sync.lastError ? ' (' + sync.lastError.replace(/\.$/, '') + ')' : '';
+            return { ok: false, online: true, sent, text: (sent ? 'Uploaded ' + plainCount(sent) + '. ' : '') + plainCount(left) + ' still waiting' + why + '. They are safe on this phone.' };
+        })().catch(e => ({ ok: false, online: true, sent: 0, text: 'Could not try again: ' + (e && e.message || e) + '. Your changes are safe on this phone.' }))
+            .then(r => { FP.retrying = false; FP.lastRetry = { ...r, at: Date.now(), auto }; changed(); return r; })
+            .finally(() => { retryRun = null; });
+        return retryRun;
+    }
+    const plainCount = n => n + ' change' + (n === 1 ? '' : 's');
+
+    // ── the PC's address, and the hand-over by link ────────────────────────────
+    // base64 of the UTF-8 bytes, '+' as '-', '/' as '_', no '=' at the end.
+    const B64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
+    function b64url(str) {
+        const bytes = new root.TextEncoder().encode(String(str));
+        const n = bytes.length;
+        const out = [];
+        for (let i = 0; i < n; i += 3) {
+            const v = (bytes[i] << 16) | ((i + 1 < n ? bytes[i + 1] : 0) << 8) | (i + 2 < n ? bytes[i + 2] : 0);
+            out.push(B64[(v >> 18) & 63] + B64[(v >> 12) & 63] + (i + 1 < n ? B64[(v >> 6) & 63] : '') + (i + 2 < n ? B64[v & 63] : ''));
+        }
+        return out.join('');
+    }
+    function unb64url(text) {
+        const t = String(text).replace(/=+$/, '').replace(/\+/g, '-').replace(/\//g, '_');
+        const len = Math.floor(t.length * 3 / 4);
+        const bytes = new Uint8Array(len);
+        let o = 0;
+        for (let i = 0; i < t.length; i += 4) {
+            const c = [0, 1, 2, 3].map(k => i + k < t.length ? B64.indexOf(t[i + k]) : 0);
+            if (c.some(x => x < 0)) throw new Error('not base64');
+            const v = (c[0] << 18) | (c[1] << 12) | (c[2] << 6) | c[3];
+            if (o < len) bytes[o++] = (v >> 16) & 255;
+            if (o < len) bytes[o++] = (v >> 8) & 255;
+            if (o < len) bytes[o++] = v & 255;
+        }
+        return new root.TextDecoder().decode(bytes);
+    }
+    const PC_KEY = UI + 'pcUrl';
+    // '' for nothing, null for something that is not an address, else http(s)://host[:port] without a trailing slash.
+    function normPc(v) {
+        v = String(v || '').trim();
+        if (!v) return '';
+        if (!/^[a-z][a-z0-9+.-]*:\/\//i.test(v)) v = 'http://' + v;
+        if (/\s/.test(v) || !/^https?:\/\/[^/?#]+/i.test(v)) return null;
+        return v.replace(/[/?#]+$/, '');
+    }
+    function pcUrl() { try { return root.localStorage.getItem(PC_KEY) || ''; } catch (e) { return ''; } }
+    function setPcUrl(v) {
+        const n = normPc(v);
+        if (n === null) return null;
+        try { if (n) root.localStorage.setItem(PC_KEY, n); else root.localStorage.removeItem(PC_KEY); } catch (e) { return null; }
+        changed();
+        return n;
+    }
+    const MAX_LINK = 1500000;
+    // The link that hands every draft to the PC (the page opens it). { url, count } or { error }.
+    function prepareSend() {
+        const base = pcUrl();
+        if (!base) return { error: 'Set the PC address first.' };
+        const out = exportDrafts();
+        const count = Object.values(out.files).reduce((t, f) => t + f.ops.length, 0);
+        if (!count) return { error: 'There are no changes to send.' };
+        const from = String(root.location && root.location.href || '').split('#')[0];
+        const url = base + '/#pocket-send=' + b64url(JSON.stringify({ ...out, from }));
+        if (url.length > MAX_LINK) return { error: 'Too big to send this way. Use Download my changes and open that file on the PC instead.', size: url.length };
+        return { url, count, files: Object.keys(out.files).length };
+    }
+    function flash(text) { FP.flash = { text, at: Date.now() }; changed(); }
+    function stripHash() {
+        const loc = root.location, h = root.history;
+        try { if (h && h.replaceState && loc) h.replaceState(null, '', loc.pathname + (loc.search || '')); } catch (e) { /* the hash just stays */ }
+    }
+    // What the page was opened with: '#pocket-pc=<address>' saves the PC's address;
+    // '#pocket-applied=<b64url JSON>' is the PC saying what it took. A draft the PC took
+    // (its updatedMs is at or past ours) is dropped here and on the account; a newer one
+    // made since sending stays. Returns what it did, or null.
+    function readHash(hash) {
+        const m = String(hash || '').match(/^#(pocket-pc|pocket-applied)=(.*)$/);
+        if (!m) return null;
+        stripHash();
+        try {
+            if (m[1] === 'pocket-pc') {
+                const v = setPcUrl(decodeURIComponent(m[2]));
+                flash(v ? 'PC address saved: ' + v : 'That did not look like a PC address.');
+                return { pc: v };
+            }
+            const info = JSON.parse(unb64url(m[2]));
+            if (!info || info.app !== 'forge-pocket-applied' || typeof info.files !== 'object' || !info.files) throw new Error('not an answer');
+            let took = 0, kept = 0;
+            for (const [name, v] of Object.entries(info.files)) {
+                const d = store.get(name);
+                if (!d) continue;
+                if (d.at <= (+(v && v.updatedMs) || 0)) { took += (d.ops || []).length; discard(name); } else kept += (d.ops || []).length;
+            }
+            flash(took ? 'The PC took ' + plainCount(took) + '.' + (kept ? ' Newer edits made since were kept.' : '') : 'The PC answered. Nothing here needed clearing.');
+            return { took, kept };
+        } catch (e) {
+            flash('Could not read the answer from the PC.');
+            return { error: true };
+        }
+    }
 
     // ── keeping the phone's storage ────────────────────────────────────────────
     // Asks the browser not to clear the offline copy or the drafts when space runs low.
@@ -465,8 +692,16 @@
         root.document.addEventListener('arc:auth-changed', () => sync.start());
         // The footer says which port the PC's server runs on; Pocket has none.
         root.document.addEventListener('DOMContentLoaded', () => { const h = root.document.getElementById('sbHost'); if (h) h.textContent = 'Pocket'; });
-        root.addEventListener('online', () => { for (const n of store.names()) { const d = store.get(n); if (d && d.pushed !== d.at) sync.push(n); } changed(); checkStale().catch(() => { }); });
+        // Signal came back, or the phone was woken: try again by itself (quietly).
+        root.addEventListener('online', () => { changed(); retry({ auto: true }); checkStale().catch(() => { }); });
         root.addEventListener('offline', changed);
+        root.document.addEventListener('visibilitychange', () => {
+            if (root.document.hidden) return;
+            const down = (FP.lastRetry && FP.lastRetry.online === false) || (root.navigator && root.navigator.onLine === false);
+            if (unsentNames().length || sync.lastError || down) retry({ auto: true });
+        });
+        // Opened from the PC's page with an address or an answer in the link.
+        if (root.location) readHash(root.location.hash);
         // Another tab saved or discarded a draft: the status and the searches follow.
         root.addEventListener('storage', e => { if (e.key === null || String(e.key).startsWith(KEY)) { found.clear(); changed(); } });
         manifest().then(m => { root.__pocketBuilt = m.built; }).catch(() => { });
@@ -476,6 +711,6 @@
         if (t && t.unref) t.unref();
     }
 
-    Object.assign(FP, { handle, mapPath, applyLenient, mergeOps, status, onChange: fn => listeners.push(fn), exportDrafts, discard, store, sync, manifest, keepStorage, checkStale, found });
+    Object.assign(FP, { handle, mapPath, applyLenient, mergeOps, status, onChange: fn => listeners.push(fn), exportDrafts, discard, store, sync, manifest, keepStorage, checkStale, found, retry, dropOp, undoOp, opKey: keyOf, b64url, unb64url, pcUrl, setPcUrl, prepareSend, readHash, pendingRemovals: () => tomb.list() });
     root.ForgePocket = FP;
 })(typeof self !== 'undefined' ? self : this);

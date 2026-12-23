@@ -14,10 +14,29 @@
 // and for a clash three columns (published, PC now, phone).
 // Apply writes them in one save per file (backups and autocommit as usual), then
 // clears the draft, so the phone clears its copy at its next sign-in.
-// Firebase loads only when the inbox is used, never at start-up.
 //
-// The pure helpers (wordDiff, fieldDiff, threeWay, mergeEntry, opsFor, summarize)
-// are on window.PocketInbox and tested in test/pocket-inbox.test.js.
+// Three ways in:
+//   - Sign-in: Firestore (Chrome at localhost:3000; the Electron window cannot sign in).
+//   - A downloaded file, imported with "Import a file".
+//   - Over wifi: the phone (Pocket, Changes, Send to PC) opens <forge>/#pocket-send=
+//     <base64url of the changes>. The hash is read once at page load, stripped, and
+//     the changes open here as drafts marked "from the phone". After Apply, a big
+//     "Back to Pocket" button returns to the phone's page with #pocket-applied=<...>
+//     listing the files that are finished, so Pocket can clear its copy.
+//
+// Start-up: Firebase loads at start-up only when the inbox was used before (the
+// forgePocketUsed flag), in a normal browser (not inside Pocket, not Electron).
+// About 3 s after the page settles, if signed in, every change that fits cleanly
+// or is already there is applied on its own (the Apply save path: one save per
+// file, backups and autocommit as usual) and a toast says so. Clashes are never
+// touched; the toast offers Review, which opens the inbox.
+//
+// The look is in pocket-inbox.css (injected from here): tokens only, and a
+// full-screen, stacked, 44px-target layout on narrow or touch screens.
+//
+// The pure helpers (wordDiff, fieldDiff, threeWay, mergeEntry, opsFor, summarize,
+// b64urlEncode, b64urlDecode, parseSendHash, appliedHash) are on window.PocketInbox
+// and tested in test/pocket-inbox.test.js.
 (function () {
     'use strict';
     const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
@@ -65,6 +84,50 @@
         if (op.op === 'delete') return cur === undefined ? null : { ...op, before: JSON.stringify(cur) };
         if (cur === undefined) return { op: 'insert', key: op.key, name: op.name, entry: op.entry };
         return { op: 'set', key: op.key, name: op.name, entry: op.entry, before: JSON.stringify(cur) };
+    }
+
+    // ── Over wifi: the hash the phone sends and the one it gets back ──────────
+    // base64 of the UTF-8 bytes, + -> -, / -> _, no trailing =.
+    function b64urlEncode(str) {
+        const bytes = new TextEncoder().encode(String(str));
+        let bin = '';
+        for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+        return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    }
+    function b64urlDecode(s) {
+        let b = String(s).replace(/-/g, '+').replace(/_/g, '/');
+        while (b.length % 4) b += '=';
+        const bin = atob(b);
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        return new TextDecoder().decode(bytes);
+    }
+    // The phone's page address, as safe to go back to: http(s) only, no hash.
+    function safeFrom(from) {
+        const f = String(from || '').split('#')[0];
+        return /^https?:\/\/[^\s]+$/i.test(f) ? f : '';
+    }
+    // "#pocket-send=..." to {files:{name:{ops, updatedMs}}, from, exported}, or null
+    // when it is not a Pocket send (or not one we can read).
+    function parseSendHash(hash) {
+        const m = /^#?pocket-send=([A-Za-z0-9_-]+)$/.exec(String(hash || ''));
+        if (!m) return null;
+        try {
+            const j = JSON.parse(b64urlDecode(m[1]));
+            if (!j || j.app !== 'forge-pocket' || !isObj(j.files)) return null;
+            const files = {};
+            for (const [name, f] of Object.entries(j.files)) {
+                if (!isObj(f) || !Array.isArray(f.ops)) continue;
+                files[name] = { ops: f.ops, updatedMs: +f.updatedMs || 0 };
+            }
+            return { files, from: safeFrom(j.from), exported: j.exported };
+        } catch (e) { return null; }
+    }
+    // The hash for the trip back: files is {name: updatedMs or {updatedMs}}.
+    function appliedHash(files) {
+        const out = {};
+        for (const [name, v] of Object.entries(files || {})) out[name] = { updatedMs: +(isObj(v) ? v.updatedMs : v) || 0 };
+        return '#pocket-applied=' + b64urlEncode(JSON.stringify({ app: 'forge-pocket-applied', files: out }));
     }
 
     // ── Diff helpers (pure, no dependencies) ─────────────────────────────────
@@ -239,6 +302,8 @@
     let notes = [];
     let lastFocus = null;
     let keyHandler = null;
+    let sentFrom = '';        // the Pocket page a wifi send came from
+    let finished = {};        // file -> updatedMs, for sent drafts that are done
 
     const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
     const isElectron = () => typeof navigator !== 'undefined' && /Electron/.test(navigator.userAgent || '');
@@ -412,22 +477,32 @@
         const summary = sum.total ? `<div class="pki-summary" role="status">
             <div class="pki-sumtext">${esc(summaryText(sum))}</div>
             <div class="pki-head">
-              ${sum.files ? `<button class="btn btn-green" data-pki="applyall"${dis(busy)}>${busy ? 'Applying…' : sum.files > 1 ? `Apply all ${sum.files} files` : 'Apply all'}</button>` : ''}
+              ${sum.files ? `<button class="btn btn-green${drafts.some(d => d.sent) ? ' pki-wide-apply' : ''}" data-pki="applyall"${dis(busy)}>${busy ? 'Applying…' : sum.files > 1 ? `Apply all ${sum.files} files` : 'Apply all'}</button>` : ''}
               ${sum.clash ? `<button class="btn btn-ghost" data-pki="pickall" data-pick="phone"${dis(busy)}>Use phone for all</button>
                 <button class="btn btn-ghost" data-pki="pickall" data-pick="pc"${dis(busy)}>Keep PC for all</button>` : ''}
               ${sum.mergeable ? `<button class="btn btn-ghost" data-pki="pickall" data-pick="merge"${dis(busy)}>Merge both where safe (${sum.mergeable})</button>` : ''}
             </div></div>` : '';
         const showEmpty = !drafts.length;
+        const sentNote = drafts.some(d => d.sent) ? '<div class="pki-note"><span>Sent from your phone over wifi. Apply them here, then go back to Pocket.</span></div>' : '';
+        const canBack = !!(sentFrom && Object.keys(finished).length);
+        const bar = (canBack || (sum.files && drafts.some(d => d.sent))) ? `<div class="pki-bar">
+            ${sum.files && drafts.some(d => d.sent) ? `<button class="btn btn-green pki-bar-apply" data-pki="applyall"${dis(busy)}>${busy ? 'Applying…' : sum.files > 1 ? `Apply all ${sum.files} files` : 'Apply all'}</button>` : ''}
+            ${canBack ? '<button class="btn btn-green pki-back" data-pki="back">Back to Pocket</button>' : ''}
+          </div>` : '';
         overlay.querySelector('.pki-body').innerHTML = `
           ${msg ? `<p class="pki-msg" role="alert">${esc(msg)}</p>` : ''}
-          ${noteHtml}${account}${electron}${summary}
-          ${showEmpty ? emptyHtml(signedIn) : drafts.map(fileHtml).join('')}`;
+          ${noteHtml}${sentNote}${account}${electron}${summary}
+          ${showEmpty ? emptyHtml(signedIn) : drafts.map(fileHtml).join('')}${bar}`;
         overlay.querySelector('.pki-body').setAttribute('aria-busy', busy ? 'true' : 'false');
         box.scrollTop = top;
         if (sig) overlay.querySelector(sig)?.focus();
     }
 
     async function load(msg) {
+        // Changes that came over wifi or from a file need no sign-in: show them
+        // before waiting on Firebase.
+        const local = drafts.filter(d => !d.remote);
+        if (local.length && overlay && !drafts.some(d => d.remote)) { drafts = await Promise.all(local.map(review)); draw(msg); }
         const a = await arc();
         const list = [];
         if (a && a.isSignedIn()) {
@@ -443,7 +518,8 @@
 
     // ── Applying ─────────────────────────────────────────────────────────────
     // One file. Returns {ok, file, n} or {ok:false, msg}.
-    async function applyOne(d) {
+    // keepDraft: leave the draft in place (start-up apply, when a clash is left).
+    async function applyOne(d, keepDraft) {
         const ops = opsFor(d.rows, d.byKey);
         // A whole-file change is a plain save of the phone's entries.
         const whole = ops.find(o => o.op === 'whole');
@@ -456,7 +532,10 @@
             const j = await res.json().catch(() => ({}));
             if (!res.ok) return { ok: false, msg: res.status === 409 && j.names ? `${d.file} changed while this was open (${j.names.slice(0, 3).join(', ')}). Look again and apply.` : 'Could not save ' + d.file + ': ' + (j.error || res.status) };
         }
-        await clear(d);
+        if (!keepDraft) {
+            await clear(d);
+            if (d.sent) finished[d.file] = d.at || 0;
+        }
         return { ok: true, file: d.file, n: ops.length };
     }
 
@@ -528,14 +607,22 @@
         if (typeof showToast === 'function') showToast(ok ? `Copied ${LOCAL_URL}` : `Could not copy. Type ${LOCAL_URL} in Chrome.`, ok ? 'success' : 'error');
     }
 
+    // Changes from a file or from the phone, kept as drafts until applied or thrown
+    // away. sent: they came over wifi; from: the Pocket page to go back to.
+    function addDrafts(files, sent, from) {
+        for (const [name, f] of Object.entries(files)) {
+            drafts = drafts.filter(x => x.file !== name || x.remote);
+            drafts.push({ file: name, ops: f.ops || [], at: f.updatedMs || 0, remote: false, ...(sent ? { sent: true } : {}) });
+            delete finished[name];
+        }
+        if (sent && from) sentFrom = from;
+    }
+
     async function importFile(file) {
         try {
             const j = JSON.parse(await file.text());
             if (j.app !== 'forge-pocket' || !j.files) throw new Error('not a Pocket changes file');
-            for (const [name, f] of Object.entries(j.files)) {
-                drafts = drafts.filter(x => x.file !== name || x.remote);
-                drafts.push({ file: name, ops: f.ops || [], at: f.updatedMs || 0, remote: false });
-            }
+            addDrafts(j.files);
             load();
         } catch (e) { draw('Could not import that file: ' + (e.message || e)); }
     }
@@ -556,6 +643,7 @@
         overlay.innerHTML = `<div class="pki-box" role="dialog" aria-modal="true" aria-labelledby="pkiTitle" tabindex="-1">
           <div class="pki-head"><b class="pki-title" id="pkiTitle">Pocket inbox</b><button class="btn btn-ghost" data-pki="close">Close</button></div>
           <p class="pki-dim">Changes made in Forge Pocket on a phone. Each is tried against the file as it is now. Tap a change to see what moved. Publish the site afterwards so Pocket starts from the new entries.</p>
+          <p class="pki-dim pki-wifi">On the phone: Pocket, Changes, Send to PC. Turn on Remote access here first; the address is in Settings, Remote access.</p>
           <div class="pki-body" aria-live="polite"><p>Looking…</p></div></div>`;
         document.body.appendChild(overlay);
         overlay.addEventListener('click', async e => {
@@ -568,6 +656,7 @@
             else if (act === 'refresh') { notes = []; load(); }
             else if (act === 'pickfile') overlay.querySelector('input[data-pki="import"]')?.click();
             else if (act === 'copyurl') copyUrl();
+            else if (act === 'back') backToPocket();
             else if (act === 'toggle') { const r = drafts[d].rows[+b.dataset.r]; r.open = !r.open; draw(); }
             else if (act === 'pickall') setPicks(d, b.dataset.pick);
             else if (act === 'apply') runApply([drafts[d]]);
@@ -604,19 +693,83 @@
         lastFocus = null;
     }
 
-    // Once the inbox has been used, the Forge looks for waiting changes at start-up.
-    if (localStorage.getItem(SEEN)) {
-        setTimeout(async () => {
-            const a = await arc();
-            if (!a || !a.isSignedIn()) return;
-            try {
-                const list = await remoteDrafts(a);
-                const n = list.reduce((t, d) => t + d.ops.length, 0);
-                if (n && typeof showToast === 'function') showToast(`${n} Pocket change${n === 1 ? '' : 's'} waiting in ${list.length} file${list.length === 1 ? '' : 's'}: Settings, Pocket inbox`, 'info', { duration: 10000 });
-            } catch (e) { }
-        }, 3000);
+    // The phone's page, told which files are finished.
+    function backToPocket() {
+        if (!sentFrom || !Object.keys(finished).length) return;
+        window.location.href = sentFrom + appliedHash(finished);
     }
 
+    // ── Start-up ─────────────────────────────────────────────────────────────
+    // The page's own style for the inbox, in a file of its own.
+    function addStyle() {
+        if (!document.head || !document.createElement || document.getElementById('pki-css')) return;
+        const l = document.createElement('link');
+        l.id = 'pki-css'; l.rel = 'stylesheet'; l.href = 'pocket-inbox.css';
+        document.head.appendChild(l);
+    }
+
+    // Changes sent from the phone: read the hash once, strip it, open the inbox.
+    function takeSend() {
+        const loc = window.location;
+        if (!loc || !loc.hash || loc.hash.indexOf('pocket-send=') < 0) return false;
+        const sent = parseSendHash(loc.hash);
+        try { if (window.history && history.replaceState) history.replaceState(null, '', loc.pathname + loc.search); } catch (e) { }
+        if (!sent || !Object.keys(sent.files).length) {
+            if (typeof showToast === 'function') showToast('Those phone changes could not be read. Send them again from Pocket.', 'error');
+            return false;
+        }
+        addDrafts(sent.files, true, sent.from);
+        open();
+        return true;
+    }
+
+    // Apply what fits or is already there, on its own. Clashes stay untouched.
+    async function autoApply() {
+        if (busy || overlay) return;
+        const a = await arc();
+        if (!a || !a.isSignedIn()) return;
+        let list;
+        try { list = await remoteDrafts(a); } catch (e) { return; }
+        if (!list.length || busy || overlay) return;
+        const reviewed = await Promise.all(list.map(review));
+        let applied = 0, needs = 0;
+        const wrote = [];
+        for (const d of reviewed) {
+            if (d.error || !d.rows) { needs++; continue; }
+            const clashes = d.rows.filter(r => r.state === 'clash').length;
+            const n = opsFor(d.rows, d.byKey).length;
+            needs += clashes;
+            if (clashes && !n) continue;
+            try {
+                const r = await applyOne(d, clashes > 0);
+                if (!r.ok) { needs += d.rows.filter(x => x.state === 'fits').length; continue; }
+                applied += r.n;
+                if (r.n) wrote.push(r.file);
+            } catch (e) { needs++; }
+        }
+        if (!applied && !needs) return;
+        if (applied && typeof state !== 'undefined' && state && state.currentFile && wrote.includes(state.currentFile) && !state.unsaved && typeof reloadFile === 'function') reloadFile();
+        if (typeof showToast !== 'function') return;
+        const text = applied ? `Applied ${plural(applied, 'phone change')}.` + (needs ? ` ${needs} need${needs === 1 ? 's' : ''} you.` : '')
+            : `${plural(needs, 'phone change')} need${needs === 1 ? 's' : ''} you.`;
+        showToast(text, applied ? 'success' : 'info', { duration: 12000, ...(needs ? { action: { label: 'Review', fn: open } } : {}) });
+    }
+
+    function start() {
+        if (takeSend()) return;
+        // Only in a normal browser, and only once the inbox has been used.
+        if (window.ForgePocket || window.forgeDesktop || isElectron()) return;
+        let seen = false;
+        try { seen = !!localStorage.getItem(SEEN); } catch (e) { }
+        if (!seen) return;
+        const go = () => { if (window.requestIdleCallback) requestIdleCallback(() => autoApply().catch(() => { }), { timeout: 5000 }); else autoApply().catch(() => { }); };
+        setTimeout(go, 3000);
+    }
+    addStyle();
+    // The page's own scripts (state, showToast, openFile) load after this one.
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(start, 0));
+    else if (window.location) setTimeout(start, 0);
+
     window.openPocketInbox = open;
-    window.PocketInbox = { judge, force, wordDiff, fieldDiff, threeWay, mergeEntry, canMerge, opFor, opsFor, summarize, summaryText, fmt };
+    window.PocketInbox = { judge, force, wordDiff, fieldDiff, threeWay, mergeEntry, canMerge, opFor, opsFor, summarize, summaryText, fmt, b64urlEncode, b64urlDecode, parseSendHash, appliedHash };
 })();

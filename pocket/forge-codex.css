@@ -855,3 +855,60 @@ body {
   .mf-toast-container { left: 8px; right: 8px; bottom: calc(12px + env(safe-area-inset-bottom)); }
   .mf-dialog { max-width: 94vw; }
 }
+
+/* ── Safe areas (phones in landscape; the page is viewport-fit=cover) ── */
+body { padding-left: env(safe-area-inset-left); padding-right: env(safe-area-inset-right); }
+
+/* ── Phone: the confirm dialog is a bottom sheet with its buttons in thumb reach ── */
+@media (max-width: 760px) {
+  .mf-dialog-overlay { align-items: flex-end; }
+  .mf-dialog { width: 100%; min-width: 0; max-width: none; border-bottom: 0; border-radius: 16px 16px 0 0;
+               padding: 18px max(16px, env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); }
+  .mf-dialog-actions .mf-btn { flex: 1; min-height: 48px; }
+  .mf-list { padding-bottom: calc(40px + env(safe-area-inset-bottom)); }
+}
+/* Any touch screen, any width: 16px fields so iOS does not zoom on focus */
+@media (pointer: coarse) {
+  :is(input, select, textarea):not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]) { font-size: 16px; }
+  .mf-btn, .mf-tab, .mf-type-pill { min-height: 44px; }
+}
+
+/* ── Night (html[data-theme="night"], set from the Forge's Settings) ─────────
+   The plane-cabin look: true black, dim amber text, red-amber accents, no white
+   or blue, no shadows, pictures dimmed. Outranks the pinned palette above. */
+html[data-theme="night"]:root:root {
+  color-scheme: dark;
+  --dark:    #000000;
+  --dark-2:  #070302;
+  --dark-3:  #120804;
+  --theme-1: #0a0402;
+  --theme-2: #1a0b04;
+  --theme-3: #3a1a08;
+  --green-1: #0a0402;
+  --green-2: #5a2408;
+  --green-3: #b8602a;
+  --warm-1:  #4a1606;
+  --warm-2:  #7a2a0c;
+  --warm-3:  #c98040;
+  --gold:    #d9822b;
+  --gold-1:  #4a2408;
+  --gold-2:  #a85a1c;
+  --gold-3:  #e0943c;
+  --white:   #d98d45;
+  --cream:   #b87838;
+  --text-cream: #c98040;
+  --text-gold:  #e0943c;
+  --text-plain: #d98d45;
+  --box-shadow: none;
+}
+html[data-theme="night"] body { text-shadow: none; caret-color: var(--gold); }
+html[data-theme="night"] :is(img, video, canvas, picture) { filter: brightness(0.55) sepia(0.8) saturate(1.3); }
+html[data-theme="night"] :is(.mf-save-dot, .mb-tag, .forge-type-pill, .origin-tag, .mf-toast) { filter: sepia(1) saturate(1.6) hue-rotate(-18deg) brightness(0.8); }
+html[data-theme="night"] :is(input[type="checkbox"], input[type="radio"], input[type="range"]) { accent-color: var(--gold); filter: sepia(1) saturate(1.5) brightness(0.8); }
+html[data-theme="night"] :is(.spell-row, .fd-row-actions, .mf-preview-actions, .fd-pl-row) { border-color: var(--theme-2); }
+html[data-theme="night"] .spell-row:hover { background: var(--dark-3); border-color: var(--theme-3); }
+html[data-theme="night"] .spell-row.open, html[data-theme="night"] .spell-row-detail { background: var(--dark-2); }
+html[data-theme="night"] .forge-detail :is(input[type="text"], input[type="number"], select, textarea) { background: var(--dark); border-color: var(--theme-3); color: var(--white); }
+html[data-theme="night"] :is(.mb-tag, .mf-btn-danger, .mf-btn-danger:hover, .forge-type-base, .forge-type-mod, .mb-tag-env, .fd-feat-del:hover, .mf-toast.success, .mf-toast.error) { color: var(--text-plain); }
+html[data-theme="night"] :is(.mf-dialog-overlay) { background: rgba(0, 0, 0, 0.8); }
+html[data-theme="night"] *, html[data-theme="night"] *::before, html[data-theme="night"] *::after { box-shadow: none !important; }

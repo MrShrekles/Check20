@@ -3,8 +3,10 @@
 <head>
   <meta charset="UTF-8">
   <script src="entry-keys.js"></script><script src="forge-lib.js"></script><script src="pocket-shim.js"></script>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Monster Forge</title>
+  <meta name="theme-color" content="#2a0f0f">
+  <script>/* apply the saved theme before first paint (shared with the Forge settings); this page keeps its red look except at night */try{var t=(JSON.parse(localStorage.getItem("forge_settings"))||{}).theme;if(/^(light|dark|night)$/.test(t))document.documentElement.dataset.theme=t;if(t==="night")document.querySelector('meta[name="theme-color"]').content="#000000"}catch(e){}</script>
   <link rel="icon" href="forge-icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="fonts/cinzel/400.css">
   <link rel="stylesheet" href="fonts/cinzel/600.css">

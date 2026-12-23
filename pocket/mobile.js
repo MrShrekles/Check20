@@ -129,38 +129,53 @@
     $('mobUndo').addEventListener('click', () => { const b = $('btnUndo'); if (b && !b.disabled) b.click(); });
 
     // ── OVERFLOW MENU: the rest of the header actions ─────────────────────────
+    // A header button hidden by inline style (pocket-ui.js hides some) is left out.
     function visible(el) { return el && el.style.display !== 'none'; }
+    function nightOn() { return document.documentElement.dataset.theme === 'night'; }
     function menuItems() {
         const items = [];
-        const add = (label, el, fn) => { if (el && visible(el)) items.push({ label, disabled: !!el.disabled, run: fn || (() => el.click()) }); };
-        add('Redo', $('btnRedo'));
-        add('Reload file', $('btnReload'));
-        add('Backups', $('btnBackups'));
-        add('Changes (git)', $('btnChanges'));
-        add('Alerts', $('btnAlerts'));
-        items.push({ label: 'Search all files', disabled: false, run: () => { if (typeof openGlobalSearch === 'function') openGlobalSearch(); } });
-        add('Settings', document.querySelector('.titlebar-settings-btn'));
-        items.push({ label: 'Monster Forge', disabled: false, run: () => { location.href = 'monster-forge.html'; } });
-        items.push({ label: 'God Ranks', disabled: false, run: () => { location.href = 'god-ranks.html'; } });
+        const add = (label, ic, el, fn) => { if (el && visible(el)) items.push({ label, ic, disabled: !!el.disabled, run: fn || (() => el.click()) }); };
+        const sep = () => { if (items.length && items[items.length - 1] !== 'sep') items.push('sep'); };
+        add('Redo', 'redo-2', $('btnRedo'));
+        add('Reload file', 'refresh-cw', $('btnReload'));
+        add('Backups', 'history', $('btnBackups'));
+        add('Changes (git)', 'git-commit-horizontal', $('btnChanges'));
+        add('Alerts', 'triangle-alert', $('btnAlerts'));
+        items.push({ label: 'Search all files', ic: 'search', disabled: false, run: () => { if (typeof openGlobalSearch === 'function') openGlobalSearch(); } });
+        sep();
+        // Night is one tap from anywhere: a dark plane is no place to hunt through Settings.
+        if (typeof toggleNight === 'function') items.push({ label: 'Night mode', ic: 'moon', note: nightOn() ? 'On' : 'Off', pressed: nightOn(), disabled: false, run: toggleNight });
+        add('Settings', 'settings', document.querySelector('.titlebar-settings-btn'));
+        sep();
+        items.push({ label: 'Monster Forge', ic: 'skull', disabled: false, run: () => { location.href = 'monster-forge.html'; } });
+        items.push({ label: 'God Ranks', ic: 'crown', disabled: false, run: () => { location.href = 'god-ranks.html'; } });
+        if (items[items.length - 1] === 'sep') items.pop();
         return items;
     }
     function openSheet() {
         const box = $('mobSheetBox');
         box.innerHTML = '';
         for (const it of menuItems()) {
+            if (it === 'sep') { const hr = document.createElement('div'); hr.className = 'mob-sheet-sep'; hr.setAttribute('role', 'separator'); box.appendChild(hr); continue; }
             const b = document.createElement('button');
             b.type = 'button';
             b.className = 'mob-sheet-item';
-            b.setAttribute('role', 'menuitem');
-            b.textContent = it.label;
+            b.setAttribute('role', it.pressed === undefined ? 'menuitem' : 'menuitemcheckbox');
+            if (it.pressed !== undefined) b.setAttribute('aria-checked', it.pressed ? 'true' : 'false');
+            b.innerHTML = (it.ic && typeof icon === 'function' ? icon(it.ic) : '') + '<span></span>' + (it.note ? '<span class="mob-sheet-note"></span>' : '');
+            b.querySelector('span').textContent = it.label;
+            if (it.note) b.querySelector('.mob-sheet-note').textContent = it.note;
             b.disabled = it.disabled;
             b.addEventListener('click', () => { closeSheet(); it.run(); });
             box.appendChild(b);
         }
         sheet.classList.remove('hidden');
         $('mobMore').setAttribute('aria-expanded', 'true');
+        const first = box.querySelector('.mob-sheet-item:not(:disabled)');
+        if (first) first.focus({ preventScroll: true });
     }
     function closeSheet() {
+        if (sheet.classList.contains('hidden')) return;
         sheet.classList.add('hidden');
         $('mobMore').setAttribute('aria-expanded', 'false');
     }
@@ -168,8 +183,16 @@
     sheet.addEventListener('click', e => { if (e.target === sheet) closeSheet(); });
     document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet(); });
 
+    // ── BAR HEIGHT: --mob-bar carries the bottom bar's real height (safe area
+    // included) so the floating New button and the toasts sit just above it.
+    // 0 when the bar is hidden (wide screens, keyboard up).
+    function measureBar() { document.documentElement.style.setProperty('--mob-bar', bottom.offsetHeight + 'px'); }
+    if (window.ResizeObserver) new ResizeObserver(measureBar).observe(bottom);
+    window.addEventListener('resize', measureBar);
+
     paint();
     mirror();
+    measureBar();
 })();
 
 // ── SWIPE BETWEEN ENTRIES ────────────────────────────────────────────────────

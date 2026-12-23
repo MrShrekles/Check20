@@ -1,42 +1,67 @@
-/* ── FORGE DESIGN TOKENS ───────────────────────────────────────────────────────
+/* ── FORGE DESIGN TOKENS: "LAMPLIGHT" ───────────────────────────────────────────
    One source for colour, type, space, radius, elevation and motion. Everything
-   else in the Forge styles itself from these. Dark is the default; light follows
-   the system unless <html data-theme="light|dark"> says otherwise.
+   else in the Forge (and Forge Pocket) styles itself from these.
+
+   Lamplight is a lamp-lit study: deep blue-black ink surfaces, warm parchment
+   text, a brass accent and a patina teal-green second accent. Dark is the
+   default; light (aged paper) follows the system unless <html data-theme> says
+   otherwise. data-theme="night" is the plane-cabin mode: true black, dim amber
+   text, red-amber accents, no white or blue, no shadows, art dimmed.
 
    Contrast (WCAG): --text on every surface >= 7:1, --text-2 >= 4.5:1, --accent
-   as text >= 4.5:1, --text-3 (placeholders only) >= 3:1. test/tokens.test.js
-   checks these, so changing a value here that breaks them fails `npm test`.
+   and --accent-2 as text >= 4.5:1, --text-3 (placeholders, hints) >= 3:1.
+   test/tokens.test.js checks all three themes, so a value here that breaks them
+   fails `npm test`.
    ───────────────────────────────────────────────────────────────────────────── */
 
 :root {
     color-scheme: dark;
 
-    /* surfaces */
-    --surface-0: #121212;
-    --surface-1: #1a1a1a;
-    --surface-2: #242424;
-    --line: #2e2e2e;
+    /* surfaces: ink, raised a step at a time */
+    --surface-0: #0e1218;
+    --surface-1: #161b24;
+    --surface-2: #1f2631;
+    --surface-3: #29313e;       /* hover on a raised card, pressed chips */
+    --line: #343129;            /* hairline, brass-tinted */
+    --line-strong: #5a4b2f;     /* header rule, dialog edge, focused cards */
 
-    /* text */
-    --text: #ececec;
-    --text-2: #a8a8a8;
-    --text-3: #7d7d7d;
+    /* text: parchment */
+    --text: #ede4d0;
+    --text-2: #bcb19a;
+    --text-3: #8a8170;
 
     /* meaning */
-    --accent: #d4a24a;
-    --accent-ink: #1a1405;      /* text on a filled accent button */
-    --warn: #e0a040;
-    --danger: #e8685d;
-    --ok: #5fb37a;
+    --accent: #d8aa5e;          /* brass */
+    --accent-ink: #1b1407;      /* text on a filled brass button */
+    --accent-2: #6fb8a4;        /* patina */
+    --accent-2-ink: #0b1a16;
+    --warn: #eb9a52;
+    --danger: #f07a6c;
+    --ok: #86c48a;
+
+    /* chrome: browser and phone status bar colour (meta theme-color, settings.js) */
+    --chrome: #161b24;
+    --chrome-bg: linear-gradient(180deg, #1b212b 0%, #141920 100%);
+
+    /* atmosphere: lamp glow from above, a soft vignette, a little paper grain */
+    --page-glow: radial-gradient(120% 70% at 50% -15%, rgba(216, 170, 94, 0.07), transparent 65%), radial-gradient(140% 110% at 50% 45%, transparent 60%, rgba(0, 0, 0, 0.22));
+    --grain: 0.35;
+    --scrim: rgba(4, 6, 10, 0.62);
+    --img-filter: none;
+    --sheen: linear-gradient(180deg, rgba(255, 240, 210, 0.18), rgba(255, 240, 210, 0) 60%);
+    --brand-glow: 0 0 18px rgba(216, 170, 94, 0.28);
+    --select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%23bcb19a'/%3E%3C/svg%3E");
 
     /* type */
     --font: 'Atkinson Hyperlegible', system-ui, -apple-system, 'Segoe UI', sans-serif;
     --font-mono: 'Share Tech Mono', ui-monospace, Consolas, monospace;
-    --font-brand: 'Cinzel', serif;
+    --font-brand: 'Cinzel', serif;   /* headings and titles only, never body text */
+    --brand-track: 0.08em;
     --fs-sm: 13px;
     --fs-md: 15px;
     --fs-lg: 18px;
     --fs-xl: 24px;
+    --fs-input: 16px;           /* phone fields: 16px stops iOS zooming on focus */
 
     /* space (4px grid) */
     --sp-1: 4px;
@@ -46,14 +71,19 @@
     --sp-6: 24px;
     --sp-8: 32px;
 
-    /* radius */
-    --r-sm: 6px;
-    --r-md: 10px;
-    --r-lg: 16px;
+    /* radius: soft corners */
+    --r-sm: 8px;
+    --r-md: 12px;
+    --r-lg: 18px;
+    --r-pill: 999px;
 
-    /* elevation (popovers and sheets only; cards stay flat) */
-    --shadow-1: 0 4px 16px rgba(0, 0, 0, 0.35);
-    --shadow-2: 0 12px 40px rgba(0, 0, 0, 0.5);
+    /* elevation */
+    --shadow-card: 0 1px 0 rgba(255, 236, 200, 0.03) inset, 0 1px 2px rgba(0, 0, 0, 0.35), 0 4px 14px rgba(0, 0, 0, 0.22);
+    --shadow-1: 0 6px 20px rgba(0, 0, 0, 0.40);
+    --shadow-2: 0 16px 48px rgba(0, 0, 0, 0.55);
+    --shadow-inset: inset 0 1px 2px rgba(0, 0, 0, 0.35);
+    --ring: 0 0 0 3px color-mix(in srgb, var(--accent) 28%, transparent);
+    --glow: 0 0 0 1px color-mix(in srgb, var(--accent) 40%, transparent), 0 0 18px color-mix(in srgb, var(--accent) 14%, transparent);
 
     /* motion */
     --dur: 180ms;
@@ -64,51 +94,138 @@
     --tap: 44px;
 
     /* file-type identity: used only by the small dots and badges, never to recolour the app */
-    --type-monster: #d04a4a;
-    --type-weapon: #4a8fd0;
-    --type-armor: #3aa886;
-    --type-generic: #8a8a8a;
-    --type-spell: #3dd68c;
-    --type-item: #c9973a;
+    --type-monster: #d0584a;
+    --type-weapon: #6f9ccf;
+    --type-armor: #4fae8f;
+    --type-generic: #8a8574;
+    --type-spell: #5ccf95;
+    --type-item: #d0a048;
+    --type-enchanted: #a77bd6;
 }
 
-/* Light theme: follows the system unless the user chose dark; the second block
-   is the explicit choice. Keep the two value lists identical. */
+/* Light theme (aged paper): follows the system unless the user chose dark or
+   night; the second block is the explicit choice. Keep the two value lists identical. */
 @media (prefers-color-scheme: light) {
-    :root:not([data-theme="dark"]) {
+    :root:not([data-theme="dark"]):not([data-theme="night"]) {
         color-scheme: light;
-        --surface-0: #fafaf8;
-        --surface-1: #ffffff;
-        --surface-2: #f0efeb;
-        --line: #e4e2dc;
-        --text: #1c1c1a;
-        --text-2: #5c5a54;
-        --text-3: #86837b;
-        --accent: #8f6212;
-        --accent-ink: #ffffff;
-        --warn: #965f0e;
-        --danger: #b3261e;
-        --ok: #1f7a45;
-        --shadow-1: 0 4px 16px rgba(0, 0, 0, 0.10);
-        --shadow-2: 0 12px 40px rgba(0, 0, 0, 0.18);
+        --surface-0: #efe6d3;
+        --surface-1: #f8f2e4;
+        --surface-2: #e5dac3;
+        --surface-3: #dacdb2;
+        --line: #d4c5a4;
+        --line-strong: #b39560;
+        --text: #211b14;
+        --text-2: #574c3c;
+        --text-3: #7f705a;
+        --accent: #80530f;
+        --accent-ink: #fff8ea;
+        --accent-2: #2c6a5b;
+        --accent-2-ink: #fff8ea;
+        --warn: #8f500a;
+        --danger: #a3271d;
+        --ok: #2a6536;
+        --chrome: #f8f2e4;
+        --chrome-bg: linear-gradient(180deg, #fbf6ea 0%, #f2e9d6 100%);
+        --page-glow: radial-gradient(120% 70% at 50% -15%, rgba(255, 244, 214, 0.35), transparent 65%), radial-gradient(140% 110% at 50% 45%, transparent 62%, rgba(110, 76, 30, 0.10));
+        --grain: 0.5;
+        --scrim: rgba(40, 28, 12, 0.40);
+        --shadow-card: 0 1px 0 rgba(255, 255, 255, 0.6) inset, 0 1px 2px rgba(70, 48, 18, 0.12), 0 4px 14px rgba(70, 48, 18, 0.08);
+        --shadow-1: 0 6px 20px rgba(70, 48, 18, 0.16);
+        --shadow-2: 0 16px 48px rgba(70, 48, 18, 0.24);
+        --shadow-inset: inset 0 1px 2px rgba(70, 48, 18, 0.12);
+        --type-monster: #a8362b;
+        --type-weapon: #335f8f;
+        --type-armor: #23735a;
+        --type-generic: #6e6754;
+        --type-spell: #237a4c;
+        --type-item: #8a5c12;
+        --type-enchanted: #6b3fa0;
+        --sheen: linear-gradient(180deg, rgba(255, 250, 238, 0.22), rgba(255, 250, 238, 0) 60%);
+        --brand-glow: none;
+        --select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%23574c3c'/%3E%3C/svg%3E");
     }
 }
 :root[data-theme="light"] {
     color-scheme: light;
-    --surface-0: #fafaf8;
-    --surface-1: #ffffff;
-    --surface-2: #f0efeb;
-    --line: #e4e2dc;
-    --text: #1c1c1a;
-    --text-2: #5c5a54;
-    --text-3: #86837b;
-    --accent: #8f6212;
-    --accent-ink: #ffffff;
-    --warn: #965f0e;
-    --danger: #b3261e;
-    --ok: #1f7a45;
-    --shadow-1: 0 4px 16px rgba(0, 0, 0, 0.10);
-    --shadow-2: 0 12px 40px rgba(0, 0, 0, 0.18);
+    --surface-0: #efe6d3;
+    --surface-1: #f8f2e4;
+    --surface-2: #e5dac3;
+    --surface-3: #dacdb2;
+    --line: #d4c5a4;
+    --line-strong: #b39560;
+    --text: #211b14;
+    --text-2: #574c3c;
+    --text-3: #7f705a;
+    --accent: #80530f;
+    --accent-ink: #fff8ea;
+    --accent-2: #2c6a5b;
+    --accent-2-ink: #fff8ea;
+    --warn: #8f500a;
+    --danger: #a3271d;
+    --ok: #2a6536;
+    --chrome: #f8f2e4;
+    --chrome-bg: linear-gradient(180deg, #fbf6ea 0%, #f2e9d6 100%);
+    --page-glow: radial-gradient(120% 70% at 50% -15%, rgba(255, 244, 214, 0.35), transparent 65%), radial-gradient(140% 110% at 50% 45%, transparent 62%, rgba(110, 76, 30, 0.10));
+    --grain: 0.5;
+    --scrim: rgba(40, 28, 12, 0.40);
+    --shadow-card: 0 1px 0 rgba(255, 255, 255, 0.6) inset, 0 1px 2px rgba(70, 48, 18, 0.12), 0 4px 14px rgba(70, 48, 18, 0.08);
+    --shadow-1: 0 6px 20px rgba(70, 48, 18, 0.16);
+    --shadow-2: 0 16px 48px rgba(70, 48, 18, 0.24);
+    --shadow-inset: inset 0 1px 2px rgba(70, 48, 18, 0.12);
+    --type-monster: #a8362b;
+    --type-weapon: #335f8f;
+    --type-armor: #23735a;
+    --type-generic: #6e6754;
+    --type-spell: #237a4c;
+    --type-item: #8a5c12;
+    --type-enchanted: #6b3fa0;
+    --sheen: linear-gradient(180deg, rgba(255, 250, 238, 0.22), rgba(255, 250, 238, 0) 60%);
+    --brand-glow: none;
+    --select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%23574c3c'/%3E%3C/svg%3E");
+}
+
+/* Night (plane cabin): true black, dim amber text, red-amber accents. No white,
+   no blue, no shadows, no glow; art and pictures are dimmed and warmed. */
+:root[data-theme="night"] {
+    color-scheme: dark;
+    --surface-0: #000000;
+    --surface-1: #0a0503;
+    --surface-2: #130a05;
+    --surface-3: #1c0f07;
+    --line: #2a1608;
+    --line-strong: #4a260c;
+    --text: #d98d45;
+    --text-2: #b07035;
+    --text-3: #87532a;
+    --accent: #e06a30;
+    --accent-ink: #000000;
+    --accent-2: #c9572e;
+    --accent-2-ink: #000000;
+    --warn: #c89038;
+    --danger: #e8553c;
+    --ok: #a8923f;
+    --chrome: #000000;
+    --chrome-bg: #000000;
+    --page-glow: none;
+    --grain: 0;
+    --scrim: rgba(0, 0, 0, 0.78);
+    --img-filter: brightness(0.55) sepia(0.8) saturate(1.3);
+    --shadow-card: none;
+    --shadow-1: none;
+    --shadow-2: none;
+    --shadow-inset: none;
+    --ring: 0 0 0 2px color-mix(in srgb, var(--accent) 45%, transparent);
+    --glow: 0 0 0 1px color-mix(in srgb, var(--accent) 45%, transparent);
+    --type-monster: #c9482a;
+    --type-weapon: #b8743a;
+    --type-armor: #9c7a34;
+    --type-generic: #7a5028;
+    --type-spell: #a88a3a;
+    --type-item: #d08a3a;
+    --type-enchanted: #c9682e;
+    --sheen: none;
+    --brand-glow: none;
+    --select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%23b07035'/%3E%3C/svg%3E");
 }
 
 /* Motion is opt-in: nothing animates when the system asks for less. */
@@ -129,6 +246,7 @@
     --bg-active: var(--surface-2);
     --border: var(--line);
     --border-bright: var(--line);
+    --border-dim: var(--line);
     --accent-bright: var(--accent);
     --accent-dim: color-mix(in srgb, var(--accent) 55%, var(--surface-0));
     --accent-blood: var(--danger);

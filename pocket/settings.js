@@ -75,7 +75,7 @@ function applyForgeSettings(s) {
     document.body.classList.toggle('forge-print', !!s.print);
     syncToggle('printToggle', !!s.print);
 
-    // Invert - flips dark UI to light
+    // Theme: system / light / dark / night
     applyTheme(s.theme);
 
     // Contextual toolbar
@@ -152,14 +152,39 @@ function setTheme(theme) {
     applyForgeSettings(s);
 }
 
-// 'system' follows the OS; 'light' / 'dark' pin it via <html data-theme>. Electron's
-// own chrome (title bar, scrollbars) is told too, so it matches.
+// 'system' follows the OS; 'light' / 'dark' / 'night' pin it via <html data-theme>.
+// Night is the plane-cabin look (true black, dim amber). Electron's own chrome
+// (title bar, scrollbars) is told too, so it matches; the phone's status bar
+// follows through <meta name="theme-color">, read from the --chrome token.
+const THEMES = ['system', 'light', 'dark', 'night'];
 function applyTheme(theme) {
-    const t = theme === 'light' || theme === 'dark' ? theme : 'system';
+    const t = THEMES.includes(theme) ? theme : 'system';
     if (t === 'system') delete document.documentElement.dataset.theme;
     else document.documentElement.dataset.theme = t;
-    document.querySelectorAll('#themeBtns [data-theme]').forEach(b => b.classList.toggle('active', b.dataset.theme === t));
+    document.querySelectorAll('#themeBtns [data-theme]').forEach(b => {
+        b.classList.toggle('active', b.dataset.theme === t);
+        b.setAttribute('aria-pressed', b.dataset.theme === t ? 'true' : 'false');
+    });
+    paintThemeColor();
     if (window.forgeDesktop && forgeDesktop.setTheme) forgeDesktop.setTheme(t);
+}
+function paintThemeColor() {
+    let m = document.querySelector('meta[name="theme-color"]');
+    if (!m) { m = document.createElement('meta'); m.name = 'theme-color'; document.head.appendChild(m); }
+    const c = getComputedStyle(document.documentElement).getPropertyValue('--chrome').trim();
+    if (c) m.content = c;
+}
+// 'system' changes under us when the OS flips between light and dark.
+if (window.matchMedia) {
+    const mq = window.matchMedia('(prefers-color-scheme: light)');
+    const onFlip = () => { if (!document.documentElement.dataset.theme) paintThemeColor(); };
+    if (mq.addEventListener) mq.addEventListener('change', onFlip); else if (mq.addListener) mq.addListener(onFlip);
+}
+// One tap in and out of Night (the phone menu uses this); out goes back to whatever was set before.
+function toggleNight() {
+    const s = loadForgeSettings();
+    if (s.theme === 'night') setTheme(THEMES.includes(s.dayTheme) && s.dayTheme !== 'night' ? s.dayTheme : 'system');
+    else { s.dayTheme = s.theme || 'system'; saveForgeSettings(s); setTheme('night'); }
 }
 
 function toggleContextualBar() {

@@ -1,0 +1,59 @@
+/* Pocket inbox, extra styling (loaded from pocket-inbox.js after ui.css).
+   Colours, space and corners come from tokens.css only. Two jobs: the wifi hint and
+   the sticky Apply / Back to Pocket bar, and the phone layout: full screen, rows
+   stacked, 44px (--tap) targets, bar pinned at the bottom with safe-area padding. */
+
+.pki-box { --pki-pad: var(--sp-4); padding: var(--pki-pad); }
+
+.pki-wifi { margin: var(--sp-2) 0; padding: var(--sp-2) var(--sp-3); border-left: 3px solid var(--accent); border-radius: var(--r-sm); background: var(--surface-2); color: var(--text-2); font-size: var(--fs-sm); }
+
+/* The bar: Back to Pocket is the one big button after a send. */
+.pki-bar { position: sticky; bottom: 0; z-index: 2; display: flex; flex-wrap: wrap; gap: var(--sp-2); margin: var(--sp-3) calc(-1 * var(--pki-pad)) calc(-1 * var(--pki-pad)); padding: var(--sp-3) var(--pki-pad); background: var(--surface-1); border-top: 1px solid var(--line); box-shadow: var(--shadow-1); }
+.pki-bar .btn { flex: 1 1 12rem; min-height: var(--tap); font-size: var(--fs-md); }
+.pki-back { min-height: calc(var(--tap) + var(--sp-2)); font-size: var(--fs-lg); font-weight: 700; }
+.pki-bar-apply { display: none; }
+
+@media (max-width: 700px), (pointer: coarse) {
+    .pki-overlay { align-items: stretch; justify-content: stretch; background: var(--surface-1); }
+    .pki-box {
+        width: 100%; max-width: none; height: 100dvh; max-height: none;
+        border: 0; border-radius: 0; box-shadow: none;
+        padding: 0 max(var(--pki-pad), env(safe-area-inset-right)) 0 max(var(--pki-pad), env(safe-area-inset-left));
+        --pki-pad: var(--sp-3);
+        overscroll-behavior: contain;
+    }
+    /* title row stays in reach */
+    .pki-box > .pki-head:first-child { position: sticky; top: 0; z-index: 3; margin: 0 calc(-1 * var(--pki-pad)); padding: calc(var(--sp-2) + env(safe-area-inset-top)) var(--pki-pad) var(--sp-2); background: var(--surface-1); border-bottom: 1px solid var(--line); }
+    .pki-title { font-size: var(--fs-xl); }
+
+    /* every button and pick is a real tap target */
+    .pki-box .btn { min-height: var(--tap); padding-inline: var(--sp-4); font-size: var(--fs-md); }
+    .pki-head { gap: var(--sp-2); }
+    .pki-head .btn { flex: 1 1 auto; }
+    .pki-head .pki-title { flex: 1 1 auto; }
+    .pki-box > .pki-head:first-child .btn { flex: none; }
+
+    /* rows stacked: the toggle takes the full width, the pick sits under it */
+    .pki-row { font-size: var(--fs-md); }
+    .pki-row + .pki-row { margin-top: var(--sp-1); }
+    .pki-rowhead { flex-direction: column; align-items: stretch; gap: 0; padding: 0; }
+    .pki-toggle { flex: none; width: 100%; min-height: var(--tap); flex-wrap: wrap; row-gap: 0; padding: var(--sp-2) var(--sp-3); }
+    .pki-op { min-width: 0; }
+    .pki-name { flex: 1 1 8rem; white-space: normal; overflow-wrap: anywhere; }
+    .pki-hint { flex: 1 1 100%; white-space: normal; padding-left: calc(var(--sp-2) + 6px); }
+    .pki-state { padding: 0 var(--sp-3) var(--sp-2); }
+    .pki-pick { flex-wrap: nowrap; gap: var(--sp-2); padding: 0 var(--sp-3) var(--sp-3); }
+    .pki-pick label { flex: 1 1 0; min-width: 0; justify-content: center; text-align: center; min-height: var(--tap); padding: 0 var(--sp-2); border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface-0); }
+    .pki-pick input { width: 20px; height: 20px; margin: 0; flex: none; }
+    .pki-detail { padding: var(--sp-1) var(--sp-3) var(--sp-3); }
+
+    /* the three-column clash view, stacked */
+    .pki-cols { grid-template-columns: 1fr; }
+    .pki-val { max-height: 12rem; }
+
+    /* the buttons that act on a file or on everything wait in the bar */
+    .pki-wide-apply { display: none; }
+    .pki-bar-apply { display: inline-flex; align-items: center; justify-content: center; }
+    .pki-bar { margin: var(--sp-3) calc(-1 * var(--pki-pad)) 0; padding: var(--sp-3) max(var(--pki-pad), env(safe-area-inset-right)) calc(var(--sp-3) + env(safe-area-inset-bottom)) max(var(--pki-pad), env(safe-area-inset-left)); }
+    .pki-bar .btn { flex: 1 1 100%; }
+}
