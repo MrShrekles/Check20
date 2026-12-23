@@ -58,6 +58,7 @@ const bans = html => BANNED.filter(([, rx]) => rx.test(textOf(html))).map(([n]) 
     const r = s.render(data, {});
     ok(r.html.length > 100 && r.count >= 1 && r.layout, `${s.id}: renders from the real data`);
     is(bans(r.html), [], `${s.id}: no banned word`);
+    ok(!/\[\[|\]\]/.test(r.html), `${s.id}: no [[ ]] dice marks printed`);
   }
 }
 

@@ -48,6 +48,14 @@ const MAX_SPELLS = 100;
 const isObj = v => !!v && typeof v === 'object' && !Array.isArray(v);
 const num = v => (Number.isFinite(Number(v)) && v !== null && v !== '' ? Number(v) : 0);
 const str = (v, n) => String(v ?? '').trim().slice(0, n);
+/** Like str, but a cut ends at a whole word with an ellipsis, not mid-word. */
+const clip = (v, n) => {
+  const s = String(v ?? '').trim();
+  if (s.length <= n) return s;
+  const cut = s.slice(0, n - 1).replace(/\[\[[^\]]*$/, '');   // never leave half a [[1d4]] mark
+  const sp = cut.lastIndexOf(' ');
+  return `${(sp > n / 2 ? cut.slice(0, sp) : cut).replace(/[\s,;:.]+$/, '')}\u2026`;
+};
 const pair = r => ({ cur: num(r?.current ?? r?.cur), max: num(r?.max) });
 
 function itemOut(it) {
@@ -270,7 +278,7 @@ function fullOf(ch, data) {
       return {
         name, origin: str(sp?.origin, 40), cast,
         cost: !sp ? '' : lo === hi ? String(lo) : `${lo} to ${hi}`,
-        effect: first ? str(`${first.intent}: ${first.effect}`, 150) : '', fav: true,
+        effect: first ? clip(`${first.intent}: ${first.effect}`, 150) : '', fav: true,
       };
     });
 

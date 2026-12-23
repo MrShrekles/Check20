@@ -16,17 +16,15 @@ import { state } from './state.js';
 import { session, isPlayerMode } from './session.js';
 import { get, load } from './data.js';
 import { esc, toast } from './dom.js';
-import { renderIfOpen, closeWin, refreshRail, isOpen, revealWin, setWinTitle } from './dock.js';
+import { renderIfOpen, closeWin, refreshRail, isOpen, setWinTitle } from './dock.js';
 import { activeCharacter, sheetChanged } from './sheet.js';
 import { tableHost } from './sheethost.js';
-import { placeOrBring } from './placement.js';
-import { setShopOpener } from './tools.js';
 import { mountSection } from '../../scripts/check20/sheet/mount.js';
 import '../../scripts/check20/sheet/sections/shop.js';
 import { browseHits } from '../../scripts/check20/sheet/sections/inventory.js';
 import {
   cleanShop, newShopId, rollStock, rollTastes, tastePools, stockRows, listPrice,
-  RARITIES, SOURCE_LABEL, DEFAULT_FEE, merchantName,
+  RARITIES, SOURCE_LABEL, DEFAULT_FEE,
 } from '../../scripts/check20/shop.js';
 import {
   shopFromRoom, openShop, closeShop, updateOpenShop, buyFromShop, sellToShop, saveHaggle,
@@ -216,7 +214,6 @@ function editorHtml(s) {
     <div class="shopn-merch">
       <button type="button" class="tbbtn" data-sh="genmerchant" title="A Shopkeep NPC: a name, a look, and new tastes">Generate merchant</button>
       <button type="button" class="tbbtn" data-sh="retaste">Roll tastes again</button>
-      <button type="button" class="tbbtn" data-sh="token" title="A token for the merchant; clicking it opens the shop">Place as token</button>
     </div>
     ${tasteRows(s, 'favors', 'Likes (10% off)')}
     ${tasteRows(s, 'dislikes', 'Dislikes (10% more)')}
@@ -325,12 +322,6 @@ function onSetupClick(e, body) {
     case 'genmerchant': genMerchant(s); edited(s); return redraw();
     case 'retaste': Object.assign(s, rollTastes(tastePools(get('species'), get('classes')))); edited(s); return redraw();
     case 'untaste': s[b.dataset.key].splice(+b.dataset.i, 1); edited(s); return redraw();
-    case 'token': {
-      if (!s) return;
-      const who = s.merchant.name || s.name;
-      placeOrBring(i => i.shopId === s.id, { name: who, shopId: s.id, color: '#b8860b' }, who);
-      return;
-    }
     case 'add': {
       const hits = browseHits(get(ui.src) || [], ui.search, 12).hits;
       const x = hits[+b.dataset.i];
@@ -412,21 +403,6 @@ export function renderShop(body) {
 
 /** The window's title: the open shop's name for a player. */
 export const shopTitle = () => (isPlayerMode() && live?.open ? live.name : 'Shop');
-
-/* Clicking a merchant's token: a player opens the shop if it is that one and
-   open; the Narrator opens that shop's setup. */
-export function initShop() { setShopOpener(openFromToken); }
-
-function openFromToken(it) {
-  if (!it?.shopId) return false;
-  if (isPlayerMode()) {
-    if (!live?.open || live.id !== it.shopId) { toast(`${it.name || merchantName(null)} is not selling right now.`); return true; }
-    revealWin('shop');
-    return true;
-  }
-  if (saved(it.shopId)) { ui.editing = it.shopId; revealWin('shop'); renderIfOpen('shop'); return true; }
-  return false;
-}
 
 /** For tests: what the window thinks the room has. */
 export const _shopState = () => ({ live, gold });

@@ -22,6 +22,8 @@ import {
 } from './order.js';
 import { turnKey, settleStances } from '../../scripts/check20/stances.js';
 import { readableNotes, noteMark } from '../../scripts/check20/tokennotes.js';
+import { applyInitClaim } from '../../scripts/check20/initclaim.js';
+import { publishMyInit } from './sync.js';
 
 /** The item for a combatant, on whichever scene it is. The order is
     table-wide, so a fight left on another page still shows its wounds and
@@ -333,6 +335,7 @@ export function applyRoomTurn(data, last) {
 
 export function renderInit() {
   settleStanceTurn();
+  wearPlayerControls();
   const wrap = $('initChips');
   wrap.innerHTML = '';
 
@@ -444,6 +447,38 @@ export function renderInit() {
  * @param {number} val   the initiative roll
  * @param {{charId?: string, itemId?: string}} [ref]  what it is on the map
  */
+/** A player set their own initiative (sync.js hands it here). True if the
+    order changed. Whoever is up stays up, however the order reshuffles. */
+export function takeInitClaim(uid, move, tok) {
+  if (isPlayerMode()) return false;
+  const upC = playOrder()[state.init.turn]?.members?.[0];
+  if (!applyInitClaim(state.init, uid, move, tok)) return false;
+  if (upC) {
+    const i = playOrder().findIndex(e => e.members.includes(upC));
+    if (i >= 0) state.init.turn = i;
+  }
+  const c = state.init.list.find(x => x.uid === uid);
+  if (c) toast(`${c.name} set their initiative: ${c.val}`);
+  renderInit();
+  requestDraw();
+  return true;
+}
+
+/* A player's window: Add becomes "Set mine", and Next and Clear go, since a
+   player's order is the Narrator's, published (2026-12-23). */
+function wearPlayerControls() {
+  const player = isPlayerMode();
+  $('initName').hidden = player;
+  $('initVal').placeholder = player ? 'Yours' : 'Init';
+  $('initAdd').textContent = player ? 'Set mine' : 'Add';
+  $('initAdd').title = player ? 'Your initiative, into the order for everyone' : '';
+  $('initNext').closest('.initacts').hidden = player;
+  if (player && document.activeElement !== $('initVal')) {
+    const mine = state.init.list.find(c => c.charId === PLAYER_CHAR_ID || itemFor(c)?.charId === PLAYER_CHAR_ID);
+    $('initVal').value = mine ? mine.val : '';
+  }
+}
+
 export function addCombatant(name, val, ref = {}) {
   state.init.list.push({ name, val, ...ref });
   state.init.list.sort((a, b) => b.val - a.val);
@@ -530,6 +565,14 @@ export function rollSelectedIntoOrder() {
 
 export function initInitiative() {
   $('initAdd').onclick = () => {
+    if (isPlayerMode()) {
+      const v = $('initVal').value.trim();
+      if (v === '') return;
+      const me = state.chars.find(c => c.id === PLAYER_CHAR_ID);
+      if (publishMyInit(+v, me?.name || '')) toast('Initiative sent to the table');
+      else toast('Join the room first');
+      return;
+    }
     const n = $('initName').value.trim();
     if (!n) return;
     addCombatant(n, +$('initVal').value || 0);
@@ -586,7 +629,8 @@ export function initInitiative() {
   $('initClear').onclick = () => {
     // Read before it is wiped: the card is about the order being cleared.
     if (!isPlayerMode()) postFightSummary();
-    state.init = { list: [], turn: 0, round: 1 };
+    // clearedAt: a player's initiative from before this does not come back (initclaim.js).
+    state.init = { list: [], turn: 0, round: 1, clearedAt: Date.now() };
     ui.hover = null;
     // Clearing the order is the end of a fight, which is what Press On waits
     // for. Nothing else in the app knows a combat happened.

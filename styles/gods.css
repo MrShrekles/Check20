@@ -180,6 +180,19 @@ button:hover {
     border-bottom: 1px solid #243537;
 }
 
+/* No picture yet (2026-12-23): the initial on a tile the picture's size. */
+.cover--sigil {
+    display: grid;
+    place-items: center;
+    background: radial-gradient(circle at 50% 45%, var(--deco-lacquer-hi, #2a241a), var(--deco-ink, #0a0907));
+    color: var(--deco-gold, #c9a24a);
+    font-family: var(--deco-label, inherit);
+    font-size: 64px;
+    font-weight: 800;
+    opacity: .85;
+    user-select: none;
+}
+
 /* Rows */
 .row {
     padding: 8px 10px

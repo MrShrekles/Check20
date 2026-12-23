@@ -44,6 +44,16 @@ body.pr-body { padding-bottom: var(--space-5); }
 }
 .pr-doc *, .pc-page * { text-shadow: none; }
 
+/* Site styling that makes no sense on paper. main.css dresses section, table, th, em and b for the dark site
+   (teal panels, light text, gold bold, shadows, corners); paper is black ink on white, so every element starts
+   from nothing and the rules below add back only what a printout needs. Glossary tooltips are hover only. */
+.pr-doc *, .pc-page * { background: transparent; box-shadow: none; border-radius: 0; color: inherit; }
+/* main.css stripes tables, hovers rows and dresses the first column in white on red: more specific, so beaten more specifically. */
+.pr-doc table tbody tr, .pr-doc table tbody tr:hover, .pr-doc table tbody td:first-child { background-color: transparent; color: inherit; }
+.pr-doc table tbody td:first-child { text-transform: none; font-weight: inherit; }
+.pr-doc .tooltip, .pc-page .tooltip { cursor: auto; text-decoration: none; }
+.pr-doc .tooltip::after, .pc-page .tooltip::after { display: none; }
+
 /* ---- cards ---- */
 .pc-page { page: cards; padding: 6mm 0; width: 201mm; box-sizing: border-box; }
 .pc-sheet {
@@ -109,9 +119,12 @@ ul.pc-d6 { list-style: disc; }
 .pr-doc .ps-card ol { margin: 0; padding-left: 4mm; }
 
 /* Player reference: portrait, two columns, flows onto a second side if it must */
-.pr-ref { page: ref; width: 210mm; }
+.pr-ref { page: ref; width: 210mm; line-height: 1.16; }
 .pr-ref .pr-flow { columns: 2; column-gap: 6mm; }
+.pr-ref :is(.pr-table, .ps-table) td { padding-top: .2mm; padding-bottom: .2mm; }
 .pr-ref .pr-sec, .pr-ref .ps-sec { break-inside: auto; }
+/* The damage tables are many short lists: two across inside each column keeps the reference to two sides. */
+.pr-ref .ps-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 0 2mm; align-items: start; }
 
 /* Narrator screen: landscape, three panels */
 .ns-doc { page: narrator; width: 297mm; font-size: 6.4pt; }
@@ -135,10 +148,11 @@ ul.pc-d6 { list-style: disc; }
 
 /* ---- paper: black ink on white, no site chrome, whatever the theme ---- */
 @page cards { margin: 6mm; }
-@page ref { margin: 8mm; }
+@page ref { margin: 7mm 8mm; }
 @page narrator { size: landscape; margin: 7mm; }
 
 @media print {
+  :root { color-scheme: light; }   /* else "Background graphics" paints the page margins dark */
   html, body, body.pr-body { background: #fff !important; color: #000 !important; padding: 0 !important; margin: 0 !important; min-height: 0; overflow: visible; }
   #header-placeholder, #sidebar-placeholder, #sidebar, #sidebar-strip, #footer-placeholder, .site-footer, .pr-bar, .no-print, .ns-fold { display: none !important; }
   .pr-main, .pr-stage, .pr-out { display: block; padding: 0; margin: 0; max-width: none; width: auto; min-width: 0; overflow: visible; }

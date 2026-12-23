@@ -91,6 +91,9 @@ import * as safety from './safety.js';
 import * as stances from './stances.js';
 /* B14b: notes on a token (who may read them, the player's own). */
 import * as tokennotes from './tokennotes.js';
+/* How long a toast stays up, by its length (the table's toasts and the Companion's). */
+import * as toasttime from './toasttime.js';
+import * as initclaim from './initclaim.js';
 /* B7: the journal's room copy (who may read an entry, the room document, the
    offline copy, the thread). Under its own name, Check20.journal, and not
    spread: visibilityOf, entriesFor and the like are generic names that would
@@ -109,6 +112,6 @@ window.Check20Sheet = Object.freeze({
   progression: progressionSection,
   ...html, ...rowcard, ...reorder, ...origins, ...formulas, ...lookups,
 });
-window.Check20 = Object.freeze({ ...dice, ...rules, ...detect, ...character, ...shape, ...cards, ...tray, ...inventory, ...sheetview, ...featurelist, ...monsterfeatures, ...monstervariations, ...monsterdefenses, ...invite, ...accent, ...durations, ...charmerge, ...narratorset, ...lookups, ...rulesref, ...stances, journal, ...tokennotes, shop: { ...shop, ...shoproom }, loyalty, safety, ...mood });
+window.Check20 = Object.freeze({ ...dice, ...rules, ...detect, ...character, ...shape, ...cards, ...tray, ...inventory, ...sheetview, ...featurelist, ...monsterfeatures, ...monstervariations, ...monsterdefenses, ...invite, ...accent, ...durations, ...charmerge, ...narratorset, ...lookups, ...rulesref, ...stances, journal, ...tokennotes, ...toasttime, shop: { ...shop, ...shoproom }, loyalty, safety, initclaim, ...mood });
 document.dispatchEvent(new CustomEvent('check20-ready'));
 document.dispatchEvent(new CustomEvent('check20-sheet-ready'));

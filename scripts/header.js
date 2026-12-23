@@ -1,9 +1,9 @@
 // Site header: a fixed-height art-deco bar pinned to the top of the page.
-// Dropdowns float over the page (they never push content), and below 1100px
+// Dropdowns float over the page (they never push content), and below 1200px
 // the nav becomes a drawer that slides in from the right.
 
 // Bump when styles/header.css changes, so browsers don't serve a stale copy.
-const HEADER_CSS_VERSION = "2026-10-22c";
+const HEADER_CSS_VERSION = "2026-12-22a";
 
 (function loadHeaderStyles() {
   if (document.querySelector('link[data-deco-header]')) return;
@@ -51,7 +51,7 @@ function wireHeader(bar) {
   if (!bar) return;
   const menus = [...bar.querySelectorAll(".deco-menu")];
   const burger = bar.querySelector(".deco-burger");
-  const drawerQuery = window.matchMedia("(max-width: 1100px)");
+  const drawerQuery = window.matchMedia("(max-width: 1199px)");
 
   // Mark the current page, and the tab it lives under.
   const here = location.pathname.split("/").pop() || "index.html";

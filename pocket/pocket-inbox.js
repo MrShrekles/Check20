@@ -42,6 +42,11 @@
     // ── Judging: one change against the file as it is now ────────────────────
     // fits, already there, or clash.
     function judge(op, byKey) {
+        if (op.op === 'whole') {
+            const pc = [...byKey.values()];   // keyEntries keeps every entry, in order
+            if (JSON.stringify(pc) === JSON.stringify(op.entries)) return 'there';
+            return entriesHash(pc) === op.baseHash ? 'fits' : 'clash';
+        }
         const cur = byKey.get(op.key);
         const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
         if (op.op === 'set' && cur !== undefined && same(cur, op.entry)) return 'there';
@@ -55,6 +60,7 @@
 
     // "Use phone": the same change, rewritten against what the PC has now.
     function force(op, byKey) {
+        if (op.op === 'whole') return { ...op, baseHash: entriesHash([...byKey.values()]) };
         const cur = byKey.get(op.key);
         if (op.op === 'delete') return cur === undefined ? null : { ...op, before: JSON.stringify(cur) };
         if (cur === undefined) return { op: 'insert', key: op.key, name: op.name, entry: op.entry };
@@ -224,7 +230,7 @@
     }
 
     // ── Drawing ──────────────────────────────────────────────────────────────
-    const OP_WORD = { set: 'Changed', insert: 'Added', delete: 'Deleted', reorder: 'Reordered' };
+    const OP_WORD = { set: 'Changed', insert: 'Added', delete: 'Deleted', reorder: 'Reordered', whole: 'Whole file' };
     const STATE_WORD = { fits: 'applies', there: 'already there', clash: 'needs a pick' };
 
     let drafts = [];
@@ -300,6 +306,9 @@
     function detailHtml(r) {
         const { op, state, before, cur } = r;
         if (op.op === 'reorder') return `<p class="pki-dim">${plural((op.keys || []).length, 'entry')} change places. The phone's order is used.</p>`;
+        if (op.op === 'whole' && state !== 'there') return `<p class="pki-dim">This file's entries have no names to match one by one, so the phone saved the whole file (${plural(op.count || 0, 'entry')} changed). ${state === 'fits'
+            ? 'The PC copy is still the published one, so the phone copy goes in its place.'
+            : 'The PC copy also changed since the publish. Use phone puts the phone copy in place and drops the PC changes; Keep PC drops the phone changes.'}</p>`;
         if (state === 'there') return '<p class="pki-dim">The PC already matches the phone here. Nothing to do.</p>';
         if (op.op === 'insert') {
             if (state === 'fits') return '<p class="pki-dim">A new entry from the phone.</p>' + whole(op.entry, 'added');
@@ -318,6 +327,7 @@
     function hintFor(r) {
         const { op, before, cur } = r;
         if (op.op === 'reorder') return '';
+        if (op.op === 'whole') return plural(op.count || 0, 'entry') + ' changed';
         if (op.op === 'insert') return r.state === 'clash' ? 'different from the PC copy' : 'new entry';
         if (op.op === 'delete') return r.state === 'clash' ? 'PC changed it too' : '';
         if (before === undefined) return '';
@@ -435,7 +445,13 @@
     // One file. Returns {ok, file, n} or {ok:false, msg}.
     async function applyOne(d) {
         const ops = opsFor(d.rows, d.byKey);
-        if (ops.length) {
+        // A whole-file change is a plain save of the phone's entries.
+        const whole = ops.find(o => o.op === 'whole');
+        if (whole) {
+            const res = await fetch('/api/file/' + encodeURIComponent(d.file), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ data: whole.entries }) });
+            const j = await res.json().catch(() => ({}));
+            if (!res.ok) return { ok: false, msg: 'Could not save ' + d.file + ': ' + (j.error || res.status) };
+        } else if (ops.length) {
             const res = await fetch('/api/file/' + encodeURIComponent(d.file) + '/ops', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ops }) });
             const j = await res.json().catch(() => ({}));
             if (!res.ok) return { ok: false, msg: res.status === 409 && j.names ? `${d.file} changed while this was open (${j.names.slice(0, 3).join(', ')}). Look again and apply.` : 'Could not save ' + d.file + ': ' + (j.error || res.status) };

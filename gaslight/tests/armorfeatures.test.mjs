@@ -58,6 +58,11 @@ ok(r.ok && ch2.res.armor.current === 0, 'a feature with no cost works at 0 Armor
 ok(rowMeta(worn).includes('Veil of Grief'), 'the Inventory row shows the feature');
 ok(sendEntry(ch, worn).text.includes('Veil of Grief'), 'reading it out says the feature');
 
+// Each shield has its own Off-Action.
+const shields = armor.filter(a => a.category === 'shield');
+is(shields.map(a => a.featureName), ['Parry', 'Block', 'Spell Parry', 'Bulwark'], 'a move for each shield');
+ok(shields.every(a => a.featureType === 'Off-Action' && hasFeatureButton({ name: a.name, category: 'shield', equipped: true }, armor)), 'and an equipped shield has its button');
+
 // Loot: a line counts once.
 const seen = new Set();
 const groups = new Set(armor.map(a => a.line || a.name)).size;

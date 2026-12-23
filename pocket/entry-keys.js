@@ -53,5 +53,16 @@
         return ops;
     }
 
-    return { keyEntries, computeOps, ID_FIELDS };
+    // A short fingerprint of a whole list of entries (FNV-1a over its JSON). Forge Pocket
+    // saves a file whose entries have no names as one 'whole' change, stamped with the
+    // fingerprint of the entries it started from; the Pocket inbox compares it with the
+    // PC's entries to tell whether the PC changed the file since.
+    function entriesHash(entries) {
+        const s = JSON.stringify(entries);
+        let h = 0x811c9dc5;
+        for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
+        return h.toString(16).padStart(8, '0') + ':' + s.length;
+    }
+
+    return { keyEntries, computeOps, entriesHash, ID_FIELDS };
 });

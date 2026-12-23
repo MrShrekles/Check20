@@ -1,8 +1,8 @@
 /* Printables: the Narrator screen, landscape, three panels that fold into a stand.
 
      Panel 1  Rolls and monsters   outcome ladder, criticals, PL and wounds, Finisher, Prone
-     Panel 2  Damage tables        every table in damage.json, six rows each
-     Panel 3  Conditions, loyalty  conditions.json, the loyalty bands and the scene tiers
+     Panel 2  Damage tables, loyalty  every table in damage.json, then the loyalty bands and the scene tiers
+     Panel 3  Conditions              conditions.json (the longest list, so it gets a panel to itself)
 
    Everything is read from the data and the shared rules: the ladder from
    successCount, wounds from woundsFromPL, the bands from loyaltyLabel.
@@ -52,25 +52,30 @@ function panelRolls(d) {
 function panelDamage(d) {
   const pairs = Object.entries(d.damage?.types || {});
   const cats = prGroupBy(pairs, ([, t]) => t.category).sort((a, b) => (DAMAGE_ORDER.indexOf(a[0]) + 1 || 99) - (DAMAGE_ORDER.indexOf(b[0]) + 1 || 99));
-  return `<section class="ns-panel" aria-label="Damage tables"><h2 class="ns-title">Damage tables</h2>`
+  return `<section class="ns-panel" aria-label="Damage tables and loyalty"><h2 class="ns-title">Damage tables and loyalty</h2>`
     + (d.damage?.rule ? `<p class="pr-hint">${prEsc(d.damage.rule)}</p>` : '')
     + cats.map(([cat, list]) => `<h3>${prEsc(cat)}</h3>` + list.map(([name, t]) =>
       `<p class="ns-dmg"><b>${prEsc(name)}</b>${prArr(t.entries).map((x, i) => ` <span><i>${i + 1}</i> ${prEsc(x)}</span>`).join('')}</p>`).join('')).join('')
+    + loyaltySection(d)
     + `</section>`;
 }
 
-function panelWorld(d) {
-  const conds = prGroupBy(prArr(d.conditions), c => c.category).map(([cat, list]) => prSub(cat)
-    + `<dl class="ns-conds">${list.map(c => `<dt>${prEsc(c.name)}</dt><dd>${prEsc(c.effect)}${c.duration ? ` <em>${prEsc(c.duration)}</em>` : ''}</dd>`).join('')}</dl>`).join('');
+/** The loyalty bands and the scene tiers, one boxed section. */
+function loyaltySection(d) {
   const L = d.loyaltyScenes || {};
   const tiers = prArr(L.tiers).map(t => `<div class="ns-tier"><b>${prEsc(t.name)}</b> ${prEsc(t.text)}`
     + `<br>Success: ${prEsc(t.success)} Failure: ${prEsc(t.failure)}`
     + Object.entries(t.degrees || {}).map(([n, text]) => `<br>${prEsc(n)} successes: ${prEsc(text)}`).join('') + `</div>`).join('');
   const bands = loyaltyBands().map(b => `<span><b>${prEsc(b.label)}</b> ${prEsc(b.range)}</span>`).join('');
-  return `<section class="ns-panel" aria-label="Conditions and loyalty"><h2 class="ns-title">Conditions and loyalty</h2>`
-    + prSection('Conditions', conds)
-    + prSection('Loyalty', `<p class="ns-bands">${bands}</p>`
-      + (L.rules?.dc ? `<p class="pr-hint">A loyalty scene is a check against DC ${prEsc(L.rules.dc)}.</p>` : '') + tiers)
+  return prSection('Loyalty', `<p class="ns-bands">${bands}</p>`
+    + (L.rules?.dc ? `<p class="pr-hint">A loyalty scene is a check against DC ${prEsc(L.rules.dc)}.</p>` : '') + tiers);
+}
+
+function panelWorld(d) {
+  const conds = prGroupBy(prArr(d.conditions), c => c.category).map(([cat, list]) => prSub(cat)
+    + `<dl class="ns-conds">${list.map(c => `<dt>${prEsc(c.name)}</dt><dd>${prEsc(c.effect)}${c.duration ? ` <em>${prEsc(c.duration)}</em>` : ''}</dd>`).join('')}</dl>`).join('');
+  return `<section class="ns-panel" aria-label="Conditions"><h2 class="ns-title">Conditions</h2>`
+    + conds
     + `</section>`;
 }
 

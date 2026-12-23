@@ -319,33 +319,6 @@ export function applyFlag(it, key, on) {
   if (on) it[key] = true; else delete it[key];
 }
 
-/**
- * The actions an equipped shield gives, read from the glossary: the action
- * entries whose rule names a shield (today Block, an Off-Action). Nothing is
- * written here; no glossary or no such entry means none. A shield counts when
- * it is equipped and gives Armor.
- * @returns {{ term: string, category: string, definition: string }[]}
- */
-export function shieldActions(it, glossary) {
-  if (!it || it.equipped !== true || slotOf(it) !== 'shield') return [];
-  if (!(+it.armor > 0 || +it.armorRating > 0)) return [];
-  return (Array.isArray(glossary) ? glossary : [])
-    .filter(g => g?.type === 'action' && /\bshield\b/i.test(String(g.definition || '')))
-    .map(g => ({ term: g.term, category: g.category || '', definition: g.definition || '' }));
-}
-
-/** What using a shield action posts to the table: the rule, as written. */
-export function shieldActionEntry(ch, it, act) {
-  return {
-    type: 'note',
-    charName: ch.name || 'Unnamed',
-    label: act.term,
-    tags: [act.category, it.name].filter(Boolean),
-    text: act.definition,
-    rolls: [],
-  };
-}
-
 /** How many to give: 1 to what is held, all of it by default. */
 export const giveCount = (have, raw) => Math.min(have, Math.max(1, Math.floor(+raw) || have));
 
@@ -563,8 +536,6 @@ function rowHtml(host, ch, it, index, section, damageTypes) {
     rowAct('send', `Read ${it.name} out to the table`),
     rowAct('edit', 'Change this item, or remove it'),
   )}
-      ${shieldActions(it, host.data('glossary')).map(g => `<button type="button" class="tbbtn eqbtn" data-act="shieldact"
-        data-term="${esc(g.term)}" title="${esc(`${g.category ? g.category + ': ' : ''}${g.definition} Posts the rule to the table.`)}">${esc(g.term)}</button>`).join('')}
       ${hasFeatureButton(it, host.data('armor')) ? (f => `<button type="button" class="tbbtn eqbtn" data-act="armorfeat"
         title="${esc(`${featureLine(f)}${f.cost ? ' Spends the Armor and' : ''} Posts it to the table.`)}">${esc(f.name)}</button>`)(armorFeature(it, host.data('armor'))) : ''}
       ${a.equip ? `<button type="button" class="tbbtn eqbtn" data-act="equip"
@@ -730,12 +701,6 @@ function mountInto(host, el) {
   };
   const repaint = () => redrawKeepingFocus(el, draw);
 
-  /* The glossary gives a shield its actions. Asked for once, never waited on:
-     a shield shows them when it has arrived, and nothing breaks without it. */
-  if (host.data('glossary') == null) {
-    try { Promise.resolve(host.load('glossary')).then(() => { if (host.data('glossary') != null) repaint(); }, () => {}); } catch (e) { /* no glossary */ }
-  }
-
   /* Every equip, unequip and swap says so in chat, a burst as one line
      (S6b B6). It used to be only a weapon swap during a fight. */
   const told = (it, on, displaced = []) => queueEquipLine(host, ch.name || 'Unnamed', [
@@ -839,12 +804,6 @@ function mountInto(host, el) {
       case 'attack': return attackWith(host, ch, it);
       case 'roll': { const r = itemRoll(ch, it); return host.roll(r.spec, r.opts); }
       case 'send': host.say(sendEntry(ch, it)); return host.toast(`${it.name} sent to the table`);
-      case 'shieldact': {
-        const act = shieldActions(it, host.data('glossary')).find(g => g.term === btn.dataset.term);
-        if (!act) return;
-        host.say(shieldActionEntry(ch, it, act));
-        return host.toast(`${act.term} sent to the table`);
-      }
       case 'armorfeat': {
         const r = useArmorFeature(ch, it, host.data('armor'));
         if (!r.ok) return host.toast(r.said);

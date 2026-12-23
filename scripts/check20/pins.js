@@ -31,8 +31,21 @@ export const pinId = p => `${p?.kind}:${p?.id}`;
 
 const valid = p => !!p && PIN_KINDS.includes(p.kind) && p.id != null && String(p.id) !== '';
 
-/** The character's pins, in order, bad entries left out. */
-export const pinsOf = ch => (Array.isArray(ch?.pins) ? ch.pins.filter(valid) : []);
+/* Pins made under a name the glossary has since changed (S6, 2026-11-27: the
+   action list has one copy, in data/glossary.json). Read as the new name, so
+   the pin keeps working; the next change to the character's pins stores it. */
+export const PIN_RENAMES = Object.freeze({
+  'action:Pick Up Item': 'Pick up an Item',
+  'action:Administer Potion': 'Administer a Potion',
+});
+
+const renamed = p => {
+  const to = PIN_RENAMES[pinId(p)];
+  return to ? { ...p, id: to, label: p.label === p.id ? to : p.label } : p;
+};
+
+/** The character's pins, in order, bad entries left out, old names brought up to date. */
+export const pinsOf = ch => (Array.isArray(ch?.pins) ? ch.pins.filter(valid).map(renamed) : []);
 
 export const isPinned = (ch, p) => !!p && pinsOf(ch).some(x => pinId(x) === pinId(p));
 

@@ -27,11 +27,13 @@ import { fromLabel } from '../inventory.js';
 import { escHtml } from '../cards.js';
 import { pressOnLine, longRestLine } from '../recovery.js';
 import { originText } from './origins.js';
+import { detemplate } from './html.js';
 import { ruleFormulas } from '../ruleformulas.js';
 import { XP_PER_STEP } from '../steps.js';
 import { STANCE_CAP_DEFAULT } from '../stances.js';
 
-const e = escHtml;
+/* Game text marks dice as [[1d4]] for the website's roll buttons; paper shows them plain. */
+const e = s => escHtml(detemplate(s));
 const arr = v => (Array.isArray(v) ? v : []);
 const cap = s => (s ? s.charAt(0).toUpperCase() + s.slice(1) : '');
 const HEX = /^#[0-9a-f]{3,8}$/i;

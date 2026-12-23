@@ -13,7 +13,7 @@ import {
     doc, setDoc, getDoc,
     collection, onSnapshot, serverTimestamp, updateDoc, deleteDoc,
     query, orderBy, limit, getDocs, writeBatch, where,
-    arrayUnion, arrayRemove, runTransaction,
+    arrayUnion, arrayRemove, runTransaction, enableNetwork,
 } from './vendor/firebase/firebase-firestore.js';
 import {
     getAuth, onAuthStateChanged, signInAnonymously,
@@ -66,6 +66,8 @@ window.__arc = {
     query, orderBy, limit, getDocs, writeBatch, where, arrayUnion, arrayRemove,
     // The shop's buys and sales (scripts/check20/shoproom.js): all or nothing.
     runTransaction,
+    // Forge Pocket's Try again: wake the link after a long time with no signal.
+    enableNetwork,
     auth, GoogleAuthProvider, linkWithPopup, signInWithPopup,
     signInWithRedirect, getRedirectResult, signInAnonymously, signOut,
     onAuthStateChanged, updateProfile, deleteUser,

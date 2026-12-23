@@ -9,7 +9,7 @@
    Beside it, the raised hand (2026-12-01): a player's press raises or lowers
    their own; the Narrator sees who and lowers them all with one press. */
 
-import { X_TEXT, xAt, xShowing, xRaise, xClear, keepDismissal, handsUp, handIsUp, handRaise, handLower, handsClear, handsLine } from '../../scripts/check20/safety.js';
+import { X_TEXT, xAt, xShowing, xRaise, xClear, keepDismissal, readXOk, saveXOk, handsUp, handIsUp, handRaise, handLower, handsClear, handsLine } from '../../scripts/check20/safety.js';
 import { session, isPlayerMode, PLAYER_CHAR_ID } from './session.js';
 import { state } from './state.js';
 import { $, toast } from './dom.js';
@@ -27,6 +27,7 @@ export function setXCardLive(on) {
   if (b) b.hidden = !on;
   const h = $('handBtn');
   if (h) h.hidden = !on;
+  if (on) dismissed = readXOk(session.room);
   if (!on) { room = null; hands = null; handsSeen = new Set(); paint(); paintHands(); }
 }
 
@@ -53,7 +54,7 @@ function banner() {
   el.addEventListener('click', e => {
     const b = e.target.closest('[data-x]');
     if (!b) return;
-    if (b.dataset.x === 'ok') { dismissed = xAt(room); paint(); }
+    if (b.dataset.x === 'ok') { dismissed = xAt(room); saveXOk(session.room, dismissed); paint(); }
     if (b.dataset.x === 'clear') clear();
   });
   return el;

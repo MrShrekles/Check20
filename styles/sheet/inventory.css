@@ -29,7 +29,19 @@
 }
 
 .gearrow .actcard {
-  align-items: center
+  align-items: center;
+  flex-wrap: wrap
+}
+
+/* Beside the buttons the name keeps room to read: a worn armor with a feature
+   button (Veil of Grief) squeezed the body to ten pixels in a narrow window,
+   so the buttons now wrap under it instead. */
+.gearrow .actbody {
+  flex: 1 1 11em
+}
+
+.gearrow .actbody .gearmain {
+  flex-wrap: wrap
 }
 
 .gearrow .gearmain {

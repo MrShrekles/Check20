@@ -11,7 +11,7 @@
 import {
   X_TEXT, X_FRESH_MS, xAt, xShowing, xRaise, xClear,
   WHISPERS, WHISPER_TITLE, WHISPER_MAX, isWhisper, whisperEntry, whisperReplies, keepDismissal,
-  handsUp, handIsUp, handRaise, handLower, handsClear, handsLine,
+  handsUp, handIsUp, handRaise, handLower, handsClear, handsLine, readXOk, saveXOk,
 } from '../../scripts/check20/safety.js';
 import { visibilityOf, canSee } from '../../scripts/check20/journalvis.js';
 import { readFileSync } from 'node:fs';
@@ -77,7 +77,7 @@ const read = p => readFileSync(new URL(p, import.meta.url), 'utf8');
 /* ---- wiring ---- */
 {
   const bridge = read('../../scripts/check20/bridge.js');
-  ok(bridge.includes("import * as safety from './safety.js'") && /loyalty, safety, \.\.\.mood/.test(bridge), 'the Companion reaches it as Check20.safety');
+  ok(bridge.includes("import * as safety from './safety.js'") && /loyalty, safety, (initclaim, )?\.\.\.mood/.test(bridge), 'the Companion reaches it as Check20.safety');
   const cards = read('../../scripts/chat-cards.js');
   ok(cards.includes('function openHandoutPopup(title, body, opts = {})') && cards.includes('handout-popup-reply'), 'the shared pop-up takes a kicker and a Reply');
   const pop = cards.slice(cards.indexOf('function openHandoutPopup('), cards.indexOf('function fillHandoutPopup('));
@@ -120,6 +120,21 @@ const read = p => readFileSync(new URL(p, import.meta.url), 'utf8');
   is(handsClear(), { hands: null }, 'the Narrator lowers them all');
   is(handsUp(null, now), [], 'no room, no hands');
   ok(read('../table.html').includes('id="handBtn"') && read('../../companion/active-sheet.html').includes('id="btn-hand"'), 'the hand sits beside the X in both apps');
+}
+
+/* ---- OK is remembered per room (2026-12-23) ---- */
+{
+  const m = new Map(), store = { getItem: k => m.get(k) ?? null, setItem: (k, v) => m.set(k, v), removeItem: k => m.delete(k) };
+  is(readXOk('ABCD', store), 0, 'nothing said OK yet');
+  saveXOk('ABCD', 1234, store);
+  is(readXOk('ABCD', store), 1234, 'the OK survives a reload');
+  is(readXOk('WXYZ', store), 0, 'another room is its own');
+  ok(!xShowing({ safety: { at: 1234 } }, readXOk('ABCD', store), 1234 + 1000), 'a remembered OK keeps that X hidden');
+  ok(xShowing({ safety: { at: 5678 } }, readXOk('ABCD', store), 5678 + 1000), 'a new X still shows');
+  saveXOk('ABCD', 0, store);
+  is(readXOk('ABCD', store), 0, 'clearing forgets it');
+  is(readXOk('ABCD', { getItem() { throw new Error('blocked'); } }), 0, 'blocked storage reads as none');
+  ok(read('../scripts/xcard.js').includes('saveXOk(session.room') && read('../../scripts/active-sheet.js').includes('saveXOk(_xCode'), 'both apps keep the OK');
 }
 
 console.log(`${pass} passed, ${fail} failed`);

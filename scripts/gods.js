@@ -1,5 +1,9 @@
 (async function () {
     const DATA_URL = '/data/gods.json';
+    /* Pictures (2026-12-23): slug to path, written by tools/god-images.py into
+       assets/gods/art.json. A god's own `image` field wins. No entry, no
+       request: the card shows its sigil tile instead of a missing picture. */
+    const ART_URL = '/assets/gods/art.json';
     const $ = s => document.querySelector(s);
     const COLLATE = new Intl.Collator('en', { numeric: true, sensitivity: 'base' });
 
@@ -24,6 +28,11 @@
 
     // ---------- Load ----------
     let gods = [];
+    let godArt = {};
+    try {
+        const r = await fetch(ART_URL, { cache: 'no-store' });
+        if (r.ok) godArt = await r.json();
+    } catch (_) { /* no pictures yet: every card gets its tile */ }
     try {
         const res = await fetch(DATA_URL, { cache: 'no-store' });
         const raw = await res.json();
@@ -275,10 +284,12 @@
     </div>`;
         art.appendChild(head);
 
-        const img = document.createElement('img');
-        img.className = 'cover'; img.loading = 'lazy'; img.alt = g.name; img.src = g.cover;
-        img.onerror = () => img.remove();
-        art.appendChild(img);
+        if (g.cover) {
+            const img = document.createElement('img');
+            img.className = 'cover'; img.loading = 'lazy'; img.alt = g.name; img.src = g.cover;
+            img.onerror = () => img.replaceWith(sigilTile(g));
+            art.appendChild(img);
+        } else art.appendChild(sigilTile(g));
 
         art.insertAdjacentHTML('beforeend', `
     <div class="row meta">
@@ -429,7 +440,7 @@
 
         return { name, slug: slugged, words, desc: String(g.desc || '').trim(),
             rawLineage: String(g.lineage || ''), rawChildren: String(g.children || ''),
-            cover: `assets/gods/${slugged}.jpg`, locations, location: locations[0] || '',
+            cover: String(g.image || godArt[slugged] || '').trim(), locations, location: locations[0] || '',
             realms, locations, lineages, lineage: lineages[0] || '', origins, rank: numOrNull(g.rank), hay };
     }
 
@@ -613,6 +624,16 @@
     function split(v) { return v ? String(v).split(/[|,]/).map(s => s.trim()).filter(Boolean) : []; }
     function splitCSV(v) { return v ? String(v).split(',').map(s => s.trim()).filter(Boolean) : []; }
     function numOrNull(v) { const n = Number(v); return isNaN(n) ? null : n; }
+    /* The stand-in for a picture not made yet: the god's initial on the card's
+       own origin colours, the same size as a picture so the grid does not jump
+       when art arrives. */
+    function sigilTile(g) {
+        const t = document.createElement('div');
+        t.className = 'cover cover--sigil';
+        t.setAttribute('aria-hidden', 'true');
+        t.textContent = (g.name || '?').trim().charAt(0).toUpperCase();
+        return t;
+    }
     function slug(s) { return s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, ''); }
     function uniq(a) { return [...new Set(a.filter(Boolean))].sort(COLLATE.compare); }
     function fillSelect(sel, arr) { arr.forEach(v => { const o = document.createElement('option'); o.value = o.textContent = v; sel.appendChild(o); }); }

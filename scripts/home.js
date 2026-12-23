@@ -241,6 +241,9 @@ function syncSessionSection() {
 }
 
 document.addEventListener('arc:firebase-ready', syncSessionSection);
+// Also now: the event can fire before this script runs (fast auth, a cached page),
+// and the buttons were left disabled for good.
+syncSessionSection();
 
 // Mobile PWAs (iOS/Android WebView) restore this page from the back-forward
 // cache on "Back" without re-running scripts or repainting - state can go

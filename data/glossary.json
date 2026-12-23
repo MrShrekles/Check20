@@ -126,12 +126,6 @@
     "definition": "An Off-Action. Triggered when a creature misses an attack against you, or willingly moves out of your melee range without Disengaging. Make a counterattack against it."
   },
   {
-    "term": "Block",
-    "type": "action",
-    "category": "Off-Action",
-    "definition": "If you have Armor from a shield, as an Off-Action reduce incoming damage by half."
-  },
-  {
     "term": "Disrupt",
     "type": "action",
     "category": "Off-Action",

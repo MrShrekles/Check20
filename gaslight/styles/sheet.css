@@ -179,6 +179,14 @@
   }
 }
 
+/* A little wider (a docked sheet is about 420): four names do not fit side by
+   side and were cut to "Pl..." and "Rul...". The open tab keeps its name. */
+@container sheettabs (max-width: 520px) {
+  .sheettabs button:not(.on) span {
+    display: none
+  }
+}
+
 .sheettabs button:hover {
   color: var(--gold-bright);
   background: var(--teal-deep)
@@ -624,19 +632,16 @@ body.map-busy .sheetwin {
 }
 
 /* ---- sheet: checks ---- */
+/* Two columns when each has the room a check row needs, one when it does not.
+   The row (name, two boxes, total) grows with the text size, so the width it
+   asks for does too: at a fixed 330px the Mental column ran off the edge of a
+   420px docked sheet at every size but Small. It is the sheet's own width that
+   counts, not the browser window's: a popped-out sheet is a window of its own,
+   under 1100px wide, and still gets two columns when they fit. */
 .scheckcols {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(215px * var(--fs))), 1fr));
   gap: var(--space-2)
-}
-
-/* One column only when the sheet itself is narrow. It used to be the browser
-   window's width, which left a popped-out sheet (a window of its own, under
-   1100px wide) with one long column and a lot of empty space. */
-@container sheetscroll (max-width: 330px) {
-  .scheckcols {
-    grid-template-columns: 1fr
-  }
 }
 
 .scheckcols h5 {
@@ -1467,7 +1472,7 @@ body.map-busy .sheetwin {
 
 .wizsteps {
   display: grid;
-  grid-template-columns: repeat(6, 1fr);
+  grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: var(--space-half)
 }
 
@@ -1482,9 +1487,12 @@ body.map-busy .sheetwin {
   text-transform: uppercase;
   color: var(--teal-text);
   border-bottom: 2px solid var(--edge);
-  white-space: nowrap;
+  /* "Path & Talent" and "Name & Begin" wrap to two lines in a narrow window
+     rather than being cut off at both ends. */
+  text-align: center;
+  line-height: 1.2;
   overflow: hidden;
-  text-overflow: ellipsis
+  overflow-wrap: anywhere
 }
 
 .wizstep span {

@@ -32,6 +32,12 @@
   pointer-events: auto
 }
 
+/* The Keys button sits at the foot of the left edge: stop short of it, so a
+   full river scrolls above the button instead of running under it. */
+.river:not(.right) {
+  bottom: calc(30px + 12px * var(--fs))
+}
+
 /* The right-hand one, mirrored. The character's sheet window docks here by
    default, where the rail of icon buttons used to be. */
 .river.right {
@@ -91,6 +97,13 @@
   flex: 0 1 auto;
   width: auto;
   max-height: 60%
+}
+
+/* With three or four windows in one river they shrink to share it, and the
+   first (Initiative) was left with a strip you could not reach its buttons in.
+   None goes under a head and a few rows; the river scrolls for the rest. */
+.gwin.docked:not(.collapsed) {
+  min-height: 7.5em
 }
 
 .gwin:not(.docked) {

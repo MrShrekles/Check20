@@ -307,7 +307,7 @@ function goTo(idx) {
     clearError();
     if (id === 'path')    renderPathStep();
     if (id === 'species') renderSpeciesStep();
-    if (id === 'stats')   renderBuildGuide();
+    if (id === 'stats')   { renderBuildGuide(); refreshStats(); }   // the pool depends on the class (Professional gets 25)
     if (id === 'details') renderDetailsStep();
     if (id === 'review')  renderReview();
     renderPicks();

@@ -21,6 +21,7 @@
     { "key": "blessName", "kind": "text", "label": "Blessing name" },
     { "key": "blessFeature", "kind": "prose", "label": "Blessing feature" },
     { "key": "curseName", "kind": "text", "label": "Curse name" },
-    { "key": "cursePassive", "kind": "prose", "label": "Curse passive" }
+    { "key": "cursePassive", "kind": "prose", "label": "Curse passive" },
+    { "key": "image", "kind": "text", "optional": true, "label": "Image", "help": "Only for a picture whose file name is not the god's name, such as assets/gods/odd-name.webp. Otherwise drop it in assets/gods and run tools/god-images.py." }
   ]
 }

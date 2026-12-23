@@ -851,6 +851,9 @@ details[open] .guide-feat-summary { background: rgba(70, 100, 100, 0.08); }
 }
 
 .stat-adj:active { background: rgba(70, 100, 100, 0.3); }
+/* The button looks 28px so the rows stay tight; its tap area is 40px. */
+.stat-adj { position: relative; }
+.stat-adj::after { content: ''; position: absolute; inset: -6px; }
 
 .stat-val {
     font-size: calc(16px * var(--fs));
@@ -899,6 +902,7 @@ details[open] .guide-feat-summary { background: rgba(70, 100, 100, 0.08); }
     background: rgba(47, 79, 79, 0.3);
     color: var(--cream);
     border-radius: var(--radius-pointer);
+    min-height: 40px;
     padding: 6px 12px;
     font-size: calc(13px * var(--fs));
     font-weight: 700;
@@ -1030,11 +1034,12 @@ details[open] .guide-feat-summary { background: rgba(70, 100, 100, 0.08); }
    and every row jumps back to the step that set it. */
 .wiz-picks {
     position: fixed;
-    top: 90px;
-    right: 0;
+    top: 4px;
+    right: 8px;
     z-index: 40;
     display: flex;
-    align-items: flex-start;
+    flex-direction: column;
+    align-items: flex-end;
     max-width: min(78vw, 300px);
 }
 .wiz-picks.is-empty { display: none; }
@@ -1042,12 +1047,14 @@ details[open] .guide-feat-summary { background: rgba(70, 100, 100, 0.08); }
 .wiz-picks-tab {
     display: flex;
     align-items: center;
+    justify-content: center;
     gap: 6px;
     flex-shrink: 0;
+    min-width: 52px;
+    min-height: 42px;
     padding: 8px 10px;
     border: 1px solid var(--gold, goldenrod);
-    border-right: 0;
-    border-radius: var(--radius-md) 0 0 var(--radius-md);
+    border-radius: var(--radius-md);
     background: var(--surface-2, #282828);
     color: var(--gold, goldenrod);
     font: inherit;
@@ -1056,11 +1063,18 @@ details[open] .guide-feat-summary { background: rgba(70, 100, 100, 0.08); }
     letter-spacing: 0.04em;
     cursor: pointer;
     touch-action: manipulation;
-    writing-mode: vertical-rl;
 }
-.wiz-picks-tab-icon { writing-mode: horizontal-tb; }
+/* The words stay for screen readers; sighted users get the diamond and the
+   count, which fit the header's empty corner. */
+.wiz-picks-tab-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
 .wiz-picks-tab-count {
-    writing-mode: horizontal-tb;
     min-width: 16px;
     padding: 0 4px;
     border-radius: var(--radius-pill);
@@ -1070,16 +1084,21 @@ details[open] .guide-feat-summary { background: rgba(70, 100, 100, 0.08); }
 
 .wiz-picks-body {
     width: 0;
+    max-height: 0;
     overflow: hidden;
+    visibility: hidden;
     opacity: 0;
     background: var(--surface-2, #282828);
-    border: 1px solid var(--gold, goldenrod);
-    border-radius: 0 0 0 var(--radius-md);
+    border: 0 solid var(--gold, goldenrod);
+    border-radius: var(--radius-md);
     transition: width 0.18s ease, opacity 0.18s ease;
 }
 .wiz-picks.is-open .wiz-picks-body {
     width: min(66vw, 240px);
+    margin-top: 4px;
     padding: 8px;
+    border-width: 1px;
+    visibility: visible;
     opacity: 1;
     max-height: 60vh;
     overflow-y: auto;

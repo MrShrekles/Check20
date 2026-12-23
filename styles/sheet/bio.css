@@ -194,6 +194,11 @@
   font-family: var(--font-head)
 }
 
+/* A thumb needs more than a text line to hit: Bio's folds and Loyalty's. */
+:is(.c20-bio--touch, .c20-loyalty--touch) summary {
+  padding-block: 10px
+}
+
 .loyfold .loyfold {
   margin: var(--space-2) 0 0
 }

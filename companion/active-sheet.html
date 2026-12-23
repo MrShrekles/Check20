@@ -79,7 +79,6 @@
             <button class="topbar-init-btn js-roll-initiative" type="button" title="Roll Initiative" aria-label="Roll Initiative">⚡ Init</button>
             <button class="topbar-x-btn" id="btn-xcard" type="button" hidden title="X-card: stop the scene for everyone. Nobody is told who pressed it." aria-label="X-card">X</button>
             <button class="topbar-hand-btn" id="btn-hand" type="button" hidden title="Raise your hand to be heard next" aria-label="Raise hand">&#9995;</button>
-            <a href="../../index.html" class="topbar-settings-btn topbar-settings-btn--link" aria-label="Main Site">Site↗</a>
             <button class="topbar-settings-btn" id="btn-settings" type="button" aria-label="Settings">⚙</button>
         </div>
 
@@ -184,6 +183,10 @@
                             <span id="player-enc-active-name">-</span>'s turn
                         </div>
                         <button class="done-btn" id="player-next-turn-btn" type="button" hidden>End My Turn</button>
+                        <label class="enc-note-field enc-note-field--init" id="player-init-wrap" hidden>
+                            <span class="enc-note-label">Your initiative (rolling Init sends it too)</span>
+                            <input type="number" id="player-init-val" inputmode="numeric" min="-99" max="99" autocomplete="off" placeholder="-" />
+                        </label>
                         <label class="enc-note-field" id="player-token-note-wrap" hidden>
                             <span class="enc-note-label">Note on your token</span>
                             <input type="text" id="player-token-note" maxlength="140" autocomplete="off"
@@ -380,6 +383,7 @@
 
             <div class="settings-section" id="settings-app-section">
                 <div class="settings-section-title">App</div>
+                <a class="settings-action-btn settings-action-btn--link" href="../index.html">Main site ↗</a>
                 <div id="settings-app-installed" hidden>
                     <p class="settings-hint">Running as installed app. To uninstall: find the ARC20 icon on your home screen or app drawer, long-press it, and choose <strong>Uninstall</strong> or <strong>Remove</strong>.</p>
                 </div>

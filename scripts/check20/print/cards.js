@@ -9,8 +9,10 @@
    data is escaped. The look is styles/print.css (class names here start pc-). */
 
 import { escHtml } from '../cards.js';
+import { detemplate } from '../sheet/html.js';
 
-export const prEsc = escHtml;
+/** Escapes text for a card. Game text marks dice as [[1d6]] for the website's roll buttons; paper shows them plain. */
+export const prEsc = s => escHtml(detemplate(s));
 
 /** Card size in mm and how many fit a page. */
 export const CARD = { w: 63, h: 88, cols: 3, perPage: 9 };

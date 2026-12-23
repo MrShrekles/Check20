@@ -210,6 +210,7 @@
     function opRow(f, op) {
         const [word, cls] = BADGE[op.op] || ['Changed', 'chg'];
         if (op.op === 'reorder') return `<li class="pk-op"><i class="pk-badge pk-b-${cls}">${word}</i><span class="pk-opname pk-dim">Order of entries</span></li>`;
+        if (op.op === 'whole') return `<li class="pk-op"><i class="pk-badge pk-b-chg">Changed</i><span class="pk-opname">${op.count || 'Some'} entr${op.count === 1 ? 'y' : 'ies'} (saved as the whole file)</span></li>`;
         const name = op.name || '(unnamed)';
         if (op.op === 'delete' || !op.key)
             return `<li class="pk-op"><i class="pk-badge pk-b-${cls}">${word}</i><span class="pk-opname">${esc(name)}</span></li>`;

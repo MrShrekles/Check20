@@ -56,6 +56,7 @@ import { roomTurn } from './encounter.js';
 import { shareableItems } from './tokennote.js';
 import { itemsEverywhere } from './order.js';
 import { applyMoveNote, noteMove } from '../../scripts/check20/tokennotes.js';
+import { initMove } from '../../scripts/check20/initclaim.js';
 import { applyMoveFlip, flipMove } from './tokenart.js';
 import { placeCallFor, takePlaceCall } from './arrivalspot.js';
 import {
@@ -116,9 +117,10 @@ export const syncing = () => unsubs.length > 0;
    table's own order has become in the 450ms before the next publish. */
 let encounterOf = null;
 let onRoomTurn = null;
+let onInitClaim = null;   // a player set their own initiative (2026-12-23)
 let lastEncounter = '';
 let lastTurn = null;
-export const setEncounterHooks = ({ build, apply }) => { encounterOf = build; onRoomTurn = apply; };
+export const setEncounterHooks = ({ build, apply, claim }) => { encounterOf = build; onRoomTurn = apply; onInitClaim = claim || null; };
 
 /* ---- what travels ----
 
@@ -547,6 +549,16 @@ export function publishMyToken() {
   }), { merge: true }).catch(err => console.warn('[gaslight] could not send your token:', err));
 }
 
+/** A player sets their own initiative (2026-12-23). The Narrator's table puts
+    it in the order and publishes it back. */
+export function publishMyInit(val, name = '') {
+  if (!isPlayerMode() || !ready()) return false;
+  const a = arc();
+  a.setDoc(a.doc(a.db, 'rooms', session.room, 'moves', a.uid), initMove(val, name), { merge: true })
+    .catch(err => { console.warn('[gaslight] could not send your initiative:', err); toast('Your initiative did not reach the table'); });
+  return true;
+}
+
 /** A player tells the room their note on their own token (B14b). The note
     goes in the same document as the position, merged beside it; the Narrator's
     table puts it on the token and publishes the board. */
@@ -587,6 +599,8 @@ function applyMove(uid, move) {
     onBoard?.();
     publishBoard();
   }
+  /* Their initiative, from either app (scripts/check20/initclaim.js). */
+  if (move.initAt && onInitClaim?.(uid, move, ownToken(itemsEverywhere(state), uid, move.itemId))) publishBoard();
   if (move.sceneId !== state.sceneId) return;
   /* A move the Narrator made here and has not published yet is stamped now,
      so it is weighed against this one rather than lost to it. */

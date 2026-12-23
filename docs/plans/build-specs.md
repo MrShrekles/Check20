@@ -434,9 +434,9 @@ Saved shops (not open) live in the Narrator's prep, like saved scenes.
 
 Steps
 1. `scripts/check20/shop.js`, pure: `priceFor(entry, shop, buyer)` = base cost x markup, less a favor, less a haggle, less Loyalty, never below a floor (half the base, say); `stockFromFilter(catalogues, filter, n, rnd)` for filter stock (sources, origins, rarity at most, price range, how many); `canBuy(buyer, price, purse)`. Tests.
-2. Narrator setup (VTT, Narrator sheet or a Shop window): merchant name and look, or "Generate" (a Shopkeep NPC, optionally placed as a token); stock by hand (search the catalogues, qty, price override) or by filter (roll stock, reroll); markup slider (50% to 200%); favors list. Save, load, open, close.
+2. Narrator setup (VTT, Narrator sheet or a Shop window): merchant name and look, or "Generate" (a Shopkeep NPC); stock by hand (search the catalogues, qty, price override) or by filter (roll stock, reroll); markup slider (50% to 200%); favors list. Save, load, open, close.
 3. Players: a Shop window in the VTT and a Shop panel in the Companion, both drawn by one shared section (`scripts/check20/sheet/sections/shop.js`) through the host, like Inventory. Each row shows the buyer's own price and why ("Elf: 10% off"). Buy: pick own gp or party gp; a transaction takes the stock down by one and pays; then `addToPack` on the buyer's sheet. A chat card says who bought what for how much.
-4. Counter: Haggle once per visit (K2), Loyalty (K3), the merchant token opens the shop on a click; a Narrator override for any price.
+4. Counter: Haggle once per visit (K2), Loyalty (K3) (no merchant token: dropped 2026-12-23); a Narrator override for any price.
 
 Not this job: selling loot back unless K6 says so; merchant inventories that restock over time.
 

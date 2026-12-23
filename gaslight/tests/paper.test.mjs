@@ -306,6 +306,19 @@ const ch = () => ({
   is(fromOldSheet({}).name, '', 'an empty save is an empty character');
 }
 
+/* ---- dice marks print plain; a cut spell line ends on a whole word ---- */
+{
+  const c = { ...ch(), favoriteSpells: [] };
+  c.featureOverrides = { };
+  const spellWithLongEffect = { name: 'Longwind', origin: 'Void', effects: [{ intent: 'Whisper', cost: 1, effect: `Deal [[1d4]] damage. ${'wordy '.repeat(40)}` }] };
+  const d = { ...data, spells: [...data.spells, spellWithLongEffect] };
+  const r = paperHtml({ ...c, favoriteSpells: ['Longwind'] }, { data: d, refs });
+  ok(!r.html.includes('[[') && !r.html.includes(']]'), 'no [[ ]] dice marks on the paper');
+  ok(r.html.includes('Deal 1d4 damage'), 'a dice mark reads as its formula');
+  const m = r.html.match(/Whisper: [^<]*/)[0];
+  ok(m.endsWith('\u2026') && /wordy\u2026$/.test(m), 'a long spell line ends on a whole word and an ellipsis');
+}
+
 console.log(`\n  ${pass} passed, ${fail} failed`);
 for (const f of fails) console.log('  FAIL  ' + f);
 process.exit(fail ? 1 : 0);

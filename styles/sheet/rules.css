@@ -43,12 +43,15 @@
 }
 
 .c20-rules--touch .subtabs {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  display: flex;
+  flex-wrap: wrap;
   gap: var(--space-1)
 }
 
+/* Sized by their words: four across at Normal, and a second row at Large
+   rather than pushing the page wider than the phone. */
 .c20-rules--touch .subtabs button {
+  flex: 1 1 auto;
   min-height: 44px;
   padding: 4px 2px;
   font-size: calc(12px * var(--fs));

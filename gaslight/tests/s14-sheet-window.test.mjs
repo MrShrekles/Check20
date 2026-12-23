@@ -100,6 +100,13 @@ ok(read('gaslight/scripts/dock.js').includes('export function setWinPopped') && 
 ok(read('gaslight/sheet-pop.html').includes('<body></body>'), 'the page the second window opens exists');
 ok(Number(read('companion/service-worker.js').match(/arc20-v(\d+)/)?.[1]) >= 85, 'the Companion cache was bumped for the shared sheet code');
 
+// Browser sweep of 2026-12-22: layout that ran off the edge of a docked window.
+ok(/\.scheckcols \{[^}]*repeat\(auto-fit, minmax\(min\(100%, calc\([^)]*var\(--fs\)\)\), 1fr\)\)/.test(css),
+  'the checks go to one column when two do not fit, at any text size (the Mental column ran off a 420 px window)');
+ok(/\.initbody > \* \{\s*flex: none/.test(css), 'the Initiative rows keep their height in a full river');
+ok(/\.lrow \.lname \{[^}]*flex: 1 0 auto/.test(css), 'a layer keeps its name when the description is long');
+ok(/\.wizstep \{[^}]*overflow-wrap: anywhere/.test(css) && !/\.wizstep \{[^}]*white-space: nowrap/.test(css), 'the creation step names wrap instead of being cut off');
+
 console.log(`${pass} passed, ${fail} failed`);
 for (const f of fails) console.log('FAIL: ' + f);
 process.exit(fail ? 1 : 0);

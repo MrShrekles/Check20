@@ -443,7 +443,7 @@
 
 .c20-feat--touch .readmore {
   display: block;
-  min-height: 32px;
+  min-height: 40px;
   margin: 6px 0 0;
   padding: 4px 10px;
   font-family: var(--font-mono);

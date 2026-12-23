@@ -706,7 +706,7 @@ button:hover {
 /* Table Styling */
 
 .faint {
-    color: var(--theme);
+    color: var(--text-muted);   /* was --theme, a dark teal that is 2:1 on the page */
     font-size: small;
 }
 
@@ -1278,6 +1278,7 @@ li:hover .lore-copy {
    split across pages. The paper sheet (charsheet.html) loads its own print rules
    in charsheet.css and not this file; body.ps-body is left out here as well. */
 @media print {
+    :root { color-scheme: light; }   /* else "Background graphics" paints the page margins dark */
     html, body:not(.ps-body) {
         background: #fff !important;
         color: #000 !important;
@@ -1317,14 +1318,19 @@ li:hover .lore-copy {
     body:not(.ps-body) button,
     body:not(.ps-body) select,
     body:not(.ps-body) input,
-    body:not(.ps-body) textarea {
-        display: none !important;
+    body:not(.ps-body) textarea,
+    body:not(.ps-body) .page-art {
+        display: none !important;   /* the banner pictures are decoration: no ink for them */
     }
     body:not(.ps-body) main {
         max-width: none !important;
         width: auto !important;
         margin: 0 !important;
         padding: 0 !important;
+    }
+    /* A glossary tooltip is hover only. With position forced static its hidden text still took room in the line. */
+    body:not(.ps-body) .tooltip::after {
+        display: none !important;
     }
     /* Links print as plain text. */
     body:not(.ps-body) a {

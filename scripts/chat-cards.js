@@ -638,7 +638,6 @@ const REF_ACTIONS = [
     { group: 'Off-Actions' },
     { name: 'Provoke',    desc: 'When a creature misses an attack against you, or willingly moves out of your melee range without Disengaging, make a counterattack against it.' },
     { name: 'Disrupt',    desc: 'Make an Agility, Strength, Influence or Stealth check to reduce a check by 4.' },
-    { name: 'Block',      desc: 'If you have Armor from a shield, reduce incoming damage by half.' },
     { name: 'Demoralize',     desc: 'Target a creature at half health or less, or of PL 6 or lower. Make contested Influence or Intellect checks. If you succeed, it takes the Fear condition.' },
     { name: 'Switch Weapons', desc: 'Drop a weapon and draw another as an Off-Action.' },
     { group: 'Non-Actions' },

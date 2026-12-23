@@ -154,7 +154,7 @@ is(saleEntry({ who: 'Tess', shop, item: { name: 'Duster' }, price: 90, party: tr
 /* ---- wired in ---- */
 ok(read('gaslight/scripts/main.js').includes("key: 'shop'") && read('gaslight/table.html').includes('id="winShop"'), 'the VTT has a Shop window');
 ok(read('gaslight/scripts/dock.js').includes('w.shown'), 'a player sees the Shop button only while a shop is open');
-ok(read('gaslight/scripts/tools.js').includes('it.shopId && shopOpener'), 'a merchant token opens the shop');
+ok(!read('gaslight/scripts/tools.js').includes('shopOpener') && !read('gaslight/scripts/shop.js').includes('data-sh="token"'), 'no merchant token: the shop opens from its window (2026-12-23)');
 ok(read('scripts/active-sheet.js').includes('wearShop(data);') && read('companion/active-sheet.html').includes('id="shop-leave"'), 'the Companion has the Shop bar and a Leave button');
 ok(read('scripts/firebase.js').includes('runTransaction,'), 'transactions reach the apps');
 ok(['scripts/check20/shop.js', 'scripts/check20/shoproom.js', 'scripts/check20/sheet/sections/shop.js', 'styles/sheet/shop.css'].every(f => read('companion/service-worker.js').includes(f)), 'the Companion precaches the shop');

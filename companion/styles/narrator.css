@@ -172,7 +172,9 @@ body[data-page-title="Narrator"] {
     width: 28px;
     height: 28px;
     border-radius: var(--radius-sm);
+    position: relative;
 }
+.prow-edit-btn::after { content: ''; position: absolute; inset: -6px; }   /* 28px to look at, 40px to tap */
 
 .prow-edit-btn:active {
     background: var(--surface-3);
@@ -1568,6 +1570,7 @@ body.privacy-mode .prow-name {
 }
 
 .nar-add-summary {
+    padding-block: 11px;        /* a text line is too thin to tap */
     font-size: calc(13px * var(--fs));
     font-weight: 700;
     color: var(--text-muted);

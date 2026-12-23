@@ -34,7 +34,7 @@ import {
   initNarrator, renderMonsters, renderGens, ensureMonsters, ensureGens,
 } from './narrator.js';
 import { initDock, applyDockMode } from './dock.js';
-import { renderShop, ensureShop, shopShown, initShop, startShop, stopShop } from './shop.js';
+import { renderShop, ensureShop, shopShown, startShop, stopShop } from './shop.js';
 import {
   initScenes, initMapDrop, renderSceneBar, setSceneSwitchHook, syncSceneChrome,
   imagesChanged,
@@ -53,7 +53,7 @@ import { hideTokenCard, refreshTokenCard } from './tokencard.js';
 import { setTokenPlacedHook } from './monsters.js';
 import { initTokenMenu, hideTokenMenu } from './tokenmenu.js';
 import { showPopFor, setCardBackHook, hidePop } from './props.js';
-import { initInitiative, renderInit, encounterFields, applyRoomTurn, setConditionsHook } from './initiative.js';
+import { initInitiative, renderInit, encounterFields, applyRoomTurn, takeInitClaim, setConditionsHook } from './initiative.js';
 import { hideGroupCard } from './groupcard.js';
 import { initTabs } from './tabs.js';
 import { initSidebarResize } from './sidebar.js';
@@ -171,7 +171,6 @@ async function boot() {
      Map window is the scene's. Neither imports the other. */
   setImageHook(imagesChanged);
   wireWindows();
-  initShop();
   // A monster token opens its panel on landing, so it can be named at once.
   setTokenPlacedHook(showPopFor);
   // A tool that changes the active layer repaints the layers panel.
@@ -229,6 +228,7 @@ async function boot() {
        and a minion out on another scene would otherwise report itself whole. */
     build: () => ({ ...encounterFields(), characters: castOf(theParty(), itemsEverywhere(state)) }),
     apply: applyRoomTurn,
+    claim: takeInitClaim,
   });
   /* Every panel that reads the map has to be told the map changed underneath
      it. scenes.js cannot reach these itself without importing half the app. */

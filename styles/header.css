@@ -375,7 +375,18 @@
 .deco-burger,
 .deco-scrim { display: none; }
 
-@media (max-width: 1100px) {
+/* A little narrower than a wide desktop the six tabs crowd the title plaque and cut long titles ("Important Creatures"): tighter tabs give it room. */
+@media (min-width: 1200px) and (max-width: 1439px) {
+    .deco-bar .deco-tab { padding: 2px 10px 0; letter-spacing: .1em; }
+    .deco-bar .deco-nav { gap: 4px; }
+    .deco-bar .deco-divider { margin: 0 2px; }
+    .deco-bar .header-title { letter-spacing: .08em; }
+}
+@media (min-width: 1200px) and (max-width: 1259px) {
+    .deco-bar .deco-tab { padding: 2px 7px 0; letter-spacing: .06em; }
+}
+
+@media (max-width: 1199px) {
 
     .deco-burger {
         display: flex;

@@ -87,7 +87,11 @@
     "rarity": "common",
     "properties": "",
     "bulk": 2,
-    "description": "A heavy coat stitched with warding sigils. The wards are strong, and so is the weight."
+    "description": "A heavy coat stitched with warding sigils. The wards are strong, and so is the weight.",
+    "featureName": "Warding Sigils",
+    "featureType": "Off-Action",
+    "featureEffect": "When a spell damages you, spend 3 Armor. Take half damage.",
+    "featureCost": 3
   },
   {
     "name": "Knight's Tuxedo",
@@ -113,11 +117,14 @@
     "checkPenalty": "",
     "checkBonus": "",
     "hefty": "no",
-    "cost": 5,
+    "cost": 15,
     "rarity": "common",
     "properties": "",
     "bulk": 2,
-    "description": ""
+    "description": "A small round buckler on a leather grip. Quick to move and easy to carry under a coat.",
+    "featureName": "Parry",
+    "featureType": "Off-Action",
+    "featureEffect": "When an attack damages you, take 3 less damage."
   },
   {
     "name": "Standard Shield",
@@ -128,11 +135,14 @@
     "checkPenalty": "Stealth -1, Magic -1",
     "checkBonus": "",
     "hefty": "yes",
-    "cost": 10,
+    "cost": 35,
     "rarity": "common",
     "properties": "",
     "bulk": 2,
-    "description": ""
+    "description": "A solid shield of banded wood and steel, big enough to cover you from shoulder to knee.",
+    "featureName": "Block",
+    "featureType": "Off-Action",
+    "featureEffect": "When an attack damages you, take half damage."
   },
   {
     "name": "Spellcaster's Shield",
@@ -143,11 +153,14 @@
     "checkPenalty": "Stealth -1",
     "checkBonus": "Spirit +1",
     "hefty": "no",
-    "cost": 20,
+    "cost": 60,
     "rarity": "common",
     "properties": "",
     "bulk": 2,
-    "description": ""
+    "description": "A slim shield with sigils worked into the rim. It steadies the mind while it covers the body.",
+    "featureName": "Spell Parry",
+    "featureType": "Off-Action",
+    "featureEffect": "When an attack damages you, take 3 less damage. If it is a spell, take half damage instead."
   },
   {
     "name": "Heavy Shield",
@@ -158,11 +171,14 @@
     "checkPenalty": "Stealth -2, Magic -2",
     "checkBonus": "",
     "hefty": "yes",
-    "cost": 30,
+    "cost": 80,
     "rarity": "common",
     "properties": "",
     "bulk": 3,
-    "description": ""
+    "description": "A tower of thick steel you can crouch behind. Hard to carry and harder to get around.",
+    "featureName": "Bulwark",
+    "featureType": "Off-Action",
+    "featureEffect": "When an attack damages you, take no damage. You are Pinned until your next turn."
   },
   {
     "name": "Heavy Plated Suit",
@@ -173,37 +189,37 @@
     "checkBonus": "",
     "hefty": "yes",
     "bulk": 4,
-    "cost": 400,
+    "cost": 300,
     "rarity": "uncommon",
     "properties": "",
-    "description": "Thick metal bands under a plain coat. Slow, loud, and very hard to put down.",
+    "description": "Iron plates bolted to a canvas suit, stamped out by the factory load. Slow, loud, and very hard to put down.",
     "origin": "Pure"
   },
   {
     "name": "Ironweave Greatsuit",
     "category": "armor",
-    "armor": 26,
-    "movePenalty": "-20",
-    "checkPenalty": "Stealth -4, Magic -4",
+    "armor": 24,
+    "movePenalty": "-5",
+    "checkPenalty": "Stealth -2, Magic -2",
     "checkBonus": "",
     "hefty": "yes",
     "bulk": 3,
-    "cost": 500,
+    "cost": 700,
     "rarity": "uncommon",
     "properties": "",
-    "description": "Woven from the iron silk of Vozian Sea spiders. Light for what it stops, but stiff as a door.",
+    "description": "Woven from the iron silk of Vozian Sea spiders. It stops what plate stops and moves like a heavy coat.",
     "origin": "Vozian"
   },
   {
     "name": "Manaweave Fatigues",
     "category": "armor",
-    "armor": 30,
+    "armor": 28,
     "movePenalty": "",
     "checkPenalty": "",
     "checkBonus": "",
     "hefty": "no",
     "bulk": 2,
-    "cost": 800,
+    "cost": 1200,
     "rarity": "very rare",
     "properties": "",
     "description": "The peak of modern tailoring: light fatigues woven with protection spells. Comes in several loud colors.",
@@ -212,13 +228,13 @@
   {
     "name": "Masterwork Godsilk Overcoat",
     "category": "armor",
-    "armor": 60,
+    "armor": 40,
     "movePenalty": "",
     "checkPenalty": "",
     "checkBonus": "Influence +1, Spirit +1",
     "hefty": "no",
     "bulk": 1,
-    "cost": 2000,
+    "cost": 5000,
     "rarity": "legendary",
     "properties": "",
     "description": "Silk from a god spider. Rare, beautiful, and worth every gp.",
@@ -249,7 +265,7 @@
     "checkBonus": "Survival +2",
     "hefty": "no",
     "bulk": 2,
-    "cost": 120,
+    "cost": 220,
     "rarity": "uncommon",
     "properties": "",
     "description": "Living bark grown over a canvas coat. It creaks like an old porch and smells of rain.",
@@ -365,7 +381,11 @@
     "cost": 200,
     "rarity": "uncommon",
     "properties": "",
-    "description": "Loud checks, a lucky lining, and a pattern that never looks the same twice. Hard to forget, easy to like."
+    "description": "Loud checks, a lucky lining, and a pattern that never looks the same twice. Hard to forget, easy to like.",
+    "featureName": "Lucky Lining",
+    "featureType": "Off-Action",
+    "featureEffect": "Spend 3 Armor. Roll a check you just made again and take the new result.",
+    "featureCost": 3
   },
   {
     "name": "Stitched-Skin Jacket",
@@ -380,7 +400,11 @@
     "cost": 250,
     "rarity": "rare",
     "properties": "",
-    "description": "Leather that was something else once. It flexes when you do, and some nights it is warm."
+    "description": "Leather that was something else once. It flexes when you do, and some nights it is warm.",
+    "featureName": "Knit Shut",
+    "featureType": "Half Action",
+    "featureEffect": "Spend 4 Armor. Heal [[1d6]] Wounds.",
+    "featureCost": 4
   },
   {
     "name": "Pocketwatch Waistcoat",
@@ -622,6 +646,10 @@
     "cost": 700,
     "rarity": "rare",
     "properties": "",
-    "description": "Plate etched with hymns and stained-glass panels set in the chest. It rings like a bell when struck."
+    "description": "Plate etched with hymns and stained-glass panels set in the chest. It rings like a bell when struck.",
+    "featureName": "Sanctuary Bell",
+    "featureType": "Action",
+    "featureEffect": "Once per day. Spend 4 Armor. You and allies within 10 ft lose Fear and Charmed.",
+    "featureCost": 4
   }
 ]

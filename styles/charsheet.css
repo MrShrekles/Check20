@@ -141,6 +141,7 @@ body.ps-body { background: var(--bg); margin: 0; }
 @page { margin: 10mm; }
 
 @media print {
+  :root { color-scheme: light; }   /* else "Background graphics" paints the page margins dark */
   html, body, body.ps-body { background: #fff !important; color: #000 !important; }
   #header-placeholder, #footer-placeholder, .ps-bar, .no-print { display: none !important; }
   .ps-page { max-width: none; padding: 0; color: #000; font-size: 9pt; }
@@ -170,6 +171,8 @@ body.ps-body { background: var(--bg); margin: 0; }
   .ps-lines i, .ps-gains li { height: 5mm; min-height: 5mm; }
   .ps-tall { min-height: 22mm; }
   .ps-sec, .ps-feature, .ps-card, .ps-table tr, .ps-meter, .ps-recovery > div { break-inside: avoid; page-break-inside: avoid; }
+  /* A long Pack runs on to the next side instead of leaving half a page empty (its rows still never split). */
+  .ps-sec:has(> .ps-pack) { break-inside: auto; page-break-inside: auto; }
   .ps-sec > h2, .ps-group h3, .ps-table caption { break-after: avoid; }
   .ps-label, .ps-hint, .ps-of, .ps-fmeta, .ps-card p, .ps-table th, .ps-formula, .ps-gives { color: #333; }
   .ps-val, .ps-meter .ps-val, .ps-checks .ps-val, .ps-hands .ps-val, .ps-conds .ps-rounds, .ps-recovery .ps-cap, .ps-box, .ps-feature, .ps-card, .ps-tick { border-color: #000; }

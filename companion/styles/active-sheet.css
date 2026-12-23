@@ -1010,9 +1010,11 @@ body[data-page-title="Active-Sheet"] {
 
 .app-topbar {
     display: flex;
+    flex-wrap: wrap;            /* in a room the strip drops to a second row */
     align-items: center;
     justify-content: space-between;
-    padding: calc(8px + var(--safe-t)) 12px 8px;
+    gap: 6px;
+    padding: calc(6px + var(--safe-t)) 12px 6px;
     background: var(--teal-deep);
     border-bottom: 1px solid rgba(70, 100, 100, 0.45);
     position: sticky;
@@ -1021,8 +1023,8 @@ body[data-page-title="Active-Sheet"] {
 }
 
 .topbar-home {
-    height: 32px;
-    width: 32px;
+    height: 40px;
+    width: 40px;
     display: grid;
     place-items: center;
     border-radius: var(--radius-pointer);
@@ -1035,6 +1037,8 @@ body[data-page-title="Active-Sheet"] {
 }
 
 .topbar-name {
+    flex: 1 1 0;                /* takes what the buttons leave; may shrink to nothing */
+    min-width: 0;
     font-size: calc(13px * var(--fs));
     font-weight: 700;
     color: var(--accent-text);
@@ -1044,7 +1048,8 @@ body[data-page-title="Active-Sheet"] {
 }
 
 .topbar-settings-btn {
-    height: 32px;
+    height: 40px;
+    min-width: 40px;
     padding: 0 10px;
     border-radius: var(--radius-md);
     border: 1px solid var(--line);
@@ -1129,6 +1134,7 @@ body[data-page-title="Active-Sheet"] {
 .ref-expand-btn {
     background: none; border: none; color: var(--text-muted);
     font-size: calc(12px * var(--fs)); padding: 2px 4px; cursor: pointer; flex-shrink: 0;
+    min-width: 40px; min-height: 40px;
 }
 
 .ref-table-entries {
@@ -1283,6 +1289,13 @@ body[data-page-title="Active-Sheet"] {
     cursor: pointer;
     touch-action: manipulation;
     margin-bottom: 8px;
+}
+
+/* The main site link moved here from the top bar (2026-12-23) to give the room strip room. */
+.settings-action-btn--link {
+    display: grid;
+    place-items: center;
+    text-decoration: none;
 }
 
 .settings-action-btn--danger {
@@ -2741,7 +2754,7 @@ body[data-page-title="Active-Sheet"] {
     z-index: 5;
     overflow: hidden;
     /* pad top to clear the sticky topbar (8px top-pad + 32px content + 8px bot-pad + 1px border + 1px buffer) */
-    padding-top: calc(50px + var(--safe-t));
+    padding-top: calc(var(--topbar-live, calc(50px + var(--safe-t))) + var(--shopbar-live, 0px));
 }
 
 #panel-chat > .chat-sub-tabs { flex-shrink: 0; }
@@ -2931,6 +2944,8 @@ body[data-page-title="Active-Sheet"] {
     border: none;
     font-size: calc(20px * var(--fs));
     line-height: 1;
+    min-width: 40px;
+    min-height: 40px;
     padding: 4px 6px;
     cursor: pointer;
     flex-shrink: 0;
@@ -3353,6 +3368,16 @@ body[data-page-title="Active-Sheet"] {
         --navstrip-h: 66px;
     }
 
+    /* The top bar is one fixed 48px row here: the phone's two rows and 40px buttons go back. */
+    .app-topbar { flex-wrap: nowrap; gap: 0; }
+    .topbar-home { height: 32px; width: 32px; }
+    .topbar-settings-btn { height: 32px; min-width: 0; }
+    .topbar-init-btn,
+    .topbar-x-btn,
+    .topbar-hand-btn { min-height: 0; min-width: 0; }
+    .topbar-name { flex: 0 1 auto; }
+    .topbar-room { order: 0; flex: 0 0 auto; margin-left: var(--space-2); }
+
     /* ── Topbar: fixed, full width ── */
     .app-topbar {
         position: fixed;
@@ -3670,6 +3695,7 @@ body[data-page-title="Active-Sheet"] {
     display: block;
     margin: 8px 0;
 }
+.enc-note-field--init input { width: 6em; }
 .enc-note-label {
     display: block;
     margin-bottom: 4px;
@@ -4187,7 +4213,8 @@ body[data-page-title="Active-Sheet"] {
 .topbar-init-btn {
     flex-shrink: 0;
     margin-left: auto;
-    padding: 5px 10px;
+    min-height: 40px;
+    padding: 5px 12px;
     border-radius: var(--radius-pill);
     border: 1px solid var(--accent2-mid);
     background: var(--accent2-dim);
@@ -4206,6 +4233,8 @@ body[data-page-title="Active-Sheet"] {
 .topbar-x-btn,
 .topbar-hand-btn {
     flex-shrink: 0;
+    min-width: 40px;
+    min-height: 40px;
     padding: 5px 9px;
     border-radius: var(--radius-pill);
     border: 1px solid var(--line);
@@ -4878,7 +4907,7 @@ body[data-page-title="Active-Sheet"] {
 .sheet-toast {
     position: fixed;
     left: 50%;
-    bottom: calc(var(--space-6) + env(safe-area-inset-bottom, 0px));
+    bottom: calc(var(--nav-h) + var(--safe-b) + var(--space-3));   /* above the bottom nav, which is on top of it */
     z-index: 60;
     max-width: min(90vw, 420px);
     padding: var(--space-2) var(--space-4);
@@ -4907,9 +4936,9 @@ body[data-page-title="Active-Sheet"] {
 .topbar-room {
     display: flex;
     align-items: center;
-    gap: var(--space-1);
-    flex-shrink: 0;
-    margin-left: var(--space-2);
+    gap: var(--space-2);
+    order: 10;                  /* its own row under the buttons: one row cannot hold them all at 360 wide */
+    flex: 0 0 100%;
 }
 
 .topbar-room[hidden] { display: none; }
@@ -4919,17 +4948,22 @@ body[data-page-title="Active-Sheet"] {
     display: flex;
     align-items: center;
     gap: var(--space-1);
-    height: 26px;
-    padding: 0 var(--space-2);
+    position: relative;
+    height: 30px;
+    padding: 0 var(--space-3);
     border-radius: var(--radius-pill);
     border: 1px solid var(--accent-mid);
     background: var(--accent-dim);
     color: var(--accent-text);
     font: inherit;
-    font-size: calc(11px * var(--fs));
+    font-size: calc(12px * var(--fs));
     font-weight: 800;
     white-space: nowrap;
 }
+/* 30px to look at, 40px to tap. */
+.topbar-room-code::after,
+.topbar-room-invite::after,
+.topbar-room-eye::after { content: ''; position: absolute; inset: -5px; }
 
 .topbar-room-code { font-family: monospace; letter-spacing: 0.08em; }
 
@@ -4937,8 +4971,9 @@ body[data-page-title="Active-Sheet"] {
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 26px;
-    height: 26px;
+    position: relative;
+    width: 30px;
+    height: 30px;
     padding: 0;
     border-radius: var(--radius-pill);
     border: 1px solid var(--accent-mid);
@@ -4968,9 +5003,19 @@ body[data-page-title="Active-Sheet"] {
 .topbar-room[data-state="live"] .room-pip { background: var(--ok); }
 .topbar-room[data-state="offline"] .room-pip { background: var(--danger); }
 
+/* The Custom item window (inventory section) is a full-screen cover at z 60; the
+   bottom nav is above it, so its Add to Pack button sat under the nav. It stops at the nav. */
+@media (max-width: 1099px) {
+    body .invdialog-back { bottom: calc(var(--nav-h) + var(--safe-b)); }   /* body: this sheet loads before inventory.css */
+    body .invdialog-back .invdialog { max-height: calc(100vh - var(--nav-h) - var(--safe-b) - 2 * var(--space-3)); }
+}
+
 /* S25: the Shop bar and panel. The counter inside is styles/sheet/shop.css. */
 .shop-bar {
     display: block;
+    position: sticky;
+    top: var(--topbar-live, 48px);
+    z-index: 11;   /* above the Chat panel (5), under the topbar's strip */
     width: 100%;
     min-height: 40px;
     padding: var(--space-2) var(--space-4);
@@ -4993,6 +5038,11 @@ body[data-page-title="Active-Sheet"] {
     background: var(--bg);
 }
 .shop-panel[hidden] { display: none; }
+/* The panel covers the page, so what a haggle or a buy opens (the roll tray, a toast) must sit above it. */
+body.shop-open .drawer { z-index: 96; }
+body.shop-open .sheet-toast { z-index: 97; }
+/* The bottom nav did nothing visible under the panel (2026-12-23): Leave is the way out. */
+body.shop-open .bottom-nav { display: none; }
 .shop-panel-head {
     display: flex;
     align-items: center;

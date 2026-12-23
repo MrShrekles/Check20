@@ -224,7 +224,7 @@
 .c20-play--touch .sckroll {
   flex: 1 1 88px;
   min-width: 0;
-  min-height: 34px;
+  min-height: 40px; /* 40px check rows and boxes (user, 2026-12-23) */
   display: flex;
   align-items: center;
   gap: 6px;
@@ -260,7 +260,7 @@
 
 .c20-play--touch .sckparts input {
   width: 40px;
-  min-height: 32px;
+  min-height: 40px;
   padding: 2px 2px;
   font-size: max(16px, calc(14px * var(--fs)));
   text-align: center;
@@ -335,7 +335,7 @@
 /* Steppers inside a tile are a size down, so an editable maximum still fits. */
 .c20-play--touch .srestile .tcstep {
   width: 30px;
-  height: 30px;
+  height: 36px;
   flex: 0 1 30px;
   min-width: 24px;
   font-size: calc(16px * var(--fs))
@@ -344,7 +344,7 @@
 .c20-play--touch .srestile .rv input {
   flex: 0 1 34px;
   width: 34px;
-  min-height: 30px;
+  min-height: 36px;
   border: none;
   background: none;
   text-align: center;
@@ -375,7 +375,7 @@
 
 .c20-play--touch .srestile .rbonus input {
   width: 34px;
-  min-height: 24px;
+  min-height: 30px;
   padding: 0 2px;
   text-align: center;
   font-size: max(16px, calc(12px * var(--fs)))

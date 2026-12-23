@@ -1323,6 +1323,7 @@ function drawSelection(it) {
    the pencil is the tool. tools.js keeps the point current; a repaint with no
    point (the pointer left, or a touch has lifted) draws nothing. */
 let brushPt = null;
+let rafOn = false; // a ping animation is running
 export function setBrushPoint(x, y) {
   const was = !!brushPt;
   brushPt = Number.isFinite(x) && Number.isFinite(y) ? { x, y } : null;

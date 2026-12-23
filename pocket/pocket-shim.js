@@ -83,6 +83,13 @@
         let cur = entries;
         const skipped = [];
         for (const op of ops || []) {
+            // A file with unnamed entries is changed as a whole: it applies only over the
+            // entries it started from (or is already there).
+            if (op.op === 'whole') {
+                if (root.entriesHash(cur) === op.baseHash) cur = op.entries;
+                else if (JSON.stringify(cur) !== JSON.stringify(op.entries)) skipped.push(op.name || 'the whole file');
+                continue;
+            }
             const r = root.applyOps(cur, [op]);
             if (!r.conflicts) { cur = r.entries; continue; }
             const now = root.keyEntries(cur).find(k => k.key === op.key);
@@ -97,6 +104,13 @@
     function mergeOps(older, newer) {
         const taken = new Set((newer || []).map(keyOf));
         return [...(older || []).filter(o => !taken.has(keyOf(o))), ...(newer || [])];
+    }
+
+    // How many entries a whole-file change touches, for the Changes list.
+    function wholeCount(a, b) {
+        let n = Math.abs(a.length - b.length);
+        for (let i = 0; i < Math.min(a.length, b.length); i++) if (JSON.stringify(a[i]) !== JSON.stringify(b[i])) n++;
+        return n;
     }
 
     async function currentEntries(name) {
@@ -131,8 +145,11 @@
     // Save: the change from the published file, as operations. No operations, no draft.
     async function saveEntries(name, entries) {
         const base = await baseEntries(name);
-        const ops = root.computeOps(base, entries);
-        if (ops === null) return { status: 409, error: 'Pocket cannot save this file: some entries have no name to tell them apart. Edit it on the PC.' };
+        let ops = root.computeOps(base, entries);
+        // Some entries have no name to tell them apart (generator tables and the like):
+        // keep the whole file, stamped with the published entries it started from.
+        if (ops === null) ops = JSON.stringify(base) === JSON.stringify(entries) ? []
+            : [{ op: 'whole', key: '*', name: 'the whole file', entries, baseHash: root.entriesHash(base), count: wholeCount(base, entries) }];
         const at = Date.now();
         if (!ops.length) { store.drop(name); sync.forget(name); }
         else {

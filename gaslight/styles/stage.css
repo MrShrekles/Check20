@@ -289,7 +289,10 @@ canvas.tool-erase {
 }
 
 .lrow .lname {
-  flex: 1;
+  /* The name keeps its width; the description beside it is what gives way
+     (in a river-wide window "Doors, objects, lamps and torches, ..." pushed
+     the name out of the row). */
+  flex: 1 0 auto;
   font-size: calc(12.5px * var(--fs));
   white-space: nowrap;
   overflow: hidden;
@@ -301,7 +304,11 @@ canvas.tool-erase {
   letter-spacing: 1px;
   color: var(--teal-text);
   text-transform: uppercase;
-  flex: none
+  flex: 0 1 auto;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis
 }
 
 .lrow.hiddenL .lname {
@@ -361,6 +368,12 @@ canvas.tool-erase {
   align-items: stretch;
   gap: 6px;
   padding: 8px 11px
+}
+
+/* A river with three windows in it squeezes this one. Its rows keep their
+   height and the body scrolls, rather than Next and Clear being cut in half. */
+.initbody > * {
+  flex: none
 }
 
 /* a chip tied to something on the map */

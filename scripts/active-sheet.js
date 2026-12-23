@@ -1355,7 +1355,8 @@ function hostToast(text) {
     el.textContent = String(text || '');
     el.classList.add('is-open');
     clearTimeout(_toastTimer);
-    _toastTimer = setTimeout(() => el.classList.remove('is-open'), 2600);
+    // By its length, as the table's toasts are (toasttime.js); 2.6 s if the rules have not loaded yet.
+    _toastTimer = setTimeout(() => el.classList.remove('is-open'), window.Check20?.toastMs?.(text) ?? 2600);
 }
 
 function hostData(name) {
@@ -1482,6 +1483,8 @@ function openShopPanel() {
     const panel = document.getElementById('shop-panel');
     if (!panel) return;
     panel.hidden = false;
+    // The roll tray and the toast sit above the panel while it is open (active-sheet.css).
+    document.body.classList.add('shop-open');
     document.getElementById('shop-panel-title').textContent = _roomShop.name;
     if (!_shopMount) _shopMount = mountSheetSection('shop', document.getElementById('shop-mount'));
     else _shopMount.redraw();
@@ -1490,6 +1493,7 @@ function openShopPanel() {
 function closeShopPanel() {
     const panel = document.getElementById('shop-panel');
     if (panel) panel.hidden = true;
+    document.body.classList.remove('shop-open');
 }
 
 // The room document said something: the shop and the party gp.
@@ -1504,6 +1508,7 @@ function wearShop(data) {
     if (bar) {
         bar.hidden = !open;
         bar.textContent = open ? `Shop open: ${_roomShop.name}. Tap to go in.` : '';
+        syncShopBarVars();
     }
     if (open && (!before?.open || before.visit !== _roomShop.visit) && _shopSeen) hostToast(`${_roomShop.name} is open.`);
     if (!open && before?.open) {
@@ -1515,6 +1520,22 @@ function wearShop(data) {
         _shopMount?.redraw();
     }
     _shopSeen = true;
+}
+
+// The Chat panel is fixed to the screen and would cover the bar; the bar sticks
+// under the topbar instead, and the chat leaves room for both. The topbar is a
+// second row tall in a room, so its height is measured, not assumed.
+function syncShopBarVars() {
+    const root = document.documentElement;
+    const top = document.querySelector('.app-topbar');
+    const bar = document.getElementById('shop-bar');
+    if (top) root.style.setProperty('--topbar-live', top.offsetHeight + 'px');
+    root.style.setProperty('--shopbar-live', bar && !bar.hidden ? bar.offsetHeight + 'px' : '0px');
+}
+if (typeof ResizeObserver === 'function') {
+    const ro = new ResizeObserver(syncShopBarVars);
+    document.querySelector('.app-topbar') && ro.observe(document.querySelector('.app-topbar'));
+    document.getElementById('shop-bar') && ro.observe(document.getElementById('shop-bar'));
 }
 
 document.addEventListener('click', e => {
@@ -1997,13 +2018,14 @@ function showRoomStrip(room) {
 /* ---- the X-card (S20, ruled 2026-12-01; rule in scripts/check20/safety.js) ----
    X in the top bar raises it for every screen in the room, this one at once.
    OK hides it on this phone only; the Narrator clears it for everyone. */
-let _xRoom = null, _xDismissed = 0, _xLocal = 0;
+let _xRoom = null, _xDismissed = 0, _xLocal = 0, _xCode = '', _xRead = false;
 
 function wireXCard(room) {
     const btn = document.getElementById('btn-xcard');
     if (!btn || btn.dataset.wired) return;
     btn.dataset.wired = '1';
     btn.hidden = false;
+    _xCode = room;
     btn.addEventListener('click', () => whenCheck20(async () => {
         const arc = window.__arc, S = C20().safety;
         if (!arc?.db) return;
@@ -2020,6 +2042,7 @@ function wearXCard(safety) {
     whenCheck20(() => {
         // A press from this phone reads back with no time until the server stamps it.
         const S = C20().safety;
+        if (!_xRead && _xCode) { _xRead = true; _xDismissed = _xDismissed || S.readXOk(_xCode); }
         if (safety && safety.at == null && S.xAt(_xRoom)) return;
         const next = { safety: safety || null };
         if (_xLocal) { _xDismissed = S.keepDismissal(_xDismissed, _xLocal, next); _xLocal = 0; }
@@ -2043,6 +2066,7 @@ function paintXCard() {
         el.addEventListener('click', e => {
             if (!e.target.closest('[data-x="ok"]')) return;
             _xDismissed = C20().safety.xAt(_xRoom);
+            C20().safety.saveXOk(_xCode, _xDismissed);
             paintXCard();
         });
     }
@@ -2483,7 +2507,31 @@ function syncTokenNoteField() {
     if (!wrap || !box) return;
     wrap.hidden = !localStorage.getItem('arc-room');
     if (document.activeElement !== box) box.value = myTokenNote();
+    const iw = document.getElementById('player-init-wrap');
+    if (iw) iw.hidden = wrap.hidden;
 }
+
+/* A player sets their own initiative (2026-12-23; rule in scripts/check20/initclaim.js).
+   It goes into this account's moves document; the table puts it in the order. */
+async function sendInitiative(val) {
+    const arc  = window.__arc;
+    const room = localStorage.getItem('arc-room');
+    const I = C20()?.initclaim;
+    if (!room || !I || val === '' || val == null || !Number.isFinite(+val)) return;
+    if (!arc?.db || !arc.uid) return hostToast('Initiative reaches the table once you are online');
+    try {
+        await arc.setDoc(arc.doc(arc.db, 'rooms', room, 'moves', arc.uid), I.initMove(+val, state.char?.name || ''), { merge: true });
+        hostToast(`Initiative ${I.clampInit(+val)} sent to the table`);
+    } catch (e) {
+        console.warn('[ARC] initiative not sent:', e);
+        hostToast('Your initiative did not reach the table');
+    }
+}
+
+document.getElementById('player-init-val')?.addEventListener('change', e => sendInitiative(e.target.value));
+document.getElementById('player-init-val')?.addEventListener('keydown', e => {
+    if (e.key === 'Enter') { e.preventDefault(); e.target.blur(); }
+});
 
 async function sendTokenNote(text) {
     const arc  = window.__arc;
@@ -2550,6 +2598,9 @@ function renderEncounterReadonly(data) {
     if (nameEl) nameEl.textContent = activeName;
 
     const myTurn = active?.type === 'player' && active.name === state.char?.name;
+    const initBox = document.getElementById('player-init-val');
+    const mine = enc.find(c => c.type === 'player' && c.name === state.char?.name);
+    if (initBox && mine && document.activeElement !== initBox) initBox.value = mine.initiative ?? '';
     if (nextBtn) nextBtn.hidden = !myTurn;
     settleMyStances(data, myTurn);
 
@@ -3415,6 +3466,9 @@ function rollInitiative() {
     state.chat.unshift(entry);
     if (state.chat.length > 100) state.chat.length = 100;
     saveState(); renderChat();   // the room hook on unshift sends it; a second send posted it twice
+    const box = document.getElementById('player-init-val');
+    if (box) box.value = r.total;
+    sendInitiative(r.total);
     // Land on the initiative list, not the message log - that is what you rolled for
     setActivePanel('chat');
     document.querySelector('.chat-sub-tab[data-chat-sub="initiative"]')?.click();
@@ -3581,6 +3635,8 @@ async function sendChatMsg() {
     if (!arcRateLimitOk()) { alert('You are sending messages too fast - wait a few seconds and try again.'); return; }
     pushChat(text, 'msg');
     if (input) input.value = '';
+    // The line shows in the log only once the room has stamped it, so offline it would just vanish.
+    if (room && navigator.onLine === false) hostToast('Offline. Your message is kept on this phone and goes out when you are back.');
 }
 
 function bindDiceRoller() {

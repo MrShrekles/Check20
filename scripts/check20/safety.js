@@ -44,6 +44,16 @@ export function xShowing(room, dismissed = 0, now = Date.now()) {
 export const keepDismissal = (dismissed, localAt, next) =>
   (localAt && dismissed === localAt && xAt(next) ? xAt(next) : dismissed);
 
+/* OK is kept on this device per room (2026-12-23), so a reload does not
+   bring back an X it already said OK to. `store` is for tests. */
+const okKey = code => `check20:xOk:${code || ''}`;
+export function readXOk(code, store = globalThis.localStorage) {
+  try { return +store?.getItem(okKey(code)) || 0; } catch { return 0; }
+}
+export function saveXOk(code, at, store = globalThis.localStorage) {
+  try { if (at) store?.setItem(okKey(code), String(at)); else store?.removeItem(okKey(code)); } catch { /* private mode: memory only */ }
+}
+
 /** The room update that raises it. `stamp` is the caller's serverTimestamp(). */
 export const xRaise = stamp => ({ safety: { at: stamp } });
 /** The room update that clears it, for everyone. */

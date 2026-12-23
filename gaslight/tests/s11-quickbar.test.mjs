@@ -53,6 +53,11 @@ function hero(extra = {}) {
   is(pins.togglePin(ch, agi), 'full', `the bar holds ${pins.MAX_PINS}`);
   ch.pins = [pins.makePin('rule', 'A'), pins.makePin('rule', 'B'), pins.makePin('rule', 'C'), { kind: 'junk' }];
   is(pins.pinsOf(ch).map(p => p.id), ['A', 'B', 'C'], 'bad entries are left out');
+  // A pin made before the glossary renamed the action still finds it (hand check 2026-12-22).
+  ch.pins = [{ kind: 'action', id: 'Pick Up Item', label: 'Pick Up Item' }, { kind: 'action', id: 'Administer Potion', label: 'My potion' }, { kind: 'rule', id: 'Pick Up Item', label: 'Pick Up Item' }];
+  is(pins.pinsOf(ch).map(p => [p.id, p.label]), [['Pick up an Item', 'Pick up an Item'], ['Administer a Potion', 'My potion'], ['Pick Up Item', 'Pick Up Item']], 'an old action name reads as the glossary name; a rule pin and a custom label are left alone');
+  ok(Object.values(pins.PIN_RENAMES).every(n => (JSON.parse(read('data/glossary.json'))).some(g => g.term === n)), 'every renamed pin points at a glossary term');
+  ch.pins = [pins.makePin('rule', 'A'), pins.makePin('rule', 'B'), pins.makePin('rule', 'C'), { kind: 'junk' }];
   ok(pins.movePin(ch, 0, 2), 'moved');
   is(ch.pins.map(p => p.id), ['B', 'C', 'A'], 'to the end');
   ok(!pins.movePin(ch, 0, 9) && !pins.removePinAt(ch, 7), 'out of range does nothing');

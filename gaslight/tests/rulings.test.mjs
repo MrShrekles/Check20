@@ -436,18 +436,6 @@ const read = p => readFileSync(new URL('../../' + p, import.meta.url), 'utf8');
   is(set, ['Iron Knuckles', 'Iron Knuckles (Pair)', 'Knuckle Dusters', 'Pirate Hook', 'Thundeknuckles'], 'the catalogue flags Iron Knuckles and the "attached" weapons');
   ok(weapons.filter(w => /\battached\b/i.test(w.properties || '')).every(w => w.noSlot), 'every "attached" weapon is flagged');
 
-  const glossary = JSON.parse(read('data/glossary.json'));
-  const shield = { name: 'Standard Shield', category: 'shield', armor: 7, equipped: true };
-  const acts = sec.shieldActions(shield, glossary);
-  is(acts.map(x => x.term), ['Block'], 'an equipped shield offers the glossary\'s shield action, Block');
-  ok(acts[0].definition.includes('Off-Action'), 'with its rule as written');
-  is(sec.shieldActions({ ...shield, equipped: false }, glossary), [], 'a packed shield offers none');
-  is(sec.shieldActions({ ...shield, armor: 0 }, glossary), [], 'a shield with no Armor offers none');
-  is(sec.shieldActions({ name: 'Sword', category: 'melee', equipped: true }, glossary), [], 'a sword offers none');
-  is(sec.shieldActions(shield, null), [], 'no glossary, no actions');
-  const note = sec.shieldActionEntry({ name: 'Vex' }, shield, acts[0]);
-  is([note.label, note.tags, note.text === acts[0].definition], ['Block', ['Off-Action', 'Standard Shield'], true], 'using it posts the rule to the table');
-
   is([feat.originTagsOf('Pure'), feat.originTagsOf(''), feat.originTagsOf(undefined)], ['', '', ''], 'Pure and no origin show no tag');
   ok(feat.originTagsOf('Tech').includes('>Tech<') && feat.originTagsOf('Tech').includes('origintag'), 'an origin shows as the sheet\'s tag');
   is((feat.originTagsOf('nature, death').match(/origintag/g) || []).length, 2, 'two origins written "a, b" show two tags');

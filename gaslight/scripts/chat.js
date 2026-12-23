@@ -264,8 +264,12 @@ export function rollDice({ charName = '', label = '', formula }) {
 export function renderSpeakers() {
   const sel = $('speaker');
   const cur = sel.value;
-  sel.innerHTML = '<option value="Narrator">Narrator</option>' +
-    state.chars.filter(c => c.name).map(c => `<option>${esc(c.name)}</option>`).join('');
+  /* "Narrator" is the Narrator's voice. A player speaks as their characters,
+     or by their own name until they have one: offered "Narrator" they could
+     post as the Narrator, and a whisper reply read "Narrator answered". */
+  const names = state.chars.filter(c => c.name).map(c => c.name);
+  const own = isPlayerMode() ? (names.length ? [] : [window.__arc?.user?.displayName || 'Player']) : ['Narrator'];
+  sel.innerHTML = [...own, ...names].map(n => `<option value="${esc(n)}">${esc(n)}</option>`).join('');
   if ([...sel.options].some(o => o.value === cur)) sel.value = cur;
 }
 
